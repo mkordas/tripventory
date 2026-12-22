@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -13,6 +14,9 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.regex.Pattern
+
+// The same curated row gains an art-ready suffix when its miniature resolves.
+private const val CURATED_COLOSSEUM_RESULT = ":is([id='explore-result-sight:colosseum'],[id^='explore-result-sight:colosseum-art-ready-'])"
 
 @Order(1)
 class OverviewWebE2ETest : WebE2ESupport() {
@@ -259,26 +263,35 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 return row.y >= viewport.y && row.y + row.height <= bottom &&
                     (section.height > viewport.height || (section.y >= viewport.y && section.y + section.height <= bottom))
             }
+            fun shelfSettled(): Boolean {
+                if (!shelfInViewport()) return false
+                // A wheel step and responsive layout can keep moving after the first visible frame.
+                // Recheck the same viewport and FAB clearance before handing the shelf to the assertions.
+                repeat(if (clearFloatingAction) 3 else 1) {
+                    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    if (!shelfInViewport()) return false
+                }
+                return true
+            }
             for (step in 1..35) {
-                if (clearFloatingAction && shelfInViewport()) return
+                if (clearFloatingAction && shelfSettled()) return
                 val viewport = checkNotNull(list.boundingBox()) { "Overview list is not laid out" }
                 page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
                 // Once the last card is laid out, move only as far as necessary to clear the FAB.
                 val last = if (clearFloatingAction && rows.count() > 0) rows.last().boundingBox() else null
                 val fab = if (clearFloatingAction) page.locator("#global-quick-capture").boundingBox() else null
                 val delta = if (last != null && fab != null) {
-                    (last.y + last.height - fab.y + 16.0).coerceIn(24.0, 300.0)
+                    val clearBottom = minOf(viewport.y + viewport.height, fab.y - 8.0)
+                    if (last.y < viewport.y) (last.y - viewport.y - 8.0).coerceIn(-300.0, -24.0)
+                    else (last.y + last.height - clearBottom + 8.0).coerceIn(24.0, 300.0)
                 } else 800.0
                 page.mouse().wheel(0.0, delta)
                 val revealed = runCatching {
                     page.waitForCondition({ shelfInViewport() }, Page.WaitForConditionOptions().setTimeout(1000.0))
                 }.isSuccess
-                if (revealed) {
-                    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                    if (shelfInViewport()) return
-                }
+                if (revealed && shelfSettled()) return
             }
-            assertTrue(shelfInViewport(), "Rarest finds must be in the actual Overview viewport before clicking or capturing evidence")
+            assertTrue(shelfSettled(), "Rarest finds must be in the actual Overview viewport before clicking or capturing evidence")
         }
         revealShelf()
         val ids = rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))") as List<*>
@@ -361,7 +374,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         page.reload()
         page.locator("#road-trip-city-search").waitFor()
-        captureResponsiveEvidence("trips-wide", "trips-phone", page.locator("#road-trip-city-search"))
+        // The next action leaves Trips; don't require identical pre-capture list bounds on the old route.
+        captureResponsiveEvidence(
+            "trips-wide", "trips-phone", page.locator("#road-trip-city-search"),
+            restoreListGeometry = false,
+        )
 
         page.navigate("$webBaseUrl/#/places/visits")
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
@@ -561,10 +578,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.navigate("$webBaseUrl/#/explore/map")
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        assertThat(page.locator("#explore-place-list [id='explore-result-sight:colosseum']")).isVisible()
+        assertThat(page.locator("#explore-place-list $CURATED_COLOSSEUM_RESULT")).isVisible()
         // The precise Amphitheatre point and UNESCO result are distinct; this scenario
         // needs the visit-capable catalogue result and its real detail navigation ID.
-        val catalogueRow = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+        val catalogueRow = page.locator("#explore-place-list [id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(catalogueRow).hasCount(1)
         assertThat(catalogueRow).containsText("UNESCO")
@@ -661,11 +678,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
         // A transient suggestion and the settled map result share a tag prefix.
         // Open the settled result using its explicit detail affordance.
-        val result = page.locator("#explore-place-list [id^='explore-result-']")
-            .filter(Locator.FilterOptions().setHasText("Colosseum")).first()
-        result.waitFor()
-        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-").take(36)
-        result.locator("#explore-place-open-$expectedSightId").clickComposeInMainList()
+        val result = page.catalogueExploreResult("Colosseum")
+        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
+        result.exploreOpenButton(expectedSightId).clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
@@ -769,7 +784,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val fullList = page.locator("#explore-full-list-mode")
         assertThat(fullList).isVisible()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        val site = fullList.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+        val site = fullList.locator("#explore-place-list [id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(site).hasCount(1)
         assertThat(site).containsText("UNESCO")
@@ -784,6 +799,182 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `first recorded attraction shows the ink-in moment at both viewport sizes`() = withFailureArtifact {
+        page.setViewportSize(1440, 1000)
+        // Use the canonical curated fixture with a shipped, owner-approved SVG;
+        // the Colosseum scenarios below still cover the fallback emblem.
+        val matterhornId = "d6347f0c-a9dc-8e1b-dc49-837ce4a3035e"
+        page.navigate("$webBaseUrl/#/explore/$matterhornId")
+        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+        page.locator("#entity-no-visits").waitFor()
+        page.locator("#entity-mark-visited").clickComposeInMainList()
+        // The curated Matterhorn is transboundary. Record the real Swiss side rather
+        // than bypassing the required choice merely to produce the art capture.
+        val swissSide = page.locator("[id^='checkin-side-']").filter(Locator.FilterOptions().setHasText("Switzerland"))
+        assertThat(swissSide).hasCount(1)
+        swissSide.clickComposeInMainList()
+        val saveVisit = page.locator("#checkin-confirm")
+        assertThat(saveVisit).isEnabled()
+        saveVisit.clickComposeInMainList()
+
+        val moment = page.locator("#ink-in-moment")
+        val continueButton = moment.locator("#ink-in-continue")
+        val art = moment.locator("#ink-in-art-tile")
+        fun artworkCentered(): Boolean {
+            val card = moment.boundingBox() ?: return false
+            val tile = art.boundingBox() ?: return false
+            return kotlin.math.abs(card.x + card.width / 2.0 - tile.x - tile.width / 2.0) <= 2.0
+        }
+        assertThat(moment).isVisible()
+        assertThat(art).isVisible()
+        val actualArtwork = moment.locator("#ink-in-art-$matterhornId-inked")
+        assertThat(actualArtwork).isVisible()
+        page.waitForCondition { artworkCentered() }
+        assertThat(continueButton).isEnabled()
+        assertThat(moment.locator("#ink-in-postcard")).hasCount(0)
+        val wideCard = checkNotNull(moment.boundingBox())
+        val wideViewport = requireNotNull(page.viewportSize())
+        assertTrue(wideCard.width < wideViewport.width / 2.0, "Ink-in must not fill the desktop viewport")
+        captureEvidence("ink-in-first-visit-wide")
+
+        page.setViewportSize(390, 844)
+        val bottomNavigation = page.locator("#main-bottom-navigation")
+        assertThat(bottomNavigation).isVisible()
+        page.waitForCondition {
+            val viewport = requireNotNull(page.viewportSize())
+            val card = moment.boundingBox()
+            val action = continueButton.boundingBox()
+            val navigation = bottomNavigation.boundingBox()
+            card != null && action != null && navigation != null && card.x >= 0 && card.y >= 0 &&
+                card.x + card.width <= viewport.width + 1 &&
+                card.y + card.height <= navigation.y + 1 &&
+                action.y + action.height <= navigation.y + 1 && continueButton.isEnabled() && artworkCentered()
+        }
+        assertThat(actualArtwork).isVisible()
+        assertThat(moment.locator("#ink-in-postcard")).hasCount(0)
+        captureEvidence("ink-in-first-visit-phone")
+        continueButton.clickCompose()
+        assertThat(moment).hasCount(0)
+        val visits = page.locator("#entity-visit")
+        assertThat(visits).hasCount(1)
+
+        // A second direct manual visit of the same place is rejected by the current
+        // history contract. Exercise that real response after reloading the saved visit.
+        page.setViewportSize(1440, 1000)
+        page.reload()
+        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+        assertThat(visits).hasCount(1)
+        assertThat(moment).hasCount(0)
+        page.locator("#entity-mark-visited").clickComposeInMainList()
+        assertThat(swissSide).hasCount(1)
+        swissSide.clickComposeInMainList()
+        page.locator("[id^='checkin-year-']").first().clickComposeInMainList()
+        page.locator("#checkin-month-1").clickComposeInMainList()
+        page.locator("#checkin-day-1").clickComposeInMainList()
+        assertThat(page.locator("#checkin-summary")).containsText(Pattern.compile("^1 Jan \\d{4}$"))
+        assertThat(saveVisit).isEnabled()
+        val beforeDuplicateConsole = consoleErrors.size
+        val repeatedVisit = page.waitForResponse(
+            { it.request().method() == "POST" && it.url().endsWith("/api/v1/visits") },
+        ) { saveVisit.clickComposeInMainList() }
+        assertEquals(409, repeatedVisit.status(), "A repeated direct visit must not change history")
+        assertThat(page.locator("#checkin-failed")).isVisible()
+        assertThat(moment).hasCount(0)
+        page.reload()
+        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+        assertThat(visits).hasCount(1)
+        assertThat(moment).hasCount(0)
+        // The real 409 was asserted above. Chromium may omit the HTTP reason
+        // phrase; consume at most the one matching diagnostic from this action.
+        val expectedConflictPrefix = "Failed to load resource: the server responded with a status of 409"
+        val expectedConflict = consoleErrors.indices.firstOrNull { index ->
+            index >= beforeDuplicateConsole && consoleErrors[index] in setOf(
+                "$expectedConflictPrefix ()", "$expectedConflictPrefix (Conflict)",
+            )
+        }
+        expectedConflict?.let { consoleErrors.removeAt(it) }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `undoing the first ink removes the visit from the same detail page and after reload`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        openCollectedCountryFixtureSight()
+        assertThat(page.locator("#entity-no-visits")).isVisible()
+        page.locator("#entity-mark-visited").clickComposeInMainList()
+        page.locator("#checkin-confirm").clickComposeInMainList()
+
+        val moment = page.locator("#ink-in-moment")
+        val undo = moment.locator("#ink-in-undo")
+        assertThat(page.locator("#entity-visit").first()).isVisible()
+        assertThat(undo).isEnabled()
+
+        // Reject the first real delete request; a failed Undo must keep the saved visit and controls.
+        var rejectFirstDelete = true
+        page.route("**/api/v1/visits/*") { route ->
+            if (route.request().method() == "DELETE" && rejectFirstDelete) {
+                rejectFirstDelete = false
+                route.fulfill(Route.FulfillOptions().setStatus(409).setContentType("application/json").setBody("{}"))
+            } else {
+                route.resume()
+            }
+        }
+        val denied = page.waitForResponse(
+            { it.request().method() == "DELETE" && it.url().contains("/api/v1/visits/") && it.status() == 409 },
+        ) { undo.clickCompose() }
+        assertEquals(409, denied.status())
+        assertThat(moment.locator("#ink-in-undo-error")).isVisible()
+        assertThat(page.locator("#entity-visit").first()).isVisible()
+        assertThat(undo).isEnabled()
+        consoleErrors.remove("Failed to load resource: the server responded with a status of 409 (Conflict)")
+
+        // Hold one real state refresh after the retry. The overlay's coroutine
+        // must stay mounted until the refresh reaches the browser.
+        val stateRoute = "**/api/v1/explore/state"
+        var holdNextRefresh = true
+        var heldRefresh: Route? = null
+        page.route(stateRoute) { route ->
+            if (holdNextRefresh && route.request().method() == "GET") {
+                holdNextRefresh = false
+                heldRefresh = route
+            } else {
+                route.resume()
+            }
+        }
+        try {
+            undo.clickCompose()
+            page.waitForCondition { heldRefresh != null }
+            assertThat(moment).isVisible()
+            assertThat(undo).isDisabled()
+            val refresh = checkNotNull(heldRefresh)
+            heldRefresh = null
+            page.waitForResponse(
+                { it.url() == refresh.request().url() && it.request().method() == "GET" },
+            ) { refresh.resume() }
+        } finally {
+            heldRefresh?.resume()
+            page.unroute(stateRoute)
+        }
+
+        // Prove the real delete remains reflected both now and after reload.
+        assertThat(moment).hasCount(0)
+        assertThat(page.locator("#entity-no-visits")).isVisible()
+        assertThat(page.locator("#entity-visit")).hasCount(0)
+
+        page.reload()
+        assertThat(page.locator("#entity-no-visits")).isVisible()
+    }
+
+    private fun continueInkInMoment() {
+        val moment = page.locator("#ink-in-moment")
+        val button = moment.locator("#ink-in-continue")
+        assertThat(button).isEnabled()
+        button.clickCompose()
+        assertThat(moment).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `memory hunt on a collected country skips for now and saves one place without resetting the list`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         openCollectedCountryFixtureSight()
@@ -792,6 +983,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-mark-visited").clickCompose()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
+        continueInkInMoment()
 
         // The sight's country is now collected (read-time, nothing written for it): open its card from the parents.
         page.locator("#entity-parents").getByText("Italy", Locator.GetByTextOptions().setExact(true)).first().clickCompose()
@@ -807,25 +999,53 @@ class OverviewWebE2ETest : WebE2ESupport() {
         captureEvidence("memory-hunt-wide-dark")
 
         // Skip is only a hide: one row fewer, nothing saved.
-        page.locator("[id^='memory-hunt-skip-']").first().clickCompose()
-        page.waitForCondition { rows.count() == before - 1 }
+        val skip = page.locator("[id^='memory-hunt-skip-']").first()
+        val skippedId = checkNotNull(skip.getAttribute("id")).removePrefix("memory-hunt-skip-")
+        val skippedRow = page.locator("#memory-hunt-mark-$skippedId")
+        skip.clickCompose()
+        assertThat(skippedRow).hasCount(0)
+        assertThat(rows).hasCount(before - 1)
 
-        // Saving one place opens the normal check-in inline, removes only that row and keeps the rest of the list.
-        val savedName = page.locator("#memory-hunt-name").first().innerText()
-        rows.first().clickCompose()
-        page.locator("#checkin-sheet").waitFor()
-        val sides = page.locator("[id^='checkin-side-']")
-        if (sides.count() > 0) sides.first().clickCompose()
-        page.locator("#checkin-confirm").clickCompose()
-        page.locator("#memory-hunt-notice").waitFor()
-        page.waitForCondition { rows.count() == before - 2 }
+        val savedId = checkNotNull(rows.first().getAttribute("id"))
+        val savedRow = page.locator("[id='$savedId']")
+        fun saveSelectedPlace() {
+            savedRow.clickCompose()
+            page.locator("#checkin-sheet").waitFor()
+            val sides = page.locator("[id^='checkin-side-']")
+            if (sides.count() > 0) sides.first().clickCompose()
+            val created = page.waitForResponse(
+                { it.request().method() == "POST" && it.url().endsWith("/api/v1/visits") },
+            ) { page.locator("#checkin-confirm").clickCompose() }
+            assertTrue(created.ok(), "Memory Hunt save returned ${created.status()}")
+            assertThat(page.locator("#memory-hunt-notice")).isVisible()
+            assertThat(page.locator("#ink-in-moment")).isVisible()
+            assertThat(savedRow).hasCount(0)
+            assertThat(rows).hasCount(before - 2)
+        }
 
-        // Closing and reopening fetches again (skips are forgotten); the saved place stays gone.
+        // Real Undo must restore only this place, keep the skip and clear the save notice.
+        saveSelectedPlace()
+        val moment = page.locator("#ink-in-moment")
+        val undo = moment.locator("#ink-in-undo")
+        assertThat(undo).isEnabled()
+        val deleted = page.waitForResponse(
+            { it.request().method() == "DELETE" && it.url().contains("/api/v1/visits/") && it.ok() },
+        ) { undo.clickCompose() }
+        assertTrue(deleted.ok())
+        assertThat(moment).hasCount(0)
+        assertThat(savedRow).hasCount(1)
+        assertThat(skippedRow).hasCount(0)
+        assertThat(rows).hasCount(before - 1)
+        assertThat(page.locator("#memory-hunt-notice")).hasCount(0)
+
+        // The same first-visit-only save can succeed after Undo, and stays saved when reopened.
+        saveSelectedPlace()
+        continueInkInMoment()
         page.locator("#memory-hunt-close").clickCompose()
         page.locator("#memory-hunt-start").clickCompose()
-        page.locator("#memory-hunt-list").waitFor()
-        rows.first().waitFor()
-        assertEquals(0, page.locator("#memory-hunt-name").filter(Locator.FilterOptions().setHasText(savedName)).count())
+        assertThat(page.locator("#memory-hunt-list")).isVisible()
+        assertThat(skippedRow).hasCount(1)
+        assertThat(savedRow).hasCount(0)
 
         // Evidence for the phone layout in the dark theme, taken last so the flow above is unaffected.
         page.setViewportSize(390, 844)
@@ -888,10 +1108,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // Explore intentionally keeps its filters across navigation and viewport changes.
         // Leave the desktop UNESCO-only scope before searching for the Matterhorn on phone.
         // Clicking an already selected kind simply sets that same kind again.
+        // Dismiss the serial preview first, then let the main-list controls settle.
+        // On this path the Clear node can briefly disappear without clearing the facet.
+        wideSerialPreview.locator("[id^='explore-preview-close-']").clickComposeInMainList()
+        wideSerialPreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val clearUnesco = page.locator("#unesco-kind-clear")
         clearUnesco.clickComposeInMainList()
+        val basilica = page.locator("[id='explore-result-sight:sagrada-familia'], " +
+            "[id^='explore-result-sight:sagrada-familia-art-ready-']")
+        assertThat(basilica).containsText("Sagrada Família Basilica")
         assertThat(clearUnesco).hasCount(0)
-        assertThat(page.locator("[id='explore-result-sight:sagrada-familia']")).containsText("Sagrada Família Basilica")
         // The desktop-only facet controls are not part of this phone viewport fixture.
         page.locator("#explore-unesco-filter-toggle").clickComposeInMainList()
         assertThat(page.locator("#unesco-kind-cultural")).hasCount(0)
@@ -1051,7 +1277,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The curated Sagrada Família row owns UNESCO property 320 and its component points.
         // Search the published catalogue label, not a secondary UNESCO source title.
         page.fillCompose("Search countries, cities, sights or airports", "Sagrada")
-        val exactBasilica = page.locator("[id='explore-result-sight:sagrada-familia']")
+        val exactBasilica = page.locator("[id^='explore-result-sight:sagrada-familia']")
         assertThat(exactBasilica).containsText("Sagrada Família Basilica")
         // The scored basilica and the seven-part World Heritage property can share a cluster.
         // Narrow by UNESCO before clicking the original serial-property marker on the map.
@@ -1396,9 +1622,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         // Frame Rome first, expand phone sheet to FULL, then switch to Full list and search Machu Picchu (Peru).
         page.fillCompose("Search sights and UNESCO places", "Colosseum")
-        val colosseumPoint = page.locator("[id='explore-result-sight:colosseum']")
+        val colosseumPoint = page.locator("$CURATED_COLOSSEUM_RESULT")
         assertThat(colosseumPoint).containsText("Colosseum Amphitheatre")
-        val colosseumCatalogue = page.locator("[id^='explore-result-']:not([id='explore-result-sight:colosseum'])")
+        val colosseumCatalogue = page.locator("[id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(colosseumCatalogue).containsText("UNESCO")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
@@ -1530,6 +1756,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
         page.locator("#entity-place-art-ready-inked").waitFor()
+        continueInkInMoment()
         captureEvidence("signature-matterhorn-inked-detail-dark")
         prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
         captureEvidence("signature-matterhorn-map-dark")
@@ -1595,10 +1822,41 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-mark-visited").clickCompose()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
+        assertThat(page.locator("#ink-in-moment")).isVisible()
 
+        // A same-document route change must discard the previous attraction's popup.
         page.navigate("$webBaseUrl/#/overview")
         page.getByText("Your travel in numbers").waitFor()
-        page.locator("#overview-flag-IT").clickCompose()
+        assertThat(page.locator("#ink-in-moment")).hasCount(0)
+        val flag = page.locator("#overview-flag-IT")
+        val evidence = listOf("overview-flag-shelf-filter-wide" to (1440 to 1000), "overview-flag-shelf-filter-phone" to (390 to 844))
+        for ((view, viewport) in evidence) {
+            if (!evidenceRequested(view)) continue
+            val original = checkNotNull(page.viewportSize())
+            val phone = viewport.first < 520
+            val safeInset = if (phone) 104.0 else 10.0
+            page.setViewportSize(viewport.first, viewport.second)
+            val shelf = page.locator("#overview-flag-collection")
+            val tier = shelf.locator("#overview-flag-tier-common")
+            // This is a multi-viewport capture in the same desktop context.
+            // Keep real pointer input; changing its size does not enable touchscreen.
+            fun selectTier() = tier.clickComposeInMainList()
+            fun selected() = tier.getAttribute("aria-selected") == "true" || tier.getAttribute("aria-checked") == "true"
+            shelf.scrollComposeIntoView(safeInset)
+            selectTier()
+            page.waitForCondition { selected() && flag.count() == 1 }
+            flag.scrollComposeIntoView(safeInset)
+            page.waitForCondition {
+                val shelfBox = shelf.boundingBox() ?: return@waitForCondition false
+                val flagBox = flag.boundingBox() ?: return@waitForCondition false
+                shelfBox.y >= 0.0 && flagBox.y + flagBox.height <= viewport.second - safeInset
+            }
+            if (phone) captureEvidence("overview-flag-shelf-filter-phone") else captureEvidence("overview-flag-shelf-filter-wide")
+            selectTier()
+            page.waitForCondition { !selected() && flag.count() == 1 }
+            page.setViewportSize(original.width, original.height)
+        }
+        flag.clickCompose()
         page.locator("#overview-country-definition").waitFor()
         val savedBefore = page.locator("#overview-country-counted").innerText()
         val factsToggle = page.locator("#overview-country-facts-toggle")

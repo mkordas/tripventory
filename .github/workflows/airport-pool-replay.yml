@@ -1,0 +1,79 @@
+name: Reproduce airport rating pool
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/airport-pool-replay.yml'
+      - 'docs/research/top-1000/export_airport_pool.py'
+      - 'docs/research/top-1000/ratings/airport-pool.tsv'
+concurrency:
+  group: airport-pool-replay-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_DB: tripventory
+          POSTGRES_PASSWORD: local
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_URL: jdbc:postgresql://127.0.0.1:5432/tripventory
+      DB_USERNAME: postgres
+      DB_PASSWORD: local
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Import pinned airport catalogue and reproduce snapshot
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          source scripts/lib/ourairports-offline.sh
+          ourairports_fetch "$RUNNER_TEMP/oa"
+          bash gradlew -Ptripventory.backendOnly=true :backend:writeLocalDemoClasspath
+          app=(java -XX:TieredStopAtLevel=1 @backend/build/local-demo/classpath.argfile io.tripventory.backend.TripventoryApplicationKt)
+          "${app[@]}" --spring.profiles.active=geonames-import --spring.main.web-application-type=none \
+            --tripventory.ourairports.import.enabled=true \
+            --tripventory.ourairports.import.airports-path="$RUNNER_TEMP/oa/airports.csv" \
+            --tripventory.ourairports.import.runways-path="$RUNNER_TEMP/oa/runways.csv"
+          SERVER_PORT=8081 "${app[@]}" --spring.profiles.active=local --tripventory.local.demo-data.enabled=false > "$RUNNER_TEMP/backend.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in {1..120}; do
+            if curl -fs http://127.0.0.1:8081/actuator/health/readiness | grep -q '"UP"'; then
+              curl -fsS http://127.0.0.1:8081/api/v1/airports/snapshot -o "$RUNNER_TEMP/snapshot.json"
+              break
+            fi
+            kill -0 "$pid" || break
+            sleep 2
+          done
+          test -s "$RUNNER_TEMP/snapshot.json" || { tail -60 "$RUNNER_TEMP/backend.log"; exit 1; }
+          demo_rows="$(docker exec "$POSTGRES_CONTAINER" psql -U postgres -d tripventory -v ON_ERROR_STOP=1 -Atc \
+            "SELECT count(*) FROM airport_detail WHERE passengers_source = 'LOCAL_DEMO'")"
+          test "$demo_rows" = 0 || { echo "::error::Reference snapshot database contains demo passenger totals."; exit 1; }
+          cd docs/research/top-1000
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["airports"], "Empty airport snapshot"; print(d["version"],len(d["airports"]))' "$RUNNER_TEMP/snapshot.json"
+          sha256sum "$RUNNER_TEMP/snapshot.json"
+          python3 export_airport_pool.py --snapshot "$RUNNER_TEMP/snapshot.json" -o "$RUNNER_TEMP/replay.tsv"
+          # Fresh imports may generate different entity IDs. Compare all exported fields.
+          diff -u <(grep -v '^#' ratings/airport-pool.tsv) <(grep -v '^#' "$RUNNER_TEMP/replay.tsv")
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: airport-pool-replay
+          path: |
+            ${{ runner.temp }}/snapshot.json
+            ${{ runner.temp }}/replay.tsv
+          retention-days: 7

@@ -446,7 +446,12 @@ if $PREVIEW; then
     "--spring.web.resources.static-locations=file:$WEB_DIST_DIR/"
     --spring.web.resources.cache.cachecontrol.no-store=true)
 fi
-if $PREVIEW_LITE; then PREVIEW_ARGS+=(--tripventory.local.demo-data.preview=true); fi
+if $PREVIEW_LITE; then
+  # The private Codespaces preview serves large static Wasm files from Spring.
+  # Restrict compression to Wasm; keep API responses and the existing no-store policy unchanged.
+  PREVIEW_ARGS+=(--tripventory.local.demo-data.preview=true
+    --server.compression.enabled=true --server.compression.mime-types=application/wasm)
+fi
 
 start_backend() { # build_id
   local build_id="$1" branch revision dirty

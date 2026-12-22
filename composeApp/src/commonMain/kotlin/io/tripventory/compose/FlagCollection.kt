@@ -103,8 +103,12 @@ internal fun FlagCollection(
     var expanded by remember { mutableStateOf(false) }
     var hoveredId by remember(countries) { mutableStateOf<String?>(null) }
     // Tiers switched on in the legend (owned by the Overview, which also narrows the map); none switched on shows every flag.
-    val filtered = if (activeTiers.isEmpty()) sorted else sorted.filter { CountryRarity.of(it.first.annualVisitors) in activeTiers }
-    val shown = if (expanded) filtered else filtered.take(COLLAPSED_FLAG_COUNT)
+    val filtered = remember(sorted, activeTiers) {
+        if (activeTiers.isEmpty()) sorted else sorted.filter { CountryRarity.of(it.first.annualVisitors) in activeTiers }
+    }
+    val shown = remember(filtered, expanded) {
+        if (expanded) filtered else filtered.take(COLLAPSED_FLAG_COUNT)
+    }
     val tierCounts = remember(sorted) { sorted.groupingBy { CountryRarity.of(it.first.annualVisitors) }.eachCount() }
 
     Column(modifier.fillMaxWidth().testTag("overview-flag-collection"), verticalArrangement = Arrangement.spacedBy(10.dp)) {

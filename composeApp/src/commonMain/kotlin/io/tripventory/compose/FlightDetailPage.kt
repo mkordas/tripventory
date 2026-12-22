@@ -601,7 +601,7 @@ private fun BookingCodeRow(
 
 /** One visible value, with confirmation as text rather than a second copy control. */
 @Composable
-private fun HoldFlightCode(
+internal fun HoldFlightCode(
     value: String, strings: UiStrings, actionKey: String, tag: String, sensitive: Boolean = false,
     content: @Composable (Modifier) -> Unit,
 ) {

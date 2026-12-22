@@ -583,5 +583,26 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertFalse(self.outputs.exists())
 
 
+def load_tests(_loader, suite, _pattern):
+    """Shard only explicit CI invocations; normal discovery runs every case."""
+    shard = os.environ.get("TRIPVENTORY_SCREENSHOT_FIXTURE_SHARD")
+    if shard is None:
+        return suite
+    if shard not in {"0", "1"}:
+        raise ValueError("TRIPVENTORY_SCREENSHOT_FIXTURE_SHARD must be 0 or 1")
+
+    def cases(tests):
+        for test in tests:
+            if isinstance(test, unittest.TestSuite):
+                yield from cases(test)
+            else:
+                yield test
+
+    selected = list(cases(suite))[int(shard)::2]
+    if not selected:
+        raise ValueError("a screenshot workflow fixture shard is empty")
+    return unittest.TestSuite(selected)
+
+
 if __name__ == "__main__":
     unittest.main()

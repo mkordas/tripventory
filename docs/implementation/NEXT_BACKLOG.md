@@ -24,6 +24,8 @@ Next unblocked work: positive CARTO evidence → map layer and style → protect
 
 ## Parallel execution contract
 
+When adding an authorized ticket, insert its block into the owning product or maintenance section rather than appending to the end of the file. If parallel tickets nevertheless conflict, preserve both complete blocks and distinct IDs, keep each context-index reference correct, and rerun Backlog Doctor. Never resolve an additive conflict by choosing one branch's whole backlog.
+
 `Depends:` is a hard implementation prerequisite. `IntegratesWith:` is informational; `ReleaseRequires:` is a mandatory publication/release gate, not permission to ship unfinished functionality. Use `--release-ready TV-xxx` before publication; staged-only tickets must have a separate hard-dependent publication ticket. A consumer may use fixtures only where its spec explicitly permits this. Keep integration tickets and their verification intact. Use explicit narrow `Lanes:` for every new ticket, including cross-cutting hot-file reservations (`file/<name>`); parent lanes reserve all children. Read-only use of a module does not reserve it. Run `scripts/backlog-item.sh --doctor` for graph integrity, readiness, lane pressure, stale branch reservations and critical paths; `--wave [low|med|high]` selects a deterministic high-cardinality batch, not a proof of maximum concurrency. Do not delete external approval gates to increase counts.
 
 ## Consolidated ticket IDs
@@ -620,7 +622,9 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 - **Source:** NH-02/03/04, FS-09, LW-29 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
 - **Touch:** `imports/WorldRevealModal` (both hosts: `CsvFlightImportCard`, `FlightImportHubScreen`), `achievements/AchievementsScreen`, App navigation (extract before editing `App.kt`).
 - **Spec:** Render the commit's `ConfirmedChangeDto` in `WorldRevealModal` so both hosts share one branch; final counts and close on frame one. FIRST_ITEM shows First Stamp; attribution UNAVAILABLE or zero discoveries shows a factual summary. One next action: pending confirmations if any, else discoveries or atlas. Pass the discovery keys as an optional highlight parameter to the existing Achievements screen, held in app memory for the session only; revalidate against the current cabinet, show each key once, preserve back scroll. More than 100 keys or after session loss opens the ordinary cabinet labelled as current. Each discovery's 'Why' opens the existing trophy evidence or set detail. No unread counter or forced tour.
+- **TP experience:** Use one immediately dismissible result per committed batch. Lead with confirmed counts and at most one final rank when approved and available. Collapse the TP breakdown by default. Show one net TP change only from an authoritative delta for that operation. `ConfirmedChangeDto` counts and keys do not supply amounts. Never subtract cached totals or infer gains from the current batch GET. Expand in place to explain verified sources, amounts where attributable, and known travel dates separately from import time. Without attribution, retain counts and access to current totals. Coordinate the account-scoped seen baseline with `AchievementsLogic.newHighUnlocks` so the cabinet never queues the same batch again. Keep unrelated unlocks eligible, including when highlights overflow.
 - **Accept:** 100 accepted yielding 12 trophy tiers + 8 completed sets → 20 discoveries. Zero/retry/resume/restore never replay; no fabricated completion date. Account switch clears keys; withdrawn award, stale detail, error/back, keyboard, reduced motion, wrapped text, all locales incl. plurals and the unavailable state.
+- **TP regression:** Both hosts: commit 5,000 rows with >100 discoveries and several promotions. Assert one summary, one accessible announcement, no per-row dialogs, no intermediate titles, no second toast queue after close → cabinet → rotate → retry → restore. Verify overflow, partial confirmation, unavailable TP, unrelated concurrent unlocks, account isolation and 200% text.
 - **Verify:** `scripts/check.sh composeApp '*Reveal*'`, `scripts/check.sh composeApp '*Achievement*'`, import→cabinet smoke
 
 ### TV-356 - Confirm imported flights as actually flown, one by one or all past at once
@@ -1020,7 +1024,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Source:** NH-04, CS-D · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** `imports/WorldRevealModal`, `CollectibleEmblems`, new expect/actual `ReducedMotion.kt`, `NEXT_HORIZON_COLLECTORS_MOMENT.md` timing table.
 - **Spec:** Add the pinned reduced-motion reader. Decorate the already-visible TV-332 result with Compose transforms, up to five emblems and six stars, only for a fresh foreground result with discoveries. Static when reduced motion is on or unknown, stale, backgrounded or empty. Cancel on exit. No sound, loops, renderer dependency or award logic.
+- **TP experience:** Use the existing result as the only animation surface. First Steps is a quiet introduction. Emphasize one verified discovery or the final approved promotion, never both in sequence. Never animate through skipped ranks, count up per row or stack a second toast. Render final TP, title and close immediately even during decoration. No automatic navigation or countdown.
 - **Accept:** Close and screen-reader summary available on frame one; ≤700 ms at any batch size; 1, 5, 100+ discoveries, rapid back/rotation/recomposition, reduced motion on each platform reader. Note Wasm frame observations in the status file; drop decoration if the budget is missed.
+- **TP regression:** Test 5,000 rows crossing multiple bands, rapid dismissal, reopening the cabinet and retry. Assert at most one bounded animation and one announcement from TV-332, no replay and no layout shift. A repeated route, correction, missing attribution or no discoveries stays static. Verify 200% text and keyboard dismissal.
 - **Verify:** `scripts/check.sh composeApp '*Reveal*'`, import smoke
 
 ### TV-334 - Explain a collected member from its source in Explore
@@ -1083,7 +1089,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Source:** NH-03/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** `FlightCorrectionService.correct`, `FlightCorrectionController` PATCH, `FlightDetailPage`, `WorldRevealModal`.
 - **Spec:** With `?view=result`, the PATCH returns its current body plus the TV-331 result when it moves a PLANNED/UNCONFIRMED flight to COMPLETED, or to DIVERTED with an actual destination; expectedVersion and timeline validation unchanged. Corrections of already completed flights return attribution with zero discoveries. Detail shows TV-332's reveal and drops any preview. TV-397 adds the optional journey Wrapped action independently.
+- **TP experience:** Lead with the actual route and the most meaningful verified discovery. Show one signed net TP change only if supplied for this confirmed operation. Expand Why in place for unique sources (airport, aircraft type, confirmed visit or trophy), attributable amounts and known travel dates separately from confirmation time. Keep unknown dates and aircraft unknown. TV-331 keys alone cannot prove points. With no trustworthy delta, show the saved route and facts only. A return with no new credit still confirms the journey, without a +0 TP alert, duplicate trophy or promotion. Do not equate landing with a visit.
 - **Accept:** Real ROR transit shows the airport only; different actual landing, intervening visit, stale version/retry, cancellation and remove/restore reconcile. Departure alone never adds a country. One announcement per transition.
+- **TP regression:** Cover first KRK → FCO with unknown aircraft, FCO → KRK with both airports already collected, a newly confirmed type, overlapping evidence, missing TP, rollback and replay. Verify one result, no preview values or repeated credit, accessible details, localized plurals and 200% text.
 - **Verify:** `scripts/check.sh backend '*Correction*'`, `scripts/check.sh composeApp '*Reveal*'`, Flights smoke
 
 ### TV-340 - Group airport contacts outside the personal country collection
@@ -1769,7 +1777,9 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** existing rank policy, configuration, approved emblem resources, Achievements rank presentation and seven locales.
 - **Spec:** Implement only approved bands, read-time TP, zero unranked, no leaderboard; enable after regression and seven-locale checks.
+- **TP experience:** Carry the requested compact TP progress design through TV-408 scope approval. Reuse `TpBanner` with total, approved title, current-band meter and exact TP to the named next rank. Use (total − current minimum) / (next minimum − current minimum), clamp and never round an unfinished band to 100%. Introduce ordinary First Steps quietly. An exceptional first save may earn a higher title: show only the actual final title once, with no intermediate reveal or TP cap (see the ATH → JNX calibration fixture). Lead with the new title at promotion even at 0%. Show no next goal at the top. Keep TP visible without inventing a rank when disabled or unknown. Inline details explain entity/trophy totals and the latest verified change when available, with sources and known event dates distinct from entry time. For a distant rank, prefer a closer verified collection milestone alongside the gap. No new history store, score, screen or streak.
 - **Accept:** Boundaries, dynamic revocation, no scoring change, privacy and flag rollback.
+- **TP regression:** Use [first sessions](../product/EXPLORER_RANK_PROPOSAL.md#first-sessions-and-returning-travellers-tv-409-acceptance) with approved thresholds. Check first flight, return, within-band gain, exact promotion, next minimum minus one, top, correction and unavailable evidence. After a multi-rank import, show only the final state with no replay of TV-332 highlights or `newHighUnlocks` queue for that batch. Confirm unrelated unlocks survive. Verify screen-reader text includes title and remaining TP, reduced motion and 200% wrapping.
 - **Execution:** Reuse `ExplorerRank.of`, `AchievementService`'s nullable code/flag and `UiTextAchievements.rankName`; exact TV-408-approved codes/names/minima only. Generate tests from the approved table: ascending unique minima/codes, m−1/m/m+1, negative/zero/max Int, unknown server code, flag off/on, undo and unchanged TP. Keep rank read-time, no new score or persistence. Implement only owner-approved core presentation scope; if broader Rank Atlas/progress/emblem scope has not been approved, record decision with TV-408 before expanding; no implicit approval. HIGH independent correctness/visual review before enablement.
 - **UI reference:** Follow [Celestial Cartography and core acceptance](../product/EXPLORER_RANK_PROPOSAL.md): distinct silhouette family, consistent 96×96 geometry, simplified 24dp/48dp/ceremonial art, chapter accents independent of rarity; current/earned/future distinguishable without colour. Existing Achievements header; if approved, exact band progress/next gap and inline Rank Atlas, top/zero/unknown/flag-off deliberate. No fake rank, raw localization key, badge wall or new navigation. Review actual 20-emblem contact sheet and representative header/Atlas screenshots (where in approved scope), dark UI and 200% text.
 - **Verify:** scripts/check.sh shared '*ExplorerRank*' && scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp '*Achievement*'; Achievements smoke and required visual evidence.
@@ -2251,6 +2261,14 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 **Reuse, do not rebuild:** catalogue and UNESCO import (TV-230–233/293/294), place snapshot and offline store (TV-260–262), check-in and entity page (TV-235/284), Discovery Inbox (TV-256), GPX review (TV-254/279), set reads and hunts (TV-327/335/336/353), evaluator (TV-330), archive and privacy (TV-271/272), screen states (TV-391), Studio and Motion (TV-270/503/535).
 
+### TV-1144 - Copy public attraction pin coordinates
+**IMPLEMENTED** · Med · XS · P2 · Depends: none · Lanes: explore/place-coordinate-copy
+- **Run:** code · Why: existing place card and clipboard pattern; phone and desktop evidence independently reviewed.
+- **Vision:** [Map-first Explore](../product/PRODUCT_VISION.md) and [OD-37/OD-58](../architecture/OWNER_DECISIONS.md). A traveller can paste the same public catalogue pin into another map or a message without retyping the displayed coordinates.
+- **Scope:** Only active attraction cards with valid coordinates. A separately labelled copy action writes locale-independent decimal degrees to the local clipboard; success appears only after confirmed write. Retain the map link.
+- **Non-goals:** No private/GPS positions, visit or score changes, public share links, new requests, routing, or changes to coordinates.
+- **Accept:** From Explore → attraction card, verify the existing map action and copy action coexist, clipboard contains only the pin, and missing/invalid coordinates are not copied. Use both phone and desktop Chromium plus applicable registered evidence.
+
 ### TV-800 - Qualify the OSM basemap stack and tile source
 **PLANNED** · High · S · P0 · Depends: none · Lanes: docs/explore-map-stack
 - **Contract:** [Map surface, TV-800 decision rule](../architecture/EXPLORE_ARCHITECTURE.md#map-surface)
@@ -2421,10 +2439,10 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · Med · S · P0 · Depends: TV-818 · IntegratesWith: TV-333 · Lanes: compose-ui/place-art/moment
 - **Run:** ui · Needs: vision, render · Why: collection moment judged on captures.
 - **Contract:** [After the trip, The moment](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip)
-- **Touch:** New `composeApp/.../explore/InkInMoment.kt`; hook after `HumanCheckInSheet` success and after an automatic-visit receipt.
-- **Spec:** On a new first Been, animate `PlaceArt(progress)` from ghost to inked (≈ 1.2 s), stamp the postmark (date, or "some time" when undated) and offer "Postcard" (TV-835) and "Undo". One moment at a time; several new places queue into a single summary. Reduced motion: static inked art with postmark. For a non-featured place without reviewed art, use its labelled category emblem and the same dated state; do not invent artwork, evidence or dates.
-- **Accept:** Fires once per newly inked place, never for repeat visits or on reload; undated visit shows no invented date; undo reverts state and art; accessible announcement; does not block navigation.
-- **Verify:** `scripts/check.sh composeApp '*InkIn*'`
+- **Touch:** New `composeApp/.../explore/InkInMoment.kt`; hook after successful manual `HumanCheckInSheet` on detail and Memory Hunt. Automatic receipt trigger is owned by TV-822/824 and the postcard action by TV-835.
+- **Spec:** On the first confirmed manual Been, animate `PlaceArt(progress)` from ghost to inked (≈ 1.2 s), stamp the postmark (date, or "some time" when undated) and offer "Continue" and "Undo" for a single manual visit. Do not display a postcard placeholder. One moment at a time; several new places queue into a single summary. Reduced motion: static inked art with postmark. For a non-featured place without reviewed art, use its labelled category emblem and the same dated state; do not invent artwork, evidence or dates.
+- **Accept:** Fires once when a manual visit inks a previously unvisited place; a rejected duplicate leaves the original visit intact without replaying the animation, including after reload; undated visit shows no invented date; undo reverts state and art; accessible announcement; does not block navigation.
+- **Verify:** `scripts/check.sh composeApp '*InkIn*'`; Chromium must confirm the real duplicate submission returns 409, retains one visit with no second animation, and supports failed/retried Undo, with exact phone and desktop captures without the postcard control.
 
 ### TV-817 - Gate the featured art edition for the first Explore release
 **PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/coverage
@@ -2479,6 +2497,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Contract:** [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
 - **Touch:** New `composeApp/.../autovisit/{AutoVisitEngine,LocationSource}.kt` (common), `androidApp/.../{TravelModeGeofenceService,TravelModeBootReceiver}.kt`, `AndroidManifest.xml`; reuse `AndroidGpsLocationRecorder`.
 - **Spec:** Wire shared engine and Android foreground/Travel Mode location via reviewed profile bundle and existing outbox; region hints wake bounded verification bursts, expiry/stop/revoke distinct, account partitioned queued coordinate-free receipts, no raw disk samples. Verify actual OS APIs/dependency approval; foreground fallback on restrictions.
+- **Ink-in handoff:** Connect the first accepted automatic receipt to the existing TV-881 hook after sync; suppress replay and duplicate events. Keep automatic Undo/suppression in TV-824.
 - **Accept:** Offline qualified receipt sync after expiry, revoke cancels, foreground and background consent distinct, sparse movement rearm, reboot/force-stop/denied/approximate permissions, account switch, no silent always-on tracking.
 - **Verify:** `scripts/check.sh composeApp '*AutoVisit*'`; Android device run recorded in the status file
 
@@ -4033,13 +4052,13 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · S · P2 · Depends: TV-1040, TV-1043 · Lanes: compose-ui/airport-passport/knowledge, file/travel-data-api
 - **Run:** code · Why: fill an existing Passport slot from a pinned DTO with ordered groups and hidden states.
 - **Contract:** [Airport Passport](../product/TRAVEL_INTELLIGENCE.md#airport-passport) slot 5; [TV-1040 API](../product/TRAVEL_INTELLIGENCE.md#storage-and-api-contract-tv-1040).
-- **Spec:** Add `suspend fun airportKnowledge(iata: String): AirportKnowledgeDto?` to `TravelDataApi` beside `entityDetail` (interface default `null`, `204` → `null`). The Airport Passport (TV-1043) calls it after its entity detail load. A failed call hides slot 5, like the rest of the online-only detail; there is no new cache. Render slot 5 as the six groups of the knowledge table, in that order, skipping empty groups. `YES` and `NO` show as "Yes" and "No", and numbers carry their unit. A `stale = true` fact is not shown. "Checked <month year>" and the source links sit in one collapsed disclosure per group.
-- **Accept:** A fixture with Changi facts renders every group; an airport with no fact hides the slot; a stale fact is absent; there is no "0" for a missing number; seven locales.
+- **Spec:** Add `suspend fun airportKnowledge(iata: String): AirportKnowledgeDto?` to `TravelDataApi` beside `entityDetail` (interface default `null`, `204` → `null` defensively). TV-1040 returns `200 {"facts":[]}` when an airport has no published facts; an empty payload or failed call hides slot 5. The Airport Passport (TV-1043) calls the endpoint after its entity detail load; there is no new cache. Render slot 5 as the six groups of the knowledge table, in that order, skipping empty groups. `YES` and `NO` show as "Yes" and "No", and numbers carry their unit. A `stale = true` fact is not shown. "Checked <month year>" and the source links sit in one collapsed disclosure per group.
+- **Accept:** A synthetic DTO fixture with one supported fact in each group verifies all six groups and their order. The real Changi seed shows only its published facts, with no empty headings. Empty facts, compatibility `204`, or a failed fetch hide the slot; stale/null facts are absent, while a genuine numeric zero is shown with its unit. Preserve seven locales. Do not source, synthesize or backfill facts as part of this UI task.
 - **Verify:** `scripts/check.sh composeApp '*Airport*'`; `Screenshots: airport-card-phone`.
 
 ### TV-1044 - Curate the Crown Jewels airport edition
 **PLANNED** · Med · M · P2 · Depends: TV-1047 · Lanes: data/crown-jewels
-- **Run:** research · Needs: web · Why: an editorial list under fixed gates; merging the PR is the owner's approval.
+- **Run:** research · Needs: web-research · Why: verify the source for each published editorial reason under fixed gates; merging the PR is the owner's approval.
 - **Contract:** [Travel intelligence — Crown Jewels](../product/TRAVEL_INTELLIGENCE.md#crown-jewels). The working name is "Crown Jewels", never "Holy Grails"; the label names airports explicitly.
 - **Spec:** Write `ratings/crown-jewels-edition-1.tsv` with the columns `iata`, `rarity_tier`, `wow`, `total`, `reason_kind`, `reason`, `source`.
   - A member needs both gates:
@@ -4047,6 +4066,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
     2. a `RATED` row with `wow ≥ 800` and a total ≥ 8.00
   - At most 40 members. If fewer than 25 pass, ship fewer; never relax a gate.
   - Add `validate_ratings.py --crown-jewels`, which re-checks both gates against the pool and the rating rows.
+- **Evidence:** Pass the full web-research capability preflight before claiming. Reuse TV-1046/1047 evidence where it supports the exact airport, reason and ordinary access; open the cited page, not just its snippet. Research only gaps. If a candidate has no supported reason, omit it without changing its rating or relaxing either edition gate. Record unresolved evidence for review.
 - **Hand-off:** Reasons are written in English only; TV-1098 bundles the edition and localizes the reasons.
 - **Accept:** The gate check is green with tests for a rare-but-bland airport (excluded), a common-but-superb airport such as Changi (excluded) and Lukla (included); every member has a cited reason; the edition ID is immutable once merged; no rarity or TP change.
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`; owner merge.
@@ -4695,3 +4715,18 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:** TV-1101 rules for `attractions-34`.
 - **Accept:** As TV-1101.
 - **Verify:** As TV-1101.
+
+### TV-1155 - Copy only the dates of a saved trip
+**IMPLEMENTED** · Med · S · P2 · Lanes: compose-ui/trips/date-copy
+- **Run:** code · Why: pinned shared UI and platform clipboard; vision review of phone and desktop is a separate gate.
+- **Contract:** [Product Vision](../product/PRODUCT_VISION.md), History is the input and single-player privacy first. A traveller can reuse recorded dates in a message without disclosing the route or copying the whole trip summary.
+- **Scope:** One Copy trip dates action below the existing date in saved Trip detail. Reuse the shown localized date label and confirmed platform clipboard; no action for undated trips. The feature adds no endpoint, network write, share link, new date facts, or change to the full summary export. Depends only on the existing Trip detail and clipboard bridge.
+- **Accept:** Phone and desktop press the action to copy exactly the displayed date or range (no title, notes, identifiers, times, or stops). Failure is reported without a false success; no known date means no action. Seven existing locales maintain parity.
+- **Verify:** Real Chromium clipboard interaction and exact phone/wide captures from TripDateCopyWebE2ETest, then review the specific control and feedback on both widths.
+
+### TV-1162 - Copy scheduled arrival time from flight details
+**IMPLEMENTED** · Med · S · P2 · Depends: none · Lanes: compose-ui/flight-arrival-copy
+- **Contract:** [Product vision — logbook](../product/PRODUCT_VISION.md#3-five-reinforcing-product-systems). Share one useful flight detail without sharing the itinerary or booking.
+- **Scope:** Flight details comparison: hold the known scheduled arrival value to copy its destination-local full date and time with zone. Keep its scheduled label and keyboard/screen-reader Copy action.
+- **Accept:** Short tap does not copy; long press copies only the timestamp and zone, including the next-day date when relevant. Date-only or unavailable moments do not expose a copy action. No actual or booking data is copied.
+- **Verify:** Flight Chromium scheduled-arrival copy case and phone screenshot.

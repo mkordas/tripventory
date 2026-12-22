@@ -11,6 +11,21 @@ Each group owns a JSON manifest in `scripts/screenshot-views/<group>.json`. A PR
 
 Paths are case-insensitive repository-relative globs; only Compose and E2E paths are allowed. A changed manifest also selects its own checkpoints in auto mode. Existing screens keep ordered path rules in the manifest's optional `rules` array (priority, order, patterns); the smallest matching priority wins and ties select all groups in declared order. Explicit paths are additive. Old literal registries use the trusted local manifest rules as fallback. Declare globally unique checkpoint IDs in `captureEvidence` or `captureResponsiveEvidence` calls.
 
+The `mobile` checkpoint label specifies image dimensions, not input capability. Resizing an existing browser context does not turn on touchscreen support. For a responsive before/after capture in the same context, use its existing real pointer input and call the result viewport evidence. To verify a tap or long press, use a touch-enabled context (`@Tag("touch")` in the Web fixture; add `@Tag("mobile")` for the phone profile) and assert the resulting state separately. Do not retry a touch failure as a click and call it a touch pass.
+
+### Adding a view without breaking the image budget
+
+A request can select at most 12 images. Explicit selections over the limit fail; auto selection can return the first 12 with an incomplete-coverage warning. Before adding to an existing group, validate the complete explicit `Screenshots:` request (not just the new checkpoint) from the proposed checkout:
+
+```bash
+python3 scripts/pr-screenshots.py field --body /path/to/pr-body.md
+python3 -m unittest discover -s scripts/tests -p test_pr_screenshots.py
+```
+
+The local `field` command has no changed-path list, so it cannot validate an `auto` selection's count or coverage. For `auto`, check the PR's published view manifest and its coverage warning for the exact revision.
+
+If a standard combination already uses all 12 slots, keep its existing coverage and put the new state in a separate group without path rules. Request the exact checkpoint together with only the other views needed for that review. The new manifest still participates in auto selection while it is being introduced; use an explicit request if that combined automatic selection would exceed the budget.
+
 ## Hybrid evidence: merge-preferred, HEAD-guaranteed (protocol 3)
 
 Ordinary integration CI still tests GitHub's synthetic merge. It no longer selects, renders, or publishes PR screenshots. The separate default-branch workflow handles opened, reopened, synchronized PRs, selector edits, maintainer `/screenshots` commands and manual dispatch. Only same-repository PRs targeting the default branch are supported.
