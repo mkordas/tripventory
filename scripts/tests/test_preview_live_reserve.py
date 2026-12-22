@@ -15,7 +15,7 @@ SPEC.loader.exec_module(adapter)
 NOW = 1_800_000_000
 RUN = "12345"
 PARENT, TREE, CANDIDATE_TREE, CANDIDATE = [letter * 40 for letter in "abcd"]
-NEW = {"run_id": RUN, "reserved_at": NOW, "expires_at": NOW + 900, "calls": 2}
+NEW = {"run_id": RUN, "reserved_at": NOW, "expires_at": NOW + 900, "calls": 1}
 
 
 class FakeGitHub:
@@ -97,7 +97,7 @@ class PreviewLiveReserveTest(unittest.TestCase):
     def test_budget_denial_and_wrong_lifetime_have_no_writes(self):
         for expiry in (NOW, NOW + 901):
             repo = FakeGitHub()
-            bad = {"schema": 1, "reservations": [{"run_id": RUN, "reserved_at": NOW, "expires_at": expiry, "calls": 2}]}
+            bad = {"schema": 1, "reservations": [{"run_id": RUN, "reserved_at": NOW, "expires_at": expiry, "calls": 1}]}
             with self.assertRaises(adapter.Refused):
                 adapter.reserve(RUN, repo, lambda *_: json.dumps(bad), lambda: NOW)
             self.assertEqual(["GET"] * 4, [x[0] for x in repo.calls])
@@ -167,7 +167,7 @@ class PreviewLiveReserveTest(unittest.TestCase):
                               lambda _: json.dumps(event))
 
     def test_proposal_cannot_remove_reservation_history(self):
-        old = {"run_id": "67890", "reserved_at": NOW - 1000, "expires_at": NOW - 100, "calls": 2}
+        old = {"run_id": "67890", "reserved_at": NOW - 1000, "expires_at": NOW - 100, "calls": 1}
         repo = FakeGitHub(json.dumps({"schema": 1, "reservations": [old]}))
         with self.assertRaises(adapter.Refused):
             adapter.reserve(RUN, repo, lambda *_: json.dumps({"schema": 1, "reservations": [NEW]}), lambda: NOW)
@@ -185,6 +185,14 @@ class PreviewLiveReserveTest(unittest.TestCase):
             with self.assertRaises(adapter.Refused):
                 adapter.reserve(RUN, transport, self.calculate, lambda: next(checks))
             self.assertEqual(["GET"] * 4 + ["POST", "POST", "PATCH"], [x[0] for x in repo.calls])
+
+    def test_two_call_new_reservation_is_rejected(self):
+        repo = FakeGitHub()
+        record = {**NEW, "calls": 2}
+        proposed = {"schema": 1, "reservations": [record]}
+        with self.assertRaises(adapter.Refused):
+            adapter.reserve(RUN, repo, lambda *_: json.dumps(proposed), lambda: NOW)
+        self.assertEqual(["GET"] * 4, [x[0] for x in repo.calls])
 
     def test_duplicate_keys_in_proposal_never_write(self):
         repo = FakeGitHub()
