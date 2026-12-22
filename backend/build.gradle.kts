@@ -78,24 +78,29 @@ tasks.withType<Test>().configureEach {
     systemProperty("spring.test.context.cache.maxSize", "8")
 }
 
-// CI-only opt-in. Both workers keep JUnit execution sequential and each runner has
-// its own PostGIS container. The same package patterns define both complements.
+// CI-only opt-in. Every runner keeps JUnit sequential and uses its own PostGIS container.
+// The two remaining shards are complements; local unsharded runs are unchanged.
 val backendCiShard = providers.gradleProperty("tripventory.backendCiShard").orNull
 if (backendCiShard != null) {
-    require(backendCiShard == "profiled" || backendCiShard == "remaining") {
-        "tripventory.backendCiShard must be profiled or remaining"
+    require(backendCiShard in setOf("profiled", "remaining", "remaining-focus", "remaining-core")) {
+        "tripventory.backendCiShard must be profiled, remaining, remaining-focus, or remaining-core"
     }
     val profiledPackages = listOf("io.tripventory.performance.*", "io.tripventory.geography.*", "io.tripventory.aviation.*", "io.tripventory.timeline.*")
+    val remainingFocusPackages = listOf("io.tripventory.imports.*", "io.tripventory.achievements.*", "io.tripventory.explore.*")
+    require(profiledPackages.intersect(remainingFocusPackages.toSet()).isEmpty())
     tasks.named<Test>("test") {
         filter {
             isFailOnNoMatchingTests = true
-            for (pattern in profiledPackages) {
-                if (backendCiShard == "profiled") includeTestsMatching(pattern)
-                else excludeTestsMatching(pattern)
+            when (backendCiShard) {
+                "profiled" -> profiledPackages.forEach { includeTestsMatching(it) }
+                "remaining-focus" -> remainingFocusPackages.forEach { includeTestsMatching(it) }
+                "remaining-core" -> (profiledPackages + remainingFocusPackages).forEach { excludeTestsMatching(it) }
+                "remaining" -> profiledPackages.forEach { excludeTestsMatching(it) }
+                else -> error("Unknown backend CI shard: $backendCiShard")
             }
         }
     }
-    if (backendCiShard == "remaining") {
+    if (backendCiShard == "remaining" || backendCiShard == "remaining-core") {
         // Spring Boot's logging system is JVM-global. After other Spring contexts have
         // initialized text logging, the prod probe can observe the wrong formatter.
         // Run that class exactly once in a fresh test worker, still required by this lane.
