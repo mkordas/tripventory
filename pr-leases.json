@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:755": {
+      "owner": "dot:755-screens:20261222T2259Z",
+      "key": "pr:755",
+      "operation": "Direct owner visual fix: localized sort controls reflow in trips phone; exact E2E geometry",
+      "expectedHead": "0df679fee2edbe0d51cc78cb20f8f8b0ebc7c64c",
+      "baseHead": "1104222d0c32ebf35b8ccc5b790839e2c1566c60",
+      "acquiredAt": "2026-12-22T22:58:57.278Z",
+      "leaseUntil": "2026-12-22T23:18:57.278Z"
+    }
+  }
 }
