@@ -442,7 +442,16 @@ print('permissions.tripventory-local = {extends = ":workspace", filesystem = {' 
 PYTHON
 )"
 permission_args=(-c 'default_permissions="tripventory-local"' -c "$permission_config")
-args=(--no-alt-screen --ask-for-approval never "${permission_args[@]}" -c "model_reasoning_effort=\"$local_effort\"")
+args=(--ask-for-approval never "${permission_args[@]}" -c "model_reasoning_effort=\"$local_effort\"")
+# A dumb or missing TERM cannot host the interactive TUI; use the supported
+# non-interactive entry point instead of prompting after the ticket is claimed.
+native_headless=0
+if ! is_visual_model "$local_model" && [[ -z "${TERM-}" || "$TERM" == dumb ]]; then
+  native_headless=1
+  args+=(exec)
+else
+  args=(--no-alt-screen "${args[@]}")
+fi
 
 # Model-free probe of the *actual* Codex filesystem policy; never consume the
 # claim or start a model when the sandbox itself cannot write Git data.
@@ -539,7 +548,14 @@ if [[ "$cmd" == /resume && -z "${fresh_claim-}" ]]; then
 else
   args+=("$prompt")
 fi
-if [[ "$local_model" == glm-5.3 ]]; then
+# exec consumes piped stdin even with a prompt argument; give only the pinned prompt.
+if (( native_headless )); then
+  if [[ "$local_model" == glm-5.3 ]]; then
+    codex_go_med "${args[@]}" </dev/null
+  else
+    codex_native --model "$local_model" --disable apps -c 'model_provider="openai"' "${args[@]}" </dev/null
+  fi
+elif [[ "$local_model" == glm-5.3 ]]; then
   codex_go_med "${args[@]}"
 else
   codex_native --model "$local_model" --disable apps -c 'model_provider="openai"' "${args[@]}"

@@ -203,7 +203,7 @@ esac
         java.parent.mkdir(parents=True)
         java.touch(mode=0o755)
         self.env = dict(os.environ, HOME=str(self.home), EVENTS=str(self.log),
-                        TRIPVENTORY_VERIFY_MODE="ci-only", TRIPVENTORY_CODEX_BIN=str(cli), TRIPVENTORY_OPENCODE_BIN=str(opencode), TRIPVENTORY_JAVA_HOME=str(java.parent.parent))
+                        TERM="xterm-256color", TRIPVENTORY_VERIFY_MODE="ci-only", TRIPVENTORY_CODEX_BIN=str(cli), TRIPVENTORY_OPENCODE_BIN=str(opencode), TRIPVENTORY_JAVA_HOME=str(java.parent.parent))
         for inherited in ("TRIPVENTORY_CAPS", "TRIPVENTORY_MODELS", "TRIPVENTORY_FIXED_EFFORT"):
             self.env.pop(inherited, None)
 
@@ -343,6 +343,26 @@ esac
         self.assertEqual(0, high.returncode, high.stderr)
         self.assertIn("--model gpt-6.2-sol", self.events()[-1])
         self.assertIn('model_provider="openai"', self.events()[-1])
+
+    def test_dumb_terminal_uses_noninteractive_exec_and_resumes_once(self):
+        started = self.launch("/next", "med", TERM="dumb", RUN_MODEL="glm-5.3 high")
+        self.assertEqual(0, started.returncode, started.stderr)
+        self.assertIn('--profile go --model glm-5.3 --ask-for-approval never', self.events()[-1])
+        self.assertIn(' exec Execute only TV-27', self.events()[-1])
+        self.assertNotIn('--no-alt-screen', self.events()[-1])
+        self.assertIn('model_reasoning_effort="high"', self.events()[-1])
+        worktree, = self.root.iterdir()
+        resumed = self.launch("/resume", "med", str(worktree), TERM="dumb", TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertIn(' exec resume --last Current launcher instructions', self.events()[-1])
+        self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim ")])
+
+    def test_missing_terminal_high_uses_noninteractive_exec(self):
+        started = self.launch("/next", "high", TERM="")
+        self.assertEqual(0, started.returncode, started.stderr)
+        self.assertIn('--model gpt-6.2-sol', self.events()[-1])
+        self.assertIn(' exec Execute only TV-27', self.events()[-1])
+        self.assertNotIn('--no-alt-screen', self.events()[-1])
 
     def test_low_uses_same_approval_free_path(self):
         result = self.launch("/next", "low", FIXTURE_TIER="Low", TRIPVENTORY_CAPS="render,vision",
