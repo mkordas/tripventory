@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "pr:817": {
-      "owner": "dot-live-preview-cleanup",
-      "key": "pr:817",
-      "operation": "harden cleanup with deterministic exact-marker recovery",
-      "expectedHead": "c1c393ecb0d1bd8a2779a37d95615ea21667c381",
-      "baseHead": "7eeb03d9150b4556859d160e5b82f95e2db7e7f0",
-      "acquiredAt": "2026-12-22T18:22:45.785Z",
-      "leaseUntil": "2026-12-22T18:42:45.785Z"
-    },
     "new:playwright-apt-cache": {
       "owner": "dot-ci-playwright-apt-cache",
       "key": "new:playwright-apt-cache",
