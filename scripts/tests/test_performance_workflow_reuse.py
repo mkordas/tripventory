@@ -107,7 +107,7 @@ class ScopeOnlyProofProducerTest(unittest.TestCase):
     def test_receipt_requires_verified_non_applicability(self):
         steps = WORKFLOW.read_text(encoding="utf-8").split("\n      - ")
         scope = next(step for step in steps if "\n        id: scope\n" in step)
-        compare = next(step for step in steps if "\n        id: compare-scope\n" in step)
+        compare = next(step for step in steps if step.startswith("name: Compare exact base"))
         producer = next(step for step in steps if step.startswith("name: Complete benchmark scope only "))
         self.assertLess(steps.index(scope), steps.index(compare))
         self.assertLess(steps.index(compare), steps.index(producer))
@@ -119,7 +119,7 @@ class ScopeOnlyProofProducerTest(unittest.TestCase):
             "steps.reuse.outputs.passed",
             "steps.scope.outputs.selected",
             "steps.scope.outputs.calibrate",
-            "steps.compare-scope.outcome",
+            "steps.scope.outcome",
         )
         self.assertEqual(set(keys), {clause[0] for clause in clauses})
         for reused, selected, calibrate, outcome in itertools.product(
@@ -129,3 +129,55 @@ class ScopeOnlyProofProducerTest(unittest.TestCase):
                 values = dict(zip(keys, (reused, selected, calibrate, outcome)))
                 eligible = all((values[field] == target) == (op == "==") for field, op, target in clauses)
                 self.assertEqual(not reused and selected == "false" and calibrate == "false" and outcome == "success", eligible)
+
+    def test_exact_unmaterialized_tree_keeps_docs_only_and_unknown_routes_distinct(self):
+        source = WORKFLOW.read_text(encoding="utf-8")
+        steps = source.split("\n      - ")
+        prepare = next(step for step in steps if step.startswith("name: Prepare exact baseline"))
+        compare = next(step for step in steps if step.startswith("name: Compare exact base"))
+        shell = textwrap.dedent(prepare.split("        run: |\n", 1)[1])
+        self.assertIn("fetch-depth: 2", source)
+        self.assertIn("steps.scope.outputs.selected == 'true'", compare)
+        self.assertLess(compare.index('reset --hard "$BASE_SHA"'), compare.index("--affected"))
+        policy = WORKFLOW.parents[2] / "scripts/performance_compare.py"
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            candidate = root / "candidate"
+            candidate.mkdir()
+
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-C", candidate, *args], text=True, stderr=subprocess.PIPE,
+                ).strip()
+
+            git("init", "--quiet")
+            git("config", "user.name", "Fixture")
+            git("config", "user.email", "fixture@example.test")
+            git("config", "commit.gpgsign", "false")
+            (candidate / "base.txt").write_text("baseline")
+            git("add", ".")
+            git("commit", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+            subprocess.run(["bash", "-ec", shell], cwd=root,
+                           env=dict(os.environ, BASE_SHA=base), check=True, capture_output=True)
+            self.assertFalse((root / "baseline/base.txt").exists())
+            for path, should_compare in [
+                ("docs/agent/DOMAIN_RULES.md", False),
+                ("scripts/unknown-impact-input.py", True),
+            ]:
+                with self.subTest(path=path):
+                    changed = candidate / path
+                    changed.parent.mkdir(parents=True, exist_ok=True)
+                    changed.write_text("changed")
+                    git("add", ".")
+                    git("commit", "-qm", path)
+                    result = root / "result"
+                    subprocess.run(
+                        ["python3", policy, root / "baseline", candidate, result, "--scope-only"],
+                        check=True, capture_output=True,
+                    )
+                    scope = json.loads((result / "scope.json").read_text())
+                    self.assertEqual(should_compare, bool(scope["selected"]))
+                    self.assertIn(path, scope["changed_paths"])
+            git("-C", str(root / "baseline"), "reset", "--hard", base)
+            self.assertEqual("baseline", (root / "baseline/base.txt").read_text())
