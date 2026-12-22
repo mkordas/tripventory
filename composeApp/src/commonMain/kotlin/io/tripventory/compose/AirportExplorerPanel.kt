@@ -69,6 +69,7 @@ fun AirportExplorerPanel(
     var loading by remember(accountNamespace) { mutableStateOf(false) }
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
     val airportSearchFocus = remember(accountNamespace) { FocusRequester() }
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val latestSelected by rememberUpdatedState(selected)
 
     fun setDirectoryQuery(value: String) {
@@ -133,11 +134,11 @@ fun AirportExplorerPanel(
 
     Card(
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = CardDefaults.cardColors(containerColor = if (selected == null) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.background),
         modifier = Modifier.fillMaxWidth().testTag("airport-explorer")
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(if (selected == null) 16.dp else 0.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (selected == null) {
@@ -167,6 +168,8 @@ fun AirportExplorerPanel(
             results.forEach { airport ->
                 TextButton(
                     onClick = {
+                        focusManager.clearFocus()
+                        selectedBoardTab = "DEPARTURES"
                         onSelectionChanged(airport)
                         query = airport.iataCode ?: airport.icaoCode ?: airport.sourceIdent ?: airport.name
                         results = emptyList()
@@ -199,7 +202,7 @@ fun AirportExplorerPanel(
 
             if (selected != null) {
                 TextButton(onClick = { setDirectoryQuery("") }, modifier = Modifier.testTag("airport-search-clear")) {
-                    Text(strings.text(UiTextAviation.AIRPORT_BACK))
+                    Text("←  " + strings.text(UiTextAviation.AIRPORT_BACK))
                 }
             }
 
@@ -210,13 +213,18 @@ fun AirportExplorerPanel(
             profile?.let { current ->
                 AirportProfileContent(
                     profile = current,
+                    connections = {
+                        AirportConnectionsSection(api, collector, current.airport.geoEntityId, current.airport.iataCode, accountNamespace)
+                    },
                     selectedBoardTab = selectedBoardTab,
                     onBoardTabChanged = { selectedBoardTab = it },
                     onOpenUrl = { url -> try { uriHandler.openUri(url) } catch (_: Throwable) {} },
                     onOpenFlights = onOpenFlights,
                     collectorView = collectorView?.takeIf { it.airport.geoEntityId == current.airport.geoEntityId }
                 )
-                AirportConnectionsSection(api, collector, current.airport.geoEntityId, current.airport.iataCode, accountNamespace)
+                if (current.flightBoard != null) {
+                    AirportConnectionsSection(api, collector, current.airport.geoEntityId, current.airport.iataCode, accountNamespace)
+                }
             }
         }
     }
@@ -225,6 +233,7 @@ fun AirportExplorerPanel(
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun AirportProfileContent(
+    connections: @Composable () -> Unit,
     profile: AirportProfileDto,
     selectedBoardTab: String,
     onBoardTabChanged: (String) -> Unit,
@@ -234,7 +243,7 @@ private fun AirportProfileContent(
 ) {
     val strings = LocalUiStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        AirportPassport(profile, collectorView, onOpenFlights, extraDetails = {
+        AirportPassport(profile, collectorView, onOpenFlights, connections, extraDetails = {
             AirportPassengerStatisticsCard(profile, onOpenUrl)
             profile.flightBoard?.delayIndex?.methodology?.takeIf { it.isNotBlank() }?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

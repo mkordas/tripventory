@@ -162,6 +162,13 @@ internal fun AppRouteHost(
     var selectedAirport by remember(accountNamespace, showFlightTools, route == AppRoute.Flights) {
         mutableStateOf<AirportDirectoryItemDto?>(null)
     }
+    LaunchedEffect(selectedAirport?.geoEntityId) {
+        if (selectedAirport != null) {
+            androidx.compose.runtime.withFrameNanos { }
+            mainListState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "flight-tools-airport-explorer" }
+                ?.let { mainListState.scrollToItem(it.index) }
+        }
+    }
     var showOptionsDialog by showOptionsDialogState
     var showQuickCapture by showQuickCaptureState
     var wrappedStudioOpen by wrappedStudioOpenState

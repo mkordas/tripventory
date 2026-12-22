@@ -1684,7 +1684,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#airport-passport-weather").waitFor()
         page.locator("#airport-local-time").waitFor()
         page.getByText("4°C", Page.GetByTextOptions().setExact(false)).waitFor()
-        page.getByText("12 km/h", Page.GetByTextOptions().setExact(false)).waitFor()
+        assertEquals(0, strip.getByText("12 km/h", Locator.GetByTextOptions().setExact(false)).count())
         visits.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         assertEquals(0, details.getByText("Europe/Warsaw").count())
         assertEquals(0, details.getByText("Active", Locator.GetByTextOptions().setExact(true)).count())
@@ -1698,14 +1698,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val stripBounds = strip.boundingBox()
             val leftBounds = left.boundingBox()
             val contentBounds = content.boundingBox()
+            val rightBounds = right.boundingBox()
             val detailsBounds = details.boundingBox()
             headerBounds != null && visitBounds != null && stripBounds != null && leftBounds != null &&
-                contentBounds != null && detailsBounds != null && right.count() == 0 &&
-                kotlin.math.abs(leftBounds.width - contentBounds.width) <= 2 &&
+                contentBounds != null && detailsBounds != null && rightBounds != null &&
+                leftBounds.width > rightBounds.width &&
+                rightBounds.x >= leftBounds.x + leftBounds.width &&
+                rightBounds.x + rightBounds.width <= contentBounds.x + contentBounds.width + 2 &&
                 kotlin.math.abs(headerBounds.x - visitBounds.x) <= 2 &&
-                kotlin.math.abs(visitBounds.x - stripBounds.x) <= 2 &&
-                stripBounds.y >= visitBounds.y + visitBounds.height - 1 &&
-                detailsBounds.y >= leftBounds.y + leftBounds.height - 1
+                kotlin.math.abs(rightBounds.x - stripBounds.x) <= 2 &&
+                kotlin.math.abs(headerBounds.y - stripBounds.y) <= 2 &&
+                detailsBounds.y >= maxOf(leftBounds.y + leftBounds.height, rightBounds.y + rightBounds.height) - 1
         }
         captureEvidence("airport-card-wide")
         if (evidenceRequested("airport-weather-wide")) {
@@ -1729,13 +1732,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
-        revealBelow(header)
+        header.scrollComposeInMainList(verticalInset = 104.0)
         page.waitForCondition {
             val headerBounds = header.boundingBox()
             val visitBounds = visits.boundingBox()
             val stripBounds = strip.boundingBox()
             headerBounds != null && visitBounds != null && stripBounds != null &&
-                headerBounds.height / 844.0 <= 0.30 &&
+                right.count() == 0 && headerBounds.height / 844.0 <= 0.30 &&
                 visitBounds.y >= headerBounds.y + headerBounds.height - 1 &&
                 stripBounds.y >= visitBounds.y + visitBounds.height - 1 &&
                 kotlin.math.abs(headerBounds.x - stripBounds.x) <= 2
@@ -1745,6 +1748,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val detailsToggle = page.locator("#airport-passport-details-toggle")
         revealBelow(detailsToggle, frame = false)
         detailsToggle.clickCompose()
+        details.getByText("12 km/h", Locator.GetByTextOptions().setExact(false)).waitFor()
         details.getByText("Europe/Warsaw").waitFor()
         details.getByText("Active", Locator.GetByTextOptions().setExact(true)).waitFor()
         details.getByText("Location: 50.078, 19.785", Locator.GetByTextOptions().setExact(true)).waitFor()

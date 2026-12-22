@@ -11,7 +11,7 @@ import kotlinx.coroutines.delay
 import kotlin.time.Clock
 
 @Composable
-internal fun AirportLocalTimeLine(airportId: String, zoneId: String?, strings: UiStrings) {
+internal fun AirportLocalTimeLine(airportId: String, zoneId: String?, strings: UiStrings, detailed: Boolean = false) {
     val now by produceState(Clock.System.now(), airportId, zoneId) {
         while (true) {
             val current = Clock.System.now()
@@ -20,9 +20,12 @@ internal fun AirportLocalTimeLine(airportId: String, zoneId: String?, strings: U
         }
     }
     val local = airportLocalTime(now, zoneId) ?: return
-    Text(
-        strings.text(UiTextAviation.AIRPORT_LOCAL_TIME, local.time, local.utcOffset),
-        modifier = Modifier.testTag("airport-local-time"),
-        style = MaterialTheme.typography.bodyMedium
-    )
+    if (detailed) {
+        Text(strings.text(UiTextAviation.AIRPORT_LOCAL_TIME, local.time, local.utcOffset), style = MaterialTheme.typography.bodyMedium)
+    } else {
+        androidx.compose.foundation.layout.Column(Modifier.testTag("airport-local-time")) {
+            Text(local.time, style = MaterialTheme.typography.headlineSmall)
+            Text(strings.text(UiTextAviation.AIRPORT_PASSPORT_CLOCK), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }
