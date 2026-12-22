@@ -298,7 +298,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             val option = page.locator("#road-trip-city-option-$cityId")
             // Playwright evaluates patterns in the browser, where Java's Pattern.quote escapes are literal.
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(option)
-                .toHaveAccessibleName(Pattern.compile("^\\+ $localized(?:\\s|$)"))
+                .hasAccessibleName(Pattern.compile("^\\+ $localized(?:\\s|$)"))
             option.clickComposeAndDismiss()
         }
         page.getByText("Zapisano odbytą podróż").waitFor()
