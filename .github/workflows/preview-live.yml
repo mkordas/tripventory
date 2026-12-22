@@ -1,51 +1,103 @@
-name: Flight journey live preview admission
+name: Flight journey live preview
 on:
+  pull_request_target:
+    types: [labeled]
   workflow_dispatch:
-    inputs:
-      reviewed_commit:
-        description: Full independently reviewed main commit
-        required: true
-        type: string
-permissions:
-  contents: read
+permissions: {}
 
-# This admission-only workflow cannot deploy, read the preview environment or
-# credentials, write a budget branch, or provision a Codespace.
 jobs:
-  admission:
+  setup-label:
     if: >-
-      github.event_name == 'workflow_dispatch' &&
-      github.ref == 'refs/heads/main' &&
-      github.actor == github.repository_owner &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.ref_protected && github.actor == github.repository_owner &&
       github.triggering_actor == github.repository_owner
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 2
+    permissions:
+      issues: write
     steps:
-      - name: Require protected main and the reviewed dispatch revision
+      - name: Create the explicit owner-trust label
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh label create preview-live --repo "$GITHUB_REPOSITORY" --force
+          --color B60205 --description 'Owner-reviewed PR: explicit live AeroDataBox preview opt-in'
+
+  admission:
+    if: >-
+      github.event_name == 'pull_request_target' && github.event.label.name == 'preview-live' &&
+      github.event.sender.login == github.repository_owner &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      pr_number: ${{ steps.request.outputs.pr_number }}
+      head_sha: ${{ steps.request.outputs.head_sha }}
+      head_tree: ${{ steps.request.outputs.head_tree }}
+    steps:
+      - name: Require protected main control before checkout
         env:
           REF_PROTECTED: ${{ github.ref_protected }}
-          REVIEWED_SHA: ${{ inputs.reviewed_commit }}
-        run: |
-          if [[ "$REF_PROTECTED" != true || ! "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ || "$REVIEWED_SHA" != "$GITHUB_SHA" ]]; then
-            echo '::error::Live preview requires the exact reviewed protected-main revision.'
-            exit 1
-          fi
+        run: test "$REF_PROTECTED" = true
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Validate owner admission and budget contract without provisioning
+      - name: Admit exact owner-labeled branch and pinned quota guard
+        id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/preview-live-admission.py
+      - name: Verify secretless live preview control fixtures
+        run: python3 -m unittest discover -s scripts/tests -p 'test_preview_live_*.py'
+
+  build:
+    needs: admission
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      PREVIEW_EFFECTIVE_SHA: ${{ needs.admission.outputs.head_sha }}
+      PREVIEW_SOURCE_TREE: ${{ needs.admission.outputs.head_tree }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.admission.outputs.head_sha }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build exact branch with no environment secrets or shared components
+        working-directory: source
         run: |
-          git fetch --quiet --no-tags --no-recurse-submodules origin refs/heads/main
-          main_sha="$(git rev-parse --verify FETCH_HEAD^{commit})"
-          main_tree="$(git rev-parse --verify "${main_sha}^{tree}")"
-          checkout_sha="$(git rev-parse --verify HEAD^{commit})"
-          checkout_tree="$(git rev-parse --verify "${checkout_sha}^{tree}")"
-          bash scripts/preview-main-admission.sh "$main_sha" "$main_tree" "$checkout_sha" "$checkout_tree"
-          test -f backend/src/main/resources/db/migration/V1093_2__persist_aerodatabox_journey_budget.sql
-          test -f backend/src/main/resources/db/migration/V1093_3__expire_aerodatabox_tracking_and_bind_leg_cooldown.sql
-          python3 -m unittest discover -s scripts/tests -p test_preview_live_budget.py
-      - name: Refuse live promotion while the durable budget is not configured
+          test "$(git rev-parse HEAD)" = "$PREVIEW_EFFECTIVE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$PREVIEW_SOURCE_TREE"
+          ./gradlew --no-daemon -Ptripventory.webOnly=true :backend:bootJar :composeApp:wasmJsBrowserDistribution
+          printf '%s\n' production-v1 > composeApp/build/dist/wasmJs/productionExecutable/preview-web-mode.txt
+      - name: Pack exact live-lane bundle without executing it
         run: |
-          echo '::notice::Admission checks passed. Live data is OFF: no durable CAS reservation or fresh private runtime is wired.'
-          echo 'No key was read, no Codespace was allocated, and no provider request was made.'
+          key="$(printf '%s' "$PREVIEW_SOURCE_TREE" | sha256sum | cut -d' ' -f1)"
+          bash control/scripts/preview-prepare.sh pack source/backend/build/libs source/composeApp/build/dist/wasmJs/productionExecutable "$PREVIEW_EFFECTIVE_SHA" "$key"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: preview-live-bundle-${{ needs.admission.outputs.head_sha }}
+          path: ${{ runner.temp }}/preview.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+      - name: Live deployment remains disabled pending private lifecycle wiring
+        run: echo 'Built authorized branch without keys. No reservation, Codespace or provider request was made.'
