@@ -78,19 +78,22 @@ class AirportEnplanementCatalogTest {
     @Test
     fun `shipped catalogue has an explicit metric on every row and exactly the reinstated FAA enplanements`() {
         val enplanements = shipped.filter { it.metric == PassengerMetric.ENPLANEMENTS }
-        assertEquals(30, enplanements.size)
+        assertEquals(55, enplanements.size)
         assertTrue(enplanements.all { it.year == 2025 && it.source == faa }, "every enplanement row is FAA CY2025")
-        // The 30 locations independently bound to specific airports in the pinned catalogue.
+        // Locations independently bound to specific airports in the pinned catalogue (TV-1011 a–f, TV-1013 n–s).
         assertEquals(
             setOf(
                 "AST", "ATS", "AXV", "BGE", "BTL", "CKU", "DVN", "EKX", "EMT", "ANP", "CNO", "FKN", "AXX", "BCE",
                 "BPI", "CBF", "DYL", "ADM", "AKO", "ARA", "CLS", "CNW", "CUB", "FMN", "CBE", "CHP", "CKM", "DNL", "EUF", "FFT",
+                "NOT", "OBE", "OCE", "OFK", "OLE", "ONH", "ONP", "OWA", "PIM", "PNX", "POC", "PTD", "RBD", "RIE", "RKH", "RMG",
+                "SPA", "SPG", "SPW", "SQA", "SQV", "STE", "SUO", "SUW", "SXQ",
             ),
             enplanements.map { it.iataCode }.toSet(),
         )
         assertEquals(7643L, enplanements.single { it.iataCode == "FMN" }.passengers)
         assertEquals("KFMN", enplanements.single { it.iataCode == "FMN" }.faaSourceIdent)
         assertEquals("CKU", enplanements.single { it.iataCode == "CKU" }.faaSourceIdent)
+        assertEquals("KDVO", enplanements.single { it.iataCode == "NOT" }.faaSourceIdent)
         assertThrows<IllegalArgumentException> { AirportPassengerCatalog.parse(header + "BFK\t430\t2025\t$faa\tENPLANEMENTS\n") }
     }
 
