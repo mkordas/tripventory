@@ -301,13 +301,19 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
         revealShelf()
-        // The helper waits for movement after each bounded wheel step and stable target/viewport geometry.
-        rows.last().scrollComposeInMainList(verticalInset = 104.0)
+        // The capture dock may sit outside the scroll viewport on a narrow phone.
+        // Reserve only the real obstruction (plus the required visual clearance), not
+        // a fixed overlay inset that makes the final item impossible to scroll into view.
+        val capture = page.locator("#global-quick-capture")
+        val dockViewport = checkNotNull(list.boundingBox())
+        val captureBounds = checkNotNull(capture.boundingBox())
+        val requiredInset = (dockViewport.y + dockViewport.height - captureBounds.y + 8.0).coerceAtLeast(8.0)
+        rows.last().scrollComposeInMainList(verticalInset = requiredInset)
         val phoneCards = (0 until rows.count()).map { checkNotNull(rows.nth(it).boundingBox()) }
         assertEquals(3, phoneCards.size)
         assertTrue(phoneCards.all { kotlin.math.abs(it.x - phoneCards.first().x) <= 1.0 && it.width >= 300.0 }, "Phone trophies must occupy a full-width column")
         assertTrue(phoneCards.zipWithNext().all { (above, below) -> below.y >= above.y + above.height - 1.0 }, "Phone trophies must not overlap")
-        val fabBounds = checkNotNull(page.locator("#global-quick-capture").boundingBox())
+        val fabBounds = checkNotNull(capture.boundingBox())
         val viewportBounds = checkNotNull(list.boundingBox())
         val lastCard = phoneCards.last()
         assertTrue(lastCard.y >= viewportBounds.y && lastCard.y + lastCard.height <= viewportBounds.y + viewportBounds.height,
