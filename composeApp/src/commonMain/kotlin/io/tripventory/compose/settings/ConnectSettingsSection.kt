@@ -108,40 +108,54 @@ fun ConnectSettingsSection(
 
         val current = overview
         if (current != null) {
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+            if (current.enabled) {
+                Text(
+                    text = strings.text(UiTextConnect.PREVIEW_READ_ONLY),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = strings.text(UiTextConnect.SERVER_URL_LABEL),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = current.mcpServerUrl,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontFamily = FontFamily.Monospace,
-                        modifier = Modifier.testTag("connect-server-url")
-                    )
-                    OutlinedButton(
-                        onClick = {
-                            platformCopyText(current.mcpServerUrl)
-                            copied = true
-                        },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("connect-copy-url")
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(strings.text(if (copied) UiTextConnect.COPIED else UiTextConnect.COPY_URL))
+                        Text(
+                            text = strings.text(UiTextConnect.SERVER_URL_LABEL),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = current.mcpServerUrl,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = FontFamily.Monospace,
+                            modifier = Modifier.testTag("connect-server-url")
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                platformCopyText(current.mcpServerUrl)
+                                copied = true
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("connect-copy-url")
+                        ) {
+                            Text(strings.text(if (copied) UiTextConnect.COPIED else UiTextConnect.COPY_URL))
+                        }
                     }
                 }
-            }
 
-            current.providers.forEach { provider ->
-                ProviderCard(provider = provider)
+                current.providers.forEach { provider ->
+                    ProviderCard(provider = provider)
+                }
+            } else {
+                Text(
+                    text = strings.text(UiTextConnect.DISABLED),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("connect-disabled")
+                )
             }
 
             HorizontalDivider()

@@ -47,7 +47,7 @@ class ConnectManagementController(
             providers = providerCatalog(),
             connections = connections,
             availableScopes = ConnectScope.entries
-                .filterNot { it == ConnectScope.OPENID || it == ConnectScope.EMAIL }
+                .filter { it.value in ConnectScope.allSupportedValues() }
                 .map { ConnectScopeInfoDto(id = it.value, category = it.category, isWrite = it.isWrite) }
         )
     }
@@ -71,12 +71,8 @@ class ConnectManagementController(
             supportsInteractiveUi = true,
             supportsOAuthDcr = true,
             supportsOAuthCimd = false,
-            eligibilityNote = "Read-only integration preview. Browser sign-in and consent are not verified.",
-            setupSteps = listOf(
-                "Open ChatGPT settings and add a custom MCP server or plugin.",
-                "Paste the Tripventory Connect server URL below.",
-                "Sign in with your Tripventory account and approve the permissions you want to share."
-            ),
+            eligibilityNote = "Read-only integration preview. Account linking and browser consent are not available.",
+            setupSteps = listOf("Account linking and browser consent are not available in this read-only preview."),
             examplePrompts = listOf(
                 "Which countries have I not visited yet?",
                 "Analyze my Boeing 747 flight history.",
@@ -91,16 +87,12 @@ class ConnectManagementController(
             supportsInteractiveUi = true,
             supportsOAuthDcr = true,
             supportsOAuthCimd = false,
-            eligibilityNote = "Read-only integration preview. Browser sign-in and consent are not verified.",
-            setupSteps = listOf(
-                "Open Claude → Plugins / Connectors → Add custom connector.",
-                "Paste the Tripventory Connect server URL and keep OAuth automatic registration enabled.",
-                "Sign in and select which scopes to grant."
-            ),
+            eligibilityNote = "Read-only integration preview. Account linking and browser consent are not available.",
+            setupSteps = listOf("Account linking and browser consent are not available in this read-only preview."),
             examplePrompts = listOf(
                 "Compare my travel statistics from the last three years.",
                 "Which aviation achievements am I closest to completing?",
-                "Create a draft itinerary maximizing new countries without rushed connections."
+                "Which unvisited countries could I group into one trip?"
             ),
             docsUrl = "https://claude.com/resources/articles/interactive-tools-in-claude"
         ),
@@ -111,16 +103,12 @@ class ConnectManagementController(
             supportsInteractiveUi = false,
             supportsOAuthDcr = true,
             supportsOAuthCimd = false,
-            eligibilityNote = "Consumer Custom Apps require 18+, US region, a personal Google Account, and Gemini Apps Activity turned on. Gemini CLI and Enterprise work globally.",
-            setupSteps = listOf(
-                "On gemini.google.com, open Settings → Personal Intelligence → Connected Apps.",
-                "Under Custom apps, choose Add a custom app and paste the server URL below.",
-                "Click Next, review permissions, and approve access."
-            ),
+            eligibilityNote = "Read-only integration preview. Account linking and browser consent are not available.",
+            setupSteps = listOf("Account linking and browser consent are not available in this read-only preview."),
             examplePrompts = listOf(
                 "Recommend five spectacular destinations for a long weekend.",
                 "Summarize my upcoming flights.",
-                "Build my annual Travel Wrapped summary from real Tripventory stats."
+                "Show my annual Travel Wrapped summary."
             ),
             docsUrl = "https://support.google.com/gemini/answer/17209137"
         )

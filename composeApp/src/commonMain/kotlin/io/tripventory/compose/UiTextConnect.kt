@@ -7,6 +7,8 @@ object UiTextConnect {
     const val SERVER_URL_LABEL = "connect.server_url_label"
     const val COPY_URL = "connect.copy_url"
     const val COPIED = "connect.copied"
+    const val DISABLED = "connect.disabled"
+    const val PREVIEW_READ_ONLY = "connect.preview_read_only"
     const val LOADING = "connect.loading"
     const val LOAD_FAILED = "connect.load_failed"
     const val REVOKE_FAILED = "connect.revoke_failed"
