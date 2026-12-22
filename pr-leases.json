@@ -1,23 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:802": {
-      "owner": "dot-816-inherited-fixture-repair",
-      "key": "pr:802",
-      "operation": "Repair inherited hosted fixture failures while retaining #816 data-only",
-      "expectedHead": "b89fda7c12163271307816c3f4ffe9efd209d29c",
-      "baseHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
-      "acquiredAt": "2026-12-22T19:18:51.626Z",
-      "leaseUntil": "2026-12-22T19:38:51.626Z"
-    },
-    "pr:816": {
-      "owner": "dot-816-stack-refresh",
-      "key": "pr:816",
-      "operation": "Repair inherited hosted fixture failures while retaining #816 data-only",
-      "expectedHead": "ca88e1d55b9fc8adb740cdfba1c506bdff504434",
-      "baseHead": "b89fda7c12163271307816c3f4ffe9efd209d29c",
-      "acquiredAt": "2026-12-22T19:18:55.763Z",
-      "leaseUntil": "2026-12-22T19:38:55.763Z"
-    }
-  }
+  "leases": {}
 }
