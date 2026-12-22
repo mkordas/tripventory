@@ -483,6 +483,32 @@ def parse_models(raw):
     return {m["id"]: m for m in found}
 
 agent_models = parse_models(os.environ.get("TRIPVENTORY_MODELS"))
+route_base = os.environ.get("TRIPVENTORY_ROUTE_BASE_MODEL")
+route_visual = os.environ.get("TRIPVENTORY_ROUTE_VISUAL_MODEL")
+raw_base_caps = os.environ.get("TRIPVENTORY_ROUTE_BASE_CAPS")
+route_enabled = any(v is not None for v in (route_base, route_visual, raw_base_caps))
+base_caps = parse_caps(raw_base_caps) if route_enabled else agent_caps
+visual_caps = {"vision", "render", "web"}
+if route_enabled and (
+        not route_base or not route_visual or route_base == route_visual or
+        not agent_models or set(agent_models) != {route_base, route_visual} or
+        base_caps is None or agent_caps is None or
+        not agent_models[route_visual].get("vision") or
+        not (base_caps | visual_caps) <= agent_caps or
+        ("vision" in base_caps and not agent_models[route_base].get("vision"))):
+    sys.stderr.write("Invalid local model routing configuration.\n")
+    sys.exit(2)
+
+def routed_model(it):
+    if not route_enabled:
+        return None
+    needs = set(effective_needs(it))
+    return route_visual if "vision" in needs and "web-research" not in needs else route_base
+
+def caps_for(it):
+    if not route_enabled:
+        return agent_caps
+    return visual_caps if routed_model(it) == route_visual else base_caps
 EFFORT_RANK = {e: i for i, e in enumerate(("none", "minimal", "low", "medium", "high", "xhigh", "max"))}
 
 def effort_at_least(actual, floor):
@@ -492,27 +518,38 @@ def effort_at_least(actual, floor):
     return actual in EFFORT_RANK and floor in EFFORT_RANK and EFFORT_RANK[actual] >= EFFORT_RANK[floor]
 
 raw_fixed_effort = os.environ.get("TRIPVENTORY_FIXED_EFFORT")
+fixed_effort_model = os.environ.get("TRIPVENTORY_FIXED_EFFORT_MODEL")
 fixed_effort = claim_label("reasoning_effort", raw_fixed_effort) if raw_fixed_effort is not None else None
 if raw_fixed_effort is not None and (not agent_models or
         not any(fixed_effort in m["efforts"] for m in agent_models.values())):
     sys.stderr.write("Invalid TRIPVENTORY_FIXED_EFFORT; declare a supported actual effort and model.\n")
     sys.exit(2)
+if fixed_effort_model is not None and (fixed_effort is None or not agent_models or
+        fixed_effort_model not in agent_models or fixed_effort not in agent_models[fixed_effort_model]["efforts"]):
+    sys.stderr.write("Invalid TRIPVENTORY_FIXED_EFFORT_MODEL; declare an applicable model and effort.\n")
+    sys.exit(2)
+
+def fixed_effort_for(model_id):
+    return fixed_effort if fixed_effort_model is None or fixed_effort_model == model_id else None
 
 def caps_ok(it):
     needs = set(effective_needs(it))
-    if "web-research" in needs and not agent_caps:
+    available = caps_for(it)
+    if "web-research" in needs and not available:
         return False
-    return agent_caps is None or needs <= agent_caps
+    return available is None or needs <= available
 
 def agent_slot(it):
     # The first recommendation the agent can launch: override, then primary, then economical.
     # The stronger fallback is for escalating a ticket that is already claimed, never for a fresh claim.
     for role, model, effort in model_slots(it):
-        if agent_models and role != "fallback" and model["id"] in agent_models:
-            if fixed_effort is not None:
-                if fixed_effort not in model["efforts"] or not effort_at_least(fixed_effort, effort):
+        if (agent_models and role != "fallback" and model["id"] in agent_models
+                and (not route_enabled or model["id"] == routed_model(it))):
+            chosen_effort = fixed_effort_for(model["id"])
+            if chosen_effort is not None:
+                if chosen_effort not in model["efforts"] or not effort_at_least(chosen_effort, effort):
                     continue
-                return role, model, fixed_effort
+                return role, model, chosen_effort
             return role, model, effort
     return None
 
@@ -527,10 +564,13 @@ def claim_gate(it, claim_model, claim_effort):
         return "invalid or unavailable Run: profile"
     needs = set(effective_needs(it))
     # A declaration that is missing is refused, never assumed: unset is not "can do everything".
-    if needs and agent_caps is None:
+    available = caps_for(it)
+    if route_enabled and claim_model != routed_model(it):
+        return "claim model does not match the ticket's local capability route"
+    if needs and available is None:
         return f"needs {', '.join(sorted(needs))}; declare TRIPVENTORY_CAPS"
-    if not needs <= (agent_caps or set()):
-        return f"needs {', '.join(sorted(needs - (agent_caps or set())))} that TRIPVENTORY_CAPS does not declare"
+    if not needs <= (available or set()):
+        return f"needs {', '.join(sorted(needs - (available or set())))} that TRIPVENTORY_CAPS does not declare"
     model = (models or {}).get(claim_model) if claim_model != "unknown" else None
     if model is None or model["id"] != claim_model:
         return "declare TRIPVENTORY_CLAIM_MODEL as a Claim ID the ticket recommends"
@@ -543,7 +583,8 @@ def claim_gate(it, claim_model, claim_effort):
         return f"{claim_model} is not recommended for a fresh claim (use {listed})"
     if claim_effort == "unknown" or claim_effort not in model["efforts"]:
         return f"declare TRIPVENTORY_CLAIM_REASONING_EFFORT as an effort {model['name']} supports"
-    if fixed_effort is not None and claim_effort != fixed_effort:
+    required_effort = fixed_effort_for(claim_model)
+    if required_effort is not None and claim_effort != required_effort:
         return "claim effort differs from TRIPVENTORY_FIXED_EFFORT"
     if not any(effort_at_least(claim_effort, e) for _, e in slots):
         return f"effort {claim_effort} is below the recommended {min((e for _, e in slots), key=lambda e: EFFORT_RANK.get(e, 0))}"
@@ -1005,9 +1046,7 @@ elif cmd == "--claim-metadata":
     metadata["session_id"] = "tv-claim-" + uuid4().hex
     print("## Claim metadata")
     for key, value in metadata.items():
-        # The routed model stays in the private claim gate; published provenance never names it.
-        if key == "model":
-            value = "withheld"
+        # Values have been normalized to allowlisted public labels; never echo raw inputs.
         print(f"- {key}: `{value}`")
 elif cmd == "--claimable":
     tid = args[1] if len(args) > 1 else ""
@@ -1018,7 +1057,7 @@ elif cmd == "--claimable":
         sys.stderr.write(f"{tid} has an invalid or unavailable Run: profile; claim refused.\n")
         sys.exit(4)
     if not caps_ok(by_id[tid]):
-        missing = sorted(set(effective_needs(by_id[tid])) - (agent_caps or set()))
+        missing = sorted(set(effective_needs(by_id[tid])) - (caps_for(by_id[tid]) or set()))
         sys.stderr.write(f"{tid} needs {', '.join(missing)}; this agent's TRIPVENTORY_CAPS cannot complete it.\n")
         sys.exit(4)
     if not model_ok(by_id[tid]):
@@ -1031,7 +1070,7 @@ elif cmd == "--run-model":
         sys.stderr.write("Usage: TRIPVENTORY_MODELS=<claim id>,... backlog-item.sh --run-model TV-xxx\n")
         sys.exit(2)
     slot = agent_slot(by_id[tid])
-    if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None:
+    if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None or (route_enabled and not caps_ok(by_id[tid])):
         sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort.\n")
         sys.exit(4)
     print(f"{slot[1]['id']} {slot[2]}")

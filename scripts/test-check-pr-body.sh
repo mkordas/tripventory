@@ -17,6 +17,21 @@ case_ "ui pending"         0 $'## What you can try\nVisual gate: pending (cannot
 case_ "ui explicit"        0 $'## What you can try\nScreenshots: flight-detail mobile\n' "$ui"
 case_ "ui invalid view"    1 $'## What you can try\nScreenshots: unknown-view\n' "$ui"
 case_ "duplicate selector" 1 $'## What you can try\nScreenshots: overview\nScreenshots: flights\n' "$ui"
+# Pre-publication filter on stdin must use the same format grammar without requiring a fake files list.
+case_stdin() {
+  local name="$1" expected="$2" submitted="$3" rc
+  shift 3
+  printf '%s' "$submitted" | bash "$root/scripts/check-pr-body.sh" - "$@" >"$t/output" 2>&1
+  rc=$?
+  if [ "$rc" = "$expected" ]; then echo "ok   $name"; else
+    echo "FAIL $name: expected $expected got $rc"; cat "$t/output"; fail=1
+  fi
+}
+case_stdin "format-only stdin heading" 0 $'## What you can try\nx\n' --format-only
+grep -Fq 'claim provenance not checked' "$t/output" || fail=1
+case_stdin "format-only stdin rejects Summary" 1 $'## Summary\nx\n' --format-only
+case_stdin "format-only stdin rejects duplicate screenshot override" 1 $'## What you can try\nScreenshots: overview\nScreenshots: flights\n' --format-only
+case_stdin "format-only rejects extra args" 2 $'## What you can try\nx\n' --format-only extra
 trap 'rm -rf "$t"' EXIT
 
 # Use real local Git ancestry; no remotes, CI events, or network writes.
@@ -60,6 +75,12 @@ git -C "$repo" reset -q --hard "$fixture_base" || exit 1
 save_status "IN_PROGRESS (claimed 2026-12-17)" "$claim_block"
 git -C "$repo" commit -qm 'chore(workflow): claim TV-392 (TV-392)' -m "$claim_block" || exit 1
 claim_sha="$(git -C "$repo" rev-parse HEAD)"
+# Reading a body from stdin alone must not skip immutable claim provenance.
+if printf '%s' "$preamble" | (cd "$repo" && bash "$root/scripts/check-pr-body.sh" - "$fixture_base") >"$t/output" 2>&1; then
+  echo "FAIL stdin full mode accepted missing claim metadata"; fail=1
+else
+  echo "ok   stdin full validator rejects missing claim metadata"
+fi
 case_history "initial structured claim" 0 "$preamble$claim_block" "$fixture_base"
 case_history "missing body metadata gives a safe source hint" 1 "$preamble" "$fixture_base"
 if ! grep -Fq "copy only the '## Claim metadata' block from docs/implementation/status/TV-392.md at the PR head" "$t/output" ||

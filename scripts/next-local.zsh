@@ -24,7 +24,7 @@ case "$verify_mode" in ci-only|local) ;; *) die 'TRIPVENTORY_VERIFY_MODE musi by
 export TRIPVENTORY_CAPS="${TRIPVENTORY_CAPS-}"
 export TRIPVENTORY_VERIFY_MODE="$verify_mode"
 # Shared by the actual Codex invocation and the frozen claim provenance. The model stays pinned per tier;
-# the ticket's Run: line only sets the effort for that model (docs/agent/MODEL_GUIDE.md).
+# GLM fresh claims fix effort by tier; other supported routes use the ticket's Run: line. Resume retains provenance.
 model_for() {
   case "$1" in
     low|med) print -r -- glm-5.3 ;;
@@ -32,6 +32,24 @@ model_for() {
     *) return 2 ;;
   esac
 }
+visual_model_for() {
+  case "$1" in
+    low) print -r -- gemini-4-hydrogen ;;
+    med) print -r -- gemini-4-neon ;;
+    high) print -r -- gemini-4-carbon ;;
+    *) return 2 ;;
+  esac
+}
+is_visual_model() {
+  [[ "$1" == "$(visual_model_for "$tier")" ]]
+}
+visual_enabled=0
+visual_marker="$base/google-ai-ultra.enabled"
+if [[ -f "$visual_marker" && -O "$visual_marker" && ! -L "$visual_marker" ]]; then
+  visual_enabled=1
+fi
+opencode_bin="${TRIPVENTORY_OPENCODE_BIN:-/opt/homebrew/bin/opencode}"
+visual_agent_config=".opencode/agents/tripventory-visual.md"
 # Pre-profile worktrees have no recorded run; resume them with the effort their tier used then.
 legacy_run_for() {
   local model
@@ -43,9 +61,11 @@ legacy_run_for() {
 run_for() {
   local pinned out model effort
   pinned="$(model_for "$1")" || return 1
-  out="$(TRIPVENTORY_MODELS="$pinned" bash scripts/backlog-item.sh --run-model "$2")" || return 1
+  out="$(bash scripts/backlog-item.sh --run-model "$2")" || return 1
   read -r model effort <<< "$out"
-  [[ "$model" == "$pinned" && "$effort" == (low|medium|high|xhigh) ]] || return 1
+  [[ "$model" == "$pinned" || ( "$visual_enabled" == 1 && "$model" == "$(visual_model_for "$1")" ) ]] || return 1
+  [[ "$effort" == (low|medium|high|xhigh) ]] || return 1
+  if [[ "$cmd" == /next && "$model" == glm-5.3 && "$effort" != "$TRIPVENTORY_FIXED_EFFORT" ]]; then return 1; fi
   print -r -- "$model $effort"
 }
 if (( ! $# )); then
@@ -73,15 +93,34 @@ if [[ -n "$tier" && "$(model_for "$tier")" == glm-5.3 ]]; then
   typeset -a usable_caps=()
   for capability in "${(@s:,:)TRIPVENTORY_CAPS}"; do
     compact_capability="${capability//[[:space:]]/}"
-    case "${compact_capability:l}" in web|vision) continue ;; esac
+    case "${compact_capability:l}" in web|vision|web-research) continue ;; esac
     usable_caps+=("$capability")
   done
   export TRIPVENTORY_CAPS="${(j:,:)usable_caps}"
 fi
 # Selection and claim see only tickets that recommend this tier's pinned model.
 if valid_tier "$tier"; then
-  unset TRIPVENTORY_FIXED_EFFORT
+  unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
+  if [[ "$cmd" == /next && "$tier" == (low|med) ]]; then
+    export TRIPVENTORY_FIXED_EFFORT_MODEL=glm-5.3
+    if [[ "$tier" == low ]]; then export TRIPVENTORY_FIXED_EFFORT=medium
+    else export TRIPVENTORY_FIXED_EFFORT=high; fi
+  fi
   export TRIPVENTORY_MODELS="$(model_for "$tier")"
+  unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+  if (( visual_enabled )); then
+    export TRIPVENTORY_ROUTE_BASE_MODEL="$TRIPVENTORY_MODELS"
+    export TRIPVENTORY_ROUTE_VISUAL_MODEL="$(visual_model_for "$tier")"
+    export TRIPVENTORY_ROUTE_BASE_CAPS="$TRIPVENTORY_CAPS"
+    export TRIPVENTORY_MODELS="$TRIPVENTORY_ROUTE_BASE_MODEL,$TRIPVENTORY_ROUTE_VISUAL_MODEL"
+    typeset -aU route_caps=(vision render web)
+    for capability in "${(@s:,:)TRIPVENTORY_CAPS}"; do
+      compact_capability="${capability//[[:space:]]/}"
+      [[ -z "$compact_capability" || "${compact_capability:l}" == none ]] && continue
+      route_caps+=("${compact_capability:l}")
+    done
+    export TRIPVENTORY_CAPS="${(j:,:)route_caps}"
+  fi
 fi
 repo="${repo:A}"
 base="${base:A}"
@@ -157,6 +196,9 @@ claim_pinned() {
   runtime="$selection/runtime"
   [[ -f "$runtime" && -O "$runtime" && ! -L "$runtime" ]] ||
     die 'brak danych uruchomienia do claimu; zacznij nowe /next.'
+  if (( visual_enabled )) && ! grep -Fq 'TRIPVENTORY_ROUTE_BASE_MODEL' scripts/backlog-item.sh; then
+    die 'starsza wersja selektora nie obsługuje podziału modeli; nie zużyto próby claimu.'
+  fi
   expected_run="$(run_for "$tier" "$ticket")" || die 'linia Run: zadania nie wskazuje modelu tego launchera.'
   [[ "$(<"$runtime")" == "$expected_run" ]] ||
     die 'dane modelu w claimie różnią się od zapisanego uruchomienia.'
@@ -178,7 +220,7 @@ claim_pinned() {
   fi
   # An older detached run may have been pinned while the launcher advertised web.
   # Recheck with the current capabilities while locked, without consuming its attempt.
-  if [[ "$cmd" == /resume && "$(model_for "$tier")" == glm-5.3 ]]; then
+  if [[ "$cmd" == /resume ]]; then
     bash scripts/backlog-item.sh --claimable "$ticket" ||
       die 'przypięte zadanie nie kwalifikuje się do tego uruchomienia; nie zużyto próby claimu.'
   fi
@@ -187,6 +229,7 @@ claim_pinned() {
   (
     unset TRIPVENTORY_CLAIM_SESSION_ID
     export TRIPVENTORY_CLAIM_AGENT=codex TRIPVENTORY_CLAIM_TIER="$tier"
+    if is_visual_model "${expected_run%% *}"; then export TRIPVENTORY_CLAIM_AGENT=opencode; fi
     export TRIPVENTORY_CLAIM_MODEL="${expected_run%% *}" TRIPVENTORY_CLAIM_REASONING_EFFORT="${expected_run##* }"
     bash scripts/backlog-item.sh --claim "$ticket"
   ) || rc=$?
@@ -225,9 +268,35 @@ codex_go_med() {
   [[ "$key" == oc_sk_* && "$key" != *[[:space:]]* ]] || die 'nieprawidłowy format klucza Go.'
   OPENCODE_API_KEY="$key" "$cli" --profile go --model "$local_model" "$@"
 }
+# No inference request or paid model call: verify the subscribed provider and the
+# exact catalog entries. In /next and /resume use the same sandbox as execution.
+check_ultra_access() {
+  local required="$1" auth_summary model_list model
+  shift
+  auth_summary="$("$@" "$opencode_bin" auth list 2>&1)" ||
+    die 'nie można sprawdzić logowania OpenCode.'
+  [[ "$auth_summary" == *'Google AI Ultra plan'* ]] || die 'brak aktywnego logowania Google AI Ultra w OpenCode.'
+  model_list="$("$@" "$opencode_bin" models 2>/dev/null)" ||
+    die 'nie można sprawdzić modeli OpenCode.'
+  for model in ${=required}; do
+    printf '%s\n' "$model_list" | grep -Fx "google-ai-plan/$model" >/dev/null ||
+      die "model $model nie jest dostępny w Google AI Ultra."
+  done
+}
 check_model_access() {
-  if [[ "$cmd" == /check || "$tier" == (low|med) ]]; then check_go; fi
-  if [[ "$cmd" == /check || "$tier" == high ]]; then check_native; fi
+  if [[ "$cmd" == /check ]]; then
+    check_go; check_native
+    if (( visual_enabled )); then
+      [[ -x "$opencode_bin" ]] || die 'brak OpenCode dla Google AI Ultra.'
+      check_ultra_access "gemini-4-hydrogen gemini-4-neon gemini-4-carbon"
+    fi
+  elif is_visual_model "$local_model"; then
+    (( visual_enabled )) && [[ -x "$opencode_bin" ]] || die 'Google AI Ultra nie jest włączony; nie zmieniam przypiętego modelu.'
+  elif [[ "$local_model" == glm-5.3 ]]; then
+    check_go
+  else
+    check_native
+  fi
 }
 # Resume may finish one previously blocked, unattempted claim, so validate
 # the same GitHub identity and permissions on both entry points.
@@ -249,7 +318,8 @@ if [[ "$cmd" != /resume ]]; then
   if [[ "$cmd" == /check ]]; then
     zsystem flock -u "$checkout_fd"
     check_model_access
-    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, LOW/MED → GLM-5.3 / Go, HIGH → GPT-6.2 Sol / ChatGPT; wysiłek wybiera linia Run: zadania.\n' "$revision"
+    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, LOW → GLM-5.3 Medium / Go, MED → GLM-5.3 High / Go, HIGH → GPT-6.2 Sol / ChatGPT (wysiłek według Run: zadania); /resume zachowuje zapisany model i wysiłek.\n' "$revision"
+    if (( visual_enabled )); then print -r -- "Visual bez web-research: LOW Hydrogen / MED Neon / HIGH Carbon (Google AI Ultra; logowanie sprawdzane przed claimem)."; fi
     print -r -- "Weryfikacja: $verify_mode"
     print -r -- "Katalog lokalny: $root"
     git -C "$repo" status --short --branch
@@ -307,7 +377,7 @@ mkdir -p -- "$selection"
 : >> "$selection/session.lock"
 zsystem flock -t 0 -f session_fd "$selection/session.lock" ||
   die 'inna sesja już używa tego worktree; nie uruchamiam modelu.'
-printf '\nTripventory %s | interaktywny Codex | %s\n' "${tier:u}" "$worktree"
+printf '\nTripventory %s | lokalny runner | %s\n' "${tier:u}" "$worktree"
 printf 'Weryfikacja: %s | approvals: never\n' "$verify_mode"
 printf 'Wznowienie: tripventory /resume %s %q\n\n' "$tier" "$worktree"
 if [[ "$cmd" == /resume ]]; then
@@ -321,9 +391,13 @@ if [[ "$cmd" == /resume ]]; then
 fi
 local_model="${run%% *}"
 local_effort="${run##* }"
-[[ "$local_model" == "$(model_for "$tier")" ]] || die 'zapisany model nie należy do tego launchera.'
+[[ "$local_model" == "$(model_for "$tier")" || ( "$visual_enabled" == 1 && "$local_model" == "$(visual_model_for "$tier")" ) ]] || die 'zapisany model nie należy do tego launchera.'
 [[ "$local_effort" == (low|medium|high|xhigh) ]] || die 'zapisany wysiłek modelu jest nieprawidłowy.'
+if [[ "$cmd" == /resume && "$local_model" == glm-5.3 ]]; then
+  export TRIPVENTORY_FIXED_EFFORT="$local_effort" TRIPVENTORY_FIXED_EFFORT_MODEL=glm-5.3
+fi
 check_model_access
+printf 'Model: %s (%s)\n' "$local_model" "$local_effort"
 
 # A normal commit can trigger opportunistic pack-refs in the shared Git directory.
 # Scope these two overrides to the interactive session; preserve inherited Git config.
@@ -360,7 +434,15 @@ for git_path in "${git_ref_files[@]}"; do
   [[ ! -L "$git_path" && ( ! -e "$git_path" || -f "$git_path" ) ]] ||
     die "nieprawidłowy plik metadanych Git: $git_path"
 done
-permission_config="$(python3 - "${git_write_paths[@]}" "${git_ref_files[@]}" <<'PYTHON'
+typeset -a opencode_write_paths=()
+if is_visual_model "$local_model"; then
+  opencode_write_paths=("$HOME/.local/share/opencode" "$HOME/.local/state/opencode" "$HOME/.cache/opencode" "$HOME/.cache/tripventory/screenshots")
+  for p in "${opencode_write_paths[@]}"; do
+    mkdir -p -- "$p"
+    [[ -d "$p" && -O "$p" && "${p:A}" == "$p" ]] || die "nieprawidłowy katalog runtime: $p"
+  done
+fi
+permission_config="$(python3 - "${git_write_paths[@]}" "${git_ref_files[@]}" "${opencode_write_paths[@]}" <<'PYTHON'
 import json
 import sys
 entries = ", ".join(json.dumps(path, ensure_ascii=False) + ' = "write"' for path in sys.argv[1:])
@@ -369,12 +451,21 @@ print('permissions.tripventory-local = {extends = ":workspace", filesystem = {' 
 PYTHON
 )"
 permission_args=(-c 'default_permissions="tripventory-local"' -c "$permission_config")
-args=(--no-alt-screen --ask-for-approval never "${permission_args[@]}" -c "model_reasoning_effort=\"$local_effort\"")
+args=(--ask-for-approval never "${permission_args[@]}" -c "model_reasoning_effort=\"$local_effort\"")
+# A dumb or missing TERM cannot host the interactive TUI; use the supported
+# non-interactive entry point instead of prompting after the ticket is claimed.
+native_headless=0
+if ! is_visual_model "$local_model" && [[ -z "${TERM-}" || "$TERM" == dumb ]]; then
+  native_headless=1
+  args+=(exec)
+else
+  args=(--no-alt-screen "${args[@]}")
+fi
 
 # Model-free probe of the *actual* Codex filesystem policy; never consume the
 # claim or start a model when the sandbox itself cannot write Git data.
 probe_args=(sandbox --permission-profile tripventory-local --include-managed-config "${permission_args[@]}")
-if [[ "$tier" == (low|med) ]]; then probe_args+=(--profile go); fi
+if [[ "$local_model" == glm-5.3 ]]; then probe_args+=(--profile go); fi
 if ! "$cli" "${probe_args[@]}" -- /bin/zsh -f -c '
   set -e
   for git_path in "$@"; do
@@ -385,6 +476,18 @@ if ! "$cli" "${probe_args[@]}" -- /bin/zsh -f -c '
   die 'sandbox Codex nie może zapisać metadanych Git; model nie został uruchomiony. Nie zmieniaj polityki approvals.'
 fi
 
+# Confirm the subscription and exact provider before a new claim, inside the same sandbox.
+if is_visual_model "$local_model"; then
+  # Require the dedicated no-research agent from the trusted runner revision,
+  # including on resume; a dirty or old worktree must not silently use Build.
+  config_revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
+  expected_config="$(repo_local_git rev-parse --verify "${config_revision}:$visual_agent_config")" ||
+    die 'brak zatwierdzonej konfiguracji agenta wizualnego.'
+  [[ -f "$visual_agent_config" && ! -L "$visual_agent_config" &&
+     "$(git hash-object --no-filters "$visual_agent_config")" == "$expected_config" ]] ||
+    die 'konfiguracja agenta wizualnego jest nieaktualna lub zmodyfikowana. Nie rezerwuję zadania.'
+  check_ultra_access "$local_model" "$cli" "${probe_args[@]}" --
+fi
 # On resume, an older unattempted pinned worktree (e.g. a denied claim) can be
 # claimed exactly once. An attempted but unverified claim is never retried.
 branch="$(git branch --show-current)"
@@ -414,14 +517,40 @@ fi
 
 prompt="Execute only $ticket ($tier). The launcher has already claimed this ticket on branch $branch and verified its existing PR; never select or claim again. Read AGENTS.md and .agents/skills/next/SKILL.md. Validate acceptance, dependencies and write scope before editing, stopping on uncertainty or unresolved decisions."
 if [[ -f "$selection/packet.md" ]]; then
-  prompt+=" Use the pinned bounded packet at ${(q)selection}/packet.md; continue from its paths and bounded symbol/line ranges; no broad file dumps."
+  if is_visual_model "$local_model"; then
+    prompt+=" Follow this pinned bounded packet: $(<"$selection/packet.md")"
+  else
+    prompt+=" Use the pinned bounded packet at ${(q)selection}/packet.md; continue from its paths and bounded symbol/line ranges; no broad file dumps."
+  fi
 fi
 prompt+=" Approval policy is never: do not ask for approvals, broaden permissions or bypass the sandbox. On the first Git metadata permission denial stop and report the exact blocked action without retrying. Use an explicit push to the existing draft branch without -u: git push origin HEAD:refs/heads/$branch. Report claim, tests, review and CI briefly. Do not merge."
-if [[ "$local_model" == glm-5.3 ]]; then
+if is_visual_model "$local_model"; then
+  prompt+=" Use only public repository material and synthetic fixtures. Do not send private screenshots, personal travel data, credentials or non-public real-world data to the model. The Google AI Ultra pilot may retain prompts, code, tool calls and outputs for improvement and human review."
+fi
+if [[ "$local_model" == glm-5.3 ]] || is_visual_model "$local_model"; then
   prompt+=" Network remains enabled: you may fetch exact public URLs already provided in the ticket, repository, CI or directly by the owner. Do not perform independent source discovery or web research. If acceptance requires discovery, report the capability blocker."
 fi
 if [[ "$verify_mode" == ci-only ]]; then
   prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing run bash scripts/preflight.sh --summary-only --ci-only, then push to the draft for exact CI. Keep it draft until required CI and review pass."
+fi
+# The effort cap is a fresh dispatch/claim constraint, not a model-session override.
+unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
+# The two-route declaration is for selection/claim only. An executing session
+# must advertise only its own model/capabilities to every downstream script.
+if [[ -n "${TRIPVENTORY_ROUTE_BASE_MODEL-}" ]]; then
+  if is_visual_model "$local_model"; then
+    export TRIPVENTORY_CAPS=vision,render,web
+  else
+    export TRIPVENTORY_CAPS="$TRIPVENTORY_ROUTE_BASE_CAPS"
+  fi
+  export TRIPVENTORY_MODELS="$local_model"
+  unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+fi
+if is_visual_model "$local_model"; then
+  # The exact provider/effort was pinned before claim. Resume the worktree, not an
+  # unrelated OpenCode conversation. The durable branch/status is the source of truth.
+  "$cli" "${probe_args[@]}" -- "$opencode_bin" run --standalone --agent tripventory-visual --model "google-ai-plan/$local_model#$local_effort" -- "$prompt"
+  exit $?
 fi
 if [[ "$cmd" == /resume && -z "${fresh_claim-}" ]]; then
   # --last is scoped to the current worktree; never use --all.
@@ -430,7 +559,14 @@ if [[ "$cmd" == /resume && -z "${fresh_claim-}" ]]; then
 else
   args+=("$prompt")
 fi
-if [[ "$tier" == (low|med) ]]; then
+# exec consumes piped stdin even with a prompt argument; give only the pinned prompt.
+if (( native_headless )); then
+  if [[ "$local_model" == glm-5.3 ]]; then
+    codex_go_med "${args[@]}" </dev/null
+  else
+    codex_native --model "$local_model" --disable apps -c 'model_provider="openai"' "${args[@]}" </dev/null
+  fi
+elif [[ "$local_model" == glm-5.3 ]]; then
   codex_go_med "${args[@]}"
 else
   codex_native --model "$local_model" --disable apps -c 'model_provider="openai"' "${args[@]}"
