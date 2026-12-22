@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-readiness": {
+      "owner": "dot-backlog-gcp-receipt",
+      "key": "new:backlog-readiness",
+      "operation": "Reconcile verified merged credential-free TV-714 status",
+      "expectedHead": "f829118b8feabfb798be2291c77719e6d5767393",
+      "baseHead": "f829118b8feabfb798be2291c77719e6d5767393",
+      "acquiredAt": "2026-12-22T20:09:32.364Z",
+      "leaseUntil": "2026-12-22T20:29:32.364Z"
+    }
+  }
 }
