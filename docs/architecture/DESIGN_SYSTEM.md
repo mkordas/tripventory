@@ -48,14 +48,14 @@ A screen fails visual review (even when functional CI is green) if it exhibits a
 
 ## Premium craft and visualization patterns
 
-Reference techniques proven in Place Experience Intelligence ([`ExperienceVisitVisuals.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceVisitVisuals.kt), [`SightScoreProfile.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/SightScoreProfile.kt), [`ExperiencePlanningTools.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperiencePlanningTools.kt)):
+Reference techniques proven in Place Experience Intelligence ([`ExperienceVisitVisuals.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceVisitVisuals.kt), [`ExperienceTelemetryCharts.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceTelemetryCharts.kt), [`SightScoreProfile.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/SightScoreProfile.kt), [`ExperiencePlanningTools.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperiencePlanningTools.kt)):
 
 - **Custom Compose `Canvas` charts over text tables:**
   - *12-Month Spectrum:* Single-row 12-pillar chart on both phone and desktop (1-letter month initials below `360 dp` inner width, 3-letter names on wide), subtle calibration gridlines, vertical gradient fills, diagonal hatch on caution/avoid bars (non-color cue), and compact header range micro-pills (`Apr–Jun`).
   - *Diurnal Solar Arc:* Smooth horizon curve with soft atmospheric fill underneath, baseline, glowing phase nodes (dawn → morning → golden hour → night), and highlighted optimal span.
   - *24-Hour Chronograph Ruler:* Continuous twilight → daylight → dusk → night gradient rail with crisp tick marks (`00 / 06 / 12 / 18 / 24`) and glowing verified time-window pills (only for real clock intervals; never fabricate hours for `OPENING`/`ANY`).
   - *Multi-Axis Radar & Sparklines:* Translucent 5-axis radar polygon paired with tabular dimension bars; ultra-compact mini sparklines inside list cards.
-  - *Bento Telemetry Tiles:* Pair exact tabular numbers with calibrated duration gauges (hour ticks, soft halo, gradient span, bright endpoint caps), 4-bar signal strength meters (reliability/severity), and a custom `Canvas` exact-USD price barometer (4 tier segments `$0 · <$10 · $10–30 · $30+` with luminous exact position dot/range).
+  - *Bento Telemetry Tiles:* Pair exact tabular numbers with calibrated duration gauges (hour ticks, soft halo, gradient span, bright endpoint caps), qualitative reliability tiles (no synthetic numeric score), 4-bar severity indicators with explicit tier text, and a custom `Canvas` exact-USD price barometer (4 tier segments `$0 · <$10 · $10–30 · $30+` with luminous exact position dot/range).
 - **Compact, cohesive controls:**
   - *Slim capsule pills* (`RoundedCornerShape(50)`, `10–12 dp` horizontal / `6–7 dp` vertical padding, `14 dp` icon, `labelMedium` text, subtle hairline border) for multi-select tags/interests instead of heavy Material chips.
   - *Segmented control bars* (one `surfaceContainerHigh` pill container, brand-tinted active segment) for genuine mutually exclusive view/mode switches — not for unnecessary price/time limit inputs.

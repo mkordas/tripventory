@@ -92,7 +92,7 @@ internal fun SightScoreProfile(
             val wide = effectiveWidth >= 504f
             val summary: @Composable () -> Unit = {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    if (wide || effectiveWidth < 276f) ScoreRadar(score)
+                    if (wide || (!explanation && effectiveWidth < 276f)) ScoreRadar(score)
                     ExperienceScorePair(score)
                     if (score.hasMaterialRealityGap) {
                         Text(
@@ -129,7 +129,7 @@ internal fun SightScoreProfile(
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (effectiveWidth >= 276f) {
+                    if (!explanation && effectiveWidth >= 276f) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(0.46f)) { ScoreRadar(score) }
                             Column(Modifier.weight(0.54f), verticalArrangement = Arrangement.spacedBy(6.dp)) { criteria() }

@@ -296,7 +296,9 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     private fun openColosseumAndVerifyGuide() {
         openPlace("Colosseum", "colosseum")
         assertThat(page.locator("#experience-season-chart")).isVisible()
-        assertThat(page.locator("#experience-daypart-chart")).isVisible()
+        assertThat(page.locator("#experience-daypart-chart")).containsText("At opening")
+        assertThat(page.locator("#experience-solar-arc")).isVisible()
+        assertThat(page.locator("#place-experience-reliability")).containsText("Consistent")
         assertThat(page.locator("#experience-season-month-4")).isVisible()
         val price = page.locator("#place-experience-price-tier")
         assertThat(price).isVisible()
@@ -342,7 +344,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         frameGroupOrChild(page.locator("#sight-score-profile"), radar, phone = false)
         captureEvidence("sight-score-detail-wide")
         page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
-        frameEvidence(page.locator("#experience-solar-arc"), phone = false)
+        assertThat(page.locator("#experience-solar-arc")).isVisible()
+        frameEvidence(page.locator("#experience-daypart-chart"), phone = false)
         captureEvidence("place-experience-sun-wide")
     }
 
@@ -363,7 +366,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         frameGroupOrChild(page.locator("#sight-score-profile"), radar, phone = true)
         captureEvidence("sight-score-detail-phone")
         page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
-        frameEvidence(page.locator("#experience-solar-arc"), phone = true)
+        assertThat(page.locator("#experience-solar-arc")).isVisible()
+        frameEvidence(page.locator("#experience-daypart-chart"), phone = true)
         captureEvidence("place-experience-sun-phone")
     }
 }

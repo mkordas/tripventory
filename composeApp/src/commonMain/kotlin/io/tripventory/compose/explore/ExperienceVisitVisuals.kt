@@ -77,26 +77,26 @@ internal fun ExperienceSeasonChart(
     if (months.all { it == SeasonTimingVerdict.UNKNOWN } && onSelect == null) return
     val brand = TripventorySemanticColors.success
     val caution = TripventorySemanticColors.warning
-    Column(
+    Surface(
         Modifier.fillMaxWidth().testTag(if (onSelect == null) "experience-season-chart" else "experience-optimizer-season-chart"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = if (onSelect == null) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent,
     ) {
-        Text(strings.text(UiTextExperience.SEASON_CHART), style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (!guide.stale && guide.bestMonths.isNotEmpty()) {
-                RangeLabel(strings.text(UiTextExperience.BEST_MONTHS), formatMonthRanges(guide.bestMonths, strings), brand)
+        Column(Modifier.padding(if (onSelect == null) 10.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(StatIcons.CalendarMonth, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                Text(strings.text(UiTextExperience.SEASON_CHART), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             }
-            if (!guide.stale && guide.avoidMonths.isNotEmpty()) {
-                RangeLabel(strings.text(UiTextExperience.AVOID_MONTHS), formatMonthRanges(guide.avoidMonths, strings), caution)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (!guide.stale && guide.bestMonths.isNotEmpty()) {
+                    RangeLabel(strings.text(UiTextExperience.BEST_MONTHS), formatMonthRanges(guide.bestMonths, strings), brand)
+                }
+                if (!guide.stale && guide.avoidMonths.isNotEmpty()) {
+                    RangeLabel(strings.text(UiTextExperience.AVOID_MONTHS), formatMonthRanges(guide.avoidMonths, strings), caution)
+                }
             }
-        }
-        MonthSpectrum(months, null, selected, currentMonth, onSelect)
-        if (months.any { it == SeasonTimingVerdict.UNKNOWN }) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(12.dp, 3.dp).background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f), RoundedCornerShape(2.dp)))
-                Text(strings.text(UiTextExperience.SEASON_UNRATED), style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            MonthSpectrum(months, null, selected, currentMonth, onSelect)
+            MonthLegend(currentMonth != null, months.any { it == SeasonTimingVerdict.UNKNOWN })
         }
     }
 }
@@ -171,8 +171,15 @@ private fun MonthSpectrum(
                                     val top = baseline - h
                                     drawLine(muted.copy(alpha = 0.24f), Offset(0f, baseline), Offset(size.width, baseline), 1.dp.toPx())
                                     if (h > 0f && width > 0f) {
-                                        drawRoundRect(Brush.verticalGradient(listOf(tint, tint.copy(alpha = 0.45f)), top, baseline),
-                                            Offset(x, top), Size(width, h), CornerRadius(minOf(h / 2, 4.dp.toPx())))
+                                        val radius = CornerRadius(minOf(h / 2, 4.dp.toPx()))
+                                        if (!unknown && (recommended || avoid || (count ?: 0) > 0)) {
+                                            val halo = 2.dp.toPx()
+                                            drawRoundRect(tint.copy(alpha = .14f), Offset((x - halo).coerceAtLeast(0f), (top - halo).coerceAtLeast(0f)),
+                                                Size((width + 2 * halo).coerceAtMost(size.width), baseline - (top - halo).coerceAtLeast(0f)), CornerRadius(5.dp.toPx()))
+                                        }
+                                        val light = if (unknown) tint else lerp(tint, Color.White, .32f)
+                                        drawRoundRect(Brush.verticalGradient(listOf(light, tint, tint.copy(alpha = 0.48f)), top, baseline),
+                                            Offset(x, top), Size(width, h), radius)
                                         if (avoid) clipRect(x, top, x + width, baseline) {
                                             var at = top
                                             while (at < baseline + width) {
@@ -207,10 +214,22 @@ private fun MonthSpectrum(
             }
         }
     }
-    if (currentMonth != null) {
-        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(4.dp).background(brand, CircleShape))
-            Text(strings.text(UiTextExperience.CURRENT_MONTH), style = MaterialTheme.typography.labelSmall, color = muted)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MonthLegend(showCurrent: Boolean, showUnknown: Boolean) {
+    val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
+    if (!showCurrent && !showUnknown) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        if (showCurrent) Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(4.dp).background(scheme.primary, CircleShape))
+            Text(strings.text(UiTextExperience.CURRENT_MONTH), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+        }
+        if (showUnknown) Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(12.dp, 3.dp).background(scheme.onSurfaceVariant.copy(alpha = 0.55f), RoundedCornerShape(2.dp)))
+            Text(strings.text(UiTextExperience.SEASON_UNRATED), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
         }
     }
 }
@@ -221,6 +240,7 @@ internal fun ExperienceCalendarMonthChart(counts: List<Int>, selected: Int, curr
     Column(Modifier.fillMaxWidth().testTag("experience-calendar-month-chart"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(strings.text(UiTextExperience.CALENDAR_COUNTS), style = MaterialTheme.typography.titleSmall)
         MonthSpectrum(null, counts, selected, currentMonth, onSelect)
+        MonthLegend(currentMonth != null, false)
     }
 }
 
@@ -234,91 +254,8 @@ internal fun phaseIndex(timing: VisitTimeOfDay): Int? = when (timing) {
     VisitTimeOfDay.OPENING, VisitTimeOfDay.ANY -> null
 }
 
-@Composable
-internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
-    val strings = LocalUiStrings.current
-    val phase = phaseIndex(timing)
-    val tone = MaterialTheme.colorScheme.primary
-    val horizon = MaterialTheme.colorScheme.onSurfaceVariant
-    Column(Modifier.fillMaxWidth().testTag("experience-daypart-chart"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(strings.text(UiTextExperience.DAYPART_CHART), style = MaterialTheme.typography.labelMedium, color = horizon)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(if (phase == null) StatIcons.Timer else ExperienceGlyphs.Sun, null, Modifier.size(18.dp), tint = tone)
-            Text(strings.text(UiTextExperience.timeOfDayKey(timing)), style = MaterialTheme.typography.titleLarge,
-                color = tone, fontWeight = FontWeight.SemiBold)
-        }
-        // An event such as opening has no known position on the solar arc.
-        if (phase != null) Canvas(Modifier.fillMaxWidth().height(80.dp).testTag("experience-solar-arc")) {
-            val inset = 12.dp.toPx()
-            val baseline = size.height * 0.78f
-            fun point(t: Float): Offset {
-                val altitude = if (t <= 4f) kotlin.math.sin(t * kotlin.math.PI / 4).toFloat() else -(t - 4f) * 0.22f
-                return Offset(inset + (size.width - 2 * inset) * t / 5f, baseline - altitude * size.height * 0.6f)
-            }
-            val sky = Path().apply {
-                moveTo(point(0f).x, baseline)
-                for (i in 1..64) point(i / 16f).let { lineTo(it.x, it.y) }
-                close()
-            }
-            drawPath(sky, Brush.verticalGradient(listOf(tone.copy(alpha = 0.32f), Color.Transparent)))
-            drawLine(horizon.copy(alpha = 0.35f), Offset(0f, baseline), Offset(size.width, baseline), 1.dp.toPx())
-            for (i in 0 until 80) {
-                val active = kotlin.math.abs((i + 0.5f) / 16 - phase) <= 0.48f
-                drawLine(if (active) tone else horizon.copy(alpha = 0.55f), point(i / 16f), point((i + 1) / 16f),
-                    if (active) 3.dp.toPx() else 1.dp.toPx())
-            }
-            for (i in 0..5) {
-                val node = point(i.toFloat())
-                if (i == phase) drawCircle(tone.copy(alpha = 0.22f), 11.dp.toPx(), node)
-                drawCircle(if (i == phase) tone else horizon, if (i == phase) 5.dp.toPx() else 2.dp.toPx(), node)
-            }
-        }
-    }
-}
-
 internal fun formatLocalMinutes(minutes: Long): String =
     "${(minutes / 60).toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}"
-
-/** Source-backed local clock intervals, shown on the actual 24-hour scale rather than invented curves. */
-@Composable
-internal fun ExperienceHourWindowChart(factors: List<ExperienceFactorDto>) {
-    val windows = factors.filter {
-        !it.stale && it.factState == FactorFactState.PRESENT &&
-            it.measurement?.unit == ExperienceMeasureUnit.LOCAL_MINUTE_OF_DAY
-    }
-    if (windows.isEmpty()) return
-    val strings = LocalUiStrings.current
-    Column(Modifier.fillMaxWidth().testTag("experience-hour-windows"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        windows.forEach { factor ->
-            val interval = factor.measurement ?: return@forEach
-            val tone = MaterialTheme.colorScheme.primary
-            val muted = MaterialTheme.colorScheme.onSurfaceVariant
-            val night = MaterialTheme.colorScheme.surfaceContainerHighest
-            Text(strings.text(UiTextExperience.factorKey(factor.code)), style = MaterialTheme.typography.labelLarge)
-            Text("${formatLocalMinutes(interval.minimum)}–${formatLocalMinutes(interval.maximum)}",
-                style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"), color = tone)
-            Canvas(Modifier.fillMaxWidth().height(28.dp)) {
-                val y = size.height / 2
-                val band = Brush.horizontalGradient(listOf(night, tone.copy(alpha = 0.42f), muted.copy(alpha = 0.65f), tone.copy(alpha = 0.42f), night))
-                drawRoundRect(band, Offset(0f, y - 5.dp.toPx()), Size(size.width, 10.dp.toPx()), CornerRadius(5.dp.toPx()))
-                for (hour in 0..24) {
-                    val x = size.width * hour / 24
-                    val half = if (hour % 6 == 0) 9.dp.toPx() else 2.dp.toPx()
-                    drawLine(muted, Offset(x, y - half), Offset(x, y + half), 1.dp.toPx())
-                }
-                val start = size.width * interval.minimum / 1440f
-                val end = size.width * interval.maximum / 1440f
-                drawLine(tone, Offset(start, y), Offset(end, y), 14.dp.toPx())
-                for (x in listOf(start, end)) drawLine(tone, Offset(x, 0f), Offset(x, size.height), 2.dp.toPx())
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf("00", "06", "12", "18", "24").forEach {
-                    Text(it, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), color = muted)
-                }
-            }
-        }
-    }
-}
 
 @Composable
 internal fun ExperienceDisclosure(
@@ -504,7 +441,12 @@ internal fun resolveAdmissionPriceTier(guide: ExperienceGuideDto, strings: UiStr
 @Composable
 internal fun PriceTierTelemetryTile(resolved: ResolvedPriceTier, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = when (resolved.tier) {
+        AdmissionPriceTier.FREE, AdmissionPriceTier.UNDER_10 -> TripventorySemanticColors.success
+        AdmissionPriceTier.TEN_TO_30 -> MaterialTheme.colorScheme.primary
+        AdmissionPriceTier.OVER_30 -> TripventorySemanticColors.warning
+    }
+    val light = lerp(accent, Color.White, .46f)
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val title = strings.text(UiTextExperience.factorKey(ExperienceFactorCode.ADMISSION_PRICE))
     Surface(
@@ -513,7 +455,7 @@ internal fun PriceTierTelemetryTile(resolved: ResolvedPriceTier, modifier: Modif
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FlowRow(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -525,26 +467,40 @@ internal fun PriceTierTelemetryTile(resolved: ResolvedPriceTier, modifier: Modif
                 }
                 Text(resolved.exactLabel, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
-            Canvas(Modifier.fillMaxWidth().height(18.dp)) {
+            Canvas(Modifier.fillMaxWidth().height(22.dp)) {
                 val gap = 4.dp.toPx()
                 val height = 7.dp.toPx()
                 val top = (size.height - height) / 2f
-                val inset = 4.dp.toPx()
+                val inset = 7.dp.toPx()
                 val usable = (size.width - 2 * inset).coerceAtLeast(0f)
                 val segmentWidth = ((usable - 3 * gap) / 4f).coerceAtLeast(0f)
                 repeat(4) { index ->
-                    drawRoundRect(
-                        if (index in classifyUsdTier(resolved.minUsd).ordinal..resolved.tier.ordinal) accent.copy(alpha = .7f) else track,
-                        Offset(inset + index * (segmentWidth + gap), top), Size(segmentWidth, height),
-                        CornerRadius(height / 2f),
-                    )
+                    val left = inset + index * (segmentWidth + gap)
+                    val active = index in classifyUsdTier(resolved.minUsd).ordinal..resolved.tier.ordinal
+                    if (active && segmentWidth > 0f) {
+                        drawRoundRect(accent.copy(alpha = .22f), Offset(left - 1.dp.toPx(), top - 3.dp.toPx()),
+                            Size(segmentWidth + 2.dp.toPx(), height + 6.dp.toPx()), CornerRadius(height))
+                        drawRoundRect(Brush.horizontalGradient(listOf(accent, light), left, left + segmentWidth),
+                            Offset(left, top), Size(segmentWidth, height), CornerRadius(height / 2f))
+                    } else {
+                        drawRoundRect(track, Offset(left, top), Size(segmentWidth, height), CornerRadius(height / 2f))
+                    }
                 }
-                val startX = inset + usdScaleFraction(resolved.minUsd) * usable
-                val endX = inset + usdScaleFraction(resolved.maxUsd) * usable
+                fun position(usd: Double): Float {
+                    val tier = classifyUsdTier(usd).ordinal
+                    val within = (usdScaleFraction(usd) * 4f - tier).coerceIn(0f, 1f)
+                    return inset + tier * (segmentWidth + gap) + within * segmentWidth
+                }
+                val startX = position(resolved.minUsd)
+                val endX = position(resolved.maxUsd)
                 val centerY = size.height / 2f
-                drawLine(accent, Offset(startX, centerY), Offset(endX, centerY), 3.dp.toPx(), StrokeCap.Round)
-                drawCircle(accent, radius = 4.dp.toPx(), center = Offset(startX, centerY))
-                drawCircle(accent, radius = 4.dp.toPx(), center = Offset(endX, centerY))
+                val bright = Color.White.copy(alpha = .90f)
+                if (endX > startX) drawLine(bright, Offset(startX, centerY), Offset(endX, centerY), 2.dp.toPx(), StrokeCap.Round)
+                for (x in listOf(startX, endX).distinct()) {
+                    drawCircle(accent.copy(alpha = .24f), 6.5.dp.toPx(), Offset(x, centerY))
+                    drawCircle(accent, 4.5.dp.toPx(), Offset(x, centerY))
+                    drawCircle(bright, 2.2.dp.toPx(), Offset(x, centerY))
+                }
             }
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 if (maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f) >= 208f) {
@@ -567,45 +523,6 @@ internal fun PriceTierTelemetryTile(resolved: ResolvedPriceTier, modifier: Modif
 
 /** Whole-hour scale covers the actual range, including visits longer than six hours. */
 internal fun durationScaleMaximum(maxMinutes: Int): Long = maxOf(360L, ((maxMinutes.toLong() + 119L) / 120L) * 120L)
-
-@Composable
-internal fun DurationTelemetryTile(duration: io.tripventory.shared.api.DurationRangeDto) {
-    val strings = LocalUiStrings.current
-    val primary = MaterialTheme.colorScheme.primary
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val maximum = durationScaleMaximum(duration.maxMinutes)
-    Surface(Modifier.fillMaxWidth().testTag("place-experience-timing"), shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(StatIcons.Timer, null, Modifier.size(16.dp), tint = primary)
-                Text(strings.text(UiTextExperience.DURATION), style = MaterialTheme.typography.labelMedium, color = muted, modifier = Modifier.weight(1f))
-                Text(formatDurationRange(duration, strings), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            }
-            Canvas(Modifier.fillMaxWidth().height(20.dp)) {
-                val inset = 4.dp.toPx()
-                val width = (size.width - 2 * inset).coerceAtLeast(0f)
-                val center = size.height / 2
-                val height = 6.dp.toPx()
-                drawRoundRect(track, Offset(inset, center - height / 2), Size(width, height), CornerRadius(height / 2))
-                for (tick in 0..6) {
-                    val x = inset + width * tick / 6f
-                    drawLine(muted.copy(alpha = .45f), Offset(x, center + height / 2), Offset(x, center + height), 1.dp.toPx())
-                }
-                val start = inset + width * (duration.minMinutes / maximum.toFloat()).coerceIn(0f, 1f)
-                val end = inset + width * (duration.maxMinutes / maximum.toFloat()).coerceIn(0f, 1f)
-                drawLine(primary, Offset(start, center), Offset(end, center), height)
-                for (x in listOf(start, end).distinct()) drawCircle(primary, 3.dp.toPx(), Offset(x, center))
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf(0L, maximum / 120, maximum / 60).forEach { hour ->
-                    Text(strings.text(UiTextExperience.DURATION_HOURS, hour.toInt()), style = MaterialTheme.typography.labelSmall, color = muted)
-                }
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -636,12 +553,17 @@ internal fun PersonalFitGaugeCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Canvas(Modifier.size(72.dp)) {
-                        val stroke = 7.dp.toPx()
-                        val inset = stroke / 2f
-                        val arcSize = Size(size.width - stroke, size.height - stroke)
+                        val stroke = 6.dp.toPx()
+                        val inset = 8.dp.toPx()
+                        val arcSize = Size(size.width - 2 * inset, size.height - 2 * inset)
+                        val sweep = 240f * (personalTenths / 100f).coerceIn(0f, 1f)
                         drawArc(track, 150f, 240f, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
-                        drawArc(primary, 150f, 240f * (personalTenths / 100f).coerceIn(0f, 1f),
-                            false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+                        if (sweep > 0f) {
+                            drawArc(primary.copy(alpha = .22f), 150f, sweep, false, Offset(inset, inset), arcSize,
+                                style = Stroke(12.dp.toPx(), cap = StrokeCap.Round))
+                            drawArc(Brush.horizontalGradient(listOf(primary, lerp(primary, Color.White, .45f))), 150f, sweep,
+                                false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+                        }
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

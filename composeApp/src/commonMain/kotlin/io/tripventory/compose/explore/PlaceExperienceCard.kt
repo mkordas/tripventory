@@ -262,25 +262,34 @@ internal fun PlaceExperienceCard(
             val hasSeason = freshProfile && !optimizing && (guide.bestMonths.isNotEmpty() || guide.avoidMonths.isNotEmpty())
             val hasSummary = freshProfile && (guide.bestTimeOfDay != null || guide.typicalDuration != null || guide.reliability != null)
             if (hasSeason || hasSummary || resolvedPrice != null) {
-                Column(Modifier.fillMaxWidth().testTag("experience-guide-overview"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                BoxWithConstraints(Modifier.fillMaxWidth().testTag("experience-guide-overview")) {
+                    val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+                    val season: @Composable () -> Unit = {
+                        if (hasSeason) ExperienceSeasonChart(guide, currentMonth = currentMonth)
+                    }
                     val summary: @Composable () -> Unit = {
-                        guide.bestTimeOfDay?.let { ExperienceDaypartChart(it) }
-                        guide.typicalDuration?.let { DurationTelemetryTile(it) }
-                        guide.reliability?.let { reliability ->
-                            ExperienceMetaChip(
-                                label = strings.text(UiTextExperience.RELIABILITY_LABEL),
-                                value = strings.text(UiTextExperience.reliabilityKey(reliability)),
-                                accent = MaterialTheme.colorScheme.secondary,
-                                tag = "place-experience-reliability",
-                            )
+                        if (hasSummary) {
+                            guide.bestTimeOfDay?.let { ExperienceDaypartChart(it) }
+                            ExperienceTelemetryRow(guide)
                         }
                     }
-                    when {
-                        hasSeason && hasSummary -> VisitColumns({ ExperienceSeasonChart(guide, currentMonth = currentMonth) }, summary)
-                        hasSeason -> ExperienceSeasonChart(guide, currentMonth = currentMonth)
-                        hasSummary -> summary()
+                    val price: @Composable () -> Unit = { resolvedPrice?.let { PriceTierTelemetryTile(it) } }
+                    if (effectiveWidth >= 680f && hasSeason && hasSummary) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.Top) {
+                            Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                season()
+                                price()
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) { summary() }
+                        }
+                    } else {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            season()
+                            summary()
+                            price()
+                        }
                     }
-                    resolvedPrice?.let { PriceTierTelemetryTile(it) }
                 }
             }
             if (freshProfile) ExperienceHourWindowChart(allFactors)
@@ -430,6 +439,28 @@ internal fun PlaceExperienceCard(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Restore the compact A bento: responsive, source-backed duration and qualitative reliability. */
+@Composable
+private fun ExperienceTelemetryRow(guide: ExperienceGuideDto) {
+    val duration = guide.typicalDuration
+    val reliability = guide.reliability
+    if (duration == null && reliability == null) return
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+        if (duration != null && reliability != null && effectiveWidth >= 280f) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DurationTelemetryTile(duration, Modifier.weight(1.35f).heightIn(min = 94.dp))
+                ReliabilityTelemetryTile(reliability, Modifier.weight(1f).heightIn(min = 94.dp))
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                duration?.let { DurationTelemetryTile(it) }
+                reliability?.let { ReliabilityTelemetryTile(it) }
             }
         }
     }
