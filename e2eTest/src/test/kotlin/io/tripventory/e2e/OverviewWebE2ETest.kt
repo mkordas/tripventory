@@ -1746,11 +1746,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.navigate("$webBaseUrl/#/explore")
             page.waitForCondition { page.url().endsWith("#/explore") }
             page.locator("#explore-omni-search").waitFor()
+            val oldRow = page.locator("[id='explore-result-sight:machu-picchu']")
+            page.fillCompose("Search countries, cities, sights or airports", "Machu Picchu")
+            assertThat(oldRow).isVisible()
+            // Change the query in place so the new result must replace an already visible row.
             page.fillCompose("Search countries, cities, sights or airports", name)
             val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText(name)).first()
             row.waitFor()
-            assertThat(page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")))
-                .hasCount(0)
+            assertThat(oldRow).hasCount(0)
             page.locator("[id^='explore-result-'][id$='-art-ready-ghost']")
                 .filter(Locator.FilterOptions().setHasText(name)).first().waitFor()
             if (key == "eiffel") captureEvidence("signature-eiffel-search-dark")
