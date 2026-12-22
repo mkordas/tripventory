@@ -150,6 +150,29 @@ except (AttributeError, KeyError, OSError, TypeError, ValueError):
 PY
 }
 
+check_fixture_window() {
+  python3 - "$@" <<'PY'
+from datetime import datetime
+import json
+import re
+import sys
+
+try:
+    path, expires, now = sys.argv[1:]
+    if not all(re.fullmatch(r"[1-9][0-9]{0,11}", edge) for edge in (expires, now)):
+        raise ValueError("invalid timestamps")
+    with open(path, encoding="utf-8") as source:
+        data = json.loads(source.read(16385))
+    first = datetime.fromisoformat(data["earliestPaidOpenUtc"])
+    last = datetime.fromisoformat(data["latestPaidOpenUtc"])
+    if first.utcoffset() is None or last.utcoffset() is None or not (
+            first.timestamp() <= int(now) < int(expires) <= last.timestamp()):
+        raise ValueError("outside approved window")
+except (AttributeError, KeyError, OSError, TypeError, ValueError):
+    raise SystemExit("The live lease does not fit the approved test-flight window.")
+PY
+}
+if [[ "$action" == verify-fixture-window ]]; then shift; [[ $# == 3 ]]; check_fixture_window "$@"; exit; fi
 if [[ "$action" == verify-fixture ]]; then shift; [[ $# == 1 ]]; validate_fixture "$1"; exit; fi
 if [[ "$action" == verify-bundle ]]; then shift; [[ $# == 3 ]]; verify_bundle "$@"; exit; fi
 [[ "$action" == start || "$action" == stop || "$action" == reap || "$action" == identity ]] || exit 2
@@ -243,12 +266,7 @@ fixture_sha=${PREVIEW_LIVE_FIXTURE_SHA256:?}
    "$fixture_sha" =~ ^[a-f0-9]{64}$ && -f "$archive" && -f "$fixture" ]] || exit 2
 [[ "$(sha256sum <"$fixture" | cut -d' ' -f1)" == "$fixture_sha" ]] || exit 2
 validate_fixture "$fixture"
-now="$(date +%s)"
-first="$(date -d "$(jq -er .earliestPaidOpenUtc "$fixture")" +%s)"
-last="$(date -d "$(jq -er .latestPaidOpenUtc "$fixture")" +%s)"
-(( first <= now && now < last )) || {
-  echo "The approved test flight is outside its permitted window." >&2; exit 1;
-}
+check_fixture_window "$fixture" "$expires" "$(date +%s)"
 [[ "$live_key" =~ ^[A-Za-z0-9._~+/=-]{12,512}$ ]] || exit 2
 [[ "$(git rev-parse HEAD)" == "$control" ]] || exit 1
 check_time() { local now; now="$(date +%s)"; (( expires - now >= 25 && expires - now <= 900 )); }
@@ -327,6 +345,7 @@ printf -v args '%q ' "$run" "$expires" "$pr" "$head" "$fixture_sha"
 remote "bash $runtime prepare $args $incoming $remote_fixture" 210 </dev/null
 check_time && check_pr && validate_machine
 [[ "$(private_base | sed 's:/$::')" == "$base" ]]
+check_fixture_window "$fixture" "$expires" "$(date +%s)"
 # The key is shell-local, never an exported controller env or an argument, and SSH is PTY-free.
 scope="$(printf '%s\n' "$live_key" | remote "bash $runtime launch $args" 180)"
 unset live_key

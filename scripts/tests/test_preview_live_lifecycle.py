@@ -1,9 +1,11 @@
 """Synthetic tests for the protected-main live preview lifecycle. Never provision or use a key."""
 
+from datetime import datetime
 import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tarfile
@@ -102,6 +104,25 @@ class PreviewLiveLifecycleTest(unittest.TestCase):
             fixture["expectedPaidRequest"]["path"] = "/flights/number/AA124/2026-12-22"
             self.assertNotEqual(verify_fixture().returncode, 0)
 
+    def test_expired_flight_window_and_overlong_lease_are_rejected(self):
+        first = int(datetime.fromisoformat("2026-12-22T18:10:00+00:00").timestamp())
+        last = int(datetime.fromisoformat("2026-12-23T01:10:00+00:00").timestamp())
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "window.json"
+            path.write_bytes(b'{"earliestPaidOpenUtc":"2026-12-22T18:10:00Z","latestPaidOpenUtc":"2026-12-23T01:10:00Z"}')
+
+            def status(now, expiration):
+                return subprocess.run(
+                    ["bash", str(LAUNCH), "verify-fixture-window", str(path), str(expiration), str(now)],
+                    capture_output=True, text=True, check=False,
+                ).returncode
+
+            self.assertEqual(status(first, first + 900), 0)
+            self.assertEqual(status(last - 20, last), 0)
+            self.assertNotEqual(status(first - 1, first + 899), 0)
+            self.assertNotEqual(status(last - 20, last + 1), 0)
+            self.assertNotEqual(status(last, last + 900), 0)
+
     def cleanup(self, action, **overrides):
         # Both the CLI and its timeout wrapper are Bash functions in this subprocess.
         # An unexpected invocation fails rather than falling through to a real binary.
@@ -164,6 +185,15 @@ exec bash "$@"
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn("STOP_CONFIRMED", result.stdout)
         self.assertNotIn("UNEXPECTED_CLI", result.stdout)
+
+    def test_paid_runtime_pins_rapidapi_header_mode_and_official_host(self):
+        script = RUNTIME.read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"--tripventory\.flight\.aerodatabox\.rapid-api=([^\s]+)", script), ["true"])
+        self.assertEqual(re.findall(r"--tripventory\.flight\.aerodatabox\.base-url=([^\s]+)", script),
+                         ["https://aerodatabox.p.rapidapi.com"])
+        self.assertIn('--tripventory.flight.aerodatabox.enabled=$provider', script)
+        self.assertIn('--tripventory.flight.aerodatabox.quota-requests=1 ', script)
+        self.assertIn('--tripventory.flight.aerodatabox.journey-automatic-refresh=false ', script)
 
     def test_scripts_parse_without_using_a_preview_or_credentials(self):
         for script in (LAUNCH, RUNTIME):

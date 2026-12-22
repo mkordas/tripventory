@@ -150,6 +150,8 @@ check_time
     --tripventory.intelligence.gemini.enabled=false \
     --tripventory.geonames.import.enabled=false --tripventory.ourairports.import.enabled=false \
     "--tripventory.flight.aerodatabox.enabled=$provider" \
+    --tripventory.flight.aerodatabox.rapid-api=true \
+    --tripventory.flight.aerodatabox.base-url=https://aerodatabox.p.rapidapi.com \
     --tripventory.flight.aerodatabox.journey-only=true --tripventory.flight.aerodatabox.journey-budget-scope=preview \
     --tripventory.flight.aerodatabox.quota-requests=1 --tripventory.flight.aerodatabox.quota-window=PT15M \
     --tripventory.flight.aerodatabox.journey-daily-requests=1 --tripventory.flight.aerodatabox.journey-window-requests=1 \
