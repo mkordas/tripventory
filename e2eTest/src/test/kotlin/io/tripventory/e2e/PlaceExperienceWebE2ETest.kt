@@ -22,9 +22,10 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         openVariants()
         closeVariantsAndOpenOptimizer()
         captureEvidence("place-experience-optimizer-wide")
-        closeOptimizerAndOpenFit()
-        captureEvidence("place-experience-fit-wide")
+        closeOptimizerAndSelectFit()
         closeFitAndVerifyNotesAndSources()
+        openRatedFit()
+        captureEvidence("place-experience-fit-wide")
         openCalendar()
         captureEvidence("place-experience-calendar-wide")
         openVerifiedHours()
@@ -43,9 +44,10 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         captureEvidence("place-experience-variants-phone")
         closeVariantsAndOpenOptimizer(phone = true)
         captureEvidence("place-experience-optimizer-phone")
-        closeOptimizerAndOpenFit(phone = true)
-        captureEvidence("place-experience-fit-phone")
+        closeOptimizerAndSelectFit()
         closeFitAndVerifyNotesAndSources()
+        openRatedFit(phone = true)
+        captureEvidence("place-experience-fit-phone")
         openCalendar(phone = true)
         captureEvidence("place-experience-calendar-phone")
         openVerifiedHours(phone = true)
@@ -103,13 +105,28 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         }
     }
 
-    private fun closeOptimizerAndOpenFit(phone: Boolean = false) {
+    private fun closeOptimizerAndSelectFit() {
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
         val toggle = page.locator("#experience-fit-toggle")
         toggle.clickComposeInMainList()
         assertThat(page.locator("#experience-interest-spectacle_first")).isVisible()
         page.locator("#experience-interest-spectacle_first").clickComposeInMainList()
         page.locator("#experience-interest-calm_atmosphere").clickComposeInMainList()
+        // The Colosseum guide is real, but its narrower editorial score is not
+        // bound to this canonical card. Verify the actual saved interest selection.
+        assertThat(toggle).containsText("2")
+    }
+
+    private fun openRatedFit(phone: Boolean = false) {
+        // This is the exact curated Eiffel Tower identity from experience-identities.tsv
+        // and approved-sight-score-seeds.tsv, not a candidate or synthetic score.
+        page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
+        assertThat(page.locator("#entity-name")).hasText("Eiffel Tower")
+        assertThat(page.locator("#place-experience-card")).isVisible()
+        val toggle = page.locator("#experience-fit-toggle")
+        toggle.scrollComposeInMainList()
+        assertThat(toggle).containsText("2")
+        toggle.clickComposeInMainList()
         val gauge = page.locator("#experience-personal-fit-gauge")
         assertThat(gauge).isVisible()
         frameAboveNav(gauge, phone)
