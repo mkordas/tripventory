@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -22,8 +23,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         closeVariantsAndOpenOptimizer()
         captureEvidence("place-experience-optimizer-wide")
         closeOptimizerAndOpenFit()
-        captureEvidence("place-experience-fit-wide")
         verifyConstraints()
+        captureEvidence("place-experience-fit-wide")
         closeFitAndVerifyNotesAndSources()
         openCalendar()
         captureEvidence("place-experience-calendar-wide")
@@ -134,11 +135,21 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     }
 
     private fun openCalendar() {
+        // This scenario begins on a fresh page. Clearing the previous hash alone
+        // can retain the Compose canvas scroll position after reaching the source links.
+        page.navigate("about:blank")
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
-        // The last-member shelf loads above the calendar and can move the toggle after tab activation.
-        page.waitForResponse({ response -> response.url().endsWith("/api/v1/collections/last-members") }) {
+        // Response headers can arrive before Compose inserts the shelf above the calendar.
+        val members = page.waitForResponse({ response -> response.url().endsWith("/api/v1/collections/last-members") }) {
             page.locator("#explore-tab-collections").clickCompose()
+        }
+        assertTrue(members.ok(), "Last-member shelf request failed with HTTP ${members.status()}")
+        val shelf = page.locator("#explore-last-members")
+        if (JsonParser.parseString(members.text()).asJsonArray.size() == 0) {
+            assertThat(shelf).hasCount(0)
+        } else {
+            assertThat(shelf).isVisible()
         }
         val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
             page.locator("#experience-wow-calendar-toggle").clickComposeInMainList()

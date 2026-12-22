@@ -35,12 +35,13 @@ class PlaceExperienceFormattingTest {
     }
 
     @Test
-    fun `formatDurationRange renders concise minutes, hours, and mixed ranges`() {
+    fun `formatDurationRange uses one unit across each range`() {
         assertEquals("45 min", formatDurationRange(DurationRangeDto(45, 45), en))
         assertEquals("2 h", formatDurationRange(DurationRangeDto(120, 120), en))
         assertEquals("2–4 h", formatDurationRange(DurationRangeDto(120, 240), en))
         assertEquals("30–45 min", formatDurationRange(DurationRangeDto(30, 45), en))
-        assertEquals("90 min–2 h", formatDurationRange(DurationRangeDto(90, 120), en))
+        assertEquals("90–120 min", formatDurationRange(DurationRangeDto(90, 120), en))
+        assertEquals("60–90 min", formatDurationRange(DurationRangeDto(60, 90), pl))
         assertEquals("75–90 min", formatDurationRange(DurationRangeDto(75, 90), en))
     }
 

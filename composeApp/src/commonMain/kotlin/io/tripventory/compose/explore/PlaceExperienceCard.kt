@@ -64,12 +64,7 @@ internal fun formatDurationRange(duration: DurationRangeDto, strings: UiStrings)
         min == max && minHours -> strings.text(UiTextExperience.DURATION_HOURS, min / 60)
         min == max -> strings.text(UiTextExperience.DURATION_MINUTES, min)
         minHours && maxHours -> strings.text(UiTextExperience.DURATION_HOURS_RANGE, min / 60, max / 60)
-        !minHours && !maxHours -> strings.text(UiTextExperience.DURATION_MINUTES_RANGE, min, max)
-        else -> strings.text(
-            UiTextExperience.DURATION_MIXED_RANGE,
-            if (minHours) strings.text(UiTextExperience.DURATION_HOURS, min / 60) else strings.text(UiTextExperience.DURATION_MINUTES, min),
-            if (maxHours) strings.text(UiTextExperience.DURATION_HOURS, max / 60) else strings.text(UiTextExperience.DURATION_MINUTES, max),
-        )
+        else -> strings.text(UiTextExperience.DURATION_MINUTES_RANGE, min, max)
     }
 }
 
