@@ -356,12 +356,15 @@ private fun AirportBoardFlightRow(flight: AirportBoardFlightDto) {
             Text(flight.flightNumber, fontWeight = FontWeight.SemiBold)
         }
         flight.airlineName?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        val airportName = flight.otherAirportName?.trim()?.takeIf { it.isNotEmpty() }
+        val airportCode = flight.otherAirportCode?.trim()?.takeIf { it.isNotEmpty() }
+        val airportLabel = airportName ?: airportCode
         Text(
-            flight.otherAirportName ?: flight.otherAirportCode ?: strings.text(UiTextAviation.AIRPORT_UNKNOWN),
+            airportLabel ?: strings.text(UiTextAviation.AIRPORT_UNKNOWN),
             style = MaterialTheme.typography.bodyMedium
         )
         val details = buildList {
-            flight.otherAirportCode?.let(::add)
+            airportCode?.takeUnless { it.equals(airportLabel, ignoreCase = true) }?.let(::add)
             flight.status?.let(::add)
             flight.terminal?.let { add("${strings.text(UiTextAviation.AIRPORT_TERMINAL)} $it") }
             flight.gate?.let { add("${strings.text(UiTextAviation.AIRPORT_GATE)} $it") }

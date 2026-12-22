@@ -1541,7 +1541,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             profile.add("flightBoard", JsonParser.parseString(
                 """{
                     "sourceCode":"E2E_FIXTURE","refreshedAt":"2025-03-12T08:00:00Z",
-                    "departures":[{"flightNumber":"LO9001","direction":"DEPARTURE","otherAirportCode":"FRA","scheduledTimeLocal":"2025-03-12T09:00:00"}],
+                    "departures":[{"flightNumber":"LO9001","direction":"DEPARTURE","otherAirportCode":"FRA","otherAirportName":"Frankfurt Airport","scheduledTimeLocal":"2025-03-12T09:00:00"}],
                     "arrivals":[{"flightNumber":"LO9002","direction":"ARRIVAL","otherAirportCode":"CDG","scheduledTimeLocal":"2025-03-12T10:00:00"}]
                 }""".trimIndent(),
             ))
@@ -1568,9 +1568,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         board.clickComposeInMainList()
         assertThat(departure).isVisible()
+        assertThat(page.getByText("Frankfurt Airport", Page.GetByTextOptions().setExact(true))).isVisible()
+        assertThat(page.getByText("FRA", Page.GetByTextOptions().setExact(true))).hasCount(1)
         assertThat(arrival).hasCount(0)
         arrivals.clickComposeInMainList()
         assertThat(arrival).isVisible()
+        assertThat(page.getByText("CDG", Page.GetByTextOptions().setExact(true))).hasCount(1)
         assertThat(departure).hasCount(0)
         if (evidenceRequested("airport-board-wide")) {
             arrival.scrollComposeInMainList()
