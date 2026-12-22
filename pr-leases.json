@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:746": {
+      "key": "pr:746",
+      "owner": "dot:fix:20261222T041300Z",
+      "operation": "unblock-current-main-integration",
+      "expectedHead": "4c07009e679de63f50d0ae20175527d192b95451",
+      "baseHead": "870aa99fede46983163335ee9ef35ee284234260",
+      "acquiredAt": "2026-12-22T04:16:37.258Z",
+      "leaseUntil": "2026-12-22T04:36:37.258Z"
+    }
+  }
 }
