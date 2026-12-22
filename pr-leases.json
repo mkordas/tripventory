@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:773": {
-      "key": "pr:773",
-      "owner": "dot-r1502-773-settle-dock",
-      "operation": "Wait for actual narrow capture dock before scroll evidence",
-      "expectedHead": "6a2c7095ce13411da4079777bc2053f07f0386cc",
-      "baseHead": "b85b707a031f9896249feb827012372c67a696fe",
-      "acquiredAt": "2026-12-22T14:05:33.449Z",
-      "leaseUntil": "2026-12-22T14:25:33.449Z"
-    }
-  }
+  "leases": {}
 }
