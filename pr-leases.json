@@ -1,23 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:755": {
-      "key": "pr:755",
-      "owner": "dot-755-774-20261222T1147Z",
-      "operation": "Fix failing achievement titles parity",
-      "expectedHead": "1de80f4f8df440fe6299002c292a8bbaef7f95ca",
-      "baseHead": "f9bf120882b344ef3d545c434ce8b314eb8b9ad5",
-      "acquiredAt": "2026-12-22T11:47:46.675Z",
-      "leaseUntil": "2026-12-22T12:07:46.675Z"
-    },
-    "pr:774": {
-      "key": "pr:774",
-      "owner": "dot-755-774-20261222T1147Z",
-      "operation": "Resolve merge conflict without changing product semantics",
-      "expectedHead": "5ee149743eb41348a2b483aeae894334568e490b",
-      "baseHead": "f9bf120882b344ef3d545c434ce8b314eb8b9ad5",
-      "acquiredAt": "2026-12-22T11:47:46.675Z",
-      "leaseUntil": "2026-12-22T12:07:46.675Z"
-    }
-  }
+  "leases": {}
 }
