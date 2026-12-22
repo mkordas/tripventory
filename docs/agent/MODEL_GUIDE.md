@@ -214,10 +214,9 @@ Install OpenCode and authenticate the subscription before enabling it. Visual-on
 `vision`, without `web-research`) use Hydrogen for Low, Neon for Med, and Carbon for High.
 The eligible ticket must still recommend that model and effort. This does not change text-only routing
 or grant research capabilities: the selector evaluates each ticket against its own routed model and
-capability set, and the launcher checks the stored subscription and exact model catalog before claiming. `/check` verifies all three model IDs without inference. Known public URLs may be
-opened; source discovery must be dispatched elsewhere. The visual session selects the dedicated `tripventory-visual` OpenCode agent from `.opencode/agents/tripventory-visual.md`, with web search and delegation denied (no implicit second paid model or research agent). Other OpenCode agents are unaffected. The visual session runs in the same scoped Git
-sandbox with additional exact OpenCode state and screenshot cache directories, never unrestricted HOME
-write access. The local OpenCode run is one-shot; `/resume` retains the pinned model and continues from
+capability set, and the launcher checks the stored subscription and exact model catalog before claiming. `/check` verifies the saved provider account and catalogue IDs without inference; it does not prove current quota or token refresh. Known public URLs may be
+opened; source discovery must be dispatched elsewhere. The [Google AI Ultra pilot](https://opencode.ai/docs/providers/#google) sends prompts, code, tool calls and outputs to Google under unpaid service terms and may include human review. Use only public repository material, synthetic fixtures and non-sensitive screenshots. The visual session selects the dedicated `tripventory-visual` OpenCode agent from `.opencode/agents/tripventory-visual.md`, whose reviewed rules deny native web search and delegation (no implicit second paid model or research agent). These rules assume the trusted local OpenCode configuration; they do not disable network access. Other OpenCode agents are unaffected. The visual session runs in the same scoped Git
+sandbox with additional exact OpenCode state and screenshot cache directories; the shared global configuration remains read-only. No unrestricted HOME write access. The local OpenCode run is one-shot; `/resume` retains the pinned model and continues from
 the existing branch and status, without claiming again. Remove the marker to disable visual launches, including resume until re-enabled;
 do not silently switch an already-pinned visual task to another model. The canonical bootstrap continues
 to load the reviewed repository runner.

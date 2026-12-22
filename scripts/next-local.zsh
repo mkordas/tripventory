@@ -427,7 +427,7 @@ for git_path in "${git_ref_files[@]}"; do
 done
 typeset -a opencode_write_paths=()
 if is_visual_model "$local_model"; then
-  opencode_write_paths=("$HOME/.local/share/opencode" "$HOME/.local/state/opencode" "$HOME/.cache/opencode" "$HOME/.config/opencode" "$HOME/.cache/tripventory/screenshots")
+  opencode_write_paths=("$HOME/.local/share/opencode" "$HOME/.local/state/opencode" "$HOME/.cache/opencode" "$HOME/.cache/tripventory/screenshots")
   for p in "${opencode_write_paths[@]}"; do
     mkdir -p -- "$p"
     [[ -d "$p" && -O "$p" && "${p:A}" == "$p" ]] || die "nieprawidłowy katalog runtime: $p"
@@ -506,6 +506,9 @@ if [[ -f "$selection/packet.md" ]]; then
   fi
 fi
 prompt+=" Approval policy is never: do not ask for approvals, broaden permissions or bypass the sandbox. On the first Git metadata permission denial stop and report the exact blocked action without retrying. Use an explicit push to the existing draft branch without -u: git push origin HEAD:refs/heads/$branch. Report claim, tests, review and CI briefly. Do not merge."
+if is_visual_model "$local_model"; then
+  prompt+=" Use only public repository material and synthetic fixtures. Do not send private screenshots, personal travel data, credentials or non-public real-world data to the model. The Google AI Ultra pilot may retain prompts, code, tool calls and outputs for improvement and human review."
+fi
 if [[ "$local_model" == glm-5.3 ]] || is_visual_model "$local_model"; then
   prompt+=" Network remains enabled: you may fetch exact public URLs already provided in the ticket, repository, CI or directly by the owner. Do not perform independent source discovery or web research. If acceptance requires discovery, report the capability blocker."
 fi
