@@ -1,32 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:786": {
-      "owner": "dot-verify-pr-body",
-      "key": "pr:786",
-      "operation": "Reconcile exact verified hosted evidence only",
-      "expectedHead": "0ed5f671891728c70a13e1534f1c3d59410334ee",
-      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
-      "acquiredAt": "2026-12-22T17:14:20.170Z",
-      "leaseUntil": "2026-12-22T17:34:20.170Z"
-    },
-    "pr:788": {
-      "owner": "dot-verify-pr-body",
-      "key": "pr:788",
-      "operation": "Reconcile exact verified hosted evidence only",
-      "expectedHead": "c3fa76a14684120e3fdee00112e97e09840152c9",
-      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
-      "acquiredAt": "2026-12-22T17:14:20.170Z",
-      "leaseUntil": "2026-12-22T17:34:20.170Z"
-    },
-    "pr:791": {
-      "owner": "dot-verify-pr-body",
-      "key": "pr:791",
-      "operation": "Reconcile exact verified hosted evidence only",
-      "expectedHead": "bcc7578c9c1834f3cdafe94e3a7c57544dae47df",
-      "baseHead": "0f57d2e05d69e3b3aad9a75e29cb1e728bd95736",
-      "acquiredAt": "2026-12-22T17:14:20.170Z",
-      "leaseUntil": "2026-12-22T17:34:20.170Z"
-    }
-  }
+  "leases": {}
 }
