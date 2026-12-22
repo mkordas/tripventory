@@ -22,6 +22,10 @@ class AbuseLimitFilter(
         properties.publicSnapshots.capacity,
         properties.publicSnapshots.refillPerMinute
     )
+    private val connectLimiter = TokenBucketIpLimiter(
+        properties.connectEndpoints.capacity,
+        properties.connectEndpoints.refillPerMinute
+    )
 
     override fun shouldNotFilter(request: HttpServletRequest): Boolean {
         val path = request.servletPath
@@ -31,6 +35,9 @@ class AbuseLimitFilter(
             path == "/api/v1/auth/sessions/google" && method == "POST" -> false
             path == "/api/v1/auth/sessions/refresh" && method == "POST" -> false
             path == "/api/v1/auth/sessions/logout" && method == "POST" -> false
+            path == "/oauth2/register" && method == "POST" -> false
+            path == "/oauth2/token" && method == "POST" -> false
+            path == "/mcp" && method == "POST" -> false
             else -> true
         }
     }
@@ -44,7 +51,12 @@ class AbuseLimitFilter(
             filterChain.doFilter(request, response)
             return
         }
-        val limiter = if (request.servletPath.startsWith("/api/v1/public/snapshots/")) snapshotLimiter else authLimiter
+        val path = request.servletPath
+        val limiter = when {
+            path.startsWith("/api/v1/public/snapshots/") -> snapshotLimiter
+            path == "/mcp" || path == "/oauth2/register" || path == "/oauth2/token" -> connectLimiter
+            else -> authLimiter
+        }
         val retryAfter = limiter.tryConsume(TokenBucketIpLimiter.hashClientAddress(identity))
         if (retryAfter != null) {
             writeTooManyRequests(response, request, retryAfter)
