@@ -9,6 +9,15 @@
       "baseHead": "0f57d2e05d69e3b3aad9a75e29cb1e728bd95736",
       "acquiredAt": "2026-12-22T17:03:27.745Z",
       "leaseUntil": "2026-12-22T17:23:27.745Z"
+    },
+    "pr:792": {
+      "owner": "dot-connect-defensive",
+      "key": "pr:792",
+      "operation": "Fail closed OAuth callbacks and staged Connect capabilities",
+      "expectedHead": "5cfaf4d077914f285ea9deab5f6a132091fd1d8f",
+      "baseHead": "0f57d2e0",
+      "acquiredAt": "2026-12-22T17:03:52.800Z",
+      "leaseUntil": "2026-12-22T17:48:52.800Z"
     }
   }
 }
