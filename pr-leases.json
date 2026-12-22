@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:817": {
+      "owner": "dot-live-preview-secretless-smoke",
+      "key": "pr:817",
+      "operation": "add protected secretless boot proof",
+      "expectedHead": "17a3072077a4bd9830938c291e1bf85445da9af2",
+      "baseHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
+      "acquiredAt": "2026-12-22T19:09:52.734Z",
+      "leaseUntil": "2026-12-22T19:29:52.734Z"
+    }
+  }
 }
