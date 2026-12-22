@@ -49,6 +49,7 @@ if [[ -f "$visual_marker" && -O "$visual_marker" && ! -L "$visual_marker" ]]; th
   visual_enabled=1
 fi
 opencode_bin="/opt/homebrew/bin/opencode"
+visual_agent_config=".opencode/opencode.json"
 # Pre-profile worktrees have no recorded run; resume them with the effort their tier used then.
 legacy_run_for() {
   local model
@@ -261,11 +262,27 @@ codex_go_med() {
   [[ "$key" == oc_sk_* && "$key" != *[[:space:]]* ]] || die 'nieprawidłowy format klucza Go.'
   OPENCODE_API_KEY="$key" "$cli" --profile go --model "$local_model" "$@"
 }
+# No inference request or paid model call: verify the subscribed provider and the
+# exact catalog entries. In /next and /resume use the same sandbox as execution.
+check_ultra_access() {
+  local required="$1" auth_summary model_list model
+  shift
+  auth_summary="$("$@" "$opencode_bin" auth list 2>&1)" ||
+    die 'nie można sprawdzić logowania OpenCode.'
+  [[ "$auth_summary" == *'Google AI Ultra plan'* ]] || die 'brak aktywnego logowania Google AI Ultra w OpenCode.'
+  model_list="$("$@" "$opencode_bin" models 2>/dev/null)" ||
+    die 'nie można sprawdzić modeli OpenCode.'
+  for model in ${=required}; do
+    printf '%s\n' "$model_list" | grep -Fx "google-ai-plan/$model" >/dev/null ||
+      die "model $model nie jest dostępny w Google AI Ultra."
+  done
+}
 check_model_access() {
   if [[ "$cmd" == /check ]]; then
     check_go; check_native
     if (( visual_enabled )); then
       [[ -x "$opencode_bin" ]] || die 'brak OpenCode dla Google AI Ultra.'
+      check_ultra_access "gemini-4-hydrogen gemini-4-neon gemini-4-carbon"
     fi
   elif is_visual_model "$local_model"; then
     (( visual_enabled )) && [[ -x "$opencode_bin" ]] || die 'Google AI Ultra nie jest włączony; nie zmieniam przypiętego modelu.'
@@ -443,13 +460,15 @@ fi
 
 # Confirm the subscription and exact provider before a new claim, inside the same sandbox.
 if is_visual_model "$local_model"; then
-  auth_summary="$("$cli" "${probe_args[@]}" -- "$opencode_bin" auth list 2>&1)" ||
-    die 'nie można sprawdzić logowania OpenCode.'
-  [[ "$auth_summary" == *'Google AI Ultra plan'* ]] || die 'brak aktywnego logowania Google AI Ultra w OpenCode.'
-  model_list="$("$cli" "${probe_args[@]}" -- "$opencode_bin" models 2>/dev/null)" ||
-    die 'nie można sprawdzić modeli OpenCode.'
-  printf '%s\n' "$model_list" | grep -Fx "google-ai-plan/$local_model" >/dev/null ||
-    die 'przypięty model nie jest dostępny w Google AI Ultra.'
+  # Require the dedicated no-research agent from the trusted runner revision,
+  # including on resume; a dirty or old worktree must not silently use Build.
+  config_revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
+  expected_config="$(repo_local_git rev-parse --verify "${config_revision}:$visual_agent_config")" ||
+    die 'brak zatwierdzonej konfiguracji agenta wizualnego.'
+  [[ -f "$visual_agent_config" && ! -L "$visual_agent_config" &&
+     "$(git hash-object --no-filters "$visual_agent_config")" == "$expected_config" ]] ||
+    die 'konfiguracja agenta wizualnego jest nieaktualna lub zmodyfikowana. Nie rezerwuję zadania.'
+  check_ultra_access "$local_model" "$cli" "${probe_args[@]}" --
 fi
 # On resume, an older unattempted pinned worktree (e.g. a denied claim) can be
 # claimed exactly once. An attempted but unverified claim is never retried.
@@ -493,10 +512,21 @@ fi
 if [[ "$verify_mode" == ci-only ]]; then
   prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing run bash scripts/preflight.sh --summary-only --ci-only, then push to the draft for exact CI. Keep it draft until required CI and review pass."
 fi
+# The two-route declaration is for selection/claim only. An executing session
+# must advertise only its own model/capabilities to every downstream script.
+if [[ -n "${TRIPVENTORY_ROUTE_BASE_MODEL-}" ]]; then
+  if is_visual_model "$local_model"; then
+    export TRIPVENTORY_CAPS=vision,render,web
+  else
+    export TRIPVENTORY_CAPS="$TRIPVENTORY_ROUTE_BASE_CAPS"
+  fi
+  export TRIPVENTORY_MODELS="$local_model"
+  unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+fi
 if is_visual_model "$local_model"; then
   # The exact provider/effort was pinned before claim. Resume the worktree, not an
   # unrelated OpenCode conversation. The durable branch/status is the source of truth.
-  "$cli" "${probe_args[@]}" -- "$opencode_bin" run --standalone --model "google-ai-plan/$local_model#$local_effort" -- "$prompt"
+  "$cli" "${probe_args[@]}" -- "$opencode_bin" run --standalone --agent tripventory-visual --model "google-ai-plan/$local_model#$local_effort" -- "$prompt"
   exit $?
 fi
 if [[ "$cmd" == /resume && -z "${fresh_claim-}" ]]; then
