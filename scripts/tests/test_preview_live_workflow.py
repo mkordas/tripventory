@@ -49,6 +49,8 @@ class PreviewLiveWorkflowTest(unittest.TestCase):
             'sha256sum "$PREVIEW_LIVE_ARCHIVE"',
             "bash scripts/preview-live-launch.sh verify-bundle",
             "Verify the approved static fixture is active before reserving",
+            'git ls-tree --full-tree "$GITHUB_SHA"',
+            "bash scripts/preview-live-launch.sh verify-fixture",
             "python3 scripts/preview-live-reserve.py",
             "secrets.TRIPVENTORY_AERODATABOX_API_KEY",
             "bash scripts/preview-live-launch.sh start",
@@ -57,6 +59,7 @@ class PreviewLiveWorkflowTest(unittest.TestCase):
         ]
         positions = [deploy.index(pin) for pin in ordered]
         self.assertEqual(positions, sorted(positions))
+        self.assertIn("PREVIEW_LIVE_FIXTURE_SHA256: ${{ steps.fixture.outputs.sha256 }}", deploy)
         self.assertNotIn("TRIPVENTORY_LIVE_PREVIEW_ENABLED", deploy)
         self.assertNotIn("vars.TRIPVENTORY_LIVE_PREVIEW_", deploy)
 
