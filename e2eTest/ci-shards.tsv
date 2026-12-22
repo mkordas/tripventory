@@ -10,3 +10,6 @@ wrapped	AirlineArtworkRemote3xWebE2ETest
 wrapped	UnescoWebE2ETest
 wrapped	SettingsWebE2ETest
 wrapped	TrashWebE2ETest
+places	CandidatePreviewWebE2ETest
+places	ExploreFiltersWebE2ETest
+places	ExploreBasemapWebE2ETest

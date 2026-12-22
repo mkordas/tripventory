@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
@@ -110,10 +112,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     }
 
     private fun clearCollectionFiltersForUndo() {
-        page.navigate("$webBaseUrl/#/explore/collections")
-        page.locator("#explore-set-map-unesco-sights").clickComposeInMainList()
-        page.locator("#explore-set-map-unesco-sights-missing").clickComposeInMainList()
-        page.waitForCondition { page.url().endsWith("#/explore") }
+        openMissingWorldIconsOnMap()
         val summary = page.locator("#explore-compact-filter-summary")
         assertThat(summary).containsText("World Icons")
         assertThat(summary).containsText("Not been")
@@ -135,6 +134,32 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(searchClear).hasCount(0)
     }
 
+    private fun openMissingWorldIconsOnMap() {
+        // Independent Collections loads can move both map buttons after a locator is attached.
+        // Settle the two catalogue cards and the asynchronously inserted shelf before one real click.
+        val members = page.waitForResponse({ it.url().endsWith("/api/v1/collections/last-members") }) {
+            page.navigate("$webBaseUrl/#/explore/collections")
+        }
+        assertTrue(members.ok(), "Last-member shelf request failed: HTTP ${members.status()}")
+        val shelf = page.locator("#explore-last-members")
+        if (JsonParser.parseString(members.text()).asJsonArray.size() == 0) {
+            assertThat(shelf).hasCount(0)
+        } else {
+            assertThat(shelf).isVisible()
+        }
+        val icons = page.locator("#world-set-unesco-sights")
+        assertThat(icons).containsText("World Icons")
+        assertThat(page.locator("#world-set-unesco-heritage")).containsText("UNESCO World Heritage")
+        assertThat(page.locator("#explore-unesco-loading")).hasCount(0)
+        assertThat(page.locator("#explore-sets-loading")).hasCount(0)
+
+        icons.locator("#explore-set-map-unesco-sights").clickComposeInMainList()
+        val missing = icons.locator("#explore-set-map-unesco-sights-missing")
+        assertThat(missing).isVisible()
+        missing.clickComposeInMainList()
+        page.waitForCondition { page.url().endsWith("#/explore") }
+    }
+
     private fun restoreClearedCollectionFilters() {
         val undo = page.locator("#explore-undo-filter-clear")
         val summary = page.locator("#explore-compact-filter-summary")
@@ -153,10 +178,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `World Icons missing handoff opens the Atlas with public filters`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/explore/collections")
-        page.locator("#explore-set-map-unesco-sights").clickComposeInMainList()
-        page.locator("#explore-set-map-unesco-sights-missing").clickComposeInMainList()
-        page.waitForCondition { page.url().endsWith("#/explore") }
+        openMissingWorldIconsOnMap()
         assertThat(page.locator("#explore-map-screen")).isVisible()
         page.locator("#explore-filter-toggle").clickComposeInMainList()
         assertThat(page.locator("#explore-facet-status")).containsText("Not been")

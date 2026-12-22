@@ -1,12 +1,15 @@
 package io.tripventory.aviation
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.aviation.application.FlightExtrasService
+import io.tripventory.common.NotFoundException
 
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -65,6 +68,9 @@ class FlightApiIntegrationTest {
 
     @Autowired
     private lateinit var countryCatalogService: CountryCatalogService
+
+    @Autowired
+    private lateinit var flightExtras: FlightExtrasService
 
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
     private val demoUser = UUID.fromString("11111111-1111-4111-8111-111111111111")
@@ -361,6 +367,29 @@ class FlightApiIntegrationTest {
         val persisted = jdbc.queryForMap("SELECT flight_status, provider_code FROM flight_activity WHERE user_id = ?", demoUser)
         assertEquals("COMPLETED", persisted["flight_status"])
         assertEquals("MANUAL", persisted["provider_code"])
+    }
+
+    @Test
+    fun `booking read distinguishes no code from a foreign missing or deleted flight`() {
+        val json = tools.jackson.databind.ObjectMapper()
+        val created = post("/api/v1/flights/manual", manualFlightBody(UUID.randomUUID()))
+        assertEquals(201, created.statusCode(), created.body())
+        val flightId = UUID.fromString(json.readTree(created.body())["id"].asString())
+        val path = "/api/v1/flights/$flightId/booking"
+
+        val empty = get(path)
+        assertEquals(200, empty.statusCode())
+        val emptyCode = json.readTree(empty.body())["bookingCode"]
+        assertTrue(emptyCode == null || emptyCode.isNull)
+        assertEquals(200, put(path, """{"bookingCode":"ABC123"}""").statusCode())
+        val booking = get(path)
+        assertEquals(200, booking.statusCode())
+        assertEquals("ABC123", json.readTree(booking.body())["bookingCode"].asString())
+        assertThrows(NotFoundException::class.java) { flightExtras.bookingCode(otherUser, flightId) }
+        assertEquals(404, get("/api/v1/flights/${UUID.randomUUID()}/booking").statusCode())
+
+        flightExtras.remove(demoUser, flightId)
+        assertEquals(404, get(path).statusCode())
     }
 
     @Test

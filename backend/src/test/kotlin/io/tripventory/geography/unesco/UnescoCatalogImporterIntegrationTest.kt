@@ -1,6 +1,7 @@
 package io.tripventory.geography.unesco
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.TestInstance
@@ -40,11 +41,20 @@ class UnescoCatalogImporterIntegrationTest {
     @BeforeAll
     fun captureStartupContracts() {
         // Both ApplicationRunners have completed; no test has changed the catalogue yet.
+        // Both mapping and membership inspect the same immutable startup WORLD_UNESCO
+        // response for an empty user. Read it once; keep independent named assertions.
+        val worldUnesco by lazy {
+            runCatching {
+                sightRepository.findCatalogItems(
+                    UUID.randomUUID(), "WORLD_UNESCO", io.tripventory.geography.api.LanguagePreferences.fromAcceptLanguage("en"),
+                )
+            }
+        }
         // Keep the result of each probe so failures are attributed to the named test.
         startup = StartupChecks(
-            mapping = runCatching(::assertStartupMapping),
+            mapping = runCatching { assertStartupMapping { worldUnesco.getOrThrow() } },
             relatedProperties = runCatching(::assertStartupRelatedProperties),
-            membership = runCatching(::readStartupMembership),
+            membership = runCatching { readStartupMembership { worldUnesco.getOrThrow() } },
         )
     }
 
@@ -89,7 +99,7 @@ class UnescoCatalogImporterIntegrationTest {
         startup.mapping.getOrThrow()
     }
 
-    private fun assertStartupMapping() {
+    private fun assertStartupMapping(worldUnesco: () -> List<SightCatalogItemDto>) {
         // Colosseum (91) is a curated World Icons sight; the startup run linked it by the reviewed map.
         val colosseum = checkNotNull(jdbc.queryForObject("SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'colosseum' LIMIT 1", UUID::class.java))
         assertEquals(colosseum, jdbc.queryForObject("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = '91'", UUID::class.java))
@@ -98,7 +108,7 @@ class UnescoCatalogImporterIntegrationTest {
         assertEquals(1, count("SELECT COUNT(*)::int FROM sight_catalog_entry e JOIN sight_collection c ON c.id = e.collection_id WHERE c.collection_code = 'WORLD_UNESCO' AND e.geo_entity_id = ?", colosseum))
         // A single-country sight (Taj Mahal, India only) reports one country even though two sources link it to India.
         val taj = checkNotNull(jdbc.queryForObject("SELECT geo_entity_id FROM sight_catalog_entry WHERE slug = 'taj-mahal' LIMIT 1", UUID::class.java))
-        val items = sightRepository.findCatalogItems(UUID.randomUUID(), "WORLD_UNESCO", io.tripventory.geography.api.LanguagePreferences.fromAcceptLanguage("en"))
+        val items = worldUnesco()
         assertEquals(1, items.first { it.geoEntityId == taj.toString() }.countryCount)
         // The Colosseum keeps its curated Italy-only link even though UNESCO property 91 also lists the Holy See.
         assertEquals(1, items.first { it.geoEntityId == colosseum.toString() }.countryCount)
@@ -210,12 +220,12 @@ class UnescoCatalogImporterIntegrationTest {
         assertEquals(1, count("SELECT MIN(rank)::int FROM sight_catalog_entry e JOIN sight_collection c ON c.id = e.collection_id WHERE c.collection_code = 'WORLD_UNESCO'"))
     }
 
-    private fun readStartupMembership(): Pair<String, UUID> {
+    private fun readStartupMembership(worldUnesco: () -> List<SightCatalogItemDto>): Pair<String, UUID> {
         assertTrue(sightRepository.unescoEditionAvailable())
         val ref = loader.sites.first { site -> site.unescoRef !in loader.curatedLinks.map { it.unescoRef } }.unescoRef
         val id = jdbc.queryForObject("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = ?", UUID::class.java, ref)!!
         assertEquals(mapOf(id to loader.kindsByRef.getValue(ref)), sightRepository.resolveUnescoKinds(setOf(id)))
-        val rows = sightRepository.findCatalogItems(UUID.randomUUID(), "WORLD_UNESCO", io.tripventory.geography.api.LanguagePreferences.fromAcceptLanguage("en"))
+        val rows = worldUnesco()
         assertEquals("unesco-" + ref.padStart(4, '0'), rows.single { it.geoEntityId == id.toString() }.illustrationAssetKey)
         return ref to id
     }
