@@ -79,7 +79,7 @@ internal fun ExperienceSeasonChart(guide: ExperienceGuideDto, selected: Int? = n
                 RangeLabel(strings.text(UiTextExperience.AVOID_MONTHS), formatMonthRanges(guide.avoidMonths, strings), caution)
             }
         }
-        MonthSpectrum(months, null, selected)
+        MonthSpectrum(months, null, selected, interactive = onSelect != null)
         if (onSelect != null) MonthSelector(selected, onSelect) { month ->
             strings.text(seasonLabel(months[month - 1]))
         }
@@ -96,7 +96,7 @@ private fun RangeLabel(label: String, value: String, tint: Color) {
 
 /** Equal height for each qualitative category. Only the discovery calendar supplies numeric counts. */
 @Composable
-private fun MonthSpectrum(verdicts: List<SeasonTimingVerdict>?, counts: List<Int>?, chosen: Int?) {
+private fun MonthSpectrum(verdicts: List<SeasonTimingVerdict>?, counts: List<Int>?, chosen: Int?, interactive: Boolean) {
     val strings = LocalUiStrings.current
     val brand = MaterialTheme.colorScheme.primary
     val caution = TripventorySemanticColors.warning
@@ -146,7 +146,8 @@ private fun MonthSpectrum(verdicts: List<SeasonTimingVerdict>?, counts: List<Int
                         if (month == chosen) drawCircle(brand, 2.5.dp.toPx(), Offset(x, y - 3.dp.toPx()))
                     }
                 }
-                Row(Modifier.fillMaxWidth()) {
+                // At full width the interactive month row itself labels each pillar.
+                if (!interactive || effectiveWidth < 672f) Row(Modifier.fillMaxWidth()) {
                     line.forEach { month ->
                         val name = strings.shortMonthName(month)
                         val detail = verdicts?.let { strings.text(seasonLabel(it[month - 1])) }
@@ -170,7 +171,7 @@ private fun MonthSelector(chosen: Int?, onSelect: (Int) -> Unit, detail: (Int) -
         val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
         val columns = when {
             effectiveWidth >= 672f -> 12
-            effectiveWidth >= 300f -> 6
+            effectiveWidth >= 288f -> 6
             effectiveWidth >= 208f -> 4
             effectiveWidth >= 150f -> 3
             else -> 2
@@ -197,9 +198,7 @@ internal fun ExperienceCalendarMonthChart(counts: List<Int>, selected: Int, onSe
     val strings = LocalUiStrings.current
     Column(Modifier.fillMaxWidth().testTag("experience-calendar-month-chart"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(strings.text(UiTextExperience.CALENDAR_COUNTS), style = MaterialTheme.typography.titleSmall)
-        MonthSpectrum(null, counts, selected)
-        Text(strings.shortMonthName(selected) + "  " + strings.integer(counts.getOrElse(selected - 1) { 0 }.toLong()),
-            style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        MonthSpectrum(null, counts, selected, interactive = true)
         MonthSelector(selected, onSelect) { strings.integer(counts.getOrElse(it - 1) { 0 }.toLong()) }
     }
 }
@@ -310,6 +309,7 @@ internal fun ExperienceDisclosure(
     Surface(
         onClick = { focus.clearFocus(force = true); onToggle() },
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag).semantics { stateDescription = state },
+        shape = RoundedCornerShape(14.dp),
         color = if (expanded) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent,
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,

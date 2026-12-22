@@ -1,6 +1,9 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -97,25 +100,40 @@ internal fun ExperienceWowCalendar(
                     .sortedWith(compareByDescending<Pair<SightCatalogItemDto, ExperienceCalendarEntryDto>> {
                         scores[it.first.geoEntityId]?.totalTenThousandths ?: -1
                     }.thenBy { it.second.summary.detourWorthiness?.ordinal ?: Int.MAX_VALUE }.thenBy { it.first.name })
-                Text(strings.text(UiTextExperience.CALENDAR_COVERAGE, matching.size, entries.size), style = MaterialTheme.typography.bodySmall)
+                Text(strings.shortMonthName(month) + "   " + strings.text(UiTextExperience.CALENDAR_COVERAGE, matching.size, entries.size), style = MaterialTheme.typography.bodySmall)
                 if (matching.isEmpty()) Text(strings.text(UiTextExperience.CALENDAR_EMPTY), style = MaterialTheme.typography.bodyMedium)
-                matching.take(limit).forEach { (sight, entry) ->
-                    Surface(
-                        onClick = { focus.clearFocus(force = true); onOpenEntity(sight.geoEntityId) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("experience-calendar-entry"),
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ) {
-                        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(io.tripventory.compose.StatIcons.Place, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(sight.name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
-                                val variants = if (entry.summary.isPeakIn(month)) emptyList() else matchingVariants(entry).map { strings.text(UiTextExperience.variantKey(it.kind)) }
-                                val subtitle = (listOfNotNull(sight.countryName) + variants).joinToString(" · ")
-                                if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+                    val columns = when {
+                        effectiveWidth >= 800f -> 3
+                        effectiveWidth >= 540f -> 2
+                        else -> 1
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        matching.take(limit).chunked(columns).forEach { group ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                group.forEach { (sight, entry) ->
+                                    Surface(
+                                        onClick = { focus.clearFocus(force = true); onOpenEntity(sight.geoEntityId) },
+                                        modifier = Modifier.weight(1f).heightIn(min = 74.dp).testTag("experience-calendar-entry"),
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    ) {
+                                        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(io.tripventory.compose.StatIcons.Place, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                Text(sight.name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+                                                val variants = if (entry.summary.isPeakIn(month)) emptyList() else matchingVariants(entry).map { strings.text(UiTextExperience.variantKey(it.kind)) }
+                                                val subtitle = (listOfNotNull(sight.countryName) + variants).joinToString(" · ")
+                                                if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
+                                            scores[sight.geoEntityId]?.let { ScorePreview(it) }
+                                            Icon(ExperienceGlyphs.ChevronRight, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
+                                }
+                                repeat(columns - group.size) { Spacer(Modifier.weight(1f)) }
                             }
-                            scores[sight.geoEntityId]?.let { ScorePreview(it) }
-                            Icon(ExperienceGlyphs.ChevronRight, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }

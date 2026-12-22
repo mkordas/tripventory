@@ -84,12 +84,15 @@ internal fun SightScoreProfile(
                 style = MaterialTheme.typography.titleMedium)
             SightScoreBadge(score)
         }
+        if (explanation) {
+            Text(strings.text(UiTextWorld.SIGHT_SCORE_EXACT_NOTE), style = MaterialTheme.typography.bodySmall)
+        }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
             val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
             val wide = effectiveWidth >= 504f
             val summary: @Composable () -> Unit = {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    ScoreRadar(score)
+                    if (wide || effectiveWidth < 276f) ScoreRadar(score)
                     ExperienceScorePair(score)
                     if (score.hasMaterialRealityGap) {
                         Text(
@@ -126,8 +129,16 @@ internal fun SightScoreProfile(
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    summary()
-                    criteria()
+                    if (effectiveWidth >= 276f) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(0.46f)) { ScoreRadar(score) }
+                            Column(Modifier.weight(0.54f), verticalArrangement = Arrangement.spacedBy(6.dp)) { criteria() }
+                        }
+                        summary()
+                    } else {
+                        summary()
+                        criteria()
+                    }
                 }
             }
         }
@@ -136,7 +147,6 @@ internal fun SightScoreProfile(
             Text(strings.text(UiTextWorld.SIGHT_SCORE_METHOD))
         }
         if (explanation) {
-            Text(strings.text(UiTextWorld.SIGHT_SCORE_EXACT_NOTE), style = MaterialTheme.typography.bodySmall)
             SightScoreDimension.entries.forEach { dimension ->
                 Text("${strings.text(dimension.labelKey())} · ${dimension.weight}% — ${strings.text(dimension.helpKey())}",
                     style = MaterialTheme.typography.bodySmall)
@@ -232,7 +242,12 @@ internal fun ScorePreview(score: SightScore) {
         Canvas(Modifier.width(38.dp).height(14.dp)) {
             val dimensions = SightScoreDimension.entries
             val points = dimensions.mapIndexed { index, axis ->
-                Offset(size.width * index / dimensions.lastIndex, size.height * (1f - score.criterion(axis) / 1000f))
+                Offset(2.dp.toPx() + (size.width - 4.dp.toPx()) * index / dimensions.lastIndex,
+                    2.dp.toPx() + (size.height - 4.dp.toPx()) * (1f - score.criterion(axis) / 1000f))
+            }
+            points.forEach { point ->
+                drawLine(tone.copy(alpha = 0.3f), point, Offset(point.x, size.height), 3.dp.toPx())
+                drawCircle(tone, 1.5.dp.toPx(), point)
             }
             points.zipWithNext().forEach { (start, end) -> drawLine(tone, start, end, 1.5.dp.toPx()) }
         }

@@ -73,7 +73,8 @@ private fun Segments(
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
-        val columns = (effectiveWidth / minimum).toInt().coerceIn(1, options.size)
+        val capacity = (effectiveWidth / minimum).toInt().coerceIn(1, options.size)
+        val columns = if (capacity == 2 && options.size == 3) 1 else capacity
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             options.chunked(columns).forEach { line ->
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
@@ -125,7 +126,7 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
         if (guide.variants.isNotEmpty()) {
             Segments(listOf("default" to strings.text(UiTextExperience.TITLE)) +
                 guide.variants.map { it.variantId to strings.text(UiTextExperience.variantKey(it.kind)) },
-                variant?.variantId ?: "default", "experience-variant", minimum = 104) { id ->
+                variant?.variantId ?: "default", "experience-variant", minimum = 94) { id ->
                 selectedVariant = id.takeUnless { it == "default" }
                 priceBudget = null
             }
@@ -139,11 +140,17 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
             variantBar()
             val plan = scoped.optimizeVisit(selectedMonth)
             ExperienceSeasonChart(scoped, selectedMonth) { selectedMonth = it }
-            Text(strings.text(UiTextExperience.timingKey(plan.timing)), style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary)
-            if (!scoped.stale) scoped.bestTimeOfDay?.let { ExperienceDaypartChart(it) }
-            variant?.proTip?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            plan.keyConditions.forEach { ConditionLine(it.code) }
+            VisitColumns(
+                first = {
+                    Text(strings.text(UiTextExperience.timingKey(plan.timing)), style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary)
+                    plan.keyConditions.forEach { ConditionLine(it.code) }
+                },
+                second = {
+                    if (!scoped.stale) scoped.bestTimeOfDay?.let { ExperienceDaypartChart(it) }
+                    variant?.proTip?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                },
+            )
         }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -183,9 +190,9 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
                     timeBudget?.toString(), "experience-time-budget") { id ->
                     timeBudget = id.toInt().takeUnless { it == timeBudget }
                 }
-            timeBudget?.let { available ->
-                Text(strings.text(UiTextExperience.constraintKey(scoped.durationFit(available))), modifier = Modifier.testTag("experience-time-fit-result"), style = MaterialTheme.typography.bodySmall)
-            }
+                timeBudget?.let { available ->
+                    Text(strings.text(UiTextExperience.constraintKey(scoped.durationFit(available))), modifier = Modifier.testTag("experience-time-fit-result"), style = MaterialTheme.typography.bodySmall)
+                }
             }
             val admission: @Composable () -> Unit = {
                 Text(strings.text(UiTextExperience.ADMISSION_BUDGET) + " · " + currency,
