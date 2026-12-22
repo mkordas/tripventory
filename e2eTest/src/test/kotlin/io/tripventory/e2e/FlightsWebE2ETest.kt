@@ -1799,9 +1799,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 weatherBounds.y >= 0 && weatherBounds.y + weatherBounds.height <= navBounds.y - 8
             }
             captureEvidence("airport-weather-phone", stable = true)
-            revealBelow(detailsToggle)
         }
-        detailsToggle.clickCompose()
+        revealBelow(detailsToggle, frame = false)
+        detailsToggle.clickComposeInMainList()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy).hasCount(0)
         assertEquals(0, page.locator("#airport-passenger-statistics").count())
 

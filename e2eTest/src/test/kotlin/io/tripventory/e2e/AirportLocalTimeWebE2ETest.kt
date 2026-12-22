@@ -111,6 +111,6 @@ class AirportLocalTimeWebE2ETest : WebE2ESupport() {
         val details = page.locator("#airport-passport-details")
         assertThat(details).containsText("Europe/Warsaw")
         assertThat(details.locator("#airport-local-time-details"))
-            .hasText(Pattern.compile("Local time: " + timePattern + " · UTC[+]0[12]:00"))
+            .hasText(Pattern.compile("^UTC[+]0[12]:00$"))
     }
 }
