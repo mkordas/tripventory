@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-performance:build": {
-      "owner": "dot-native-framework-early-save",
-      "key": "new:ci-performance:build",
-      "operation": "Cache a verified exact iOS framework before simulator tests",
-      "expectedHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
-      "baseHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
-      "acquiredAt": "2026-12-22T19:34:21.318Z",
-      "leaseUntil": "2026-12-22T19:54:21.318Z"
-    }
-  }
+  "leases": {}
 }
