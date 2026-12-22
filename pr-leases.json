@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:defect-intelligence": {
+      "key": "new:defect-intelligence",
+      "owner": "dot-defect-intelligence-2106",
+      "operation": "document proven synchronization for browser reload persistence tests",
+      "expectedHead": "f829118b8feabfb798be2291c77719e6d5767393",
+      "baseHead": "f829118b8feabfb798be2291c77719e6d5767393",
+      "acquiredAt": "2026-12-22T20:10:09.941Z",
+      "leaseUntil": "2026-12-22T20:30:09.941Z"
+    }
+  }
 }
