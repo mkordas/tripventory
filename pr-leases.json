@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:509": {
-      "key": "pr:509",
-      "owner": "dot-interaction-20261222T0107Z",
-      "operation": "Publish test-only Explore viewport synchronization",
-      "expectedHead": "93397c8df725b63672024ddbee9b7982a324fe01",
-      "baseHead": "6cf18102983769921d2b64a060a41482f2c5ae8d",
-      "acquiredAt": "2026-12-22T01:07:30.868Z",
-      "leaseUntil": "2026-12-22T01:27:30.868Z"
-    }
-  }
+  "leases": {}
 }
