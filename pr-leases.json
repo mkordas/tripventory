@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:849": {
+      "owner": "dot-F-2353-story-text",
+      "key": "pr:849",
+      "operation": "Preserve user-authored Travel Story text across audio append",
+      "expectedHead": "754f6594636d4a2c4830e8b422c1f1bf0edc5cf1",
+      "baseHead": "a951b10700a8f2bc646c373fb7260f63c8cf48c5",
+      "acquiredAt": "2026-12-22T23:57:02.691Z",
+      "leaseUntil": "2026-12-23T00:17:02.691Z"
+    }
+  }
 }
