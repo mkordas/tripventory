@@ -37,7 +37,7 @@ class RatingAnchorsV04Test(unittest.TestCase):
             with self.subTest(anchor=row["anchor"]):
                 self.assertEqual(display_total([row[d] for d in DIMENSIONS]), row["total"])
         basilica = next(row for row in self.anchors if row["anchor"] == "sagrada-familia")
-        self.assertEqual("sight:sagrada-familia", basilica["place_key"])
+        self.assertEqual("candidate:sagrada-familia", basilica["place_key"])
 
     def test_guide_repeats_current_and_legacy_totals(self):
         for row in self.anchors:
