@@ -46,7 +46,17 @@ object AirportPassengerCatalog {
         "ADM", "AKO", "ANP", "ARA", "AST", "ATS", "AXV", "AXX", "BCE", "BGE", "BPI", "BTL",
         "CBE", "CBF", "CKM", "CLS", "CNO", "CNW", "CUB", "DNL", "DVN", "DYL", "EKX", "EMT",
         "EUF", "FFT", "FKN", "FMN",
-    ).associateWith { "K$it" } + mapOf("CHP" to "CHP", "CKU" to "CKU")
+        "GDC", "GIF", "GKT", "GLE", "GYR", "HAF", "HIE", "HQM", "HUM", "IGM", "ISQ", "IWS",
+        "JVI", "LCQ", "LGC", "LWT", "LYU", "MGJ", "MIV", "MLT", "MRN", "MSC", "MXY", "MYV",
+    ).associateWith { "K$it" } + mapOf(
+        "CHP" to "CHP",
+        "CKU" to "CKU",
+        "GDC" to "KGYH",
+        "JVI" to "K47N",
+        "LYU" to "KELO",
+        "MSC" to "KFFZ",
+        "MXY" to "PAMX",
+    )
 
     internal fun faaSourceIdent(iata: String, source: String, year: Int, metric: PassengerMetric): String? =
         if (source.substringBefore('#').substringBefore('?').equals(FAA_CY2025, ignoreCase = true)) {

@@ -78,13 +78,15 @@ class AirportEnplanementCatalogTest {
     @Test
     fun `shipped catalogue has an explicit metric on every row and exactly the reinstated FAA enplanements`() {
         val enplanements = shipped.filter { it.metric == PassengerMetric.ENPLANEMENTS }
-        assertEquals(30, enplanements.size)
+        assertEquals(54, enplanements.size)
         assertTrue(enplanements.all { it.year == 2025 && it.source == faa }, "every enplanement row is FAA CY2025")
-        // The 30 locations independently bound to specific airports in the pinned catalogue.
+        // The 54 locations independently bound to specific airports in the pinned catalogue (shards a–f and g–m).
         assertEquals(
             setOf(
                 "AST", "ATS", "AXV", "BGE", "BTL", "CKU", "DVN", "EKX", "EMT", "ANP", "CNO", "FKN", "AXX", "BCE",
                 "BPI", "CBF", "DYL", "ADM", "AKO", "ARA", "CLS", "CNW", "CUB", "FMN", "CBE", "CHP", "CKM", "DNL", "EUF", "FFT",
+                "GDC", "GIF", "GKT", "GLE", "GYR", "HAF", "HIE", "HQM", "HUM", "IGM", "ISQ", "IWS", "JVI", "LCQ", "LGC",
+                "LWT", "LYU", "MGJ", "MIV", "MLT", "MRN", "MSC", "MXY", "MYV",
             ),
             enplanements.map { it.iataCode }.toSet(),
         )
