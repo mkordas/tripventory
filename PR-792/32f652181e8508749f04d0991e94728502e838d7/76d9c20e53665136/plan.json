@@ -1,0 +1,16 @@
+{
+  "pr": 792,
+  "head": "32f652181e8508749f04d0991e94728502e838d7",
+  "revision": "32f652181e8508749f04d0991e94728502e838d7",
+  "spec": "connect-settings-off-phone, connect-settings-off-wide",
+  "views": [
+    "connect-settings-off-phone",
+    "connect-settings-off-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "connect-settings-off-phone": "mobile",
+    "connect-settings-off-wide": "desktop"
+  },
+  "key": "76d9c20e53665136"
+}
