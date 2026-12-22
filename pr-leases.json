@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:783": {
+      "owner": "dot-ciperf-20261222T1625Z-783",
+      "key": "pr:783",
+      "operation": "integrate shared fix and independently reviewed backend Gradle routing",
+      "expectedHead": "cf3901d89c2adc019987c3e9d78f7406437d49f3",
+      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
+      "acquiredAt": "2026-12-22T16:26:42.576Z",
+      "leaseUntil": "2026-12-22T16:46:42.576Z"
+    }
+  }
 }
