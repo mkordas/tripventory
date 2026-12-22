@@ -2,19 +2,15 @@
   <title>regional voices · Tripventory</title>
   <defs><clipPath id="frame"><rect width="80" height="64" rx="10"/></clipPath></defs>
   <g id="catalan_quartet" transform="translate(2 2)" clip-path="url(#frame)">
-    <title>catalan_quartet</title>
-    <path fill="#227BA1" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M2 28a15 15 0 1 0 30 0a15 15 0 1 0 -30 0Z"/>
-    <path fill="#FFF4D6" d="M65 10l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M35 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
-    <path fill="#87E9EA" d="M0 39L29 27 38 38 57 27 80 38V64H0Z"/>
-    <path fill="#3575BE" d="M0 37L29 43 40 34 57 43 80 30V64H0Z"/>
-    <path fill="#FFF4D6" d="M9 15Q37 6 71 15V43L47 44 29 55 31 44H9Z"/>
-    <path fill="#FFCC63" d="M36 40H71V24H76V49H66L69 56 48 48H36Z"/>
-    <path fill="#735399" d="M52 23l1 4 4 1 -4 1 -1 4 -1 -4 -4 -1 4 -1Z"/>
-    <path fill="#735399" d="M40 33l1 4 4 1 -4 1 -1 4 -1 -4 -4 -1 4 -1Z"/>
-    <path fill="#735399" d="M28 23l1 4 4 1 -4 1 -1 4 -1 -4 -4 -1 4 -1Z"/>
-    <path fill="#735399" d="M40 13l1 4 4 1 -4 1 -1 4 -1 -4 -4 -1 4 -1Z"/>
-    <path fill="#10213B" d="M36 28a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z"/>
+    <title>Katalońska czwórka</title>
+    <path fill="#422C59" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
+    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
+    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
+    <path fill="#FFF4D6" d="M11 12H68V44H36L20 55V44H11Z"/>
+    <path fill="#BF332E" d="M20 17h6v22h-6Z"/>
+    <path fill="#BF332E" d="M31 17h6v22h-6Z"/>
+    <path fill="#BF332E" d="M42 17h6v22h-6Z"/>
+    <path fill="#BF332E" d="M53 17h6v22h-6Z"/>
   </g>
 </svg>
