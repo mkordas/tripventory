@@ -121,6 +121,13 @@ if [ $status -eq 0 ]; then
     if [ -z "${CHECK_LOG_DIR:-}" ]; then rm -f -- "$log"; fi
     CHECK_RERUN=1 exec bash "$root/scripts/check.sh" "$@"
   fi
+  case "$task" in
+    *[Tt]est)
+      if [ -z "$reports" ] || [ "$total" -le "$skipped" ]; then
+        echo "NOT_RUN :${module}:${task}${filter:+ --tests '$filter'}${detail}${perf_note} - no executed tests"
+        exit 2
+      fi ;;
+  esac
   echo "OK :${module}:${task}${filter:+ --tests '$filter'}${detail}${perf_note}"
   [ "${skipped:-0}" -gt 0 ] && echo "WARNING: ${skipped} test(s) were skipped (Docker/Testcontainers unavailable? run 'start-docker' or 'dockerd &') - not verified locally."
   exit 0

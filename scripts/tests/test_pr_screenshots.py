@@ -86,6 +86,31 @@ class ScreenshotSelectionTest(unittest.TestCase):
             target.write_bytes(header + (1170).to_bytes(4, "big") + (2532).to_bytes(4, "big"))
             screens.validate_files(directory, {"views": [names[2]]})
 
+    def test_mobile_compact_selects_and_validates_only_exact_360_by_800(self):
+        registry = screens.parse_manifests({
+            "compact": b'{"checkpoints":[["phone","mobile"],["phone-compact","mobile-compact"]],"paths":[]}',
+        })
+        self.assertEqual(screens.select("compact mobile-compact", [], views=registry), (["phone-compact"], []))
+        self.assertEqual(screens.select("compact mobile", [], views=registry), (["phone"], []))
+        plan = {"views": ["phone-compact"], "viewports": {"phone-compact": "mobile-compact"}}
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = pathlib.Path(tmp)
+            target = directory / "phone-compact.png"
+            header = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
+
+            def write(width, height):
+                target.write_bytes(header + width.to_bytes(4, "big") + height.to_bytes(4, "big"))
+
+            for width, height in ((390, 844), (360, 844), (800, 360)):
+                with self.subTest(width=width, height=height):
+                    write(width, height)
+                    with self.assertRaisesRegex(ValueError, "Unexpected screenshot viewport"):
+                        screens.validate_files(directory, plan)
+            write(360, 800)
+            screens.validate_files(directory, plan)
+            with self.assertRaisesRegex(ValueError, "Unexpected screenshot viewport"):
+                screens.validate_files(directory, dict(plan, viewports={"phone-compact": "mobile"}))
+
     def test_polish_layout_checkpoints_are_selectable(self):
         names = ["overview-polish-phone", "explore-polish-phone", "explore-polish-wide", "memory-hunt-polish-phone", "flight-detail-polish-phone"]
         self.assertEqual(screens.select("localization-pl", [])[0], names)

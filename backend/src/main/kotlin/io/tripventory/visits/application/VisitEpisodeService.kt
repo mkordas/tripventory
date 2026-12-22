@@ -39,6 +39,21 @@ data class UpdateVisitCommand(
     val countryGeoEntityIds: List<UUID>? = null
 )
 
+data class NamedVisitEpisode(val episode: VisitEpisode, val placeName: String)
+
+private val VISIBLE_VISIT_EPISODES = """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on,
+       stay_group_id, parent_episode_id, source, notes, row_version, created_at
+  FROM visit_episode WHERE user_id = ? AND EXISTS (
+       SELECT 1 FROM activity a WHERE a.id = visit_episode.activity_id AND a.user_id = visit_episode.user_id
+         AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')""".trimIndent()
+
+private val LOCALIZED_PLACE_NAME = """COALESCE(
+    (SELECT n.name FROM geo_entity_name n
+      WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
+      ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+               n.is_preferred_name DESC, n.name_type, n.name
+      LIMIT 1), e.canonical_name)""".trimIndent()
+
 @Service
 class VisitEpisodeService(
     private val jdbc: JdbcTemplate,
@@ -221,23 +236,34 @@ class VisitEpisodeService(
     ).firstOrNull() ?: false
 
     fun list(userId: UUID): List<VisitEpisode> = jdbc.query(
-        """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, stay_group_id,
-                  parent_episode_id, source, notes, row_version
-             FROM visit_episode WHERE user_id = ? AND EXISTS (SELECT 1 FROM activity a WHERE a.id = visit_episode.activity_id AND a.user_id = visit_episode.user_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED') ORDER BY starts_on DESC NULLS LAST, created_at DESC""".trimIndent(),
+        "$VISIBLE_VISIT_EPISODES ORDER BY starts_on DESC NULLS LAST, created_at DESC",
         { rs, _ -> mapEpisode(rs) }, userId
     )
+
+    @Transactional(readOnly = true)
+    fun listWithNames(userId: UUID, languageTag: String): List<NamedVisitEpisode> {
+        val language = LanguagePreferences.fromAcceptLanguage(languageTag)
+        return jdbc.query(
+            """WITH owned_episodes AS MATERIALIZED ($VISIBLE_VISIT_EPISODES),
+                    place_names AS MATERIALIZED (
+                        SELECT e.id, $LOCALIZED_PLACE_NAME AS place_name
+                          FROM (SELECT DISTINCT geo_entity_id FROM owned_episodes) owned_places
+                          JOIN geo_entity e ON e.id = owned_places.geo_entity_id
+                    )
+                SELECT owned_episodes.*, COALESCE(place_names.place_name, 'Unknown place') AS place_name
+                  FROM owned_episodes
+                  LEFT JOIN place_names ON place_names.id = owned_episodes.geo_entity_id
+                 ORDER BY owned_episodes.starts_on DESC NULLS LAST, owned_episodes.created_at DESC""".trimIndent(),
+            { rs, _ -> NamedVisitEpisode(mapEpisode(rs), rs.getString("place_name")) },
+            userId, language.exactTag, language.baseTag, language.exactTag, language.baseTag
+        )
+    }
 
     @Transactional(readOnly = true)
     fun placeName(geoEntityId: UUID, languageTag: String = "en"): String {
         val language = LanguagePreferences.fromAcceptLanguage(languageTag)
         return jdbc.query(
-            """SELECT COALESCE(
-                 (SELECT n.name FROM geo_entity_name n
-                   WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
-                   ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
-                            n.is_preferred_name DESC, n.name_type, n.name
-                   LIMIT 1), e.canonical_name)
-                 FROM geo_entity e WHERE e.id = ?""".trimIndent(),
+            "SELECT $LOCALIZED_PLACE_NAME FROM geo_entity e WHERE e.id = ?",
             { rs, _ -> rs.getString(1) }, language.exactTag, language.baseTag,
             language.exactTag, language.baseTag, geoEntityId
         ).firstOrNull() ?: "Unknown place"

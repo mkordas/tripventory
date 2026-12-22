@@ -335,9 +335,23 @@ if flag ui && ! $ci_backend && ! $ci_only; then
 fi
 
 rc=0
+step_log=""
+trap 'if [ -n "$step_log" ]; then rm -f -- "$step_log"; fi' EXIT
 for s in ${steps[@]+"${steps[@]}"}; do
   if $dry; then echo "would run: $s"; continue; fi
   echo "+ $s"
-  bash -c "$s" || rc=1
+  if [ -z "$step_log" ]; then
+    step_log="$(mktemp)" || exit 1
+  fi
+  bash -c "$s" 2>&1 | tee "$step_log"
+  status=("${PIPESTATUS[@]}")
+  # Exit 2 by itself is not evidence that tests were skipped (Gradle or usage errors can also return 2).
+  if [ "${status[1]}" -ne 0 ]; then
+    rc=1
+  elif [ "${status[0]}" -eq 2 ] && grep -Eq '^NOT_RUN :.* - no executed tests$' "$step_log"; then
+    [ "$rc" -eq 0 ] && rc=2
+  elif [ "${status[0]}" -ne 0 ]; then
+    rc=1
+  fi
 done
-exit $rc
+exit "$rc"
