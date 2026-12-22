@@ -50,13 +50,13 @@ run_bl() {
 unset TRIPVENTORY_CLAIM_AGENT TRIPVENTORY_CLAIM_MODEL TRIPVENTORY_CLAIM_TIER \
   TRIPVENTORY_CLAIM_REASONING_EFFORT TRIPVENTORY_CLAIM_SESSION_ID
 # Fixtures exercise their own model and capability combinations, not the caller's routing policy.
-unset TRIPVENTORY_MODELS TRIPVENTORY_CAPS TRIPVENTORY_FIXED_EFFORT
+unset TRIPVENTORY_MODELS TRIPVENTORY_CAPS TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
 unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
 unset CODEX_THREAD_ID CLAUDECODE CURSOR_AGENT
 metadata="$(run_bl "" --claim-metadata TV-117)"
 [[ "$(printf '%s\n' "$metadata" | sed '$d')" == '## Claim metadata
 - agent: `unknown`
-- model: `withheld`
+- model: `unknown`
 - tier: `med`
 - reasoning_effort: `unknown`' ]]
 printf '%s\n' "$metadata" | grep -Eq '^- session_id: `tv-claim-[a-f0-9]{32}`$'
@@ -65,7 +65,7 @@ metadata="$(TRIPVENTORY_CLAIM_AGENT=codex TRIPVENTORY_CLAIM_MODEL=glm-5.3 \
   TRIPVENTORY_CLAIM_TIER=medium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium run_bl "" --claim-metadata TV-117)"
 [[ "$(printf '%s\n' "$metadata" | sed '$d')" == '## Claim metadata
 - agent: `codex`
-- model: `withheld`
+- model: `glm-5.3`
 - tier: `med`
 - reasoning_effort: `medium`' ]]
 if TRIPVENTORY_CLAIM_TIER=high run_bl "" --claim-metadata TV-117; then exit 1; else [ "$?" = 2 ]; fi
@@ -80,15 +80,15 @@ if TRIPVENTORY_CLAIM_TIER=high run_bl "" --claim-metadata TV-117 --direct; then 
 if TRIPVENTORY_CLAIM_AGENT=not-a-client run_bl "" --claim-metadata TV-117 --direct; then exit 1; else [ "$?" = 2 ]; fi
 if TRIPVENTORY_CLAIM_SESSION_ID=private-session run_bl "" --claim-metadata TV-117 --direct; then exit 1; else [ "$?" = 2 ]; fi
 metadata="$(TRIPVENTORY_CLAIM_MODEL='Claude Sonnet 4.6' run_bl "" --claim-metadata TV-117 --direct)"
-[[ "$metadata" == *'- model: `withheld`'* && "$metadata" != *claude-sonnet-4-6* ]]
+[[ "$metadata" == *'- model: `claude-sonnet-4-6`'* ]]
 
 # Normalize only known public labels; client markers never identify a model.
 metadata="$(TRIPVENTORY_CLAIM_AGENT='Claude Code' TRIPVENTORY_CLAIM_MODEL='Claude Sonnet 4.6' \
   TRIPVENTORY_CLAIM_REASONING_EFFORT='Extra High' run_bl "" --claim-metadata TV-117)"
-[[ "$metadata" == *'- agent: `claude-code`'* && "$metadata" == *'- model: `withheld`'* && "$metadata" == *'- reasoning_effort: `xhigh`'* ]]
+[[ "$metadata" == *'- agent: `claude-code`'* && "$metadata" == *'- model: `claude-sonnet-4-6`'* && "$metadata" == *'- reasoning_effort: `xhigh`'* ]]
 session=12345678-1234-1234-1234-123456789abc
 metadata="$(CODEX_THREAD_ID="$session" run_bl "" --claim-metadata TV-117)"
-[[ "$metadata" == *'- agent: `codex`'* && "$metadata" == *'- model: `withheld`'* && "$metadata" != *"$session"* ]]
+[[ "$metadata" == *'- agent: `codex`'* && "$metadata" == *'- model: `unknown`'* && "$metadata" != *"$session"* ]]
 metadata="$(CLAUDECODE=1 run_bl "" --claim-metadata TV-117)"
 [[ "$metadata" == *'- agent: `claude-code`'* ]]
 metadata="$(CURSOR_AGENT=1 run_bl "" --claim-metadata TV-117)"
@@ -473,6 +473,7 @@ cat >"$tmp/guide.md" <<'EOG'
 |---|---|---|---|---|---|---|
 | code | Features | — | Model A | high | Model B · medium | Model C · medium |
 | research | Sourced facts | web | Model D | medium | Model A · high | Model C · high |
+| code-low | Bounded moves | — | Model A | medium | Model B · medium | Model C · medium |
 | ui | Screens | vision | Model D | medium | Model X · medium | Model C · high |
 <!-- profiles:end -->
 EOG
@@ -553,14 +554,14 @@ if dispatch --doctor >"$tmp/err" 2>&1; then echo 'duplicate sprint accepted'; ex
 # Current model labels normalize to allowlisted public IDs, Gemini included, for pinned and direct claims.
 cp "$tmp/tickets.md" "$BACKLOG_FILE"
 metadata="$(TRIPVENTORY_CLAIM_MODEL='Claude Opus 5.5' TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-982)"
-[[ "$metadata" == *'- model: `withheld`'* && "$metadata" != *claude-opus-5-5* ]]
+[[ "$metadata" == *'- model: `claude-opus-5-5`'* ]]
 metadata="$(TRIPVENTORY_CLAIM_MODEL='gpt-6-luna' dispatch --claim-metadata TV-982)"
-[[ "$metadata" == *'- model: `withheld`'* && "$metadata" != *gpt-6-luna* ]]
+[[ "$metadata" == *'- model: `gpt-6-luna`'* ]]
 for label in 'Gemini 4 Hydrogen:gemini-4-hydrogen' 'gemini-neon:gemini-4-neon' 'Gemini 4 Carbon:gemini-4-carbon' \
     'gpt-6.3-astra:gpt-6.3-astra'; do
   for mode in '' --direct; do
     metadata="$(TRIPVENTORY_CLAIM_AGENT=gemini TRIPVENTORY_CLAIM_MODEL="${label%%:*}" dispatch --claim-metadata TV-982 $mode 2>"$tmp/err")"
-    [[ "$metadata" == *'- model: `withheld`'* && "$metadata" != *"${label##*:}"* && "$metadata" == *'- agent: `gemini-cli`'* ]]
+    [[ "$metadata" == *'- model: `'"${label##*:}"'`'* && "$metadata" == *'- agent: `gemini-cli`'* ]]
     [[ ! -s "$tmp/err" ]]
   done
 done
@@ -631,6 +632,14 @@ if TRIPVENTORY_CAPS=render dispatch --next low >/dev/null 2>&1; then echo 'visio
   if dispatch --run-model TV-985 >/dev/null 2>&1; then echo 'visual research routed to Ultra'; exit 1; fi
   printf '\n### TV-986 - Text only\n**PLANNED** · Med · XS · P0 · Depends: none\n- **Run:** code · Why: bounded text.\n' >>"$BACKLOG_FILE"
   [[ "$(dispatch --run-model TV-986)" == 'glm-5.3 high' ]]
+  printf '\n### TV-988 - Bounded extraction\n**PLANNED** · Low · XS · P0 · Depends: none\n- **Run:** code-low · Why: pinned extraction.\n' >>"$BACKLOG_FILE"
+  export TRIPVENTORY_FIXED_EFFORT=medium TRIPVENTORY_FIXED_EFFORT_MODEL=glm-5.3
+  [[ "$(dispatch --run-model TV-988)" == 'glm-5.3 medium' ]]
+  if dispatch --run-model TV-986 >/dev/null 2>&1; then echo 'overrode high floor'; exit 1; fi
+  [[ "$(dispatch --run-model TV-984)" == 'gemini-4-hydrogen medium' ]]
+  if TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-988 --direct >/dev/null 2>&1; then echo 'overrode low fixed effort'; exit 1; fi
+  TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-988 --direct >/dev/null
+  unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
   printf '\n### TV-987 - Vision with full discovery\n**PLANNED** · High · XS · P0 · Depends: none\n- **Run:** ui · Model: Model C high · Needs: web-research · Why: original sources.\n' >>"$BACKLOG_FILE"
   export TRIPVENTORY_MODELS=gpt-6.2-sol,gemini-4-hydrogen TRIPVENTORY_ROUTE_BASE_MODEL=gpt-6.2-sol
   export TRIPVENTORY_ROUTE_BASE_CAPS=vision,web-research TRIPVENTORY_CAPS=vision,render,web-research
@@ -873,8 +882,7 @@ research_metadata() {
 if research_metadata web >"$rules/out" 2>&1; then echo "FAIL metadata let plain web through"; exit 1; fi
 grep -Fq 'web-research' "$rules/out"
 research_metadata web-research >"$rules/out"
-grep -Fxq -- '- model: `withheld`' "$rules/out"
-! grep -Fq -- 'claude-sonnet-5-5' "$rules/out"
+grep -Fxq -- '- model: `claude-sonnet-5-5`' "$rules/out"
 rm -f "$rules/status/TV-211.md"
 wave="$(research_route web-research claude-sonnet-5-5)"
 [[ "$wave" == *TV-210* && "$wave" != *TV-211* ]] || { echo "FAIL shared identity lane offered two writers"; exit 1; }

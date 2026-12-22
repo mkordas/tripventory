@@ -91,6 +91,9 @@ satisfy `vision`, so the doctor rejects a profile or ticket that would hand visi
   is fixed. Claim validation reads the guide and backlog from the same pinned revision.
 - **Fixed effort:** `TRIPVENTORY_FIXED_EFFORT` optionally constrains dispatch and claim to the actual session effort.
   Invalid or unsupported declarations fail closed. Use `fixed` only for a model whose client has no effort selector.
+  `TRIPVENTORY_FIXED_EFFORT_MODEL` scopes the fixed effort to one declared Claim ID; other routes keep their recommendation.
+  Fresh local LOW fixes GLM-5.3 at Medium; MED fixes it at High. Jobs requiring more than the fixed effort are skipped. Already pinned sessions remain unchanged.
+  Use `code-low` only for fully specified bounded work, not security-sensitive or ambiguous work.
 - **Claim gate.** `--claim` and `--claim-direct` of a ticket with a `Run:` line need `TRIPVENTORY_CLAIM_MODEL`
   and `TRIPVENTORY_CLAIM_REASONING_EFFORT`, plus `TRIPVENTORY_CAPS` covering every effective need. The claim
   is refused (exit 4, nothing written) when:
@@ -148,6 +151,7 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
 |---|---|---|---|---|---|---|
 | mech | Low: fully specified text edits: docs, data plumbing, scripts, fixtures; no visual judgement | — | GLM-5.3 | medium | GPT-6 Luna · medium; Claude Haiku 5.5 · medium; Muse Ember 1.1 · medium; Composer 2.5 · fixed; Gemini 3.8 Flash · medium; GPT-6.1 Terra · medium; Gemini Helium · medium; Gemini 4 Hydrogen · medium; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet 5.5 · low; GPT-6.1 Sol · low; GPT-6 Sol · low | GPT-6.2 Sol · medium |
 | ui-lite | Low: fully specified UI edits (copy, registry views, spacing) accepted by inspecting screenshots | vision, render | Gemini 4 Hydrogen | medium | Claude Haiku 5.5 · high; Muse Ember 1.1 · high; Composer 2.5 · fixed; Gemini 3.8 Flash · high; GPT-6.1 Terra · medium; Gemini Helium · medium; GPT-6 Luna · high; GPT-6.2 Sol · low; Gemini 4 Neon · low | Claude Sonnet 5.5 · medium |
+| code-low | Low: explicitly pinned mechanical extraction or small implementation with no unresolved decisions; acceptance proven by named tests | — | GLM-5.3 | medium | GPT-6 Luna · medium; Claude Haiku 5.5 · medium; Gemini 4 Hydrogen · medium | GPT-6.2 Sol · medium |
 | code | Low or Med: code inside pinned contracts (backend, shared, Compose logic, scripts) without visual acceptance | — | GLM-5.3 | high | GPT-6 Luna · high; Claude Haiku 5.5 · high; Composer 2.5 · fixed; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; GPT-6.1 Terra · high; Gemini Helium · high; Gemini 4 Hydrogen · high; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet 5.5 · medium; GPT-6.1 Sol · medium; GPT-6 Sol · medium; Gemini 4 Neon · medium | GPT-6.2 Sol · medium |
 | ui | Med: Compose UI against a pinned design reference, judged on screenshots | vision, render | Claude Sonnet 5.5 | medium | Gemini 4 Hydrogen · medium; Gemini Helium · high; GPT-6.1 Terra · high; Composer 2.5 · fixed; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Gemini 4 Neon · medium; Gemini 4 Carbon · medium | Claude Opus 5.5 · high |
 | design | High: unresolved visual direction, signature screens, art direction | vision, render | Claude Opus 5.5 | high | Claude Sonnet 5.5 · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; Gemini 4 Argon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Muse Wonder · high | Claude Fable 5.2 · high |
@@ -244,7 +248,7 @@ If no eligible ticket exists, stop; never retry an uncertain claim or switch tie
 - Front-load judgement into the ticket contract (schema, API, algorithm, acceptance with view IDs). A pinned
   contract lets a `Med` ticket run on `code` or `ui` instead of `arch` or `design`, which is the largest
   saving available.
-- Record the actual effort in claim metadata; keep the routed model private for new claims. Do not rewrite original claim provenance; for public copies, the sole exception is the one-way model redaction documented in AGENTS.md or quote invented rates.
+- Record the actual effort in claim metadata; publish the normalized actual model ID for new claims. Do not rewrite original claim provenance; historical redacted copies remain valid under AGENTS.md. Do not quote invented rates.
 - **Measure from what claims already publish.** `scripts/model-outcomes.py [--days 90] [--json]` reads the
   claim metadata in closed PR bodies, the PR commits, their check runs and the PR reviews. Published claims
   show the model as `withheld`, so new reports group by profile and effort under that label; they do not get per-model cost estimates. Historical attribution is available only for legacy claims that named the model. It reports, per profile, model and effort:

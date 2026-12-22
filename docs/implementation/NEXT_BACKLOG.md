@@ -3749,7 +3749,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1078 - Share one import batch store between CSV and calendar imports
 **PLANNED** · Low · S · P2 · Depends: TV-1077 · Lanes: backend-imports/batch-store, file/import-writers
-- **Run:** code · Why: an extraction with a pinned interface; the existing import tests prove behaviour.
+- **Run:** code-low · Why: an extraction with a pinned interface; the existing import tests prove behaviour.
 - **Contract:** Content-hash idempotence already exists in both `FlightCsvImportService` and `FlightIcsImportService`: the same SHA-256 returns the existing batch. Keep that behaviour.
 - **Spec:** Extract `ImportBatchStore` (`findReusable(userId, sha256, schema)`, `create(...)`, `markStatus(...)`) from the two services' duplicated SQL. Both services call it. The future boarding-pass (TV-707) and Gmail (TV-702) sources use the same store.
 - **Accept:** Re-importing the same CSV or ICS returns the same batch ID (existing tests); the duplicated SQL is gone from both services; no migration.
@@ -3863,7 +3863,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1093 - Load sight-score seeds and sight points from shard files
 **PLANNED** · Low · S · P2 · Depends: TV-902 · Lanes: backend-places/sight-score/shards, file/sight-score-seeds
-- **Run:** code · Why: a loader change with pinned paths, order and failures.
+- **Run:** code-low · Why: a loader change with pinned paths, order and failures.
 - **Contract:** AGENTS.md data budget: each TSV < 512 KB. Worldwide ratings (about 3,500 rows with rationale) exceed one file.
 - **Spec:**
   - `ApprovedSightScoreSeeds` reads `catalogue/approved-sight-score-seeds.tsv`, then every `catalogue/sight-score-seeds/*.tsv` in file-name order, all with the same header.
@@ -4402,7 +4402,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1055 - Render live moments from localized deterministic templates
 **PLANNED** · Low · S · P1 · Depends: TV-1050 · Lanes: shared-domain/live-moment-text
-- **Run:** code · Why: fixed keys, variables and plural forms in seven locales; no AI.
+- **Run:** code-low · Why: fixed keys, variables and plural forms in seven locales; no AI.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md) templates and kinds.
 - **Spec:** Add keys `live.<kind>`, `live.digest` and `live.generic` (the privacy-first push text) in seven locales, with plural and gender-neutral forms. The variables are the place name, local time, display name, ordinal and denominator, plus the count of new moments for `live.digest`; ordinals use the locale's number format. No paid LLM.
 - **Accept:** Locale parity test; every kind renders in every locale; "Country #44 of 193: Portugal" in EN and its PL equivalent; a digest of 1, 2 and 5 updates uses the right plural form.
