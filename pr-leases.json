@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:754": {
+      "key": "pr:754",
+      "owner": "dot-fix-0150-754",
+      "operation": "Backport verified desktop flight arrival selection",
+      "expectedHead": "54fa8f6653859aca8b49affe52a431e3b7480cbc",
+      "baseHead": "6cf18102983769921d2b64a060a41482f2c5ae8d",
+      "acquiredAt": "2026-12-22T00:51:49.837Z",
+      "leaseUntil": "2026-12-22T01:11:49.837Z"
+    }
+  }
 }
