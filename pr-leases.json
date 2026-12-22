@@ -1,14 +1,23 @@
 {
   "schema": 1,
   "leases": {
-    "new:app-performance": {
-      "key": "new:app-performance",
-      "owner": "dot-app-perf-20261222T1057Z",
-      "operation": "Stream earliest airport touches in flight list",
-      "expectedHead": "2f44fbb65acf676883672a7f7993ec8375e971bf",
-      "baseHead": "2f44fbb65acf676883672a7f7993ec8375e971bf",
-      "acquiredAt": "2026-12-22T11:00:26.310Z",
-      "leaseUntil": "2026-12-22T11:20:26.310Z"
+    "pr:755": {
+      "key": "pr:755",
+      "owner": "dot-755-774-20261222T1147Z",
+      "operation": "Fix failing achievement titles parity",
+      "expectedHead": "1de80f4f8df440fe6299002c292a8bbaef7f95ca",
+      "baseHead": "f9bf120882b344ef3d545c434ce8b314eb8b9ad5",
+      "acquiredAt": "2026-12-22T11:47:46.675Z",
+      "leaseUntil": "2026-12-22T12:07:46.675Z"
+    },
+    "pr:774": {
+      "key": "pr:774",
+      "owner": "dot-755-774-20261222T1147Z",
+      "operation": "Resolve merge conflict without changing product semantics",
+      "expectedHead": "5ee149743eb41348a2b483aeae894334568e490b",
+      "baseHead": "f9bf120882b344ef3d545c434ce8b314eb8b9ad5",
+      "acquiredAt": "2026-12-22T11:47:46.675Z",
+      "leaseUntil": "2026-12-22T12:07:46.675Z"
     }
   }
 }
