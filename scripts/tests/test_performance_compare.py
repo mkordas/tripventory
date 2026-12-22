@@ -215,6 +215,18 @@ class ScopeTest(unittest.TestCase):
             paths | {".github/workflows/new-unclassified.yml"},
         ))
 
+    def test_screenshot_failure_evidence_does_not_select_runtime_benchmarks(self):
+        renderer = ".github/workflows/render-pr-screenshots.yml"
+        fixture = "scripts/tests/test_pr_screenshot_workflow.py"
+        for paths in ([renderer], [fixture], [renderer, fixture]):
+            with self.subTest(paths=paths):
+                self.assertEqual(set(), perf.select_benchmarks(paths))
+                self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
+                self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
+                self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["backend/build.gradle.kts"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks([".github/workflows/render-pr-screenshots-extra.yml"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(["scripts/tests/test_pr_screenshot_workflow_extra.py"]))
+
     def test_performance_workflow_calibrates_without_benchmarking_unchanged_product(self):
         workflow = ".github/workflows/performance.yml"
         proof_fixture = "scripts/tests/test_performance_workflow_reuse.py"
