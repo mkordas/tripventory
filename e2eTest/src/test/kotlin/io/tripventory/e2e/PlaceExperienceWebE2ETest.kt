@@ -140,6 +140,9 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     }
 
     private fun openCalendar(phone: Boolean = false) {
+        // This scenario begins on a fresh page. Clearing the previous hash alone
+        // can retain the Compose canvas scroll position after reaching the source links.
+        page.navigate("about:blank")
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
         // Response headers can arrive before Compose inserts the shelf above the calendar.
