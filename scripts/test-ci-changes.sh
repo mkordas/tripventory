@@ -22,6 +22,9 @@ run_case "catalogue translator does not exempt unknown adjacent tooling" "true t
 run_case "Wasm cache helper only" "false true false false false" $'scripts/ci-wasm-cache-key.py'
 run_case "Wasm cache helper mixed with Android" "true true true false false" $'scripts/ci-wasm-cache-key.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "Wasm cache helper mixed with iOS" "true true false true false" $'scripts/ci-wasm-cache-key.py\niosApp/App.swift'
+run_case "queue diagnostic only" "false false false false false" $'scripts/ci-queue-report.py\nscripts/tests/test_ci_queue_report.py'
+run_case "queue diagnostic with Android" "true false true false false" $'scripts/ci-queue-report.py\nandroidApp/src/main/AndroidManifest.xml'
+run_case "screenshot canceller only" "false true false false true" "scripts/cancel-superseded-screenshot.sh"
 run_case "E2E metrics fixture only" "false false false false false" "scripts/tests/test_e2e_run_metrics.py"
 run_case "E2E metrics fixture with Android" "true false true false false" $'scripts/tests/test_e2e_run_metrics.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "E2E metrics fixture with iOS and browser" "true true false true true" $'scripts/tests/test_e2e_run_metrics.py\nshared/src/iosMain/kotlin/Platform.kt\ne2eTest/src/test/kotlin/A.kt'
