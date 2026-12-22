@@ -149,6 +149,7 @@ internal fun ExperiencePlanningTools(
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = verdictAccent,
+                                modifier = Modifier.testTag("experience-optimizer-timing-title"),
                             )
                             Text(
                                 strings.shortMonthName(selectedMonth),
@@ -156,16 +157,21 @@ internal fun ExperiencePlanningTools(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        if (!scoped.stale) scoped.bestTimeOfDay?.let { tod ->
-                            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                                Text(
-                                    "${strings.text(UiTextExperience.BEST_TIME)}: ${strings.text(UiTextExperience.timeOfDayKey(tod))}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                )
-                            }
+                    }
+                    // Keep the verdict title full-width on phones and in longer translations.
+                    if (!scoped.stale) scoped.bestTimeOfDay?.let { tod ->
+                        Surface(
+                            modifier = Modifier.padding(start = 42.dp).testTag("experience-optimizer-best-time"),
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        ) {
+                            Text(
+                                "${strings.text(UiTextExperience.BEST_TIME)}: ${strings.text(UiTextExperience.timeOfDayKey(tod))}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            )
                         }
                     }
                     if (variant != null) {

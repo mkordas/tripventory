@@ -23,8 +23,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         closeVariantsAndOpenOptimizer()
         captureEvidence("place-experience-optimizer-wide")
         closeOptimizerAndOpenFit()
-        captureEvidence("place-experience-fit-wide")
         verifyConstraints()
+        captureEvidence("place-experience-fit-wide")
         closeFitAndVerifyNotesAndSources()
         openCalendar()
         captureEvidence("place-experience-calendar-wide")
@@ -91,6 +91,18 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         page.locator("#experience-month-4").clickComposeInMainList()
         assertThat(page.locator("#place-experience-card")).containsText("Recommended month")
         frameAboveNav(page.locator(if (phone) "#experience-optimizer-verdict" else "#experience-optimizer-season-chart"), phone)
+        if (phone) {
+            val title = page.locator("#experience-optimizer-timing-title")
+            val bestTime = page.locator("#experience-optimizer-best-time")
+            assertThat(title).hasText("Recommended month")
+            assertThat(bestTime).containsText("At opening")
+            page.waitForCondition {
+                val titleBounds = title.boundingBox()
+                val timingBounds = bestTime.boundingBox()
+                titleBounds != null && timingBounds != null &&
+                    titleBounds.width >= 96.0 && titleBounds.y + titleBounds.height <= timingBounds.y
+            }
+        }
     }
 
     private fun closeOptimizerAndOpenFit() {
