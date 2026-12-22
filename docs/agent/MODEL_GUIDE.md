@@ -91,6 +91,9 @@ satisfy `vision`, so the doctor rejects a profile or ticket that would hand visi
   is fixed. Claim validation reads the guide and backlog from the same pinned revision.
 - **Fixed effort:** `TRIPVENTORY_FIXED_EFFORT` optionally constrains dispatch and claim to the actual session effort.
   Invalid or unsupported declarations fail closed. Use `fixed` only for a model whose client has no effort selector.
+  `TRIPVENTORY_FIXED_EFFORT_MODEL` scopes the fixed effort to one declared Claim ID; other routes keep their recommendation.
+  Fresh local LOW fixes GLM-5.3 at Medium; MED fixes it at High. Jobs requiring more than the fixed effort are skipped. Already pinned sessions remain unchanged.
+  Use `code-low` only for fully specified bounded work, not security-sensitive or ambiguous work.
 - **Claim gate.** `--claim` and `--claim-direct` of a ticket with a `Run:` line need `TRIPVENTORY_CLAIM_MODEL`
   and `TRIPVENTORY_CLAIM_REASONING_EFFORT`, plus `TRIPVENTORY_CAPS` covering every effective need. The claim
   is refused (exit 4, nothing written) when:
@@ -148,6 +151,7 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
 |---|---|---|---|---|---|---|
 | mech | Low: fully specified text edits: docs, data plumbing, scripts, fixtures; no visual judgement | — | GLM-5.3 | medium | GPT-6 Luna · medium; Claude Haiku 5.5 · medium; Muse Ember 1.1 · medium; Composer 2.5 · fixed; Gemini 3.8 Flash · medium; GPT-6.1 Terra · medium; Gemini Helium · medium; Gemini 4 Hydrogen · medium; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet 5.5 · low; GPT-6.1 Sol · low; GPT-6 Sol · low | GPT-6.2 Sol · medium |
 | ui-lite | Low: fully specified UI edits (copy, registry views, spacing) accepted by inspecting screenshots | vision, render | Gemini 4 Hydrogen | medium | Claude Haiku 5.5 · high; Muse Ember 1.1 · high; Composer 2.5 · fixed; Gemini 3.8 Flash · high; GPT-6.1 Terra · medium; Gemini Helium · medium; GPT-6 Luna · high; GPT-6.2 Sol · low; Gemini 4 Neon · low | Claude Sonnet 5.5 · medium |
+| code-low | Low: explicitly pinned mechanical extraction or small implementation with no unresolved decisions; acceptance proven by named tests | — | GLM-5.3 | medium | GPT-6 Luna · medium; Claude Haiku 5.5 · medium; Gemini 4 Hydrogen · medium | GPT-6.2 Sol · medium |
 | code | Low or Med: code inside pinned contracts (backend, shared, Compose logic, scripts) without visual acceptance | — | GLM-5.3 | high | GPT-6 Luna · high; Claude Haiku 5.5 · high; Composer 2.5 · fixed; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; GPT-6.1 Terra · high; Gemini Helium · high; Gemini 4 Hydrogen · high; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet 5.5 · medium; GPT-6.1 Sol · medium; GPT-6 Sol · medium; Gemini 4 Neon · medium | GPT-6.2 Sol · medium |
 | ui | Med: Compose UI against a pinned design reference, judged on screenshots | vision, render | Claude Sonnet 5.5 | medium | Gemini 4 Hydrogen · medium; Gemini Helium · high; GPT-6.1 Terra · high; Composer 2.5 · fixed; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Gemini 4 Neon · medium; Gemini 4 Carbon · medium | Claude Opus 5.5 · high |
 | design | High: unresolved visual direction, signature screens, art direction | vision, render | Claude Opus 5.5 | high | Claude Sonnet 5.5 · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; Gemini 4 Argon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Muse Wonder · high | Claude Fable 5.2 · high |
@@ -199,13 +203,27 @@ declare that effort before selecting; Composer has no adjustable effort and uses
 ### Launchers and `/next`
 
 A launcher exports `TRIPVENTORY_MODELS` (and, when known, `TRIPVENTORY_CAPS`). The Mac launcher exports the
-one model pinned to the requested tier. Selection then returns only tickets whose Run line names that model
+base model pinned to the requested tier, or a separately configured visual route. Selection then returns only tickets whose Run line names the routed model
 as override, primary or an economical choice. The launcher takes the effort from that slot with
 `TRIPVENTORY_MODELS=<id> scripts/backlog-item.sh --run-model TV-xxx` (prints `<model> <effort>`), refuses a
 ticket that recommends another model, and records the same model and effort in the claim. The stronger
 fallback slot is for escalating a ticket that is already claimed, never for a fresh claim. A `Med` ticket whose
 profile lists neither GLM-5.3 nor another model the launcher runs (for example `secure`, `ui`, `research`)
 is left to a direct client that runs a recommended model.
+
+For an operator with a verified Google AI Ultra OpenCode login, the Mac launcher can opt into a separate
+visual route via the owner-owned regular file
+`~/Library/Application Support/Tripventory CLI/google-ai-ultra.enabled`.
+Install OpenCode and authenticate the subscription before enabling it. Visual-only tickets (effective
+`vision`, without `web-research`) use Hydrogen for Low, Neon for Med, and Carbon for High.
+The eligible ticket must still recommend that model and effort. This does not change text-only routing
+or grant research capabilities: the selector evaluates each ticket against its own routed model and
+capability set, and the launcher checks the stored subscription and exact model catalog before claiming. `/check` verifies the saved provider account and catalogue IDs without inference; it does not prove current quota or token refresh. Known public URLs may be
+opened; source discovery must be dispatched elsewhere. The [Google AI Ultra pilot](https://opencode.ai/docs/providers/#google) sends prompts, code, tool calls and outputs to Google under unpaid service terms and may include human review. Use only public repository material, synthetic fixtures and non-sensitive screenshots. The visual session selects the dedicated `tripventory-visual` OpenCode agent from `.opencode/agents/tripventory-visual.md`, whose reviewed rules deny native web search and delegation (no implicit second paid model or research agent). These rules assume the trusted local OpenCode configuration; they do not disable network access. Other OpenCode agents are unaffected. The visual session runs in the same scoped Git
+sandbox with additional exact OpenCode state and screenshot cache directories; the shared global configuration remains read-only. No unrestricted HOME write access. The local OpenCode run is one-shot; `/resume` retains the pinned model and continues from
+the existing branch and status, without claiming again. Remove the marker to disable visual launches, including resume until re-enabled;
+do not silently switch an already-pinned visual task to another model. The canonical bootstrap continues
+to load the reviewed repository runner.
 
 A direct client declares its actual model and available capabilities before requesting a packet.
 Claude Code supports a repository-native `/next` skill and read-only `SessionStart`/`PostModelSwitch`
@@ -230,10 +248,10 @@ If no eligible ticket exists, stop; never retry an uncertain claim or switch tie
 - Front-load judgement into the ticket contract (schema, API, algorithm, acceptance with view IDs). A pinned
   contract lets a `Med` ticket run on `code` or `ui` instead of `arch` or `design`, which is the largest
   saving available.
-- Record the actual effort in claim metadata; keep the routed model private for new claims. Do not rewrite original claim provenance; for public copies, the sole exception is the one-way model redaction documented in AGENTS.md or quote invented rates.
+- Record the actual effort in claim metadata; publish the normalized actual model ID for new claims. Do not rewrite original claim provenance; historical redacted copies remain valid under AGENTS.md. Do not quote invented rates.
 - **Measure from what claims already publish.** `scripts/model-outcomes.py [--days 90] [--json]` reads the
-  claim metadata in closed PR bodies, the PR commits, their check runs and the PR reviews. Published claims
-  show the model as `withheld`, so new reports group by profile and effort under that label; they do not get per-model cost estimates. Historical attribution is available only for legacy claims that named the model. It reports, per profile, model and effort:
+  claim metadata in closed PR bodies, the PR commits, their check runs and the PR reviews. New claims
+  publish the normalized model ID and effort, so reports group by model and profile with list-price estimates where available. Historical `withheld` claims remain grouped under that label without per-model cost estimates. It reports, per profile, model and effort:
   - attempts and merges; a PR without its claim commit, or a merged PR without any decisive completed check
     after its claim, is skipped as unmeasurable. Abandoned claims are still counted.
   - the first-pass rate: merged with no red pushed head and no `CHANGES_REQUESTED` review. A head is red when
