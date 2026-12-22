@@ -11,8 +11,14 @@ The regular Preview stays secretless. This dedicated, fresh, private 2-core Code
 
 After the guarded backend, static fixture and protected live build are integrated, run
 **Private preview secretless fixture smoke** on protected main as the owner. Supply
-the completed successful `preview-live.yml` run ID and the exact reviewed SHA
-used to upload `preview-live-bundle-<sha>`. The protected build can run with
+the owner-authored open PR number, its exact reviewed SHA, the first-attempt
+successful `preview-live.yml` run (no more than 24 hours old), and the successful
+first-attempt owner runtime image publish run. The build run must expose the same
+PR in GitHub metadata and exactly one `preview-live-bundle-<sha>` artifact.
+GitHub's artifact SHA-256 must match before extraction; the GHCR manifest digest
+comes from the canonical publisher's successful job, not the current image tag.
+If GitHub omits this provenance or the publisher logs have expired, stop rather
+than using a tag, unverified download, or guessed mapping. The protected build can run with
 live deployment disarmed. Do not select or start a Codespace.
 
 The smoke verifies the archive and static FR4426/CAG fixture, starts the existing

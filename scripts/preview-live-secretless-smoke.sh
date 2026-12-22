@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Secretless proof only: the production launch and paid API are never exercised.
 set -euo pipefail
-archive=${1:?}; head=${2:?}
-[[ $# == 2 && "$head" =~ ^[a-f0-9]{40}$ ]]
+archive=${1:?}; head=${2:?}; image_digest=${3:?}
+[[ $# == 3 && "$head" =~ ^[a-f0-9]{40}$ && "$image_digest" =~ ^sha256:[a-f0-9]{64}$ ]]
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 fixture="$root/scripts/fixtures/preview-live/one-real-flight.json"
 runtime="$root/scripts/preview-live-runtime.sh"
-image="ghcr.io/mkordas/tripventory-preview:runtime-v3"
+image="ghcr.io/mkordas/tripventory-preview@$image_digest"
 digest="$(sha256sum <"$archive" | cut -d' ' -f1)"
 bash "$root/scripts/preview-live-launch.sh" verify-bundle "$archive" "$digest" "$head"
 bash "$root/scripts/preview-live-launch.sh" verify-fixture "$fixture"
