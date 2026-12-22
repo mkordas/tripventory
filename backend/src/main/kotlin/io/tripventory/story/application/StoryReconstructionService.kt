@@ -92,7 +92,10 @@ class StoryReconstructionService(
     private val travelContext: ObjectProvider<StoryTravelContextPort>,
     private val signaturePlaces: ObjectProvider<StorySignaturePlacesPort>
 ) {
-    fun isAvailable(): Boolean = extractor.getIfAvailable() != null && !aiParseQuota.globalLimitReached()
+    fun isAvailable(): Boolean {
+        val parser = extractor.getIfAvailable() ?: return false
+        return parser.isAvailable() && !aiParseQuota.globalLimitReached()
+    }
 
     fun parse(userId: UUID, request: StoryParseRequestDto): StoryReconstructionDto {
         require(request.optedIn) { "Parsing your travel story needs your explicit opt-in" }
@@ -100,11 +103,15 @@ class StoryReconstructionService(
         require(request.text.length <= MAX_TEXT) { "Travel story is too long; keep it under $MAX_TEXT characters" }
         val parser = extractor.getIfAvailable()
             ?: throw ServiceUnavailableException("The travel story parser is not enabled right now")
+        if (!parser.isAvailable()) {
+            throw ServiceUnavailableException("The travel story parser is unavailable right now")
+        }
         aiParseQuota.reserve(userId)
 
         val today = LocalDate.now(ZoneOffset.UTC)
+        val segments = StoryTextSegmenter.segment(request.text)
         val extracted = try {
-            parser.extractStory(request.text, request.booking, today.toString())
+            StoryTextSegmenter.merge(segments.map { seg -> parser.extractStory(seg, request.booking, today.toString()) })
         } catch (error: TravelTextExtractionException) {
             throw ServiceUnavailableException(error.message ?: "The travel story parser is unavailable right now")
         }
@@ -150,11 +157,11 @@ class StoryReconstructionService(
                 }
                 buildVisitDraft(
                     ev, "$jKey-v-${vIdx + 1}", birthContext, request.hemisphereHint,
-                    occurrenceCounters, seenInStory, unresolved
+                    occurrenceCounters, seenInStory, unresolved, resolvedTime
                 )
             }.let { list ->
-                val suppressedCtx = ej.visits.mapNotNull { it.sightingContext }.toSet()
-                sigPort?.enrichVisitsWithCityEquivalents(list, suppressedCtx, tripYear, emptySet()) ?: list
+                // Negative evidence is now strictly per visit (visit.sightingContext / suppressedReasons).
+                sigPort?.enrichVisitsWithCityEquivalents(list, emptySet(), tripYear, emptySet()) ?: list
             }
 
             val flights = ej.flights.mapIndexedNotNull { fIdx, ef ->
@@ -222,7 +229,6 @@ class StoryReconstructionService(
                 orderEdges = orderEdges,
                 uncertainties = uncertainties,
                 notes = ej.notes,
-                rawExcerpt = ej.rawExcerpt,
                 hasAdditionalUnlistedStops = ej.hasAdditionalUnlistedStops
             )
         }
@@ -232,7 +238,7 @@ class StoryReconstructionService(
                 suppressed += StorySuppressedMentionDto(ev.rawMention, ev.visitIntent)
                 return@mapIndexedNotNull null
             }
-            buildVisitDraft(ev, "sv-${idx + 1}", birthContext, request.hemisphereHint, occurrenceCounters, seenInStory, unresolved)
+            buildVisitDraft(ev, "sv-${idx + 1}", birthContext, request.hemisphereHint, occurrenceCounters, seenInStory, unresolved, null)
         }
         val standaloneFlights = extracted.standaloneFlights.mapIndexedNotNull { idx, ef ->
             buildFlightDraft(ef, "sf-${idx + 1}", request.booking, profileFirstName, unresolved)
@@ -298,13 +304,17 @@ class StoryReconstructionService(
         val rejected = request.rejectedSuggestionKeys.toSet()
         val skipped = request.skippedQuestionKeys.toSet()
         val townKeys = request.justTheTownKeys.toSet()
+        val clearedOrigins = request.clearedOriginJourneyKeys.toSet()
         val sigPort = signaturePlaces.getIfAvailable()
 
         val reTimed = request.journeys.map { journey ->
             val updatedTime = reResolveAge(journey.time, birthContext)
             val tripYear = updatedTime.startsOn?.take(4)?.toIntOrNull()
+            val originCleared = journey.originClearedByUser || journey.clientKey in clearedOrigins
             val ageResolvedVisits = journey.visits.map { v ->
-                val timed = v.copy(time = reResolveAge(v.time, birthContext))
+                val ageTimed = reResolveAge(v.time, birthContext)
+                val windowed = inheritJourneyWindow(ageTimed, updatedTime)
+                val timed = v.copy(time = windowed)
                 if (timed.clientKey in townKeys && timed.mappedFromCityId != null) {
                     timed.copy(
                         geoEntityId = timed.mappedFromCityId,
@@ -323,24 +333,76 @@ class StoryReconstructionService(
             } else {
                 ageResolvedVisits
             }
+            val updatedLegs = if (originCleared) {
+                journey.legs.map { leg ->
+                    if (leg.direction == "OUTBOUND" && (leg.originInferred || leg.originSource in setOf("INFERRED_BASE", "SAVED_BASE"))) {
+                        leg.copy(
+                            originGeoEntityId = null,
+                            originLabel = null,
+                            originInferred = false,
+                            originSource = "UNKNOWN",
+                            originReason = null
+                        )
+                    } else leg
+                }
+            } else journey.legs
             val clearedUncertainties = journey.uncertainties.filterNot { it.contains("birth year", ignoreCase = true) } +
                 if (updatedTime.needsBirthYear) listOf("Age-based period needs your birth year to calculate exact years.") else emptyList()
-            journey.copy(time = updatedTime, visits = updatedVisits, uncertainties = clearedUncertainties)
+            journey.copy(
+                time = updatedTime,
+                visits = updatedVisits,
+                legs = updatedLegs,
+                originGeoEntityId = if (originCleared) null else journey.originGeoEntityId,
+                originLabel = if (originCleared) null else journey.originLabel,
+                originSource = if (originCleared) "UNKNOWN" else journey.originSource,
+                originReason = if (originCleared) null else journey.originReason,
+                originClearedByUser = originCleared,
+                uncertainties = clearedUncertainties
+            )
         }
 
         val storyObs = buildObservations(reTimed)
         val inferredBases = ctxPort?.inferBases(userId, storyObs) ?: BaseInferencePolicy.inferBases(storyObs)
         val (appliedJourneys, assumptions) = applyOrigins(reTimed, savedBases, inferredBases)
-
-        val suggestions = request.suggestions.map { s ->
-            if (s.suggestionKey in rejected) s.copy(selected = false, rejected = true) else s
-        }
-        val questions = buildFollowUpQuestions(appliedJourneys, skipped)
         val reTimedStandalone = request.standaloneVisits.map { v -> v.copy(time = reResolveAge(v.time, birthContext)) }
-        val allVisits = appliedJourneys.flatMap { it.visits } + reTimedStandalone
+        val existingVisited = loadExistingVisitedEntities(userId, appliedJourneys, reTimedStandalone)
+        val annotatedJourneys = markExistingHistory(appliedJourneys, existingVisited)
+
+        // Authoritatively recompute Signature Places suggestions against updated journeys/visits/places.
+        val previousByKey = request.suggestions.associateBy { it.suggestionKey }
+        val suppressedEntities = request.suppressedMentions.map { it.rawMention.lowercase() }.toSet()
+        val suggestions = if (sigPort != null) {
+            val fresh = sigPort.suggestForJourneys(
+                annotatedJourneys,
+                existingVisited,
+                rejectedKeys = rejected,
+                suppressedEntities = suppressedEntities
+            )
+            fresh.map { s ->
+                val prior = previousByKey[s.suggestionKey]
+                when {
+                    s.suggestionKey in rejected || prior?.rejected == true -> s.copy(selected = false, rejected = true)
+                    prior != null -> s.copy(selected = prior.selected, rejected = false)
+                    else -> s
+                }
+            }
+        } else {
+            val activeVisits = annotatedJourneys.filter { it.included }.flatMap { j ->
+                j.visits.filter { it.included }.map { j.clientKey to it }
+            }.associateBy { "${it.first}:${it.second.clientKey}" }
+            request.suggestions.mapNotNull { s ->
+                val parent = activeVisits["${s.journeyClientKey}:${s.visitClientKey}"]?.second ?: return@mapNotNull null
+                val matchesDest = s.destinationGeoEntityId == parent.geoEntityId || s.destinationGeoEntityId == parent.mappedFromCityId
+                if (!matchesDest) return@mapNotNull null
+                if (s.suggestionKey in rejected) s.copy(selected = false, rejected = true) else s
+            }
+        }
+
+        val questions = buildFollowUpQuestions(annotatedJourneys, skipped)
+        val allVisits = annotatedJourneys.flatMap { it.visits } + reTimedStandalone
         return StoryReconstructionDto(
             draftId = request.draftId,
-            journeys = appliedJourneys,
+            journeys = annotatedJourneys,
             standaloneVisits = reTimedStandalone,
             standaloneFlights = request.standaloneFlights,
             suggestions = suggestions,
@@ -350,7 +412,7 @@ class StoryReconstructionService(
             unresolvedMentions = request.unresolvedMentions,
             newDestinationsCount = allVisits.filter { it.included && !it.alreadyInHistory }.mapNotNull { it.geoEntityId }.distinct().size,
             totalVisitOccurrences = allVisits.count { it.included },
-            totalFlightsCount = appliedJourneys.sumOf { j -> j.flights.count { it.included } } + request.standaloneFlights.count { it.included },
+            totalFlightsCount = annotatedJourneys.sumOf { j -> j.flights.count { it.included } } + request.standaloneFlights.count { it.included },
             preselectedSuggestionsCount = suggestions.count { it.selected && !it.rejected },
             alreadyInHistoryCount = allVisits.count { it.alreadyInHistory },
             inferredBaseSuggestion = inferredBases.firstOrNull()?.toDto(),
@@ -365,7 +427,8 @@ class StoryReconstructionService(
         hemisphereHint: String?,
         occurrenceCounters: MutableMap<String, Int>,
         seenInStory: MutableSet<String>,
-        unresolved: MutableList<String>
+        unresolved: MutableList<String>,
+        journeyTime: StoryTimeDto?
     ): StoryVisitDraftDto {
         val resolution = resolver.resolve(ev.rawMention, ev.canonicalNameHint, ev.country)
         val match = resolution.bestMatch
@@ -373,7 +436,8 @@ class StoryReconstructionService(
         val dedupeKey = match?.geoEntityId ?: ev.rawMention.lowercase()
         val occIndex = occurrenceCounters.merge(dedupeKey, 1, Int::plus)!! - 1
         val isRepeat = !seenInStory.add(dedupeKey)
-        val time = resolveTime(ev.time, birthContext, hemisphereHint)
+        val ownTime = resolveTime(ev.time, birthContext, hemisphereHint)
+        val time = if (journeyTime != null) inheritJourneyWindow(ownTime, journeyTime) else ownTime
         val provNote = when {
             resolution.needsUserPicker && match != null -> "Matched \"${ev.rawMention}\" — confirm or pick another place"
             match != null && !match.canonicalName.equals(ev.rawMention, ignoreCase = true) -> "From \"${ev.rawMention}\""
@@ -400,7 +464,30 @@ class StoryReconstructionService(
             repeatCountHint = ev.repeatCountHint,
             latitude = match?.latitude,
             longitude = match?.longitude,
-            notes = ev.notes
+            notes = ev.notes,
+            sightingContext = ev.sightingContext,
+            suppressedReasons = if (ev.sightingContext != null) listOf(ev.sightingContext) else emptyList(),
+            artSlug = match?.artSlug
+        )
+    }
+
+    /**
+     * Inherits a journey's occurrence WINDOW (never DURATION!) onto undated visits inside the journey.
+     * Visiting Siena during a July–September Italy trip means "sometime within Jul–Sep", NOT a 3-month stay.
+     */
+    private fun inheritJourneyWindow(visitTime: StoryTimeDto, journeyTime: StoryTimeDto): StoryTimeDto {
+        val eligible = visitTime.precision == "UNKNOWN" || visitTime.inheritedFromJourney
+        if (!eligible) return visitTime
+        if (journeyTime.precision == "UNKNOWN") {
+            return if (journeyTime.needsBirthYear) {
+                visitTime.copy(needsBirthYear = true, rawExpression = journeyTime.rawExpression, inheritedFromJourney = true)
+            } else visitTime
+        }
+        if (journeyTime.startsOn == null || journeyTime.endsOn == null) return visitTime
+        return journeyTime.copy(
+            semantics = "WINDOW",
+            resolutionNote = "Sometime during journey window",
+            inheritedFromJourney = true
         )
     }
 
@@ -418,7 +505,7 @@ class StoryReconstructionService(
         val dateUnknown = !yearUnknown && !dayUnknown && knownYear == null && (rawDate == null || !FULL_DATE.matches(rawDate))
         val lookupDate = when {
             knownYear != null -> LocalDate.of(knownYear, 1, 1)
-            dayUnknown -> YearMonth.parse(rawDate!!).atDay(1)
+            dayUnknown -> YearMonth.parse(rawDate).atDay(1)
             rawDate != null && FULL_DATE.matches(rawDate) -> LocalDate.parse(rawDate)
             else -> LocalDate.now(ZoneOffset.UTC)
         }
@@ -571,6 +658,7 @@ class StoryReconstructionService(
     ): Pair<List<StoryJourneyDraftDto>, List<StoryAssumptionDto>> {
         val assumptions = mutableListOf<StoryAssumptionDto>()
         val updated = journeys.map { j ->
+            if (j.originClearedByUser) return@map j
             val tripYear = j.time.startsOn?.take(4)?.toIntOrNull()
             val resolved = BaseInferencePolicy.resolveOrigin(
                 explicitGeoId = if (j.originSource == "EXPLICIT") j.originGeoEntityId else null,
@@ -656,7 +744,7 @@ class StoryReconstructionService(
                     )
                 )
             }
-            val missingOrigin = journeys.filter { it.originGeoEntityId == null && it.originSource == "UNKNOWN" }
+            val missingOrigin = journeys.filter { !it.originClearedByUser && it.originGeoEntityId == null && it.originSource == "UNKNOWN" }
             val storyAlreadyHasBase = journeys.any {
                 (it.originGeoEntityId != null && it.originSource != "UNKNOWN") ||
                     (it.returnGeoEntityId != null && it.returnSource != "UNKNOWN")
@@ -712,7 +800,7 @@ class StoryReconstructionService(
     )
 
     companion object {
-        const val MAX_TEXT = 20_000
+        const val MAX_TEXT = 100_000
         private val NON_COMPLETED_INTENTS = setOf("TRANSIT_ONLY", "NEGATED", "PLANNED", "CANCELLED", "HYPOTHETICAL")
         private val MONTH_DAY = Regex("\\d{2}-\\d{2}")
         private val MONTH_ONLY = Regex("\\d{4}-\\d{2}")

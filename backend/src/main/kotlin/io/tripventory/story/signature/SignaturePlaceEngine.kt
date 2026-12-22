@@ -80,7 +80,8 @@ class SignaturePlaceEngine(
 
             val visitYear = visit.time.startsOn?.take(4)?.toIntOrNull() ?: tripYear
             val beforeExistence = row.historicalFromYear != null && visitYear != null && visitYear < row.historicalFromYear
-            if (globalSuppression || beforeExistence) {
+            val visitSuppressed = isVisitSuppressed(visit)
+            if (globalSuppression || visitSuppressed || beforeExistence) {
                 return@map visit
             }
             val keepTown = visit.clientKey in justTheTownKeys
@@ -91,7 +92,9 @@ class SignaturePlaceEngine(
                     mappedFromCityName = null
                 )
             } else {
-                val countrySides = loadCountrySideIds(UUID.fromString(eq.attractionGeoEntityId))
+                val attrId = UUID.fromString(eq.attractionGeoEntityId)
+                val countrySides = loadCountrySideIds(attrId)
+                val slug = loadCuratedArtSlug(attrId)
                 visit.copy(
                     geoEntityId = eq.attractionGeoEntityId,
                     displayName = eq.attractionName,
@@ -101,7 +104,8 @@ class SignaturePlaceEngine(
                     justTheTown = false,
                     isVisibleCity = false,
                     countrySideIds = countrySides,
-                    provenanceNote = row.rationale
+                    provenanceNote = row.rationale,
+                    artSlug = slug
                 )
             }
         }
@@ -123,6 +127,8 @@ class SignaturePlaceEngine(
         journeys.filter { it.included }.forEach { journey ->
             val tripYear = journey.time.startsOn?.take(4)?.toIntOrNull()
             journey.visits.filter { it.included && it.geoEntityId != null }.forEach { visit ->
+                // Per-occurrence negative evidence suppresses suggestions for THIS visit only (never others).
+                if (isVisitSuppressed(visit)) return@forEach
                 // Determine city context: either the visit itself is a CITY, or it was substituted from a city (skip duplicating that exact equivalent).
                 if (visit.entityType != "CITY" && visit.mappedFromCityId == null) return@forEach
                 val cityName = (visit.mappedFromCityName ?: visit.displayName ?: visit.rawMention).lowercase()
@@ -140,9 +146,11 @@ class SignaturePlaceEngine(
                     val suggestionKey = "${journey.clientKey}:${visit.clientKey}:$ref"
                     if (!seenKeys.add(suggestionKey)) return@forEach
 
+                    val visitSuppressedLower = visit.suppressedReasons.map { it.trim().lowercase() }.toSet()
                     val suppressedByNegation = target.second.lowercase() in suppressedLower ||
                         cityName in suppressedLower ||
-                        (rule.curatedSlug?.lowercase() in suppressedLower)
+                        (rule.curatedSlug?.lowercase() in suppressedLower) ||
+                        target.second.lowercase() in visitSuppressedLower
                     val beforeExistence = rule.historicalFromYear != null && visitYear != null && visitYear < rule.historicalFromYear
                     if (suppressedByNegation || beforeExistence) return@forEach
 
@@ -173,6 +181,12 @@ class SignaturePlaceEngine(
             }
         }
         return out
+    }
+
+    private fun isVisitSuppressed(visit: StoryVisitDraftDto): Boolean {
+        val ctx = visit.sightingContext?.trim()?.uppercase()
+        if (ctx != null && ctx in SUPPRESSING_CONTEXTS) return true
+        return visit.suppressedReasons.any { it.trim().uppercase() in SUPPRESSING_CONTEXTS }
     }
 
     private fun resolveAttractionEntity(unescoRef: String, curatedSlug: String?): Pair<UUID, String>? {
@@ -208,6 +222,13 @@ class SignaturePlaceEngine(
             ORDER BY r.parent_geo_entity_id""".trimIndent(),
         { rs, _ -> rs.getObject(1, UUID::class.java).toString() }, entityId
     )
+
+    private fun loadCuratedArtSlug(entityId: UUID): String? = jdbc.query(
+        """SELECT external_id FROM geo_entity_external_id
+            WHERE geo_entity_id = ? AND source_code = 'TRIPVENTORY_CURATED_SIGHT'
+            LIMIT 1""".trimIndent(),
+        { rs, _ -> rs.getString(1) }, entityId
+    ).firstOrNull()
 
     companion object {
         private val SUPPRESSING_CONTEXTS = setOf(

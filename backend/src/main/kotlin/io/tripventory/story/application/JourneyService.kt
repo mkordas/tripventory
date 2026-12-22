@@ -104,7 +104,9 @@ class JourneyService(
                         WHERE r.child_geo_entity_id = g.id AND t.iso_3166_1_alpha2 IS NOT NULL LIMIT 1) AS country_code,
                       (SELECT p.canonical_name FROM geo_entity_relationship r
                          JOIN geo_entity p ON p.id = r.parent_geo_entity_id
-                        WHERE r.child_geo_entity_id = g.id AND p.entity_type = 'TERRITORIAL_UNIT' LIMIT 1) AS country_name
+                        WHERE r.child_geo_entity_id = g.id AND p.entity_type = 'TERRITORIAL_UNIT' LIMIT 1) AS country_name,
+                      (SELECT e.external_id FROM geo_entity_external_id e
+                        WHERE e.geo_entity_id = g.id AND e.source_code = 'TRIPVENTORY_CURATED_SIGHT' LIMIT 1) AS art_slug
                  FROM travel_journey_member m
                  JOIN activity a ON a.id = m.activity_id AND a.user_id = m.user_id
                  LEFT JOIN visit_episode v ON v.activity_id = m.activity_id AND v.user_id = m.user_id
@@ -139,7 +141,8 @@ class JourneyService(
                         rawExpression = meta?.path("rawExpression")?.takeIf { it.isString }?.asString(),
                         resolutionNote = meta?.path("resolutionNote")?.takeIf { it.isString }?.asString(),
                         ageYears = meta?.path("ageYears")?.takeIf { it.isNumber }?.asInt(),
-                        approximate = meta?.path("approximate")?.asBoolean(false) ?: false
+                        approximate = meta?.path("approximate")?.asBoolean(false) ?: false,
+                        inheritedFromJourney = meta?.path("inheritedFromJourney")?.asBoolean(false) ?: false
                     ),
                     orderRank = rs.getObject("order_rank")?.let { (it as Number).toInt() },
                     groupLabel = rs.getString("group_label"),
@@ -147,7 +150,8 @@ class JourneyService(
                     rawMention = prov?.path("rawMention")?.takeIf { it.isString }?.asString(),
                     notes = rs.getString("notes"),
                     latitude = rs.getObject("lat")?.let { (it as Number).toDouble() },
-                    longitude = rs.getObject("lon")?.let { (it as Number).toDouble() }
+                    longitude = rs.getObject("lon")?.let { (it as Number).toDouble() },
+                    artSlug = rs.getString("art_slug")
                 )
             }, userId, journeyId
         )

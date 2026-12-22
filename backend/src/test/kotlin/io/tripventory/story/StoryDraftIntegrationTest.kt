@@ -46,6 +46,8 @@ class StoryDraftIntegrationTest {
 
     @TestConfiguration
     class StubSttConfig {
+        private val failedOnce = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
         @Bean
         @Primary
         fun stubTranscriber(): SpeechTranscriber = object : SpeechTranscriber {
@@ -53,7 +55,10 @@ class StoryDraftIntegrationTest {
             override val modelName = "stub-1"
             override fun transcribe(request: TranscriptionRequest): TranscriptionResult {
                 val text = String(request.audioBytes, Charsets.UTF_8)
-                return TranscriptionResult(text, providerName, modelName)
+                if (text.startsWith("FAIL_ONCE_MARKER:") && failedOnce.add(text)) {
+                    throw io.tripventory.story.application.SpeechTranscriptionException("Simulated transient STT failure")
+                }
+                return TranscriptionResult(text.removePrefix("FAIL_ONCE_MARKER:"), providerName, modelName)
             }
         }
     }
@@ -171,6 +176,151 @@ class StoryDraftIntegrationTest {
         drafts.create(userId, CreateStoryDraftRequestDto(transcript = "erased", optedIn = true))
         archive.eraseAccount(userId)
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM story_draft WHERE user_id = ?", Int::class.java, userId))
+    }
+
+    @Test
+    fun `stitches out-of-order chunk completions strictly by chunk_index and persists nextChunkIndex`() {
+        val draft = drafts.create(userId, CreateStoryDraftRequestDto(optedIn = true))
+        val draftId = UUID.fromString(draft.id)
+
+        // Upload chunk 2 first, then chunk 0, then chunk 1 (simulating out-of-order STT completion!).
+        drafts.uploadChunk(
+            userId, draftId,
+            UploadStoryAudioChunkRequestDto(
+                chunkIndex = 2, idempotencyKey = "ooo-2", mimeType = "audio/webm",
+                audioBase64 = Base64.getEncoder().encodeToString("THIRD_ROMAN_STOP.".toByteArray()),
+                durationSeconds = 30
+            )
+        )
+        drafts.uploadChunk(
+            userId, draftId,
+            UploadStoryAudioChunkRequestDto(
+                chunkIndex = 0, idempotencyKey = "ooo-0", mimeType = "audio/webm",
+                audioBase64 = Base64.getEncoder().encodeToString("FIRST_SIENA_STOP.".toByteArray()),
+                durationSeconds = 30
+            )
+        )
+        val last = drafts.uploadChunk(
+            userId, draftId,
+            UploadStoryAudioChunkRequestDto(
+                chunkIndex = 1, idempotencyKey = "ooo-1", mimeType = "audio/webm",
+                audioBase64 = Base64.getEncoder().encodeToString("SECOND_ASSISI_STOP.".toByteArray()),
+                durationSeconds = 30
+            )
+        )
+        val pos0 = last.fullTranscript.indexOf("FIRST_SIENA_STOP.")
+        val pos1 = last.fullTranscript.indexOf("SECOND_ASSISI_STOP.")
+        val pos2 = last.fullTranscript.indexOf("THIRD_ROMAN_STOP.")
+        assertTrue(pos0 in 0 until pos1 && pos1 < pos2, "Transcript must follow chunk_index order: ${last.fullTranscript}")
+        assertEquals(3, drafts.get(userId, draftId).nextChunkIndex)
+        assertEquals(90, last.totalDurationSeconds)
+    }
+
+    @Test
+    fun `preserves encrypted audio on STT failure and retries cleanly without double-charging quota`() {
+        val draft = drafts.create(userId, CreateStoryDraftRequestDto(optedIn = true))
+        val draftId = UUID.fromString(draft.id)
+        val failMarker = "FAIL_ONCE_MARKER:SYNTH_RETRY_AUDIO_OK"
+
+        assertFailsWith<io.tripventory.common.ServiceUnavailableException> {
+            drafts.uploadChunk(
+                userId, draftId,
+                UploadStoryAudioChunkRequestDto(
+                    chunkIndex = 0, idempotencyKey = "retry-0", mimeType = "audio/webm",
+                    audioBase64 = Base64.getEncoder().encodeToString(failMarker.toByteArray()),
+                    durationSeconds = 45
+                )
+            )
+        }
+
+        // Failed chunk MUST remain FAILED with encrypted_audio preserved for retry!
+        val failedState = drafts.get(userId, draftId)
+        assertEquals(listOf(0), failedState.failedChunkIndices)
+        assertEquals(1, failedState.failedChunksCount)
+        assertEquals(1, failedState.nextChunkIndex)
+        val retainedAudio = jdbc.queryForObject(
+            "SELECT encrypted_audio IS NOT NULL FROM story_draft_chunk WHERE draft_id = ? AND chunk_index = 0",
+            Boolean::class.java, draftId
+        )
+        assertEquals(true, retainedAudio)
+        val quotaBeforeRetry = jdbc.queryForObject(
+            "SELECT used_seconds FROM story_audio_quota_user_daily WHERE user_id = ?",
+            Int::class.java, userId
+        )
+
+        // Retry succeeds, NULLs encrypted audio, does NOT double-charge quota.
+        val retried = drafts.retryChunk(userId, draftId, 0)
+        assertEquals("COMPLETED", retried.status)
+        assertTrue(retried.audioDeleted)
+        assertTrue(retried.fullTranscript.contains("SYNTH_RETRY_AUDIO_OK"))
+        val audioAfterRetry = jdbc.queryForObject(
+            "SELECT encrypted_audio IS NULL FROM story_draft_chunk WHERE draft_id = ? AND chunk_index = 0",
+            Boolean::class.java, draftId
+        )
+        assertEquals(true, audioAfterRetry)
+        val quotaAfterRetry = jdbc.queryForObject(
+            "SELECT used_seconds FROM story_audio_quota_user_daily WHERE user_id = ?",
+            Int::class.java, userId
+        )
+        assertEquals(quotaBeforeRetry, quotaAfterRetry)
+    }
+
+    @Test
+    fun `rejects finalize while chunk is PENDING and handles long-form 30-minute session`() {
+        val draft = drafts.create(userId, CreateStoryDraftRequestDto(optedIn = true))
+        val draftId = UUID.fromString(draft.id)
+
+        // Insert a synthetic PENDING chunk and assert finalize refuses with ConflictException.
+        jdbc.update(
+            """INSERT INTO story_draft_chunk(id, draft_id, user_id, chunk_index, idempotency_key, mime_type, duration_seconds, status)
+               VALUES (?, ?, ?, 99, 'pending-99', 'audio/webm', 30, 'PENDING')""".trimIndent(),
+            UUID.randomUUID(), draftId, userId
+        )
+        assertFailsWith<io.tripventory.common.ConflictException> {
+            drafts.finalize(userId, draftId)
+        }
+        jdbc.update("DELETE FROM story_draft_chunk WHERE draft_id = ? AND chunk_index = 99", draftId)
+
+        // Simulate a 30-minute recording session (60 chunks x 30s = 1,800s).
+        for (i in 0 until 60) {
+            val seg = "Part $i visiting town $i."
+            drafts.uploadChunk(
+                userId, draftId,
+                UploadStoryAudioChunkRequestDto(
+                    chunkIndex = i, idempotencyKey = "long-$i", mimeType = "audio/webm",
+                    audioBase64 = Base64.getEncoder().encodeToString(seg.toByteArray()),
+                    durationSeconds = 30
+                )
+            )
+        }
+        val finalized = drafts.finalize(userId, draftId)
+        assertEquals("EDITING", finalized.status)
+        assertEquals(1800, finalized.totalDurationSeconds)
+        assertEquals(60, finalized.completedChunksCount)
+        assertEquals(60, finalized.nextChunkIndex)
+        assertEquals(0, finalized.pendingChunksCount)
+        assertEquals(
+            0,
+            jdbc.queryForObject("SELECT count(*) FROM ai_parse_user_daily WHERE user_id = ?", Int::class.java, userId)
+        )
+    }
+
+    @Test
+    fun `discarding draft before completion prevents mutation and returns NotFoundException`() {
+        val draft = drafts.create(userId, CreateStoryDraftRequestDto(optedIn = true))
+        val draftId = UUID.fromString(draft.id)
+        drafts.deleteForUser(userId, draftId)
+        assertFailsWith<NotFoundException> {
+            drafts.uploadChunk(
+                userId, draftId,
+                UploadStoryAudioChunkRequestDto(
+                    chunkIndex = 0, idempotencyKey = "stale-0", mimeType = "audio/webm",
+                    audioBase64 = Base64.getEncoder().encodeToString("STALE".toByteArray()),
+                    durationSeconds = 10
+                )
+            )
+        }
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM story_draft WHERE id = ?", Int::class.java, draftId))
     }
 
     companion object {

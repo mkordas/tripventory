@@ -44,31 +44,38 @@ class SignaturePlacesIntegrationTest {
 
     private val userId = UUID.randomUUID()
     private lateinit var italyId: UUID
-    private val sienaCityId = UUID.randomUUID()
+    private lateinit var sienaCityId: UUID
     private lateinit var sienaUnescoId: UUID
-    private val veniceCityId = UUID.randomUUID()
+    private lateinit var veniceCityId: UUID
     private lateinit var veniceUnescoId: UUID
+    private val ownedIds = mutableListOf<UUID>()
 
     @BeforeEach
     fun setUp() {
+        ownedIds.clear()
         jdbc.update("INSERT INTO app_user(id) VALUES (?)", userId)
         italyId = jdbc.query(
             "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha3 = 'ITA' LIMIT 1",
             { rs, _ -> rs.getObject(1, UUID::class.java) }
         ).firstOrNull() ?: UUID.randomUUID().also { id ->
+            ownedIds += id
             jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'TERRITORIAL_UNIT', 'Italy', 'ACTIVE')", id)
             jdbc.update("INSERT INTO territorial_unit_detail(geo_entity_id, unit_kind, iso_3166_1_alpha2, iso_3166_1_alpha3) VALUES (?, 'SOVEREIGN_STATE', 'IT', 'ITA')", id)
         }
 
-        sienaUnescoId = seedCityAndUnesco(sienaCityId, "Siena", "6541466", "Historic Centre of Siena", "717")
-        veniceUnescoId = seedCityAndUnesco(veniceCityId, "Venice", null, "Venice and its Lagoon", "394")
+        val (sCity, sUnesco) = seedCityAndUnesco("Siena", "6541466", "Historic Centre of Siena", "717")
+        sienaCityId = sCity
+        sienaUnescoId = sUnesco
+        val (vCity, vUnesco) = seedCityAndUnesco("Venice", null, "Venice and its Lagoon", "394")
+        veniceCityId = vCity
+        veniceUnescoId = vUnesco
         importer.reconcileLinks()
     }
 
     @org.junit.jupiter.api.AfterEach
     fun cleanUp() {
         archive.eraseAccount(userId)
-        listOf(sienaCityId, veniceCityId).forEach { id ->
+        ownedIds.forEach { id ->
             jdbc.update("DELETE FROM geo_entity_external_id WHERE geo_entity_id = ?", id)
             jdbc.update("DELETE FROM geo_entity_relationship WHERE parent_geo_entity_id = ? OR child_geo_entity_id = ?", id, id)
             jdbc.update("DELETE FROM geo_entity WHERE id = ?", id)
@@ -162,24 +169,47 @@ class SignaturePlacesIntegrationTest {
         assertEquals(sienaCityId.toString(), ancient.geoEntityId)
     }
 
-    private fun seedCityAndUnesco(cityId: UUID, cityName: String, geoNamesId: String?, attrName: String, unescoRef: String): UUID {
-        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'CITY', ?, 'ACTIVE')", cityId, cityName)
-        jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'LOCATED_IN', 'TEST')", UUID.randomUUID(), italyId, cityId)
-        if (geoNamesId != null) {
-            jdbc.update(
-                "INSERT INTO geo_entity_external_id(id, geo_entity_id, source_code, external_id) VALUES (?, ?, 'GEONAMES', ?) ON CONFLICT (source_code, external_id) DO UPDATE SET geo_entity_id = EXCLUDED.geo_entity_id",
-                UUID.randomUUID(), cityId, geoNamesId
-            )
+    private fun seedCityAndUnesco(cityName: String, geoNamesId: String?, attrName: String, unescoRef: String): Pair<UUID, UUID> {
+        val existingCity = (if (geoNamesId != null) {
+            jdbc.query(
+                "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'GEONAMES' AND external_id = ? LIMIT 1",
+                { rs, _ -> rs.getObject(1, UUID::class.java) }, geoNamesId
+            ).firstOrNull()
+        } else null) ?: jdbc.query(
+            """SELECT e.id FROM geo_entity e
+                 JOIN geo_entity_relationship r ON r.child_geo_entity_id = e.id AND r.parent_geo_entity_id = ?
+                WHERE e.entity_type = 'CITY' AND lower(e.canonical_name) = lower(?) LIMIT 1""".trimIndent(),
+            { rs, _ -> rs.getObject(1, UUID::class.java) }, italyId, cityName
+        ).firstOrNull()
+
+        val cityId = existingCity ?: UUID.randomUUID().also { id ->
+            ownedIds += id
+            jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'CITY', ?, 'ACTIVE')", id, cityName)
+            jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'LOCATED_IN', 'TEST')", UUID.randomUUID(), italyId, id)
         }
-        jdbc.query(
+        if (geoNamesId != null) {
+            val hasGn = jdbc.queryForObject(
+                "SELECT count(*) FROM geo_entity_external_id WHERE source_code = 'GEONAMES' AND external_id = ?",
+                Int::class.java, geoNamesId
+            ) ?: 0
+            if (hasGn == 0) {
+                jdbc.update(
+                    "INSERT INTO geo_entity_external_id(id, geo_entity_id, source_code, external_id) VALUES (?, ?, 'GEONAMES', ?)",
+                    UUID.randomUUID(), cityId, geoNamesId
+                )
+            }
+        }
+        val existingAttraction = jdbc.query(
             "SELECT geo_entity_id FROM place_detail WHERE unesco_ref = ? LIMIT 1",
             { rs, _ -> rs.getObject(1, UUID::class.java) }, unescoRef
-        ).firstOrNull()?.let { return it }
-        val attractionId = UUID.randomUUID()
-        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'ATTRACTION', ?, 'ACTIVE')", attractionId, attrName)
-        jdbc.update("INSERT INTO place_detail(geo_entity_id, entity_type, category_code, unesco_ref) VALUES (?, 'ATTRACTION', 'LANDMARK', ?)", attractionId, unescoRef)
-        jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'LOCATED_IN', 'TEST')", UUID.randomUUID(), italyId, attractionId)
-        return attractionId
+        ).firstOrNull()
+        val attractionId = existingAttraction ?: UUID.randomUUID().also { id ->
+            ownedIds += id
+            jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'ATTRACTION', ?, 'ACTIVE')", id, attrName)
+            jdbc.update("INSERT INTO place_detail(geo_entity_id, entity_type, category_code, unesco_ref) VALUES (?, 'ATTRACTION', 'LANDMARK', ?)", id, unescoRef)
+            jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'LOCATED_IN', 'TEST')", UUID.randomUUID(), italyId, id)
+        }
+        return cityId to attractionId
     }
 
     companion object {

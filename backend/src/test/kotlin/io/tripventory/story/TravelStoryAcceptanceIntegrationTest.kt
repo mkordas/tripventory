@@ -291,6 +291,126 @@ class TravelStoryAcceptanceIntegrationTest {
         travelContext.dismissInferredBase(userId, DismissInferredBaseRequestDto(geoEntityId = austriaId.toString(), periodStartYear = 2018, periodEndYear = 2022, tripCount = 2))
     }
 
+    @Test
+    fun `authoritative review semantics enforce origin clearing, visit removal, window inheritance, and commit validation`() {
+        val parsed = reconstruction.parse(userId, StoryParseRequestDto(text = "In 1994 Italy, then age 18 cycling.", optedIn = true))
+        val j1 = parsed.journeys[0]
+        val j2 = parsed.journeys[1]
+
+        // Item 4: Undated visits inside Jul-Sep 1994 inherit WINDOW (never DURATION!).
+        val siena = j1.visits.first { it.rawMention == "Siena" }
+        assertEquals("MONTH_RANGE", siena.time.precision)
+        assertEquals("WINDOW", siena.time.semantics)
+        assertEquals("1994-07-01", siena.time.startsOn)
+        assertEquals("1994-09-30", siena.time.endsOn)
+        assertTrue(siena.time.inheritedFromJourney)
+
+        // Item 2a: Clearing an inferred origin on journey + recompute removes it from BOTH journey and OUTBOUND leg!
+        val withInferred = j2.copy(
+            originGeoEntityId = polandId.toString(),
+            originLabel = "Poland",
+            originSource = "INFERRED_BASE",
+            originReason = "Most of your trips start in Poland",
+            legs = j2.legs.map { leg ->
+                if (leg.direction == "OUTBOUND") leg.copy(
+                    originGeoEntityId = polandId.toString(),
+                    originLabel = "Poland",
+                    originInferred = true,
+                    originSource = "INFERRED_BASE"
+                ) else leg
+            }
+        )
+        val afterClear = reconstruction.recompute(
+            userId,
+            StoryRecomputeRequestDto(
+                journeys = listOf(j1, withInferred),
+                clearedOriginJourneyKeys = listOf(j2.clientKey)
+            )
+        )
+        val clearedJ2 = afterClear.journeys[1]
+        assertNull(clearedJ2.originGeoEntityId)
+        assertEquals("UNKNOWN", clearedJ2.originSource)
+        assertTrue(clearedJ2.originClearedByUser)
+        assertNull(clearedJ2.legs.first { it.direction == "OUTBOUND" }.originGeoEntityId)
+        assertTrue(afterClear.assumptions.none { it.journeyClientKey == j2.clientKey })
+
+        // Item 2b: Removing a visit invalidates dependent suggestions AND server commit rejects orphaned suggestions!
+        val excludedVisitKey = siena.clientKey
+        val fakeSuggestion = io.tripventory.shared.api.SignaturePlaceSuggestionDto(
+            suggestionKey = "${j1.clientKey}:$excludedVisitKey:999",
+            targetGeoEntityId = siena.geoEntityId!!,
+            targetName = "Orphan Suggestion",
+            destinationGeoEntityId = siena.mappedFromCityId ?: siena.geoEntityId!!,
+            destinationName = "Siena",
+            visitClientKey = excludedVisitKey,
+            journeyClientKey = j1.clientKey,
+            associationClass = "LIKELY",
+            preselected = false,
+            selected = true,
+            rationale = "Test orphan"
+        )
+        val j1WithoutSiena = j1.copy(visits = j1.visits.map { if (it.clientKey == excludedVisitKey) it.copy(included = false) else it })
+        val afterRemoveVisit = reconstruction.recompute(
+            userId,
+            StoryRecomputeRequestDto(
+                journeys = listOf(j1WithoutSiena, clearedJ2),
+                suggestions = listOf(fakeSuggestion)
+            )
+        )
+        assertTrue(afterRemoveVisit.suggestions.none { it.visitClientKey == excludedVisitKey })
+
+        // Even if a malicious/stale client submits the orphaned suggestion directly to commit, server drops it!
+        val commitRes = commits.commit(
+            userId,
+            StoryCommitRequestDto(
+                operationId = UUID.randomUUID().toString(),
+                journeys = listOf(j1WithoutSiena),
+                acceptedSuggestions = listOf(fakeSuggestion)
+            )
+        )
+        assertEquals(3, commitRes.totalVisitsAdded, "Orphaned suggestion for excluded Siena visit must NOT be written")
+
+        // Item 7: Confirm raw_story_excerpt column no longer exists in travel_journey!
+        val colCount = jdbc.queryForObject(
+            "SELECT count(*) FROM information_schema.columns WHERE table_name = 'travel_journey' AND column_name = 'raw_story_excerpt'",
+            Int::class.java
+        )
+        assertEquals(0, colCount, "raw_story_excerpt must be dropped per OD-61")
+    }
+
+    @Test
+    fun `handles long-form stories over 25000 characters via deterministic segmentation`() {
+        val longStory = buildString {
+            append("In 1994 I visited Siena, Assisi, Florence and Pisa from Poland. ")
+            repeat(420) { i ->
+                append("Later memory paragraph $i recounting quiet towns and evening walks across hills and valleys. ")
+            }
+        }
+        assertTrue(longStory.length > 25_000)
+        val segments = io.tripventory.story.application.StoryTextSegmenter.segment(longStory)
+        assertTrue(segments.size >= 2, "Long story must be split cleanly into segments")
+        val parsed = reconstruction.parse(userId, StoryParseRequestDto(text = longStory, optedIn = true))
+        assertTrue(parsed.journeys.isNotEmpty())
+        assertEquals(
+            1,
+            jdbc.queryForObject("SELECT call_count FROM ai_parse_user_daily WHERE user_id = ?", Int::class.java, userId),
+            "Multi-segment story must count as 1 AI parse quota usage"
+        )
+    }
+
+    @Test
+    fun `per-occurrence negative evidence stays scoped to its visit across recompute`() {
+        val parsed = reconstruction.parse(userId, StoryParseRequestDto(text = "Synthetic context test", optedIn = true))
+        val j1 = parsed.journeys[0]
+        val siena = j1.visits.first { it.rawMention == "Siena" }.copy(sightingContext = "BUSINESS_NO_SIGHTSEEING")
+        val assisi = j1.visits.first { it.rawMention == "Assisi" }.copy(sightingContext = null)
+        val modified = j1.copy(visits = listOf(siena, assisi))
+        val recomputed = reconstruction.recompute(userId, StoryRecomputeRequestDto(journeys = listOf(modified)))
+        assertEquals("BUSINESS_NO_SIGHTSEEING", recomputed.journeys[0].visits[0].sightingContext)
+        assertNull(recomputed.journeys[0].visits[1].sightingContext)
+        assertEquals("ATTRACTION", recomputed.journeys[0].visits[1].entityType, "Assisi must NOT be suppressed by Siena's business context")
+    }
+
     private fun findCountry(alpha3: String, name: String, alpha2: String): UUID {
         jdbc.query(
             "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha3 = ? LIMIT 1",

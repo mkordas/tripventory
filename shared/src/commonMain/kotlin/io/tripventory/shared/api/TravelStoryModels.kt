@@ -20,7 +20,8 @@ data class StoryCandidatePlaceDto(
     /** OD-64: destination-equivalent attraction when this candidate is a mapped city. */
     val equivalentAttractionId: String? = null,
     val equivalentAttractionName: String? = null,
-    val equivalentAttractionUnescoRef: String? = null
+    val equivalentAttractionUnescoRef: String? = null,
+    val artSlug: String? = null
 )
 
 @Serializable
@@ -37,7 +38,8 @@ data class StoryTimeDto(
     val rawExpression: String? = null,
     val resolutionNote: String? = null,
     val approximate: Boolean = false,
-    val needsBirthYear: Boolean = false
+    val needsBirthYear: Boolean = false,
+    val inheritedFromJourney: Boolean = false
 )
 
 @Serializable
@@ -70,7 +72,12 @@ data class StoryVisitDraftDto(
     val mappedFromCityName: String? = null,
     val justTheTown: Boolean = false,
     val notes: String? = null,
-    val countrySideIds: List<String> = emptyList()
+    val countrySideIds: List<String> = emptyList(),
+    /** Per-occurrence context/negative evidence preserved across recompute (never global). */
+    val sightingContext: String? = null,
+    val suppressedReasons: List<String> = emptyList(),
+    /** Optional canonical PlaceArt slug when a curated sight vector exists. */
+    val artSlug: String? = null
 )
 
 @Serializable
@@ -168,10 +175,10 @@ data class StoryJourneyDraftDto(
     val uncertainties: List<String> = emptyList(),
     val assumptions: List<String> = emptyList(),
     val notes: String? = null,
-    val rawExcerpt: String? = null,
     val included: Boolean = true,
     val omittedContextNote: String? = null,
-    val hasAdditionalUnlistedStops: Boolean = false
+    val hasAdditionalUnlistedStops: Boolean = false,
+    val originClearedByUser: Boolean = false
 )
 
 @Serializable
@@ -230,6 +237,7 @@ data class StoryRecomputeRequestDto(
     val skippedQuestionKeys: List<String> = emptyList(),
     val rejectedSuggestionKeys: List<String> = emptyList(),
     val justTheTownKeys: List<String> = emptyList(),
+    val clearedOriginJourneyKeys: List<String> = emptyList(),
     val draftId: String? = null,
     val standaloneVisits: List<StoryVisitDraftDto> = emptyList(),
     val standaloneFlights: List<StoryFlightDraftDto> = emptyList(),
@@ -303,7 +311,8 @@ data class SavedJourneyMemberDto(
     val notes: String? = null,
     val latitude: Double? = null,
     val longitude: Double? = null,
-    val isVisibleCity: Boolean = false
+    val isVisibleCity: Boolean = false,
+    val artSlug: String? = null
 )
 
 @Serializable
@@ -407,6 +416,11 @@ data class StoryDraftDto(
     val transcript: String = "",
     val totalDurationSeconds: Int = 0,
     val chunkCount: Int = 0,
+    val nextChunkIndex: Int = 0,
+    val pendingChunksCount: Int = 0,
+    val completedChunksCount: Int = 0,
+    val failedChunksCount: Int = 0,
+    val failedChunkIndices: List<Int> = emptyList(),
     val createdAt: String,
     val expiresAt: String,
     val updatedAt: String
@@ -442,7 +456,12 @@ data class UploadStoryAudioChunkResponseDto(
     val fullTranscript: String,
     val totalDurationSeconds: Int,
     val audioDeleted: Boolean = true,
-    val replayed: Boolean = false
+    val replayed: Boolean = false,
+    val status: String = "COMPLETED", // PENDING | COMPLETED | FAILED
+    val nextChunkIndex: Int = 0,
+    val pendingChunksCount: Int = 0,
+    val failedChunksCount: Int = 0,
+    val errorMessage: String? = null
 )
 
 // OD-64 City-becomes-attraction lookup

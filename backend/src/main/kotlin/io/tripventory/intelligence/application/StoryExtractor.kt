@@ -17,7 +17,6 @@ data class ExtractedStory(
 
 data class ExtractedJourney(
     val title: String? = null,
-    val rawExcerpt: String? = null,
     val time: ExtractedTimeCue? = null,
     val orderMode: String = "UNORDERED", // ORDERED | PARTIAL | UNORDERED
     val originPlace: String? = null,
@@ -96,5 +95,6 @@ data class ExtractedSuppressed(
 
 /** Stateless narrative extractor: never logs, stores, or caches story text or provider responses. */
 interface StoryExtractor {
+    fun isAvailable(): Boolean = true
     fun extractStory(text: String, booking: Boolean = false, todayIso: String): ExtractedStory
 }

@@ -71,6 +71,8 @@ class JdbcPlaceCandidateResolver(private val jdbc: JdbcTemplate) {
                     WHERE r.child_geo_entity_id = e.id AND p.entity_type = 'TERRITORIAL_UNIT' LIMIT 1) AS country_name,
                   (SELECT t.iso_3166_1_alpha2 FROM geo_entity_relationship r JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
                     WHERE r.child_geo_entity_id = e.id AND t.iso_3166_1_alpha2 IS NOT NULL LIMIT 1) AS country_code,
+                  (SELECT e2.external_id FROM geo_entity_external_id e2
+                    WHERE e2.geo_entity_id = e.id AND e2.source_code = 'TRIPVENTORY_CURATED_SIGHT' LIMIT 1) AS art_slug,
                   EXISTS(SELECT 1 FROM collection_member cm JOIN collection col ON col.id = cm.collection_id
                           WHERE cm.geo_entity_id = e.id AND col.system_code IN ('WORLD_CAPITALS','TOP_CITIES_250')) AS is_visible_city
              FROM geo_entity e
@@ -112,6 +114,8 @@ class JdbcPlaceCandidateResolver(private val jdbc: JdbcTemplate) {
                     WHERE r.child_geo_entity_id = e.id AND p.entity_type = 'TERRITORIAL_UNIT' LIMIT 1) AS country_name,
                   (SELECT t.iso_3166_1_alpha2 FROM geo_entity_relationship r JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
                     WHERE r.child_geo_entity_id = e.id AND t.iso_3166_1_alpha2 IS NOT NULL LIMIT 1) AS country_code,
+                  (SELECT e2.external_id FROM geo_entity_external_id e2
+                    WHERE e2.geo_entity_id = e.id AND e2.source_code = 'TRIPVENTORY_CURATED_SIGHT' LIMIT 1) AS art_slug,
                   EXISTS(SELECT 1 FROM collection_member cm JOIN collection col ON col.id = cm.collection_id
                           WHERE cm.geo_entity_id = e.id AND col.system_code IN ('WORLD_CAPITALS','TOP_CITIES_250')) AS is_visible_city
              FROM matches m
@@ -145,7 +149,8 @@ class JdbcPlaceCandidateResolver(private val jdbc: JdbcTemplate) {
             isVisibleCity = rs.getBoolean("is_visible_city"),
             similarity = similarity,
             latitude = rs.getObject("lat")?.let { (it as Number).toDouble() },
-            longitude = rs.getObject("lon")?.let { (it as Number).toDouble() }
+            longitude = rs.getObject("lon")?.let { (it as Number).toDouble() },
+            artSlug = rs.getString("art_slug")
         )
     }
 }

@@ -118,7 +118,6 @@ class GeminiStoryParserAdapter(
 
         private fun journey(n: JsonNode) = ExtractedJourney(
             title = n.str("title"),
-            rawExcerpt = n.str("rawExcerpt")?.take(4000),
             time = n.path("time").takeIf { it.isObject }?.let(::timeCue),
             orderMode = n.str("orderMode")?.uppercase()?.takeIf { it in setOf("ORDERED", "PARTIAL", "UNORDERED") } ?: "UNORDERED",
             originPlace = n.str("originPlace"),
@@ -235,7 +234,7 @@ If the text says "drove through without stopping", "never went to", "cancelled",
 Keep age expressions ("when I was 18", "jak miałem 18 lat") as time.ageYears=18 with precision="UNKNOWN" — NEVER guess a year.
 Keep narrative residence cues ("I lived in London in 2010–2014") in contextCues.
 Reply with JSON only matching:
-{"journeys":[{"title","rawExcerpt","time":{"rawDate","precision","semantics","season","hemisphere","decade","ageYears","isBirthday","isChildhood","openEndDirection","relativeToAnchorYear","rawExpression","approximate"},"orderMode","originPlace","originCountry","originSource","returnPlace","returnCountry","returnSource","hasAdditionalUnlistedStops","notes","visits":[{"rawMention","canonicalNameHint","country","time":{...},"groupLabel","orderRank","repeatCountHint","visitIntent","sightingContext","notes","confidence"}],"legs":[{"travelMode","direction","originPlace","originCountry","originSource","destinationPlace","destinationCountry","destinationSource","afterMemberGroup","beforeMemberGroup","orderRank","notes"}],"flights":[{"flightNumber","originIata","destinationIata","originPlace","destinationPlace","departureDate","arrivalDate","departureTime","arrivalTime","confidence"}]}],"standaloneVisits":[...],"standaloneFlights":[...],"contextCues":[{"kind","placeName","country","year","periodStartYear","periodEndYear","rawExpression"}],"suppressed":[{"rawMention","reason"}],"unresolvedMentions":[...]}
+{"journeys":[{"title","time":{"rawDate","precision","semantics","season","hemisphere","decade","ageYears","isBirthday","isChildhood","openEndDirection","relativeToAnchorYear","rawExpression","approximate"},"orderMode","originPlace","originCountry","originSource","returnPlace","returnCountry","returnSource","hasAdditionalUnlistedStops","notes","visits":[{"rawMention","canonicalNameHint","country","time":{...},"groupLabel","orderRank","repeatCountHint","visitIntent","sightingContext","notes","confidence"}],"legs":[{"travelMode","direction","originPlace","originCountry","originSource","destinationPlace","destinationCountry","destinationSource","afterMemberGroup","beforeMemberGroup","orderRank","notes"}],"flights":[{"flightNumber","originIata","destinationIata","originPlace","destinationPlace","departureDate","arrivalDate","departureTime","arrivalTime","confidence"}]}],"standaloneVisits":[...],"standaloneFlights":[...],"contextCues":[{"kind","placeName","country","year","periodStartYear","periodEndYear","rawExpression"}],"suppressed":[{"rawMention","reason"}],"unresolvedMentions":[...]}
 Do not include booking references, prices, emails, or contact details."""
     }
 }

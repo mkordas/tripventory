@@ -130,15 +130,24 @@ class StoryCommitService(
             val timeMeta = serializeTimeMeta(visit.time)
             val provDetail = objectMapper.writeValueAsString(
                 mapOf(
-                    "rawMention" to visit.rawMention,
+                    "rawMention" to visit.rawMention.take(80),
                     "occurrenceIndex" to visit.occurrenceIndex,
                     "mappedFromCityId" to visit.mappedFromCityId,
-                    "mappedFromCityName" to visit.mappedFromCityName,
+                    "mappedFromCityName" to visit.mappedFromCityName?.take(80),
                     "justTheTown" to visit.justTheTown,
                     "repeatCountHint" to visit.repeatCountHint,
-                    "provenanceNote" to visit.provenanceNote
+                    "provenanceNote" to visit.provenanceNote?.take(180)
                 ).filterValues { it != null }
             )
+            if (journeyId == null && visit.entityType == "TERRITORIAL_UNIT") {
+                val allowed = jdbc.query(
+                    "SELECT allow_manual_country_marking FROM user_country_counting_options WHERE user_id = ?",
+                    { rs, _ -> rs.getBoolean(1) }, userId
+                ).firstOrNull() ?: false
+                if (!allowed) {
+                    throw ConflictException("Enable manual country marking in Settings before saving a country-only visit")
+                }
+            }
             val countrySides = visit.countrySideIds.map(UUID::fromString).takeIf { it.isNotEmpty() }
             val created = visits.create(
                 userId,
@@ -235,7 +244,11 @@ class StoryCommitService(
             val startsOn = if (precision == "UNKNOWN") null else journey.time.startsOn?.let(LocalDate::parse)
             val endsOn = if (precision == "UNKNOWN") null else journey.time.endsOn?.let(LocalDate::parse)
             val orderMode = journey.orderMode.uppercase().takeIf { it in setOf("ORDERED", "PARTIAL", "UNORDERED") } ?: "UNORDERED"
-            val originSource = journey.originSource.uppercase().takeIf { it in VALID_ORIGIN_SOURCES } ?: "UNKNOWN"
+            val effectiveOriginSource = if (journey.originClearedByUser) "UNKNOWN"
+            else journey.originSource.uppercase().takeIf { it in VALID_ORIGIN_SOURCES } ?: "UNKNOWN"
+            val effectiveOriginId = if (effectiveOriginSource == "UNKNOWN") null else journey.originGeoEntityId?.let(UUID::fromString)
+            val effectiveOriginLabel = if (effectiveOriginSource == "UNKNOWN") null else journey.originLabel?.take(200)
+            val effectiveOriginReason = if (effectiveOriginSource == "UNKNOWN") null else journey.originReason?.take(240)
             val returnSource = journey.returnSource.uppercase().takeIf { it in VALID_ORIGIN_SOURCES } ?: "UNKNOWN"
             val semantics = journey.time.semantics.uppercase().takeIf { it in VALID_SEMANTICS } ?: "UNSPECIFIED"
 
@@ -245,33 +258,44 @@ class StoryCommitService(
                      starts_on, ends_on, time_meta, order_mode,
                      origin_geo_entity_id, origin_raw_label, origin_source, origin_reason,
                      return_geo_entity_id, return_raw_label, return_source,
-                     notes, source, raw_story_excerpt)
-                   VALUES (?, ?, ?, ?, FALSE, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'TRAVEL_STORY', ?)""".trimIndent(),
+                     notes, source)
+                   VALUES (?, ?, ?, ?, FALSE, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'TRAVEL_STORY')""".trimIndent(),
                 journeyId, userId, journeyActivityId, journey.title.trim().ifBlank { "Journey" }.take(160),
                 precision, semantics, startsOn, endsOn, serializeTimeMeta(journey.time), orderMode,
-                journey.originGeoEntityId?.let(UUID::fromString), journey.originLabel?.take(200), originSource, journey.originReason?.take(240),
+                effectiveOriginId, effectiveOriginLabel, effectiveOriginSource, effectiveOriginReason,
                 journey.returnGeoEntityId?.let(UUID::fromString), journey.returnLabel?.take(200), returnSource,
-                journey.notes?.take(4000), journey.rawExcerpt?.take(4000)
+                journey.notes?.take(4000)
             )
             createdJourneyIds += journeyId.toString()
 
-            journey.visits.filter { it.included }.forEach { visit ->
+            val includedVisitsByKey = journey.visits.filter { it.included }.associateBy { it.clientKey }
+            includedVisitsByKey.values.forEach { visit ->
                 createVisit(visit, journeyId, keyToNodeId)
             }
             journey.flights.filter { it.included }.forEach { flight ->
                 createFlight(flight, journeyId, keyToNodeId)
             }
 
-            // Accepted Signature Places for this journey (never written unless selected!).
+            // Accepted Signature Places for this journey — server-side re-validation guarantees
+            // orphaned, excluded, suppressed, duplicate, or stale-destination suggestions are NEVER written.
             acceptedByJourney[journey.clientKey].orEmpty().forEach { sug ->
+                val parentVisit = includedVisitsByKey[sug.visitClientKey] ?: return@forEach
+                val parentCtx = parentVisit.sightingContext?.trim()?.uppercase()
+                if (parentCtx != null && parentCtx in SUPPRESSING_CONTEXTS) return@forEach
+                if (parentVisit.suppressedReasons.any { it.trim().uppercase() in SUPPRESSING_CONTEXTS }) return@forEach
+                val destMatches = sug.destinationGeoEntityId == parentVisit.geoEntityId ||
+                    sug.destinationGeoEntityId == parentVisit.mappedFromCityId
+                if (!destMatches) return@forEach
+                if (sug.targetGeoEntityId == parentVisit.geoEntityId) return@forEach
+
                 val sugEntityId = UUID.fromString(sug.targetGeoEntityId)
                 val provDetail = objectMapper.writeValueAsString(
                     mapOf(
                         "signatureSuggestionKey" to sug.suggestionKey,
                         "associationClass" to sug.associationClass,
-                        "rationale" to sug.rationale,
+                        "rationale" to sug.rationale.take(240),
                         "fromDestinationId" to sug.destinationGeoEntityId,
-                        "fromDestinationName" to sug.destinationName
+                        "fromDestinationName" to sug.destinationName.take(80)
                     )
                 )
                 val created = visits.create(
@@ -284,7 +308,7 @@ class StoryCommitService(
                         source = VisitSource.TRAVEL_STORY,
                         allowRepeat = true,
                         dateSemantics = VisitDateSemantics.WINDOW,
-                        timeMetaJson = serializeTimeMeta(journey.time),
+                        timeMetaJson = serializeTimeMeta(journey.time.copy(semantics = "WINDOW", inheritedFromJourney = true)),
                         provenanceKind = "SIGNATURE_PLACE",
                         provenanceDetailJson = provDetail,
                         journeyId = journeyId
@@ -301,12 +325,15 @@ class StoryCommitService(
                 keyToNodeId[sug.suggestionKey] = memberId
             }
 
-            // Multi-mode legs (mode may honestly be UNKNOWN).
+            // Multi-mode legs (mode may honestly be UNKNOWN); honor cleared journey origin.
             journey.legs.forEach { leg ->
                 val legId = UUID.randomUUID()
                 val mode = TravelMode.fromStoryApi(leg.travelMode)
                 val dir = leg.direction.uppercase().takeIf { it in setOf("OUTBOUND", "RETURN", "INTERNAL", "UNSPECIFIED") } ?: "UNSPECIFIED"
-                val legOriginSource = leg.originSource.uppercase().takeIf { it in VALID_ORIGIN_SOURCES } ?: "UNKNOWN"
+                val clearLegOrigin = effectiveOriginSource == "UNKNOWN" && dir == "OUTBOUND" &&
+                    (leg.originInferred || leg.originSource in setOf("INFERRED_BASE", "SAVED_BASE"))
+                val legOriginSource = if (clearLegOrigin) "UNKNOWN"
+                else leg.originSource.uppercase().takeIf { it in VALID_ORIGIN_SOURCES } ?: "UNKNOWN"
                 val legDestSource = leg.destinationSource.uppercase().takeIf { it in VALID_ORIGIN_SOURCES } ?: "UNKNOWN"
                 jdbc.update(
                     """INSERT INTO travel_journey_leg(
@@ -316,7 +343,11 @@ class StoryCommitService(
                          after_member_group, before_member_group, order_rank, notes)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
                     legId, journeyId, userId, mode.name, dir,
-                    leg.originGeoEntityId?.let(UUID::fromString), leg.originLabel?.take(200), leg.originInferred, legOriginSource, leg.originReason?.take(240),
+                    if (clearLegOrigin) null else leg.originGeoEntityId?.let(UUID::fromString),
+                    if (clearLegOrigin) null else leg.originLabel?.take(200),
+                    if (clearLegOrigin) false else leg.originInferred,
+                    legOriginSource,
+                    if (clearLegOrigin) null else leg.originReason?.take(240),
                     leg.destinationGeoEntityId?.let(UUID::fromString), leg.destinationLabel?.take(200), leg.destinationInferred, legDestSource,
                     leg.afterMemberGroup?.take(80), leg.beforeMemberGroup?.take(80), leg.orderRank, leg.notes?.take(1000)
                 )
@@ -516,9 +547,10 @@ class StoryCommitService(
             "decade" to time.decade,
             "ageYears" to time.ageYears,
             "openEndDirection" to time.openEndDirection,
-            "rawExpression" to time.rawExpression,
-            "resolutionNote" to time.resolutionNote,
-            "approximate" to time.approximate.takeIf { it }
+            "rawExpression" to time.rawExpression?.take(60),
+            "resolutionNote" to time.resolutionNote?.take(120),
+            "approximate" to time.approximate.takeIf { it },
+            "inheritedFromJourney" to time.inheritedFromJourney.takeIf { it }
         ).filterValues { it != null }
         return if (map.isEmpty()) null else objectMapper.writeValueAsString(map)
     }
@@ -539,6 +571,10 @@ class StoryCommitService(
         private val VALID_PRECISIONS = setOf(
             "EXACT_DAY", "DATE_RANGE", "MONTH", "MONTH_RANGE", "YEAR", "YEAR_RANGE",
             "SEASON", "DECADE", "APPROXIMATE", "OPEN_ENDED", "UNKNOWN"
+        )
+        private val SUPPRESSING_CONTEXTS = setOf(
+            "TRANSIT", "TRANSIT_ONLY", "DROVE_THROUGH", "BUSINESS_NO_SIGHTSEEING",
+            "BUSINESS_ONLY", "EXTERIOR_ONLY", "FROM_AFAR", "NEGATED", "CLOSED"
         )
     }
 }

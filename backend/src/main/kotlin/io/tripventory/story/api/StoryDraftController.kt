@@ -64,6 +64,19 @@ class StoryDraftController(
         ResponseEntity.ok().cacheControl(CacheControl.noStore())
             .body(drafts.uploadChunk(currentUser.requireUserId(), id, request))
 
+    @PostMapping("/{id}/chunks/{chunkIndex}/retry")
+    fun retryChunk(
+        @PathVariable id: UUID,
+        @PathVariable chunkIndex: Int
+    ): ResponseEntity<UploadStoryAudioChunkResponseDto> =
+        ResponseEntity.ok().cacheControl(CacheControl.noStore())
+            .body(drafts.retryChunk(currentUser.requireUserId(), id, chunkIndex))
+
+    @PostMapping("/{id}/finalize")
+    fun finalizeDraft(@PathVariable id: UUID): ResponseEntity<StoryDraftDto> =
+        ResponseEntity.ok().cacheControl(CacheControl.noStore())
+            .body(drafts.finalize(currentUser.requireUserId(), id))
+
     @PostMapping("/{id}/parse")
     fun parseDraft(
         @PathVariable id: UUID,
