@@ -1,24 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "pr:815": {
-      "owner": "dot-dynamic-live-preview-admission",
-      "key": "pr:815",
-      "operation": "Amend owner-labeled branch admission and secretless build",
-      "expectedHead": "68636e7ebae85538a7de56c68f39f13948dc8442",
-      "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
-      "acquiredAt": "2026-12-22T18:10:38Z",
-      "leaseUntil": "2026-12-22T18:30:38.000Z"
-    },
-    "pr:811": {
-      "owner": "dot-private-aero-journey-v4",
-      "key": "pr:811",
-      "operation": "Require provider-isolated tracking migration",
-      "expectedHead": "5c7e4e4a9c4932daca91452652dd76d3e6a9eb1d",
-      "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
-      "acquiredAt": "2026-12-22T18:12:37Z",
-      "leaseUntil": "2026-12-22T18:32:37.000Z"
-    },
     "pr:817": {
       "owner": "dot-live-preview-cleanup",
       "key": "pr:817",
