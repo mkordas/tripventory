@@ -2,6 +2,7 @@ package io.tripventory.aviation.application
 
 import io.tripventory.common.NotFoundException
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.ResultSetExtractor
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -11,11 +12,18 @@ import java.util.UUID
 class FlightExtrasService(private val jdbc: JdbcTemplate) {
     @Transactional(readOnly = true)
     fun bookingCode(userId: UUID, flightId: UUID): String? {
-        requireOwned(userId, flightId)
         return jdbc.query(
-            "SELECT booking_code FROM flight_booking_detail WHERE activity_id = ? AND user_id = ?",
-            { rs, _ -> rs.getString(1) }, flightId, userId
-        ).firstOrNull()
+            """SELECT d.booking_code
+                 FROM activity a
+                 LEFT JOIN flight_booking_detail d ON d.activity_id = a.id AND d.user_id = a.user_id
+                 WHERE a.id = ? AND a.user_id = ? AND a.activity_type = 'FLIGHT' AND a.deleted_at IS NULL""".trimIndent(),
+            ResultSetExtractor<String?> { rs ->
+                // An owned active flight without a booking row is a successful null result.
+                if (!rs.next()) throw NotFoundException("Flight not found")
+                rs.getString(1)
+            },
+            flightId, userId
+        )
     }
 
     /** Blank clears the code. Codes are 5–8 letters/digits (a PNR), stored upper-case. */
