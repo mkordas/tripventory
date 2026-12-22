@@ -1,4 +1,23 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:765": {
+      "key": "pr:765",
+      "owner": "dot:merge:2026-12-22T02:50:00Z",
+      "operation": "Squash independently verified #765 after GitHub recalculation",
+      "expectedHead": "60a2be23dfa0311c95bdd8580b467f869269006e",
+      "baseHead": "2b451986c72ca3f1e36c2a78612dc584af54d4a8",
+      "acquiredAt": "2026-12-22T02:50:50.586Z",
+      "leaseUntil": "2026-12-22T03:10:50.586Z"
+    },
+    "merge:main": {
+      "key": "merge:main",
+      "owner": "dot:merge:2026-12-22T02:50:00Z",
+      "operation": "Squash independently verified #765 after GitHub recalculation",
+      "expectedHead": "60a2be23dfa0311c95bdd8580b467f869269006e",
+      "baseHead": "2b451986c72ca3f1e36c2a78612dc584af54d4a8",
+      "acquiredAt": "2026-12-22T02:50:50.586Z",
+      "leaseUntil": "2026-12-22T03:10:50.586Z"
+    }
+  }
 }
