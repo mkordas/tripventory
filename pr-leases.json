@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:app-performance": {
+      "owner": "dot-app-perf-collection-membership",
+      "key": "new:app-performance",
+      "operation": "Collapse collection add-member database round trips",
+      "expectedHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
+      "baseHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
+      "acquiredAt": "2026-12-22T19:29:57.787Z",
+      "leaseUntil": "2026-12-22T19:49:57.787Z"
+    }
+  }
 }
