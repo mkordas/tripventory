@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicReference
 @ConfigurationProperties("tripventory.flight.opensky")
 class OpenSkyProperties {
     var enabled = false
+    var writtenAgreementConfirmed = false
     var baseUrl = "https://opensky-network.org/api"
     var tokenUrl = "https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token"
     var clientId = ""

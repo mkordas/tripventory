@@ -111,6 +111,7 @@ tripventory:
       journey-automatic-refresh: ${TRIPVENTORY_AERODATABOX_JOURNEY_AUTOMATIC_REFRESH:false}
     opensky:
       enabled: ${TRIPVENTORY_OPENSKY_ENABLED:false}
+      written-agreement-confirmed: ${TRIPVENTORY_OPENSKY_WRITTEN_AGREEMENT_CONFIRMED:false}
       base-url: ${TRIPVENTORY_OPENSKY_BASE_URL:https://opensky-network.org/api}
       token-url: ${TRIPVENTORY_OPENSKY_TOKEN_URL:https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token}
       client-id: ${TRIPVENTORY_OPENSKY_CLIENT_ID:}

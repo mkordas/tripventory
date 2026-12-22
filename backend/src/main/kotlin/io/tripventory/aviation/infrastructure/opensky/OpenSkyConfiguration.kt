@@ -21,6 +21,9 @@ import java.time.Duration
 class OpenSkyConfiguration {
     @Bean
     fun openSkyClient(properties: OpenSkyProperties, metrics: MeterRegistry, clock: Clock): OpenSkyClient {
+        require(properties.writtenAgreementConfirmed) {
+            "OpenSky operational REST use requires prior written agreement (https://opensky-network.org/about/terms-of-use)"
+        }
         val base = validateHttpsUrl(properties.baseUrl, "OpenSky base URL")
         val hasCredentials = properties.clientId.isNotBlank() && properties.clientSecret.isNotBlank()
         require(hasCredentials || properties.allowAnonymous) {

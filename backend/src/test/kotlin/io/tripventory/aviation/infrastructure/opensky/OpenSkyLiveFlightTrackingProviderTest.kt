@@ -61,7 +61,7 @@ class OpenSkyLiveFlightTrackingProviderTest {
         )
 
     @Test
-    fun `discovers live flight via bounding box fetches initial track then polls by cached icao24`() {
+    fun `discovers live flight via bounding box then checks cached airframe still flies the same callsign`() {
         val clock = Clock.fixed(Instant.parse("2026-12-22T12:00:00Z"), ZoneOffset.UTC)
         val builder = RestClient.builder().baseUrl(baseUrl)
         val server = MockRestServiceServer.bindTo(builder).build()
@@ -78,27 +78,13 @@ class OpenSkyLiveFlightTrackingProviderTest {
                     MediaType.APPLICATION_JSON
                 )
             )
-        server.expect(requestTo("$baseUrl/tracks/all?icao24=461f9a&time=0"))
-            .andRespond(
-                withSuccess(
-                    """{
-                        "icao24": "461f9a",
-                        "callsign": "FIN1654 ",
-                        "path": [
-                            [1797936000, 41.30, 2.08, 120.0, 42.0, false],
-                            [1797940790, 51.80, 11.20, 10668.0, 38.5, false]
-                        ]
-                    }""",
-                    MediaType.APPLICATION_JSON
-                )
-            )
         server.expect(requestTo("$baseUrl/states/all?icao24=461f9a"))
             .andRespond(
                 withSuccess(
                     """{
-                        "time": 1797940920,
+                        "time": 1797940799,
                         "states": [
-                            ["461f9a", "FIN1654 ", "Finland", 1797940915, 1797940918, 11.5, 52.1, 10700.0, false, 240.0, 37.0, 0.0, null, 10820.0]
+                            ["461f9a", "FIN1654 ", "Finland", 1797940795, 1797940797, 11.5, 52.1, 10700.0, false, 240.0, 37.0, 0.0, null, 10820.0]
                         ]
                     }""",
                     MediaType.APPLICATION_JSON
@@ -116,8 +102,7 @@ class OpenSkyLiveFlightTrackingProviderTest {
         assertEquals(846, first.groundSpeedKmh) // 235 m/s * 3.6
         assertEquals(38.5, first.headingDegrees)
         assertEquals(0.5, first.verticalSpeedMps)
-        assertEquals(2, first.historicalTrack.size)
-        assertNull(first.historicalTrack.first().groundSpeedKmh)
+        assertTrue(first.historicalTrack.isEmpty(), "An airframe's latest track is not proof of this leg")
 
         val second = assertNotNull(provider.fetch(activeContext()))
         assertEquals(52.1, second.latitude)
@@ -139,8 +124,8 @@ class OpenSkyLiveFlightTrackingProviderTest {
         val builder = RestClient.builder().baseUrl(baseUrl)
         val server = MockRestServiceServer.bindTo(builder).build()
 
-        val begin = dep.minusSeconds(7200).epochSecond
-        val end = dep.plusSeconds(14400).epochSecond
+        val begin = dep.minusSeconds(3600).epochSecond
+        val end = dep.plusSeconds(3600).epochSecond
         server.expect(requestTo("$baseUrl/flights/departure?airport=LEBL&begin=$begin&end=$end"))
             .andRespond(
                 withSuccess(
@@ -162,10 +147,13 @@ class OpenSkyLiveFlightTrackingProviderTest {
                 withSuccess(
                     """{
                         "icao24": "461f9a",
+                        "callsign": "FIN1654 ",
                         "path": [
+                            [${firstSeen - 1}, 41.0, 2.0, 120.0, 45.0, false],
                             [$firstSeen, 41.297, 2.083, 150.0, 45.0, false],
                             [$midEpoch, 51.0, 12.0, 11000.0, 35.0, false],
-                            [$lastSeen, 60.317, 24.963, 100.0, 22.0, true]
+                            [$lastSeen, 60.317, 24.963, 100.0, 22.0, true],
+                            [${lastSeen + 1}, 60.0, 24.0, 120.0, 22.0, false]
                         ]
                     }""",
                     MediaType.APPLICATION_JSON
@@ -182,20 +170,21 @@ class OpenSkyLiveFlightTrackingProviderTest {
         )
         val observation = assertNotNull(provider.fetch(completedContext))
         assertEquals("OPENSKY", observation.providerCode)
-        assertEquals("ARRIVED", observation.operationalStatus)
-        assertEquals(Instant.ofEpochSecond(firstSeen), observation.runwayDepartureAt)
-        assertEquals(Instant.ofEpochSecond(lastSeen), observation.runwayArrivalAt)
+        assertNull(observation.operationalStatus)
+        assertNull(observation.runwayDepartureAt)
+        assertNull(observation.runwayArrivalAt)
+        assertNull(observation.observedAt)
         assertEquals(3, observation.historicalTrack.size)
         assertTrue(observation.historicalTrack.all { it.groundSpeedKmh == null })
         assertNull(observation.groundSpeedKmh)
-        assertEquals(60.317, observation.latitude)
-        assertEquals(24.963, observation.longitude)
+        assertEquals(60.317, observation.historicalTrack.last().latitude)
+        assertEquals(24.963, observation.historicalTrack.last().longitude)
 
         server.verify()
     }
 
     @Test
-    fun `returns null when historical flight is absent in both departure and arrival windows`() {
+    fun `returns null when historical flight is absent in the exact departure lookup`() {
         val dep = Instant.parse("2026-12-20T10:00:00Z")
         val arr = Instant.parse("2026-12-20T14:00:00Z")
         val clock = Clock.fixed(Instant.parse("2026-12-22T12:00:00Z"), ZoneOffset.UTC)
@@ -203,8 +192,6 @@ class OpenSkyLiveFlightTrackingProviderTest {
         val server = MockRestServiceServer.bindTo(builder).build()
 
         server.expect(requestTo(org.hamcrest.Matchers.startsWith("$baseUrl/flights/departure?airport=LEBL")))
-            .andRespond(withStatus(HttpStatus.NOT_FOUND))
-        server.expect(requestTo(org.hamcrest.Matchers.startsWith("$baseUrl/flights/arrival?airport=EFHK")))
             .andRespond(withStatus(HttpStatus.NOT_FOUND))
 
         val provider = OpenSkyLiveFlightTrackingProvider(anonymousClient(builder.build()), lookup, clock)
@@ -222,6 +209,66 @@ class OpenSkyLiveFlightTrackingProviderTest {
     }
 
     @Test
+    fun `rejects wrong route timing and ambiguous historical records before any track request`() {
+        val dep = Instant.parse("2026-12-20T10:00:00Z")
+        val arr = Instant.parse("2026-12-20T14:00:00Z")
+        val clock = Clock.fixed(Instant.parse("2026-12-22T12:00:00Z"), ZoneOffset.UTC)
+        val context = activeContext().copy(scheduledDepartureAt = dep, scheduledArrivalAt = arr, flightStatus = "COMPLETED")
+        fun record(id: String, destination: String, first: Long, last: Long) =
+            """{"icao24":"$id","callsign":"FIN1654","estDepartureAirport":"LEBL",
+                "estArrivalAirport":"$destination","firstSeen":$first,"lastSeen":$last}"""
+        fun untouchedTrack(vararg rows: String) {
+            val builder = RestClient.builder().baseUrl(baseUrl)
+            val server = MockRestServiceServer.bindTo(builder).build()
+            server.expect(requestTo(org.hamcrest.Matchers.startsWith("$baseUrl/flights/departure?airport=LEBL")))
+                .andRespond(withSuccess(rows.joinToString(",", "[", "]"), MediaType.APPLICATION_JSON))
+            val provider = OpenSkyLiveFlightTrackingProvider(anonymousClient(builder.build()), lookup, clock)
+            assertNull(provider.fetch(context))
+            server.verify()
+        }
+        untouchedTrack(record("461f9a", "EDDF", dep.epochSecond, arr.epochSecond),
+            record("461f9b", "EFHK", dep.epochSecond + 7200, arr.epochSecond + 7200))
+        untouchedTrack(record("461f9a", "EFHK", dep.epochSecond, arr.epochSecond),
+            record("461f9b", "EFHK", dep.epochSecond, arr.epochSecond))
+    }
+
+    @Test
+    fun `ground observation does not mean arrival and cached airframe with changed callsign is rejected`() {
+        val clock = Clock.fixed(Instant.parse("2026-12-22T12:00:00Z"), ZoneOffset.UTC)
+        val builder = RestClient.builder().baseUrl(baseUrl)
+        val server = MockRestServiceServer.bindTo(builder).build()
+        fun vector(callsign: String, positionTime: String = "1797940790"): String =
+            """{"states":[["461f9a","$callsign","Finland",$positionTime,1797940795,11.2,51.8,100.0,true,0.0,38.5,0.0]]}"""
+        server.expect(requestTo(org.hamcrest.Matchers.startsWith("$baseUrl/states/all?lamin=")))
+            .andRespond(withSuccess(vector("FIN1654"), MediaType.APPLICATION_JSON))
+        server.expect(requestTo("$baseUrl/states/all?icao24=461f9a"))
+            .andRespond(withSuccess(vector("FIN9999"), MediaType.APPLICATION_JSON))
+        server.expect(requestTo(org.hamcrest.Matchers.startsWith("$baseUrl/states/all?lamin=")))
+            .andRespond(withSuccess(vector("FIN1654", "null"), MediaType.APPLICATION_JSON))
+        val provider = OpenSkyLiveFlightTrackingProvider(anonymousClient(builder.build()), lookup, clock)
+        val first = assertNotNull(provider.fetch(activeContext()))
+        assertNull(first.operationalStatus)
+        assertNull(first.runwayArrivalAt)
+        assertNull(provider.fetch(activeContext()))
+        assertNull(provider.fetch(activeContext()), "Fresh last contact does not prove a fresh position")
+        server.verify()
+    }
+
+    @Test
+    fun `spring context refuses OpenSky without prior written permission configured`() {
+        ApplicationContextRunner().withUserConfiguration(OpenSkyConfiguration::class.java)
+            .withBean(MeterRegistry::class.java, { SimpleMeterRegistry() })
+            .withBean(Clock::class.java, { Clock.systemUTC() })
+            .withPropertyValues("tripventory.flight.opensky.enabled=true", "tripventory.flight.opensky.allow-anonymous=true")
+            .run { ctx ->
+                assertNotNull(ctx.startupFailure)
+                assertTrue(generateSequence(ctx.startupFailure) { it.cause }.any {
+                    it.message?.contains("requires prior written agreement") == true
+                })
+            }
+    }
+
+    @Test
     fun `spring context prefers opensky over fallback and aerodatabox live tracking`() {
         val runner = ApplicationContextRunner()
             .withUserConfiguration(
@@ -236,6 +283,7 @@ class OpenSkyLiveFlightTrackingProviderTest {
 
         runner.withPropertyValues(
             "tripventory.flight.opensky.enabled=true",
+            "tripventory.flight.opensky.written-agreement-confirmed=true",
             "tripventory.flight.opensky.client-id=synth-client",
             "tripventory.flight.opensky.client-secret=synth-secret",
             "tripventory.local.demo-data.enabled=true"
@@ -246,6 +294,7 @@ class OpenSkyLiveFlightTrackingProviderTest {
 
         runner.withPropertyValues(
             "tripventory.flight.opensky.enabled=true",
+            "tripventory.flight.opensky.written-agreement-confirmed=true",
             "tripventory.flight.opensky.allow-anonymous=true",
             "tripventory.flight.aerodatabox.enabled=true",
             "tripventory.flight.aerodatabox.api-key=synth-key",

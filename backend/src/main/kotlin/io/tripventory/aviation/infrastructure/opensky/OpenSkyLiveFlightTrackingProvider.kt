@@ -4,7 +4,6 @@ import io.tripventory.aviation.application.LiveFlightLookupContext
 import io.tripventory.aviation.application.LiveFlightObservation
 import io.tripventory.aviation.application.LiveFlightTrackingProvider
 import io.tripventory.aviation.application.TrackPointSnapshot
-import io.tripventory.common.ServiceUnavailableException
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.flight.journey.FlightJourneyEngine
 import tools.jackson.databind.JsonNode
@@ -15,11 +14,10 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Free non-commercial live and historical flight tracking provider backed by OpenSky Network REST API.
- * - Live active flights use `/states/all` (targeted by cached `icao24` or estimated bounding box).
- * - First live sighting opportunistically fetches `/tracks/all?time=0`.
- * - Completed/historical flights resolve `icao24` via `/flights/departure` (fallback `/flights/arrival`)
- *   and fetch `/tracks/all?time={midEpochSec}`. Missing ground speed in tracks is left `null`.
+ * OpenSky Network REST integration. Operational use requires a prior written agreement from OpenSky
+ * (https://opensky-network.org/about/terms-of-use), including internal or non-profit deployments.
+ * Live observations require a fresh exact callsign in a bounded window. Historical tracks require
+ * one exact route/callsign and matching visibility times; ADS-B visibility is not a runway milestone.
  */
 class OpenSkyLiveFlightTrackingProvider(
     private val client: OpenSkyClient,
@@ -37,131 +35,52 @@ class OpenSkyLiveFlightTrackingProvider(
     override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation? {
         val candidates = airlineLookup.candidateCallsigns(context.key.flightNumber)
         val now = clock.instant()
-        val isHistorical = context.flightStatus in HISTORICAL_STATUSES || !now.isBefore(context.scheduledArrivalAt)
-        return if (isHistorical) {
-            fetchHistorical(context, candidates)
-        } else {
-            fetchLive(context, candidates, now)
+        if (candidates.isEmpty()) return null
+        return when {
+            context.flightStatus == "COMPLETED" -> fetchHistorical(context, candidates, now)
+            context.flightStatus == "CANCELLED" ||
+                now.isBefore(context.scheduledDepartureAt.minus(LIVE_PRE_DEPARTURE)) ||
+                now.isAfter(context.scheduledArrivalAt.plus(LIVE_POST_ARRIVAL)) -> null
+            else -> fetchLive(context, candidates, now)
         }
     }
 
     private fun fetchHistorical(
         context: LiveFlightLookupContext,
-        candidates: Set<String>
-    ): LiveFlightObservation? {
-        val matched = resolveHistoricalFlight(context, candidates) ?: return null
-        val midEpoch = matched.firstSeen + (matched.lastSeen - matched.firstSeen) / 2L
-        cacheIcao24(context.key.cacheKey(), matched.icao24)
-        val trackPoints = fetchTrack(matched.icao24, midEpoch)
-        val lastPoint = trackPoints.lastOrNull()
-        val status = if (context.flightStatus == "DIVERTED") "DIVERTED" else "ARRIVED"
-        return LiveFlightObservation(
-            providerCode = PROVIDER_CODE,
-            operationalStatus = status,
-            latitude = lastPoint?.latitude,
-            longitude = lastPoint?.longitude,
-            altitudeMeters = lastPoint?.altitudeMeters,
-            groundSpeedKmh = null,
-            headingDegrees = lastPoint?.headingDegrees,
-            verticalSpeedMps = null,
-            observedAt = lastPoint?.recordedAt ?: Instant.ofEpochSecond(matched.lastSeen),
-            runwayDepartureAt = Instant.ofEpochSecond(matched.firstSeen),
-            runwayArrivalAt = Instant.ofEpochSecond(matched.lastSeen),
-            historicalTrack = trackPoints
-        )
-    }
-
-    private fun resolveHistoricalFlight(
-        context: LiveFlightLookupContext,
-        candidates: Set<String>
-    ): HistoricalFlightRecord? {
-        val originIcao = context.origin?.icaoCode
-        val destIcao = context.destination?.icaoCode
-        if (originIcao != null) {
-            val begin = context.scheduledDepartureAt.minus(WINDOW_BEFORE).epochSecond
-            val end = context.scheduledDepartureAt.plus(WINDOW_AFTER).epochSecond
-            val node = client.get { builder ->
-                builder.path("/flights/departure")
-                    .queryParam("airport", originIcao)
-                    .queryParam("begin", begin)
-                    .queryParam("end", end)
-                    .build()
-            }
-            matchHistoricalRecord(node, candidates, originIcao, destIcao, context.scheduledDepartureAt)
-                ?.let { return it }
-        }
-        if (destIcao != null) {
-            val begin = context.scheduledArrivalAt.minus(WINDOW_BEFORE).epochSecond
-            val end = context.scheduledArrivalAt.plus(WINDOW_AFTER).epochSecond
-            val node = client.get { builder ->
-                builder.path("/flights/arrival")
-                    .queryParam("airport", destIcao)
-                    .queryParam("begin", begin)
-                    .queryParam("end", end)
-                    .build()
-            }
-            matchHistoricalRecord(node, candidates, originIcao, destIcao, context.scheduledDepartureAt)
-                ?.let { return it }
-        }
-        return null
-    }
-
-    private fun matchHistoricalRecord(
-        payload: JsonNode?,
         candidates: Set<String>,
-        originIcao: String?,
-        destIcao: String?,
-        scheduledDepartureAt: Instant
-    ): HistoricalFlightRecord? {
-        if (payload == null || !payload.isArray) return null
-        val records = ArrayList<HistoricalFlightRecord>()
-        for (entry in payload) {
-            val icao24 = textField(entry, "icao24")?.lowercase() ?: continue
-            val firstSeen = longField(entry, "firstSeen") ?: continue
-            val lastSeen = longField(entry, "lastSeen") ?: continue
-            if (lastSeen < firstSeen) continue
-            records.add(
-                HistoricalFlightRecord(
-                    icao24 = icao24,
-                    callsign = normalizeCallsign(textField(entry, "callsign")),
-                    firstSeen = firstSeen,
-                    lastSeen = lastSeen,
-                    estDepartureAirport = textField(entry, "estDepartureAirport")?.uppercase(),
-                    estArrivalAirport = textField(entry, "estArrivalAirport")?.uppercase()
-                )
-            )
-        }
-        if (records.isEmpty()) return null
-
-        val depEpoch = scheduledDepartureAt.epochSecond
-        val callsignMatches = records.filter { it.callsign != null && it.callsign in candidates }
-        if (callsignMatches.isNotEmpty()) {
-            return callsignMatches.minWithOrNull(
-                compareBy(
-                    { record ->
-                        when {
-                            originIcao != null && destIcao != null &&
-                                record.estDepartureAirport == originIcao && record.estArrivalAirport == destIcao -> 0
-                            originIcao != null && record.estDepartureAirport == originIcao -> 1
-                            destIcao != null && record.estArrivalAirport == destIcao -> 1
-                            else -> 2
-                        }
-                    },
-                    { record -> abs(record.firstSeen - depEpoch) }
-                )
-            )
-        }
-
-        // Route-only fallback only when both airports match and the leg is unique in the window.
-        if (originIcao != null && destIcao != null) {
-            val routeMatches = records.filter {
-                it.estDepartureAirport == originIcao &&
-                    it.estArrivalAirport == destIcao &&
-                    abs(it.firstSeen - depEpoch) <= ROUTE_FALLBACK_TOLERANCE_SECONDS
-            }
-            if (routeMatches.size == 1) return routeMatches.single()
-        }
-        return null
+        now: Instant
+    ): LiveFlightObservation? {
+        val originIcao = context.origin?.icaoCode ?: return null
+        val destIcao = context.destination?.icaoCode ?: return null
+        val dep = context.scheduledDepartureAt
+        val arr = context.scheduledArrivalAt
+        val begin = dep.minus(HISTORICAL_TOLERANCE).epochSecond
+        val end = dep.plus(HISTORICAL_TOLERANCE).epochSecond
+        val payload = client.get { builder ->
+            builder.path("/flights/departure")
+                .queryParam("airport", originIcao)
+                .queryParam("begin", begin)
+                .queryParam("end", end)
+                .build()
+        } ?: return null
+        if (!payload.isArray) return null
+        val matches = payload.mapNotNull { entry ->
+            val icao24 = textField(entry, "icao24")?.lowercase()?.takeIf(ICAO24::matches) ?: return@mapNotNull null
+            val callsign = normalizeCallsign(textField(entry, "callsign")) ?: return@mapNotNull null
+            val first = longField(entry, "firstSeen") ?: return@mapNotNull null
+            val last = longField(entry, "lastSeen") ?: return@mapNotNull null
+            if (callsign !in candidates || textField(entry, "estDepartureAirport")?.uppercase() != originIcao ||
+                textField(entry, "estArrivalAirport")?.uppercase() != destIcao ||
+                first !in begin..end || last <= first || last > now.epochSecond ||
+                last !in arr.minus(HISTORICAL_TOLERANCE).epochSecond..arr.plus(HISTORICAL_TOLERANCE).epochSecond
+            ) return@mapNotNull null
+            HistoricalFlightRecord(icao24, callsign, first, last)
+        }.distinct()
+        val matched = matches.singleOrNull() ?: return null
+        val points = fetchTrack(matched)
+        if (points.isEmpty()) return null
+        // Recorded position visibility does not prove remotely observed takeoff, landing or arrival.
+        return LiveFlightObservation(providerCode = PROVIDER_CODE, historicalTrack = points)
     }
 
     private fun fetchLive(
@@ -177,7 +96,8 @@ class OpenSkyLiveFlightTrackingProvider(
                     .queryParam("icao24", cachedIcao24)
                     .build()
             }
-            val found = findStateByIcao24(payload, cachedIcao24)
+            val found = matchedStates(payload, context, candidates, now)
+                .singleOrNull { it.icao24 == cachedIcao24 }
             if (found == null) {
                 evictIcao24(cacheKey)
             }
@@ -186,28 +106,17 @@ class OpenSkyLiveFlightTrackingProvider(
             findLiveStateInBoundingBox(context, candidates, now)
         } ?: return null
 
-        val isFirstSighting = cachedIcao24 == null
         cacheIcao24(cacheKey, matched.icao24)
-        val track = if (isFirstSighting) {
-            try {
-                fetchTrack(matched.icao24, 0L)
-            } catch (_: ServiceUnavailableException) {
-                emptyList()
-            }
-        } else {
-            emptyList()
-        }
         return LiveFlightObservation(
             providerCode = PROVIDER_CODE,
-            operationalStatus = if (matched.onGround) "LANDED" else "ENROUTE",
+            operationalStatus = if (matched.onGround) null else "ENROUTE",
             latitude = matched.latitude,
             longitude = matched.longitude,
             altitudeMeters = matched.altitudeMeters,
             groundSpeedKmh = matched.groundSpeedKmh,
             headingDegrees = matched.headingDegrees,
             verticalSpeedMps = matched.verticalSpeedMps,
-            observedAt = matched.observedAt,
-            historicalTrack = track
+            observedAt = matched.observedAt
         )
     }
 
@@ -232,7 +141,7 @@ class OpenSkyLiveFlightTrackingProvider(
         val laMin = (estimated.latitude - BBOX_HALF_LAT).coerceAtLeast(-85.0)
         val laMax = (estimated.latitude + BBOX_HALF_LAT).coerceAtMost(85.0)
 
-        for ((loMin, loMax) in longitudeBoxes(estimated.longitude)) {
+        val matches = longitudeBoxes(estimated.longitude).flatMap { (loMin, loMax) ->
             val payload = client.get { builder ->
                 builder.path("/states/all")
                     .queryParam("lamin", formatCoord(laMin))
@@ -241,9 +150,12 @@ class OpenSkyLiveFlightTrackingProvider(
                     .queryParam("lomax", formatCoord(loMax))
                     .build()
             }
-            findStateByCallsign(payload, candidates)?.let { return it }
+            matchedStates(payload, context, candidates, now).filter {
+                val coord = GeoCoordinate.fromNullable(it.latitude, it.longitude) ?: return@filter false
+                io.tripventory.shared.domain.FlightDistanceCalculator.greatCircleKm(estimated, coord) <= LIVE_PROXIMITY_KM
+            }
         }
-        return null
+        return matches.distinct().singleOrNull()
     }
 
     private fun longitudeBoxes(centerLon: Double): List<Pair<Double, Double>> {
@@ -262,32 +174,26 @@ class OpenSkyLiveFlightTrackingProvider(
         }
     }
 
-    private fun findStateByIcao24(payload: JsonNode?, icao24: String): LiveStateVector? {
-        val states = payload?.path("states") ?: return null
-        if (!states.isArray) return null
-        for (state in states) {
-            val parsed = parseStateVector(state) ?: continue
-            if (parsed.icao24 == icao24) return parsed
+    private fun matchedStates(
+        payload: JsonNode?,
+        context: LiveFlightLookupContext,
+        candidates: Set<String>,
+        now: Instant
+    ): List<LiveStateVector> {
+        val states = payload?.path("states") ?: return emptyList()
+        if (!states.isArray) return emptyList()
+        val floor = maxOf(now.minus(LIVE_FRESHNESS), context.scheduledDepartureAt.minus(LIVE_PRE_DEPARTURE))
+        return states.mapNotNull(::parseStateVector).filter {
+            it.callsign in candidates && !it.observedAt.isBefore(floor) && !it.observedAt.isAfter(now)
         }
-        return null
-    }
-
-    private fun findStateByCallsign(payload: JsonNode?, candidates: Set<String>): LiveStateVector? {
-        val states = payload?.path("states") ?: return null
-        if (!states.isArray) return null
-        for (state in states) {
-            val parsed = parseStateVector(state) ?: continue
-            if (parsed.callsign != null && parsed.callsign in candidates) return parsed
-        }
-        return null
     }
 
     private fun parseStateVector(state: JsonNode): LiveStateVector? {
         if (!state.isArray || state.size() < 12) return null
-        val icao24 = textValue(state[0])?.lowercase() ?: return null
-        val callsign = normalizeCallsign(textValue(state[1]))
-        val timePos = longValue(state[3])
-        val lastContact = longValue(state[4])
+        val icao24 = textValue(state[0])?.lowercase()?.takeIf(ICAO24::matches) ?: return null
+        val callsign = normalizeCallsign(textValue(state[1])) ?: return null
+        // Last contact may describe non-position messages; never use it to freshen coordinates.
+        val timePos = longValue(state[3]) ?: return null
         val lon = doubleValue(state[5]) ?: return null
         val lat = doubleValue(state[6]) ?: return null
         if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
@@ -297,7 +203,6 @@ class OpenSkyLiveFlightTrackingProvider(
         val trueTrack = doubleValue(state[10])?.takeIf { it in 0.0..360.0 }
         val verticalRate = doubleValue(state[11])
         val geoAlt = if (state.size() > 13) doubleValue(state[13]) else null
-        val observedEpoch = timePos ?: lastContact ?: return null
         return LiveStateVector(
             icao24 = icao24,
             callsign = callsign,
@@ -308,23 +213,28 @@ class OpenSkyLiveFlightTrackingProvider(
             headingDegrees = trueTrack,
             verticalSpeedMps = verticalRate,
             onGround = onGround,
-            observedAt = Instant.ofEpochSecond(observedEpoch)
+            observedAt = Instant.ofEpochSecond(timePos)
         )
     }
 
-    private fun fetchTrack(icao24: String, timeEpochSeconds: Long): List<TrackPointSnapshot> {
+    private fun fetchTrack(flight: HistoricalFlightRecord): List<TrackPointSnapshot> {
+        val midpoint = flight.firstSeen + (flight.lastSeen - flight.firstSeen) / 2L
         val payload = client.get { builder ->
             builder.path("/tracks/all")
-                .queryParam("icao24", icao24)
-                .queryParam("time", timeEpochSeconds)
+                .queryParam("icao24", flight.icao24)
+                .queryParam("time", midpoint)
                 .build()
         } ?: return emptyList()
+        if (textField(payload, "icao24")?.lowercase() != flight.icao24 ||
+            normalizeCallsign(textField(payload, "callsign")) != flight.callsign
+        ) return emptyList()
         val path = payload.path("path")
         if (!path.isArray) return emptyList()
         val byTimestamp = LinkedHashMap<Instant, TrackPointSnapshot>()
         for (waypoint in path) {
             if (!waypoint.isArray || waypoint.size() < 5) continue
             val epoch = longValue(waypoint[0]) ?: continue
+            if (epoch !in flight.firstSeen..flight.lastSeen) continue
             val lat = doubleValue(waypoint[1]) ?: continue
             val lon = doubleValue(waypoint[2]) ?: continue
             if (lat !in -90.0..90.0 || lon !in -180.0..180.0) continue
@@ -383,16 +293,14 @@ class OpenSkyLiveFlightTrackingProvider(
 
     private data class HistoricalFlightRecord(
         val icao24: String,
-        val callsign: String?,
+        val callsign: String,
         val firstSeen: Long,
-        val lastSeen: Long,
-        val estDepartureAirport: String?,
-        val estArrivalAirport: String?
+        val lastSeen: Long
     )
 
     private data class LiveStateVector(
         val icao24: String,
-        val callsign: String?,
+        val callsign: String,
         val latitude: Double,
         val longitude: Double,
         val altitudeMeters: Int?,
@@ -409,9 +317,11 @@ class OpenSkyLiveFlightTrackingProvider(
         private const val MS_TO_KMH = 3.6
         private const val BBOX_HALF_LAT = 6.0
         private const val BBOX_HALF_LON = 8.0
-        private const val ROUTE_FALLBACK_TOLERANCE_SECONDS = 14_400L
-        private val WINDOW_BEFORE: Duration = Duration.ofHours(2)
-        private val WINDOW_AFTER: Duration = Duration.ofHours(4)
-        private val HISTORICAL_STATUSES = setOf("COMPLETED", "DIVERTED")
+        private const val LIVE_PROXIMITY_KM = 350.0
+        private val ICAO24 = Regex("[0-9a-f]{6}")
+        private val HISTORICAL_TOLERANCE = Duration.ofHours(1)
+        private val LIVE_PRE_DEPARTURE = Duration.ofMinutes(15)
+        private val LIVE_POST_ARRIVAL = Duration.ofMinutes(45)
+        private val LIVE_FRESHNESS = Duration.ofMinutes(5)
     }
 }
