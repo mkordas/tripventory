@@ -258,13 +258,20 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             search.click()
             page.keyboard().type(value)
             assertThat(search).hasValue(value)
+            // Focus leaves the native HTML editor before measuring the Compose chip.
+            // Otherwise that first pointer event can dismiss the editor while the row reflows.
+            page.keyboard().press("Tab")
+            page.waitForCondition { search.evaluate("(input) => document.activeElement !== input") == true }
+            assertThat(panel).isVisible()
+            assertThat(search).hasValue(value)
         }
         comparisonSearch("Acropolis")
         val acropolis = panel.locator("[id^='canonical-score-compare-choice-']")
             .filter(Locator.FilterOptions().setHasText("Acropolis")).first()
         assertThat(acropolis).isVisible()
+        val acropolisId = checkNotNull(acropolis.getAttribute("id")).removePrefix("canonical-score-compare-choice-")
         acropolis.clickComposeInMainList()
-        assertThat(panel.locator("[id^='canonical-score-compare-picked-']")).containsText("Acropolis")
+        assertThat(panel.locator("[id='canonical-score-compare-picked-$acropolisId']")).hasText("Acropolis of Athens")
         comparisonSearch("Technik Museum Sinsheim")
         val sinsheim = "sight:technik-museum-sinsheim"
         panel.locator("[id='canonical-score-compare-choice-$sinsheim']").clickComposeInMainList()
