@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
 import org.springframework.jdbc.datasource.DataSourceTransactionManager
+import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource
 import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.sql.Connection
 import java.util.UUID
@@ -75,6 +76,16 @@ class PlaceSnapshotServiceTest {
             cityReads.incrementAndGet()
             return emptyList()
         }
+    }
+
+    @Test
+    fun `public snapshot entry point has no enclosing Spring transaction advice`() {
+        val serviceType = PlaceSnapshotService::class.java
+        val snapshot = serviceType.getMethod("snapshot")
+        assertNull(
+            AnnotationTransactionAttributeSource().getTransactionAttribute(snapshot, serviceType),
+            "Spring must not borrow a connection before a request reaches the snapshot cache or build gate",
+        )
     }
 
     @Test
