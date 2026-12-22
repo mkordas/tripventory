@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -129,9 +130,16 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     private fun openCalendar(phone: Boolean = false) {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
-        // Loading the last-member shelf moves the calendar toggle on both viewports.
-        page.waitForResponse({ response -> response.url().endsWith("/api/v1/collections/last-members") }) {
+        // Response headers can arrive before Compose inserts the shelf above the calendar.
+        val members = page.waitForResponse({ response -> response.url().endsWith("/api/v1/collections/last-members") }) {
             page.locator("#explore-tab-collections").clickCompose()
+        }
+        assertTrue(members.ok(), "Last-member shelf request failed with HTTP ${members.status()}")
+        val shelf = page.locator("#explore-last-members")
+        if (JsonParser.parseString(members.text()).asJsonArray.size() == 0) {
+            assertThat(shelf).hasCount(0)
+        } else {
+            assertThat(shelf).isVisible()
         }
         val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
             page.locator("#experience-wow-calendar-toggle").clickComposeInMainList()
