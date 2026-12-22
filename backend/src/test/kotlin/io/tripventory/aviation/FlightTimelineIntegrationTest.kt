@@ -181,8 +181,14 @@ class FlightTimelineIntegrationTest {
             listOf(nycBoundaryId.toString(), tieHighId.toString()),
             (0 until page0["items"].size()).map { page0["items"][it]["id"].asString() }
         )
-        assertEquals(listOf("LH", "LO", "LX"), page0["availableAirlines"].map { it.asString() })
-        assertEquals(listOf("CDG", "FMN", "FRA", "KRK"), page0["availableAirports"].map { it.asString() })
+        assertEquals(
+            listOf("LH", "LO", "LX"),
+            (0 until page0["availableAirlines"].size()).map { page0["availableAirlines"][it].asString() }
+        )
+        assertEquals(
+            listOf("CDG", "FMN", "FRA", "KRK"),
+            (0 until page0["availableAirports"].size()).map { page0["availableAirports"][it].asString() }
+        )
 
         val page1Resp = get("/api/v1/flights/timeline?page=1&size=2")
         assertEquals(200, page1Resp.statusCode())
@@ -195,11 +201,17 @@ class FlightTimelineIntegrationTest {
         //    whereas year=2026 in America/New_York includes nycBoundaryId (2026-12-31T23:30-05:00).
         val utc2026 = mapper.readTree(get("/api/v1/flights/timeline?year=2026&timeZone=UTC").body())
         assertEquals(2L, utc2026["totalCount"].asLong())
-        assertEquals(listOf(2027, 2026), utc2026["availableYears"].map { it.asInt() })
+        assertEquals(
+            listOf(2027, 2026),
+            (0 until utc2026["availableYears"].size()).map { utc2026["availableYears"][it].asInt() }
+        )
 
         val nyc2026 = mapper.readTree(get("/api/v1/flights/timeline?year=2026&timeZone=America/New_York").body())
         assertEquals(3L, nyc2026["totalCount"].asLong())
-        assertEquals(listOf(2026), nyc2026["availableYears"].map { it.asInt() })
+        assertEquals(
+            listOf(2026),
+            (0 until nyc2026["availableYears"].size()).map { nyc2026["availableYears"][it].asInt() }
+        )
 
         // 3. CDG occurs only as a scheduled origin; FMN occurs only as a diverted destination.
         val cdgResp = mapper.readTree(get("/api/v1/flights/timeline?airport=cdg").body())
