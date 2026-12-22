@@ -18,6 +18,15 @@
       "baseHead": "c4f769df2de848b79503983fb7204b811b0e0252",
       "acquiredAt": "2026-12-22T20:58:29.152Z",
       "leaseUntil": "2026-12-22T21:18:29.152Z"
+    },
+    "new:app-performance:flight-timeline-facets": {
+      "owner": "dot:merge759-exact:timeline-facets",
+      "key": "new:app-performance:flight-timeline-facets",
+      "operation": "Read flight timeline facets once from the owner-scoped flight set",
+      "expectedHead": "ec5f3c50dacb144a5be42d7fc78f656933d0af7d",
+      "baseHead": "ec5f3c50dacb144a5be42d7fc78f656933d0af7d",
+      "acquiredAt": "2026-12-22T20:58:42.728Z",
+      "leaseUntil": "2026-12-22T21:18:42.729Z"
     }
   }
 }
