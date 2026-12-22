@@ -127,7 +127,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val partialAccess = page.locator("#place-experience-factor-partial_step_free_access")
         assertThat(partialAccess).containsText("Step-free access")
         assertThat(partialAccess).containsText("Partial")
-        assertTrue(!partialAccess.textContent().contains("Moderate"))
+        assertThat(partialAccess).not().containsText("Moderate")
         val toggle = page.locator("#experience-fit-toggle")
         toggle.scrollComposeInMainList()
         assertThat(toggle).containsText("2")
@@ -192,7 +192,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(hours).containsText("09:00–10:00")
         val timed = page.locator("#place-experience-factor-timed_entry_required")
         assertThat(timed).containsText("Yes")
-        assertTrue(!timed.textContent().contains("High"))
+        assertThat(timed).not().containsText("High")
         frameAboveNav(hours, phone)
     }
 

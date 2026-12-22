@@ -641,7 +641,10 @@ class FlightApiIntegrationTest {
         writeZip(
             alternateNames,
             "alternateNamesV2.txt",
-            listOf(aliasGeoId, cityGeoId, "pl", "Miasteczko Testowe", "1", "0", "0", "0", "", "").joinToString("\t")
+            listOf(
+                listOf(aliasGeoId, cityGeoId, "pl", "Miasteczko Testowe", "1", "0", "0", "0", "", "").joinToString("\t"),
+                listOf(aliasGeoId + 1, 999_999_999L, "pl", "Pominięte", "1", "0", "0", "0", "", "").joinToString("\t"),
+            ).joinToString("\n")
         )
 
         try {

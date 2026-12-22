@@ -83,7 +83,7 @@ class RatingBatchTest(unittest.TestCase):
         self.batch("attractions-02", row("candidate:trevi-fountain", values=("820", "700", "760", "600", "560")))
         self.fails("anchor keeps its anchor values 820/700/760/560/560")
         self.batch("airports-01", row("airport:SIN", values=("860", "880", "750", "880", "950")))
-        self.fails("anchor keeps its anchor values 860/880/750/760/820")
+        self.fails("anchor keeps its anchor values 920/920/860/940/910")
         self.batch("reseed-01", row("seed:candidate:sagrada-familia", values=("980", "960", "930", "950", "920")))
         self.fails("anchor keeps")
 
@@ -97,10 +97,10 @@ class RatingBatchTest(unittest.TestCase):
         self.batch("attractions-01", row("candidate:alpha", compared="acropolis|changi"))
         self.fails("attraction anchors only")
         self.batch("attractions-01", row("candidate:alpha", compared="acropolis|sagrada-familia"))
-        self.batch("airports-01", row("airport:SIN", values=("860", "880", "750", "760", "820"),
+        self.batch("airports-01", row("airport:SIN", values=("920", "920", "860", "940", "910"),
                                        compared="acropolis"))
         self.fails("airport anchors only")
-        self.batch("airports-01", row("airport:SIN", values=("860", "880", "750", "760", "820"),
+        self.batch("airports-01", row("airport:SIN", values=("920", "920", "860", "940", "910"),
                                        compared="changi|lukla"))
         self.check()
 
@@ -122,7 +122,7 @@ class RatingBatchTest(unittest.TestCase):
 
     def test_one_rubric_and_frozen_ownership(self):
         self.batch("attractions-01", row("candidate:alpha"))
-        self.batch("airports-01", row("airport:SIN", rubric="v0.3", values=("860", "880", "750", "760", "820")))
+        self.batch("airports-01", row("airport:SIN", rubric="v0.3", values=("920", "920", "860", "940", "910")))
         self.fails("mixed rubric versions")
         self.batch("airports-01", row("candidate:beta"))
         self.fails("assigns it to attractions-01")
@@ -309,6 +309,65 @@ class ManifestTest(unittest.TestCase):
         self.assertIn("\t".join(ratings.HEADER), guide)
 
 
+class JudgementCompanionTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / "ratings").mkdir()
+        (self.root / "rating-anchors-v04.tsv").write_text(
+            (ROOT / "rating-anchors-v04.tsv").read_text(encoding="utf-8"), encoding="utf-8"
+        )
+        (self.root / "ratings" / "manifest.tsv").write_text(
+            "batch\tplace_key\nattractions-01\tcandidate:alpha\nairports-01\tairport:SIN\n", encoding="utf-8"
+        )
+
+    def write(self, name, rows):
+        lines = ["place_key\tjudgement", *(f"{k}\t{v}" for k, v in rows)]
+        (self.root / "ratings" / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def test_optional_files_may_be_absent(self):
+        owner, rows = ratings.validate(self.root, seed_catalogue=None)
+        self.assertEqual(2, len(owner))
+        self.assertEqual([], rows)
+
+    def test_valid_en_and_pl_subset(self):
+        self.write("judgements-en.tsv", [("candidate:alpha", "Striking canyon walk."), ("airport:SIN", "Benchmark hub.")])
+        self.write("judgements-pl.tsv", [("airport:SIN", "Wzorcowe lotnisko przesiadkowe.")])
+        ratings.validate(self.root, seed_catalogue=None)
+
+    def test_rejects_raw_score_vector_but_accepts_visit_details(self):
+        for text in ("975/860/830/900/825", "Research marks: 9.75 / 8.6 / 8.3 / 9 / 8.25.",
+                     "9,75/8,6/8,3/9/8,25", "975/860/830/900/825/880."):
+            with self.subTest(text=text):
+                self.write("judgements-en.tsv", [("candidate:alpha", text)])
+                with self.assertRaisesRegex(ratings.RatingError, "raw score vector"):
+                    ratings.validate(self.root, seed_catalogue=None)
+        self.write("judgements-en.tsv", [("candidate:alpha", "Visit on 12/06/2026; spend 30–45 minutes.")])
+        ratings.validate(self.root, seed_catalogue=None)
+
+    def test_rejects_bad_keys_duplicates_empty_length_and_leakage(self):
+        cases = [
+            ("unknown manifest key", [("candidate:missing", "Nice view.")], None, "not in manifest.tsv"),
+            ("duplicate key", [("candidate:alpha", "One."), ("candidate:alpha", "Two.")], None, "duplicate place_key"),
+            ("empty judgement", [("candidate:alpha", "   ")], None, "empty judgement"),
+            ("too long", [("candidate:alpha", "x" * (ratings.JUDGEMENT_MAX_CHARS + 1))], None, "exceeds 1200"),
+            ("raw URL", [("candidate:alpha", "See https://example.org for details.")], None, "URLs or calibration deltas"),
+            ("calibration delta", [("candidate:alpha", "Updated from v0.3 seed.")], None, "URLs or calibration deltas"),
+            ("recalibration note", [("candidate:alpha", "Recalibrated from older score.")], None, "URLs or calibration deltas"),
+            ("PL missing from EN", [("airport:SIN", "Hub.")], [("candidate:alpha", "Opis.")], "missing from judgements-en.tsv"),
+        ]
+        for label, en_rows, pl_rows, expected in cases:
+            with self.subTest(label):
+                for name in ratings.JUDGEMENT_FILES.values():
+                    p = self.root / "ratings" / name
+                    if p.exists():
+                        p.unlink()
+                self.write("judgements-en.tsv", en_rows)
+                if pl_rows is not None:
+                    self.write("judgements-pl.tsv", pl_rows)
+                with self.assertRaisesRegex(ratings.RatingError, expected):
+                    ratings.validate(self.root, seed_catalogue=None)
 
 
 if __name__ == "__main__":
