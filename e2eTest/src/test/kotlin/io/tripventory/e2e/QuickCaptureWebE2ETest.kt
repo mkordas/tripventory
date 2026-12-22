@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Route
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -58,6 +59,125 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         captureResponsiveEvidence("quick-story-wide", "quick-story-phone", input)
         page.locator("#quick-capture-back").clickCompose()
         assertThat(page.locator("#quick-capture-add-flight")).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `paste sends booking mode only after explicit selection`() = withFailureArtifact {
+        val headers = mapOf(
+            "Access-Control-Allow-Origin" to "*",
+            "Access-Control-Allow-Methods" to "GET, POST, OPTIONS",
+            "Access-Control-Allow-Headers" to "authorization, content-type",
+        )
+        page.route("**/api/v1/proposals/travel-text/status") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setHeaders(headers)
+                .setContentType("application/json").setBody("""{"available":true,"flightLookupAvailable":false}"""))
+        }
+        page.route("**/api/v1/proposals/travel-text") { route ->
+            if (route.request().method() == "OPTIONS") {
+                route.fulfill(Route.FulfillOptions().setStatus(204).setHeaders(headers))
+            } else {
+                route.fulfill(Route.FulfillOptions().setStatus(201).setHeaders(headers)
+                    .setContentType("application/json").setBody("""{"proposals":[],"skipped":0}"""))
+            }
+        }
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#global-quick-capture").clickCompose()
+        val story = page.locator("#quick-capture-paste-text")
+        story.waitFor()
+        story.clickCompose()
+        page.fillCompose("Your travel story or booking", "Synthetic flight note", testTagOverride = "paste-travel-text-input")
+        val submit = page.locator("#paste-travel-text-submit")
+        val booking = page.locator("#paste-travel-text-booking")
+        fun submitAndRead(): String = page.waitForResponse(
+            { it.request().method() == "POST" && it.url().endsWith("/api/v1/proposals/travel-text") },
+            { submit.clickCompose() },
+        ).request().postData().orEmpty()
+        val explicitBooking = Regex(""""booking"\s*:\s*true""")
+        org.junit.jupiter.api.Assertions.assertFalse(explicitBooking.containsMatchIn(submitAndRead()))
+        assertThat(booking).isEnabled()
+        booking.clickCompose()
+        org.junit.jupiter.api.Assertions.assertTrue(explicitBooking.containsMatchIn(submitAndRead()))
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `story sheet distinguishes matched passenger and discards another booking`() = withFailureArtifact {
+        val headers = mapOf(
+            "Access-Control-Allow-Origin" to "*",
+            "Access-Control-Allow-Methods" to "GET, DELETE, OPTIONS",
+            "Access-Control-Allow-Headers" to "authorization, content-type",
+        )
+        val matchedId = "00000000-0000-4000-8000-000000000001"
+        val otherId = "00000000-0000-4000-8000-000000000002"
+        val legacyId = "00000000-0000-4000-8000-000000000003"
+        page.route("**/api/v1/proposals/travel-text/status") { route ->
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(200)
+                .setContentType("application/json").setHeaders(headers)
+                .setBody("""{"available":true,"flightLookupAvailable":false}"""))
+        }
+        page.route("**/api/v1/proposals") { route ->
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(200)
+                .setContentType("application/json").setHeaders(headers)
+                .setBody("""
+                    [
+                      {"id":"$matchedId","type":"FLIGHT_PROPOSAL","source":"AI_PARSE",
+                       "placeLabels":["KRK","FRA"],"startsOn":"2025-11-01","flightNumber":"LH1363",
+                       "passengerNameVerdict":"MATCH"},
+                      {"id":"$otherId","type":"FLIGHT_PROPOSAL","source":"AI_PARSE",
+                       "placeLabels":["FRA","CDG"],"startsOn":"2025-11-03","flightNumber":"LH1050",
+                       "needsPassengerNameConfirmation":true,"passengerNameVerdict":"OTHER_NAME"},
+                      {"id":"$legacyId","type":"FLIGHT_PROPOSAL","source":"AI_PARSE",
+                       "placeLabels":["WAW","MAD"],"startsOn":"2025-11-04","flightNumber":"LO433",
+                       "needsPassengerNameConfirmation":true,"passengerNameVerdict":null}
+                    ]
+                """.trimIndent()))
+        }
+        page.route("**/api/v1/proposals/$otherId") { route ->
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(204).setHeaders(headers))
+        }
+
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#global-quick-capture").clickCompose()
+        page.locator("#quick-capture-paste-text").clickCompose()
+        val matched = page.locator("#travel-proposal-passenger-match")
+        val other = page.locator("#travel-proposal-passenger-other")
+        assertThat(matched).hasText("Booked for you")
+        assertThat(other).hasText("This booking is in another name. Is this trip yours?")
+        val confirm = page.locator("#travel-proposal-confirm")
+        val otherCard = page.locator("#travel-proposal-$otherId")
+        val legacyCard = page.locator("#travel-proposal-$legacyId")
+        assertThat(legacyCard.locator("#travel-proposal-passenger-unknown")).hasText("Is this trip yours?")
+        assertThat(legacyCard.locator("#travel-proposal-passenger-yes")).isEnabled()
+        val accept = otherCard.locator("#travel-proposal-passenger-yes")
+        val discard = otherCard.getByText("No, discard", Locator.GetByTextOptions().setExact(true))
+        assertThat(confirm).isEnabled()
+        assertThat(accept).isEnabled()
+        captureResponsiveEvidence("quick-story-passenger-match-wide", "quick-story-passenger-match-phone", confirm)
+        // The desktop frame above contains both verdicts. Only the phone needs a second frame.
+        if (evidenceRequested("quick-story-passenger-other-phone")) {
+            val viewport = requireNotNull(page.viewportSize())
+            val before = otherCard.boundingBox()?.width
+            page.setViewportSize(390, 844)
+            page.waitForCondition { (otherCard.boundingBox()?.width ?: Double.MAX_VALUE) <= 390.0 }
+            discard.scrollComposeIntoView()
+            captureEvidence("quick-story-passenger-other-phone")
+            page.setViewportSize(viewport.width, viewport.height)
+            if (before != null && viewport.width != 390) {
+                page.waitForCondition {
+                    otherCard.boundingBox()?.width?.let { kotlin.math.abs(it - before) < 1.0 } == true
+                }
+            }
+        }
+
+        discard.scrollComposeIntoView()
+        val response = page.waitForResponse(
+            { it.request().method() == "DELETE" && it.url().endsWith("/api/v1/proposals/$otherId") },
+            { discard.clickCompose() },
+        )
+        org.junit.jupiter.api.Assertions.assertEquals(204, response.status())
+        assertThat(other).isHidden()
+        assertThat(matched).isVisible()
     }
 
     @Test

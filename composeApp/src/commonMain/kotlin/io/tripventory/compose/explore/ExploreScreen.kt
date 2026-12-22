@@ -33,12 +33,14 @@ import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 
 internal enum class ExploreSection(val routeSegment: String?) {
     MAP(null),
+    LEDGER("ledger"),
     COLLECTIONS("collections"),
     VISITS("visits");
 
     companion object {
-        /** `countries` and `collections` open Collections; `visits` opens Visits; null or `map` opens the Map. */
+        /** `countries` and `collections` open Collections; `ledger` opens Ledger; `visits` opens Visits; null or `map` opens the Map. */
         fun fromSegment(segment: String?): ExploreSection = when (segment?.lowercase()) {
+            "ledger" -> LEDGER
             "collections", "countries" -> COLLECTIONS
             "visits" -> VISITS
             else -> MAP
@@ -137,6 +139,7 @@ internal fun ExploreScreen(
                         Text(
                             when (tab) {
                                 ExploreSection.MAP -> strings.text(UiTextWorld.EXPLORE_TAB_MAP)
+                                ExploreSection.LEDGER -> strings.text(UiTextWorld.EXPLORE_TAB_LEDGER)
                                 ExploreSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
                                 ExploreSection.VISITS -> strings.text(UiTextWorld.VISIT_HISTORY)
                             },
@@ -205,6 +208,22 @@ internal fun ExploreScreen(
                     key(accountNamespace, tab) {
                         Box {
                             when (tab) {
+                                ExploreSection.LEDGER -> AtlasLedger(
+                                    viewModel = exploreViewModel,
+                                    api = api,
+                                    placeCatalogue = placeCatalogue,
+                                    readCache = readCache,
+                                    offlineOutbox = offlineOutbox,
+                                    accountNamespace = accountNamespace,
+                                    countryPrefsVersion = countryPrefsVersion,
+                                    active = tab == selectedSection,
+                                    sharedStore = exploreStore,
+                                    onOpenEntity = { id -> onOpenEntity?.invoke(id) },
+                                    onOpenMapAtYear = { year ->
+                                        exploreViewModel.openTimeMachineAt(year)
+                                        selectSection(ExploreSection.MAP)
+                                    },
+                                )
                                 ExploreSection.COLLECTIONS -> ExploreCollectionsHub(
                                     api = api,
                                     airportCatalogue = airportCatalogue,

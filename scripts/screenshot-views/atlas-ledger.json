@@ -1,0 +1,25 @@
+{
+  "checkpoints": [
+    [
+      "explore-ledger-wide",
+      "desktop"
+    ],
+    [
+      "explore-ledger-phone",
+      "mobile"
+    ],
+    [
+      "explore-time-machine-wide",
+      "desktop"
+    ],
+    [
+      "explore-time-machine-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/**/AtlasLedger.kt",
+    "composeApp/src/**/ExploreTimeMachine.kt",
+    "e2eTest/src/**/AtlasLedgerWebE2ETest.kt"
+  ]
+}

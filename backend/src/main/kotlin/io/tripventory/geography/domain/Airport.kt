@@ -27,7 +27,11 @@ data class Airport(
     val specialApproachCode: String? = null,
     val vaultedHistoricTier: String? = null,
     val countryFlag: AirportCountryFlag? = null,
-    val passengersSource: String? = null
+    val passengersSource: String? = null,
+    /** FAA-style boardings, a different metric from total passengers (TV-1011). Never shown as passengers. */
+    val annualEnplanements: Long? = null,
+    val enplanementsYear: Int? = null,
+    val enplanementsSource: String? = null
 ) {
     init {
         require(iataCode == null || iataCode.matches(Regex("[A-Z0-9]{3}")))

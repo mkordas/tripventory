@@ -166,6 +166,12 @@ class OverviewStatsIntegrationTest {
         assertTrue(through2021.countries.none { it.geoEntityId == germany })
         assertTrue(stats.stats(userId, "UTC", null, "en").countries.any { it.geoEntityId == germany })
 
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.EXACT_DAY, LocalDate.of(2021, 2, 3),
+            LocalDate.of(2021, 2, 3), UUID.randomUUID()))
+        assertEquals(2, stats.stats(userId, "UTC", null, "en").countries.first { it.geoEntityId == germany }.visits)
+        assertEquals(1, stats.stats(userId, "UTC", 2021, "en").countries.first { it.geoEntityId == germany }.visits)
+        assertEquals(1, stats.stats(userId, "UTC", null, "en", through = 2021).countries.first { it.geoEntityId == germany }.visits)
+
         assertFailsWith<IllegalArgumentException> { stats.stats(userId, "UTC", 2020, "en", through = 2020) }
     }
 

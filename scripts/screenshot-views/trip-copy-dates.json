@@ -1,0 +1,7 @@
+{
+  "checkpoints": [["trip-copy-dates-phone", "mobile"], ["trip-copy-dates-wide", "desktop"]],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TripDateCopyAction.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/TripDateCopyWebE2ETest.kt"
+  ]
+}

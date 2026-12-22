@@ -96,6 +96,24 @@ private class DraftRef(id: String? = null) {
     var savedOffline = false
 }
 
+internal data class RoadTripWebRecordingUiState(
+    val showMobileOnlyNotice: Boolean,
+    val importActionPrimary: Boolean
+)
+
+internal fun roadTripWebRecordingUiState(gpsAvailable: Boolean): RoadTripWebRecordingUiState =
+    RoadTripWebRecordingUiState(
+        showMobileOnlyNotice = !gpsAvailable,
+        importActionPrimary = !gpsAvailable
+    )
+
+internal fun roadTripTravelStatsSummary(uniqueCountries: Int, totalKm: Double, strings: UiStrings): String =
+    if (totalKm <= 0.0) {
+        strings.text(UiTextWorld.COUNTRY_DISTANCE_UNKNOWN, uniqueCountries)
+    } else {
+        strings.text(UiTextWorld.COUNTRY_DISTANCE, uniqueCountries, strings.decimal(totalKm, 0))
+    }
+
 /** How long a deleted trip can be brought back before the delete is sent to the server. */
 internal const val DELETE_UNDO_WINDOW_MS = 6_000L
 
@@ -564,14 +582,23 @@ fun RoadTripPanel(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
 
         // 1. Record now: the one visually distinct action of this screen.
-        // On the web there is no GPS: the card is greyed out instead of looking like an available action.
+        // On the web, recording is a short mobile-only note rather than a disabled action.
         val gpsAvailable = locationRecorder != null
-        val recordContainer = if (gpsAvailable) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
-        Card(
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = recordContainer, contentColor = if (gpsAvailable) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant),
-            modifier = Modifier.fillMaxWidth().testTag("road-trip-record-card")
-        ) {
+        if (roadTripWebRecordingUiState(gpsAvailable).showMobileOnlyNotice) {
+            Text(
+                strings.text(UiTextWorld.GPS_MOBILE_ONLY),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("road-trip-record-mobile-only")
+            )
+        } else {
+            Card(
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
+                modifier = Modifier.fillMaxWidth().testTag("road-trip-record-card")
+            ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.size(40.dp).background(if (gpsAvailable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape), contentAlignment = Alignment.Center) {
@@ -642,11 +669,9 @@ fun RoadTripPanel(
                         Icon(TripventoryIcons.FiberManualRecord, contentDescription = null, modifier = Modifier.size(16.dp))
                         Text("  ${strings.text(UiText.RECORD_GPS)}")
                     }
-                    if (locationRecorder == null) {
-                        Text("${strings.text(UiTextWorld.GPS_MOBILE_ONLY)} ${strings.text(UiText.WEB_PAST_ONLY)}", style = MaterialTheme.typography.bodySmall)
-                    }
                 }
             }
+        }
         }
 
         // 2. Add a trip that already happened. Works while a recording is running.
@@ -845,7 +870,7 @@ fun RoadTripPanel(
                     Text(strings.text(UiTextWorld.TRAVEL_STATS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     InfoHint(strings.text(UiTextWorld.DISTANCE_NOTE), tag = "road-trip-distance-info")
                 }
-                Text(strings.text(UiTextWorld.COUNTRY_DISTANCE, uniqueCountries, strings.decimal(totalKm, 0)), style = MaterialTheme.typography.headlineSmall)
+                Text(roadTripTravelStatsSummary(uniqueCountries, totalKm, strings), style = MaterialTheme.typography.headlineSmall)
                 Text(strings.text(UiTextWorld.CITY_TRIPS, uniqueCities, liveTrips.size), style = MaterialTheme.typography.bodySmall)
                 if (liveTrips.isNotEmpty()) RoadTripHighlightsRow(tripHighlights(liveTrips), strings)
             }
@@ -858,7 +883,8 @@ fun RoadTripPanel(
         }
 
         // 4. Saved trips. A trip that is being edited sits in the editor above until Done moves it back here.
-        val listed = trips.filter { it.id != draft.tripId }
+        val tripList = rememberSavedTripList(trips, draft.tripId, tripSort)
+        val listed = tripList.trips
         if (listed.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(strings.text(UiText.MY_TRIPS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -871,7 +897,7 @@ fun RoadTripPanel(
                 FilterChip(selected = tripSort == TripSort.TRIP_DATE, onClick = { tripSort = TripSort.TRIP_DATE }, label = { Text(strings.text(UiTextWorld.ROAD_SORT_DATE), style = MaterialTheme.typography.labelMedium) }, modifier = Modifier.testTag("road-trip-sort-date"))
             }
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                groupTrips(listed, tripSort).forEach { group ->
+                tripList.groups.forEach { group ->
                     val km = if (group.totalKm > 0) " · ${strings.decimal(group.totalKm, 0)} km" else ""
                     if (group.showHeading) Text(
                         (group.year ?: strings.text(UiTextWorld.ROAD_UNDATED)) + km,

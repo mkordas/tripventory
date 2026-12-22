@@ -2,13 +2,18 @@ package io.tripventory.shared.api
 
 import kotlinx.serialization.Serializable
 
-/** Editorial methodology v0.3. Hundredths per criterion; weighted numerator is in ten-thousandths. */
+/** Editorial methodology v0.3 / v0.4. Hundredths per criterion; weighted numerator is in ten-thousandths. */
 enum class SightScoreDimension(val weight: Int) {
     WOW(30), UNIQUENESS(25), SIGNIFICANCE(20), ATMOSPHERE(15), EXPERIENCE(10)
 }
 
 @Serializable
 enum class SightScoreStatus { PILOT, REVIEWED }
+
+object SightScoreMethodology {
+    const val DEFAULT = "0.3"
+    val SUPPORTED: Set<String> = setOf("0.3", "0.4")
+}
 
 @Serializable
 data class SightScore(
@@ -20,10 +25,10 @@ data class SightScore(
     val rationale: String,
     val source: String,
     val status: SightScoreStatus = SightScoreStatus.PILOT,
-    val methodology: String = "0.3",
+    val methodology: String = SightScoreMethodology.DEFAULT,
 ) {
     init {
-        require(methodology == "0.3")
+        require(methodology in SightScoreMethodology.SUPPORTED)
         require(SightScoreDimension.entries.all { criterion(it) in 0..1000 })
         require(rationale.isNotBlank() && source.isNotBlank())
     }

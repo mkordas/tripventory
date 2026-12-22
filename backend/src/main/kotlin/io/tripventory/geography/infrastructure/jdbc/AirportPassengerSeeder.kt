@@ -1,6 +1,7 @@
 package io.tripventory.geography.infrastructure.jdbc
 
 import io.tripventory.geography.application.AirportPassengerCatalog
+import io.tripventory.geography.application.PassengerMetric
 import io.tripventory.geography.application.HistoricalIataCodeCatalog
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
@@ -12,8 +13,10 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 /**
- * Makes `airport_detail` passenger figures match `catalogue/airport-passengers.tsv` exactly: listed airports get their figure
- * (unique active IATA match or an unambiguous dated holding for the measurement year), every other airport has its figure cleared, and unchanged rows are not rewritten.
+ * Makes `airport_detail` figures match `catalogue/airport-passengers.tsv` exactly. A TOTAL_PASSENGERS row writes
+ * `annual_passengers`; an ENPLANEMENTS row writes `annual_enplanements`, so a boarding count is never stored as a total.
+ * Each listed airport gets its figure (unique active IATA match or an unambiguous dated holding for the measurement year).
+ * Every other airport has only its own metric's columns cleared. Unchanged rows are not rewritten.
  */
 @Component
 class AirportPassengerReconciler(
@@ -23,7 +26,7 @@ class AirportPassengerReconciler(
     @Transactional
     fun reconcile() {
         val text = ClassPathResource("catalogue/airport-passengers.tsv").inputStream.use { String(it.readBytes(), Charsets.UTF_8) }
-        val seeded = mutableListOf<UUID>()
+        val seeded = PassengerMetric.entries.associateWith { mutableListOf<UUID>() }
         val figures = AirportPassengerCatalog.parse(text)
         require(figures.isNotEmpty()) { "Refusing to reconcile an empty airport passenger catalogue" }
         val lineage = HistoricalIataCodeCatalog.parse(
@@ -32,7 +35,16 @@ class AirportPassengerReconciler(
         figures.forEach { f ->
             val known = lineage[f.iataCode].orEmpty()
             val physicalIcao = f.physicalIcao
-            val id = (if (physicalIcao != null) {
+            val faaIdent = f.faaSourceIdent
+            val id = (if (faaIdent != null) {
+                // FAA location IDs belong to a physical airport, not to whichever record now carries the IATA code.
+                jdbc.query(
+                    """SELECT a.geo_entity_id FROM airport_detail a JOIN geo_entity e ON e.id = a.geo_entity_id
+                        WHERE upper(btrim(a.current_iata_code)) = ? AND e.lifecycle_status = 'ACTIVE'
+                          AND upper(a.source_ident) = ?""",
+                    { rs, _ -> rs.getObject(1, UUID::class.java) }, f.iataCode, faaIdent
+                ).singleOrNull()
+            } else if (physicalIcao != null) {
                 // Match both the pinned physical identity and current codes; never fall back to IATA alone.
                 if (known.isNotEmpty()) return@forEach
                 jdbc.query(
@@ -59,18 +71,31 @@ class AirportPassengerReconciler(
                     holding.lifecycle, holding.ident, holding.ident, holding.ident, holding.name
                 ).singleOrNull()
             }) ?: return@forEach
-            seeded.add(id)
-            jdbc.update(
-                """UPDATE airport_detail SET annual_passengers = ?, passengers_year = ?, passengers_source = ?
-                    WHERE geo_entity_id = ?
-                      AND (annual_passengers, passengers_year, passengers_source) IS DISTINCT FROM (?::bigint, ?::integer, ?::text)""",
-                f.passengers, f.year, f.source, id, f.passengers, f.year, f.source
-            )
+            seeded.getValue(f.metric).add(id)
+            when (f.metric) {
+                PassengerMetric.TOTAL_PASSENGERS -> jdbc.update(
+                    """UPDATE airport_detail SET annual_passengers = ?, passengers_year = ?, passengers_source = ?
+                        WHERE geo_entity_id = ?
+                          AND (annual_passengers, passengers_year, passengers_source) IS DISTINCT FROM (?::bigint, ?::integer, ?::text)""",
+                    f.passengers, f.year, f.source, id, f.passengers, f.year, f.source
+                )
+                PassengerMetric.ENPLANEMENTS -> jdbc.update(
+                    """UPDATE airport_detail SET annual_enplanements = ?, enplanements_year = ?, enplanements_source = ?
+                        WHERE geo_entity_id = ?
+                          AND (annual_enplanements, enplanements_year, enplanements_source) IS DISTINCT FROM (?::bigint, ?::integer, ?::text)""",
+                    f.passengers, f.year, f.source, id, f.passengers, f.year, f.source
+                )
+            }
         }
         jdbc.update(
             """UPDATE airport_detail SET annual_passengers = NULL, passengers_year = NULL, passengers_source = NULL
                 WHERE annual_passengers IS NOT NULL AND geo_entity_id <> ALL (?::uuid[])""",
-            seeded.map { it.toString() }.toTypedArray()
+            seeded.getValue(PassengerMetric.TOTAL_PASSENGERS).map { it.toString() }.toTypedArray()
+        )
+        jdbc.update(
+            """UPDATE airport_detail SET annual_enplanements = NULL, enplanements_year = NULL, enplanements_source = NULL
+                WHERE annual_enplanements IS NOT NULL AND geo_entity_id <> ALL (?::uuid[])""",
+            seeded.getValue(PassengerMetric.ENPLANEMENTS).map { it.toString() }.toTypedArray()
         )
         snapshots.invalidate()
     }

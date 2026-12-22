@@ -8,6 +8,7 @@ import io.tripventory.geography.application.AirportCatalogService
 import io.tripventory.shared.domain.ActivityId
 import io.tripventory.shared.domain.ActivityInterval
 import io.tripventory.shared.domain.ActivityKind
+import io.tripventory.shared.domain.ActivityRelation
 import io.tripventory.shared.domain.ActivityStatus
 import io.tripventory.shared.domain.TemporalRange
 import io.tripventory.shared.domain.TimelineValidator
@@ -32,6 +33,24 @@ data class FlightCorrectionCommand(
     val actualDestinationIata: String? = null
 )
 
+internal data class CurrentFlight(
+    val status: FlightStatus,
+    val actualDeparture: Instant?,
+    val actualArrival: Instant?,
+    val registration: String?,
+    val actualDestinationAirportId: UUID?,
+    val scheduledDestinationIata: String?,
+    val version: Long,
+    val scheduledDeparture: Instant,
+    val scheduledArrival: Instant
+)
+
+internal data class AppliedFlightCorrection(
+    val status: FlightStatus,
+    val interval: ActivityInterval?,
+    val changedFields: Map<String, Any?>
+)
+
 @Service
 class FlightCorrectionService(
     private val jdbc: JdbcTemplate,
@@ -48,32 +67,64 @@ class FlightCorrectionService(
         }
         // Serialize the correction with all other writes to this user's timeline.
         flightRepository.lockUserTimeline(userId)
-        val current = jdbc.query(
-            """SELECT f.flight_status, f.actual_departure_at, f.actual_arrival_at,
-                      f.actual_aircraft_registration, f.actual_destination_airport_id,
-                      destination.current_iata_code AS scheduled_destination_iata,
-                      a.row_version, f.scheduled_departure_at, f.scheduled_arrival_at
-                 FROM flight_activity f
-                 JOIN activity a ON a.id = f.activity_id
-                 JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
-                WHERE f.activity_id = ? AND f.user_id = ? AND a.deleted_at IS NULL AND f.time_precision = 'EXACT_INSTANT'
-                FOR UPDATE OF a, f""".trimIndent(),
-            { rs, _ -> CurrentFlight(
-                FlightStatus.valueOf(rs.getString("flight_status")),
-                rs.getTimestamp("actual_departure_at")?.toInstant(),
-                rs.getTimestamp("actual_arrival_at")?.toInstant(),
-                rs.getString("actual_aircraft_registration"),
-                rs.getObject("actual_destination_airport_id", UUID::class.java),
-                rs.getString("scheduled_destination_iata")?.trim(),
-                rs.getLong("row_version"),
-                rs.getTimestamp("scheduled_departure_at").toInstant(),
-                rs.getTimestamp("scheduled_arrival_at").toInstant()
-            ) }, flightId, userId
-        ).firstOrNull() ?: throw NotFoundException("Flight was not found")
+        val current = loadCurrent(userId, flightId)
         if (current.version != command.expectedVersion) {
             throw ConflictException("Flight changed on another device. Refresh it before applying this correction.")
         }
+        val applied = applyLocked(
+            userId,
+            flightId,
+            command,
+            current,
+            flightRepository.findActiveTimelineIntervals(userId).filterNot { it.id.value == flightId.toString() },
+            flightRepository.findRelationsForUser(userId),
+            changeSource = "MANUAL_USER",
+            timeSource = "MANUAL_USER",
+        )
+        return mapOf(
+            "id" to flightId,
+            "status" to applied.status.name,
+            "rowVersion" to current.version + 1,
+            "changedFields" to applied.changedFields.keys
+        )
+    }
 
+    internal fun loadCurrent(userId: UUID, flightId: UUID): CurrentFlight = jdbc.query(
+        """SELECT f.flight_status, f.actual_departure_at, f.actual_arrival_at,
+                  f.actual_aircraft_registration, f.actual_destination_airport_id,
+                  destination.current_iata_code AS scheduled_destination_iata,
+                  a.row_version, f.scheduled_departure_at, f.scheduled_arrival_at
+             FROM flight_activity f
+             JOIN activity a ON a.id = f.activity_id
+             JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
+            WHERE f.activity_id = ? AND f.user_id = ? AND a.deleted_at IS NULL AND f.time_precision = 'EXACT_INSTANT'
+            FOR UPDATE OF a, f""".trimIndent(),
+        { rs, _ -> CurrentFlight(
+            FlightStatus.valueOf(rs.getString("flight_status")),
+            rs.getTimestamp("actual_departure_at")?.toInstant(),
+            rs.getTimestamp("actual_arrival_at")?.toInstant(),
+            rs.getString("actual_aircraft_registration"),
+            rs.getObject("actual_destination_airport_id", UUID::class.java),
+            rs.getString("scheduled_destination_iata")?.trim(),
+            rs.getLong("row_version"),
+            rs.getTimestamp("scheduled_departure_at").toInstant(),
+            rs.getTimestamp("scheduled_arrival_at").toInstant()
+        ) }, flightId, userId
+    ).firstOrNull() ?: throw NotFoundException("Flight was not found")
+
+    internal fun applyLocked(
+        userId: UUID,
+        flightId: UUID,
+        command: FlightCorrectionCommand,
+        current: CurrentFlight,
+        existing: List<ActivityInterval>,
+        relations: List<ActivityRelation>,
+        changeSource: String,
+        timeSource: String,
+    ): AppliedFlightCorrection {
+        if (current.version != command.expectedVersion) {
+            throw ConflictException("Flight changed on another device. Refresh it before applying this correction.")
+        }
         val requestedStatus = command.status ?: current.status
         validateTransition(current.status, requestedStatus)
         val destinationAirport = command.actualDestinationIata?.let { airports.requireByIataCode(it.uppercase()) }
@@ -114,16 +165,18 @@ class FlightCorrectionService(
         val effectiveStart = departure?.instant ?: current.actualDeparture ?: current.scheduledDeparture
         val effectiveEnd = arrival?.instant ?: current.actualArrival ?: current.scheduledArrival
         require(effectiveStart.isBefore(effectiveEnd)) { "The resulting flight interval is invalid" }
+        var candidate: ActivityInterval? = null
         if (requestedStatus != FlightStatus.CANCELLED) {
-            val candidate = ActivityInterval(
+            val candidateInterval = ActivityInterval(
                 ActivityId(flightId.toString()), UserId(userId.toString()), ActivityKind.FLIGHT,
                 if (requestedStatus == FlightStatus.PLANNED || requestedStatus == FlightStatus.UNCONFIRMED) ActivityStatus.PLANNED else ActivityStatus.COMPLETED,
                 TemporalRange(effectiveStart.toEpochMilli(), effectiveEnd.toEpochMilli())
             )
+            candidate = candidateInterval
             val conflicts = TimelineValidator.findUnexplainedOverlaps(
-                candidate,
-                flightRepository.findActiveTimelineIntervals(userId).filterNot { it.id.value == flightId.toString() },
-                flightRepository.findRelationsForUser(userId)
+                candidateInterval,
+                existing,
+                relations
             )
             if (conflicts.isNotEmpty()) {
                 throw ConflictException("These actual flight times overlap another activity in your timeline. Review the conflict before saving.")
@@ -137,12 +190,7 @@ class FlightCorrectionService(
             "aircraftRegistration" to current.registration,
             "actualDestinationAirportId" to current.actualDestinationAirportId
         )
-        val changed = linkedMapOf<String, Any?>()
-        if (command.status != null) changed["status"] = requestedStatus.name
-        if (departure != null) changed["actualDeparture"] = departure.instant.toString()
-        if (arrival != null) changed["actualArrival"] = arrival.instant.toString()
-        if (command.actualAircraftRegistration != null) changed["aircraftRegistration"] = command.actualAircraftRegistration.trim()
-        if (destination != null) changed["actualDestinationAirportId"] = destination.toString()
+        val changed = changedFields(command, current, departure, arrival, destination)
         if (changed.isEmpty()) throw IllegalArgumentException("At least one correction must be supplied")
 
         val genericStatus = when (requestedStatus) {
@@ -170,8 +218,8 @@ class FlightCorrectionService(
                  actual_arrival_zone = COALESCE(?, actual_arrival_zone),
                  actual_arrival_offset = COALESCE(?, actual_arrival_offset),
                  actual_arrival_at = COALESCE(?, actual_arrival_at),
-                 actual_departure_source = CASE WHEN ? THEN 'MANUAL_USER' ELSE actual_departure_source END,
-                 actual_arrival_source = CASE WHEN ? THEN 'MANUAL_USER' ELSE actual_arrival_source END,
+                 actual_departure_source = CASE WHEN ? THEN ? ELSE actual_departure_source END,
+                 actual_arrival_source = CASE WHEN ? THEN ? ELSE actual_arrival_source END,
                  actual_aircraft_registration = COALESCE(?, actual_aircraft_registration),
                  aircraft_source = CASE WHEN ? THEN 'MANUAL_USER' ELSE aircraft_source END,
                  actual_destination_airport_id = COALESCE(?, actual_destination_airport_id),
@@ -181,16 +229,35 @@ class FlightCorrectionService(
             requestedStatus.name,
             departure?.localDateTime, departure?.zoneId?.id, departure?.offset?.id, departure?.instant?.let(Timestamp::from),
             arrival?.localDateTime, arrival?.zoneId?.id, arrival?.offset?.id, arrival?.instant?.let(Timestamp::from),
-            departure != null, arrival != null, command.actualAircraftRegistration?.trim(), command.actualAircraftRegistration != null,
+            departure != null, timeSource, arrival != null, timeSource,
+            command.actualAircraftRegistration?.trim(), command.actualAircraftRegistration != null,
             destination, destination != null, flightId, userId
         )
         jdbc.update(
             """INSERT INTO flight_change_audit(id, user_id, activity_id, change_source, changed_fields, previous_values, new_values)
-               VALUES (?, ?, ?, 'MANUAL_USER', ?::jsonb, ?::jsonb, ?::jsonb)""".trimIndent(),
+               VALUES (?, ?, ?, ?, ?::jsonb, ?::jsonb, ?::jsonb)""".trimIndent(),
             UUID.randomUUID(), userId, flightId,
+            changeSource,
             objectMapper.writeValueAsString(changed.keys), objectMapper.writeValueAsString(previous), objectMapper.writeValueAsString(changed)
         )
-        return mapOf("id" to flightId, "status" to requestedStatus.name, "rowVersion" to current.version + 1, "changedFields" to changed.keys)
+        return AppliedFlightCorrection(requestedStatus, candidate, changed)
+    }
+
+    private fun changedFields(
+        command: FlightCorrectionCommand,
+        current: CurrentFlight,
+        departure: PersistedMoment? = null,
+        arrival: PersistedMoment? = null,
+        destination: UUID? = null,
+    ): LinkedHashMap<String, Any?> {
+        val requestedStatus = command.status ?: current.status
+        val changed = linkedMapOf<String, Any?>()
+        if (command.status != null) changed["status"] = requestedStatus.name
+        if (departure != null) changed["actualDeparture"] = departure.instant.toString()
+        if (arrival != null) changed["actualArrival"] = arrival.instant.toString()
+        if (command.actualAircraftRegistration != null) changed["aircraftRegistration"] = command.actualAircraftRegistration.trim()
+        if (destination != null) changed["actualDestinationAirportId"] = destination.toString()
+        return changed
     }
 
     private fun validateTransition(from: FlightStatus, to: FlightStatus) {
@@ -218,15 +285,4 @@ class FlightCorrectionService(
     }
 
     private data class PersistedMoment(val instant: Instant, val localDateTime: LocalDateTime, val zoneId: ZoneId, val offset: ZoneOffset)
-    private data class CurrentFlight(
-        val status: FlightStatus,
-        val actualDeparture: Instant?,
-        val actualArrival: Instant?,
-        val registration: String?,
-        val actualDestinationAirportId: UUID?,
-        val scheduledDestinationIata: String?,
-        val version: Long,
-        val scheduledDeparture: Instant,
-        val scheduledArrival: Instant
-    )
 }

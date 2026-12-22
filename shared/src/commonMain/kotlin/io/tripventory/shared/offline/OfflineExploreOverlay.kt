@@ -1,6 +1,7 @@
 package io.tripventory.shared.offline
 
 import io.tripventory.shared.api.ExploreEvidenceDto
+import io.tripventory.shared.api.ExploreHistoryDto
 import io.tripventory.shared.api.ExploreStateDto
 import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.api.WantEpisodeDto
@@ -51,14 +52,17 @@ object OfflineExploreOverlay {
         knownActivityToEvidence: Map<String, Set<String>> = emptyMap(),
         expectedCatalogueEdition: String? = null,
         isStale: Boolean = false,
+        fullHistory: ExploreHistoryDto? = null,
     ): ExploreOverlayResult {
         val conflictedStreams = outbox.filter { it.state == MutationState.CONFLICT }.map(::streamOf).toSet()
         val (active, held) = outbox.partition { streamOf(it) !in conflictedStreams }
         val conflicts = outbox.filter { it.state == MutationState.CONFLICT }
 
         val evidencesByPlace = LinkedHashMap<String, MutableList<PlaceEvidence>>()
+        val seenEvidenceIdsByPlace = LinkedHashMap<String, MutableSet<String>>()
         val unrepresentedByPlace = LinkedHashMap<String, Int>()
         val wantEpisodesByPlace = LinkedHashMap<String, MutableList<WantEpisode>>()
+        val seenEpisodeIdsByPlace = LinkedHashMap<String, MutableSet<String>>()
         val intentRevisions = LinkedHashMap<String, String>()
         val uncertainPlaces = LinkedHashSet<String>()
         val pendingActivityToEvidence = LinkedHashMap<String, MutableSet<String>>()
@@ -71,7 +75,7 @@ object OfflineExploreOverlay {
             intentRevisions[placeId] = place.intentRevision
             projectedWantRevisions[placeId] = place.intentRevision
             val seeded = ArrayList<PlaceEvidence>(place.evidence.size + 1)
-            val seenIds = HashSet<String>()
+            val seenIds = seenEvidenceIdsByPlace.getOrPut(placeId) { HashSet() }
             for (ev in place.evidence) {
                 if (seenIds.add(ev.evidenceId)) seeded.add(ev.toPlaceEvidence())
             }
@@ -82,12 +86,50 @@ object OfflineExploreOverlay {
             if (seeded.isNotEmpty()) {
                 evidencesByPlace[placeId] = seeded
             }
-            val unrepresented = (place.evidenceCount - seeded.size).coerceAtLeast(0)
+            place.currentIntent?.let { dto ->
+                val seenEpisodes = seenEpisodeIdsByPlace.getOrPut(placeId) { HashSet() }
+                if (seenEpisodes.add(dto.episodeId)) {
+                    wantEpisodesByPlace.getOrPut(placeId) { mutableListOf() }.add(dto.toWantEpisode())
+                }
+            }
+        }
+
+        // 1b. Merge revision-bound full history so repeat visits (3+) and closed Want episodes survive projection.
+        if (fullHistory != null && serverState != null &&
+            fullHistory.revision == serverState.revision &&
+            fullHistory.catalogueEdition == serverState.catalogueEdition
+        ) {
+            for (entry in fullHistory.entries) {
+                entry.evidence?.let { ev ->
+                    val placeId = ev.geoEntityId
+                    val seenIds = seenEvidenceIdsByPlace.getOrPut(placeId) { HashSet() }
+                    if (seenIds.add(ev.evidenceId)) {
+                        evidencesByPlace.getOrPut(placeId) { mutableListOf() }.add(ev.toPlaceEvidence())
+                    }
+                }
+                entry.fulfilledBy?.let { ev ->
+                    val placeId = ev.geoEntityId
+                    val seenIds = seenEvidenceIdsByPlace.getOrPut(placeId) { HashSet() }
+                    if (seenIds.add(ev.evidenceId)) {
+                        evidencesByPlace.getOrPut(placeId) { mutableListOf() }.add(ev.toPlaceEvidence())
+                    }
+                }
+                entry.intent?.let { dto ->
+                    val placeId = dto.geoEntityId
+                    val seenEpisodes = seenEpisodeIdsByPlace.getOrPut(placeId) { HashSet() }
+                    if (seenEpisodes.add(dto.episodeId)) {
+                        wantEpisodesByPlace.getOrPut(placeId) { mutableListOf() }.add(dto.toWantEpisode())
+                    }
+                }
+            }
+        }
+
+        for (place in serverState?.places.orEmpty()) {
+            val placeId = place.geoEntityId
+            val seededSize = evidencesByPlace[placeId]?.size ?: 0
+            val unrepresented = (place.evidenceCount - seededSize).coerceAtLeast(0)
             if (unrepresented > 0) {
                 unrepresentedByPlace[placeId] = unrepresented
-            }
-            place.currentIntent?.let { dto ->
-                wantEpisodesByPlace.getOrPut(placeId) { mutableListOf() }.add(dto.toWantEpisode())
             }
         }
 
