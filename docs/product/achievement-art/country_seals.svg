@@ -281,15 +281,21 @@
   </g>
   <g id="saarc" transform="translate(2 138)" clip-path="url(#frame)">
     <title>Południowoazjatycka ósemka</title>
-    <path fill="#99DEF0" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
-    <path fill="#183E75" d="M-6 55 29 5 64 55Z"/>
-    <path fill="#FFF4D6" d="M29 5 19 19 28 14 34 19 39 19Z"/>
-    <path fill="#3575BE" d="M20 55 55 20 90 55Z"/>
-    <path fill="#FFF4D6" d="M55 20 45 30 54 29 60 34 65 30Z"/>
-    <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
-    <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
-    <path fill="#FFF4D6" d="M0 54Q40 38 80 54Q40 45 0 57Z"/>
+    <path fill="#40AFDC" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M52 13a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path fill="#183E75" d="M0 40L16 17 24 24 38 4 57 29 66 20 80 43Z"/>
+    <path fill="#FFF4D6" d="M8 28L16 17 24 24 38 4 51 21 39 17 34 26 30 20 24 30 16 24ZM60 27L66 20 75 34 65 28Z"/>
+    <path fill="#028D67" d="M0 28L19 37 40 29 56 36 80 30V64H0Z"/>
+    <path fill="#227BA1" d="M0 39Q40 58 80 39V64H0Z"/>
+    <path fill="#87E9EA" d="M0 38Q40 54 80 38V43Q40 59 0 43Z"/>
+    <path fill="#FFCC63" d="M5 48a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+    <path fill="#FFCC63" d="M14 52a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+    <path fill="#FFCC63" d="M23 55a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+    <path fill="#FFCC63" d="M32 57a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+    <path fill="#FFCC63" d="M41 57a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+    <path fill="#FFCC63" d="M50 55a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+    <path fill="#FFCC63" d="M59 52a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+    <path fill="#FFCC63" d="M68 48a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
   </g>
   <g id="bimstec" transform="translate(86 138)" clip-path="url(#frame)">
     <title>Bengalska siódemka</title>

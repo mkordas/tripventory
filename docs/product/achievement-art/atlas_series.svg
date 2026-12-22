@@ -132,22 +132,19 @@
   </g>
   <g id="great_lakes" transform="translate(254 70)" clip-path="url(#frame)">
     <title>Wielkie jeziora</title>
-    <path fill="#87DCD2" d="M0 0h80v64h-80Z"/>
-    <path fill="#236342" d="M3 15a17 10 0 1 0 34 0a17 10 0 1 0 -34 0Z"/>
-    <path fill="#227BA1" d="M5 15a15 8 0 1 0 30 0a15 8 0 1 0 -30 0Z"/>
-    <path fill="#87E9EA" d="M11 13a7 4 0 1 0 14 0a7 4 0 1 0 -14 0Z"/>
-    <path fill="#236342" d="M24 39a9 21 0 1 0 18 0a9 21 0 1 0 -18 0Z"/>
-    <path fill="#227BA1" d="M26 39a7 19 0 1 0 14 0a7 19 0 1 0 -14 0Z"/>
-    <path fill="#87E9EA" d="M28 37a3 9 0 1 0 6 0a3 9 0 1 0 -6 0Z"/>
-    <path fill="#236342" d="M37 29a12 15 0 1 0 24 0a12 15 0 1 0 -24 0Z"/>
-    <path fill="#227BA1" d="M39 29a10 13 0 1 0 20 0a10 13 0 1 0 -20 0Z"/>
-    <path fill="#87E9EA" d="M42 27a5 6 0 1 0 10 0a5 6 0 1 0 -10 0Z"/>
-    <path fill="#236342" d="M47 48a14 8 0 1 0 28 0a14 8 0 1 0 -28 0Z"/>
-    <path fill="#227BA1" d="M49 48a12 6 0 1 0 24 0a12 6 0 1 0 -24 0Z"/>
-    <path fill="#87E9EA" d="M53 46a6 3 0 1 0 12 0a6 3 0 1 0 -12 0Z"/>
-    <path fill="#236342" d="M57 17a11 7 0 1 0 22 0a11 7 0 1 0 -22 0Z"/>
-    <path fill="#227BA1" d="M59 17a9 5 0 1 0 18 0a9 5 0 1 0 -18 0Z"/>
-    <path fill="#87E9EA" d="M62 15a4 2 0 1 0 8 0a4 2 0 1 0 -8 0Z"/>
+    <path fill="#9FC870" d="M0 0h80v64h-80Z"/>
+    <path fill="#68844C" d="M0 0H80V23L66 29 48 27 30 16 12 32 0 30Z"/>
+    <path fill="#227BA1" d="M4 23L13 14 25 7 34 11 43 10 49 17 40 19 35 23 29 19 23 19 27 13 16 22 9 20Z"/>
+    <path fill="#227BA1" d="M27 27L35 23 32 36 35 46Q32 61 24 56L21 48 25 33 24 39 20 37Z"/>
+    <path fill="#227BA1" d="M37 24L47 22 57 26 59 32 50 28 55 36 52 44 48 42 45 37 42 39 40 31Z"/>
+    <path fill="#227BA1" d="M44 54L50 48 57 46 66 44 60 51 49 56Z"/>
+    <path fill="#227BA1" d="M60 38L73 33 79 30 74 39 62 41Z"/>
+    <path fill="#87E9EA" d="M9 19L26 9 35 13 25 12 17 17ZM26 51L30 33 31 48ZM42 27L47 25 49 35ZM50 52L60 47 55 51ZM65 37L74 34 70 37Z"/>
+    <path fill="#FFF4D6" d="M13.5 22a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0Z"/>
+    <path fill="#FFF4D6" d="M23.5 49a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0Z"/>
+    <path fill="#FFF4D6" d="M46.5 31a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0Z"/>
+    <path fill="#FFF4D6" d="M51.5 49a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0Z"/>
+    <path fill="#FFF4D6" d="M68.5 36a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0Z"/>
   </g>
   <g id="desert_atlas" transform="translate(338 70)" clip-path="url(#frame)">
     <title>Morze piasku</title>

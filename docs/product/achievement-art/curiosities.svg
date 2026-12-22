@@ -734,17 +734,24 @@
   </g>
   <g id="CAPITAL_DOUBLE" transform="translate(86 410)" clip-path="url(#frame)">
     <title>Dwie stolice</title>
-    <path fill="#227BA1" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M28 16a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z"/>
-    <path fill="#FFCC63" d="M9 22a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
-    <path fill="#FFF4D6" d="M9 22h20v19h-20Z"/>
-    <path fill="#583859" d="M15 41V29a4.0 4.0 0 0 1 8 0V41Z"/>
-    <path fill="#FFF4D6" d="M18 6h2v6h-2Z"/>
-    <path fill="#FFCC63" d="M50 22a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
-    <path fill="#FFF4D6" d="M50 22h20v19h-20Z"/>
-    <path fill="#583859" d="M56 41V29a4.0 4.0 0 0 1 8 0V41Z"/>
-    <path fill="#FFF4D6" d="M59 6h2v6h-2Z"/>
-    <path fill="#10213B" d="M0 51h80v13h-80Z"/>
+    <path fill="#99DEF0" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M27 22a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z"/>
+    <path fill="#227BA1" d="M0 47L23 32 40 41 61 31 80 45V64H0Z"/>
+    <path fill="#10213B" d="M16 6h2v17h-2Z"/>
+    <path fill="#BF332E" d="M18 6h11v6h-11Z"/>
+    <path fill="#FFFDF2" d="M2 32H32L28 27Q17 10 6 27Z"/>
+    <path fill="#47647A" d="M4 33h26v15h-26Z"/>
+    <path fill="#FFF4D6" d="M5 33h3v15h-3Z"/>
+    <path fill="#FFF4D6" d="M13 33h3v15h-3Z"/>
+    <path fill="#FFF4D6" d="M22 33h3v15h-3Z"/>
+    <path fill="#FFF4D6" d="M28 33h3v15h-3Z"/>
+    <path fill="#FFF4D6" d="M2 47h30v4h-30Z"/>
+    <path fill="#422C59" d="M50 49V22L61 5 72 22V49Z"/>
+    <path fill="#FFCC63" d="M54 23h14v14h-14Z"/>
+    <path fill="#422C59" d="M56 30a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"/>
+    <path fill="#FFF4D6" d="M60 26H62V29L65 31 64 33 60 31Z"/>
+    <path fill="#422C59" d="M46 46h30v5h-30Z"/>
+    <path fill="#87E9EA" d="M7 56H63L60 52 73 58 60 63 63 60H7Z"/>
   </g>
   <g id="CAPITAL_HAT_TRICK" transform="translate(170 410)" clip-path="url(#frame)">
     <title>Hat-trick stolic</title>
@@ -933,20 +940,30 @@
   </g>
   <g id="OVERLAND_ODYSSEY" transform="translate(2 546)" clip-path="url(#frame)">
     <title>Lądowa odyseja</title>
-    <path fill="#99DEF0" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
-    <path fill="#3575BE" d="M0 30L15 17 33 32 52 21 80 38V64H0Z"/>
-    <path fill="#10213B" d="M0 48h80v16h-80Z"/>
-    <path fill="#FFCC63" d="M8 31h64v18h-64Z"/>
-    <path fill="#183E75" d="M12 33h8v8h-8Z"/>
-    <path fill="#183E75" d="M23 33h8v8h-8Z"/>
-    <path fill="#183E75" d="M34 33h8v8h-8Z"/>
-    <path fill="#183E75" d="M45 33h8v8h-8Z"/>
-    <path fill="#183E75" d="M56 33h8v8h-8Z"/>
-    <path fill="#183E75" d="M67 33h8v8h-8Z"/>
-    <path fill="#10213B" d="M14 50a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"/>
-    <path fill="#FFF4D6" d="M17 50a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
-    <path fill="#10213B" d="M54 50a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"/>
-    <path fill="#FFF4D6" d="M57 50a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+    <path fill="#66C6ED" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M54 13a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path fill="#125761" d="M0 30L15 17 33 32 52 21 80 38V64H0Z"/>
+    <path fill="#9FC870" d="M0 31L34 36 80 28V64H0Z"/>
+    <path fill="#283E4E" d="M0 64Q1 50 38 43T31 32Q74 37 50 44T43 64Z"/>
+    <path fill="#FFF4D6" d="M13 64L22 56 28 56 21 64ZM27 52L40 47 43 48 33 52Z"/>
+    <path fill="#10213B" d="M4 5h2v18h-2Z"/>
+    <path fill="#BF332E" d="M6 5h7v8h-7Z"/>
+    <path fill="#10213B" d="M14 5h2v18h-2Z"/>
+    <path fill="#FFF4D6" d="M16 5h7v8h-7Z"/>
+    <path fill="#10213B" d="M24 5h2v18h-2Z"/>
+    <path fill="#FFCC63" d="M26 5h7v8h-7Z"/>
+    <path fill="#10213B" d="M34 5h2v18h-2Z"/>
+    <path fill="#3BC69E" d="M36 5h7v8h-7Z"/>
+    <path fill="#10213B" d="M44 5h2v18h-2Z"/>
+    <path fill="#735399" d="M46 5h7v8h-7Z"/>
+    <path fill="#804630" d="M40 40L45 25H69L75 40V55H40Z"/>
+    <path fill="#FFCC63" d="M43 39h30v13h-30Z"/>
+    <path fill="#87E9EA" d="M46 37 49 28 66 28 69 37Z"/>
+    <path fill="#10213B" d="M48 21h18v4h-18Z"/>
+    <path fill="#FFF4D6" d="M44 44a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+    <path fill="#10213B" d="M44 52h6v7h-6Z"/>
+    <path fill="#FFF4D6" d="M65 44a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+    <path fill="#10213B" d="M65 52h6v7h-6Z"/>
+    <path fill="#10213B" d="M53 43h9v4h-9Z"/>
   </g>
 </svg>
