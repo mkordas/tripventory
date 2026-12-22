@@ -126,14 +126,12 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     }
 
     private fun openCalendar(phone: Boolean = false) {
-        // This scenario begins on a fresh page. Clearing the previous hash alone
-        // can retain the Compose canvas scroll position after reaching the source links.
+        // Start on a fresh Collections route, not the intermediate Explore map:
+        // their shared lazy list can retain an in-flight scroll after navigation.
         page.navigate("about:blank")
-        page.navigate(webBaseUrl)
-        page.locator("#navigation-explore").clickCompose()
         // Response headers can arrive before Compose inserts the shelf above the calendar.
         val members = page.waitForResponse({ response -> response.url().endsWith("/api/v1/collections/last-members") }) {
-            page.locator("#explore-tab-collections").clickCompose()
+            page.navigate("$webBaseUrl/#/explore/collections")
         }
         assertTrue(members.ok(), "Last-member shelf request failed with HTTP ${members.status()}")
         val shelf = page.locator("#explore-last-members")
@@ -142,8 +140,11 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         } else {
             assertThat(shelf).isVisible()
         }
+        val calendarToggle = page.locator("#experience-wow-calendar-toggle")
+        assertThat(calendarToggle).isVisible()
+        frameAboveNav(calendarToggle, phone)
         val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
-            page.locator("#experience-wow-calendar-toggle").clickComposeInMainList()
+            calendarToggle.clickComposeInMainList()
         }
         assertTrue(response.ok(), "Calendar request failed with HTTP ${response.status()}")
         val calendar = page.locator("#experience-calendar-month-chart")
