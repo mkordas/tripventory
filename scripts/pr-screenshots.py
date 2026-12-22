@@ -128,6 +128,22 @@ def field(body):
         raise ValueError("Use exactly one legacy pr-evidence-views marker.")
     return legacy[0].strip().lower() if legacy and legacy[0].strip() else "auto"
 
+def require_named_capture_intent(body, spec):
+    # This applies only to the explicit, opt-in capture declaration; V0 and automatic
+    # selection remain valid for other PR bodies. A request is not visual approval.
+    sections = re.split(r"(?m)^[ \t]*##[ \t]+", body)
+    for section in sections[1:]:
+        heading, _, content = section.partition("\n")
+        if heading.strip().casefold() != "screenshots / visual preview":
+            continue
+        if not re.search(r"(?im)^[ \t]*Pending CI screenshot capture\b", content):
+            continue
+        if not FIELD.search(body) or spec in ("auto", "none"):
+            raise ValueError(
+                "Pending CI screenshot capture needs a named Screenshots: selector. "
+                "Add the registry entry and matching capture first if the view is new."
+            )
+
 def set_field(body, spec, views=None):
     # Validate before modifying PR metadata. 'auto' is explicit, 'none' is not a visual pass.
     select(spec, [], views=views)
@@ -799,6 +815,7 @@ def main():
     cmd.add_argument("--revision")
     cmd = sub.add_parser("field")
     cmd.add_argument("--body", required=True, type=Path)
+    cmd.add_argument("--check-intent", action="store_true", help="require named selectors for declared pending CI capture")
     field_mode = cmd.add_mutually_exclusive_group()
     field_mode.add_argument("--syntax-only", action="store_true")
     field_mode.add_argument("--check-owners", action="store_true", help="verify explicit views have literal JUnit capture owners in this checkout")
@@ -818,7 +835,10 @@ def main():
         views = registry_at(args.repo, args.revision) if args.repo else None
         print(set_field(args.body.read_text(), args.spec.strip().lower(), views=views), end="")
     elif args.action == "field":
-        value = field(args.body.read_text())
+        body = args.body.read_text()
+        value = field(body)
+        if args.check_intent:
+            require_named_capture_intent(body, value)
         if not args.syntax_only:
             views, _ = select(value, [])
             if args.check_owners:
