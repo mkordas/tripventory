@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:802": {
-      "owner": "dot:A:802-compact:20261222T2301Z",
-      "key": "pr:802",
-      "operation": "Unblock exact 360x800 physical checkpoint following merged trusted #841; no live activation",
-      "expectedHead": "911bb2f59bdd4619375346c0a4ce2116b189cb93",
-      "baseHead": "9a0462364ac7c56d2403786f34c3df9c01c8846a",
-      "acquiredAt": "2026-12-22T23:01:39.807Z",
-      "leaseUntil": "2026-12-22T23:21:39.807Z"
-    }
-  }
+  "leases": {}
 }
