@@ -9,15 +9,6 @@
       "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
       "acquiredAt": "2026-12-22T17:35:52.750Z",
       "leaseUntil": "2026-12-22T18:05:52.750Z"
-    },
-    "pr:742": {
-      "owner": "dot-742-e2e-page-import",
-      "key": "pr:742",
-      "operation": "Resolve missing Playwright Page import",
-      "expectedHead": "9d5c0f397f6d90bf71bb2f90b81a2d276cec1c18",
-      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
-      "acquiredAt": "2026-12-22T17:36:30.879Z",
-      "leaseUntil": "2026-12-22T17:56:30.879Z"
     }
   }
 }
