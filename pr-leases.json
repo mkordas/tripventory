@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:shared-ci-recovery": {
-      "key": "new:shared-ci-recovery",
-      "owner": "dot:fix:2026-12-22T02:13:00Z",
-      "operation": "Publish shared fix for additive airport-shard test",
-      "expectedHead": "c835548c2bd2b1027c05d6f7b1906f3fae6a20b0",
-      "baseHead": "b6b78010c5893d15434eaf5ac55eca69f3116edf",
-      "acquiredAt": "2026-12-22T02:14:44.993Z",
-      "leaseUntil": "2026-12-22T02:34:44.993Z"
-    }
-  }
+  "leases": {}
 }
