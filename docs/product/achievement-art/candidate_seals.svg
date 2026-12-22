@@ -28,29 +28,21 @@
   </g>
   <g id="tropic_cancer" transform="translate(170 2)" clip-path="url(#frame)">
     <title>Linia Raka</title>
-    <path fill="#422C59" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M6 17a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z"/>
-    <path fill="#FFF4D6" d="M65 8l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M37 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
-    <path fill="#735399" d="M0 39L24 22 38 38 56 31 80 38V64H0Z"/>
-    <path fill="#583859" d="M0 38L24 43 40 26 56 43 80 30V64H0Z"/>
-    <path fill="#FFCC63" d="M14 33a26 26 0 1 0 52 0a26 26 0 1 0 -52 0Z"/>
-    <path fill="#227BA1" d="M16 33a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z"/>
-    <path fill="#3BC69E" d="M20 24L28 14 42 11 34 21 38 29 30 33 32 40 26 37ZM33 35L47 39 36 53ZM48 14L60 23 54 28 56 40 50 46 41 30Z"/>
-    <path fill="#FFCC63" d="M11 23h58v3h-58Z"/>
+    <path fill="#227BA1" d="M0 0h80v64h-80Z"/>
+    <path fill="#183E75" d="M11 32a29 29 0 1 0 58 0a29 29 0 1 0 -58 0Z"/>
+    <path fill="#3BC69E" d="M15 21L25 9 43 9 29 25 19 31 37 38 29 56 20 39ZM48 12L60 15 68 30 55 48 50 30 40 22Z"/>
+    <path fill="#FFCC63" d="M2 17h76v4h-76Z"/>
+    <path fill="#FFCC63" d="M48 19a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z"/>
+    <path fill="#FFF4D6" d="M54 19a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"/>
   </g>
   <g id="tropic_capricorn" transform="translate(254 2)" clip-path="url(#frame)">
     <title>Linia Koziorożca</title>
-    <path fill="#134753" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M45 13a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z"/>
-    <path fill="#FFF4D6" d="M12 9l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M38 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
-    <path fill="#3BC69E" d="M0 39L28 23 38 38 67 32 80 38V64H0Z"/>
-    <path fill="#125761" d="M0 39L28 43 40 27 67 43 80 30V64H0Z"/>
-    <path fill="#FFCC63" d="M14 33a26 26 0 1 0 52 0a26 26 0 1 0 -52 0Z"/>
-    <path fill="#227BA1" d="M16 33a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z"/>
-    <path fill="#3BC69E" d="M20 24L28 14 42 11 34 21 38 29 30 33 32 40 26 37ZM33 35L47 39 36 53ZM48 14L60 23 54 28 56 40 50 46 41 30Z"/>
-    <path fill="#FFCC63" d="M11 41h58v3h-58Z"/>
+    <path fill="#735399" d="M0 0h80v64h-80Z"/>
+    <path fill="#183E75" d="M11 32a29 29 0 1 0 58 0a29 29 0 1 0 -58 0Z"/>
+    <path fill="#66C6ED" d="M15 21L25 9 43 9 29 25 19 31 37 38 29 56 20 39ZM48 12L60 15 68 30 55 48 50 30 40 22Z"/>
+    <path fill="#FFCC63" d="M2 44h76v4h-76Z"/>
+    <path fill="#FFCC63" d="M7 46a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z"/>
+    <path fill="#FFF4D6" d="M13 46a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"/>
   </g>
   <g id="ring_of_fire" transform="translate(338 2)" clip-path="url(#frame)">
     <title>Pierścień ognia</title>
@@ -76,10 +68,8 @@
   </g>
   <g id="himalayan_five" transform="translate(422 2)" clip-path="url(#frame)">
     <title>Himalajska piątka</title>
-    <path fill="#183E75" d="M0 0h80v64h-80Z"/>
+    <path fill="#66C6ED" d="M0 0h80v64h-80Z"/>
     <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
     <path fill="#3575BE" d="M0 30L15 17 33 32 52 21 80 38V64H0Z"/>
     <path fill="#125761" d="M-3 55 11 28 25 55Z"/>
     <path fill="#FFF4D6" d="M11 28 1 47 10 37 16 42 21 47Z"/>
@@ -94,10 +84,8 @@
   </g>
   <g id="two_ocean_club" transform="translate(506 2)" clip-path="url(#frame)">
     <title>Oceaniczny dublet</title>
-    <path fill="#227BA1" d="M0 0h80v64h-80Z"/>
+    <path fill="#40AFDC" d="M0 0h80v64h-80Z"/>
     <path fill="#FFCC63" d="M30 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
     <path fill="#3BC69E" d="M25 0L45 13 34 27 59 51 46 64 34 40 23 30 29 11Z"/>
     <path fill="#FFF4D6" d="M15 23 15 43 2 43Z"/>
     <path fill="#FFCC63" d="M17 29 27 43 17 43Z"/>
@@ -119,10 +107,8 @@
   </g>
   <g id="silk_road_countries" transform="translate(2 70)" clip-path="url(#frame)">
     <title>Jedwabna saga</title>
-    <path fill="#422C59" d="M0 0h80v64h-80Z"/>
+    <path fill="#87DCD2" d="M0 0h80v64h-80Z"/>
     <path fill="#FFCC63" d="M9 27a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z"/>
-    <path fill="#FFF4D6" d="M65 8l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M43 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
     <path fill="#735399" d="M0 39L29 28 38 38 59 21 80 38V64H0Z"/>
     <path fill="#583859" d="M0 29L29 43 40 32 59 43 80 30V64H0Z"/>
     <path fill="#10213B" d="M0 45L29 53 59 51 80 39V64H0Z"/>
@@ -136,10 +122,8 @@
   </g>
   <g id="arab_league" transform="translate(86 70)" clip-path="url(#frame)">
     <title>Misja Ligi Arabskiej</title>
-    <path fill="#134753" d="M0 0h80v64h-80Z"/>
+    <path fill="#66C6ED" d="M0 0h80v64h-80Z"/>
     <path fill="#FFCC63" d="M48 23a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z"/>
-    <path fill="#FFF4D6" d="M12 9l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M44 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
     <path fill="#3BC69E" d="M0 39L14 29 38 38 70 22 80 38V64H0Z"/>
     <path fill="#125761" d="M0 30L14 43 40 33 70 43 80 30V64H0Z"/>
     <path fill="#227BA1" d="M0 46h80v18h-80Z"/>
@@ -210,10 +194,8 @@
   </g>
   <g id="overseas_atlas" transform="translate(254 70)" clip-path="url(#frame)">
     <title>Za horyzontem lądu</title>
-    <path fill="#422C59" d="M0 0h80v64h-80Z"/>
+    <path fill="#99DEF0" d="M0 0h80v64h-80Z"/>
     <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
     <path fill="#FFF4D6" d="M13 12h2v46h-2Z"/>
     <path fill="#FF755D" d="M15 12q5 -3 13 0v9q-7 -3 -13 0Z"/>
     <path fill="#FF755D" d="M15 12h49v26h-49Z"/>
@@ -245,10 +227,8 @@
   </g>
   <g id="caribbean_crown" transform="translate(506 70)" clip-path="url(#frame)">
     <title>Korona Karaibów</title>
-    <path fill="#227BA1" d="M0 0h80v64h-80Z"/>
+    <path fill="#40AFDC" d="M0 0h80v64h-80Z"/>
     <path fill="#FFCC63" d="M32 26a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
     <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
     <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
     <path fill="#10213B" d="M9 44q7 -15 5 -31q7 11 0 31Z"/>
@@ -258,27 +238,25 @@
   </g>
   <g id="new_nations" transform="translate(590 70)" clip-path="url(#frame)">
     <title>Nowe tysiąclecie</title>
-    <path fill="#183E75" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
-    <path fill="#3575BE" d="M0 30L15 17 33 32 52 21 80 38V64H0Z"/>
-    <path fill="#FFF4D6" d="M35 12h2v39h-2Z"/>
-    <path fill="#FFF4D6" d="M37 12q5 -3 13 0v9q-7 -3 -13 0Z"/>
-    <path fill="#FFCC63" d="M40 1l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
-    <path fill="#FFCC63" d="M57 9l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
-    <path fill="#FFCC63" d="M61 28l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
-    <path fill="#FFCC63" d="M50 43l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
-    <path fill="#FFCC63" d="M30 43l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
-    <path fill="#FFCC63" d="M19 28l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
-    <path fill="#FFCC63" d="M23 9l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
+    <path fill="#735399" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M39 0l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
+    <path fill="#FFCC63" d="M54 5l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
+    <path fill="#FFCC63" d="M64 18l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
+    <path fill="#FFCC63" d="M64 34l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
+    <path fill="#FFCC63" d="M54 47l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
+    <path fill="#FFCC63" d="M39 52l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
+    <path fill="#FFCC63" d="M24 47l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
+    <path fill="#FFCC63" d="M14 34l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
+    <path fill="#FFCC63" d="M14 18l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
+    <path fill="#FFCC63" d="M24 5l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1Z"/>
+    <path fill="#FFF4D6" d="M14 44L25 42 25 25 35 25 35 10 45 10 45 34 54 34 54 19 63 19 63 44Z"/>
+    <path fill="#10213B" d="M7 44h66v8h-66Z"/>
+    <path fill="#87E9EA" d="M20 53H58L34 60Z"/>
   </g>
   <g id="red_sea_shores" transform="translate(2 138)" clip-path="url(#frame)">
     <title>Wstęga Morza Czerwonego</title>
-    <path fill="#E89358" d="M0 0h80v64h-80Z"/>
+    <path fill="#87DCD2" d="M0 0h80v64h-80Z"/>
     <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
     <path fill="#BF332E" d="M20 0L48 15 54 36 80 53 80 64 57 64 38 41 37 23Z"/>
     <path fill="#FFF4D6" d="M46 7 46 27 33 27Z"/>
     <path fill="#FFCC63" d="M48 13 58 27 48 27Z"/>

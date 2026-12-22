@@ -3,186 +3,191 @@
   <defs><clipPath id="frame"><rect width="80" height="64" rx="10"/></clipPath></defs>
   <g id="borneo" transform="translate(2 2)" clip-path="url(#frame)">
     <title>Borneo</title>
-    <path fill="#227BA1" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M53 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
-    <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
-    <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
-    <path fill="#125761" d="M-4 53q43 -43 86 0Z"/>
-    <path fill="#FFF4D6" d="M38 45h2v12h-2Z"/>
-    <path fill="#3BC69E" d="M15 32q-11 -9 4 -19q6 11 -4 19Z"/>
-    <path fill="#3BC69E" d="M32 32q-11 -9 4 -19q6 11 -4 19Z"/>
-    <path fill="#3BC69E" d="M55 32q-11 -9 4 -19q6 11 -4 19Z"/>
-    <path fill="#E89358" d="M25 30a17 17 0 1 0 34 0a17 17 0 1 0 -34 0Z"/>
-    <path fill="#53412F" d="M31 34a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
-    <path fill="#10213B" d="M35 29a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
-    <path fill="#10213B" d="M45 29a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
-    <path fill="#E89358" d="M37 38a5 3 0 1 0 10 0a5 3 0 1 0 -10 0Z"/>
+    <path fill="#9FC870" d="M0 0h80v64h-80Z"/>
+    <path fill="#236342" d="M0 0H80V15L46 6 0 23ZM0 42L21 64H0ZM80 28L57 64H80Z"/>
+    <path fill="#503229" d="M0 16L80 3V9L0 23Z"/>
+    <path fill="#B26942" d="M11 18Q4 57 32 64L58 64 49 48 30 48Q15 45 19 18Z"/>
+    <path fill="#804630" d="M10 17a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"/>
+    <path fill="#B26942" d="M20 39a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z"/>
+    <path fill="#B26942" d="M57 39a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z"/>
+    <path fill="#804630" d="M23 36a22 23 0 1 0 44 0a22 23 0 1 0 -44 0Z"/>
+    <path fill="#E89358" d="M28 32a17 18 0 1 0 34 0a17 18 0 1 0 -34 0Z"/>
+    <path fill="#503229" d="M30 36a15 12 0 1 0 30 0a15 12 0 1 0 -30 0Z"/>
+    <path fill="#DAA56B" d="M32 46a13 9 0 1 0 26 0a13 9 0 1 0 -26 0Z"/>
+    <path fill="#FFF4D6" d="M34 32a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+    <path fill="#342C28" d="M35 32a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
+    <path fill="#FFF4D6" d="M50 32a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+    <path fill="#342C28" d="M51 32a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
+    <path fill="#342C28" d="M40 39a5 3 0 1 0 10 0a5 3 0 1 0 -10 0Z"/>
+    <path fill="#503229" d="M36 46Q45 50 54 46Q45 54 36 46Z"/>
   </g>
   <g id="new_guinea" transform="translate(86 2)" clip-path="url(#frame)">
     <title>Nowa Gwinea</title>
-    <path fill="#422C59" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M8 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
-    <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
-    <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
-    <path fill="#125761" d="M-4 53q43 -43 86 0Z"/>
-    <path fill="#FFF4D6" d="M38 45h2v12h-2Z"/>
-    <path fill="#10213B" d="M9 55 44 4 79 55Z"/>
-    <path fill="#FFF4D6" d="M44 4 34 19 43 13 49 18 54 19Z"/>
-    <path fill="#FF755D" d="M6 22Q20 9 32 22L39 18 37 26 19 41 22 31Z"/>
+    <path fill="#125761" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M7 14a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path fill="#236342" d="M0 0Q15 27 32 29L0 38ZM80 21L52 64H80Z"/>
+    <path fill="#FFCC63" d="M36 31Q68 -3 77 17Q58 13 48 34Q70 12 80 27Q65 26 54 44Q70 31 79 41L47 56Z"/>
+    <path fill="#FFF4D6" d="M38 31Q58 3 72 12Q58 11 45 34ZM43 40Q72 20 75 29Q60 30 48 49Z"/>
+    <path fill="#A84F45" d="M24 28Q46 18 55 54Q26 57 20 38Z"/>
+    <path fill="#FF755D" d="M27 27Q35 4 54 2Q49 22 27 27Z"/>
+    <path fill="#FFCC63" d="M12 27a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path fill="#134753" d="M14 32a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z"/>
+    <path fill="#87E9EA" d="M4 36 17 25 18 31Z"/>
+    <path fill="#10213B" d="M17 24a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
+    <path fill="#503229" d="M3 54h67v4h-67Z"/>
   </g>
   <g id="hispaniola" transform="translate(170 2)" clip-path="url(#frame)">
     <title>Haiti (Hispaniola)</title>
-    <path fill="#134753" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M53 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
+    <path fill="#99DEF0" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M50 14a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path fill="#125761" d="M0 30L15 17 33 32 52 21 80 38V64H0Z"/>
+    <path fill="#236342" d="M0 43 17 26 38 43 62 29 80 40 80 64 0 64Z"/>
     <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
     <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
-    <path fill="#125761" d="M-4 53q43 -43 86 0Z"/>
-    <path fill="#FFF4D6" d="M38 45h2v12h-2Z"/>
-    <path fill="#10213B" d="M13 50q7 -15 5 -31q7 11 0 31Z"/>
-    <path fill="#125761" d="M18 22q-6 -16 -18 -6q9 -1 13 6q-12 -2 -12 10q5 -7 18 -8q9 0 13 8q0 -9 -9 -12q8 -5 16 0q-8 -13 -21 2Z"/>
-    <path fill="#FFCC63" d="M42 26h22v14h-22Z"/>
-    <path fill="#BF332E" d="M40 26 53 15 66 26Z"/>
-    <path fill="#10213B" d="M51 31h4v9h-4Z"/>
+    <path fill="#FFCC63" d="M0 41L57 55 0 64Z"/>
+    <path fill="#503229" d="M17 55q6 -13 1 -29h3q6 15 1 29Z"/>
+    <path fill="#236342" d="M20 28q-11 -7 -19 2q2 -12 16 -7q-6 -9 -12 -9q9 -5 16 7q8 -11 17 -6q-9 2 -12 9q13 -5 16 7q-10 -8 -18 -2Z"/>
   </g>
   <g id="ireland_island" transform="translate(254 2)" clip-path="url(#frame)">
     <title>Irlandia</title>
-    <path fill="#183E75" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M8 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
-    <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
-    <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
-    <path fill="#125761" d="M-4 53q43 -43 86 0Z"/>
-    <path fill="#FFF4D6" d="M38 45h2v12h-2Z"/>
-    <path fill="#3BC69E" d="M0 29L22 23 50 31 43 47 0 56Z"/>
-    <path fill="#583859" d="M12 18h22v19h-22Z"/>
-    <path fill="#583859" d="M12 13h5v6h-5Z"/>
-    <path fill="#583859" d="M21 13h5v6h-5Z"/>
-    <path fill="#583859" d="M30 13h5v6h-5Z"/>
-    <path fill="#10213B" d="M18 37V30a4.0 4.0 0 0 1 8 0V37Z"/>
-    <path fill="#FFF4D6" d="M59 33l1 4 4 1 -4 1 -1 4 -1 -4 -4 -1 4 -1Z"/>
+    <path fill="#66C6ED" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M5 14a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path fill="#227BA1" d="M0 35h80v29h-80Z"/>
+    <path fill="#134753" d="M0 17L45 22 43 31 67 34 66 44 31 40 31 52 0 60Z"/>
+    <path fill="#9FC870" d="M0 9L46 19 45 24 24 22 35 27 0 29ZM39 29L68 32 68 36 40 34Z"/>
+    <path fill="#47647A" d="M0 28H33L29 54 0 61Z"/>
+    <path fill="#FFF4D6" d="M0 62L29 50 56 48 33 54ZM49 42L76 45 58 45Z"/>
+    <path fill="#503229" d="M20 10h9v10h-9Z"/>
+    <path fill="#503229" d="M19 7h3v5h-3Z"/>
+    <path fill="#503229" d="M27 7h3v5h-3Z"/>
   </g>
   <g id="timor_island" transform="translate(338 2)" clip-path="url(#frame)">
     <title>Timor</title>
-    <path fill="#422C59" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
-    <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
-    <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
-    <path fill="#53412F" d="M11 41L37 5 65 41Z"/>
-    <path fill="#E89358" d="M20 36h36v15h-36Z"/>
-    <path fill="#10213B" d="M33 38h10v13h-10Z"/>
-    <path fill="#FFCC63" d="M15 32h46v3h-46Z"/>
+    <path fill="#99DEF0" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M53 14a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path fill="#68844C" d="M0 30L15 17 33 32 52 21 80 38V64H0Z"/>
+    <path fill="#9FC870" d="M0 50h80v14h-80Z"/>
+    <path fill="#503229" d="M22 36h4v23h-4Z"/>
+    <path fill="#503229" d="M33 36h4v23h-4Z"/>
+    <path fill="#503229" d="M45 36h4v23h-4Z"/>
+    <path fill="#503229" d="M56 36h4v23h-4Z"/>
+    <path fill="#804630" d="M19 34h43v15h-43Z"/>
+    <path fill="#846339" d="M10 36Q32 17 35 4H46Q48 18 71 36Q40 45 10 36Z"/>
+    <path fill="#FFCC63" d="M10 36Q32 17 35 4H41L30 35Z"/>
+    <path fill="#DF994D" d="M34 37L43 8 53 37Z"/>
+    <path fill="#503229" d="M32 3h16v3h-16Z"/>
+    <path fill="#FF755D" d="M19 41h43v5h-43Z"/>
+    <path fill="#FFF4D6" d="M20 41 25 46 30 41Z"/>
+    <path fill="#FFF4D6" d="M30 41 35 46 40 41Z"/>
+    <path fill="#FFF4D6" d="M40 41 45 46 50 41Z"/>
+    <path fill="#FFF4D6" d="M50 41 55 46 60 41Z"/>
+    <path fill="#342C28" d="M35 40h10v9h-10Z"/>
   </g>
   <g id="tierra_del_fuego" transform="translate(422 2)" clip-path="url(#frame)">
     <title>Ziemia Ognista</title>
-    <path fill="#422C59" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M8 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
+    <path fill="#40AFDC" d="M0 0h80v64h-80Z"/>
+    <path fill="#183E75" d="M0 30L15 17 33 32 52 21 80 38V64H0Z"/>
+    <path fill="#FFF4D6" d="M0 30L15 17 29 30 15 24 10 28ZM34 32L52 21 73 34 51 27Z"/>
     <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
     <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
-    <path fill="#125761" d="M-4 53q43 -43 86 0Z"/>
-    <path fill="#FFF4D6" d="M38 45h2v12h-2Z"/>
-    <path fill="#3575BE" d="M15 55 50 5 85 55Z"/>
-    <path fill="#FFF4D6" d="M50 5 40 19 49 14 55 19 60 19Z"/>
-    <path fill="#53412F" d="M15 43h4v7h-4Z"/>
-    <path fill="#125761" d="M8 45 17 32 26 45Z"/>
-    <path fill="#125761" d="M10 39 17 26 24 39Z"/>
-    <path fill="#125761" d="M12 33 17 20 22 33Z"/>
-    <path fill="#53412F" d="M29 49h4v7h-4Z"/>
-    <path fill="#125761" d="M22 51 31 38 40 51Z"/>
-    <path fill="#125761" d="M24 45 31 32 38 45Z"/>
-    <path fill="#125761" d="M26 39 31 26 36 39Z"/>
-    <path fill="#FF755D" d="M61 56q-11 -7 -3 -13l1 5 5 -13q11 17 -3 21Z"/>
-    <path fill="#FFCC63" d="M58 51a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+    <path fill="#846339" d="M0 49 39 44 80 56 80 64 0 64Z"/>
+    <path fill="#503229" d="M13 57Q37 43 27 23L61 17 38 25Q42 47 30 53Z"/>
+    <path fill="#A84F45" d="M20 24Q7 19 27 11Q43 1 77 9L50 12 76 16 42 21Z"/>
+    <path fill="#FF755D" d="M21 21Q14 15 44 10L32 16 60 14Z"/>
   </g>
   <g id="saint_martin_island" transform="translate(506 2)" clip-path="url(#frame)">
     <title>Saint-Martin</title>
-    <path fill="#134753" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M53 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
-    <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
-    <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
-    <path fill="#125761" d="M-4 53q43 -43 86 0Z"/>
-    <path fill="#FFF4D6" d="M38 45h2v12h-2Z"/>
-    <path fill="#FFF4D6" d="M12 21l4 -1 6 3 10 -5 -8 -9 4 -1 13 6 10 -5q9 -2 5 3l-13 8 -6 13 -4 1 2 -12 -15 5Z"/>
-    <path fill="#10213B" d="M60 56q7 -15 5 -31q7 11 0 31Z"/>
-    <path fill="#125761" d="M65 28q-6 -16 -18 -6q9 -1 13 6q-12 -2 -12 10q5 -7 18 -8q9 0 13 8q0 -9 -9 -12q8 -5 16 0q-8 -13 -21 2Z"/>
+    <path fill="#66C6ED" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M57 10a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path fill="#227BA1" d="M0 38h80v26h-80Z"/>
+    <path fill="#3BC69E" d="M0 47L80 40V64H0Z"/>
+    <path fill="#FFF4D6" d="M0 48Q23 59 80 49V64H0Z"/>
+    <path fill="#FFCC63" d="M0 52Q32 62 80 51V64H0Z"/>
+    <path fill="#183E75" d="M1 22L33 24 39 5H42L47 24 79 22 78 26 43 33H37L2 26Z"/>
+    <path fill="#FFFDF2" d="M0 20L34 22H46L80 20 78 24 40 29 2 24Z"/>
+    <path fill="#FFF4D6" d="M13 29a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"/>
+    <path fill="#183E75" d="M15 29a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z"/>
+    <path fill="#FFF4D6" d="M55 29a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"/>
+    <path fill="#183E75" d="M57 29a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z"/>
+    <path fill="#FFFDF2" d="M30 23a10 12 0 1 0 20 0a10 12 0 1 0 -20 0Z"/>
+    <path fill="#227BA1" d="M32 22H48L46 26H34Z"/>
+    <path fill="#10213B" d="M34 32H37V39H34ZM43 32H46V39H43Z"/>
+    <path fill="#503229" d="M13 48h2v14h-2Z"/>
+    <path fill="#FF755D" d="M3 51Q13 37 26 51Z"/>
+    <path fill="#FFF4D6" d="M11 51 14 44 18 51Z"/>
+    <path fill="#125761" d="M52 56L74 55 65 58Z"/>
   </g>
   <g id="usedom" transform="translate(590 2)" clip-path="url(#frame)">
     <title>Uznam</title>
-    <path fill="#183E75" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M8 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
+    <path fill="#99DEF0" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M3 14a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
     <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
     <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
-    <path fill="#125761" d="M-4 53q43 -43 86 0Z"/>
-    <path fill="#FFF4D6" d="M38 45h2v12h-2Z"/>
-    <path fill="#FFCC63" d="M2 57L78 23V26L2 62Z"/>
-    <path fill="#FFF4D6" d="M52 16h19v10h-19Z"/>
-    <path fill="#BF332E" d="M50 16 61 7 73 16Z"/>
-    <path fill="#10213B" d="M17 50h3v11h-3Z"/>
-    <path fill="#10213B" d="M46 39h3v13h-3Z"/>
+    <path fill="#227BA1" d="M0 34h80v13h-80Z"/>
+    <path fill="#342C28" d="M5 36h3v17h-3Z"/>
+    <path fill="#342C28" d="M18 36h3v17h-3Z"/>
+    <path fill="#342C28" d="M31 36h3v17h-3Z"/>
+    <path fill="#342C28" d="M44 36h3v17h-3Z"/>
+    <path fill="#342C28" d="M57 36h3v17h-3Z"/>
+    <path fill="#342C28" d="M70 36h3v17h-3Z"/>
+    <path fill="#FFF4D6" d="M0 33h80v5h-80Z"/>
+    <path fill="#FFFDF2" d="M33 19h32v16h-32Z"/>
+    <path fill="#183E75" d="M27 21L48 7 70 21Z"/>
+    <path fill="#183E75" d="M44 25h8v10h-8Z"/>
+    <path fill="#227BA1" d="M35 24h6v6h-6Z"/>
+    <path fill="#227BA1" d="M56 24h6v6h-6Z"/>
+    <path fill="#F9CE91" d="M0 59L80 51V64H0Z"/>
+    <path fill="#FFF4D6" d="M0 45L33 47 8 49ZM48 41H80L64 44Z"/>
   </g>
   <g id="sebatik" transform="translate(2 70)" clip-path="url(#frame)">
     <title>Sebatik</title>
-    <path fill="#227BA1" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M53 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
-    <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
-    <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
-    <path fill="#125761" d="M-4 53q43 -43 86 0Z"/>
-    <path fill="#FFF4D6" d="M38 45h2v12h-2Z"/>
-    <path fill="#10213B" d="M13 51q7 -15 5 -31q7 11 0 31Z"/>
-    <path fill="#125761" d="M18 23q-6 -16 -18 -6q9 -1 13 6q-12 -2 -12 10q5 -7 18 -8q9 0 13 8q0 -9 -9 -12q8 -5 16 0q-8 -13 -21 2Z"/>
-    <path fill="#10213B" d="M44 45q7 -15 5 -31q7 11 0 31Z"/>
-    <path fill="#125761" d="M49 17q-6 -16 -18 -6q9 -1 13 6q-12 -2 -12 10q5 -7 18 -8q9 0 13 8q0 -9 -9 -12q8 -5 16 0q-8 -13 -21 2Z"/>
-    <path fill="#FFCC63" d="M37 24h4v29h-4Z"/>
+    <path fill="#87DCD2" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M37 14a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path fill="#227BA1" d="M0 35h80v29h-80Z"/>
+    <path fill="#503229" d="M36 31h3v16h-3Z"/>
+    <path fill="#503229" d="M48 31h3v16h-3Z"/>
+    <path fill="#F5CF92" d="M36 22h16v13h-16Z"/>
+    <path fill="#A84F45" d="M33 23l10 -10 12 10Z"/>
+    <path fill="#342C28" d="M41 27h5v8h-5Z"/>
+    <path fill="#503229" d="M56 31h3v16h-3Z"/>
+    <path fill="#503229" d="M68 31h3v16h-3Z"/>
+    <path fill="#F5CF92" d="M56 22h16v13h-16Z"/>
+    <path fill="#A84F45" d="M53 23l10 -10 12 10Z"/>
+    <path fill="#342C28" d="M61 27h5v8h-5Z"/>
+    <path fill="#503229" d="M1 58L14 34 10 16H19L21 37 37 56 19 44 19 61 14 44Z"/>
+    <path fill="#236342" d="M-7 16a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z"/>
+    <path fill="#236342" d="M10 18a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z"/>
+    <path fill="#236342" d="M2 8a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z"/>
+    <path fill="#FFCC63" d="M31 49Q52 55 78 47L69 56H41Z"/>
   </g>
   <g id="market_island" transform="translate(86 70)" clip-path="url(#frame)">
     <title>Märket</title>
-    <path fill="#422C59" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M8 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
-    <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
-    <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
-    <path fill="#125761" d="M-4 53q43 -43 86 0Z"/>
-    <path fill="#FFF4D6" d="M38 45h2v12h-2Z"/>
-    <path fill="#FF755D" d="M27 19h25v25h-25Z"/>
-    <path fill="#FFF4D6" d="M27 29h25v6h-25Z"/>
-    <path fill="#10213B" d="M25 19 39 7 54 19Z"/>
-    <path fill="#10213B" d="M33 10h12v6h-12Z"/>
-    <path fill="#FFCC63" d="M44 11L77 4V9L44 14Z"/>
+    <path fill="#66C6ED" d="M0 0h80v64h-80Z"/>
+    <path fill="#227BA1" d="M0 37h80v27h-80Z"/>
+    <path fill="#47647A" d="M0 54L24 40 40 44 66 36 80 54V64H0Z"/>
+    <path fill="#FFF4D6" d="M21 30h39v18h-39Z"/>
+    <path fill="#BF332E" d="M21 35h39v6h-39Z"/>
+    <path fill="#BF332E" d="M16 30 26 21 52 21 63 30Z"/>
+    <path fill="#FFF4D6" d="M39 11h14v30h-14Z"/>
+    <path fill="#BF332E" d="M39 16h14v7h-14Z"/>
+    <path fill="#10213B" d="M37 9h18v4h-18Z"/>
+    <path fill="#FFCC63" d="M41 5h10v5h-10Z"/>
+    <path fill="#10213B" d="M38 3h16v3h-16Z"/>
+    <path fill="#183E75" d="M25 31h4v6h-4Z"/>
+    <path fill="#183E75" d="M33 31h4v6h-4Z"/>
+    <path fill="#183E75" d="M43 31h4v6h-4Z"/>
+    <path fill="#183E75" d="M53 31h4v6h-4Z"/>
+    <path fill="#FFF4D6" d="M0 49L20 46 7 53ZM51 58L80 50V55Z"/>
   </g>
   <g id="cyprus_island" transform="translate(170 70)" clip-path="url(#frame)">
     <title>Cypr</title>
-    <path fill="#134753" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M53 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"/>
-    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
-    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
-    <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
-    <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
-    <path fill="#125761" d="M-4 53q43 -43 86 0Z"/>
-    <path fill="#FFF4D6" d="M38 45h2v12h-2Z"/>
-    <path fill="#FFF4D6" d="M17 20h7v24h-7Z"/>
-    <path fill="#FFCC63" d="M15 18h11v4h-11Z"/>
-    <path fill="#FFF4D6" d="M36 20h7v24h-7Z"/>
-    <path fill="#FFCC63" d="M34 18h11v4h-11Z"/>
-    <path fill="#FFF4D6" d="M55 20h7v24h-7Z"/>
-    <path fill="#FFCC63" d="M53 18h11v4h-11Z"/>
-    <path fill="#FFF4D6" d="M13 15h53v4h-53Z"/>
-    <path fill="#FFF4D6" d="M12 44h55v4h-55Z"/>
+    <path fill="#99DEF0" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M51 14a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path fill="#227BA1" d="M0 30h80v34h-80Z"/>
+    <path fill="#3BC69E" d="M0 41L80 33V64H0Z"/>
+    <path fill="#DAA56B" d="M0 11L13 16 24 41 0 53ZM24 44L33 26 45 15 54 19 63 43Z"/>
+    <path fill="#F7E7C3" d="M24 44L33 26 45 15 54 19 42 22 38 36 50 29 45 42ZM0 11L13 16 24 41 13 28Z"/>
+    <path fill="#FFF4D6" d="M8 47Q35 39 72 45Q45 45 27 49ZM19 64Q54 59 80 43V64Z"/>
+    <path fill="#F9CE91" d="M35 64Q67 57 80 48V64Z"/>
   </g>
 </svg>
