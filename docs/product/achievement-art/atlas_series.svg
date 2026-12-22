@@ -148,26 +148,19 @@
   </g>
   <g id="desert_atlas" transform="translate(338 70)" clip-path="url(#frame)">
     <title>Morze piasku</title>
-    <path fill="#87DCD2" d="M0 0h80v64h-80Z"/>
-    <path fill="#FFCC63" d="M6 15a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
-    <path fill="#E89358" d="M0 41Q20 21 41 34T80 18V64H0Z"/>
-    <path fill="#FFCC63" d="M0 27Q35 59 80 35V64H0Z"/>
-    <path fill="#A84F45" d="M0 52L80 43V64H0Z"/>
-    <path fill="#10213B" d="M2 42a7 5 0 1 0 14 0a7 5 0 1 0 -14 0Z"/>
-    <path fill="#10213B" d="M15 32h3v11h-3Z"/>
-    <path fill="#10213B" d="M16 31h5v3h-5Z"/>
-    <path fill="#10213B" d="M6 45h2v8h-2Z"/>
-    <path fill="#10213B" d="M12 45h2v8h-2Z"/>
-    <path fill="#10213B" d="M23 42a7 5 0 1 0 14 0a7 5 0 1 0 -14 0Z"/>
-    <path fill="#10213B" d="M36 32h3v11h-3Z"/>
-    <path fill="#10213B" d="M37 31h5v3h-5Z"/>
-    <path fill="#10213B" d="M27 45h2v8h-2Z"/>
-    <path fill="#10213B" d="M33 45h2v8h-2Z"/>
-    <path fill="#10213B" d="M46 42a7 5 0 1 0 14 0a7 5 0 1 0 -14 0Z"/>
-    <path fill="#10213B" d="M59 32h3v11h-3Z"/>
-    <path fill="#10213B" d="M60 31h5v3h-5Z"/>
-    <path fill="#10213B" d="M50 45h2v8h-2Z"/>
-    <path fill="#10213B" d="M56 45h2v8h-2Z"/>
+    <path fill="#40AFDC" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M43 16a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path fill="#F9CE91" d="M0 37L23 19 53 32 80 23V64H0Z"/>
+    <path fill="#E89358" d="M23 19Q20 28 48 40L0 43 0 35Z"/>
+    <path fill="#FFCC63" d="M0 52Q49 22 80 21V64H0Z"/>
+    <path fill="#B44023" d="M80 21Q42 35 64 44L80 52Z"/>
+    <path fill="#E89358" d="M0 51Q15 45 42 43T80 52V64H0Z"/>
+    <path fill="#804630" d="M0 51Q20 44 47 44Q14 50 32 64H0Z"/>
+    <path fill="#503229" d="M13 44Q18 22 28 25Q36 18 39 29Q44 35 46 19L50 15 57 18 56 21 50 21Q50 37 42 37L41 49H38L37 37 27 36 22 49H19L21 35 17 37Z"/>
+    <path fill="#E89358" d="M28 34L33 35 29 44Z"/>
+    <path fill="#BF332E" d="M23 26 37 26 34 32 28 33Z"/>
+    <path fill="#FFCC63" d="M25 26h11v2h-11Z"/>
+    <path fill="#FFF4D6" d="M51 18h1v1h-1Z"/>
   </g>
   <g id="great_rifts" transform="translate(422 70)" clip-path="url(#frame)">
     <title>Pęknięcia Ziemi</title>

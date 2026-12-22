@@ -62,7 +62,8 @@ class AttractionAchievementCatalogTest {
         assertTrue(sanJuan.values.all { it.latitude != null && it.longitude != null })
         assertEquals(3, sanJuan.values.map { it.latitude to it.longitude }.toSet().size)
         val qadisha = definitions.filter { it.parentSlug == "unesco-850" }.associateBy { it.slug }
-        assertEquals(setOf("cedars-of-god-v2", "qadisha-valley-v2"), qadisha.keys)
+        assertEquals(setOf("cedars-of-god-v3", "qadisha-valley-v3"), qadisha.keys)
+        assertTrue(qadisha.values.all { it.tier == RarityTier.RARE })
         assertEquals(2, qadisha.values.map { it.latitude to it.longitude }.toSet().size)
     }
 

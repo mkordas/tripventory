@@ -37,6 +37,21 @@ The score is distinct from TP. The existing tier weights still apply.
 Venice Carnival (0, 1, 4) scores 23 for costumed participation during the event.
 Ahu Tongariki (4, 0, 1) scores 40 for an isolated but straightforward visit.
 
+When available, reviewed evidence in `attraction-achievements-evidence/access.tsv`
+sets lower bounds on access and constraints. Use the higher value on each axis,
+never add the same barrier twice. Use an annual count for the exact attraction
+with a year and source. Apply the six cited visitor bands in `PlaceRarity` as
+0–5. Keep missing attendance unknown. A dated advisory documenting disruption
+to ordinary transport sets a logistics floor of 2. A country's safety label
+alone has no effect. Refresh evidence through catalogue review and version
+any tier changes, without querying live services at startup.
+
+The [Lebanon Reforestation Initiative report, table 6](https://api.lri-lb.org/Content/uploads/resourcepublications/Mapping_Forest_EcosystemServices.pdf#page=38)
+records 62,648 visits at Cedars of God Bcharreh in 2019. This historical figure
+does not cover the adjacent valley. The [Lebanon advisory](https://travel.state.gov/en/international-travel/travel-advisories/lebanon.html)
+reviewed on 2026-12-22 documents possible disruption to commercial flights and
+airport access. The resulting scores are 35 for the forest and 33 for the valley.
+
 The materialized tier must match the factors. Both the loader and the validator
 reject drift. The resource slug stays stable for translations, research and art.
 Publication version 1 uses the resource slug. For a changed tier increment the

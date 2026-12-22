@@ -1,4 +1,5 @@
 import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -15,6 +16,22 @@ def copy_for(*keys):
 
 
 class AchievementValidationTest(unittest.TestCase):
+    def test_access_evidence_needs_provenance_and_a_matching_milestone(self):
+        relative = "attraction-achievements-evidence/access.tsv"
+        header, first, *_ = (validator.CATALOGUE / relative).read_text(encoding="utf-8").splitlines()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / relative
+            path.parent.mkdir()
+            for field in (2, 3, 4, 5, 6):
+                with self.subTest(field=field):
+                    cells = first.split("\t")
+                    cells[field] = ""
+                    path.write_text(header + "\n" + "\t".join(cells), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        validator.access_evidence(Path(directory))
+        with self.assertRaisesRegex(ValueError, "Orphan access evidence"):
+            validator.published_rows([], [], {("unknown", "forest"): (3, 2)})
+
     def test_rarity_catalogue_has_exact_weights_and_versioned_successors(self):
         def read(name):
             lines = (validator.CATALOGUE / name).read_text(encoding="utf-8").splitlines()
@@ -22,13 +39,17 @@ class AchievementValidationTest(unittest.TestCase):
 
         rows = read("attraction-achievements.tsv")
         edges = read("attraction-achievement-successors.tsv")
-        published = validator.published_rows(rows, edges)
+        evidence = validator.access_evidence(validator.CATALOGUE)
+        self.assertEqual((3, 2), evidence[("unesco-850", "cedars-of-god")])
+        self.assertEqual((0, 2), evidence[("unesco-850", "qadisha-valley")])
+        published = validator.published_rows(rows, edges, evidence)
         parents = {row[0]: row[0] for row in rows + edges}
         validator.validate_successors(edges, parents, published)
         self.assertEqual(len(rows), len({(row[0], row[1]) for row in published}))
         for raw, current in zip(rows, published):
             a, e, c = map(int, raw[5:8])
-            score = (45 * a + 35 * e + 20 * c) // 5
+            reach, logistics = evidence.get(tuple(raw[:2]), (0, 0))
+            score = (45 * max(a, reach) + 35 * e + 20 * max(c, logistics)) // 5
             self.assertEqual(validator.TIERS[sum(score >= n for n in (16, 32, 49, 68, 88))], current[2])
 
     def test_rarity_rejects_stale_tier_bad_axes_and_missing_history(self):

@@ -106,15 +106,44 @@ def validate_successors(rows, parents, achievements):
     return len(edges)
 
 
-def published_rows(rows, successors):
+def access_evidence(catalogue):
+    from datetime import date
+
+    evidence = {}
+    path = catalogue / "attraction-achievements-evidence/access.tsv"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0] != "parent_slug\tachievement_slug\tannual_visitors\tyear\tvisitors_source\tdisruption_reviewed\tdisruption_source":
+        raise ValueError("Invalid access evidence header")
+    for line in lines[1:]:
+        parent, slug, count, year, source, reviewed, disruption = line.split("\t")
+        key = parent, slug
+        if key in evidence or not (count or disruption):
+            raise ValueError(f"Duplicate or empty evidence for {key}")
+        access = 0
+        if count or year or source:
+            if not (re.fullmatch(r"[1-9][0-9]*", count) and re.fullmatch(r"[12][0-9]{3}", year) and source.startswith("https://")):
+                raise ValueError(f"Invalid annual visitor evidence for {key}")
+            # Match PlaceRarity.citedBands. Do not extrapolate partial years or count a whole region.
+            access = sum(int(count) < limit for limit in (5000, 25000, 100000, 500000, 2000000))
+        if reviewed or disruption:
+            date.fromisoformat(reviewed)
+            if not disruption.startswith("https://"):
+                raise ValueError(f"Missing disruption source for {key}")
+        evidence[key] = (access, 2 if disruption else 0)
+    return evidence
+
+
+def published_rows(rows, successors, evidence=None):
     """Stable resource keys own copy and artwork. Published versions own confirmations."""
+    remaining = dict(evidence or {})
     published = []
     edges = {tuple(edge) for edge in successors}
     for row in rows:
         if len(row) != 9 or any(value not in "012345" or len(value) != 1 for value in row[5:8]):
             raise ValueError(f"Expected nine fields and three ratings from 0 to 5: {row}")
         parent, slug, tier, lat, lon, access, effort, constraints, version = row
-        score = 9 * int(access) + 7 * int(effort) + 4 * int(constraints)
+        reach, logistics = remaining.pop((parent, slug), (0, 0))
+        score = 9 * max(int(access), reach) + 7 * int(effort) + 4 * max(int(constraints), logistics)
         expected = TIERS[sum(score >= threshold for threshold in (16, 32, 49, 68, 88))]
         if tier != expected:
             raise ValueError(f"{parent}/{slug}: {score} requires {expected}, found {tier}")
@@ -127,6 +156,8 @@ def published_rows(rows, successors):
             if (parent, previous, parent, key, "PUBLISHED") not in edges:
                 raise ValueError(f"Missing successor for {parent}/{key}")
         published.append((parent, key, tier, lat, lon))
+    if remaining:
+        raise ValueError(f"Orphan access evidence: {list(remaining)}")
     return published
 
 
@@ -186,7 +217,7 @@ def main():
     if successors[0] != "previous_parent_slug\tprevious_slug\tsuccessor_parent_slug\tsuccessor_slug\tsuccessor_state":
         raise ValueError("Unexpected achievement successors header")
     edges = [line.split("\t") for line in successors[1:] if line.strip()]
-    replacement_count = validate_successors(edges, parents, published_rows(rows, edges))
+    replacement_count = validate_successors(edges, parents, published_rows(rows, edges, access_evidence(CATALOGUE)))
     print(f"Validated {count} approved achievements in {len(LOCALES)} locales; {replacement_count} reviewed successors")
 
 

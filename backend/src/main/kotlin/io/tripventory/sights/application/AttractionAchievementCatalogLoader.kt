@@ -1,6 +1,8 @@
 package io.tripventory.sights.application
 
 import io.tripventory.geography.unesco.UnescoCatalogLoader
+import io.tripventory.shared.domain.PlaceRarity
+import io.tripventory.shared.domain.PlaceRarityInputs
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.resources.Utf8Properties
 import org.springframework.stereotype.Component
@@ -56,6 +58,7 @@ class AttractionAchievementCatalogLoader(
         val copy = CuratedSightCatalogLoader.SUPPORTED_LOCALES.associateWith { lang ->
             Utf8Properties.parseStrict(readResource("catalogue/attraction-achievements-i18n/$lang.properties"))
         }
+        val evidence = accessEvidence(readResource("catalogue/attraction-achievements-evidence/access.tsv")).toMutableMap()
         val lines = readResource(TSV_RESOURCE).lines().filter { it.isNotBlank() }
         require(lines.firstOrNull() == "parent_slug\tachievement_slug\ttier\tlatitude\tlongitude\taccess\teffort\tconstraints\tversion") { "Unexpected header in $TSV_RESOURCE" }
         val seen = hashSetOf<Pair<UUID, String>>()
@@ -68,7 +71,12 @@ class AttractionAchievementCatalogLoader(
             require((5..7).all { cols[it].length == 1 && cols[it][0] in '0'..'5' }) {
                 "Invalid rarity factors for '$parentSlug/$slug'"
             }
-            val tier = milestoneTier(cols[5].toInt(), cols[6].toInt(), cols[7].toInt())
+            val floors = evidence.remove(parentSlug to slug)
+            val tier = milestoneTier(
+                maxOf(cols[5].toInt(), floors?.access ?: 0),
+                cols[6].toInt(),
+                maxOf(cols[7].toInt(), floors?.constraints ?: 0),
+            )
             require(tier.name == tierName) { "Stale tier for '$parentSlug/$slug': expected $tier" }
             val version = cols[8].toInt()
             require(version >= 1 && version.toString() == cols[8]) { "Invalid version for '$parentSlug/$slug'" }
@@ -91,6 +99,7 @@ class AttractionAchievementCatalogLoader(
             require(longitude == null || longitude in -180.0..180.0) { "Longitude out of range for '$parentSlug/$slug'" }
             AttractionAchievementDefinition(parentSlug, parent, publishedSlug, tier, latitude, longitude, text("title"), text("criterion"))
         }
+        require(evidence.isEmpty()) { "Unknown milestone evidence: ${evidence.keys}" }
         require(result.isNotEmpty()) { "$TSV_RESOURCE is empty" }
         copy.forEach { (lang, props) ->
             val orphans = props.keys - expectedKeys
@@ -103,6 +112,33 @@ class AttractionAchievementCatalogLoader(
         val stream = requireNotNull(javaClass.classLoader.getResourceAsStream(path)) { "Required resource not found: $path" }
         return stream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
     }
+}
+
+internal data class MilestoneFloors(val access: Int, val constraints: Int)
+
+/** Reviewed, site-specific evidence. Never infer low attendance from missing figures or score a danger rating. */
+internal fun accessEvidence(text: String): Map<Pair<String, String>, MilestoneFloors> {
+    val rows = text.lines().filter { it.isNotBlank() }
+    require(rows.firstOrNull() == "parent_slug\tachievement_slug\tannual_visitors\tyear\tvisitors_source\tdisruption_reviewed\tdisruption_source")
+    val result = mutableMapOf<Pair<String, String>, MilestoneFloors>()
+    for (row in rows.drop(1)) {
+        val fields = row.split('\t')
+        require(fields.size == 7) { "Invalid access evidence row" }
+        val (parent, slug, count, year, source) = fields
+        val access = if (count.isEmpty() && year.isEmpty() && source.isEmpty()) 0 else {
+            val visitors = count.toLong()
+            require(visitors > 0 && year.matches(Regex("[12][0-9]{3}")) && source.startsWith("https://"))
+            PlaceRarity.of(PlaceRarityInputs(annualVisitors = visitors, visitorsSource = source)).tier.ordinal
+        }
+        val constraints = if (fields[5].isEmpty() && fields[6].isEmpty()) 0 else {
+            java.time.LocalDate.parse(fields[5])
+            require(fields[6].startsWith("https://"))
+            2
+        }
+        require(count.isNotEmpty() || constraints > 0)
+        require(result.put(parent to slug, MilestoneFloors(access, constraints)) == null) { "Duplicate evidence: $parent/$slug" }
+    }
+    return result
 }
 
 /** Five steps per axis. Each step contributes a fifth of its weight, without rounding. */
