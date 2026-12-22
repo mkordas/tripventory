@@ -1,7 +1,7 @@
 {
   "pr": 542,
-  "head": "9c7cb972ffb414da20647f4a437e4617f68c758a",
-  "revision": "9c7cb972ffb414da20647f4a437e4617f68c758a",
+  "head": "0fb0be3e896df083e0a9cde20779d3c45b846cb2",
+  "revision": "0fb0be3e896df083e0a9cde20779d3c45b846cb2",
   "spec": "auto",
   "views": [
     "overview-atlas-before-zoom-wide",
@@ -24,5 +24,5 @@
     "overview-atlas-before-zoom-phone": "mobile",
     "overview-atlas-after-zoom-phone": "mobile"
   },
-  "key": "5a092e9ddb817eda"
+  "key": "8c0fd2475f90b480"
 }
