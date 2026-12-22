@@ -28,15 +28,15 @@ curated:taj-mahal	TRIPOD_PROHIBITED	DIMINISHES	MODERATE		https://www.tajmahal.go
 curated:taj-mahal	PHOTO_PROHIBITED_CORE	DIMINISHES	HIGH		https://www.tajmahal.gov.in/dos-and-donts.aspx	2026-12-21	PRESENT		
 curated:taj-mahal	FREE_SHUTTLE	ENHANCES	LOW		https://www.tajmahal.gov.in/dos-and-donts.aspx	2026-12-21	PRESENT		
 curated:trevi-fountain	MIDDAY_CROWDS	DIMINISHES	CRITICAL		https://www.turismoroma.it/en/node/168455	2026-12-21	PRESENT		
-curated:trevi-fountain	ADMISSION_PRICE	CONDITION	LOW	fac.trevi.fee	https://www.turismoroma.it/en/node/168455	2026-12-21		CURRENCY_MINOR:200:200:EUR:2	basin
+curated:trevi-fountain	ADMISSION_PRICE	CONDITION	LOW	fac.trevi.fee	https://www.turismoroma.it/en/node/168455	2026-12-21		CURRENCY_MINOR:220:220:USD:2	basin
 curated:victoria-falls	WATER_FLOW_VARIABILITY	DIMINISHES	HIGH		https://www.zambiatourism.com/the-best-time-to-visit-zambias-victoria-falls/	2026-12-21	PRESENT		
 curated:victoria-falls	WATER_SPRAY	CONDITION	HIGH		https://www.zambiatourism.com/the-best-time-to-visit-zambias-victoria-falls/	2026-12-21	PRESENT		
 unesco:1645	REMOTE_LOCATION	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/1645/	2026-12-21	PRESENT		
 unesco:1645	QUIET_ATMOSPHERE	ENHANCES	MODERATE		https://whc.unesco.org/en/list/1645/	2026-12-21	PRESENT		
 curated:colosseum	TIME_LIMIT_INSIDE	DIMINISHES	MODERATE	fac.colosseum.limit	https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/	2026-12-21	PRESENT	MINUTES:75:75	standard
-curated:colosseum	ADMISSION_PRICE	CONDITION	LOW		https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/	2026-12-21	PRESENT	CURRENCY_MINOR:1800:1800:EUR:2	standard
+curated:colosseum	ADMISSION_PRICE	CONDITION	LOW		https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/	2026-12-21	PRESENT	CURRENCY_MINOR:1950:1950:USD:2	standard
 curated:colosseum	TIME_LIMIT_INSIDE	CONDITION	MODERATE		https://colosseo.it/en/tickets/full-experience-arena/	2026-12-21	PRESENT	MINUTES:90:90	arena
-curated:colosseum	ADMISSION_PRICE	CONDITION	LOW		https://colosseo.it/en/tickets/full-experience-arena/	2026-12-21	PRESENT	CURRENCY_MINOR:2400:2400:EUR:2	arena
+curated:colosseum	ADMISSION_PRICE	CONDITION	LOW		https://colosseo.it/en/tickets/full-experience-arena/	2026-12-21	PRESENT	CURRENCY_MINOR:2600:2600:USD:2	arena
 curated:eiffel-tower	LIFT_BOOKING_OPENS_AHEAD	CONDITION	MODERATE		https://ticket.toureiffel.paris/en	2026-12-21	PRESENT	DAYS:90:90	
 curated:eiffel-tower	STAIRS_BOOKING_OPENS_AHEAD	CONDITION	MODERATE		https://www.toureiffel.paris/en/faq/my-ticket/i-want-visit-climbing-stairs-i-cant-find-ticket-online-what-should-i-do	2026-12-21	PRESENT	DAYS:60:60	
 curated:sagrada-familia	QUIET_HOUR_WINDOW	CONDITION	MODERATE		https://sagradafamilia.org/en/rules-and-conditions-of-sale	2026-12-21	PRESENT	LOCAL_MINUTE_OF_DAY:540:600	

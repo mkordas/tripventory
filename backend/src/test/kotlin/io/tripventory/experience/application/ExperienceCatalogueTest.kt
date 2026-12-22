@@ -123,7 +123,7 @@ class ExperienceCatalogueTest {
     @Test
     fun `extended factor schema parses explicit state and amount`() {
         val catalogue = ExperienceCatalogue.parse(listOf(shard(factors =
-            ExperienceCatalogue.EXTENDED_FACTOR_HEADER + "\ncurated:alpha\tADMISSION_PRICE\tCONDITION\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\tPRESENT\tCURRENCY_MINOR:200:300:EUR:2\n"
+            ExperienceCatalogue.EXTENDED_FACTOR_HEADER + "\ncurated:alpha\tADMISSION_PRICE\tCONDITION\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\tPRESENT\tCURRENCY_MINOR:200:300:USD:2\n"
         )), { it == "curated:alpha" }, today)
         assertEquals(200L, catalogue.factorsOf("curated:alpha").single().measurement?.minimum)
     }
@@ -131,6 +131,15 @@ class ExperienceCatalogueTest {
     @Test
     fun `reject measurement unit incompatible with factor code`() {
         val row = "curated:alpha\tADMISSION_PRICE\tCONDITION\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\tPRESENT\tMETRES:10:20\n"
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(listOf(shard(factors = ExperienceCatalogue.EXTENDED_FACTOR_HEADER + "\n" + row)),
+                { it == "curated:alpha" }, today)
+        }
+    }
+
+    @Test
+    fun `reject non-USD admission price`() {
+        val row = "curated:alpha\tADMISSION_PRICE\tCONDITION\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\tPRESENT\tCURRENCY_MINOR:1800:1800:EUR:2\n"
         assertThrows(IllegalArgumentException::class.java) {
             ExperienceCatalogue.parse(listOf(shard(factors = ExperienceCatalogue.EXTENDED_FACTOR_HEADER + "\n" + row)),
                 { it == "curated:alpha" }, today)

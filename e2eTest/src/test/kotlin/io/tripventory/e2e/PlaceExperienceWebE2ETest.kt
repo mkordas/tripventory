@@ -23,7 +23,6 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         closeVariantsAndOpenOptimizer()
         captureEvidence("place-experience-optimizer-wide")
         closeOptimizerAndOpenFit()
-        verifyConstraints()
         captureEvidence("place-experience-fit-wide")
         closeFitAndVerifyNotesAndSources()
         openCalendar()
@@ -44,9 +43,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         captureEvidence("place-experience-variants-phone")
         closeVariantsAndOpenOptimizer(phone = true)
         captureEvidence("place-experience-optimizer-phone")
-        closeOptimizerAndOpenFit()
-        verifyConstraints()
-        captureEvidence("place-experience-fit-constraints-phone")
+        closeOptimizerAndOpenFit(phone = true)
+        captureEvidence("place-experience-fit-phone")
         closeFitAndVerifyNotesAndSources()
         openCalendar(phone = true)
         captureEvidence("place-experience-calendar-phone")
@@ -105,23 +103,16 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         }
     }
 
-    private fun closeOptimizerAndOpenFit() {
+    private fun closeOptimizerAndOpenFit(phone: Boolean = false) {
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
         val toggle = page.locator("#experience-fit-toggle")
         toggle.clickComposeInMainList()
         assertThat(page.locator("#experience-interest-spectacle_first")).isVisible()
         page.locator("#experience-interest-spectacle_first").clickComposeInMainList()
         page.locator("#experience-interest-calm_atmosphere").clickComposeInMainList()
-        toggle.scrollIntoViewIfNeeded()
-    }
-
-    private fun verifyConstraints() {
-        page.locator("#experience-time-budget-60").clickComposeInMainList()
-        assertThat(page.locator("#experience-time-fit-result")).containsText("Exceeds your limit")
-        page.locator("#experience-price-tier-under_10").clickComposeInMainList()
-        val priceFit = page.locator("#experience-price-fit-result")
-        assertThat(priceFit).containsText("Exceeds your limit")
-        priceFit.scrollComposeInMainList()
+        val gauge = page.locator("#experience-personal-fit-gauge")
+        assertThat(gauge).isVisible()
+        frameAboveNav(gauge, phone)
     }
 
     private fun closeFitAndVerifyNotesAndSources() {
@@ -173,7 +164,10 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#experience-season-chart")).isVisible()
         assertThat(page.locator("#experience-daypart-chart")).isVisible()
         assertThat(page.locator("#experience-season-month-4")).isVisible()
-        assertThat(page.locator("#place-experience-price-tier")).isVisible()
+        val priceTier = page.locator("#place-experience-price-tier")
+        assertThat(priceTier).isVisible()
+        assertThat(priceTier).containsText("$19.50")
+        assertThat(page.locator("#place-experience-timing")).isVisible()
     }
 
     private fun openPlace(search: String, key: String) {

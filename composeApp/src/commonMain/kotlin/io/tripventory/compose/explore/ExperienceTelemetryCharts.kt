@@ -55,7 +55,6 @@ import io.tripventory.shared.api.FactorFactState
 import io.tripventory.shared.api.FactorSeverity
 import io.tripventory.shared.api.SightScore
 import io.tripventory.shared.api.SightScoreDimension
-import io.tripventory.shared.experience.ConstraintFit
 import io.tripventory.shared.experience.MonthWindow
 import io.tripventory.shared.experience.SeasonTimingVerdict
 import kotlin.math.PI
@@ -193,12 +192,14 @@ internal fun ExperienceHourRuler(factors: List<ExperienceFactorDto>, modifier: M
     }
 }
 
-/** Balanced compact telemetry tile showing typical visit duration on a 0–6h comparative scale. */
+/** Balanced compact telemetry tile showing typical visit duration on a calibrated 0–6h scale. */
 @Composable
 internal fun DurationTelemetryTile(duration: DurationRangeDto, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
     val primary = MaterialTheme.colorScheme.primary
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val primaryLight = Color(0xFFA8B8FF)
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.72f)
+    val tickColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
     val (start, end) = durationScaleSpan(duration.minMinutes, duration.maxMinutes)
 
     Surface(
@@ -212,12 +213,52 @@ internal fun DurationTelemetryTile(duration: DurationRangeDto, modifier: Modifie
                 Text(strings.text(UiTextExperience.DURATION), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Text(formatDurationRange(duration, strings), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-            Canvas(Modifier.fillMaxWidth().height(6.dp)) {
-                val r = CornerRadius(size.height / 2f, size.height / 2f)
-                drawRoundRect(track, Offset.Zero, size, r)
-                val sx = size.width * start
-                val ex = size.width * end
-                drawRoundRect(primary, Offset(sx, 0f), Size((ex - sx).coerceAtLeast(8.dp.toPx()), size.height), r)
+            Canvas(Modifier.fillMaxWidth().height(18.dp)) {
+                val w = size.width
+                val barH = 6.dp.toPx()
+                val barTop = (size.height - barH) / 2f
+                val r = CornerRadius(barH / 2f, barH / 2f)
+
+                drawRoundRect(track, Offset(0f, barTop), Size(w, barH), r)
+                for (hour in 0..6) {
+                    val x = (w * (hour / 6f)).coerceIn(0.8.dp.toPx(), w - 0.8.dp.toPx())
+                    val major = hour % 3 == 0
+                    val tickBottom = barTop + barH + if (major) 4.dp.toPx() else 2.5.dp.toPx()
+                    drawLine(
+                        color = if (major) tickColor.copy(alpha = 0.65f) else tickColor,
+                        start = Offset(x, barTop + barH + 1.dp.toPx()),
+                        end = Offset(x, tickBottom),
+                        strokeWidth = if (major) 1.2.dp.toPx() else 0.8.dp.toPx(),
+                        cap = StrokeCap.Round,
+                    )
+                }
+
+                val sx = (w * start).coerceIn(0f, w)
+                val ex = (w * end).coerceIn(sx, w)
+                val spanW = (ex - sx).coerceAtLeast(10.dp.toPx()).coerceAtMost(w)
+                val spanX = sx.coerceAtMost(w - spanW)
+                drawRoundRect(
+                    color = primary.copy(alpha = 0.24f),
+                    topLeft = Offset((spanX - 1.5.dp.toPx()).coerceAtLeast(0f), barTop - 2.5.dp.toPx()),
+                    size = Size((spanW + 3.dp.toPx()).coerceAtMost(w - (spanX - 1.5.dp.toPx()).coerceAtLeast(0f)), barH + 5.dp.toPx()),
+                    cornerRadius = CornerRadius(barH, barH),
+                )
+                drawRoundRect(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(primary, primaryLight),
+                        startX = spanX,
+                        endX = spanX + spanW,
+                    ),
+                    topLeft = Offset(spanX, barTop),
+                    size = Size(spanW, barH),
+                    cornerRadius = r,
+                )
+                val capTop = barTop - 1.5.dp.toPx()
+                val capBottom = barTop + barH + 1.5.dp.toPx()
+                drawLine(Color(0xFFE8EEFF), Offset(spanX + 1.dp.toPx(), capTop), Offset(spanX + 1.dp.toPx(), capBottom), strokeWidth = 1.6.dp.toPx(), cap = StrokeCap.Round)
+                if (spanW > 12.dp.toPx()) {
+                    drawLine(Color(0xFFE8EEFF), Offset(spanX + spanW - 1.dp.toPx(), capTop), Offset(spanX + spanW - 1.dp.toPx(), capBottom), strokeWidth = 1.6.dp.toPx(), cap = StrokeCap.Round)
+                }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("0h", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.68f))
@@ -447,50 +488,6 @@ internal fun SightScoreRadarChart(score: SightScore, modifier: Modifier = Modifi
     }
 }
 
-/** Comparative bar placing an attraction's typical duration against the traveler's budget marker. */
-@Composable
-internal fun ConstraintDurationVisualBar(
-    typical: DurationRangeDto,
-    budgetMinutes: Int,
-    fit: ConstraintFit,
-    modifier: Modifier = Modifier,
-) {
-    val strings = LocalUiStrings.current
-    val accent = constraintTint(fit)
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val markerColor = MaterialTheme.colorScheme.onSurface
-    val ceiling = max(typical.maxMinutes, budgetMinutes).coerceAtLeast(1).toFloat()
-
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Canvas(Modifier.fillMaxWidth().height(18.dp)) {
-            val barTop = 5.dp.toPx()
-            val barH = 8.dp.toPx()
-            val r = CornerRadius(barH / 2f, barH / 2f)
-            drawRoundRect(track, Offset(0f, barTop), Size(size.width, barH), r)
-
-            val sx = (typical.minMinutes / ceiling).coerceIn(0f, 1f) * size.width
-            val ex = (typical.maxMinutes / ceiling).coerceIn(0f, 1f) * size.width
-            drawRoundRect(accent, Offset(sx, barTop), Size((ex - sx).coerceAtLeast(8.dp.toPx()), barH), r)
-
-            val mx = (budgetMinutes / ceiling).coerceIn(0.02f, 0.98f) * size.width
-            drawLine(markerColor, Offset(mx, 0f), Offset(mx, size.height), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(
-                strings.text(UiTextExperience.DURATION_MINUTES, budgetMinutes),
-                fontSize = 10.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                formatDurationRange(typical, strings),
-                fontSize = 10.sp,
-                color = accent,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-    }
-}
-
 /** Personal fit radial dial paired with the normalized 5-dimension interest weight ribbon. */
 @Composable
 internal fun PersonalFitGaugeCard(
@@ -506,7 +503,7 @@ internal fun PersonalFitGaugeCard(
     val delta = baselineTenths?.let { personalTenths - it }
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().testTag("experience-personal-fit-gauge"),
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {

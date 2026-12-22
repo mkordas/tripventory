@@ -121,7 +121,8 @@ internal fun formatExperienceMeasurement(measure: ExperienceMeasurementDto, stri
         ExperienceMeasureUnit.CURRENCY_MINOR -> {
             val scale = measure.currencyScale ?: 0
             val divisor = (1..scale).fold(1.0) { total, _ -> total * 10 }
-            "${strings.decimal(value / divisor, scale)} ${measure.currency.orEmpty()}"
+            if (measure.currency == "USD") formatUsdAmount(value / divisor, strings)
+            else "${strings.decimal(value / divisor, scale)} ${measure.currency.orEmpty()}"
         }
         else -> strings.integer(value)
     }

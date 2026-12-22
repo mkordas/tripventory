@@ -164,7 +164,7 @@ class PlaceExperienceFormattingTest {
     }
 
     @Test
-    fun `resolveAdmissionPriceTier classifies free, EUR, variant ranges, high USD, and unknown currencies`() {
+    fun `resolveAdmissionPriceTier reads exact USD prices, rejects non-USD, and formats USD cleanly`() {
         val freeGuide = ExperienceGuideDto(
             attractionId = "free",
             factors = listOf(
@@ -177,7 +177,11 @@ class PlaceExperienceFormattingTest {
                 ),
             ),
         )
-        assertEquals(AdmissionPriceTier.FREE, resolveAdmissionPriceTier(freeGuide, en)?.tier)
+        val free = resolveAdmissionPriceTier(freeGuide, en)
+        assertEquals(AdmissionPriceTier.FREE, free?.tier)
+        assertEquals("$0", free?.exactLabel)
+        assertEquals(0.0, free?.minUsd)
+        assertEquals(0.0, free?.maxUsd)
 
         val treviGuide = ExperienceGuideDto(
             attractionId = "trevi",
@@ -190,9 +194,9 @@ class PlaceExperienceFormattingTest {
                     factState = io.tripventory.shared.api.FactorFactState.PRESENT,
                     measurement = io.tripventory.shared.api.ExperienceMeasurementDto(
                         unit = io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR,
-                        minimum = 200,
-                        maximum = 200,
-                        currency = "EUR",
+                        minimum = 220,
+                        maximum = 220,
+                        currency = "USD",
                         currencyScale = 2,
                     ),
                 ),
@@ -200,7 +204,7 @@ class PlaceExperienceFormattingTest {
         )
         val trevi = resolveAdmissionPriceTier(treviGuide, en)
         assertEquals(AdmissionPriceTier.UNDER_10, trevi?.tier)
-        assertEquals("2 EUR", trevi?.exactLabel)
+        assertEquals("$2.20", trevi?.exactLabel)
 
         val colosseumVariants = ExperienceGuideDto(
             attractionId = "colosseum",
@@ -216,7 +220,7 @@ class PlaceExperienceFormattingTest {
                             severity = FactorSeverity.LOW,
                             verifiedOn = "2026-12-21",
                             measurement = io.tripventory.shared.api.ExperienceMeasurementDto(
-                                io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR, 1800, 1800, "EUR", 2,
+                                io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR, 1950, 1950, "USD", 2,
                             ),
                         ),
                     ),
@@ -232,7 +236,7 @@ class PlaceExperienceFormattingTest {
                             severity = FactorSeverity.LOW,
                             verifiedOn = "2026-12-21",
                             measurement = io.tripventory.shared.api.ExperienceMeasurementDto(
-                                io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR, 2400, 2400, "EUR", 2,
+                                io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR, 2600, 2600, "USD", 2,
                             ),
                         ),
                     ),
@@ -241,7 +245,7 @@ class PlaceExperienceFormattingTest {
         )
         val colosseum = resolveAdmissionPriceTier(colosseumVariants, en)
         assertEquals(AdmissionPriceTier.TEN_TO_30, colosseum?.tier)
-        assertEquals("18–24 EUR", colosseum?.exactLabel)
+        assertEquals("$19.50–$26", colosseum?.exactLabel)
 
         val expensiveGuide = ExperienceGuideDto(
             attractionId = "exp",
@@ -257,27 +261,50 @@ class PlaceExperienceFormattingTest {
                 ),
             ),
         )
-        assertEquals(AdmissionPriceTier.OVER_30, resolveAdmissionPriceTier(expensiveGuide, en)?.tier)
+        val expensive = resolveAdmissionPriceTier(expensiveGuide, en)
+        assertEquals(AdmissionPriceTier.OVER_30, expensive?.tier)
+        assertEquals("$45", expensive?.exactLabel)
 
-        val unknownGuide = ExperienceGuideDto(
-            attractionId = "unk",
-            factors = listOf(
-                ExperienceFactorDto(
-                    code = ExperienceFactorCode.ADMISSION_PRICE,
-                    polarity = FactorPolarity.CONDITION,
-                    severity = FactorSeverity.LOW,
-                    verifiedOn = "2026-12-21",
-                    measurement = io.tripventory.shared.api.ExperienceMeasurementDto(
-                        io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR, 1000, 1000, "ZZZ", 2,
+        for (nonUsd in listOf("EUR", "ZZZ")) {
+            val rejected = ExperienceGuideDto(
+                attractionId = "non-usd-$nonUsd",
+                factors = listOf(
+                    ExperienceFactorDto(
+                        code = ExperienceFactorCode.ADMISSION_PRICE,
+                        polarity = FactorPolarity.CONDITION,
+                        severity = FactorSeverity.LOW,
+                        verifiedOn = "2026-12-21",
+                        measurement = io.tripventory.shared.api.ExperienceMeasurementDto(
+                            io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR, 1000, 1000, nonUsd, 2,
+                        ),
                     ),
                 ),
+            )
+            assertEquals(null, resolveAdmissionPriceTier(rejected, en))
+        }
+
+        val scaleStops = listOf(0.0, 2.2, 19.5, 26.0, 45.0).map(::usdScaleFraction)
+        assertTrue(scaleStops.all { it in 0f..1f })
+        assertTrue(scaleStops.zipWithNext().all { (a, b) -> a < b })
+
+        assertEquals(
+            "$19.50",
+            formatExperienceMeasurement(
+                io.tripventory.shared.api.ExperienceMeasurementDto(
+                    io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR, 1950, 1950, "USD", 2,
+                ),
+                en,
             ),
         )
-        assertEquals(null, resolveAdmissionPriceTier(unknownGuide, en))
-
-        assertEquals(io.tripventory.shared.experience.ConstraintFit.WITHIN, priceTierFit(AdmissionPriceTier.UNDER_10, AdmissionPriceTier.TEN_TO_30))
-        assertEquals(io.tripventory.shared.experience.ConstraintFit.EXCEEDS, priceTierFit(AdmissionPriceTier.TEN_TO_30, AdmissionPriceTier.UNDER_10))
-        assertEquals(io.tripventory.shared.experience.ConstraintFit.UNKNOWN, priceTierFit(null, AdmissionPriceTier.TEN_TO_30))
+        assertEquals(
+            "$26",
+            formatExperienceMeasurement(
+                io.tripventory.shared.api.ExperienceMeasurementDto(
+                    io.tripventory.shared.api.ExperienceMeasureUnit.CURRENCY_MINOR, 2600, 2600, "USD", 2,
+                ),
+                en,
+            ),
+        )
     }
 
     @Test

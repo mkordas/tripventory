@@ -533,6 +533,8 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                     unit = measurement.split(':', 1)[0]
                     if code not in MEASURABLE_FACTORS_BY_UNIT.get(unit, set()):
                         raise ExperienceError(f"{where}: measurement unit {unit} is not valid for factor {code}")
+                    if code == "ADMISSION_PRICE" and unit == "CURRENCY_MINOR" and measurement.split(":")[3] != "USD":
+                        raise ExperienceError(f"{where}: ADMISSION_PRICE must use USD")
                 if pk not in bindings:
                     raise ExperienceError(f"{where}: unbound place_key '{pk}'")
                 if code not in FACTOR_FRESHNESS:

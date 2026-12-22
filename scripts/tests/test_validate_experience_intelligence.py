@@ -51,12 +51,15 @@ class ExperienceValidatorTest(unittest.TestCase):
     def test_extended_schema_and_calendar_month_boundary(self):
         root = self._make_fixture()
         path = root / "experience-factors/sample.tsv"
-        row = "curated:alpha\tADMISSION_PRICE\tCONDITION\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\tPRESENT\tCURRENCY_MINOR:200:300:EUR:2\n"
+        row = "curated:alpha\tADMISSION_PRICE\tCONDITION\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\tPRESENT\tCURRENCY_MINOR:200:300:USD:2\n"
         path.write_text("\t".join(mod.EXTENDED_FACTOR_HEADER) + "\n" + row, encoding="utf-8")
         self.assertEqual(mod.validate(root, today=datetime.date(2027, 3, 1))["factors_fresh"], 1)
         self.assertEqual(mod.validate(root, today=datetime.date(2027, 3, 2))["factors_fresh"], 0)
         path.write_text("\t".join(mod.EXTENDED_FACTOR_HEADER) + "\n" + row.replace("PRESENT", "ABSENT"), encoding="utf-8")
         with self.assertRaisesRegex(mod.ExperienceError, "cannot carry"):
+            mod.validate(root, today=datetime.date(2027, 3, 1))
+        path.write_text("\t".join(mod.EXTENDED_FACTOR_HEADER) + "\n" + row.replace(":USD:", ":EUR:"), encoding="utf-8")
+        with self.assertRaisesRegex(mod.ExperienceError, "USD"):
             mod.validate(root, today=datetime.date(2027, 3, 1))
 
     def test_valid_fixture_passes(self):

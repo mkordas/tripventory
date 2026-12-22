@@ -60,7 +60,6 @@ import io.tripventory.shared.api.FactorSeverity
 import io.tripventory.shared.api.SightScore
 import io.tripventory.shared.api.SightScoreDimension
 import io.tripventory.shared.api.VisitTimeOfDay
-import io.tripventory.shared.experience.ConstraintFit
 import io.tripventory.shared.experience.MonthWindow
 import io.tripventory.shared.experience.SeasonTimingVerdict
 import kotlin.math.PI
@@ -133,14 +132,6 @@ private fun verdictLabelKey(verdict: SeasonTimingVerdict): String = when (verdic
     SeasonTimingVerdict.PEAK_WINDOW -> UiTextExperience.BEST_MONTHS
     SeasonTimingVerdict.AVOID_WINDOW, SeasonTimingVerdict.MIXED_CAUTION -> UiTextExperience.AVOID_MONTHS
     else -> UiTextExperience.SEASON_UNRATED
-}
-
-@Composable
-internal fun constraintTint(fit: ConstraintFit): Color = when (fit) {
-    ConstraintFit.WITHIN -> TripventorySemanticColors.success
-    ConstraintFit.MAY_EXCEED -> TripventorySemanticColors.warning
-    ConstraintFit.EXCEEDS -> MaterialTheme.colorScheme.error
-    ConstraintFit.UNKNOWN -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
 /** Draws a rounded vertical seasonal pillar with subtle diagonal hatch on caution states. */

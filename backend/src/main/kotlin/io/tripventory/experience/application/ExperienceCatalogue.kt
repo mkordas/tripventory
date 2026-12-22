@@ -343,6 +343,9 @@ class ExperienceCatalogue private constructor(
                 require(measurement == null || code.acceptsMeasurement(measurement.unit)) {
                     "$where: measurement unit ${measurement?.unit} is not valid for factor $code"
                 }
+                if (code == ExperienceFactorCode.ADMISSION_PRICE && measurement?.unit == ExperienceMeasureUnit.CURRENCY_MINOR) {
+                    require(measurement.currency == "USD") { "$where: ADMISSION_PRICE must be stored in USD" }
+                }
                 require(measurement == null || factState !in setOf(FactorFactState.ABSENT, FactorFactState.NOT_APPLICABLE)) {
                     "$where: absent or inapplicable factor cannot carry a measurement"
                 }

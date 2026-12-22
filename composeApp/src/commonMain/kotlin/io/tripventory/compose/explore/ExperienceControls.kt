@@ -1,10 +1,10 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -23,10 +23,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -44,7 +50,6 @@ import io.tripventory.shared.api.ExperienceFactorDto
 import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.shared.api.ExperienceMeasureUnit
 import io.tripventory.shared.api.FactorFactState
-import io.tripventory.shared.experience.ConstraintFit
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -58,27 +63,16 @@ internal enum class AdmissionPriceTier(val label: String) {
 
 internal data class ResolvedPriceTier(
     val tier: AdmissionPriceTier,
-    val exactLabel: String?,
+    val minUsd: Double,
+    val maxUsd: Double,
+    val exactLabel: String,
 )
 
-// Coarse bucket rates solely for assigning approximate USD brackets ($0 / <$10 / $10–30 / $30+).
-private val USD_BUCKET_RATES = mapOf(
-    "USD" to 1.0,
-    "EUR" to 1.1,
-    "GBP" to 1.27,
-    "CHF" to 1.12,
-    "CAD" to 0.74,
-    "AUD" to 0.66,
-    "JPY" to 0.0067,
-    "PLN" to 0.25,
-    "CZK" to 0.044,
-    "INR" to 0.012,
-    "MXN" to 0.055,
-)
-
-private fun formatMajorAmount(amount: Double, currency: String, strings: UiStrings): String {
+/** Formats an exact USD amount cleanly (`$0`, `$26`, `$19.50`). */
+internal fun formatUsdAmount(amount: Double, strings: UiStrings): String {
     val rounded = amount.roundToLong()
-    return if (abs(amount - rounded) < 0.01) strings.integer(rounded) else strings.decimal(amount, 2)
+    val number = if (abs(amount - rounded) < 0.005) strings.integer(rounded) else strings.decimal(amount, 2)
+    return "$$number"
 }
 
 private fun classifyUsdTier(maxUsd: Double): AdmissionPriceTier = when {
@@ -89,9 +83,20 @@ private fun classifyUsdTier(maxUsd: Double): AdmissionPriceTier = when {
 }
 
 /**
- * Classifies an attraction's verified admission facts into a compact USD bracket.
+ * Maps an exact USD price smoothly onto the 4 equal-width visual barometer segments
+ * (`$0`, `<$10`, `$10–30`, `$30+`).
+ */
+internal fun usdScaleFraction(usd: Double): Float = when {
+    usd <= 0.0 -> 0.125f
+    usd < 10.0 -> 0.25f + (usd / 10.0).toFloat() * 0.25f
+    usd <= 30.0 -> 0.50f + ((usd - 10.0) / 20.0).toFloat() * 0.25f
+    else -> 0.75f + (((usd - 30.0) / 70.0).coerceIn(0.05, 0.92)).toFloat() * 0.25f
+}
+
+/**
+ * Reads an attraction's verified exact USD admission facts into a visual barometer model.
  * Uses fresh canonical facts first; falls back to aggregating fresh variant admission facts.
- * Returns null for missing or unsupported currencies rather than guessing.
+ * Returns null for missing or non-USD prices rather than fabricating conversions.
  */
 internal fun resolveAdmissionPriceTier(guide: ExperienceGuideDto, strings: UiStrings): ResolvedPriceTier? {
     fun resolveFromFactors(factors: List<ExperienceFactorDto>): ResolvedPriceTier? {
@@ -106,43 +111,32 @@ internal fun resolveAdmissionPriceTier(guide: ExperienceGuideDto, strings: UiStr
             val isFree = active.any {
                 it.code == ExperienceFactorCode.FREE_ENTRY && it.factState == FactorFactState.PRESENT
             }
-            return if (isFree) ResolvedPriceTier(AdmissionPriceTier.FREE, null) else null
+            return if (isFree) {
+                ResolvedPriceTier(AdmissionPriceTier.FREE, 0.0, 0.0, formatUsdAmount(0.0, strings))
+            } else {
+                null
+            }
         }
-        val currencies = prices.mapNotNull { it.currency }.distinct()
+        var minUsd = Double.MAX_VALUE
         var maxUsd = -1.0
-        var minLocal = Double.MAX_VALUE
-        var maxLocal = -1.0
-        val singleCurrency = currencies.singleOrNull()
         for (m in prices) {
-            val code = m.currency ?: return null
-            val rate = USD_BUCKET_RATES[code] ?: return null
+            if (m.currency != "USD") return null
             val scale = m.currencyScale ?: 0
             val divisor = (1..scale).fold(1.0) { acc, _ -> acc * 10.0 }
             val lo = m.minimum / divisor
             val hi = m.maximum / divisor
-            if (hi * rate > maxUsd) maxUsd = hi * rate
-            if (singleCurrency != null) {
-                if (lo < minLocal) minLocal = lo
-                if (hi > maxLocal) maxLocal = hi
-            }
+            if (lo < minUsd) minUsd = lo
+            if (hi > maxUsd) maxUsd = hi
         }
-        if (maxUsd < 0.0) return null
-        val exact = if (singleCurrency != null && maxLocal > 0.0) {
-            val loText = formatMajorAmount(minLocal, singleCurrency, strings)
-            val hiText = formatMajorAmount(maxLocal, singleCurrency, strings)
-            if (loText == hiText) "$hiText $singleCurrency" else "$loText–$hiText $singleCurrency"
-        } else null
-        return ResolvedPriceTier(classifyUsdTier(maxUsd), exact)
+        if (maxUsd < 0.0 || minUsd == Double.MAX_VALUE) return null
+        val loText = formatUsdAmount(minUsd, strings)
+        val hiText = formatUsdAmount(maxUsd, strings)
+        val exactLabel = if (loText == hiText) hiText else "$loText–$hiText"
+        return ResolvedPriceTier(classifyUsdTier(maxUsd), minUsd, maxUsd, exactLabel)
     }
 
     return resolveFromFactors(guide.freshFactors())
         ?: resolveFromFactors(guide.variants.flatMap { it.factors })
-}
-
-internal fun priceTierFit(actual: AdmissionPriceTier?, cap: AdmissionPriceTier): ConstraintFit = when {
-    actual == null -> ConstraintFit.UNKNOWN
-    actual.ordinal <= cap.ordinal -> ConstraintFit.WITHIN
-    else -> ConstraintFit.EXCEEDS
 }
 
 @Composable
@@ -152,7 +146,7 @@ private fun priceTierAccent(tier: AdmissionPriceTier): Color = when (tier) {
     AdmissionPriceTier.OVER_30 -> TripventorySemanticColors.warning
 }
 
-/** Sleek 4-segment visual USD bracket strip (`$0 · <$10 · $10–30 · $30+`). */
+/** Custom Canvas price barometer pairing exact USD readout with a 4-tier luminous position scale. */
 @Composable
 internal fun PriceTierTelemetryTile(
     resolved: ResolvedPriceTier,
@@ -160,16 +154,36 @@ internal fun PriceTierTelemetryTile(
 ) {
     val strings = LocalUiStrings.current
     val accent = priceTierAccent(resolved.tier)
+    val accentLight = when (resolved.tier) {
+        AdmissionPriceTier.FREE, AdmissionPriceTier.UNDER_10 -> Color(0xFF83DEC0)
+        AdmissionPriceTier.TEN_TO_30 -> Color(0xFFA8B8FF)
+        AdmissionPriceTier.OVER_30 -> Color(0xFFFFD8A3)
+    }
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.72f)
+    val priceTitle = strings.text(UiTextExperience.factorKey(ExperienceFactorCode.ADMISSION_PRICE))
+    val description = "$priceTitle: ${resolved.exactLabel} (${resolved.tier.label})"
+    val minTierOrdinal = classifyUsdTier(resolved.minUsd).ordinal
+    val maxTierOrdinal = resolved.tier.ordinal
+    val startFraction = usdScaleFraction(resolved.minUsd)
+    val endFraction = usdScaleFraction(resolved.maxUsd)
+
     Surface(
-        modifier = modifier.fillMaxWidth().testTag("place-experience-price-tier"),
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = description }
+            .testTag("place-experience-price-tier"),
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Icon(ExperienceGlyphs.Currency, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
                 Text(
-                    strings.text(UiTextExperience.factorKey(ExperienceFactorCode.ADMISSION_PRICE)),
+                    priceTitle,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -177,40 +191,101 @@ internal fun PriceTierTelemetryTile(
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    resolved.tier.label,
+                    resolved.exactLabel,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = accent,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
-                resolved.exactLabel?.let {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = accent.copy(alpha = 0.16f),
+                    border = BorderStroke(1.dp, accent.copy(alpha = 0.45f)),
+                ) {
                     Text(
-                        it,
+                        resolved.tier.label,
                         style = MaterialTheme.typography.labelSmall,
                         fontSize = 10.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.SemiBold,
+                        color = accent,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                     )
+                }
+            }
+            Canvas(Modifier.fillMaxWidth().height(18.dp)) {
+                val w = size.width
+                val trackH = 6.dp.toPx()
+                val trackTop = (size.height - trackH) / 2f
+                val gap = 4.dp.toPx()
+                val segCount = AdmissionPriceTier.entries.size
+                val segW = (w - gap * (segCount - 1)) / segCount
+                val segRadius = CornerRadius(trackH / 2f, trackH / 2f)
+
+                for (i in 0 until segCount) {
+                    val left = i * (segW + gap)
+                    val active = i in minTierOrdinal..maxTierOrdinal
+                    if (active) {
+                        drawRoundRect(
+                            color = accent.copy(alpha = 0.24f),
+                            topLeft = Offset((left - 1.5.dp.toPx()).coerceAtLeast(0f), trackTop - 2.5.dp.toPx()),
+                            size = Size((segW + 3.dp.toPx()).coerceAtMost(w - (left - 1.5.dp.toPx()).coerceAtLeast(0f)), trackH + 5.dp.toPx()),
+                            cornerRadius = CornerRadius(trackH, trackH),
+                        )
+                        drawRoundRect(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(accent, accentLight),
+                                startX = left,
+                                endX = left + segW,
+                            ),
+                            topLeft = Offset(left, trackTop),
+                            size = Size(segW, trackH),
+                            cornerRadius = segRadius,
+                        )
+                    } else {
+                        drawRoundRect(
+                            color = track,
+                            topLeft = Offset(left, trackTop),
+                            size = Size(segW, trackH),
+                            cornerRadius = segRadius,
+                        )
+                    }
+                }
+
+                val centerY = size.height / 2f
+                val startX = (startFraction * w).coerceIn(5.dp.toPx(), w - 5.dp.toPx())
+                val endX = (endFraction * w).coerceIn(startX, w - 5.dp.toPx())
+                if (resolved.minUsd < resolved.maxUsd && endX - startX > 3.dp.toPx()) {
+                    drawLine(
+                        color = Color(0xFFE8EEFF).copy(alpha = 0.92f),
+                        start = Offset(startX, centerY),
+                        end = Offset(endX, centerY),
+                        strokeWidth = 3.dp.toPx(),
+                        cap = StrokeCap.Round,
+                    )
+                    drawCircle(accent, radius = 4.5.dp.toPx(), center = Offset(startX, centerY))
+                    drawCircle(Color(0xFFE8EEFF), radius = 2.4.dp.toPx(), center = Offset(startX, centerY))
+                    drawCircle(accent, radius = 4.5.dp.toPx(), center = Offset(endX, centerY))
+                    drawCircle(Color(0xFFE8EEFF), radius = 2.4.dp.toPx(), center = Offset(endX, centerY))
+                } else {
+                    drawCircle(accent.copy(alpha = 0.35f), radius = 7.dp.toPx(), center = Offset(endX, centerY))
+                    drawCircle(accent, radius = 4.8.dp.toPx(), center = Offset(endX, centerY))
+                    drawCircle(Color(0xFFE8EEFF), radius = 2.5.dp.toPx(), center = Offset(endX, centerY))
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 AdmissionPriceTier.entries.forEach { bracket ->
                     val active = bracket == resolved.tier
-                    Surface(
+                    Text(
+                        bracket.label,
+                        fontSize = 10.sp,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                        color = if (active) accent else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.62f),
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(50),
-                        color = if (active) accent.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
-                        border = if (active) BorderStroke(1.dp, accent.copy(alpha = 0.7f)) else null,
-                    ) {
-                        Text(
-                            bracket.label,
-                            fontSize = 10.sp,
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-                            color = if (active) accent else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            softWrap = false,
-                            modifier = Modifier.padding(vertical = 3.dp, horizontal = 2.dp),
-                        )
-                    }
+                    )
                 }
             }
         }
@@ -269,55 +344,6 @@ internal fun ExperiencePill(
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
             )
-        }
-    }
-}
-
-/** Compact unified segmented bar control (replaces bulky Material FilterChips). */
-@Composable
-internal fun <T> ExperienceSegmentedBar(
-    options: List<T>,
-    selectedOption: T?,
-    label: (T) -> String,
-    tag: (T) -> String,
-    onSelect: (T) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(3.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            options.forEach { option ->
-                val isSelected = option == selectedOption
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(34.dp)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                        .clickable(role = Role.Tab) { onSelect(option) }
-                        .semantics { selected = isSelected }
-                        .testTag(tag(option)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        label(option),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontSize = 12.sp,
-                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
         }
     }
 }
