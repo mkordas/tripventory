@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:agent-productivity": {
-      "owner": "dot:agent-productivity-20261222-1418",
-      "key": "new:agent-productivity",
-      "operation": "publish headless local launcher fix",
-      "expectedHead": "b85b707a031f9896249feb827012372c67a696fe",
-      "baseHead": "b85b707a031f9896249feb827012372c67a696fe",
-      "acquiredAt": "2026-12-22T14:20:39.926Z",
-      "leaseUntil": "2026-12-22T14:40:39.926Z"
-    }
-  }
+  "leases": {}
 }
