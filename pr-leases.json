@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:742": {
+      "key": "pr:742",
+      "owner": "dot-red-742",
+      "operation": "Publish tested scoped Explore check-in backport",
+      "expectedHead": "228d506922daca4ccd9bd0d5efbbb882368f2285",
+      "baseHead": "f86d0754cc784660f0d77a06e09455c88536c702",
+      "acquiredAt": "2026-12-22T00:07:22.148Z",
+      "leaseUntil": "2026-12-22T00:27:22.148Z"
+    }
+  }
 }
