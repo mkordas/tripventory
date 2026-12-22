@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:world-icons-handoff-stability": {
+      "owner": "dot-world-icons-handoff-stability",
+      "key": "new:world-icons-handoff-stability",
+      "operation": "Publish draft real World Icons E2E handoff stabilization",
+      "expectedHead": "0f57d2e05d69e3b3aad9a75e29cb1e728bd95736",
+      "baseHead": "0f57d2e05d69e3b3aad9a75e29cb1e728bd95736",
+      "acquiredAt": "2026-12-22T17:03:27.745Z",
+      "leaseUntil": "2026-12-22T17:23:27.745Z"
+    }
+  }
 }
