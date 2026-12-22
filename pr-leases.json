@@ -9,6 +9,15 @@
       "baseHead": "0f57d2e0",
       "acquiredAt": "2026-12-22T17:03:52.800Z",
       "leaseUntil": "2026-12-22T17:48:52.800Z"
+    },
+    "pr:742": {
+      "owner": "dot-742-fit-visual",
+      "key": "pr:742",
+      "operation": "Refine Fit legibility and calendar count presentation after exact visual review",
+      "expectedHead": "0c305896a2afb3964fdbf5a615089213dc386a13",
+      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
+      "acquiredAt": "2026-12-22T17:05:55.219Z",
+      "leaseUntil": "2026-12-22T17:35:55.219Z"
     }
   }
 }
