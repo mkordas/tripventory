@@ -12,7 +12,9 @@ PATH = ".github/workflows/ci.yml"
 SCOPES = {
     "changes": "all",
     "digest": "all",
-    "verify-jvm": "jvm",
+    "verify-jvm-profiled": "jvm",
+    "verify-jvm-backend-remaining": "jvm",
+    "verify-jvm": "all",  # Changing the aggregation gate must not narrow CI.
     "validate-place-art": "all",
     "compare-fixture-art": "all",
     "verify-android": "android",
@@ -28,7 +30,9 @@ SCOPES = {
 EXPECTED_NEEDS = {
     "changes": set(),
     "digest": set(),
-    "verify-jvm": {"changes"},
+    "verify-jvm-profiled": {"changes"},
+    "verify-jvm-backend-remaining": {"changes"},
+    "verify-jvm": {"changes", "verify-jvm-profiled", "verify-jvm-backend-remaining"},
     "validate-place-art": {"changes"},
     "compare-fixture-art": {"changes", "validate-place-art"},
     "verify-android": {"changes"},
@@ -40,7 +44,9 @@ EXPECTED_NEEDS = {
 EXPECTED_IF = {
     "changes": None,
     "digest": None,
-    "verify-jvm": "needs.changes.outputs.jvm == 'true'",
+    "verify-jvm-profiled": "needs.changes.outputs.jvm == 'true'",
+    "verify-jvm-backend-remaining": "needs.changes.outputs.jvm == 'true'",
+    "verify-jvm": "!cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.jvm == 'true')",
     "validate-place-art": "needs.changes.outputs.art_shards != ''",
     "compare-fixture-art": (
         "!cancelled() && github.event_name == 'pull_request' && "
