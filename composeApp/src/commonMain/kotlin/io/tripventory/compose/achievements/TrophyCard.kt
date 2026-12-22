@@ -24,7 +24,11 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.LocalUiStrings
+import androidx.compose.material3.Icon
 import io.tripventory.compose.RarityBadge
+import io.tripventory.compose.StatIcons
+import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.labelKey
 import io.tripventory.compose.UiTextAchievements
 import io.tripventory.compose.accent
 import io.tripventory.compose.icons.CollectibleCategory
@@ -56,7 +60,22 @@ internal fun TrophyCard(trophy: Trophy, modifier: Modifier = Modifier) {
                         strokeCap = StrokeCap.Butt,
                     )
                 }
-                RarityBadge(tier.tier, muted = !tier.unlocked)
+                if (tier.unlocked) {
+                    RarityBadge(tier.tier)
+                } else {
+                    Icon(
+                        imageVector = when (AchievementsLogic.domainOf(trophy.family.familyId)) {
+                            VaultDomain.COUNTRIES -> StatIcons.Public
+                            VaultDomain.AIRPORTS -> StatIcons.FlightTakeoff
+                            VaultDomain.LANDMARKS -> StatIcons.Landscape
+                            VaultDomain.CAPITALS -> StatIcons.LocationCity
+                            VaultDomain.AIRCRAFT -> TripventoryIcons.Flight
+                        },
+                        contentDescription = strings.text(tier.tier.labelKey()),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp).testTag("rarity-badge-${tier.tier.name.lowercase()}"),
+                    )
+                }
             }
             Column(Modifier.weight(1f)) {
                 val title = strings.text(trophy.family.titleKey)

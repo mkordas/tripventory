@@ -349,15 +349,18 @@ internal fun OverviewTravelCard(
                 enabled = sectionPrefs.showMarginNote,
                 onOpenRoute = onOpenMarginNoteRoute
             )
-            OverviewSectionSwitches(prefs = sectionPrefs, onToggle = onToggleSection)
             val bandEnter = fadeIn(tween(180)) + expandVertically(tween(220))
             val bandExit = fadeOut(tween(140)) + shrinkVertically(tween(180))
-            AnimatedVisibility(visible = sectionPrefs.showActiveWorldSets, enter = bandEnter, exit = bandExit) {
+            if (!sectionPrefs.showActiveWorldSets) {
+                RestoreAirportCollections(sectionPrefs, onToggleSection)
+            } else {
                 OverviewActiveWorldSetsBand(
                     airportSets,
                     emptyCopyKey = overviewWorldSetsEmptyKey(
                         airportSetsProjectionReady, airportCatalogueRefreshPending, airportCatalogueAvailable
-                    )
+                    ),
+                    prefs = sectionPrefs,
+                    onToggle = onToggleSection,
                 )
             }
             // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.

@@ -21,6 +21,24 @@ private const val CURATED_COLOSSEUM_RESULT = ":is([id='explore-result-sight:colo
 @Order(1)
 class OverviewWebE2ETest : WebE2ESupport() {
     @Test
+    @Tag("mobile")
+    fun `airport collections collapse and restore without a permanent filter panel`() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        page.navigate(webBaseUrl)
+        val hide = page.locator("#overview-hide-world-sets")
+        hide.waitFor()
+        assertEquals(0, page.locator("#overview-toggle-world-sets").count())
+        hide.clickComposeInMainList()
+        val restore = page.locator("#overview-restore-world-sets")
+        restore.waitFor()
+        page.locator("#overview-band-world-sets").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        restore.clickComposeInMainList()
+        hide.waitFor()
+        page.locator("#overview-section-switches").clickComposeInMainList()
+        page.locator("#overview-toggle-world-sets").waitFor()
+    }
+
+    @Test
     @Tag("smoke")
     fun `unlocked World Icons trophy displays named loaded miniatures after filtering`() = withFailureArtifact {
         page.route(Pattern.compile("""/api/v1/achievements$""")) { route ->

@@ -57,16 +57,21 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.FlightDetailField
 import io.tripventory.shared.domain.FlightDetailMoment
 import io.tripventory.shared.domain.FlightDetailRow
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.domain.flightDetailRows
+import io.tripventory.shared.domain.formatUtcOffset
 import kotlin.time.Instant
 
 /** Scheduled versus actual values. Provenance is available separately in the panel header. */
 @Composable
-fun FlightDetailSummary(flight: SavedFlightOption, strings: UiStrings, modifier: Modifier = Modifier, namesLoaded: Boolean = false) {
+fun FlightDetailSummary(
+    flight: SavedFlightOption, strings: UiStrings, modifier: Modifier = Modifier, namesLoaded: Boolean = false,
+    airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
+) {
     val allRows = flightDetailRows(flight)
     val rows = allRows.filter { it.field != FlightDetailField.AIRCRAFT }
     val aircraft = allRows.firstOrNull {
@@ -80,7 +85,7 @@ fun FlightDetailSummary(flight: SavedFlightOption, strings: UiStrings, modifier:
         val wide = maxWidth >= 480.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
         Column(verticalArrangement = Arrangement.spacedBy(if (wide) 10.dp else 12.dp)) {
             if (scheduledOnly) {
-                ScheduledItinerary(flight, rows, strings)
+                ScheduledItinerary(flight, rows, strings, airports)
             } else if (wide) {
                 Row(Modifier.fillMaxWidth().testTag("flight-detail-comparison-headings"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     // Reserve the first column for the row label, then show the comparison headings just once.
@@ -103,7 +108,10 @@ fun FlightDetailSummary(flight: SavedFlightOption, strings: UiStrings, modifier:
 
 /** A single local schedule. Partial, completed and diverted flights keep the comparison below. */
 @Composable
-private fun ScheduledItinerary(flight: SavedFlightOption, rows: List<FlightDetailRow>, strings: UiStrings) {
+private fun ScheduledItinerary(
+    flight: SavedFlightOption, rows: List<FlightDetailRow>, strings: UiStrings,
+    airports: Map<String, AirportSnapshotEntryDto>,
+) {
     val colors = MaterialTheme.colorScheme
     val mouse = platformSupportsMouseTextSelection()
     Column(Modifier.fillMaxWidth().testTag("flight-detail-schedule")) {
@@ -134,7 +142,10 @@ private fun ScheduledItinerary(flight: SavedFlightOption, rows: List<FlightDetai
                             color = colors.onSurfaceVariant)
                         if (!airport.isNullOrBlank()) Text(airport, style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold)
-                        Text(moment.zoneId, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                        airport?.let { airports[it]?.name }?.takeIf { it.isNotBlank() && it != airport }?.let { name ->
+                            Text(name, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+                                modifier = Modifier.testTag("flight-schedule-airport-${row.field.name.lowercase()}"))
+                        }
                     }
                 }
                 @Composable
@@ -167,8 +178,8 @@ private fun ScheduledItinerary(flight: SavedFlightOption, rows: List<FlightDetai
                     }
                 } else {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Station(Modifier.weight(1f))
+                        verticalAlignment = Alignment.Top) {
+                        Station(Modifier.weight(if (mouse) 1f else 1.45f))
                         Clock(Modifier.weight(1f))
                     }
                 }
@@ -184,11 +195,17 @@ private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings:
     val scheduled = row.scheduledMoment?.format(strings, referenceDate) ?: row.scheduledText
     val actual = row.actualMoment?.format(strings, referenceDate) ?: row.actualText
     val scheduledArrival = row.scheduledMoment.takeIf { row.field == FlightDetailField.ARRIVAL }
+    // Only distinguish individual offsets here if the scheduled and actual clocks differ in basis.
+    val scheduledBasis = row.scheduledMoment?.offsetLabel()
+    val actualBasis = row.actualMoment?.offsetLabel()
+    val compareOffsets = row.showActual && scheduledBasis != null && actualBasis != null && scheduledBasis != actualBasis
+    val scheduledOffset = if (compareOffsets) scheduledBasis else null
+    val actualOffset = if (compareOffsets) actualBasis else null
     if (wide) {
         Row(Modifier.fillMaxWidth().testTag(tag), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
             Text(strings.text(row.field.labelKey()), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(0.65f))
-            ScheduledValueColumn(null, scheduled, scheduledArrival, strings, Modifier.weight(1f), row.scheduledMoment?.zoneId)
-            if (row.showActual) ValueColumn(null, actual, strings, Modifier.weight(1f), actual = true, detail = row.actualMoment?.zoneId)
+            ScheduledValueColumn(null, scheduled, scheduledArrival, strings, Modifier.weight(1f), scheduledOffset)
+            if (row.showActual) ValueColumn(null, actual, strings, Modifier.weight(1f), actual = true, detail = actualOffset)
             else if (showActualColumn) Spacer(Modifier.weight(1f))
         }
         return
@@ -212,14 +229,19 @@ private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings:
             ) {
                 ScheduledValueColumn(
                     strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED), scheduled, scheduledArrival,
-                    strings, Modifier.weight(1f), row.scheduledMoment?.zoneId,
+                    strings, Modifier.weight(1f), scheduledOffset,
                 )
                 if (row.showActual) {
-                    ValueColumn(strings.text(UiTextAviation.FLIGHT_DETAIL_ACTUAL), actual, strings, Modifier.weight(1f), actual = true, detail = row.actualMoment?.zoneId)
+                    ValueColumn(strings.text(UiTextAviation.FLIGHT_DETAIL_ACTUAL), actual, strings, Modifier.weight(1f), actual = true, detail = actualOffset)
                 }
             }
         }
     }
+}
+
+private fun FlightDetailMoment.offsetLabel(): String? {
+    val offset = utcOffset ?: return null
+    return runCatching { formatUtcOffset(kotlinx.datetime.UtcOffset.parse(offset).totalSeconds / 60) }.getOrNull()
 }
 
 @Composable

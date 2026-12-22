@@ -235,8 +235,9 @@ internal fun WrappedVideoPanel(
         // Keep a complete portrait frame and transport together on ordinary phone viewports.
         // On very small windows, preserve a useful minimum and allow the page to scroll.
         val mobileRatio = format.widthPx.toFloat() / format.heightPx
-        val mobileHeight = if (windowHeight > 0.dp) (windowHeight - 292.dp).coerceAtLeast(160.dp) else 400.dp
-        val mobilePreviewWidth = minOf(if (expandedPreview) 340.dp else 280.dp, mobileHeight * mobileRatio, maxWidth)
+        val reservedHeight = if (expandedPreview) 254.dp else 292.dp
+        val mobileHeight = if (windowHeight > 0.dp) (windowHeight - reservedHeight).coerceAtLeast(160.dp) else 400.dp
+        val mobilePreviewWidth = minOf(if (expandedPreview) 340.dp else 306.dp, mobileHeight * mobileRatio, maxWidth)
         @Composable
         fun LengthAndPreview() {
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_LENGTH)) {
@@ -353,21 +354,26 @@ internal fun WrappedVideoPanel(
                 else -> {
                     val last = MotionPreviewClock.lastIndex(total)
                     @Composable
+                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                     fun Transport() {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        androidx.compose.foundation.layout.FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+                            itemVerticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Button(
                                 onClick = { togglePlay() },
                                 modifier = Modifier.testTag(if (playing) "motion-pause" else "motion-play"),
                             ) { Text(strings.text(if (playing) UiTextMotion.PAUSE else UiTextMotion.PLAY)) }
+                            Text(
+                                strings.text(UiTextMotion.COUNTER, playbackTime(frame, total), playbackTime(total, total)),
+                                modifier = Modifier.testTag("motion-counter"),
+                                style = MaterialTheme.typography.labelMedium,
+                            )
                         }
                     }
                     @Composable
                     fun Scrub() {
-                        Text(
-                            strings.text(UiTextMotion.COUNTER, playbackTime(frame, total), playbackTime(total, total)),
-                            modifier = Modifier.testTag("motion-counter"),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
                         key(story) {
                             val sliderState = rememberSliderState(value = frame.toFloat(), trackRange = 0f..last.toFloat())
                             LaunchedEffect(frame) { if (sliderState.value != frame.toFloat()) sliderState.value = frame.toFloat() }

@@ -25,7 +25,7 @@ data class FlightDetailRow(
 
 /** Builds the detail rows without inventing values: a missing actual stays missing. */
 fun flightDetailRows(flight: SavedFlightOption): List<FlightDetailRow> {
-    fun moment(local: String?, zone: String?, offset: String? = null) =
+    fun moment(local: String?, zone: String?, offset: String?) =
         if (local.isNullOrBlank() || zone.isNullOrBlank()) null else FlightDetailMoment(local, zone, offset)
 
     val actualDeparture = moment(flight.actualDepartureLocal, flight.actualDepartureZone ?: flight.departureZone, flight.actualDepartureOffset)
@@ -37,13 +37,13 @@ fun flightDetailRows(flight: SavedFlightOption): List<FlightDetailRow> {
     val rows = listOf(
         FlightDetailRow(
             FlightDetailField.DEPARTURE,
-            scheduledMoment = moment(flight.scheduledDepartureLocal, flight.departureZone),
+            scheduledMoment = moment(flight.scheduledDepartureLocal, flight.departureZone, flight.scheduledDepartureOffset),
             actualMoment = actualDeparture,
             source = flight.departureSource.takeIf { actualDeparture != null }
         ),
         FlightDetailRow(
             FlightDetailField.ARRIVAL,
-            scheduledMoment = moment(flight.scheduledArrivalLocal, flight.arrivalZone),
+            scheduledMoment = moment(flight.scheduledArrivalLocal, flight.arrivalZone, flight.scheduledArrivalOffset),
             actualMoment = actualArrival,
             source = flight.arrivalSource.takeIf { actualArrival != null }
         ),
