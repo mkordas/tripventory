@@ -24,4 +24,45 @@ Use `TripventoryTheme.kt` and `TripventorySemanticColors`. Secondary is a quiet 
 - Icons: shared TripventoryIcons/StatIcons and collectible art; no feature-specific icon family. Informational icons are neutral by default.
 - All changed components retain functionality, 48 dp default targets, AA contrast, non-color cues, 200% text and seven-locale layout. Inspect actual current mobile and desktop CI captures; green functional CI is not visual approval.
 
+## Viewport, dp budget and text scaling
+
+- **Modern phone target (`390–412 dp`):** Design mobile-first at **`390 dp`** (iPhone 14/15/16 `390–393 pt`, 16 Pro `402 pt`, Pixel 8/9 & Galaxy S24/S25 `412 dp`; large phones `430–440 dp`).
+- **Minimum supported phone floor (`360 dp`):** Verify **`360 dp`** (compact Androids, Material 3 Compact `< 600 dp`, foldable cover screens, iOS Display Zoom). Do **not** design or compromise layouts for obsolete `< 320 dp` screens.
+- **Wide/desktop recomposition (`>= 600 dp` / `>= 840 dp`):** Recompose intentionally into multi-column bento grids or side panels; never stretch a phone column or shrink desktop.
+- **Inner container width & `fontScale` budget (Compose `BoxWithConstraints`):**
+  - Nested horizontal padding shrinks available component width sharply: e.g. page padding (`32 dp`) + section card (`32 dp`) + inner chart card (`24 dp`) = `88 dp`, leaving only **`302 dp`** inside a `390 dp` phone (and **`272 dp`** on `360 dp`).
+  - Keep nested horizontal chrome lean on mobile (avoid 3+ nested padded surfaces; keep total horizontal chrome tight around charts and dense grids).
+  - Drive layout density from `effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)`. This lets a `390 dp` phone with modest OS text scaling (`1.2–1.3×`, ~`230–250 dp` effective inner width) retain sleek primary charts (e.g. a single-row 12-month strip), while **`200%` (`2.0×`) accessibility zoom** cleanly drops to a multi-row fallback (`6×2` or stacked rows) without clipping or horizontal overflow.
+- **Touch targets vs. visual chrome:** Preserve **`48 dp`** accessible touch ergonomics and clearance above fixed bottom nav/action bars on phones, while keeping visual pills/controls slim (e.g. `32–36 dp` visual height with comfortable hit area/spacing) so mobile screens don't look bloated.
+
+## Minimum look bar (rejection criteria)
+
+A screen fails visual review (even when functional CI is green) if it exhibits any of these:
+
+- **Raw data / CRUD dumps:** Unformatted key-value lists, repeated text headings, or wall-of-text summaries where a visual chart, scale, or icon-led tile communicates faster.
+- **ASCII pseudo-markers:** Text glyphs like `+`, `-`, `–`, `!`, `•`, `[OK]`, or `***` used as status/polarity indicators. Communicate state via semantic color + icon, bar height/fill, diagonal hatch, or discrete signal pips instead.
+- **Free-text boxes for coarse filters:** Manual `OutlinedTextField` inputs (e.g. numeric budget + currency text boxes) where a compact tier marker or segmented selector (`$0`, `<$10`, `$10–30`, `$30+`) is clearer, faster, and immune to wrapped-label border-notch bugs.
+- **Bloated mobile chrome:** Oversized `FilterChip` walls, giant buttons, or 4–5 stacked separate bordered accordion cards on phones.
+- **Layout & Compose Web defects:** Clipped or colliding text, bottom-bar occlusion on phones, missing `LocalFocusManager.current.clearFocus(force = true)` before removing/collapsing tapped nodes, or wrapping `BoxWithConstraints` inside `IntrinsicSize.Min` (Compose runtime crash).
+- **Fabricated precision or palette drift:** Invented scores/probabilities/clock hours, light-theme regressions, neon color floods, or per-feature color/icon systems.
+
+## Premium craft and visualization patterns
+
+Reference techniques proven in Place Experience Intelligence ([`ExperienceCharts.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceCharts.kt), [`ExperienceTelemetryCharts.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceTelemetryCharts.kt), [`ExperienceControls.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceControls.kt)):
+
+- **Custom Compose `Canvas` charts over text tables:**
+  - *12-Month Spectrum:* Single-row 12-pillar chart on both phone and desktop (1-letter month initials below `360 dp` inner width, 3-letter names on wide), subtle calibration gridlines, vertical gradient fills, diagonal hatch on caution/avoid bars (non-color cue), and compact header range micro-pills (`Apr–Jun`).
+  - *Diurnal Solar Arc:* Smooth horizon curve with soft atmospheric fill underneath, baseline, glowing phase nodes (dawn → morning → golden hour → night), and highlighted optimal span.
+  - *24-Hour Chronograph Ruler:* Continuous twilight → daylight → dusk → night gradient rail with crisp tick marks (`00 / 06 / 12 / 18 / 24`) and glowing verified time-window pills (only for real clock intervals; never fabricate hours for `OPENING`/`ANY`).
+  - *Multi-Axis Radar & Sparklines:* Translucent 5-axis radar polygon paired with tabular dimension bars; ultra-compact mini sparklines inside list cards.
+  - *Bento Telemetry Tiles:* Pair tabular numbers with proportional range bars (duration span), 4-bar signal strength meters (reliability/severity), and compact semantic markers (USD price tier).
+- **Compact, cohesive controls:**
+  - *Slim capsule pills* (`RoundedCornerShape(50)`, `10–12 dp` horizontal / `6–7 dp` vertical padding, `14 dp` icon, `labelMedium` text, subtle hairline border) for multi-select tags/interests instead of heavy Material chips.
+  - *Segmented control bars* (one `surfaceContainerHigh` pill container, brand-tinted active segment) for mutually exclusive choices (time budget, price tier).
+  - *Unified collapsible drawer groups* (one `Surface` container with `HorizontalDivider` rows: icon + label + summary chip + chevron) instead of stacked separate expander cards.
+- **Discipline & maintainability:**
+  - Layered dark depth (`#101522` canvas → `surfaceContainerLow` → `surfaceContainer` → `surfaceContainerHigh`) with restrained semantic accents.
+  - Keep every `.kt` file `< 48 KB` by splitting chart/telemetry/control primitives cleanly; use whole-token matching (`split('_')`) for semantic icon mapping; preserve concise gender-neutral 7-locale parity (`de, en, es, fr, it, pl, pt`).
+  - Always verify actual mobile (`390 px`) and desktop CI screenshots for every changed UI state, not just static builds.
+
 When touching an existing feature, migrate conflicting color roles and reuse existing components within scope. The initial palette migration is not a claim that every legacy component has been visually audited.
