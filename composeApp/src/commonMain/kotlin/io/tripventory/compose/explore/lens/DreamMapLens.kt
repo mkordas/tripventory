@@ -119,8 +119,11 @@ internal fun dreamMapModel(
     }
 
     val nearest = origin?.let { knownOrigin ->
-        open.filter { it.place.isMappable }
-            .minWithOrNull(compareBy<DreamMapPlace> { distanceMeters(it.place, knownOrigin) }.thenBy { it.place.id })
+        open.asSequence()
+            .filter { it.place.isMappable }
+            .map { it to distanceMeters(it.place, knownOrigin) }
+            .minWithOrNull(compareBy<Pair<DreamMapPlace, Double>> { it.second }.thenBy { it.first.place.id })
+            ?.first
     }
     if (nearest != null) {
         val nearestIndex = open.indexOfFirst { it.place.id == nearest.place.id }

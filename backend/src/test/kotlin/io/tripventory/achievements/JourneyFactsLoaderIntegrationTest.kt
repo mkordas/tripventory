@@ -5,27 +5,20 @@ import io.tripventory.aviation.application.ManualFlightCommand
 import io.tripventory.aviation.application.ManualFlightMoment
 import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.aviation.domain.FlightStatus
-import io.tripventory.backend.TripventoryApplication
-import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.jdbc.core.JdbcTemplate
-import org.springframework.test.context.ActiveProfiles
-import org.springframework.test.context.DynamicPropertyRegistry
-import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.util.UUID
 
 /** TV-390: the loader against real SQL. The local profile provides KRK, FRA and CDG. */
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(classes = [TripventoryApplication::class])
-@ActiveProfiles("local")
-class JourneyFactsLoaderIntegrationTest {
+class JourneyFactsLoaderIntegrationTest : AchievementFlightFactsPostgisTest() {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var flights: ManualFlightService
     @Autowired private lateinit var loader: JourneyFactsLoader
@@ -34,6 +27,7 @@ class JourneyFactsLoaderIntegrationTest {
     private val otherUserId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666672")
 
     @BeforeEach
+    @AfterEach
     fun resetUsers() {
         listOf(userId, otherUserId).forEach { id ->
             jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", id)
@@ -78,15 +72,5 @@ class JourneyFactsLoaderIntegrationTest {
     fun `an empty user yields empty facts`() {
         val facts = loader.load(userId)
         assertTrue(facts.flights.isEmpty() && facts.presence.isEmpty() && facts.roadTrips.isEmpty())
-    }
-
-    companion object {
-        @JvmStatic
-        @DynamicPropertySource
-        fun databaseProperties(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_journey_facts_test") }
-            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
-            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
-        }
     }
 }
