@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:817": {
+      "owner": "dot-live-preview-opensky",
+      "key": "pr:817",
+      "operation": "pin OpenSky off for both isolated starts",
+      "expectedHead": "91558dbdfe94c8eadc8d801ec92001aa9f1c6f6e",
+      "baseHead": "c4f769df2de848b79503983fb7204b811b0e0252",
+      "acquiredAt": "2026-12-22T18:38:36.192Z",
+      "leaseUntil": "2026-12-22T18:58:36.192Z"
+    }
+  }
 }
