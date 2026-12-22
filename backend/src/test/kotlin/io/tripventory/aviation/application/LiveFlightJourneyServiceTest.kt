@@ -6,6 +6,9 @@ import io.tripventory.aviation.domain.FlightCandidate
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTime
 import io.tripventory.aviation.infrastructure.jdbc.StoredLiveFlightTrack
+import io.tripventory.backend.LivePreviewFlightConfiguration
+import io.tripventory.backend.LocalDemoData
+import io.tripventory.backend.localDemoCandidateId
 import io.tripventory.common.ServiceUnavailableException
 import io.tripventory.geography.application.AirportCatalog
 import io.tripventory.geography.domain.Airport
@@ -15,6 +18,7 @@ import io.tripventory.shared.flight.journey.PositionSource
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDateTime
+import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.UUID
@@ -94,6 +98,54 @@ class LiveFlightJourneyServiceTest {
             rows[track.key.cacheKey()] = stored
             return stored
         }
+    }
+
+    @Test
+    fun `one-flight preview spends only on the exact designated owner record and never on fixtures`() {
+        val user = UUID.randomUUID()
+        val departure = OffsetDateTime.parse("2026-12-22T10:00:00Z")
+        val arrival = OffsetDateTime.parse("2026-12-22T14:00:00Z")
+        val selected = DesignatedFlight(user, "AY1654", "BCN", "HEL", departure, arrival)
+        val ordinary = flight(user)
+        val target = flight(user).let { it.copy(candidate = it.candidate.copy(candidateId = selected.candidateId.toString())) }
+        val spoofedOwner = flight(UUID.randomUUID()).let { it.copy(candidate = target.candidate) }
+        val demoId = LocalDemoData.previewFlights().first().localDemoCandidateId()
+        val synthetic = flight(user).let { it.copy(candidate = it.candidate.copy(candidateId = demoId.toString())) }
+        val moved = flight(user, depUtc = departure.toInstant().plusSeconds(120)).let {
+            it.copy(candidate = it.candidate.copy(candidateId = selected.candidateId.toString()))
+        }
+        val repo = FakeFlightRepo(listOf(target, ordinary, synthetic, spoofedOwner, moved))
+        val classifier = LivePreviewFlightConfiguration().syntheticFlightClassifier()
+        val selection = LivePreviewFlightSelection.exactly(selected)
+        val calls = AtomicInteger()
+        val provider = object : LiveFlightTrackingProvider {
+            override val enabled = true
+            override val providerCode = "AERODATABOX"
+            override val automaticRefresh = false
+            override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation {
+                calls.incrementAndGet()
+                return LiveFlightObservation(providerCode, observedAt = departure.toInstant().plusSeconds(3600),
+                    latitude = 49.0, longitude = 10.0, groundSpeedKmh = 760)
+            }
+        }
+        fun read(activity: FlightActivity, time: Instant, scope: LivePreviewFlightSelection = selection) =
+            LiveFlightJourneyService(repo, catalog, FakeTrackStore(), provider, SimpleMeterRegistry(),
+                Clock.fixed(time, ZoneOffset.UTC), scope, classifier).getJourney(activity.userId, activity.id)
+        val now = departure.toInstant().plusSeconds(3600)
+        assertTrue(classifier.isSynthetic(synthetic))
+        for (flight in listOf(ordinary, synthetic, spoofedOwner, moved)) {
+            assertNull(read(flight, now).providerCode)
+        }
+        assertNull(read(synthetic, now, LivePreviewFlightSelection.unrestricted()).providerCode)
+        assertNull(read(target, departure.toInstant().minusSeconds(10_801)).providerCode)
+        assertNull(read(target, arrival.toInstant().plusSeconds(5_401)).providerCode)
+        assertEquals(0, calls.get())
+        val result = read(target, now)
+        assertEquals("AERODATABOX", result.providerCode)
+        assertEquals(PositionSource.LIVE_OBSERVED.name, result.positionSource)
+        assertNull(result.pollAfterSeconds)
+        assertEquals(1, calls.get())
+        assertEquals(FlightStatus.PLANNED, selected.command().status)
     }
 
     @Test

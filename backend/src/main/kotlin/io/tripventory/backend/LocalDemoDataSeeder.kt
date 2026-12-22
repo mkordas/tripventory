@@ -201,7 +201,7 @@ class LocalDemoDataSeeder(
                 val result = flights.create(
                     userId,
                     ManualFlightCommand(
-                        UUID.nameUUIDFromBytes("LOCAL_DEMO:FLIGHT:${flight.date}:${flight.origin}:${flight.destination}".toByteArray()),
+                        flight.localDemoCandidateId(),
                         flight.flightNumber, flight.origin, flight.destination,
                         ManualFlightMoment(departure.toString().take(16)), ManualFlightMoment(arrival.toString().take(16)), status
                     )
@@ -270,3 +270,6 @@ class LocalDemoDataSeeder(
         "CDG" to DemoPlace("Paris", "FR", 49.0097, 2.5479, "CDG", "LFPG", null, "Europe/Paris", null, null)
     )
 }
+
+internal fun DemoFlight.localDemoCandidateId(): UUID =
+    UUID.nameUUIDFromBytes("LOCAL_DEMO:FLIGHT:$date:$origin:$destination".toByteArray())

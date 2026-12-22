@@ -2,6 +2,7 @@ package io.tripventory.aviation.infrastructure.aerodatabox
 
 import io.micrometer.core.instrument.MeterRegistry
 import io.tripventory.aviation.application.FlightSearchProvider
+import io.tripventory.aviation.application.LivePreviewFlightSelection
 import io.tripventory.geography.application.AirportCatalogService
 import io.tripventory.geography.application.AirportFlightBoardProvider
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -49,7 +50,15 @@ class AeroDataBoxProperties {
 @ConditionalOnProperty(prefix = "tripventory.flight.aerodatabox", name = ["enabled"], havingValue = "true")
 class AeroDataBoxConfiguration {
     @Bean
-    fun aeroDataBoxClient(properties: AeroDataBoxProperties, metrics: MeterRegistry, jdbc: JdbcTemplate): AeroDataBoxClient {
+    fun aeroDataBoxClient(
+        properties: AeroDataBoxProperties,
+        metrics: MeterRegistry,
+        jdbc: JdbcTemplate,
+        previewFlight: LivePreviewFlightSelection
+    ): AeroDataBoxClient {
+        require(properties.journeyBudgetScope != "preview" || (properties.journeyOnly && previewFlight.designated() != null)) {
+            "The preview quota scope requires journey-only mode and exactly one configured real flight"
+        }
         require(properties.apiKey.isNotBlank()) {
             "TRIPVENTORY_AERODATABOX_API_KEY is required when the AeroDataBox provider is enabled"
         }
