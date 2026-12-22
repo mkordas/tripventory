@@ -9,15 +9,6 @@
       "baseHead": "f829118b8feabfb798be2291c77719e6d5767393",
       "acquiredAt": "2026-12-22T20:03:30.701Z",
       "leaseUntil": "2026-12-22T20:23:30.701Z"
-    },
-    "pr:755": {
-      "owner": "dot-755-roadtrip-save-ack",
-      "key": "pr:755",
-      "operation": "Wait for exact persisted road trip before reloading localized evidence",
-      "expectedHead": "f78e86caa8b80155ce572476f84fde65dffeb8f4",
-      "baseHead": "c4f769df2de848b79503983fb7204b811b0e0252",
-      "acquiredAt": "2026-12-22T20:04:07.446Z",
-      "leaseUntil": "2026-12-22T20:24:07.446Z"
     }
   }
 }
