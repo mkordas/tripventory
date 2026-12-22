@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:defect-intelligence": {
-      "key": "new:defect-intelligence",
-      "owner": "dot-defect-intelligence-2036",
-      "operation": "create deterministic PostGIS demo seed isolation guard",
-      "expectedHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
-      "baseHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
-      "acquiredAt": "2026-12-22T19:37:41.138Z",
-      "leaseUntil": "2026-12-22T19:57:41.138Z"
-    }
-  }
+  "leases": {}
 }
