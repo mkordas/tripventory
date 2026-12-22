@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:773": {
+      "key": "pr:773",
+      "owner": "dot-773-scope-integration-20261222T1150Z",
+      "operation": "Reconcile whole-site rating changes with latest main",
+      "expectedHead": "7d4728a4f70d20ea148ffca803b454d4569c4258",
+      "baseHead": "f9bf120882b344ef3d545c434ce8b314eb8b9ad5",
+      "acquiredAt": "2026-12-22T11:50:18.729Z",
+      "leaseUntil": "2026-12-22T12:10:18.729Z"
+    }
+  }
 }
