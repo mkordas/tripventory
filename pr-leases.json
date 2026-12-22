@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:796": {
-      "owner": "dot-nearby-screenshot",
-      "key": "pr:796",
-      "operation": "declare canonical existing screenshot view in PR body",
-      "expectedHead": "7a0887d4d118f52609ea9687078c1f87bae6ebdc",
-      "baseHead": "0f57d2e05d69e3b3aad9a75e29cb1e728bd95736",
-      "acquiredAt": "2026-12-22T17:12:31.876Z",
-      "leaseUntil": "2026-12-22T17:32:31.876Z"
-    }
-  }
+  "leases": {}
 }
