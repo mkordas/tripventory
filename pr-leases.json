@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "new:private-journey-approved-fixture": {
-      "owner": "dot:merge759-exact:private-journey-fixture",
-      "key": "new:private-journey-approved-fixture",
-      "operation": "Gate owner-only local journey launcher on approved static fixture",
-      "expectedHead": "3bc52d04b7d9f65e325d835d6f5120e69da321ad",
-      "baseHead": "3bc52d04b7d9f65e325d835d6f5120e69da321ad",
-      "acquiredAt": "2026-12-22T21:13:05.279Z",
-      "leaseUntil": "2026-12-22T21:33:05.279Z"
-    },
     "pr:807": {
       "owner": "dot-v3-A-2215",
       "key": "pr:807",
