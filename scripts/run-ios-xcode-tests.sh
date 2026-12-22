@@ -106,9 +106,13 @@ FRAMEWORK_BIN="$FRAMEWORK_ROOT/Debug/iphonesimulator${XCODE_VERSION}/ComposeApp.
 FRAMEWORK_MARKER="$FRAMEWORK_ROOT/.tripventory-framework-ready"
 COMPOSE_RESOURCES_CACHE="$ROOT_DIR/composeApp/build/compose-resources-cache"
 APP_COMPOSE_RESOURCES="$PRODUCTS_DIR/Tripventory.app/compose-resources"
+framework_outputs_present() {
+  [[ -s "$FRAMEWORK_BIN" && -d "$COMPOSE_RESOURCES_CACHE" ]] &&
+    find "$COMPOSE_RESOURCES_CACHE" -type f -size +0c -print | awk 'NR == 1 { found = 1 } END { exit !found }'
+}
+
 framework_ready() {
-  [[ -s "$FRAMEWORK_BIN" && -f "$FRAMEWORK_MARKER" && -d "$COMPOSE_RESOURCES_CACHE" ]] &&
-    find "$COMPOSE_RESOURCES_CACHE" -type f -print | awk 'NR == 1 { found = 1 } END { exit !found }'
+  [[ -f "$FRAMEWORK_MARKER" ]] && framework_outputs_present
 }
 
 if [[ "$VERIFY_FRAMEWORK" == "true" ]]; then
@@ -146,9 +150,10 @@ fi
 GRADLE_ELAPSED=0
 if [[ "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
   GRADLE_START=$SECONDS
+  rm -f "$FRAMEWORK_MARKER"
   if [[ "$FRAMEWORK_ONLY" == "true" ]]; then
-    rm -f "$FRAMEWORK_MARKER"
-    rm -rf "$COMPOSE_RESOURCES_CACHE"
+    # A rejected cache may still contain a nonempty binary. Require this run's outputs.
+    rm -rf "$FRAMEWORK_ROOT" "$COMPOSE_RESOURCES_CACHE"
   fi
   printf 'Building ComposeApp.framework for iphonesimulator%s with Gradle...\n' "$XCODE_VERSION"
   mkdir -p "$PRODUCTS_DIR/Tripventory.app"
@@ -173,11 +178,11 @@ if [[ "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
   GRADLE_ELAPSED=$((SECONDS - GRADLE_START))
   printf 'Gradle framework build completed in %ds.\n' "$GRADLE_ELAPSED"
 
-  if [[ -f "$FRAMEWORK_BIN" ]]; then
-    touch "$FRAMEWORK_MARKER"
-    if [[ -d "$APP_COMPOSE_RESOURCES" ]]; then
-      rm -rf "$COMPOSE_RESOURCES_CACHE"
-      cp -R "$APP_COMPOSE_RESOURCES" "$COMPOSE_RESOURCES_CACHE"
+  if [[ -s "$FRAMEWORK_BIN" && -d "$APP_COMPOSE_RESOURCES" ]]; then
+    rm -rf "$COMPOSE_RESOURCES_CACHE"
+    cp -R "$APP_COMPOSE_RESOURCES" "$COMPOSE_RESOURCES_CACHE"
+    if framework_outputs_present; then
+      touch "$FRAMEWORK_MARKER"
     fi
   fi
 

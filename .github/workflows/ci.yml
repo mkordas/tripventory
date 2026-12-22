@@ -518,7 +518,7 @@ jobs:
           path: |
             composeApp/build/xcode-frameworks
             composeApp/build/compose-resources-cache
-          key: ${{ runner.os }}-${{ runner.arch }}-ios-framework-v2-${{ steps.ios-toolchain.outputs.version }}-${{ hashFiles('shared/src/**', 'composeApp/src/**', '!shared/src/androidMain/**', '!shared/src/jvmMain/**', '!shared/src/wasmJsMain/**', '!shared/src/commonTest/**', '!shared/src/jvmTest/**', '!composeApp/src/androidMain/**', '!composeApp/src/jvmMain/**', '!composeApp/src/wasmJsMain/**', '!composeApp/src/commonTest/**', '!composeApp/src/jvmTest/**', 'gradle/**', 'gradlew', 'settings.gradle.kts', 'build.gradle.kts', 'shared/build.gradle.kts', 'composeApp/build.gradle.kts', 'gradle.properties', 'buildSrc/**', 'build-logic/**', 'scripts/run-ios-xcode-tests.sh') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-ios-framework-v2-jdk${{ env.JAVA_VERSION }}-${{ steps.ios-toolchain.outputs.version }}-${{ hashFiles('shared/src/**', 'composeApp/src/**', '!shared/src/androidMain/**', '!shared/src/jvmMain/**', '!shared/src/wasmJsMain/**', '!shared/src/commonTest/**', '!shared/src/jvmTest/**', '!composeApp/src/androidMain/**', '!composeApp/src/jvmMain/**', '!composeApp/src/wasmJsMain/**', '!composeApp/src/commonTest/**', '!composeApp/src/jvmTest/**', 'gradle/**', 'gradlew', 'settings.gradle.kts', 'build.gradle.kts', 'shared/build.gradle.kts', 'composeApp/build.gradle.kts', 'gradle.properties', 'buildSrc/**', 'build-logic/**', 'scripts/run-ios-xcode-tests.sh') }}
       - name: Verify the restored iOS framework and Compose resources
         id: ios-framework-verified
         run: |
