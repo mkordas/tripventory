@@ -10,15 +10,6 @@
       "acquiredAt": "2026-12-22T18:10:38Z",
       "leaseUntil": "2026-12-22T18:30:38.000Z"
     },
-    "pr:814": {
-      "owner": "dot-preview-live-one-call",
-      "key": "pr:814",
-      "operation": "Require one call per designated preview flight",
-      "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
-      "expectedHead": "aa4f51687e7b0fd4f422b71dd144e28afcc0e168",
-      "acquiredAt": "2026-12-22T18:12:09.614Z",
-      "leaseUntil": "2026-12-22T18:32:09.614Z"
-    },
     "new:preview-one-flight": {
       "owner": "dot-preview-one-flight",
       "key": "new:preview-one-flight",
