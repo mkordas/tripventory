@@ -145,6 +145,22 @@ else:
         self.assertNotIn("TEST_STEP_FAILED", result.stdout)
         self.assertFalse(any("artifacts" in call or "annotations" in call for call in calls))
 
+    def test_browser_matrix_gate_does_not_read_junit_or_claim_a_test_failure(self):
+        for job_id, name, step in (
+            (407, "Web E2E (chromium)", "Require every browser shard to pass"),
+            (408, "Web E2E (chromium / catalogue)", "Require every browser shard to pass"),
+            (409, "Web E2E (chromium)", "Download bundle revision"),
+        ):
+            self.jobs.append({"id": job_id, "name": name, "status": "completed", "conclusion": "failure",
+                              "started_at": STARTED, "steps": [{"name": step, "conclusion": "failure"}]})
+        result, calls = self.invoke(PR, "--expect-head", HEAD)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("MATRIX_GATE_FAILED Web E2E (chromium): this check runs no browser tests.", result.stdout)
+        self.assertIn("FAILURE Web E2E (chromium / catalogue): Require every browser shard to pass", result.stdout)
+        self.assertIn("FAILURE Web E2E (chromium): Download bundle revision", result.stdout)
+        self.assertNotIn("TEST_STEP_FAILED", result.stdout)
+        self.assertFalse(any("artifacts" in call or "logs" in call for call in calls))
+
     def test_jvm_split_uses_each_failed_lane_artifact_not_the_aggregate(self):
         lanes = (
             (415, "JVM, shared, Compose and profiled backend packages",
