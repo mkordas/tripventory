@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:742": {
+      "owner": "dot-direct-2350-742-connect",
+      "key": "pr:742",
+      "operation": "Repair #742 compiler failure from merged Connect API",
+      "expectedHead": "7618185c2a8affd77a7a0215944dfbb702ff4255",
+      "baseHead": "a951b10700a8f2bc646c373fb7260f63c8cf48c5",
+      "acquiredAt": "2026-12-22T23:51:56.045Z",
+      "leaseUntil": "2026-12-23T00:11:56.045Z"
+    }
+  }
 }
