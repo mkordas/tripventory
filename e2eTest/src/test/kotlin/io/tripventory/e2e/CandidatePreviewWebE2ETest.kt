@@ -417,21 +417,18 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             val profile = details.locator("#sight-score-profile")
             assertThat(profile).isVisible()
             assertThat(profile).containsText("Tripventory Score")
-            if (phone) {
-                val viewportHeight = checkNotNull(page.viewportSize()).height
-                val navTop = checkNotNull(page.locator("#navigation-explore").boundingBox()).y
-                // The detail's bring-into-view can leave the method beside the lower canvas controls.
-                // Move it well into the usable viewport before the single real click below.
-                profile.locator("#sight-score-explanation").scrollComposeIntoView(
-                    bottomInset = viewportHeight - navTop * (2.0 / 3.0),
-                )
-            }
             val roundedTotal = profile.getByText("9.3", Locator.GetByTextOptions().setExact(true))
             assertThat(roundedTotal).hasCount(1) // Exact fixture total 9.273, rounded only for display.
             assertThat(profile.getByText("9.9", Locator.GetByTextOptions().setExact(true))).hasCount(1) // WOW 9.91.
             val explanation = profile.locator("#sight-score-explanation")
             assertThat(profile.getByText("Synthetic fixture.")).hasCount(0)
-            explanation.clickComposeInMainList()
+            val browserBottomInset = if (phone) {
+                val viewportHeight = checkNotNull(page.viewportSize()).height
+                val navTop = checkNotNull(page.locator("#navigation-explore").boundingBox()).y
+                // Keep the entire target in the upper usable canvas until the real click.
+                viewportHeight - navTop * (2.0 / 3.0)
+            } else 0.0
+            explanation.clickComposeInMainList(browserBottomInset = browserBottomInset)
             assertThat(profile).containsText("WOW · 30%")
             assertThat(profile).containsText("Unique · 25%")
             assertThat(profile).containsText("Story · 20%")
