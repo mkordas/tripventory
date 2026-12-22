@@ -301,14 +301,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
         revealShelf()
-        // The capture dock may sit outside the scroll viewport on a narrow phone.
-        // Reserve only the real obstruction (plus the required visual clearance), not
-        // a fixed overlay inset that makes the final item impossible to scroll into view.
-        val capture = page.locator("#global-quick-capture")
-        val dockViewport = checkNotNull(list.boundingBox())
-        val captureBounds = checkNotNull(capture.boundingBox())
-        val requiredInset = (dockViewport.y + dockViewport.height - captureBounds.y + 8.0).coerceAtLeast(8.0)
-        rows.last().scrollComposeInMainList(verticalInset = requiredInset)
+        // The desktop floating capture node can retain stale bounds during resize.
+        // Wait for the actual narrow-layout dock outside the scroll viewport.
+        val capture = page.locator("#global-action-dock #global-quick-capture")
+        page.waitForCondition {
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            val fab = capture.boundingBox() ?: return@waitForCondition false
+            viewport.width in 1.0..390.0 && viewport.y + viewport.height <= fab.y - 7.0
+        }
+        rows.last().scrollComposeInMainList()
         val phoneCards = (0 until rows.count()).map { checkNotNull(rows.nth(it).boundingBox()) }
         assertEquals(3, phoneCards.size)
         assertTrue(phoneCards.all { kotlin.math.abs(it.x - phoneCards.first().x) <= 1.0 && it.width >= 300.0 }, "Phone trophies must occupy a full-width column")
