@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:801": {
-      "owner": "dot-glm-routing-defects",
-      "key": "pr:801",
-      "operation": "Use canonical UI profile for TV-1141",
-      "expectedHead": "f555ee07537867a6aaa19fbee6559f7debcfc939",
-      "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
-      "acquiredAt": "2026-12-22T17:26:32.197Z",
-      "leaseUntil": "2026-12-22T17:46:32.197Z"
-    }
-  }
+  "leases": {}
 }
