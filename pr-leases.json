@@ -1,4 +1,41 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:817": {
+      "owner": "dot:E:shared-ci-recovery:20261222T2251Z",
+      "key": "pr:817",
+      "operation": "Normal update branch with merged shared E2E fixes #837 and #796",
+      "expectedHead": "c84ee7aeb2f7b95b37adfe1f302300428a65267f",
+      "baseHead": "78bd2cd78f1204e6a37d5074435ea74a688e2689",
+      "acquiredAt": "2026-12-22T22:50:12.255Z",
+      "leaseUntil": "2026-12-22T23:10:12.255Z"
+    },
+    "pr:822": {
+      "owner": "dot:E:shared-ci-recovery:20261222T2251Z",
+      "key": "pr:822",
+      "operation": "Normal update branch with merged shared E2E fixes #837 and #796",
+      "expectedHead": "bbae1e979269f1c1c698625961dd2f922c4f40f2",
+      "baseHead": "78bd2cd78f1204e6a37d5074435ea74a688e2689",
+      "acquiredAt": "2026-12-22T22:50:12.255Z",
+      "leaseUntil": "2026-12-22T23:10:12.255Z"
+    },
+    "pr:826": {
+      "owner": "dot:E:shared-ci-recovery:20261222T2251Z",
+      "key": "pr:826",
+      "operation": "Normal update branch with merged shared E2E fixes #837 and #796",
+      "expectedHead": "dca487f4eefb39b9d70342b47440dad95df0fde9",
+      "baseHead": "78bd2cd78f1204e6a37d5074435ea74a688e2689",
+      "acquiredAt": "2026-12-22T22:50:12.255Z",
+      "leaseUntil": "2026-12-22T23:10:12.255Z"
+    },
+    "pr:820": {
+      "owner": "dot:E:shared-ci-recovery:20261222T2251Z",
+      "key": "pr:820",
+      "operation": "Normal update branch with merged shared E2E fixes #837 and #796",
+      "expectedHead": "2e430f9e2526e2c35dbf888ef4a872a37299840f",
+      "baseHead": "78bd2cd78f1204e6a37d5074435ea74a688e2689",
+      "acquiredAt": "2026-12-22T22:50:12.255Z",
+      "leaseUntil": "2026-12-22T23:10:12.255Z"
+    }
+  }
 }
