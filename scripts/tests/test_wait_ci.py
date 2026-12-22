@@ -19,7 +19,7 @@ ci = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = ci
 SPEC.loader.exec_module(ci)
 HEAD, BASE, MERGE = "a" * 40, "b" * 40, "c" * 40
-PR = ci.Snapshot(27, "open", HEAD, BASE, MERGE, True, True, "clean")
+PR = ci.Snapshot(27, "open", HEAD, BASE, MERGE, True, True, "clean", base_ref="main")
 PATHS = list(ci.CORE)
 
 
@@ -27,7 +27,7 @@ def run(index=0, status="completed", conclusion="success", **changes):
     path = PATHS[index]
     payload = dict(id=index + 1, run_attempt=1, path=path, name=ci.CORE[path], status=status,
                    conclusion=conclusion, event="pull_request", head_sha=HEAD,
-                   pull_requests=[dict(number=27, head=dict(sha=HEAD), base=dict(sha=BASE))])
+                   pull_requests=[dict(number=27, head=dict(sha=HEAD), base=dict(sha=BASE, ref="main"))])
     return dict(payload, **changes)
 
 
@@ -90,12 +90,12 @@ class WaitCiTest(unittest.TestCase):
     def test_ready_core_workflows_across_pages(self):
         self.assertEqual(0, ci.evaluate([pages(*green()[:2]), pages(*green()[2:])], pr=PR)[0])
 
-    def test_wrong_event_pr_head_base_and_workflow_path(self):
+    def test_wrong_event_pr_head_target_branch_and_workflow_path(self):
         for changes in (
             dict(event="push"),
             dict(pull_requests=[]),
             dict(pull_requests=[dict(number=28, head=dict(sha=HEAD), base=dict(sha=BASE))]),
-            dict(pull_requests=[dict(number=27, head=dict(sha=HEAD), base=dict(sha="d" * 40))]),
+            dict(pull_requests=[dict(number=27, head=dict(sha=HEAD), base=dict(sha=BASE, ref="release"))]),
             dict(head_sha="d" * 40),
             dict(path=".github/workflows/other.yml"),
         ):
@@ -142,22 +142,22 @@ class WaitCiTest(unittest.TestCase):
                                no_fail_fast=False, once=True, summary_only=True)
         with patch.object(ci, "get_pr", return_value=PR), \
              patch.object(ci, "gh", return_value=[pages(*green())]), \
-             patch.object(ci, "merge_is_current", return_value=True), \
+             patch.object(ci, "merge_is_attested", return_value=True), \
              patch.object(ci, "metadata_is_current", return_value=True), \
              patch.object(ci, "show") as show:
             self.assertEqual(2, ci.wait("mkordas/tripventory", opts))
             self.assertIn(ci.PERFORMANCE, " ".join(show.call_args.args[1]))
 
-    def test_head_base_or_draft_transition_never_returns_old_green(self):
+    def test_head_target_or_draft_transition_never_returns_old_green(self):
         opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],
                                no_fail_fast=False, once=True, summary_only=True)
-        for changes in (dict(head="d" * 40), dict(base="d" * 40), dict(merge="d" * 40),
+        for changes in (dict(head="d" * 40), dict(base_ref="release"), dict(mergeable=False),
                         dict(draft=False), dict(state="closed")):
             with self.subTest(changes=changes):
                 changed = ci.Snapshot(**dict(PR.__dict__, **changes))
                 with patch.object(ci, "get_pr", side_effect=[PR, changed]), \
                      patch.object(ci, "gh", return_value=[pages(*live_green())]) as gh, \
-                     patch.object(ci, "merge_is_current", return_value=True), \
+                     patch.object(ci, "merge_is_attested", return_value=True), \
                      patch.object(ci, "metadata_is_current", return_value=True), \
              patch.object(ci, "show") as show:
                     self.assertEqual(2, ci.wait("mkordas/tripventory", opts))
@@ -173,7 +173,7 @@ class WaitCiTest(unittest.TestCase):
             with self.subTest(snapshots=snapshots), patch.object(ci, "get_pr", side_effect=snapshots), \
                  patch.object(ci, "gh", return_value=[pages(*live_green())]) as gh, \
                  patch.object(ci, "live_head", return_value=other.head), \
-                 patch.object(ci, "merge_is_current", return_value=True), \
+                 patch.object(ci, "merge_is_attested", return_value=True), \
                  patch.object(ci, "metadata_is_current", return_value=True), patch.object(ci, "show") as show:
                 self.assertEqual(4, ci.wait("mkordas/tripventory", opts))
                 self.assertEqual(4, show.call_args.args[0])
@@ -195,7 +195,7 @@ class WaitCiTest(unittest.TestCase):
         with patch.object(ci, "get_pr", side_effect=[lagging, PR, PR]), \
              patch.object(ci, "live_head", return_value=HEAD), patch.object(ci, "gh", return_value=[pages(*live_green())]), \
              patch.object(ci, "metadata_is_current", return_value=True), \
-             patch.object(ci, "merge_is_current", return_value=True), \
+             patch.object(ci, "merge_is_attested", return_value=True), \
              patch.object(ci.time, "sleep") as sleep, patch.object(ci, "show"):
             self.assertEqual(0, ci.wait("mkordas/tripventory", opts))
             sleep.assert_called_once()
@@ -207,9 +207,10 @@ class WaitCiTest(unittest.TestCase):
             self.assertEqual(HEAD, ci.live_head(pr))
             gh.assert_called_once_with("repos/contributor/fork/git/ref/heads/topic%2Freview%23one")
 
-    def test_old_synthetic_merge_cannot_certify_same_head_and_base(self):
-        for path, issue, expected in ((ci.CI_PATH, "stale", 2),
-                                       (ci.PERFORMANCE_PATH, "stale", 2),
+    def test_tested_merge_proof_accepts_prior_merge_but_requires_unambiguous_marker(self):
+        for path, issue, expected in ((ci.CI_PATH, "stale", 0),
+                                       (ci.PERFORMANCE_PATH, "stale", 0),
+                                       (ci.CI_PATH, "ambiguous", 3),
                                        (ci.CI_PATH, "missing", 3),
                                        (ci.PERFORMANCE_PATH, "missing", 3),
                                        (ci.CI_PATH, "current", 0)):
@@ -221,7 +222,10 @@ class WaitCiTest(unittest.TestCase):
                     if workflow["path"] == path and issue == "missing":
                         return set()
                     sha = "d" * 40 if workflow["path"] == path and issue == "stale" else MERGE
-                    return {f"{ci.MERGE_LABEL} [sha={sha}]"}
+                    markers = {f"{ci.MERGE_LABEL} [sha={sha}]"}
+                    if workflow["path"] == path and issue == "ambiguous":
+                        markers.add(f"{ci.MERGE_LABEL} [sha={HEAD}]")
+                    return markers
                 with patch.object(ci, "get_pr", return_value=PR), \
                      patch.object(ci, "gh", return_value=[runs]), \
                      patch.object(ci, "metadata_is_current", return_value=True), \
@@ -259,17 +263,24 @@ class WaitCiTest(unittest.TestCase):
             self.assertEqual(2, ci.wait("mkordas/tripventory", opts))
             self.assertIn("metadata changed", show.call_args.args[1][0])
 
-    def test_prior_base_runs_stop_with_update_instruction_even_with_a_fresh_ci(self):
-        current = replace(PR, base="d" * 40, draft=False)
-        new_ci = run(id=21, pull_requests=[dict(number=27, head=dict(sha=HEAD), base=dict(sha=current.base))])
-        opts = SimpleNamespace(pr=27, timeout=5400, interval=30, require_workflow=[],
-                               no_fail_fast=False, once=False, summary_only=True)
-        with patch.object(ci, "get_pr", return_value=current), \
-             patch.object(ci, "gh", return_value=[pages(*green(), new_ci)]), \
-             patch.object(ci.time, "sleep") as sleep, patch.object(ci, "show") as show:
-            self.assertEqual(4, ci.wait("mkordas/tripventory", opts))
-            self.assertIn("Update the PR branch", show.call_args.args[1][0])
-            sleep.assert_not_called()
+    def test_prior_base_runs_pass_for_unchanged_head_even_if_main_moves_during_check(self):
+        current = replace(PR, base="d" * 40, merge="e" * 40)
+        opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=True, summary_only=True)
+        for snapshots in ([current, current], [PR, current]):
+            with self.subTest(snapshots=snapshots), patch.object(ci, "get_pr", side_effect=snapshots), \
+                 patch.object(ci, "gh", return_value=[pages(*live_green())]), \
+                 patch.object(ci, "metadata_is_current", return_value=True), \
+                 patch.object(ci, "executed_steps", return_value={f"{ci.MERGE_LABEL} [sha={MERGE}]"}), \
+                 patch.object(ci, "show") as show:
+                self.assertEqual(0, ci.wait("mkordas/tripventory", opts))
+                self.assertEqual(0, show.call_args.args[0])
+
+    def test_newer_failure_on_another_base_still_blocks_same_head(self):
+        newer = run(id=100, conclusion="failure",
+                    pull_requests=[dict(number=27, head=dict(sha=HEAD),
+                                        base=dict(sha="d" * 40, ref="main"))])
+        self.assertEqual(1, ci.evaluate(pages(*green(), newer), pr=PR)[0])
 
     def test_conflict_requires_update_without_reading_workflows(self):
         opts = SimpleNamespace(pr=27, timeout=5400, interval=30, require_workflow=[],
@@ -299,7 +310,7 @@ class WaitCiTest(unittest.TestCase):
                                (green() + [performance_run(conclusion="failure")], 1)):
             with self.subTest(expected=expected), patch.object(ci, "get_pr", return_value=PR), \
                  patch.object(ci, "gh", return_value=[pages(*runs)]) as gh, \
-                 patch.object(ci, "merge_is_current", return_value=True), \
+                 patch.object(ci, "merge_is_attested", return_value=True), \
                  patch.object(ci, "metadata_is_current", return_value=True), patch.object(ci, "show"):
                 self.assertEqual(expected, ci.wait("mkordas/tripventory", opts))
                 gh.assert_called_once_with(
@@ -402,7 +413,7 @@ class WaitCiTest(unittest.TestCase):
              patch.object(ci, "gh", side_effect=[[page] for page in runs]), \
              patch.object(ci, "ready_event", side_effect=[
                  ("2026-12-17T14:10:00Z", 5), ("2026-12-17T14:15:00Z", 8)]), \
-             patch.object(ci, "merge_is_current", return_value=True), \
+             patch.object(ci, "merge_is_attested", return_value=True), \
              patch.object(ci, "metadata_is_current", return_value=True), \
              patch.object(ci.time, "monotonic", side_effect=lambda: next(times)), \
              patch.object(ci.time, "sleep"), patch.object(ci, "show") as show:
@@ -421,7 +432,7 @@ class WaitCiTest(unittest.TestCase):
                  patch.object(ci, "get_pr", return_value=replace(PR, draft=False)), \
                  patch.object(ci, "gh", return_value=[runs]), \
                  patch.object(ci, "ready_event", side_effect=[(stamp, 5), final_event]), \
-                 patch.object(ci, "merge_is_current", return_value=True), \
+                 patch.object(ci, "merge_is_attested", return_value=True), \
                  patch.object(ci, "metadata_is_current", return_value=True), \
                  patch.object(ci, "executed_steps", return_value=steps), patch.object(ci, "show") as show:
                 self.assertEqual(expected, ci.wait("mkordas/tripventory", opts))
@@ -433,7 +444,7 @@ class WaitCiTest(unittest.TestCase):
                                no_fail_fast=False, once=False, summary_only=True)
         with patch.object(ci, "get_pr", return_value=PR), \
              patch.object(ci, "gh", return_value=[pages(*live_green(), run(2, id=22, conclusion="failure"))]), \
-             patch.object(ci, "merge_is_current", return_value=True), \
+             patch.object(ci, "merge_is_attested", return_value=True), \
              patch.object(ci, "metadata_is_current", side_effect=lambda repo, run, *args:
                           None if run["id"] == 22 else True), \
              patch.object(ci.time, "sleep") as sleep, patch.object(ci, "show") as show:
@@ -461,7 +472,7 @@ class WaitCiTest(unittest.TestCase):
                                no_fail_fast=False, once=True, summary_only=True)
         with patch.object(ci, "get_pr", return_value=PR), \
              patch.object(ci, "gh", return_value=[pages(*green())]), \
-             patch.object(ci, "merge_is_current", return_value=True), \
+             patch.object(ci, "merge_is_attested", return_value=True), \
              patch.object(ci, "metadata_is_current", return_value=True), \
              patch.object(ci.time, "sleep") as sleep, patch.object(ci, "show") as show:
             self.assertEqual(2, ci.wait("mkordas/tripventory", opts))
