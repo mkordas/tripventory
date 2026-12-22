@@ -108,7 +108,7 @@ internal fun VisitColumns(first: @Composable () -> Unit, second: @Composable () 
 }
 
 @Composable
-private fun polarityAccent(polarity: FactorPolarity, severity: FactorSeverity, fallback: Color): Color = when (polarity) {
+internal fun polarityAccent(polarity: FactorPolarity, severity: FactorSeverity, fallback: Color): Color = when (polarity) {
     FactorPolarity.ENHANCES -> TripventorySemanticColors.success
     FactorPolarity.CONDITION -> fallback
     FactorPolarity.DIMINISHES -> if (severity == FactorSeverity.CRITICAL) TripventorySemanticColors.warning else TripventorySemanticColors.warning.copy(alpha = 0.88f)
@@ -290,14 +290,26 @@ internal fun PlaceExperienceCard(
                         }
                     }
                     val price: @Composable () -> Unit = { resolvedPrice?.let { PriceTierTelemetryTile(it) } }
+                    val daypart = guide.bestTimeOfDay
                     if (effectiveWidth >= 680f && hasSeason && hasSummary) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.Top) {
-                            Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                season()
-                                price()
+                        if (resolvedPrice != null || daypart == null) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.Top) {
+                                Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    season()
+                                    price()
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) { summary() }
                             }
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) { summary() }
+                        } else {
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.Top) {
+                                    Box(Modifier.weight(1.15f)) { season() }
+                                    Box(Modifier.weight(1f)) { ExperienceDaypartChart(daypart) }
+                                }
+                                ExperienceTelemetryRow(guide)
+                            }
                         }
                     } else {
                         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {

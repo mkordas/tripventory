@@ -112,30 +112,31 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
                 }
                 Surface(shape = RoundedCornerShape(50), color = beacon.copy(alpha = 0.16f)) {
                     Row(
-                        Modifier.padding(start = 7.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+                        Modifier.padding(start = 8.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         if (!allDay) {
-                            // A recommendation symbol, not a fixed clock hour (especially OPENING).
-                            Canvas(Modifier.size(20.dp).testTag("experience-daypart-pointer")) {
-                                val tip = Offset(size.width * 0.74f, size.height * 0.26f)
-                                val arrow = Path().apply {
-                                    moveTo(size.width * 0.24f, size.height * 0.76f)
-                                    lineTo(tip.x, tip.y)
-                                    moveTo(size.width * 0.36f, tip.y)
-                                    lineTo(tip.x, tip.y)
-                                    lineTo(tip.x, size.height * 0.64f)
-                                }
+                            // Luminous beacon matching the solar arc marker, without implying a fixed clock hour.
+                            Canvas(Modifier.size(16.dp).testTag("experience-daypart-pointer")) {
                                 drawCircle(
                                     brush = Brush.radialGradient(
-                                        listOf(beacon.copy(alpha = 0.32f), Color.Transparent),
+                                        listOf(beacon.copy(alpha = 0.42f), Color.Transparent),
                                         center = center,
                                         radius = size.minDimension / 2f,
                                     ),
                                 )
-                                drawPath(arrow, beacon.copy(alpha = 0.24f), style = Stroke(5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                                drawPath(arrow, beacon, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                                drawCircle(
+                                    color = beacon.copy(alpha = 0.78f),
+                                    radius = 4.6.dp.toPx(),
+                                    center = center,
+                                    style = Stroke(1.5.dp.toPx()),
+                                )
+                                drawCircle(
+                                    color = lerp(beacon, scheme.onSurface, 0.45f),
+                                    radius = 2.2.dp.toPx(),
+                                    center = center,
+                                )
                             }
                         }
                         Text(

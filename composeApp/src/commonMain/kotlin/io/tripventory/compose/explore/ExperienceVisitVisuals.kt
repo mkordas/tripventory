@@ -79,7 +79,7 @@ internal fun ExperienceSeasonChart(
     val caution = TripventorySemanticColors.warning
     Surface(
         Modifier.fillMaxWidth().testTag(if (onSelect == null) "experience-season-chart" else "experience-optimizer-season-chart"),
-        shape = RoundedCornerShape(16.dp),
+        shape = if (onSelect == null) RoundedCornerShape(16.dp) else RectangleShape,
         color = if (onSelect == null) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent,
     ) {
         Column(Modifier.padding(if (onSelect == null) 10.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

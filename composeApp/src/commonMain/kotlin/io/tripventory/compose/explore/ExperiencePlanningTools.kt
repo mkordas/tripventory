@@ -1,5 +1,6 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,7 +30,8 @@ import io.tripventory.shared.experience.TravelerInterestPreset
 import io.tripventory.shared.experience.evaluateCombined
 import io.tripventory.shared.experience.optimizeVisit
 import io.tripventory.shared.experience.SeasonTimingVerdict
-import io.tripventory.shared.api.ExperienceFactorCode
+import io.tripventory.shared.api.ExperienceFactorDto
+import io.tripventory.shared.api.FactorFactState
 import io.tripventory.shared.api.PersonalSightWeights
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -113,10 +115,31 @@ private fun Segments(
 }
 
 @Composable
-private fun ConditionLine(code: ExperienceFactorCode) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(ExperienceGlyphs.factor(code), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(LocalUiStrings.current.text(UiTextExperience.factorKey(code)), style = MaterialTheme.typography.bodyMedium)
+private fun ConditionLine(factor: ExperienceFactorDto) {
+    val strings = LocalUiStrings.current
+    val readout = experienceFactorReadout(factor, strings)
+    val inactive = factor.factState == FactorFactState.ABSENT || factor.factState == FactorFactState.NOT_APPLICABLE ||
+        (!readout.showImpact && factor.factState == null && factor.measurement == null)
+    val accent = if (inactive) MaterialTheme.colorScheme.onSurfaceVariant else
+        polarityAccent(factor.polarity, factor.severity, MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(ExperienceGlyphs.factor(factor.code), null, Modifier.size(16.dp), tint = accent)
+        Text(
+            readout.title,
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            readout.value,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = accent,
+        )
     }
 }
 
@@ -174,15 +197,19 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
                         SeasonTimingVerdict.AVOID_WINDOW, SeasonTimingVerdict.MIXED_CAUTION -> StatIcons.Info
                         else -> StatIcons.CalendarMonth
                     }
-                    Surface(Modifier.fillMaxWidth().testTag("experience-optimizer-verdict"), shape = RoundedCornerShape(14.dp),
-                        color = accent.copy(alpha = 0.12f)) {
-                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Surface(
+                        Modifier.fillMaxWidth().testTag("experience-optimizer-verdict"),
+                        shape = RoundedCornerShape(16.dp),
+                        color = accent.copy(alpha = 0.12f),
+                        border = BorderStroke(1.dp, accent.copy(alpha = 0.24f)),
+                    ) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(icon, null, Modifier.size(18.dp), tint = accent)
                                 Text(strings.text(UiTextExperience.timingKey(plan.timing)), Modifier.weight(1f).testTag("experience-optimizer-timing-title"),
                                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = accent)
                             }
-                            plan.keyConditions.forEach { ConditionLine(it.code) }
+                            plan.keyConditions.forEach { ConditionLine(it) }
                         }
                     }
                 },
@@ -218,7 +245,7 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
                     PersonalFitGaugeCard(it, score, normalizedWeights)
                 }
             }
-            fit?.advisories?.forEach { ConditionLine(it.code) }
+            fit?.advisories?.forEach { ConditionLine(it) }
         }
     }
 }
