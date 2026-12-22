@@ -28,6 +28,8 @@ class E2EShardsTest(unittest.TestCase):
         full, smoke = map(json.loads, re.findall(r"'(\[\{.*?\}\])'", line))
         self.assertEqual({"explore", "flights", "wrapped", "places", "catalogue"}, {row["shard"] for row in smoke})
         self.assertEqual(5, len(smoke))
+        job = workflow.split("  verify-browser:\n", 1)[1].split("  verify-browser-gate:\n", 1)[0]
+        self.assertIn("max-parallel: 5", job)
         self.assertEqual({"chromium"}, {row["browser"] for row in smoke})
         self.assertEqual(5, len({row["artifact"] for row in smoke}))
         self.assertEqual("2", next(row["workers"] for row in smoke if row["shard"] == "catalogue"))

@@ -742,7 +742,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 5
       matrix:
         # Five independent smoke shards reuse the exact same prebuilt bundle.
         # Full/cross-browser runs retain their original unsharded coverage.
