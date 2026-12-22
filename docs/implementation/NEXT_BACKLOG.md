@@ -3426,7 +3426,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1141 - Record historical flights with month or year precision
 **PLANNED** · Med · M · P1 · Depends: TV-250, TV-251, TV-277, TV-1135 · Lanes: backend-aviation/history-precision, shared-domain/flight-precision, compose-ui/flights/historical-capture, file/flight-api-models, file/flight-api-client, file/country-catalog-repository, file/flight-correction-service
-- **Run:** code · Needs: vision · Why: the implementing agent must inspect and refine how the new day/month/year selector and resulting labels read on compact capture, list and detail screens; independent domain and visual review remain required.
+- **Run:** ui · Needs: vision · Why: the implementing agent must inspect and refine how the new day/month/year selector and resulting labels read on compact capture, list and detail screens; independent domain and visual review remain required.
 - **Contract:** [Travel analytics](../architecture/TRAVEL_ANALYTICS.md), Facts, Periods and owner decisions. Extend existing historical DATE_ONLY support rather than adding a second flight store.
 - **Spec:**
   - Add MONTH and YEAR precision to the authoritative historical flight persistence and API. Record a departure year/month or year only as an explicit precision plus closed span; no fabricated day, clock time, offset, or occupied interval. Reuse existing activity identity, status, endpoints, provenance, deletion/restore and sync. Preserve DATE_ONLY and timed behaviour and existing clients; do not emit fake dates on legacy wire fields.
