@@ -348,7 +348,7 @@ run_driver() { # label status marker files mode followed by extra options
   fi
 }
 
-shared_fixture='shared/src/commonMain/kotlin/Shared.kt'
+shared_fixture='shared/src/commonTest/kotlin/io/tripventory/shared/FooTest.kt'
 backend_fixture='backend/src/main/kotlin/Backend.kt'
 run_driver 'executed step with no test evidence remains NOT_RUN' 2 'no executed tests' "$shared_fixture" ''
 run_driver 'a real failure wins even when another step is NOT_RUN' 1 'FAILED :backend:test' "$shared_fixture"$'\n'"$backend_fixture" ''
