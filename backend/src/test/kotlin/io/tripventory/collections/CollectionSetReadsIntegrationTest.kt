@@ -56,6 +56,40 @@ class CollectionSetReadsIntegrationTest {
     }
 
     @Test
+    fun `adding a collection member distinguishes missing data and only bumps changed editions`() {
+        val attraction = member("Test membership")
+        val own = collections.create(userId, "My membership test", null)
+        try {
+            fun edition() = jdbc.queryForObject(
+                "SELECT row_version FROM collection WHERE id = ?", Long::class.java, own.id
+            )
+            val initial = checkNotNull(edition())
+            val unknown = UUID.randomUUID()
+            assertEquals("Collection was not found", assertThrows(io.tripventory.common.NotFoundException::class.java) {
+                collections.addMember(OTHER_OWNER_ID, own.id, unknown)
+            }.message)
+            assertEquals("Place was not found", assertThrows(io.tripventory.common.NotFoundException::class.java) {
+                collections.addMember(userId, own.id, unknown)
+            }.message)
+            assertEquals(initial, edition())
+
+            collections.addMember(userId, own.id, attraction)
+            assertEquals(initial + 1, edition())
+            collections.addMember(userId, own.id, attraction)
+            assertEquals(initial + 1, edition())
+            assertEquals(attraction, collections.members(userId, own.id).single().geoEntityId)
+            collections.removeMember(userId, own.id, attraction)
+            assertEquals(initial + 2, edition())
+            collections.addMember(userId, own.id, attraction)
+            assertEquals(initial + 3, edition())
+            assertEquals(attraction, collections.members(userId, own.id).single().geoEntityId)
+        } finally {
+            jdbc.update("DELETE FROM collection_member WHERE collection_id = ?", own.id)
+            jdbc.update("DELETE FROM collection WHERE id = ?", own.id)
+        }
+    }
+
+    @Test
     fun `progress reports collected and total and marks foreign ids unavailable`() {
         member("Alpha")
         member("Beta")
