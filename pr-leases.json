@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:742": {
-      "key": "pr:742",
-      "owner": "dot-fix-20261222T0113Z",
-      "operation": "Fix wide Plan Your Visit intrinsic measurement",
-      "expectedHead": "ae354ce1a1030a72efe22af6d885abeea027c7ad",
-      "baseHead": "6cf18102983769921d2b64a060a41482f2c5ae8d",
-      "acquiredAt": "2026-12-22T01:15:40.129Z",
-      "leaseUntil": "2026-12-22T01:35:40.130Z"
-    }
-  }
+  "leases": {}
 }
