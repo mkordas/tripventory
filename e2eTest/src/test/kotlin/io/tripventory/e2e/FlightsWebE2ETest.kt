@@ -1590,10 +1590,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 kotlin.math.abs(headerBounds.x - stripBounds.x) <= 2
         }
         captureEvidence("airport-card-phone")
-        if (evidenceRequested("airport-weather-phone")) {
-            revealBelow(strip)
-            captureEvidence("airport-weather-phone")
-        }
 
         val detailsToggle = page.locator("#airport-passport-details-toggle")
         revealBelow(detailsToggle)
@@ -1604,6 +1600,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-passenger-statistics")).hasCount(1)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy)
             .hasText("Only this airport's public coordinates are sent to Open-Meteo.")
+        if (evidenceRequested("airport-weather-phone")) {
+            // Frame the live weather and clock after opening details; do not capture
+            // the collapsed passport a second time with weather under the navigation bar.
+            strip.scrollComposeInMainList(verticalInset = 104.0)
+            assertThat(strip.getByText("4°C", Locator.GetByTextOptions().setExact(false))).isVisible()
+            assertThat(strip.locator("#airport-local-time")).isVisible()
+            page.waitForCondition {
+                val weatherBounds = strip.boundingBox() ?: return@waitForCondition false
+                val navBounds = page.locator("#navigation-flights").boundingBox()
+                    ?: return@waitForCondition false
+                weatherBounds.y >= 0 && weatherBounds.y + weatherBounds.height <= navBounds.y - 8
+            }
+            captureEvidence("airport-weather-phone", stable = true)
+            revealBelow(detailsToggle)
+        }
         detailsToggle.clickCompose()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy).hasCount(0)
         assertEquals(0, page.locator("#airport-passenger-statistics").count())
