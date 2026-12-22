@@ -2,6 +2,8 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
+import com.microsoft.playwright.Locator
+import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -17,6 +19,8 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         var statusRequests = 0
         var eventRequests = 0
         var syncRequests = 0
+        var airportSnapshots = 0
+        var placeSnapshots = 0
         val oldNamespace = "preview-p234-" + "c".repeat(40) + "-" + "d".repeat(32)
         // The two old outboxes live on the same origin; the new session must never send either.
         page.addInitScript(
@@ -60,7 +64,23 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
                         fixtureOrigin?.let { options.setHeaders(route.request().headers() + ("origin" to it)) }
                     }
                     val response = route.fetch(options)
-                    route.fulfill(Route.FulfillOptions().setResponse(response))
+                    if (path == "/api/v1/places/snapshot") placeSnapshots++
+                    if (path == "/api/v1/airports/snapshot" && response.ok()) {
+                        airportSnapshots++
+                        // Keep the real fixture identity; synthetic traffic makes one collection deterministic.
+                        val snapshot = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
+                        val krakow = snapshot.getAsJsonArray("airports").map { it.asJsonObject }
+                            .single { it.get("iataCode").asString == "KRK" && it.get("lifecycleStatus").asString == "ACTIVE" }
+                        krakow.addProperty("annualPassengers", 1_000_000)
+                        krakow.addProperty("passengersYear", 2025)
+                        krakow.addProperty("isVaulted", false)
+                        val headers = response.headers().filterKeys {
+                            it.lowercase() !in setOf("etag", "content-length", "content-encoding")
+                        }
+                        route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(headers).setBody(snapshot.toString()))
+                    } else {
+                        route.fulfill(Route.FulfillOptions().setResponse(response))
+                    }
                 }
             }
         }
@@ -89,6 +109,14 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
         page.locator("#manage-preview").waitFor()
         captureEvidence("preview-controls-phone-dark")
+        // A fresh preview must load Airport Sets from Overview without first visiting Flights.
+        page.clock().fastForward(9_000L)
+        page.waitForCondition { airportSnapshots == 1 }
+        val airportSets = page.locator("#overview-band-world-sets")
+        airportSets.locator("#overview-world-set-mega_hubs")
+            .waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+        assertEquals(1, airportSnapshots)
+        assertEquals(0, placeSnapshots, "Airport Sets must not eagerly refresh the place catalogue")
         page.locator("#manage-preview").clickCompose()
         page.waitForCondition { manageRequests == 1 }
     }

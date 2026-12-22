@@ -441,13 +441,12 @@ fun App(
     }
 
     val previewScoped = previewAccountNamespace(platformApiBaseUrl()) != null
-    val needsOfflineCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
     val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
-        airportCatalogue, accountNamespace, previewScoped, needsOfflineCatalogue,
-        selectedDestination == AppDestination.FLIGHTS
+        airportCatalogue, accountNamespace, previewScoped, selectedDestination == AppDestination.FLIGHTS
     )
-    LaunchedEffect(placeCatalogue, accountNamespace, needsOfflineCatalogue) {
-        if (needsOfflineCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
+    val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
+    LaunchedEffect(placeCatalogue, accountNamespace, needsPlaceCatalogue) {
+        if (needsPlaceCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }
 
     LaunchedEffect(selectedDestination, controller) { controller.loadForDestination(selectedDestination) }
