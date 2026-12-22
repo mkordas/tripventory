@@ -21,6 +21,12 @@ class RoadTripMapHandoffWebE2ETest : WebE2ESupport() {
         // Test the map handoff without first loading the unrelated Overview dashboard.
         page.navigate("$webBaseUrl/#/trips")
         page.locator("#road-trip-city-search").waitFor()
+        // The direct route can mount before its Web-only notice and startup chrome
+        // settle. Both sit above the date field and move the canvas click target.
+        page.locator("#tripventory-startup").waitFor(
+            Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
+        )
+        page.locator("#road-trip-record-mobile-only").waitFor()
         page.selectDate("road-trip-dates", "2000-07-01")
         for ((query, label) in listOf("Paris" to "+ Paris · France", "Frankfurt" to "+ Frankfurt · Germany")) {
             page.fillCompose("Search a place you visited", query)
