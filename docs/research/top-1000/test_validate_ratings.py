@@ -66,7 +66,7 @@ class RatingBatchTest(unittest.TestCase):
         self.batch("attractions-02", row("candidate:trevi-fountain", values=("820", "700", "760", "600", "560")))
         self.fails("anchor keeps its anchor values 820/700/760/560/560")
         self.batch("airports-01", row("airport:SIN", values=("860", "880", "750", "880", "950")))
-        self.fails("anchor keeps its anchor values 860/880/750/760/820")
+        self.fails("anchor keeps its anchor values 920/920/860/940/910")
         self.batch("reseed-01", row("seed:sight:sagrada-familia", values=("980", "960", "930", "950", "920")))
         self.fails("anchor keeps")
 
@@ -76,7 +76,7 @@ class RatingBatchTest(unittest.TestCase):
 
     def test_one_rubric_and_frozen_ownership(self):
         self.batch("attractions-01", row("candidate:alpha"))
-        self.batch("airports-01", row("airport:SIN", rubric="v0.3", values=("860", "880", "750", "760", "820")))
+        self.batch("airports-01", row("airport:SIN", rubric="v0.3", values=("920", "920", "860", "940", "910")))
         self.fails("mixed rubric versions")
         self.batch("airports-01", row("candidate:beta"))
         self.fails("assigns it to attractions-01")
