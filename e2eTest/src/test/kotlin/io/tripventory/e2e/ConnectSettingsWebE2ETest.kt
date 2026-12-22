@@ -10,16 +10,18 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `phone Settings describes Connect as off`() = withFailureArtifact {
-        captureConnectOff("connect-settings-off-phone")
+        prepareConnectOff()
+        captureEvidence("connect-settings-off-phone")
     }
 
     @Test
     @Tag("smoke")
     fun `wide Settings describes Connect as off`() = withFailureArtifact {
-        captureConnectOff("connect-settings-off-wide")
+        prepareConnectOff()
+        captureEvidence("connect-settings-off-wide")
     }
 
-    private fun captureConnectOff(checkpoint: String) {
+    private fun prepareConnectOff() {
         page.navigate("$webBaseUrl/#/overview")
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/connect/assistants") },
@@ -39,6 +41,5 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
             val bounds = status.boundingBox()
             bounds != null && bounds.y >= 0.0 && bounds.y + bounds.height <= requireNotNull(page.viewportSize()).height - 220.0
         }
-        captureEvidence(checkpoint)
     }
 }
