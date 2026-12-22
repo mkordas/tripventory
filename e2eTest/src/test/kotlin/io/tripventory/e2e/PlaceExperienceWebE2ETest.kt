@@ -85,7 +85,9 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
         val chart = page.locator("#experience-optimizer-season-chart")
         assertThat(chart).isVisible()
-        page.locator("#experience-month-4").clickComposeInMainList()
+        val april = page.locator("#experience-month-4")
+        april.clickComposeInMainList()
+        assertThat(april).hasAttribute("aria-selected", "true")
         assertThat(page.locator("#place-experience-card")).containsText("Recommended month")
         assertThat(page.locator("#experience-season-chart")).hasCount(0)
         page.locator("#experience-optimizer-season-chart").scrollComposeInMainList()
@@ -144,7 +146,14 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertTrue(response.ok(), "Calendar request failed with HTTP ${response.status()}")
         val calendar = page.locator("#experience-calendar-month-chart")
         assertThat(calendar).isVisible()
-        page.locator("#experience-month-4").clickComposeInMainList()
+        // Exercise an actual selection transition even if the runner's current month is April.
+        val march = page.locator("#experience-month-3")
+        val april = page.locator("#experience-month-4")
+        march.clickComposeInMainList()
+        assertThat(march).hasAttribute("aria-selected", "true")
+        april.clickComposeInMainList()
+        assertThat(april).hasAttribute("aria-selected", "true")
+        assertThat(march).not().hasAttribute("aria-selected", "true")
         calendar.scrollComposeInMainList()
     }
 
