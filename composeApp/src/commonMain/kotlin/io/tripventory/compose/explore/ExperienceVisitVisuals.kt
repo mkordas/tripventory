@@ -296,9 +296,6 @@ internal fun ExperienceCalendarMonthChart(
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
     val brand = scheme.primary
-    val success = TripventorySemanticColors.success
-    val gold = TripventorySemanticColors.achievement
-    val maximum = counts.maxOrNull()?.coerceAtLeast(1) ?: 1
 
     Column(Modifier.fillMaxWidth().testTag("experience-calendar-month-chart"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
@@ -319,73 +316,6 @@ internal fun ExperienceCalendarMonthChart(
                 )
             }
             headerAction?.invoke()
-        }
-        if (counts.size == 12 && counts.any { it > 0 }) {
-            Canvas(Modifier.fillMaxWidth().height(28.dp)) {
-                val padX = 8.dp.toPx()
-                val usableW = (size.width - 2f * padX).coerceAtLeast(1f)
-                val baseY = size.height - 3.dp.toPx()
-                val topY = 5.dp.toPx()
-                val amp = (baseY - topY).coerceAtLeast(1f)
-                val points = counts.mapIndexed { idx, value ->
-                    val x = padX + usableW * (idx / 11f)
-                    val y = baseY - (value.toFloat() / maximum) * amp
-                    Offset(x, y)
-                }
-                val wavePath = Path().apply {
-                    moveTo(points.first().x, points.first().y)
-                    for (i in 0 until points.lastIndex) {
-                        val p0 = points[i]
-                        val p1 = points[i + 1]
-                        val cx = (p0.x + p1.x) / 2f
-                        cubicTo(cx, p0.y, cx, p1.y, p1.x, p1.y)
-                    }
-                }
-                val areaPath = Path().apply {
-                    addPath(wavePath)
-                    lineTo(points.last().x, baseY)
-                    lineTo(points.first().x, baseY)
-                    close()
-                }
-                drawLine(scheme.outlineVariant.copy(alpha = 0.28f), Offset(padX, baseY), Offset(padX + usableW, baseY), 1.dp.toPx())
-                drawPath(
-                    areaPath,
-                    Brush.verticalGradient(
-                        listOf(success.copy(alpha = 0.24f), brand.copy(alpha = 0.08f), Color.Transparent),
-                        startY = topY,
-                        endY = baseY,
-                    ),
-                )
-                drawPath(
-                    wavePath,
-                    success.copy(alpha = 0.22f),
-                    style = Stroke(5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-                )
-                drawPath(
-                    wavePath,
-                    Brush.horizontalGradient(listOf(success.copy(alpha = 0.72f), gold, success, brand.copy(alpha = 0.85f))),
-                    style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-                )
-                // Gold crest sparks on the year's peak month(s).
-                counts.forEachIndexed { idx, value ->
-                    if (value == maximum && value > 0 && idx + 1 != selected) {
-                        val pt = points[idx]
-                        drawCircle(gold.copy(alpha = 0.32f), 5.dp.toPx(), pt)
-                        drawCircle(lerp(gold, Color.White, 0.35f), 2.2.dp.toPx(), pt)
-                    }
-                }
-                // Luminous beacon for the selected month.
-                val selIdx = (selected - 1).coerceIn(0, 11)
-                val selPt = points[selIdx]
-                drawLine(brand.copy(alpha = 0.50f), selPt, Offset(selPt.x, baseY), 1.2.dp.toPx())
-                drawCircle(
-                    Brush.radialGradient(listOf(brand.copy(alpha = 0.52f), Color.Transparent), center = selPt, radius = 9.dp.toPx()),
-                    radius = 9.dp.toPx(),
-                    center = selPt,
-                )
-                drawCircle(brand, 4.dp.toPx(), selPt, style = Stroke(1.5.dp.toPx()))
-                drawCircle(lerp(brand, scheme.onSurface, 0.65f), 1.9.dp.toPx(), selPt)
-            }
         }
         MonthSpectrum(null, counts, selected, null, onSelect)
     }
@@ -724,8 +654,9 @@ internal fun PersonalFitGaugeCard(
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(if (compactGauge) strings.text(UiTextExperience.PERSONAL_FIT) else accessibleScore,
-                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    if (!compactGauge) {
+                        Text(accessibleScore, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    }
                     if (delta != null && delta != 0) {
                         val sign = if (delta > 0) "+" else "–"
                         Text("${strings.text(UiTextWorld.SIGHT_SCORE_TITLE)} ${baselineScore?.display(strings)} · $sign${strings.decimal(abs(delta) / 10.0, 1)}",
@@ -748,14 +679,21 @@ internal fun PersonalFitGaugeCard(
                     }
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            FlowRow(
+                Modifier.fillMaxWidth().testTag("experience-personal-fit-contributions"),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 SightScoreDimension.entries.forEachIndexed { index, dimension ->
                     val percentage = weights.getOrElse(index) { 0 }
                     if (percentage > 0) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Box(Modifier.size(7.dp).background(accents[index], CircleShape))
-                            Text("${strings.text(dimension.labelKey())} $percentage%", style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                "${strings.text(dimension.labelKey())} $percentage%",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
                         }
                     }
                 }

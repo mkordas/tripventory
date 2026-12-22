@@ -229,8 +229,8 @@ class PlaceExperienceFormattingTest {
         assertEquals("Tak", experienceFactorReadout(timed, pl).value)
 
         val partial = timed.copy(code = ExperienceFactorCode.PARTIAL_STEP_FREE_ACCESS, severity = FactorSeverity.MODERATE)
-        assertEquals(ExperienceFactorReadout("Step-free access", "Partial", false), experienceFactorReadout(partial, en))
-        assertEquals("Częściowy", experienceFactorReadout(partial, pl).value)
+        assertEquals(ExperienceFactorReadout("Step-free access", "Some areas only", false), experienceFactorReadout(partial, en))
+        assertEquals("Tylko w części obiektu", experienceFactorReadout(partial, pl).value)
         assertEquals("Yes", experienceFactorReadout(partial.copy(code = ExperienceFactorCode.STEP_FREE_ACCESS), en).value)
         // Absence of the partial-access assertion does not prove complete access.
         assertEquals("Partially step-free access", experienceFactorReadout(partial.copy(factState = FactorFactState.ABSENT), en).title)
