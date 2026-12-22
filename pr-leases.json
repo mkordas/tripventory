@@ -18,6 +18,15 @@
       "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
       "acquiredAt": "2026-12-22T18:12:37Z",
       "leaseUntil": "2026-12-22T18:32:37.000Z"
+    },
+    "pr:816": {
+      "owner": "dot-preview-one-flight-cap",
+      "key": "pr:816",
+      "operation": "pin one raw paid admission in preview and test exact seed",
+      "expectedHead": "da5543e7a56b341a8238c9e9ba4ae0161bc1393a",
+      "baseHead": "17e65567ea64f9983773207b54e69c8b896c3975",
+      "acquiredAt": "2026-12-22T18:18:27.748Z",
+      "leaseUntil": "2026-12-22T18:38:27.748Z"
     }
   }
 }
