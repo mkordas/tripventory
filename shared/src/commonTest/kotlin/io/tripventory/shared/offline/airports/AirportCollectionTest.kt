@@ -49,6 +49,26 @@ class AirportCollectionTest {
     }
 
     @Test
+    fun groundVisitMembershipIndexesTheCatalogueOnce() {
+        var catalogueReads = 0
+        val counted = object : AbstractList<AirportSnapshotEntryDto>() {
+            override val size: Int get() = all.size
+            override fun get(index: Int): AirportSnapshotEntryDto {
+                catalogueReads++
+                return all[index]
+            }
+        }
+        val visits = List(25) { "id-BBB" } + List(25) { "some-city" }
+        val counters = AirportCollection.counters(counted, emptyList(), visits)
+        assertEquals(mapOf("id-BBB" to AirportCounters(groundVisits = 25)), counters)
+        assertEquals(all.size * 2, catalogueReads, "one IATA index and one airport ID index")
+
+        catalogueReads = 0
+        assertEquals(emptyMap(), AirportCollection.counters(counted, emptyList(), emptyList()))
+        assertEquals(all.size, catalogueReads, "no airport ID index when there are no visits")
+    }
+
+    @Test
     fun v2SnapshotAnswersForItselfAndOldOnesFallBackToPassengers() {
         val v2 = airport("VVV", tier = "MYTHIC", vaulted = true, explanation = "VAULTED_HISTORIC", traits = listOf("SHORT_RUNWAY", "BOGUS")).displayRarity()
         assertEquals(RarityTier.MYTHIC, v2.tier)
