@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:746": {
+      "key": "pr:746",
+      "owner": "dot:interaction:20261222T040700Z",
+      "operation": "calendar-selection-accessibility-regression",
+      "expectedHead": "38324ccce79a8c91b9699c2efb9bfffa79d8ce32",
+      "baseHead": "870aa99fede46983163335ee9ef35ee284234260",
+      "acquiredAt": "2026-12-22T04:09:04.751Z",
+      "leaseUntil": "2026-12-22T04:29:04.751Z"
+    }
+  }
 }
