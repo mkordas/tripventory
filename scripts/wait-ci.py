@@ -125,6 +125,41 @@ def executed_steps(repo, run, cache):
     return cache[identity]
 
 
+def pending_job_lines(repo, pages, pr, ready_since=""):
+    """Diagnose one live attempt, without using partial job state as proof."""
+    runs = [r for r in latest_runs(pages, pr, ready_since) if workflow_path(r) == CI_PATH]
+    if not runs or runs[0].get("status") not in {"queued", "pending", "in_progress", "requested", "waiting"}:
+        return []
+    run = runs[0]
+    run_id, attempt = run.get("id"), run.get("run_attempt")
+    if any(type(value) is not int or value < 1 for value in (run_id, attempt)):
+        return []
+    heading = f"Pending CI jobs (run {run_id}, attempt {attempt}; diagnostic only)"
+    try:
+        # Keep the optional queue check to one request, even on large matrices.
+        payload = gh(f"repos/{repo}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
+        jobs = payload["jobs"]
+        count = payload["total_count"]
+        if not isinstance(jobs, list) or type(count) is not int or count < len(jobs):
+            raise ValueError("invalid jobs response")
+        active = []
+        for job in jobs:
+            if job.get("run_id") != run_id or job.get("run_attempt") != attempt:
+                raise ValueError("job does not match the selected attempt")
+            status = job.get("status")
+            if status in {"queued", "pending", "in_progress", "requested", "waiting"}:
+                name = "".join(c if c.isprintable() else " " for c in job["name"]).strip()[:100]
+                active.append(f"  {status:11s} {name}")
+        lines = [heading, *(active[:8] or ["  No pending jobs registered yet."])]
+        if len(active) > 8:
+            lines.append(f"  {len(active) - 8} more pending jobs on this page.")
+        if count > len(jobs):
+            lines.append(f"  First page only ({len(jobs)} of {count} jobs).")
+        return lines
+    except (OSError, KeyError, TypeError, AttributeError, ValueError, subprocess.SubprocessError):
+        return [heading, "  Job details unavailable; CI is still pending."]
+
+
 def metadata_is_current(repo, run, field, label, pr, cache):
     value = getattr(pr, field)
     expected = f"{label} [sha256={hashlib.sha256(value.encode('utf-8')).hexdigest()}]"
@@ -321,6 +356,7 @@ def wait(repo, opts):
             continue
         code, lines, failed = 2, [], []
         ready = None
+        pages = None
         if pr.mergeable is False:
             if pr.mergeable_state == "dirty":
                 code, lines = 4, ["Merge conflict: resolve the conflict and push an updated branch."]
@@ -371,11 +407,14 @@ def wait(repo, opts):
             changed_ready = not changed and ready is not None and code != 2 and ready_event(repo, opts.pr) != ready
             if changed or changed_ready:
                 pr = current
+                pages = None
                 reason = "PR review state changed" if changed_ready else "PR revision or metadata changed"
                 code, lines, failed = 2, [f"{reason}; previous evidence discarded."], []
                 if not opts.once and time.monotonic() < deadline:
                     interval = opts.interval
                     continue
+            if code == 2 and pages is not None and getattr(opts, "pending_jobs", False):
+                lines += pending_job_lines(repo, pages, current, ready[0] if ready else "")
             print(current.summary())
             show(code, lines, failed)
             if code == 1 and not opts.summary_only:
@@ -408,6 +447,8 @@ def main():
     parser.add_argument("--expect-head", type=head_sha, help="only accept evidence for this exact pushed HEAD")
     parser.add_argument("--once", action="store_true", help="return 2 immediately when still pending")
     parser.add_argument("--summary-only", action="store_true", help="omit failed job log excerpts")
+    parser.add_argument("--pending-jobs", action="store_true",
+                        help="include a bounded queue summary for the latest attached, pending CI attempt")
     parser.add_argument("--timeout", type=positive, default=5400, help="maximum wait in seconds")
     parser.add_argument("--interval", type=positive, default=30, help="initial polling interval in seconds")
     parser.add_argument("--no-fail-fast", action="store_true")
@@ -418,6 +459,8 @@ def main():
         parser.error("provide a PR number or --evaluate-json")
     if opts.evaluate_json and opts.expect_head:
         parser.error("--expect-head requires a live PR")
+    if opts.evaluate_json and opts.pending_jobs:
+        parser.error("--pending-jobs requires a live PR")
     try:
         if opts.evaluate_json:
             pages = json.loads(opts.evaluate_json.read_text(encoding="utf-8"))
