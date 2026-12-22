@@ -138,6 +138,7 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Require immutable owner admission again and final guard code
+        id: readmit
         if: steps.armed.outputs.value == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -145,6 +146,9 @@ jobs:
           test -f scripts/preview-live-reserve.py
           test -f scripts/preview-live-launch.sh
           python3 scripts/preview-live-admission.py
+          grep -Fxq "pr_number=$PREVIEW_LIVE_PR" "$GITHUB_OUTPUT"
+          grep -Fxq "head_sha=$PREVIEW_LIVE_HEAD" "$GITHUB_OUTPUT"
+          grep -Fxq "head_tree=$PREVIEW_LIVE_TREE" "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v5
         if: steps.armed.outputs.value == 'true'
         with:
@@ -157,6 +161,7 @@ jobs:
         run: |
           [[ "$PREVIEW_LIVE_ARCHIVE_SHA256" =~ ^[a-f0-9]{64}$ ]]
           test "$(sha256sum "$PREVIEW_LIVE_ARCHIVE" | cut -d' ' -f1)" = "$PREVIEW_LIVE_ARCHIVE_SHA256"
+          bash scripts/preview-live-launch.sh verify-bundle "$PREVIEW_LIVE_ARCHIVE" "$PREVIEW_LIVE_ARCHIVE_SHA256" "$PREVIEW_LIVE_HEAD"
       - name: Validate the single owner-approved flight before reserving
         if: steps.armed.outputs.value == 'true'
         env:
@@ -168,7 +173,7 @@ jobs:
           TRIPVENTORY_LIVE_PREVIEW_ARRIVAL: ${{ vars.TRIPVENTORY_LIVE_PREVIEW_ARRIVAL }}
         run: |
           python3 - <<'PY'
-          from datetime import datetime
+          from datetime import datetime, timedelta, timezone
           import os
           import re
           try:
@@ -186,11 +191,12 @@ jobs:
                   and dep.utcoffset() is not None
                   and arr.utcoffset() is not None
                   and arr > dep
+                  and dep - timedelta(hours=3) <= datetime.now(timezone.utc) <= arr + timedelta(minutes=90)
               )
           except (ValueError, KeyError):
               valid = False
           if not valid:
-              raise SystemExit("Missing or invalid exact owner-approved flight configuration.")
+              raise SystemExit("Missing, invalid or inactive exact owner-approved flight configuration.")
           PY
       - name: Reserve one provider call in the durable account ledger
         id: budget
@@ -210,6 +216,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
           PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+          PREVIEW_LIVE_REVIEWED_HEAD: ${{ steps.readmit.outputs.head_sha }}
           PREVIEW_LIVE_RESERVATION_RUN_ID: ${{ steps.budget.outputs.run_id }}
           PREVIEW_LIVE_EXPIRES_AT: ${{ steps.budget.outputs.expires_at }}
           PREVIEW_LIVE_ARCHIVE: ${{ runner.temp }}/preview-live/preview.tar.gz
@@ -221,7 +228,12 @@ jobs:
           TRIPVENTORY_LIVE_PREVIEW_DESTINATION_IATA: ${{ vars.TRIPVENTORY_LIVE_PREVIEW_DESTINATION_IATA }}
           TRIPVENTORY_LIVE_PREVIEW_DEPARTURE: ${{ vars.TRIPVENTORY_LIVE_PREVIEW_DEPARTURE }}
           TRIPVENTORY_LIVE_PREVIEW_ARRIVAL: ${{ vars.TRIPVENTORY_LIVE_PREVIEW_ARRIVAL }}
-        run: bash scripts/preview-live-launch.sh start
+        run: |
+          GH_TOKEN="$PREVIEW_CONTROL_TOKEN" gh api "repos/$GITHUB_REPOSITORY/rulesets/30244559" |
+            jq -e '.enforcement == "active" and .target == "branch" and .bypass_actors == [] and
+              .conditions.ref_name.include == ["refs/heads/automation/pr-coordination"] and
+              .conditions.ref_name.exclude == [] and ([.rules[].type] | sort) == ["deletion","non_fast_forward"]' >/dev/null
+          bash scripts/preview-live-launch.sh start
       - name: Announce owner-private live preview and wait only until its lease
         if: steps.start.outputs.codespace != ''
         env:
@@ -233,8 +245,8 @@ jobs:
           printf 'Owner-private preview: %s\n' "$URL" >> "$GITHUB_STEP_SUMMARY"
           now="$(date -u +%s)"
           if (( EXPIRES_AT > now )); then sleep "$((EXPIRES_AT - now))"; fi
-      - name: Remove the exact live machine even after failure
-        if: always() && steps.start.outputs.codespace != ''
+      - name: Remove the exact live machine even when launch outputs were lost
+        if: always() && steps.budget.outputs.run_id == github.run_id
         env:
           GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
           PREVIEW_LIVE_CODESPACE: ${{ steps.start.outputs.codespace }}

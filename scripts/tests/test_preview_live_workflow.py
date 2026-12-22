@@ -41,19 +41,23 @@ class PreviewLiveWorkflowTest(unittest.TestCase):
         self.assertEqual(WORKFLOW.count("secrets.TRIPVENTORY_AERODATABOX_API_KEY"), 1)
         self.assertIn("environment: tripventory-preview", deploy)
         self.assertIn("vars.TRIPVENTORY_PREVIEW_LIVE_ARMED", deploy)
-        self.assertIn(".bypass_actors == []", deploy)
+        self.assertEqual(deploy.count(".bypass_actors == []"), 2)
+        self.assertIn("PREVIEW_LIVE_REVIEWED_HEAD: ${{ steps.readmit.outputs.head_sha }}", deploy)
         ordered = [
             "python3 scripts/preview-live-admission.py",
+            'grep -Fxq "head_tree=$PREVIEW_LIVE_TREE"',
             'sha256sum "$PREVIEW_LIVE_ARCHIVE"',
+            "bash scripts/preview-live-launch.sh verify-bundle",
             "Validate the single owner-approved flight before reserving",
             "python3 scripts/preview-live-reserve.py",
             "secrets.TRIPVENTORY_AERODATABOX_API_KEY",
             "bash scripts/preview-live-launch.sh start",
-            "always() && steps.start.outputs.codespace != ''",
+            "always() && steps.budget.outputs.run_id == github.run_id",
             "bash scripts/preview-live-launch.sh stop",
         ]
         positions = [deploy.index(pin) for pin in ordered]
         self.assertEqual(positions, sorted(positions))
+        self.assertIn("dep - timedelta(hours=3) <= datetime.now(timezone.utc) <= arr + timedelta(minutes=90)", deploy)
         for field in ("OWNER_ID", "FLIGHT_NUMBER", "ORIGIN_IATA", "DESTINATION_IATA", "DEPARTURE", "ARRIVAL"):
             self.assertIn(f"vars.TRIPVENTORY_LIVE_PREVIEW_{field}", deploy)
 
