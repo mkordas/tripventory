@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:820": {
-      "owner": "dot-check-changed-test-input",
-      "key": "pr:820",
-      "operation": "use actual shared-only path in verdict fixture",
-      "expectedHead": "504df76869d7da1b76da8ff44302061ea4b0f032",
-      "baseHead": "6409471c89e8507af225e868acebeeef3ac7cc28",
-      "acquiredAt": "2026-12-22T19:24:37.308Z",
-      "leaseUntil": "2026-12-22T19:44:37.308Z"
-    }
-  }
+  "leases": {}
 }
