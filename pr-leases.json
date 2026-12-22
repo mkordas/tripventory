@@ -9,15 +9,6 @@
       "baseHead": "ec5f3c50dacb144a5be42d7fc78f656933d0af7d",
       "acquiredAt": "2026-12-22T20:57:47.959Z",
       "leaseUntil": "2026-12-22T21:17:47.959Z"
-    },
-    "new:ci-performance:renderer-setup": {
-      "key": "new:ci-performance:renderer-setup",
-      "owner": "dot-ci-performance-b-2155",
-      "operation": "avoid unconditional WebGL apt index refresh in screenshot renderer",
-      "expectedHead": "ec5f3c50dacb144a5be42d7fc78f656933d0af7d",
-      "baseHead": "ec5f3c50dacb144a5be42d7fc78f656933d0af7d",
-      "acquiredAt": "2026-12-22T20:58:03.726Z",
-      "leaseUntil": "2026-12-22T21:18:03.726Z"
     }
   }
 }
