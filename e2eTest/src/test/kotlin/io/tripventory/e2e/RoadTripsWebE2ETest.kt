@@ -19,7 +19,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         assertEquals(0, stats.count(), "An empty history has no distance to summarize")
         page.locator("#trip-mode").clickCompose()
         page.locator("#trip-mode-FERRY").clickCompose()
-        page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04")
+        page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04", closesOnEndSelection = true)
         page.fillCompose("Search a place you visited", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
@@ -92,6 +92,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#road-trip-city-search").waitFor()
         // Dated far before every other E2E trip: the first-time chip is server-side and counts the whole history.
         page.selectDate("road-trip-dates", "2000-07-01")
+        page.locator("#road-trip-city-search").waitFor()
         for ((query, label) in listOf("Paris" to "+ Paris · France", "Frankfurt" to "+ Frankfurt · Germany")) {
             page.fillCompose("Search a place you visited", query)
             page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName(label)).clickComposeAndDismiss()
@@ -274,7 +275,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         editor.waitFor()
         editor.clickComposeInMainList()
         page.locator("#road-trip-city-search").waitFor()
-        page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04")
+        page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04", closesOnEndSelection = true)
         for ((query, label) in listOf("Paris" to "^\\+ Paryż", "Frankfurt" to "^\\+ Frankfurt")) {
             page.fillCompose("Wyszukaj odwiedzone miejsce", query, testTagOverride = "road-trip-city-search")
             page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
