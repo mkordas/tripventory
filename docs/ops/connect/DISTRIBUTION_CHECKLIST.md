@@ -4,6 +4,62 @@
 
 This checklist captures every external owner action required to publish Tripventory Connect across consumer AI ecosystems after deploying the backend.
 
+## 0. First-party browser consent: implementation and release gate
+
+This path is **not implemented**. Keep the Connect deployment flag off by default. The
+existing enabled read-only DCR fixture is for controlled test clients, not evidence that
+consumer browser consent works. Do not promise linking until the tests below pass.
+
+- [ ] **Authorize entry and immutable request.** In `ConnectOAuthController` and
+  `ConnectOAuthService`, validate the registered client and exact callback before redirecting
+  anywhere. Validate response type, read-only scopes, resource audience and PKCE S256.
+  Store the validated client ID, exact redirect, resource, ordered scope set, PKCE challenge,
+  original state and expiry in a new Flyway migration and `JdbcConnectOAuthRepository`
+  operation. Persist only the digest of a random short-lived request handle. Do not persist
+  user-supplied return URLs, first-party access tokens or refresh tokens. On missing/invalid
+  callback, show the error locally. Issue a no-store response and redirect only to the
+  configured trusted first-party Web route with the opaque handle in the fragment.
+- [ ] **First-party route and authentication.** Add a dedicated route to shared
+  `domain/AppRoute.kt` and its URL codec, with a Web-hosted consent surface in
+  `AppRouteHost.kt`. Use the existing Web `GoogleAuthProvider` /
+  `WasmCookieAuthSessionClient` and `/api/v1/auth/sessions/google` or `/refresh`
+  for normal sign-in/session recovery. Preserve the handle across sign-in, not in history,
+  analytics, logs or persistent browser storage. Use the existing authenticated
+  `TravelDataApi` transport for JSON claim and decision calls (handle in body).
+  Require a valid `FirstPartySessionAuthenticationToken`; the
+  `AuthenticatedSessionPrincipal` already contains both user ID and session ID.
+  Do not accept refresh cookies directly as consent authentication, broaden cookie scope,
+  or send any session credential in a URL.
+- [ ] **Claim, review and decide.** In a first-party controller under
+  `/api/v1/connect/consent`, atomically bind the unexpired request on first authenticated
+  claim to both that principal's user and session; same-session refresh can reread it, but a
+  different account/session cannot claim or consume it. Show the server-owned client name
+  and exact read permissions with explicit Approve and Deny controls. No approval on load
+  or sign-in. In one DB transaction, revalidate the registered callback, consume the request
+  exactly once for that same principal before issuing a code with existing
+  `ConnectOAuthService` helpers, and never issue a code for denial. Reject expired handles
+  and stale clients, and clean up expired records. Remove or close the legacy raw-form
+  authorization decision path for browser operation; it must not bypass the consent record.
+- [ ] **Safe return.** Return only the server-constructed registered callback URL for the
+  explicit decision. Preserve original state and issuer; use the PKCE-bound code on approval
+  and the standard access-denied outcome on denial. The first-party Web page performs
+  top-level navigation, never forwards its bearer header, and drops the handle from browser
+  history. Expired and invalid requests show a first-party recovery view without offering
+  arbitrary navigation.
+- [ ] **Production-profile proof without live providers.** Add HTTP integration using the
+  production `SecurityConfiguration`, real PostGIS and real
+  `FirstPartySessionAuthenticationFilter`, with a deterministic Google credential verifier
+  fixture, not the permissive local user resolver. Verify disabled routes, anonymous and
+  Connect bearer rejection, exact-callback validation, claim after normal sign-in, no code
+  prior to click, successful/denied returns, wrong account/session and expiry, one decision
+  under concurrent requests, and exchange with the bound client/redirect/PKCE. Add actual
+  phone and wide browser evidence against the first-party Web/API origins, including
+  sign-in recovery and denial; check the response/URL never carries a session credential.
+- [ ] **Separate scope.** Even after the browser read-only flow passes, keep MCP writes
+  unadvertised and uncallable. Write approval needs a separately authenticated first-party
+  action bound to the exact operation, payload, account and connection, plus its own tests.
+  Real provider account linking and directory submission are later acceptance gates.
+
 ## 1. Infrastructure & Environment Variables
 - [ ] Provision public HTTPS domain for `TRIPVENTORY_CONNECT_ISSUER_URL` (e.g. `https://api.tripventory.app`).
 - [ ] Set `TRIPVENTORY_CONNECT_RESOURCE_URL=https://api.tripventory.app/mcp`.
@@ -12,7 +68,6 @@ This checklist captures every external owner action required to publish Tripvent
 - [ ] Verify discovery endpoints respond `200 OK` over HTTPS:
   - `/.well-known/oauth-protected-resource`
   - `/.well-known/oauth-authorization-server`
-  - `/.well-known/openid-configuration`
 - [ ] Verify unauthenticated `POST /mcp` returns `401 Unauthorized` with `WWW-Authenticate: Bearer resource_metadata="https://api.tripventory.app/.well-known/oauth-protected-resource"`.
 
 ## 2. OpenAI ChatGPT (Plugins / Apps Directory)
