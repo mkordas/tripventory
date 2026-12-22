@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:tv-1011-status": {
+      "key": "new:tv-1011-status",
+      "owner": "dot:backlog:2026-12-22T02:08:00Z",
+      "operation": "Publish status-only follow-up on merged airport audit",
+      "expectedHead": "367db308bd364f48887b1bd7e8ec810bb6c873b2",
+      "baseHead": "b6b78010c5893d15434eaf5ac55eca69f3116edf",
+      "acquiredAt": "2026-12-22T02:08:32.952Z",
+      "leaseUntil": "2026-12-22T02:28:32.952Z"
+    }
+  }
 }
