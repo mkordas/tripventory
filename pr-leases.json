@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:827": {
-      "owner": "dot-ios-stale-cache-fix",
-      "key": "pr:827",
-      "operation": "Harden iOS cache fallback against stale restored artifacts",
-      "expectedHead": "7a58ce4e699745ade592f6971040206cca1146b6",
-      "baseHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
-      "acquiredAt": "2026-12-22T19:38:00.214Z",
-      "leaseUntil": "2026-12-22T19:58:00.214Z"
-    }
-  }
+  "leases": {}
 }
