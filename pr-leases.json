@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:backlog-tv1078": {
-      "owner": "dot-backlog-tv1078",
-      "key": "new:backlog-tv1078",
-      "operation": "Activate and specify TV-1078 only",
-      "expectedHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
-      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
-      "acquiredAt": "2026-12-22T16:42:40.887Z",
-      "leaseUntil": "2026-12-22T17:27:40.887Z"
-    }
-  }
+  "leases": {}
 }
