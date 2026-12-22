@@ -49,7 +49,7 @@ class PrivateJourneyLauncherTest(unittest.TestCase):
             with (patch.object(LAUNCHER.sys.stdin, "isatty", return_value=True),
                   patch.object(LAUNCHER, "reviewed_checkout"),
                   patch.object(LAUNCHER, "trusted_java", return_value="/usr/bin/java"),
-                  patch.object(LAUNCHER, "approved_fixture", return_value=[]),
+                  patch.object(LAUNCHER, "approved_fixture", return_value=([], (0, 10**12))),
                   patch.object(LAUNCHER, "verify_fixture_database"),
                   patch.object(LAUNCHER.os, "chdir"),
                   patch.object(LAUNCHER.os, "execve") as execute):
@@ -58,6 +58,7 @@ class PrivateJourneyLauncherTest(unittest.TestCase):
                 self.assertEqual(executable, "/usr/bin/java")
                 self.assertIn("--server.address=127.0.0.1", argv)
                 self.assertIn("--tripventory.local.demo-data.enabled=false", argv)
+                self.assertIn(f"--tripventory.local.user-id={LAUNCHER.LOCAL_FIXTURE_OWNER}", argv)
                 self.assertNotIn("synthetic", " ".join(argv))
                 prefix = LAUNCHER.AERO
                 self.assertEqual(env[prefix + "API_KEY"], "synthetic-rapid-token")
@@ -93,7 +94,7 @@ class PrivateJourneyLauncherTest(unittest.TestCase):
               patch.object(LAUNCHER, "reviewed_checkout"),
               patch.object(LAUNCHER, "reviewed_jar"),
               patch.object(LAUNCHER, "trusted_java", return_value="/usr/bin/java"),
-              patch.object(LAUNCHER, "approved_fixture", return_value=[]),
+              patch.object(LAUNCHER, "approved_fixture", return_value=([], (0, 10**12))),
               patch.object(LAUNCHER, "verify_fixture_database", side_effect=ValueError("mismatch")),
               patch.object(LAUNCHER, "owner_secret", return_value="only-db-password") as read,
               patch.object(LAUNCHER.os, "execve") as execute):
@@ -102,13 +103,32 @@ class PrivateJourneyLauncherTest(unittest.TestCase):
             read.assert_called_once_with(self.password, self.root)
             execute.assert_not_called()
 
+    def test_window_expiry_during_database_check_refuses_provider_secret(self):
+        with (patch.dict(os.environ, {}, clear=True),
+              patch.object(LAUNCHER.sys.stdin, "isatty", return_value=True),
+              patch.object(LAUNCHER, "reviewed_checkout"),
+              patch.object(LAUNCHER, "reviewed_jar"),
+              patch.object(LAUNCHER, "trusted_java", return_value="/usr/bin/java"),
+              patch.object(LAUNCHER, "approved_fixture", return_value=([], (0, 100))),
+              patch.object(LAUNCHER, "datetime") as clock,
+              patch.object(LAUNCHER, "verify_fixture_database") as verify,
+              patch.object(LAUNCHER, "owner_secret", return_value="only-db-password") as read,
+              patch.object(LAUNCHER.os, "execve") as execute):
+            clock.now.side_effect = [datetime.fromtimestamp(99), datetime.fromtimestamp(100)]
+            with self.assertRaisesRegex(ValueError, "window closed"):
+                LAUNCHER.launch(self.args, self.root)
+            verify.assert_called_once()
+            read.assert_called_once_with(self.password, self.root)
+            execute.assert_not_called()
+
     def test_verify_database_rejects_extra_owner_wrong_route_and_missing_migration(self):
         rows = [
-            ["AB123", "KRK", "CAG", "EXACT_INSTANT", "PLANNED", 100, 200, None, None],
-            [None, "KRK", "FRA", "DATE_ONLY", "COMPLETED", None, None, "2019-03-16", "2019-03-16"],
-            [None, "FRA", "CDG", "DATE_ONLY", "COMPLETED", None, None, "2019-03-17", "2019-03-17"],
+            ["MANUAL", "real-id", "AB123", "KRK", "CAG", "EXACT_INSTANT", "PLANNED", 100, 200, None, None],
+            ["MANUAL", "first-id", None, "KRK", "FRA", "DATE_ONLY", "COMPLETED", None, None, "2019-03-16", "2019-03-16"],
+            ["MANUAL", "second-id", None, "FRA", "CDG", "DATE_ONLY", "COMPLETED", None, None, "2019-03-17", "2019-03-17"],
         ]
-        data = {"flights": list(reversed(rows)), "user_count": 1, "all_active": True, "migrations": 3}
+        data = {"flights": list(reversed(rows)), "user_count": 1, "owner": LAUNCHER.LOCAL_FIXTURE_OWNER,
+                "all_active": True, "migrations": 3}
         with (patch.object(LAUNCHER.os, "access", return_value=True),
               patch.object(LAUNCHER.subprocess, "run",
                            return_value=SimpleNamespace(stdout=json.dumps(data))) as query):
@@ -119,8 +139,11 @@ class PrivateJourneyLauncherTest(unittest.TestCase):
             self.assertNotIn("secret-db-only", args[0])
             self.assertIn("default_transaction_read_only=on", kwargs["env"]["PGOPTIONS"])
             for override in (
-                {"flights": [*rows, rows[0]]}, {"flights": [rows[0][0:2] + ["LHR"] + rows[0][3:], *rows[1:]]},
-                {"user_count": 2}, {"all_active": False}, {"migrations": 2},
+                {"flights": [*rows, rows[0]]}, {"flights": [rows[0][:4] + ["LHR"] + rows[0][5:], *rows[1:]]},
+                {"flights": [[rows[0][0], "different-identity", *rows[0][2:]], *rows[1:]]},
+                {"flights": [["DEMO", *rows[0][1:]], *rows[1:]]},
+                {"user_count": 2}, {"owner": "22222222-2222-4222-8222-222222222222"},
+                {"all_active": False}, {"migrations": 2},
             ):
                 query.return_value = SimpleNamespace(stdout=json.dumps(data | override))
                 with self.subTest(override=override), self.assertRaisesRegex(ValueError, "provider remains off"):
@@ -140,8 +163,11 @@ class PrivateJourneyLauncherTest(unittest.TestCase):
             "departure": {"localDateTime": "2019-03-16"}, "arrival": {"localDateTime": "2019-03-16"},
         }
         fixture = {
-            "schema": 1, "manualFlight": {"flight": flight},
-            "syntheticFlights": [{"flight": synthetic}, {"flight": synthetic | {"destinationIata": "CDG"}}],
+            "schema": 1, "manualFlight": {"clientMutationId": "00000000-0000-4000-8000-000000000001", "flight": flight},
+            "syntheticFlights": [
+                {"clientMutationId": "00000000-0000-4000-8000-000000000002", "flight": synthetic},
+                {"clientMutationId": "00000000-0000-4000-8000-000000000003", "flight": synthetic | {"destinationIata": "CDG"}},
+            ],
             "earliestPaidOpenUtc": "2026-12-22T18:10:00+00:00",
             "latestPaidOpenUtc": "2026-12-23T01:10:00+00:00",
             "scheduledDepartureUtc": "2026-12-22T21:10:00+00:00",
@@ -150,7 +176,7 @@ class PrivateJourneyLauncherTest(unittest.TestCase):
         with patch.object(LAUNCHER, "git", return_value=json.dumps(fixture)) as git:
             self.assertEqual(LAUNCHER.approved_fixture(
                 self.root, self.args.reviewed_commit, datetime.fromisoformat(fixture["earliestPaidOpenUtc"]),
-            )[0][:3], ["AB123", "KRK", "CAG"])
+            )[0][0][:5], ["MANUAL", "00000000-0000-4000-8000-000000000001", "AB123", "KRK", "CAG"])
             git.assert_called_once_with(self.root, "show", f"{self.args.reviewed_commit}:{LAUNCHER.APPROVED_FIXTURE}")
             with self.assertRaisesRegex(ValueError, "No current one-flight fixture"):
                 LAUNCHER.approved_fixture(

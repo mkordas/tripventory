@@ -11,6 +11,7 @@ import re
 import stat
 import subprocess
 import sys
+from uuid import UUID
 import zipfile
 
 MIGRATIONS = (
@@ -33,6 +34,7 @@ PSQL_CANDIDATES = (
     "/usr/bin/psql",
 )
 APPROVED_FIXTURE = "scripts/fixtures/preview-live/one-real-flight.json"
+LOCAL_FIXTURE_OWNER = "11111111-1111-4111-8111-111111111111"
 AERO = "TRIPVENTORY_AERODATABOX_"
 CAPS = {
     "ENABLED": "true",
@@ -142,18 +144,21 @@ def approved_fixture(root, commit, now):
         end = fixture_epoch(fixture["latestPaidOpenUtc"])
         real = fixture["manualFlight"]["flight"]
         synthetic = [item["flight"] for item in fixture["syntheticFlights"]]
-        if (fixture["schema"] != 1 or len(synthetic) != 2 or real["timePrecision"] != "EXACT_INSTANT" or
+        entries = [fixture["manualFlight"], *fixture["syntheticFlights"]]
+        identities = [str(UUID(item["clientMutationId"])) for item in entries]
+        if (fixture["schema"] != 1 or len(synthetic) != 2 or len(set(identities)) != 3 or real["timePrecision"] != "EXACT_INSTANT" or
                 real["status"] != "PLANNED" or not real["flightNumber"] or
                 not start <= now.timestamp() < end or end - start > 8 * 3600 or
                 any(item["flightNumber"] is not None or item["timePrecision"] != "DATE_ONLY" or
                     item["status"] != "COMPLETED" for item in synthetic)):
             raise ValueError
         return [
-            [real["flightNumber"], real["originIata"], real["destinationIata"], "EXACT_INSTANT", "PLANNED",
+            ["MANUAL", identities[0], real["flightNumber"], real["originIata"], real["destinationIata"], "EXACT_INSTANT", "PLANNED",
              fixture_epoch(fixture["scheduledDepartureUtc"]), fixture_epoch(fixture["scheduledArrivalUtc"]), None, None],
-            *[[None, item["originIata"], item["destinationIata"], "DATE_ONLY", "COMPLETED",
-               None, None, item["departure"]["localDateTime"], item["arrival"]["localDateTime"]] for item in synthetic],
-        ]
+            *[["MANUAL", identity, None, item["originIata"], item["destinationIata"], "DATE_ONLY", "COMPLETED",
+               None, None, item["departure"]["localDateTime"], item["arrival"]["localDateTime"]]
+              for identity, item in zip(identities[1:], synthetic, strict=True)],
+        ], (start, end)
     except (subprocess.CalledProcessError, KeyError, TypeError, ValueError):
         raise ValueError("No current one-flight fixture exists on the exact reviewed main commit.") from None
 
@@ -163,11 +168,11 @@ def verify_fixture_database(args, db_password, expected):
     if psql is None:
         raise ValueError("Install a trusted PostgreSQL client in a supported system or Homebrew location.")
     sql = """SELECT json_build_object(
-        'user_count', count(DISTINCT f.user_id),
+        'user_count', count(DISTINCT f.user_id), 'owner', min(f.user_id::text),
         'all_active', coalesce(bool_and(a.id IS NOT NULL AND a.user_id = f.user_id AND
                                         a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'), false),
         'flights', json_agg(json_build_array(
-            f.flight_number, origin.current_iata_code, destination.current_iata_code,
+            f.provider_code, f.provider_candidate_id, f.flight_number, origin.current_iata_code, destination.current_iata_code,
             f.time_precision, f.flight_status,
             extract(epoch FROM f.scheduled_departure_at)::bigint, extract(epoch FROM f.scheduled_arrival_at)::bigint,
             f.scheduled_departure_date::text, f.scheduled_arrival_date::text)),
@@ -190,7 +195,7 @@ def verify_fixture_database(args, db_password, expected):
         ).stdout
         actual = json.loads(output)
         canonical = lambda rows: sorted(json.dumps(row, separators=(",", ":")) for row in rows)
-        if (actual["user_count"] == 1 and actual["all_active"] is True and actual["migrations"] == len(MIGRATIONS) and
+        if (actual["user_count"] == 1 and actual["owner"] == LOCAL_FIXTURE_OWNER and actual["all_active"] is True and actual["migrations"] == len(MIGRATIONS) and
                 isinstance(actual["flights"], list) and canonical(actual["flights"]) == canonical(expected)):
             return
     except (subprocess.SubprocessError, KeyError, TypeError, ValueError, OSError):
@@ -215,9 +220,11 @@ def launch(args, root):
     reviewed_checkout(root, args.reviewed_commit)
     reviewed_jar(jar, args.jar_sha256, root)
     java = trusted_java()
-    expected = approved_fixture(root, args.reviewed_commit, datetime.now(timezone.utc))
+    expected, window = approved_fixture(root, args.reviewed_commit, datetime.now(timezone.utc))
     db_password = owner_secret(args.db_password_file, root)
     verify_fixture_database(args, db_password, expected)
+    if not window[0] <= datetime.now(timezone.utc).timestamp() < window[1]:
+        raise ValueError("The approved fixture window closed during the database check; provider remains off.")
     env = {
         "HOME": str(Path.home()),
         "LANG": "C.UTF-8",
@@ -230,6 +237,7 @@ def launch(args, root):
     command = [
         java, "-jar", str(jar), "--spring.profiles.active=local",
         "--spring.config.location=classpath:/", "--tripventory.local.demo-data.enabled=false",
+        f"--tripventory.local.user-id={LOCAL_FIXTURE_OWNER}",
         f"--spring.datasource.url=jdbc:postgresql://127.0.0.1:{args.db_port}/{args.db_name}",
         f"--spring.datasource.username={args.db_user}",
         "--server.address=127.0.0.1", f"--server.port={args.http_port}",
