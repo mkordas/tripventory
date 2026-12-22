@@ -1,7 +1,7 @@
 {
   "pr": 742,
-  "head": "1972b7d748556e26f063bb5de8d369711ff8c142",
-  "revision": "1972b7d748556e26f063bb5de8d369711ff8c142",
+  "head": "aaee0405d493edc9af5c18e770163b217ab0ff42",
+  "revision": "aaee0405d493edc9af5c18e770163b217ab0ff42",
   "spec": "place-experience-guide-phone, place-experience-guide-wide, place-experience-sun-phone, place-experience-sun-wide, place-experience-hours-phone, place-experience-hours-wide, sight-score-detail-phone, sight-score-detail-wide, place-experience-fit-phone, place-experience-fit-wide, place-experience-calendar-phone, place-experience-optimizer-wide",
   "views": [
     "place-experience-guide-phone",
@@ -32,5 +32,5 @@
     "place-experience-sun-wide": "desktop",
     "place-experience-sun-phone": "mobile"
   },
-  "key": "de2ad7b2f11ecd41"
+  "key": "de9e00cb82432efc"
 }
