@@ -244,48 +244,27 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val first = rows.first()
         val band = page.locator("#overview-band-rarity-vault")
         val list = page.locator("#main-scroll-list")
-        fun revealShelf(clearFloatingAction: Boolean = false) {
+        fun revealShelf() {
             list.waitFor()
-            // The central map consumes wheel events. The outer LazyColumn has 20 dp content
-            // padding: scroll its gutter, never the map or the independently scrolling DOM overlay.
+            // The central map consumes wheel events. Scroll the outer list gutter, not the map or the DOM overlay.
             fun shelfInViewport(): Boolean {
                 if (band.count() == 0 || first.count() == 0) return false
                 val viewport = list.boundingBox() ?: return false
                 val section = band.boundingBox() ?: return false
                 val row = first.boundingBox() ?: return false
                 val bottom = viewport.y + viewport.height
-                if (clearFloatingAction) {
-                    val last = rows.last().boundingBox() ?: return false
-                    val fab = page.locator("#global-quick-capture").boundingBox() ?: return false
-                    return last.y >= viewport.y && last.y + last.height <= bottom &&
-                        last.y + last.height <= fab.y - 8.0
-                }
                 return row.y >= viewport.y && row.y + row.height <= bottom &&
                     (section.height > viewport.height || (section.y >= viewport.y && section.y + section.height <= bottom))
             }
             fun shelfSettled(): Boolean {
                 if (!shelfInViewport()) return false
-                // A wheel step and responsive layout can keep moving after the first visible frame.
-                // Recheck the same viewport and FAB clearance before handing the shelf to the assertions.
-                repeat(if (clearFloatingAction) 3 else 1) {
-                    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                    if (!shelfInViewport()) return false
-                }
-                return true
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                return shelfInViewport()
             }
             for (step in 1..35) {
-                if (clearFloatingAction && shelfSettled()) return
                 val viewport = checkNotNull(list.boundingBox()) { "Overview list is not laid out" }
                 page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
-                // Once the last card is laid out, move only as far as necessary to clear the FAB.
-                val last = if (clearFloatingAction && rows.count() > 0) rows.last().boundingBox() else null
-                val fab = if (clearFloatingAction) page.locator("#global-quick-capture").boundingBox() else null
-                val delta = if (last != null && fab != null) {
-                    val clearBottom = minOf(viewport.y + viewport.height, fab.y - 8.0)
-                    if (last.y < viewport.y) (last.y - viewport.y - 8.0).coerceIn(-300.0, -24.0)
-                    else (last.y + last.height - clearBottom + 8.0).coerceIn(24.0, 300.0)
-                } else 800.0
-                page.mouse().wheel(0.0, delta)
+                page.mouse().wheel(0.0, 800.0)
                 val revealed = runCatching {
                     page.waitForCondition({ shelfInViewport() }, Page.WaitForConditionOptions().setTimeout(1000.0))
                 }.isSuccess
@@ -322,7 +301,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
         revealShelf()
-        revealShelf(clearFloatingAction = true)
+        // The helper waits for movement after each bounded wheel step and stable target/viewport geometry.
+        rows.last().scrollComposeInMainList(verticalInset = 104.0)
         val phoneCards = (0 until rows.count()).map { checkNotNull(rows.nth(it).boundingBox()) }
         assertEquals(3, phoneCards.size)
         assertTrue(phoneCards.all { kotlin.math.abs(it.x - phoneCards.first().x) <= 1.0 && it.width >= 300.0 }, "Phone trophies must occupy a full-width column")
