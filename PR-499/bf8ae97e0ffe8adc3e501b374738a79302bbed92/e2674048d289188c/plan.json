@@ -1,0 +1,18 @@
+{
+  "pr": 499,
+  "head": "bf8ae97e0ffe8adc3e501b374738a79302bbed92",
+  "revision": "bf8ae97e0ffe8adc3e501b374738a79302bbed92",
+  "spec": "auto",
+  "views": [
+    "unesco-collection-desktop",
+    "unesco-filtered-desktop",
+    "unesco-filtered-mobile-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "unesco-collection-desktop": "desktop",
+    "unesco-filtered-desktop": "desktop",
+    "unesco-filtered-mobile-dark": "mobile"
+  },
+  "key": "e2674048d289188c"
+}
