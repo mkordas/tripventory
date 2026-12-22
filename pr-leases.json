@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:755": {
-      "owner": "dot-fix-20261222-1613-755",
-      "key": "pr:755",
-      "operation": "fix two exact failed E2E tests",
-      "expectedHead": "ae42d1178bc62b7b708bda566e7e4d0a3ebd6af8",
-      "baseHead": "eba509465f5c74be871e34e255f1b738e82f00b3",
-      "acquiredAt": "2026-12-22T15:15:43.581Z",
-      "leaseUntil": "2026-12-22T15:35:43.581Z"
-    }
-  }
+  "leases": {}
 }
