@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:742": {
-      "owner": "dot-B-2333-742",
-      "key": "pr:742",
-      "operation": "Fix real phone calendar click obstruction",
-      "expectedHead": "79b4e424876ecfc333a1a6ee7b0c99a6b54d0af8",
-      "baseHead": "b2a05700899d849a4f5b5b09e3128f9ec4a12fd9",
-      "acquiredAt": "2026-12-22T23:34:39.057Z",
-      "leaseUntil": "2026-12-22T23:54:39.057Z"
-    }
-  }
+  "leases": {}
 }
