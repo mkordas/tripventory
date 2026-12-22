@@ -1,25 +1,6 @@
 package io.tripventory.compose
 
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerType
-import androidx.compose.ui.input.pointer.isPrimaryPressed
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextRange
 import androidx.compose.foundation.text.selection.DisableSelection
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
@@ -130,17 +111,11 @@ private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings:
 private fun ScheduledValueColumn(
     label: String?, value: String?, arrival: FlightDetailMoment?, strings: UiStrings, modifier: Modifier, zone: String?,
 ) {
-    if (arrival == null || value == null) {
-        ValueColumn(label, value, strings, modifier, detail = zone)
-        return
-    }
-    if (platformSupportsMouseTextSelection()) {
-        Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            label?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            // Keep the surrounding page selection from claiming a drag inside this field.
-            DisableSelection { SelectableArrival(value) }
-            zone?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
+    if (arrival == null || value == null || platformSupportsMouseTextSelection()) {
+        ValueColumn(
+            label, value, strings, modifier, detail = zone,
+            valueModifier = if (arrival != null && value != null) Modifier.testTag("flight-detail-select-scheduled-arrival") else Modifier,
+        )
         return
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -152,54 +127,6 @@ private fun ScheduledValueColumn(
             ValueColumn(null, value, strings, Modifier, detail = zone, valueModifier = action)
         }
     }
-}
-
-/** Wasm draws text on a canvas. Keep a real selection range and copy only the highlighted substring. */
-@Composable
-private fun SelectableArrival(value: String) {
-    var field by remember(value) { mutableStateOf(TextFieldValue(value)) }
-    val focus = remember { FocusRequester() }
-    var layout by remember(value) { mutableStateOf<TextLayoutResult?>(null) }
-    BasicTextField(
-        value = field,
-        onTextLayout = { layout = it },
-        onValueChange = { field = it },
-        readOnly = true,
-        textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
-        modifier = Modifier
-            .testTag(if (field.selection.collapsed) "flight-detail-select-scheduled-arrival" else "flight-detail-arrival-selected")
-            .focusRequester(focus)
-            .pointerInput(value) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(pass = PointerEventPass.Initial)
-                    if (down.type != PointerType.Mouse || !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
-                    val text = layout ?: return@awaitEachGesture
-                    val anchor = text.getOffsetForPosition(down.position)
-                    var dragging = false
-                    while (true) {
-                        val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
-                        val end = text.getOffsetForPosition(change.position)
-                        if (!dragging && end != anchor) {
-                            focus.requestFocus()
-                            dragging = true
-                        }
-                        if (dragging) {
-                            change.consume()
-                            field = field.copy(selection = TextRange(anchor, end))
-                        }
-                        if (!change.pressed) break
-                    }
-                }
-            }
-            .onPreviewKeyEvent { event ->
-                val range = field.selection
-                if (event.type == KeyEventType.KeyDown && event.key == Key.C &&
-                    (event.isCtrlPressed || event.isMetaPressed) && !range.collapsed
-                ) {
-                    platformCopyText(value.substring(range.min, range.max))
-                } else false
-            }
-    )
 }
 
 /** Aircraft type and registration are independent attributes, not scheduled/actual alternatives. */
