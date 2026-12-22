@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:755": {
+      "owner": "dot-fix-755-date-1654",
+      "key": "pr:755",
+      "operation": "test date-range auto-collapse no stale click into navigation",
+      "expectedHead": "aaf71a7a3cf611a94a2bd1b3bf71bc4132d13428",
+      "baseHead": "b750482e176e769206c6702ba083f7101cdd55e8",
+      "acquiredAt": "2026-12-22T15:55:30.506Z",
+      "leaseUntil": "2026-12-22T16:15:30.506Z"
+    }
+  }
 }
