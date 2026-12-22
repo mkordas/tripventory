@@ -72,17 +72,38 @@ class CollectionService(
 
     @Transactional
     fun addMember(userId: UUID, collectionId: UUID, geoEntityId: UUID) {
-        val owns = jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM collection WHERE id = ? AND owner_user_id = ?)", Boolean::class.java, collectionId, userId) ?: false
-        if (!owns) throw NotFoundException("Collection was not found")
-        val exists = jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM geo_entity WHERE id = ?)", Boolean::class.java, geoEntityId) ?: false
-        if (!exists) throw NotFoundException("Place was not found")
-        val changed = jdbc.update(
-            """INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)
-               ON CONFLICT (collection_id, geo_entity_id) DO UPDATE SET removed_at = NULL
-               WHERE collection_member.removed_at IS NOT NULL""".trimIndent(),
-            UUID.randomUUID(), collectionId, geoEntityId
+        val outcome = jdbc.queryForObject(
+            """
+            WITH owned AS (
+                SELECT id FROM collection WHERE id = ? AND owner_user_id = ?
+            ), place AS (
+                SELECT id FROM geo_entity WHERE id = ?
+            ), changed AS (
+                INSERT INTO collection_member(id, collection_id, geo_entity_id)
+                SELECT ?, owned.id, place.id FROM owned CROSS JOIN place WHERE TRUE
+                ON CONFLICT (collection_id, geo_entity_id) DO UPDATE SET removed_at = NULL
+                WHERE collection_member.removed_at IS NOT NULL
+                RETURNING collection_id
+            ), bumped AS (
+                UPDATE collection c SET row_version = c.row_version + 1
+                FROM changed WHERE c.id = changed.collection_id
+                RETURNING c.id
+            )
+            SELECT CASE
+                WHEN NOT EXISTS (SELECT 1 FROM owned) THEN 'NO_COLLECTION'
+                WHEN NOT EXISTS (SELECT 1 FROM place) THEN 'NO_PLACE'
+                WHEN EXISTS (SELECT 1 FROM bumped) THEN 'CHANGED'
+                ELSE 'UNCHANGED'
+            END
+            """.trimIndent(),
+            String::class.java, collectionId, userId, geoEntityId, UUID.randomUUID()
         )
-        if (changed > 0) jdbc.update("UPDATE collection SET row_version = row_version + 1 WHERE id = ?", collectionId)
+        when (outcome) {
+            "NO_COLLECTION" -> throw NotFoundException("Collection was not found")
+            "NO_PLACE" -> throw NotFoundException("Place was not found")
+            "CHANGED", "UNCHANGED" -> Unit
+            else -> error("Unexpected collection membership outcome")
+        }
     }
 
     @Transactional

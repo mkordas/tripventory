@@ -226,7 +226,8 @@ class FlightQualityInboxService(
         val evaluated = evaluateAllForUser(userId, now)
 
         val existingByKey = jdbc.query(
-            """SELECT id, rule_id, target_key, status, issue_fingerprint, resolution_action
+            """SELECT id, rule_id, target_key, status, issue_fingerprint, resolution_action,
+                      proposed_correction IS NOT NULL AS has_proposal
                FROM flight_quality_issue
                WHERE user_id = ?""".trimIndent(),
             { rs, _ ->
@@ -236,7 +237,8 @@ class FlightQualityInboxService(
                     targetKey = rs.getString("target_key"),
                     status = rs.getString("status"),
                     fingerprint = rs.getString("issue_fingerprint"),
-                    resolutionAction = rs.getString("resolution_action")
+                    resolutionAction = rs.getString("resolution_action"),
+                    hasProposal = rs.getBoolean("has_proposal")
                 )
             },
             userId
@@ -287,9 +289,9 @@ class FlightQualityInboxService(
                        WHERE id = ? AND user_id = ?""".trimIndent(),
                     item.severity.name, item.fingerprint, item.detailCode, detailArgsJson, proposalJson, existing.id, userId
                 )
-            } else {
-                // Same data: keep the stored proposal current (e.g. PLANNED -> COMPLETED once the arrival passes)
-                // without reopening dismissed or resolved issues.
+            } else if (existing.hasProposal || proposalJson != null) {
+                // Two SQL NULLs cannot differ. For any present proposal (including JSON null),
+                // keep the existing comparison and refresh without reopening the issue.
                 jdbc.update(
                     """UPDATE flight_quality_issue SET proposed_correction = ?::jsonb
                        WHERE id = ? AND user_id = ? AND proposed_correction IS DISTINCT FROM ?::jsonb""".trimIndent(),
@@ -747,7 +749,8 @@ class FlightQualityInboxService(
         val targetKey: String,
         val status: String,
         val fingerprint: String,
-        val resolutionAction: String?
+        val resolutionAction: String?,
+        val hasProposal: Boolean
     )
 
     private data class LockedIssue(

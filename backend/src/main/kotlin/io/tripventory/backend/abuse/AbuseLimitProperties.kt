@@ -8,6 +8,7 @@ data class AbuseLimitProperties(
     val aiParse: AiParseLimits = AiParseLimits(),
     val authSessions: IpBucketLimits = IpBucketLimits(capacity = 30, refillPerMinute = 30),
     val publicSnapshots: IpBucketLimits = IpBucketLimits(capacity = 120, refillPerMinute = 120),
+    val connectEndpoints: IpBucketLimits = IpBucketLimits(capacity = 120, refillPerMinute = 120),
     val trustedProxies: List<String> = emptyList(),
 ) {
     data class AiParseLimits(

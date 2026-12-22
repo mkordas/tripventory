@@ -24,6 +24,7 @@ FIELD = re.compile(r"(?im)^[ \t]*Screenshots:[ \t]*([^\r\n]*)$")
 LEGACY = re.compile(r"(?m)^[ \t]*<!-- pr-evidence-views:[ \t]*(.*?)[ \t]*-->[ \t]*\r?$")
 ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 MAX_IMAGES = 12
+VIEWPORT_SIZES = {"mobile": (390, 844), "mobile-compact": (360, 800), "desktop": (1440, 1000), "mobile-3x": (1170, 2532)}
 MAX_GROUPS = 128
 MAX_MANIFEST = 16 * 1024
 PATH_PATTERN = re.compile(r"[A-Za-z0-9_./*?\-]{1,200}")
@@ -48,7 +49,7 @@ def validate_registry(table):
             if not isinstance(entry, tuple) or len(entry) != 2:
                 raise ValueError("Invalid screenshot checkpoint.")
             name, viewport = entry
-            if not isinstance(name, str) or len(name) > 100 or not ID.fullmatch(name) or name in seen or viewport not in ("desktop", "mobile", "mobile-3x"):
+            if not isinstance(name, str) or len(name) > 100 or not ID.fullmatch(name) or name in seen or not isinstance(viewport, str) or viewport not in VIEWPORT_SIZES:
                 raise ValueError("Invalid or duplicate screenshot checkpoint.")
             seen.add(name)
     return table
@@ -128,6 +129,22 @@ def field(body):
         raise ValueError("Use exactly one legacy pr-evidence-views marker.")
     return legacy[0].strip().lower() if legacy and legacy[0].strip() else "auto"
 
+def require_named_capture_intent(body, spec):
+    # This applies only to the explicit, opt-in capture declaration; V0 and automatic
+    # selection remain valid for other PR bodies. A request is not visual approval.
+    sections = re.split(r"(?m)^[ \t]*##[ \t]+", body)
+    for section in sections[1:]:
+        heading, _, content = section.partition("\n")
+        if heading.strip().casefold() != "screenshots / visual preview":
+            continue
+        if not re.search(r"(?im)^[ \t]*Pending CI screenshot capture\b", content):
+            continue
+        if not FIELD.search(body) or spec in ("auto", "none"):
+            raise ValueError(
+                "Pending CI screenshot capture needs a named Screenshots: selector. "
+                "Add the registry entry and matching capture first if the view is new."
+            )
+
 def set_field(body, spec, views=None):
     # Validate before modifying PR metadata. 'auto' is explicit, 'none' is not a visual pass.
     select(spec, [], views=views)
@@ -184,10 +201,10 @@ def select(spec, files, views=None):
         for part in spec.split(","):
             tokens = part.replace(":", " ").split()
             if len(tokens) not in (1, 2):
-                raise ValueError("Use comma-separated view IDs with optional mobile/desktop.")
+                raise ValueError("Use comma-separated view IDs with an optional viewport.")
             group = tokens[0]
             viewport = aliases.get(tokens[1], tokens[1]) if len(tokens) == 2 else None
-            if viewport not in (None, "mobile", "desktop", "mobile-3x"):
+            if viewport is not None and viewport not in VIEWPORT_SIZES:
                 raise ValueError("Unknown viewport: " + str(viewport))
             if group in catalogue:
                 if viewport is not None and not any(size == viewport for _, size in catalogue[group]):
@@ -522,9 +539,8 @@ def run_current(repo, pr, head, directory, digest, run, command, interval=15):
 
 def validate_files(directory, plan):
     expected = {name + ".png" for name in plan["views"]}
-    viewport_sizes = {"mobile": (390, 844), "desktop": (1440, 1000), "mobile-3x": (1170, 2532)}
     viewports = plan.get("viewports", {name: size for views in VIEWS.values() for name, size in views})
-    sizes = {name: viewport_sizes[size] for name, size in viewports.items()}
+    sizes = {name: VIEWPORT_SIZES[size] for name, size in viewports.items()}
     actual = set()
     for path in directory.iterdir():
         if path.name == "plan.json":
@@ -799,6 +815,7 @@ def main():
     cmd.add_argument("--revision")
     cmd = sub.add_parser("field")
     cmd.add_argument("--body", required=True, type=Path)
+    cmd.add_argument("--check-intent", action="store_true", help="require named selectors for declared pending CI capture")
     field_mode = cmd.add_mutually_exclusive_group()
     field_mode.add_argument("--syntax-only", action="store_true")
     field_mode.add_argument("--check-owners", action="store_true", help="verify explicit views have literal JUnit capture owners in this checkout")
@@ -818,7 +835,10 @@ def main():
         views = registry_at(args.repo, args.revision) if args.repo else None
         print(set_field(args.body.read_text(), args.spec.strip().lower(), views=views), end="")
     elif args.action == "field":
-        value = field(args.body.read_text())
+        body = args.body.read_text()
+        value = field(body)
+        if args.check_intent:
+            require_named_capture_intent(body, value)
         if not args.syntax_only:
             views, _ = select(value, [])
             if args.check_owners:

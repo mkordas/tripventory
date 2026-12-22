@@ -35,6 +35,31 @@ class PlaceOfflineCatalogueTest {
         assertEquals(1, catalogue.snapshotUpdates.value)
     }
 
+    @Test
+    fun `bounded autocomplete matches the full ranking for broad prefixes and ties`() {
+        val template = sampleSnapshot().places.first()
+        val places = List(480) { index ->
+            template.copy(
+                geoEntityId = "id-${index.toString().padStart(3, '0')}",
+                name = if (index % 2 == 0) "Saint George" else "Saint Georges",
+                entityType = if (index % 5 == 0) "ATTRACTION" else "CITY",
+                lifecycleStatus = if (index % 7 == 0) "RETIRED" else "ACTIVE",
+                worldSetCodes = if (index % 3 == 0) listOf("WORLD_TOP_CITIES_250") else emptyList(),
+                searchRank = (index % 4).toLong()
+            )
+        }.reversed()
+        val index = PlaceSearchIndex(places)
+        for (query in listOf("s", "saint", "saint geo", "saint fra")) {
+            for (type in listOf(null, "CITY", "ATTRACTION")) {
+                val full = index.search(query, entityType = type, limit = places.size)
+                assertTrue(full.size > 64, "The fixture must exercise the bounded path: $query / $type")
+                for (limit in listOf(1, 12, 64)) {
+                    assertEquals(full.take(limit), index.search(query, type, limit), "$query / $type / $limit")
+                }
+            }
+        }
+    }
+
     private class FakeStorage : OfflineCacheStorage {
         val data = LinkedHashMap<String, String>()
         var capacityChars: Int? = null

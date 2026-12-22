@@ -53,7 +53,7 @@ tasks.test {
             includeTags(*includeTagsProp.split(",").map(String::trim).filter(String::isNotEmpty).toTypedArray())
         }
     }
-    // Three explicit class groups and one catch-all. New test classes are never
+    // Four explicit class groups and one catch-all. New test classes are never
     // silently omitted: the catalogue shard excludes only the explicit groups.
     val shard = providers.environmentVariable("TRIPVENTORY_E2E_SHARD").orElse("all").get()
     val shardGroups = providers.fileContents(layout.projectDirectory.file("ci-shards.tsv"))
@@ -62,14 +62,17 @@ tasks.test {
             require(columns.size == 2 && columns[1].matches(Regex("[A-Za-z][A-Za-z0-9]*")))
             columns[0] to "io.tripventory.e2e.${columns[1]}"
         }.toList().groupBy({ it.first }, { it.second })
-    require(shardGroups.keys == setOf("explore", "flights", "wrapped"))
+    require(shardGroups.keys == setOf("explore", "flights", "wrapped", "places"))
     val assigned = shardGroups.values.flatten()
     require(assigned.distinct().size == assigned.size) { "A test class cannot belong to multiple E2E shards" }
-    require(shard == "all" || shard == "catalogue" || shard in shardGroups) { "Unknown E2E shard: $shard" }
+    require(shard == "all" || shard == "catalogue" || shard == "journeys" || shard == "discovery" || shard in shardGroups) { "Unknown E2E shard: $shard" }
     filter {
         when (shard) {
             "all" -> Unit
             "catalogue" -> assigned.forEach { excludeTestsMatching(it) }
+            "journeys" -> listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }.forEach { includeTestsMatching(it) }
+            // Places plus the legacy catch-all; new classes still run exactly once.
+            "discovery" -> listOf("explore", "flights", "wrapped").flatMap { shardGroups.getValue(it) }.forEach { excludeTestsMatching(it) }
             else -> shardGroups.getValue(shard).forEach { includeTestsMatching(it) }
         }
     }

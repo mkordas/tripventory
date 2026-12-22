@@ -29,7 +29,7 @@ TEST_STEPS = {
     **{f"Web E2E ({browser})": ("Run PostGIS-backed web E2E", f"web-e2e-{browser}")
        for browser in ("chromium", "firefox", "webkit")},
     **{f"Web E2E (chromium / {shard})": ("Run PostGIS-backed web E2E", f"web-e2e-chromium-{shard}")
-       for shard in ("explore", "flights", "wrapped", "catalogue")},
+       for shard in ("explore", "flights", "wrapped", "places", "catalogue", "journeys", "discovery")},
     "Web E2E (chromium / full)": ("Run PostGIS-backed web E2E", "web-e2e-chromium"),
 }
 LIMIT = 60
@@ -194,6 +194,13 @@ def typed_job(repo, job):
     return f"  {conclusion.upper()} {name}" + (f": {failed_step}" if failed_step else ""), None
 
 
+def job_location(repo, run_id, job):
+    url = f"https://github.com/{repo}/actions/runs/{run_id}/job/{int(job['id'])}"
+    failure = next((step for step in (job.get("steps") or []) if step.get("conclusion") == "failure"), {})
+    number = failure.get("number")
+    return f"{url}#step:{number}:1" if type(number) is int and number > 0 else url
+
+
 def analyze(repo, run, jobs):
     lines = [f"Run {run['id']} attempt {run['run_attempt']}: {run['status']}/{run.get('conclusion') or '-'} "
              f"@ {run['head_sha'][:8]}"]
@@ -201,6 +208,8 @@ def analyze(repo, run, jobs):
     for job in jobs:
         line, test = typed_job(repo, job)
         if line:
+            if not test and job.get("status") == "completed" and job.get("conclusion") in BAD:
+                line += " — " + job_location(repo, run["id"], job)
             lines.append(line)
         if test:
             name, started = test
