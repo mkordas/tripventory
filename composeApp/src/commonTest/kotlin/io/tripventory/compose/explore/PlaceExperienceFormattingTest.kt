@@ -9,12 +9,14 @@ import io.tripventory.shared.api.ExperienceFactorCode
 import io.tripventory.shared.api.ExperienceFactorDto
 import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.shared.api.ExperienceReliability
+import io.tripventory.shared.api.FactorFactState
 import io.tripventory.shared.api.FactorPolarity
 import io.tripventory.shared.api.FactorSeverity
 import io.tripventory.shared.api.MonthRangeDto
 import io.tripventory.shared.api.VisitTimeOfDay
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PlaceExperienceFormattingTest {
@@ -77,6 +79,11 @@ class PlaceExperienceFormattingTest {
             add(UiTextExperience.DAYPART_CHART)
             add(UiTextExperience.LOCAL_NOTES)
             add(UiTextExperience.SEVERITY_PREFIX)
+            add(UiTextExperience.FACT_YES)
+            add(UiTextExperience.FACT_NO)
+            add(UiTextExperience.FACT_PARTIAL)
+            add(UiTextExperience.FACT_UNKNOWN)
+            io.tripventory.shared.experience.TravelerInterestPreset.entries.forEach { add(UiTextExperience.compactInterestKey(it)) }
             add(UiTextExperience.PERSONAL_FIT_EMPTY)
             add(UiTextExperience.SCORE_INTRINSIC)
             add(UiTextExperience.SCORE_REALISTIC)
@@ -116,6 +123,49 @@ class PlaceExperienceFormattingTest {
                 assertTrue(!value.isNullOrBlank() && value != key, "Missing ${locale.code} translation for $key")
             }
         }
+    }
+
+    @Test
+    fun `factual conditions show verified states instead of arbitrary severity`() {
+        val timed = ExperienceFactorDto(
+            ExperienceFactorCode.TIMED_ENTRY_REQUIRED, FactorPolarity.CONDITION, FactorSeverity.HIGH,
+            verifiedOn = "2026-12-21", factState = FactorFactState.PRESENT,
+        )
+        assertEquals(ExperienceFactorReadout("Timed entry required", "Yes", false), experienceFactorReadout(timed, en))
+        assertEquals("No", experienceFactorReadout(timed.copy(factState = FactorFactState.ABSENT), en).value)
+        assertEquals("Not applicable", experienceFactorReadout(timed.copy(factState = FactorFactState.NOT_APPLICABLE), en).value)
+        assertEquals("Not confirmed", experienceFactorReadout(timed.copy(factState = null), en).value)
+        assertEquals("Tak", experienceFactorReadout(timed, pl).value)
+
+        val partial = timed.copy(code = ExperienceFactorCode.PARTIAL_STEP_FREE_ACCESS, severity = FactorSeverity.MODERATE)
+        assertEquals(ExperienceFactorReadout("Step-free access", "Partial", false), experienceFactorReadout(partial, en))
+        assertEquals("Częściowy", experienceFactorReadout(partial, pl).value)
+        assertEquals("Yes", experienceFactorReadout(partial.copy(code = ExperienceFactorCode.STEP_FREE_ACCESS), en).value)
+        // Absence of the partial-access assertion does not prove complete access.
+        assertEquals("Partially step-free access", experienceFactorReadout(partial.copy(factState = FactorFactState.ABSENT), en).title)
+        assertEquals("Not confirmed", experienceFactorReadout(partial.copy(code = ExperienceFactorCode.STEP_FREE_ACCESS, factState = null), en).value)
+
+        val crowd = timed.copy(code = ExperienceFactorCode.MIDDAY_CROWDS, polarity = FactorPolarity.DIMINISHES)
+        assertTrue(experienceFactorReadout(crowd, en).showImpact)
+        assertEquals("High", experienceFactorReadout(crowd, en).value)
+        assertFalse(experienceFactorReadout(crowd.copy(factState = FactorFactState.ABSENT), en).showImpact)
+
+        val measured = timed.copy(
+            code = ExperienceFactorCode.TIME_LIMIT_INSIDE,
+            measurement = io.tripventory.shared.api.ExperienceMeasurementDto(
+                io.tripventory.shared.api.ExperienceMeasureUnit.MINUTES, 75, 75,
+            ),
+        )
+        assertFalse(experienceFactorReadout(measured, en).showImpact)
+        assertEquals("75 min", experienceFactorReadout(measured, en).value)
+    }
+
+    @Test
+    fun `fit controls use a compact two-column phone grid and fall back at large text scale`() {
+        assertEquals(2, experienceInterestColumns(272f))
+        assertEquals(2, experienceInterestColumns(302f))
+        assertEquals(1, experienceInterestColumns(272f / 2f))
+        assertEquals(3, experienceInterestColumns(600f))
     }
 
     @Test

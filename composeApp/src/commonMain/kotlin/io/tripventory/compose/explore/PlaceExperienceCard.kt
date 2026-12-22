@@ -48,6 +48,7 @@ import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextExperience
 import io.tripventory.shared.api.DetourWorthiness
 import io.tripventory.shared.api.DurationRangeDto
+import io.tripventory.shared.api.ExperienceFactorCode
 import io.tripventory.shared.api.ExperienceFactorDto
 import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.shared.api.ExperienceMeasureUnit
@@ -130,6 +131,81 @@ internal fun formatExperienceMeasurement(measure: ExperienceMeasurementDto, stri
     else "${format(measure.minimum)}–${format(measure.maximum)}"
     return if (unit in setOf(ExperienceMeasureUnit.CURRENCY_MINOR, ExperienceMeasureUnit.COUNT)) value
     else "$value ${strings.text(UiTextExperience.measureKey(unit))}"
+}
+
+/** A factual policy or facility has a state, not a severity. Editorial impact still ranks conditions internally. */
+private val factualExperienceCodes = setOf(
+    ExperienceFactorCode.ADVANCE_BOOKING_REQUIRED,
+    ExperienceFactorCode.TIMED_ENTRY_REQUIRED,
+    ExperienceFactorCode.PERMIT_REQUIRED,
+    ExperienceFactorCode.TICKET_LOTTERY,
+    ExperienceFactorCode.FREE_ENTRY,
+    ExperienceFactorCode.PAID_EXTRAS,
+    ExperienceFactorCode.DYNAMIC_PRICING,
+    ExperienceFactorCode.TOURIST_PRICING,
+    ExperienceFactorCode.WEEKLY_CLOSURE,
+    ExperienceFactorCode.FRIDAY_CLOSURE,
+    ExperienceFactorCode.SEASONAL_CLOSURE,
+    ExperienceFactorCode.GUIDE_REQUIRED,
+    ExperienceFactorCode.GUIDE_OPTIONAL,
+    ExperienceFactorCode.AUDIOGUIDE_INCLUDED,
+    ExperienceFactorCode.GROUP_ONLY,
+    ExperienceFactorCode.FIXED_ROUTE,
+    ExperienceFactorCode.NO_FREE_ROAM,
+    ExperienceFactorCode.FREE_ROAM,
+    ExperienceFactorCode.PARTIAL_ACCESS,
+    ExperienceFactorCode.FULL_ACCESS,
+    ExperienceFactorCode.EXTERIOR_ONLY,
+    ExperienceFactorCode.CORE_ACCESS_RESTRICTED,
+    ExperienceFactorCode.ACCESS_ELIGIBILITY_RESTRICTED,
+    ExperienceFactorCode.PHOTO_ALLOWED,
+    ExperienceFactorCode.PHOTO_PROHIBITED,
+    ExperienceFactorCode.PHOTO_PROHIBITED_CORE,
+    ExperienceFactorCode.PHOTO_RESTRICTED,
+    ExperienceFactorCode.VIDEO_ALLOWED,
+    ExperienceFactorCode.VIDEO_PROHIBITED,
+    ExperienceFactorCode.DRONE_PROHIBITED,
+    ExperienceFactorCode.TRIPOD_PROHIBITED,
+    ExperienceFactorCode.FLASH_PROHIBITED,
+    ExperienceFactorCode.PRO_EQUIPMENT_RESTRICTED,
+    ExperienceFactorCode.DRESS_CODE,
+    ExperienceFactorCode.ID_REQUIRED,
+    ExperienceFactorCode.AGE_RESTRICTION,
+    ExperienceFactorCode.HEALTH_RESTRICTION,
+    ExperienceFactorCode.STEP_FREE_ACCESS,
+    ExperienceFactorCode.PARTIAL_STEP_FREE_ACCESS,
+    ExperienceFactorCode.TOILET_ACCESS,
+    ExperienceFactorCode.FOUR_WHEEL_DRIVE_REQUIRED,
+    ExperienceFactorCode.NO_PUBLIC_TRANSPORT,
+    ExperienceFactorCode.RAIL_ACCESS,
+    ExperienceFactorCode.FREE_SHUTTLE,
+    ExperienceFactorCode.CAR_FREE_ZONE,
+    ExperienceFactorCode.NO_SHADE,
+    ExperienceFactorCode.NO_DRINKING_WATER,
+)
+
+internal data class ExperienceFactorReadout(val title: String, val value: String, val showImpact: Boolean)
+
+/** Never infer full/partial accessibility, or yes/no, from editorial severity. */
+internal fun experienceFactorReadout(factor: ExperienceFactorDto, strings: UiStrings): ExperienceFactorReadout {
+    val factual = factor.code in factualExperienceCodes
+    val partial = factor.code == ExperienceFactorCode.PARTIAL_STEP_FREE_ACCESS &&
+        factor.factState == FactorFactState.PRESENT
+    val titleCode = if (partial) ExperienceFactorCode.STEP_FREE_ACCESS else factor.code
+    val title = strings.text(UiTextExperience.factorKey(titleCode))
+    val measurement = factor.measurement
+    val value = when {
+        factor.factState == FactorFactState.NOT_APPLICABLE -> strings.text(UiTextExperience.FACT_NOT_APPLICABLE)
+        factor.factState == FactorFactState.ABSENT ->
+            strings.text(if (factual) UiTextExperience.FACT_NO else UiTextExperience.FACT_ABSENT)
+        measurement != null -> formatExperienceMeasurement(measurement, strings)
+        partial -> strings.text(UiTextExperience.FACT_PARTIAL)
+        factual -> strings.text(
+            if (factor.factState == FactorFactState.PRESENT) UiTextExperience.FACT_YES else UiTextExperience.FACT_UNKNOWN,
+        )
+        else -> return ExperienceFactorReadout(title, strings.text(UiTextExperience.severityKey(factor.severity)), true)
+    }
+    return ExperienceFactorReadout(title, value, false)
 }
 
 /** Progressive-disclosure *Plan your visit* bento dashboard rendered on canonical attraction detail pages. */
@@ -567,11 +643,15 @@ private fun ExperienceFactorCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
-    val accent = polarityAccent(factor.polarity, factor.severity, MaterialTheme.colorScheme.primary.copy(alpha = 0.78f))
-    val polarityLabel = strings.text(UiTextExperience.polarityKey(factor.polarity))
-    val factorLabel = strings.text(UiTextExperience.factorKey(factor.code))
-    val severityLabel = strings.text(UiTextExperience.severityKey(factor.severity))
-    val a11ySummary = "$polarityLabel: $factorLabel (${strings.text(UiTextExperience.SEVERITY_PREFIX, severityLabel)})"
+    val readout = experienceFactorReadout(factor, strings)
+    val inactive = factor.factState == FactorFactState.ABSENT || factor.factState == FactorFactState.NOT_APPLICABLE ||
+        (!readout.showImpact && factor.factState == null && factor.measurement == null)
+    val accent = if (inactive) MaterialTheme.colorScheme.onSurfaceVariant else {
+        polarityAccent(factor.polarity, factor.severity, MaterialTheme.colorScheme.primary.copy(alpha = 0.78f))
+    }
+    val a11ySummary = if (readout.showImpact) {
+        "${strings.text(UiTextExperience.polarityKey(factor.polarity))}: ${readout.title} (${strings.text(UiTextExperience.SEVERITY_PREFIX, readout.value)})"
+    } else "${readout.title}: ${readout.value}"
 
     Surface(
         modifier = modifier
@@ -595,45 +675,30 @@ private fun ExperienceFactorCard(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        factorLabel,
+                        readout.title,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    val factLabel = when (factor.factState) {
-                        FactorFactState.ABSENT -> UiTextExperience.FACT_ABSENT
-                        FactorFactState.NOT_APPLICABLE -> UiTextExperience.FACT_NOT_APPLICABLE
-                        else -> null
-                    }
-                    if (factLabel != null || factor.measurement != null) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                            factLabel?.let {
-                                Text(strings.text(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            factor.measurement?.let { measure ->
-                                Surface(shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
-                                    Text(
-                                        formatExperienceMeasurement(measure, strings),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontSize = 10.sp,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        fontWeight = FontWeight.Medium,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
-                                    )
-                                }
-                            }
-                        }
+                    if (!readout.showImpact) {
+                        Text(
+                            readout.value,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = accent,
+                            fontWeight = FontWeight.Medium,
+                        )
                     }
                 }
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    ImpactSignalMeter(severity = factor.severity, accent = accent)
-                    Text(
-                        severityLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontSize = 10.sp,
-                        color = accent,
-                        fontWeight = FontWeight.Medium,
-                    )
+                if (readout.showImpact) {
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        ImpactSignalMeter(severity = factor.severity, accent = accent)
+                        Text(
+                            readout.value,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = accent,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
                 }
             }
         }

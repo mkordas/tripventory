@@ -3,10 +3,12 @@ package io.tripventory.compose.explore
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -201,35 +204,63 @@ internal fun ExperiencePlanningDrawerRows(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            TravelerInterestPreset.entries.forEach { preset ->
-                ExperiencePill(
-                    label = strings.text(UiTextExperience.interestKey(preset)),
-                    selected = preset in interests,
-                    icon = interestIcon(preset),
-                    onClick = {
-                        interests = if (preset in interests) interests - preset else interests + preset
-                        exploreStore?.saveExperienceInterests(interests)
-                    },
-                    modifier = Modifier.testTag("experience-interest-${preset.name.lowercase()}"),
-                )
+        val fit = interests.takeIf { it.isNotEmpty() }?.let { ExperienceFitEvaluator.evaluateCombined(it, score, scoped) }
+        Column(
+            Modifier.fillMaxWidth().testTag("experience-fit-content"),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            ExperienceInterestGrid(interests) { preset ->
+                interests = if (preset in interests) interests - preset else interests + preset
+                exploreStore?.saveExperienceInterests(interests)
+            }
+            if (fit != null) {
+                val rawWeights = (0..4).map { index ->
+                    (interests.sumOf { it.rawImportance[index] } * 2 + interests.size) / (2 * interests.size)
+                }
+                val normalizedWeights = PersonalSightWeights.normalize(rawWeights)
+                fit.personalScoreTenths?.let { tenths ->
+                    PersonalFitGaugeCard(
+                        personalTenths = tenths,
+                        baselineScore = score,
+                        weights = normalizedWeights,
+                    )
+                }
             }
         }
-        if (interests.isNotEmpty()) {
-            val fit = ExperienceFitEvaluator.evaluateCombined(interests, score, scoped)
-            val rawWeights = (0..4).map { index ->
-                (interests.sumOf { it.rawImportance[index] } * 2 + interests.size) / (2 * interests.size)
-            }
-            val normalizedWeights = PersonalSightWeights.normalize(rawWeights)
-            fit.personalScoreTenths?.let { tenths ->
-                PersonalFitGaugeCard(
-                    personalTenths = tenths,
-                    baselineScore = score,
-                    weights = normalizedWeights,
-                )
-            }
-            if (fit.advisories.isNotEmpty()) {
-                ConditionChipRow(fit.advisories)
+        fit?.advisories?.takeIf { it.isNotEmpty() }?.let { ConditionChipRow(it) }
+    }
+}
+
+/** Width is adjusted for font scale so the dense phone layout becomes one column at large text sizes. */
+internal fun experienceInterestColumns(effectiveWidth: Float): Int = when {
+    effectiveWidth >= 500f -> 3
+    effectiveWidth >= 240f -> 2
+    else -> 1
+}
+
+@Composable
+private fun ExperienceInterestGrid(
+    interests: Set<TravelerInterestPreset>,
+    onToggle: (TravelerInterestPreset) -> Unit,
+) {
+    val strings = LocalUiStrings.current
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag("experience-interest-grid")) {
+        val columns = experienceInterestColumns(maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f))
+        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+            TravelerInterestPreset.entries.chunked(columns).forEach { presets ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    presets.forEach { preset ->
+                        ExperienceInterestPill(
+                            label = strings.text(UiTextExperience.compactInterestKey(preset)),
+                            accessibilityLabel = strings.text(UiTextExperience.interestKey(preset)),
+                            selected = preset in interests,
+                            icon = interestIcon(preset),
+                            onClick = { onToggle(preset) },
+                            modifier = Modifier.weight(1f).testTag("experience-interest-${preset.name.lowercase()}"),
+                        )
+                    }
+                    repeat(columns - presets.size) { Spacer(Modifier.weight(1f)) }
+                }
             }
         }
     }

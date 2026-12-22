@@ -56,6 +56,10 @@ object UiTextExperience {
     const val OLDEST_VERIFIED_ON = "experience.oldest_verified_on"
     const val VARIANTS = "experience.variants"
     const val VARIANT_OVERVIEW = "experience.variant.overview"
+    const val FACT_YES = "experience.fact.yes"
+    const val FACT_NO = "experience.fact.no"
+    const val FACT_PARTIAL = "experience.fact.partial"
+    const val FACT_UNKNOWN = "experience.fact.unknown"
     const val FACT_ABSENT = "experience.fact.absent"
     const val FACT_NOT_APPLICABLE = "experience.fact.not_applicable"
 
@@ -65,6 +69,7 @@ object UiTextExperience {
 
     fun constraintKey(value: io.tripventory.shared.experience.ConstraintFit): String = "experience.constraint.${value.name.lowercase()}"
     fun timingKey(value: io.tripventory.shared.experience.SeasonTimingVerdict): String = "experience.timing.${value.name.lowercase()}"
+    fun compactInterestKey(value: io.tripventory.shared.experience.TravelerInterestPreset): String = "experience.interest_short.${value.name.lowercase()}"
     fun interestKey(value: io.tripventory.shared.experience.TravelerInterestPreset): String = "experience.interest.${value.name.lowercase()}"
     fun variantKey(value: io.tripventory.shared.api.ExperienceVariantKind): String = "experience.variant.${value.name.lowercase()}"
     fun measureKey(value: io.tripventory.shared.api.ExperienceMeasureUnit): String = "experience.measure.${value.name.lowercase()}"

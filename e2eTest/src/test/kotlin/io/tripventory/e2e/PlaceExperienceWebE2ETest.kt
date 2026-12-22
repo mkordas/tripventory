@@ -39,7 +39,6 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         showGuide(phone = true)
         captureEvidence("place-experience-guide-phone")
         showConditions(phone = true)
-        captureEvidence("place-experience-conditions-phone")
         openVariants(phone = true)
         captureEvidence("place-experience-variants-phone")
         closeVariantsAndOpenOptimizer(phone = true)
@@ -48,6 +47,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         closeFitAndVerifyNotesAndSources()
         openRatedFit(phone = true)
         captureEvidence("place-experience-fit-phone")
+        showConditions(phone = true)
+        captureEvidence("place-experience-conditions-phone")
         openCalendar(phone = true)
         captureEvidence("place-experience-calendar-phone")
         openVerifiedHours(phone = true)
@@ -123,13 +124,28 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
         assertThat(page.locator("#entity-name")).hasText("Eiffel Tower")
         assertThat(page.locator("#place-experience-card")).isVisible()
+        val partialAccess = page.locator("#place-experience-factor-partial_step_free_access")
+        assertThat(partialAccess).containsText("Step-free access")
+        assertThat(partialAccess).containsText("Partial")
+        assertTrue(!partialAccess.textContent().contains("Moderate"))
         val toggle = page.locator("#experience-fit-toggle")
         toggle.scrollComposeInMainList()
         assertThat(toggle).containsText("2")
         toggle.clickComposeInMainList()
         val gauge = page.locator("#experience-personal-fit-gauge")
         assertThat(gauge).isVisible()
-        frameAboveNav(gauge, phone)
+        val fitContent = page.locator("#experience-fit-content")
+        frameAboveNav(fitContent, phone)
+        if (phone) {
+            val first = page.locator("#experience-interest-spectacle_first")
+            val second = page.locator("#experience-interest-rare_and_unique")
+            page.waitForCondition {
+                val a = first.boundingBox()
+                val b = second.boundingBox()
+                a != null && b != null && a.height >= 47.0 && b.height >= 47.0 &&
+                    kotlin.math.abs(a.y - b.y) <= 2.0 && a.x + a.width <= b.x
+            }
+        }
     }
 
     private fun closeFitAndVerifyNotesAndSources() {
@@ -174,6 +190,9 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl#/explore/a494e8bb-5f78-b203-ff89-cfa334def8c9")
         val hours = page.locator("#experience-hour-windows")
         assertThat(hours).containsText("09:00–10:00")
+        val timed = page.locator("#place-experience-factor-timed_entry_required")
+        assertThat(timed).containsText("Yes")
+        assertTrue(!timed.textContent().contains("High"))
         frameAboveNav(hours, phone)
     }
 
