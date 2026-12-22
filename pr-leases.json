@@ -1,4 +1,10 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:792": {
+      "owner": "dot-merge526-consent-stage",
+      "head": "97dd8178a2050cb49be8850d27630cafab7c31e5",
+      "expiresAt": "2026-12-22T19:59:23.146Z"
+    }
+  }
 }
