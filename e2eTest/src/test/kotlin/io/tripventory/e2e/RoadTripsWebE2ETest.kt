@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.net.URI
 import java.nio.file.Files
 import java.util.regex.Pattern
 
@@ -276,10 +277,27 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         editor.clickComposeInMainList()
         page.locator("#road-trip-city-search").waitFor()
         page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04", closesOnEndSelection = true)
-        for ((query, label) in listOf("Paris" to "^\\+ Paryż", "Frankfurt" to "^\\+ Frankfurt")) {
-            page.fillCompose("Wyszukaj odwiedzone miejsce", query, testTagOverride = "road-trip-city-search")
+        for ((query, localized, cityId) in listOf(
+            Triple("Paris", "Paryż", "20000000-0000-4000-8000-000000000003"),
+            Triple("Frankfurt", "Frankfurt", "20000000-0000-4000-8000-000000000002"),
+        )) {
+            val results = page.waitForResponse({ response ->
+                val uri = URI.create(response.url())
+                val parameters = uri.query.orEmpty().split('&')
+                response.request().method() == "GET" && uri.path == "/api/v1/places" &&
+                    "query=$query" in parameters && "type=CITY" in parameters
+            }, {
+                page.fillCompose("Wyszukaj odwiedzone miejsce", query, testTagOverride = "road-trip-city-search")
+            })
+            assertTrue(results.ok(), "City search for $query failed: HTTP ${results.status()}")
+            val places = com.google.gson.JsonParser.parseString(results.text()).asJsonArray
+            assertTrue(places.any {
+                val place = it.asJsonObject
+                place.get("geoEntityId")?.asString == cityId && place.get("name")?.asString == localized
+            }, "City search must return the localized reference city $localized for $query")
             page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-                Page.GetByRoleOptions().setName(Pattern.compile(label))).clickComposeAndDismiss()
+                Page.GetByRoleOptions().setName(Pattern.compile("^" + Pattern.quote("+ $localized") + "(?:\\s|$)")))
+                .clickComposeAndDismiss()
         }
         page.getByText("Zapisano odbytą podróż").waitFor()
         page.locator("#road-trip-done").clickComposeInMainList()

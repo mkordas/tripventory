@@ -62,6 +62,10 @@ class RoadTripAirportStopIntegrationTest {
         val stops = roadTrips.get(userId, trip.id).cityStops.associateBy { it.geoEntityId }
         assertEquals(emptyList<String>(), stops.getValue(krakow).countryNames, "the airport stop shows no country on the trip")
         assertEquals(listOf("France"), stops.getValue(paris).countryNames)
+        assertEquals("Paris", stops.getValue(paris).cityName)
+        val polish = roadTrips.get(userId, trip.id, languageTag = "pl-PL")
+        assertEquals(listOf(krakow, paris), polish.cityStops.map { it.geoEntityId })
+        assertEquals("Paryż", polish.cityStops.single { it.geoEntityId == paris }.cityName)
     }
 
     @Test
