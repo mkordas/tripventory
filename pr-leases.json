@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:779": {
+      "owner": "dot-delivery-note-779-1648",
+      "key": "pr:779",
+      "operation": "document independently verified conditional delivery order",
+      "expectedHead": "a70b4eb9ec5d278cb73c0525cd925f3850f6d824",
+      "baseHead": "b750482e176e769206c6702ba083f7101cdd55e8",
+      "acquiredAt": "2026-12-22T15:50:03.258Z",
+      "leaseUntil": "2026-12-22T16:10:03.258Z"
+    }
+  }
 }
