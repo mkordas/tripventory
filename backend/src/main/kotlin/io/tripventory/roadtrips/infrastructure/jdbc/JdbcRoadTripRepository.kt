@@ -29,7 +29,7 @@ import java.util.UUID
 /** Restricts a `road_trip_entry` read to trips whose `activity` is not soft-deleted (TV-202); child rows are kept for restore. */
 private const val TRIP_ACTIVITY_IS_ACTIVE = "EXISTS (SELECT 1 FROM activity a WHERE a.id = road_trip_entry.activity_id AND a.user_id = road_trip_entry.user_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')"
 
-private const val ROAD_TRIP_COLUMNS = "id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, start_time, end_time, time_zone_id, started_at, ended_at, notes, row_version, created_at, title_is_custom"
+private const val ROAD_TRIP_COLUMNS = "id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, start_time, end_time, time_zone_id, started_at, ended_at, notes, row_version, created_at, title_is_custom, date_precision, date_semantics, time_meta::text AS time_meta, order_mode, journey_id"
 
 @Repository
 class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepository {
@@ -218,7 +218,12 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
             rs.getDate("starts_on")?.toLocalDate(), rs.getDate("ends_on")?.toLocalDate(),
             rs.getTime("start_time")?.toLocalTime(), rs.getTime("end_time")?.toLocalTime(), rs.getString("time_zone_id"),
             rs.getTimestamp("started_at")?.toInstant(), rs.getTimestamp("ended_at")?.toInstant(), rs.getString("notes"),
-            rs.getLong("row_version"), rs.getTimestamp("created_at").toInstant(), rs.getBoolean("title_is_custom")
+            rs.getLong("row_version"), rs.getTimestamp("created_at").toInstant(), rs.getBoolean("title_is_custom"),
+            rs.getString("date_precision") ?: "EXACT_DAY",
+            rs.getString("date_semantics") ?: "DURATION",
+            rs.getString("time_meta"),
+            rs.getString("order_mode") ?: "ORDERED",
+            rs.getObject("journey_id", UUID::class.java)
         ) }, tripId, userId
     ).firstOrNull()
 

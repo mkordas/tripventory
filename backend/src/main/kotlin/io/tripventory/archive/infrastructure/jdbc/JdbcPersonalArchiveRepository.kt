@@ -251,7 +251,7 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
             SELECT v.id, v.activity_id, a.status AS activity_status, a.deleted_at,
                    v.geo_entity_id, g.canonical_name AS entity_name, g.entity_type,
                    v.date_precision, v.starts_on, v.ends_on, v.stay_group_id, v.parent_episode_id,
-                   v.source, v.notes, v.created_at
+                   v.source, v.notes, v.created_at, v.date_semantics, v.journey_id
               FROM visit_episode v
               JOIN activity a ON a.id = v.activity_id AND a.user_id = v.user_id
               LEFT JOIN geo_entity g ON g.id = v.geo_entity_id
@@ -276,7 +276,9 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
                     source = rs.getString("source"),
                     notes = rs.getString("notes"),
                     countryScopeIds = scopesByVisit[visitId].orEmpty(),
-                    createdAt = rs.instantIso("created_at")!!
+                    createdAt = rs.instantIso("created_at")!!,
+                    dateSemantics = rs.getString("date_semantics"),
+                    journeyId = rs.getObject("journey_id", UUID::class.java)?.toString()
                 )
             },
             userId
@@ -517,6 +519,19 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
             userId
         )
         counts["csv_import_batch"] = jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", userId)
+        counts["story_draft_chunk"] = jdbc.update("DELETE FROM story_draft_chunk WHERE user_id = ?", userId)
+        counts["story_draft"] = jdbc.update("DELETE FROM story_draft WHERE user_id = ?", userId)
+        counts["story_audio_quota_user_daily"] = jdbc.update("DELETE FROM story_audio_quota_user_daily WHERE user_id = ?", userId)
+        counts["story_commit_operation"] = jdbc.update("DELETE FROM story_commit_operation WHERE user_id = ?", userId)
+        counts["user_rejected_base_inference"] = jdbc.update("DELETE FROM user_rejected_base_inference WHERE user_id = ?", userId)
+        counts["user_travel_base"] = jdbc.update("DELETE FROM user_travel_base WHERE user_id = ?", userId)
+        counts["user_travel_context"] = jdbc.update("DELETE FROM user_travel_context WHERE user_id = ?", userId)
+        counts["travel_journey_order_edge"] = jdbc.update("DELETE FROM travel_journey_order_edge WHERE user_id = ?", userId)
+        counts["travel_journey_leg"] = jdbc.update("DELETE FROM travel_journey_leg WHERE user_id = ?", userId)
+        counts["travel_journey_member"] = jdbc.update("DELETE FROM travel_journey_member WHERE user_id = ?", userId)
+        jdbc.update("UPDATE visit_episode SET journey_id = NULL WHERE user_id = ?", userId)
+        jdbc.update("UPDATE road_trip_entry SET journey_id = NULL WHERE user_id = ?", userId)
+        counts["travel_journey"] = jdbc.update("DELETE FROM travel_journey WHERE user_id = ?", userId)
         counts["sync_mutation"] = jdbc.update("DELETE FROM sync_mutation WHERE user_id = ?", userId)
         counts["activity_relation"] = jdbc.update("DELETE FROM activity_relation WHERE user_id = ?", userId)
         counts["activity"] = jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)

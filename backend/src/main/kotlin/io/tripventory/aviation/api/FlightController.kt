@@ -154,7 +154,7 @@ data class ManualFlightBody(
         val parsed = runCatching { FlightStatus.valueOf(status.uppercase()) }
             .getOrElse { throw IllegalArgumentException("Status must be PLANNED or COMPLETED") }
         val precision = runCatching { FlightTimePrecision.valueOf(timePrecision.uppercase()) }
-            .getOrElse { throw IllegalArgumentException("Time precision must be EXACT_INSTANT or DATE_ONLY") }
+            .getOrElse { throw IllegalArgumentException("Time precision must be EXACT_INSTANT, DATE_ONLY, MONTH, or YEAR") }
         return ManualFlightCommand(clientMutationId, flightNumber, originIata, destinationIata, departure.toMoment(), arrival.toMoment(), parsed, precision, carrierCode)
     }
 }
@@ -292,7 +292,7 @@ data class DateOnlyFlightResponse(
 )
 
 private fun DateOnlyFlight.toResponse() = DateOnlyFlightResponse(
-    id, "COMPLETED", FlightTimePrecision.DATE_ONLY.name, flightNumber, carrierCode, originIata, destinationIata,
+    id, "COMPLETED", timePrecision.name, flightNumber, carrierCode, originIata, destinationIata,
     departureDate.toString(), arrivalDate.toString(), createdAt.toString()
 )
 

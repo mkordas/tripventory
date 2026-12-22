@@ -25,7 +25,9 @@ data class PersonalArchiveDto(
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val attractionAchievements: List<ArchiveAttractionAchievementDto> = emptyList(),
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val wantEpisodes: List<WantEpisodeDto> = emptyList()
+    val wantEpisodes: List<WantEpisodeDto> = emptyList(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val journeys: List<SavedJourneyDto> = emptyList()
 ) {
     companion object {
         const val CURRENT_SCHEMA_VERSION: Int = 1
@@ -183,7 +185,9 @@ data class ArchiveVisitDto(
     val source: String,
     val notes: String? = null,
     val countryScopeIds: List<String> = emptyList(),
-    val createdAt: String
+    val createdAt: String,
+    val dateSemantics: String? = null,
+    val journeyId: String? = null
 )
 
 @Serializable

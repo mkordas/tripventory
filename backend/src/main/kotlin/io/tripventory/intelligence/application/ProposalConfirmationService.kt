@@ -6,9 +6,12 @@ import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalRepository
+import io.tripventory.roadtrips.application.HistoricalCityStopInput
+import io.tripventory.roadtrips.application.RoadTripService
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.visits.domain.VisitDatePrecision
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
@@ -36,7 +39,8 @@ class ProposalConfirmationService(
     private val proposals: ProposalVerificationService,
     private val flights: ManualFlightService,
     private val visits: VisitEpisodeService,
-    private val catalogue: JdbcStagedProposalRepository
+    private val catalogue: JdbcStagedProposalRepository,
+    private val roadTrips: ObjectProvider<RoadTripService>? = null
 ) {
     private val clock: Clock = Clock.systemUTC()
 
@@ -46,8 +50,26 @@ class ProposalConfirmationService(
         return when (val details = proposal.details) {
             is FlightProposal -> confirmFlight(userId, id, details, edit)
             is VisitProposal -> confirmVisit(userId, details)
-            is TripProposal -> throw IllegalArgumentException("Trip proposals are not supported yet")
+            is TripProposal -> confirmTrip(userId, details)
         }
+    }
+
+    private fun confirmTrip(userId: UUID, trip: TripProposal): UUID {
+        val service = roadTrips?.getIfAvailable()
+            ?: throw IllegalStateException("Road trip service is not available")
+        val created = service.createHistorical(
+            userId = userId,
+            title = null,
+            startsOn = trip.startsOn,
+            endsOn = trip.endsOn,
+            cityStops = trip.cityIds.map { HistoricalCityStopInput(it) },
+            notes = null,
+            travelMode = trip.travelMode,
+            startTime = trip.startTime,
+            endTime = trip.endTime,
+            timeZoneId = trip.timeZone?.id
+        )
+        return created.id
     }
 
     private fun confirmFlight(userId: UUID, id: UUID, flight: FlightProposal, edit: ProposalEdit?): UUID {

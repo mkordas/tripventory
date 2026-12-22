@@ -91,7 +91,11 @@ data class RoadTripDetails(
     /** Flags of the countries on the trip: an emoji, or "asset:KEY" for a territory that has none. */
     val countryFlags: List<String> = emptyList(),
     /** Names of the countries this trip reached for the first time in the user's whole history (visits, flights and other trips), in route order. */
-    val firstTimeCountries: List<String> = emptyList()
+    val firstTimeCountries: List<String> = emptyList(),
+    val datePrecision: String = "EXACT_DAY",
+    val dateSemantics: String = "DURATION",
+    val orderMode: String = "ORDERED",
+    val journeyId: UUID? = null
 )
 
 /** Flag emoji for an ISO alpha-2 code, or "asset:KEY" for a territory without one (Transnistria, Kosovo...) that clients draw themselves. */
@@ -340,23 +344,30 @@ class RoadTripService(
         val count = trackStats.first
         val countries = stops.flatMap { it.countryNames }.distinct().sorted()
         val gpsDistanceKm = repository.findGpsDistanceKm(userId, tripId)
-        val cityDistance = if (trip.captureMode == "HISTORICAL_CITIES") calculateHistoricalDistance(userId, tripId, stops) else null
+        val cityDistance = if (trip.captureMode == "HISTORICAL_CITIES" && trip.orderMode == "ORDERED") {
+            calculateHistoricalDistance(userId, tripId, stops)
+        } else null
         val points = if (!includePoints) emptyList() else repository.findTrackPoints(userId, tripId)
         return RoadTripDetails(
             trip.id, trip.activityId, trip.title, trip.captureMode, trip.travelMode, trip.status, trip.startsOn, trip.endsOn,
             trip.startedAt, trip.endedAt, trip.notes, trip.rowVersion, trip.createdAt, stops, count, trackStats.second, points,
             countries,
             if (trip.captureMode == "GPS_RECORDING") gpsDistanceKm.takeIf { count >= 2 } else cityDistance?.totalKm,
-            methodologyFor(trip.captureMode, cityDistance),
+            methodologyFor(trip.captureMode, trip.orderMode, cityDistance),
             cityDistance?.measuredLegs ?: 0,
             cityDistance?.missingLegs ?: 0,
             trip.startTime, trip.endTime, trip.timeZoneId, trip.titleIsCustom,
-            stops.flatMap { it.countryCodes }.distinct().sorted().mapNotNull { flagToken(it) }
+            stops.flatMap { it.countryCodes }.distinct().sorted().mapNotNull { flagToken(it) },
+            datePrecision = trip.datePrecision,
+            dateSemantics = trip.dateSemantics,
+            orderMode = trip.orderMode,
+            journeyId = trip.journeyId
         )
     }
 
-    private fun methodologyFor(captureMode: String, cityDistance: HistoricalDistance?): String = when {
+    private fun methodologyFor(captureMode: String, orderMode: String, cityDistance: HistoricalDistance?): String = when {
         captureMode == "GPS_RECORDING" -> RoadTripDistanceMethodology.GPS_TRACK
+        orderMode != "ORDERED" -> RoadTripDistanceMethodology.UNAVAILABLE
         cityDistance == null -> RoadTripDistanceMethodology.MISSING_COORDINATES
         cityDistance.missingLegs > 0 -> RoadTripDistanceMethodology.PARTIAL_HAVERSINE
         else -> RoadTripDistanceMethodology.HAVERSINE

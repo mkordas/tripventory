@@ -4,7 +4,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
-enum class FlightTimePrecision { EXACT_INSTANT, DATE_ONLY }
+enum class FlightTimePrecision { EXACT_INSTANT, DATE_ONLY, MONTH, YEAR }
 
 /**
  * A historical flight known only by calendar dates (`RV-02`, TV-250). It carries no clock time, zone or instant, so nothing
@@ -20,10 +20,14 @@ data class DateOnlyFlight(
     val destinationIata: String,
     val departureDate: LocalDate,
     val arrivalDate: LocalDate,
-    val createdAt: Instant
+    val createdAt: Instant,
+    val timePrecision: FlightTimePrecision = FlightTimePrecision.DATE_ONLY
 ) {
     init {
         require(!arrivalDate.isBefore(departureDate)) { "Arrival date cannot be before the departure date" }
         require(originIata != destinationIata)
+        require(timePrecision in setOf(FlightTimePrecision.DATE_ONLY, FlightTimePrecision.MONTH, FlightTimePrecision.YEAR)) {
+            "Coarse flight precision must be DATE_ONLY, MONTH or YEAR"
+        }
     }
 }

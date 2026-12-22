@@ -79,7 +79,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         id = getObject("activity_id", UUID::class.java).toString(),
         departureAirportId = getObject("origin_airport_id", UUID::class.java).toString(),
         arrivalAirportId = getObject("destination_airport_id", UUID::class.java).toString(),
-        precision = if (getString("time_precision") == "DATE_ONLY") FlightPrecision.DATE_ONLY else FlightPrecision.TIMED,
+        precision = if (getString("time_precision") in setOf("DATE_ONLY", "MONTH", "YEAR")) FlightPrecision.DATE_ONLY else FlightPrecision.TIMED,
         departLocalDate = getDate("dep_date").toLocalDate().toKx(),
         arriveLocalDate = getDate("arr_date").toLocalDate().toKx(),
         departUtcMs = getTimestamp("dep_at")?.time,

@@ -6,6 +6,7 @@ import io.tripventory.aviation.domain.FlightActivity
 import io.tripventory.aviation.domain.FlightCandidate
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTime
+import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.common.NotFoundException
 import io.tripventory.shared.domain.ActivityId
 import io.tripventory.shared.domain.ActivityInterval
@@ -146,18 +147,20 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val t
         jdbc.query(selectDateOnly() + " ORDER BY f.scheduled_departure_date DESC, a.created_at DESC", dateOnlyMapper(userId), userId)
 
     private fun selectDateOnly() = """
-        SELECT a.id, a.created_at, f.provider_candidate_id, f.flight_number, f.marketing_carrier_code, f.scheduled_departure_date, f.scheduled_arrival_date,
+        SELECT a.id, a.created_at, f.provider_candidate_id, f.flight_number, f.marketing_carrier_code,
+               f.scheduled_departure_date, f.scheduled_arrival_date, f.time_precision,
                airport_iata_on(f.origin_airport_id, f.scheduled_departure_date) AS origin_iata,
                airport_iata_on(f.destination_airport_id, f.scheduled_arrival_date) AS destination_iata
           FROM activity a JOIN flight_activity f ON f.activity_id = a.id
-         WHERE a.user_id = ? AND f.time_precision = 'DATE_ONLY' AND a.deleted_at IS NULL""".trimIndent()
+         WHERE a.user_id = ? AND f.time_precision IN ('DATE_ONLY','MONTH','YEAR') AND a.deleted_at IS NULL""".trimIndent()
 
     private fun dateOnlyMapper(userId: UUID) = org.springframework.jdbc.core.RowMapper { rs: ResultSet, _: Int ->
         DateOnlyFlight(
             rs.getObject("id", UUID::class.java), userId, rs.getString("provider_candidate_id"), rs.getString("flight_number"), rs.getString("marketing_carrier_code"),
             rs.getString("origin_iata").trim(), rs.getString("destination_iata").trim(),
             rs.getObject("scheduled_departure_date", java.time.LocalDate::class.java), rs.getObject("scheduled_arrival_date", java.time.LocalDate::class.java),
-            rs.getTimestamp("created_at").toInstant()
+            rs.getTimestamp("created_at").toInstant(),
+            FlightTimePrecision.valueOf(rs.getString("time_precision"))
         )
     }
 
@@ -173,9 +176,9 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val t
                  activity_id, user_id, provider_code, provider_candidate_id, flight_number, marketing_carrier_code,
                  origin_airport_id, destination_airport_id, scheduled_departure_date, scheduled_arrival_date,
                  time_precision, flight_status)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'DATE_ONLY', 'COMPLETED')""".trimIndent(),
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'COMPLETED')""".trimIndent(),
             flight.id, flight.userId, providerCode, flight.candidateId, flight.flightNumber, flight.carrierCode,
-            originAirportId, destinationAirportId, flight.departureDate, flight.arrivalDate
+            originAirportId, destinationAirportId, flight.departureDate, flight.arrivalDate, flight.timePrecision.name
         )
         return flight
     }

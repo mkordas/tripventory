@@ -49,7 +49,7 @@ sealed interface ManualFlightProblem {
     data object CarrierInvalid : ManualFlightProblem
 }
 
-enum class FlightTimePrecision { EXACT_INSTANT, DATE_ONLY }
+enum class FlightTimePrecision { EXACT_INSTANT, DATE_ONLY, MONTH, YEAR }
 
 data class ManualFlightDraft(
     val flightNumber: String?,

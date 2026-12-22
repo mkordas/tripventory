@@ -1,0 +1,392 @@
+package io.tripventory.story
+
+import io.tripventory.archive.application.PersonalArchiveService
+import io.tripventory.aviation.application.FlightActivityRepository
+import io.tripventory.aviation.application.ManualFlightCommand
+import io.tripventory.aviation.application.ManualFlightMoment
+import io.tripventory.aviation.application.ManualFlightService
+import io.tripventory.aviation.domain.FlightStatus
+import io.tripventory.aviation.domain.FlightTimePrecision
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.common.ConflictException
+import io.tripventory.roadtrips.application.HistoricalCityStopInput
+import io.tripventory.roadtrips.application.RoadTripService
+import io.tripventory.shared.api.RoadTripDistanceMethodology
+import io.tripventory.shared.api.StoryCommitRequestDto
+import io.tripventory.shared.api.StoryFlightDraftDto
+import io.tripventory.shared.api.StoryJourneyDraftDto
+import io.tripventory.shared.api.StoryLegDraftDto
+import io.tripventory.shared.api.StoryOrderEdgeDto
+import io.tripventory.shared.api.StoryTimeDto
+import io.tripventory.shared.api.StoryVisitDraftDto
+import io.tripventory.shared.api.UpdateJourneyRequestDto
+import io.tripventory.shared.domain.TravelMode
+import io.tripventory.story.application.JourneyService
+import io.tripventory.story.application.StoryCommitService
+import io.tripventory.testing.SharedPostgisContainer
+import io.tripventory.visits.application.CreateVisitCommand
+import io.tripventory.visits.application.VisitEpisodeService
+import io.tripventory.visits.domain.VisitDatePrecision
+import io.tripventory.visits.domain.VisitDateSemantics
+import io.tripventory.visits.domain.VisitSource
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.springframework.test.context.TestPropertySource
+import org.testcontainers.junit.jupiter.Testcontainers
+import java.util.UUID
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class])
+@ActiveProfiles("local")
+@TestPropertySource(properties = ["tripventory.local.demo-data.enabled=false"])
+class TravelStoryDomainIntegrationTest {
+
+    @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var commits: StoryCommitService
+    @Autowired private lateinit var journeys: JourneyService
+    @Autowired private lateinit var visits: VisitEpisodeService
+    @Autowired private lateinit var flights: ManualFlightService
+    @Autowired private lateinit var flightRepo: FlightActivityRepository
+    @Autowired private lateinit var roadTrips: RoadTripService
+    @Autowired private lateinit var archive: PersonalArchiveService
+
+    private val userId = UUID.randomUUID()
+    private lateinit var italyId: UUID
+    private lateinit var polandId: UUID
+    private val sienaId = UUID.randomUUID()
+    private val assisiId = UUID.randomUUID()
+    private val romeId = UUID.randomUUID()
+    private lateinit var wawId: UUID
+    private lateinit var fcoId: UUID
+    private val ownedEntityIds = mutableListOf<UUID>()
+
+    @BeforeEach
+    fun setUp() {
+        ownedEntityIds.clear()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", userId)
+        italyId = findOrInsertCountry("Italy", "IT", "ITA")
+        polandId = findOrInsertCountry("Poland", "PL", "POL")
+        insertEntity(sienaId, "CITY", "Siena").also { ownedEntityIds += sienaId }
+        link(italyId, sienaId)
+        insertEntity(assisiId, "CITY", "Assisi").also { ownedEntityIds += assisiId }
+        link(italyId, assisiId)
+        insertEntity(romeId, "CITY", "Rome").also { ownedEntityIds += romeId }
+        link(italyId, romeId)
+        wawId = findOrInsertAirport("EPWA", "WAW", "Warsaw Chopin", polandId, "Europe/Warsaw")
+        fcoId = findOrInsertAirport("LIRF", "FCO", "Rome Fiumicino", italyId, "Europe/Rome")
+    }
+
+    @AfterEach
+    fun cleanUp() {
+        archive.eraseAccount(userId)
+        ownedEntityIds.forEach { id ->
+            jdbc.update("DELETE FROM geo_entity_relationship WHERE parent_geo_entity_id = ? OR child_geo_entity_id = ?", id, id)
+            jdbc.update("DELETE FROM airport_detail WHERE geo_entity_id = ?", id)
+            jdbc.update("DELETE FROM territorial_unit_detail WHERE geo_entity_id = ?", id)
+            jdbc.update("DELETE FROM geo_entity WHERE id = ?", id)
+        }
+    }
+
+    private fun findOrInsertCountry(name: String, alpha2: String, alpha3: String): UUID {
+        jdbc.query(
+            "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha3 = ? LIMIT 1",
+            { rs, _ -> rs.getObject(1, UUID::class.java) }, alpha3
+        ).firstOrNull()?.let { return it }
+        val id = UUID.randomUUID()
+        insertEntity(id, "TERRITORIAL_UNIT", name)
+        jdbc.update(
+            "INSERT INTO territorial_unit_detail(geo_entity_id, unit_kind, iso_3166_1_alpha2, iso_3166_1_alpha3) VALUES (?, 'SOVEREIGN_STATE', ?, ?)",
+            id, alpha2, alpha3
+        )
+        ownedEntityIds += id
+        return id
+    }
+
+    private fun findOrInsertAirport(ident: String, iata: String, name: String, countryId: UUID, tz: String): UUID {
+        jdbc.query(
+            "SELECT geo_entity_id FROM airport_detail WHERE current_iata_code = ? OR source_ident = ? LIMIT 1",
+            { rs, _ -> rs.getObject(1, UUID::class.java) }, iata, ident
+        ).firstOrNull()?.let { return it }
+        val id = UUID.randomUUID()
+        insertEntity(id, "AIRPORT", name)
+        jdbc.update(
+            "INSERT INTO airport_detail(geo_entity_id, source_ident, current_iata_code, country_geo_entity_id, timezone_id) VALUES (?, ?, ?, ?, ?)",
+            id, ident, iata, countryId, tz
+        )
+        ownedEntityIds += id
+        return id
+    }
+
+    @Test
+    fun `atomic story commit supports repeats, honest time, partial order, idempotency, and zero extra TP on repeats`() {
+        val opId = UUID.randomUUID().toString()
+        val request = StoryCommitRequestDto(
+            operationId = opId,
+            journeys = listOf(
+                StoryJourneyDraftDto(
+                    clientKey = "j1",
+                    title = "Italy 1994",
+                    time = StoryTimeDto(precision = "MONTH_RANGE", semantics = "WINDOW", startsOn = "1994-07-01", endsOn = "1994-09-30"),
+                    orderMode = "UNORDERED",
+                    originGeoEntityId = polandId.toString(),
+                    originLabel = "Poland",
+                    originSource = "EXPLICIT",
+                    returnGeoEntityId = polandId.toString(),
+                    returnLabel = "Poland",
+                    returnSource = "EXPLICIT",
+                    visits = listOf(
+                        StoryVisitDraftDto(
+                            clientKey = "v-siena",
+                            rawMention = "Sienę",
+                            geoEntityId = sienaId.toString(),
+                            displayName = "Siena",
+                            time = StoryTimeDto(precision = "UNKNOWN", semantics = "UNSPECIFIED")
+                        ),
+                        StoryVisitDraftDto(
+                            clientKey = "v-assisi-1",
+                            rawMention = "Asyż",
+                            geoEntityId = assisiId.toString(),
+                            displayName = "Assisi",
+                            time = StoryTimeDto(precision = "UNKNOWN", semantics = "UNSPECIFIED")
+                        )
+                    ),
+                    legs = listOf(
+                        StoryLegDraftDto(clientKey = "l-j1", travelMode = "UNKNOWN", direction = "OUTBOUND", originGeoEntityId = polandId.toString(), originLabel = "Poland", originSource = "EXPLICIT")
+                    )
+                ),
+                StoryJourneyDraftDto(
+                    clientKey = "j2",
+                    title = "Cycling to Italy",
+                    time = StoryTimeDto(precision = "YEAR_RANGE", semantics = "WINDOW", startsOn = "2002-01-01", endsOn = "2003-12-31", ageYears = 18),
+                    orderMode = "PARTIAL",
+                    visits = listOf(
+                        StoryVisitDraftDto(
+                            clientKey = "v-assisi-2",
+                            rawMention = "Asyżu",
+                            occurrenceIndex = 1,
+                            isRepeatInStory = true,
+                            geoEntityId = assisiId.toString(),
+                            displayName = "Assisi",
+                            groupLabel = "visits"
+                        )
+                    ),
+                    legs = listOf(
+                        StoryLegDraftDto(clientKey = "l-bike", travelMode = "BICYCLE", direction = "OUTBOUND", originGeoEntityId = polandId.toString(), originLabel = "Poland", originInferred = true, originSource = "INFERRED_BASE", originReason = "Most trips start in Poland"),
+                        StoryLegDraftDto(clientKey = "l-coach", travelMode = "BUS", direction = "RETURN", destinationGeoEntityId = polandId.toString(), destinationLabel = "Poland", destinationSource = "EXPLICIT", afterMemberGroup = "visits")
+                    ),
+                    orderEdges = listOf(StoryOrderEdgeDto("v-assisi-2", "l-coach"))
+                )
+            )
+        )
+
+        val first = commits.commit(userId, request)
+        assertFalse(first.replayed)
+        assertEquals(2, first.journeysAdded)
+        assertEquals(3, first.totalVisitsAdded)
+        assertEquals(1, first.repeatVisitsAdded)
+        assertNotNull(first.reveal)
+
+        // Exact retry with same operationId returns cached response without duplicating rows.
+        val replay = commits.commit(userId, request)
+        assertTrue(replay.replayed)
+        assertEquals(first.createdVisitIds, replay.createdVisitIds)
+        assertEquals(first.createdJourneyIds, replay.createdJourneyIds)
+        val visitCount = jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ?", Int::class.java, userId)
+        assertEquals(3, visitCount)
+
+        // Different payload under same operationId throws ConflictException.
+        assertFailsWith<ConflictException> {
+            commits.commit(userId, request.copy(journeys = request.journeys.take(1)))
+        }
+
+        // Adding another repeat visit to Assisi gives ZERO extra TP.
+        val repeatCommit = commits.commit(
+            userId,
+            StoryCommitRequestDto(
+                operationId = UUID.randomUUID().toString(),
+                standaloneVisits = listOf(
+                    StoryVisitDraftDto(
+                        clientKey = "v-assisi-3",
+                        rawMention = "Assisi again",
+                        geoEntityId = assisiId.toString(),
+                        displayName = "Assisi"
+                    )
+                )
+            )
+        )
+        assertEquals(1, repeatCommit.repeatVisitsAdded)
+        assertEquals(0, repeatCommit.reveal?.tpDelta)
+
+        // Verify archive export includes journeys and visit semantics/journeyId.
+        val exported = archive.exportArchive(userId)
+        assertEquals(2, exported.journeys.size)
+        assertTrue(exported.visits.any { it.journeyId != null && it.dateSemantics != null })
+    }
+
+    @Test
+    fun `unordered road trip never fabricates straight-line distance`() {
+        val trip = roadTrips.createHistorical(
+            userId = userId,
+            title = "Italy memory",
+            startsOn = java.time.LocalDate.of(1994, 7, 1),
+            endsOn = java.time.LocalDate.of(1994, 9, 30),
+            cityStops = listOf(HistoricalCityStopInput(sienaId), HistoricalCityStopInput(romeId)),
+            notes = null,
+            travelMode = TravelMode.UNKNOWN
+        )
+        jdbc.update("UPDATE road_trip_entry SET order_mode = 'UNORDERED' WHERE id = ?", trip.id)
+        val reloaded = roadTrips.get(userId, trip.id)
+        assertEquals("UNKNOWN", reloaded.travelMode)
+        assertEquals("UNORDERED", reloaded.orderMode)
+        assertNull(reloaded.distanceKm)
+        assertEquals(RoadTripDistanceMethodology.UNAVAILABLE, reloaded.distanceMethodology)
+    }
+
+    @Test
+    fun `month and year flights persist without fabricated times and read back actual precision`() {
+        val monthFlight = flights.create(
+            userId,
+            ManualFlightCommand(
+                clientMutationId = UUID.randomUUID(),
+                flightNumber = null,
+                originIata = "WAW",
+                destinationIata = "FCO",
+                departure = ManualFlightMoment("2015-07-01"),
+                arrival = ManualFlightMoment("2015-07-31"),
+                status = FlightStatus.COMPLETED,
+                timePrecision = FlightTimePrecision.MONTH
+            )
+        )
+        val yearFlight = flights.create(
+            userId,
+            ManualFlightCommand(
+                clientMutationId = UUID.randomUUID(),
+                flightNumber = null,
+                originIata = "FCO",
+                destinationIata = "WAW",
+                departure = ManualFlightMoment("2016-01-01"),
+                arrival = ManualFlightMoment("2016-12-31"),
+                status = FlightStatus.COMPLETED,
+                timePrecision = FlightTimePrecision.YEAR
+            )
+        )
+        val stored = flightRepo.findDateOnlyForUser(userId).associateBy { it.id }
+        assertEquals(FlightTimePrecision.MONTH, stored[monthFlight.id]?.timePrecision)
+        assertEquals(FlightTimePrecision.YEAR, stored[yearFlight.id]?.timePrecision)
+
+        val occupied = jdbc.queryForObject(
+            "SELECT count(*) FROM activity WHERE id IN (?, ?) AND (occupied_start_at IS NOT NULL OR occupied_end_at IS NOT NULL)",
+            Int::class.java, monthFlight.id, yearFlight.id
+        )
+        assertEquals(0, occupied)
+    }
+
+    @Test
+    fun `journey soft-delete respects pre-existing linked activities and rejects contradictory order cycles`() {
+        // Pre-existing standalone visit
+        val preExisting = visits.create(
+            userId,
+            CreateVisitCommand(romeId, VisitDatePrecision.YEAR, java.time.LocalDate.of(1990, 1, 1), java.time.LocalDate.of(1990, 12, 31))
+        )
+        val res = commits.commit(
+            userId,
+            StoryCommitRequestDto(
+                operationId = UUID.randomUUID().toString(),
+                journeys = listOf(
+                    StoryJourneyDraftDto(
+                        clientKey = "j",
+                        title = "Cycle test",
+                        visits = listOf(
+                            StoryVisitDraftDto(clientKey = "a", rawMention = "Siena", geoEntityId = sienaId.toString()),
+                            StoryVisitDraftDto(clientKey = "b", rawMention = "Assisi", geoEntityId = assisiId.toString())
+                        )
+                    )
+                )
+            )
+        )
+        val journeyId = UUID.fromString(res.createdJourneyIds.single())
+        // Link pre-existing visit with created_by_journey = FALSE
+        jdbc.update(
+            "INSERT INTO travel_journey_member(id, journey_id, user_id, activity_id, member_kind, created_by_journey) VALUES (?, ?, ?, ?, 'VISIT', FALSE)",
+            UUID.randomUUID(), journeyId, userId, preExisting.activityId
+        )
+        val loaded = journeys.get(userId, journeyId)
+        val m1 = loaded.members[0].memberId
+        val m2 = loaded.members[1].memberId
+        assertFailsWith<IllegalArgumentException> {
+            journeys.update(
+                userId, journeyId,
+                UpdateJourneyRequestDto(
+                    rowVersion = loaded.rowVersion,
+                    orderMode = "PARTIAL",
+                    orderEdges = listOf(StoryOrderEdgeDto(m1, m2), StoryOrderEdgeDto(m2, m1))
+                )
+            )
+        }
+        // Soft-delete with deleteCreatedActivities = true must delete created visits but NEVER the pre-existing one.
+        journeys.softDelete(userId, journeyId, deleteCreatedActivities = true)
+        val livePre = jdbc.queryForObject("SELECT status FROM activity WHERE id = ?", String::class.java, preExisting.activityId)
+        assertEquals("COMPLETED", livePre)
+        val liveCreated = jdbc.queryForObject(
+            """SELECT count(*) FROM activity a JOIN travel_journey_member m ON m.activity_id = a.id
+                WHERE m.journey_id = ? AND m.created_by_journey = TRUE AND a.deleted_at IS NULL""".trimIndent(),
+            Int::class.java, journeyId
+        )
+        assertEquals(0, liveCreated)
+
+        // Restore brings journey and its created visits back.
+        val restored = journeys.restore(userId, journeyId, restoreCreatedActivities = true)
+        assertEquals(3, restored.members.size)
+    }
+
+    @Test
+    fun `country-only visit from Travel Story still requires manual country marking opt-in`() {
+        assertFailsWith<ConflictException> {
+            visits.create(
+                userId,
+                CreateVisitCommand(
+                    geoEntityId = italyId,
+                    precision = VisitDatePrecision.YEAR,
+                    startsOn = java.time.LocalDate.of(1994, 1, 1),
+                    endsOn = java.time.LocalDate.of(1994, 12, 31),
+                    source = VisitSource.TRAVEL_STORY,
+                    dateSemantics = VisitDateSemantics.WINDOW
+                )
+            )
+        }
+    }
+
+    private fun insertEntity(id: UUID, type: String, name: String) {
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, ?, ?, 'ACTIVE')", id, type, name)
+    }
+
+    private fun link(parent: UUID, child: UUID) {
+        jdbc.update(
+            "INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'LOCATED_IN', 'TEST')",
+            UUID.randomUUID(), parent, child
+        )
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun database(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_travel_story_domain_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+}
