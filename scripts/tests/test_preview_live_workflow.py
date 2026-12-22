@@ -48,7 +48,7 @@ class PreviewLiveWorkflowTest(unittest.TestCase):
             'grep -Fxq "head_tree=$PREVIEW_LIVE_TREE"',
             'sha256sum "$PREVIEW_LIVE_ARCHIVE"',
             "bash scripts/preview-live-launch.sh verify-bundle",
-            "Validate the single owner-approved flight before reserving",
+            "Verify the approved static fixture is active before reserving",
             "python3 scripts/preview-live-reserve.py",
             "secrets.TRIPVENTORY_AERODATABOX_API_KEY",
             "bash scripts/preview-live-launch.sh start",
@@ -57,9 +57,9 @@ class PreviewLiveWorkflowTest(unittest.TestCase):
         ]
         positions = [deploy.index(pin) for pin in ordered]
         self.assertEqual(positions, sorted(positions))
-        self.assertIn("dep - timedelta(hours=3) <= datetime.now(timezone.utc) <= arr + timedelta(minutes=90)", deploy)
-        for field in ("OWNER_ID", "FLIGHT_NUMBER", "ORIGIN_IATA", "DESTINATION_IATA", "DEPARTURE", "ARRIVAL"):
-            self.assertIn(f"vars.TRIPVENTORY_LIVE_PREVIEW_{field}", deploy)
+        self.assertNotIn("TRIPVENTORY_LIVE_PREVIEW_ENABLED", deploy)
+        self.assertNotIn("vars.TRIPVENTORY_LIVE_PREVIEW_", deploy)
+
 
 
 if __name__ == "__main__":

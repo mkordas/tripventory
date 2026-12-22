@@ -1,0 +1,37 @@
+import importlib.util
+from pathlib import Path
+import unittest
+
+SPEC = importlib.util.spec_from_file_location(
+    "expiry", Path(__file__).resolve().parents[1] / "preview-live-expiry.py",
+)
+EXPIRY = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(EXPIRY)
+
+
+class LivePreviewExpiryTest(unittest.TestCase):
+    def test_only_exact_original_owner_control_run(self):
+        run = {
+            "id": 123, "event": "pull_request_target", "path": ".github/workflows/preview-live.yml",
+            "repository": {"full_name": "mkordas/tripventory"}, "actor": {"login": "mkordas"},
+            "triggering_actor": {"login": "mkordas"}, "run_attempt": 1, "status": "completed",
+        }
+        self.assertTrue(EXPIRY.origin(run, "mkordas/tripventory", "mkordas", 123))
+        self.assertFalse(EXPIRY.origin(dict(run, run_attempt=2), "mkordas/tripventory", "mkordas", 123))
+        self.assertFalse(EXPIRY.origin(dict(run, path=".github/workflows/pr-preview.yml"),
+                                       "mkordas/tripventory", "mkordas", 123))
+
+    def test_exact_reservation_and_unique_bundle_name(self):
+        bundle = {"name": "preview-live-bundle-" + "a" * 40, "expired": False}
+        row = {"run_id": "123", "reserved_at": 1000, "expires_at": 1900, "calls": 1}
+        self.assertEqual(EXPIRY.cleanup_target(123, {"schema": 1, "reservations": [row]}, [bundle], 1400),
+                         ("a" * 40, 1900))
+        self.assertIsNone(EXPIRY.cleanup_target(122, {"schema": 1, "reservations": [row]}, [bundle], 1400))
+        for rows, artifacts in (([row, row], [bundle]), ([row], [bundle, bundle]),
+                                ([dict(row, expires_at=2000)], [bundle]), ([row], [dict(bundle, expired=True)])):
+            with self.subTest(rows=rows, artifacts=artifacts), self.assertRaises(ValueError):
+                EXPIRY.cleanup_target(123, {"schema": 1, "reservations": rows}, artifacts, 1400)
+
+
+if __name__ == "__main__":
+    unittest.main()
