@@ -10,15 +10,6 @@
       "acquiredAt": "2026-12-22T18:10:38Z",
       "leaseUntil": "2026-12-22T18:30:38.000Z"
     },
-    "new:preview-one-flight": {
-      "owner": "dot-preview-one-flight",
-      "key": "new:preview-one-flight",
-      "operation": "stack exact real fixture allowlist on live-flight journey",
-      "expectedHead": "17e65567ea64f9983773207b54e69c8b896c3975",
-      "baseHead": "17e65567ea64f9983773207b54e69c8b896c3975",
-      "acquiredAt": "2026-12-22T18:12:15.063Z",
-      "leaseUntil": "2026-12-22T18:32:15.063Z"
-    },
     "pr:811": {
       "owner": "dot-private-aero-journey-v4",
       "key": "pr:811",
