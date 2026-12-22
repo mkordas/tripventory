@@ -183,6 +183,8 @@ class ExperienceCatalogueSource {
 /** Read interface used by [io.tripventory.experience.api.ExperienceController] and fake-backed tests. */
 interface ExperienceGuideReader {
     fun guide(attractionId: UUID, language: LanguagePreferences, today: LocalDate): ExperienceGuideDto?
+    fun guides(attractionIds: Collection<UUID>, language: LanguagePreferences, today: LocalDate): Map<UUID, ExperienceGuideDto> =
+        attractionIds.distinct().mapNotNull { id -> guide(id, language, today)?.let { id to it } }.toMap()
     fun calendar(today: LocalDate): List<ExperienceCalendarEntryDto> = emptyList()
     fun coverage(today: LocalDate): ExperienceCoverageDto = ExperienceCoverageDto(0, 0, 0, emptyMap())
 }
@@ -193,7 +195,8 @@ class ExperienceService(
     private val jdbc: JdbcTemplate,
     private val source: ExperienceCatalogueSource,
 ) : ExperienceGuideReader {
-    private fun activeBoundIds(): List<UUID> = source.boundEntityIds.chunked(500).flatMap { ids ->
+    private fun activeBoundIds(requestedIds: Collection<UUID> = source.boundEntityIds): List<UUID> =
+        requestedIds.distinct().filter { it in source.boundEntityIds }.chunked(500).flatMap { ids ->
             val marks = ids.joinToString(",") { "?" }
             jdbc.query(
                 "SELECT id FROM geo_entity e WHERE ${ExploreIdentity.PUBLISHED} AND e.id IN ($marks)",
@@ -201,6 +204,14 @@ class ExperienceService(
                 *ids.toTypedArray(),
             )
         }
+
+    override fun guides(
+        attractionIds: Collection<UUID>,
+        language: LanguagePreferences,
+        today: LocalDate,
+    ): Map<UUID, ExperienceGuideDto> = activeBoundIds(attractionIds).mapNotNull { id ->
+        source.buildGuide(id, language.baseTag, today)?.let { id to it }
+    }.toMap()
 
     override fun calendar(today: LocalDate): List<ExperienceCalendarEntryDto> =
         activeBoundIds().mapNotNull { id ->

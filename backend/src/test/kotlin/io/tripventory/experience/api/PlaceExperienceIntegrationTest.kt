@@ -2,11 +2,19 @@ package io.tripventory.experience.api
 
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.experience.application.ExperienceCatalogueSource
+import io.tripventory.experience.application.ExperienceGuideReader
+import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.connect.application.tools.GetPlaceDetailsTool
+import io.tripventory.connect.domain.ConnectPrincipal
+import io.tripventory.connect.domain.ConnectScope
+import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.testing.SharedPostgisContainer
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.hasItem
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -49,6 +57,8 @@ class PlaceExperienceIntegrationTest {
 
     @Autowired private lateinit var context: WebApplicationContext
     @Autowired private lateinit var source: ExperienceCatalogueSource
+    @Autowired private lateinit var experience: ExperienceGuideReader
+    @Autowired private lateinit var connectDetails: GetPlaceDetailsTool
     @Autowired private lateinit var jdbc: JdbcTemplate
 
     private val mockMvc: MockMvc by lazy {
@@ -98,6 +108,26 @@ class PlaceExperienceIntegrationTest {
         mockMvc.perform(get("/api/v1/places/${UUID.randomUUID()}/experience"))
             .andExpect(status().isNotFound)
             .andExpect(jsonPath("$.code").value("not_found"))
+    }
+
+    @Test
+    fun `Connect uses the same localized fresh guide and bulk read omits unbound ids`() {
+        val colosseumId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:colosseum")
+        val unseededId = UnescoCatalogLoader.entityId("10")
+        val missing = UUID.randomUUID()
+        val today = LocalDate.of(2026, 12, 22)
+        val language = LanguagePreferences.fromAcceptLanguage("pl")
+        val expected = checkNotNull(experience.guide(colosseumId, language, today))
+        val bulk = experience.guides(listOf(colosseumId, colosseumId, unseededId, missing), language, today)
+        assertEquals(mapOf(colosseumId to expected), bulk)
+        assertTrue(expected.proTip.orEmpty().contains("75 minut"))
+
+        val principal = ConnectPrincipal(UUID.randomUUID(), UUID.randomUUID(), "test", "test",
+            "https://api.tripventory.app/mcp", setOf(ConnectScope.DISCOVERY_READ.value))
+        val result = connectDetails.execute(principal, mapOf("geoEntityId" to colosseumId.toString(), "locale" to "pl"))
+        assertFalse(result.isError)
+        val payload = result.structuredContent as Map<*, *>
+        assertEquals(expected, payload["experienceGuide"] as? ExperienceGuideDto)
     }
 
     @Test
