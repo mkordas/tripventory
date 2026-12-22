@@ -31,7 +31,9 @@ import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AttractionAchievementDto
 import io.tripventory.shared.api.ArchiveValidationResultDto
 import io.tripventory.shared.api.CollectionDto
+import io.tripventory.shared.api.ConnectOverviewDto
 import io.tripventory.shared.api.CountryFlightReasonsDto
+import io.tripventory.shared.api.RevokeConnectionResponseDto
 import io.tripventory.shared.api.CountryReasonsDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.OverviewStatsDto
@@ -175,6 +177,12 @@ interface TravelDataApi {
     /** Revisioned private Want mutation (`PUT`/`DELETE`/`POST /api/v1/explore/want/{geoEntityId}`). */
     suspend fun mutateWant(geoEntityId: String, command: WantMutationDto): WantMutationResultDto =
         throw UnsupportedOperationException("Explore Want not configured")
+    /** Overview of connected external AI assistants (`GET /api/v1/connect/assistants`). */
+    suspend fun getConnectOverview(): ConnectOverviewDto =
+        throw UnsupportedOperationException("Connected AI assistants not configured")
+    /** Revokes an active external AI assistant connection (`DELETE /api/v1/connect/assistants/{id}`). */
+    suspend fun revokeConnectConnection(connectionId: String): RevokeConnectionResponseDto =
+        throw UnsupportedOperationException("Connected AI assistants not configured")
 }
 
 class KtorTravelDataApi(
@@ -560,6 +568,14 @@ class KtorTravelDataApi(
                 auth(token); contentType(ContentType.Application.Json); setBody(command)
             }.body()
         }
+    }
+
+    override suspend fun getConnectOverview(): ConnectOverviewDto = call { token ->
+        http.get("$baseUrl/api/v1/connect/assistants") { auth(token) }.body()
+    }
+
+    override suspend fun revokeConnectConnection(connectionId: String): RevokeConnectionResponseDto = call { token ->
+        http.delete("$baseUrl/api/v1/connect/assistants/$connectionId") { auth(token) }.body()
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.auth(token: String?) {

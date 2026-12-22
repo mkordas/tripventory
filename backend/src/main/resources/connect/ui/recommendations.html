@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tripventory Recommendations</title>
+<style>
+:root{--bg:#101522;--surface:#202A3C;--brand:#879CF3;--ok:#48B591;--gold:#DEB878;--text:#E6EAF2;--muted:#9AA7C0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;padding:16px}
+h1{font-size:1.1rem;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:.7rem;color:var(--gold);background:rgba(222,184,120,.16);padding:3px 8px;border-radius:999px}
+.item{background:var(--surface);border-radius:16px;padding:14px;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.name{font-weight:700;font-size:.98rem}.score{font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.meta{font-size:.78rem;color:var(--muted);margin-top:4px}
+.note{font-size:.82rem;color:var(--text);margin-top:6px;line-height:1.4}
+a.btn{display:inline-block;margin-top:6px;color:var(--brand);font-size:.8rem;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<h1><span>Recommendations</span><span class="tag">Curated</span></h1>
+<div id="list"><p class="meta">Waiting for destination recommendations…</p></div>
+<script>
+(function(){
+  const list = document.getElementById('list');
+  function el(t, c, x){ const n = document.createElement(t); if(c) n.className = c; if(x !== undefined && x !== null) n.textContent = String(x); return n; }
+  function render(raw){
+    list.textContent = '';
+    const d = raw && raw.structuredContent ? raw.structuredContent : (raw || {});
+    const items = d.recommendations || d.places || [];
+    if (!items.length) { list.appendChild(el('p', 'meta', 'No matching destinations found.')); return; }
+    items.slice(0, 12).forEach(function(p){
+      const card = el('div', 'item');
+      const top = el('div', 'top');
+      top.appendChild(el('span', 'name', p.name));
+      if (p.experienceScore !== undefined && p.experienceScore !== null) top.appendChild(el('span', 'score', Number(p.experienceScore).toFixed(1) + ' / 10'));
+      card.appendChild(top);
+      const metaParts = [p.countryName, p.rarityTier, p.unescoKind ? 'UNESCO' : null, p.bestMonths ? 'Best: ' + p.bestMonths : null, p.avoidMonths ? 'Avoid: ' + p.avoidMonths : null].filter(Boolean);
+      if (metaParts.length) card.appendChild(el('div', 'meta', metaParts.join(' · ')));
+      if (p.signatureExperience) card.appendChild(el('div', 'note', p.signatureExperience));
+      if (p.photoTip) card.appendChild(el('div', 'meta', 'Photo: ' + p.photoTip));
+      if (p.deepLink) { const a = el('a', 'btn', 'Explore in Tripventory →'); a.href = p.deepLink; a.target = '_blank'; a.rel = 'noopener noreferrer'; card.appendChild(a); }
+      list.appendChild(card);
+    });
+  }
+  window.addEventListener('message', function(ev){ const m = ev.data; if (m && m.method === 'ui/notifications/tool-result' && m.params) render(m.params); });
+  try { window.parent.postMessage({ jsonrpc: '2.0', id: 1, method: 'ui/initialize', params: { appInfo: { name: 'tripventory-recommendations', version: '1.0.0' } } }, '*'); } catch(_) {}
+  if (window.openai && window.openai.toolOutput) render(window.openai.toolOutput);
+})();
+</script>
+</body>
+</html>

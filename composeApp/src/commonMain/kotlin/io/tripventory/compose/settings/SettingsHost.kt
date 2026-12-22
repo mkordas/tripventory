@@ -68,6 +68,8 @@ internal fun SettingsHost(
                 HorizontalDivider()
                 PrivacySettingsSection(api = api)
                 HorizontalDivider()
+                ConnectSettingsSection(api = api)
+                HorizontalDivider()
                 AccountDataSection(api = api, onAccountErased = onAccountErased)
             }
         },
