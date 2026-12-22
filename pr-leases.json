@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:755": {
+      "owner": "dot:review-trips-20261222-1556",
+      "key": "pr:755",
+      "operation": "compact Trips CTA and saved route evidence",
+      "expectedHead": "82a1251588481f8399596566763a8db007b84a0f",
+      "baseHead": "eba509465f5c74be871e34e255f1b738e82f00b3",
+      "acquiredAt": "2026-12-22T14:56:48.775Z",
+      "leaseUntil": "2026-12-22T15:16:48.775Z"
+    }
+  }
 }
