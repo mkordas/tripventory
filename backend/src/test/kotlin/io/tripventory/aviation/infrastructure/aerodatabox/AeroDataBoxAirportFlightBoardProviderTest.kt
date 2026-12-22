@@ -3,10 +3,12 @@ package io.tripventory.aviation.infrastructure.aerodatabox
 import io.tripventory.geography.domain.Airport
 import io.micrometer.core.instrument.MeterRegistry
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
+import org.mockito.Mockito.mock
 import org.springframework.boot.test.context.runner.ApplicationContextRunner
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.web.client.ExpectedCount
 import org.springframework.test.web.client.MockRestServiceServer
 import org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo
@@ -175,6 +177,7 @@ class AeroDataBoxAirportFlightBoardProviderTest {
         ApplicationContextRunner()
             .withUserConfiguration(AeroDataBoxConfiguration::class.java)
             .withBean(MeterRegistry::class.java, { SimpleMeterRegistry() })
+            .withBean(JdbcTemplate::class.java, { mock(JdbcTemplate::class.java) })
             .withPropertyValues(
                 "tripventory.flight.aerodatabox.enabled=true",
                 "tripventory.flight.aerodatabox.api-key=fake-test-key"

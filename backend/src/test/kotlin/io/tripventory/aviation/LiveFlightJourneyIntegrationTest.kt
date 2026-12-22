@@ -45,7 +45,8 @@ class LiveFlightJourneyIntegrationTest {
         @JvmStatic
         @DynamicPropertySource
         fun props(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_test") }
+            // The local demo seeder must not leave flight rows in the shared default DB.
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_live_journey_test") }
             registry.add("spring.datasource.username") { SharedPostgisContainer.username }
             registry.add("spring.datasource.password") { SharedPostgisContainer.password }
             registry.add("tripventory.local.demo-data.enabled") { "true" }
