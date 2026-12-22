@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:847": {
+      "owner": "dot:merge759-exact:847-fixture-id",
+      "key": "pr:847",
+      "operation": "Require exact manual fixture identity and recheck window before provider key",
+      "expectedHead": "3adc0e51d089fbac6e9cf4afbfe13ebdb822ef4c",
+      "baseHead": "ecfa716d073780bf8f4e6bdd883502c255d1460a",
+      "acquiredAt": "2026-12-22T21:16:36.944Z",
+      "leaseUntil": "2026-12-22T21:36:36.944Z"
+    }
+  }
 }
