@@ -167,6 +167,8 @@ else:
              "Run JVM verification", "jvm-test-reports", 15, "ProfiledTest"),
             (416, "JVM backend tests (remaining packages)",
              "Run remaining backend tests", "jvm-test-reports-backend-remaining", 16, "RemainingTest"),
+            (418, "JVM backend tests (imports, achievements and Explore)",
+             "Run remaining backend tests", "jvm-test-reports-backend-remaining-focus", 17, "RemainingFocusTest"),
         )
         artifacts = []
         for job, name, step, artifact_name, artifact_id, test_class in lanes:
@@ -188,8 +190,9 @@ else:
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("ProfiledTest.rejectsMismatch | expected fixture", result.stdout)
         self.assertIn("RemainingTest.rejectsMismatch | expected fixture", result.stdout)
+        self.assertIn("RemainingFocusTest.rejectsMismatch | expected fixture", result.stdout)
         self.assertEqual([call for call in calls if call.endswith("/zip")],
-                         ["actions/artifacts/15/zip", "actions/artifacts/16/zip"])
+                         ["actions/artifacts/15/zip", "actions/artifacts/16/zip", "actions/artifacts/17/zip"])
 
     def test_failed_step_without_an_assertion_points_to_its_exact_job(self):
         for xml in (

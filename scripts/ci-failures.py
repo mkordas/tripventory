@@ -23,6 +23,9 @@ TEST_STEPS = {
     "JVM, shared and backend": ("Run JVM verification", "jvm-test-reports"),
     "JVM, shared, Compose and profiled backend packages": ("Run JVM verification", "jvm-test-reports"),
     "JVM backend tests (remaining packages)": ("Run remaining backend tests", "jvm-test-reports-backend-remaining"),
+    "JVM backend tests (imports, achievements and Explore)": (
+        "Run remaining backend tests", "jvm-test-reports-backend-remaining-focus",
+    ),
     **{f"Web E2E ({browser})": ("Run PostGIS-backed web E2E", f"web-e2e-{browser}")
        for browser in ("chromium", "firefox", "webkit")},
     **{f"Web E2E (chromium / {shard})": ("Run PostGIS-backed web E2E", f"web-e2e-chromium-{shard}")
