@@ -16,7 +16,7 @@ def ledger(*entries):
 
 def entry(index, timestamp):
     return {"run_id": str(index), "reserved_at": timestamp,
-            "expires_at": timestamp + BUDGET.LIFETIME, "calls": 2}
+            "expires_at": timestamp + BUDGET.LIFETIME, "calls": 1}
 
 
 class PreviewLiveBudgetTest(unittest.TestCase):
@@ -27,17 +27,19 @@ class PreviewLiveBudgetTest(unittest.TestCase):
             BUDGET.reserve(actual, "101", NOW + BUDGET.WINDOW + BUDGET.DAY)
 
     def test_daily_bound_counts_latest_possible_provider_call(self):
+        before = ledger(entry(99, NOW - BUDGET.DAY), entry(100, NOW - 1))
         with self.assertRaisesRegex(BUDGET.Denied, "exhausted"):
-            BUDGET.reserve(ledger(entry(100, NOW - BUDGET.DAY)), "101", NOW)
-        actual = BUDGET.reserve(ledger(entry(100, NOW - BUDGET.DAY - BUDGET.LIFETIME)), "101", NOW)
+            BUDGET.reserve(before, "101", NOW)
+        at_boundary = ledger(entry(99, NOW - BUDGET.DAY - BUDGET.LIFETIME), entry(100, NOW - 1))
+        actual = BUDGET.reserve(at_boundary, "101", NOW)
         self.assertEqual(actual["reservations"][-1], entry(101, NOW))
 
     def test_window_counts_all_reserved_calls_across_fresh_codenames(self):
-        entries = [entry(i, NOW - i * BUDGET.DAY) for i in range(2, 27)]
+        entries = [entry(i, NOW - ((i + 1) // 2 + 1) * BUDGET.DAY) for i in range(1, 51)]
         self.assertEqual(sum(r["calls"] for r in entries), 50)
         with self.assertRaisesRegex(BUDGET.Denied, "exhausted"):
             BUDGET.reserve(ledger(*entries), "101", NOW)
-        entries[-1] = entry(26, NOW - BUDGET.WINDOW - BUDGET.LIFETIME)
+        entries[-1] = entry(50, NOW - BUDGET.WINDOW - BUDGET.LIFETIME)
         self.assertEqual(BUDGET.reserve(ledger(*entries), "101", NOW)["reservations"][-1], entry(101, NOW))
 
     def test_malformed_missing_duplicate_or_future_ledger_fails_closed(self):
