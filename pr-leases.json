@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:820": {
+      "owner": "dot-check-changed-not-run",
+      "key": "pr:820",
+      "operation": "preserve conclusive test NOT_RUN through real check-changed caller",
+      "expectedHead": "3b08b9c55ba487be577bd592574c1856b15d55e7",
+      "baseHead": "6409471c89e8507af225e868acebeeef3ac7cc28",
+      "acquiredAt": "2026-12-22T19:04:36.675Z",
+      "leaseUntil": "2026-12-22T19:24:36.675Z"
+    }
+  }
 }
