@@ -197,6 +197,7 @@ exec bash "$@"
         self.assertEqual(re.findall(r"--tripventory\.flight\.aerodatabox\.rapid-api=([^\s]+)", script), ["true"])
         self.assertEqual(re.findall(r"--tripventory\.flight\.aerodatabox\.base-url=([^\s]+)", script),
                          ["https://aerodatabox.p.rapidapi.com"])
+        self.assertEqual(re.findall(r"--tripventory\.flight\.opensky\.enabled=([^\s]+)", script), ["false"])
         self.assertIn('--tripventory.flight.aerodatabox.enabled=$provider', script)
         self.assertIn('--tripventory.flight.aerodatabox.quota-requests=1 ', script)
         self.assertIn('--tripventory.flight.aerodatabox.journey-automatic-refresh=false ', script)

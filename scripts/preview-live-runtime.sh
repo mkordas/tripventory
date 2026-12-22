@@ -149,6 +149,7 @@ check_time
     --tripventory.local.dev.dirty=false --tripventory.local.dev.live-reload-enabled=false \
     --tripventory.intelligence.gemini.enabled=false \
     --tripventory.geonames.import.enabled=false --tripventory.ourairports.import.enabled=false \
+    --tripventory.flight.opensky.enabled=false \
     "--tripventory.flight.aerodatabox.enabled=$provider" \
     --tripventory.flight.aerodatabox.rapid-api=true \
     --tripventory.flight.aerodatabox.base-url=https://aerodatabox.p.rapidapi.com \
