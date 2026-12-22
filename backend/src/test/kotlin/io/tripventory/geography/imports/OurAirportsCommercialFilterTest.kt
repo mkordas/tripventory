@@ -6,6 +6,7 @@ import io.tripventory.imports.domain.Rfc4180Parser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class OurAirportsCommercialFilterTest {
@@ -88,6 +89,12 @@ class OurAirportsCommercialFilterTest {
             "3,\"KABC\",\"small_airport\",\"Incorrect IATA holder\",1.0,1.0,\"no\",\"DNL\""
         ).joinToString("\n")
         assertEquals(listOf("KFMN"), idents(OurAirportsCommercialFilter.commercialAirportsCsv(csv)))
+    }
+
+    @Test
+    fun usesThePinnedSqvPhysicalIdentRatherThanTheFaaLocid() {
+        assertTrue(OurAirportsCommercialFilter.hasVerifiedCommercialTraffic("small_airport", "SQV", "KW28", true))
+        assertFalse(OurAirportsCommercialFilter.hasVerifiedCommercialTraffic("small_airport", "SQV", "W28", true))
     }
 
     @Test

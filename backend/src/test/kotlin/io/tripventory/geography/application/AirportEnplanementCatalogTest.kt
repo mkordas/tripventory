@@ -130,6 +130,9 @@ class AirportEnplanementCatalogTest {
             enplanements.map { it.iataCode }.toSet(),
         )
         assertEquals("KDVO", enplanements.single { it.iataCode == "NOT" }.faaSourceIdent)
+        val sequim = enplanements.single { it.iataCode == "SQV" }
+        assertEquals(2L, sequim.passengers)
+        assertEquals("KW28", sequim.faaSourceIdent)
     }
 
     @Test

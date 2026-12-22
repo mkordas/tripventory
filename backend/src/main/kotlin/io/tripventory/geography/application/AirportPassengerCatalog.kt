@@ -67,7 +67,7 @@ object AirportPassengerCatalog {
         "RIE" to "KRPD",
         "RKH" to "KUZA",
         "SQA" to "KIZA",
-        "SQV" to "W28",
+        "SQV" to "KW28", // FAA Locid/GPS W28; OurAirports physical ident KW28.
         "SUO" to "KS21",
         "SXQ" to "PASX",
     )
