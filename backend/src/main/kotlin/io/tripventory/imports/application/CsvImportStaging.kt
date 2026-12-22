@@ -31,13 +31,13 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 @Service
-internal class CsvImportStaging(
+class CsvImportStaging(
     private val jdbc: JdbcTemplate,
     private val airports: HistoricalAirportResolver,
     private val flightRepository: FlightActivityRepository,
     private val objectMapper: ObjectMapper,
 ) {
-    fun stagePreview(userId: UUID, csvText: String): StagedBatch {
+    internal fun stagePreview(userId: UUID, csvText: String): StagedBatch {
         require(csvText.isNotBlank()) { "CSV content is empty" }
         require(csvText.length <= 5_000_000) { "CSV content exceeds the 5 MB limit" }
         // Serialize digest lookup and staging per account; this prevents concurrent uploads of the

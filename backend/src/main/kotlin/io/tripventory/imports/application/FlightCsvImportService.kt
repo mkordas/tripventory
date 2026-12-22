@@ -104,15 +104,7 @@ class FlightCsvImportService(
         val batch = jdbc.query(
             "SELECT status, source_schema, requires_passenger_confirmation, passenger_confirmed, passenger_confirmed_name FROM csv_import_batch WHERE id = ? AND user_id = ?",
             { rs, _ ->
-                CsvImportPreview(
-                    batchId = batchId,
-                    status = rs.getString("status"),
-                    rows = emptyList(),
-                    sourceSchema = rs.getString("source_schema"),
-                    requiresPassengerConfirmation = rs.getBoolean("requires_passenger_confirmation"),
-                    passengerConfirmed = rs.getBoolean("passenger_confirmed"),
-                    passengerConfirmedName = rs.getString("passenger_confirmed_name")
-                )
+                BatchMeta(rs.getString(1), rs.getString(2), rs.getBoolean(3), rs.getBoolean(4), rs.getString(5))
             },
             batchId, userId
         ).firstOrNull() ?: throw NotFoundException("CSV import batch was not found")
@@ -137,6 +129,22 @@ class FlightCsvImportService(
                 )
             }, batchId
         )
-        return batch.copy(rows = rows)
+        return CsvImportPreview(
+            batchId = batchId,
+            status = batch.status,
+            rows = rows,
+            sourceSchema = batch.sourceSchema,
+            requiresPassengerConfirmation = batch.requiresPassengerConfirmation,
+            passengerConfirmed = batch.passengerConfirmed,
+            passengerConfirmedName = batch.passengerConfirmedName
+        )
     }
+
+    private data class BatchMeta(
+        val status: String,
+        val sourceSchema: String,
+        val requiresPassengerConfirmation: Boolean,
+        val passengerConfirmed: Boolean,
+        val passengerConfirmedName: String?
+    )
 }

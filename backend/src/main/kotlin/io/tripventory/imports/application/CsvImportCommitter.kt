@@ -30,7 +30,7 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 @Service
-internal class CsvImportCommitter(
+class CsvImportCommitter(
     private val jdbc: JdbcTemplate,
     private val airports: HistoricalAirportResolver,
     private val flightRepository: FlightActivityRepository,
