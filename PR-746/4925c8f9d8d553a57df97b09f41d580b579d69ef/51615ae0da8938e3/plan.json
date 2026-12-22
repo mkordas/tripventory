@@ -1,0 +1,36 @@
+{
+  "pr": 746,
+  "head": "4925c8f9d8d553a57df97b09f41d580b579d69ef",
+  "revision": "4925c8f9d8d553a57df97b09f41d580b579d69ef",
+  "spec": "sight-links, place-experience-guide-phone, place-experience-guide-wide, place-experience-conditions-phone, place-experience-fit-wide, place-experience-optimizer-phone, place-experience-optimizer-wide",
+  "views": [
+    "sight-parts-wide",
+    "sight-parts-phone",
+    "sight-sibling-wide",
+    "sight-sibling-phone",
+    "sight-summit-wide",
+    "sight-summit-phone",
+    "place-experience-guide-phone",
+    "place-experience-guide-wide",
+    "place-experience-conditions-phone",
+    "place-experience-fit-wide",
+    "place-experience-optimizer-phone",
+    "place-experience-optimizer-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "place-experience-guide-phone": "mobile",
+    "place-experience-guide-wide": "desktop",
+    "place-experience-optimizer-phone": "mobile",
+    "place-experience-optimizer-wide": "desktop",
+    "place-experience-fit-wide": "desktop",
+    "place-experience-conditions-phone": "mobile",
+    "sight-parts-wide": "desktop",
+    "sight-parts-phone": "mobile",
+    "sight-sibling-wide": "desktop",
+    "sight-sibling-phone": "mobile",
+    "sight-summit-wide": "desktop",
+    "sight-summit-phone": "mobile"
+  },
+  "key": "51615ae0da8938e3"
+}
