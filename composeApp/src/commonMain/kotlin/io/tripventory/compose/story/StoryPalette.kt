@@ -53,3 +53,8 @@ internal fun formatElapsedClock(totalSeconds: Int): String {
     val secs = safe % 60
     return "${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}"
 }
+
+internal fun currentUtcYear(): Int {
+    val now = kotlin.time.Clock.System.now()
+    return kotlinx.datetime.LocalDate.fromEpochDays((now.epochSeconds / 86_400L).toInt()).year
+}

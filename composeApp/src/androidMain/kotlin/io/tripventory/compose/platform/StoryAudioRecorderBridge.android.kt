@@ -123,9 +123,9 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
         }
     }
 
-    override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit) {
+    override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit, initialChunkIndex: Int) {
         chunkCallback = onChunk
-        chunkIndex = 0
+        chunkIndex = initialChunkIndex.coerceAtLeast(0)
         _elapsed.value = 0
         chunkStartedElapsed = 0
         _error.value = null

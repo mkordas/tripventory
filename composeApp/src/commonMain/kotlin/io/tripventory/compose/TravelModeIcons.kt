@@ -45,7 +45,7 @@ internal fun TravelMode.icon(): ImageVector = when (this) {
     TravelMode.WALKING -> TripventoryIcons.DirectionsWalk
     TravelMode.HIKING -> TripventoryIcons.Hiking
     TravelMode.OTHER -> TripventoryIcons.Other
-    TravelMode.UNKNOWN -> TripventoryIcons.Other
+    TravelMode.UNKNOWN -> TripventoryIcons.HelpOutline
 }
 
 /** Soft badge colours (container, content), the same fixed palette idea as the flight status pills. */
@@ -72,8 +72,8 @@ internal fun TravelModeBadge(mode: TravelMode, modifier: Modifier = Modifier, si
     }
 }
 
-/** Modes offered when adding a trip. On foot is covered by hiking; older walking trips still display fine. */
-internal val selectableTravelModes: List<TravelMode> = TravelMode.entries.filter { it != TravelMode.WALKING }
+/** Modes offered when adding a trip. On foot is covered by hiking; unknown is reserved for Travel Story reconstruction. */
+internal val selectableTravelModes: List<TravelMode> = TravelMode.entries.filter { it != TravelMode.WALKING && it != TravelMode.UNKNOWN }
 
 /**
  * The standard Material exposed drop-down, kept compact (never wider than [MODE_FIELD_MAX_WIDTH]): a read-only outlined field with the

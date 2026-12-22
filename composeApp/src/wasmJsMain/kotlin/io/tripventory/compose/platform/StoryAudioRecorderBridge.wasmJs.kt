@@ -24,11 +24,12 @@ internal class WasmStoryAudioSession : StoryAudioSession {
     private val _notice = MutableStateFlow<String?>(null)
     override val backgroundNotice: StateFlow<String?> = _notice
 
-    override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit) {
+    override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit, initialChunkIndex: Int) {
         _error.value = null
         _notice.value = null
         _elapsed.value = 0
         browserStoryStart(
+            initialChunkIndex = initialChunkIndex.coerceAtLeast(0),
             onReady = { ok, errCode ->
                 if (ok) {
                     _state.value = StoryRecordingState.RECORDING
@@ -84,6 +85,7 @@ internal class WasmStoryAudioSession : StoryAudioSession {
 }
 
 private fun browserStoryStart(
+    initialChunkIndex: Int,
     onReady: (Boolean, String) -> Unit,
     onAmplitude: (Float) -> Unit,
     onTick: (Int) -> Unit,
@@ -108,23 +110,43 @@ private fun browserStoryStart(
         source.connect(analyser);
         const data = new Uint8Array(analyser.frequencyBinCount);
         const rec = new MediaRecorder(stream, { mimeType: chosenMime, audioBitsPerSecond: 32000 });
-        let chunkIdx = 0;
+        let chunkIdx = Math.max(0, initialChunkIndex | 0);
         let elapsed = 0;
         let segStart = 0;
         let paused = false;
+        let pendingReads = 0;
+        let finishWaiter = null;
+        let discarded = false;
+        const maybeNotifyDone = () => {
+            if (finishWaiter && pendingReads === 0) {
+                const cb = finishWaiter;
+                finishWaiter = null;
+                cb();
+            }
+        };
         const emitBlob = (blob, dur) => {
-            if (!blob || !blob.size) return;
+            if (discarded || !blob || !blob.size) return;
+            const assignedIdx = chunkIdx++;
+            pendingReads += 1;
             const reader = new FileReader();
-            reader.onloadend = () => {
-                const res = String(reader.result || '');
-                const comma = res.indexOf(',');
-                const b64 = comma >= 0 ? res.slice(comma + 1) : '';
-                if (b64) onSegment(chunkIdx++, rec.mimeType || chosenMime, b64, Math.max(1, dur));
+            const finishRead = () => {
+                pendingReads = Math.max(0, pendingReads - 1);
+                maybeNotifyDone();
             };
+            reader.onloadend = () => {
+                if (!discarded) {
+                    const res = String(reader.result || '');
+                    const comma = res.indexOf(',');
+                    const b64 = comma >= 0 ? res.slice(comma + 1) : '';
+                    if (b64) onSegment(assignedIdx, rec.mimeType || chosenMime, b64, Math.max(1, dur));
+                }
+                finishRead();
+            };
+            reader.onerror = finishRead;
             reader.readAsDataURL(blob);
         };
         rec.ondataavailable = (e) => {
-            if (e.data && e.data.size) {
+            if (!discarded && e.data && e.data.size) {
                 const dur = Math.max(1, elapsed - segStart);
                 segStart = elapsed;
                 emitBlob(e.data, dur);
@@ -155,7 +177,14 @@ private fun browserStoryStart(
         };
         document.addEventListener('visibilitychange', onVis);
         rec.start(30000);
-        globalThis.__tvStoryRec = { rec, stream, audioCtx, ampTimer, clockTimer, onVis, setPaused: (p) => { paused = p; } };
+        globalThis.__tvStoryRec = {
+            rec, stream, audioCtx, ampTimer, clockTimer, onVis,
+            setPaused: (p) => { paused = p; },
+            markDiscarded: () => { discarded = true; finishWaiter = null; },
+            waitPendingReads: (cb) => {
+                if (pendingReads === 0) { cb(); } else { finishWaiter = cb; }
+            }
+        };
         onReady(true, '');
     }).catch((err) => {
         const name = err && err.name ? String(err.name) : '';
@@ -185,12 +214,14 @@ private fun browserStoryFinish(done: () -> Unit): Unit = js("""(() => {
     clearInterval(s.clockTimer);
     document.removeEventListener('visibilitychange', s.onVis);
     const cleanup = () => {
-        try { s.stream.getTracks().forEach((t) => t.stop()); } catch (_) {}
-        try { s.audioCtx.close(); } catch (_) {}
-        done();
+        s.waitPendingReads(() => {
+            try { s.stream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+            try { s.audioCtx.close(); } catch (_) {}
+            done();
+        });
     };
     if (s.rec.state !== 'inactive') {
-        s.rec.onstop = () => setTimeout(cleanup, 120);
+        s.rec.onstop = () => cleanup();
         try { s.rec.stop(); } catch (_) { cleanup(); }
     } else {
         cleanup();
@@ -201,6 +232,7 @@ private fun browserStoryDiscard(): Unit = js("""(() => {
     const s = globalThis.__tvStoryRec;
     globalThis.__tvStoryRec = null;
     if (!s) return;
+    s.markDiscarded();
     clearInterval(s.ampTimer);
     clearInterval(s.clockTimer);
     document.removeEventListener('visibilitychange', s.onVis);

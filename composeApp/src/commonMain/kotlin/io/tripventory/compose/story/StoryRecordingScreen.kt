@@ -56,6 +56,11 @@ internal fun StoryRecordingScreen(
     transcriptPreview: String,
     recorderError: StoryRecorderError?,
     backgroundNotice: String?,
+    pendingUploadsCount: Int = 0,
+    completedChunksCount: Int = 0,
+    failedChunkIndices: List<Int> = emptyList(),
+    finalizing: Boolean = false,
+    onRetryFailedChunk: (Int) -> Unit = {},
     onPause: () -> Unit,
     onResume: () -> Unit,
     onFinish: () -> Unit,
@@ -173,6 +178,51 @@ internal fun StoryRecordingScreen(
             }
         }
 
+        if (completedChunksCount > 0 || pendingUploadsCount > 0 || finalizing) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = StoryPalette.SurfaceHigh,
+                modifier = Modifier.testTag("story-record-sync-status")
+            ) {
+                val statusLabel = when {
+                    finalizing -> "Syncing final audio segments…"
+                    pendingUploadsCount > 0 -> "$completedChunksCount synced · $pendingUploadsCount transcribing…"
+                    else -> "$completedChunksCount audio segment(s) synced"
+                }
+                Text(
+                    text = statusLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (pendingUploadsCount > 0 || finalizing) StoryPalette.BrandBlue else StoryPalette.Confirmed,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
+        }
+
+        if (failedChunkIndices.isNotEmpty()) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = StoryPalette.WarningContainer,
+                border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth().testTag("story-record-failed-chunks")
+            ) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "${failedChunkIndices.size} audio segment(s) kept encrypted for retry.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = StoryPalette.Warning
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        failedChunkIndices.forEach { idx ->
+                            OutlinedButton(
+                                onClick = { onRetryFailedChunk(idx) },
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("story-retry-chunk-$idx")
+                            ) { Text(strings.text(UiTextStory.RECORD_RETRY_CHUNK, idx + 1)) }
+                        }
+                    }
+                }
+            }
+        }
+
         // Transcript preview (honest fallback when live chunks have not arrived yet)
         Surface(
             shape = RoundedCornerShape(18.dp),
@@ -197,19 +247,22 @@ internal fun StoryRecordingScreen(
             if (recordingState == StoryRecordingState.RECORDING) {
                 OutlinedButton(
                     onClick = { focus.clearFocus(force = true); onPause() },
+                    enabled = !finalizing,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-pause")
                 ) { Text(strings.text(UiTextStory.RECORD_PAUSE)) }
             } else {
                 OutlinedButton(
                     onClick = { focus.clearFocus(force = true); onResume() },
+                    enabled = !finalizing,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-resume")
                 ) { Text(strings.text(UiTextStory.RECORD_RESUME)) }
             }
             Button(
                 onClick = { focus.clearFocus(force = true); onFinish() },
+                enabled = !finalizing,
                 colors = ButtonDefaults.buttonColors(containerColor = StoryPalette.BrandBlue, contentColor = StoryPalette.Background),
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-finish")
-            ) { Text(strings.text(UiTextStory.RECORD_FINISH)) }
+            ) { Text(if (finalizing) strings.text(UiTextStory.RECORD_SYNCING) else strings.text(UiTextStory.RECORD_FINISH)) }
         }
 
         Row(

@@ -42,7 +42,11 @@ interface StoryAudioSession {
     val error: StateFlow<StoryRecorderError?>
     val backgroundNotice: StateFlow<String?>
 
-    fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit)
+    fun start(
+        onChunk: (StoryAudioChunk) -> Unit,
+        onStarted: (Boolean) -> Unit,
+        initialChunkIndex: Int = 0
+    )
     fun pause()
     fun resume()
     fun finish(onComplete: () -> Unit)

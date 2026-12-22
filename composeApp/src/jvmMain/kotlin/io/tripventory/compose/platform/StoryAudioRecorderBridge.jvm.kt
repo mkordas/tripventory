@@ -19,7 +19,7 @@ internal class JvmNoOpStoryAudioSession : StoryAudioSession {
     private val _notice = MutableStateFlow<String?>(null)
     override val backgroundNotice: StateFlow<String?> = _notice
 
-    override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit) {
+    override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit, initialChunkIndex: Int) {
         _error.value = StoryRecorderError.UNAVAILABLE
         onStarted(false)
     }

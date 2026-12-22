@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -33,21 +32,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.art.InkState
+import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.StoryAssumptionDto
 import io.tripventory.shared.api.StoryCandidatePlaceDto
 import io.tripventory.shared.api.StoryJourneyDraftDto
+import io.tripventory.shared.api.StoryLegDraftDto
 import io.tripventory.shared.api.StoryReconstructionDto
+import io.tripventory.shared.api.StoryTimeDto
 import io.tripventory.shared.api.StoryVisitDraftDto
+import io.tripventory.shared.domain.GeoCoordinate
 
 /**
- * Key editorial Story Review screen (§5, §6, §9–§11).
- * - Mobile-first 390 px layout; recomposes into two panes (overview beside selected journey) at `≥ 840.dp`.
- * - Listen-first inline skippable birth-year prompt (tap-only down to 1900).
- * - OD-64 one-tap **"Just the town" / "Tylko miasto"** toggle on substituted visits.
- * - Fuzzy candidate picker (e.g. `"Mariacel"` → Mariazell), editable assumptions, repeat badges, flights.
- * - Sticky brand-blue Save CTA showing exact counts to write (including preselected Signature Places).
+ * Redesigned editorial Story Review screen (§5, §6, §9–§11, PRODUCT_PRINCIPLES §5).
+ * - Destination-led hero compositions with canonical [PlaceArt].
+ * - Genuine interactive maps ([StoryJourneyMap]): independent pins for `UNORDERED`,
+ *   cluster halo + outbound/return anchor arcs for `PARTIAL`, numbered path only for `ORDERED`.
+ * - Distinct multimodal transport stages ([MultimodalTransportStages]) & [PartialOrderDiagram].
+ * - Visual visited-place grid ([ReviewPlacesGrid]) with OD-64 `"Just the town"`, fuzzy picker,
+ *   and inline editors ([InlineJourneyEditor], [InlineVisitEditor]).
+ * - Intentional mobile (390 px) & wide desktop (≥ 840 dp two-pane) compositions.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -60,6 +68,18 @@ internal fun StoryReviewScreen(
     onToggleVisitIncluded: (journeyKey: String, visitKey: String) -> Unit,
     onToggleJustTheTown: (journeyKey: String, visitKey: String) -> Unit,
     onPickCandidate: (journeyKey: String, visitKey: String, candidate: StoryCandidatePlaceDto) -> Unit,
+    onUpdateJourney: (
+        journeyKey: String,
+        title: String,
+        orderMode: String,
+        time: StoryTimeDto,
+        originLabel: String?,
+        originCleared: Boolean,
+        notes: String?,
+        legs: List<StoryLegDraftDto>
+    ) -> Unit,
+    onUpdateVisit: (journeyKey: String, updated: StoryVisitDraftDto) -> Unit,
+    onToggleFlightIncluded: (journeyKey: String, flightKey: String) -> Unit,
     onRemoveAssumption: (assumptionKey: String) -> Unit,
     onAcceptBirthYear: (Int) -> Unit,
     onSkipQuestion: (questionKey: String) -> Unit,
@@ -73,7 +93,9 @@ internal fun StoryReviewScreen(
     val focus = LocalFocusManager.current
     var birthDecade by remember { mutableStateOf<Int?>(null) }
     var candidatePickerTarget by remember { mutableStateOf<Triple<String, String, List<StoryCandidatePlaceDto>>?>(null) }
-    var selectedJourneyKey by remember(reconstruction.journeys) {
+    var editingJourneyKey by remember { mutableStateOf<String?>(null) }
+    var editingVisitTarget by remember { mutableStateOf<Pair<String, StoryVisitDraftDto>?>(null) }
+    var selectedJourneyKey by remember(reconstruction.journeys.map { it.clientKey }) {
         mutableStateOf(reconstruction.journeys.firstOrNull()?.clientKey)
     }
 
@@ -89,14 +111,14 @@ internal fun StoryReviewScreen(
     val canSave = !saving && totalToSave > 0 && (!needsPassenger || passengerNameMatches == true)
 
     Column(
-        modifier = modifier.fillMaxWidth().testTag("story-review-screen"),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        modifier = modifier.fillMaxWidth().padding(bottom = 28.dp).testTag("story-review-screen"),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Editorial header
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Editorial header + compact stat strip
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = strings.text(UiTextStory.REVIEW_TITLE),
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -148,7 +170,7 @@ internal fun StoryReviewScreen(
             }
         }
 
-        // Assumptions strip (inferred origins, editable/removable in one tap)
+        // Editable inferred-origin assumptions
         reconstruction.assumptions.forEach { assumption ->
             AssumptionStrip(
                 assumption = assumption,
@@ -156,7 +178,7 @@ internal fun StoryReviewScreen(
             )
         }
 
-        // Signature Places review banner
+        // Signature Places memory-recovery banner with PlaceArt preview
         if (reconstruction.suggestions.isNotEmpty()) {
             Surface(
                 onClick = { focus.clearFocus(force = true); onOpenSuggestions() },
@@ -167,71 +189,125 @@ internal fun StoryReviewScreen(
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = StoryPalette.Surface.copy(alpha = 0.8f),
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            PlaceArt(
+                                artKey = null,
+                                category = CollectibleCategory.UNESCO,
+                                state = InkState.WANT,
+                                size = 30.dp,
+                                darkTheme = true,
+                                plateBackground = false
+                            )
+                        }
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = strings.text(UiTextStory.REVIEW_SUGGESTIONS_BANNER, reconstruction.suggestions.size),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "$selectedSuggestionsCount included in save",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     Text(
-                        text = strings.text(UiTextStory.REVIEW_SUGGESTIONS_BANNER, reconstruction.suggestions.size),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(
-                        text = "${strings.text(UiTextStory.REVIEW_REVIEW_ACTION)} ($selectedSuggestionsCount)",
+                        text = strings.text(UiTextStory.REVIEW_REVIEW_ACTION),
                         style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
                         color = StoryPalette.BrandBlue
                     )
                 }
             }
         }
 
-        // Responsive journey layout: stacked cards at < 840.dp, side-by-side overview + detail at ≥ 840.dp
+        // Responsive editorial journey showcase
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val wide = maxWidth >= 840.dp
             if (wide && reconstruction.journeys.size > 1) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(18.dp),
                     verticalAlignment = Alignment.Top
                 ) {
-                    Column(modifier = Modifier.weight(0.45f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(modifier = Modifier.weight(0.38f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         reconstruction.journeys.forEach { journey ->
                             JourneyOverviewTile(
                                 journey = journey,
                                 selected = journey.clientKey == selectedJourneyKey,
-                                onSelect = { selectedJourneyKey = journey.clientKey },
+                                onSelect = {
+                                    selectedJourneyKey = journey.clientKey
+                                    editingJourneyKey = null
+                                    editingVisitTarget = null
+                                },
                                 onToggleIncluded = { onToggleJourneyIncluded(journey.clientKey) }
                             )
                         }
                     }
-                    Column(modifier = Modifier.weight(0.55f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(modifier = Modifier.weight(0.62f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         val active = reconstruction.journeys.firstOrNull { it.clientKey == selectedJourneyKey }
                             ?: reconstruction.journeys.first()
-                        StoryJourneyCard(
+                        StoryJourneyShowcase(
                             journey = active,
+                            isEditing = editingJourneyKey == active.clientKey,
+                            editingVisit = editingVisitTarget?.takeIf { it.first == active.clientKey }?.second,
+                            mapHeightDp = 280,
+                            onStartEdit = { editingJourneyKey = if (editingJourneyKey == active.clientKey) null else active.clientKey },
+                            onApplyEdit = { t, om, tm, orig, cleared, n, legs ->
+                                onUpdateJourney(active.clientKey, t, om, tm, orig, cleared, n, legs)
+                                editingJourneyKey = null
+                            },
+                            onCancelEdit = { editingJourneyKey = null },
                             onToggleIncluded = { onToggleJourneyIncluded(active.clientKey) },
                             onToggleVisitIncluded = { vKey -> onToggleVisitIncluded(active.clientKey, vKey) },
                             onToggleJustTheTown = { vKey -> onToggleJustTheTown(active.clientKey, vKey) },
-                            onOpenPicker = { vKey, cands -> candidatePickerTarget = Triple(active.clientKey, vKey, cands) }
+                            onOpenPicker = { v -> candidatePickerTarget = Triple(active.clientKey, v.clientKey, v.candidates) },
+                            onStartEditVisit = { v -> editingVisitTarget = active.clientKey to v },
+                            onApplyVisit = { u -> onUpdateVisit(active.clientKey, u); editingVisitTarget = null },
+                            onCancelVisit = { editingVisitTarget = null },
+                            onToggleFlightIncluded = { fKey -> onToggleFlightIncluded(active.clientKey, fKey) }
                         )
                     }
                 }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     reconstruction.journeys.forEach { journey ->
-                        StoryJourneyCard(
+                        StoryJourneyShowcase(
                             journey = journey,
+                            isEditing = editingJourneyKey == journey.clientKey,
+                            editingVisit = editingVisitTarget?.takeIf { it.first == journey.clientKey }?.second,
+                            mapHeightDp = 216,
+                            onStartEdit = { editingJourneyKey = if (editingJourneyKey == journey.clientKey) null else journey.clientKey },
+                            onApplyEdit = { t, om, tm, orig, cleared, n, legs ->
+                                onUpdateJourney(journey.clientKey, t, om, tm, orig, cleared, n, legs)
+                                editingJourneyKey = null
+                            },
+                            onCancelEdit = { editingJourneyKey = null },
                             onToggleIncluded = { onToggleJourneyIncluded(journey.clientKey) },
                             onToggleVisitIncluded = { vKey -> onToggleVisitIncluded(journey.clientKey, vKey) },
                             onToggleJustTheTown = { vKey -> onToggleJustTheTown(journey.clientKey, vKey) },
-                            onOpenPicker = { vKey, cands -> candidatePickerTarget = Triple(journey.clientKey, vKey, cands) }
+                            onOpenPicker = { v -> candidatePickerTarget = Triple(journey.clientKey, v.clientKey, v.candidates) },
+                            onStartEditVisit = { v -> editingVisitTarget = journey.clientKey to v },
+                            onApplyVisit = { u -> onUpdateVisit(journey.clientKey, u); editingVisitTarget = null },
+                            onCancelVisit = { editingVisitTarget = null },
+                            onToggleFlightIncluded = { fKey -> onToggleFlightIncluded(journey.clientKey, fKey) }
                         )
                     }
                 }
             }
         }
 
-        // Unresolved mentions (honestly listed, never silently dropped)
+        // Unresolved mentions (honestly surfaced, never dropped)
         if (reconstruction.unresolvedMentions.isNotEmpty()) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
@@ -240,13 +316,13 @@ internal fun StoryReviewScreen(
                 modifier = Modifier.fillMaxWidth().testTag("story-unresolved-card")
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = strings.text(UiTextStory.REVIEW_UNRESOLVED),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = StoryPalette.Warning
-                    )
-                    reconstruction.unresolvedMentions.forEach { mention ->
-                        Text("• $mention", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(strings.text(UiTextStory.REVIEW_UNRESOLVED), style = MaterialTheme.typography.labelLarge, color = StoryPalette.Warning)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        reconstruction.unresolvedMentions.forEach { mention ->
+                            Surface(shape = RoundedCornerShape(8.dp), color = StoryPalette.SurfaceHigh) {
+                                Text(mention, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                            }
+                        }
                     }
                 }
             }
@@ -264,11 +340,7 @@ internal fun StoryReviewScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
-                        text = strings.text(UiTextStory.REVIEW_PASSENGER_CONFIRM),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.weight(1f)
-                    )
+                    Text(strings.text(UiTextStory.REVIEW_PASSENGER_CONFIRM), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                     Switch(
                         checked = passengerNameMatches == true,
                         onCheckedChange = onPassengerConfirmedChanged,
@@ -282,7 +354,7 @@ internal fun StoryReviewScreen(
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = StoryPalette.WarningContainer,
-                border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.4f)),
+                border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth().testTag("story-save-error")
             ) {
                 Text(
@@ -294,7 +366,7 @@ internal fun StoryReviewScreen(
             }
         }
 
-        // Primary Save CTA (brand blue before confirmation, explicit count including preselected suggestions)
+        // Primary Save CTA (brand blue before confirmation, exact write count)
         Button(
             onClick = { focus.clearFocus(force = true); onSave() },
             enabled = canSave,
@@ -367,7 +439,10 @@ private fun AssumptionStrip(assumption: StoryAssumptionDto, onRemove: () -> Unit
                 )
                 Text(assumption.reason, style = MaterialTheme.typography.bodySmall, color = StoryPalette.Warning)
             }
-            TextButton(onClick = onRemove, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(
+                onClick = onRemove,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("story-assumption-remove-${assumption.assumptionKey}")
+            ) {
                 Text(strings.text(UiTextStory.REVIEW_REMOVE))
             }
         }
@@ -382,183 +457,189 @@ private fun JourneyOverviewTile(
     onToggleIncluded: () -> Unit
 ) {
     val strings = LocalUiStrings.current
+    val lead = journey.visits.firstOrNull()
+    val flags = journey.visits.mapNotNull { it.flagEmoji }.distinct().joinToString(" ")
     Surface(
         onClick = onSelect,
         shape = RoundedCornerShape(18.dp),
         color = if (selected) StoryPalette.BrandBlueContainer else StoryPalette.Surface,
         border = BorderStroke(1.dp, if (selected) StoryPalette.BrandBlue else StoryPalette.SubtleBorder),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().testTag("story-journey-tile-${journey.clientKey}")
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(journey.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                val period = formatStoryPeriod(journey.time)
-                if (period.isNotBlank()) {
-                    Text(period, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Surface(shape = RoundedCornerShape(12.dp), color = StoryPalette.SurfaceHigh, modifier = Modifier.size(44.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    PlaceArt(
+                        artKey = lead?.artSlug,
+                        category = storyArtCategoryFor(lead?.entityType, lead?.mappedFromCityId, lead?.displayName),
+                        state = if (journey.included) InkState.WANT else InkState.GHOST,
+                        size = 34.dp,
+                        darkTheme = true,
+                        plateBackground = false
+                    )
                 }
             }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    journey.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                val meta = listOfNotNull(
+                    flags.ifBlank { null },
+                    formatStoryPeriod(journey.time).ifBlank { null },
+                    "${journey.visits.count { it.included }} places"
+                ).joinToString(" · ")
+                Text(meta, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             TextButton(onClick = onToggleIncluded, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(if (journey.included) strings.text(UiTextStory.REVIEW_REMOVE) else strings.text(UiTextStory.REVIEW_RESTORE))
+                Text(
+                    if (journey.included) strings.text(UiTextStory.REVIEW_REMOVE) else strings.text(UiTextStory.REVIEW_RESTORE),
+                    style = MaterialTheme.typography.labelSmall
+                )
             }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun StoryJourneyCard(
+private fun StoryJourneyShowcase(
     journey: StoryJourneyDraftDto,
+    isEditing: Boolean,
+    editingVisit: StoryVisitDraftDto?,
+    mapHeightDp: Int,
+    onStartEdit: () -> Unit,
+    onApplyEdit: (String, String, StoryTimeDto, String?, Boolean, String?, List<StoryLegDraftDto>) -> Unit,
+    onCancelEdit: () -> Unit,
     onToggleIncluded: () -> Unit,
     onToggleVisitIncluded: (String) -> Unit,
     onToggleJustTheTown: (String) -> Unit,
-    onOpenPicker: (String, List<StoryCandidatePlaceDto>) -> Unit
+    onOpenPicker: (StoryVisitDraftDto) -> Unit,
+    onStartEditVisit: (StoryVisitDraftDto) -> Unit,
+    onApplyVisit: (StoryVisitDraftDto) -> Unit,
+    onCancelVisit: () -> Unit,
+    onToggleFlightIncluded: (String) -> Unit
 ) {
     val strings = LocalUiStrings.current
-    Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = StoryPalette.Surface,
-        border = BorderStroke(1.dp, if (journey.included) StoryPalette.SubtleBorder else StoryPalette.Warning.copy(alpha = 0.25f)),
-        modifier = Modifier.fillMaxWidth().testTag("story-journey-card-${journey.clientKey}")
+    val lead = journey.visits.firstOrNull { it.included } ?: journey.visits.firstOrNull()
+    val flags = journey.visits.mapNotNull { it.flagEmoji }.distinct()
+    val pins = journey.visits.filter { it.included && it.latitude != null && it.longitude != null }.map {
+        StoryMapPin(it.clientKey, it.displayName ?: it.rawMention, it.latitude!!, it.longitude!!, it.orderRank, it.isRepeatInStory)
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag("story-journey-card-${journey.clientKey}"),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(journey.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    val period = formatStoryPeriod(journey.time)
-                    val flags = journey.visits.mapNotNull { it.flagEmoji }.distinct().joinToString(" ")
-                    Text(
-                        text = listOfNotNull(flags.ifBlank { null }, period.ifBlank { null }).joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                TextButton(onClick = onToggleIncluded, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(if (journey.included) strings.text(UiTextStory.REVIEW_REMOVE) else strings.text(UiTextStory.REVIEW_RESTORE))
-                }
-            }
-
-            if (journey.orderMode == "UNORDERED" && journey.visits.size > 1) {
-                Text(strings.text(UiTextStory.REVIEW_UNORDERED_NOTE), style = MaterialTheme.typography.bodySmall, color = StoryPalette.Warning)
-            } else if (journey.orderMode == "PARTIAL") {
-                Text(strings.text(UiTextStory.REVIEW_PARTIAL_NOTE), style = MaterialTheme.typography.bodySmall, color = StoryPalette.Warning)
-            }
-
-            if (journey.legs.isNotEmpty()) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    journey.legs.forEach { leg ->
-                        Surface(shape = RoundedCornerShape(10.dp), color = StoryPalette.SurfaceHigh) {
-                            Text(
-                                text = leg.travelMode.lowercase().replaceFirstChar(Char::uppercase),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            )
-                        }
+        StoryDestinationHero(
+            title = journey.title,
+            time = journey.time,
+            orderMode = journey.orderMode,
+            flags = flags,
+            originLabel = journey.originLabel,
+            originSource = journey.originSource,
+            originReason = journey.originReason,
+            returnLabel = journey.returnLabel,
+            confirmed = false,
+            leadArtKey = lead?.artSlug,
+            leadCategory = storyArtCategoryFor(lead?.entityType, lead?.mappedFromCityId, lead?.displayName),
+            stopsCount = journey.visits.count { it.included },
+            flightsCount = journey.flights.count { it.included },
+            trailingAction = {
+                Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = onStartEdit, modifier = Modifier.heightIn(min = 40.dp).testTag("story-edit-journey-${journey.clientKey}")) {
+                        Text(strings.text(UiTextStory.REVIEW_EDIT), style = MaterialTheme.typography.labelSmall, color = StoryPalette.BrandBlue)
                     }
-                }
-            }
-
-            HorizontalDivider(color = StoryPalette.SubtleBorder)
-
-            journey.visits.forEach { visit ->
-                StoryVisitRow(
-                    visit = visit,
-                    onToggleIncluded = { onToggleVisitIncluded(visit.clientKey) },
-                    onToggleJustTheTown = { onToggleJustTheTown(visit.clientKey) },
-                    onOpenPicker = { onOpenPicker(visit.clientKey, visit.candidates) }
-                )
-            }
-
-            journey.flights.forEach { flight ->
-                Surface(shape = RoundedCornerShape(12.dp), color = StoryPalette.SurfaceHigh, modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton(onClick = onToggleIncluded, modifier = Modifier.heightIn(min = 40.dp)) {
                         Text(
-                            text = "${flight.originIata ?: flight.originLabel ?: "?"} → ${flight.destinationIata ?: flight.destinationLabel ?: "?"}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Text(
-                            text = listOfNotNull(flight.flightNumber, flight.departureDate).joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall,
+                            if (journey.included) strings.text(UiTextStory.REVIEW_REMOVE) else strings.text(UiTextStory.REVIEW_RESTORE),
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             }
+        )
+
+        if (isEditing) {
+            InlineJourneyEditor(
+                initialTitle = journey.title,
+                initialOrderMode = journey.orderMode,
+                initialTime = journey.time,
+                initialOriginLabel = journey.originLabel,
+                initialNotes = journey.notes,
+                initialLegs = journey.legs,
+                onApply = onApplyEdit,
+                onCancel = onCancelEdit
+            )
+        }
+
+        if (pins.isNotEmpty()) {
+            StoryJourneyMap(
+                pins = pins,
+                legs = journey.legs,
+                orderMode = journey.orderMode,
+                confirmed = false,
+                originCoord = approximateCountryCenter(journey.originLabel),
+                returnCoord = approximateCountryCenter(journey.returnLabel),
+                mapHeightDp = mapHeightDp
+            )
+        }
+
+        if (journey.orderMode == "PARTIAL") {
+            PartialOrderDiagram(
+                legs = journey.legs,
+                stopNames = journey.visits.filter { it.included }.map { it.displayName ?: it.rawMention },
+                hasAdditionalStops = journey.hasAdditionalUnlistedStops
+            )
+        }
+
+        MultimodalTransportStages(
+            legs = journey.legs,
+            journeyOriginLabel = journey.originLabel,
+            journeyReturnLabel = journey.returnLabel
+        )
+
+        editingVisit?.let { v ->
+            InlineVisitEditor(
+                visit = v,
+                journeyTime = journey.time,
+                onApply = onApplyVisit,
+                onCancel = onCancelVisit
+            )
+        }
+
+        if (journey.visits.isNotEmpty()) {
+            ReviewPlacesGrid(
+                visits = journey.visits,
+                orderMode = journey.orderMode,
+                onToggleIncluded = onToggleVisitIncluded,
+                onToggleJustTheTown = onToggleJustTheTown,
+                onOpenPicker = onOpenPicker,
+                onEditVisit = onStartEditVisit
+            )
+        }
+
+        journey.flights.forEach { flight ->
+            StoryFlightCard(flight = flight, onToggleIncluded = { onToggleFlightIncluded(flight.clientKey) })
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun StoryVisitRow(
-    visit: StoryVisitDraftDto,
-    onToggleIncluded: () -> Unit,
-    onToggleJustTheTown: () -> Unit,
-    onOpenPicker: () -> Unit
-) {
-    val strings = LocalUiStrings.current
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("story-visit-row-${visit.clientKey}"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Surface(shape = RoundedCornerShape(10.dp), color = StoryPalette.SurfaceHigh, modifier = Modifier.size(36.dp)) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(visit.flagEmoji ?: "·", style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = visit.displayName ?: visit.rawMention,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (visit.included) FontWeight.Medium else FontWeight.Normal,
-                color = if (visit.included) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (visit.isRepeatInStory) {
-                    Text(strings.text(UiTextStory.REVIEW_REPEAT_BADGE), style = MaterialTheme.typography.labelSmall, color = StoryPalette.BrandBlue)
-                } else if (visit.alreadyInHistory) {
-                    Text(strings.text(UiTextStory.REVIEW_EXISTING_BADGE), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                } else if (visit.geoEntityId != null) {
-                    Text(strings.text(UiTextStory.REVIEW_NEW_BADGE), style = MaterialTheme.typography.labelSmall, color = StoryPalette.BrandBlue)
-                }
-                if (visit.rawMention != visit.displayName && visit.displayName != null) {
-                    Text("“${visit.rawMention}”", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            if (visit.mappedFromCityId != null || visit.justTheTown) {
-                TextButton(
-                    onClick = onToggleJustTheTown,
-                    modifier = Modifier.heightIn(min = 36.dp).testTag("story-just-town-${visit.clientKey}")
-                ) {
-                    Text(
-                        text = if (visit.justTheTown) strings.text(UiTextStory.REVIEW_SHOW_ATTRACTION)
-                        else strings.text(UiTextStory.REVIEW_JUST_THE_TOWN),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = StoryPalette.BrandBlue
-                    )
-                }
-            }
-            if (visit.needsResolution && visit.candidates.isNotEmpty()) {
-                TextButton(
-                    onClick = onOpenPicker,
-                    modifier = Modifier.heightIn(min = 36.dp).testTag("story-pick-place-${visit.clientKey}")
-                ) {
-                    Text(strings.text(UiTextStory.REVIEW_PICK_PLACE), style = MaterialTheme.typography.labelSmall, color = StoryPalette.Warning)
-                }
-            }
-        }
-        TextButton(onClick = onToggleIncluded, modifier = Modifier.heightIn(min = 48.dp)) {
-            Text(if (visit.included) strings.text(UiTextStory.REVIEW_REMOVE) else strings.text(UiTextStory.REVIEW_RESTORE))
-        }
-    }
+/** Optional coarse anchor coordinate strictly for schematic outbound/return map arcs when origin is country-level. */
+internal fun approximateCountryCenter(label: String?): GeoCoordinate? = when (label?.trim()?.lowercase()) {
+    "poland", "polska", "polen" -> GeoCoordinate(52.0, 19.0)
+    "germany", "niemcy", "deutschland" -> GeoCoordinate(51.1, 10.4)
+    "austria", "österreich" -> GeoCoordinate(47.5, 14.5)
+    "italy", "włochy", "italien" -> GeoCoordinate(42.5, 12.6)
+    "france", "francja", "frankreich" -> GeoCoordinate(46.2, 2.2)
+    "united kingdom", "uk", "england" -> GeoCoordinate(53.4, -2.0)
+    "spain", "hiszpania", "spanien" -> GeoCoordinate(40.2, -3.7)
+    else -> null
 }

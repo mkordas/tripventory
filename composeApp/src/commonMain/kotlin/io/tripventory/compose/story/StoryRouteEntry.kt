@@ -5,6 +5,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -19,9 +22,13 @@ import io.tripventory.shared.api.StoryCommitResponseDto
 import io.tripventory.shared.api.StoryParseRequestDto
 import io.tripventory.shared.api.StoryRecomputeRequestDto
 import io.tripventory.shared.api.StoryReconstructionDto
+import io.tripventory.shared.api.UpdateJourneyRequestDto
+import io.tripventory.shared.api.UpdateStoryDraftRequestDto
 import io.tripventory.shared.api.UploadStoryAudioChunkRequestDto
 import io.tripventory.shared.domain.AppRoute
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -29,8 +36,13 @@ import kotlin.uuid.Uuid
 private enum class StoryStage { WRITE, RECORD, REVIEW }
 
 /**
- * Cohesive route host for `AppRoute.TravelStory` and `AppRoute.JourneyDetail`, keeping `AppRouteHost.kt`
- * well under the 52 KB file-size limit.
+ * Cohesive route host for `AppRoute.TravelStory` and `AppRoute.JourneyDetail`, with:
+ * - Draft generation token guarding against stale chunk uploads after discard/account switch.
+ * - Tracked chunk upload `Job`s awaited on Finish before calling server `finalizeDraft`.
+ * - Persisted `nextChunkIndex` passed to resumed platform recording sessions.
+ * - Monotonic `recomputeSeq` + `Job` cancellation guarding async review recomputations.
+ * - Debounced auto-save of transcript edits into the encrypted temporary draft.
+ * - Authoritative origin clearing, visit removal invalidation, and candidate re-resolution.
  */
 @OptIn(ExperimentalUuidApi::class)
 @Composable
@@ -52,6 +64,7 @@ internal fun StoryRouteEntry(
             journeyId = route.journeyId,
             api = storyApi,
             onBack = { onNavigate(AppRoute.RoadTrips) },
+            onOpenEntity = { entityId -> onNavigate(AppRoute.EntityCard(entityId)) },
             onDeleted = {
                 onSavedRefresh()
                 onNavigate(AppRoute.RoadTrips)
@@ -83,8 +96,18 @@ private fun TravelStoryFlow(
     var booking by remember { mutableStateOf(false) }
     var aiAvailable by remember { mutableStateOf(true) }
     var activeDraftId by remember { mutableStateOf(initialDraftId) }
+    var draftGeneration by remember { mutableIntStateOf(0) }
+    var nextChunkIndex by remember { mutableIntStateOf(0) }
+    var completedChunksCount by remember { mutableIntStateOf(0) }
+    var pendingUploadsCount by remember { mutableIntStateOf(0) }
+    var failedChunkIndices by remember { mutableStateOf(emptyList<Int>()) }
+    var finalizing by remember { mutableStateOf(false) }
+    val inFlightChunkJobs = remember { mutableStateListOf<Job>() }
+
     var processingKey by remember { mutableStateOf<String?>(null) }
     var parseJob by remember { mutableStateOf<Job?>(null) }
+    var recomputeJob by remember { mutableStateOf<Job?>(null) }
+    var recomputeSeq by remember { mutableLongStateOf(0L) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var reconstruction by remember { mutableStateOf<StoryReconstructionDto?>(null) }
     var showSuggestions by remember { mutableStateOf(false) }
@@ -93,33 +116,102 @@ private fun TravelStoryFlow(
     var commitOpId by remember { mutableStateOf(Uuid.random().toString()) }
     var passengerMatches by remember { mutableStateOf<Boolean?>(null) }
     var commitReveal by remember { mutableStateOf<StoryCommitResponseDto?>(null) }
+
     var skippedQuestions by remember { mutableStateOf(emptySet<String>()) }
     var rejectedSuggestions by remember { mutableStateOf(emptySet<String>()) }
     var justTheTownKeys by remember { mutableStateOf(emptySet<String>()) }
+    var clearedOriginKeys by remember { mutableStateOf(emptySet<String>()) }
+    var answeredBirthYear by remember { mutableStateOf<Int?>(null) }
 
     DisposableEffect(Unit) {
-        onDispose { audioSession.clearForAccountSwitch() }
+        onDispose {
+            draftGeneration++
+            inFlightChunkJobs.forEach { it.cancel() }
+            inFlightChunkJobs.clear()
+            recomputeJob?.cancel()
+            parseJob?.cancel()
+            audioSession.clearForAccountSwitch()
+        }
     }
 
     LaunchedEffect(api) {
         runCatching { api.status() }.onSuccess { aiAvailable = it.available }
-        if (activeDraftId == null) {
-            runCatching { api.getActiveDraft() }.onSuccess { draft ->
-                if (draft != null) activeDraftId = draft.id
+        val existing = if (activeDraftId != null) {
+            runCatching { api.getDraft(activeDraftId!!) }.getOrNull()
+        } else {
+            runCatching { api.getActiveDraft() }.getOrNull()
+        }
+        if (existing != null) {
+            activeDraftId = existing.id
+            nextChunkIndex = existing.nextChunkIndex
+            completedChunksCount = existing.completedChunksCount
+            failedChunkIndices = existing.failedChunkIndices
+        }
+    }
+
+    // Debounced draft auto-save while editing text so long stories survive navigation/interruption.
+    LaunchedEffect(transcript, stage, activeDraftId) {
+        val dId = activeDraftId ?: return@LaunchedEffect
+        if (stage != StoryStage.WRITE || transcript.isBlank()) return@LaunchedEffect
+        val gen = draftGeneration
+        delay(1200L)
+        if (gen == draftGeneration && dId == activeDraftId) {
+            runCatching { api.updateDraft(dId, UpdateStoryDraftRequestDto(transcript)) }
+        }
+    }
+
+    fun handleRetryFailedChunk(chunkIndex: Int) {
+        val dId = activeDraftId ?: return
+        val gen = draftGeneration
+        pendingUploadsCount++
+        val job = scope.launch {
+            runCatching { api.retryChunk(dId, chunkIndex) }
+                .onSuccess { res ->
+                    if (gen == draftGeneration && dId == activeDraftId) {
+                        transcript = res.fullTranscript
+                        nextChunkIndex = maxOf(nextChunkIndex, res.nextChunkIndex)
+                        failedChunkIndices = failedChunkIndices - chunkIndex
+                        completedChunksCount++
+                    }
+                }
+                .onFailure { err ->
+                    if (gen == draftGeneration && dId == activeDraftId) {
+                        errorMsg = err.message
+                    }
+                }
+            if (gen == draftGeneration) {
+                pendingUploadsCount = (pendingUploadsCount - 1).coerceAtLeast(0)
             }
         }
+        inFlightChunkJobs.add(job)
+        job.invokeOnCompletion { inFlightChunkJobs.remove(job) }
     }
 
     fun startRecordingSession() {
         stage = StoryStage.RECORD
+        errorMsg = null
+        val gen = draftGeneration
         scope.launch {
-            val draftId = activeDraftId ?: runCatching {
-                api.createDraft(CreateStoryDraftRequestDto(transcript = transcript, optedIn = true)).id
-            }.getOrNull().also { activeDraftId = it }
+            val draft = if (activeDraftId != null) {
+                runCatching { api.getDraft(activeDraftId!!) }.getOrNull()
+            } else {
+                runCatching { api.createDraft(CreateStoryDraftRequestDto(transcript = transcript, optedIn = true)) }.getOrNull()
+            }
+            if (gen != draftGeneration) return@launch
+            val draftId = draft?.id
+            if (draft != null) {
+                activeDraftId = draft.id
+                nextChunkIndex = draft.nextChunkIndex
+                completedChunksCount = draft.completedChunksCount
+                failedChunkIndices = draft.failedChunkIndices
+            }
             audioSession.start(
+                initialChunkIndex = nextChunkIndex,
                 onChunk = { chunk ->
-                    if (draftId != null) {
-                        scope.launch {
+                    if (draftId != null && gen == draftGeneration && draftId == activeDraftId) {
+                        nextChunkIndex = maxOf(nextChunkIndex, chunk.chunkIndex + 1)
+                        pendingUploadsCount++
+                        val job = scope.launch {
                             runCatching {
                                 api.uploadChunk(
                                     draftId,
@@ -132,9 +224,27 @@ private fun TravelStoryFlow(
                                         overlapMs = chunk.overlapMs
                                     )
                                 )
-                            }.onSuccess { res -> transcript = res.fullTranscript }
-                                .onFailure { err -> errorMsg = err.message }
+                            }.onSuccess { res ->
+                                if (gen == draftGeneration && draftId == activeDraftId) {
+                                    transcript = res.fullTranscript
+                                    nextChunkIndex = maxOf(nextChunkIndex, res.nextChunkIndex)
+                                    failedChunkIndices = failedChunkIndices - chunk.chunkIndex
+                                    completedChunksCount++
+                                }
+                            }.onFailure { err ->
+                                if (gen == draftGeneration && draftId == activeDraftId) {
+                                    if (chunk.chunkIndex !in failedChunkIndices) {
+                                        failedChunkIndices = (failedChunkIndices + chunk.chunkIndex).sorted()
+                                    }
+                                    errorMsg = err.message
+                                }
+                            }
+                            if (gen == draftGeneration) {
+                                pendingUploadsCount = (pendingUploadsCount - 1).coerceAtLeast(0)
+                            }
                         }
+                        inFlightChunkJobs.add(job)
+                        job.invokeOnCompletion { inFlightChunkJobs.remove(job) }
                     }
                 },
                 onStarted = { }
@@ -153,28 +263,39 @@ private fun TravelStoryFlow(
         errorMsg = null
         processingKey = UiTextStory.STAGE_READING
         parseJob?.cancel()
+        val gen = draftGeneration
         parseJob = scope.launch {
             runCatching {
                 api.parse(StoryParseRequestDto(text = transcript, optedIn = true, booking = booking, draftId = activeDraftId))
             }.onSuccess { res ->
-                reconstruction = res
-                commitOpId = Uuid.random().toString()
-                stage = StoryStage.REVIEW
+                if (gen == draftGeneration) {
+                    reconstruction = res
+                    commitOpId = Uuid.random().toString()
+                    skippedQuestions = emptySet()
+                    rejectedSuggestions = emptySet()
+                    justTheTownKeys = emptySet()
+                    clearedOriginKeys = emptySet()
+                    answeredBirthYear = null
+                    stage = StoryStage.REVIEW
+                }
             }.onFailure { err ->
-                errorMsg = err.message
+                if (gen == draftGeneration) errorMsg = err.message
             }
-            processingKey = null
+            if (gen == draftGeneration) processingKey = null
         }
     }
 
     fun recompute(
         current: StoryReconstructionDto,
-        birthYear: Int? = null,
+        birthYear: Int? = answeredBirthYear,
         nextSkipped: Set<String> = skippedQuestions,
         nextRejected: Set<String> = rejectedSuggestions,
-        nextTownKeys: Set<String> = justTheTownKeys
+        nextTownKeys: Set<String> = justTheTownKeys,
+        nextClearedOrigins: Set<String> = clearedOriginKeys
     ) {
-        scope.launch {
+        val seq = ++recomputeSeq
+        recomputeJob?.cancel()
+        recomputeJob = scope.launch {
             runCatching {
                 api.recompute(
                     StoryRecomputeRequestDto(
@@ -184,6 +305,7 @@ private fun TravelStoryFlow(
                         skippedQuestionKeys = nextSkipped.toList(),
                         rejectedSuggestionKeys = nextRejected.toList(),
                         justTheTownKeys = nextTownKeys.toList(),
+                        clearedOriginJourneyKeys = nextClearedOrigins.toList(),
                         draftId = current.draftId,
                         standaloneVisits = current.standaloneVisits,
                         standaloneFlights = current.standaloneFlights,
@@ -192,7 +314,9 @@ private fun TravelStoryFlow(
                     )
                 )
             }.onSuccess { updated ->
-                reconstruction = updated
+                if (seq == recomputeSeq) {
+                    reconstruction = updated
+                }
             }
         }
     }
@@ -205,14 +329,55 @@ private fun TravelStoryFlow(
             transcriptPreview = transcript,
             recorderError = recError,
             backgroundNotice = bgNotice,
+            pendingUploadsCount = pendingUploadsCount,
+            completedChunksCount = completedChunksCount,
+            failedChunkIndices = failedChunkIndices,
+            finalizing = finalizing,
+            onRetryFailedChunk = ::handleRetryFailedChunk,
             onPause = { audioSession.pause() },
             onResume = { audioSession.resume() },
             onFinish = {
+                val gen = draftGeneration
+                val dId = activeDraftId
+                finalizing = true
                 audioSession.finish {
-                    stage = StoryStage.WRITE
+                    scope.launch {
+                        // Await EVERY in-flight chunk upload before finalizing & leaving RECORD!
+                        inFlightChunkJobs.toList().joinAll()
+                        if (gen != draftGeneration) {
+                            finalizing = false
+                            return@launch
+                        }
+                        if (dId != null && dId == activeDraftId) {
+                            runCatching { api.finalizeDraft(dId) }
+                                .onSuccess { finalized ->
+                                    if (gen == draftGeneration && dId == activeDraftId) {
+                                        if (finalized.transcript.isNotBlank()) transcript = finalized.transcript
+                                        nextChunkIndex = finalized.nextChunkIndex
+                                        completedChunksCount = finalized.completedChunksCount
+                                        failedChunkIndices = finalized.failedChunkIndices
+                                    }
+                                }
+                                .onFailure { err ->
+                                    if (gen == draftGeneration) errorMsg = err.message
+                                }
+                        }
+                        if (gen == draftGeneration) {
+                            finalizing = false
+                            stage = StoryStage.WRITE
+                        }
+                    }
                 }
             },
             onDiscardConfirmed = {
+                draftGeneration++
+                inFlightChunkJobs.forEach { it.cancel() }
+                inFlightChunkJobs.clear()
+                pendingUploadsCount = 0
+                completedChunksCount = 0
+                failedChunkIndices = emptyList()
+                nextChunkIndex = 0
+                finalizing = false
                 audioSession.discard()
                 val id = activeDraftId
                 activeDraftId = null
@@ -245,13 +410,24 @@ private fun TravelStoryFlow(
             onResumeDraft = {
                 val id = activeDraftId ?: return@TravelStoryScreen
                 scope.launch {
-                    runCatching { api.getDraft(id) }.onSuccess { draft -> transcript = draft.transcript }
+                    runCatching { api.getDraft(id) }.onSuccess { draft ->
+                        transcript = draft.transcript
+                        nextChunkIndex = draft.nextChunkIndex
+                        completedChunksCount = draft.completedChunksCount
+                        failedChunkIndices = draft.failedChunkIndices
+                    }
                 }
             },
             onDiscardDraft = {
+                draftGeneration++
+                inFlightChunkJobs.forEach { it.cancel() }
+                inFlightChunkJobs.clear()
                 val id = activeDraftId ?: return@TravelStoryScreen
                 activeDraftId = null
                 transcript = ""
+                nextChunkIndex = 0
+                completedChunksCount = 0
+                failedChunkIndices = emptyList()
                 scope.launch { runCatching { api.deleteDraft(id) } }
             },
             onBack = { onNavigate(AppRoute.Overview) }
@@ -265,12 +441,25 @@ private fun TravelStoryFlow(
                 saveError = saveError,
                 passengerNameMatches = passengerMatches,
                 onToggleJourneyIncluded = { jKey ->
-                    reconstruction = current.copy(journeys = current.journeys.map { if (it.clientKey == jKey) it.copy(included = !it.included) else it })
+                    val updated = current.copy(
+                        journeys = current.journeys.map { if (it.clientKey == jKey) it.copy(included = !it.included) else it },
+                        suggestions = current.suggestions.filterNot { it.journeyClientKey == jKey && current.journeys.any { j -> j.clientKey == jKey && j.included } }
+                    )
+                    reconstruction = updated
+                    recompute(updated)
                 },
                 onToggleVisitIncluded = { jKey, vKey ->
-                    reconstruction = current.copy(journeys = current.journeys.map { j ->
+                    val updatedJourneys = current.journeys.map { j ->
                         if (j.clientKey == jKey) j.copy(visits = j.visits.map { if (it.clientKey == vKey) it.copy(included = !it.included) else it }) else j
-                    })
+                    }
+                    val visitNowExcluded = updatedJourneys.firstOrNull { it.clientKey == jKey }
+                        ?.visits?.firstOrNull { it.clientKey == vKey }?.included == false
+                    val updated = current.copy(
+                        journeys = updatedJourneys,
+                        suggestions = if (visitNowExcluded) current.suggestions.filterNot { it.journeyClientKey == jKey && it.visitClientKey == vKey } else current.suggestions
+                    )
+                    reconstruction = updated
+                    recompute(updated)
                 },
                 onToggleJustTheTown = { jKey, vKey ->
                     val next = if (vKey in justTheTownKeys) justTheTownKeys - vKey else justTheTownKeys + vKey
@@ -282,7 +471,7 @@ private fun TravelStoryFlow(
                     recompute(updated, nextTownKeys = next)
                 },
                 onPickCandidate = { jKey, vKey, cand ->
-                    reconstruction = current.copy(journeys = current.journeys.map { j ->
+                    val updated = current.copy(journeys = current.journeys.map { j ->
                         if (j.clientKey == jKey) j.copy(visits = j.visits.map { v ->
                             if (v.clientKey == vKey) v.copy(
                                 geoEntityId = cand.geoEntityId,
@@ -291,15 +480,88 @@ private fun TravelStoryFlow(
                                 countryName = cand.countryName,
                                 countryCode = cand.countryCode,
                                 flagEmoji = cand.flagEmoji,
+                                latitude = cand.latitude,
+                                longitude = cand.longitude,
+                                mappedFromCityId = null,
+                                mappedFromCityName = null,
+                                justTheTown = false,
                                 needsResolution = false
                             ) else v
                         }) else j
                     })
+                    reconstruction = updated
+                    recompute(updated)
+                },
+                onUpdateJourney = { jKey, title, orderMode, time, originLabel, originCleared, notes, legs ->
+                    val nextCleared = if (originCleared) clearedOriginKeys + jKey else clearedOriginKeys - jKey
+                    clearedOriginKeys = nextCleared
+                    val updated = current.copy(journeys = current.journeys.map { j ->
+                        if (j.clientKey == jKey) j.copy(
+                            title = title,
+                            orderMode = orderMode,
+                            time = time,
+                            originLabel = originLabel,
+                            originGeoEntityId = if (originCleared) null else j.originGeoEntityId,
+                            originSource = if (originCleared) "UNKNOWN" else if (originLabel != j.originLabel) "EXPLICIT" else j.originSource,
+                            originReason = if (originCleared) null else j.originReason,
+                            originClearedByUser = originCleared,
+                            notes = notes,
+                            legs = legs
+                        ) else j
+                    })
+                    reconstruction = updated
+                    recompute(updated, nextClearedOrigins = nextCleared)
+                },
+                onUpdateVisit = { jKey, updatedVisit ->
+                    val updated = current.copy(journeys = current.journeys.map { j ->
+                        if (j.clientKey == jKey) j.copy(visits = j.visits.map { if (it.clientKey == updatedVisit.clientKey) updatedVisit else it }) else j
+                    })
+                    reconstruction = updated
+                    recompute(updated)
+                },
+                onToggleFlightIncluded = { jKey, fKey ->
+                    reconstruction = current.copy(journeys = current.journeys.map { j ->
+                        if (j.clientKey == jKey) j.copy(flights = j.flights.map { if (it.clientKey == fKey) it.copy(included = !it.included) else it }) else j
+                    })
                 },
                 onRemoveAssumption = { key ->
-                    reconstruction = current.copy(assumptions = current.assumptions.filterNot { it.assumptionKey == key })
+                    val removed = current.assumptions.firstOrNull { it.assumptionKey == key }
+                    val jKey = removed?.journeyClientKey
+                    val nextCleared = if (jKey != null) clearedOriginKeys + jKey else clearedOriginKeys
+                    clearedOriginKeys = nextCleared
+                    val updatedJourneys = if (jKey != null) {
+                        current.journeys.map { j ->
+                            if (j.clientKey == jKey) j.copy(
+                                originGeoEntityId = null,
+                                originLabel = null,
+                                originSource = "UNKNOWN",
+                                originReason = null,
+                                originClearedByUser = true,
+                                legs = j.legs.map { leg ->
+                                    if (leg.direction == "OUTBOUND" && (leg.originInferred || leg.originSource in setOf("INFERRED_BASE", "SAVED_BASE"))) {
+                                        leg.copy(
+                                            originGeoEntityId = null,
+                                            originLabel = null,
+                                            originInferred = false,
+                                            originSource = "UNKNOWN",
+                                            originReason = null
+                                        )
+                                    } else leg
+                                }
+                            ) else j
+                        }
+                    } else current.journeys
+                    val updated = current.copy(
+                        journeys = updatedJourneys,
+                        assumptions = current.assumptions.filterNot { it.assumptionKey == key }
+                    )
+                    reconstruction = updated
+                    recompute(updated, nextClearedOrigins = nextCleared)
                 },
-                onAcceptBirthYear = { year -> recompute(current, birthYear = year) },
+                onAcceptBirthYear = { year ->
+                    answeredBirthYear = year
+                    recompute(current, birthYear = year)
+                },
                 onSkipQuestion = { key ->
                     val next = skippedQuestions + key
                     skippedQuestions = next
@@ -395,6 +657,7 @@ private fun SavedJourneyFlow(
     journeyId: String,
     api: StoryApi,
     onBack: () -> Unit,
+    onOpenEntity: (String) -> Unit,
     onDeleted: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -411,6 +674,30 @@ private fun SavedJourneyFlow(
         journey = journey,
         errorMessage = errorMsg,
         onBack = onBack,
+        onOpenEntity = onOpenEntity,
+        onUpdateJourney = { id, version, title, orderMode, time, originLabel, originCleared, notes ->
+            scope.launch {
+                runCatching {
+                    api.updateJourney(
+                        id,
+                        UpdateJourneyRequestDto(
+                            rowVersion = version,
+                            title = title,
+                            orderMode = orderMode,
+                            time = time,
+                            originLabel = originLabel,
+                            originSource = if (originCleared) "UNKNOWN" else null,
+                            notes = notes
+                        )
+                    )
+                }.onSuccess { updated ->
+                    journey = updated
+                    errorMsg = null
+                }.onFailure { err ->
+                    errorMsg = err.message
+                }
+            }
+        },
         onDeleteGroupOnly = { id ->
             scope.launch {
                 runCatching { api.deleteJourney(id, deleteCreatedActivities = false) }.onSuccess { onDeleted() }

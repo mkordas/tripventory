@@ -40,12 +40,15 @@ internal fun HumanCheckInSheet(
     failedMessage: String?,
     onDismiss: () -> Unit,
     onConfirm: (dates: CheckInDates, countryIds: List<String>) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    cityEquivalent: io.tripventory.shared.api.CityEquivalentDto? = null,
+    onUseEquivalent: ((attractionId: String) -> Unit)? = null
 ) {
     val strings = LocalUiStrings.current
     var pick by remember { mutableStateOf(WhenPick()) }
     var sides by remember { mutableStateOf(setOf<String>()) }
     var invalid by remember { mutableStateOf(false) }
+    var keepPlainTown by remember(entity.id) { mutableStateOf(false) }
     val needsSide = entity.countrySides.size > 1
     val newParents = entity.cascade.filter { !it.alreadyCollected }
 
@@ -55,7 +58,11 @@ internal fun HumanCheckInSheet(
         val resolved = CheckInDates.resolve(pick.toCheckInWhen(), today)
         if (resolved == null || (needsSide && sides.isEmpty())) { invalid = resolved == null; return }
         invalid = false
-        onConfirm(resolved, entity.countrySides.map { it.id }.filter { it in sides })
+        if (cityEquivalent != null && !keepPlainTown && onUseEquivalent != null) {
+            onUseEquivalent(cityEquivalent.attractionGeoEntityId)
+        } else {
+            onConfirm(resolved, entity.countrySides.map { it.id }.filter { it in sides })
+        }
     }
 
     // Rendered in the page, not in a Dialog: a separate dialog root made Compose Web throw
@@ -63,6 +70,14 @@ internal fun HumanCheckInSheet(
     Card(modifier.fillMaxWidth().testTag("checkin-sheet")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(strings.text(UiTextEntity.CHECKIN_TITLE, entity.name), style = MaterialTheme.typography.titleMedium)
+            if (cityEquivalent != null) {
+                io.tripventory.compose.story.CityEquivalentBanner(
+                    cityName = entity.name,
+                    equivalent = cityEquivalent,
+                    justTheTown = keepPlainTown,
+                    onToggleJustTheTown = { keepPlainTown = !keepPlainTown }
+                )
+            }
             Text(strings.text(UiTextEntity.CHECKIN_WHEN), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 pickSummary(pick, strings.text(UiTextEntity.CHECKIN_TODAY), strings.text(UiTextEntity.CHECKIN_UNDATED), strings::shortMonthName),

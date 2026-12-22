@@ -101,16 +101,30 @@ internal fun SignaturePlacesSheet(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Honest designed emblem fallback (never stock photos or wrong-place art).
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = StoryPalette.SurfaceHigh,
-                            modifier = Modifier.size(44.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
+                        // Canonical PlaceArt (honest category fallback when dedicated SVG vector is absent).
+                        Box(modifier = Modifier.size(48.dp)) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = StoryPalette.SurfaceHigh,
+                                modifier = Modifier.size(48.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    io.tripventory.compose.art.PlaceArt(
+                                        artKey = item.artSlug,
+                                        category = io.tripventory.compose.icons.CollectibleCategory.fromPlaceCode(item.categoryCode)
+                                            ?: io.tripventory.compose.icons.CollectibleCategory.UNESCO,
+                                        state = if (selected) io.tripventory.compose.art.InkState.WANT else io.tripventory.compose.art.InkState.GHOST,
+                                        size = 38.dp,
+                                        darkTheme = true,
+                                        plateBackground = false
+                                    )
+                                }
+                            }
+                            item.destinationFlagEmoji?.let { flag ->
                                 Text(
-                                    text = item.destinationFlagEmoji ?: "✦",
-                                    style = MaterialTheme.typography.titleMedium
+                                    text = flag,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    modifier = Modifier.align(Alignment.BottomEnd)
                                 )
                             }
                         }

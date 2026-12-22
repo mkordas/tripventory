@@ -56,6 +56,8 @@ interface StoryApi {
     suspend fun getDraft(draftId: String): StoryDraftDto
     suspend fun updateDraft(draftId: String, request: UpdateStoryDraftRequestDto): StoryDraftDto
     suspend fun uploadChunk(draftId: String, request: UploadStoryAudioChunkRequestDto): UploadStoryAudioChunkResponseDto
+    suspend fun retryChunk(draftId: String, chunkIndex: Int): UploadStoryAudioChunkResponseDto
+    suspend fun finalizeDraft(draftId: String): StoryDraftDto
     suspend fun parseDraft(draftId: String, hemisphereHint: String? = null): StoryReconstructionDto
     suspend fun deleteDraft(draftId: String)
 
@@ -127,6 +129,18 @@ class KtorStoryApi(
     override suspend fun uploadChunk(draftId: String, request: UploadStoryAudioChunkRequestDto): UploadStoryAudioChunkResponseDto = call { token ->
         http.post("$baseUrl/api/v1/stories/drafts/$draftId/chunks") {
             auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun retryChunk(draftId: String, chunkIndex: Int): UploadStoryAudioChunkResponseDto = call { token ->
+        http.post("$baseUrl/api/v1/stories/drafts/$draftId/chunks/$chunkIndex/retry") {
+            auth(token)
+        }.body()
+    }
+
+    override suspend fun finalizeDraft(draftId: String): StoryDraftDto = call { token ->
+        http.post("$baseUrl/api/v1/stories/drafts/$draftId/finalize") {
+            auth(token)
         }.body()
     }
 

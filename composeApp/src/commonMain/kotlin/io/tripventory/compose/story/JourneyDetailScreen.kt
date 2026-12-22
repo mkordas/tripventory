@@ -2,15 +2,10 @@ package io.tripventory.compose.story
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -23,7 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -31,21 +25,34 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.shared.api.SavedJourneyDto
+import io.tripventory.shared.api.StoryTimeDto
 
 /**
- * Destination-led detail screen for saved Travel Story journeys (`AppRoute.JourneyDetail`, §5, §9, §11).
- *
- * - Never fabricates order numbers or connecting lines when `orderMode == "UNORDERED"`.
- * - Clearly explains what is uncertain in plain language.
- * - Soft-delete dialog cleanly separates removing the grouping vs deleting newly created activities
- *   (pre-existing referenced activities are never removed).
+ * Redesigned destination-led Saved Journey Detail screen (`AppRoute.JourneyDetail`, §5, §6, §9, §11).
+ * - Dark-atlas [StoryDestinationHero] with canonical [PlaceArt] (confirmed emerald accent).
+ * - Genuine interactive [StoryJourneyMap]: independent pins ONLY for `UNORDERED` (zero lines/numbers),
+ *   cluster + outbound/return arcs for `PARTIAL`, numbered path ONLY for `ORDERED`.
+ * - Distinct multimodal transport stages ([MultimodalTransportStages]) & [PartialOrderDiagram].
+ * - Interactive [SavedPlacesGrid] tapping directly into `AppRoute.EntityCard`.
+ * - Inline [InlineJourneyEditor] persisted to PostgreSQL via `PUT /api/v1/journeys/{id}`.
+ * - Soft-delete dialog cleanly separates removing grouping vs deleting journey-created activities.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun JourneyDetailScreen(
     journey: SavedJourneyDto?,
     errorMessage: String?,
     onBack: () -> Unit,
+    onOpenEntity: (String) -> Unit,
+    onUpdateJourney: (
+        journeyId: String,
+        rowVersion: Long,
+        title: String,
+        orderMode: String,
+        time: StoryTimeDto,
+        originLabel: String?,
+        originCleared: Boolean,
+        notes: String?
+    ) -> Unit,
     onDeleteGroupOnly: (String) -> Unit,
     onDeleteWithCreated: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -53,9 +60,10 @@ internal fun JourneyDetailScreen(
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var editing by remember(journey?.id) { mutableStateOf(false) }
 
     Column(
-        modifier = modifier.fillMaxWidth().testTag("journey-detail-screen"),
+        modifier = modifier.fillMaxWidth().padding(bottom = 28.dp).testTag("journey-detail-screen"),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         TextButton(
@@ -72,33 +80,51 @@ internal fun JourneyDetailScreen(
             return@Column
         }
 
-        val period = formatStoryPeriod(journey.time)
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = StoryPalette.Surface,
-            border = BorderStroke(1.dp, StoryPalette.SubtleBorder),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = journey.title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Text(
-                    text = listOfNotNull(journey.countryFlags.joinToString(" ").ifBlank { null }, period.ifBlank { null }).joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (journey.originLabel != null) {
-                    Text(
-                        text = "${journey.originLabel}" + if (journey.originReason != null) " (${journey.originReason})" else "",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (journey.originSource in setOf("INFERRED_BASE", "SAVED_BASE")) StoryPalette.Warning else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+        val visitMembers = journey.members.filter { it.memberKind == "VISIT" }
+        val flightMembers = journey.members.filter { it.memberKind == "FLIGHT" }
+        val lead = visitMembers.firstOrNull()
+        val pins = visitMembers.filter { it.latitude != null && it.longitude != null }.map {
+            StoryMapPin(it.memberId, it.displayName, it.latitude!!, it.longitude!!, it.orderRank)
+        }
+
+        StoryDestinationHero(
+            title = journey.title,
+            time = journey.time,
+            orderMode = journey.orderMode,
+            flags = journey.countryFlags,
+            originLabel = journey.originLabel,
+            originSource = journey.originSource,
+            originReason = journey.originReason,
+            returnLabel = journey.returnLabel,
+            confirmed = true,
+            leadArtKey = lead?.artSlug,
+            leadCategory = storyArtCategoryFor(lead?.entityType, null, lead?.displayName),
+            stopsCount = visitMembers.size,
+            flightsCount = flightMembers.size,
+            trailingAction = {
+                TextButton(
+                    onClick = { editing = !editing },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("journey-edit-btn")
+                ) {
+                    Text(strings.text(UiTextStory.REVIEW_EDIT), color = StoryPalette.BrandBlue)
                 }
             }
+        )
+
+        if (editing) {
+            InlineJourneyEditor(
+                initialTitle = journey.title,
+                initialOrderMode = journey.orderMode,
+                initialTime = journey.time,
+                initialOriginLabel = journey.originLabel,
+                initialNotes = journey.notes,
+                initialLegs = journey.legs,
+                onApply = { t, om, tm, orig, cleared, n, _ ->
+                    onUpdateJourney(journey.id, journey.rowVersion, t, om, tm, orig, cleared, n)
+                    editing = false
+                },
+                onCancel = { editing = false }
+            )
         }
 
         // Honest uncertainty notice
@@ -119,66 +145,77 @@ internal fun JourneyDetailScreen(
             }
         }
 
-        if (journey.legs.isNotEmpty()) {
-            Text(strings.text(UiTextStory.JOURNEY_TRANSPORT), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                journey.legs.forEach { leg ->
-                    Surface(shape = RoundedCornerShape(12.dp), color = StoryPalette.SurfaceHigh) {
-                        Text(
-                            text = leg.travelMode.lowercase().replaceFirstChar(Char::uppercase),
-                            style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
-                    }
-                }
-            }
+        if (pins.isNotEmpty()) {
+            StoryJourneyMap(
+                pins = pins,
+                legs = journey.legs,
+                orderMode = journey.orderMode,
+                confirmed = true,
+                originCoord = approximateCountryCenter(journey.originLabel),
+                returnCoord = approximateCountryCenter(journey.returnLabel),
+                mapHeightDp = 248
+            )
         }
 
-        val visitMembers = journey.members.filter { it.memberKind == "VISIT" }
+        if (journey.orderMode == "PARTIAL") {
+            PartialOrderDiagram(
+                legs = journey.legs,
+                stopNames = visitMembers.map { it.displayName },
+                hasAdditionalStops = false
+            )
+        }
+
+        MultimodalTransportStages(
+            legs = journey.legs,
+            journeyOriginLabel = journey.originLabel,
+            journeyReturnLabel = journey.returnLabel
+        )
+
         if (visitMembers.isNotEmpty()) {
-            Text(strings.text(UiTextStory.JOURNEY_PLACES), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            visitMembers.forEach { member ->
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = StoryPalette.Surface,
-                    modifier = Modifier.fillMaxWidth().testTag("journey-member-${member.memberId}")
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Show rank badge ONLY when order is genuinely ORDERED; never invent numbers for UNORDERED!
-                        Surface(shape = RoundedCornerShape(10.dp), color = StoryPalette.SurfaceHigh, modifier = Modifier.size(38.dp)) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = if (journey.orderMode == "ORDERED" && member.orderRank != null) "${member.orderRank}"
-                                    else member.flagEmoji ?: "·",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
-                        Column(Modifier.weight(1f)) {
-                            Text(member.displayName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                            val meta = listOfNotNull(member.countryName, formatStoryPeriod(member.time).ifBlank { null }).joinToString(" · ")
-                            if (meta.isNotBlank()) {
-                                Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-                }
-            }
+            Text(
+                strings.text(UiTextStory.JOURNEY_PLACES),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            SavedPlacesGrid(
+                members = visitMembers,
+                orderMode = journey.orderMode,
+                onOpenPlace = onOpenEntity
+            )
         }
 
-        val flightMembers = journey.members.filter { it.memberKind == "FLIGHT" }
         if (flightMembers.isNotEmpty()) {
-            Text(strings.text(UiTextStory.JOURNEY_FLIGHTS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(
+                strings.text(UiTextStory.JOURNEY_FLIGHTS),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
             flightMembers.forEach { f ->
                 Surface(shape = RoundedCornerShape(16.dp), color = StoryPalette.Surface, modifier = Modifier.fillMaxWidth()) {
                     Text(f.displayName, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(14.dp))
                 }
             }
+        }
+
+        if (!journey.notes.isNullOrBlank()) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = StoryPalette.Surface,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = journey.notes!!,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(14.dp)
+                )
+            }
+        }
+
+        if (errorMessage != null) {
+            Text(errorMessage, style = MaterialTheme.typography.bodySmall, color = StoryPalette.Warning)
         }
 
         OutlinedButton(

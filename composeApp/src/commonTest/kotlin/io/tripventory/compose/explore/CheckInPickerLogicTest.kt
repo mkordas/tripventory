@@ -58,7 +58,7 @@ class CheckInPickerLogicTest {
         assertEquals((2019..2026).toList().reversed(), recent)
         val decades = earlierDecades(today)
         assertEquals(2010, decades.first())
-        assertEquals(1930, decades.last())
+        assertEquals(1900, decades.last())
         assertEquals((2010..2018).toList().reversed(), yearsOfDecade(2010, today))
         assertEquals((2000..2009).toList().reversed(), yearsOfDecade(2000, today))
         assertTrue(recent.none { it in yearsOfDecade(2010, today) })

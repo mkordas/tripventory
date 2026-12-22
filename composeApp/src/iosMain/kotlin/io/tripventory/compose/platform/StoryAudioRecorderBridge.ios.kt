@@ -63,9 +63,11 @@ internal class IosStoryAudioSession : StoryAudioSession {
     private var chunkStartedElapsed = 0
     private var chunkCallback: ((StoryAudioChunk) -> Unit)? = null
 
-    override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit) {
+    private var interruptionObserver: Any? = null
+
+    override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit, initialChunkIndex: Int) {
         chunkCallback = onChunk
-        chunkIndex = 0
+        chunkIndex = initialChunkIndex.coerceAtLeast(0)
         _elapsed.value = 0
         chunkStartedElapsed = 0
         _error.value = null
@@ -78,11 +80,13 @@ internal class IosStoryAudioSession : StoryAudioSession {
                     onStarted(false)
                     return@dispatch_async
                 }
+                installInterruptionObserver()
                 val ok = startSegment(session)
                 if (ok) {
                     _state.value = StoryRecordingState.RECORDING
                     startTimers()
                 } else {
+                    removeInterruptionObserver()
                     _error.value = StoryRecorderError.UNAVAILABLE
                 }
                 onStarted(ok)
@@ -111,6 +115,7 @@ internal class IosStoryAudioSession : StoryAudioSession {
 
     override fun finish(onComplete: () -> Unit) {
         stopTimers()
+        removeInterruptionObserver()
         _amplitude.value = 0f
         rotateChunk(restart = false)
         deactivate()
@@ -120,6 +125,7 @@ internal class IosStoryAudioSession : StoryAudioSession {
 
     override fun discard() {
         stopTimers()
+        removeInterruptionObserver()
         recorder?.stop()
         recorder = null
         file?.path?.let { NSFileManager.defaultManager.removeItemAtPath(it, error = null) }
@@ -133,6 +139,31 @@ internal class IosStoryAudioSession : StoryAudioSession {
     }
 
     override fun clearForAccountSwitch() = discard()
+
+    private fun installInterruptionObserver() {
+        removeInterruptionObserver()
+        interruptionObserver = platform.Foundation.NSNotificationCenter.defaultCenter.addObserverForName(
+            name = platform.AVFAudio.AVAudioSessionInterruptionNotification,
+            `object` = AVAudioSession.sharedInstance(),
+            queue = platform.Foundation.NSOperationQueue.mainQueue
+        ) { notification ->
+            val typeNumber = notification?.userInfo?.get(platform.AVFAudio.AVAudioSessionInterruptionTypeKey) as? NSNumber
+            if (typeNumber?.unsignedLongLongValue == platform.AVFAudio.AVAudioSessionInterruptionTypeBegan) {
+                if (_state.value == StoryRecordingState.RECORDING) {
+                    pause()
+                    _error.value = StoryRecorderError.INTERRUPTED
+                    _notice.value = "Recording paused due to an audio interruption; your draft is safe."
+                }
+            }
+        }
+    }
+
+    private fun removeInterruptionObserver() {
+        interruptionObserver?.let {
+            platform.Foundation.NSNotificationCenter.defaultCenter.removeObserver(it)
+            interruptionObserver = null
+        }
+    }
 
     private fun startSegment(session: AVAudioSession): Boolean = memScoped {
         val err = alloc<ObjCObjectVar<NSError?>>()
