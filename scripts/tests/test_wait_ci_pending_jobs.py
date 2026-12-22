@@ -1,4 +1,5 @@
 """Opt-in live queue diagnostics for the exact attached CI attempt."""
+import subprocess
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -21,6 +22,28 @@ class PendingJobsTest(unittest.TestCase):
         self.assertIn("2 more pending jobs", lines[-2])
         self.assertIn("First page only (11 of 105 jobs)", lines[-1])
         self.assertNotIn("Do not print", "\n".join(lines))
+
+    def test_documented_job_payload_can_omit_attempt_from_exact_attempt_endpoint(self):
+        pending = run(id=10, run_attempt=2, status="in_progress", conclusion=None)
+        job = dict(id=14, run_id=10, head_sha=HEAD, name="Backend",
+                   status="in_progress", conclusion=None, steps=[])
+        with patch.object(ci, "gh", return_value={"jobs": [job], "total_count": 1}) as gh:
+            lines = ci.pending_job_lines("example/repo", pages(pending), PR)
+        gh.assert_called_once_with("repos/example/repo/actions/runs/10/attempts/2/jobs?per_page=100")
+        self.assertIn("run 10, attempt 2", lines[0])
+        self.assertIn("in_progress Backend", lines[1])
+
+    def test_failed_or_timed_out_diagnostic_request_has_no_verdict(self):
+        pending = run(status="queued", conclusion=None)
+        for error in (
+            subprocess.TimeoutExpired("gh api", 30),
+            subprocess.CalledProcessError(1, "gh api"),
+        ):
+            with self.subTest(error=error), patch.object(ci, "gh", side_effect=error) as gh:
+                lines = ci.pending_job_lines("example/repo", pages(pending), PR)
+                self.assertIn("diagnostic only", lines[0])
+                self.assertEqual("  Job details unavailable; CI is still pending.", lines[1])
+                gh.assert_called_once()
 
     def test_pending_jobs_no_current_run_or_finished_run_makes_no_request(self):
         for available in (pages(), pages(run(conclusion="failure")), pages(run())):

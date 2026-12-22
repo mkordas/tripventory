@@ -144,7 +144,10 @@ def pending_job_lines(repo, pages, pr, ready_since=""):
             raise ValueError("invalid jobs response")
         active = []
         for job in jobs:
-            if job.get("run_id") != run_id or job.get("run_attempt") != attempt:
+            # The request URL already pins the attempt. GitHub's documented
+            # job response can omit run_attempt; reject it only if contradictory.
+            if (job.get("run_id") != run_id
+                    or ("run_attempt" in job and job["run_attempt"] != attempt)):
                 raise ValueError("job does not match the selected attempt")
             status = job.get("status")
             if status in {"queued", "pending", "in_progress", "requested", "waiting"}:
