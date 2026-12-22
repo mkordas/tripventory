@@ -27,6 +27,15 @@
       "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
       "acquiredAt": "2026-12-22T19:21:34.566Z",
       "leaseUntil": "2026-12-22T19:41:34.566Z"
+    },
+    "pr:817": {
+      "key": "pr:817",
+      "owner": "dot-preview-publisher-raw",
+      "operation": "fix raw publisher SHA provenance extraction",
+      "expectedHead": "ffb7256c9e3b2407d51ab98b776567bee8df7377",
+      "baseHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
+      "acquiredAt": "2026-12-22T19:21:49.310Z",
+      "leaseUntil": "2026-12-22T19:41:49.310Z"
     }
   }
 }
