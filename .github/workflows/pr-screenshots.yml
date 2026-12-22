@@ -12,7 +12,7 @@ on:
     types: [opened, reopened, edited, synchronize]
 permissions: {}
 jobs:
-  inspect:
+  request:
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch) ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
@@ -21,27 +21,7 @@ jobs:
       (github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository &&
         github.event.pull_request.base.ref == github.event.repository.default_branch &&
         (github.event.action != 'edited' || github.event.changes.body))
-    permissions:
-      contents: read
-      pull-requests: read
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    outputs:
-      needed: ${{ steps.inspect.outputs.needed }}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.workflow_sha }}
-          persist-credentials: false
-      - id: inspect
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: bash scripts/request-pr-screenshots.sh inspect
-  request:
-    needs: inspect
-    if: needs.inspect.outputs.needed == 'true'
+    # Admission and reservation use the same trusted runner; no PR code is executed.
     concurrency:
       group: pr-screenshot-write-${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
       queue: max
@@ -49,8 +29,8 @@ jobs:
       contents: read
       pull-requests: write
       issues: write
-      actions: read
-    runs-on: ubuntu-24.04
+      actions: write # cancel only the prior trusted reservation after retaining its replacement
+    runs-on: ${{ vars.TRIPVENTORY_SCREENSHOT_HOSTED_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     outputs:
       refresh: ${{ steps.request.outputs.refresh }}
@@ -89,6 +69,14 @@ jobs:
           path: ${{ runner.temp }}/pr-head-plan/plan.json
           if-no-files-found: error
           retention-days: 7
+      - name: Cancel superseded screenshot run after retaining replacement
+        if: steps.request.outputs.refresh == 'true' && steps.request.outputs.superseded_run != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OLD_RUN: ${{ steps.request.outputs.superseded_run }}
+        run: |
+          bash scripts/cancel-superseded-screenshot.sh
       # The plan is still local if artifact upload fails. Report under the
       # request job's existing write lock, without requiring the failed artifact.
       - name: Report request artifact upload failure
@@ -126,7 +114,7 @@ jobs:
     needs: [request, render-merge]
     if: >-
       always() && !cancelled() && needs.request.result == 'success' &&
-      needs.request.outputs.refresh == 'true' &&
+      needs.request.outputs.refresh == 'true' && needs.request.outputs.capture == 'true' &&
       (needs.render-merge.result != 'success' ||
        (needs.render-merge.outputs.rendered != 'true' && needs.render-merge.outputs.obsolete != 'true'))
     permissions:
@@ -147,8 +135,9 @@ jobs:
   publish:
     needs: [request, render-merge, render-head]
     if: >-
-      always() && !cancelled() && needs.request.outputs.refresh == 'true' &&
-      ((needs.render-merge.result == 'success' && needs.render-merge.outputs.rendered == 'true') ||
+      always() && !cancelled() && needs.request.result == 'success' && needs.request.outputs.refresh == 'true' &&
+      (needs.request.outputs.capture != 'true' ||
+       (needs.render-merge.result == 'success' && needs.render-merge.outputs.rendered == 'true') ||
        (needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true'))
     concurrency:
       group: pr-screenshot-write-${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
@@ -157,7 +146,7 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.TRIPVENTORY_SCREENSHOT_HOSTED_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
@@ -166,7 +155,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v5
         with:
-          name: pr-ui-evidence-${{ needs.render-merge.outputs.rendered == 'true' && needs.render-merge.result == 'success' && 'merge' || 'head' }}
+          name: ${{ needs.request.outputs.capture != 'true' && 'pr-head-plan' || (needs.render-merge.outputs.rendered == 'true' && needs.render-merge.result == 'success' && 'pr-ui-evidence-merge' || 'pr-ui-evidence-head') }}
           path: evidence-in
       - name: Publish current validated hybrid evidence
         env:
@@ -195,7 +184,7 @@ jobs:
       contents: read
       pull-requests: read
       issues: write
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.TRIPVENTORY_SCREENSHOT_HOSTED_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5

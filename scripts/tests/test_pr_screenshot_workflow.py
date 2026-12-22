@@ -57,8 +57,10 @@ elif "/actions/workflows/" in endpoint:
 elif "/actions/artifacts?name=" in endpoint:
     name = endpoint.split("name=")[1].split("&")[0]
     print(json.dumps({"artifacts": [{"name": name, "expired": False, "size_in_bytes": 1, "workflow_run": {"id": 123}}]}))
+elif endpoint.endswith("/cancel") and "POST" in args:
+    print("{}")
 elif "/actions/runs/" in endpoint and "/artifacts" not in endpoint:
-    print(json.dumps({"repository": {"full_name": "owner/repo"}, "path": ".github/workflows/pr-screenshots.yml", "event": "pull_request_target"}))
+    print(json.dumps({"id": int(endpoint.rsplit("/", 1)[-1]), "repository": {"full_name": state.get("prior_run_repo", "owner/repo")}, "path": state.get("prior_run_path", ".github/workflows/pr-screenshots.yml"), "event": "pull_request_target", "status": state.get("prior_run_status", "completed")}))
 elif "/actions/runs/" in endpoint and "/artifacts" in endpoint:
     print(json.dumps({"artifacts": [{"name": n, "expired": False, "size_in_bytes": 1} for n in state.get("ready_artifacts", [])]}))
 elif "/contents/.github/workflows/pr-screenshots.yml?ref=" in endpoint:
@@ -171,7 +173,7 @@ class ScreenshotWorkflowTest(unittest.TestCase):
             with self.subTest(command=command):
                 self.data["permission"] = permission
                 self.prepare({"action": "created", "comment": {"user": {"login": "owner"}, "body": command}})
-                result = self.run_script("request-pr-screenshots.sh", "inspect")
+                result = self.run_script("request-pr-screenshots.sh")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertFalse(self.outputs.exists())
                 self.assertNotIn('"PATCH"', self.log.read_text())
@@ -200,11 +202,81 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"}]
         self.data["pr"].update(changed_files=1, body="Screenshots: auto", mergeable=False)
         self.env["GITHUB_EVENT_NAME"] = "pull_request_target"
-        self.prepare({"action": "opened"})
+        self.prepare({"action": "opened", "pull_request": {"head": {"sha": HEAD}}})
         result = self.run_script("request-pr-screenshots.sh")
         self.assertEqual(result.returncode, 0, result.stderr)
         plan = json.loads((self.root / "pr-head-plan/plan.json").read_text())
         self.assertIn("new-phone", plan["views"])
+
+    def test_delayed_automatic_event_neither_plans_nor_writes(self):
+        self.env["GITHUB_EVENT_NAME"] = "pull_request_target"
+        self.prepare({"action": "synchronize", "pull_request": {"head": {"sha": "d" * 40}}})
+        result = self.run_script("request-pr-screenshots.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.outputs.exists())
+        self.assertNotIn('"POST"', self.log.read_text())
+        self.assertNotIn('"PATCH"', self.log.read_text())
+        self.assertNotIn('/compare/', self.log.read_text())
+
+    def test_automatic_duplicate_preserves_active_reservation_and_allows_failed_retry(self):
+        self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-evidence -->\nold"}]
+        self.command()
+        self.data = json.loads(self.state.read_text())
+        original = self.data["comments"][0]["body"]
+        self.env.update(GITHUB_EVENT_NAME="pull_request_target", GITHUB_RUN_ID="2")
+        event = {"action": "synchronize", "pull_request": {"head": {"sha": HEAD}}}
+        for status, should_refresh in [("in_progress", False), ("queued", False), ("completed", True)]:
+            with self.subTest(status=status):
+                self.data["prior_run_status"] = status
+                self.prepare(event)
+                self.outputs.unlink(missing_ok=True)
+                result = self.run_script("request-pr-screenshots.sh")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual("refresh=true" in self.outputs.read_text(), should_refresh)
+                comment = json.loads(self.state.read_text())["comments"][0]["body"]
+                if not should_refresh:
+                    self.assertEqual(comment, original)
+                else:
+                    self.assertIn("pr-screenshot-run: 2", comment)
+
+    def test_cancel_only_prior_active_screenshot_run_in_same_repository(self):
+        self.env.update(GITHUB_RUN_ID="2", OLD_RUN="1")
+        for status, path, repo, expected in [
+            ("queued", ".github/workflows/pr-screenshots.yml", "owner/repo", True),
+            ("completed", ".github/workflows/pr-screenshots.yml", "owner/repo", False),
+            ("in_progress", ".github/workflows/ci.yml", "owner/repo", False),
+            ("in_progress", ".github/workflows/pr-screenshots.yml", "other/repo", False),
+        ]:
+            with self.subTest(status=status, path=path, repo=repo):
+                self.data.update(prior_run_status=status, prior_run_path=path, prior_run_repo=repo)
+                self.prepare({})
+                self.log.write_text("")
+                result = self.run_script("cancel-superseded-screenshot.sh")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual("/cancel" in self.log.read_text(), expected)
+        self.env["OLD_RUN"] = "2"
+        self.log.write_text("")
+        result = self.run_script("cancel-superseded-screenshot.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.log.read_text(), "")
+
+    def test_automatic_duplicate_preserves_published_but_explicit_refresh_overrides(self):
+        self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-evidence -->\nold"}]
+        self.command()
+        self.data = json.loads(self.state.read_text())
+        published = self.data["comments"][0]["body"].replace("**Status: Pending**", "**Status: Published**")
+        self.data["comments"][0]["body"] = published
+        self.env.update(GITHUB_EVENT_NAME="pull_request_target", GITHUB_RUN_ID="2")
+        self.prepare({"action": "reopened", "pull_request": {"head": {"sha": HEAD}}})
+        self.outputs.unlink(missing_ok=True)
+        result = self.run_script("request-pr-screenshots.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("refresh=true", self.outputs.read_text())
+        self.assertEqual(json.loads(self.state.read_text())["comments"][0]["body"], published)
+        self.env["GITHUB_EVENT_NAME"] = "issue_comment"
+        self.outputs.unlink(missing_ok=True)
+        self.command()
+        self.assertIn("refresh=true", self.outputs.read_text())
 
     def test_publisher_accepts_base_advance_but_rejects_stale_head_selector_and_tampering(self):
         self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-evidence -->\nold"}]
@@ -556,6 +628,15 @@ class ScreenshotWorkflowTest(unittest.TestCase):
     def test_hybrid_workflow_contract(self):
         caller = (ROOT / ".github/workflows/pr-screenshots.yml").read_text()
         renderer = (ROOT / ".github/workflows/render-pr-screenshots.yml").read_text()
+        self.assertNotIn("  inspect:\n", caller)
+        self.assertNotIn("needs: inspect", caller)
+        self.assertIn("queue: max", caller)  # serialize trusted writes, never cancel a publisher mid-write
+        self.assertLess(caller.index("name: pr-head-plan"), caller.index("name: Cancel superseded screenshot run"))
+        self.assertIn("needs.request.outputs.capture != 'true' && 'pr-head-plan'", caller)
+        self.assertEqual(renderer.count("uses: actions/cache/restore@v5"), 2)
+        self.assertNotIn("uses: actions/cache/save", renderer)
+        self.assertIn("cache-disabled: true", renderer)
+        self.assertIn("needs.request.outputs.capture == 'true'", caller.split("  render-head:\n", 1)[1].split("  publish:\n", 1)[0])
         # The fallback must also cover a failed optional job whose result was
         # normalized to success by continue-on-error but emitted no evidence.
         self.assertIn("needs.render-merge.result != 'success'", caller)

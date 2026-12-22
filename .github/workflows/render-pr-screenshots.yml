@@ -44,7 +44,7 @@ jobs:
       pull-requests: read
       issues: read
       actions: read
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.TRIPVENTORY_SCREENSHOT_HOSTED_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: ${{ inputs.mode == 'merge' && 5 || 45 }}
     # The optional acceleration cannot make successfully delivered HEAD evidence red.
     continue-on-error: ${{ inputs.mode == 'merge' }}
@@ -119,6 +119,20 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # Restore only pinned tool distributions from the trusted default-branch
+      # cache namespace. Never save a cache after executing PR code.
+      - name: Restore pinned Gradle distribution (read-only)
+        if: steps.preflight.outputs.active == 'true' && inputs.capture
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.gradle/tripventory-distributions
+          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('target/gradle/wrapper/gradle-wrapper.properties') }}
+      - name: Restore pinned Chromium binaries (read-only)
+        if: steps.preflight.outputs.active == 'true' && inputs.capture
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('target/gradle/libs.versions.toml') }}
       - uses: gradle/actions/setup-gradle@v4
         if: steps.preflight.outputs.active == 'true' && inputs.capture
         with:
@@ -205,6 +219,7 @@ jobs:
         if: steps.preflight.outputs.active == 'true' && steps.build.outputs.obsolete != 'true' && steps.capture.outputs.obsolete != 'true'
         with:
           name: pr-ui-evidence-${{ inputs.mode }}
+          compression-level: 0 # PNG is already compressed
           path: ${{ runner.temp }}/pr-screenshots/
           if-no-files-found: error
           retention-days: 7

@@ -43,17 +43,22 @@ elif [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
     *) exit 0 ;;
   esac
 elif [[ "$action" == edited ]]; then
+  # An edited event for an earlier revision must not reserve the current HEAD.
+  [[ "$(jq -r '.pull_request.head.sha // empty' "$GITHUB_EVENT_PATH")" == "$head" ]] || exit 0
   jq -r '.changes.body.from // ""' "$GITHUB_EVENT_PATH" > "$work/old-body"
   jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH" > "$work/event-body"
   old="$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/old-body" || true)"
   new="$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/body")"
   event_spec="$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/event-body")"
   [[ "$old" != "$new" && "$event_spec" == "$new" ]] || exit 0
-elif [[ "$action" != synchronize && "$action" != opened && "$action" != reopened ]]; then
+elif [[ "$action" == synchronize || "$action" == opened || "$action" == reopened ]]; then
+  # Delayed automatic events are not manual refresh requests for the live HEAD.
+  [[ "$(jq -r '.pull_request.head.sha // empty' "$GITHUB_EVENT_PATH")" == "$head" ]] || exit 0
+else
   exit 0
 fi
 if [[ "${1:-}" == inspect ]]; then output needed true; exit 0; fi
-if [[ -v spec ]]; then
+if [[ ${spec+x} ]]; then
   python3 scripts/pr-screenshots.py set-body --body "$work/body" --spec "$spec" --repo "$repo" --revision "$head" > "$work/new-body"
   # Avoid overwriting a concurrent PR body edit or requesting an obsolete head.
   read_github "repos/$repo/pulls/$pr" > "$work/current.json"
@@ -74,6 +79,27 @@ key="$(jq -er .key "$dir/plan.json")"
 # requested views. The full plan key/digest still guard the render reservation.
 selection_key="$(jq -cS 'del(.key, .merge)' "$dir/plan.json" | sha256sum | cut -d' ' -f1)"
 [[ "$selection_key" =~ ^[0-9a-f]{64}$ ]]
+# An automatic duplicate must not invalidate published evidence or supersede an
+# active renderer for the same immutable selection. Explicit commands and manual
+# dispatch remain an intentional refresh; failed/unknown runs remain retryable.
+if [[ "$GITHUB_EVENT_NAME" == pull_request_target && -n "$existing" ]]; then
+  previous="$(jq -er .body <<<"$existing")"
+  if [[ "$previous" == *"### UI evidence · PR #$pr · $head"$'\n'* &&
+        "$previous" == *"<!-- pr-screenshot-selection: $selection_key -->"* ]]; then
+    if [[ "$previous" == *'**Status: Published**'* || "$previous" == *'**Status: No screenshots**'* ]]; then
+      echo "Current selection already published; no automatic refresh."
+      exit 0
+    fi
+    prior_run="$(sed -nE 's/^<!-- pr-screenshot-run: ([0-9]+) -->$/\1/p' <<<"$previous")"
+    if [[ "$previous" == *'**Status: Pending**'* && "$prior_run" =~ ^[1-9][0-9]*$ && "$prior_run" != "$GITHUB_RUN_ID" ]]; then
+      if prior="$(read_github "repos/$repo/actions/runs/$prior_run")" &&
+        jq -e '(.status == "queued" or .status == "in_progress" or .status == "requested" or .status == "waiting" or .status == "pending") and .path == ".github/workflows/pr-screenshots.yml"' <<<"$prior" >/dev/null; then
+        echo "Current selection already has an active request; no automatic refresh."
+        exit 0
+      fi
+    fi
+  fi
+fi
 # Preserve only evidence for the same immutable HEAD and visual selection.
 # A changed optional merge candidate must not discard previous images.
 refresh_marker='<!-- pr-screenshot-refresh -->'
@@ -95,6 +121,14 @@ if [[ -n "$existing" ]]; then
   gh api -X PATCH "repos/$repo/issues/comments/$(jq -er .id <<<"$existing")" -f body="$pending" >/dev/null
 else
   gh api -X POST "repos/$repo/issues/$pr/comments" -f body="$pending" >/dev/null
+fi
+# Only the trusted previous reservation is eligible for cancellation; the
+# workflow cancels it after the replacement plan artifact is safely retained.
+if [[ -n "$existing" ]]; then
+  old_run="$(sed -nE 's/^<!-- pr-screenshot-run: ([0-9]+) -->$/\1/p' <<<"$(jq -er .body <<<"$existing")")"
+  if [[ "$old_run" =~ ^[1-9][0-9]*$ && "$old_run" != "$GITHUB_RUN_ID" ]]; then
+    output superseded_run "$old_run"
+  fi
 fi
 output head "$head"
 output digest "$(sha256sum "$dir/plan.json" | cut -d' ' -f1)"
