@@ -8,7 +8,9 @@ This checklist captures every external owner action required to publish Tripvent
 
 This path is **not implemented**. Keep the Connect deployment flag off by default. The
 existing enabled read-only DCR fixture is for controlled test clients, not evidence that
-consumer browser consent works. Do not promise linking until the tests below pass.
+consumer browser consent works. Raw browser authorization GET/POST and authorization-code
+exchange are restricted to the `local` profile; enabling Connect elsewhere does not open
+this path. Do not promise linking until the tests below pass.
 
 - [ ] **Authorize entry and immutable request.** In `ConnectOAuthController` and
   `ConnectOAuthService`, validate the registered client and exact callback before redirecting

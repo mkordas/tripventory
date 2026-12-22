@@ -103,6 +103,28 @@ class ConnectEndToEndIntegrationTest {
     }
 
     @Test
+    fun `local authorization preview rejects malformed PKCE and mismatched audience before consent`() {
+        val redirect = "https://assistant.example.test/callback"
+        val client = oauthService.registerClient(
+            io.tripventory.connect.application.DcrRequest("Example assistant", listOf(redirect))
+        )
+        val fixed = arrayOf(
+            "client_id" to client.clientId, "redirect_uri" to redirect, "code_challenge_method" to "S256"
+        )
+        val challenge = ConnectTokenCrypto.pkceS256Challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk_123456")
+        val invalid = listOf(
+            form(*fixed, "code_challenge" to "!" + challenge.drop(1)),
+            form(*fixed, "code_challenge" to challenge, "resource" to "https://example.test/mcp")
+        )
+        invalid.forEach { query ->
+            val response = httpGet("/oauth2/authorize?$query")
+            assertEquals(400, response.statusCode())
+            assertTrue(response.headers().firstValue("Location").isEmpty)
+        }
+        assertEquals(200, httpGet("/oauth2/authorize?" + form(*fixed, "code_challenge" to challenge)).statusCode())
+    }
+
+    @Test
     fun `full OAuth 2_1 flow, refresh replay revocation, token isolation, MCP workflows, and management revoke`() {
         // 1. Dynamic Client Registration (RFC 7591)
         val redirectUri = "https://claude.ai/api/mcp/auth_callback"

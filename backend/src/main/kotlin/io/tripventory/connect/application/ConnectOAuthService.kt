@@ -156,10 +156,7 @@ class ConnectOAuthService(
         nonce: String?
     ): String {
         val client = requireRegisteredRedirect(clientId, redirectUri)
-        if (codeChallengeMethod != "S256" || codeChallenge.isNullOrBlank() || codeChallenge.length !in 43..128) {
-            throw ConnectOAuthException("invalid_request", "PKCE S256 code_challenge is required")
-        }
-        val expectedAudience = resolveAndValidateAudience(resource)
+        val (challenge, expectedAudience) = validateAuthorizationParameters(codeChallenge, codeChallengeMethod, resource)
         val grantedScopes = ConnectScope.parseReadOnlyRequest(rawScope)
         val rawCode = ConnectTokenCrypto.generateToken(ConnectTokenCrypto.AUTH_CODE_PREFIX)
         val now = clock.instant()
@@ -170,7 +167,7 @@ class ConnectOAuthService(
                 userId = userId,
                 redirectUri = redirectUri,
                 scopes = grantedScopes,
-                codeChallenge = codeChallenge,
+                codeChallenge = challenge,
                 codeChallengeMethod = "S256",
                 resource = expectedAudience,
                 nonce = nonce?.take(128),
@@ -180,6 +177,19 @@ class ConnectOAuthService(
         )
         audit.record(userId, null, client.providerHint, "OAUTH_CODE_ISSUED", outcome = "SUCCESS")
         return rawCode
+    }
+
+    fun validateAuthorizationParameters(
+        codeChallenge: String?,
+        codeChallengeMethod: String?,
+        resource: String?
+    ): Pair<String, String> {
+        if (codeChallengeMethod != "S256" || codeChallenge == null ||
+            !Regex("[A-Za-z0-9_-]{43}").matches(codeChallenge)
+        ) {
+            throw ConnectOAuthException("invalid_request", "PKCE S256 code_challenge is required")
+        }
+        return codeChallenge to resolveAndValidateAudience(resource)
     }
 
     /** Builds an OAuth redirect URL always carrying RFC 9207 `iss` parameter. */

@@ -3,11 +3,11 @@ package io.tripventory.connect.api
 import io.tripventory.connect.application.ConnectOAuthService
 import io.tripventory.connect.application.DcrRequest
 import io.tripventory.connect.domain.ConnectOAuthException
-import io.tripventory.connect.domain.ConnectProperties
 import io.tripventory.connect.domain.ConnectScope
 import io.tripventory.connect.security.ConnectAuthenticationToken
 import io.tripventory.identity.CurrentUserProvider
 import jakarta.servlet.http.HttpServletRequest
+import org.springframework.core.env.Environment
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -27,7 +27,7 @@ import java.util.Base64
 @RestController
 class ConnectOAuthController(
     private val oauthService: ConnectOAuthService,
-    private val properties: ConnectProperties,
+    private val environment: Environment,
     private val currentUser: CurrentUserProvider
 ) {
     @GetMapping(
@@ -75,8 +75,8 @@ class ConnectOAuthController(
     }
 
     /**
-     * Renders the OAuth 2.1 consent page showing exact requested scopes and PKCE binding.
-     * The user explicitly approves via POST /oauth2/authorize with their authenticated Tripventory session.
+     * Local protocol harness only. A plain HTML form cannot perform first-party Web
+     * authentication or prove immutable server-side consent; do not enable it outside local.
      */
     @GetMapping("/oauth2/authorize", produces = [MediaType.TEXT_HTML_VALUE])
     fun authorizePage(
@@ -90,12 +90,14 @@ class ConnectOAuthController(
         @RequestParam("resource", required = false) resource: String?,
         @RequestParam("nonce", required = false) nonce: String?
     ): ResponseEntity<String> {
+        requireLocalAuthorizationHarness()
         val client = oauthService.requireRegisteredRedirect(clientId, redirectUri)
         if (responseType != "code") {
             return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create(oauthService.buildRedirectUrl(redirectUri, mapOf("error" to "unsupported_response_type", "state" to state))))
                 .build()
         }
+        oauthService.validateAuthorizationParameters(codeChallenge, codeChallengeMethod, resource)
         val requestedScopes = ConnectScope.parseReadOnlyRequest(scope)
         val scopeItems = requestedScopes.joinToString("\n") { s ->
             val meta = ConnectScope.fromValue(s)
@@ -150,6 +152,7 @@ button{flex:1;padding:12px;border-radius:12px;border:0;font-weight:600;cursor:po
         @RequestParam("resource", required = false) resource: String?,
         @RequestParam("nonce", required = false) nonce: String?
     ): ResponseEntity<Void> {
+        requireLocalAuthorizationHarness()
         oauthService.requireRegisteredRedirect(clientId, redirectUri)
         if (decision != "approve") {
             val target = oauthService.buildRedirectUrl(
@@ -204,6 +207,7 @@ button{flex:1;padding:12px;border-radius:12px;border:0;font-weight:600;cursor:po
         val clientSecret = formClientSecret ?: basicSecret
         val issued = when (grantType) {
             "authorization_code" -> {
+                requireLocalAuthorizationHarness()
                 if (code.isNullOrBlank() || redirectUri.isNullOrBlank() || codeVerifier.isNullOrBlank() || clientId.isNullOrBlank()) {
                     throw ConnectOAuthException("invalid_request", "Missing required authorization_code parameters")
                 }
@@ -251,6 +255,12 @@ button{flex:1;padding:12px;border-radius:12px;border:0;font-weight:600;cursor:po
         ResponseEntity.status(ex.status)
             .header(HttpHeaders.CACHE_CONTROL, "no-store")
             .body(mapOf("error" to ex.error, "error_description" to ex.errorDescription))
+
+    private fun requireLocalAuthorizationHarness() {
+        if (!environment.matchesProfiles("local")) {
+            throw ConnectOAuthException("authorization_unavailable", "Browser authorization is not available", 404)
+        }
+    }
 
     private fun extractBasicAuth(header: String?): Pair<String?, String?> {
         if (header == null || !header.startsWith("Basic ", ignoreCase = true)) return null to null
