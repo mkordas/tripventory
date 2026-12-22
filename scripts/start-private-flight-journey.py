@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Start a reviewed bootJar for owner-only AeroDataBox journey testing."""
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import hmac
+import json
 import os
 from pathlib import Path
 import re
@@ -25,15 +27,21 @@ JAVA_CANDIDATES = (
     "/usr/lib/jvm/msopenjdk-21-amd64/bin/java",
     "/usr/bin/java",
 )
+PSQL_CANDIDATES = (
+    "/opt/homebrew/opt/libpq/bin/psql",
+    "/usr/local/opt/libpq/bin/psql",
+    "/usr/bin/psql",
+)
+APPROVED_FIXTURE = "scripts/fixtures/preview-live/one-real-flight.json"
 AERO = "TRIPVENTORY_AERODATABOX_"
 CAPS = {
     "ENABLED": "true",
     "RAPID_API": "true",
     "BASE_URL": "https://aerodatabox.p.rapidapi.com",
     "JOURNEY_ONLY": "true",
-    "QUOTA_REQUESTS": "2",
+    "QUOTA_REQUESTS": "1",
     "QUOTA_WINDOW": "24h",
-    "JOURNEY_DAILY_REQUESTS": "2",
+    "JOURNEY_DAILY_REQUESTS": "1",
     "JOURNEY_WINDOW_REQUESTS": "50",
     "JOURNEY_AUTOMATIC_REFRESH": "false",
     "MIN_REQUEST_INTERVAL": "1s",
@@ -120,6 +128,76 @@ def trusted_java():
     raise ValueError("Install a trusted JDK 21 in a supported system or Homebrew location.")
 
 
+def fixture_epoch(value):
+    instant = datetime.fromisoformat(value)
+    if instant.tzinfo is None:
+        raise ValueError("Approved fixture must use explicit UTC timestamps.")
+    return int(instant.timestamp())
+
+
+def approved_fixture(root, commit, now):
+    try:
+        fixture = json.loads(git(root, "show", f"{commit}:{APPROVED_FIXTURE}"))
+        start = fixture_epoch(fixture["earliestPaidOpenUtc"])
+        end = fixture_epoch(fixture["latestPaidOpenUtc"])
+        real = fixture["manualFlight"]["flight"]
+        synthetic = [item["flight"] for item in fixture["syntheticFlights"]]
+        if (fixture["schema"] != 1 or len(synthetic) != 2 or real["timePrecision"] != "EXACT_INSTANT" or
+                real["status"] != "PLANNED" or not real["flightNumber"] or
+                not start <= now.timestamp() < end or end - start > 8 * 3600 or
+                any(item["flightNumber"] is not None or item["timePrecision"] != "DATE_ONLY" or
+                    item["status"] != "COMPLETED" for item in synthetic)):
+            raise ValueError
+        return [
+            [real["flightNumber"], real["originIata"], real["destinationIata"], "EXACT_INSTANT", "PLANNED",
+             fixture_epoch(fixture["scheduledDepartureUtc"]), fixture_epoch(fixture["scheduledArrivalUtc"]), None, None],
+            *[[None, item["originIata"], item["destinationIata"], "DATE_ONLY", "COMPLETED",
+               None, None, item["departure"]["localDateTime"], item["arrival"]["localDateTime"]] for item in synthetic],
+        ]
+    except (subprocess.CalledProcessError, KeyError, TypeError, ValueError):
+        raise ValueError("No current one-flight fixture exists on the exact reviewed main commit.") from None
+
+
+def verify_fixture_database(args, db_password, expected):
+    psql = next((path for path in PSQL_CANDIDATES if os.access(path, os.X_OK)), None)
+    if psql is None:
+        raise ValueError("Install a trusted PostgreSQL client in a supported system or Homebrew location.")
+    sql = """SELECT json_build_object(
+        'user_count', count(DISTINCT f.user_id),
+        'all_active', coalesce(bool_and(a.id IS NOT NULL AND a.user_id = f.user_id AND
+                                        a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'), false),
+        'flights', json_agg(json_build_array(
+            f.flight_number, origin.current_iata_code, destination.current_iata_code,
+            f.time_precision, f.flight_status,
+            extract(epoch FROM f.scheduled_departure_at)::bigint, extract(epoch FROM f.scheduled_arrival_at)::bigint,
+            f.scheduled_departure_date::text, f.scheduled_arrival_date::text)),
+        'migrations', (SELECT count(DISTINCT script) FROM flyway_schema_history
+            WHERE success AND script IN (
+                'V1093_2__persist_aerodatabox_journey_budget.sql',
+                'V1093_3__expire_aerodatabox_tracking_and_bind_leg_cooldown.sql',
+                'V1093_4__isolate_live_tracking_by_provider.sql')))
+      FROM (SELECT * FROM flight_activity LIMIT 4) f
+      LEFT JOIN activity a ON a.id = f.activity_id
+      LEFT JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
+      LEFT JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id"""
+    try:
+        output = subprocess.run(
+            [psql, "-XAtqw", "-h", "127.0.0.1", "-p", str(args.db_port),
+             "-U", args.db_user, "-d", args.db_name, "-v", "ON_ERROR_STOP=1", "-c", sql],
+            env={"PATH": SAFE_PATH, "LANG": "C", "PGPASSWORD": db_password, "PGCONNECT_TIMEOUT": "5",
+                 "PGOPTIONS": "-c default_transaction_read_only=on -c statement_timeout=5000 -c DateStyle=ISO"},
+            capture_output=True, text=True, timeout=8, check=True,
+        ).stdout
+        actual = json.loads(output)
+        canonical = lambda rows: sorted(json.dumps(row, separators=(",", ":")) for row in rows)
+        if (actual["user_count"] == 1 and actual["all_active"] is True and actual["migrations"] == len(MIGRATIONS) and
+                isinstance(actual["flights"], list) and canonical(actual["flights"]) == canonical(expected)):
+            return
+    except (subprocess.SubprocessError, KeyError, TypeError, ValueError, OSError):
+        pass
+    raise ValueError("The private database does not match the reviewed one-flight fixture; provider remains off.")
+
+
 def launch(args, root):
     # Fail before touching secrets, including when invoked by unattended jobs.
     if not sys.stdin.isatty() or any(os.environ.get(flag) for flag in ("CI", "GITHUB_ACTIONS")):
@@ -137,6 +215,9 @@ def launch(args, root):
     reviewed_checkout(root, args.reviewed_commit)
     reviewed_jar(jar, args.jar_sha256, root)
     java = trusted_java()
+    expected = approved_fixture(root, args.reviewed_commit, datetime.now(timezone.utc))
+    db_password = owner_secret(args.db_password_file, root)
+    verify_fixture_database(args, db_password, expected)
     env = {
         "HOME": str(Path.home()),
         "LANG": "C.UTF-8",
@@ -144,11 +225,11 @@ def launch(args, root):
         **{AERO + name: value for name, value in CAPS.items()},
         AERO + "JOURNEY_BUDGET_SCOPE": args.mode,
         AERO + "API_KEY": owner_secret(args.key_file, root),
-        "SPRING_DATASOURCE_PASSWORD": owner_secret(args.db_password_file, root),
+        "SPRING_DATASOURCE_PASSWORD": db_password,
     }
     command = [
         java, "-jar", str(jar), "--spring.profiles.active=local",
-        "--spring.config.location=classpath:/",
+        "--spring.config.location=classpath:/", "--tripventory.local.demo-data.enabled=false",
         f"--spring.datasource.url=jdbc:postgresql://127.0.0.1:{args.db_port}/{args.db_name}",
         f"--spring.datasource.username={args.db_user}",
         "--server.address=127.0.0.1", f"--server.port={args.http_port}",
