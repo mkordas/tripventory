@@ -711,6 +711,15 @@ class LocalBootstrapTest(unittest.TestCase):
         self.assertIn("origin/main", result.stderr)
         self.assertNotIn("untrusted", result.stdout)
 
+    def test_check_reports_fixed_glm_efforts_and_resume_policy(self):
+        result = self.launch("/check")
+        self.assertEqual(0, result.returncode, result.stderr + result.stdout)
+        self.assertIn("LOW → GLM-5.3 Medium / Go", result.stdout)
+        self.assertIn("MED → GLM-5.3 High / Go", result.stdout)
+        self.assertIn("HIGH → GPT-6.2 Sol / ChatGPT (wysiłek według Run: zadania)", result.stdout)
+        self.assertIn("/resume zachowuje zapisany model i wysiłek", result.stdout)
+        self.assertFalse(self.log.exists(), "Read-only check must not select or claim a ticket")
+
     def test_wrong_origin_blocks_execution(self):
         self.git("remote", "set-url", "origin", "https://github.com/someone/tripventory.git")
         result = self.launch("/check")
