@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "pr:775": {
-      "owner": "dot-775-evidence",
-      "key": "pr:775",
-      "operation": "refresh exact CI evidence in PR body only",
-      "expectedHead": "575304cd7d456ae37b958d09d0c2cab2afd268f3",
-      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
-      "acquiredAt": "2026-12-22T17:25:51.975Z",
-      "leaseUntil": "2026-12-22T17:45:51.975Z"
-    },
     "pr:801": {
       "owner": "dot-glm-routing-defects",
       "key": "pr:801",
