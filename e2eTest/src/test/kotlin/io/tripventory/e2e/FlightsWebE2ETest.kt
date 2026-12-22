@@ -1566,7 +1566,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 .setBody(profile.toString()))
         }
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-airport-tools").clickCompose()
+        // The freshly loaded history can move Airport Tools while the Flights shell settles.
+        page.locator("#flight-history-header").waitFor()
+        assertThat(page.locator("#flight-history-total")).isVisible()
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        val search = page.locator("#airport-search")
+        assertThat(search).isVisible()
+        search.scrollComposeInMainList()
         page.fillCompose("Search airports", "EPKK")
         page.locator("#airport-result-KRK").clickComposeInMainList()
 
