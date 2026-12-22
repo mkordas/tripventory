@@ -9,6 +9,8 @@ plugins {
 }
 
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
+val webOnlyPreserveWebpack = providers.gradleProperty("tripventory.webOnlyPreserveWebpack")
+    .map(String::toBoolean).getOrElse(false)
 val iosSimOnly = providers.gradleProperty("tripventory.iosSimOnly").map(String::toBoolean).getOrElse(false)
 val jvmOnly = providers.gradleProperty("tripventory.jvmOnly").map(String::toBoolean).getOrElse(false)
 val enableCoverage = providers.gradleProperty("tripventory.coverage").map(String::toBoolean).getOrElse(false) ||
@@ -56,9 +58,11 @@ kotlin {
         wasmJs {
             browser {
                 if (webOnly) {
-                    commonWebpackConfig {
-                        sourceMaps = false
-                        devtool = null
+                    if (!webOnlyPreserveWebpack) {
+                        commonWebpackConfig {
+                            sourceMaps = false
+                            devtool = null
+                        }
                     }
                     testTask {
                         enabled = false

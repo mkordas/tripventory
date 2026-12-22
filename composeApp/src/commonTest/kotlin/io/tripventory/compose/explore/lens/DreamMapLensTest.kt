@@ -137,6 +137,23 @@ class DreamMapLensTest {
     }
 
     @Test
+    fun `nearest uses valid component points and breaks exact ties by stable ID`() {
+        val places = listOf(
+            place("unmapped", lat = null, lon = null),
+            place("z-direct", lat = 50.0, lon = 10.0),
+            place("a-components", lat = null, lon = null).copy(
+                componentCount = 2,
+                componentPoints = listOf(GeoPoint(95.0, 10.0), GeoPoint(50.0, 10.0)),
+            ),
+        )
+        val episodes = places.associate { it.id to listOf(want(it.id, LocalDate(2026, 1, 1))) }
+        val model = dreamMapModel(places, ExploreState(wantEpisodesByPlace = episodes), true, GeoPoint(50.0, 10.0))
+
+        assertEquals(3, model.openCount)
+        assertEquals("a-components", model.groups.single().wants.single { it.isNearest }.place.id)
+    }
+
+    @Test
     fun `Go again is separated from a first Want`() {
         val places = listOf(place("again"))
         val state = ExploreState(
