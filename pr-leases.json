@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:499": {
+      "key": "pr:499",
+      "owner": "dot-review-0132-499",
+      "operation": "Backport Nearby fixture reset",
+      "expectedHead": "b3e73df054acd719dfbec89afaff86a3cd49e6e7",
+      "baseHead": "6cf18102983769921d2b64a060a41482f2c5ae8d",
+      "acquiredAt": "2026-12-22T00:34:58.349Z",
+      "leaseUntil": "2026-12-22T00:54:58.349Z"
+    }
+  }
 }
