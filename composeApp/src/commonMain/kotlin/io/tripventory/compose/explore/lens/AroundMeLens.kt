@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -160,7 +161,11 @@ internal fun AroundMeResults(
         aroundMeHits(index, eligibleIds, session.origin, radiusMeters)
     }
     val knownState = state.takeIf { stateKnown }
-    val nearestUncollected = remember(hits, knownState) { nearestUncollectedPlaceId(hits, knownState) }
+    // History can become known without changing the existing lazy rows or their distances.
+    // Observe the live badge selection in each item instead of capturing a plain value.
+    val nearestUncollected = rememberUpdatedState(
+        remember(hits, knownState) { nearestUncollectedPlaceId(hits, knownState) }
+    )
 
     Column(
         modifier = modifier.fillMaxWidth().testTag("explore-around-results"),
@@ -230,7 +235,7 @@ internal fun AroundMeResults(
                     AroundMePlaceRow(
                         place = index?.findById(hit.placeId),
                         hit = hit,
-                        isNearestUncollected = hit.placeId == nearestUncollected,
+                        isNearestUncollected = hit.placeId == nearestUncollected.value,
                         onSelect = { onSelectPlace(hit.placeId) },
                         onOpen = { onOpenPlace(hit.placeId) },
                     )

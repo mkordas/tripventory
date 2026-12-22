@@ -52,7 +52,9 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         includeIata: Boolean,
         includeOverview: Boolean = false,
         includeContacts: Boolean = false,
+        selectedFlightId: UUID? = null,
     ): CountryFlightOverview {
+        require(selectedFlightId == null || (!includeOverview && !includeContacts))
         val arrivalOrder = if (includeOverview) "" else
             """ORDER BY COALESCE(f.actual_arrival_at, f.scheduled_arrival_at,
                                   f.scheduled_arrival_date::timestamp AT TIME ZONE 'UTC'), f.activity_id"""
@@ -89,7 +91,16 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                 )
             }, userId
         )
-        val landed = flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
+        // A selected landing enriches only its own endpoints. Keep every owned flight below
+        // for classification: a different (even planned) onward departure can change transit.
+        val projectedIndices = if (selectedFlightId == null) flights.indices else {
+            val index = flights.indexOfFirst { it.arrival.id == selectedFlightId }
+            if (index < 0) return CountryFlightOverview(emptyList(), emptyList(), emptySet())
+            index..index
+        }
+        val landed = projectedIndices.mapNotNull { index ->
+            flights[index].takeIf { it.status == "COMPLETED" || it.status == "DIVERTED" }
+        }
         // Footprint graph roots: the eligible (landed) flights' endpoints, exactly as the footprint reads them.
         val footprintAirportIds = if (includeOverview) buildSet {
             // Convert each distinct airport UUID only once, not twice per flight.
@@ -112,11 +123,12 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         // Keep facts aligned with their source row so no second conversion or ID lookup is needed.
         val facts = flights.map { it.toFact(destinationAirportId = it.destinationId, override = it.overrideMode) }
         val classifier = LandingClassifier(facts, thresholdMinutes)
-        val landings = flights.mapIndexedNotNull { index, flight ->
-            if (flight.status != "COMPLETED" && flight.status != "DIVERTED") return@mapIndexedNotNull null
-            val destination = airports[flight.destinationId] ?: return@mapIndexedNotNull null
-            val countryId = destination.countryId ?: return@mapIndexedNotNull null
-            val countryName = destination.countryName ?: return@mapIndexedNotNull null
+        val landings = projectedIndices.mapNotNull { index ->
+            val flight = flights[index]
+            if (flight.status != "COMPLETED" && flight.status != "DIVERTED") return@mapNotNull null
+            val destination = airports[flight.destinationId] ?: return@mapNotNull null
+            val countryId = destination.countryId ?: return@mapNotNull null
+            val countryName = destination.countryName ?: return@mapNotNull null
             val arrival = flight.arrival
             val override = flight.overrideMode
             val decision = classifier.decide(facts[index])

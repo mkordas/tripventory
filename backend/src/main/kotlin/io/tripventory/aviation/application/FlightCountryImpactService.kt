@@ -57,7 +57,7 @@ class FlightCountryImpactService(
     }
 
     /** The landing of one completed flight with its stay and whether it counts; null for a flight that has not landed (planned, cancelled). */
-    fun landing(userId: UUID, flightId: UUID): FlightLanding? = countries.flightLandings(userId).firstOrNull { it.flightId == flightId }
+    fun landing(userId: UUID, flightId: UUID): FlightLanding? = countries.flightLanding(userId, flightId)
 
     fun preview(userId: UUID, command: ManualFlightCommand, acceptLanguage: String?): FlightCountryImpact {
         val (beforeProgress, beforeLandingRows) = countries.progressWithLandings(userId, acceptLanguage)

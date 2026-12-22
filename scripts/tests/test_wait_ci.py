@@ -356,8 +356,8 @@ class WaitCiTest(unittest.TestCase):
     def test_workflow_benchmarks_first_parent_even_with_stale_event_base(self):
         workflow = (ROOT / ".github/workflows/performance.yml").read_text()
         action = workflow.split("id: tested-base\n", 1)[1]
-        script = dedent(action.split("        run: |\n", 1)[1].split("      - uses:", 1)[0])
-        self.assertIn("ref: ${{ steps.tested-base.outputs.sha }}", workflow)
+        script = dedent(action.split("        run: |\n", 1)[1].split("      - ", 1)[0])
+        self.assertIn("BASE_SHA: ${{ steps.tested-base.outputs.sha }}", workflow)
         with tempfile.TemporaryDirectory() as td:
             checkout = Path(td)
             scripts = checkout / "scripts"

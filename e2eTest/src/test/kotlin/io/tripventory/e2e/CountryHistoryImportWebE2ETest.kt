@@ -36,16 +36,19 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         }
 
         page.navigate("$webBaseUrl/#/flights/import")
+        // Wait for the default import surface, not an early semantic tab whose canvas position can still move.
+        page.locator("#tripventory-startup").waitFor(
+            com.microsoft.playwright.Locator.WaitForOptions()
+                .setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
+        )
+        page.locator("#flight-import-pick-file").waitFor()
         val tab = page.locator("#flight-import-tab-countries")
-        tab.clickComposeInMainList()
-        // The narrow header can reflow after its first stable paint. Only reselect this
-        // idempotent tab if no real read started; never retry the import or commit action.
-        try {
-            page.waitForCondition({ failedReads > 0 }, com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(1_500.0))
-        } catch (_: com.microsoft.playwright.TimeoutError) {
-            if (failedReads == 0) tab.clickComposeInMainList()
-        }
-        page.waitForCondition({ failedReads > 0 }, com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(5_000.0))
+        val initialLoad = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
+            com.microsoft.playwright.Page.WaitForResponseOptions().setTimeout(5_000.0),
+            { tab.clickComposeInMainList() }
+        )
+        assertEquals(409, initialLoad.status(), "Selecting Countries must trigger the injected load failure")
         val failure = page.locator("#country-history-error")
         failure.waitFor()
         assertThat(failure).containsText("Could not load waiting country suggestions")
