@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:762": {
+      "key": "pr:762",
+      "owner": "dot-fix-0143-762",
+      "operation": "Reject raw score vectors from judgement prose",
+      "expectedHead": "7424a0f7eb56aa2227389a5a3f747d37f65297f5",
+      "baseHead": "6cf18102983769921d2b64a060a41482f2c5ae8d",
+      "acquiredAt": "2026-12-22T00:43:56.835Z",
+      "leaseUntil": "2026-12-22T01:03:56.835Z"
+    }
+  }
 }
