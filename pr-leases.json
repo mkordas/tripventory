@@ -18,15 +18,6 @@
       "baseHead": "3bc52d04b7d9f65e325d835d6f5120e69da321ad",
       "acquiredAt": "2026-12-22T21:13:05.279Z",
       "leaseUntil": "2026-12-22T21:33:05.279Z"
-    },
-    "pr:755": {
-      "key": "pr:755",
-      "owner": "dot-preview-route-proof-2208",
-      "operation": "stabilize exact localized saved route verification pre/post reload",
-      "expectedHead": "1b3e181308f81c43fdf2e869bcf143c821ad17db",
-      "baseHead": "3bc52d04b7d9f65e325d835d6f5120e69da321ad",
-      "acquiredAt": "2026-12-22T21:13:20.025Z",
-      "leaseUntil": "2026-12-22T21:33:20.025Z"
     }
   }
 }
