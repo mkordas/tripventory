@@ -363,6 +363,8 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     private fun saveReviewedScoreCard(frameResult: Boolean) {
         page.navigate("$webBaseUrl/#/explore/collections")
         val worldIconsToggle = page.locator("#world-set-toggle-unesco-sights")
+        // The tab mounts before its asynchronously loaded collection cards.
+        worldIconsToggle.waitFor()
         assertThat(worldIconsToggle).hasAttribute("aria-label", Pattern.compile("Show items|Hide items"))
         if (worldIconsToggle.getAttribute("aria-label") == "Show items") worldIconsToggle.clickComposeInMainList()
         assertThat(worldIconsToggle).hasAttribute("aria-label", "Hide items")
@@ -373,7 +375,10 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         assertThat(member).hasCount(1)
         assertThat(member).hasAttribute("id", Pattern.compile("world-set-member-unesco-sights-.*-published"))
         member.clickComposeInMainList()
-        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+        // The entity route mounts immediately, but the canonical card is fetched separately.
+        val card = page.locator("#entity-card")
+        card.waitFor()
+        assertThat(card.locator("#entity-name")).hasText("Matterhorn")
         val profile = page.locator("#sight-score-profile")
         assertThat(profile).containsText(Pattern.compile("Rank .+ of .+ rated places"))
         assertThat(profile.getByText("Tripventory Score", Locator.GetByTextOptions().setExact(true))).hasCount(0)
