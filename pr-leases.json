@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:782": {
-      "owner": "dot-fix-782-machu-20261222-1636",
-      "key": "pr:782",
-      "operation": "stable Machu Picchu selector with exact result cardinality",
-      "expectedHead": "77560e3fa037849c89c3cac09eb20f618dbbef58",
-      "baseHead": "b750482e176e769206c6702ba083f7101cdd55e8",
-      "acquiredAt": "2026-12-22T15:37:28.111Z",
-      "leaseUntil": "2026-12-22T15:57:28.111Z"
-    }
-  }
+  "leases": {}
 }
