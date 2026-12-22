@@ -506,8 +506,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T22:00", "2020-05-02T00:10", status = "PLANNED")
             page.setViewportSize(1440, 1000)
             openSeededFlight("SCHEDULED")
-            val arrival = page.locator("#flight-detail-copy-scheduled-arrival, #flight-detail-copy-scheduled-arrival-focused")
-            arrival.scrollComposeInMainList()
+            val arrival = page.locator("#flight-detail-select-scheduled-arrival")
+            arrival.scrollComposeInMainList(verticalInset = 100.0)
             val bounds = checkNotNull(arrival.boundingBox())
             val y = bounds.y + bounds.height / 2.0
             page.evaluate("() => navigator.clipboard.writeText('unchanged before selection')")
@@ -518,8 +518,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
             } finally {
                 page.mouse().up()
             }
+            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+            val selection = page.locator("#flight-detail-arrival-selected")
+            try {
+                selection.waitFor(Locator.WaitForOptions().setTimeout(5000.0))
+            } catch (failure: TimeoutError) {
+                val hit = page.evaluate("""() => {
+                    const r = document.querySelector('#flight-detail-select-scheduled-arrival')?.getBoundingClientRect();
+                    return r && [r.x, r.y, r.width, r.height, document.elementFromPoint(r.x + 1, r.y + r.height/2)?.tagName];
+                }""")
+                throw AssertionError("Drag did not select arrival at ${bounds.x},$y width=${bounds.width}, after=$hit", failure)
+            }
             page.keyboard().press("Control+c")
             page.waitForCondition { (page.evaluate("() => navigator.clipboard.readText()") as String).contains("00:10") }
+            val copied = page.evaluate("() => navigator.clipboard.readText()") as String
+            assertTrue(!copied.contains("Europe/Berlin") && !copied.contains("22:00"), "Only the selected text should be copied")
         }
     }
 

@@ -190,7 +190,7 @@ actual fun rememberOpenMapPoint(): (Double, Double, String) -> Boolean {
 internal actual fun rememberSensitiveBookingClipboard(): ((String) -> Boolean)? = null
 
 @OptIn(ExperimentalWasmJsInterop::class)
-@JsFun("""() => window.matchMedia("(pointer: fine)").matches && navigator.maxTouchPoints === 0""")
+@JsFun("""() => !window.matchMedia("(pointer: coarse)").matches""")
 private external fun browserSupportsMouseTextSelection(): Boolean
 
 internal actual fun platformSupportsMouseTextSelection(): Boolean = browserSupportsMouseTextSelection()
