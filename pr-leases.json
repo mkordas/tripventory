@@ -1,11 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "pr:820": {
-      "owner": "dot-merge526-check-cli",
-      "head": "b597a494c6b51ce30e5c7f190182bd0d1cb87ff3",
-      "expiresAt": "2026-12-22T20:46:56.232Z"
-    },
     "new:app-performance": {
       "owner": "dot-single-flight-place-snapshot",
       "key": "new:app-performance",
