@@ -1,3 +1,24 @@
+// TV-1005: owner-approved security pins for build-only tooling (Dependabot alerts).
+// Remove an entry once the owning plugin (AGP, Kover, Kotlin) ships a fixed version.
+buildscript {
+    configurations.classpath {
+        resolutionStrategy.eachDependency {
+            val pin = mapOf(
+                "com.google.guava:guava" to "33.7.2-jre",
+                "org.bouncycastle:bcprov-jdk18on" to "1.85",
+                "org.bouncycastle:bcpkix-jdk18on" to "1.85",
+                "org.bouncycastle:bcutil-jdk18on" to "1.85",
+                "org.freemarker:freemarker" to "2.3.35",
+                "org.bitbucket.b_c:jose4j" to "0.9.6",
+                "org.jdom:jdom2" to "2.0.6.1",
+                "org.apache.httpcomponents:httpclient" to "4.5.14",
+                "org.apache.commons:commons-lang3" to "3.18.0",
+            )["${requested.group}:${requested.name}"]
+            if (pin != null) useVersion(pin)
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
@@ -14,6 +35,23 @@ plugins {
 allprojects {
     group = "io.tripventory"
     version = "0.10.2-SNAPSHOT"
+
+    // Tooling-only configurations (Android lint, Swift export worker); never the app runtime.
+    val toolingPins = mapOf(
+        "com.google.guava:guava" to "33.7.2-jre",
+        "org.bouncycastle:bcprov-jdk18on" to "1.85",
+        "org.bouncycastle:bcpkix-jdk18on" to "1.85",
+        "org.bouncycastle:bcutil-jdk18on" to "1.85",
+        "org.apache.httpcomponents:httpclient" to "4.5.14",
+        "org.apache.commons:commons-lang3" to "3.18.0",
+        "io.opentelemetry:opentelemetry-api" to "1.67.0",
+        "io.opentelemetry:opentelemetry-context" to "1.67.0",
+    )
+    configurations.matching { it.name == "androidLintTool" || it.name == "swiftExportClasspathResolvable" }.configureEach {
+        resolutionStrategy.eachDependency {
+            toolingPins["${requested.group}:${requested.name}"]?.let { useVersion(it) }
+        }
+    }
 }
 
 tasks.register("verifyKotlinOnly") {
