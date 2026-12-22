@@ -9,6 +9,15 @@
       "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
       "acquiredAt": "2026-12-22T17:23:49.752Z",
       "leaseUntil": "2026-12-22T17:53:49.752Z"
+    },
+    "pr:792": {
+      "owner": "dot-connect-settings-literal",
+      "key": "pr:792",
+      "operation": "Fix exact Connect screenshot test checkpoint discovery",
+      "expectedHead": "33b48f79b4ab2f65a89df352870e58796a9bf83e",
+      "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
+      "acquiredAt": "2026-12-22T17:23:47Z",
+      "leaseUntil": "2026-12-22T17:43:47.000Z"
     }
   }
 }
