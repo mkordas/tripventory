@@ -196,17 +196,15 @@ internal fun PlaceExperienceCard(
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val wideBento = maxWidth >= 680.dp && hasSeason && hasRightColumn
                 if (wideBento) {
+                    // Both responsive charts use BoxWithConstraints. Measure the columns normally,
+                    // rather than querying unsupported intrinsic heights from the chart layouts.
                     Row(
-                        Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                        Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.Top,
                     ) {
-                        Column(Modifier.weight(1.28f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            ExperienceSeasonChart(
-                                guide = guide,
-                                currentMonth = currentMonth,
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
+                        Column(Modifier.weight(1.28f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            ExperienceSeasonChart(guide = guide, currentMonth = currentMonth)
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             guide.bestTimeOfDay?.let { ExperienceDaypartChart(it) }
