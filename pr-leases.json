@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:779": {
-      "owner": "dot-recover-779-20261222-1623",
-      "key": "pr:779",
-      "operation": "resume existing local TV-1077 implementation and integrate exact fixture fix",
-      "expectedHead": "30ff7d091b773fa63469c4f1c0dd00c074350e0d",
-      "baseHead": "b750482e176e769206c6702ba083f7101cdd55e8",
-      "acquiredAt": "2026-12-22T15:21:59.173Z",
-      "leaseUntil": "2026-12-22T15:41:59.173Z"
-    }
-  }
+  "leases": {}
 }
