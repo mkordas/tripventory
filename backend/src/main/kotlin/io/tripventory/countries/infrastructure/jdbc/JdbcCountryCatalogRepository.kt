@@ -81,6 +81,9 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
     override fun findFlightLandings(userId: UUID, thresholdMinutes: Int, includeIata: Boolean): List<FlightLanding> =
         flightLandings.find(userId, thresholdMinutes, includeIata).landings
 
+    override fun findFlightLanding(userId: UUID, flightId: UUID, thresholdMinutes: Int): FlightLanding? =
+        flightLandings.find(userId, thresholdMinutes, includeIata = true, selectedFlightId = flightId).landings.singleOrNull()
+
     override fun findFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview =
         flightLandings.find(userId, thresholdMinutes, includeIata = true, includeOverview = true)
 
