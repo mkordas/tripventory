@@ -1,23 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:598": {
-      "key": "pr:598",
-      "owner": "dot-review-0132",
-      "operation": "Merge main and keep claim guidance compatible with redaction",
-      "expectedHead": "352b50df9061bd2a8bc08ce37fe2c23844da8d72",
-      "baseHead": "a21d355e83168f6ac26f14298b9078d8e835f5b4",
-      "acquiredAt": "2026-12-22T01:34:20.374Z",
-      "leaseUntil": "2026-12-22T01:54:20.374Z"
-    },
-    "pr:742": {
-      "key": "pr:742",
-      "owner": "dot-review-0132",
-      "operation": "fix(explore): keep mobile score method and calendar usable",
-      "expectedHead": "8225518a977436c92a8fdea30281c7acb9f36f0b",
-      "baseHead": "a21d355e83168f6ac26f14298b9078d8e835f5b4",
-      "acquiredAt": "2026-12-22T01:34:20.374Z",
-      "leaseUntil": "2026-12-22T01:54:20.374Z"
-    }
-  }
+  "leases": {}
 }
