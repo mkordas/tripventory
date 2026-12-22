@@ -27,6 +27,15 @@
       "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
       "acquiredAt": "2026-12-22T18:12:37Z",
       "leaseUntil": "2026-12-22T18:32:37.000Z"
+    },
+    "pr:742": {
+      "owner": "dot-root-fix742-1813",
+      "key": "pr:742",
+      "operation": "fix observed stale E2E assertion",
+      "expectedHead": "8f00208aa1b00b3e56e7dd2040c9c70b87d34c3f",
+      "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
+      "acquiredAt": "2026-12-22T18:12:44.320Z",
+      "leaseUntil": "2026-12-22T18:32:44.320Z"
     }
   }
 }
