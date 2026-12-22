@@ -2,7 +2,11 @@ package io.tripventory.compose.achievements
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -39,11 +43,23 @@ internal fun TrophyCard(trophy: Trophy, modifier: Modifier = Modifier) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            RarityBadge(tier.tier)
+            val count = trophy.family.collected
+            val showProgress = !tier.unlocked && count != null && tier.threshold > 0
+            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                if (showProgress && count != null) {
+                    CircularProgressIndicator(
+                        progress = { (count.toFloat() / tier.threshold).coerceIn(0f, 1f) },
+                        modifier = Modifier.size(36.dp).testTag("trophy-progress-${trophy.family.familyId}-${tier.tier.name.lowercase()}"),
+                        color = if (count > 0) accent else androidx.compose.ui.graphics.Color.Transparent,
+                        trackColor = MaterialTheme.colorScheme.outlineVariant,
+                        strokeWidth = 3.dp,
+                        strokeCap = StrokeCap.Butt,
+                    )
+                }
+                RarityBadge(tier.tier, muted = !tier.unlocked)
+            }
             Column(Modifier.weight(1f)) {
                 val title = strings.text(trophy.family.titleKey)
-                val count = trophy.family.collected
-                val showProgress = !tier.unlocked && count != null && tier.threshold > 0
                 Text(
                     if (showProgress) title else strings.text("achievements.trophy_title_threshold", title, tier.threshold),
                     fontWeight = FontWeight.SemiBold
@@ -51,10 +67,12 @@ internal fun TrophyCard(trophy: Trophy, modifier: Modifier = Modifier) {
                 if (showProgress && count != null) {
                     Text("$count / ${tier.threshold}", style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    androidx.compose.material3.LinearProgressIndicator(
-                        progress = { (count.toFloat() / tier.threshold).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("trophy-progress-${trophy.family.familyId}-${tier.tier.name.lowercase()}"),
-                        color = accent
+                }
+                if (tier.unlocked || count == null) {
+                    Text(
+                        strings.text(if (tier.unlocked) UiTextAchievements.UNLOCKED else UiTextAchievements.LOCKED),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 if (tier.unlocked && tier.evidenceArt.isNotEmpty()) {
@@ -80,10 +98,6 @@ internal fun TrophyCard(trophy: Trophy, modifier: Modifier = Modifier) {
                     }
                 }
             }
-            if (tier.unlocked || trophy.family.collected == null) Text(
-                strings.text(if (tier.unlocked) UiTextAchievements.UNLOCKED else UiTextAchievements.LOCKED),
-                style = MaterialTheme.typography.labelMedium
-            )
         }
     }
 }

@@ -31,6 +31,10 @@ internal object CollectorLayoutTokens {
 internal enum class MotionSafeArea(private val left: Float, private val top: Float, private val right: Float, private val bottom: Float) {
     REELS_V1(0.08f, 0.12f, 0.15f, 0.22f);
 
+    // The in-app player has no social overlay. Reserve just a frame and title inset.
+    fun studioBounds(size: Size): Rect =
+        Rect(size.width * 0.05f, size.height * 0.075f, size.width * 0.95f, size.height * 0.925f)
+
     // Mirror the stricter clearance on each axis without changing the platform overlay guide.
     fun centeredBounds(size: Size): Rect {
         val x = size.width * maxOf(left, right)

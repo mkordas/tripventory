@@ -181,7 +181,7 @@ internal fun WrappedVideoPanel(
     var settingsExpanded by remember { mutableStateOf(false) }
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val fonts = collectorFontFamily()
-    val registry = rememberPreviewRegistry(fonts, story, visibleAtlas)
+    val registry = rememberPreviewRegistry(fonts, story, visibleAtlas, safeZone)
     val reducedControl = wrappedReducedMotionControl(reduced, systemReduced)
     val motion = if (reducedControl.selected) CollectorMotion.REDUCED else CollectorMotion.STANDARD
     val unsupported = remember(story, registry, motion) {
@@ -471,7 +471,7 @@ private fun playbackTime(frame: Int, total: Int): String {
 }
 
 @Composable
-private fun rememberPreviewRegistry(fonts: FontFamily, story: WrappedMotionStory?, atlas: List<WorldMapRing>): MotionFrameRegistry {
+private fun rememberPreviewRegistry(fonts: FontFamily, story: WrappedMotionStory?, atlas: List<WorldMapRing>, safeZone: Boolean): MotionFrameRegistry {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer(cacheSize = 64)
     val density = LocalDensity.current
@@ -479,8 +479,8 @@ private fun rememberPreviewRegistry(fonts: FontFamily, story: WrappedMotionStory
     val text = remember(strings) {
         MotionSceneText { key, _ -> strings.text(key).takeUnless { it == key } }
     }
-    val env = remember(text, measurer, density, fonts, direction) {
-        MotionSceneEnvironment(text, measurer, density, fonts, direction)
+    val env = remember(text, measurer, density, fonts, direction, safeZone) {
+        MotionSceneEnvironment(text, measurer, density, fonts, direction, studioLayout = !safeZone)
     }
     return remember(env, story, atlas) { wrappedPreviewRegistry(env, story, atlas) }
 }

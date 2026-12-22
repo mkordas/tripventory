@@ -23,6 +23,13 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -67,10 +74,14 @@ fun FlightDetailSummary(flight: SavedFlightOption, strings: UiStrings, modifier:
     }
     val referenceDate = flightHeaderTimes(flight).departure?.substringBefore('T')
     val showActualColumn = rows.any { it.showActual }
+    val scheduledOnly = (flight.status == "PLANNED" || flight.status == "SCHEDULED" || flight.status == "CANCELLED") &&
+        rows.size == 2 && rows.all { !it.hasActual && it.scheduledMoment?.localDateTime?.contains('T') == true }
     BoxWithConstraints(modifier.fillMaxWidth().testTag("flight-detail-${flight.id}")) {
         val wide = maxWidth >= 480.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
         Column(verticalArrangement = Arrangement.spacedBy(if (wide) 10.dp else 12.dp)) {
-            if (wide) {
+            if (scheduledOnly) {
+                ScheduledItinerary(flight, rows, strings)
+            } else if (wide) {
                 Row(Modifier.fillMaxWidth().testTag("flight-detail-comparison-headings"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     // Reserve the first column for the row label, then show the comparison headings just once.
                     Spacer(Modifier.weight(0.65f))
@@ -78,13 +89,89 @@ fun FlightDetailSummary(flight: SavedFlightOption, strings: UiStrings, modifier:
                     if (showActualColumn) Text(strings.text(UiTextAviation.FLIGHT_DETAIL_ACTUAL), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 }
             }
-            rows.forEachIndexed { index, row ->
+            if (!scheduledOnly) rows.forEachIndexed { index, row ->
                 if (index > 0 || wide) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 FlightDetailRowView(flight.id, row, strings, wide, referenceDate, showActualColumn)
             }
             aircraft?.let {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 FlightAircraftFacts(flight.id, it, strings, namesLoaded)
+            }
+        }
+    }
+}
+
+/** A single local schedule. Partial, completed and diverted flights keep the comparison below. */
+@Composable
+private fun ScheduledItinerary(flight: SavedFlightOption, rows: List<FlightDetailRow>, strings: UiStrings) {
+    val colors = MaterialTheme.colorScheme
+    val mouse = platformSupportsMouseTextSelection()
+    Column(Modifier.fillMaxWidth().testTag("flight-detail-schedule")) {
+        Text(strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED), style = MaterialTheme.typography.labelLarge,
+            color = colors.primary, modifier = Modifier.testTag("flight-detail-comparison-headings"))
+        rows.forEach { row ->
+            val departure = row.field == FlightDetailField.DEPARTURE
+            val moment = requireNotNull(row.scheduledMoment)
+            val airport = if (departure) flight.originIata else flight.scheduledDestinationIata ?: flight.destinationIata
+            val value = timeOf(moment.localDateTime)
+            BoxWithConstraints(
+                Modifier.fillMaxWidth().testTag("flight-detail-${row.field.name.lowercase()}-${flight.id}")
+                    .drawBehind {
+                        val x = if (layoutDirection == LayoutDirection.Ltr) 7.dp.toPx() else size.width - 7.dp.toPx()
+                        val node = Offset(x, 22.dp.toPx())
+                        drawLine(colors.primary.copy(alpha = 0.42f), node,
+                            Offset(x, if (departure) size.height else 0f), 1.5.dp.toPx())
+                        drawCircle(colors.primary, 5.dp.toPx(), node)
+                        if (departure) drawCircle(colors.surfaceContainerLow, 3.dp.toPx(), node)
+                    }
+                    .padding(start = 24.dp, top = 10.dp, bottom = 10.dp)
+            ) {
+                val stacked = maxWidth < 250.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+                @Composable
+                fun Station(modifier: Modifier) {
+                    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(strings.text(row.field.labelKey()), style = MaterialTheme.typography.labelMedium,
+                            color = colors.onSurfaceVariant)
+                        if (!airport.isNullOrBlank()) Text(airport, style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold)
+                        Text(moment.zoneId, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    }
+                }
+                @Composable
+                fun Clock(modifier: Modifier) {
+                    Column(modifier, horizontalAlignment = if (stacked) Alignment.Start else Alignment.End) {
+                        val timeStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
+                        if (mouse) {
+                            val stamp = strings.dateTime(moment.localDateTime)
+                            val stampStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                            if (departure) Text(stamp, style = stampStyle)
+                            else DisableSelection { SelectableArrival(stamp, stampStyle) }
+                        } else if (departure) {
+                            Text(value, style = timeStyle, modifier = Modifier.heightIn(min = 48.dp).wrapContentHeight())
+                        } else {
+                            HoldFlightCode(
+                                "${moment.localDateTime.replace('T', ' ')} (${moment.zoneId})", strings,
+                                UiTextAviation.FLIGHTD_COPY_SCHEDULED_ARRIVAL, "flight-detail-copy-scheduled-arrival",
+                            ) { action -> Text(value, style = timeStyle, modifier = Modifier.heightIn(min = 48.dp).then(action)) }
+                        }
+                        if (!mouse) {
+                            Text(strings.date(moment.localDateTime.substringBefore('T')),
+                                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                        }
+                    }
+                }
+                if (stacked) {
+                    Column {
+                        Station(Modifier.fillMaxWidth())
+                        Clock(Modifier.fillMaxWidth())
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Station(Modifier.weight(1f))
+                        Clock(Modifier.weight(1f))
+                    }
+                }
             }
         }
     }
@@ -107,7 +194,14 @@ private fun FlightDetailRowView(flightId: String, row: FlightDetailRow, strings:
         return
     }
     Column(Modifier.fillMaxWidth().testTag(tag), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(strings.text(row.field.labelKey()), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (row.field == FlightDetailField.DEPARTURE || row.field == FlightDetailField.ARRIVAL) {
+                val angle = if (row.field == FlightDetailField.DEPARTURE) 55f else 125f
+                Icon(TripventoryIcons.Flight, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp).rotate(angle))
+            }
+            Text(strings.text(row.field.labelKey()), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val sideBySide = maxWidth >= 280.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
             FlowRow(
@@ -158,7 +252,7 @@ private fun ScheduledValueColumn(
 
 /** Wasm draws text on a canvas. Keep a real selection range and copy only the highlighted substring. */
 @Composable
-private fun SelectableArrival(value: String) {
+private fun SelectableArrival(value: String, style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodyMedium) {
     var field by remember(value) { mutableStateOf(TextFieldValue(value)) }
     val focus = remember { FocusRequester() }
     var layout by remember(value) { mutableStateOf<TextLayoutResult?>(null) }
@@ -167,7 +261,7 @@ private fun SelectableArrival(value: String) {
         onTextLayout = { layout = it },
         onValueChange = { field = it },
         readOnly = true,
-        textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+        textStyle = style.copy(color = MaterialTheme.colorScheme.onSurface),
         modifier = Modifier
             .testTag(if (field.selection.collapsed) "flight-detail-select-scheduled-arrival" else "flight-detail-arrival-selected")
             .focusRequester(focus)
@@ -241,9 +335,13 @@ private fun ValueColumn(label: String?, value: String?, strings: UiStrings, modi
         Text(
             value ?: strings.text(UiTextAviation.FLIGHT_DETAIL_NOT_RECORDED),
             modifier = valueModifier,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (actual && value != null) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (value == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+            style = if (detail != null && value != null) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
+            fontWeight = if (actual && value != null) FontWeight.Bold else FontWeight.Normal,
+            color = when {
+                value == null -> MaterialTheme.colorScheme.onSurfaceVariant
+                actual && detail != null -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.onSurface
+            }
         )
         detail?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }

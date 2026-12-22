@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -220,6 +223,7 @@ private fun TpBanner(dto: AchievementsDto, preparingWrapped: Boolean, openWrappe
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (RarityTier?) -> Unit) {
     val strings = LocalUiStrings.current
@@ -256,7 +260,22 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (
             }
         }
         if (trophies.isEmpty()) Text(strings.text("achievements.filter_empty"), style = MaterialTheme.typography.bodySmall)
-        trophies.forEach { TrophyCard(it) }
+        if (trophies.isNotEmpty()) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val twoColumns = maxWidth >= 720.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val width = if (twoColumns) (maxWidth - 12.dp) / 2f else maxWidth
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    maxItemsInEachRow = if (twoColumns) 2 else 1,
+                ) {
+                    trophies.forEach { trophy ->
+                        key(trophy.key) { TrophyCard(trophy, Modifier.width(width)) }
+                    }
+                }
+            }
+        }
         val untracked = AchievementsLogic.untrackedCount(dto.families)
         if (untracked > 0) Text(strings.text(UiTextAchievements.UNTRACKED, untracked), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("cabinet-untracked"))
     }

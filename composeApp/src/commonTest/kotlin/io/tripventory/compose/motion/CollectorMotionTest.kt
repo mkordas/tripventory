@@ -42,6 +42,11 @@ class CollectorMotionTest {
         for (format in MotionFormat.entries) {
             val size = Size(format.width.toFloat(), format.height.toFloat())
             val bounds = MotionSafeArea.REELS_V1.bounds(size)
+            val studio = MotionSafeArea.REELS_V1.studioBounds(size)
+            assertEquals(size.width / 2f, studio.center.x, 0.001f)
+            assertEquals(size.height / 2f, studio.center.y, 0.001f)
+            assertEquals(0.90f, studio.width / size.width, 0.001f)
+            assertEquals(0.85f, studio.height / size.height, 0.001f)
             val frame = MotionSafeArea.REELS_V1.centeredBounds(size)
             assertEquals(size.width / 2f, frame.center.x, 0.001f)
             assertEquals(size.height / 2f, frame.center.y, 0.001f)
