@@ -82,6 +82,7 @@ while IFS= read -r f; do
         esac
       done
       ;;
+    backend/build.gradle.kts) jvm=true; web=true ;; # backend module build/test configuration; no native dependency
     *.gradle.kts|gradle/*|gradle.properties|.github/workflows/*|scripts/*) all ;; # build and CI plumbing
     # Owner decision 2026-12-14: PRs run iOS only on iOS-specific or build/workflow changes; common KMP changes are verified on iOS nightly.
     shared/src/commonTest/*|shared/src/jvmTest/*) jvm=true ;;

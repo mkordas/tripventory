@@ -65,6 +65,7 @@ run_for() {
   read -r model effort <<< "$out"
   [[ "$model" == "$pinned" || ( "$visual_enabled" == 1 && "$model" == "$(visual_model_for "$1")" ) ]] || return 1
   [[ "$effort" == (low|medium|high|xhigh) ]] || return 1
+  if [[ "$cmd" == /next && "$model" == glm-5.3 && "$effort" != "$TRIPVENTORY_FIXED_EFFORT" ]]; then return 1; fi
   print -r -- "$model $effort"
 }
 if (( ! $# )); then
@@ -99,7 +100,12 @@ if [[ -n "$tier" && "$(model_for "$tier")" == glm-5.3 ]]; then
 fi
 # Selection and claim see only tickets that recommend this tier's pinned model.
 if valid_tier "$tier"; then
-  unset TRIPVENTORY_FIXED_EFFORT
+  unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
+  if [[ "$cmd" == /next && "$tier" == (low|med) ]]; then
+    export TRIPVENTORY_FIXED_EFFORT_MODEL=glm-5.3
+    if [[ "$tier" == low ]]; then export TRIPVENTORY_FIXED_EFFORT=medium
+    else export TRIPVENTORY_FIXED_EFFORT=high; fi
+  fi
   export TRIPVENTORY_MODELS="$(model_for "$tier")"
   unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
   if (( visual_enabled )); then
@@ -387,6 +393,9 @@ local_model="${run%% *}"
 local_effort="${run##* }"
 [[ "$local_model" == "$(model_for "$tier")" || ( "$visual_enabled" == 1 && "$local_model" == "$(visual_model_for "$tier")" ) ]] || die 'zapisany model nie należy do tego launchera.'
 [[ "$local_effort" == (low|medium|high|xhigh) ]] || die 'zapisany wysiłek modelu jest nieprawidłowy.'
+if [[ "$cmd" == /resume && "$local_model" == glm-5.3 ]]; then
+  export TRIPVENTORY_FIXED_EFFORT="$local_effort" TRIPVENTORY_FIXED_EFFORT_MODEL=glm-5.3
+fi
 check_model_access
 printf 'Model: %s (%s)\n' "$local_model" "$local_effort"
 
@@ -524,6 +533,8 @@ fi
 if [[ "$verify_mode" == ci-only ]]; then
   prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing run bash scripts/preflight.sh --summary-only --ci-only, then push to the draft for exact CI. Keep it draft until required CI and review pass."
 fi
+# The effort cap is a fresh dispatch/claim constraint, not a model-session override.
+unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
 # The two-route declaration is for selection/claim only. An executing session
 # must advertise only its own model/capabilities to every downstream script.
 if [[ -n "${TRIPVENTORY_ROUTE_BASE_MODEL-}" ]]; then

@@ -518,11 +518,19 @@ def effort_at_least(actual, floor):
     return actual in EFFORT_RANK and floor in EFFORT_RANK and EFFORT_RANK[actual] >= EFFORT_RANK[floor]
 
 raw_fixed_effort = os.environ.get("TRIPVENTORY_FIXED_EFFORT")
+fixed_effort_model = os.environ.get("TRIPVENTORY_FIXED_EFFORT_MODEL")
 fixed_effort = claim_label("reasoning_effort", raw_fixed_effort) if raw_fixed_effort is not None else None
 if raw_fixed_effort is not None and (not agent_models or
         not any(fixed_effort in m["efforts"] for m in agent_models.values())):
     sys.stderr.write("Invalid TRIPVENTORY_FIXED_EFFORT; declare a supported actual effort and model.\n")
     sys.exit(2)
+if fixed_effort_model is not None and (fixed_effort is None or not agent_models or
+        fixed_effort_model not in agent_models or fixed_effort not in agent_models[fixed_effort_model]["efforts"]):
+    sys.stderr.write("Invalid TRIPVENTORY_FIXED_EFFORT_MODEL; declare an applicable model and effort.\n")
+    sys.exit(2)
+
+def fixed_effort_for(model_id):
+    return fixed_effort if fixed_effort_model is None or fixed_effort_model == model_id else None
 
 def caps_ok(it):
     needs = set(effective_needs(it))
@@ -537,10 +545,11 @@ def agent_slot(it):
     for role, model, effort in model_slots(it):
         if (agent_models and role != "fallback" and model["id"] in agent_models
                 and (not route_enabled or model["id"] == routed_model(it))):
-            if fixed_effort is not None:
-                if fixed_effort not in model["efforts"] or not effort_at_least(fixed_effort, effort):
+            chosen_effort = fixed_effort_for(model["id"])
+            if chosen_effort is not None:
+                if chosen_effort not in model["efforts"] or not effort_at_least(chosen_effort, effort):
                     continue
-                return role, model, fixed_effort
+                return role, model, chosen_effort
             return role, model, effort
     return None
 
@@ -574,7 +583,8 @@ def claim_gate(it, claim_model, claim_effort):
         return f"{claim_model} is not recommended for a fresh claim (use {listed})"
     if claim_effort == "unknown" or claim_effort not in model["efforts"]:
         return f"declare TRIPVENTORY_CLAIM_REASONING_EFFORT as an effort {model['name']} supports"
-    if fixed_effort is not None and claim_effort != fixed_effort:
+    required_effort = fixed_effort_for(claim_model)
+    if required_effort is not None and claim_effort != required_effort:
         return "claim effort differs from TRIPVENTORY_FIXED_EFFORT"
     if not any(effort_at_least(claim_effort, e) for _, e in slots):
         return f"effort {claim_effort} is below the recommended {min((e for _, e in slots), key=lambda e: EFFORT_RANK.get(e, 0))}"
@@ -1036,9 +1046,7 @@ elif cmd == "--claim-metadata":
     metadata["session_id"] = "tv-claim-" + uuid4().hex
     print("## Claim metadata")
     for key, value in metadata.items():
-        # The routed model stays in the private claim gate; published provenance never names it.
-        if key == "model":
-            value = "withheld"
+        # Values have been normalized to allowlisted public labels; never echo raw inputs.
         print(f"- {key}: `{value}`")
 elif cmd == "--claimable":
     tid = args[1] if len(args) > 1 else ""

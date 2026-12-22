@@ -77,7 +77,10 @@ run_case "E2E Kotlin test only" "false true false false true" $'e2eTest/src/test
 run_case "E2E Kotlin plus backend" "true true false false true" $'e2eTest/src/test/kotlin/A.kt\nbackend/src/main/kotlin/B.kt'
 run_case "E2E Kotlin plus Android" "true true true false true" $'e2eTest/src/test/kotlin/A.kt\nandroidApp/src/main/AndroidManifest.xml'
 run_case "E2E non-Kotlin fixture" "true true false false true" $'e2eTest/src/test/resources/fixture.json'
-run_case "module gradle.kts"  "true true true true false"     $'backend/build.gradle.kts'
+run_case "backend module gradle.kts" "true true false false false" $'backend/build.gradle.kts'
+run_case "backend gradle plus native iOS" "true true false true false" $'backend/build.gradle.kts\niosApp/App.swift'
+run_case "unknown backend gradle script" "true true true true false" $'backend/extra.gradle.kts'
+run_case "root build remains all platforms" "true true true true false" $'build.gradle.kts'
 run_case "settings gradle"    "true true true true false"     $'settings.gradle.kts'
 run_case "version catalog"    "true true true true false"     $'gradle/libs.versions.toml'
 run_case "screenshot manifest" "false true false false true" "scripts/screenshot-views/new-view.json"
