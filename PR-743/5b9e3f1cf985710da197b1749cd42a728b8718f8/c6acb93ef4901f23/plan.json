@@ -1,7 +1,7 @@
 {
   "pr": 743,
-  "head": "a01d5ae73634be7aedc64caa41df8a08209e2182",
-  "revision": "a01d5ae73634be7aedc64caa41df8a08209e2182",
+  "head": "5b9e3f1cf985710da197b1749cd42a728b8718f8",
+  "revision": "5b9e3f1cf985710da197b1749cd42a728b8718f8",
   "spec": "sight-links",
   "views": [
     "sight-parts-wide",
@@ -20,5 +20,5 @@
     "sight-summit-wide": "desktop",
     "sight-summit-phone": "mobile"
   },
-  "key": "4b58710377a934f0"
+  "key": "c6acb93ef4901f23"
 }
