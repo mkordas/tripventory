@@ -56,6 +56,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlin.time.TimeSource
 
 /**
  * End-to-end Live Flight Journey screen.
@@ -75,6 +76,8 @@ internal fun LiveFlightJourneyScreen(
     var loading by remember(flightId) { mutableStateOf(true) }
     var loadError by remember(flightId) { mutableStateOf<io.tripventory.compose.common.UserFacingError?>(null) }
     var reloadNonce by remember(flightId) { mutableIntStateOf(0) }
+    var liveRefreshFailed by remember(flightId) { mutableStateOf(false) }
+    var ageSinceFetchSeconds by remember(flightId) { mutableStateOf(0L) }
 
     var cameraMode by remember(flightId) { mutableStateOf(JourneyCameraMode.FIT_ROUTE) }
     var showDayNight by remember(flightId) { mutableStateOf(true) }
@@ -99,6 +102,8 @@ internal fun LiveFlightJourneyScreen(
             try {
                 val fetched = api.flightJourney(flightId)
                 currentCoroutineContext().ensureActive()
+                ageSinceFetchSeconds = 0L
+                liveRefreshFailed = false
                 journey = fetched
                 loading = false
                 loadError = null
@@ -111,8 +116,19 @@ internal fun LiveFlightJourneyScreen(
                     loadError = io.tripventory.compose.common.userFacingError(error, strings.text(UiTextFlightJourney.ERROR_LOAD))
                     break
                 }
+                liveRefreshFailed = true
                 delay(60_000L)
             }
+        }
+    }
+
+    LaunchedEffect(journey) {
+        val initialAge = journey?.currentPosition?.freshnessSeconds ?: return@LaunchedEffect
+        if (initialAge < 0L) return@LaunchedEffect
+        val received = TimeSource.Monotonic.markNow()
+        while (true) {
+            ageSinceFetchSeconds = received.elapsedNow().inWholeSeconds
+            delay(1000L)
         }
     }
 
@@ -178,7 +194,8 @@ internal fun LiveFlightJourneyScreen(
         return
     }
 
-    val source = parsePositionSource(currentJourney.positionSource)
+    val freshnessSeconds = currentJourney.currentPosition?.freshnessSeconds?.plus(ageSinceFetchSeconds)
+    val source = presentedPositionSource(parsePositionSource(currentJourney.positionSource), freshnessSeconds, liveRefreshFailed)
     val phase = parseJourneyPhase(currentJourney.phase)
     val isSynthetic = currentJourney.isSynthetic || currentJourney.providerCode == "DEMO_SYNTHETIC"
     val sourcePresentation = presentPositionSource(
@@ -213,7 +230,9 @@ internal fun LiveFlightJourneyScreen(
         GeoCoordinate.fromNullable(it.latitude, it.longitude)
     }
     val aircraftHeading = replayFrame?.headingDegrees ?: currentJourney.currentPosition?.headingDegrees
-    val showTelemetryPill = isReplaying || phase != io.tripventory.shared.flight.journey.FlightJourneyPhase.LANDED
+    val showTelemetryPill = isReplaying ||
+        (phase != io.tripventory.shared.flight.journey.FlightJourneyPhase.LANDED &&
+            (source == PositionSource.LIVE_OBSERVED || (isSynthetic && !liveRefreshFailed)))
     val displayedSpeed = if (showTelemetryPill) (replayFrame?.groundSpeedKmh ?: currentJourney.currentPosition?.groundSpeedKmh) else null
     val displayedAlt = if (showTelemetryPill) (replayFrame?.altitudeMeters ?: currentJourney.currentPosition?.altitudeMeters) else null
     val displayedProgress = replayFrame?.progressFraction ?: currentJourney.progress.progressFraction
@@ -338,7 +357,7 @@ internal fun LiveFlightJourneyScreen(
                         displayedProgressFraction = displayedProgress,
                         displayedTraveledKm = displayedTraveledKm,
                         displayedRemainingKm = displayedRemainingKm,
-                        freshnessSeconds = currentJourney.currentPosition?.freshnessSeconds,
+                        freshnessSeconds = freshnessSeconds,
                         isReplaying = isReplaying,
                         replayProgress = replayProgress,
                         replayPlaying = replayPlaying,
@@ -407,7 +426,7 @@ internal fun LiveFlightJourneyScreen(
                     displayedProgressFraction = displayedProgress,
                     displayedTraveledKm = displayedTraveledKm,
                     displayedRemainingKm = displayedRemainingKm,
-                    freshnessSeconds = currentJourney.currentPosition?.freshnessSeconds,
+                    freshnessSeconds = freshnessSeconds,
                     isReplaying = isReplaying,
                     replayProgress = replayProgress,
                     replayPlaying = replayPlaying,

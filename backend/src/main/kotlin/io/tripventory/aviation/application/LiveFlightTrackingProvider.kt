@@ -9,9 +9,10 @@ data class LiveFlightKey(
     val flightNumber: String,
     val departureDateUtc: LocalDate,
     val originIata: String,
-    val destinationIata: String
+    val destinationIata: String,
+    val scheduledDepartureAt: Instant
 ) {
-    fun cacheKey(): String = "$flightNumber|$departureDateUtc|$originIata|$destinationIata"
+    fun cacheKey(): String = "$flightNumber|$departureDateUtc|$originIata|$destinationIata|$scheduledDepartureAt"
 }
 
 /** One sampled telemetry point emitted by a tracking provider. */

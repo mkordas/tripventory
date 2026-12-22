@@ -108,6 +108,11 @@ internal fun presentPositionSource(
         )
     }
 
+internal fun presentedPositionSource(source: PositionSource, freshnessSeconds: Long?, refreshFailed: Boolean): PositionSource =
+    if (source == PositionSource.LIVE_OBSERVED &&
+        (refreshFailed || freshnessSeconds == null || freshnessSeconds !in 0L..io.tripventory.shared.flight.journey.LIVE_POSITION_FRESHNESS_SECONDS)
+    ) PositionSource.LAST_KNOWN else source
+
 internal fun parsePositionSource(raw: String?): PositionSource =
     PositionSource.entries.firstOrNull { it.name == raw } ?: PositionSource.UNAVAILABLE
 

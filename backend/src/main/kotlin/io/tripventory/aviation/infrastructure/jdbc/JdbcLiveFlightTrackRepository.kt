@@ -50,16 +50,17 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
 
     override fun findByKey(key: LiveFlightKey, includePoints: Boolean): StoredLiveFlightTrack? {
         val header = jdbc.query(
-            """SELECT id, flight_number, departure_date_utc, origin_iata, destination_iata,
+            """SELECT id, flight_number, departure_date_utc, origin_iata, destination_iata, scheduled_departure_at,
                       provider_code, operational_status, phase,
                       latitude, longitude, altitude_meters, ground_speed_kmh, heading_degrees, vertical_speed_mps,
                       observed_at, revised_departure_at, revised_arrival_at, runway_departure_at, runway_arrival_at,
                       actual_destination_iata, aircraft_registration,
                       last_polled_at, next_poll_after, tracking_stopped
                  FROM flight_live_track
-                WHERE flight_number = ? AND departure_date_utc = ? AND origin_iata = ? AND destination_iata = ?""",
+                WHERE flight_number = ? AND departure_date_utc = ? AND origin_iata = ? AND destination_iata = ?
+                  AND scheduled_departure_at = ?""",
             { rs, _ -> mapTrack(rs) },
-            key.flightNumber, key.departureDateUtc, key.originIata, key.destinationIata
+            key.flightNumber, key.departureDateUtc, key.originIata, key.destinationIata, Timestamp.from(key.scheduledDepartureAt)
         ).firstOrNull() ?: return null
         if (!includePoints) return header
         val points = jdbc.query(
@@ -82,24 +83,24 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
     ): StoredLiveFlightTrack {
         val id = jdbc.queryForObject(
             """INSERT INTO flight_live_track(
-                   id, flight_number, departure_date_utc, origin_iata, destination_iata,
+                   id, flight_number, departure_date_utc, origin_iata, destination_iata, scheduled_departure_at,
                    provider_code, operational_status, phase,
                    latitude, longitude, altitude_meters, ground_speed_kmh, heading_degrees, vertical_speed_mps,
                    observed_at, revised_departure_at, revised_arrival_at, runway_departure_at, runway_arrival_at,
                    actual_destination_iata, aircraft_registration,
                    last_polled_at, next_poll_after, tracking_stopped, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
-               ON CONFLICT (flight_number, departure_date_utc, origin_iata, destination_iata) DO UPDATE SET
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
+               ON CONFLICT (flight_number, departure_date_utc, origin_iata, destination_iata, scheduled_departure_at) DO UPDATE SET
                    provider_code = EXCLUDED.provider_code,
                    operational_status = EXCLUDED.operational_status,
                    phase = EXCLUDED.phase,
-                   latitude = COALESCE(EXCLUDED.latitude, flight_live_track.latitude),
-                   longitude = COALESCE(EXCLUDED.longitude, flight_live_track.longitude),
-                   altitude_meters = COALESCE(EXCLUDED.altitude_meters, flight_live_track.altitude_meters),
-                   ground_speed_kmh = COALESCE(EXCLUDED.ground_speed_kmh, flight_live_track.ground_speed_kmh),
-                   heading_degrees = COALESCE(EXCLUDED.heading_degrees, flight_live_track.heading_degrees),
-                   vertical_speed_mps = COALESCE(EXCLUDED.vertical_speed_mps, flight_live_track.vertical_speed_mps),
-                   observed_at = COALESCE(EXCLUDED.observed_at, flight_live_track.observed_at),
+                   latitude = EXCLUDED.latitude,
+                   longitude = EXCLUDED.longitude,
+                   altitude_meters = EXCLUDED.altitude_meters,
+                   ground_speed_kmh = EXCLUDED.ground_speed_kmh,
+                   heading_degrees = EXCLUDED.heading_degrees,
+                   vertical_speed_mps = EXCLUDED.vertical_speed_mps,
+                   observed_at = EXCLUDED.observed_at,
                    revised_departure_at = COALESCE(EXCLUDED.revised_departure_at, flight_live_track.revised_departure_at),
                    revised_arrival_at = COALESCE(EXCLUDED.revised_arrival_at, flight_live_track.revised_arrival_at),
                    runway_departure_at = COALESCE(EXCLUDED.runway_departure_at, flight_live_track.runway_departure_at),
@@ -113,6 +114,7 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
                RETURNING id""",
             UUID::class.java,
             track.id, track.key.flightNumber, track.key.departureDateUtc, track.key.originIata, track.key.destinationIata,
+            Timestamp.from(track.key.scheduledDepartureAt),
             track.providerCode, track.operationalStatus, track.phase,
             track.latitude, track.longitude, track.altitudeMeters, track.groundSpeedKmh, track.headingDegrees, track.verticalSpeedMps,
             track.observedAt?.let(Timestamp::from),
@@ -191,7 +193,8 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
             flightNumber = rs.getString("flight_number"),
             departureDateUtc = rs.getDate("departure_date_utc").toLocalDate(),
             originIata = rs.getString("origin_iata"),
-            destinationIata = rs.getString("destination_iata")
+            destinationIata = rs.getString("destination_iata"),
+            scheduledDepartureAt = rs.getTimestamp("scheduled_departure_at").toInstant()
         ),
         providerCode = rs.getString("provider_code"),
         operationalStatus = rs.getString("operational_status"),

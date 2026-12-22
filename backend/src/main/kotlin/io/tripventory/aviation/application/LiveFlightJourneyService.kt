@@ -19,6 +19,7 @@ import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.flight.journey.DistanceBasis
 import io.tripventory.shared.flight.journey.FlightJourneyEngine
 import io.tripventory.shared.flight.journey.FlightJourneyPhase
+import io.tripventory.shared.flight.journey.LIVE_POSITION_FRESHNESS_SECONDS
 import io.tripventory.shared.flight.journey.PositionSource
 import org.springframework.stereotype.Service
 import java.time.Clock
@@ -54,7 +55,6 @@ class LiveFlightJourneyService(
     private val clock: Clock
 ) {
     companion object {
-        val LIVE_FRESHNESS_LIMIT: Duration = Duration.ofMinutes(5)
         val PRE_DEPARTURE_POLL_WINDOW: Duration = Duration.ofHours(3)
         val ACTIVE_TERMINAL_WINDOW: Duration = Duration.ofMinutes(30)
         const val POLL_PRE_DEPARTURE_SECONDS = 900
@@ -138,22 +138,24 @@ class LiveFlightJourneyService(
         val scheduledDest = lookupAirport(candidate.destinationIata)
         val effectiveDep = flight.actualDeparture?.instant ?: candidate.scheduledDeparture.instant
         val effectiveArr = flight.actualArrival?.instant ?: candidate.scheduledArrival.instant
-        val canTrack = provider.enabled &&
-            flight.status != FlightStatus.CANCELLED &&
-            candidate.flightNumber.isNotBlank() &&
+        val trackableNumber = candidate.flightNumber.isNotBlank() &&
             !candidate.flightNumber.equals("UNKNOWN", ignoreCase = true)
+        val canTrack = provider.enabled && flight.status != FlightStatus.CANCELLED && trackableNumber
 
         val key = LiveFlightKey(
             flightNumber = candidate.flightNumber.trim().uppercase(),
             departureDateUtc = candidate.scheduledDeparture.instant.atZone(ZoneOffset.UTC).toLocalDate(),
             originIata = candidate.originIata.uppercase(),
-            destinationIata = candidate.destinationIata.uppercase()
+            destinationIata = candidate.destinationIata.uppercase(),
+            scheduledDepartureAt = candidate.scheduledDeparture.instant
         )
 
         val sharedTrack = if (canTrack) {
             fetchOrUseCache(key, flight, origin, scheduledDest, effectiveDep, effectiveArr, now)
-        } else {
+        } else if (trackableNumber && flight.status != FlightStatus.CANCELLED) {
             trackStore.findByKey(key, includePoints = true)
+        } else {
+            null
         }
 
         val actualDestIata = flight.actualDestinationIata ?: sharedTrack?.actualDestinationIata
@@ -163,7 +165,7 @@ class LiveFlightJourneyService(
         val targetCoord = targetDest?.coord()
         val originCoord = origin?.coord()
 
-        val trackDtos = sharedTrack?.points.orEmpty().map { pt ->
+        val trackDtos = sharedTrack?.points.orEmpty().filterNot { it.recordedAt.isAfter(now) }.map { pt ->
             FlightTrackPointDto(
                 recordedAtUtc = pt.recordedAt.toString(),
                 latitude = pt.latitude,
@@ -193,12 +195,12 @@ class LiveFlightJourneyService(
         val estArrival = actualArr ?: revisedArr ?: candidate.scheduledArrival.instant
         val delayMinutes = computeDelayMinutes(candidate.scheduledArrival.instant, estArrival)
 
-        val observedCoord = if (sharedTrack?.latitude != null && sharedTrack.longitude != null) {
+        val observedAt = sharedTrack?.observedAt?.takeUnless { it.isAfter(now) }
+        val observedCoord = if (observedAt != null && sharedTrack?.latitude != null && sharedTrack.longitude != null) {
             GeoCoordinate.fromNullable(sharedTrack.latitude, sharedTrack.longitude)
         } else null
-        val observedAt = sharedTrack?.observedAt
-        val freshnessSeconds = observedAt?.let { Duration.between(it, now).seconds.coerceAtLeast(0L) }
-        val isFresh = freshnessSeconds != null && freshnessSeconds <= LIVE_FRESHNESS_LIMIT.seconds
+        val freshnessSeconds = observedAt?.let { Duration.between(it, now).seconds }
+        val isFresh = canTrack && freshnessSeconds != null && freshnessSeconds <= LIVE_POSITION_FRESHNESS_SECONDS
 
         val positionSource: PositionSource
         val currentPosition: FlightJourneyPositionDto?
@@ -229,9 +231,9 @@ class LiveFlightJourneyService(
                         latitude = it.latitude,
                         longitude = it.longitude,
                         headingDegrees = sharedTrack?.headingDegrees,
-                        altitudeMeters = sharedTrack?.altitudeMeters,
-                        groundSpeedKmh = sharedTrack?.groundSpeedKmh,
-                        verticalSpeedMps = sharedTrack?.verticalSpeedMps,
+                        altitudeMeters = sharedTrack?.altitudeMeters?.takeIf { isFresh || isSynthetic },
+                        groundSpeedKmh = sharedTrack?.groundSpeedKmh?.takeIf { isFresh || isSynthetic },
+                        verticalSpeedMps = sharedTrack?.verticalSpeedMps?.takeIf { isFresh || isSynthetic },
                         observedAtUtc = observedAt?.toString(),
                         freshnessSeconds = freshnessSeconds
                     )
@@ -289,9 +291,9 @@ class LiveFlightJourneyService(
                     latitude = observedCoord.latitude,
                     longitude = observedCoord.longitude,
                     headingDegrees = heading,
-                    altitudeMeters = sharedTrack?.altitudeMeters,
-                    groundSpeedKmh = sharedTrack?.groundSpeedKmh,
-                    verticalSpeedMps = sharedTrack?.verticalSpeedMps,
+                    altitudeMeters = sharedTrack?.altitudeMeters?.takeIf { isFresh || isSynthetic },
+                    groundSpeedKmh = sharedTrack?.groundSpeedKmh?.takeIf { isFresh || isSynthetic },
+                    verticalSpeedMps = sharedTrack?.verticalSpeedMps?.takeIf { isFresh || isSynthetic },
                     observedAtUtc = observedAt?.toString(),
                     freshnessSeconds = freshnessSeconds
                 )
@@ -301,15 +303,15 @@ class LiveFlightJourneyService(
                     observed = observedCoord,
                     flownTrack = trackDtos
                 )
-                phase = inferActivePhase(
+                phase = if (isFresh || isSynthetic) inferActivePhase(
                     now = now,
                     dep = actualDep ?: revisedDep ?: effectiveDep,
                     arr = estArrival,
-                    altitudeMeters = sharedTrack?.altitudeMeters,
-                    verticalSpeedMps = sharedTrack?.verticalSpeedMps,
+                    altitudeMeters = sharedTrack?.altitudeMeters?.takeIf { isFresh || isSynthetic },
+                    verticalSpeedMps = sharedTrack?.verticalSpeedMps?.takeIf { isFresh || isSynthetic },
                     delayMinutes = delayMinutes,
                     progressFraction = obsProgress.progressFraction
-                )
+                ) else FlightJourneyPhase.UNKNOWN
                 progress = FlightJourneyProgressDto(
                     distanceTraveledKm = obsProgress.distanceTraveledKm,
                     distanceRemainingKm = obsProgress.distanceRemainingKm,
@@ -339,6 +341,9 @@ class LiveFlightJourneyService(
                 )
                 phase = if (delayMinutes != null && delayMinutes >= 15 && now.isBefore(estDep)) {
                     FlightJourneyPhase.DELAYED
+                } else if (estimate.phase == FlightJourneyPhase.LANDED) {
+                    // Passing the scheduled ETA is not evidence that the aircraft landed.
+                    FlightJourneyPhase.UNKNOWN
                 } else {
                     estimate.phase
                 }
@@ -385,7 +390,7 @@ class LiveFlightJourneyService(
             revisedArrivalUtc = revisedArr?.toString(),
             progress = progress,
             holdingPatternDetected = holdingDetected,
-            replayAvailable = isCompleted && originCoord != null && targetCoord != null,
+            replayAvailable = isCompleted && !isCancelled && originCoord != null && targetCoord != null,
             isSynthetic = isSynthetic,
             pollAfterSeconds = pollAfterSeconds,
             aircraftTypeCode = candidate.aircraftTypeCode,
@@ -484,12 +489,16 @@ class LiveFlightJourneyService(
             )
             val nextPoll = if (shouldStop) null else now.plusSeconds(nextIntervalSec.toLong())
 
+            val sampleAt = observation.observedAt?.takeIf { reported ->
+                !reported.isAfter(now) && (cached?.observedAt?.takeUnless { it.isAfter(now) }?.let { !reported.isBefore(it) } != false) &&
+                    observation.latitude != null && observation.longitude != null
+            }
             val pointList = buildList {
-                addAll(observation.historicalTrack)
-                if (observation.latitude != null && observation.longitude != null && observation.observedAt != null) {
+                addAll(observation.historicalTrack.filterNot { it.recordedAt.isAfter(now) })
+                if (observation.latitude != null && observation.longitude != null && sampleAt != null) {
                     add(
                         TrackPointSnapshot(
-                            recordedAt = observation.observedAt,
+                            recordedAt = sampleAt,
                             latitude = observation.latitude,
                             longitude = observation.longitude,
                             altitudeMeters = observation.altitudeMeters,
@@ -513,13 +522,13 @@ class LiveFlightJourneyService(
                     now.isBefore(dep) -> FlightJourneyPhase.SCHEDULED.name
                     else -> FlightJourneyPhase.CRUISING.name
                 },
-                latitude = observation.latitude,
-                longitude = observation.longitude,
-                altitudeMeters = observation.altitudeMeters,
-                groundSpeedKmh = observation.groundSpeedKmh,
-                headingDegrees = observation.headingDegrees,
-                verticalSpeedMps = observation.verticalSpeedMps,
-                observedAt = observation.observedAt,
+                latitude = if (sampleAt != null) observation.latitude else cached?.latitude,
+                longitude = if (sampleAt != null) observation.longitude else cached?.longitude,
+                altitudeMeters = if (sampleAt != null) observation.altitudeMeters else cached?.altitudeMeters,
+                groundSpeedKmh = if (sampleAt != null) observation.groundSpeedKmh else cached?.groundSpeedKmh,
+                headingDegrees = if (sampleAt != null) observation.headingDegrees else cached?.headingDegrees,
+                verticalSpeedMps = if (sampleAt != null) observation.verticalSpeedMps else cached?.verticalSpeedMps,
+                observedAt = sampleAt ?: cached?.observedAt,
                 revisedDepartureAt = observation.revisedDepartureAt,
                 revisedArrivalAt = observation.revisedArrivalAt,
                 runwayDepartureAt = observation.runwayDepartureAt,
