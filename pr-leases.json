@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:845": {
-      "owner": "dot-B-2303-845",
-      "key": "pr:845",
-      "operation": "Correct Jackson array regression assertions #845",
-      "expectedHead": "aaedadf8131bf32f12a83a6dbca90f98639321dc",
-      "baseHead": "9a0462364ac7c56d2403786f34c3df9c01c8846a",
-      "acquiredAt": "2026-12-22T23:05:51.464Z",
-      "leaseUntil": "2026-12-22T23:25:51.464Z"
-    }
-  }
+  "leases": {}
 }
