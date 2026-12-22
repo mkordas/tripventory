@@ -56,10 +56,23 @@ private val dayparts = listOf(
     VisitTimeOfDay.AFTERNOON, VisitTimeOfDay.GOLDEN_HOUR, VisitTimeOfDay.NIGHT,
 )
 
+/** Qualitative position along the horizon arc for the luminous wayfinder arrow (`null` only for `ANY`). */
+internal fun daypartWayfinderPosition(timing: VisitTimeOfDay): Float? = when (timing) {
+    VisitTimeOfDay.DAWN -> 0.04f
+    VisitTimeOfDay.OPENING -> 0.16f
+    VisitTimeOfDay.MORNING -> 0.24f
+    VisitTimeOfDay.MIDDAY -> 0.44f
+    VisitTimeOfDay.AFTERNOON -> 0.64f
+    VisitTimeOfDay.GOLDEN_HOUR -> 0.80f
+    VisitTimeOfDay.NIGHT -> 0.96f
+    VisitTimeOfDay.ANY -> null
+}
+
 /**
  * The luminous horizon from the original experience guide is qualitative, not a local clock or
- * solar prediction. Opening is an event without a known hour; retain the neutral arc and name the
- * event in the recommendation capsule instead of placing a beacon at an assumed morning position.
+ * solar prediction. Every specific daypart (including the rising early-morning `OPENING` band)
+ * displays the luminous pointed wayfinder arrow without fabricating a fixed clock hour; `ANY`
+ * highlights the full arc.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -71,6 +84,8 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
     val horizon = scheme.outlineVariant
     val muted = scheme.onSurfaceVariant
     val selectedPhase = phaseIndex(timing)
+    val wayfinderT = daypartWayfinderPosition(timing)
+    val isOpening = timing == VisitTimeOfDay.OPENING
     val allDay = timing == VisitTimeOfDay.ANY
     val beacon = if (timing == VisitTimeOfDay.GOLDEN_HOUR || timing == VisitTimeOfDay.MIDDAY) gold else primary
 
@@ -87,22 +102,22 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(
-                        if (selectedPhase == null) StatIcons.Timer
+                        if (selectedPhase == null && !isOpening) StatIcons.Timer
                         else if (timing == VisitTimeOfDay.NIGHT) StatIcons.DarkMode else ExperienceGlyphs.Sun,
                         contentDescription = null,
-                        tint = primary,
+                        tint = beacon,
                         modifier = Modifier.size(16.dp),
                     )
                     Text(strings.text(UiTextExperience.DAYPART_CHART), style = MaterialTheme.typography.labelLarge)
                 }
-                Surface(shape = RoundedCornerShape(50), color = primary.copy(alpha = 0.15f)) {
+                Surface(shape = RoundedCornerShape(50), color = beacon.copy(alpha = 0.16f)) {
                     Row(
                         Modifier.padding(start = 7.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         if (!allDay) {
-                            // A recommendation symbol, not a position on the clock (especially OPENING).
+                            // A recommendation symbol, not a fixed clock hour (especially OPENING).
                             Canvas(Modifier.size(20.dp).testTag("experience-daypart-pointer")) {
                                 val tip = Offset(size.width * 0.74f, size.height * 0.26f)
                                 val arrow = Path().apply {
@@ -114,20 +129,20 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
                                 }
                                 drawCircle(
                                     brush = Brush.radialGradient(
-                                        listOf(primary.copy(alpha = 0.32f), Color.Transparent),
+                                        listOf(beacon.copy(alpha = 0.32f), Color.Transparent),
                                         center = center,
                                         radius = size.minDimension / 2f,
                                     ),
                                 )
-                                drawPath(arrow, primary.copy(alpha = 0.24f), style = Stroke(5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                                drawPath(arrow, primary, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                                drawPath(arrow, beacon.copy(alpha = 0.24f), style = Stroke(5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                                drawPath(arrow, beacon, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                             }
                         }
                         Text(
                             strings.text(UiTextExperience.timeOfDayKey(timing)),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = primary,
+                            color = beacon,
                         )
                     }
                 }
@@ -137,7 +152,7 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Box(Modifier.fillMaxWidth().testTag("experience-solar-arc")) {
                         val phaseTag = when {
-                            selectedPhase != null -> "experience-solar-phase-${timing.name.lowercase()}"
+                            wayfinderT != null -> "experience-solar-phase-${timing.name.lowercase()}"
                             allDay -> "experience-solar-all-day"
                             else -> "experience-solar-neutral"
                         }
@@ -194,48 +209,59 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
                                 drawPath(arc, primary.copy(alpha = 0.20f), style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round))
                                 drawPath(arc, primary, style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round))
                             }
-                            daypartAnchors.forEachIndexed { index, t ->
-                                val point = pointAt(t)
-                                val active = selectedPhase == index
-                                if (active) {
-                                    drawLine(beacon.copy(alpha = 0.64f), point, Offset(point.x, base), 1.2.dp.toPx())
-                                    val radius = 17.dp.toPx()
-                                    drawCircle(
-                                        brush = Brush.radialGradient(
-                                            colors = listOf(beacon.copy(alpha = 0.55f), Color.Transparent),
-                                            center = point,
-                                            radius = radius,
-                                        ),
-                                        radius = radius,
-                                        center = point,
-                                    )
-                                    // A luminous, pointed wayfinder aimed at the actual qualitative phase.
-                                    val tip = point - Offset(0f, 4.dp.toPx())
-                                    val pointer = Path().apply {
-                                        moveTo(tip.x, tip.y)
-                                        lineTo(tip.x - 7.dp.toPx(), tip.y - 10.dp.toPx())
-                                        lineTo(tip.x - 2.5.dp.toPx(), tip.y - 10.dp.toPx())
-                                        lineTo(tip.x - 2.5.dp.toPx(), tip.y - 21.dp.toPx())
-                                        lineTo(tip.x + 2.5.dp.toPx(), tip.y - 21.dp.toPx())
-                                        lineTo(tip.x + 2.5.dp.toPx(), tip.y - 10.dp.toPx())
-                                        lineTo(tip.x + 7.dp.toPx(), tip.y - 10.dp.toPx())
-                                        close()
+                            if (isOpening) {
+                                val openingBand = Path().apply {
+                                    val startT = 0.10f
+                                    val endT = 0.24f
+                                    moveTo(pointAt(startT).x, pointAt(startT).y)
+                                    for (i in 1..16) {
+                                        val t = startT + (endT - startT) * (i / 16f)
+                                        pointAt(t).let { lineTo(it.x, it.y) }
                                     }
-                                    drawPath(pointer, beacon.copy(alpha = 0.20f), style = Stroke(6.dp.toPx(), join = StrokeJoin.Round))
-                                    drawPath(
-                                        pointer,
-                                        Brush.verticalGradient(
-                                            listOf(beacon.copy(alpha = 0.52f), beacon, lerp(beacon, scheme.onSurface, 0.55f)),
-                                            startY = tip.y - 21.dp.toPx(),
-                                            endY = tip.y,
-                                        ),
-                                    )
-                                    drawPath(pointer, beacon, style = Stroke(0.9.dp.toPx(), join = StrokeJoin.Round))
-                                    drawCircle(beacon, 5.dp.toPx(), point, style = Stroke(1.6.dp.toPx()))
-                                    drawCircle(lerp(beacon, scheme.onSurface, 0.65f), 2.4.dp.toPx(), point)
-                                } else {
-                                    drawCircle(if (allDay) primary else muted.copy(alpha = 0.6f), 2.dp.toPx(), point)
                                 }
+                                drawPath(openingBand, beacon.copy(alpha = 0.26f), style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round))
+                                drawPath(openingBand, beacon, style = Stroke(width = 3.4.dp.toPx(), cap = StrokeCap.Round))
+                            }
+                            daypartAnchors.forEach { t ->
+                                drawCircle(if (allDay) primary else muted.copy(alpha = 0.6f), 2.dp.toPx(), pointAt(t))
+                            }
+                            if (wayfinderT != null) {
+                                val point = pointAt(wayfinderT)
+                                drawLine(beacon.copy(alpha = 0.64f), point, Offset(point.x, base), 1.2.dp.toPx())
+                                val radius = 17.dp.toPx()
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(beacon.copy(alpha = 0.55f), Color.Transparent),
+                                        center = point,
+                                        radius = radius,
+                                    ),
+                                    radius = radius,
+                                    center = point,
+                                )
+                                // A luminous, pointed wayfinder aimed at the recommended qualitative phase.
+                                val tip = point - Offset(0f, 4.dp.toPx())
+                                val pointer = Path().apply {
+                                    moveTo(tip.x, tip.y)
+                                    lineTo(tip.x - 7.dp.toPx(), tip.y - 10.dp.toPx())
+                                    lineTo(tip.x - 2.5.dp.toPx(), tip.y - 10.dp.toPx())
+                                    lineTo(tip.x - 2.5.dp.toPx(), tip.y - 21.dp.toPx())
+                                    lineTo(tip.x + 2.5.dp.toPx(), tip.y - 21.dp.toPx())
+                                    lineTo(tip.x + 2.5.dp.toPx(), tip.y - 10.dp.toPx())
+                                    lineTo(tip.x + 7.dp.toPx(), tip.y - 10.dp.toPx())
+                                    close()
+                                }
+                                drawPath(pointer, beacon.copy(alpha = 0.20f), style = Stroke(6.dp.toPx(), join = StrokeJoin.Round))
+                                drawPath(
+                                    pointer,
+                                    Brush.verticalGradient(
+                                        listOf(beacon.copy(alpha = 0.52f), beacon, lerp(beacon, scheme.onSurface, 0.55f)),
+                                        startY = tip.y - 21.dp.toPx(),
+                                        endY = tip.y,
+                                    ),
+                                )
+                                drawPath(pointer, beacon, style = Stroke(0.9.dp.toPx(), join = StrokeJoin.Round))
+                                drawCircle(beacon, 5.dp.toPx(), point, style = Stroke(1.6.dp.toPx()))
+                                drawCircle(lerp(beacon, scheme.onSurface, 0.65f), 2.4.dp.toPx(), point)
                             }
                         }
                     }
@@ -472,7 +498,6 @@ internal fun ReliabilityTelemetryTile(reliability: ExperienceReliability, modifi
     val steps = reliabilitySteps(reliability)
     val inactive = scheme.surfaceContainerHighest
     val topAccent = lerp(accent, Color.White, 0.36f)
-    val compactText = LocalDensity.current.fontScale <= 1.3f
 
     Surface(
         modifier.fillMaxWidth().testTag("place-experience-reliability"),
@@ -486,10 +511,10 @@ internal fun ReliabilityTelemetryTile(reliability: ExperienceReliability, modifi
             }
             Text(
                 strings.text(UiTextExperience.reliabilityKey(reliability)),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 color = accent,
-                maxLines = if (compactText) 1 else 2,
+                maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
             Canvas(Modifier.fillMaxWidth().height(20.dp)) {

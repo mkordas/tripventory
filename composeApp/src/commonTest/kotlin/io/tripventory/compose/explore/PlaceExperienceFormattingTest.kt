@@ -189,6 +189,14 @@ class PlaceExperienceFormattingTest {
         assertEquals(null, phaseIndex(VisitTimeOfDay.OPENING))
         assertEquals(null, phaseIndex(VisitTimeOfDay.ANY))
         assertEquals((0..5).toList(), VisitTimeOfDay.entries.mapNotNull(::phaseIndex))
+        assertEquals(0.16f, daypartWayfinderPosition(VisitTimeOfDay.OPENING))
+        assertEquals(null, daypartWayfinderPosition(VisitTimeOfDay.ANY))
+        val positions = listOf(
+            VisitTimeOfDay.DAWN, VisitTimeOfDay.OPENING, VisitTimeOfDay.MORNING,
+            VisitTimeOfDay.MIDDAY, VisitTimeOfDay.AFTERNOON, VisitTimeOfDay.GOLDEN_HOUR, VisitTimeOfDay.NIGHT,
+        ).map { checkNotNull(daypartWayfinderPosition(it)) }
+        assertTrue(positions.all { it in 0f..1f })
+        assertTrue(positions.zipWithNext().all { (a, b) -> a < b })
     }
 
     @Test

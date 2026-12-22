@@ -232,7 +232,7 @@ private fun MonthLegend(showCurrent: Boolean, showUnknown: Boolean) {
     if (!showCurrent && !showUnknown) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         if (showCurrent) Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(4.dp).background(scheme.primary, CircleShape))
+            Box(Modifier.size(6.dp).background(scheme.primary, CircleShape))
             Text(strings.text(UiTextExperience.CURRENT_MONTH), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
         }
         if (showUnknown) Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -84,7 +84,7 @@ internal fun visibleExperienceFactors(guide: ExperienceGuideDto, expanded: Boole
     return if (expanded || sorted.size <= DEFAULT_VISIBLE_FACTORS) sorted else sorted.take(DEFAULT_VISIBLE_FACTORS)
 }
 internal fun polarityMarker(polarity: FactorPolarity) = when (polarity) {
-    FactorPolarity.ENHANCES -> StatIcons.Favorite
+    FactorPolarity.ENHANCES -> StatIcons.CheckCircle
     FactorPolarity.CONDITION -> StatIcons.Info
     FactorPolarity.DIMINISHES -> StatIcons.Shield
 }
@@ -495,8 +495,8 @@ private fun ExperienceTelemetryRow(guide: ExperienceGuideDto) {
         val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
         if (duration != null && reliability != null && effectiveWidth >= 280f) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DurationTelemetryTile(duration, Modifier.weight(1.35f).heightIn(min = 94.dp))
-                ReliabilityTelemetryTile(reliability, Modifier.weight(1f).heightIn(min = 94.dp))
+                DurationTelemetryTile(duration, Modifier.weight(1.1f).heightIn(min = 104.dp))
+                ReliabilityTelemetryTile(reliability, Modifier.weight(1f).heightIn(min = 104.dp))
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
