@@ -59,6 +59,8 @@ jobs:
         if: steps.reuse.outputs.passed != 'true'
         with:
           path: candidate
+          # Both immutable merge parents are needed for exact scope; do not clone the base twice.
+          fetch-depth: 2
           persist-credentials: false
       - name: Resolve the base actually tested by the synthetic merge
         id: tested-base
@@ -70,12 +72,13 @@ jobs:
           # Event/REST base metadata can lag behind the checked-out merge ref.
           base="$(python3 scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$GITHUB_SHA")"
           printf 'sha=%s\n' "$base" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v5
+      - name: Prepare exact baseline tree without checking out files
         if: steps.reuse.outputs.passed != 'true'
-        with:
-          ref: ${{ steps.tested-base.outputs.sha }}
-          path: baseline
-          persist-credentials: false
+        env:
+          BASE_SHA: ${{ steps.tested-base.outputs.sha }}
+        run: |
+          git -C candidate worktree add --detach --no-checkout "$PWD/baseline" "$BASE_SHA"
+          test "$(git -C baseline rev-parse HEAD)" = "$BASE_SHA"
       - name: Select benchmark scope from exact trees
         id: scope
         if: steps.reuse.outputs.passed != 'true'
@@ -103,16 +106,17 @@ jobs:
         working-directory: candidate
         run: python3 -m unittest discover -s scripts/tests -p 'test_performance*.py'
       - name: Compare exact base and proposed merge on one runner
-        id: compare-scope
-        if: steps.reuse.outputs.passed != 'true'
+        if: steps.reuse.outputs.passed != 'true' && steps.scope.outputs.selected == 'true'
         env:
           TRIPVENTORY_PERF_ALIAS_ROWS: '200000'
           BASE_SHA: ${{ steps.tested-base.outputs.sha }}
         run: |
+          set -euo pipefail
           if [[ "$(git -C baseline rev-parse HEAD)" != "$BASE_SHA" ]]; then
             echo "::error::Benchmark baseline checkout differs from the tested merge's first parent."
             exit 1
           fi
+          git -C baseline reset --hard "$BASE_SHA"
           python3 candidate/scripts/performance_compare.py baseline candidate "$RUNNER_TEMP/performance-results" --affected
       - name: Calibrate changed comparison harness on identical revisions
         id: calibration
@@ -136,7 +140,7 @@ jobs:
           steps.reuse.outputs.passed != 'true' &&
           steps.scope.outputs.selected == 'false' &&
           steps.scope.outputs.calibrate == 'false' &&
-          steps.compare-scope.outcome == 'success'
+          steps.scope.outcome == 'success'
         run: "true"
       - uses: actions/upload-artifact@v5
         if: always() && steps.reuse.outputs.passed != 'true'
