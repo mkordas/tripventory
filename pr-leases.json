@@ -19,15 +19,6 @@
       "acquiredAt": "2026-12-22T19:18:55.763Z",
       "leaseUntil": "2026-12-22T19:38:55.763Z"
     },
-    "pr:742": {
-      "owner": "dot-742-warm-search-regression",
-      "key": "pr:742",
-      "operation": "Prove warm Explore query replaces old visible result",
-      "expectedHead": "33782a5cfe6dc76cec0cef33e2513e23fa9c0857",
-      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
-      "acquiredAt": "2026-12-22T19:21:34.566Z",
-      "leaseUntil": "2026-12-22T19:41:34.566Z"
-    },
     "pr:817": {
       "key": "pr:817",
       "owner": "dot-preview-publisher-raw",
