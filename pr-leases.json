@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:821": {
+      "owner": "dot-821-test-fixture-wiring",
+      "key": "pr:821",
+      "operation": "Wire exact visit list test fixture collaborators",
+      "baseHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
+      "expectedHead": "4c9e7aaf26fc112189acc3a34e25b8b9dda5de37",
+      "acquiredAt": "2026-12-22T19:03:58.839Z",
+      "leaseUntil": "2026-12-22T19:23:58.839Z"
+    }
+  }
 }
