@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:backlog-tv1092": {
+      "owner": "dot-backlog-20261222T1608Z",
+      "key": "new:backlog-tv1092",
+      "operation": "correct stale merged backlog receipt",
+      "expectedHead": "b750482e176e769206c6702ba083f7101cdd55e8",
+      "baseHead": "b750482e176e769206c6702ba083f7101cdd55e8",
+      "acquiredAt": "2026-12-22T16:09:26.232Z",
+      "leaseUntil": "2026-12-22T16:29:26.232Z"
+    }
+  }
 }
