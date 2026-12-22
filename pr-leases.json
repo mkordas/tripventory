@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "new:ci-performance:impact": {
-      "owner": "dot-backlog-profile-fixture-parallel",
-      "key": "new:ci-performance:impact",
-      "operation": "Overlap independent dispatcher execution profiles and claim/status fixtures",
-      "expectedHead": "ec5f3c50dacb144a5be42d7fc78f656933d0af7d",
-      "baseHead": "ec5f3c50dacb144a5be42d7fc78f656933d0af7d",
-      "acquiredAt": "2026-12-22T20:57:47.959Z",
-      "leaseUntil": "2026-12-22T21:17:47.959Z"
-    },
     "new:app-performance:flight-timeline-facets": {
       "owner": "dot:merge759-exact:timeline-facets",
       "key": "new:app-performance:flight-timeline-facets",
