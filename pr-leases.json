@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:802": {
-      "owner": "dot-flight-journey-timing",
-      "key": "pr:802",
-      "operation": "validate flight timing and label route clocks",
-      "expectedHead": "a59b299036d4b27344024b9f4adcbcfda446e3a8",
-      "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
-      "acquiredAt": "2026-12-22T17:45:08.517Z",
-      "leaseUntil": "2026-12-22T18:05:08.517Z"
-    }
-  }
+  "leases": {}
 }
