@@ -6,7 +6,7 @@ import sys
 
 KEY = r"tripventory\.local\.demo-data\.enabled"
 ENABLE = re.compile(
-    rf'"{KEY}\s*=\s*true"|\b(?:registry\.)?add\(\s*"{KEY}"\s*\)\s*\{{\s*(?:"true"|true)\s*\}}'
+    rf'"""{KEY}\s*=\s*true"""|"{KEY}\s*=\s*true"|\b(?:registry\.)?add\(\s*"{KEY}"\s*\)\s*\{{\s*(?:"true"|true)\s*\}}'
 )
 SHARED = re.compile(r'\bSharedPostgisContainer\s*\.\s*jdbcUrlFor\(\s*"tripventory_test"\s*\)')
 
@@ -39,11 +39,27 @@ def without_comments(source):
     return "".join(parts)
 
 
+def has_code_match(pattern, source, literals, allow_whole_literal=False):
+    for match in pattern.finditer(source):
+        containing = next((literal for literal in literals if literal.start() <= match.start() < literal.end()), None)
+        if containing is None:
+            return True
+        if allow_whole_literal and match.span() == containing.span():
+            return True
+    return False
+
+
 def violation(source):
     # This intentionally scans one file at a time; it does not associate
     # multiple independent classes or evaluate Kotlin expressions/profiles.
+    # An annotation property may be a whole string literal, but signatures
+    # inside unrelated string snippets (e.g. raw SQL or sample code) are not calls.
     source = without_comments(source)
-    return bool(ENABLE.search(source) and SHARED.search(source))
+    literals = list(TOKEN.finditer(source))
+    return (
+        has_code_match(ENABLE, source, literals, allow_whole_literal=True)
+        and has_code_match(SHARED, source, literals)
+    )
 
 
 def main():

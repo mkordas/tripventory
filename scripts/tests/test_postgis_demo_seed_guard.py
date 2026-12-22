@@ -16,7 +16,8 @@ class PostgisDemoSeedGuardTest(unittest.TestCase):
         dynamic = 'registry.add("tripventory.local.demo-data.enabled") { "true" }'
         annotation = '@SpringBootTest(properties = ["tripventory.local.demo-data.enabled=true"])'
         multiline = dynamic.replace(') {', ')\n{\n').replace('"true" }', '"true"\n}')
-        for fixture in (dynamic, annotation, multiline, dynamic.replace('"true"', "true")):
+        raw_annotation = annotation.replace('"tripventory.local.demo-data.enabled=true"', '"""tripventory.local.demo-data.enabled=true"""')
+        for fixture in (dynamic, annotation, raw_annotation, multiline, dynamic.replace('"true"', "true")):
             with self.subTest(fixture=fixture):
                 self.assertTrue(GUARD.violation(fixture + "\n" + default))
 
@@ -32,6 +33,9 @@ class PostgisDemoSeedGuardTest(unittest.TestCase):
             seed + "\nval other = \"https://example.invalid\" // " + default,
             seed + '\nSharedPostgisContainer.jdbcUrlFor("tripventory_live_journey_test")',
             seed + '\nPostgreSQLContainer(image).withDatabaseName("tripventory_test")',
+            default + '\nval example = """' + seed + '"""',
+            seed + '\nval example = """' + default + '"""',
+            default + '\nval example = """properties = ["tripventory.local.demo-data.enabled=true"]"""',
         ):
             with self.subTest(fixture=fixture):
                 self.assertFalse(GUARD.violation(fixture))
