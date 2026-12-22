@@ -10,15 +10,6 @@
       "acquiredAt": "2026-12-22T18:34:11.250Z",
       "leaseUntil": "2026-12-22T18:54:11.250Z"
     },
-    "pr:808": {
-      "owner": "dot-candidate-method-phone-fix",
-      "key": "pr:808",
-      "operation": "Repair reachable phone score-method framing without dropping real input",
-      "expectedHead": "e5df2247ca66dfe22295dae80a4927dceb696432",
-      "baseHead": "e5df2247ca66dfe22295dae80a4927dceb696432",
-      "acquiredAt": "2026-12-22T18:34:33.403Z",
-      "leaseUntil": "2026-12-22T18:54:33.403Z"
-    },
     "pr:805": {
       "owner": "dot-805-direct-trips-date-stability",
       "key": "pr:805",
