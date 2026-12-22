@@ -9,18 +9,18 @@ import sys
 
 SHA = re.compile(r"[a-f0-9]{40}")
 LABEL = "preview-live"
-# Source blobs pin the reviewed generic #802 quota/retention guards at 17e65567. Updates to this
+# Source blobs pin the reviewed generic #802 quota/retention guards at bcbe78d9 (OpenSky remains explicitly off in the paid runtime). Updates to this
 # allowlist must be reviewed on the protected control branch, not in a PR preview.
 PREFIX = "backend/src/main/"
 AERO = PREFIX + "kotlin/io/tripventory/aviation/infrastructure/aerodatabox/"
 RES = PREFIX + "resources/"
 GUARD = {
     AERO + "AeroDataBoxClient.kt": "3f0682da50364972be0593c28bf2bcafd3613d48",
-    AERO + "AeroDataBoxConfiguration.kt": "020b4b5a9422820f69ffa05dd67f55f7f08e5243",
+    AERO + "AeroDataBoxConfiguration.kt": "6e1eefd1686e72099210c6c1e9e28e32fa6d9f7f",
     AERO + "AeroDataBoxLiveFlightTrackingProvider.kt": "3c2d553561a5c8949b8f07da178e24103dfe6ce7",
     AERO + "JdbcAeroDataBoxJourneyBudget.kt": "a919f41b45fd814d2f82382e2c51e10ad9896ece",
     PREFIX + "kotlin/io/tripventory/aviation/application/LiveFlightJourneyService.kt": "5f3edbad70d67d03f4bc2b411621e4045c0f6359",
-    RES + "application.yml": "cb39d74b605ae15a25b61168024a34cacc5b0e0c",
+    RES + "application.yml": "d551f19aecb658008337ed3c84e572029dc08f93",
     RES + "db/migration/V1093__live_flight_journey.sql": "fc2206ddbcb12ffd47260994f64fce7484358894",
     RES + "db/migration/V1093_1__bind_live_flight_track_to_scheduled_departure.sql": "c39aa2b3e5b7b4c1afd3daa912232770eebaf439",
     RES + "db/migration/V1093_2__persist_aerodatabox_journey_budget.sql": "5fe891c22b6000942982ac793b474d1251b56ed0",
