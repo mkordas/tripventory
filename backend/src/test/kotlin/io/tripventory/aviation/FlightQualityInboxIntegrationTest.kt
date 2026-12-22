@@ -1,5 +1,6 @@
 package io.tripventory.aviation
 
+import io.tripventory.aviation.application.FlightActivityRepository
 import io.tripventory.aviation.application.FlightCorrectionCommand
 import io.tripventory.aviation.application.FlightCorrectionService
 import io.tripventory.aviation.application.FlightMomentInput
@@ -27,7 +28,9 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import org.springframework.transaction.annotation.Transactional
 import org.testcontainers.junit.jupiter.Testcontainers
+import tools.jackson.databind.ObjectMapper
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -49,6 +52,8 @@ class FlightQualityInboxIntegrationTest {
     @Autowired private lateinit var imports: FlightCsvImportService
     @Autowired private lateinit var manualFlights: ManualFlightService
     @Autowired private lateinit var corrections: FlightCorrectionService
+    @Autowired private lateinit var flightRepository: FlightActivityRepository
+    @Autowired private lateinit var objectMapper: ObjectMapper
 
     private val http = HttpClient.newHttpClient()
     private val userId: UUID = UUID.fromString("88888888-8888-4888-8888-888888888888")
@@ -69,6 +74,46 @@ class FlightQualityInboxIntegrationTest {
             jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", uid)
             jdbc.update("DELETE FROM activity WHERE user_id = ?", uid)
         }
+    }
+
+    @Test
+    @Transactional
+    fun `unchanged proposal-free findings avoid updates but stale proposals still clear`() {
+        val batch = imports.preview(userId, listOf(
+            csvHeader,
+            "LO401,KRK,FRA,2025-04-10T08:00,Europe/Warsaw,+02:00,2025-04-10T09:40,Europe/Berlin,+02:00",
+            "LO402,ZZZ,FRA,2025-04-11T08:00,Europe/Warsaw,+02:00,2025-04-11T09:40,Europe/Berlin,+02:00",
+            "LO403,ZZZ,FRA,2025-04-12T08:00,Europe/Warsaw,+02:00,2025-04-12T09:40,Europe/Berlin,+02:00"
+        ).joinToString("\n"))
+        fun findings(service: FlightQualityInboxService) =
+            service.listInbox(userId).issues.filter {
+                it.csvBatchId == batch.batchId && it.ruleId == FlightQualityRuleId.MISSING_AIRPORT.name
+            }
+
+        val before = findings(inbox).associateBy { it.id }
+        assertEquals(2, before.size)
+        assertTrue(before.values.all { it.proposedCorrection == null })
+        var proposalUpdates = 0
+        val countingJdbc = object : JdbcTemplate(requireNotNull(jdbc.dataSource)) {
+            override fun update(sql: String, vararg args: Any?): Int {
+                if (sql.startsWith("UPDATE flight_quality_issue SET proposed_correction")) proposalUpdates++
+                return super.update(sql, *args)
+            }
+        }
+        // The enclosing test transaction keeps the direct service instance under the same timeline lock.
+        val measured = FlightQualityInboxService(countingJdbc, flightRepository, corrections, objectMapper)
+        assertEquals(before, findings(measured).associateBy { it.id })
+        assertEquals(0, proposalUpdates)
+
+        val ids = before.keys.toList()
+        jdbc.update("UPDATE flight_quality_issue SET proposed_correction = ?::jsonb WHERE id = ? AND user_id = ?",
+            """{"summaryCode":"fixture-stale"}""", ids[0], userId)
+        jdbc.update("UPDATE flight_quality_issue SET proposed_correction = 'null'::jsonb WHERE id = ? AND user_id = ?",
+            ids[1], userId)
+        assertEquals(before, findings(measured).associateBy { it.id })
+        assertEquals(2, proposalUpdates, "Both an object and JSON null differ from SQL NULL")
+        assertEquals(before, findings(measured).associateBy { it.id })
+        assertEquals(2, proposalUpdates, "Once cleared, repeated reads issue no further proposal updates")
     }
 
     @Test

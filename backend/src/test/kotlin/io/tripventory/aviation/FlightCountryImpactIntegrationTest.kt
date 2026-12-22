@@ -63,6 +63,22 @@ class FlightCountryImpactIntegrationTest {
     private fun visited(iso2: String) = countries.progress(userId, "en").countries.single { it.isoAlpha2 == iso2 }.visited
 
     @Test
+    fun `selected landing matches bulk classification with unrelated history and an onward flight`() {
+        val inbound = fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", "LH1363")
+        val onward = fly("FRA", "CDG", "2020-05-01T12:40", "2020-05-01T14:00", "LH1028")
+        val unrelated = fly("CDG", "KRK", "2020-06-02T08:10", "2020-06-02T10:20", "AF1878")
+        val all = countries.flightLandings(userId).associateBy { it.flightId }
+
+        assertEquals(all.getValue(inbound), impact.landing(userId, inbound))
+        assertEquals(all.getValue(onward), impact.landing(userId, onward))
+        assertEquals(all.getValue(unrelated), impact.landing(userId, unrelated))
+        assertFalse(all.getValue(inbound).counted, "Do not lose the non-selected onward departure when projecting Frankfurt")
+        assertEquals(180L, all.getValue(inbound).stayMinutes)
+        assertNull(impact.landing(UUID.randomUUID(), inbound))
+        assertNull(impact.landing(userId, UUID.randomUUID()))
+    }
+
+    @Test
     fun `a counted country is explained by the landing behind it`() {
         val id = fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", "LH1363")
         val reasons = impact.reasons(userId, "en")

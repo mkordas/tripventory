@@ -692,10 +692,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
             assertThat(surprise).isDisabled()
             page.locator("#explore-lens-around").clickComposeInMainList()
             assertThat(page.locator("#explore-around-source")).hasText("Using your current location once")
-            val nearby = page.locator("#explore-around-results [id^='explore-around-place-']")
-                .filter(Locator.FilterOptions().setHasText("Taj Mahal"))
+            val nearbyRows = page.locator("#explore-around-results [id^='explore-around-place-']")
+            val nearby = nearbyRows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
+            val badgedRows = nearbyRows.filter(Locator.FilterOptions().setHasText("Closest unvisited place"))
             assertThat(nearby).isVisible()
-            assertThat(nearby.getByText("Closest unvisited place")).hasCount(0)
+            assertThat(badgedRows).hasCount(0)
             assertThat(surprise).isDisabled()
             assertTrue("°" !in nearby.textContent().orEmpty(), "Sub-50 m results must not suggest a precise compass bearing")
 
@@ -706,6 +707,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             assertThat(surprise).isEnabled()
             try {
                 assertThat(nearby).containsText("Closest unvisited place")
+                assertThat(badgedRows).hasCount(1)
             } catch (failure: AssertionError) {
                 val summary = runCatching {
                     val results = page.locator("#explore-around-results")
