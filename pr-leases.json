@@ -18,6 +18,14 @@
       "baseHead": "b89fda7c12163271307816c3f4ffe9efd209d29c",
       "acquiredAt": "2026-12-22T19:18:55.763Z",
       "leaseUntil": "2026-12-22T19:38:55.763Z"
+    },
+    "new:test-engineering": {
+      "owner": "dot-test-engineering-country-import",
+      "key": "new:test-engineering",
+      "operation": "Remove conditional mobile import tab retry",
+      "baseHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
+      "acquiredAt": "2026-12-22T19:19:02.599Z",
+      "leaseUntil": "2026-12-22T19:39:02.599Z"
     }
   }
 }
