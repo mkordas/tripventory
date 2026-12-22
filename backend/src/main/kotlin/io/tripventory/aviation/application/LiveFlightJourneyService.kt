@@ -4,6 +4,7 @@ import io.micrometer.core.instrument.MeterRegistry
 import io.tripventory.aviation.domain.DateOnlyFlight
 import io.tripventory.aviation.domain.FlightActivity
 import io.tripventory.aviation.domain.FlightStatus
+import io.tripventory.aviation.infrastructure.jdbc.ExpiredLiveFlightTrackException
 import io.tripventory.aviation.infrastructure.jdbc.StoredLiveFlightTrack
 import io.tripventory.common.NotFoundException
 import io.tripventory.common.ServiceUnavailableException
@@ -31,6 +32,10 @@ import java.util.UUID
 /** Persistence port for shared live flight tracks. */
 interface LiveFlightTrackStore {
     fun findByKey(key: LiveFlightKey, includePoints: Boolean = true): StoredLiveFlightTrack?
+    fun findProviderByKey(key: LiveFlightKey, providerCode: String, includePoints: Boolean = true): StoredLiveFlightTrack? =
+        findByKey(key, includePoints)?.takeIf { it.providerCode == providerCode }
+    fun deferPoll(track: StoredLiveFlightTrack, nextPollAfter: Instant?, trackingStopped: Boolean): StoredLiveFlightTrack? =
+        track.copy(nextPollAfter = nextPollAfter, trackingStopped = trackingStopped)
     fun upsert(
         track: StoredLiveFlightTrack,
         newPoints: List<TrackPointSnapshot>,
@@ -414,7 +419,7 @@ class LiveFlightJourneyService(
             // The local demo is deterministic and must never read or write shared factual tracking rows.
             val isDemoProvider = provider.providerCode == "DEMO_SYNTHETIC"
             val cached = if (isDemoProvider) null else {
-                trackStore.findByKey(key, includePoints = true)?.takeIf { it.isEligibleForFactualJourney(now) }
+                trackStore.findProviderByKey(key, provider.providerCode, includePoints = true)?.takeIf { it.isEligibleForFactualJourney(now) }
             }
             if (cached != null && (cached.trackingStopped || (cached.nextPollAfter != null && now.isBefore(cached.nextPollAfter)))) {
                 metrics.counter("tripventory.flight.journey.cache_hits").increment()
@@ -446,26 +451,24 @@ class LiveFlightJourneyService(
                 metrics.counter("tripventory.flight.journey.degraded", "reason", "provider_unavailable").increment()
                 val backoff = now.plusSeconds(onDemandPollInterval(POLL_BACKOFF_SECONDS).toLong())
                 if (cached != null) {
-                    return trackStore.upsert(cached.copy(nextPollAfter = backoff), emptyList())
+                    return trackStore.deferPoll(cached, backoff, cached.trackingStopped)
                 }
                 return null
             } catch (_: Exception) {
                 metrics.counter("tripventory.flight.journey.degraded", "reason", "provider_error").increment()
                 val backoff = now.plusSeconds(onDemandPollInterval(POLL_BACKOFF_SECONDS).toLong())
                 if (cached != null) {
-                    return trackStore.upsert(cached.copy(nextPollAfter = backoff), emptyList())
+                    return trackStore.deferPoll(cached, backoff, cached.trackingStopped)
                 }
                 return null
             }
 
-            if (observation == null || (observation.providerCode == "DEMO_SYNTHETIC") != isDemoProvider) {
+            if (observation == null || observation.providerCode != provider.providerCode) {
                 if (isDemoProvider) return null
                 val stopNow = isHistorical
                 val nextPoll = if (stopNow) null else now.plusSeconds(onDemandPollInterval(POLL_BACKOFF_SECONDS).toLong())
-                val stub = cached?.copy(
-                    nextPollAfter = nextPoll,
-                    trackingStopped = stopNow
-                ) ?: StoredLiveFlightTrack(
+                if (cached != null) return trackStore.deferPoll(cached, nextPoll, stopNow)
+                val stub = StoredLiveFlightTrack(
                     id = UUID.randomUUID(),
                     key = key,
                     providerCode = provider.providerCode,
@@ -548,12 +551,17 @@ class LiveFlightJourneyService(
                 aircraftRegistration = observation.aircraftRegistration,
                 lastPolledAt = now,
                 nextPollAfter = nextPoll,
-                trackingStopped = shouldStop
+                trackingStopped = shouldStop,
+                providerRetainedFrom = cached?.providerRetainedFrom
             )
             return if (isDemoProvider) {
                 toStore.copy(points = pointList.distinctBy { it.recordedAt }.sortedBy { it.recordedAt })
             } else {
-                trackStore.upsert(toStore, pointList)
+                try {
+                    trackStore.upsert(toStore, pointList)
+                } catch (_: ExpiredLiveFlightTrackException) {
+                    null
+                }
             }
         }
     }
