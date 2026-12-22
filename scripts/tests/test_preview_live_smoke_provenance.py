@@ -20,3 +20,29 @@ class PreviewLiveSmokeProvenanceTest(unittest.TestCase):
          z=copy.deepcopy(x);z["pull_requests"][0]["head"][k]=v;self.assertNotEqual(run(z), 0)
         for k,v in [("run_attempt",2),("triggering_actor",{"login":"bot"}),("created_at","2011-01-01T00:00:00Z"),("pull_requests",[])]:
          z=copy.deepcopy(x);z[k]=v;self.assertNotEqual(run(z), 0)
+
+    def test_publisher_extracts_raw_exact_head_from_canonical_owner_run(self):
+        workflow = Path(__file__).resolve().parents[2] / ".github/workflows/preview-live-secretless-smoke.yml"
+        step = workflow.read_text(encoding="utf-8").split("publisher_head=", 1)[1]
+        flags, predicate = step.split("jq ", 1)[1].split("'", 2)[:2]
+        head = "b" * 40
+        owner = {"login": "owner"}
+        repo = {"full_name": "owner/repo"}
+        run = dict(path=".github/workflows/preview-runtime-image.yml", head_branch="main",
+                   event="workflow_dispatch", run_attempt=1, actor=owner, triggering_actor=owner,
+                   repository=repo, head_repository=repo, status="completed", conclusion="success",
+                   head_sha=head)
+
+        def extract(value):
+            return subprocess.run(
+                ["jq", flags.split()[0], "--arg", "owner", "owner", "--arg", "repo", "owner/repo", predicate],
+                input=json.dumps(value), text=True, capture_output=True,
+            )
+
+        accepted = extract(run)
+        self.assertEqual(accepted.returncode, 0)
+        self.assertEqual(accepted.stdout.strip(), head)
+        for key, value in (("path", ".github/workflows/other.yml"), ("head_branch", "wrong"),
+                           ("actor", {"login": "other"}), ("head_sha", None)):
+            with self.subTest(key=key):
+                self.assertNotEqual(extract(dict(run, **{key: value})).returncode, 0)
