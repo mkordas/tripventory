@@ -27,6 +27,15 @@
       "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
       "acquiredAt": "2026-12-22T18:05:39.459Z",
       "leaseUntil": "2026-12-22T18:25:39.459Z"
+    },
+    "pr:811": {
+      "owner": "dot-private-aero-journey-fix",
+      "key": "pr:811",
+      "operation": "Correct guarded quota inputs and pin private launch artifacts",
+      "expectedHead": "875a7e6712110a42ed3c9605cda24df8a8362347",
+      "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
+      "acquiredAt": "2026-12-22T18:06:12Z",
+      "leaseUntil": "2026-12-22T18:26:12.000Z"
     }
   }
 }
