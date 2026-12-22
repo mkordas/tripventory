@@ -9,15 +9,6 @@
       "baseHead": "6409471c89e8507af225e868acebeeef3ac7cc28",
       "acquiredAt": "2026-12-22T19:04:36.675Z",
       "leaseUntil": "2026-12-22T19:24:36.675Z"
-    },
-    "pr:802": {
-      "owner": "dot-opensky-epistemic-regression",
-      "key": "pr:802",
-      "operation": "Correct unknown OpenSky airborne status and incomplete antimeridian lookup",
-      "expectedHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
-      "baseHead": "f17493f80586dc4f9151e083c0695fd55e0851a4",
-      "acquiredAt": "2026-12-22T19:05:12.451Z",
-      "leaseUntil": "2026-12-22T19:25:12.451Z"
     }
   }
 }
