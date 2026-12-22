@@ -9,15 +9,6 @@
       "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
       "acquiredAt": "2026-12-22T17:35:52.750Z",
       "leaseUntil": "2026-12-22T18:05:52.750Z"
-    },
-    "new:defect-regex": {
-      "owner": "dot-screenshot-fail-fast-compile",
-      "key": "new:defect-regex",
-      "operation": "Publish narrow cold screenshot E2E fail-fast compile prevention",
-      "expectedHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
-      "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
-      "acquiredAt": "2026-12-22T17:38:53.177Z",
-      "leaseUntil": "2026-12-22T17:58:53.177Z"
     }
   }
 }
