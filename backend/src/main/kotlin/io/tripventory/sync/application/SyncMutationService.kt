@@ -21,6 +21,7 @@ import io.tripventory.visits.application.UpdateVisitCommand
 import io.tripventory.roadtrips.application.RoadTripService
 import io.tripventory.roadtrips.application.TrackPointInput
 import java.time.Instant
+import io.tripventory.visits.application.AutoVisitCommitService
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.visits.domain.VisitDatePrecision
@@ -50,7 +51,8 @@ data class SyncMutationCommand(
     val activitySoftDelete: SyncActivitySoftDeletePayload? = null,
     val activityRestore: SyncActivityRestorePayload? = null,
     val collectionMember: SyncCollectionMemberPayload? = null,
-    val wantMutation: SyncWantMutationPayload? = null
+    val wantMutation: SyncWantMutationPayload? = null,
+    val autoVisitConsent: io.tripventory.visits.api.AutoVisitConsentEpochRequest? = null,
 )
 data class SyncTripUpsertPayload(
     /** null creates a trip, otherwise the historical trip is replaced. */
@@ -126,7 +128,9 @@ data class SyncVisitPayload(
     val parentEpisodeId: UUID? = null,
     val notes: String? = null,
     val countryGeoEntityIds: List<UUID>? = null,
-    val firstVisitOnly: Boolean = false
+    val firstVisitOnly: Boolean = false,
+    val source: VisitSource = VisitSource.MANUAL_USER,
+    val autoVisitReceipt: io.tripventory.visits.domain.GpsAutomaticReceipt? = null,
 )
 data class SyncCountryPreferencesPayload(
     val includedCategoryCodes: Set<String>,
@@ -143,6 +147,7 @@ class SyncMutationService(
     private val flightSelection: FlightSelectionService,
     private val manualFlights: ManualFlightService,
     private val visits: VisitEpisodeService,
+    private val autoVisits: AutoVisitCommitService,
     private val roadTrips: RoadTripService,
     private val countries: CountryCatalogService,
     private val collections: CollectionService,
@@ -170,7 +175,8 @@ class SyncMutationService(
                 "ACTIVITY_SOFT_DELETE",
                 "ACTIVITY_RESTORE",
                 "COLLECTION_MEMBER_TOGGLE",
-                "WANT_MUTATE"
+                "WANT_MUTATE",
+                "AUTO_VISIT_CONSENT_UPSERT",
             )
         ) { "Unsupported offline mutation type" }
         val id = UUID.randomUUID()
@@ -227,12 +233,17 @@ class SyncMutationService(
                 ))
                 result to flightId
             }
+            "AUTO_VISIT_CONSENT_UPSERT" -> {
+                val consent = command.autoVisitConsent ?: throw IllegalArgumentException("autoVisitConsent payload is required")
+                autoVisits.upsertConsentEpoch(userId, consent.toCommand())
+                mapOf("accepted" to true) to null
+            }
             "VISIT_CREATE" -> {
                 val visit = command.visit ?: throw IllegalArgumentException("visit payload is required")
                 val created = visits.create(userId, CreateVisitCommand(
                     visit.geoEntityId, visit.precision, visit.startsOn, visit.endsOn, visit.stayGroupId,
-                    visit.parentEpisodeId, visit.notes, VisitSource.MANUAL_USER,
-                    visit.countryGeoEntityIds, visit.firstVisitOnly
+                    visit.parentEpisodeId, visit.notes, visit.source,
+                    visit.countryGeoEntityIds, visit.firstVisitOnly, visit.autoVisitReceipt
                 ))
                 mapOf(
                     "id" to created.id,

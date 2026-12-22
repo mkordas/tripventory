@@ -21,24 +21,28 @@ log = Path(os.environ["FAKE_LOG"])
 with log.open("a") as out:
     out.write(json.dumps(args) + "\n")
 if args[:2] == ["run", "download"]:
-    name = args[args.index("--name") + 1]
-    destination = Path(args[args.index("--dir") + 1])
-    destination.mkdir(parents=True, exist_ok=True)
-    if name == "web-e2e-revision":
-        (destination / "web-e2e-revision.txt").write_text(state["bundle_revision"])
-    elif name == "web-e2e-backend-jar":
-        (destination / "backend-demo.jar").write_bytes(b"jar")
-    elif name == "web-e2e-wasm-dist":
-        (destination / "index.html").touch()
-        (destination / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
-    elif name.startswith("screenshot-head-v1-"):
-        (destination / "revision.txt").write_text(state["bundle_revision"])
-        (destination / "backend.jar").write_bytes(b"jar")
-        (destination / "web").mkdir()
-        (destination / "web" / "index.html").touch()
-        (destination / "web" / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
-    else:
-        raise SystemExit(2)
+    names = [args[i + 1] for i, arg in enumerate(args) if arg == "--name"]
+    root = Path(args[args.index("--dir") + 1])
+    for name in names:
+        if name == state.get("missing_bundle_artifact"):
+            continue
+        destination = root / name if len(names) > 1 else root
+        destination.mkdir(parents=True, exist_ok=True)
+        if name == "web-e2e-revision":
+            (destination / "web-e2e-revision.txt").write_text(state["bundle_revision"])
+        elif name == "web-e2e-backend-jar":
+            (destination / "backend-demo.jar").write_bytes(b"jar")
+        elif name == "web-e2e-wasm-dist":
+            (destination / "index.html").touch()
+            (destination / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
+        elif name.startswith("screenshot-head-v1-"):
+            (destination / "revision.txt").write_text(state["bundle_revision"])
+            (destination / "backend.jar").write_bytes(b"jar")
+            (destination / "web").mkdir()
+            (destination / "web" / "index.html").touch()
+            (destination / "web" / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
+        else:
+            raise SystemExit(2)
     raise SystemExit(0)
 if args == ["auth", "setup-git"]:
     raise SystemExit(0)
@@ -249,6 +253,45 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertNotIn('"PATCH"', self.log.read_text())
 
 
+    def test_automatic_overflow_prescribes_a_narrower_request(self):
+        # Actual trusted publisher, real Git objects and PNGs; fake API only.
+        remote = self.root / "evidence.git"
+        subprocess.run(["git", "init", "--bare", "-q", str(remote)], check=True)
+        self.env.update(FAKE_EVIDENCE_REMOTE=str(remote),
+                        GIT_CONFIG_COUNT="1",
+                        GIT_CONFIG_KEY_0=f"url.{remote.as_uri()}.insteadOf",
+                        GIT_CONFIG_VALUE_0="https://github.com/owner/repo.git",
+                        GIT_ALLOW_PROTOCOL="file", XDG_CACHE_HOME=str(self.root / "cache"))
+        self.data["pr"].update(mergeable=False, merge_commit_sha=None)
+        self.data["manifests"] = {"overflow.json": json.dumps({
+            "checkpoints": [[f"overflow-phone-{i}", "mobile"] for i in range(13)],
+            "paths": ["composeApp/src/**/OverflowScreen.kt"],
+        })}
+        self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/OverflowScreen.kt"}]
+        self.data["pr"].update(changed_files=1, body="Screenshots: auto")
+        directory = self.command("/screenshots auto")
+        plan = json.loads((directory / "plan.json").read_text())
+        self.assertEqual(len(plan["views"]), 12)
+        self.assertEqual(plan["unmapped"], ["Automatic selection exceeds image budget; specify affected views."])
+        for index, view in enumerate(plan["views"]):
+            (directory / (view + ".png")).write_bytes(self.fixture_png(390, 844, index))
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "true"
+        published = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(published.returncode, 0, published.stderr)
+        comment = json.loads(self.state.read_text())["comments"][0]
+        self.assertIn("automatic selection exceeded the 12-image limit", comment["body"])
+        self.assertIn("Specify only the changed views", comment["body"])
+        self.assertNotIn("automatic mapping did not cover every changed UI path", comment["body"])
+
+    @staticmethod
+    def fixture_png(width, height, index):
+        def chunk(name, data):
+            return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
+        raw = (b"\x00" + bytes([index % 256, 20, 40]) * width) * height
+        return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
     def test_published_png_manifest_locator_and_consumer_round_trip(self):
         # Actual trusted publisher, real Git objects and PNGs; fake API only.
         remote = self.root / "evidence.git"
@@ -263,13 +306,9 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         plan = json.loads((directory / "plan.json").read_text())
         self.assertTrue(plan["views"])
         pngs = {}
-        def chunk(name, data):
-            return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
         for index, view in enumerate(plan["views"]):
             width, height = {"mobile": (390, 844), "desktop": (1440, 1000), "mobile-3x": (1170, 2532)}[plan["viewports"][view]]
-            raw = (b"\x00" + bytes([index % 256, 20, 40]) * width) * height
-            png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
-                   + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+            png = self.fixture_png(width, height, index)
             (directory / (view + ".png")).write_bytes(png)
             pngs[view] = png
         digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
@@ -457,14 +496,27 @@ class ScreenshotWorkflowTest(unittest.TestCase):
 
     def test_merge_bundle_missing_or_wrong_revision_fails_without_build(self):
         self.env.update(BUNDLE_RUN="123", REVISION=REV)
-        for bundle_revision, mode, succeeds in [("e" * 40, "production-v1", False),
-                                               (REV, "development-v1", False), (REV, "production-v1", True)]:
-            with self.subTest(bundle_revision=bundle_revision, mode=mode):
-                self.data.update(bundle_revision=bundle_revision, bundle_mode=mode)
+        for bundle_revision, mode, missing_artifact, succeeds in [
+            ("e" * 40, "production-v1", None, False),
+            (REV, "development-v1", None, False),
+            (REV, "production-v1", "web-e2e-wasm-dist", False),
+            (REV, "production-v1", "web-e2e-backend-jar", False),
+            (REV, "production-v1", None, True),
+        ]:
+            with self.subTest(bundle_revision=bundle_revision, mode=mode, missing_artifact=missing_artifact):
+                self.data.update(bundle_revision=bundle_revision, bundle_mode=mode,
+                                 missing_bundle_artifact=missing_artifact)
                 self.prepare({"action": "created"})
                 env_file = Path(self.env["GITHUB_ENV"])
                 env_file.unlink(missing_ok=True)
+                self.log.unlink(missing_ok=True)
                 result = self.run_script("reuse-screenshot-bundle.sh")
+                calls = [json.loads(line) for line in self.log.read_text().splitlines()]
+                names = [[args[i + 1] for i, arg in enumerate(args) if arg == "--name"] for args in calls]
+                expected = [["web-e2e-revision"]]
+                if bundle_revision == REV:
+                    expected.append(["web-e2e-backend-jar", "web-e2e-wasm-dist"])
+                self.assertEqual(names, expected)
                 self.assertEqual(result.returncode == 0, succeeds, result.stderr)
                 self.assertEqual(env_file.exists(), succeeds)
                 if succeeds:
@@ -529,6 +581,27 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.data["pr"]["head"]["repo"]["full_name"] = "other/fork"
         self.command()
         self.assertFalse(self.outputs.exists())
+
+
+def load_tests(_loader, suite, _pattern):
+    """Shard only explicit CI invocations; normal discovery runs every case."""
+    shard = os.environ.get("TRIPVENTORY_SCREENSHOT_FIXTURE_SHARD")
+    if shard is None:
+        return suite
+    if shard not in {"0", "1"}:
+        raise ValueError("TRIPVENTORY_SCREENSHOT_FIXTURE_SHARD must be 0 or 1")
+
+    def cases(tests):
+        for test in tests:
+            if isinstance(test, unittest.TestSuite):
+                yield from cases(test)
+            else:
+                yield test
+
+    selected = list(cases(suite))[int(shard)::2]
+    if not selected:
+        raise ValueError("a screenshot workflow fixture shard is empty")
+    return unittest.TestSuite(selected)
 
 
 if __name__ == "__main__":

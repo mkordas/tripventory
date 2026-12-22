@@ -34,7 +34,7 @@ sealed interface AppRoute {
  */
 object AppRoutes {
     val DEFAULT: AppRoute = AppRoute.Overview
-    val EXPLORE_SECTIONS = setOf("countries", "visits", "collections")
+    val EXPLORE_SECTIONS = setOf("countries", "visits", "collections", "ledger")
 
     fun toHash(route: AppRoute): String = when (route) {
         AppRoute.Overview -> "#/overview"

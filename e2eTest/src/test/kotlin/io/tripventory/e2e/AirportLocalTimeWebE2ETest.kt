@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import java.util.regex.Pattern
 import org.junit.jupiter.api.Tag
@@ -19,6 +20,76 @@ class AirportLocalTimeWebE2ETest : WebE2ESupport() {
     fun `airport profile shows the airport local clock on phone`() = withFailureArtifact {
         openAirportAndCheckClock()
         captureEvidence("airport-local-time-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `airport profile without a clock or weather omits the empty strip`() = withFailureArtifact {
+        var weatherRequested = false
+        hideKrakowTimeZone()
+        page.route("https://api.open-meteo.com/v1/forecast?**") { route ->
+            weatherRequested = true
+            route.fulfill(Route.FulfillOptions().setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to "*")).setBody("""{"current":{}}"""))
+        }
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.locator("#airport-search").scrollComposeInMainList()
+        page.fillCompose("Search airports", "EPKK")
+        page.locator("#airport-result-KRK").clickComposeInMainList()
+        assertThat(page.locator("#airport-passport-header")).isVisible()
+        page.waitForCondition { weatherRequested }
+        val header = page.locator("#airport-passport-header")
+        val details = page.locator("#airport-passport-details-toggle")
+        assertThat(details).isVisible()
+        details.scrollComposeInMainList()
+        // The absence assertion alone could capture the search field while the
+        // actual Passport is below the phone's input and navigation dock.
+        val viewport = checkNotNull(page.viewportSize())
+        page.waitForCondition {
+            val top = header.boundingBox()
+            val bottom = details.boundingBox()
+            top != null && bottom != null && top.y >= 0.0 &&
+                bottom.y + bottom.height <= viewport.height - 80.0
+        }
+        assertThat(page.locator("#airport-passport-strip")).hasCount(0)
+        captureEvidence("airport-passport-no-weather-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `airport profile without a clock shows verified weather on its own`() = withFailureArtifact {
+        hideKrakowTimeZone()
+        page.route("https://api.open-meteo.com/v1/forecast?**") { route ->
+            route.fulfill(Route.FulfillOptions().setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
+        }
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.locator("#airport-search").scrollComposeInMainList()
+        page.fillCompose("Search airports", "EPKK")
+        page.locator("#airport-result-KRK").clickComposeInMainList()
+        val weather = page.locator("#airport-passport-weather")
+        assertThat(weather).containsText("12")
+        assertThat(page.locator("#airport-passport-strip")).isVisible()
+        assertThat(page.locator("#airport-local-time")).hasCount(0)
+    }
+
+    private fun hideKrakowTimeZone() {
+        page.route("**/api/v1/airports/KRK") { route ->
+            // Preserve the real response's canonical ID, coordinates and follow-on API calls.
+            // Change only the time-zone field this edge case needs to exercise.
+            val response = route.fetch()
+            check(response.ok()) { "The real airport fixture must load before removing its time zone" }
+            val profile = response.text()
+            val krakowZone = Regex("(\"timeZoneId\"\\s*:\\s*)\"Europe/Warsaw\"")
+            check(krakowZone.findAll(profile).count() == 1) { "Expected exactly one Kraków time zone" }
+            val noZone = krakowZone.replace(profile) { match -> match.groupValues[1] + "null" }
+            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(noZone))
+        }
     }
 
     private fun openAirportAndCheckClock() {
