@@ -70,9 +70,10 @@ def require_block(text, expected, location):
 
 
 def was_redacted(claim, head, path, redacted):
-    # Inspect only first-parent commits that touched the status after the claim.
-    # An intermediate missing or malformed status is not a valid redaction.
-    edits = git("log", "--first-parent", "--full-history", "--diff-filter=AMRT",
+    # Inspect every commit after the claim, including side branches merged later:
+    # a redaction must not disappear from the record because a later merge restored
+    # the original value. An intermediate missing or malformed status is not valid.
+    edits = git("log", "--full-history", "--diff-filter=AMRT",
                 "--format=%H", f"{claim}..{head}", "--", path).splitlines()
     for commit in edits:
         try:

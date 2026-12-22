@@ -350,6 +350,7 @@ def scan_history(repo, base, allowed=frozenset()):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--base", default=os.environ.get("CHECK_BASE") or "origin/main")
+    parser.add_argument("--policy-ref", help=argparse.SUPPRESS)
     parser.add_argument("--repo", default=str(ROOT), help=argparse.SUPPRESS)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--observe", action="store_true",
@@ -365,7 +366,9 @@ def main(argv=None):
         print("FAILED privacy scan: no merge base in the fetched history; fetch deeper.", file=sys.stderr)
         return 3
     try:
-        allowed, mode = authority(repo, args.base)
+        if args.policy_ref and git(repo, "cat-file", "-e", f"{args.policy_ref}:{SCANNER_PATH}").returncode:
+            raise RuntimeError("explicit privacy policy revision has no scanner")
+        allowed, mode = authority(repo, args.policy_ref if args.policy_ref is not None else args.base)
         if mode == "bootstrap":
             print("NOTICE bootstrap: the base has no privacy scanner; this candidate's exception table is used once. "
                   "Maintenance review required.")

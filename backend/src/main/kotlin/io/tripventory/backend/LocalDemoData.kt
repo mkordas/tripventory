@@ -17,11 +17,15 @@ data class DemoPlace(
     val annualPassengers: Long?, val passengersYear: Int?
 )
 
-/** One more airport serving an existing demo city. */
+/**
+ * One more airport serving an existing demo city. [annualEnplanements] is an FAA-style boarding count for an airport
+ * with no verified total; the demo marks it as such and never writes it as a passenger total.
+ */
 data class DemoAirport(
     val city: String, val iso2: String, val iata: String, val icao: String, val name: String,
     val latitude: Double, val longitude: Double, val timeZone: String,
-    val annualPassengers: Long?, val passengersYear: Int?, val scheduledService: Boolean
+    val annualPassengers: Long?, val passengersYear: Int?, val scheduledService: Boolean,
+    val annualEnplanements: Long? = null, val enplanementsYear: Int? = null
 )
 
 data class DemoFlight(val date: String, val time: LocalTime, val origin: String, val destination: String, val flightNumber: String) {
@@ -55,9 +59,20 @@ object LocalDemoData {
     }
 
     /** Extra airports of cities that already exist in [places]; `scheduledService=false` marks airports without airline service. */
-    fun extraAirports(text: String = resource("demo-extra-airports.tsv")): List<DemoAirport> = rows(text, 10).map { c ->
-        DemoAirport(c[0], c[1], c[2], c[3], c[4], c[5].toDouble(), c[6].toDouble(), c[7], c[8].toLongOrNull(), c[9].toIntOrNull(), c[10] != "false")
+    fun extraAirports(text: String = resource("demo-extra-airports.tsv")): List<DemoAirport> {
+        val boardings = demoEnplanements()
+        return rows(text, 10).map { c ->
+            val (enplanements, year) = boardings[c[2]] ?: (null to null)
+            DemoAirport(
+                c[0], c[1], c[2], c[3], c[4], c[5].toDouble(), c[6].toDouble(), c[7], c[8].toLongOrNull(), c[9].toIntOrNull(), c[10] != "false",
+                enplanements, year
+            )
+        }
     }
+
+    /** IATA code to its FAA-style boardings and reporting year, for demo airports with no verified passenger total. */
+    fun demoEnplanements(text: String = resource("demo-airport-enplanements.tsv")): Map<String, Pair<Long, Int>> =
+        rows(text, 3).associate { c -> c[0] to (c[1].toLong() to c[2].toInt()) }
 
     /** IATA code to the airport's own reference point; never substitute a city centre. */
     fun airportCoordinates(text: String = resource("demo-airport-coordinates.tsv")): Map<String, Pair<Double, Double>> =

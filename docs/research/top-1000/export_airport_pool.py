@@ -11,6 +11,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 POOL_TIERS = frozenset({"RARE", "EPIC", "LEGENDARY", "MYTHIC"})
+ESTIMATED_REASONS = frozenset({
+    "ESTIMATED_PASSENGER_BASE", "ESTIMATED_HUB_CAPPED",
+    "ESTIMATED_EXTREMITY_PROMOTED", "ESTIMATED_HUB_CAPPED_EXTREMITY_PROMOTED",
+})
 TIER_RANK = {"MYTHIC": 0, "LEGENDARY": 1, "EPIC": 2, "RARE": 3}
 HEADER = ["iata", "name", "country", "passengers", "rarity_tier", "aviation_traits", "vaulted"]
 HEADER_LINE = "# Airport rating pool from AirportRarity v2 (TV-1045). Snapshot export; not hand-edited.\n"
@@ -33,12 +37,19 @@ def validate_entry(airport: dict) -> None:
     # Jackson omits nullable fields, including rarityTier for unrated airports.
     if airport.get("rarityTier") not in (None, "COMMON", "UNCOMMON", *POOL_TIERS):
         raise ValueError("unknown rarityTier")
-    if airport.get("rarityTier") is None and airport.get("rarityExplanation") in {
+    reason = airport.get("rarityExplanation")
+    if reason is not None and not isinstance(reason, str):
+        raise ValueError("invalid rarityExplanation")
+    estimated = reason in ESTIMATED_REASONS
+    if airport.get("rarityTier") is None and (estimated or reason in {
         "PASSENGER_BASE", "HUB_CAPPED", "EXTREMITY_PROMOTED", "HUB_CAPPED_EXTREMITY_PROMOTED",
-    }:
+    }):
         raise ValueError("missing rarityTier for ranked airport")
     pax = airport.get("annualPassengers")
-    if airport.get("rarityTier") in POOL_TIERS and airport["lifecycleStatus"] == "ACTIVE" and not pax:
+    if estimated and pax is not None:
+        raise ValueError("estimated airport cannot also claim annualPassengers")
+    if (airport.get("rarityTier") in POOL_TIERS and airport["lifecycleStatus"] == "ACTIVE"
+            and not estimated and not pax):
         raise ValueError("missing annualPassengers for ranked active airport")
     if pax is not None and (type(pax) is not int or pax < 0):
         raise ValueError("invalid annualPassengers")
@@ -53,6 +64,10 @@ def pool_rows(snapshot: dict) -> list[dict[str, str]]:
         validate_entry(airport)
         tier = airport.get("rarityTier")
         if tier not in POOL_TIERS:
+            continue
+        # The pool's passengers column represents an observed total, not a boarding-derived estimate.
+        # An estimated tier remains valid in the app, but cannot nominate an airport through this export.
+        if airport.get("rarityExplanation") in ESTIMATED_REASONS:
             continue
         if airport.get("isVaulted"):
             continue

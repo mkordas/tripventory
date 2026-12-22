@@ -22,6 +22,21 @@ class ExportAirportPoolTest(unittest.TestCase):
         excluded = {a["iataCode"] for a in snapshot["airports"]} - set(iatas)
         self.assertEqual({"COM", "VLT", "CLS", "NOT", "NON"}, excluded)
 
+    def test_estimated_tier_does_not_replace_verified_passengers_in_pool(self):
+        data = pool.parse_snapshot(FIXTURE.read_bytes())
+        valid = data["airports"][-1]
+        estimate = dict(valid, iataCode="EST", annualPassengers=None)
+        for reason in ("ESTIMATED_PASSENGER_BASE", "ESTIMATED_HUB_CAPPED",
+                       "ESTIMATED_EXTREMITY_PROMOTED", "ESTIMATED_HUB_CAPPED_EXTREMITY_PROMOTED"):
+            airport = dict(estimate, rarityExplanation=reason)
+            with self.subTest(reason=reason):
+                rows = pool.pool_rows({"airports": [airport, valid]})
+                self.assertEqual([valid["iataCode"]], [row["iata"] for row in rows])
+                with self.assertRaisesRegex(ValueError, "estimated airport cannot also claim annualPassengers"):
+                    pool.pool_rows({"airports": [dict(airport, annualPassengers=200)]})
+        with self.assertRaisesRegex(ValueError, "missing annualPassengers"):
+            pool.pool_rows({"airports": [dict(estimate, rarityExplanation="PASSENGER_BASE")]})
+
     def test_duplicate_eligible_codes_cannot_add_two_rows_for_one_airport(self):
         snapshot = json.loads(FIXTURE.read_text(encoding="utf-8"))
         eligible = next(a for a in snapshot["airports"] if a["iataCode"] == "MYT")
@@ -68,7 +83,7 @@ class ExportAirportPoolTest(unittest.TestCase):
         for key in ("annualPassengers", "name", "isVaulted", "aviationTraits", "lifecycleStatus", "iataCode"):
             invalid.append([valid, {k: v for k, v in valid.items() if k != key}])
         for key, value in (("aviationTraits", "SHORT_RUNWAY"), ("isVaulted", 0),
-                           ("annualPassengers", True), ("rarityTier", "TYPO"), ("name", "x\ny")):
+                           ("annualPassengers", True), ("rarityTier", "TYPO"), ("rarityExplanation", []), ("name", "x\ny")):
             invalid.append([dict(valid, **{key: value})])
         with tempfile.TemporaryDirectory() as directory:
             src, dst = (Path(directory) / n for n in ("in.json", "out.tsv"))
