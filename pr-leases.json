@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:848": {
+      "owner": "dot:848-review:20261222T2241Z",
+      "key": "pr:848",
+      "operation": "Deep review fix CI failure reader current and legacy shards",
+      "expectedHead": "d3a31aed96ab234c21eb2dc9100d5d2a6de9c81e",
+      "baseHead": "0df460f906331d2ff7ae193ace57e2c67bf0c6ed",
+      "acquiredAt": "2026-12-22T22:40:33.698Z",
+      "leaseUntil": "2026-12-22T23:00:33.698Z"
+    }
+  }
 }
