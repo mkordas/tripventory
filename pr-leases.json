@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:786": {
-      "owner": "dot-ciperf-20261222T1629Z-parallel",
-      "key": "pr:786",
-      "operation": "allow all five existing E2E shards to start concurrently",
-      "expectedHead": "83fca2cfccf1e9c66730690140fcf9fbacf6a1f3",
-      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
-      "acquiredAt": "2026-12-22T16:29:54.864Z",
-      "leaseUntil": "2026-12-22T16:49:54.864Z"
-    }
-  }
+  "leases": {}
 }
