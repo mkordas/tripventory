@@ -42,6 +42,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -254,96 +256,20 @@ internal fun EntityGeometryMap(
                         )
                         if (landmarkAnchor != null) {
                             val center = screen(landmarkAnchor.longitude, landmarkAnchor.latitude)
-                            // A local east-west scale remains useful inland, even without an offline catalogue.
-                            val lat = landmarkAnchor.latitude
-                            val lon = landmarkAnchor.longitude
-                            val kmPerDegree = 111.195 * kotlin.math.cos(lat * kotlin.math.PI / 180)
                             val ink = labelStyle.color.copy(alpha = 0.8f)
-                            if (kmPerDegree > 1.0) {
-                                val pxPerKm = (screen(lon + 1.0, lat).x - center.x) / kmPerDegree.toFloat()
-                                val km = listOf(50, 20, 10, 5, 2, 1).firstOrNull { it * pxPerKm <= 82.dp.toPx() }
-                                if (km != null) {
-                                    val scaleText = labelMeasurer.measure("$km km", style = labelStyle)
-                                    val end = size.width - 16.dp.toPx()
-                                    val start = end - km * pxPerKm
-                                    val baseline = size.height - 16.dp.toPx()
-                                    val top = baseline - scaleText.size.height - 6.dp.toPx()
-                                    val left = minOf(start, end - scaleText.size.width)
-                                    val area = Rect(left - 8.dp.toPx(), top - 4.dp.toPx(), size.width, size.height)
-                                    if (avoided.none { it.overlaps(area) }) {
-                                        avoided.add(area)
-                                        drawText(scaleText, topLeft = Offset(end - scaleText.size.width, top))
-                                        drawLine(ink, Offset(start, baseline), Offset(end, baseline), 1.5.dp.toPx())
-                                        for (x in listOf(start, end)) {
-                                            drawLine(ink, Offset(x, baseline), Offset(x, baseline - 4.dp.toPx()), 1.5.dp.toPx())
-                                        }
-                                    }
-                                }
-                            }
-                            // Geographic graticule gives inland detail maps reference lines even
-                            // when no coastline or boundary intersects the viewport.
-                            val step = if (closeLinks) 0.05 else 0.25
-                            val grid = ink.copy(alpha = 0.105f)
-                            for (i in -12..12) {
-                                val meridian = (kotlin.math.round(lon / step) + i) * step
-                                val parallel = (kotlin.math.round(lat / step) + i) * step
-                                if (parallel in -90.0..90.0) {
-                                    drawLine(grid, screen(lon - 40, parallel), screen(lon + 40, parallel), 0.8.dp.toPx())
-                                }
-                                val bottom = (lat - step * 6).coerceAtLeast(-90.0)
-                                val top = (lat + step * 6).coerceAtMost(90.0)
-                                drawLine(grid, screen(meridian, bottom), screen(meridian, top), 0.8.dp.toPx())
-                            }
-                            if (markerDrawing == null) {
-                                drawCircle(accent.copy(alpha = 0.16f), 19.dp.toPx(), center)
-                                drawCircle(accent.copy(alpha = 0.65f), 13.dp.toPx(), center, style = Stroke(1.dp.toPx()))
-                                drawCircle(Color.White, 7.dp.toPx(), center)
-                                drawCircle(accent, 5.dp.toPx(), center)
-                            }
-                            // The caption and primary marker always win. Reserve the actual measured
-                            // text bounds before allowing any secondary or country labels to draw.
-                            val gap = 6.dp.toPx()
-                            var count = 0
-                            // Give the outer point first choice of its own side. A near-coincident
-                            // point can then use the opposite side without crossing its neighbour.
-                            val outerFirst = linked.sortedByDescending { (screen(it.lon, it.lat) - center).getDistance() }
-                            for (place in (outerFirst + landmarks).distinctBy { it.lon to it.lat }) {
-                                val dot = screen(place.lon, place.lat)
-                                if (dot.x !in gap..(size.width - gap) || dot.y !in gap..(size.height - gap)) continue
-                                val label = labelMeasurer.measure(place.name, style = labelStyle, maxLines = 1, softWrap = false)
-                                val w = label.size.width.toFloat()
-                                val h = label.size.height.toFloat()
-                                val near = (dot - center).getDistance() < 30.dp.toPx()
-                                val right = dot.x + gap
-                                val left = dot.x - w - gap
-                                val top = dot.y - h / 2
-                                val above = minOf(center.y - 36.dp.toPx(), dot.y - 10.dp.toPx()) - h
-                                val below = maxOf(center.y + 36.dp.toPx(), dot.y + 10.dp.toPx())
-                                val candidates = mutableListOf<Offset>()
-                                if (!near) {
-                                    candidates.add(Offset(right, top))
-                                    candidates.add(Offset(left, top))
-                                }
-                                if (place in linked) {
-                                    val x = (dot.x - w / 2).coerceIn(gap, (size.width - w - gap).coerceAtLeast(gap))
-                                    candidates.add(Offset(x, if (dot.y > center.y) below else above))
-                                    candidates.add(Offset(x, if (dot.y > center.y) above else below))
-                                }
-                                val position = candidates.firstOrNull { pos ->
-                                    val bounds = Rect(pos.x - gap, pos.y - gap, pos.x + w + gap, pos.y + h + gap)
-                                    bounds.left >= 0 && bounds.right <= size.width && bounds.top >= 0 && bounds.bottom <= size.height &&
-                                        avoided.none { it.overlaps(bounds) }
-                                } ?: continue
-                                avoided.add(Rect(position.x - gap, position.y - gap, position.x + w + gap, position.y + h + gap))
-                                if (position.y != top) {
-                                    val end = Offset(position.x + w / 2, if (position.y < dot.y) position.y + h + gap / 2 else position.y - gap / 2)
-                                    drawLine(ink, dot, end, 1.dp.toPx())
-                                }
-                                drawCircle(labelStyle.color, 2.5.dp.toPx(), dot)
-                                drawText(label, topLeft = position)
-                                count++
-                                if (count == 5) break
-                            }
+                            drawLocalScaleBar(landmarkAnchor, center, labelMeasurer, labelStyle, ink, avoided, ::screen)
+                            drawLocalGraticule(landmarkAnchor, if (closeLinks) 0.05 else 0.25, ink.copy(alpha = 0.105f), ::screen)
+                            if (markerDrawing == null) drawFallbackLandmarkDot(center, accent)
+                            drawNearbyLandmarkLabels(
+                                linked = linked,
+                                landmarks = landmarks,
+                                center = center,
+                                labelMeasurer = labelMeasurer,
+                                labelStyle = labelStyle,
+                                ink = ink,
+                                avoided = avoided,
+                                screen = ::screen,
+                            )
                         }
                         drawCountryLabels(if (closeLinks) emptyList() else labelRegions, names, labelMeasurer, dark, avoided, priorityKeys) { point ->
                             val lon = point.lon + 360.0 * kotlin.math.round((contextCenterLon - point.lon) / 360.0)
@@ -423,6 +349,116 @@ private fun DrawScope.drawEntity(
             drawCircle(Color.White, 6.dp.toPx() * scale, c)
             drawCircle(color, 4.dp.toPx() * scale, c)
         }
+    }
+}
+
+private fun DrawScope.drawLocalScaleBar(
+    anchor: UnwrappedPoint,
+    center: Offset,
+    labelMeasurer: TextMeasurer,
+    labelStyle: TextStyle,
+    ink: Color,
+    avoided: MutableList<Rect>,
+    screen: (Double, Double) -> Offset,
+) {
+    // A local east-west scale remains useful inland, even without an offline catalogue.
+    val kmPerDegree = 111.195 * kotlin.math.cos(anchor.latitude * kotlin.math.PI / 180)
+    if (kmPerDegree <= 1.0) return
+    val pxPerKm = (screen(anchor.longitude + 1.0, anchor.latitude).x - center.x) / kmPerDegree.toFloat()
+    val km = listOf(50, 20, 10, 5, 2, 1).firstOrNull { it * pxPerKm <= 82.dp.toPx() } ?: return
+    val scaleText = labelMeasurer.measure("$km km", style = labelStyle)
+    val end = size.width - 16.dp.toPx()
+    val start = end - km * pxPerKm
+    val baseline = size.height - 16.dp.toPx()
+    val top = baseline - scaleText.size.height - 6.dp.toPx()
+    val left = minOf(start, end - scaleText.size.width)
+    val area = Rect(left - 8.dp.toPx(), top - 4.dp.toPx(), size.width, size.height)
+    if (avoided.any { it.overlaps(area) }) return
+    avoided.add(area)
+    drawText(scaleText, topLeft = Offset(end - scaleText.size.width, top))
+    drawLine(ink, Offset(start, baseline), Offset(end, baseline), 1.5.dp.toPx())
+    for (x in listOf(start, end)) {
+        drawLine(ink, Offset(x, baseline), Offset(x, baseline - 4.dp.toPx()), 1.5.dp.toPx())
+    }
+}
+
+private fun DrawScope.drawLocalGraticule(
+    anchor: UnwrappedPoint,
+    step: Double,
+    grid: Color,
+    screen: (Double, Double) -> Offset,
+) {
+    // Geographic graticule gives inland detail maps reference lines even when no coastline intersects.
+    for (i in -12..12) {
+        val meridian = (kotlin.math.round(anchor.longitude / step) + i) * step
+        val parallel = (kotlin.math.round(anchor.latitude / step) + i) * step
+        if (parallel in -90.0..90.0) {
+            drawLine(grid, screen(anchor.longitude - 40, parallel), screen(anchor.longitude + 40, parallel), 0.8.dp.toPx())
+        }
+        val bottom = (anchor.latitude - step * 6).coerceAtLeast(-90.0)
+        val top = (anchor.latitude + step * 6).coerceAtMost(90.0)
+        drawLine(grid, screen(meridian, bottom), screen(meridian, top), 0.8.dp.toPx())
+    }
+}
+
+private fun DrawScope.drawFallbackLandmarkDot(center: Offset, accent: Color) {
+    drawCircle(accent.copy(alpha = 0.16f), 19.dp.toPx(), center)
+    drawCircle(accent.copy(alpha = 0.65f), 13.dp.toPx(), center, style = Stroke(1.dp.toPx()))
+    drawCircle(Color.White, 7.dp.toPx(), center)
+    drawCircle(accent, 5.dp.toPx(), center)
+}
+
+private fun DrawScope.drawNearbyLandmarkLabels(
+    linked: List<LocalLandmark>,
+    landmarks: List<LocalLandmark>,
+    center: Offset,
+    labelMeasurer: TextMeasurer,
+    labelStyle: TextStyle,
+    ink: Color,
+    avoided: MutableList<Rect>,
+    screen: (Double, Double) -> Offset,
+) {
+    // Give the outer point first choice of its own side so near-coincident labels don't cross.
+    val canvasWidth = size.width
+    val canvasHeight = size.height
+    val gap = 6.dp.toPx()
+    var count = 0
+    val outerFirst = linked.sortedByDescending { (screen(it.lon, it.lat) - center).getDistance() }
+    for (place in (outerFirst + landmarks).distinctBy { it.lon to it.lat }) {
+        val dot = screen(place.lon, place.lat)
+        if (dot.x !in gap..(canvasWidth - gap) || dot.y !in gap..(canvasHeight - gap)) continue
+        val label = labelMeasurer.measure(place.name, style = labelStyle, maxLines = 1, softWrap = false)
+        val w = label.size.width.toFloat()
+        val h = label.size.height.toFloat()
+        val near = (dot - center).getDistance() < 30.dp.toPx()
+        val top = dot.y - h / 2
+        val above = minOf(center.y - 36.dp.toPx(), dot.y - 10.dp.toPx()) - h
+        val below = maxOf(center.y + 36.dp.toPx(), dot.y + 10.dp.toPx())
+        val candidates = buildList {
+            if (!near) {
+                add(Offset(dot.x + gap, top))
+                add(Offset(dot.x - w - gap, top))
+            }
+            if (place in linked) {
+                val x = (dot.x - w / 2).coerceIn(gap, (canvasWidth - w - gap).coerceAtLeast(gap))
+                add(Offset(x, if (dot.y > center.y) below else above))
+                add(Offset(x, if (dot.y > center.y) above else below))
+            }
+        }
+        val position = candidates.firstOrNull { pos ->
+            val bounds = Rect(pos.x - gap, pos.y - gap, pos.x + w + gap, pos.y + h + gap)
+            bounds.left >= 0 && bounds.right <= canvasWidth && bounds.top >= 0 && bounds.bottom <= canvasHeight &&
+                avoided.none { it.overlaps(bounds) }
+        } ?: continue
+        avoided.add(Rect(position.x - gap, position.y - gap, position.x + w + gap, position.y + h + gap))
+        if (position.y != top) {
+            val end = Offset(position.x + w / 2, if (position.y < dot.y) position.y + h + gap / 2 else position.y - gap / 2)
+            drawLine(ink, dot, end, 1.dp.toPx())
+        }
+        drawCircle(labelStyle.color, 2.5.dp.toPx(), dot)
+        drawText(label, topLeft = position)
+        count++
+        if (count == 5) break
     }
 }
 

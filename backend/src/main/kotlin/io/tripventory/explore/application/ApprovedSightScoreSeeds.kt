@@ -17,25 +17,52 @@ internal object ApprovedSightScoreSeeds {
     private val previewIdPattern = Regex("[a-z0-9]+(?:-[a-z0-9]+)*")
     private val unescoRefPattern = Regex("[1-9][0-9]*")
 
+    private const val ANCHOR_RESOURCE = "catalogue/standalone-score-anchors.tsv"
+    private const val ANCHOR_HEADER = "$HEADER\treviewed_on\treview_reference"
+    private val isoDatePattern = Regex("\\d{4}-\\d{2}-\\d{2}")
+
     val entries: List<Entry> by lazy {
-        // Keep the frozen TV-902 research manifest stable. Exact new bindings are explicit.
+        // Keep the frozen TV-902 research manifest stable while deriving promotions from standalone-sights.tsv.
         val original = ClassPathResource(RESOURCE).inputStream.bufferedReader(Charsets.UTF_8).use { it.readLines() }
-        val additions = ClassPathResource("catalogue/standalone-score-anchors.tsv").inputStream
+        val additions = ClassPathResource(ANCHOR_RESOURCE).inputStream
             .bufferedReader(Charsets.UTF_8).use { it.readLines() }
-        require(additions.first() == HEADER)
-        // A linked visitor subject must be curated before ranking, including tie-breaks and serialization.
-        val promoted = mapOf(
-            "candidate:jungfraujoch" to "curated:jungfraujoch",
-            "sight:upper-antelope-canyon" to "curated:upper-antelope-canyon",
-        )
-        val canonical = original.map { line ->
+        val standaloneLines = ClassPathResource("catalogue/standalone-sights.tsv").inputStream
+            .bufferedReader(Charsets.UTF_8).use { it.readLines() }
+        val standaloneSlugs = standaloneLines.drop(1).filter { it.isNotBlank() }
+            .mapTo(mutableSetOf()) { it.substringBefore('\t') }
+        loadEntries(original, additions, standaloneSlugs)
+    }
+
+    internal fun loadEntries(
+        originalLines: List<String>,
+        anchorLines: List<String>,
+        standaloneSlugs: Set<String>,
+    ): List<Entry> {
+        require(anchorLines.firstOrNull() == ANCHOR_HEADER) { "Bad standalone score anchor header" }
+        val promoted = originalLines.mapIndexed { index, line ->
+            if (index == 0) return@mapIndexed line
             val key = line.substringBefore('\t')
-            promoted[key]?.let { it + line.removePrefix(key) } ?: line
+            val namespace = key.substringBefore(':')
+            val slug = key.substringAfter(':', "")
+            if (namespace in setOf("candidate", "sight") && slug in standaloneSlugs) {
+                "curated:$slug" + line.removePrefix(key)
+            } else {
+                line
+            }
         }
-        parse(canonical + additions.drop(1)).mapIndexed { index, entry ->
-            if (index < original.size - 1) entry else entry.copy(
-                reviewedOn = "2026-12-21", reviewReference = "Owner-approved standalone identity, v0.4 calibration anchor",
-            )
+        val anchorData = anchorLines.drop(1).filter { it.isNotBlank() }.map { line ->
+            val cells = line.split('\t')
+            require(cells.size == 12 && isoDatePattern.matches(cells[10]) && cells[11].isNotBlank()) {
+                "Bad standalone score anchor row: $line"
+            }
+            Triple(cells.take(10).joinToString("\t"), cells[10], cells[11])
+        }
+        val metadataByIndex = anchorData.mapIndexed { i, (_, reviewedOn, ref) ->
+            (promoted.size - 1 + i) to (reviewedOn to ref)
+        }.toMap()
+        return parse(promoted + anchorData.map { it.first }).mapIndexed { index, entry ->
+            val meta = metadataByIndex[index] ?: return@mapIndexed entry
+            entry.copy(reviewedOn = meta.first, reviewReference = meta.second)
         }
     }
 
