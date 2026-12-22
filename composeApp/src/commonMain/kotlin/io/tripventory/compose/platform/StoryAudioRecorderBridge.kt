@@ -1,0 +1,55 @@
+package io.tripventory.compose.platform
+
+import kotlinx.coroutines.flow.StateFlow
+
+/** Errors surfaced cleanly to the recording screen without losing any recorded transcript. */
+enum class StoryRecorderError {
+    PERMISSION_DENIED,
+    UNSUPPORTED_CODEC,
+    INTERRUPTED,
+    BACKGROUND_LIMIT,
+    STORAGE_LIMIT,
+    UNAVAILABLE
+}
+
+enum class StoryRecordingState {
+    IDLE,
+    RECORDING,
+    PAUSED,
+    STOPPED
+}
+
+data class StoryAudioChunk(
+    val chunkIndex: Int,
+    val mimeType: String,
+    val base64Data: String,
+    val durationSeconds: Int,
+    val overlapMs: Int = 1500
+)
+
+/**
+ * Cross-platform long-session audio recorder bridge (≥ 30 min logical session, §7).
+ *
+ * - Drives waveform bars from **real microphone amplitude** (`amplitude` 0f..1f), never fake animations.
+ * - Emits bounded compressed chunks (`onChunk`) so memory stays small over 30+ minutes.
+ * - Supports pause, resume, append, finish, discard, and cleanup on logout / account switch.
+ */
+interface StoryAudioSession {
+    val state: StateFlow<StoryRecordingState>
+    val elapsedSeconds: StateFlow<Int>
+    /** Real-time normalized microphone amplitude in 0f..1f. */
+    val amplitude: StateFlow<Float>
+    val error: StateFlow<StoryRecorderError?>
+    val backgroundNotice: StateFlow<String?>
+
+    fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit)
+    fun pause()
+    fun resume()
+    fun finish(onComplete: () -> Unit)
+    fun discard()
+    fun clearForAccountSwitch()
+}
+
+expect fun platformStoryAudioSupported(): Boolean
+
+expect fun createPlatformStoryAudioSession(): StoryAudioSession

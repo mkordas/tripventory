@@ -85,6 +85,7 @@ internal fun AppRouteHost(
     activeLanguageTag: String,
     activeLogbookApi: LogbookApi,
     activeRoadTripApi: RoadTripApi,
+    activeStoryApi: io.tripventory.compose.story.StoryApi,
     activeTravelDataApi: TravelDataApi,
     entityDetailApi: TravelDataApi,
     overviewPrefsStore: OverviewSectionPrefsStore,
@@ -349,7 +350,21 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-                if (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash) {
+                if (route is io.tripventory.shared.domain.AppRoute.TravelStory || route is io.tripventory.shared.domain.AppRoute.JourneyDetail) {
+                    item {
+                        io.tripventory.compose.story.StoryRouteEntry(
+                            route = route,
+                            storyApi = activeStoryApi,
+                            onNavigate = navigate,
+                            onSavedRefresh = {
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            }
+                        )
+                    }
+                }
+                if (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                     item {
                         OverviewTravelCard(
                             api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
@@ -382,7 +397,12 @@ internal fun AppRouteHost(
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlightImport = { navigate(AppRoute.FlightImport) },
                             firstAtlasDismissed = firstAtlasDismissed,
-                            onDismissFirstAtlas = { firstAtlasDismissed = true }
+                            onDismissFirstAtlas = {
+                                firstAtlasDismissed = true
+                                preferences.putBoolean("tripventory.first_atlas.dismissed.$accountNamespace", true)
+                            },
+                            onStartVoiceStory = { navigate(AppRoute.TravelStory(startVoice = true)) },
+                            onStartTextStory = { navigate(AppRoute.TravelStory()) }
                         )
                     }
                     if (overviewPrefs.showRarityVaultPreview) {
@@ -555,7 +575,10 @@ internal fun AppRouteHost(
                         io.tripventory.compose.timeline.LogbookRoutePanel(activeLogbookApi, readCache, logbookMemory, navigate)
                     }
                 }
-                if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail && route != AppRoute.Logbook) {
+                if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail && route !is AppRoute.JourneyDetail && route != AppRoute.Logbook) {
+                    item {
+                        io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { navigate(AppRoute.JourneyDetail(it)) })
+                    }
                     item {
                         RoadTripPanel(
                             activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
@@ -765,7 +788,8 @@ internal fun AppRouteHost(
                     onCheckIn = { openCapture(QuickCaptureTarget.CHECK_IN) },
                     onImport = { openCapture(QuickCaptureTarget.IMPORT) },
                     api = activeFlightApi,
-                    onPasted = { controller.launchLoads(reloadsAfterFlightChange()) }
+                    onPasted = { controller.launchLoads(reloadsAfterFlightChange()) },
+                    onOpenTravelStory = { draftId -> navigate(AppRoute.TravelStory(draftId = draftId)) }
                 )
             }
             if (showOptionsDialog) {
@@ -797,7 +821,8 @@ internal fun AppRouteHost(
                         } else {
                             controller.start()
                         }
-                    }
+                    },
+                    storyApi = activeStoryApi
                 )
             }
         }

@@ -36,7 +36,8 @@ internal fun SettingsHost(
     onOpenTrash: () -> Unit,
     onLanguageSelected: (String) -> Unit,
     onCountryPreferencesChanged: () -> Unit,
-    onAccountErased: suspend () -> Unit
+    onAccountErased: suspend () -> Unit,
+    storyApi: io.tripventory.compose.story.StoryApi? = null
 ) {
     androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
         onDismissRequest = onDismiss,
@@ -65,6 +66,10 @@ internal fun SettingsHost(
                     refreshOfflineQueue = refreshOfflineQueue,
                     onPreferencesUpdated = onCountryPreferencesChanged
                 )
+                if (storyApi != null) {
+                    HorizontalDivider()
+                    io.tripventory.compose.story.TravelContextCard(api = storyApi)
+                }
                 HorizontalDivider()
                 PrivacySettingsSection(api = api)
                 HorizontalDivider()

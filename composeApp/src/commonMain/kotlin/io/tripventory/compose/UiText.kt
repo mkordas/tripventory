@@ -129,6 +129,7 @@ object UiText {
     const val MODE_WALKING = "mode.walking"
     const val MODE_HIKING = "mode.hiking"
     const val MODE_OTHER = "mode.other"
+    const val MODE_UNKNOWN = "mode.unknown"
     const val STATUS_PLANNED = "status.planned"
     const val STATUS_CONFIRMED = "status.confirmed"
     const val STATUS_COMPLETED = "status.completed"

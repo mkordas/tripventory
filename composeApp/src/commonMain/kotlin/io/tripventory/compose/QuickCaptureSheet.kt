@@ -69,7 +69,9 @@ internal fun QuickCaptureSheet(
     onCheckIn: () -> Unit,
     onImport: () -> Unit,
     api: FlightApi? = null,
-    onPasted: () -> Unit = {}
+    onPasted: () -> Unit = {},
+    onOpenTravelStory: ((draftId: String?) -> Unit)? = null,
+    activeDraftId: String? = null
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -114,6 +116,15 @@ internal fun QuickCaptureSheet(
                 )
                 message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface) }
                 return@Column
+            }
+            if (onOpenTravelStory != null) {
+                QuickCaptureAction(
+                    label = if (activeDraftId != null) strings.text(io.tripventory.compose.story.UiTextStory.ENTRY_RESUME_DRAFT)
+                    else strings.text(io.tripventory.compose.story.UiTextStory.ENTRY_EXTEND),
+                    tag = "quick-capture-travel-story",
+                    icon = QuickCaptureIcons.Sparkles,
+                    enabled = !closing
+                ) { leave { onOpenTravelStory(activeDraftId) } }
             }
             if (pasteAvailable) {
                 Surface(

@@ -51,7 +51,10 @@ import io.tripventory.shared.domain.RarityTier
 @Composable
 fun WorldRevealModal(
     reveal: ImportRevealDto,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    repeatVisitsNote: Int? = null,
+    onExploreMap: (() -> Unit)? = null,
+    onTellAnotherStory: (() -> Unit)? = null
 ) {
     val strings = LocalUiStrings.current
 
@@ -83,13 +86,28 @@ fun WorldRevealModal(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    if (!reveal.hasAnyHighlights) {
+                    if (!reveal.hasAnyHighlights && (repeatVisitsNote == null || repeatVisitsNote <= 0)) {
                         Text(
                             text = strings.text(UiTextImportCleanup.WORLD_REVEAL_EMPTY),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.testTag("world-reveal-empty")
                         )
+                    }
+
+                    if (repeatVisitsNote != null && repeatVisitsNote > 0) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = io.tripventory.compose.story.StoryPalette.SurfaceHigh,
+                            modifier = Modifier.fillMaxWidth().testTag("world-reveal-repeat-note")
+                        ) {
+                            Text(
+                                text = strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_REPEAT_NOTE, repeatVisitsNote),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
                     }
 
                     if (reveal.newlyUnlockedCountries.isNotEmpty() || reveal.excludedTransitHubs.isNotEmpty()) {
@@ -119,6 +137,26 @@ fun WorldRevealModal(
 
                     if (reveal.unlockedTrophies.isNotEmpty()) {
                         TrophiesRevealSection(trophies = reveal.unlockedTrophies, strings = strings)
+                    }
+                }
+
+                if (onExploreMap != null || onTellAnotherStory != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (onExploreMap != null) {
+                            androidx.compose.material3.OutlinedButton(
+                                onClick = onExploreMap,
+                                modifier = Modifier.weight(1f).testTag("world-reveal-explore-map")
+                            ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_EXPLORE_MAP)) }
+                        }
+                        if (onTellAnotherStory != null) {
+                            androidx.compose.material3.OutlinedButton(
+                                onClick = onTellAnotherStory,
+                                modifier = Modifier.weight(1f).testTag("world-reveal-tell-another")
+                            ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_TELL_ANOTHER)) }
+                        }
                     }
                 }
 

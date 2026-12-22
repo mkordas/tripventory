@@ -150,6 +150,9 @@ fun App(
     val activeRoadTripApi = roadTripApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorRoadTripApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
+    val activeStoryApi = remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
+        io.tripventory.compose.story.KtorStoryApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    }
     val activeTravelDataApi = travelDataApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorTravelDataApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
@@ -298,7 +301,9 @@ fun App(
     val state by controller.state.collectAsState()
     val flightHistoryAvailability by controller.flightHistoryAvailability.collectAsState()
     val dashboardState by controller.dashboard.collectAsState()
-    val firstAtlasDismissedState = remember(accountNamespace) { mutableStateOf(false) }
+    val firstAtlasDismissedState = remember(accountNamespace) {
+        mutableStateOf(preferences.getBoolean("tripventory.first_atlas.dismissed.$accountNamespace", false))
+    }
     var firstAtlasDismissed by firstAtlasDismissedState
     val pendingMutations by controller.pendingMutations.collectAsState()
     val selectedRecapYear by controller.selectedRecapYear.collectAsState()
@@ -459,6 +464,7 @@ fun App(
         activeLanguageTag = activeLanguageTag,
         activeLogbookApi = activeLogbookApi,
         activeRoadTripApi = activeRoadTripApi,
+        activeStoryApi = activeStoryApi,
         activeTravelDataApi = activeTravelDataApi,
         entityDetailApi = entityDetailApi,
         overviewPrefsStore = overviewPrefsStore,

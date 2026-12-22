@@ -49,6 +49,8 @@ internal fun FirstAtlasEntry(
     onAddFlight: () -> Unit,
     onMarkPlace: () -> Unit,
     onSkip: () -> Unit,
+    onStartVoiceStory: (() -> Unit)? = null,
+    onStartTextStory: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
@@ -62,21 +64,55 @@ internal fun FirstAtlasEntry(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = strings.text(UiTextFirstAtlas.TITLE),
-                style = MaterialTheme.typography.titleLarge,
+                text = if (onStartVoiceStory != null || onStartTextStory != null) strings.text(io.tripventory.compose.story.UiTextStory.ENTRY_TITLE)
+                else strings.text(UiTextFirstAtlas.TITLE),
+                style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
             Text(
-                text = strings.text(UiTextFirstAtlas.BODY),
+                text = if (onStartVoiceStory != null || onStartTextStory != null) strings.text(io.tripventory.compose.story.UiTextStory.ENTRY_SUBTITLE)
+                else strings.text(UiTextFirstAtlas.BODY),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
-            Button(
-                onClick = onImportFlights,
-                modifier = Modifier.fillMaxWidth().testTag("first-atlas-import")
-            ) {
-                Text(strings.text(UiTextFirstAtlas.IMPORT))
+            if (onStartVoiceStory != null || onStartTextStory != null) {
+                Text(
+                    text = strings.text(io.tripventory.compose.story.UiTextStory.ENTRY_EXAMPLE),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                )
+            }
+            if (onStartVoiceStory != null) {
+                Button(
+                    onClick = onStartVoiceStory,
+                    modifier = Modifier.fillMaxWidth().testTag("first-atlas-story-voice")
+                ) {
+                    Text(strings.text(io.tripventory.compose.story.UiTextStory.ENTRY_START_VOICE))
+                }
+            }
+            if (onStartTextStory != null) {
+                OutlinedButton(
+                    onClick = onStartTextStory,
+                    modifier = Modifier.fillMaxWidth().testTag("first-atlas-story-text")
+                ) {
+                    Text(strings.text(io.tripventory.compose.story.UiTextStory.ENTRY_PASTE_TEXT))
+                }
+            }
+            if (onStartVoiceStory == null) {
+                Button(
+                    onClick = onImportFlights,
+                    modifier = Modifier.fillMaxWidth().testTag("first-atlas-import")
+                ) {
+                    Text(strings.text(UiTextFirstAtlas.IMPORT))
+                }
+            } else {
+                OutlinedButton(
+                    onClick = onImportFlights,
+                    modifier = Modifier.fillMaxWidth().testTag("first-atlas-import")
+                ) {
+                    Text(strings.text(UiTextFirstAtlas.IMPORT))
+                }
             }
             Text(
                 text = strings.text(UiTextFirstAtlas.IMPORT_HINT),

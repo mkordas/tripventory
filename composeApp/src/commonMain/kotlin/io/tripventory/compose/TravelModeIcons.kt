@@ -45,6 +45,7 @@ internal fun TravelMode.icon(): ImageVector = when (this) {
     TravelMode.WALKING -> TripventoryIcons.DirectionsWalk
     TravelMode.HIKING -> TripventoryIcons.Hiking
     TravelMode.OTHER -> TripventoryIcons.Other
+    TravelMode.UNKNOWN -> TripventoryIcons.Other
 }
 
 /** Soft badge colours (container, content), the same fixed palette idea as the flight status pills. */
@@ -59,6 +60,7 @@ internal fun TravelMode.accent(): Pair<Color, Color> = when (this) {
     TravelMode.WALKING -> Color(0xFFE3F0CF) to Color(0xFF3F6212)
     TravelMode.HIKING -> Color(0xFFEADFC9) to Color(0xFF5B4219)
     TravelMode.OTHER -> Color(0xFFE5E7EB) to Color(0xFF374151)
+    TravelMode.UNKNOWN -> Color(0xFF2B3548) to Color(0xFFB6C2D9)
 }
 
 /** The round coloured badge that carries the mode vector. */
