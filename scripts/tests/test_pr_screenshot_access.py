@@ -149,6 +149,22 @@ class AccessTest(unittest.TestCase):
             self.assertEqual(a.METRICS["metadata_requests"], 1)
             self.assertEqual(a.METRICS["image_requests"], 0)
 
+    def test_metadata_identifies_identical_frames_without_downloading(self):
+        same = dict(VIEW, id="overview-phone-alternate")
+        different = dict(VIEW, id="overview-phone-next", sha256="e" * 64)
+        m = dict(current(), views=[VIEW, same, different])
+        with patch.object(a, "collect") as collect:
+            code, out = self.cli(m, "--json")
+            self.assertEqual(code, 0)
+            result = json.loads(out)
+            self.assertEqual(result["identical_captures"], [[VIEW["id"], same["id"]]])
+            self.assertEqual(result["views"], [VIEW, same, different])
+            self.assertEqual(result["metrics"]["image_requests"], 0)
+            code, out = self.cli(m, "--json", "--view", VIEW["id"])
+            self.assertEqual(code, 0)
+            self.assertNotIn("identical_captures", json.loads(out))
+            collect.assert_not_called()
+
     def test_mixed_requested_views_and_metadata_handoff(self):
         m = current()
         with patch.object(a, "collect", return_value=([(VIEW, Path("/tmp/known.png"))], [], 1)) as collect:

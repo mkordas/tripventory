@@ -3,15 +3,26 @@
 set -euo pipefail
 root="${1:?exact PR worktree required}"
 
-# The privacy scan runs the scanner and exception table from the base branch, so a candidate cannot weaken either. While
-# the base has no scanner (the one-time bootstrap), the candidate's copy runs and the scan says so.
+# Resolve trusted scanner code and policy together. The scan range stays pinned to the event base.
 privacy_base="${2:?exact privacy scan base required}"
+privacy_policy="$privacy_base"
 privacy_tmp="$(mktemp -d)"
 trap 'rm -rf "$privacy_tmp"' EXIT
-if git -C "$root" cat-file -e "$privacy_base:scripts/privacy-scan.py" 2>/dev/null; then
-  git -C "$root" show "$privacy_base:scripts/privacy-scan.py" > "$privacy_tmp/privacy-scan.py"
+set -- --repo "$root" --base "$privacy_base" --observe
+if ! git -C "$root" cat-file -e "$privacy_policy:scripts/privacy-scan.py" 2>/dev/null; then
+  # An older PR event can predate the scanner even when the trusted main workflow already uses it.
+  git -C "$root" fetch --no-tags --quiet --depth=100 origin +refs/heads/main:refs/remotes/origin/main
+  privacy_policy="$(git -C "$root" rev-parse --verify refs/remotes/origin/main)"
+  if git -C "$root" cat-file -e "$privacy_policy:scripts/privacy-scan.py" 2>/dev/null; then
+    echo "NOTICE privacy policy: using current main scanner for an older event base."
+    set -- "$@" --policy-ref "$privacy_policy"
+  fi
+fi
+if git -C "$root" cat-file -e "$privacy_policy:scripts/privacy-scan.py" 2>/dev/null; then
+  git -C "$root" show "$privacy_policy:scripts/privacy-scan.py" > "$privacy_tmp/privacy-scan.py"
   privacy_scanner="$privacy_tmp/privacy-scan.py"
 else
+  # One-time bootstrap only if neither trusted revision contains the scanner.
   privacy_scanner="$root/scripts/privacy-scan.py"
 fi
 
@@ -20,7 +31,7 @@ fi
 deepen_attempts=0
 while :; do
   status=0
-  python3 -I "$privacy_scanner" --repo "$root" --base "$privacy_base" --observe || status=$?
+  python3 -I "$privacy_scanner" "$@" || status=$?
   if [ "$status" -ne 3 ]; then
     exit "$status"
   fi

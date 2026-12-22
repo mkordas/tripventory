@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBar
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -167,8 +166,7 @@ internal fun AppRouteHost(
     CompositionLocalProvider(LocalUiStrings provides uiStrings, LocalOfflineCopyStatus provides offlineCopyStatus) {
     TripventoryTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            // One container around the whole app (navigation, headers, lists) so text can be selected and copied anywhere; dialogs opt out below.
-            androidx.compose.foundation.text.selection.SelectionContainer {
+            io.tripventory.compose.explore.InkInMomentHost(accountNamespace, route, activeTravelDataApi, exploreStore) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val expandedLayout = maxWidth >= 840.dp
                 val railWidth = if (expandedLayout) 96.dp else 0.dp
@@ -693,7 +691,7 @@ internal fun AppRouteHost(
                             )
                         }
                         if (!expandedLayout) {
-                            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                            io.tripventory.compose.explore.InkInNavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                                 AppDestination.entries.forEach { destination ->
                                     NavigationBarItem(
                                         selected = selectedDestination == destination,

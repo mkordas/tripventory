@@ -255,6 +255,7 @@ private fun RarestFindText(find: RarestFindDto) {
         else if (find.isUnesco) Text("UNESCO", style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         RarityBadge(find.tier)
+        if (find.airportExplanation.isEstimatedRarityExplanation()) AirportEstimateLabel()
         if (find.vaulted) GoldenCrest()
         rarityEvidence(find, strings).forEach {
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

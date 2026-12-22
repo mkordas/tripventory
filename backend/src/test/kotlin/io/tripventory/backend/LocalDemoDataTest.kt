@@ -8,6 +8,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class LocalDemoDataTest {
@@ -24,7 +25,7 @@ class LocalDemoDataTest {
         val extra = LocalDemoData.extraAirports()
         val cities = places.map { it.city to it.iso2 }.toSet()
         val existingCodes = places.mapNotNull { it.iata }.toSet()
-        assertEquals(setOf("LGW", "STN", "LTN", "LCY", "SEN", "BQH", "WMI", "CDG", "ORY", "BZG", "KTW", "WRO", "POZ", "SZZ", "LUZ", "DUB", "NAP", "MLA", "MUC", "EWR", "HND", "HER", "OPO", "EIN", "HAN", "RAK", "GCI", "JER", "FUK", "PUS", "AUH", "MCT", "KUT", "RIX", "YUL"), extra.map { it.iata }.toSet())
+        assertEquals(setOf("FMN", "LGW", "STN", "LTN", "LCY", "SEN", "BQH", "WMI", "CDG", "ORY", "BZG", "KTW", "WRO", "POZ", "SZZ", "LUZ", "DUB", "NAP", "MLA", "MUC", "EWR", "HND", "HER", "OPO", "EIN", "HAN", "RAK", "GCI", "JER", "FUK", "PUS", "AUH", "MCT", "KUT", "RIX", "YUL"), extra.map { it.iata }.toSet())
         extra.forEach {
             assertTrue(it.city to it.iso2 in cities || it.city.isNotBlank(), "${it.iata}: unknown city ${it.city}")
             assertTrue(it.iata !in existingCodes, "${it.iata} already exists in demo-places.tsv")
@@ -33,6 +34,16 @@ class LocalDemoDataTest {
         }
         assertEquals(extra.size, extra.map { it.iata }.toSet().size)
         assertEquals(false, extra.single { it.iata == "BQH" }.scheduledService)
+    }
+
+    @Test
+    fun enplanementOnlyDemoAirportCarriesBoardingsButNoVerifiedTotal() {
+        val fmn = LocalDemoData.extraAirports().single { it.iata == "FMN" }
+        assertEquals(7643L, fmn.annualEnplanements)
+        assertEquals(2025, fmn.enplanementsYear)
+        assertNull(fmn.annualPassengers, "boardings must never be written as a passenger total")
+        assertEquals(false, fmn.scheduledService)
+        assertNull(LocalDemoData.extraAirports().single { it.iata == "BQH" }.annualEnplanements)
     }
 
     @Test

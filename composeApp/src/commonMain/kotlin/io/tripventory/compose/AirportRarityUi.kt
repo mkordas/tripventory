@@ -42,16 +42,36 @@ import io.tripventory.shared.offline.airports.AirportCollectorState
 import io.tripventory.shared.offline.airports.AirportCounters
 import io.tripventory.shared.offline.airports.displayRarity
 
-/** The same pill the flag cards use; nothing is drawn when the airport has no tier (no figure, or not active). */
+/**
+ * The same pill the flag cards use; nothing is drawn when the airport has no tier (no figure, or not active). A tier from an
+ * estimated passenger figure carries a visible "Estimated" label, so it is never read as a verified count.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AirportRarityBadge(airport: AirportSnapshotEntryDto?, modifier: Modifier = Modifier) {
     val rarity = airport?.displayRarity() ?: return
     val tier = rarity.tier ?: return
+    val estimated = rarity.explanation?.name.isEstimatedRarityExplanation()
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         RarityBadge(tier, Modifier.testTag("airport-rarity-${tier.name.lowercase()}"))
+        if (estimated) AirportEstimateLabel(Modifier.testTag("airport-rarity-estimated-${airport.iataCode}"))
         if (rarity.isVaulted) GoldenCrest()
     }
+}
+
+/** True when the rarity explanation code (see `AirportRarityExplanation`) rests on an estimated passenger figure. */
+internal fun String?.isEstimatedRarityExplanation(): Boolean = this?.startsWith("ESTIMATED_") == true
+
+/** The visible "Estimated" marker that goes next to any tier pill resting on an estimated figure. */
+@Composable
+internal fun AirportEstimateLabel(modifier: Modifier = Modifier) {
+    Text(
+        LocalUiStrings.current.text(UiTextAviation.AIRPORT_RARITY_ESTIMATED_BADGE),
+        modifier = modifier,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurface
+    )
 }
 
 private val CrestGold = Color(0xFFD4A017)

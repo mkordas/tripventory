@@ -386,7 +386,18 @@ def audit(root, as_of):
     metrics["microstate_enclave_entries"] = len(microstates)
     record("TOP_CITY_COUNT", len(top_cities) == 250, f"Expected 250, got {len(top_cities)}")
     record("CITY_COUNTRY", all(r["iso3"] in iso3 for r in capitals + top_cities), "Unknown ISO3 in city sets")
-    record("CITY_IDENTITY", False, "Resolve all 445 city-set rows against the pinned GeoNames snapshot; names are not identities", review=True)
+    capital_ids = [r.get("geoname_id", "").strip() for r in capitals]
+    review_rows = tsv(cat / "sets/city-identity-review.tsv") if (cat / "sets/city-identity-review.tsv").exists() else []
+    invalid = [r["iso3"] for r, geoname_id in zip(capitals, capital_ids)
+               if not re.fullmatch(r"[1-9][0-9]*", geoname_id)]
+    record("CAPITAL_GEONAMES_ID", not invalid,
+           f"Missing or invalid GeoNames ids: {', '.join(invalid)}" if invalid else f"{len(capital_ids)}/{len(capitals)} capitals resolved")
+    record("CAPITAL_GEONAMES_ID_UNIQUE", len(set(capital_ids)) == len(capital_ids),
+           "National capitals must not reuse a GeoNames id")
+    metrics["capitals_with_geoname_id"] = len(capitals) - len(invalid)
+    metrics["capital_identity_review_rows"] = len(review_rows)
+    record("CITY_IDENTITY", False,
+           "Resolve remaining 250 top-city rows against the pinned GeoNames snapshot; names are not identities", review=True)
 
     manifest = document(cat / "sets/manifest.json")["sets"]
     unique(manifest, lambda r: r["code"], "SET_CODE")
@@ -506,7 +517,9 @@ def audit(root, as_of):
     metrics["world_icons_target"] = target
 
     passengers = tsv(cat / "airport-passengers.tsv")
-    unique(passengers, lambda r: r["iata"], "PASSENGER_IATA")
+    unique(passengers, lambda r: (r["iata"], r["metric"]), "PASSENGER_IATA_METRIC")
+    record("PASSENGER_METRIC", all(r["metric"] in {"TOTAL_PASSENGERS", "ENPLANEMENTS"} for r in passengers),
+           "every passenger row names a known metric (total passengers or enplanements)")
     record("PASSENGER_BASEL_ALIASES", not any(r["iata"] in {"MLH", "EAP"} for r in passengers),
            "Basel-Mulhouse has one physical passenger count, keyed by BSL/LFSB")
     record("PASSENGER_EMPTY", bool(passengers), "Passenger snapshot is empty")
@@ -514,18 +527,23 @@ def audit(root, as_of):
         record("PASSENGER_ROW", bool(re.fullmatch(r"[A-Z0-9]{3}", row["iata"])) and int(row["passengers"]) >= 0
                and (int(row["passengers"]) != 0 or bool(re.fullmatch(r"https://[^\s]+", row["source"])))
                and 1990 <= int(row["year"]) <= as_of.year and bool(row["source"]), row["iata"])
-    metrics["airport_passenger_records"] = len(passengers)
-    metrics["airport_passenger_years"] = dict(collections.Counter(int(r["year"]) for r in passengers))
-    stale = sum(int(r["year"]) < as_of.year - 3 for r in passengers)
-    very_low = sum(0 < int(r["passengers"]) <= 10 for r in passengers)
-    metrics["airport_passenger_documented_zero_rows"] = sum(int(r["passengers"]) == 0 for r in passengers)
-    metrics["airport_passenger_stale"] = stale
+    for kind, metric in (("passenger", "TOTAL_PASSENGERS"), ("enplanement", "ENPLANEMENTS")):
+        figures = [r for r in passengers if r["metric"] == metric]
+        prefix = f"airport_{kind}_"
+        metrics[prefix + "records"] = len(figures)
+        metrics[prefix + "years"] = dict(collections.Counter(int(r["year"]) for r in figures))
+        metrics[prefix + "documented_zero_rows"] = sum(int(r["passengers"]) == 0 for r in figures)
+        stale = sum(int(r["year"]) < as_of.year - 3 for r in figures)
+        metrics[prefix + "stale"] = stale
+        record(kind.upper() + "_FRESHNESS", not stale, f"{stale} {kind} figures are more than three calendar years old", review=True)
+        direct = sum(bool(re.fullmatch(r"https://[^\s]+", r["source"])) for r in figures)
+        metrics[prefix + "direct_source_rows"] = direct
+        metrics[prefix + "without_direct_source"] = len(figures) - direct
+        record(kind.upper() + "_PROVENANCE", direct == len(figures),
+               f"{len(figures) - direct} {kind} rows lack a direct report URL", review=True)
+    very_low = sum(0 < int(r["passengers"]) <= 10 for r in passengers if r["metric"] == "TOTAL_PASSENGERS")
     metrics["airport_passenger_at_most_ten"] = very_low
-    record("PASSENGER_FRESHNESS", not stale, f"{stale} passenger figures are more than three calendar years old", review=True)
-    record("PASSENGER_LOW_OUTLIERS", not very_low, f"{very_low} positive figures have at most ten annual passengers; verify metric and service", review=True)
-    direct_sources = sum(bool(re.fullmatch(r"https://[^\s]+", r["source"])) for r in passengers)
-    metrics["airport_passenger_direct_source_rows"] = direct_sources
-    metrics["airport_passenger_without_direct_source"] = len(passengers) - direct_sources
+    record("PASSENGER_LOW_OUTLIERS", not very_low, f"{very_low} positive total figures have at most ten annual passengers; verify metric and service", review=True)
     eurostat_prefix = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?"
     eurostat = {r["iata"]: r for r in passengers if r["source"].startswith(eurostat_prefix)}
     evidence = tsv(root / "scripts/data/eurostat-airport-provenance.tsv")
@@ -539,8 +557,6 @@ def audit(root, as_of):
                and all(re.fullmatch(r"[0-9a-f]{64}", r[key]) for key in ("snapshot_sha256", "airport_snapshot_sha256"))
                and bool(r["source_updated"]) and bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["retrieved_on"])), r["iata"])
     metrics["airport_passenger_eurostat_rows"] = len(eurostat)
-    record("PASSENGER_PROVENANCE", direct_sources == len(passengers),
-           f"{len(passengers) - direct_sources} rows lack a direct report URL; a URL alone does not certify scope or airport identity", review=True)
 
     approved_scores = tsv(cat / "approved-sight-score-seeds.tsv")
     unique(approved_scores, lambda r: r["place_key"], "APPROVED_SIGHT_SCORE_KEY")

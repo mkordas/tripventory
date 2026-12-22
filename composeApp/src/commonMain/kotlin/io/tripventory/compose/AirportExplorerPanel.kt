@@ -163,7 +163,7 @@ fun AirportExplorerPanel(
                 TextButton(
                     onClick = {
                         selected = airport
-                        query = listOfNotNull(airport.name, airport.iataCode ?: airport.icaoCode ?: airport.sourceIdent).joinToString(" · ")
+                        query = airport.iataCode ?: airport.icaoCode ?: airport.sourceIdent ?: airport.name
                         results = emptyList()
                     },
                     modifier = Modifier.fillMaxWidth().testTag("airport-result-${airport.lookupIdentifier ?: airport.geoEntityId}")

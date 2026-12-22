@@ -7,6 +7,7 @@ import io.tripventory.shared.api.ExploreEdition
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.countries.application.TouristArrivals
+import io.tripventory.sets.application.WorldSetCatalog
 import io.tripventory.sets.application.WorldSetCatalogLoader
 import io.tripventory.shared.domain.CityRarity
 import io.tripventory.shared.domain.CountryRarity
@@ -59,7 +60,7 @@ data class CitySnapshotRow(
     val latitude: Double?,
     val longitude: Double?,
     val population: Long?,
-    val hasGeoNamesId: Boolean,
+    val geoNamesIds: Set<Long>,
     val parentCountries: List<SnapshotCountryParent>
 )
 
@@ -87,7 +88,12 @@ data class PlaceSnapshot(val version: String, val places: List<PlaceSnapshotReco
 
 interface PlaceSnapshotRepository {
     fun loadWorldSetAttractions(): List<AttractionSnapshotRow>
-    fun loadCuratedAndTopCities(curatedIso3: Set<String>, curatedLowerNames: Set<String>, maxCities: Int): List<CitySnapshotRow>
+    fun loadCuratedAndTopCities(
+        curatedIso3: Set<String>,
+        curatedLowerNames: Set<String>,
+        curatedGeoNamesIds: Set<Long>,
+        maxCities: Int
+    ): List<CitySnapshotRow>
 }
 
 @Service
@@ -119,15 +125,14 @@ class PlaceSnapshotService(
         cached?.takeIf { cacheSeconds > 0 && now - it.builtAtNanos < cacheSeconds * 1_000_000_000L }?.let { return it.snapshot }
 
         val catalog = worldSets.catalog
-        val capitalKeys = catalog.capitals.mapTo(HashSet()) { it.iso3 to PlaceSearchIndex.fold(it.name) }
         val topCityKeys = catalog.topCities.mapTo(HashSet()) { it.iso3 to PlaceSearchIndex.fold(it.name) }
-        val curatedEntries = catalog.capitals + catalog.topCities
-        val curatedIso3 = curatedEntries.mapTo(HashSet()) { it.iso3 }
-        val curatedLowerNames = curatedEntries.mapTo(HashSet()) { it.name.lowercase() }
+        val curatedIso3 = catalog.topCities.mapTo(HashSet()) { it.iso3 }
+        val curatedLowerNames = catalog.topCities.mapTo(HashSet()) { it.name.lowercase() }
+        val curatedGeoNamesIds = catalog.capitals.mapNotNullTo(HashSet()) { it.geonameId }
 
         val attractions = repository.loadWorldSetAttractions().map(::toAttractionRecord)
-        val rawCities = repository.loadCuratedAndTopCities(curatedIso3, curatedLowerNames, maxCities)
-        val cities = buildCityRecords(deduplicateShadowedCities(rawCities), capitalKeys, topCityKeys)
+        val rawCities = repository.loadCuratedAndTopCities(curatedIso3, curatedLowerNames, curatedGeoNamesIds, maxCities)
+        val cities = buildCityRecords(deduplicateShadowedCities(rawCities), catalog, topCityKeys)
 
         val places = (attractions + cities).sortedWith(
             compareBy<PlaceSnapshotRecord>({ it.entityType }, { it.name.lowercase() }, { it.geoEntityId })
@@ -214,7 +219,7 @@ class PlaceSnapshotService(
 
     private fun buildCityRecords(
         cities: List<CitySnapshotRow>,
-        capitalKeys: Set<Pair<String, String>>,
+        catalog: WorldSetCatalog,
         topCityKeys: Set<Pair<String, String>>
     ): List<PlaceSnapshotRecord> {
         val curated = mutableListOf<PlaceSnapshotRecord>()
@@ -225,7 +230,7 @@ class PlaceSnapshotService(
             val singleCountry = countries.singleOrNull()
             val iso3s = countries.mapNotNull { it.iso3 }
             val foldedNames = setOf(PlaceSearchIndex.fold(city.canonicalName), PlaceSearchIndex.fold(city.displayName))
-            val isCapital = iso3s.any { iso3 -> foldedNames.any { name -> (iso3 to name) in capitalKeys } }
+            val isCapital = catalog.isNationalCapital(iso3s, city.geoNamesIds)
             val isTopCity = iso3s.any { iso3 -> foldedNames.any { name -> (iso3 to name) in topCityKeys } }
 
             val worldSetCodes = buildList {
@@ -270,12 +275,12 @@ class PlaceSnapshotService(
      */
     private fun deduplicateShadowedCities(cities: List<CitySnapshotRow>): List<CitySnapshotRow> {
         val geoNamesKeys = HashSet<Pair<UUID, String>>()
-        cities.filter { it.hasGeoNamesId }.forEach { city ->
+        cities.filter { it.geoNamesIds.isNotEmpty() }.forEach { city ->
             val keyName = city.canonicalName.lowercase()
             city.parentCountries.forEach { country -> geoNamesKeys += country.geoEntityId to keyName }
         }
         return cities.filter { city ->
-            if (city.hasGeoNamesId) return@filter true
+            if (city.geoNamesIds.isNotEmpty()) return@filter true
             val keyName = city.canonicalName.lowercase()
             city.parentCountries.none { country -> (country.geoEntityId to keyName) in geoNamesKeys }
         }

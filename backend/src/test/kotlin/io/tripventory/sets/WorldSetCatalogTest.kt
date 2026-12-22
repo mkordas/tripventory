@@ -23,6 +23,17 @@ class WorldSetCatalogTest {
     }
 
     @Test
+    fun `two countries cannot silently reuse the same capital id`() {
+        val paris = catalog.capitals.single { it.iso3 == "FRA" }
+        val invalid = catalog.copy(capitals = catalog.capitals.map {
+            if (it.iso3 == "POL") it.copy(geonameId = paris.geonameId) else it
+        })
+        assertTrue(invalid.integrityErrors(territories).any {
+            it == "Duplicate GeoNames capital id ${paris.geonameId}: FRA, POL"
+        })
+    }
+
+    @Test
     fun `top cities 250 is a fixed editorial list without duplicates`() {
         assertEquals(WorldSetCatalogLoader.TOP_CITY_COUNT, catalog.topCities.size)
         assertEquals(catalog.topCities.size, catalog.topCities.map { it.iso3 to it.name }.toSet().size)
@@ -86,6 +97,22 @@ class WorldSetCatalogTest {
         assertThrows<IllegalArgumentException> {
             WorldSetCatalogLoader.parseTsv("iso3\tcapital\nAND\n")
         }
+    }
+
+    @Test
+    fun `capitals tsv parser requires geoname id column`() {
+        assertThrows<IllegalArgumentException> {
+            WorldSetCatalogLoader.parseCapitalsTsv("iso3\tcapital\tgeoname_id\nPOL\tWarsaw\n")
+        }
+    }
+
+    @Test
+    fun `capitals parser cannot silently use a data row or reordered columns as the header`() {
+        val row = "POL\tWarsaw\t756135"
+        for (invalid in listOf(row, "iso3\tgeoname_id\tcapital\n$row")) {
+            assertThrows<IllegalArgumentException> { WorldSetCatalogLoader.parseCapitalsTsv(invalid) }
+        }
+        assertEquals(756135L, WorldSetCatalogLoader.parseCapitalsTsv("iso3\tcapital\tgeoname_id\r\n$row").single().geonameId)
     }
 
     private fun territoryIso3(): Set<String> {

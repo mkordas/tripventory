@@ -204,6 +204,7 @@ class JdbcPlaceSnapshotRepository(
     override fun loadCuratedAndTopCities(
         curatedIso3: Set<String>,
         curatedLowerNames: Set<String>,
+        curatedGeoNamesIds: Set<Long>,
         maxCities: Int
     ): List<CitySnapshotRow> {
         val ids = LinkedHashSet<UUID>()
@@ -220,7 +221,25 @@ class JdbcPlaceSnapshotRepository(
             ) { rs, _ -> rs.getObject(1, UUID::class.java) }
         )
 
-        // 2. Curated Capitals and World Top Cities 250 matched by territory ISO3 + lowercase English/canonical name.
+        // 2a. National capitals with pinned GeoNames ids (TV-1015).
+        if (curatedGeoNamesIds.isNotEmpty()) {
+            val idStrings = curatedGeoNamesIds.map { it.toString() }.toTypedArray()
+            ids.addAll(
+                jdbc.query(
+                    """SELECT DISTINCT e.id
+                         FROM geo_entity e
+                         JOIN geo_entity_external_id ex ON ex.geo_entity_id = e.id
+                              AND ex.source_code = 'GEONAMES'
+                              AND ex.external_id = ANY(?)
+                        WHERE e.entity_type = 'CITY'
+                          AND e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')""".trimIndent(),
+                    { rs, _ -> rs.getObject(1, UUID::class.java) },
+                    idStrings
+                )
+            )
+        }
+
+        // 2b. World Top Cities 250 matched by territory ISO3 + lowercase English/canonical name.
         if (curatedIso3.isNotEmpty() && curatedLowerNames.isNotEmpty()) {
             val iso3Array = curatedIso3.toTypedArray()
             val namesArray = curatedLowerNames.toTypedArray()
@@ -300,10 +319,10 @@ class JdbcPlaceSnapshotRepository(
                       cd.population,
                       ST_Y(ST_PointOnSurface(g.geom)) AS latitude,
                       ST_X(ST_PointOnSurface(g.geom)) AS longitude,
-                      EXISTS (
-                        SELECT 1 FROM geo_entity_external_id ex
+                      ARRAY(
+                        SELECT ex.external_id FROM geo_entity_external_id ex
                          WHERE ex.geo_entity_id = e.id AND ex.source_code = 'GEONAMES'
-                      ) AS has_geonames_id
+                      ) AS geonames_ids
                  FROM geo_entity e
                  LEFT JOIN city_detail cd ON cd.geo_entity_id = e.id
                  LEFT JOIN LATERAL (
@@ -322,7 +341,8 @@ class JdbcPlaceSnapshotRepository(
                     latitude = rs.getObject("latitude")?.let { (it as Number).toDouble() },
                     longitude = rs.getObject("longitude")?.let { (it as Number).toDouble() },
                     population = rs.getObject("population")?.let { (it as Number).toLong() },
-                    hasGeoNamesId = rs.getBoolean("has_geonames_id"),
+                    geoNamesIds = (rs.getArray("geonames_ids").array as Array<*>)
+                        .mapNotNull { (it as? String)?.toLongOrNull() }.toSet(),
                     parentCountries = parentsByCity[id].orEmpty()
                 )
             },

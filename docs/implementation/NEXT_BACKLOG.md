@@ -2439,10 +2439,10 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · Med · S · P0 · Depends: TV-818 · IntegratesWith: TV-333 · Lanes: compose-ui/place-art/moment
 - **Run:** ui · Needs: vision, render · Why: collection moment judged on captures.
 - **Contract:** [After the trip, The moment](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip)
-- **Touch:** New `composeApp/.../explore/InkInMoment.kt`; hook after `HumanCheckInSheet` success and after an automatic-visit receipt.
-- **Spec:** On a new first Been, animate `PlaceArt(progress)` from ghost to inked (≈ 1.2 s), stamp the postmark (date, or "some time" when undated) and offer "Postcard" (TV-835) and "Undo". One moment at a time; several new places queue into a single summary. Reduced motion: static inked art with postmark. For a non-featured place without reviewed art, use its labelled category emblem and the same dated state; do not invent artwork, evidence or dates.
-- **Accept:** Fires once per newly inked place, never for repeat visits or on reload; undated visit shows no invented date; undo reverts state and art; accessible announcement; does not block navigation.
-- **Verify:** `scripts/check.sh composeApp '*InkIn*'`
+- **Touch:** New `composeApp/.../explore/InkInMoment.kt`; hook after successful manual `HumanCheckInSheet` on detail and Memory Hunt. Automatic receipt trigger is owned by TV-822/824 and the postcard action by TV-835.
+- **Spec:** On the first confirmed manual Been, animate `PlaceArt(progress)` from ghost to inked (≈ 1.2 s), stamp the postmark (date, or "some time" when undated) and offer "Continue" and "Undo" for a single manual visit. Do not display a postcard placeholder. One moment at a time; several new places queue into a single summary. Reduced motion: static inked art with postmark. For a non-featured place without reviewed art, use its labelled category emblem and the same dated state; do not invent artwork, evidence or dates.
+- **Accept:** Fires once when a manual visit inks a previously unvisited place; a rejected duplicate leaves the original visit intact without replaying the animation, including after reload; undated visit shows no invented date; undo reverts state and art; accessible announcement; does not block navigation.
+- **Verify:** `scripts/check.sh composeApp '*InkIn*'`; Chromium must confirm the real duplicate submission returns 409, retains one visit with no second animation, and supports failed/retried Undo, with exact phone and desktop captures without the postcard control.
 
 ### TV-817 - Gate the featured art edition for the first Explore release
 **PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/coverage
@@ -2497,6 +2497,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Contract:** [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
 - **Touch:** New `composeApp/.../autovisit/{AutoVisitEngine,LocationSource}.kt` (common), `androidApp/.../{TravelModeGeofenceService,TravelModeBootReceiver}.kt`, `AndroidManifest.xml`; reuse `AndroidGpsLocationRecorder`.
 - **Spec:** Wire shared engine and Android foreground/Travel Mode location via reviewed profile bundle and existing outbox; region hints wake bounded verification bursts, expiry/stop/revoke distinct, account partitioned queued coordinate-free receipts, no raw disk samples. Verify actual OS APIs/dependency approval; foreground fallback on restrictions.
+- **Ink-in handoff:** Connect the first accepted automatic receipt to the existing TV-881 hook after sync; suppress replay and duplicate events. Keep automatic Undo/suppression in TV-824.
 - **Accept:** Offline qualified receipt sync after expiry, revoke cancels, foreground and background consent distinct, sparse movement rearm, reboot/force-stop/denied/approximate permissions, account switch, no silent always-on tracking.
 - **Verify:** `scripts/check.sh composeApp '*AutoVisit*'`; Android device run recorded in the status file
 
@@ -4200,13 +4201,13 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · S · P2 · Depends: TV-1040, TV-1043 · Lanes: compose-ui/airport-passport/knowledge, file/travel-data-api
 - **Run:** code · Why: fill an existing Passport slot from a pinned DTO with ordered groups and hidden states.
 - **Contract:** [Airport Passport](../product/TRAVEL_INTELLIGENCE.md#airport-passport) slot 5; [TV-1040 API](../product/TRAVEL_INTELLIGENCE.md#storage-and-api-contract-tv-1040).
-- **Spec:** Add `suspend fun airportKnowledge(iata: String): AirportKnowledgeDto?` to `TravelDataApi` beside `entityDetail` (interface default `null`, `204` → `null`). The Airport Passport (TV-1043) calls it after its entity detail load. A failed call hides slot 5, like the rest of the online-only detail; there is no new cache. Render slot 5 as the six groups of the knowledge table, in that order, skipping empty groups. `YES` and `NO` show as "Yes" and "No", and numbers carry their unit. A `stale = true` fact is not shown. "Checked <month year>" and the source links sit in one collapsed disclosure per group.
-- **Accept:** A fixture with Changi facts renders every group; an airport with no fact hides the slot; a stale fact is absent; there is no "0" for a missing number; seven locales.
+- **Spec:** Add `suspend fun airportKnowledge(iata: String): AirportKnowledgeDto?` to `TravelDataApi` beside `entityDetail` (interface default `null`, `204` → `null` defensively). TV-1040 returns `200 {"facts":[]}` when an airport has no published facts; an empty payload or failed call hides slot 5. The Airport Passport (TV-1043) calls the endpoint after its entity detail load; there is no new cache. Render slot 5 as the six groups of the knowledge table, in that order, skipping empty groups. `YES` and `NO` show as "Yes" and "No", and numbers carry their unit. A `stale = true` fact is not shown. "Checked <month year>" and the source links sit in one collapsed disclosure per group.
+- **Accept:** A synthetic DTO fixture with one supported fact in each group verifies all six groups and their order. The real Changi seed shows only its published facts, with no empty headings. Empty facts, compatibility `204`, or a failed fetch hide the slot; stale/null facts are absent, while a genuine numeric zero is shown with its unit. Preserve seven locales. Do not source, synthesize or backfill facts as part of this UI task.
 - **Verify:** `scripts/check.sh composeApp '*Airport*'`; `Screenshots: airport-card-phone`.
 
 ### TV-1044 - Curate the Crown Jewels airport edition
 **PLANNED** · Med · M · P2 · Depends: TV-1047 · Lanes: data/crown-jewels
-- **Run:** research · Needs: web · Why: an editorial list under fixed gates; merging the PR is the owner's approval.
+- **Run:** research · Needs: web-research · Why: verify the source for each published editorial reason under fixed gates; merging the PR is the owner's approval.
 - **Contract:** [Travel intelligence — Crown Jewels](../product/TRAVEL_INTELLIGENCE.md#crown-jewels). The working name is "Crown Jewels", never "Holy Grails"; the label names airports explicitly.
 - **Spec:** Write `ratings/crown-jewels-edition-1.tsv` with the columns `iata`, `rarity_tier`, `wow`, `total`, `reason_kind`, `reason`, `source`.
   - A member needs both gates:
@@ -4214,6 +4215,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
     2. a `RATED` row with `wow ≥ 800` and a total ≥ 8.00
   - At most 40 members. If fewer than 25 pass, ship fewer; never relax a gate.
   - Add `validate_ratings.py --crown-jewels`, which re-checks both gates against the pool and the rating rows.
+- **Evidence:** Pass the full web-research capability preflight before claiming. Reuse TV-1046/1047 evidence where it supports the exact airport, reason and ordinary access; open the cited page, not just its snippet. Research only gaps. If a candidate has no supported reason, omit it without changing its rating or relaxing either edition gate. Record unresolved evidence for review.
 - **Hand-off:** Reasons are written in English only; TV-1098 bundles the edition and localizes the reasons.
 - **Accept:** The gate check is green with tests for a rare-but-bland airport (excluded), a common-but-superb airport such as Changi (excluded) and Lukla (included); every member has a cited reason; the edition ID is immutable once merged; no rarity or TP change.
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`; owner merge.

@@ -672,6 +672,45 @@ class AuthorityTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("NOTICE bootstrap", result.stdout)
 
+    def test_older_event_base_uses_current_main_policy_without_scanner_in_pr(self):
+        repo = self._repo({"base.txt": "old base without scanner\n"})
+        self._git(repo, "checkout", "-q", "-b", "feature", "base-ref")
+        fixture = "contact synthetic@" + REAL_DOMAIN
+        (repo / "pr.txt").write_text(fixture + "\n")
+        self._git(repo, "add", "pr.txt")
+        self._git(repo, "commit", "-q", "-m", "feature fixture")
+        feature = self._sha(repo)
+        self._git(repo, "checkout", "-q", "-b", "main", "base-ref")
+        (repo / "scripts").mkdir()
+        (repo / "scripts" / "privacy-scan.py").write_bytes(_scanner_bytes())
+        policy = repo / "scripts" / "privacy-exceptions.json"
+        policy.write_bytes(_table(self._line_entry(repo, feature, "line", "pr.txt", fixture)))
+        self._git(repo, "add", "scripts")
+        self._git(repo, "commit", "-q", "-m", "trusted scanner and policy")
+        self._git(repo, "checkout", "-q", "feature")
+        self._git(repo, "remote", "add", "origin", str(repo))
+        self.assertFalse((repo / "scripts" / "privacy-scan.py").exists())
+        wrapper = ROOT / "scripts" / "check-privacy-diff.sh"
+        command = ["bash", str(wrapper), str(repo), self._sha(repo, "base-ref")]
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("using current main scanner", result.stdout)
+        self.assertIn("OK privacy scan clean", result.stdout)
+        self.assertNotIn("NOTICE bootstrap", result.stdout)
+
+        # A conflicting table on the PR must not replace the independently loaded policy.
+        (repo / "scripts").mkdir()
+        (repo / "scripts" / "privacy-exceptions.json").write_text("{ invalid candidate table")
+        (repo / "new.txt").write_text(fixture + "\n")
+        self._git(repo, "add", "scripts", "new.txt")
+        self._git(repo, "commit", "-q", "-m", "second feature fixture")
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("WARN privacy", result.stdout)
+        self.assertIn("commit " + self._sha(repo)[:12] + " line 1 email", result.stdout)
+        self.assertNotIn("WARN privacy " + feature[:12], result.stdout)
+        self.assertIn("1 finding(s)", result.stdout)
+
     def test_a_table_entry_without_a_reviewed_note_fails_closed(self):
         repo = self._base_with_authority(table=_table({"commit": "a" * 40, "location": "line", "path": "x",
                                                        "line_sha256": "b" * 64, "note": ""}))
