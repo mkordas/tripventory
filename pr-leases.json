@@ -9,6 +9,15 @@
       "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
       "acquiredAt": "2026-12-22T18:03:30.059Z",
       "leaseUntil": "2026-12-22T18:23:30.059Z"
+    },
+    "new:app-performance": {
+      "owner": "dot-app-performance-1857",
+      "key": "new:app-performance",
+      "operation": "combine owned booking code read into one SQL statement",
+      "expectedHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
+      "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
+      "acquiredAt": "2026-12-22T18:04:09.909Z",
+      "leaseUntil": "2026-12-22T18:24:09.909Z"
     }
   }
 }
