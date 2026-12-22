@@ -185,6 +185,12 @@ def check_row(name, row, owner, anchor_ids, anchors):
 JUDGEMENT_FILES = {"en": "judgements-en.tsv", "pl": "judgements-pl.tsv"}
 JUDGEMENT_HEADER = ["place_key", "judgement"]
 JUDGEMENT_MAX_CHARS = 1200
+# The five dimensions are written as a slash-delimited vector in research notes.
+# Stop those vectors from leaking into public copy, without banning short dates.
+_JUDGEMENT_SCORE = r"(?:1000|[0-9]{1,3}(?:[.,][0-9]{1,2})?)"
+JUDGEMENT_RAW_VECTOR = re.compile(
+    rf"(?<![\w.,/]){_JUDGEMENT_SCORE}(?:\s*/\s*{_JUDGEMENT_SCORE}){{4,}}(?![\w/]|[.,]\d)"
+)
 JUDGEMENT_FORBIDDEN = re.compile(r"https?://|\bv0\.\d+\s+seed\b|\brecalibrated\s+from\b", re.IGNORECASE)
 
 
@@ -215,6 +221,8 @@ def load_judgements(ratings_dir, owner):
                 raise RatingError(f"{filename}: {key} has empty judgement")
             if len(text) > JUDGEMENT_MAX_CHARS:
                 raise RatingError(f"{filename}: {key} exceeds {JUDGEMENT_MAX_CHARS} characters ({len(text)})")
+            if JUDGEMENT_RAW_VECTOR.search(text):
+                raise RatingError(f"{filename}: {key} must not contain a raw score vector")
             if JUDGEMENT_FORBIDDEN.search(text):
                 raise RatingError(f"{filename}: {key} must not contain URLs or calibration deltas")
             entries[key] = text

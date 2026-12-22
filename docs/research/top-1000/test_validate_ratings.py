@@ -336,6 +336,16 @@ class JudgementCompanionTest(unittest.TestCase):
         self.write("judgements-pl.tsv", [("airport:SIN", "Wzorcowe lotnisko przesiadkowe.")])
         ratings.validate(self.root, seed_catalogue=None)
 
+    def test_rejects_raw_score_vector_but_accepts_visit_details(self):
+        for text in ("975/860/830/900/825", "Research marks: 9.75 / 8.6 / 8.3 / 9 / 8.25.",
+                     "9,75/8,6/8,3/9/8,25", "975/860/830/900/825/880."):
+            with self.subTest(text=text):
+                self.write("judgements-en.tsv", [("candidate:alpha", text)])
+                with self.assertRaisesRegex(ratings.RatingError, "raw score vector"):
+                    ratings.validate(self.root, seed_catalogue=None)
+        self.write("judgements-en.tsv", [("candidate:alpha", "Visit on 12/06/2026; spend 30–45 minutes.")])
+        ratings.validate(self.root, seed_catalogue=None)
+
     def test_rejects_bad_keys_duplicates_empty_length_and_leakage(self):
         cases = [
             ("unknown manifest key", [("candidate:missing", "Nice view.")], None, "not in manifest.tsv"),
