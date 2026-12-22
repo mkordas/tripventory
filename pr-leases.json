@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:828": {
-      "owner": "dot-C-2308-828",
-      "key": "pr:828",
-      "operation": "Avoid misleading PostGIS guard triggers in literal examples",
-      "expectedHead": "1169c1f3832dfd6923f917e3f276b9b7911628d7",
-      "baseHead": "9a0462364ac7c56d2403786f34c3df9c01c8846a",
-      "acquiredAt": "2026-12-22T23:08:27.820Z",
-      "leaseUntil": "2026-12-22T23:28:27.820Z"
-    }
-  }
+  "leases": {}
 }
