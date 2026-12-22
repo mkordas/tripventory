@@ -255,6 +255,54 @@ class OpenSkyLiveFlightTrackingProviderTest {
     }
 
     @Test
+    fun `unknown surface status keeps a fresh position without asserting airborne status`() {
+        val clock = Clock.fixed(Instant.parse("2026-12-22T12:00:00Z"), ZoneOffset.UTC)
+        for (onGround in listOf("null", "\"false\"", "0")) {
+            val builder = RestClient.builder().baseUrl(baseUrl)
+            val server = MockRestServiceServer.bindTo(builder).build()
+            server.expect(requestTo(org.hamcrest.Matchers.startsWith("$baseUrl/states/all?lamin=")))
+                .andRespond(withSuccess(liveStatePayload(11.2, 51.8, onGround), MediaType.APPLICATION_JSON))
+            val provider = OpenSkyLiveFlightTrackingProvider(anonymousClient(builder.build()), lookup, clock)
+            val observed = assertNotNull(provider.fetch(activeContext()))
+            assertEquals(51.8, observed.latitude)
+            assertNotNull(observed.observedAt)
+            assertNull(observed.operationalStatus, "Malformed on_ground=$onGround is not an airborne observation")
+            server.verify()
+        }
+    }
+
+    @Test
+    fun `antimeridian matching requires both search boxes to return state arrays`() {
+        val clock = Clock.fixed(Instant.parse("2026-12-22T12:00:00Z"), ZoneOffset.UTC)
+        val context = activeContext().copy(
+            origin = origin.copy(latitude = 0.0, longitude = 177.5),
+            destination = dest.copy(latitude = 0.0, longitude = -179.5)
+        )
+        for (secondBox in listOf(null, "{}", """{"states":null}""", """{"states":[]}""")) {
+            val builder = RestClient.builder().baseUrl(baseUrl)
+            val server = MockRestServiceServer.bindTo(builder).build()
+            server.expect(requestTo(org.hamcrest.Matchers.containsString("lomax=180.0000")))
+                .andRespond(withSuccess(liveStatePayload(179.5, 0.0, "false"), MediaType.APPLICATION_JSON))
+            server.expect(requestTo(org.hamcrest.Matchers.containsString("lomin=-180.0000"))).andRespond(
+                if (secondBox == null) withStatus(HttpStatus.NOT_FOUND)
+                else withSuccess(secondBox, MediaType.APPLICATION_JSON)
+            )
+            val provider = OpenSkyLiveFlightTrackingProvider(anonymousClient(builder.build()), lookup, clock)
+            val observed = provider.fetch(context)
+            if (secondBox == """{"states":[]}""") {
+                assertEquals(179.5, assertNotNull(observed).longitude)
+            } else {
+                assertNull(observed, "Incomplete state box must not prove callsign uniqueness")
+            }
+            server.verify()
+        }
+    }
+
+    private fun liveStatePayload(longitude: Double, latitude: Double, onGround: String): String =
+        """{"states":[["461f9a","FIN1654","Finland",1797940790,1797940795,$longitude,$latitude,10000.0,
+            $onGround,240.0,37.0,0.0]]}"""
+
+    @Test
     fun `spring context refuses OpenSky without prior written permission configured`() {
         ApplicationContextRunner().withUserConfiguration(OpenSkyConfiguration::class.java)
             .withBean(MeterRegistry::class.java, { SimpleMeterRegistry() })

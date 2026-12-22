@@ -97,7 +97,7 @@ class OpenSkyLiveFlightTrackingProvider(
                     .build()
             }
             val found = matchedStates(payload, context, candidates, now)
-                .singleOrNull { it.icao24 == cachedIcao24 }
+                ?.singleOrNull { it.icao24 == cachedIcao24 }
             if (found == null) {
                 evictIcao24(cacheKey)
             }
@@ -109,7 +109,7 @@ class OpenSkyLiveFlightTrackingProvider(
         cacheIcao24(cacheKey, matched.icao24)
         return LiveFlightObservation(
             providerCode = PROVIDER_CODE,
-            operationalStatus = if (matched.onGround) null else "ENROUTE",
+            operationalStatus = if (matched.onGround == false) "ENROUTE" else null,
             latitude = matched.latitude,
             longitude = matched.longitude,
             altitudeMeters = matched.altitudeMeters,
@@ -141,7 +141,8 @@ class OpenSkyLiveFlightTrackingProvider(
         val laMin = (estimated.latitude - BBOX_HALF_LAT).coerceAtLeast(-85.0)
         val laMax = (estimated.latitude + BBOX_HALF_LAT).coerceAtMost(85.0)
 
-        val matches = longitudeBoxes(estimated.longitude).flatMap { (loMin, loMax) ->
+        val matches = mutableListOf<LiveStateVector>()
+        for ((loMin, loMax) in longitudeBoxes(estimated.longitude)) {
             val payload = client.get { builder ->
                 builder.path("/states/all")
                     .queryParam("lamin", formatCoord(laMin))
@@ -150,7 +151,10 @@ class OpenSkyLiveFlightTrackingProvider(
                     .queryParam("lomax", formatCoord(loMax))
                     .build()
             }
-            matchedStates(payload, context, candidates, now).filter {
+            // An unavailable or malformed box is not evidence that the other half
+            // of an antimeridian split contains no competing callsign.
+            val states = matchedStates(payload, context, candidates, now) ?: return null
+            matches += states.filter {
                 val coord = GeoCoordinate.fromNullable(it.latitude, it.longitude) ?: return@filter false
                 io.tripventory.shared.domain.FlightDistanceCalculator.greatCircleKm(estimated, coord) <= LIVE_PROXIMITY_KM
             }
@@ -179,9 +183,9 @@ class OpenSkyLiveFlightTrackingProvider(
         context: LiveFlightLookupContext,
         candidates: Set<String>,
         now: Instant
-    ): List<LiveStateVector> {
-        val states = payload?.path("states") ?: return emptyList()
-        if (!states.isArray) return emptyList()
+    ): List<LiveStateVector>? {
+        val states = payload?.path("states") ?: return null
+        if (!states.isArray) return null
         val floor = maxOf(now.minus(LIVE_FRESHNESS), context.scheduledDepartureAt.minus(LIVE_PRE_DEPARTURE))
         return states.mapNotNull(::parseStateVector).filter {
             it.callsign in candidates && !it.observedAt.isBefore(floor) && !it.observedAt.isAfter(now)
@@ -288,8 +292,8 @@ class OpenSkyLiveFlightTrackingProvider(
         else node.asString()?.toLongOrNull()
     }
 
-    private fun boolValue(node: JsonNode?): Boolean =
-        node != null && !node.isMissingNode && !node.isNull && node.isBoolean && node.asBoolean()
+    private fun boolValue(node: JsonNode?): Boolean? =
+        node?.takeIf { it.isBoolean }?.asBoolean()
 
     private data class HistoricalFlightRecord(
         val icao24: String,
@@ -307,7 +311,7 @@ class OpenSkyLiveFlightTrackingProvider(
         val groundSpeedKmh: Int?,
         val headingDegrees: Double?,
         val verticalSpeedMps: Double?,
-        val onGround: Boolean,
+        val onGround: Boolean?,
         val observedAt: Instant
     )
 
