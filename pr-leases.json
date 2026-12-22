@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:846": {
+      "owner": "dot-v3-A-recover-body-2316",
+      "key": "pr:846",
+      "operation": "Correct exact PR body screenshot declaration",
+      "expectedHead": "d05484d6a7c39579eb278091fa92354d07e42f5c",
+      "baseHead": "ec5f3c50dacb144a5be42d7fc78f656933d0af7d",
+      "acquiredAt": "2026-12-22T22:16:20.370Z",
+      "leaseUntil": "2026-12-22T22:36:20.370Z"
+    }
+  }
 }
