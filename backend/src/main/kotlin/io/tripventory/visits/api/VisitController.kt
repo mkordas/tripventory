@@ -69,7 +69,7 @@ class VisitController(
 
     @GetMapping
     fun list(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?) =
-        visits.list(currentUser.requireUserId()).map { it.toResponse(visits.placeName(it.geoEntityId, acceptLanguage ?: "en")) }
+        visits.listWithNames(currentUser.requireUserId(), acceptLanguage ?: "en").map { it.episode.toResponse(it.placeName) }
 
     @GetMapping("/timeline")
     fun timeline(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?) =
