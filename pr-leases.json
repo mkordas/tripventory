@@ -9,14 +9,6 @@
       "baseHead": "ecfa716d073780bf8f4e6bdd883502c255d1460a",
       "acquiredAt": "2026-12-22T21:16:36.944Z",
       "leaseUntil": "2026-12-22T21:36:36.944Z"
-    },
-    "pr:742": {
-      "owner": "dot/merge579_exact",
-      "purpose": "Keep opening event separate from qualitative clock positions",
-      "head": "a3eee916d2f0eb373f6776f749a62feb7ccde451",
-      "baseHead": "3bc52d04b7d9f65e325d835d6f5120e69da321ad",
-      "acquiredAt": "2026-12-22T21:16:46.853Z",
-      "expiresAt": "2026-12-22T21:21:46.853Z"
     }
   }
 }
