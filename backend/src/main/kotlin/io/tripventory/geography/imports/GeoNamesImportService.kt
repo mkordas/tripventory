@@ -63,8 +63,12 @@ class GeoNamesImportService @Autowired constructor(
         importCountryMapCentres(allCountriesZip, countryIndex.byGeoNamesId)
         ensureCuratedCountryRelationships()
         curatedSights?.reconcileCountryRelationships()
-        val populatedPlaces = importPopulatedPlaces(allCountriesZip, countryIndex.byIso2)
-        val alternateNames = importAlternateNames(alternateNamesZip)
+        val (populatedPlaces, populatedPlaceIds) = importPopulatedPlaces(allCountriesZip, countryIndex.byIso2)
+        val alternateNames = importAlternateNames(
+            alternateNamesZip,
+            countryIndex.byGeoNamesId.keys + populatedPlaceIds,
+            countryIndex.byGeoNamesId
+        )
         return GeoNamesImportSummary(countryIndex.byIso2.size, populatedPlaces, alternateNames)
     }
 
@@ -208,8 +212,9 @@ class GeoNamesImportService @Autowired constructor(
         return existing ?: entityId(geonameId)
     }
 
-    private fun importPopulatedPlaces(allCountriesZip: Path, countryIds: Map<String, UUID>): Int {
+    private fun importPopulatedPlaces(allCountriesZip: Path, countryIds: Map<String, UUID>): Pair<Int, Set<Long>> {
         var imported = 0
+        val importedIds = HashSet<Long>()
         var batch = mutableListOf<PopulatedPlaceRow>()
         readFirstZipEntry(allCountriesZip) { line ->
             val fields = line.split('\t')
@@ -224,6 +229,7 @@ class GeoNamesImportService @Autowired constructor(
             val countryCode = fields.getOrNull(8)?.trim()?.uppercase().orEmpty().takeIf { it.matches(Regex("[A-Z]{2}")) }
             val population = fields.getOrNull(14)?.trim()?.toLongOrNull()?.coerceAtLeast(0L)
             val modified = fields.getOrNull(18)?.trim()?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            importedIds += geonameId
             batch += PopulatedPlaceRow(
                 geonameId, name, featureCode, latitude, longitude, countryCode, countryCode?.let(countryIds::get),
                 population, fields.getOrNull(10)?.takeIf(String::isNotBlank)?.take(20),
@@ -241,7 +247,7 @@ class GeoNamesImportService @Autowired constructor(
             importCityBatch(batch)
             imported += batch.size
         }
-        return imported
+        return imported to importedIds
     }
 
     private fun importCityBatch(batch: List<PopulatedPlaceRow>) {
@@ -297,14 +303,20 @@ class GeoNamesImportService @Autowired constructor(
         }
     }
 
-    private fun importAlternateNames(alternateNamesZip: Path): Int {
+    private fun importAlternateNames(
+        alternateNamesZip: Path,
+        importedGeoNamesIds: Set<Long>,
+        countryEntitiesByGeoNamesId: Map<Long, UUID>
+    ): Int {
+        if (importedGeoNamesIds.isEmpty()) return 0
         var imported = 0
         var batch = mutableListOf<AlternateNameRow>()
         readFirstZipEntry(alternateNamesZip) { line ->
             val fields = line.split('\t')
             if (fields.size < 10) return@readFirstZipEntry
-            val alternateNameId = fields[0].toLongOrNull() ?: return@readFirstZipEntry
             val geonameId = fields[1].toLongOrNull() ?: return@readFirstZipEntry
+            if (geonameId !in importedGeoNamesIds) return@readFirstZipEntry
+            val alternateNameId = fields[0].toLongOrNull() ?: return@readFirstZipEntry
             val languageTag = normalizeLanguageTag(fields[2]) ?: return@readFirstZipEntry
             val name = fields[3].trim().takeIf(String::isNotBlank)?.take(240) ?: return@readFirstZipEntry
             val isPreferred = fields[4] == "1"
@@ -316,19 +328,22 @@ class GeoNamesImportService @Autowired constructor(
                 isColloquial, isHistoric, parseYear(fields[8], start = true), parseYear(fields[9], start = false)
             )
             if (batch.size >= IMPORT_BATCH_SIZE) {
-                importAlternateNameBatch(batch)
+                importAlternateNameBatch(batch, countryEntitiesByGeoNamesId)
                 imported += batch.size
                 batch = mutableListOf()
             }
         }
         if (batch.isNotEmpty()) {
-            importAlternateNameBatch(batch)
+            importAlternateNameBatch(batch, countryEntitiesByGeoNamesId)
             imported += batch.size
         }
         return imported
     }
 
-    private fun importAlternateNameBatch(batch: List<AlternateNameRow>) {
+    private fun importAlternateNameBatch(
+        batch: List<AlternateNameRow>,
+        countryEntitiesByGeoNamesId: Map<Long, UUID>
+    ) {
         jdbc.batchUpdate(
             """INSERT INTO geo_entity_name(
                    id, geo_entity_id, name, language_tag, name_type, source_code, source_external_id,
@@ -344,7 +359,7 @@ class GeoNamesImportService @Autowired constructor(
                  is_colloquial = EXCLUDED.is_colloquial, valid_from = EXCLUDED.valid_from,
                  valid_to = EXCLUDED.valid_to""".trimIndent(),
             batch.map { row ->
-                val geoId = entityId(row.geonameId)
+                val geoId = countryEntitiesByGeoNamesId[row.geonameId] ?: entityId(row.geonameId)
                 arrayOf<Any?>(
                     alternateNameEntityId(row.alternateNameId), geoId, row.name, row.languageTag,
                     if (row.isHistoric) "HISTORICAL" else "ALIAS", row.alternateNameId.toString(),
