@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:local-google-visual-routing": {
-      "key": "new:local-google-visual-routing",
-      "owner": "dot-google-visual-routing-20261222T1227Z",
-      "operation": "Implement capability-safe local visual model routing",
-      "expectedHead": "ee1016fcacbd20690d7865f50918626c9985b33d",
-      "baseHead": "ee1016fcacbd20690d7865f50918626c9985b33d",
-      "acquiredAt": "2026-12-22T12:26:53.920Z",
-      "leaseUntil": "2026-12-22T12:46:53.920Z"
-    }
-  }
+  "leases": {}
 }
