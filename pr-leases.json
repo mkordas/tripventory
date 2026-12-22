@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:755": {
-      "owner": "dot-755-base-merge",
-      "key": "pr:755",
-      "operation": "Resolve exact current #755 base conflict via normal merge",
-      "expectedHead": "1323c2f77cd971ce20e03350d399786cb90a36e1",
-      "baseHead": "1323c2f77cd971ce20e03350d399786cb90a36e1",
-      "acquiredAt": "2026-12-22T18:36:17.299Z",
-      "leaseUntil": "2026-12-22T18:56:17.299Z"
-    }
-  }
+  "leases": {}
 }
