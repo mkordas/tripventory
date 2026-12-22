@@ -259,11 +259,12 @@ else:
 
     def test_failed_setup_does_not_read_junit(self):
         self.jobs.append({"id": 406, "name": "Web E2E (chromium)", "status": "completed", "conclusion": "failure",
-                          "started_at": STARTED, "steps": [{"name": "Download bundle revision", "conclusion": "failure"}]})
+                          "started_at": STARTED, "steps": [{"name": "Download bundle revision", "conclusion": "failure", "number": 7}]})
         result, calls = self.invoke(RUN)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("FAILURE Web E2E (chromium): Download bundle revision", result.stdout)
-        self.assertFalse(any("artifacts" in call for call in calls))
+        self.assertIn(f"https://github.com/mkordas/tripventory/actions/runs/{RUN}/job/406#step:7:1", result.stdout)
+        self.assertFalse(any("artifacts" in call or "logs" in call for call in calls))
 
     def test_offline_without_junit_reports_is_pending(self):
         def check_pending():

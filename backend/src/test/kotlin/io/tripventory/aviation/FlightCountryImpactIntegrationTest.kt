@@ -74,6 +74,19 @@ class FlightCountryImpactIntegrationTest {
     }
 
     @Test
+    fun `country reasons keep each counted landing and its flight details`() {
+        val first = fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", "LH1363")
+        fly("FRA", "KRK", "2020-05-03T08:00", "2020-05-03T09:40", "LH1362")
+        val second = fly("KRK", "FRA", "2020-05-05T08:00", "2020-05-05T09:40", "LH1363")
+
+        val germanyId = countries.progress(userId, "en").countries.single { it.isoAlpha2 == "DE" }.geoEntityId
+        val reason = impact.reasons(userId, "en").single { it.countryId == germanyId }
+        assertEquals(setOf(first, second), reason.flights.map { it.flightId }.toSet())
+        assertTrue(reason.flights.all { it.counted && it.originIata == "KRK" && it.destinationIata == "FRA" })
+        assertFalse(reason.otherSources)
+    }
+
+    @Test
     fun `previewing a flight shows the country it adds and writes nothing`() {
         val before = jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ?", Int::class.java, userId)
         val result = impact.preview(userId, command("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40"), "en")

@@ -437,8 +437,8 @@ abstract class WebE2ESupport {
         page().touchscreen().tap(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
-    protected fun Locator.clickCompose(bottomInset: Double = 10.0) {
-        val box = settleComposeTarget(bottomInset, requireWholeBounds = false)
+    protected fun Locator.clickCompose(bottomInset: Double = 10.0, requireWholeBounds: Boolean = false) {
+        val box = settleComposeTarget(bottomInset, requireWholeBounds)
         check(isEnabled()) { "Compose target is disabled: $this" }
         // The semantic DOM mirrors the canvas; send pointer input to the validated canvas location.
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
