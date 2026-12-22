@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:792": {
+      "owner": "dot:792-visual:20261222T2243Z",
+      "key": "pr:792",
+      "operation": "Compact truthful default-off Connect copy in seven locales and real E2E",
+      "expectedHead": "32f652181e8508749f04d0991e94728502e838d7",
+      "baseHead": "0df460f906331d2ff7ae193ace57e2c67bf0c6ed",
+      "acquiredAt": "2026-12-22T22:44:00.304Z",
+      "leaseUntil": "2026-12-22T23:04:00.304Z"
+    }
+  }
 }
