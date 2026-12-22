@@ -65,7 +65,7 @@ if a[0] == "api":
         if a[-1].startswith("[.parents"):
             print("6"*40+":"+("9" if mode == "wrong-parents" else "1")*40)
         else:
-            print(("9" if mode == "different" and path.endswith("8"*40) else "2")*40)
+            print(("9" if (mode == "different" and path.endswith("8"*40)) or path.endswith("7"*40) else "2")*40)
     elif "/git/trees/" in path:
         out({"tree":[{"path":p,"sha":"3"*40} for p in ["backend","composeApp","shared","gradle","build.gradle.kts","settings.gradle.kts","gradle.properties","gradlew","catalogue-art","kotlin-js-store",".gitattributes"]]})
     elif "/contents/" in path:
@@ -87,6 +87,23 @@ if a[0] == "api":
     elif "/issues/comments/91" in path:
         s["comment_body"] = next(x.split("=", 1)[1] for x in a if x.startswith("body="))
         save()
+    elif "/actions/runs/42/jobs?" in path:
+        status = "queued" if mode == "wait-queued" else "in_progress"
+        if mode == "wait-job-failed" and s.get("ci_polls"):
+            status = "completed"
+        step = "in_progress" if mode == "wait-still-building" else "completed"
+        steps = [{"name":"Build backend JAR and production Compose Wasm distribution","status":step,
+                  "conclusion":"success" if step == "completed" else None}]
+        if mode == "wait-failed-upload":
+            steps.append({"name":"Run actions/upload-artifact@v5","status":"completed","conclusion":"failure"})
+        out({"jobs":[{"name":"Build web E2E bundle","status":status,"steps":steps}]})
+    elif "/actions/runs/42/artifacts?" in path:
+        s["ci_polls"] = s.get("ci_polls", 0) + 1
+        save()
+        names = ["web-e2e-revision", "web-e2e-backend-jar"]
+        if mode in ("wait-hit", "wait-revision-replaced") and s["ci_polls"] >= 2:
+            names.append("web-e2e-wasm-dist")
+        out({"artifacts":[{"name":name,"expired":False} for name in names]})
     elif "/actions/runs/43" in path:
         out({"event":"pull_request_target","actor":{"login":"owner"},"path":".github/workflows/pr-preview.yml","display_title":"TV preview request preview PR 2"})
     elif "/actions/workflows/ci.yml/runs?" in path:
@@ -150,10 +167,15 @@ elif a[:2] == ["run", "download"]:
     d = Path(a[a.index("-D")+1])
     d.mkdir(parents=True, exist_ok=True)
     if name == "web-e2e-revision":
-        (d/"web-e2e-revision.txt").write_text("8"*40+"\n")
+        if mode == "wait-no-manifest":
+            sys.exit(1)
+        revision = "7" if mode == "wait-revision-replaced" and s.get("ci_polls", 0) >= 2 else "8"
+        (d/"web-e2e-revision.txt").write_text(revision*40+"\n")
     elif name == "web-e2e-backend-jar" or name.startswith("preview-backend-"):
         (d/"backend-test.jar").write_bytes(b"jar")
     elif name == "web-e2e-wasm-dist" or name.startswith("preview-web-"):
+        if mode.startswith("wait-") and s.get("ci_polls", 0) < 2:
+            sys.exit(1)
         (d/"index.html").write_text("<html>")
         (d/"composeApp.js").write_text("bundle")
         if mode != "development-artifact":
@@ -314,6 +336,50 @@ class PreviewControlsTest(unittest.TestCase):
             self.assertEqual(SHA, archive.extractfile("./head").read().decode().strip())
             self.assertEqual(b"jar", archive.extractfile("./app.jar").read())
             self.assertEqual(b"production-v1\n", archive.extractfile("./web/preview-web-mode.txt").read())
+
+    def test_waits_for_upload_only_after_exact_build_and_reuses_bundle(self):
+        result = self.run_script("preview-prepare.sh", "wait-hit", "resolve")
+        self.succeeded(result)
+        self.assertIn("source=normal-ci", self.output.read_text())
+        self.assertIn("up to 60s", result.stdout)
+        self.assertEqual(2, sum("/actions/runs/42/artifacts?" in x for c in self.commands() for x in c))
+        self.assertEqual(2, sum("web-e2e-revision" in c for c in self.commands()))
+
+    def test_does_not_wait_with_an_already_woken_codespace(self):
+        result = self.run_script("preview-prepare.sh", "wait-hit", "resolve", PREVIEW_SKIP_CI_WAIT="true")
+        self.succeeded(result)
+        self.assertIn("cached=false", self.output.read_text())
+        self.assertNotIn("up to 60s", result.stdout)
+
+    def test_wait_is_bounded_even_if_artifacts_never_appear(self):
+        result = self.run_script("preview-prepare.sh", "wait-timeout", "resolve")
+        self.succeeded(result)
+        self.assertIn("cached=false", self.output.read_text())
+        self.assertIn("did not finish publishing", result.stdout)
+        self.assertEqual(6, sum("/actions/runs/42/artifacts?" in x for c in self.commands() for x in c))
+        self.assertFalse((self.directory / "preview.tar.gz").exists())
+
+    def test_does_not_wait_for_cold_queued_or_unproven_builds(self):
+        for mode in ("wait-queued", "wait-still-building", "wait-no-manifest", "wait-failed-upload", "different"):
+            with self.subTest(mode=mode):
+                self.log.unlink(missing_ok=True)
+                result = self.run_script("preview-prepare.sh", mode, "resolve")
+                self.succeeded(result)
+                self.assertIn("cached=false", self.output.read_text())
+                self.assertNotIn("up to 60s", result.stdout)
+                self.assertFalse(any("/actions/runs/42/artifacts?" in x for c in self.commands() for x in c))
+
+    def test_stops_waiting_if_bundle_job_fails(self):
+        result = self.run_script("preview-prepare.sh", "wait-job-failed", "resolve")
+        self.succeeded(result)
+        self.assertIn("cached=false", self.output.read_text())
+        self.assertEqual(1, sum("/actions/runs/42/artifacts?" in x for c in self.commands() for x in c))
+
+    def test_rechecks_exact_tree_after_wait_before_reusing(self):
+        result = self.run_script("preview-prepare.sh", "wait-revision-replaced", "resolve")
+        self.succeeded(result)
+        self.assertIn("cached=false", self.output.read_text())
+        self.assertFalse((self.directory / "preview.tar.gz").exists())
 
     def test_development_ci_artifact_is_not_reused(self):
         self.succeeded(self.run_script("preview-prepare.sh", "development-artifact", "resolve"))

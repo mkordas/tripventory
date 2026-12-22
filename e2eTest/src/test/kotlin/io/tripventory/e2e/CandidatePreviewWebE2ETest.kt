@@ -231,8 +231,10 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         page.reload()
         val profile = page.locator("#editorial-sight-detail #sight-score-profile")
         assertThat(profile).containsText("rated places")
-        profile.scrollComposeInMainList()
-        captureEvidence("candidate-approved-score-phone")
+        if (evidenceRequested("candidate-approved-score-phone")) {
+            profile.scrollComposeInMainList()
+            captureEvidence("candidate-approved-score-phone")
+        }
     }
 
     @Test
@@ -305,9 +307,13 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         threshold.clickComposeInMainList()
         fun searchWithCanvasInput(query: String) {
             val search = page.locator("#explore-omni-search")
-            // Keep the entire field clear of the sticky filters before focusing it.
+            // Use the Compose viewport for the pointer hit; a DOM auto-scroll can
+            // shift the backing input behind the sticky filters after framing it.
             search.scrollComposeInMainList(verticalInset = 140.0)
-            page.fillCompose("Search countries, cities, sights or airports", query)
+            search.clickComposeInMainList()
+            page.waitForCondition { search.evaluate("element => element.matches(':focus')") == true }
+            page.keyboard().press("ControlOrMeta+A")
+            page.keyboard().insertText(query)
             assertThat(search).hasValue(query)
         }
         searchWithCanvasInput("Acropolis")
@@ -317,8 +323,10 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         val empty = page.locator("#explore-place-list #screen-state-empty")
         assertThat(empty).isVisible() // Exact 9.1475 falls below 9.5; Acropolis (9.5425) qualifies.
         assertThat(page.locator("[id='explore-result-sight:technik-museum-sinsheim']")).hasCount(0)
-        empty.scrollComposeInMainList()
-        captureEvidence("candidate-approved-score-filter")
+        if (evidenceRequested("candidate-approved-score-filter")) {
+            empty.scrollComposeInMainList()
+            captureEvidence("candidate-approved-score-filter")
+        }
     }
 
     @Test
@@ -337,7 +345,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `reviewed attraction with original art can explicitly save its score card`() = withFailureArtifact {
-        saveReviewedScoreCard()
+        saveReviewedScoreCard(frameResult = evidenceRequested("candidate-reviewed-score-card-saved"))
         captureEvidence("candidate-reviewed-score-card-saved")
     }
 
@@ -346,12 +354,12 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `phone can save the reviewed score card from the canonical attraction`() = withFailureArtifact {
         assertEquals(390, checkNotNull(page.viewportSize()).width)
-        saveReviewedScoreCard()
+        saveReviewedScoreCard(frameResult = evidenceRequested("candidate-reviewed-score-card-saved-phone"))
         assertThat(page.locator("#navigation-explore")).isVisible()
         captureEvidence("candidate-reviewed-score-card-saved-phone")
     }
 
-    private fun saveReviewedScoreCard() {
+    private fun saveReviewedScoreCard(frameResult: Boolean) {
         page.navigate("$webBaseUrl/#/explore/collections")
         val worldIconsToggle = page.locator("#world-set-toggle-unesco-sights")
         assertThat(worldIconsToggle).hasAttribute("aria-label", Pattern.compile("Show items|Hide items"))
@@ -377,7 +385,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         assertEquals(960, image.height)
         val result = page.locator("#sight-score-share-result")
         assertThat(result).hasText("Score card ready.")
-        result.scrollComposeInMainList()
+        if (frameResult) result.scrollComposeInMainList()
     }
 
     private fun exerciseSyntheticScorePilot(phone: Boolean, capture: () -> Unit) {

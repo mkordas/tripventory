@@ -50,6 +50,7 @@ class AirportSnapshotService(
             AirportRarityInputs(
                 lifecycleStatus = airport.lifecycleStatus,
                 annualPassengers = airport.annualPassengers,
+                annualEnplanements = airport.annualEnplanements,
                 scheduledService = airport.scheduledService,
                 within150kmMajorHub = airport.within150kmMajorHub,
                 elevationMeters = airport.elevationMeters,
@@ -68,6 +69,7 @@ class AirportSnapshotService(
                     airport.geoEntityId, airport.iataCode, airport.icaoCode, airport.name, airport.cityName,
                     airport.countryName, airport.latitude, airport.longitude, airport.timeZoneId, airport.lifecycleStatus,
                     airport.annualPassengers, airport.passengersYear,
+                    airport.annualEnplanements, airport.enplanementsYear, airport.enplanementsSource,
                     airport.scheduledService, airport.elevationMeters, airport.shortestCommercialRunwayMeters, airport.unusualSurfaceCode,
                     airport.within150kmMajorHub, airport.specialApproachCode, airport.vaultedHistoricTier
                 ).forEach { field ->

@@ -226,31 +226,10 @@ jobs:
       - name: Validate curated coordinate provenance
         run: python3 scripts/validate-coordinate-provenance.py
       - name: Test static catalogue generators and provenance
-        # Screenshot, PR head-age and E2E run-metrics tests already passed in the required changes job.
+        # These tests share no interpreter state; keep all existing coverage and fail before Gradle.
         env:
           WEB_BUNDLE_SELECTED: ${{ needs.changes.outputs.web }}
-        run: |
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-          import unittest
-
-          # Match the suites in Build web E2E bundle → Fingerprint production Wasm inputs.
-          # On JVM-only changes that job is skipped; retain these three suites here.
-          covered_in_bundle = {
-              "test_ci_wasm_cache_key.py",
-              "test_run_web_e2e.py",
-          } if os.environ.get("WEB_BUNDLE_SELECTED") == "true" else set()
-          root = Path("scripts/tests")
-          loader = unittest.TestLoader()
-          suite = unittest.TestSuite()
-          for path in sorted(root.glob("test_*.py")):
-              if path.name.startswith("test_pr_screenshot") or path.name in {"test_pr_head_age.py", "test_e2e_run_metrics.py", "test_e2e_shards.py"}:
-                  continue
-              if path.name not in covered_in_bundle:
-                  suite.addTests(loader.discover(str(root), pattern=path.name))
-          raise SystemExit(not unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful())
-          PY
+        run: python3 scripts/run-static-catalogue-tests.py
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -425,7 +404,8 @@ jobs:
       - uses: android-actions/setup-android@v4
         name: Set up Android SDK
         with:
-          packages: "platform-tools emulator"
+          # The instrumentation action installs the emulator before starting the AVD.
+          packages: "platform-tools"
       - name: Install Android SDK platform and build tools
         run: sdkmanager --channel=3 "platforms;android-37.2" "build-tools;37.0.0"
       - name: Build Android debug and instrumentation APKs

@@ -353,10 +353,10 @@ class PlaceSnapshotIntegrationTest {
             // Seeded curated sights (World Icons / Nature sets) are present
             assertTrue(entries.any { it["entityType"].asString() == "ATTRACTION" && it["worldSetCodes"].toString().contains("WORLD_ICONS_250") })
 
-            // Paris is both a national capital and a World Top City 250
+            // The local Paris fixture has no pinned external identity; it is only a World Top City.
             val paris = byId.getValue(parisId.toString())
             val parisSets = (0 until paris["worldSetCodes"].size()).map { paris["worldSetCodes"][it].asString() }
-            assertEquals(listOf("NATIONAL_CAPITALS", "WORLD_TOP_CITIES_250"), parisSets)
+            assertEquals(listOf("WORLD_TOP_CITIES_250"), parisSets)
             assertFalse(paris.path("rarityTier").isMissingNode || paris.path("rarityTier").isNull)
 
             // Kraków matches World Top Cities 250 despite Polish diacritics
@@ -471,6 +471,64 @@ class PlaceSnapshotIntegrationTest {
         } finally {
             sightRepository.syncStandaloneSights(loader.standaloneEntries)
             sightRepository.reconcileCountryRelationships(loader.allEntries)
+        }
+    }
+
+    @Autowired
+    private lateinit var entityCardExtras: io.tripventory.geography.infrastructure.jdbc.JdbcEntityCardExtras
+
+    @Autowired
+    private lateinit var memoryHunt: io.tripventory.geography.infrastructure.jdbc.JdbcMemoryHuntRepository
+
+    @Test
+    fun `capital pin is shared by snapshot card and Memory Hunt without relying on the city name`() {
+        val country = requireNotNull(jdbc.queryForObject(
+            "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha3 = 'AND'",
+            UUID::class.java
+        ))
+        val pinned = UUID.randomUUID()
+        val homonym = UUID.randomUUID()
+        val alias = "Capital d’Andorra"
+        val sameName = "Andorra la Vella"
+
+        fun insertCity(id: UUID, name: String, externalId: String) {
+            jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'CITY', ?)", id, name)
+            jdbc.update("INSERT INTO city_detail(geo_entity_id, settlement_kind, population) VALUES (?, 'CITY', 100)", id)
+            jdbc.update(
+                "INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'CONTAINS', 'TEST')",
+                UUID.randomUUID(), country, id
+            )
+            jdbc.update(
+                "INSERT INTO geo_entity_external_id(id, geo_entity_id, source_code, external_id) VALUES (?, ?, 'GEONAMES', ?)",
+                UUID.randomUUID(), id, externalId
+            )
+        }
+
+        try {
+            insertCity(pinned, alias, "3041563")
+            insertCity(homonym, sameName, "900000001")
+            val response = get("/api/v1/places/snapshot")
+            assertEquals(200, response.statusCode(), response.body())
+            val places = mapper.readTree(response.body())["places"]
+            val actual = places.single { it["geoEntityId"].asString() == pinned.toString() }
+            fun worldSetCodes(place: tools.jackson.databind.JsonNode): List<String> {
+                val codes = place["worldSetCodes"]
+                return (0 until codes.size()).map { index -> codes[index].asString() }
+            }
+            assertEquals(listOf("NATIONAL_CAPITALS"), worldSetCodes(actual))
+            assertFalse(places.any { place ->
+                place["geoEntityId"].asString() == homonym.toString() &&
+                    "NATIONAL_CAPITALS" in worldSetCodes(place)
+            })
+            assertTrue(entityCardExtras.cityRarity(pinned, alias, listOf(country))?.because?.contains("national capital") == true)
+            assertNull(entityCardExtras.cityRarity(homonym, sameName, listOf(country)))
+            assertTrue(memoryHunt.offered(pinned, "CITY", alias, listOf(country)))
+            assertFalse(memoryHunt.offered(homonym, "CITY", sameName, listOf(country)))
+        } finally {
+            jdbc.update("DELETE FROM geo_entity_external_id WHERE geo_entity_id IN (?, ?)", pinned, homonym)
+            jdbc.update("DELETE FROM geo_entity_relationship WHERE child_geo_entity_id IN (?, ?)", pinned, homonym)
+            jdbc.update("DELETE FROM city_detail WHERE geo_entity_id IN (?, ?)", pinned, homonym)
+            jdbc.update("DELETE FROM geo_entity WHERE id IN (?, ?)", pinned, homonym)
         }
     }
 

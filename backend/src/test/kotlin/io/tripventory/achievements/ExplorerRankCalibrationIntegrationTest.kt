@@ -55,6 +55,20 @@ class ExplorerRankCalibrationIntegrationTest {
 
     @BeforeAll
     fun seedOurAirportsSliceAndLoadFixtures() {
+        // The local FMN fixture must link to the United States without changing
+        // the canonical Montserrat territory or its country categories.
+        assertEquals("US", jdbc.queryForObject(
+            """SELECT t.iso_3166_1_alpha2 FROM airport_detail a
+                 JOIN territorial_unit_detail t ON t.geo_entity_id = a.country_geo_entity_id
+                WHERE a.current_iata_code = 'FMN'""",
+            String::class.java,
+        ))
+        assertEquals(0, jdbc.queryForObject(
+            """SELECT count(*) FROM territorial_unit_detail t
+                 JOIN geo_entity_country_category c ON c.geo_entity_id = t.geo_entity_id
+                WHERE t.iso_3166_1_alpha2 = 'MS' AND c.category_code = 'UN_MEMBER_STATE'""",
+            Int::class.java,
+        ))
         // Remove LocalReferenceDataSeeder's synthetic KRK/FRA/CDG/X0Z stubs (null source_ident)
         // so OurAirportsImportService inserts the real canonical airports with Eurostat/ULC passenger figures.
         val syntheticAirports = arrayOf(

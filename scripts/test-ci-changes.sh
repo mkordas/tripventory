@@ -15,6 +15,7 @@ run_case() { # name expected files
 }
 
 #        name                 jvm   web   android ios   ui
+run_case "Google catalogue translation tooling" "true false false false false" $'scripts/i18n/google_catalogue.py\nscripts/tests/test_catalogue_i18n_google.py'
 run_case "catalogue translation tooling only" "true false false false false" $'scripts/i18n/catalogue_i18n.py\nscripts/tests/test_catalogue_i18n.py'
 run_case "catalogue translation tooling with native input keeps native build" "true false false true false" $'scripts/i18n/catalogue_i18n.py\niosApp/App.swift'
 run_case "catalogue translator does not exempt unknown adjacent tooling" "true true true true false" $'scripts/i18n/catalogue_i18n.py\nscripts/i18n/other.py'
@@ -168,6 +169,7 @@ run_case "unclassified shell test still fail-safe" "true true true true false" $
 run_case "ios test script"    "false false false true false"  $'scripts/run-ios-xcode-tests.sh'
 run_case "Mac bootstrap uses required digest only" "false false false false false" "scripts/tripventory-bootstrap.sh"
 run_case "manual Wasm comparison workflow only" "false false false false false" .github/workflows/wasm-build-comparison.yml
+run_case "claim integration fixture only" "false false false false false" scripts/test-claim-integration.sh
 run_case "helper/test scripts" "false false false false false" $'scripts/backlog-item.sh\nscripts/check-digest.sh\nscripts/check-pr-body.sh\nscripts/wait-ci.sh\nscripts/ci-failures.sh\nscripts/ci-failures.py\nscripts/tests/test_ci_failures.py\nscripts/next-local.zsh\nscripts/tripventory-bootstrap.sh\nscripts/next-workflow.sh\nscripts/tests/test_next_local.py\nscripts/ci-art-shards.sh\nscripts/warm-devbox.sh'
 run_case "Flyway digest checker only" "false false false false false" "scripts/check-flyway-versions.py"
 run_case "Flyway digest tests only" "false false false false false" "scripts/tests/test_flyway_versions.py"

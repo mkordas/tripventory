@@ -11,6 +11,10 @@ Automatic `--next` and `--wave` dispatch stay inside this focus while it is acti
 Next unblocked work: positive CARTO evidence → map layer and style → protected owner-only Web; in parallel, the fixed golden edition and its release validator. The private 48-place calibration (TV-899, [#424](https://github.com/mkordas/tripventory/pull/424)) and repository-backed editorial ratings (TV-902, [#344](https://github.com/mkordas/tripventory/pull/344)) are already on `main`; neither is new work or deployment evidence. The editorial ratings are available by default to signed-in accounts without a manual import. Full-catalogue art expansion does not gate the first Explore handoff. A claim, docs PR, or preflight is not completion.
 
 ## Shared execution contract (applies to every ticket)
+- **Small sets first:** Translate around 20 simple source strings directly into all seven locales in the same PR. This includes short catalogue labels and captions. No Google setup, credentials or separate translation ticket. Use judgment around 20. This rule takes precedence over bulk-copy guidance throughout the backlog.
+- **Bulk descriptions:** For hundreds of attraction descriptions, public explanations and similar repeated records, write EN plus optional editorial languages such as PL. Use the [Google cache](../i18n/CATALOGUE_TRANSLATION.md) for remaining languages. Never mass-translate with an LLM. A small shard of a large catalogue is still bulk. In a mixed feature, finish its labels now and batch only the descriptions. Preserve verified names, reviewed overrides, privacy and publication checks.
+- **Bulk workflow:** Seven locales are the output requirement. Use `scripts/i18n/google_catalogue.py plan` for approved public prefixes, publisher-only `fetch` for misses and offline `apply` after attribution review (TV-1163). The older `catalogue_i18n.py --plan/--apply` handles editorial pairs only. This supersedes instructions to fill six locales manually, including TV-1036. Run `--check`, sample the result and report unresolved keys. Never fill gaps by copying EN or asking an LLM for the other languages.
+- **Experience Intelligence (including TV-1038):** use existing codes for visit conditions, seasons, accessibility, interests and alternative reasons. Only exceptional public notes, variant descriptions and alternative explanations enter the Google cache. Reuse one key across previews, detail, offline and planning. Never send itineraries, recommendations personalized for a traveller or source evidence.
 - **Decision vs evidence gates (2026-12-13):** Follow the [round 2 owner decisions](../architecture/OWNER_DECISIONS.md#owner-decisions--unblock-roadmap-round-2-2026-12-13). Do not re-ask delegated zero-cost compliant technical choices; keep real licence/rights, privacy/security, device, provider, configuration and release evidence gates. Unanswered or rejected scope is not approval; exact rank and collection tables and art pilot still require owner selection. `EXTERNAL CONFIG REQUIRED` does not stop unrelated work.
 - **1-call dispatch:** Run `scripts/backlog-item.sh --next <low|med|high>` (or `--ready` / `--wave`). Low = work whose files, contracts, edge cases and acceptance are pinned, so the cheapest capable model can finish it without a design decision: data corrections, deterministic UI fixes, loaders and endpoints inside a written contract, refactors, imports, localization, CI and tests. Med = ordinary features within established contracts that still need local judgement. High = cross-module contracts, difficult algorithms, data correctness, security/privacy, migrations with semantic risk, or architectural decisions. Tier is reasoning/risk, not ticket size, priority, or model. Each actionable ticket names its model, effort and hard prerequisites with `- **Run:** <profile> · Needs: … · Why: …`, expanded from the [model guide](../agent/MODEL_GUIDE.md); automatic dispatch skips tickets without one, and `TRIPVENTORY_CAPS` hides tickets an agent cannot complete. Keep the same acceptance and CI gates at all tiers. Default `/next` is Med; an explicit tier never falls back to another. Escalate a misclassified ticket explicitly before coding rather than guessing; keep approval gates intact. For the full workflow, see the [shared next skill](../../.agents/skills/next/SKILL.md). Open [OWNER_DECISIONS.md](../architecture/OWNER_DECISIONS.md), [ROADMAP_ARCHITECTURE.md](../architecture/ROADMAP_ARCHITECTURE.md), [PRODUCT_VISION.md](../product/PRODUCT_VISION.md), or [PRODUCT_PRINCIPLES.md](../architecture/PRODUCT_PRINCIPLES.md) only on domain ambiguity.
 - **Cost-aware planning (backlog authors):** Minimize implementation + context + review + rework cost. Merge compatible work or pin decisions, interfaces and fixtures to lower tiers; reserve stronger reasoning for unresolved design, creativity and risk. Reference existing contracts. Never weaken quality or gates.
@@ -233,6 +237,7 @@ Deferred tickets keep their text and IDs with a `Deferred:` reason; restoring on
 ### TV-238 - Publish manually confirmed attraction achievements in Explore
 **PLANNED** · High · M · Depends: TV-233, TV-235
 - **Touch:** Approved attraction-achievement catalogue and loader, Explore entity card, seven UI locale files.
+- **Catalogue copy:** Use cached Google translations for optional achievement descriptions only. Review titles, qualifying criteria and access restrictions in all locales. Keep observations private.
 - **Spec:** Review criteria and access restrictions, publish approved entries with titles and criteria in all seven locales, and show a separate achievement checklist on the attraction card. Let users confirm or undo each entry and optionally supply their observation date, territory and elevation. Show achievement progress separately from attraction progress.
 - **Verify:** PostGIS catalogue integration tests and an Explore smoke flow covering confirmation, reload and undo.
 
@@ -375,6 +380,7 @@ Deferred tickets keep their text and IDs with a `Deferred:` reason; restoring on
 ### TV-294 - UNESCO World Heritage set in Sets and Explore (visible, checkable)
 **PLANNED** · Med · M · Depends: TV-293, TV-234
 - **Touch:** `backend/.../sights/` (`WORLD_UNESCO` system set built from imported `place_detail.unesco_ref` entities), `composeApp/.../explore/WorldSetCard.kt`, `UiText*.kt` + 7 locale files.
+- **Catalogue copy:** Reuse verified UNESCO names. Only rights-cleared public descriptions qualify for the Google cache. Keep counts and country labels structured.
 - **Spec:** TV-293 loads the 1,273 UNESCO properties as canonical attractions but no screen lists them as a set yet. Add a UNESCO World Heritage set (collected / total, transboundary country label, serial-site component count) to Sets and Explore with one-tap check-in, and city links only via official boundaries (`OD-01`). Also reconcile curated World Set sights that are UNESCO sites (Colosseum, Machu Picchu, ...) through an explicit reviewed slug-to-UNESCO-id mapping (never name/distance auto-merge), and retire entities for properties dropped from a later snapshot.
 - **Verify:** `scripts/check.sh backend '*Unesco*' && scripts/check.sh composeApp`
 
@@ -824,6 +830,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 **PLANNED** · Med · S · Depends: TV-534 · Lanes: backend-motion/public-facts, shared-domain/motion/facts
 - **Parallelization:** Public fact resolution is independent of renderer and scene UI; TV-517 verifies end-to-end rendering.
 - **Touch:** backend/.../motion/application/catalogue/, shared/.../domain/motion/.
+- **Catalogue copy:** Use cached translations of approved public fact prose by source key. Keep scripts, prompts and exports out of Google. Use authored text when the output cannot carry attribution.
 - **Spec:** Typed public fact resolver for entities, curated world sets, geometry and sourced attributes; enforce license/attribution, dates, methods and honest unknowns. No personal data in editorial mode. Stable IDs, bounded lookups, deterministic editorial templates.
 - **Acceptance:** Public-only typed snapshot, canonical entities/sets and independently verified attributes, unit, scope, source/as-of, licence, credit, bounded assets; reuse Explore and airport taxonomy. OD-12/13/46: delegated AI research and audit, independent documented sign-off before publication; fixtures stay pending until reviewed. Unknown claims or unlicensed assets excluded; no personal data. Benelux and two sourced airport elevation facts remain mandatory deterministic fixtures for TV-517, with precise provenance, point/elevation role, rights and independent sign-off (including editorial approval for time-sensitive claims); pending facts must not resolve.
 - **Ranked-route editorial facts:** Resolve canonical airport endpoints, independently review distance definition, rank universe, source/as-of and tie/rounding rule; distinguish straight-line airport distance from actual flown distance. Airline, scheduled duration and operating frequency are optional reviewed public claims with explicit source/date/rights, not implied by geometry; unknown or unapproved data omitted. A synthetic fixture is not published as a real ranking.
@@ -834,6 +841,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** existing Studio editorial controls and server managed owner identity.
+- **Catalogue copy:** Use cached translations of approved public fact prose by source key. Keep scripts, prompts and exports out of Google. Use authored text when the output cannot carry attribution.
 - **Spec:** Only product owner, configured stable identity and default deny, can create/edit arbitrary-topic editorial projects, select approved public subjects, preview, adjust and approve source/rights. No private history in editorial mode, no self-assigned role, no provider or publish. Use local export integration TV-515/529 later.
 - **Accept:** Ordinary user denied every editorial route, no client role trust, both sourced public fixtures, 7 locales, provenance approval, local vector playback independent of codec.
 - **Verify:** scripts/check.sh backend '*Motion*' && scripts/check.sh composeApp '*Motion*'
@@ -1225,6 +1233,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Tier:** Med, because the tier table, award family, withdrawal rule and grid reuse are pinned.
 - **Source:** NH-11, CS-A/B/C/D · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses) · [Decision](../architecture/OWNER_DECISIONS.md#next-horizon-approvals)
 - **Touch:** `WorldSetCatalogLoader`, system set sync, `catalogue/achievements.json` (new `country_seals` family), `AchievementEvaluator`, `WorldSetCard`, `CollectibleEmblems`, seven locales.
+- **Catalogue copy:** Use the Google cache for public seal descriptions. Keep collection names and qualification rules editorial, and derive progress locally.
 - **Spec:** Publish every TV-348 row with status OK as an immutable SYSTEM_SET edition with resource keys in seven locales. Withhold rows with an exception until a later reviewed edition. Each completed seal is a one-shot award (family `country_seals`, key = slug). Its tier follows the member count: ≤4 COMMON, 5–9 UNCOMMON, 10–19 RARE, 20–34 EPIC, ≥35 LEGENDARY. It pays that tier's OD-05 trophy bonus. Overlapping groups each award once; entity TP is unchanged. Reuse the existing set detail and compact adaptive grid. TV-405 owns confirmed-change transition integration; no fabricated reveal keys before that ticket. Withdrawal unpublishes and revokes, and never edits recorded facts. Stage data separately from UI if the emblem review is large.
 - **Accept:** 4/5 stays partial on transit. Independent visits across years complete the edition, and personal lens toggles do not affect it. Nordic/Scandinavian both award, and replacement mapping is correct. Deleting the last member's evidence revokes the seal and its TP; restore is quiet. Every published slug, locale and emblem at 32dp/200% font; TP totals match the tier table.
 - **Verify:** `scripts/check.sh backend '*WorldSet*'`, `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh composeApp '*Explore*'`, Explore smoke
@@ -1244,6 +1253,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Parallelization:** TV-390 owns JourneyFacts models/loader; consume them, do not implement a second loader.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** move `docs/product/curiosities.json` to `catalogue/curiosities.json` and repoint every docs link to it, new shared `curiosities/{CuriosityKinds,CuriosityEvaluator}.kt`, `AchievementEvaluator`, `AchievementsScreen`, TV-331 award keys, seven locales (`curiosity.<id>.{name,hint}`).
+- **Catalogue copy:** Reuse Google-cached public explanations by curiosity ID. Localize parameterized hints and evidence with reviewed templates. Never submit journey facts.
 - **Spec:** Consume TV-390's pinned `JourneyFacts` loader and build one evaluator that runs manifest entries by `kind`. Implement the kinds TRANSITION, FLIGHT, FLIGHT_SUM, FLIGHT_COUNT, ALPHABET and YEARS_AGO exactly as the manifest defines them, which activates the 40 entries whose `ticket` is TV-363; entries of other kinds stay hidden. A new "Cabinet of Curiosities" shelf groups entries by chapter in manifest order. Locked entries show a dark specimen tile with "?" and the hint. Unlocked entries show a lit tile with the name, tier colour (existing `RarityStyle`), rule summary, the date of the first qualifying evidence at its known precision, and 1–3 evidence links (TV-334). Awards are one-shot (family `curiosity`, key = id) and pay the OD-05 trophy bonus of the tier. Absent idents/types make an entry UNAVAILABLE (hidden).
 - **Accept:** One fixture per entry on and either side of each boundary (23:00/04:59, 50/12,000/15,000 km, both date-line directions, New Year midnight in the departure zone, Friday 13th in local time, offset shift 10 h, the 100-hour sum, a missing letter, a code reused after closure, 365 days before closure/after opening). DATE_ONLY never satisfies a timed filter; planned, cancelled and deleted flights never unlock; deleting evidence revokes, restore is quiet; one reveal per operation. `JourneyFacts` stays within the query budget for 10,000 flights.
 - **Verify:** `scripts/check.sh shared '*Curiosit*'`, `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh backend '*QueryBudget*'`, `scripts/check.sh composeApp '*Achievement*'`
@@ -1254,6 +1264,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Parallelization:** TV-395 owns continent catalogue; this ticket adds CuriosityKinds and integration only.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json)
 - **Touch:** `CuriosityKinds`, `JourneyFactsLoader` (dated country presence), seven locales.
+- **Catalogue copy:** Reuse Google-cached public explanations by curiosity ID. Localize parameterized hints and evidence with reviewed templates. Never submit journey facts.
 - **Spec:** Consume TV-395's cited UN M49 continent/subregion catalogue. Implement the kinds PRESENCE_ON_CALENDAR, PRESENCE_ON_DATE, CONTINENTS, ALL_OF, REVISIT and ELEVATION, activating the 20 TV-380 entries. Country presence = TV-325 counted countries; same-date and same-year rules use only presence with a known local date (DATE_ONLY counts; month or year precision does not).
 - **Accept:** Every ISO-249 code maps once. Transit-only countries never count. Fixtures: 2/3/6/7 continents, a year boundary, 29 February, 25 December at 23.4°S vs 23.5°S, a same-day crossing through a qualifying stay, 9- vs 10-year gap, Vatican and Rome on one date, −99/−100 m, a catalogue peak never counting, an attraction slug missing from the catalogue (entry hidden).
 - **Verify:** `scripts/check.sh shared '*Curiosit*'`, `scripts/check.sh backend '*Achievement*'`
@@ -1263,6 +1274,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Parallelization:** Pure Marginalia depends on shared facts, not the Cabinet UI or curiosity scoring.
 - **Source:** NH-20/21, LW-01..36 · [Manifest](../../backend/src/main/resources/catalogue/marginalia.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** move `docs/product/marginalia.json` to `catalogue/marginalia.json` (repoint docs links), new shared `marginalia/{MarginaliaEngine,MarginaliaFacts}.kt`, catalogue value readers for aircraft production and airport passengers, seven locales (`marginalia.<id>`).
+- **Catalogue copy:** Use the Google cache for standalone public fact descriptions only. Keep placeholders, plural forms and personal comparisons in reviewed local templates.
 - **Spec:** Implement the pinned `MarginaliaEngine` for the 47 facts whose `ticket` is TV-383, exactly as their `metric` and `showWhen` say. Each result carries the fact id, typed values for the template, a stable "surprise" rank (editorial impact within groups, interleaved by group position, then fixed editorial priority) and 1–3 evidence links. Formatting uses the user's locale and existing distance unit setting. Airport geography variants are bounded exact scans, distinct from TV-384 presence points; Island Hopper requires consumer wiring of verified physical island IDs (never country/archipelago IDs); Two Worlds, One City requires verified canonical served-city IDs and physical continent IDs per airport (not country-level continent). No UI here beyond tests; consumers are TV-374, TV-385, TV-388 and TV-389.
 - **Accept:** One fixture per fact at, below and above its threshold; timed-only facts ignore DATE_ONLY flights and say so in evidence; zero flights returns nothing; 10,000 flights in under 150 ms on the JVM test runner; every template renders in seven locales without missing placeholders.
 - **Verify:** `scripts/check.sh shared '*Marginalia*'`
@@ -1291,6 +1303,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Parallelization:** Use the shared facts from TV-390.
 - **Source:** NH-13/14/19 · [Rules](../product/NEXT_HORIZON_TRAVEL_DNA.md) · [Decision](../architecture/OWNER_DECISIONS.md#next-horizon-approvals)
 - **Touch:** move `docs/product/travel-dna-proposal.json` to `catalogue/travel-dna.json` (dna-v1.0), new shared `dna/TravelDnaEvaluator.kt`, `JourneyFacts`, `achievements/AchievementsScreen` (new "Traits" / "Cechy" section), `wrapped/AtlasRings.kt` (centre glyphs), seven locales.
+- **Catalogue copy:** Cache translations of static public trait explanations by trait ID. Keep creative labels editorial. Never submit the assigned trait, scores or personal evidence.
 - **Spec:** Implement the evaluator described in the rules document (bands, coverage, nested specialists, at most two headline axes) over `JourneyFacts` and existing airport/fleet statistics. Ship the labels whose `ticket` is TV-360; the others stay hidden until TV-382/379. Pure Kotlin integer counts; UNKNOWN is separate from not matched. Each Trait shows its icon, band (Supported or Strong), count, base and 1–3 evidence links (TV-334). The two headline Traits are engraved in the Worldmark centre as their icons with names beneath (TV-351 emblem); with none, the centre stays the plain globe. Private to the user, no TP; the Worldmark export shows Traits only when the user keeps the existing "Numbers only" toggle off.
 - **Accept:** The 30 existing fixtures plus one supported/strong/unknown fixture per new label; 1/1 sparse vs substantial; 10 known of 100 flights; ties; overflow. A correction recomputes Traits and the Worldmark centre. No extra airport reads per label.
 - **Verify:** `scripts/check.sh shared '*Dna*'`, `scripts/check.sh composeApp '*Achievement*'`, `scripts/check.sh composeApp '*Wrapped*'`
@@ -1300,6 +1313,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Deferred:** TV-1000 reset: engagement layer after the production release; revisit with usage data.
 - **Source:** NH-13/14 · [Rules](../product/NEXT_HORIZON_TRAVEL_DNA.md)
 - **Touch:** `catalogue/travel-dna.json`, `TravelDnaEvaluator`, `JourneyFacts` (dated presence, stays, road trips), seven locales.
+- **Catalogue copy:** Cache translations of static public trait explanations by trait ID. Keep creative labels editorial. Never submit the assigned trait, scores or personal evidence.
 - **Spec:** Ship the labels whose `ticket` is TV-382 using existing sets (capitals, World Icons, microstates, high altitude, border crossings), country rarity, presence latitude, stay lengths and known years. Same evaluator, privacy and evidence as TV-360.
 - **Accept:** One supported/strong/unknown fixture per label; sets with unknown membership stay UNKNOWN; stays without a known end are excluded from the base.
 - **Verify:** `scripts/check.sh shared '*Dna*'`
@@ -1309,6 +1323,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Deferred:** TV-1000 reset: engagement layer after the production release; revisit with usage data.
 - **Source:** NH-20/21 · [Manifest](../../backend/src/main/resources/catalogue/marginalia.json)
 - **Touch:** `MarginaliaEngine`, readers for `country-population.properties` and `tourist-arrivals.properties`, new `geography/infrastructure/jdbc/NearestNamedPlaceQuery.kt` (one indexed KNN over capitals, Top Cities 250 and airports), seven locales.
+- **Catalogue copy:** Use the Google cache for standalone public fact descriptions only. Keep placeholders, plural forms and personal comparisons in reviewed local templates.
 - **Spec:** Implement the 13 TV-384 facts. Centre of your world: unit-vector mean of distinct presence points (each canonical entity once), shown only when the mean vector length is at least 0.05; name the nearest named place with distance and an 8-point compass direction. Population and visitor facts use only counted UN-193 countries with a known value.
 - **Accept:** Antipodal pair (degenerate mean hidden), all points in one city, missing population values excluded from both numerator and world sum, a Christmas presence at 23.4°S vs 23.5°S; the KNN query uses its index (EXPLAIN in test) and runs once per evaluation.
 - **Integration:** Extend TV-411's bounded projection/catalogue inputs with these reviewed facts; preserve source interval eligibility and private typed redaction. No second feed.
@@ -1328,6 +1343,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Deferred:** TV-1000 reset: engagement layer after the production release; revisit with usage data.
 - **Source:** NH-20/21/24 · [Manifest](../../backend/src/main/resources/catalogue/marginalia.json)
 - **Touch:** records screen (`records.*`), new `records/MarginaliaShelf.kt`, `wrapped/WrappedLayout` (one new single-fact card), seven locales; TV-411 summary client.
+- **Catalogue copy:** Reuse resolved catalogue text with its attribution. Never translate a rendered personal note or share payload. Use authored text where attribution cannot travel.
 - **Spec:** Rename the screen "Records & Marginalia" / "Rekordy i Na marginesie". Below the existing records, list every shown fact as a margin note: large number or phrase first, sentence below, an evidence link. Each note has "Share" that renders one 4:5 or 9:16 card through the existing Wrapped renderer: the fact in large type, a small Worldmark-style corner mark, no dates or IDs unless the user keeps them (existing privacy toggles).
 - **Accept:** Empty state when no fact qualifies; long German strings at 200% font; share preview equals export; no network call to share.
 - **Execution:** Consume TV-411's private typed fact projection; no local recomputation or raw-history fetch. Use `MarginaliaFormatter` and its caveats, typed value hierarchy (no extracting numbers from sentences); missing template/input hides fact. Redact typed inputs before rendering share; omit facts whose identity/date/location cannot be safely suppressed. Existing Records/Worldmark/Wrapped components only; HIGH actual-output and privacy review.
@@ -1340,6 +1356,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Parallelization:** TV-396 owns the card, provider contract and bounded selector. Wire real providers here; missing optional TV-384/388/373 sources remain absent until implemented, not fabricated.
 - **Source:** NH-07/09/15/20/22, AW-01, LW-25/26, FS-09 · [Marginalia](../../backend/src/main/resources/catalogue/marginalia.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#api-presentation-and-cost)
 - **Touch:** real provider adapters under `overview/marginnote/`, existing feature APIs and MarginaliaEngine. Reuse TV-396 card and selector.
+- **Catalogue copy:** Reuse resolved catalogue text with its attribution. Never translate a rendered personal note or share payload. Use authored text where attribution cannot travel.
 - **Spec:** One card "Margin note" / "Na marginesie" below the atlas: one sentence in large type, its evidence line and one action into the owning screen. Candidates in order: On This Day if it matches today (TV-344); the conditional scenario headline for the soonest own PLANNED flight within 60 days (TV-337); then a pool rotated by local day-of-year over stable slots for flight Marginalia facts (TV-383) interleaved with Within Reach top set (TV-335), one airport-only country (TV-340), one pre-closure historic airport (TV-347); skip unavailable slots within the existing attempt cap, without eager reads; TV-406 adds the remaining producers (TV-384, TV-388, TV-373). Try at most three candidates per load, each one bounded read; the first nonempty wins and stays fixed for that account and local date. "Not today" hides it until tomorrow; a section switch turns it off. No feed, counter, streak, notification or score.
 - **Accept:** Pure selector tests for order, rotation, all-empty (card hidden), date change and account switch. Each note shows only what its producer returned; offline shows nothing rather than stale notes; overview budget unchanged when the card is off; all locales.
 - **Read-model/selector:** Consume TV-411 once lazily per load; reuse TV-396 MarginNoteProvider/Selector and card. Fixed priority On This Day → eligible scenario; rotate stable manifest-ordered fact slots interleaved with Within Reach/airport-only/historic slots. Each slot is eligible for at most one attempt per load; after three empty attempts hide the card, even if an untried slot might contain a fact. Memoize the single bounded Marginalia response across its slots; persist stable account/day candidate identity, not text, and revalidate on correction, day rollover, account/offline changes. TV-406 extends same slots and scenario response. Test actual max three bounded reads, zero when disabled/dismissed/offline; no demo/synthetic personal notes.
@@ -1360,6 +1377,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Run:** code · Why: ordered briefing fields in the existing potential card and precise unknown-state fixtures; no new layout.
 - **Source:** NH-08/09 · [Curiosities](../product/curiosities.json) · [Marginalia](../../backend/src/main/resources/catalogue/marginalia.json)
 - **Touch:** `FlightPotentialService` (add briefing fields), `FlightPotentialCard` (rename Briefing / Odprawa), seven locales.
+- **Catalogue copy:** Reuse cached public airport or curiosity descriptions. Build the actual briefing, times and personal hints locally without sending flight details.
 - **Spec:** Extend the planned-flight card into a Briefing with, in order: great-circle distance and its share of Earth's circumference; scheduled duration; clock change ("You land 7 hours ahead"); equator or date-line crossing; destination airport rarity, annual passengers when under 1,000,000, and its special approach if any; first time on this aircraft type or in this country/airport; TV-398 adds conditional Curiosities independently. Nothing is awarded before completion.
 - **Accept:** A planned A380, Lukla, and equator-crossing fixtures; DATE_ONLY plan shows no clock change; scenario never writes; cancelled plans show no briefing; offline shows the last loaded briefing with a timestamp.
 - **Handoff:** Existing planned-flight potential response carries both scenario and Briefing fields for the same eligible flight. TV-406 reads once and uses Briefing only as fallback; preserve explicit unknown/conditional provenance and no extra call.
@@ -1407,6 +1425,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Deferred:** TV-1000 reset: engagement layer after the production release; revisit with usage data.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json)
 - **Touch:** `CuriosityKinds` (SPATIAL, SEQUENCE), `catalogue/curiosities.json`, seven locales.
+- **Catalogue copy:** Reuse Google-cached public explanations by curiosity ID. Localize parameterized hints and evidence with reviewed templates. Never submit journey facts.
 - **Spec:** Implement SPATIAL and SEQUENCE over `JourneyFacts`, activating the five TV-381 entries. Antipodes: bucket presence points into 10° cells and compare only neighbouring antipodal cells with the haversine distance. Around the World: walk completed flights in UTC order inside any 365-day window that starts and ends in one country, summing signed shortest longitude deltas. Grand Tour: sliding 30-day window over dated counted-country presence. Overland Odyssey: distinct countries of one completed road trip's stops.
 - **Accept:** 360° vs 359°, eastward and westward, a window broken by a soft-deleted flight; antipode at 499/501 km; 10 vs 9 countries in 30 days; 20,000 points under 200 ms on the JVM test runner; no geo graph loaded.
 - **Verify:** `scripts/check.sh shared '*Curiosit*'`
@@ -1416,6 +1435,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Deferred:** TV-1000 reset: engagement layer after the production release; revisit with usage data.
 - **Source:** NH-13/14 · [Rules](../product/NEXT_HORIZON_TRAVEL_DNA.md)
 - **Touch:** new `catalogue/travel-dna-classifiers.tsv` (`place_detail.category_code` → nature/heritage/mountain/volcano/waterfall/park/island/remote/polar), `catalogue/travel-dna.json`, `TravelDnaEvaluator`, seven locales.
+- **Catalogue copy:** Cache translations of static public trait explanations by trait ID. Keep creative labels editorial. Never submit the assigned trait, scores or personal evidence.
 - **Spec:** Ship the labels whose `ticket` is TV-379 through a reviewed category-to-classifier table; WORLD_WEAVER and REGION_COLLECTOR use TV-395's M49 subregions and TV-349 seals. Mode labels (OVERLAND, RAIL, SEA, MULTIMODE) and WIDE_BODY stay UNKNOWN until transport-mode or aircraft body-class data exists; record that in the status file.
 - **Accept:** Every category code maps or is explicitly unclassified; coverage below the manifest minimum yields UNKNOWN; multi-part places count once.
 - **Verify:** `scripts/check.sh shared '*Dna*'`, `scripts/check.sh backend '*Catalog*'`
@@ -1430,6 +1450,7 @@ Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGI
 - **Parallelization:** Resolve catalogue and criteria independently of country-seal publication; TV-602 integrates Explore.
 - **Source:** [Regional Voices A.1](../product/NEXT_HORIZON_REGIONAL_VOICES.md#a1-approved-evidence-adapter-and-first-vertical-slice-2026-12-12)
 - **Touch:** reviewed catalogue JSON/TSV, canonical ID resolver, seven locale resources, source/version and rights evidence.
+- **Catalogue copy:** Stage any public collection description once in EN, optionally PL. Leave Google cache generation to publication. Keep source research and eligibility decisions internal.
 - **Spec:** Resolve four fixed criteria (Catalonia, Andorra, Valencian Community, Balearic Islands) into typed existing airport, visible city, attraction and independently evidenced ISO alternatives. Audit real airport coordinates/dated identity, administrative or explicit language-area boundary, existing place IDs and exact scope. Use static reviewed membership, no fake regions, unreviewed aliases or full catalogue scan per user. Reject ambiguous/missing IDs, unsupported target types, multi-region ambiguity, empty criteria, duplicate criteria/collections; never reduce the denominator silently. Withhold pilot until all four are verified.
 - **Lookup:** `RegionalPresenceEvaluatorTest.kt` for existing STAY/TRANSIT and canonical-target semantics; extend the catalogue sync fixture, not the evaluator. Use the linked A.1 criterion table as the fixture seed, not proof.
 - **Execution:** This is the four-slot pilot only: Catalonia, Andorra, Valencian Community, Balearic Islands. Pin exact existing IDs, typed alternatives, and the catalogue edition; for each retained alternative record boundary/site evidence, its dated source and rights, and the seven labels. Document unresolved or disputed alternatives as withheld. If a criterion cannot be verified, keep the 4-slot denominator and report the pilot blocked. No runtime promotion, new geography, scoring, or TV-602 UI.
@@ -1450,6 +1471,7 @@ Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGI
 - **Deferred:** TV-1000 reset: further collections after the core release.
 - **Parallelization:** Only publish the reviewed pilot after TV-600 and TV-601. Country seal UI integration remains required.
 - **Touch:** existing Explore/WorldSet presentation, regional progress DTO, detail/evidence/missing pieces, seven locales, CollectibleEmblems.
+- **Catalogue copy:** Use the Google cache for reviewed Regional Voices descriptions. Keep language names, boundaries and eligibility wording editorial.
 - **Spec:** Show Catalan Quartet as a visual-only collection in Regional Voices, beside Language Worlds. Reuse adaptive grid and detail with four named criteria, collected/unvisited/unavailable state, existing place/flight/trip evidence links and exact scope. Explain airport STAY qualifies region criterion, not city visit. No new nav stack, region counter, TP, leaderboard or award key. Reuse read cache and update on existing fact corrections. Hide unpublished editions.
 - **Accept:** historical import auto-populates, BCN stay shows correct flight evidence but Barcelona city remains unvisited, transit/unknown clearly distinguished, 0/partial/full/unavailable and correction/restore, seven locales/200% font, no extra mandatory user entry, privacy-respecting preview.
 - **Verify:** `scripts/check.sh composeApp '*Regional*'`, Explore E2E smoke.
@@ -1459,6 +1481,7 @@ Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGI
 - **Deferred:** TV-1000 reset: further collections after the core release.
 - **Parallelization:** Curate further editions independently of pilot UI. Do not publish expanded editions until pilot passes TV-602 and its regressions.
 - **Touch:** reviewed regional catalogue, evidence mapping, seven locale labels, emblems.
+- **Catalogue copy:** Stage any public collection description once in EN, optionally PL. Leave Google cache generation to publication. Keep source research and eligibility decisions internal.
 - **Spec:** Review Celtic Six, Cantonese Arc, French Footsteps, Tamil Triangle and Caribbean language regions first, then remaining 26 candidate concepts in the Regional Voices spec. Resolve existing IDs and boundaries/rights, use STAY only when physical presence suffices, not landmark/summit criteria. Stage reviewed editions only, with no production publication. Split into bounded PRs and withhold ambiguous or unsafe criteria; TV-604 owns publication after the pilot. No duplicate awards, automatic new points, or regional entities.
 - **Accept:** Toronto vs Québec, Rome vs South Tyrol, Hong Kong vs Guangdong, Saba vs Bonaire, New Delhi vs Tamil Nadu; explicit status distinctions and source dates; no silent denominator changes; all staged fixtures pass; TV-604 runs the pilot integration regressions.
 - **Handoff:** Record a machine-readable allowlist of reviewed edition IDs, source versions, fixed criterion IDs/denominators and explicit withheld entries with the existing catalogue, reviewed seven-locale labels/emblem assets and representative pilot-compatible visual references; TV-604 consumes it without recuration or new design.
@@ -1567,6 +1590,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **DEFERRED** · Med · S · P1 · Depends: TV-388, TV-363 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
 - **Deferred:** TV-1000 reset: engagement layer after the production release; revisit with usage data.
 - **Touch:** FlightPotentialService, FlightPotentialCard, CuriosityEvaluator.
+- **Catalogue copy:** Reuse cached public airport or curiosity descriptions. Build the actual briefing, times and personal hints locally without sending flight details.
 - **Spec:** Extract TV-388's final Curiosities within reach group using the TV-337 scenario and actual eligible facts plus the one plan; show only hint for locked entries. No predicted award or write.
 - **Accept:** Friday 13th, time-zone and transit variants, zero writes, no unsupported name, cancelled and stale cases.
 - **Verify:** scripts/check.sh backend '*FlightPotential*' && scripts/check.sh composeApp '*FlightPotential*'
@@ -1627,6 +1651,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **DEFERRED** · Low · S · P1 · Depends: TV-602, TV-603 · Lanes: backend-places/regional-catalogue, compose-ui/explore, file/world-set-card, file/collectible-emblems
 - **Deferred:** TV-1000 reset: further collections after the core release.
 - **Touch:** regional catalogue publication gate, Explore fixtures, reviewed locale/emblem resources.
+- **Catalogue copy:** Use the Google cache for reviewed Regional Voices descriptions. Keep language names, boundaries and eligibility wording editorial.
 - **Spec:** Publish only reviewed TV-603 editions after TV-602 pilot passes. Verify canonical IDs, source versions, all seven labels, typed evidence, fixed denominators and no region entities/TP. Withhold unresolved criteria and keep pilot regression suite.
 - **Accept:** All TV-603 acceptance fixtures, pilot regressions, authorization, no duplicate awards, explicit unavailable/withheld status.
 - **Execution:** Consume TV-603 reviewed edition IDs/versions/criteria allowlist and TV-602 pilot evidence. Validate exact staged IDs, evidence, labels/emblems, denominators, authorization and regressions; use established publication mechanism only; withhold mismatches. HIGH independent evidence/authorization review before publication; escalate missing publication contract.
@@ -1646,6 +1671,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 **DEFERRED** · Low · S · P1 · Depends: TV-374, TV-384, TV-388, TV-373 · Lanes: compose-ui/margin-note
 - **Deferred:** TV-1000 reset: engagement layer after the production release; revisit with usage data.
 - **Touch:** individual provider adapters and selector fixtures, no Overview shell change.
+- **Catalogue copy:** Reuse resolved catalogue text with its attribution. Never translate a rendered personal note or share payload. Use authored text where attribution cannot travel.
 - **Spec:** Add place Marginalia, actual planned-flight Briefing headline and seeded Logbook memory providers to TV-374. Keep the existing priority, three bounded reads, stable daily selection, offline hide and per-account privacy. Do not fetch hidden or unavailable providers.
 - **Accept:** Every producer participates with the prescribed ordering and rotation; all-empty hidden, unknown excluded, no extra requests, switch/date/account behavior unchanged.
 - **Execution:** Use TV-374's concrete selector contract and TV-388's existing planned-flight response: keep On This Day then scenario headline; only use the Briefing fallback for the same eligible own flight when the scenario is empty, from the same read. Add TV-384 qualified place-fact slots and one deterministic actual Logbook memory from a bounded existing page to TV-374's rotation; no synthetic facts or additional fetch. Test fixed order, stable candidate identity, stale/deleted evidence, account/day changes, offline and max three reads. Escalate missing adapter data/identity rather than fabricate.
@@ -1789,6 +1815,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Deferred:** TV-1000 reset: further collections after the core release.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** non-runtime reviewed physical collections including divided islands, archipelagos and enclaves proposal.
+- **Catalogue copy:** Stage any public collection description once in EN, optionally PL. Leave Google cache generation to publication. Keep source research and eligibility decisions internal.
 - **Spec:** Prepare every sensible physical Atlas Series under OD-43 (divided islands, archipelagos, enclaves and other defensible collections); exact canonical roster, sources and rights, criteria, evidence precision, distinct awards/overlap, proposed tier and TP under OD-05; no runtime scoring or publication. Batch reviewed editions for TV-608.
 - **Accept:** Stable edition, unknown/ambiguous withheld, duplicate-award review, correction/restore, seven-locale labels; no fabricated facts.
 - **Verify:** Reviewed manifest and rule fixtures.
@@ -1806,6 +1833,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Deferred:** TV-1000 reset: further collections after the core release.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** reviewed catalogue, achievement integration and Explore UI.
+- **Catalogue copy:** Reuse the approved edition’s public description via the Google cache. Preserve reviewed trophy names and exact qualification rules. Never translate individual evidence.
 - **Spec:** Implement only approved editions/rules; reuse canonical evidence, no double entity TP, no new region entities or synthetic visits; one-shot trophy with revocation and quiet restore.
 - **Accept:** Exact denominator, duplicate/overlap, correction, restore, unknown, privacy, seven locales, no award for unsupported evidence.
 - **Verify:** scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp '*Explore*'
@@ -1815,6 +1843,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Contract:** [OD-44 Regional Voices](../architecture/OWNER_DECISIONS.md#od-44) and [OD-05 trophy scale](../architecture/OWNER_DECISIONS.md#od-05).
 - **Touch:** docs-only proposal; write only `docs/product/REGIONAL_VOICES_TROPHY_PROPOSAL.md` and ticket status; read `FootprintPolicy.kt`, `RegionalPresenceEvaluator.kt`, and `RegionalPresenceEvaluatorTest.kt`.
 - **Lookup:** Only when a selected criterion needs a canonical candidate: `backend/src/main/resources/catalogue/iso-territories.json` for fixed ISO, `backend/src/main/resources/catalogue/sets/top-cities.tsv` for visible cities, `backend/src/main/resources/catalogue/standalone-sights.tsv` for standalone sights. Search exact IDs or slugs in the relevant file only; these lists do not prove eligibility or exhaust the catalogue. Withhold an unresolved example.
+- **Catalogue copy:** Stage any public collection description once in EN, optionally PL. Leave Google cache generation to publication. Keep source research and eligibility decisions internal.
 - **Spec:** Under OD-44 prepare exact fixed-criterion Regional Voices completion trophy rules, roster, canonical IDs, sources and rights, evidence precision, overlap/revocation, proposed tier and TP under OD-05. No individual regional TP or regional entities; no runtime scoring or publication. Approval TV-609.
 - **Accept:** Stable edition, unknown/ambiguous withheld, duplicate-award review, correction/restore, seven-locale labels; no fabricated facts.
 - **Implementation order:** 1. Read OD-44/OD-05 in `docs/architecture/OWNER_DECISIONS.md` and the criteria in `docs/product/NEXT_HORIZON_REGIONAL_VOICES.md`. Use `FootprintPolicy` / `RegionalPresenceEvaluator` and their existing tests as the evidence oracle. 2. Write one reviewable proposal in `docs/product/` with an edition header, fixed-criteria roster, withheld appendix and the rule fixtures below; lookup only the canonical IDs needed by the roster. 3. End with a TV-609 approval checklist of exact edition/key/tier/TP, unresolved evidence and any overlap disposition; leave approvals and publishing untouched.
@@ -1835,6 +1864,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Deferred:** TV-1000 reset: further collections after the core release.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** reviewed catalogue, achievement integration and Explore UI.
+- **Catalogue copy:** Reuse the approved edition’s public description via the Google cache. Preserve reviewed trophy names and exact qualification rules. Never translate individual evidence.
 - **Spec:** Implement only approved editions/rules; reuse canonical evidence, no double entity TP, no new region entities or synthetic visits; one-shot trophy with revocation and quiet restore.
 - **Accept:** Exact denominator, duplicate/overlap, correction, restore, unknown, privacy, seven locales, no award for unsupported evidence.
 - **Verify:** scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp '*Explore*'
@@ -1844,6 +1874,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Deferred:** TV-1000 reset: further collections after the core release.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** non-runtime reviewed historical intervals and separately confirmed experiences proposal.
+- **Catalogue copy:** Stage any public collection description once in EN, optionally PL. Leave Google cache generation to publication. Keep source research and eligibility decisions internal.
 - **Spec:** Under OD-45 prepare exact historical validity intervals and separately confirmed experiences, canonical IDs, sources/rights, date precision, distinct award and duplicate/overlap policy, proposed tier and TP under OD-05. No inferred historical experience or runtime scoring. Approval TV-610.
 - **Accept:** Stable edition, unknown/ambiguous withheld, duplicate-award review, correction/restore, seven-locale labels; no fabricated facts.
 - **Verify:** Reviewed manifest and rule fixtures.
@@ -1861,6 +1892,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Deferred:** TV-1000 reset: further collections after the core release.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** reviewed catalogue, achievement integration and Explore UI.
+- **Catalogue copy:** Reuse the approved edition’s public description via the Google cache. Preserve reviewed trophy names and exact qualification rules. Never translate individual evidence.
 - **Spec:** Implement only approved editions/rules; reuse canonical evidence, no double entity TP, no new region entities or synthetic visits; one-shot trophy with revocation and quiet restore.
 - **Accept:** Exact denominator, duplicate/overlap, correction, restore, unknown, privacy, seven locales, no award for unsupported evidence.
 - **Verify:** scripts/check.sh backend '*Achievement*' && scripts/check.sh composeApp '*Explore*'
@@ -2439,10 +2471,10 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 **PLANNED** · Med · S · P0 · Depends: TV-818 · IntegratesWith: TV-333 · Lanes: compose-ui/place-art/moment
 - **Run:** ui · Needs: vision, render · Why: collection moment judged on captures.
 - **Contract:** [After the trip, The moment](../product/EXPLORE_LIVING_ATLAS.md#after-the-trip)
-- **Touch:** New `composeApp/.../explore/InkInMoment.kt`; hook after `HumanCheckInSheet` success and after an automatic-visit receipt.
-- **Spec:** On a new first Been, animate `PlaceArt(progress)` from ghost to inked (≈ 1.2 s), stamp the postmark (date, or "some time" when undated) and offer "Postcard" (TV-835) and "Undo". One moment at a time; several new places queue into a single summary. Reduced motion: static inked art with postmark. For a non-featured place without reviewed art, use its labelled category emblem and the same dated state; do not invent artwork, evidence or dates.
-- **Accept:** Fires once per newly inked place, never for repeat visits or on reload; undated visit shows no invented date; undo reverts state and art; accessible announcement; does not block navigation.
-- **Verify:** `scripts/check.sh composeApp '*InkIn*'`
+- **Touch:** New `composeApp/.../explore/InkInMoment.kt`; hook after successful manual `HumanCheckInSheet` on detail and Memory Hunt. Automatic receipt trigger is owned by TV-822/824 and the postcard action by TV-835.
+- **Spec:** On the first confirmed manual Been, animate `PlaceArt(progress)` from ghost to inked (≈ 1.2 s), stamp the postmark (date, or "some time" when undated) and offer "Continue" and "Undo" for a single manual visit. Do not display a postcard placeholder. One moment at a time; several new places queue into a single summary. Reduced motion: static inked art with postmark. For a non-featured place without reviewed art, use its labelled category emblem and the same dated state; do not invent artwork, evidence or dates.
+- **Accept:** Fires once when a manual visit inks a previously unvisited place; a rejected duplicate leaves the original visit intact without replaying the animation, including after reload; undated visit shows no invented date; undo reverts state and art; accessible announcement; does not block navigation.
+- **Verify:** `scripts/check.sh composeApp '*InkIn*'`; Chromium must confirm the real duplicate submission returns 409, retains one visit with no second animation, and supports failed/retried Undo, with exact phone and desktop captures without the postcard control.
 
 ### TV-817 - Gate the featured art edition for the first Explore release
 **PLANNED** · Med · M · P0 · Depends: TV-890 · Lanes: catalogue-art/coverage
@@ -2497,6 +2529,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Contract:** [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
 - **Touch:** New `composeApp/.../autovisit/{AutoVisitEngine,LocationSource}.kt` (common), `androidApp/.../{TravelModeGeofenceService,TravelModeBootReceiver}.kt`, `AndroidManifest.xml`; reuse `AndroidGpsLocationRecorder`.
 - **Spec:** Wire shared engine and Android foreground/Travel Mode location via reviewed profile bundle and existing outbox; region hints wake bounded verification bursts, expiry/stop/revoke distinct, account partitioned queued coordinate-free receipts, no raw disk samples. Verify actual OS APIs/dependency approval; foreground fallback on restrictions.
+- **Ink-in handoff:** Connect the first accepted automatic receipt to the existing TV-881 hook after sync; suppress replay and duplicate events. Keep automatic Undo/suppression in TV-824.
 - **Accept:** Offline qualified receipt sync after expiry, revoke cancels, foreground and background consent distinct, sparse movement rearm, reboot/force-stop/denied/approximate permissions, account switch, no silent always-on tracking.
 - **Verify:** `scripts/check.sh composeApp '*AutoVisit*'`; Android device run recorded in the status file
 
@@ -3006,6 +3039,7 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 **PLANNED** · Med · M · P2 · Depends: TV-827 · Lanes: compose-ui/explore/discovery-presets, shared-domain/explore-density
 - **Run:** code · Why: presets over existing rarity and density data.
 - **Contract:** [Additional discovery and export contracts](../architecture/EXPLORE_ARCHITECTURE.md#additional-discovery-and-export-contracts).
+- **Catalogue copy:** Read cached catalogue descriptions with provenance, including in secondary disclosures. Keep safety warnings and structured counts on existing localization paths.
 - **Spec:** Existing rarity Rare+ uncollected preset; local density of exact distinct filtered IDs at labelled zoom/scale; separate optional curated commercial airport context from existing catalogue, no attraction count or credit changes.
 - **Accept:** Stable exact counts, antimeridian, no fake popularity, no city/airport inference, separate layer/list semantics; seven locales.
 - **Verify:** scripts/check.sh shared '*Explore*' && scripts/check.sh composeApp '*Explore*'
@@ -3042,6 +3076,7 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 ### TV-895 - Simplify crowded collectible cards with progressive disclosure
 **PLANNED** · Med · M · P1 · Depends: TV-235 · Lanes: compose-ui/country-cards, compose-ui/airport-previews, compose-ui/explore/collections
 - **Contract:** [PRODUCT_PRINCIPLES §5.2](../architecture/PRODUCT_PRINCIPLES.md#52-visual-composition-and-interaction-craft).
+- **Catalogue copy:** Read cached catalogue descriptions with provenance, including in secondary disclosures. Keep safety warnings and structured counts on existing localization paths.
 - **Spec:** Keep identity, rarity, visit status, safety warnings and primary actions visible. Move secondary country facts and definition configuration, rare airport collector detail and UNESCO breakdown behind accessible inline disclosures. Preserve complete entity detail, counts and existing actions; no API or domain changes.
 - **Accept:** Phone-first default cards, accessible 48 dp disclosure controls, per-entity state, no hidden warnings, no loss of taxonomy or statistics; retain existing compact Memory Hunt and search rows.
 - **Verify:** Existing country comparison and collection smoke paths extended for collapsed and expanded states; current-head visual gate on phone and desktop.
@@ -3138,6 +3173,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1008 - Publish the data-source licence and attribution register
 **PLANNED** · Med · M · P0 · Depends: none · Lanes: docs/legal/data-sources, data/attributions
 - **Run:** research · Needs: web · Why: gather primary-source licence facts; unresolved UNESCO distribution approval remains a release blocker.
+- **Catalogue copy:** Record Google Cloud Translation attribution, help links and indexable web markup from the catalogue workflow. Keep legal notices and source credits verbatim.
 - **Spec:** `docs/legal/DATA_SOURCES.md` and `composeApp/.../composeResources/files/legal/attributions.json`: every bundled or fetched source (Wikidata CC0, GeoNames CC BY 4.0, OurAirports, Open-Meteo CC BY 4.0, CARTO/OSM ODbL, UNESCO, Eurostat, national statistics, fonts) with licence, URL, required attribution text and where it is shown. Record the UNESCO ShareAlike/distribution question as an explicit owner decision.
 - **Accept:** Every source named in catalogue headers appears; data-doctor `UNESCO_LICENSE_REVIEW` has an owner-decided outcome or stays a named release blocker.
 - **Verify:** A script check that each catalogue header source maps to a register row.
@@ -3746,6 +3782,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** research · Why: realistic-experience evidence per place, with sources.
 - **Waits for:** TV-1000 supplies the approved guide and TV-902 supplies the actual seed file on `main`. Closing #344 without merging it does not unblock this ticket.
 - **Contract:** [Rating guide v0.4](../research/top-1000/RATING_GUIDE.md) and its anchors; `seed:<seed key>` rows 1–107 of the seed file, in file order.
+- **Catalogue copy:** Write only the EN research note. Never send it to Google. TV-1164 localizes the separate reviewed public explanation through the cache.
 - **Spec:** Rate every `reseed-01` row of `docs/research/top-1000/ratings/manifest.tsv` into `ratings/reseed-01.tsv`, following the [batch rules](../research/top-1000/RATING_GUIDE.md#research-rules-for-batches):
   - Re-rate `atmosphere` and `experience` with one cited source per change.
   - Keep the intrinsic dimensions unless a v0.4 anchor shows inflation; say so in the note.
@@ -3760,6 +3797,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** research · Why: realistic-experience evidence per place, with sources.
 - **Waits for:** TV-1000 supplies the approved guide and TV-902 supplies the actual seed file on `main`. Closing #344 without merging it does not unblock this ticket.
 - **Contract:** [Rating guide v0.4](../research/top-1000/RATING_GUIDE.md) and its anchors; `seed:<seed key>` rows 108–214 of the seed file, in file order.
+- **Catalogue copy:** Write only the EN research note. Never send it to Google. TV-1164 localizes the separate reviewed public explanation through the cache.
 - **Spec:** Rate every `reseed-02` row of `docs/research/top-1000/ratings/manifest.tsv` into `ratings/reseed-02.tsv`, following the [batch rules](../research/top-1000/RATING_GUIDE.md#research-rules-for-batches):
   - Re-rate `atmosphere` and `experience` with one cited source per change.
   - Keep the intrinsic dimensions unless a v0.4 anchor shows inflation; say so in the note.
@@ -3774,6 +3812,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** research · Why: realistic-experience evidence per place, with sources.
 - **Waits for:** TV-1000 supplies the approved guide and TV-902 supplies the actual seed file on `main`. Closing #344 without merging it does not unblock this ticket.
 - **Contract:** [Rating guide v0.4](../research/top-1000/RATING_GUIDE.md) and its anchors; `seed:<seed key>` rows 215–321 of the seed file, in file order.
+- **Catalogue copy:** Write only the EN research note. Never send it to Google. TV-1164 localizes the separate reviewed public explanation through the cache.
 - **Spec:** Rate every `reseed-03` row of `docs/research/top-1000/ratings/manifest.tsv` into `ratings/reseed-03.tsv`, following the [batch rules](../research/top-1000/RATING_GUIDE.md#research-rules-for-batches):
   - Re-rate `atmosphere` and `experience` with one cited source per change.
   - Keep the intrinsic dimensions unless a v0.4 anchor shows inflation; say so in the note.
@@ -3811,7 +3850,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Contract:** [Rating guide — consistent rankings](../research/top-1000/RATING_GUIDE.md#consistent-rankings-while-recalibration-is-underway).
 - **Spec:**
   - Add `docs/research/top-1000/publish_ratings.py --subject seed --seeds <seed file>`. It refuses unless `validate_ratings.py` is green and all three `reseed-*` files are complete.
-  - For each `RATED` row it rewrites the five values, `source` (first cited URL) and `rationale` (the note) of the seed row with the same key. Key, decision, override and row order are unchanged.
+  - For each `RATED` row it rewrites the five values, `source` (first cited URL) and `rationale` (reviewed, user-facing English explanation, never a raw research instruction or private note) of the seed row with the same key. Key, decision, override and row order are unchanged.
   - Each `UNKNOWN` row's seed row is removed and listed in the PR body and the status file. After TV-1092, the runner unpublishes it on the next start, so the place reads "Not rated yet" instead of keeping a v0.3 score.
   - Set `ApprovedSightScoreSeeds.REVIEW_REFERENCE` to `"TV-1034 rating guide v0.4 re-score"` and `REVIEWED_ON` to the PR's date. Change the default of `SightScore.methodology` to `0.4`. TV-1092 made `0.4` decodable, so cached `0.3` snapshots still load. Start only when the newest released app build includes TV-1092; before the first release that always holds.
   - Update `ApprovedSightScoreSeedsTest`. Unit-test the generator with a three-row fixture: RATED, UNKNOWN and a mixed rubric, which is refused.
@@ -3841,6 +3880,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Contract:** [Rating guide — consistent rankings](../research/top-1000/RATING_GUIDE.md#consistent-rankings-while-recalibration-is-underway). Candidates without a canonical identity are visible and ranked but not visit-capable, exactly as TV-902 shows them.
 - **Spec:**
   - Add `--subject attraction` to `publish_ratings.py`. It refuses unless `validate_ratings.py --rank attraction` succeeds (complete coverage).
+  - Use reviewed public English rationales for display and the TV-1164 localization path. Keep research notes separate. No batch-generated language variants.
   - It writes one `candidate:<id>` seed row per `RATED` attraction row into `catalogue/sight-score-seeds/world-NN.tsv`, in shards under 512 KB.
   - `SEEDED` rows are skipped: their seed row is published when it is `RATED`, and listed with it when it is `UNKNOWN`. `UNKNOWN` rows are listed, never written.
   - A candidate is published only if its `candidate-preview.tsv` row exists and `audit_coordinates.py` reports a coordinate source for it. Others are listed as "awaiting coordinates" in the PR body.
@@ -3860,6 +3900,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - [Catalogue capacity and nested collections (owner-approved direction)](../research/top-1000/README.md#catalogue-capacity-and-nested-collections-owner-approved-direction): one stable entity ID per place, with visits counted once across nested collections.
   - Publication rules (same README): reconcile identities, use verified coordinates and licences, and never create runtime entities automatically from staging data.
   - Canonical TP, rarity and city-credit rules are unchanged.
+- **Catalogue copy:** Use the Google cache for optional public descriptions only. Preserve canonical names, endonyms and reviewed name overrides. Do not invent missing descriptions.
 - **Spec:**
   - Run `canonical_migration_preflight.py` over the `candidate:` rows published by TV-1094. Classify each row as:
     - `EXISTING`: the seed row moves to the existing `curated:` or `unesco:` key, with its score unchanged, and the `candidate:` row is removed in the same commit.
@@ -3911,6 +3952,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1035 - Add the Experience Intelligence catalogue and read API
 **IMPLEMENTED** · Low · M · P1 · Depends: none · Lanes: backend-places/experience, shared-domain/experience
 - **Run:** code · Why: a strict static loader and one read endpoint; file, grammar, failures, endpoint and DTO are pinned.
+- **Catalogue copy:** Keep factors, months and timing structured. Resolve exceptional public prose from cached shard keys with provenance for TV-1038. Do not generate per-place text from codes.
 - **Contract:** [Travel intelligence — Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
 - **Spec:** Implemented as the v2 sharded profile + 22-factor engine (`ExperienceCatalogue`, `ExperienceService`, `PlaceExperienceController`, `ExperienceApiModels`, `ExperienceDomain`), automatic classpath shard discovery requiring `anchors`, canonical `experience-identities.tsv` binding, 10-attraction verified `anchors` shard with 29 factors across all 7 locales, and `scripts/validate-experience-intelligence.py`.
 - **Accept:** Unknown stays unknown (every DTO field nullable, no defaults); negative tests for loader failures; `204` for a place without fresh data; seven-locale key parity.
@@ -3920,6 +3962,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · S · P1 · Depends: none · Lanes: scripts/i18n, docs/i18n
 - **Run:** code · Why: a deterministic script and checks pinned by the localized catalogue text contract.
 - **Contract:** [Localized catalogue text](../product/TRAVEL_INTELLIGENCE.md#localized-catalogue-text).
+- **Catalogue copy:** Reuse the Google adapter and persistent cache for approved public text. Keep editorial overrides, provenance and offline validation. Run both test_catalogue_i18n suites.
 - **Spec:**
   - Add `scripts/i18n/catalogue_i18n.py`, with `--plan <dir>` (pairs to translate as TSV), `--apply <dir> <translations.tsv>` (writes values and state rows) and `--check [<dir>...]` (every check of the contract; no argument checks every registered catalogue).
   - The registry `scripts/i18n/catalogues.tsv` lists the i18n roots and their field caps. A root marked `sharded` treats each subdirectory as one translation unit with its own `translation-state.tsv`.
@@ -3945,9 +3988,12 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
 - **Verify:** `python3 scripts/validate-experience-intelligence.py && python3 scripts/i18n/catalogue_i18n.py --check && scripts/check.sh backend '*Experience*'`.
 
+- **Catalogue copy:** Use codes first. Translate a small set of simple strings immediately in all seven locales. For bulk notes, the following replaces the six-locale fill instruction above. Use `catalogue_i18n.py --plan/--apply` only for editorial pairs (EN source, optional PL). Generate the rest via `google_catalogue.py plan`, publisher `fetch` and offline `apply`. No bulk LLM translations.
+
 ### TV-1037 - Research Experience Intelligence for the Top Sights 61–120
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-061-120, file/experience-identities
 - **Run:** research · Needs: web-research · Why: as TV-1036.
+- **Catalogue copy:** Prefer codes. Translate a few simple strings directly in all seven locales. For bulk notes use EN or EN + PL and the Google cache. No prose for code-only rows.
 - **Spec:** TV-1036 rules for places 61–120.
 - **Accept:** As TV-1036.
 - **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
@@ -3956,6 +4002,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1080 - Research Experience Intelligence for the Top Sights 121–180
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-121-180, file/experience-identities
 - **Run:** research · Needs: web-research · Why: as TV-1036.
+- **Catalogue copy:** Prefer codes. Translate a few simple strings directly in all seven locales. For bulk notes use EN or EN + PL and the Google cache. No prose for code-only rows.
 - **Spec:** TV-1036 rules for places 121–180 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
@@ -3964,6 +4011,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1081 - Research Experience Intelligence for the Top Sights 181–240
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-181-240, file/experience-identities
 - **Run:** research · Needs: web-research · Why: as TV-1036.
+- **Catalogue copy:** Prefer codes. Translate a few simple strings directly in all seven locales. For bulk notes use EN or EN + PL and the Google cache. No prose for code-only rows.
 - **Spec:** TV-1036 rules for places 181–240 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
@@ -3972,6 +4020,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1082 - Research Experience Intelligence for the Top Sights 241–300
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-241-300, file/experience-identities
 - **Run:** research · Needs: web-research · Why: as TV-1036.
+- **Catalogue copy:** Prefer codes. Translate a few simple strings directly in all seven locales. For bulk notes use EN or EN + PL and the Google cache. No prose for code-only rows.
 - **Spec:** TV-1036 rules for places 241–300 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
@@ -3980,6 +4029,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1083 - Research Experience Intelligence for the Top Sights 301–360
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-301-360, file/experience-identities
 - **Run:** research · Needs: web-research · Why: as TV-1036.
+- **Catalogue copy:** Prefer codes. Translate a few simple strings directly in all seven locales. For bulk notes use EN or EN + PL and the Google cache. No prose for code-only rows.
 - **Spec:** TV-1036 rules for places 301–360 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
@@ -3988,6 +4038,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1084 - Research Experience Intelligence for the Top Sights 361–420
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-361-420, file/experience-identities
 - **Run:** research · Needs: web-research · Why: as TV-1036.
+- **Catalogue copy:** Prefer codes. Translate a few simple strings directly in all seven locales. For bulk notes use EN or EN + PL and the Google cache. No prose for code-only rows.
 - **Spec:** TV-1036 rules for places 361–420 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
@@ -3996,6 +4047,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1085 - Research Experience Intelligence for the Top Sights 421–480
 **PLANNED** · Med · M · P2 · Depends: TV-1035, TV-1079 · Lanes: data/experience/top-421-480, file/experience-identities
 - **Run:** research · Needs: web-research · Why: as TV-1036.
+- **Catalogue copy:** Prefer codes. Translate a few simple strings directly in all seven locales. For bulk notes use EN or EN + PL and the Google cache. No prose for code-only rows.
 - **Spec:** TV-1036 rules for places 421–480 of the Top Sights collection order. If fewer places exist, cover the rest and close the batch.
 - **Accept:** As TV-1036.
 - **Structured-first:** use specific predefined codes with evidence; no per-place copy by default; run `--structured-only-shard <lane>` for normal batches. Translate exceptional, genuinely unique notes in all seven languages only if needed.
@@ -4161,6 +4213,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · M · P1 · Depends: none · Lanes: backend-airports/knowledge, shared-domain/airport-knowledge
 - **Run:** code · Why: a strict static loader and one read endpoint; file, fact codes, staleness and DTO are pinned.
 - **Contract:** [Travel intelligence — Airport Knowledge Engine](../product/TRAVEL_INTELLIGENCE.md#airport-knowledge-engine).
+- **Catalogue copy:** Carry provenance for cached airport knowledge prose. Leave fact codes, units, verification dates and source URLs structured.
 - **Spec:** Implement the contract exactly, including the shard layout (`catalogue/airport-knowledge/*.tsv` and `airport-knowledge-i18n/<shard>/`, with Changi in `anchors.tsv`), with an injected clock for the 24-month staleness rule. No OSM-derived value unless the register (TV-1008) records ODbL handling.
 - **Accept:** A missing row is unknown; a fact verified 24 months and 1 day before the pinned date returns `stale = true`; each loader failure has a negative test; seven-locale key parity.
 - **Verify:** `scripts/check.sh backend '*AirportKnowledge*'`.
@@ -4169,13 +4222,14 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1041 - Research airport knowledge for the 50 busiest airports
 **PLANNED** · Low · M · P1 · Depends: TV-1040, TV-1079 · Lanes: data/airport-knowledge/top-001-050, file/airport-knowledge-identities
 - **Run:** source-research · Needs: web-research · Why: listed fact codes looked up on official pages only; an absent fact stays absent.
-- **Spec:** Fill facts for the 50 airports with the most passengers in `airport-passengers.tsv`, using only the fact codes and value types of the [TV-1040 contract](../product/TRAVEL_INTELLIGENCE.md#storage-and-api-contract-tv-1040). Use one official airport or authority URL per fact, and set `verified_on` to the research date. A fact the source does not state gets no row. `ARCHITECTURE` and `SIGNATURE_AMENITY` texts restate in at most 140 characters what the cited source says, with no evaluation, in English, localized with `scripts/i18n/catalogue_i18n.py`. Write the assigned fact shard (`catalogue/airport-knowledge/top-001-050.tsv`) and its i18n directory only, plus the corresponding new physical bindings in the shared `backend/src/main/resources/catalogue/airport-knowledge-identities.tsv`; TV-1042 and TV-1086 use their own shard names. For every IATA newly carrying facts, verify its canonical ACTIVE physical identity and commit the facts and matching binding together. Do not copy a binding for a reassigned code or add bindings for airports with no recorded facts. Batches: write at most 10 airports per commit on one claim branch and one open PR per lane. Keep that PR open until its shard is verified and complete; do not merge a partial batch or open competing PRs for the same shard. Fact shards are disjoint, so read-only source research may run in parallel without claiming or pushing batches. The shared `file/airport-knowledge-identities` lane serializes claim and publication of batch PRs; do not remove it or open a second writing batch before the active one lands.
+- **Spec:** Fill facts for the 50 airports with the most passengers in `airport-passengers.tsv`, using only the fact codes and value types of the [TV-1040 contract](../product/TRAVEL_INTELLIGENCE.md#storage-and-api-contract-tv-1040). Use one official airport or authority URL per fact, and set `verified_on` to the research date. A fact the source does not state gets no row. `ARCHITECTURE` and `SIGNATURE_AMENITY` texts restate in at most 140 characters what the cited source says, with no evaluation, in English, with optional editorial PL and [Google translations](../i18n/CATALOGUE_TRANSLATION.md) for the other locales. Write the assigned fact shard (`catalogue/airport-knowledge/top-001-050.tsv`) and its i18n directory only, plus the corresponding new physical bindings in the shared `backend/src/main/resources/catalogue/airport-knowledge-identities.tsv`; TV-1042 and TV-1086 use their own shard names. For every IATA newly carrying facts, verify its canonical ACTIVE physical identity and commit the facts and matching binding together. Do not copy a binding for a reassigned code or add bindings for airports with no recorded facts. Batches: write at most 10 airports per commit on one claim branch and one open PR per lane. Keep that PR open until its shard is verified and complete; do not merge a partial batch or open competing PRs for the same shard. Fact shards are disjoint, so read-only source research may run in parallel without claiming or pushing batches. The shared `file/airport-knowledge-identities` lane serializes claim and publication of batch PRs; do not remove it or open a second writing batch before the active one lands.
 - **Accept:** Before claiming, pass the client preflight in the [capability guide](../agent/MODEL_GUIDE.md#declaring-an-agent) without supplied URLs. In the PR include the preflight evidence plus an airport-by-airport coverage summary (sources checked and unknown fact groups); inaccessible pages and search snippets are not facts. Hosted `AirportKnowledgeIntegrationTest` must exercise the packaged catalogue and a newly bound airport; the identity set must equal the recorded fact IATA set. Independent reviewer opens the official sources and checks 10 facts.
 - **Verify:** `scripts/check.sh backend '*AirportKnowledge*'`.
 
 ### TV-1042 - Research airport knowledge for airports 51–100
 **PLANNED** · Low · M · P2 · Depends: TV-1040, TV-1079 · Lanes: data/airport-knowledge/top-051-100, file/airport-knowledge-identities
 - **Run:** source-research · Needs: web-research · Why: listed fact codes looked up on official pages only; an absent fact stays absent.
+- **Catalogue copy:** Reuse the TV-1041 Google cache policy for architecture and signature amenities. Never translate source evidence or unavailable facts.
 - **Spec:** TV-1041 rules for ranks 51–100.
 - **Accept:** As TV-1041.
 - **Verify:** As TV-1041.
@@ -4183,6 +4237,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1086 - Research airport knowledge for airports 101–200 and every Crown Jewel
 **PLANNED** · Low · M · P2 · Depends: TV-1040, TV-1079, TV-1044 · Lanes: data/airport-knowledge/top-101-200, file/airport-knowledge-identities
 - **Run:** source-research · Needs: web-research · Why: as TV-1041.
+- **Catalogue copy:** Reuse the TV-1041 Google cache policy for architecture and signature amenities. Never translate source evidence or unavailable facts.
 - **Spec:** TV-1041 rules for passenger ranks 101–200, plus every Crown Jewels member outside ranks 1–200, so no fact lands in two shards.
 - **Accept:** As TV-1041; every Crown Jewels member has at least the transit and rest groups researched, or a note that the official site states none.
 - **Verify:** As TV-1041.
@@ -4192,6 +4247,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** code · Why: fully specified slots, existing reference and measured phone/wide layout; independent vision design verdict remains mandatory.
 - **Tier:** Med, not High: the [Airport Passport contract](../product/TRAVEL_INTELLIGENCE.md#airport-passport) pins the slots, their order, the hidden states, the phone and wide layout and the reusable reference, so no visual direction is left to decide. It fixes D13, so it is a release item.
 - **Contract:** [Travel intelligence — Airport Passport](../product/TRAVEL_INTELLIGENCE.md#airport-passport); rarity semantics unchanged.
+- **Catalogue copy:** Reuse attributed airport fact text from the catalogue. Keep codes, quantities, freshness and headings local. No on-device translation or second cache.
 - **Spec:** Build slots 1, 2, 6 and 7 from data that exists today. Slots 3–5 are empty composable parameters (`score`, `crownJewel`, `knowledge`), so TV-1097, TV-1098 and TV-1049 only fill them. Hide zero-count kinds. Raw time-zone IDs and "Active" move to the details disclosure. Show the personal ordinal only when every earlier flight is dated.
 - **Accept:** `airport-card-phone` and `airport-card-wide` match the layout rules: the header is ≤ 30 % of the first viewport at 390 × 844, and wide has two columns at ≥ 840 dp. No fabricated ordinal (a fixture with one undated earlier flight shows none). A visit-kind chip opens its filtered flight list (E2E). 200 % text and reduced motion are verified. An independent reviewer with vision records a design verdict.
 - **Verify:** `scripts/check.sh composeApp '*Airport*'`; `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`; `Screenshots: airport-card-phone, airport-card-wide`.
@@ -4200,20 +4256,23 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · S · P2 · Depends: TV-1040, TV-1043 · Lanes: compose-ui/airport-passport/knowledge, file/travel-data-api
 - **Run:** code · Why: fill an existing Passport slot from a pinned DTO with ordered groups and hidden states.
 - **Contract:** [Airport Passport](../product/TRAVEL_INTELLIGENCE.md#airport-passport) slot 5; [TV-1040 API](../product/TRAVEL_INTELLIGENCE.md#storage-and-api-contract-tv-1040).
-- **Spec:** Add `suspend fun airportKnowledge(iata: String): AirportKnowledgeDto?` to `TravelDataApi` beside `entityDetail` (interface default `null`, `204` → `null`). The Airport Passport (TV-1043) calls it after its entity detail load. A failed call hides slot 5, like the rest of the online-only detail; there is no new cache. Render slot 5 as the six groups of the knowledge table, in that order, skipping empty groups. `YES` and `NO` show as "Yes" and "No", and numbers carry their unit. A `stale = true` fact is not shown. "Checked <month year>" and the source links sit in one collapsed disclosure per group.
-- **Accept:** A fixture with Changi facts renders every group; an airport with no fact hides the slot; a stale fact is absent; there is no "0" for a missing number; seven locales.
+- **Catalogue copy:** Reuse attributed airport fact text from the catalogue. Keep codes, quantities, freshness and headings local. No on-device translation or second cache.
+- **Spec:** Add `suspend fun airportKnowledge(iata: String): AirportKnowledgeDto?` to `TravelDataApi` beside `entityDetail` (interface default `null`, `204` → `null` defensively). TV-1040 returns `200 {"facts":[]}` when an airport has no published facts; an empty payload or failed call hides slot 5. The Airport Passport (TV-1043) calls the endpoint after its entity detail load; there is no new cache. Render slot 5 as the six groups of the knowledge table, in that order, skipping empty groups. `YES` and `NO` show as "Yes" and "No", and numbers carry their unit. A `stale = true` fact is not shown. "Checked <month year>" and the source links sit in one collapsed disclosure per group.
+- **Accept:** A synthetic DTO fixture with one supported fact in each group verifies all six groups and their order. The real Changi seed shows only its published facts, with no empty headings. Empty facts, compatibility `204`, or a failed fetch hide the slot; stale/null facts are absent, while a genuine numeric zero is shown with its unit. Preserve seven locales. Do not source, synthesize or backfill facts as part of this UI task.
 - **Verify:** `scripts/check.sh composeApp '*Airport*'`; `Screenshots: airport-card-phone`.
 
 ### TV-1044 - Curate the Crown Jewels airport edition
 **PLANNED** · Med · M · P2 · Depends: TV-1047 · Lanes: data/crown-jewels
-- **Run:** research · Needs: web · Why: an editorial list under fixed gates; merging the PR is the owner's approval.
+- **Run:** research · Needs: web-research · Why: verify the source for each published editorial reason under fixed gates; merging the PR is the owner's approval.
 - **Contract:** [Travel intelligence — Crown Jewels](../product/TRAVEL_INTELLIGENCE.md#crown-jewels). The working name is "Crown Jewels", never "Holy Grails"; the label names airports explicitly.
+- **Catalogue copy:** Write each public reason once in EN for TV-1098. Keep reason_kind structured. Translate only the approved reason through the Google cache at publication.
 - **Spec:** Write `ratings/crown-jewels-edition-1.tsv` with the columns `iata`, `rarity_tier`, `wow`, `total`, `reason_kind`, `reason`, `source`.
   - A member needs both gates:
     1. a pool rarity tier of RARE or rarer
     2. a `RATED` row with `wow ≥ 800` and a total ≥ 8.00
   - At most 40 members. If fewer than 25 pass, ship fewer; never relax a gate.
   - Add `validate_ratings.py --crown-jewels`, which re-checks both gates against the pool and the rating rows.
+- **Evidence:** Pass the full web-research capability preflight before claiming. Reuse TV-1046/1047 evidence where it supports the exact airport, reason and ordinary access; open the cited page, not just its snippet. Research only gaps. If a candidate has no supported reason, omit it without changing its rating or relaxing either edition gate. Record unresolved evidence for review.
 - **Hand-off:** Reasons are written in English only; TV-1098 bundles the edition and localizes the reasons.
 - **Accept:** The gate check is green with tests for a rare-but-bland airport (excluded), a common-but-superb airport such as Changi (excluded) and Lukla (included); every member has a cited reason; the edition ID is immutable once merged; no rarity or TP change.
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`; owner merge.
@@ -4231,6 +4290,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1046 - Screen the airport pool for Crown Jewels candidates
 **PLANNED** · Low · M · P2 · Depends: TV-1045 · Lanes: data/ratings/airport-nominations
 - **Run:** source-research · Needs: web-research · Why: find and inspect airport-specific evidence for each pool row; no scoring or reliance on search snippets.
+- **Catalogue copy:** Keep nomination evidence in EN only. The public reason is curated in TV-1044 and translated once in TV-1098.
 - **Spec:** For each airport in `ratings/airport-pool.tsv`, look for one official or reputable source that documents a remarkable approach, setting, architecture or history.
   - Write `ratings/airport-nominations.tsv` with the columns `iata`, `reason_kind` (`APPROACH`, `SETTING`, `ARCHITECTURE` or `HISTORY`), `reason`, `source`. List only nominated airports.
   - Add each nominated airport to the manifest as `airports-02` (`airport:<IATA>`), at most 120 rows. If there are more than 120, keep the 120 with the strongest cited reason and record the rest as a follow-up in the PR.
@@ -4241,6 +4301,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1047 - Rate the nominated Crown Jewels candidate airports
 **PLANNED** · Med · M · P2 · Depends: TV-1046 · Lanes: data/ratings/airports-02
 - **Run:** research · Needs: web-research · Why: verify the nominated experience, airport identity and ordinary access for actual ratings; the nomination citation alone is not a full rating.
+- **Catalogue copy:** Write only the EN research note. Never send it to Google. TV-1164 localizes the separate reviewed public explanation through the cache.
 - **Spec:** Rate every `airports-02` manifest row into `ratings/airports-02.tsv` under the [airport reading](../research/top-1000/RATING_GUIDE.md#airports) and the batch rules. Compare each with Changi and Lukla. The night and opening-hours rule applies.
 - **Evidence:** Pass the full web-research capability preflight before claiming. Reuse the nomination evidence for the claim it supports, then research any unevidenced category and time/access condition. Keep unsupported ratings unresolved under the existing batch rules.
 - **Accept:** Validator green; Lukla, if nominated, equals its anchor; the reviewer spot-checks five rows.
@@ -4249,6 +4310,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1048 - Rate the 100 busiest airports as benchmarks
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/airports-01
 - **Run:** research · Why: sourced ratings for the airports users meet most.
+- **Catalogue copy:** Write only the EN research note. Never send it to Google. TV-1164 localizes the separate reviewed public explanation through the cache.
 - **Spec:** Rate every `airports-01` manifest row (the 100 airports with the most passengers) into `ratings/airports-01.tsv`. Use the airport reading and the night and opening-hours rule. Changi copies its anchor (8.24).
 - **Accept:** Validator green; `validate_ratings.py --rank airport` stays refused until every airport batch is complete, so no partial airport ranking is published; the reviewer spot-checks five rows.
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`.
@@ -4259,6 +4321,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Contract:** [Rating guide — consistent rankings](../research/top-1000/RATING_GUIDE.md#consistent-rankings-while-recalibration-is-underway); [airport scores](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033).
 - **Spec:**
   - Add `--subject airport` to `publish_ratings.py`. It refuses unless `validate_ratings.py --rank airport` succeeds.
+  - Use reviewed public English rationales for display and the TV-1164 localization path. Keep research notes separate. No batch-generated language variants.
   - It writes one `airport:<IATA>` row per `RATED` row of `airports-01` and `airports-02` into `approved-airport-score-seeds.tsv`. The Changi anchor row stays byte-identical. `UNKNOWN` rows are listed, never written.
   - Review reference `"TV-1096 rating guide v0.4 airports"`; methodology `0.4`.
   - One commit.
@@ -4272,6 +4335,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Med · M · P2 · Depends: TV-1096, TV-1043 · Lanes: shared-domain/airport-snapshot/score, backend-airports/snapshot-score, compose-ui/airport-passport/score
 - **Run:** code · Why: compatible DTO, bounded query, offline codec and existing score composable; capture review remains independent.
 - **Contract:** [Airport Passport](../product/TRAVEL_INTELLIGENCE.md#airport-passport) slot 3; [airport scores](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033).
+- **Catalogue copy:** Reuse TV-1164 cached public explanations with attribution. Never surface screening or scoring notes. Keep dimensions and labels on the existing UI path.
 - **Spec:**
   - `AirportSnapshotEntryDto` gains `score: PublishedSightScore? = null`, which old clients ignore. Airport entity cards get the same score through TV-1033's `JdbcPublishedAirportScores`.
   - The airport snapshot service fills it with one query joining `current_airport_score` (no per-row lookup). The snapshot ETag changes with the scores.
@@ -4293,7 +4357,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - Copy the merged `ratings/crown-jewels-edition-1.tsv` to `composeApp/src/commonMain/composeResources/files/catalogue/airport-crown-jewels-1.tsv`, with the columns `iata` and `reason_kind`.
   - Add `AirportWorldSet.CROWN_JEWELS`. `AirportWorldSets.members` takes the edition's IATA set as a parameter (an empty set means no members) and keeps the listed airports that resolve in the snapshot, ordered by IATA.
   - Add the `when` branches in `AviationShelves.kt` and `OverviewSecondaryBands.kt`, with the title key `airport_sets.crown_jewels` ("Airport Crown Jewels") and the Epic accent.
-  - Reasons are `airport_crown_jewels.1.<IATA>` keys in their own translation unit, `files/catalogue/airport-crown-jewels-1-i18n/<locale>.properties`, generated with `scripts/i18n/catalogue_i18n.py`. Only the title key goes into the app's `files/i18n`.
+  - Reasons are `airport_crown_jewels.1.<IATA>` keys in their own translation unit, `files/catalogue/airport-crown-jewels-1-i18n/<locale>.properties`, generated using [catalogue translation](../i18n/CATALOGUE_TRANSLATION.md) from EN or EN + PL. Only the title key goes into the app's `files/i18n`.
   - Slot 4 of the Passport shows the badge and reason for a member.
 - **Accept:**
   - Progress counts visited members offline.
@@ -4574,6 +4638,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Low · M · P2 · Depends: TV-1095 · Lanes: data/world-sights-editions, backend-collections/world-sights
 - **Run:** code · Why: a deterministic generator over the published ranking and the existing system-set format.
 - **Contract:** [Catalogue capacity and nested collections](../research/top-1000/README.md#catalogue-capacity-and-nested-collections-owner-approved-direction); [worldwide roadmap](../research/top-1000/RATING_GUIDE.md#worldwide-rating-roadmap).
+- **Catalogue copy:** Reuse one cached public explanation per attraction across every Top N edition. Do not generate or translate per-ranking variants.
 - **Spec:** Add `generate_ranked_editions.py`. It calls `validate_ratings.ranking(..., "attraction")`, which refuses partial coverage, and keeps the ranked places that have an ACTIVE canonical attraction identity after TV-1095.
   - It writes `backend/src/main/resources/catalogue/sets/world-sights.tsv` in the existing set format (`slug`, `rank`, `category`, `countries`, `latitude`, `longitude`, `elevation_m`, `illustration_key`), as one edition.
   - Thresholds 10, 100, 500 and 1,000 are prefixes of that ranking. A threshold is enabled only when at least N members exist; otherwise the actual count is shown.
@@ -4589,6 +4654,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1101 - Rate attraction batch 01 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-01
 - **Run:** research · Why: sourced realistic-experience evidence per place.
+- **Catalogue copy:** For all 34 attraction batches, write research notes once in EN. Never translate evidence, UNKNOWN reasons or alias notes. Only TV-1164 public explanations use the Google cache.
 - **Scope:** `attractions-01`: 95 landmarks, AFG–BGD.
 - **Spec:** Rate every `attractions-01` manifest row into `docs/research/top-1000/ratings/attractions-01.tsv` under the [batch rules](../research/top-1000/RATING_GUIDE.md#research-rules-for-batches):
   - Rate all five dimensions with at least one `https://` source per row, official first.
@@ -4877,3 +4943,19 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Scope:** Flight details comparison: hold the known scheduled arrival value to copy its destination-local full date and time with zone. Keep its scheduled label and keyboard/screen-reader Copy action.
 - **Accept:** Short tap does not copy; long press copies only the timestamp and zone, including the next-day date when relevant. Date-only or unavailable moments do not expose a copy action. No actual or booking data is copied.
 - **Verify:** Flight Chromium scheduled-arrival copy case and phone screenshot.
+
+### TV-1163 - Show attributed catalogue translations offline
+**PLANNED** · Med · M · P1 · Depends: TV-1079 · Lanes: shared-domain/catalogue-attribution, compose-ui/catalogue-attribution
+- **Run:** code · Why: existing catalogue lookup and common Compose rendering with a fixed provenance contract. Independent visual review required.
+- **Contract:** [Google output and publication](../i18n/CATALOGUE_TRANSLATION.md). Reuse the seven locales and existing offline resources.
+- **Spec:** Carry actual locale and GOOGLE state per key through catalogue lookups, snapshots and ETags. Share a Compose renderer for automatic text with the official unaltered Google Translate badge adjacent, accessible attribution and web link. Apply Google markup on indexable HTML. Include disclosure and links in app description and help. For unsupported surfaces or missing attribution use the authored source. Never attribute human copy to Google.
+- **Accept:** Show a fixture with mixed human, automatic and fallback text offline on phone and wide. Verify locale changes, text scaling, a11y, stale snapshots and no provider requests. Only enable attribution_ready per unit once every consumer is verified.
+- **Verify:** Shared and Compose tests with fixture provenance, linked badge and registered phone/wide captures.
+
+### TV-1164 - Localize public score explanations independently of research
+**PLANNED** · Med · M · P1 · Depends: TV-1163, TV-902 · Lanes: backend-places/public-rationale, compose-ui/explore/public-rationale, data/public-rationale
+- **Run:** code · Why: extend existing published score and explanation consumers without changing ranking arithmetic.
+- **Contract:** [Public source boundaries](../i18n/CATALOGUE_TRANSLATION.md). Reuse SightScoreProfile and registered public-rationale-i18n shards.
+- **Spec:** Use stable subject, place ID and field keys. Map reviewed English public rationales separately from internal research notes. Preserve optional editorial PL. Use the cache for bulk explanations. Translate short interface labels directly in all seven locales. Start with two existing approved attractions. Share the same resolver for airport scores when available. Resolve locale at display, replacing the English-only label only when localized. Exclude research instructions, source URLs and provenance from translation.
+- **Accept:** Human override wins, stale or absent automatic text falls back to reviewed EN, absent public copy hides only the explanation. Keep source links, ratings and ordering unchanged. No translation request at read time or in CI.
+- **Verify:** Seed and snapshot parity, offline locale switching, and independent phone/wide review of the expanded explanation.

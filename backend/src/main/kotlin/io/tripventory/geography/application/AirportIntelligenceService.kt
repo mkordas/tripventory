@@ -3,6 +3,7 @@ package io.tripventory.geography.application
 import io.tripventory.common.regionalFlagEmoji
 import io.tripventory.geography.api.AirportDirectoryItemResponse
 import io.tripventory.geography.api.AirportCountryFlagResponse
+import io.tripventory.geography.api.AirportEnplanementsResponse
 import io.tripventory.geography.api.AirportProfileResponse
 import io.tripventory.geography.api.AirportPassengerStatisticsResponse
 import io.tripventory.geography.domain.Airport
@@ -29,6 +30,13 @@ class AirportIntelligenceService(
             mapUrl = mapUrl,
             weather = weather.current(airport),
             flightBoard = runCatching { flightBoards.getIfAvailable()?.load(airport) }.getOrNull(),
+            enplanements = airport.annualEnplanements?.let { boardings ->
+                airport.enplanementsYear?.let { year ->
+                    AirportEnplanementsResponse(boardings, year, airport.enplanementsSource?.takeIf {
+                        it.startsWith("https://") && !it.startsWith("https://example.invalid/")
+                    })
+                }
+            },
             passengerStatistics = airport.annualPassengers?.let { passengers ->
                 airport.passengersYear?.let { year ->
                     AirportPassengerStatisticsResponse(passengers, year, airport.passengersSource?.takeIf { it.startsWith("https://") })

@@ -21,6 +21,8 @@ NO_RUNNER = "The job was not acquired by Runner of type hosted even after multip
 BAD = {"failure", "timed_out", "action_required", "startup_failure", "cancelled"}
 TEST_STEPS = {
     "JVM, shared and backend": ("Run JVM verification", "jvm-test-reports"),
+    "JVM, shared, Compose and profiled backend packages": ("Run JVM verification", "jvm-test-reports"),
+    "JVM backend tests (remaining packages)": ("Run remaining backend tests", "jvm-test-reports-backend-remaining"),
     **{f"Web E2E ({browser})": ("Run PostGIS-backed web E2E", f"web-e2e-{browser}")
        for browser in ("chromium", "firefox", "webkit")},
     **{f"Web E2E (chromium / {shard})": ("Run PostGIS-backed web E2E", f"web-e2e-chromium-{shard}")
@@ -39,6 +41,10 @@ PLAYWRIGHT_REVIEWED_IDS = frozenset({
     "#quick-capture-add-flight",
 })
 PLAYWRIGHT_TIMEOUT_TYPE = "com.microsoft.playwright.TimeoutError"
+COMPOSE_INTRINSIC_BROWSER_FAILURE = (
+    "Uncaught browser page errors: kotlin.IllegalStateException: Asking for intrinsic "
+    "measurements of SubcomposeLayout layouts is not supported."
+)
 PLAYWRIGHT_ID_WAIT = re.compile(
     r"""(?m)^[ \t-]*waiting for locator\((?P<quote>["'])(?P<id>#[A-Za-z][A-Za-z0-9_-]{0,62})(?P=quote)\)"""
     r" to be (?P<state>visible|hidden|attached|detached|enabled|disabled)\b"
@@ -128,6 +134,10 @@ def assertions_from_reports(reports):
                         site = playwright_source_site(test.get("classname", ""), element.text or "")
                         if site:
                             first += f"; at {site}"
+                elif first.removeprefix("org.opentest4j.AssertionFailedError: ").startswith(COMPOSE_INTRINSIC_BROWSER_FAILURE):
+                    # Only this exact leading assertion has a shared diagnostic. Keep the
+                    # individual test name; do not infer a cause for any nearby timeout.
+                    first = "Compose: SubcomposeLayout cannot be measured intrinsically"
                 name = f"{test.get('classname', '')}.{test.get('name', '')}"
                 record = name, first[:160]
                 if record not in seen:
@@ -167,7 +177,15 @@ def typed_job(repo, job):
             return f"  INFRASTRUCTURE {name}: hosted runner did not acquire the job; no steps ran.", None
         return f"  NOT_RUN {name} ({conclusion}; cause unverified)", None
     failed_step = next((step["name"] for step in steps if step.get("conclusion") == "failure"), "")
+    if (conclusion == "failure" and name == "Web E2E (chromium)"
+            and failed_step == "Require every browser shard to pass"):
+        return (f"  MATRIX_GATE_FAILED {name}: this check runs no browser tests. "
+                "Inspect the shard outcomes before retrying."), None
     match = TEST_STEPS.get(name)
+    if (conclusion == "failure" and name.startswith("Web E2E (") and match
+            and failed_step == "Verify the tested bundle revision"):
+        return (f"  BUNDLE_NOT_VERIFIED {name}: no browser test evidence; "
+                "inspect the bundle guard and producer revision before retrying."), None
     if conclusion == "failure" and match and failed_step == match[0] and job.get("started_at"):
         return f"  TEST_STEP_FAILED {name}: {failed_step}", (match[1], job["started_at"])
     return f"  {conclusion.upper()} {name}" + (f": {failed_step}" if failed_step else ""), None
