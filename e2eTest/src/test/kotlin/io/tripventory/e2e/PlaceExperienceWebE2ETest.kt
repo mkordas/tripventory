@@ -108,7 +108,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val toggle = page.locator("#experience-variants-toggle")
         toggle.clickComposeInMainList()
         assertThat(page.locator("#place-experience-card")).containsText("Full Experience Arena")
-        toggle.scrollComposeInMainList()
+        page.locator("#experience-variant-options").scrollComposeInMainList()
     }
 
     private fun closeVariantsAndOpenOptimizer() {

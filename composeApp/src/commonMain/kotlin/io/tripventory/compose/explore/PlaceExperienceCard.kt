@@ -225,23 +225,48 @@ internal fun PlaceExperienceCard(
                             if (showVariants) focus.clearFocus(force = true)
                             showVariants = !showVariants
                         }
-                        if (showVariants) guide.variants.forEach { variant ->
-
-                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(strings.text(UiTextExperience.variantKey(variant.kind)), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                variant.signatureExperience?.let { Text(it) }
-                                variant.bestMonths.takeIf { it.isNotEmpty() }?.let { Text(formatMonthRanges(it, strings)) }
-                                variant.avoidMonths.takeIf { it.isNotEmpty() }?.let {
-                                    Text(strings.text(UiTextExperience.AVOID_MONTHS) + ": " + formatMonthRanges(it, strings))
-                                }
-                                variant.bestTimeOfDay?.let { Text(strings.text(UiTextExperience.timeOfDayKey(it))) }
-                                variant.typicalDuration?.let { Text(formatDurationRange(it, strings)) }
-                                variant.proTip?.let { Text(it) }
-                                variant.bestViewpoint?.let { Text(it) }
-                                ExperienceFactorGrid(variant.factors, strings)
-                                variant.factors.forEach { factor ->
-                                    factor.detail?.takeIf { it.isNotBlank() }?.let {
-                                        Text(strings.text(UiTextExperience.factorKey(factor.code)) + ": " + it, style = MaterialTheme.typography.bodySmall)
+                        if (showVariants) BoxWithConstraints(Modifier.fillMaxWidth().testTag("experience-variant-options")) {
+                            val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+                            val columns = if (effectiveWidth >= 540f) 2 else 1
+                            Column {
+                                guide.variants.chunked(columns).forEach { group ->
+                                    Row(Modifier.fillMaxWidth()) {
+                                        group.forEach { variant ->
+                                            Column(Modifier.weight(1f).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                Text(strings.text(UiTextExperience.variantKey(variant.kind)), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                                variant.signatureExperience?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                                                val prefix = "experience-option-${variant.variantId}"
+                                                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                    if (variant.bestMonths.isNotEmpty()) ExperienceMetaChip(
+                                                        strings.text(UiTextExperience.BEST_MONTHS), formatMonthRanges(variant.bestMonths, strings),
+                                                        MaterialTheme.colorScheme.primary, "$prefix-best")
+                                                    if (variant.avoidMonths.isNotEmpty()) ExperienceMetaChip(
+                                                        strings.text(UiTextExperience.AVOID_MONTHS), formatMonthRanges(variant.avoidMonths, strings),
+                                                        TripventorySemanticColors.warning, "$prefix-avoid")
+                                                    variant.bestTimeOfDay?.let {
+                                                        ExperienceMetaChip(strings.text(UiTextExperience.DAYPART_CHART), strings.text(UiTextExperience.timeOfDayKey(it)),
+                                                            MaterialTheme.colorScheme.primary, "$prefix-daypart")
+                                                    }
+                                                    variant.typicalDuration?.let {
+                                                        ExperienceMetaChip(strings.text(UiTextExperience.DURATION), formatDurationRange(it, strings),
+                                                            MaterialTheme.colorScheme.primary, "$prefix-duration")
+                                                    }
+                                                }
+                                                variant.proTip?.let {
+                                                    ExperienceCalloutRow(StatIcons.Info, strings.text(UiTextExperience.PRO_TIP), it, TripventorySemanticColors.achievement, "$prefix-tip")
+                                                }
+                                                variant.bestViewpoint?.let {
+                                                    ExperienceCalloutRow(StatIcons.Place, strings.text(UiTextExperience.BEST_VIEWPOINT), it, MaterialTheme.colorScheme.primary, "$prefix-view")
+                                                }
+                                                ExperienceFactorGrid(variant.factors, strings)
+                                                variant.factors.forEach { factor ->
+                                                    factor.detail?.takeIf { it.isNotBlank() }?.let {
+                                                        ExperienceCalloutRow(ExperienceGlyphs.factor(factor.code), strings.text(UiTextExperience.factorKey(factor.code)), it,
+                                                            MaterialTheme.colorScheme.onSurfaceVariant, "$prefix-${factor.code.name}")
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -257,20 +282,26 @@ internal fun PlaceExperienceCard(
                             showNotes = !showNotes
                         }
                         if (showNotes) Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            guide.signatureExperience?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
-                                Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("place-experience-signature"))
-                            }
-                            guide.bestViewpoint?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
-                                ExperienceCalloutRow(StatIcons.Place, strings.text(UiTextExperience.BEST_VIEWPOINT), it, MaterialTheme.colorScheme.primary, "place-experience-viewpoint")
-                            }
-                            guide.proTip?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
-                                ExperienceCalloutRow(StatIcons.Info, strings.text(UiTextExperience.PRO_TIP), it, TripventorySemanticColors.achievement, "place-experience-pro-tip")
-                            }
-                            allFactors.forEach { factor ->
-                                factor.detail?.takeIf { it.isNotBlank() }?.let {
-                                    ExperienceCalloutRow(ExperienceGlyphs.factor(factor.code), strings.text(UiTextExperience.factorKey(factor.code)), it, MaterialTheme.colorScheme.onSurfaceVariant, "experience-factor-note-${factor.code.name.lowercase()}")
-                                }
-                            }
+                            VisitColumns(
+                                first = {
+                                    guide.signatureExperience?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
+                                        Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("place-experience-signature"))
+                                    }
+                                    guide.bestViewpoint?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
+                                        ExperienceCalloutRow(StatIcons.Place, strings.text(UiTextExperience.BEST_VIEWPOINT), it, MaterialTheme.colorScheme.primary, "place-experience-viewpoint")
+                                    }
+                                    guide.proTip?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
+                                        ExperienceCalloutRow(StatIcons.Info, strings.text(UiTextExperience.PRO_TIP), it, TripventorySemanticColors.achievement, "place-experience-pro-tip")
+                                    }
+                                },
+                                second = {
+                                    allFactors.forEach { factor ->
+                                        factor.detail?.takeIf { it.isNotBlank() }?.let {
+                                            ExperienceCalloutRow(ExperienceGlyphs.factor(factor.code), strings.text(UiTextExperience.factorKey(factor.code)), it, MaterialTheme.colorScheme.onSurfaceVariant, "experience-factor-note-${factor.code.name.lowercase()}")
+                                        }
+                                    }
+                                },
+                            )
                         }
                     }
 
@@ -285,7 +316,7 @@ internal fun PlaceExperienceCard(
                         }
                         if (showSources) {
                             Column(
-                                Modifier.fillMaxWidth().testTag("place-experience-sources"),
+                                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).testTag("place-experience-sources"),
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 oldestVerified?.let { date ->

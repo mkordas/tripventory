@@ -147,6 +147,15 @@ class PlaceExperienceFormattingTest {
     }
 
     @Test
+    fun `free access and movement are distinct from admission price`() {
+        assertEquals(ExperienceGlyphs.Currency, ExperienceGlyphs.factor(ExperienceFactorCode.FREE_ENTRY))
+        for (code in listOf(ExperienceFactorCode.PARTIAL_STEP_FREE_ACCESS, ExperienceFactorCode.STEP_FREE_ACCESS,
+            ExperienceFactorCode.FREE_SHUTTLE, ExperienceFactorCode.FREE_ROAM, ExperienceFactorCode.CAR_FREE_ZONE)) {
+            assertTrue(ExperienceGlyphs.factor(code) != ExperienceGlyphs.Currency)
+        }
+    }
+
+    @Test
     fun `only explicit dayparts select a solar phase`() {
         assertEquals(null, phaseIndex(VisitTimeOfDay.OPENING))
         assertEquals(null, phaseIndex(VisitTimeOfDay.ANY))

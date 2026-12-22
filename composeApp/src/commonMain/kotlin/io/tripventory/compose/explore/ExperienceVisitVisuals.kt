@@ -369,7 +369,8 @@ internal object ExperienceGlyphs {
         val name = code.name.split('_')
         return when {
             listOf("PHOTO", "VIDEO", "FILM", "DRONE", "TRIPOD", "FLASH", "GEAR", "EQUIPMENT").any { it in name } -> Camera
-            listOf("PRICE", "COST", "VALUE", "FEE", "PRICING", "PAID", "FREE").any { it in name } -> Currency
+            code == ExperienceFactorCode.FREE_ENTRY -> Currency
+            listOf("PRICE", "COST", "VALUE", "FEE", "PRICING", "PAID").any { it in name } -> Currency
             listOf("CROWD", "GROUP", "GUIDE", "PRIVACY", "QUEUE", "SOLICITATION", "TOUTS").any { it in name } -> StatIcons.Groups
             listOf("BOOKING", "RESERVATION", "RESERVATIONS", "ENTRY", "TICKET", "CLOSURE", "OPENING").any { it in name } -> Ticket
             listOf("CLOUD", "FOG", "RAIN", "WIND", "WEATHER", "STORM", "COLD").any { it in name } -> Cloud
