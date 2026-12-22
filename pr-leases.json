@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-performance-C": {
+      "owner": "dot:ci-impact-20261222-1425",
+      "key": "new:ci-performance-C",
+      "operation": "publish exact fixture-only CI selection",
+      "expectedHead": "eba509465f5c74be871e34e255f1b738e82f00b3",
+      "baseHead": "eba509465f5c74be871e34e255f1b738e82f00b3",
+      "acquiredAt": "2026-12-22T14:54:18.446Z",
+      "leaseUntil": "2026-12-22T15:14:18.446Z"
+    }
+  }
 }
