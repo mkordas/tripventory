@@ -1,10 +1,15 @@
 package io.tripventory.aviation
 
+import io.tripventory.aviation.application.LiveFlightKey
+import io.tripventory.aviation.application.TrackPointSnapshot
+import io.tripventory.aviation.infrastructure.jdbc.JdbcLiveFlightTrackRepository
+import io.tripventory.aviation.infrastructure.jdbc.StoredLiveFlightTrack
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.geography.application.AirportCatalog
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -22,6 +27,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.sql.Timestamp
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 
 @Testcontainers(disabledWithoutDocker = true)
@@ -46,6 +52,9 @@ class LiveFlightJourneyIntegrationTest {
     private lateinit var jdbc: JdbcTemplate
 
     @Autowired
+    private lateinit var tracks: JdbcLiveFlightTrackRepository
+
+    @Autowired
     private lateinit var airportCatalog: AirportCatalog
 
     @org.springframework.beans.factory.annotation.Value("\${tripventory.local.user-id}")
@@ -68,8 +77,8 @@ class LiveFlightJourneyIntegrationTest {
 
         val dep = Instant.parse("2026-06-10T08:00:00Z")
         val arr = Instant.parse("2026-06-10T09:50:00Z")
-        insertFlight(flightId, localUserId, origin!!.geoEntityId, dest!!.geoEntityId, "LH1363", dep, arr, "COMPLETED")
-        insertFlight(otherFlightId, otherUser, origin.geoEntityId, dest.geoEntityId, "LH1365", dep, arr, "COMPLETED")
+        insertFlight(flightId, localUserId, origin!!.geoEntityId, dest!!.geoEntityId, "TVD802", dep, arr, "COMPLETED")
+        insertFlight(otherFlightId, otherUser, origin.geoEntityId, dest.geoEntityId, "TVD803", dep, arr, "COMPLETED")
 
         try {
             val res = http.send(
@@ -82,6 +91,7 @@ class LiveFlightJourneyIntegrationTest {
             assertEquals("DEMO_SYNTHETIC", body.path("providerCode").asString())
             assertTrue(body.path("replayAvailable").asBoolean())
             assertTrue(body.path("flownTrack").size() >= 10)
+            assertNull(tracks.findByKey(LiveFlightKey("TVD802", LocalDate.parse("2026-06-10"), "KRK", "FRA", dep), true))
 
             val denied = http.send(
                 HttpRequest.newBuilder(URI("http://127.0.0.1:$port/api/v1/flights/$otherFlightId/journey")).GET().build(),
@@ -89,10 +99,60 @@ class LiveFlightJourneyIntegrationTest {
             )
             assertEquals(404, denied.statusCode(), "Must not expose another user's flight journey")
         } finally {
-            jdbc.update("DELETE FROM flight_live_track WHERE flight_number = 'LH1363' AND origin_iata = 'KRK' AND destination_iata = 'FRA'")
+            jdbc.update("DELETE FROM flight_live_track WHERE flight_number = 'TVD802' AND origin_iata = 'KRK' AND destination_iata = 'FRA'")
             jdbc.update("DELETE FROM flight_activity WHERE activity_id IN (?, ?)", flightId, otherFlightId)
             jdbc.update("DELETE FROM activity WHERE id IN (?, ?)", flightId, otherFlightId)
             jdbc.update("DELETE FROM app_user WHERE id = ?", otherUser)
+        }
+    }
+
+    @Test
+    fun `JDBC isolates same route departures and never hydrates legacy or demo evidence into factual rows`() {
+        val day = LocalDate.parse("2026-06-11")
+        val key = LiveFlightKey("TVTEST802", day, "KRK", "FRA", Instant.parse("2026-06-11T08:00:00Z"))
+        val later = key.copy(scheduledDepartureAt = key.scheduledDepartureAt.plusSeconds(7200))
+        val legacyId = UUID.randomUUID()
+        val demoId = UUID.randomUUID()
+        fun addPrior(id: UUID, provider: String, instant: Instant?, latitude: Double) {
+            jdbc.update(
+                """INSERT INTO flight_live_track
+                    (id, flight_number, departure_date_utc, origin_iata, destination_iata, scheduled_departure_at,
+                     provider_code, phase, last_polled_at, aircraft_registration, actual_destination_iata)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 'CRUISING', ?, 'PRIOR', 'HEL')""",
+                id, key.flightNumber, day, key.originIata, key.destinationIata, instant?.let(Timestamp::from),
+                provider, Timestamp.from(key.scheduledDepartureAt)
+            )
+            jdbc.update(
+                "INSERT INTO flight_track_point(track_id, recorded_at, latitude, longitude) VALUES (?, ?, ?, ?)",
+                id, Timestamp.from(key.scheduledDepartureAt), latitude, 17.0
+            )
+        }
+        fun header(k: LiveFlightKey) = StoredLiveFlightTrack(
+            id = UUID.randomUUID(), key = k, providerCode = "REAL_TEST", operationalStatus = null,
+            phase = "CRUISING", latitude = null, longitude = null, altitudeMeters = null, groundSpeedKmh = null,
+            headingDegrees = null, verticalSpeedMps = null, observedAt = null, revisedDepartureAt = null,
+            revisedArrivalAt = null, runwayDepartureAt = null, runwayArrivalAt = null, actualDestinationIata = null,
+            aircraftRegistration = null, lastPolledAt = k.scheduledDepartureAt, nextPollAfter = null, trackingStopped = false
+        )
+        try {
+            addPrior(legacyId, "REAL_TEST", null, 47.0)
+            assertNull(tracks.findByKey(key, true), "A legacy null-departure row cannot satisfy an exact key")
+            addPrior(demoId, "DEMO_SYNTHETIC", key.scheduledDepartureAt, 48.0)
+            val first = tracks.upsert(header(key), emptyList(), false)
+            assertTrue(first.id != demoId)
+            assertTrue(first.points.isEmpty())
+            assertNull(first.aircraftRegistration)
+            assertNull(first.actualDestinationIata)
+            val firstMove = TrackPointSnapshot(key.scheduledDepartureAt, 49.0, 17.0, null, null, null)
+            val laterMove = TrackPointSnapshot(later.scheduledDepartureAt, 50.0, 17.0, null, null, null)
+            assertEquals(first.id, tracks.upsert(header(key), listOf(firstMove), false).id)
+            assertTrue(tracks.upsert(header(later), listOf(laterMove), false).id != first.id)
+            assertEquals(listOf(49.0), tracks.findByKey(key, true)?.points?.map { it.latitude })
+            assertEquals(listOf(50.0), tracks.findByKey(later, true)?.points?.map { it.latitude })
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, legacyId))
+            assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, demoId))
+        } finally {
+            jdbc.update("DELETE FROM flight_live_track WHERE flight_number = ? AND departure_date_utc = ?", key.flightNumber, day)
         }
     }
 

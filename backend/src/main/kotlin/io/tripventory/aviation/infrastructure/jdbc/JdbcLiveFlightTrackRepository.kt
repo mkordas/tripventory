@@ -81,6 +81,15 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
         newPoints: List<TrackPointSnapshot>,
         replacePoints: Boolean
     ): StoredLiveFlightTrack {
+        require(track.providerCode != "DEMO_SYNTHETIC") { "Demo tracking must not be persisted in the shared store" }
+        // Remove a historical exact demo row (and its points by FK cascade) before factual upsert.
+        jdbc.update(
+            """DELETE FROM flight_live_track
+                WHERE flight_number = ? AND departure_date_utc = ? AND origin_iata = ? AND destination_iata = ?
+                  AND scheduled_departure_at = ? AND provider_code = 'DEMO_SYNTHETIC'""",
+            track.key.flightNumber, track.key.departureDateUtc, track.key.originIata, track.key.destinationIata,
+            Timestamp.from(track.key.scheduledDepartureAt)
+        )
         val id = jdbc.queryForObject(
             """INSERT INTO flight_live_track(
                    id, flight_number, departure_date_utc, origin_iata, destination_iata, scheduled_departure_at,

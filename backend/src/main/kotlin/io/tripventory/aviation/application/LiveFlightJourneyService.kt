@@ -153,7 +153,7 @@ class LiveFlightJourneyService(
         val sharedTrack = if (canTrack) {
             fetchOrUseCache(key, flight, origin, scheduledDest, effectiveDep, effectiveArr, now)
         } else if (trackableNumber && flight.status != FlightStatus.CANCELLED) {
-            trackStore.findByKey(key, includePoints = true)
+            trackStore.findByKey(key, includePoints = true)?.takeUnless { it.providerCode == "DEMO_SYNTHETIC" }
         } else {
             null
         }
@@ -408,7 +408,11 @@ class LiveFlightJourneyService(
     ): StoredLiveFlightTrack? {
         val lock = lockStripes[Math.floorMod(key.cacheKey().hashCode(), LOCK_STRIPES)]
         synchronized(lock) {
-            val cached = trackStore.findByKey(key, includePoints = true)
+            // The local demo is deterministic and must never read or write shared factual tracking rows.
+            val isDemoProvider = provider.providerCode == "DEMO_SYNTHETIC"
+            val cached = if (isDemoProvider) null else {
+                trackStore.findByKey(key, includePoints = true)?.takeUnless { it.providerCode == "DEMO_SYNTHETIC" }
+            }
             if (cached != null && (cached.trackingStopped || (cached.nextPollAfter != null && now.isBefore(cached.nextPollAfter)))) {
                 metrics.counter("tripventory.flight.journey.cache_hits").increment()
                 return cached
@@ -451,7 +455,8 @@ class LiveFlightJourneyService(
                 return null
             }
 
-            if (observation == null) {
+            if (observation == null || (observation.providerCode == "DEMO_SYNTHETIC") != isDemoProvider) {
+                if (isDemoProvider) return null
                 val stopNow = isHistorical
                 val nextPoll = if (stopNow) null else now.plusSeconds(POLL_BACKOFF_SECONDS.toLong())
                 val stub = cached?.copy(
@@ -543,11 +548,11 @@ class LiveFlightJourneyService(
                 nextPollAfter = nextPoll,
                 trackingStopped = shouldStop
             )
-            return trackStore.upsert(
-                toStore,
-                pointList,
-                replacePoints = observation.providerCode == "DEMO_SYNTHETIC" && observation.historicalTrack.size >= 2
-            )
+            return if (isDemoProvider) {
+                toStore.copy(points = pointList.distinctBy { it.recordedAt }.sortedBy { it.recordedAt })
+            } else {
+                trackStore.upsert(toStore, pointList)
+            }
         }
     }
 
