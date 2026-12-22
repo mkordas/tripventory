@@ -18,13 +18,34 @@ internal object ApprovedSightScoreSeeds {
     private val unescoRefPattern = Regex("[1-9][0-9]*")
 
     val entries: List<Entry> by lazy {
-        ClassPathResource(RESOURCE).inputStream.bufferedReader(Charsets.UTF_8).use { parse(it.readLines()) }
+        // Keep the frozen TV-902 research manifest stable. Exact new bindings are explicit.
+        val original = ClassPathResource(RESOURCE).inputStream.bufferedReader(Charsets.UTF_8).use { it.readLines() }
+        val additions = ClassPathResource("catalogue/standalone-score-anchors.tsv").inputStream
+            .bufferedReader(Charsets.UTF_8).use { it.readLines() }
+        require(additions.first() == HEADER)
+        // A linked visitor subject must be curated before ranking, including tie-breaks and serialization.
+        val promoted = mapOf(
+            "candidate:jungfraujoch" to "curated:jungfraujoch",
+            "sight:upper-antelope-canyon" to "curated:upper-antelope-canyon",
+        )
+        val canonical = original.map { line ->
+            val key = line.substringBefore('\t')
+            promoted[key]?.let { it + line.removePrefix(key) } ?: line
+        }
+        parse(canonical + additions.drop(1)).mapIndexed { index, entry ->
+            if (index < original.size - 1) entry else entry.copy(
+                reviewedOn = "2026-12-21", reviewReference = "Owner-approved standalone identity, v0.4 calibration anchor",
+            )
+        }
     }
 
     val initialEditorialPreviewScores: Map<String, SightScore> by lazy { entries.associate { it.researchId to it.score } }
 
     data class Binding(val sourceCode: String, val externalId: String, val expectedId: UUID)
-    data class Entry(val subjectId: String, val researchId: String, val binding: Binding?, val score: SightScore)
+    data class Entry(val subjectId: String, val researchId: String, val binding: Binding?, val score: SightScore,
+        val reviewedOn: String = REVIEWED_ON,
+        val reviewReference: String = REVIEW_REFERENCE,
+    )
 
     data class PublicationTarget(val entry: Entry, val binding: Binding, val reconciledId: UUID?)
 

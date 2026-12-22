@@ -230,7 +230,6 @@ jeti-oguz	jeti-oguz-seven-bulls	SCOPE_OVERLAP	Both nominations are rock formatio
 juche-tower	kumsusan-palace-of-the-sun	DISTINCT	Different named monumental sites.		
 jungfrau	lauterbrunnen-valley	DISTINCT	Mountain summit and valley landscape.		
 jungfrau	trummelbach-falls	DISTINCT	Mountain summit and independently visited valley waterfall.		
-jungfraujoch	runtime:achievement:jungfrau/jungfraujoch	SCOPE_OVERLAP	The named Jungfraujoch research destination is represented by the existing Jungfraujoch achievement (jungfrau/jungfraujoch), using the already reviewed named anchor. Reuse its representation, not an automatic achievement confirmation or a second canonical attraction.	f4c707d057adb945a157947ea3690a6cba5cb39eaf6c1aa2753d07fd5c2c029f	df94ebdd36c6070c2d15a8b4c2f00670346a9d15335c76ea8f1321865b2d3f63
 jungfraujoch	trummelbach-falls	DISTINCT	High railway pass and valley waterfall system.		
 karnak-luxor	temple-of-hatshepsut	DISTINCT	Separate east-bank temples and west-bank mortuary temple.		
 karnak-luxor	valley-of-the-kings	DISTINCT	East-bank temples and separate royal tomb valley.		

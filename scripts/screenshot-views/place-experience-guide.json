@@ -55,9 +55,6 @@
     "e2eTest/src/test/kotlin/io/tripventory/e2e/PlaceExperienceWebE2ETest.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceVisitVisuals.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperiencePlanningTools.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceWowCalendar.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceCharts.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceTelemetryCharts.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceControls.kt"
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceWowCalendar.kt"
   ]
 }

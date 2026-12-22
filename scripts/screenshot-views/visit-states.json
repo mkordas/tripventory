@@ -1,0 +1,53 @@
+{
+  "checkpoints": [
+    [
+      "place-experience-conditions-wide",
+      "desktop"
+    ],
+    [
+      "place-experience-variants-wide",
+      "desktop"
+    ],
+    [
+      "place-experience-notes-wide",
+      "desktop"
+    ],
+    [
+      "place-experience-notes-phone",
+      "mobile"
+    ],
+    [
+      "sight-visit-choice-wide",
+      "desktop"
+    ],
+    [
+      "sight-visit-choice-phone",
+      "mobile"
+    ],
+    [
+      "sight-score-detail-wide",
+      "desktop"
+    ],
+    [
+      "sight-score-detail-phone",
+      "mobile"
+    ],
+    [
+      "place-experience-sun-wide",
+      "desktop"
+    ],
+    [
+      "place-experience-sun-phone",
+      "mobile"
+    ],
+    [
+      "place-experience-fit-constraints-wide",
+      "desktop"
+    ],
+    [
+      "place-experience-fit-constraints-phone",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

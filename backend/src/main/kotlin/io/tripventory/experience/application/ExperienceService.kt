@@ -1,5 +1,6 @@
 package io.tripventory.experience.application
 
+import io.tripventory.explore.application.ExploreIdentity
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.ExperienceCalendarEntryDto
@@ -58,7 +59,7 @@ class ExperienceCatalogueSource {
         val path = "catalogue/experience-identities.tsv"
         val text = classpathText(path) ?: throw ExperienceContentException("Missing $path")
         try {
-            ExperienceCatalogue.parseBindings(text)
+            ExperienceCatalogue.parseBindings(text).onEach { (key, id) -> ExploreIdentity.requireExact(key, id) }
         } catch (e: IllegalArgumentException) {
             throw ExperienceContentException("Invalid $path: ${e.message}", e)
         }
@@ -195,7 +196,7 @@ class ExperienceService(
     private fun activeBoundIds(): List<UUID> = source.boundEntityIds.chunked(500).flatMap { ids ->
             val marks = ids.joinToString(",") { "?" }
             jdbc.query(
-                "SELECT id FROM geo_entity WHERE entity_type = 'ATTRACTION' AND lifecycle_status = 'ACTIVE' AND id IN ($marks)",
+                "SELECT id FROM geo_entity e WHERE ${ExploreIdentity.PUBLISHED} AND e.id IN ($marks)",
                 { rs, _ -> rs.getObject("id", UUID::class.java) },
                 *ids.toTypedArray(),
             )
@@ -206,7 +207,10 @@ class ExperienceService(
             val guide = source.buildGuide(id, "en", today) ?: return@mapNotNull null
             val summary = guide.toCompactSummary() ?: return@mapNotNull null
             val variantSeasons = guide.variants.filter { it.bestMonths.isNotEmpty() }.map {
-                ExperienceVariantSeasonDto(it.variantId, it.kind, MonthWindow.toBitmask(it.bestMonths), MonthWindow.toBitmask(it.avoidMonths))
+                ExperienceVariantSeasonDto(
+                    it.variantId, it.kind, MonthWindow.toBitmask(it.bestMonths), MonthWindow.toBitmask(it.avoidMonths),
+                    label = it.label,
+                )
             }
             if (summary.bestMonthsMask == 0 && variantSeasons.isEmpty()) null
             else ExperienceCalendarEntryDto(id.toString(), summary, variantSeasons)
@@ -214,7 +218,7 @@ class ExperienceService(
 
     override fun coverage(today: LocalDate): ExperienceCoverageDto {
         val total = jdbc.queryForObject(
-            "SELECT count(*) FROM geo_entity WHERE entity_type = 'ATTRACTION' AND lifecycle_status = 'ACTIVE'",
+            "SELECT count(*) FROM geo_entity e WHERE ${ExploreIdentity.PUBLISHED}",
             Long::class.java,
         ) ?: 0L
         val guides = activeBoundIds().mapNotNull { source.buildGuide(it, "en", today) }
@@ -235,14 +239,13 @@ class ExperienceService(
 
     override fun guide(attractionId: UUID, language: LanguagePreferences, today: LocalDate): ExperienceGuideDto? {
         val row = jdbc.query(
-            """SELECT entity_type, lifecycle_status FROM geo_entity
+            """SELECT (${ExploreIdentity.PUBLISHED}) AS published FROM geo_entity e
                 WHERE id = ? AND lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')""".trimIndent(),
-            { rs, _ -> rs.getString("entity_type") to rs.getString("lifecycle_status") },
+            { rs, _ -> rs.getBoolean("published") },
             attractionId,
         ).firstOrNull() ?: throw NotFoundException("Place not found")
 
-        val (entityType, lifecycle) = row
-        if (entityType != "ATTRACTION" || lifecycle != "ACTIVE") return null
+        if (!row) return null
         return source.buildGuide(attractionId, language.baseTag, today)
     }
 }

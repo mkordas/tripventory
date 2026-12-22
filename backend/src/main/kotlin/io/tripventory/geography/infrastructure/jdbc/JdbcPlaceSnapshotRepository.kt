@@ -8,6 +8,7 @@ import io.tripventory.geography.application.SnapshotCountryParent
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.SnapshotPoint
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.RowCallbackHandler
 import org.springframework.stereotype.Repository
@@ -179,6 +180,11 @@ class JdbcPlaceSnapshotRepository(
         }
         val parentsByChild = loadParentCountries(lookupIds)
         val scores = JdbcPublishedSightScores(jdbc, editorialScores).forEntities(raw.map { it.geoEntityId })
+        // The visitor complex leads the summit when both fall in one map cell. Keep set ranks unchanged.
+        val peak = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:jungfrau")
+        val station = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:jungfraujoch")
+        val stationPriority = raw.firstOrNull { it.geoEntityId == peak && it.lifecycleStatus == "ACTIVE" }
+            ?.explore?.prominence?.takeIf { it in 2 until Int.MAX_VALUE }?.minus(1)
         return raw.map { row ->
             val direct = parentsByChild[row.geoEntityId].orEmpty()
             val viaCity = row.withinCityBoundaryParentId?.let { parentsByChild[it].orEmpty() }.orEmpty()
@@ -186,6 +192,7 @@ class JdbcPlaceSnapshotRepository(
             row.copy(
                 parentCountries = combined,
                 explore = row.explore.copy(
+                    prominence = if (row.geoEntityId == station && stationPriority != null) stationPriority else row.explore.prominence,
                     unescoKind = row.unescoRef?.let { unesco.kindsByRef[it]?.name },
                     aliasConflict = row.geoEntityId in conflicts,
                     publishedScore = scores[row.geoEntityId]

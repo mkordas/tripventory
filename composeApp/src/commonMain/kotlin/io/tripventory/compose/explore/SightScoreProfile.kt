@@ -4,9 +4,16 @@ import io.tripventory.compose.UiTextWorld
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -47,7 +54,7 @@ private fun SightScoreDimension.helpKey(): String = when (this) {
     SightScoreDimension.EXPERIENCE -> UiTextWorld.SIGHT_SCORE_EXPERIENCE_HELP
 }
 
-private val accents = listOf(Color(0xFFE5B65F), Color(0xFFB29BE5), Color(0xFF82AFDD), Color(0xFFDE91B6), Color(0xFF75C9AF))
+
 
 internal fun SightScore.display(strings: UiStrings, dimension: SightScoreDimension? = null): String =
     strings.decimal(displayedTenths(dimension) / 10.0, 1)
@@ -77,58 +84,69 @@ internal fun SightScoreProfile(
                 style = MaterialTheme.typography.titleMedium)
             SightScoreBadge(score)
         }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            ExperienceScorePair(score)
-            if (score.hasMaterialRealityGap) {
-                Text(
-                    strings.text(io.tripventory.compose.UiTextExperience.SCORE_FRICTION_NOTE),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = io.tripventory.compose.TripventorySemanticColors.warning,
-                    modifier = Modifier.testTag("sight-score-reality-gap-note"),
-                )
-            }
+        if (explanation) {
+            Text(strings.text(UiTextWorld.SIGHT_SCORE_EXACT_NOTE), style = MaterialTheme.typography.bodySmall)
         }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val sideBySide = maxWidth >= 620.dp
-            val bars: @Composable (Modifier) -> Unit = { mod ->
-                Column(mod, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SightScoreDimension.entries.forEach { dimension ->
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(strings.text(dimension.labelKey()), modifier = Modifier.weight(1f),
-                                    style = MaterialTheme.typography.labelLarge)
-                                Text(score.display(strings, dimension), fontWeight = FontWeight.SemiBold)
-                            }
-                            Surface(Modifier.fillMaxWidth().height(6.dp), shape = RoundedCornerShape(5.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest) {
-                                Box {
-                                    Surface(Modifier.fillMaxWidth(score.criterion(dimension) / 1000f).height(6.dp),
-                                        color = accents[dimension.ordinal], shape = RoundedCornerShape(5.dp)) {}
-                                }
+            val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val wide = effectiveWidth >= 504f
+            val summary: @Composable () -> Unit = {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    if (wide || effectiveWidth < 276f) ScoreRadar(score)
+                    ExperienceScorePair(score)
+                    if (score.hasMaterialRealityGap) {
+                        Text(
+                            strings.text(io.tripventory.compose.UiTextExperience.SCORE_FRICTION_NOTE),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = io.tripventory.compose.TripventorySemanticColors.warning,
+                            modifier = Modifier.testTag("sight-score-reality-gap-note"),
+                        )
+                    }
+                }
+            }
+            val criteria: @Composable () -> Unit = {
+                SightScoreDimension.entries.forEach { dimension ->
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("${dimension.ordinal + 1}   ${strings.text(dimension.labelKey())}", modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.labelLarge)
+                            Text(score.display(strings, dimension), style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.SemiBold)
+                        }
+                        Surface(Modifier.fillMaxWidth().height(6.dp), shape = RoundedCornerShape(5.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                            Box {
+                                Surface(Modifier.fillMaxWidth(score.criterion(dimension) / 1000f).height(6.dp),
+                                    color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(5.dp)) {}
                             }
                         }
                     }
                 }
             }
-            if (sideBySide) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    SightScoreRadarChart(score)
-                    bars(Modifier.weight(1f))
+            if (wide) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                    Column(Modifier.weight(1f)) { summary() }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) { criteria() }
                 }
             } else {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    // Keep the summary and method closer on phones. The labeled bars retain
-                    // every criterion while the expanded method temporarily replaces the radar.
-                    if (!explanation) SightScoreRadarChart(score)
-                    bars(Modifier.fillMaxWidth())
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (effectiveWidth >= 276f) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(0.46f)) { ScoreRadar(score) }
+                            Column(Modifier.weight(0.54f), verticalArrangement = Arrangement.spacedBy(6.dp)) { criteria() }
+                        }
+                        summary()
+                    } else {
+                        summary()
+                        criteria()
+                    }
                 }
             }
         }
-        TextButton(onClick = { explanation = !explanation }, modifier = Modifier.testTag("sight-score-explanation")) {
+        val focus = LocalFocusManager.current
+        TextButton(onClick = { focus.clearFocus(force = true); explanation = !explanation }, modifier = Modifier.testTag("sight-score-explanation")) {
             Text(strings.text(UiTextWorld.SIGHT_SCORE_METHOD))
         }
         if (explanation) {
-            Text(strings.text(UiTextWorld.SIGHT_SCORE_EXACT_NOTE), style = MaterialTheme.typography.bodySmall)
             SightScoreDimension.entries.forEach { dimension ->
                 Text("${strings.text(dimension.labelKey())} · ${dimension.weight}% — ${strings.text(dimension.helpKey())}",
                     style = MaterialTheme.typography.bodySmall)
@@ -146,14 +164,14 @@ internal fun SightScoreComparison(leftName: String, left: SightScore, rightName:
     Column(Modifier.fillMaxWidth().testTag("sight-score-comparison"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE), style = MaterialTheme.typography.titleMedium)
         Row(
-            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.SpaceBetween) {
                 Text(leftName, fontWeight = FontWeight.SemiBold)
                 Box(Modifier.testTag("sight-score-total-left")) { SightScoreBadge(left) }
             }
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.SpaceBetween) {
                 Text(rightName, fontWeight = FontWeight.SemiBold)
                 Box(Modifier.testTag("sight-score-total-right")) { SightScoreBadge(right) }
             }
@@ -169,7 +187,7 @@ internal fun SightScoreComparison(leftName: String, left: SightScore, rightName:
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                         Surface(Modifier.fillMaxWidth(left.criterion(dimension) / 1000f).height(5.dp),
-                            color = accents[dimension.ordinal], shape = RoundedCornerShape(4.dp)) {}
+                            color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(4.dp)) {}
                     }
                     Box(Modifier.weight(1f)) {
                         Surface(Modifier.fillMaxWidth(right.criterion(dimension) / 1000f).height(5.dp),
@@ -177,6 +195,61 @@ internal fun SightScoreComparison(leftName: String, left: SightScore, rightName:
                     }
                 }
             }
+        }
+    }
+}
+
+/** Axes follow the order of the adjacent labelled rows, clockwise from the top. */
+@Composable
+private fun ScoreRadar(score: SightScore) {
+    val brand = MaterialTheme.colorScheme.primary
+    val grid = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.22f)
+    val values = SightScoreDimension.entries.map { score.criterion(it) / 1000f }
+    val measurer = rememberTextMeasurer()
+    val axisStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val labels = values.indices.map { measurer.measure((it + 1).toString(), axisStyle) }
+    Canvas(Modifier.fillMaxWidth().height(176.dp).testTag("sight-score-radar")) {
+        val radius = (size.minDimension / 2f - labels.maxOf { it.size.height } - 10.dp.toPx()).coerceAtLeast(1f)
+        fun vertex(index: Int, ratio: Float): Offset {
+            val theta = index * 2 * kotlin.math.PI / values.size
+            return center + Offset(kotlin.math.sin(theta).toFloat(), -kotlin.math.cos(theta).toFloat()) * (radius * ratio)
+        }
+        fun polygon(scale: (Int) -> Float) = Path().apply {
+            values.indices.forEach { index ->
+                val pt = vertex(index, scale(index))
+                if (index == 0) moveTo(pt.x, pt.y) else lineTo(pt.x, pt.y)
+            }
+            close()
+        }
+        for (ring in 1..4) drawPath(polygon { ring / 4f }, grid, style = Stroke(1.dp.toPx()))
+        values.indices.forEach { drawLine(grid, center, vertex(it, 1f), 1.dp.toPx()) }
+        labels.forEachIndexed { index, label ->
+            val anchor = vertex(index, 1f + (label.size.height / 2f + 6.dp.toPx()) / radius)
+            drawText(label, topLeft = anchor - Offset(label.size.width / 2f, label.size.height / 2f))
+        }
+        val trace = polygon { values[it] }
+        drawPath(trace, brand.copy(alpha = 0.22f))
+        drawPath(trace, brand, style = Stroke(2.dp.toPx()))
+        values.forEachIndexed { index, value -> drawCircle(brand, 3.dp.toPx(), vertex(index, value)) }
+    }
+}
+
+@Composable
+internal fun ScorePreview(score: SightScore) {
+    val tone = MaterialTheme.colorScheme.primary
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        SightScoreBadge(score)
+        Canvas(Modifier.width(38.dp).height(14.dp)) {
+            val dimensions = SightScoreDimension.entries
+            val points = dimensions.mapIndexed { index, axis ->
+                Offset(2.dp.toPx() + (size.width - 4.dp.toPx()) * index / dimensions.lastIndex,
+                    2.dp.toPx() + (size.height - 4.dp.toPx()) * (1f - score.criterion(axis) / 1000f))
+            }
+            points.forEach { point ->
+                drawLine(tone.copy(alpha = 0.3f), point, Offset(point.x, size.height), 3.dp.toPx())
+                drawCircle(tone, 1.5.dp.toPx(), point)
+            }
+            points.zipWithNext().forEach { (start, end) -> drawLine(tone, start, end, 1.5.dp.toPx()) }
         }
     }
 }

@@ -3,9 +3,13 @@
 
 Read-only: never edits catalogue files, ratings, or databases.
 """
+from __future__ import annotations
+
 import argparse
 import csv
 import datetime
+import hashlib
+import uuid
 import json
 import re
 import sys
@@ -414,6 +418,14 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
             raise ExperienceError(f"experience-identities.tsv: invalid canonical UUID '{uid}'")
         if key in bindings or uid in seen_uuids:
             raise ExperienceError(f"experience-identities.tsv: duplicate key or UUID ({key}, {uid})")
+        namespace, slug = key.split(":", 1)
+        # Match the two existing catalogue loaders, including Java nameUUIDFromBytes version bits.
+        unesco = namespace == "unesco"
+        seed = f"UNESCO_WHC:SITE:{slug}" if unesco else f"TRIPVENTORY_SIGHT:{slug}"
+        digest = hashlib.md5(seed.encode("utf-8"), usedforsecurity=False).digest()
+        expected = uuid.UUID(bytes=digest, version=3) if unesco else uuid.UUID(bytes=digest)
+        if str(expected) != uid:
+            raise ExperienceError(f"experience-identities.tsv: canonical identity mismatch for {key}")
         bindings[key] = uid
         seen_uuids.add(uid)
 

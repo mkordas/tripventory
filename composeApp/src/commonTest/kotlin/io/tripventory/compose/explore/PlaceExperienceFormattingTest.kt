@@ -40,27 +40,15 @@ class PlaceExperienceFormattingTest {
     }
 
     @Test
-    fun `formatDurationRange renders concise minutes or hours with units consistent across ranges`() {
+    fun `formatDurationRange uses one unit across each range`() {
         assertEquals("45 min", formatDurationRange(DurationRangeDto(45, 45), en))
         assertEquals("2 h", formatDurationRange(DurationRangeDto(120, 120), en))
         assertEquals("2–4 h", formatDurationRange(DurationRangeDto(120, 240), en))
         assertEquals("30–45 min", formatDurationRange(DurationRangeDto(30, 45), en))
         assertEquals("90–120 min", formatDurationRange(DurationRangeDto(90, 120), en))
         assertEquals("60–90 min", formatDurationRange(DurationRangeDto(60, 90), en))
+        assertEquals("60–90 min", formatDurationRange(DurationRangeDto(60, 90), pl))
         assertEquals("75–90 min", formatDurationRange(DurationRangeDto(75, 90), en))
-    }
-
-    @Test
-    fun `specific variant titles are localized and fall back to their broad kind`() {
-        val variant = ExperienceVariantDto(
-            variantId = "arena",
-            kind = ExperienceVariantKind.SPECIAL_ACCESS,
-            verifiedOn = "2026-12-21",
-            label = ExperienceVariantLabel.ARENA_ACCESS,
-        )
-        assertEquals("Arena access", experienceVariantTitle(variant, en))
-        assertEquals("Wejście na arenę", experienceVariantTitle(variant, pl))
-        assertEquals("Additional areas", experienceVariantTitle(variant.copy(label = null), en))
     }
 
     @Test
@@ -100,7 +88,14 @@ class PlaceExperienceFormattingTest {
             add(UiTextExperience.FACT_NO)
             add(UiTextExperience.FACT_PARTIAL)
             add(UiTextExperience.FACT_UNKNOWN)
-            io.tripventory.shared.experience.TravelerInterestPreset.entries.forEach { add(UiTextExperience.compactInterestKey(it)) }
+            add(UiTextExperience.FACT_ABSENT)
+            add(UiTextExperience.FACT_NOT_APPLICABLE)
+            io.tripventory.shared.experience.TravelerInterestPreset.entries.forEach {
+                add(UiTextExperience.interestKey(it))
+                add(UiTextExperience.compactInterestKey(it))
+            }
+            ExperienceVariantKind.entries.forEach { add(UiTextExperience.variantKey(it)) }
+            ExperienceVariantLabel.entries.forEach { add(UiTextExperience.variantLabelKey(it)) }
             add(UiTextExperience.PERSONAL_FIT_EMPTY)
             add(UiTextExperience.SCORE_INTRINSIC)
             add(UiTextExperience.SCORE_REALISTIC)
@@ -124,8 +119,6 @@ class PlaceExperienceFormattingTest {
             add(UiTextExperience.SOURCES_SHOW)
             add(UiTextExperience.SOURCES_HIDE)
             add(UiTextExperience.VERIFIED_ON)
-            add(UiTextExperience.VARIANTS)
-            add(UiTextExperience.VARIANT_OVERVIEW)
             VisitTimeOfDay.entries.forEach { add(UiTextExperience.timeOfDayKey(it)) }
             ExperienceReliability.entries.forEach { add(UiTextExperience.reliabilityKey(it)) }
             DetourWorthiness.entries.forEach { add(UiTextExperience.detourKey(it)) }
@@ -140,6 +133,64 @@ class PlaceExperienceFormattingTest {
                 assertTrue(!value.isNullOrBlank() && value != key, "Missing ${locale.code} translation for $key")
             }
         }
+    }
+
+    @Test
+    fun `season chart only highlights verified windows even across year boundary`() {
+        val guide = ExperienceGuideDto("a", bestMonths = listOf(MonthRangeDto(11, 2)), avoidMonths = listOf(MonthRangeDto(7, 8)))
+        val months = seasonChartMonths(guide)
+        assertEquals(12, months.size)
+        assertEquals(io.tripventory.shared.experience.SeasonTimingVerdict.PEAK_WINDOW, months[0])
+        assertEquals(io.tripventory.shared.experience.SeasonTimingVerdict.UNKNOWN, months[2])
+        assertEquals(io.tripventory.shared.experience.SeasonTimingVerdict.AVOID_WINDOW, months[6])
+        assertTrue(seasonChartMonths(guide.copy(stale = true)).all { it == io.tripventory.shared.experience.SeasonTimingVerdict.UNKNOWN })
+        assertEquals("09:00", formatLocalMinutes(540))
+        assertEquals("24:00", formatLocalMinutes(1440))
+        assertEquals("colosseo.it · full experience arena", sourceDisplayLabel("https://colosseo.it/en/tickets/full-experience-arena/"))
+    }
+
+    @Test
+    fun `polarityMarker stays distinct across all polarities for non-color readability`() {
+        val markers = FactorPolarity.entries.map(::polarityMarker).toSet()
+        assertEquals(3, markers.size)
+    }
+
+    @Test
+    fun `spectrum preserves a single row at compact widths until accessible reflow`() {
+        for (inner in listOf(272f, 302f, 324f)) {
+            assertEquals(12, spectrumColumns(inner / 1.3f))
+            assertEquals(6, spectrumColumns(inner / 2f))
+        }
+        assertEquals(12, spectrumColumns(840f / 2f))
+    }
+
+    @Test
+    fun `free access and movement are distinct from admission price`() {
+        assertEquals(ExperienceGlyphs.Currency, ExperienceGlyphs.factor(ExperienceFactorCode.FREE_ENTRY))
+        for (code in listOf(ExperienceFactorCode.PARTIAL_STEP_FREE_ACCESS, ExperienceFactorCode.STEP_FREE_ACCESS,
+            ExperienceFactorCode.FREE_SHUTTLE, ExperienceFactorCode.FREE_ROAM, ExperienceFactorCode.CAR_FREE_ZONE)) {
+            assertTrue(ExperienceGlyphs.factor(code) != ExperienceGlyphs.Currency)
+        }
+    }
+
+    @Test
+    fun `only explicit dayparts select a solar phase`() {
+        assertEquals(null, phaseIndex(VisitTimeOfDay.OPENING))
+        assertEquals(null, phaseIndex(VisitTimeOfDay.ANY))
+        assertEquals((0..5).toList(), VisitTimeOfDay.entries.mapNotNull(::phaseIndex))
+    }
+
+    @Test
+    fun `specific variant titles are localized and fall back to their broad kind`() {
+        val variant = ExperienceVariantDto(
+            variantId = "arena",
+            kind = ExperienceVariantKind.SPECIAL_ACCESS,
+            verifiedOn = "2026-12-21",
+            label = ExperienceVariantLabel.ARENA_ACCESS,
+        )
+        assertEquals("Arena access", experienceVariantTitle(variant, en))
+        assertEquals("Wejście na arenę", experienceVariantTitle(variant, pl))
+        assertEquals("Additional areas", experienceVariantTitle(variant.copy(label = null), en))
     }
 
     @Test
@@ -184,51 +235,6 @@ class PlaceExperienceFormattingTest {
         assertEquals(2, experienceInterestColumns(302f))
         assertEquals(1, experienceInterestColumns(272f / 2f))
         assertEquals(3, experienceInterestColumns(600f))
-    }
-
-    @Test
-    fun `season chart only highlights verified windows even across year boundary`() {
-        val guide = ExperienceGuideDto("a", bestMonths = listOf(MonthRangeDto(11, 2)), avoidMonths = listOf(MonthRangeDto(7, 8)))
-        val months = seasonChartMonths(guide)
-        assertEquals(12, months.size)
-        assertEquals(io.tripventory.shared.experience.SeasonTimingVerdict.PEAK_WINDOW, months[0])
-        assertEquals(io.tripventory.shared.experience.SeasonTimingVerdict.UNKNOWN, months[2])
-        assertEquals(io.tripventory.shared.experience.SeasonTimingVerdict.AVOID_WINDOW, months[6])
-        assertTrue(seasonChartMonths(guide.copy(stale = true)).all { it == io.tripventory.shared.experience.SeasonTimingVerdict.UNKNOWN })
-        assertEquals("09:00", formatLocalMinutes(540))
-        assertEquals("24:00", formatLocalMinutes(1440))
-        assertEquals("colosseo.it · full experience arena", sourceDisplayLabel("https://colosseo.it/en/tickets/full-experience-arena/"))
-    }
-
-    @Test
-    fun `chart visualization helpers normalize bounds and signal levels honestly`() {
-        assertEquals(1.0f, seasonBarHeightFraction(io.tripventory.shared.experience.SeasonTimingVerdict.PEAK_WINDOW))
-        assertTrue(seasonBarHeightFraction(io.tripventory.shared.experience.SeasonTimingVerdict.AVOID_WINDOW) >
-            seasonBarHeightFraction(io.tripventory.shared.experience.SeasonTimingVerdict.UNKNOWN))
-
-        val (openStart, openEnd) = daypartArcPosition(VisitTimeOfDay.OPENING)
-        assertTrue(openEnd > openStart)
-        val (anyStart, anyEnd) = daypartArcPosition(VisitTimeOfDay.ANY)
-        assertTrue(anyEnd > anyStart && anyStart <= 0.1f && anyEnd >= 0.9f)
-        val (dawnStart, dawnEnd) = daypartArcPosition(VisitTimeOfDay.DAWN)
-        assertEquals(dawnStart, dawnEnd)
-
-        assertEquals(4, reliabilitySignalLevel(ExperienceReliability.CONSISTENT))
-        assertEquals(3, reliabilitySignalLevel(ExperienceReliability.SEASONAL))
-        assertEquals(2, reliabilitySignalLevel(ExperienceReliability.WEATHER_DEPENDENT))
-        assertEquals(1, reliabilitySignalLevel(ExperienceReliability.RARE_CONDITIONS))
-
-        assertEquals(1, impactSignalLevel(FactorSeverity.LOW))
-        assertEquals(4, impactSignalLevel(FactorSeverity.CRITICAL))
-
-        val (dStart, dEnd) = durationScaleSpan(60, 180)
-        assertTrue(dStart >= 0f && dEnd > dStart && dEnd <= 1f)
-        val (clampedStart, clampedEnd) = durationScaleSpan(500, 900)
-        assertTrue(clampedStart <= 0.94f && clampedEnd == 1f)
-
-        assertEquals(0f, radarVertexFraction(-50))
-        assertEquals(0.75f, radarVertexFraction(750))
-        assertEquals(1f, radarVertexFraction(1200))
     }
 
     @Test
@@ -380,11 +386,5 @@ class PlaceExperienceFormattingTest {
         assertEquals(io.tripventory.compose.StatIcons.Timer, ExperienceGlyphs.factor(ExperienceFactorCode.QUIET_HOUR_WINDOW))
         assertEquals(ExperienceGlyphs.Currency, ExperienceGlyphs.factor(ExperienceFactorCode.ADMISSION_CHARGE_WINDOW))
         assertEquals(ExperienceGlyphs.Cloud, ExperienceGlyphs.factor(ExperienceFactorCode.WIND_RISK))
-    }
-
-    @Test
-    fun `polarityMarker stays distinct across all polarities for non-color readability`() {
-        val markers = FactorPolarity.entries.map(::polarityMarker).toSet()
-        assertEquals(3, markers.size)
     }
 }

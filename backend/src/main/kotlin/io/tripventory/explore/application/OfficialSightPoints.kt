@@ -6,7 +6,7 @@ import org.springframework.core.io.ClassPathResource
 /** Exact, independently researched visitor locations not supplied by the general research catalogue. */
 internal object OfficialSightPoints {
     private const val HEADER = "subject_id\tname\tcountries\tcategory\tlatitude\tlongitude\tcoordinate_source"
-    private val idPattern = Regex("sight:[a-z0-9]+(?:-[a-z0-9]+)*")
+    private val idPattern = Regex("(?:sight|curated):[a-z0-9]+(?:-[a-z0-9]+)*")
     private val countryPattern = Regex("[A-Z]{3}")
     private val categories = setOf("LANDMARK", "NATURAL_SITE", "MIXED_SITE", "CAVE", "CANYON", "WATERFALL", "PEAK")
 

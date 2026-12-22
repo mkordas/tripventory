@@ -21,7 +21,7 @@ class ExperienceValidatorTest(unittest.TestCase):
         (root / "experience-factors").mkdir()
         (root / "experience-i18n/sample").mkdir(parents=True)
         (root / "experience-identities.tsv").write_text(
-            "place_key\tgeo_entity_id\ncurated:alpha\t11111111-1111-1111-1111-111111111111\n",
+            "place_key\tgeo_entity_id\ncurated:alpha\tfbe5a584-a7a9-588d-a1c2-5680fb690f2f\n",
             encoding="utf-8",
         )
         (root / "experience/sample.tsv").write_text(
@@ -43,10 +43,10 @@ class ExperienceValidatorTest(unittest.TestCase):
 
     def test_shipped_catalogue_validates_with_coverage_report(self):
         report = mod.validate(mod.CAT, today=datetime.date(2026, 12, 22))
-        self.assertGreaterEqual(report["attractions_total"], 10)
+        self.assertGreaterEqual(report["attractions_total"], 12)
         self.assertGreaterEqual(report["profiles_total"], 14)
         self.assertGreaterEqual(report["variant_profiles"], 4)
-        self.assertGreaterEqual(report["factors_total"], 25)
+        self.assertGreaterEqual(report["factors_total"], 45)
 
     def test_reusable_variant_label_schema(self):
         root = self._make_fixture()
@@ -74,6 +74,17 @@ class ExperienceValidatorTest(unittest.TestCase):
         path.write_text("\t".join(mod.EXTENDED_FACTOR_HEADER) + "\n" + row.replace(":USD:", ":EUR:"), encoding="utf-8")
         with self.assertRaisesRegex(mod.ExperienceError, "USD"):
             mod.validate(root, today=datetime.date(2027, 3, 1))
+
+    def test_rejects_swapped_section_ids_even_when_both_are_unique(self):
+        root = self._make_fixture()
+        (root / "experience-identities.tsv").write_text(
+            "place_key\tgeo_entity_id\n"
+            "curated:upper-antelope-canyon\t27efa3fa-b0fb-229e-efaa-4f854e54770b\n"
+            "curated:lower-antelope-canyon\t77331bbe-47d2-a72f-362f-925a2e4af3d1\n",
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(mod.ExperienceError, "canonical identity mismatch"):
+            mod.validate(root, today=datetime.date(2026, 12, 21))
 
     def test_valid_fixture_passes(self):
         root = self._make_fixture()

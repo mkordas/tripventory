@@ -48,7 +48,7 @@ A screen fails visual review (even when functional CI is green) if it exhibits a
 
 ## Premium craft and visualization patterns
 
-Reference techniques proven in Place Experience Intelligence ([`ExperienceCharts.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceCharts.kt), [`ExperienceTelemetryCharts.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceTelemetryCharts.kt), [`ExperienceControls.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceControls.kt)):
+Reference techniques proven in Place Experience Intelligence ([`ExperienceVisitVisuals.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperienceVisitVisuals.kt), [`SightScoreProfile.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/SightScoreProfile.kt), [`ExperiencePlanningTools.kt`](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExperiencePlanningTools.kt)):
 
 - **Custom Compose `Canvas` charts over text tables:**
   - *12-Month Spectrum:* Single-row 12-pillar chart on both phone and desktop (1-letter month initials below `360 dp` inner width, 3-letter names on wide), subtle calibration gridlines, vertical gradient fills, diagonal hatch on caution/avoid bars (non-color cue), and compact header range micro-pills (`Apr–Jun`).

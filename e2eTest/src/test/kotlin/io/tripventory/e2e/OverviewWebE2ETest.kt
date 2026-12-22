@@ -20,6 +20,61 @@ private const val CURATED_COLOSSEUM_RESULT = ":is([id='explore-result-sight:colo
 
 @Order(1)
 class OverviewWebE2ETest : WebE2ESupport() {
+    private fun openSightLinks(id: String, tag: String, label: String, inset: Double) {
+        page.navigate("$webBaseUrl/#/explore/$id")
+        val links = page.locator("#$tag")
+        assertThat(links).containsText(label)
+        links.scrollComposeIntoView(bottomInset = inset)
+    }
+
+    private fun followSightLink(tag: String, label: String, id: String, inset: Double) {
+        page.locator("#$tag").getByText(label, Locator.GetByTextOptions().setExact(true)).clickCompose(bottomInset = inset)
+        page.waitForCondition { page.url().contains("#/explore/$id") }
+        assertThat(page.locator("#entity-name")).hasText(label)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `sight links open independent visitor cards on wide`() = withFailureArtifact {
+        val inset = 32.0
+        openSightLinks("22f15065-3bc4-97bd-2b76-040f298ada45", "entity-children", "Upper Antelope Canyon", inset)
+        captureEvidence("sight-parts-wide")
+        assertThat(page.locator("#entity-hero-score")).hasCount(0)
+        page.locator("#entity-mark-visited").clickCompose(bottomInset = inset)
+        assertThat(page.locator("#entity-visit-choice")).containsText("Lower Antelope Canyon")
+        followSightLink("entity-visit-parts", "Upper Antelope Canyon", "77331bbe-47d2-a72f-362f-925a2e4af3d1", inset)
+        assertThat(page.locator("#entity-hero-score")).containsText("9.3")
+        val sibling = page.locator("#entity-related-sights")
+        assertThat(sibling).containsText("Lower Antelope Canyon")
+        sibling.scrollComposeIntoView(bottomInset = inset)
+        captureEvidence("sight-sibling-wide")
+        followSightLink("entity-related-sights", "Lower Antelope Canyon", "27efa3fa-b0fb-229e-efaa-4f854e54770b", inset)
+        assertThat(page.locator("#entity-hero-score")).hasCount(0)
+        assertThat(page.locator("#entity-parents")).containsText("Antelope Canyon")
+        openSightLinks("e449ff28-babc-b6e6-c98b-e74fa75afa26", "entity-related-sights", "Jungfrau", inset)
+        captureEvidence("sight-summit-wide")
+        followSightLink("entity-related-sights", "Jungfrau", "d990a8b4-894d-5b38-4fec-9b49dd6c3c81", inset)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `sight links open independent visitor cards on phone`() = withFailureArtifact {
+        val inset = 104.0
+        openSightLinks("22f15065-3bc4-97bd-2b76-040f298ada45", "entity-children", "Upper Antelope Canyon", inset)
+        captureEvidence("sight-parts-phone")
+        followSightLink("entity-children", "Upper Antelope Canyon", "77331bbe-47d2-a72f-362f-925a2e4af3d1", inset)
+        val sibling = page.locator("#entity-related-sights")
+        assertThat(sibling).containsText("Lower Antelope Canyon")
+        sibling.scrollComposeIntoView(bottomInset = inset)
+        captureEvidence("sight-sibling-phone")
+        followSightLink("entity-related-sights", "Lower Antelope Canyon", "27efa3fa-b0fb-229e-efaa-4f854e54770b", inset)
+        assertThat(page.locator("#entity-parents")).containsText("Antelope Canyon")
+        openSightLinks("e449ff28-babc-b6e6-c98b-e74fa75afa26", "entity-related-sights", "Jungfrau", inset)
+        captureEvidence("sight-summit-phone")
+        followSightLink("entity-related-sights", "Jungfrau", "d990a8b4-894d-5b38-4fec-9b49dd6c3c81", inset)
+    }
+
     @Test
     @Tag("smoke")
     fun `unlocked World Icons trophy displays named loaded miniatures after filtering`() = withFailureArtifact {

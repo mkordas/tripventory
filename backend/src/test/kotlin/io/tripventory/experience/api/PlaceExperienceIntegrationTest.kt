@@ -58,7 +58,7 @@ class PlaceExperienceIntegrationTest {
     @Test
     fun `every bound experience identity resolves to an active attraction in PostGIS`() {
         val ids = source.boundEntityIds
-        assertTrue(ids.size >= 10, "Expected at least the original ten anchors")
+        assertTrue(ids.size >= 12, "Expected the original ten anchors and both independent Antelope Canyon sections")
         val inactive = ids.filterNot { id ->
             jdbc.queryForObject(
                 """SELECT EXISTS (
@@ -81,6 +81,8 @@ class PlaceExperienceIntegrationTest {
             .andExpect(jsonPath("$.attractionId").value(colosseumId.toString()))
             .andExpect(jsonPath("$.typicalDuration.minMinutes").value(75))
             .andExpect(jsonPath("$.factors[?(@.code=='TIME_LIMIT_INSIDE')]").isNotEmpty)
+            .andExpect(jsonPath("$.variants[?(@.variantId=='arena' && @.label=='ARENA_ACCESS')]").isNotEmpty)
+            .andExpect(jsonPath("$.variants[?(@.variantId=='standard' && @.label=='AMPHITHEATRE_ENTRY')]").isNotEmpty)
 
         mockMvc.perform(get("/api/v1/places/$colosseumId/experience").header("Accept-Language", "pl"))
             .andExpect(status().isOk)

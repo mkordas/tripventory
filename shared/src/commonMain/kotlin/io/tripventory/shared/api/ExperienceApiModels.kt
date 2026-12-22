@@ -424,6 +424,7 @@ data class ExperienceVariantSeasonDto(
     val kind: ExperienceVariantKind,
     val bestMonthsMask: Int,
     val avoidMonthsMask: Int = 0,
+    val label: ExperienceVariantLabel? = null,
 )
 
 /** Exact canonical catalogue coverage, not an estimate of worldwide tourist sites. */
