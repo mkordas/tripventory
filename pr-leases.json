@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:748": {
+      "key": "pr:748",
+      "owner": "dot:visual:2026-12-22T02:34:00Z",
+      "operation": "Fix duplicate and clipped mobile airport weather evidence",
+      "expectedHead": "1f014c64745395847a47f61b475421fb9d050728",
+      "baseHead": "18793e14f054830435b16ea7fff8ab3de068951e",
+      "acquiredAt": "2026-12-22T02:34:58.016Z",
+      "leaseUntil": "2026-12-22T02:54:58.017Z"
+    }
+  }
 }
