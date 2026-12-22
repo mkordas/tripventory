@@ -1,5 +1,6 @@
 package io.tripventory.compose.explore
 
+import io.tripventory.compose.AirportEstimateLabel
 import io.tripventory.compose.UiTextWorld
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -256,6 +257,7 @@ internal fun EntityDetailPage(
                                                 if (tier != null) {
                                                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                                         RarityBadge(tier)
+                                                        if (card.rarityEstimated) AirportEstimateLabel()
                                                         card.tp?.let { Text(strings.text(UiTextEntity.TP, it), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("entity-tp")) }
                                                         if (!card.rarityBecause.isNullOrBlank()) {
                                                             IconToggleButton(

@@ -39,6 +39,8 @@ import io.tripventory.shared.domain.AirportVisitKind
 import io.tripventory.shared.domain.SavedFlightFilter
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.offline.airports.AirportCounters
+import io.tripventory.shared.offline.airports.AirportRarityV2
+import io.tripventory.shared.offline.airports.displayRarity
 import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 
@@ -151,7 +153,7 @@ internal fun AirportPassport(
                         knowledge?.invoke()
                     }
                 }
-                AirportPassportDetails(profile, strings)
+                AirportPassportDetails(profile, data?.airport, strings)
             }
         }
     }
@@ -329,7 +331,7 @@ private fun AirportPassportStrip(profile: AirportProfileDto) {
 }
 
 @Composable
-private fun AirportPassportDetails(profile: AirportProfileDto, strings: UiStrings) {
+private fun AirportPassportDetails(profile: AirportProfileDto, snapshot: AirportSnapshotEntryDto?, strings: UiStrings) {
     var expanded by remember(profile.airport.geoEntityId) { mutableStateOf(false) }
     val airport = profile.airport
     Card(
@@ -344,6 +346,31 @@ private fun AirportPassportDetails(profile: AirportProfileDto, strings: UiString
             ) { Text(strings.text(UiTextSightAchievements.DETAILS)) }
             if (expanded) {
                 Column(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    snapshot?.let { entry ->
+                        val reason = entry.displayRarity().explanation
+                        if (reason != null && reason.name.isEstimatedRarityExplanation()) {
+                            profile.enplanements?.takeIf { profile.passengerStatistics == null }?.let { figure ->
+                                val estimate = AirportRarityV2.estimatedPassengers(figure.boardings)
+                                val multiplier = AirportRarityV2.ESTIMATED_PASSENGERS_PER_ENPLANEMENT
+                                val formula = "${figure.year} · ${figure.boardings} × $multiplier ≈ $estimate"
+                                val source = figure.sourceUrl?.takeIf { it.startsWith("https://www.faa.gov/") }
+                                val tag = Modifier.testTag("airport-estimate-figures-${entry.iataCode}")
+                                if (source != null) {
+                                    val handler = androidx.compose.ui.platform.LocalUriHandler.current
+                                    TextButton(modifier = tag, onClick = { runCatching { handler.openUri(source) } }) {
+                                        Text("FAA · $formula ↗")
+                                    }
+                                } else {
+                                    Text(formula, modifier = tag, style = MaterialTheme.typography.bodyMedium)
+                                }
+                            }
+                            Text(
+                                strings.text(UiTextAviation.AIRPORT_RARITY_EXPLAIN_PREFIX + reason.name),
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.testTag("airport-rarity-explanation-${entry.iataCode}")
+                            )
+                        }
+                    }
                     airport.timeZoneId?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     Text(
                         localizedAirportLifecycleStatus(strings, airport.lifecycleStatus),

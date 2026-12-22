@@ -677,10 +677,20 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#navigation-explore").clickCompose()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
         // A transient suggestion and the settled map result share a tag prefix.
-        // Open the settled result using its explicit detail affordance.
+        // On desktop, wait until the result is in the pane beside the rendered map.
+        // The result semantics can materialize below that pane during search relayout.
         val result = page.catalogueExploreResult("Colosseum")
         val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
-        result.exploreOpenButton(expectedSightId).clickComposeInMainList()
+        val open = result.exploreOpenButton(expectedSightId)
+        val map = page.locator("#explore-sight-map")
+        page.waitForCondition {
+            val viewport = map.boundingBox() ?: return@waitForCondition false
+            val target = open.boundingBox() ?: return@waitForCondition false
+            viewport.width > 0 && viewport.height > 0 && target.width > 0 && target.height > 0 &&
+                target.x >= viewport.x + viewport.width &&
+                target.y >= viewport.y && target.y + target.height <= viewport.y + viewport.height
+        }
+        open.clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()

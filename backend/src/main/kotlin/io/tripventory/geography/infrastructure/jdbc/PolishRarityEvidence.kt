@@ -1,5 +1,6 @@
 package io.tripventory.geography.infrastructure.jdbc
 
+import io.tripventory.shared.offline.airports.AirportRarityV2
 import io.tripventory.shared.domain.PlaceRarity
 import io.tripventory.shared.domain.PlaceRarityBasis
 import io.tripventory.shared.domain.PlaceRarityInputs
@@ -40,12 +41,21 @@ internal object PolishRarityEvidence {
     }
 
     fun airport(inputs: AirportRarityInputs, explanation: AirportRarityExplanation): String {
-        val passengers = inputs.annualPassengers?.let { "pasażerowie rocznie: ${count(it)}" } ?: "brak danych o liczbie pasażerów"
+        val total = inputs.annualPassengers
+        val boardings = inputs.annualEnplanements
+        val passengers = when {
+            total != null -> "pasażerowie rocznie: ${count(total)}"
+            boardings != null -> "szacunek ${count(AirportRarityV2.estimatedPassengers(boardings))} pasażerów rocznie na podstawie ${count(boardings)} pasażerów odprawionych do odlotu (liczba niezweryfikowana)"
+            else -> "brak danych o liczbie pasażerów"
+        }
         return when (explanation) {
             AirportRarityExplanation.VAULTED_HISTORIC -> "zamknięte lotnisko komercyjne, które zachowuje historyczny poziom rzadkości"
             AirportRarityExplanation.HUB_CAPPED -> "$passengers; rzadkość ograniczona do poziomu Rzadka przez duże lotnisko w promieniu 150 km"
+            AirportRarityExplanation.ESTIMATED_HUB_CAPPED -> "$passengers; rzadkość ograniczona do poziomu Rzadka przez duże lotnisko w promieniu 150 km"
             AirportRarityExplanation.EXTREMITY_PROMOTED -> "$passengers; poziom podwyższony o jeden ze względu na wyjątkowe warunki fizyczne"
+            AirportRarityExplanation.ESTIMATED_EXTREMITY_PROMOTED -> "$passengers; poziom podwyższony o jeden ze względu na wyjątkowe warunki fizyczne"
             AirportRarityExplanation.HUB_CAPPED_EXTREMITY_PROMOTED -> "$passengers; poziom ograniczony przez duże lotnisko w promieniu 150 km, następnie podwyższony o jeden ze względu na wyjątkowe warunki fizyczne"
+            AirportRarityExplanation.ESTIMATED_HUB_CAPPED_EXTREMITY_PROMOTED -> "$passengers; poziom ograniczony przez duże lotnisko w promieniu 150 km, następnie podwyższony o jeden ze względu na wyjątkowe warunki fizyczne"
             else -> passengers
         }
     }

@@ -1411,6 +1411,89 @@ class FlightsWebE2ETest : WebE2ESupport() {
         strip.scrollComposeInMainList()
         strip.waitFor()
     }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop shows the labelled enplanement estimate without a verified passenger total`() = withFailureArtifact {
+        openEnplanementEstimate()
+        val explanation = page.locator("#airport-rarity-explanation-FMN")
+        verifyEnplanementEstimate(explanation)
+        if (evidenceRequested("airport-estimate-wide")) {
+            explanation.scrollComposeIntoView()
+            captureEvidence("airport-estimate-wide")
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone shows the labelled enplanement estimate without a verified passenger total`() = withFailureArtifact {
+        openEnplanementEstimate()
+        val explanation = page.locator("#airport-rarity-explanation-FMN")
+        val badge = page.locator("#airport-rarity-estimated-FMN")
+        verifyEnplanementEstimate(explanation)
+        if (evidenceRequested("airport-estimate-phone")) {
+            explanation.scrollComposeInMainList(verticalInset = 88.0)
+            page.waitForCondition {
+                val text = explanation.boundingBox() ?: return@waitForCondition false
+                val label = badge.boundingBox() ?: return@waitForCondition false
+                val nav = page.locator("#navigation-flights").boundingBox() ?: return@waitForCondition false
+                text.y >= 0 && label.y >= 0 && text.y + text.height <= nav.y - 16 &&
+                    label.y + label.height <= nav.y - 16
+            }
+            captureEvidence("airport-estimate-phone", stable = true)
+        }
+    }
+
+    // FMN has FAA boardings and no verified total. Use the same real directory/profile flow on both layouts.
+    private fun openEnplanementEstimate() {
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-history-header").waitFor()
+        val flightTotal = page.locator("#flight-history-total")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(flightTotal).isVisible()
+        // The phone's history layout moves this link during its first composition.
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        val search = page.locator("#airport-search")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(search).isVisible()
+        // On the phone this field sits below the long Flights list. Frame the
+        // actual scroll container before the canvas input helper types the query.
+        search.scrollComposeInMainList()
+        val response = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
+                it.url().substringAfter('?').split('&').contains("query=KFMN") },
+            { page.fillCompose("Search airports", "KFMN") },
+        )
+        assertTrue(response.ok(), "Airport search must return a successful response for KFMN")
+        val fmnResult = page.locator("#airport-result-FMN")
+        revealBelow(fmnResult, frame = false)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(fmnResult)
+            .containsText("Four Corners Regional Airport")
+        // The profile is loaded independently of directory search. In the failed
+        // capture the click selected FMN, but the Passport was still loading.
+        val profile = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/FMN") },
+            { fmnResult.clickComposeInMainList(horizontalFraction = 0.25) },
+        )
+        assertTrue(profile.ok(), "Airport profile must load successfully for FMN")
+
+        val passportHeader = page.locator("#airport-passport-header")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(passportHeader).containsText("Four Corners Regional Airport")
+        page.locator("#airport-passport-details-toggle").clickComposeInMainList()
+    }
+
+    private fun verifyEnplanementEstimate(explanation: Locator) {
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(explanation)
+            .containsText("estimated passenger total")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(explanation)
+            .containsText("not a verified count")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-rarity-estimated-FMN"))
+            .containsText("Estimated")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-estimate-figures-FMN"))
+            .containsText("2025 · 7643 × 2 ≈ 15286")
+        assertEquals(0, page.getByText("Annual passengers:").count(), "A boarding count must not be shown as an annual passenger total")
+        assertEquals(0, page.getByText("Passenger data source").count(), "No verified passenger source exists for an enplanement-only airport")
+    }
+
     @Test
     @Tag("smoke")
     fun `selected airport lists its most frequent direct connections with separate directions`() = withFailureArtifact {
@@ -1553,6 +1636,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-passenger-statistics")).hasCount(1)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy)
             .hasText("Only this airport's public coordinates are sent to Open-Meteo.")
+        if (evidenceRequested("airport-verified-phone")) {
+            val passengers = page.locator("#airport-passenger-statistics")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(passengers).containsText("Annual passengers")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-rarity-estimated-KRK")).hasCount(0)
+            passengers.scrollComposeInMainList(verticalInset = 104.0)
+            captureEvidence("airport-verified-phone")
+            revealBelow(detailsToggle)
+        }
         detailsToggle.clickCompose()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy).hasCount(0)
 

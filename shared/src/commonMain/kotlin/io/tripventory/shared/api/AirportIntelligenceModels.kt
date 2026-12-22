@@ -40,8 +40,12 @@ data class AirportProfileDto(
     val mapUrl: String? = null,
     val weather: AirportWeatherDto? = null,
     val flightBoard: AirportFlightBoardDto? = null,
-    val passengerStatistics: AirportPassengerStatisticsDto? = null
+    val passengerStatistics: AirportPassengerStatisticsDto? = null,
+    val enplanements: AirportEnplanementsDto? = null
 )
+
+@Serializable
+data class AirportEnplanementsDto(val boardings: Long, val year: Int, val sourceUrl: String? = null)
 
 @Serializable
 data class AirportPassengerStatisticsDto(

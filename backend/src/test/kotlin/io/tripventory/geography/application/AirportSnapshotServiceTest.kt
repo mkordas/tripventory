@@ -92,6 +92,17 @@ class AirportSnapshotServiceTest {
     }
 
     @Test
+    fun `an enplanement-only change alters the version so clients refetch the estimated rarity`() {
+        val none = airport("KRK")
+        val withBoardings = none.copy(annualEnplanements = 60_000, enplanementsYear = 2025, enplanementsSource = "https://www.faa.gov/x.pdf")
+        assertNotEquals(AirportSnapshotService.versionOf(listOf(none)), AirportSnapshotService.versionOf(listOf(withBoardings)))
+        assertNotEquals(
+            AirportSnapshotService.versionOf(listOf(withBoardings)),
+            AirportSnapshotService.versionOf(listOf(withBoardings.copy(enplanementsYear = 2024)))
+        )
+    }
+
+    @Test
     fun `a closed airport with a vault tier is vaulted and an unknown tier name is ignored`() {
         val closed = airport("THF").copy(lifecycleStatus = "CLOSED", vaultedHistoricTier = "MYTHIC")
         assertEquals(true, AirportSnapshotService.assess(closed).isVaulted)

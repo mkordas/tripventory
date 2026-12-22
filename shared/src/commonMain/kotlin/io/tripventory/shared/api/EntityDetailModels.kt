@@ -18,6 +18,8 @@ data class EntityDetailDto(
     val rarityTier: String? = null,
     /** Plain-language `because` provenance behind [rarityTier] (Tier B, derived at read time). */
     val rarityBecause: String? = null,
+    /** True when the tier rests on an estimated passenger figure (never a verified count); the UI labels it. */
+    val rarityEstimated: Boolean = false,
     /** TP this entity is worth at its tier; null when there is no tier. */
     val tp: Int? = null,
     val visited: Boolean = false,
