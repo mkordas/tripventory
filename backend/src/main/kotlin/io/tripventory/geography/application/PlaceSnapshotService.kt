@@ -18,7 +18,8 @@ import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.places.PlaceSearchIndex
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
@@ -110,6 +111,7 @@ class PlaceSnapshotService(
     private val unesco: UnescoCatalogLoader = UnescoCatalogLoader(),
     private val curatedSights: CuratedSightCatalogLoader = CuratedSightCatalogLoader(),
     private val visitProfiles: VisitProfileCatalogLoader,
+    transactionManager: PlatformTransactionManager,
 ) {
     private data class Cached(val snapshot: PlaceSnapshot, val builtAtNanos: Long)
 
@@ -117,15 +119,15 @@ class PlaceSnapshotService(
 
     private val cacheState = AtomicReference(CacheState())
     private val buildLock = Any()
+    private val readTransaction = TransactionTemplate(transactionManager).apply { isReadOnly = true }
 
     fun invalidate() {
         // Do not wait for a read which may still be using the pre-invalidation catalogue.
         cacheState.set(CacheState())
     }
 
-    @Transactional(readOnly = true)
     fun snapshot(): PlaceSnapshot {
-        if (cacheSeconds <= 0) return buildSnapshot()
+        if (cacheSeconds <= 0) return buildInReadTransaction()
         fun stillFresh(state: CacheState): PlaceSnapshot? = state.cached
             ?.takeIf { System.nanoTime() - it.builtAtNanos < cacheSeconds * 1_000_000_000L }
             ?.snapshot
@@ -135,12 +137,14 @@ class PlaceSnapshotService(
             val state = cacheState.get()
             stillFresh(state)?.let { return@synchronized it }
             val startedAt = System.nanoTime()
-            val snapshot = buildSnapshot()
+            val snapshot = buildInReadTransaction()
             // If an import invalidated during the build, do not republish its older view.
             cacheState.compareAndSet(state, CacheState(Cached(snapshot, startedAt)))
             snapshot
         }
     }
+
+    private fun buildInReadTransaction(): PlaceSnapshot = checkNotNull(readTransaction.execute { buildSnapshot() })
 
     private fun buildSnapshot(): PlaceSnapshot {
         val catalog = worldSets.catalog

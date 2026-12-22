@@ -17,6 +17,11 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.`when`
+import org.springframework.jdbc.datasource.DataSourceTransactionManager
+import org.springframework.transaction.support.TransactionSynchronizationManager
+import java.sql.Connection
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -24,6 +29,16 @@ import java.util.concurrent.TimeUnit.SECONDS
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.locks.LockSupport
+import javax.sql.DataSource
+
+internal fun snapshotTestTransactionManager(connectionCount: AtomicInteger = AtomicInteger()): DataSourceTransactionManager {
+    val dataSource = mock(DataSource::class.java)
+    `when`(dataSource.connection).thenAnswer {
+        connectionCount.incrementAndGet()
+        mock(Connection::class.java)
+    }
+    return DataSourceTransactionManager(dataSource)
+}
 
 class PlaceSnapshotServiceTest {
     private val worldSets = WorldSetCatalogLoader()
@@ -40,6 +55,8 @@ class PlaceSnapshotServiceTest {
         val continueRead = CountDownLatch(1)
 
         override fun loadWorldSetAttractions(): List<AttractionSnapshotRow> {
+            check(TransactionSynchronizationManager.isActualTransactionActive())
+            check(TransactionSynchronizationManager.isCurrentTransactionReadOnly())
             if (attractionReads.incrementAndGet() == 1) {
                 firstRead.countDown()
                 check(continueRead.await(10, SECONDS)) { "test did not release the first catalogue read" }
@@ -53,6 +70,8 @@ class PlaceSnapshotServiceTest {
             curatedGeoNamesIds: Set<Long>,
             maxCities: Int
         ): List<CitySnapshotRow> {
+            check(TransactionSynchronizationManager.isActualTransactionActive())
+            check(TransactionSynchronizationManager.isCurrentTransactionReadOnly())
             cityReads.incrementAndGet()
             return emptyList()
         }
@@ -61,7 +80,11 @@ class PlaceSnapshotServiceTest {
     @Test
     fun `concurrent cache misses build the full place snapshot once`() {
         val repo = BlockingSnapshotRepository()
-        val service = PlaceSnapshotService(repo, worldSets, cacheSeconds = 60, visitProfiles = VisitProfileCatalogLoader())
+        val connections = AtomicInteger()
+        val service = PlaceSnapshotService(
+            repo, worldSets, cacheSeconds = 60, visitProfiles = VisitProfileCatalogLoader(),
+            transactionManager = snapshotTestTransactionManager(connections),
+        )
         val workers = Executors.newFixedThreadPool(2)
         val secondWorker = AtomicReference<Thread>()
         try {
@@ -79,8 +102,12 @@ class PlaceSnapshotServiceTest {
                 LockSupport.parkNanos(100_000L)
             }
             assertEquals(Thread.State.BLOCKED, secondWorker.get()?.state, "second request should share the outstanding build")
+            assertEquals(1, connections.get(), "the waiting request must not borrow a JDBC connection")
             repo.continueRead.countDown()
-            assertSame(first.get(5, SECONDS), second.get(5, SECONDS))
+            val built = first.get(5, SECONDS)
+            assertSame(built, second.get(5, SECONDS))
+            assertSame(built, service.snapshot())
+            assertEquals(1, connections.get(), "the follower and later cache hit must not borrow a JDBC connection")
             assertEquals(1, repo.attractionReads.get())
             assertEquals(1, repo.cityReads.get())
         } finally {
@@ -92,7 +119,7 @@ class PlaceSnapshotServiceTest {
     @Test
     fun `invalidation during a build prevents it from repopulating the cache`() {
         val repo = BlockingSnapshotRepository()
-        val service = PlaceSnapshotService(repo, worldSets, cacheSeconds = 60, visitProfiles = VisitProfileCatalogLoader())
+        val service = PlaceSnapshotService(repo, worldSets, cacheSeconds = 60, visitProfiles = VisitProfileCatalogLoader(), transactionManager = snapshotTestTransactionManager())
         val workers = Executors.newFixedThreadPool(2)
         try {
             val original = workers.submit<PlaceSnapshot> { service.snapshot() }
@@ -205,7 +232,7 @@ class PlaceSnapshotServiceTest {
             )
         )
 
-        val snapshot = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0, visitProfiles = VisitProfileCatalogLoader()).snapshot()
+        val snapshot = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0, visitProfiles = VisitProfileCatalogLoader(), transactionManager = snapshotTestTransactionManager()).snapshot()
         val byId = snapshot.places.associateBy { it.geoEntityId }
 
         val eiffel = byId.getValue(eiffelId)
@@ -249,7 +276,7 @@ class PlaceSnapshotServiceTest {
         )
 
         // Cap at 3 cities: curated Paris + Kraków are always kept, plus top remaining city (Łódź), dropping Radom.
-        val service = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0, maxCities = 3, visitProfiles = VisitProfileCatalogLoader())
+        val service = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0, maxCities = 3, visitProfiles = VisitProfileCatalogLoader(), transactionManager = snapshotTestTransactionManager())
         val snapshot = service.snapshot()
         val byId = snapshot.places.associateBy { it.geoEntityId }
 
@@ -287,7 +314,7 @@ class PlaceSnapshotServiceTest {
                 CitySnapshotRow(wrongCountry, "Warsaw", "Warsaw", "ACTIVE", 48.8, 2.3, 300, setOf(756135L), listOf(france))
             )
         )
-        val byId = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0, maxCities = 3, visitProfiles = VisitProfileCatalogLoader())
+        val byId = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0, maxCities = 3, visitProfiles = VisitProfileCatalogLoader(), transactionManager = snapshotTestTransactionManager())
             .snapshot().places.associateBy { it.geoEntityId }
         assertTrue("NATIONAL_CAPITALS" in byId.getValue(pinned).worldSetCodes)
         assertFalse("NATIONAL_CAPITALS" in byId.getValue(homonym).worldSetCodes)
