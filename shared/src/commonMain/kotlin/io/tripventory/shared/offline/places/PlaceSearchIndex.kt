@@ -24,6 +24,15 @@ class PlaceSearchIndex(places: List<PlaceSnapshotEntryDto>) {
         val countryIso3 = place.countryIso3?.lowercase().orEmpty()
     }
 
+    private data class RankedRow(val score: Int, val row: Row)
+
+    private val rankOrder = compareByDescending<RankedRow> { it.score }
+        .thenBy { it.row.place.lifecycleStatus != "ACTIVE" }
+        .thenByDescending { it.row.place.worldSetCodes.isNotEmpty() }
+        .thenByDescending { it.row.place.searchRank ?: -1L }
+        .thenBy { it.row.normalizedName }
+        .thenBy { it.row.place.geoEntityId }
+
     private data class Posting(val key: String, val rowIndex: Int)
 
     private val rows: List<Row> = places.map(::Row)
@@ -48,22 +57,32 @@ class PlaceSearchIndex(places: List<PlaceSnapshotEntryDto>) {
         val candidateIndices = lookupCandidates(tokens)
         if (candidateIndices.isEmpty()) return emptyList()
 
-        return candidateIndices.mapNotNull { rowIndex ->
+        fun rankedRows(): Sequence<RankedRow> = candidateIndices.asSequence().mapNotNull { rowIndex ->
             val row = rows[rowIndex]
             if (expectedType != null && row.place.entityType != expectedType) return@mapNotNull null
             val score = score(row, normalizedQuery, tokens)
-            if (score <= 0) null else score to row
+            if (score <= 0) null else RankedRow(score, row)
         }
-            .sortedWith(
-                compareByDescending<Pair<Int, Row>> { it.first }
-                    .thenBy { it.second.place.lifecycleStatus != "ACTIVE" }
-                    .thenByDescending { it.second.place.worldSetCodes.isNotEmpty() }
-                    .thenByDescending { it.second.place.searchRank ?: -1L }
-                    .thenBy { it.second.normalizedName }
-                    .thenBy { it.second.place.geoEntityId }
-            )
-            .take(limit)
-            .map { it.second.place }
+
+        // For broad prefixes and normal autocomplete limits, keep at most the visible rows.
+        // Leave bulk callers on the full sort instead of inserting into a large array repeatedly.
+        if (limit > MAX_BOUNDED_RESULTS || candidateIndices.size <= limit) {
+            return rankedRows().sortedWith(rankOrder).take(limit).map { it.row.place }.toList()
+        }
+        val best = ArrayList<RankedRow>(limit)
+        for (ranked in rankedRows()) {
+            if (best.size == limit && rankOrder.compare(ranked, best.last()) >= 0) continue
+            var low = 0
+            var high = best.size
+            while (low < high) {
+                val mid = (low + high) / 2
+                // Insert after equal-ranked rows to match the stable full sort.
+                if (rankOrder.compare(ranked, best[mid]) < 0) high = mid else low = mid + 1
+            }
+            if (best.size == limit) best.removeAt(best.lastIndex)
+            best.add(low, ranked)
+        }
+        return best.map { it.row.place }
     }
 
     private fun lookupCandidates(tokens: List<String>): Set<Int> {
@@ -128,6 +147,8 @@ class PlaceSearchIndex(places: List<PlaceSnapshotEntryDto>) {
     }
 
     companion object {
+        private const val MAX_BOUNDED_RESULTS = 64
+
         fun fold(value: String): String = AirportSearchIndex.foldForSearch(value)
 
         private fun tokenize(folded: String): List<String> {

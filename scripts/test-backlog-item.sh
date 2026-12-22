@@ -3,7 +3,17 @@
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+profiles_pid=
+wait_for_profiles() {
+  [[ -n "$profiles_pid" ]] || return 0
+  local rc=0
+  wait "$profiles_pid" || rc=$?
+  profiles_pid=
+  cat "$tmp/execution-profiles.log" || return 1
+  return "$rc"
+}
+# On an earlier failure, collect the isolated suite before removing its log.
+trap 'wait_for_profiles || :; rm -rf "$tmp"' EXIT
 
 mkdir -p "$tmp/status"
 cat >"$tmp/backlog.md" <<'EOF'
@@ -451,7 +461,8 @@ for invalid in '<!-- active-sprint-next: TV-999 -->' '<!-- active-sprint-next: T
 done
 printf 'Sprint dispatch tests passed\n'
 )
-# Execution profiles, capabilities and sprint union.
+# Execution profiles, capabilities and sprint union. Its own temporary
+# fixtures are independent of the claim and status suites below.
 (
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -712,9 +723,9 @@ done
 MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md" BACKLOG_FILE="$root/docs/implementation/NEXT_BACKLOG.md" \
   STATUS_DIR="$root/docs/implementation/status" dispatch --doctor >/dev/null
 printf 'Execution profile tests passed\n'
-)
+) >"$tmp/execution-profiles.log" 2>&1 &
+profiles_pid=$!
 bash "$root/scripts/test-claim-integration.sh"
-echo "OK backlog-item self-test passed"
 
 # Ticket status documents follow the completion rules (AGENTS.md "Completion and verification"); the doctor enforces
 # them for TV-NNN.md only, with its own fixture so the rules are tested in isolation.
@@ -893,3 +904,6 @@ if BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="TV
 fi
 grep -Fq "busy write lane" "$rules/out"
 echo "airport research dependency tests passed"
+
+wait_for_profiles
+echo "OK backlog-item self-test passed"

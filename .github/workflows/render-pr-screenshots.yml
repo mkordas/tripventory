@@ -125,7 +125,10 @@ jobs:
           cache-disabled: true
       - name: Install software WebGL
         if: steps.preflight.outputs.active == 'true' && inputs.capture
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
+        run: |
+          # Use the hosted indexes when possible, like the standard Web E2E job.
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2 ||
+            (sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2)
       - name: Restore exact HEAD production bundle (optional)
         id: head-cache
         if: steps.preflight.outputs.active == 'true' && inputs.capture && inputs.mode == 'head'
@@ -147,6 +150,11 @@ jobs:
           start=$SECONDS
           trap 'echo "seconds=$((SECONDS-start))" >> "$GITHUB_OUTPUT"' EXIT
           rc=0
+          # The same e2eOnly graph is used by the later prebuilt capture. Compile in
+          # this checkout first so a fixture compiler error does not start the Wasm build.
+          python3 ../engine/scripts/pr-screenshots.py run-current --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --dir "$TRIPVENTORY_SCREENSHOT_DIR" --digest "$PLAN_DIGEST" --run "$GITHUB_RUN_ID" -- ./gradlew --no-daemon --stacktrace -Ptripventory.e2eOnly=true :e2eTest:testClasses || rc=$?
+          if [[ "$rc" == 75 ]]; then echo "obsolete=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [[ "$rc" == 0 ]] || exit "$rc"
           python3 ../engine/scripts/pr-screenshots.py run-current --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --dir "$TRIPVENTORY_SCREENSHOT_DIR" --digest "$PLAN_DIGEST" --run "$GITHUB_RUN_ID" -- ./gradlew --no-daemon --stacktrace :backend:bootJar :composeApp:wasmJsBrowserDistribution || rc=$?
           if [[ "$rc" == 75 ]]; then echo "obsolete=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           [[ "$rc" == 0 ]] || exit "$rc"
