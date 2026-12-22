@@ -2,7 +2,6 @@ package io.tripventory.aviation.infrastructure.aerodatabox
 
 import io.micrometer.core.instrument.MeterRegistry
 import io.tripventory.aviation.application.FlightSearchProvider
-import io.tripventory.aviation.application.LivePreviewFlightSelection
 import io.tripventory.geography.application.AirportCatalogService
 import io.tripventory.geography.application.AirportFlightBoardProvider
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -11,8 +10,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
-import org.springframework.core.env.Environment
-import org.springframework.core.env.Profiles
 import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.web.client.RestClient
@@ -52,14 +49,7 @@ class AeroDataBoxProperties {
 @ConditionalOnProperty(prefix = "tripventory.flight.aerodatabox", name = ["enabled"], havingValue = "true")
 class AeroDataBoxConfiguration {
     @Bean
-    fun aeroDataBoxClient(
-        properties: AeroDataBoxProperties,
-        metrics: MeterRegistry,
-        jdbc: JdbcTemplate,
-        previewFlight: LivePreviewFlightSelection,
-        environment: Environment
-    ): AeroDataBoxClient {
-        validateLivePreviewBoundary(properties, previewFlight, environment.acceptsProfiles(Profiles.of("local")))
+    fun aeroDataBoxClient(properties: AeroDataBoxProperties, metrics: MeterRegistry, jdbc: JdbcTemplate): AeroDataBoxClient {
         require(properties.apiKey.isNotBlank()) {
             "TRIPVENTORY_AERODATABOX_API_KEY is required when the AeroDataBox provider is enabled"
         }
@@ -127,19 +117,4 @@ class AeroDataBoxConfiguration {
         properties: AeroDataBoxProperties
     ): io.tripventory.aviation.application.LiveFlightTrackingProvider =
         AeroDataBoxLiveFlightTrackingProvider(client, automaticRefresh = !properties.journeyOnly && properties.journeyAutomaticRefresh)
-}
-
-internal fun validateLivePreviewBoundary(
-    properties: AeroDataBoxProperties,
-    selection: LivePreviewFlightSelection,
-    localProfile: Boolean
-) {
-    if (properties.journeyBudgetScope != "preview" && selection.designated() == null) return
-    require(localProfile && properties.journeyBudgetScope == "preview" && properties.journeyOnly && selection.designated() != null) {
-        "Live preview requires the local profile, preview scope, journey-only mode and one configured real flight"
-    }
-    require(properties.quotaRequests == 1 && properties.journeyDailyRequests == 1 &&
-        properties.quotaWindow >= Duration.ofMinutes(15)) {
-        "Live preview must be capped at one paid request per session and rolling 24-hour database window"
-    }
 }

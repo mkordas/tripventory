@@ -86,14 +86,6 @@ tripventory:
       model: ${TRIPVENTORY_GEMINI_MODEL:gemini-3.5-flash-lite}
       api-key: ${TRIPVENTORY_GEMINI_API_KEY:}
   flight:
-    preview-one:
-      enabled: ${TRIPVENTORY_LIVE_PREVIEW_ENABLED:false}
-      owner-id: ${TRIPVENTORY_LIVE_PREVIEW_OWNER_ID:}
-      flight-number: ${TRIPVENTORY_LIVE_PREVIEW_FLIGHT_NUMBER:}
-      origin-iata: ${TRIPVENTORY_LIVE_PREVIEW_ORIGIN_IATA:}
-      destination-iata: ${TRIPVENTORY_LIVE_PREVIEW_DESTINATION_IATA:}
-      departure: ${TRIPVENTORY_LIVE_PREVIEW_DEPARTURE:}
-      arrival: ${TRIPVENTORY_LIVE_PREVIEW_ARRIVAL:}
     aerodatabox:
       enabled: ${TRIPVENTORY_AERODATABOX_ENABLED:false}
       base-url: ${TRIPVENTORY_AERODATABOX_BASE_URL:https://api.aerodatabox.com}

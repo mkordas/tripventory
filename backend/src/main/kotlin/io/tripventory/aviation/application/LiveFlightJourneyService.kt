@@ -57,9 +57,7 @@ class LiveFlightJourneyService(
     private val trackStore: LiveFlightTrackStore,
     private val provider: LiveFlightTrackingProvider,
     private val metrics: MeterRegistry,
-    private val clock: Clock,
-    private val previewFlight: LivePreviewFlightSelection = LivePreviewFlightSelection.unrestricted(),
-    private val syntheticFlights: SyntheticFlightClassifier = SyntheticFlightClassifier { false }
+    private val clock: Clock
 ) {
     companion object {
         val PRE_DEPARTURE_POLL_WINDOW: Duration = Duration.ofHours(3)
@@ -147,10 +145,7 @@ class LiveFlightJourneyService(
         val effectiveArr = flight.actualArrival?.instant ?: candidate.scheduledArrival.instant
         val trackableNumber = candidate.flightNumber.isNotBlank() &&
             !candidate.flightNumber.equals("UNKNOWN", ignoreCase = true)
-        val demoProvider = provider.providerCode == "DEMO_SYNTHETIC"
-        val useFactualData = !syntheticFlights.isSynthetic(flight) && previewFlight.allowsFactualData(flight)
-        val canTrack = provider.enabled && flight.status != FlightStatus.CANCELLED && trackableNumber &&
-            (demoProvider || (useFactualData && previewFlight.isInPaidWindow(now)))
+        val canTrack = provider.enabled && flight.status != FlightStatus.CANCELLED && trackableNumber
 
         val key = LiveFlightKey(
             flightNumber = candidate.flightNumber.trim().uppercase(),
@@ -162,7 +157,7 @@ class LiveFlightJourneyService(
 
         val sharedTrack = if (canTrack) {
             fetchOrUseCache(key, flight, origin, scheduledDest, effectiveDep, effectiveArr, now)
-        } else if (useFactualData && trackableNumber && flight.status != FlightStatus.CANCELLED) {
+        } else if (trackableNumber && flight.status != FlightStatus.CANCELLED) {
             trackStore.findByKey(key, includePoints = true)?.takeIf { it.isEligibleForFactualJourney(now) }
         } else {
             null

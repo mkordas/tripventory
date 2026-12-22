@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "manualFlight": {
+    "clientMutationId": "b7097d50-c352-4fb8-b4ba-faf9a2174226",
+    "flight": {
+      "flightNumber": "FR4426",
+      "originIata": "KRK",
+      "destinationIata": "CAG",
+      "departure": {
+        "localDateTime": "2026-12-22T22:10",
+        "utcOffset": "+01:00"
+      },
+      "arrival": {
+        "localDateTime": "2026-12-23T00:40",
+        "utcOffset": "+01:00"
+      },
+      "status": "PLANNED",
+      "timePrecision": "EXACT_INSTANT"
+    }
+  },
+  "syntheticFlights": [
+    {
+      "clientMutationId": "a4c9f46a-c018-483e-9f35-28484cb041c6",
+      "flight": {
+        "flightNumber": null,
+        "originIata": "KRK",
+        "destinationIata": "FRA",
+        "departure": {
+          "localDateTime": "2019-03-16"
+        },
+        "arrival": {
+          "localDateTime": "2019-03-16"
+        },
+        "status": "COMPLETED",
+        "timePrecision": "DATE_ONLY"
+      }
+    },
+    {
+      "clientMutationId": "cb783a49-422f-4efb-965b-616931132ee8",
+      "flight": {
+        "flightNumber": null,
+        "originIata": "FRA",
+        "destinationIata": "CDG",
+        "departure": {
+          "localDateTime": "2019-03-17"
+        },
+        "arrival": {
+          "localDateTime": "2019-03-17"
+        },
+        "status": "COMPLETED",
+        "timePrecision": "DATE_ONLY"
+      }
+    }
+  ],
+  "scheduledDepartureUtc": "2026-12-22T21:10:00Z",
+  "scheduledArrivalUtc": "2026-12-22T23:40:00Z",
+  "earliestPaidOpenUtc": "2026-12-22T18:10:00Z",
+  "latestPaidOpenUtc": "2026-12-23T01:10:00Z",
+  "expectedPaidRequest": {
+    "method": "GET",
+    "path": "/flights/number/FR4426/2026-12-22",
+    "query": {
+      "dateLocalRole": "Departure",
+      "withAircraftImage": "false",
+      "withLocation": "true",
+      "withFlightPlan": "false"
+    }
+  },
+  "publicScheduleSources": [
+    "https://krakowairport.pl/en/passenger/departures",
+    "https://www.flight.info/FR4426"
+  ]
+}

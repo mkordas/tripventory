@@ -1,9 +1,5 @@
 package io.tripventory.aviation
 
-import io.tripventory.aviation.application.DesignatedFlight
-import io.tripventory.aviation.application.FlightActivityRepository
-import io.tripventory.aviation.application.LivePreviewFlightSelection
-import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.aviation.application.LiveFlightKey
 import io.tripventory.aviation.application.TrackPointSnapshot
 import io.tripventory.aviation.infrastructure.aerodatabox.AeroDataBoxTrackingRetention
@@ -11,7 +7,6 @@ import io.tripventory.aviation.infrastructure.aerodatabox.JdbcAeroDataBoxJourney
 import io.tripventory.aviation.infrastructure.jdbc.ExpiredLiveFlightTrackException
 import io.tripventory.aviation.infrastructure.jdbc.JdbcLiveFlightTrackRepository
 import io.tripventory.aviation.infrastructure.jdbc.StoredLiveFlightTrack
-import io.tripventory.backend.LivePreviewFlightConfiguration
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.geography.application.AirportCatalog
 import io.tripventory.testing.SharedPostgisContainer
@@ -22,7 +17,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.DefaultApplicationArguments
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.jdbc.core.JdbcTemplate
@@ -38,7 +32,6 @@ import java.net.http.HttpResponse
 import java.sql.Timestamp
 import java.time.Instant
 import java.time.LocalDate
-import java.time.OffsetDateTime
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -64,12 +57,6 @@ class LiveFlightJourneyIntegrationTest {
 
     @Autowired
     private lateinit var jdbc: JdbcTemplate
-
-    @Autowired
-    private lateinit var manualFlights: ManualFlightService
-
-    @Autowired
-    private lateinit var flightRows: FlightActivityRepository
 
     @Autowired
     private lateinit var tracks: JdbcLiveFlightTrackRepository
@@ -305,35 +292,6 @@ class LiveFlightJourneyIntegrationTest {
             assertEquals(listOf(49.0), tracks.findProviderByKey(key, "OTHER_REAL", true)?.points?.map { it.latitude })
         } finally {
             jdbc.update("DELETE FROM flight_live_track WHERE flight_number = ? AND departure_date_utc = ?", flight, day)
-        }
-    }
-
-    @Test
-    fun `local designated seed preserves published airport offsets and rejects mismatched owner`() {
-        val flight = DesignatedFlight(localUserId, "TV802", "KRK", "FRA",
-            OffsetDateTime.parse("2032-12-22T22:10+01:00"), OffsetDateTime.parse("2032-12-23T00:40+01:00"))
-        val config = LivePreviewFlightConfiguration()
-        val selection = LivePreviewFlightSelection.exactly(flight)
-        val args = DefaultApplicationArguments()
-        val wrongOwner = UUID.randomUUID()
-        assertThrows<IllegalArgumentException> { config.seedDesignatedLivePreviewFlight(selection, manualFlights, wrongOwner).run(args) }
-        assertNull(flightRows.findByProviderCandidate(localUserId, "MANUAL", flight.candidateId.toString()))
-        val seeder = config.seedDesignatedLivePreviewFlight(selection, manualFlights, localUserId)
-        try {
-            seeder.run(args)
-            val row = requireNotNull(flightRows.findByProviderCandidate(localUserId, "MANUAL", flight.candidateId.toString()))
-            assertEquals(flight.departure.toInstant(), row.candidate.scheduledDeparture.instant)
-            assertEquals(flight.arrival.toInstant(), row.candidate.scheduledArrival.instant)
-            assertEquals("PLANNED", row.status.name)
-            assertNull(row.actualDeparture)
-            assertNull(row.actualArrival)
-            seeder.run(args)
-            assertEquals(row.id, flightRows.findByProviderCandidate(localUserId, "MANUAL", flight.candidateId.toString())?.id)
-        } finally {
-            flightRows.findByProviderCandidate(localUserId, "MANUAL", flight.candidateId.toString())?.let { row ->
-                jdbc.update("DELETE FROM flight_activity WHERE activity_id = ?", row.id)
-                jdbc.update("DELETE FROM activity WHERE id = ?", row.id)
-            }
         }
     }
 
