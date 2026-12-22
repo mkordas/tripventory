@@ -246,6 +246,9 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#navigation-road_trips").clickCompose()
         val editor = page.locator("#road-trip-editor")
         editor.waitFor()
+        val compact = checkNotNull(editor.boundingBox())
+        assertTrue(compact.height >= 48.0 && compact.width <= 250.0,
+            "The collapsed trip add action must remain a compact secondary control")
         val search = page.locator("#road-trip-city-search")
         assertEquals(0, search.count())
         editor.tapComposeInMainList()
@@ -257,6 +260,42 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search a place you visited", "Paris")
         page.waitForCondition { page.locator("#road-trip-collapse").count() == 0 }
         assertTrue(search.isVisible)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("polish")
+    @Tag("mobile")
+    fun `a saved city trip retains localized route labels after refresh`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.locator("#navigation-road_trips").clickCompose()
+        val editor = page.locator("#road-trip-editor")
+        editor.waitFor()
+        editor.tapComposeInMainList()
+        page.locator("#road-trip-city-search").waitFor()
+        page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04")
+        for ((query, label) in listOf("Paris" to "^\\+ Paryż", "Frankfurt" to "^\\+ Frankfurt")) {
+            page.fillCompose("Wyszukaj odwiedzone miejsce", query)
+            page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+                Page.GetByRoleOptions().setName(Pattern.compile(label))).clickComposeAndDismiss()
+        }
+        page.getByText("Zapisano odbytą podróż").waitFor()
+        page.locator("#road-trip-done").tapComposeInMainList()
+        val route = page.getByText(Pattern.compile("^Paryż → Frankfurt.*$")).first()
+        route.waitFor()
+        val loaded = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().endsWith("/api/v1/road-trips") },
+            { page.reload() },
+        )
+        assertTrue(loaded.ok(), "The saved route must reload from the server")
+        route.waitFor()
+        val trip = page.locator("[id^='road-trip-item-']").filter(
+            com.microsoft.playwright.Locator.FilterOptions().setHasText("Paryż"),
+        ).first()
+        trip.waitFor()
+        page.setViewportSize(1440, 1000)
+        page.waitForCondition { (page.locator("#main-scroll-list").boundingBox()?.width ?: 0.0) > 600.0 }
+        captureResponsiveEvidence("trips-wide", "trips-phone", trip, restoreListGeometry = false)
     }
 
     @Test

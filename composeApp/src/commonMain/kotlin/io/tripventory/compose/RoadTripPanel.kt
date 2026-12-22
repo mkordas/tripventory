@@ -690,15 +690,17 @@ fun RoadTripPanel(
         val editorModifier = Modifier.fillMaxWidth().bringIntoViewRequester(editorPosition).testTag("road-trip-editor")
         val emptyEditor = selectedCities.isEmpty() && draft.tripId == null && draft.queuedId == null &&
             cityQuery.isEmpty() && startsOn.isEmpty() && endsOn.isEmpty() && title.isEmpty()
-        val canCollapse = compactEditor && emptyEditor && !quickCapture && !quickModeRequired && !quickCityFocus
+        val canCollapse = (compactEditor || liveTrips.isNotEmpty()) && emptyEditor && !quickCapture && !quickModeRequired && !quickCityFocus
         if (canCollapse && !editorExpanded) {
-            androidx.compose.material3.FilledTonalButton(
-                onClick = { editorExpanded = true },
-                modifier = editorModifier.heightIn(min = 48.dp),
-                shape = RoundedCornerShape(16.dp),
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(strings.text(UiText.ADD_PAST_TRIP), modifier = Modifier.padding(start = 8.dp))
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                TextButton(
+                    onClick = { editorExpanded = true },
+                    modifier = Modifier.bringIntoViewRequester(editorPosition).heightIn(min = 48.dp)
+                        .testTag("road-trip-editor"),
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(strings.text(UiText.ADD_PAST_TRIP), modifier = Modifier.padding(start = 8.dp))
+                }
             }
         } else Card(
             shape = RoundedCornerShape(16.dp),
