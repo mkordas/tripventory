@@ -91,6 +91,14 @@ done
 # This is still a real checked-in asset validation, with synthetic credentials.
 # Run it on production configuration exactly once.
 configured_preflight "$script" 'TV-275'
+# The owner block is printed even after an asset failure. Require both real
+# success receipts rather than treating that final block as validator proof.
+if ! grep -Eq '^Verified approved runtime pack: [1-9][0-9]* identities, [1-9][0-9]* PNGs$' output ||
+   ! grep -Eq '^Verified quality index: [1-9][0-9]* marks, [0-9]+ additional bytes$' output ||
+   grep -Fq 'Airline mark release gate is not satisfied.' output; then
+  grep -E '^Verified|^::error::' output >&2
+  exit 1
+fi
 rm -f gradle-args
 if env -i PATH="$PATH" RELEASE_TARGET=invalid bash "$script" plan > output 2>&1; then
   echo "Invalid target accepted" >&2; exit 1
