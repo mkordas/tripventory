@@ -55,6 +55,7 @@ object UiTextExperience {
     const val PERSONAL_SCORE = "experience.personal_score"
     const val OLDEST_VERIFIED_ON = "experience.oldest_verified_on"
     const val VARIANTS = "experience.variants"
+    const val VARIANT_OVERVIEW = "experience.variant.overview"
     const val FACT_ABSENT = "experience.fact.absent"
     const val FACT_NOT_APPLICABLE = "experience.fact.not_applicable"
 

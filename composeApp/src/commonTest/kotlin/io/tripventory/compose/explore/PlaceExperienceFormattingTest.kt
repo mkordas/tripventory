@@ -100,6 +100,8 @@ class PlaceExperienceFormattingTest {
             add(UiTextExperience.SOURCES_SHOW)
             add(UiTextExperience.SOURCES_HIDE)
             add(UiTextExperience.VERIFIED_ON)
+            add(UiTextExperience.VARIANTS)
+            add(UiTextExperience.VARIANT_OVERVIEW)
             VisitTimeOfDay.entries.forEach { add(UiTextExperience.timeOfDayKey(it)) }
             ExperienceReliability.entries.forEach { add(UiTextExperience.reliabilityKey(it)) }
             DetourWorthiness.entries.forEach { add(UiTextExperience.detourKey(it)) }
@@ -128,6 +130,37 @@ class PlaceExperienceFormattingTest {
         assertEquals("09:00", formatLocalMinutes(540))
         assertEquals("24:00", formatLocalMinutes(1440))
         assertEquals("colosseo.it · full experience arena", sourceDisplayLabel("https://colosseo.it/en/tickets/full-experience-arena/"))
+    }
+
+    @Test
+    fun `chart visualization helpers normalize bounds and signal levels honestly`() {
+        assertEquals(1.0f, seasonBarHeightFraction(io.tripventory.shared.experience.SeasonTimingVerdict.PEAK_WINDOW))
+        assertTrue(seasonBarHeightFraction(io.tripventory.shared.experience.SeasonTimingVerdict.AVOID_WINDOW) >
+            seasonBarHeightFraction(io.tripventory.shared.experience.SeasonTimingVerdict.UNKNOWN))
+
+        val (openStart, openEnd) = daypartArcPosition(VisitTimeOfDay.OPENING)
+        assertTrue(openEnd > openStart)
+        val (anyStart, anyEnd) = daypartArcPosition(VisitTimeOfDay.ANY)
+        assertTrue(anyEnd > anyStart && anyStart <= 0.1f && anyEnd >= 0.9f)
+        val (dawnStart, dawnEnd) = daypartArcPosition(VisitTimeOfDay.DAWN)
+        assertEquals(dawnStart, dawnEnd)
+
+        assertEquals(4, reliabilitySignalLevel(ExperienceReliability.CONSISTENT))
+        assertEquals(3, reliabilitySignalLevel(ExperienceReliability.SEASONAL))
+        assertEquals(2, reliabilitySignalLevel(ExperienceReliability.WEATHER_DEPENDENT))
+        assertEquals(1, reliabilitySignalLevel(ExperienceReliability.RARE_CONDITIONS))
+
+        assertEquals(1, impactSignalLevel(FactorSeverity.LOW))
+        assertEquals(4, impactSignalLevel(FactorSeverity.CRITICAL))
+
+        val (dStart, dEnd) = durationScaleSpan(60, 180)
+        assertTrue(dStart >= 0f && dEnd > dStart && dEnd <= 1f)
+        val (clampedStart, clampedEnd) = durationScaleSpan(500, 900)
+        assertTrue(clampedStart <= 0.94f && clampedEnd == 1f)
+
+        assertEquals(0f, radarVertexFraction(-50))
+        assertEquals(0.75f, radarVertexFraction(750))
+        assertEquals(1f, radarVertexFraction(1200))
     }
 
     @Test

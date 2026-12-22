@@ -88,19 +88,37 @@ internal fun SightScoreProfile(
                 )
             }
         }
-        SightScoreDimension.entries.forEach { dimension ->
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(strings.text(dimension.labelKey()), modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.labelLarge)
-                    Text(score.display(strings, dimension), fontWeight = FontWeight.SemiBold)
-                }
-                Surface(Modifier.fillMaxWidth().height(6.dp), shape = RoundedCornerShape(5.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest) {
-                    Box {
-                        Surface(Modifier.fillMaxWidth(score.criterion(dimension) / 1000f).height(6.dp),
-                            color = accents[dimension.ordinal], shape = RoundedCornerShape(5.dp)) {}
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val sideBySide = maxWidth >= 620.dp
+            val bars: @Composable (Modifier) -> Unit = { mod ->
+                Column(mod, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SightScoreDimension.entries.forEach { dimension ->
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(strings.text(dimension.labelKey()), modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.labelLarge)
+                                Text(score.display(strings, dimension), fontWeight = FontWeight.SemiBold)
+                            }
+                            Surface(Modifier.fillMaxWidth().height(6.dp), shape = RoundedCornerShape(5.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                                Box {
+                                    Surface(Modifier.fillMaxWidth(score.criterion(dimension) / 1000f).height(6.dp),
+                                        color = accents[dimension.ordinal], shape = RoundedCornerShape(5.dp)) {}
+                                }
+                            }
+                        }
                     }
+                }
+            }
+            if (sideBySide) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    SightScoreRadarChart(score)
+                    bars(Modifier.weight(1f))
+                }
+            } else {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SightScoreRadarChart(score)
+                    bars(Modifier.fillMaxWidth())
                 }
             }
         }

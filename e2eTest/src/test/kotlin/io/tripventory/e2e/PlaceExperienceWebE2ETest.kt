@@ -37,52 +37,59 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     fun `phone experience charts and interactive tools above navigation`() = withFailureArtifact {
         showGuide(phone = true)
         captureEvidence("place-experience-guide-phone")
-        showConditions()
+        showConditions(phone = true)
         captureEvidence("place-experience-conditions-phone")
-        openVariants()
+        openVariants(phone = true)
         captureEvidence("place-experience-variants-phone")
-        closeVariantsAndOpenOptimizer()
+        closeVariantsAndOpenOptimizer(phone = true)
         captureEvidence("place-experience-optimizer-phone")
         closeOptimizerAndOpenFit()
         verifyConstraints()
         captureEvidence("place-experience-fit-constraints-phone")
         closeFitAndVerifyNotesAndSources()
-        openCalendar()
+        openCalendar(phone = true)
         captureEvidence("place-experience-calendar-phone")
-        openVerifiedHours()
+        openVerifiedHours(phone = true)
         captureEvidence("place-experience-hours-phone")
+    }
+
+    private fun frameAboveNav(target: Locator, phone: Boolean) {
+        if (phone) {
+            target.scrollComposeInMainList()
+            page.waitForCondition {
+                val box = target.boundingBox()
+                val nav = page.locator("#navigation-explore").boundingBox()
+                box != null && (nav == null || box.y + box.height <= nav.y - 4.0)
+            }
+        } else {
+            target.scrollIntoViewIfNeeded()
+        }
     }
 
     private fun showGuide(phone: Boolean) {
         openColosseumAndVerifyGuide()
-        val season = page.locator("#experience-season-chart")
-        season.scrollIntoViewIfNeeded()
-        if (phone) page.waitForCondition {
-            val box = season.boundingBox()
-            val nav = page.locator("#navigation-explore").boundingBox()
-            box != null && (nav == null || box.y + box.height <= nav.y - 4.0)
-        }
+        frameAboveNav(page.locator("#experience-season-chart"), phone)
     }
 
-    private fun showConditions() {
+    private fun showConditions(phone: Boolean = false) {
         val grid = page.locator("#experience-factor-grid")
         assertThat(grid).isVisible()
-        grid.scrollIntoViewIfNeeded()
+        frameAboveNav(grid, phone)
     }
 
-    private fun openVariants() {
+    private fun openVariants(phone: Boolean = false) {
         val toggle = page.locator("#experience-variants-toggle")
         toggle.clickComposeInMainList()
         assertThat(page.locator("#place-experience-card")).containsText("Full Experience Arena")
-        toggle.scrollIntoViewIfNeeded()
+        frameAboveNav(toggle, phone)
     }
 
-    private fun closeVariantsAndOpenOptimizer() {
+    private fun closeVariantsAndOpenOptimizer(phone: Boolean = false) {
         page.locator("#experience-variants-toggle").clickComposeInMainList()
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
         page.locator("#experience-month-4").clickComposeInMainList()
         assertThat(page.locator("#place-experience-card")).containsText("Recommended month")
-        page.locator("#experience-optimizer-season-chart").scrollIntoViewIfNeeded()
+        frameAboveNav(page.locator("#experience-optimizer-season-chart"), phone)
     }
 
     private fun closeOptimizerAndOpenFit() {
@@ -119,7 +126,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(sources).containsText("colosseo.it")
     }
 
-    private fun openCalendar() {
+    private fun openCalendar(phone: Boolean = false) {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
         page.locator("#explore-tab-collections").clickCompose()
@@ -127,14 +134,14 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val calendar = page.locator("#experience-calendar-month-chart")
         assertThat(calendar).isVisible()
         page.locator("#experience-month-4").clickComposeInMainList()
-        calendar.scrollIntoViewIfNeeded()
+        frameAboveNav(calendar, phone)
     }
 
-    private fun openVerifiedHours() {
+    private fun openVerifiedHours(phone: Boolean = false) {
         page.navigate("$webBaseUrl#/explore/a494e8bb-5f78-b203-ff89-cfa334def8c9")
         val hours = page.locator("#experience-hour-windows")
         assertThat(hours).containsText("09:00–10:00")
-        hours.scrollIntoViewIfNeeded()
+        frameAboveNav(hours, phone)
     }
 
     private fun openColosseumAndVerifyGuide() {
