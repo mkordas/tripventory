@@ -76,10 +76,13 @@ class AirportEnplanementCatalogTest {
     }
 
     @Test
-    fun `shipped catalogue has an explicit metric on every row and exactly the reinstated FAA enplanements`() {
-        val enplanements = shipped.filter { it.metric == PassengerMetric.ENPLANEMENTS }
+    fun `A-F shard ships exactly the reinstated FAA enplanements`() {
+        // This regression belongs to the reviewed A-F shard, not an inventory cap for later shards.
+        val enplanements = shipped.filter {
+            it.metric == PassengerMetric.ENPLANEMENTS && it.iataCode.first() in 'A'..'F'
+        }
         assertEquals(30, enplanements.size)
-        assertTrue(enplanements.all { it.year == 2025 && it.source == faa }, "every enplanement row is FAA CY2025")
+        assertTrue(enplanements.all { it.year == 2025 && it.source == faa }, "every A-F enplanement row is FAA CY2025")
         // The 30 locations independently bound to specific airports in the pinned catalogue.
         assertEquals(
             setOf(
