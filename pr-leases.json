@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:793": {
-      "owner": "dot-direct-2319-793-evidence",
-      "key": "pr:793",
-      "operation": "Register real search result evidence and correct PR scope",
-      "expectedHead": "c106ec7d0cd3f6508b322a768975360e838cf35e",
-      "baseHead": "9a0462364ac7c56d2403786f34c3df9c01c8846a",
-      "acquiredAt": "2026-12-22T23:21:10.280Z",
-      "leaseUntil": "2026-12-22T23:41:10.280Z"
-    }
-  }
+  "leases": {}
 }
