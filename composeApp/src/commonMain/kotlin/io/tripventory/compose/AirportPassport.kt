@@ -80,7 +80,6 @@ internal data class AirportPassportData(
 internal fun airportPassportFacts(iata: String, flights: List<SavedFlightOption>, historyComplete: Boolean = true): AirportPassportFacts {
     val code = iata.trim().uppercase()
     if (code.isEmpty()) return AirportPassportFacts()
-    val countedFlights = flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
     fun origin(flight: SavedFlightOption) = flight.originIata?.uppercase() ?: flight.routeLabel.substringBefore(' ').uppercase()
     fun destination(flight: SavedFlightOption) = (
         flight.actualDestinationIata?.takeIf { flight.status == "DIVERTED" }
@@ -90,25 +89,42 @@ internal fun airportPassportFacts(iata: String, flights: List<SavedFlightOption>
     fun date(value: String?) = value?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     fun departureDate(flight: SavedFlightOption) = date(flight.actualDepartureLocal ?: flight.scheduledDepartureLocal)
     fun arrivalDate(flight: SavedFlightOption) = date(flight.actualArrivalLocal ?: flight.scheduledArrivalLocal)
+    val firstByAirport = mutableMapOf<String, LocalDate>()
+    var latestAtSelectedAirport: LocalDate? = null
+    var hasUndatedTouch = false
+    fun recordTouch(airport: String, day: LocalDate?) {
+        if (airport.isBlank()) return
+        if (day == null) {
+            hasUndatedTouch = true
+            return
+        }
+        val first = firstByAirport[airport]
+        if (first == null || day < first) firstByAirport[airport] = day
+        if (airport == code) {
+            val latest = latestAtSelectedAirport
+            if (latest == null || day > latest) latestAtSelectedAirport = day
+        }
+    }
+
+    // Keep only the earliest day per airport and the selected airport's latest day.
     // Attribute each touch to its own local date, especially on overnight flights.
-    val touches = countedFlights.flatMap { flight ->
-        listOf(origin(flight) to departureDate(flight), destination(flight) to arrivalDate(flight))
-    }.filter { (airport, _) -> airport.isNotBlank() }
-    val selectedDates = touches.filter { (airport, _) -> airport == code }.mapNotNull { it.second }
-    val firstVisitOn = selectedDates.minOrNull()
-    val allFirstDates = touches.groupBy({ it.first }, { it.second })
-        .mapValues { (_, dates) -> dates.filterNotNull().minOrNull() }
-    val hasUndatedEarlierTouch = touches.any { (airport, day) -> airport != code && day == null }
-    val hasFirstDayTie = allFirstDates.any { (airport, day) -> airport != code && day == firstVisitOn }
-    val personalOrdinal = if (!historyComplete || firstVisitOn == null || hasUndatedEarlierTouch ||
-        touches.any { (airport, day) -> airport == code && day == null } || hasFirstDayTie
-    ) null else {
-        allFirstDates.values.count { it != null && it < firstVisitOn } + 1
+    for (flight in flights) {
+        if (flight.status != "COMPLETED" && flight.status != "DIVERTED") continue
+        recordTouch(origin(flight), departureDate(flight))
+        recordTouch(destination(flight), arrivalDate(flight))
+    }
+
+    val firstVisitOn = firstByAirport[code]
+    val hasFirstDayTie = firstByAirport.any { (airport, day) -> airport != code && day == firstVisitOn }
+    val personalOrdinal = if (!historyComplete || firstVisitOn == null || hasUndatedTouch || hasFirstDayTie) {
+        null
+    } else {
+        firstByAirport.values.count { it < firstVisitOn } + 1
     }
     return AirportPassportFacts(
         counters = null,
         firstVisitOn = firstVisitOn,
-        latestVisitOn = selectedDates.maxOrNull(),
+        latestVisitOn = latestAtSelectedAirport,
         personalOrdinal = personalOrdinal
     )
 }

@@ -51,6 +51,19 @@ class AirportProfileLayoutTest {
     }
 
     @Test
+    fun `large unsorted flight history preserves earliest and latest airport dates`() {
+        val flights = List(4_998) { index -> flight("repeated-$index", "FRA", "KRK", "2021-01-15T10:00") } +
+            flight("latest", "KRK", "FRA", "2025-02-20T08:00") +
+            flight("first", "FRA", "KRK", "2020-02-29T23:00")
+                .copy(scheduledArrivalLocal = "2020-03-01T01:00")
+
+        val facts = airportPassportFacts("KRK", flights)
+        assertEquals(LocalDate.parse("2020-03-01"), facts.firstVisitOn)
+        assertEquals(LocalDate.parse("2025-02-20"), facts.latestVisitOn)
+        assertEquals(2, facts.personalOrdinal)
+    }
+
+    @Test
     fun `same-day first airport touches without a unique date omit the ordinal`() {
         val flights = listOf(flight("f1", "FRA", "KRK", "2020-03-01T08:00"))
         val facts = airportPassportFacts("KRK", flights)
