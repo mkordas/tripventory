@@ -8,7 +8,6 @@ sight:antigua-santa-catalina-arch	Santa Catalina Arch, Antigua Guatemala	GTM	LAN
 sight:auschwitz-i-memorial-museum	Auschwitz I Memorial and Museum	POL	LANDMARK	50.0264	19.20396	https://mapcarta.com/W29572443
 sight:babylon-lion-statue	Lion of Babylon Statue	IRQ	LANDMARK	32.54502	44.42155	https://mapcarta.com/N7248398788
 sight:bagan-shwezigon-pagoda	Shwezigon Pagoda	MMR	LANDMARK	21.19532	94.89389	https://mapcarta.com/W268276067
-sight:beijing-summer-palace-marble-boat	Marble Boat (Qingyanfang), Summer Palace	CHN	LANDMARK	39.99674	116.26368	https://mapcarta.com/W727042890
 sight:belize-great-blue-hole	Great Blue Hole	BLZ	NATURAL_SITE	17.315986	-87.534697	https://whc.unesco.org/en/list/764/maps/
 sight:beni-isguen-boulila-tower	Boulila Tower, Béni Isguen	DZA	LANDMARK	32.473561	3.693278	https://commons.wikimedia.org/wiki/File:Boulila_Tower_01.jpg
 sight:bialowieza-nature-and-forest-museum	Białowieża Nature and Forest Museum	POL	LANDMARK	52.703272	23.846856	https://commons.wikimedia.org/wiki/Category:Nature_and_Forest_Museum_in_Bia%C5%82owie%C5%BCa
@@ -16,40 +15,29 @@ sight:byblos-crusader-castle	Crusader Castle, Byblos	LBN	LANDMARK	34.119839	35.6
 sight:cape-race-lighthouse	Cape Race Lighthouse	CAN	LANDMARK	46.65858	-53.07366	https://mapcarta.com/35566578
 sight:cathedral-of-ani	Cathedral of Ani	TUR	LANDMARK	40.506206	43.572969	https://www.wikidata.org/wiki/Q196161
 sight:chan-chan-nik-an-palace	Nik An Palace, Chan Chan	PER	LANDMARK	-8.111	-79.07489	https://mapcarta.com/W365920721
-sight:chichen-itza-kukulcan-temple	Temple of Kukulcán (El Castillo)	MEX	LANDMARK	20.68299	-88.56864	https://mapcarta.com/W991787521
 sight:chunetta-glacier-viewpoint	Chünetta Glacier Viewpoint	CHE	NATURAL_SITE	46.44563	9.93622	https://mapcarta.com/de/N766917806
 sight:czarcia-ambona-viewpoint	Czarcia Ambona Viewpoint	POL	NATURAL_SITE	50.77883	15.55719	https://mapcarta.com/W401096399
 sight:debno-st-michael-archangel-church	Church of St Michael the Archangel, Dębno	POL	LANDMARK	49.466144	20.211818	https://visitmalopolska.pl/en_GB/obiekt/-/poi/debno-podhalanskie-kosciol-sw-michala-archaniola
-sight:delphi-temple-of-apollo	Temple of Apollo, Delphi	GRC	LANDMARK	38.48228	22.50117	https://mapcarta.com/W145690079
 sight:dhaka-ahsan-manzil	Ahsan Manzil	BGD	LANDMARK	23.70861	90.40611	https://thecastlemap.com/pl/castles/ahsan-manzil/
 sight:dilmun-royal-mound-1	Dilmun Royal Mound 1	BHR	LANDMARK	26.15944167	50.51388889	https://whc.unesco.org/en/list/1542/maps/
 sight:dinh-tien-hoang-temple-hoa-lu	Temple of Đinh Tiên Hoàng, Hoa Lư	VNM	LANDMARK	20.253339	105.942192	https://commons.wikimedia.org/wiki/File%3ALe_roi_Dinh_Tien_Hoang_%28Hoa_Lu%29_%284365680475%29.jpg
-sight:djemila-arch-of-caracalla	Arch of Caracalla, Djémila	DZA	LANDMARK	36.32046	5.73557	https://mapcarta.com/W209622856
 sight:douglasshuette-luenersee	Douglasshütte, Lünersee	AUT	LANDMARK	47.05967	9.75472	https://mapcarta.com/17907132
-sight:dubrovnik-fort-lovrijenac	Fort Lovrijenac	HRV	LANDMARK	42.64076	18.1043	https://mapcarta.com/36418370
 sight:dunhuang-mogao-cave-96	Mogao Cave 96 (Nine-Storey Building)	CHN	LANDMARK	40.0373	94.80378	https://mapcarta.com/W1308425685
 sight:durdle-door	Durdle Door	GBR	NATURAL_SITE	50.62114	-2.27699	https://lulworth.com/visit/places-to-visit/durdle-door/
 sight:eggishorn-viewpoint	Eggishorn Viewpoint	CHE	NATURAL_SITE	46.427417	8.093222	https://www.outdooractive.com/es/poi/aletsch-arena/view-point-eggishorn/66240688/
-sight:ellora-kailasa-temple	Kailasa Temple (Ellora Cave 16)	IND	LANDMARK	20.02379	75.17909	https://mapcarta.com/33098424
-sight:epidaurus-ancient-theatre	Ancient Theatre of Epidaurus	GRC	LANDMARK	37.59598	23.0793	https://mapcarta.com/13162980
-sight:fontainebleau-horseshoe-staircase	Horseshoe Staircase, Fontainebleau	FRA	LANDMARK	48.402094	2.699203	https://commons.wikimedia.org/wiki/Category:Escalier_du_Fer-%C3%A0-cheval
 sight:forcella-lavaredo-viewpoint	Forcella Lavaredo Viewpoint	ITA	NATURAL_SITE	46.62236	12.31134	https://mapcarta.com/N4498112738
 sight:fort-george-citadel-brimstone-hill	Fort George Citadel, Brimstone Hill	KNA	LANDMARK	17.347667	-62.836267	https://www.hmdb.org/m.asp?m=282366
-sight:fushimi-inari-senbon-torii	Senbon Torii, Fushimi Inari	JPN	LANDMARK	34.967611	135.775744	https://commons.wikimedia.org/wiki/File:Fushimi_Inari_Senbon_Torii.jpg
 sight:gargar-bridge-dam	Gargar Bridge-Dam	IRN	LANDMARK	32.03528333	48.85141389	https://whc.unesco.org/uploads/nominations/1315.pdf#page=49
 sight:goreme-dark-church	Dark Church, Göreme	TUR	LANDMARK	38.63870	34.84627	https://mapcarta.com/36121154
 sight:gornergrat-summit-viewing-platform	Gornergrat Summit Viewing Platform	CHE	NATURAL_SITE	45.9833	7.7846	https://www.pixelsandtravels.com/en/photo-spots/gornergrat/
 sight:great-adrspach-waterfall	Great Adršpach Waterfall	CZE	WATERFALL	50.60731	16.11587	https://commons.wikimedia.org/wiki/Category:Velk%C3%BD_Adr%C5%A1pa%C5%A1sk%C3%BD_vodop%C3%A1d
 sight:great-pyramid-of-khufu	Great Pyramid of Khufu	EGY	LANDMARK	29.97917955	31.13420451	https://www.giza-pyramids.com/documents/pdf/GPP_K-TheGPSLocationOfTheGreatPyramid.pdf
-sight:great-zimbabwe-great-enclosure	Great Enclosure, Great Zimbabwe	ZWE	LANDMARK	-20.27293	30.93431	https://mapcarta.com/N3429463210
 sight:gros-morne-lobster-cove-head-lighthouse	Lobster Cove Head Lighthouse	CAN	LANDMARK	49.6029	-57.95568	https://mapcarta.com/N491406196
 sight:hallstatt-welterbeblick-skywalk	Hallstatt Welterbeblick Skywalk	AUT	LANDMARK	47.56119	13.64356	https://mapcarta.com/W441601222
 sight:hamelin-pool-stromatolite-foreshore	Hamelin Pool Stromatolite Foreshore	AUS	NATURAL_SITE	-26.40043	114.15913	https://mapcarta.com/pt/N1180046850
-sight:hatra-great-temple	Great Temple of Hatra	IRQ	LANDMARK	35.58884	42.715954	https://vici.org/vici/27495?lang=en
 sight:havana-morro-castle	Castillo de los Tres Reyes del Morro	CUB	LANDMARK	23.150531	-82.356519	https://whc.unesco.org/en/list/204/maps
 sight:hegra-tomb-lihyan-son-of-kuza	Tomb of Lihyan son of Kuza	SAU	LANDMARK	26.77399	37.96121	https://mapcarta.com/W639423413
 sight:hervartov-st-francis-of-assisi-church	Church of St Francis of Assisi, Hervartov	SVK	LANDMARK	49.24694444	21.205	https://slovakia.travel/en/hervartov-church-of-st-francis-of-assisi
-sight:hierapolis-roman-theatre	Roman Theatre of Hierapolis	TUR	LANDMARK	37.92679	29.12917	https://mapcarta.com/W52287248
 sight:hildesheim-st-michaelis	St Michael's Church, Hildesheim	DEU	LANDMARK	52.15291	9.94314	https://www.visit-a-church.info/sacred-buildings/church/detail/1529805698502
 sight:hill-inlet-lookout-platform	Hill Inlet Lookout Platform, Tongue Point	AUS	LANDMARK	-20.2459	149.02047	https://mapcarta.com/N2838865940
 sight:hohle-fels-cave	Hohle Fels Cave	DEU	CAVE	48.37924	9.75402	https://mapcarta.com/N295444342
@@ -72,15 +60,11 @@ sight:lacka-dune	Łącka Dune	POL	NATURAL_SITE	54.748703	17.417793	https://pomor
 sight:lady-bird-johnson-grove-trail	Lady Bird Johnson Grove Interpretive Loop	USA	NATURAL_SITE	41.30332	-124.01808	https://www.nps.gov/planyourvisit/event-details.htm?id=8FC822D4-F5AA-DFBE-91606E03C9E91355
 sight:lady-bowen-falls	Lady Bowen Falls	NZL	NATURAL_SITE	-44.665333	167.926583	https://backpack-newzealand.com/maps/all/bowen-falls-map-17154.php
 sight:laguna-69	Laguna 69	PER	NATURAL_SITE	-9.01043056	-77.61200000	https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=2089
-sight:lalibela-biete-ghiorgis	Biete Ghiorgis (Church of Saint George)	ETH	LANDMARK	12.03163	39.04114	https://mapcarta.com/W266054164
-sight:lamu-fort	Lamu Fort	KEN	LANDMARK	-2.269363	40.902112	https://tdb.maeasam.org/report/0a0807da-6fb5-4fe5-a9bb-50c47795b351
 sight:lord-howe-mount-gower-summit	Mount Gower Summit	AUS	PEAK	-31.58238	159.07883	https://mapcarta.com/16675290
 sight:lorsch-kings-hall	King's Hall (Königshalle), Lorsch	DEU	LANDMARK	49.65395	8.56891	https://mapcarta.com/W35802642
 sight:maison-des-esclaves-goree	Maison des Esclaves, Gorée	SEN	LANDMARK	14.66759188	-17.397313	https://www.au-senegal.com/IMG/article_PDF/test-geoloc%2C2811.pdf#page=3
 sight:margunet-viewpoint	Margunet Viewpoint	CHE	NATURAL_SITE	46.676376	10.242195	https://bergtouren.net/poi/margunet
-sight:masada-northern-palace	Northern Palace at Masada	ISR	LANDMARK	31.31838	35.35431	https://mapcarta.com/W751256375
 sight:mather-point-overlook	Mather Point Overlook	USA	NATURAL_SITE	36.06165	-112.10795	https://loc.gov/pictures/item/az0609/
-sight:maulbronn-abbey-church	Maulbronn Abbey Church	DEU	LANDMARK	49.00099	8.81318	https://www.visit-a-church.info/sacred-buildings/church/detail/1637373664603?lang=en
 sight:meride-fossil-museum	Meride Fossil Museum	CHE	LANDMARK	45.890607	8.953000	https://www.outdooractive.com/en/poi/mendrisio/fossil-museum-of-the-monte-san-giorgio/802263890/
 sight:meteora-great-meteoron	Monastery of the Great Meteoron	GRC	LANDMARK	39.726347	21.626338	https://www.religiousgreece.gr/en/attractions/monastery-great-meteoron-great-meteoron
 sight:mirador-base-las-torres	Mirador Base Las Torres	CHL	NATURAL_SITE	-50.94267	-72.94966	https://mapcarta.com/N349097979
@@ -91,7 +75,6 @@ sight:mulu-deer-cave	Deer Cave, Mulu	MYS	CAVE	3.990756	114.877533	https://gsm.or
 sight:museum-of-the-american-man	Museum of the American Man	BRA	LANDMARK	-9.03255	-42.7008	https://mapcarta.com/W556077869
 sight:mutianyu-watchtower-14	Mutianyu Watchtower 14	CHN	LANDMARK	40.44053889	116.56011944	https://www.wikidata.org/wiki/Q142781124
 sight:muttbach-belvedere-station	Muttbach-Belvédère Station	CHE	LANDMARK	46.567230	8.404280	https://mapcarta.com/N2692406619
-sight:my-son-temple-b5	Mỹ Sơn Temple B5	VNM	LANDMARK	15.762895	108.124052	https://www.wikidata.org/wiki/Q132456986
 sight:nahanni-virginia-falls	Náįlįcho (Virginia Falls)	CAN	WATERFALL	61.60782	-125.73518	https://mapcarta.com/24694634
 sight:national-museum-lagos	National Museum Lagos	NGA	LANDMARK	6.444125	3.402914	https://commons.wikimedia.org/wiki/File:National_Museum_Nigeria,_Lagos_-_Onikan.jpg
 sight:national-museum-of-anthropology-mexico-city	National Museum of Anthropology, Mexico City	MEX	LANDMARK	19.4261	-99.1861	https://mna.inah.gob.mx/informacion_general.php
@@ -102,7 +85,6 @@ sight:ojstrica-bled-viewpoint	Ojstrica Viewpoint	SVN	NATURAL_SITE	46.359432	14.0
 sight:okraglica-viewing-platform	Okrąglica Viewing Platform	POL	NATURAL_SITE	49.41383	20.41422	https://mapcarta.com/N253737989
 sight:old-faithful-geyser	Old Faithful Geyser	USA	NATURAL_SITE	44.46046	-110.82815	https://mapcarta.com/24013984
 sight:olduvai-gorge-museum	Olduvai Gorge Museum	TZA	LANDMARK	-2.99618	35.35236	https://www.geonames.org/6615418/oldupai-gorge-museum.html
-sight:olympia-ancient-stadium	Ancient Stadium of Olympia	GRC	LANDMARK	37.63927	21.63349	https://mapcarta.com/W146770974
 sight:oro-natural-pool	Oro Natural Pool	NCL	NATURAL_SITE	-22.58370	167.52794	https://aroundus.com/p/172889333-oro-natural-pool
 sight:pamir-highway-ak-baital	Ak-Baital Pass	TJK	NATURAL_SITE	38.56094444	73.59750000	https://www.silkadv.com/en/content/pass-ak-baital
 sight:pecs-cella-septichora	Cella Septichora Burial Chapel	HUN	LANDMARK	46.077778	18.224611	https://programme2014-20.interreg-central.eu/Content.Node/D.T4.1.6-Report-Hungary.pdf#page=3
@@ -117,19 +99,15 @@ sight:qadisha-qannoubine-monastery	Monastery of Our Lady of Qannoubine	LBN	LANDM
 sight:quebec-citadelle	Citadelle of Québec	CAN	LANDMARK	46.80818	-71.20718	https://mapcarta.com/35840204
 sight:quito-la-compania-de-jesus	La Compañía de Jesús	ECU	LANDMARK	-0.22076	-78.51381	https://mapcarta.com/W673869411
 sight:rhone-glacier-ice-grotto	Rhône Glacier Ice Grotto	CHE	CAVE	46.58028	8.38688	https://mapcarta.com/N6784767396
-sight:robben-island-maximum-security-prison	Maximum Security Prison, Robben Island	ZAF	LANDMARK	-33.80025	18.37127	https://mapcarta.com/W474688222
 sight:rysy-northwest-summit	Rysy Northwest Summit	POL|SVK	PEAK	49.179585	20.08804	https://www.peakbagger.com/peak.aspx?pid=10301
 sight:sao-luis-arthur-azevedo-theatre	Teatro Arthur Azevedo, São Luís	BRA	LANDMARK	-2.52905	-44.30248	https://mapcarta.com/W973109883
 sight:savica-waterfall	Savica Waterfall	SVN	WATERFALL	46.29316	13.79631	https://mapcarta.com/N4389742195
-sight:schonbrunn-gloriette	Schönbrunn Gloriette	AUT	LANDMARK	48.17827	16.30872	https://mapcarta.com/17547912
 sight:semmering-kalte-rinne-viaduct	Kalte Rinne Viaduct	AUT	LANDMARK	47.65721	15.8059	https://mapcarta.com/34723706
 sight:shiretoko-furepe-falls	Furepe Falls	JPN	WATERFALL	44.09679	145.01401	https://mapcarta.com/N1444257997
 sight:simien-ras-dejen-summit	Ras Dejen Summit	ETH	PEAK	13.23692	38.37264	https://www.peakbagger.com/peak.aspx?pid=11117
-sight:singapore-botanic-gardens-bandstand	Singapore Botanic Gardens Bandstand	SGP	LANDMARK	1.31039	103.81635	https://mapcarta.com/N602090012
 sight:sivasagar-rang-ghar	Rang Ghar, Sivasagar	IND	LANDMARK	26.96712	94.61906	https://mapcarta.com/W458786992
 sight:st-barbara-cathedral-kutna-hora	St Barbara’s Cathedral, Kutná Hora	CZE	LANDMARK	49.94492	15.2636	https://www.nockostelu.cz/program/154186
 sight:st-bartholoma-koenigssee-church	St. Bartholomä Pilgrimage Church	DEU	LANDMARK	47.54477	12.97251	https://mapcarta.com/W260108833
-sight:st-gall-abbey-library	Abbey Library of St Gall	CHE	LANDMARK	47.42275	9.37646	https://mapcarta.com/W131605934
 sight:st-procopius-basilica-trebic	Basilica of St Procopius, Třebíč	CZE	LANDMARK	49.2168911	15.8735308	https://si.lodzkie.pl/wp-content/uploads/2018/01/VIP.pdf#page=20
 sight:st-stanislaus-church-altos-de-chavon	St. Stanislaus Church, Altos de Chavón	DOM	LANDMARK	18.42220	-68.89005	https://mapcarta.com/W313710372
 sight:st-vitus-cathedral-prague	St. Vitus Cathedral, Prague	CZE	LANDMARK	50.09086	14.40055	https://mapcarta.com/31572822
@@ -138,10 +116,7 @@ sight:sulina-old-lighthouse	Sulina Old Lighthouse Museum	ROU	LANDMARK	45.15529	2
 sight:sulovsky-hrad-castle	Súľovský hrad Castle	SVK	LANDMARK	49.16472222	18.58805556	https://slovakia.travel/en/the-sulovsky-hrad-castle
 sight:sung-sot-cave	Sung Sot Cave	VNM	CAVE	20.8440925	107.0913811	https://www.showcaves.com/english/vn/showcaves/SungSot.html
 sight:table-mountain-upper-cableway-terrace	Upper Cableway Viewing Terrace, Table Mountain	ZAF	LANDMARK	-33.958194	18.40327	https://commons.wikimedia.org/wiki/File:View_from_Table_Mountain_Caf%C3%A9.jpg
-sight:teotihuacan-pyramid-of-the-sun	Pyramid of the Sun, Teotihuacán	MEX	LANDMARK	19.69228	-98.8435	https://mapcarta.com/32265914
 sight:three-dikgosi-monument	Three Dikgosi Monument	BWA	LANDMARK	-24.64489	25.90738	https://mapcarta.com/N3746400791
-sight:tikal-temple-of-the-great-jaguar	Temple of the Great Jaguar (Tikal Temple I)	GTM	LANDMARK	17.22205	-89.62306	https://mapcarta.com/fr/W157387708
-sight:timgad-arch-of-trajan	Arch of Trajan, Timgad	DZA	LANDMARK	35.48504	6.46717	https://mapcarta.com/N5434161242
 sight:trier-porta-nigra	Porta Nigra	DEU	LANDMARK	49.75956	6.64422	https://mapcarta.com/38467832
 sight:upper-antelope-canyon	Upper Antelope Canyon	USA	NATURAL_SITE	36.861892	-111.374326	https://www.visitantelopecanyons.com/en/upper-antelope-canyon.php
 sight:upper-belvedere	Upper Belvedere	AUT	LANDMARK	48.19154	16.38090	https://mapcarta.com/W5887599
