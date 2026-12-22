@@ -27,15 +27,6 @@
       "baseHead": "7eeb03d9150b4556859d160e5b82f95e2db7e7f0",
       "acquiredAt": "2026-12-22T18:22:45.785Z",
       "leaseUntil": "2026-12-22T18:42:45.785Z"
-    },
-    "pr:816": {
-      "owner": "dot-preview-static-contract",
-      "key": "pr:816",
-      "operation": "improve static flight fixture contract without production changes",
-      "expectedHead": "251ace890de888e77c8f5f2893a266a681d2529e",
-      "baseHead": "17e65567ea64f9983773207b54e69c8b896c3975",
-      "acquiredAt": "2026-12-22T18:26:05.651Z",
-      "leaseUntil": "2026-12-22T18:46:05.651Z"
     }
   }
 }
