@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:499": {
-      "key": "pr:499",
-      "owner": "dot-fix-0113-499",
-      "operation": "Isolate E2E compilation in strict Wasm comparison",
-      "expectedHead": "a65cd9f2a3593fd3cdb8670d04e8434390cf307e",
-      "baseHead": "c6b01ceaaa4168c518fed949e64469f290fc4e5b",
-      "acquiredAt": "2026-12-22T00:16:34.006Z",
-      "leaseUntil": "2026-12-22T00:36:34.006Z"
-    }
-  }
+  "leases": {}
 }
