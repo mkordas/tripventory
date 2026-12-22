@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:805": {
+      "owner": "dot-backend-focus-diagnostics",
+      "key": "pr:805",
+      "operation": "Fix exact report map and regression for #805",
+      "expectedHead": "a9a4c23d1fd4c6968f29ed1aaf8b7ab454c21070",
+      "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
+      "acquiredAt": "2026-12-22T17:30:36.054Z",
+      "leaseUntil": "2026-12-22T17:50:36.054Z"
+    }
+  }
 }
