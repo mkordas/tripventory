@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:compact-screenshot-profile": {
-      "owner": "dot-802-compact-profile",
-      "key": "new:compact-screenshot-profile",
-      "operation": "Add exact compact phone screenshot profile for real 360 evidence",
-      "expectedHead": "759f7ea1518a52f8bc5e80383b3170763dc4c655",
-      "baseHead": "759f7ea1518a52f8bc5e80383b3170763dc4c655",
-      "acquiredAt": "2026-12-22T20:37:42.213Z",
-      "leaseUntil": "2026-12-22T20:57:42.213Z"
-    }
-  }
+  "leases": {}
 }
