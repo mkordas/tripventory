@@ -9,15 +9,6 @@
       "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
       "acquiredAt": "2026-12-22T18:34:11.250Z",
       "leaseUntil": "2026-12-22T18:54:11.250Z"
-    },
-    "pr:805": {
-      "owner": "dot-805-direct-trips-date-stability",
-      "key": "pr:805",
-      "operation": "Fix exact red road-trip date canvas readiness",
-      "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
-      "expectedHead": "508bc3820952f3d4b05ef7342fe4201dde54e950",
-      "acquiredAt": "2026-12-22T18:35:12.390Z",
-      "leaseUntil": "2026-12-22T18:55:12.390Z"
     }
   }
 }
