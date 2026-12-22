@@ -127,6 +127,31 @@ else:
         self.assertNotIn("artifact ID 2", result.stdout)
         self.assertEqual([call for call in calls if call.endswith("/zip")], ["actions/artifacts/3/zip"])
 
+    def test_browser_shard_failure_reads_only_its_matching_artifact(self):
+        lanes = ((420, "journeys", 20, "JourneysTest"),
+                 (421, "discovery", 21, "DiscoveryTest"),
+                 (422, "places", 22, "LegacyPlacesTest"))
+        artifacts = []
+        for job, shard, artifact_id, test_class in lanes:
+            self.jobs.append({"id": job, "name": f"Web E2E (chromium / {shard})",
+                              "status": "completed", "conclusion": "failure", "started_at": STARTED,
+                              "steps": [{"name": "Run PostGIS-backed web E2E", "conclusion": "failure"}]})
+            archive = self.directory / f"report-{artifact_id}.zip"
+            with zipfile.ZipFile(archive, "w") as out:
+                out.writestr("build/TEST-lane.xml", f'<testsuite><testcase classname="{test_class}" '
+                             'name="rejectsMismatch"><failure message="expected fixture"/></testcase></testsuite>')
+            artifacts.append({"id": artifact_id, "name": f"web-e2e-chromium-{shard}",
+                              "created_at": STARTED, "size_in_bytes": archive.stat().st_size})
+            self.responses[f"actions/artifacts/{artifact_id}/zip"] = {"file": str(archive)}
+        self.responses[f"actions/runs/{RUN}/artifacts?per_page=100"] = [{"artifacts": artifacts}]
+        result, calls = self.invoke(RUN, "--expect-head", HEAD)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for _, shard, _, test_class in lanes:
+            self.assertIn(f"TEST_STEP_FAILED Web E2E (chromium / {shard})", result.stdout)
+            self.assertIn(f"{test_class}.rejectsMismatch | expected fixture", result.stdout)
+        self.assertEqual([call for call in calls if call.endswith("/zip")],
+                         [f"actions/artifacts/{artifact_id}/zip" for _, _, artifact_id, _ in lanes])
+
     def test_web_bundle_guard_failure_is_not_a_test_failure_or_artifact_read(self):
         for job_id, name, failed_step in (
             (407, "Web E2E (chromium / wrapped)", "Verify the tested bundle revision"),
