@@ -45,12 +45,16 @@ class CheckCliTest(unittest.TestCase):
 
     def test_help_suffix_in_filter_is_literal(self):
         result = self.run_check("shared", "package:--help")
-        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(2, result.returncode, result.stderr)
+        self.assertIn("NOT_RUN :shared:jvmTest", result.stdout)
+        self.assertIn("no executed tests", result.stdout)
         self.assertEqual(["--tests", "package:--help"], self.calls.read_text(encoding="utf-8").splitlines()[-2:])
 
     def test_documented_filter_still_reaches_gradle(self):
         result = self.run_check(":shared", "*Analytics*")
-        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(2, result.returncode, result.stderr)
+        self.assertIn("NOT_RUN :shared:jvmTest", result.stdout)
+        self.assertIn("no executed tests", result.stdout)
         args = self.calls.read_text(encoding="utf-8").splitlines()
         self.assertEqual(":shared:jvmTest", args[0])
         self.assertEqual(["--tests", "*Analytics*"], args[-2:])
