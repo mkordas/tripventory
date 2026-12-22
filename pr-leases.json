@@ -27,6 +27,15 @@
       "baseHead": "7eeb03d9150b4556859d160e5b82f95e2db7e7f0",
       "acquiredAt": "2026-12-22T18:22:45.785Z",
       "leaseUntil": "2026-12-22T18:42:45.785Z"
+    },
+    "new:playwright-apt-cache": {
+      "owner": "dot-ci-playwright-apt-cache",
+      "key": "new:playwright-apt-cache",
+      "operation": "Cache verified Playwright apt archives without skipping package installation",
+      "expectedHead": "c4f769df2de848b79503983fb7204b811b0e0252",
+      "baseHead": "c4f769df2de848b79503983fb7204b811b0e0252",
+      "acquiredAt": "2026-12-22T18:27:19.136Z",
+      "leaseUntil": "2026-12-22T18:47:19.136Z"
     }
   }
 }
