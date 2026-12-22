@@ -258,8 +258,20 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         } else {
             assertThat(shelf).isVisible()
         }
+        // The mobile main-list semantics can extend behind the fixed navigation.
+        // Frame the actual disclosure above the live navigation before the one click.
+        val bottomInset = if (phone) {
+            val navigation = page.locator("#navigation-explore")
+            assertThat(navigation).isVisible()
+            val navBounds = checkNotNull(navigation.boundingBox())
+            requireNotNull(page.viewportSize()).height - navBounds.y + 8.0
+        } else 0.0
+        val toggle = page.locator("#experience-wow-calendar-toggle")
+        val opened = page.locator("#experience-unvisited")
+        assertThat(opened).hasCount(0)
         val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
-            page.locator("#experience-wow-calendar-toggle").clickComposeInMainList()
+            toggle.clickComposeInMainList(browserBottomInset = bottomInset)
+            assertThat(opened).isVisible()
         }
         assertTrue(response.ok(), "Calendar request failed with HTTP ${response.status()}")
         val calendar = page.locator("#experience-calendar-month-chart")
@@ -268,9 +280,9 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val march = page.locator("#experience-month-3")
         val april = page.locator("#experience-month-4")
         assertThat(april).containsText(java.util.regex.Pattern.compile("[0-9]"))
-        march.clickComposeInMainList()
+        march.clickComposeInMainList(browserBottomInset = bottomInset)
         assertThat(march).hasAttribute("aria-selected", "true")
-        april.clickComposeInMainList()
+        april.clickComposeInMainList(browserBottomInset = bottomInset)
         assertThat(april).hasAttribute("aria-selected", "true")
         assertThat(march).not().hasAttribute("aria-selected", "true")
         frameEvidence(calendar, phone)
