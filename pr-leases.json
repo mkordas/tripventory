@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:755": {
+      "key": "pr:755",
+      "owner": "dot-r1502-755-trip-polish-evidence",
+      "operation": "Compact mobile trip CTA and capture actual persisted Polish trip",
+      "expectedHead": "5df7097057b2d8a8584b963b108bc6521869496c",
+      "baseHead": "b85b707a031f9896249feb827012372c67a696fe",
+      "acquiredAt": "2026-12-22T14:08:24.953Z",
+      "leaseUntil": "2026-12-22T14:28:24.953Z"
+    }
+  }
 }
