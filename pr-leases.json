@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "key": "new:agent-productivity",
+      "owner": "dot-agent-productivity-2118",
+      "operation": "document complete inputs and positive timing receipts",
+      "expectedHead": "f829118b8feabfb798be2291c77719e6d5767393",
+      "baseHead": "f829118b8feabfb798be2291c77719e6d5767393",
+      "acquiredAt": "2026-12-22T20:18:37.925Z",
+      "leaseUntil": "2026-12-22T20:38:37.925Z"
+    }
+  }
 }
