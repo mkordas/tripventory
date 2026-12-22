@@ -130,54 +130,93 @@ class ScopeOnlyProofProducerTest(unittest.TestCase):
                 eligible = all((values[field] == target) == (op == "==") for field, op, target in clauses)
                 self.assertEqual(not reused and selected == "false" and calibrate == "false" and outcome == "success", eligible)
 
-    def test_exact_unmaterialized_tree_keeps_docs_only_and_unknown_routes_distinct(self):
+    def test_shallow_merge_proves_exact_scope_without_materializing_the_baseline(self):
         source = WORKFLOW.read_text(encoding="utf-8")
         steps = source.split("\n      - ")
+        tested_base = next(step for step in steps if "\n        id: tested-base\n" in step)
         prepare = next(step for step in steps if step.startswith("name: Prepare exact baseline"))
         compare = next(step for step in steps if step.startswith("name: Compare exact base"))
-        shell = textwrap.dedent(prepare.split("        run: |\n", 1)[1])
+        base_shell = textwrap.dedent(tested_base.split("        run: |\n", 1)[1])
+        prepare_shell = textwrap.dedent(prepare.split("        run: |\n", 1)[1])
         self.assertIn("fetch-depth: 2", source)
         self.assertIn("steps.scope.outputs.selected == 'true'", compare)
         self.assertLess(compare.index('reset --hard "$BASE_SHA"'), compare.index("--affected"))
-        policy = WORKFLOW.parents[2] / "scripts/performance_compare.py"
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            candidate = root / "candidate"
-            candidate.mkdir()
+        scripts = WORKFLOW.parents[2] / "scripts"
+        for path, should_compare in [
+            ("docs/agent/DOMAIN_RULES.md", False),
+            ("scripts/unknown-impact-input.py", True),
+        ]:
+            with self.subTest(path=path), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                upstream, candidate = root / "upstream", root / "candidate"
+                upstream.mkdir()
 
-            def git(*args):
-                return subprocess.check_output(
-                    ["git", "-C", candidate, *args], text=True, stderr=subprocess.PIPE,
-                ).strip()
+                def git(repo, *args):
+                    return subprocess.check_output(
+                        ["git", "-C", repo, *args], text=True, stderr=subprocess.PIPE,
+                    ).strip()
 
-            git("init", "--quiet")
-            git("config", "user.name", "Fixture")
-            git("config", "user.email", "fixture@example.test")
-            git("config", "commit.gpgsign", "false")
-            (candidate / "base.txt").write_text("baseline")
-            git("add", ".")
-            git("commit", "-qm", "base")
-            base = git("rev-parse", "HEAD")
-            subprocess.run(["bash", "-ec", shell], cwd=root,
-                           env=dict(os.environ, BASE_SHA=base), check=True, capture_output=True)
-            self.assertFalse((root / "baseline/base.txt").exists())
-            for path, should_compare in [
-                ("docs/agent/DOMAIN_RULES.md", False),
-                ("scripts/unknown-impact-input.py", True),
-            ]:
-                with self.subTest(path=path):
-                    changed = candidate / path
-                    changed.parent.mkdir(parents=True, exist_ok=True)
-                    changed.write_text("changed")
-                    git("add", ".")
-                    git("commit", "-qm", path)
-                    result = root / "result"
-                    subprocess.run(
-                        ["python3", policy, root / "baseline", candidate, result, "--scope-only"],
-                        check=True, capture_output=True,
-                    )
-                    scope = json.loads((result / "scope.json").read_text())
-                    self.assertEqual(should_compare, bool(scope["selected"]))
-                    self.assertIn(path, scope["changed_paths"])
-            git("-C", str(root / "baseline"), "reset", "--hard", base)
-            self.assertEqual("baseline", (root / "baseline/base.txt").read_text())
+                git(upstream, "init", "--quiet", "-b", "base")
+                git(upstream, "config", "user.name", "Fixture")
+                git(upstream, "config", "user.email", "fixture@example.test")
+                git(upstream, "config", "commit.gpgsign", "false")
+                (upstream / "scripts").mkdir()
+                shutil.copyfile(scripts / "pr-screenshots.py", upstream / "scripts/pr-screenshots.py")
+                views = upstream / "scripts/screenshot-views"
+                views.mkdir()
+                (views / "fixture.json").write_text(json.dumps({
+                    "checkpoints": [["fixture", "desktop"]], "paths": [],
+                }))
+                git(upstream, "add", ".")
+                git(upstream, "commit", "-qm", "root")
+                (upstream / "base.txt").write_text("baseline")
+                git(upstream, "add", ".")
+                git(upstream, "commit", "-qm", "base")
+                base = git(upstream, "rev-parse", "HEAD")
+                git(upstream, "switch", "-qc", "candidate")
+                changed = upstream / path
+                changed.parent.mkdir(parents=True, exist_ok=True)
+                changed.write_text("changed")
+                git(upstream, "add", ".")
+                git(upstream, "commit", "-qm", path)
+                head = git(upstream, "rev-parse", "HEAD")
+                git(upstream, "switch", "-q", "base")
+                git(upstream, "merge", "--no-ff", "-qm", "synthetic merge", "candidate")
+                merge = git(upstream, "rev-parse", "HEAD")
+                git(root, "clone", "--quiet", "--depth", "2", upstream.as_uri(), str(candidate))
+                self.assertEqual("true", git(candidate, "rev-parse", "--is-shallow-repository"))
+                self.assertEqual(merge, git(candidate, "rev-parse", "HEAD"))
+                output = root / "github-output"
+                wrong = subprocess.run(
+                    ["bash", "-ec", base_shell], cwd=candidate, capture_output=True,
+                    env=dict(os.environ, HEAD_SHA=base, GITHUB_SHA=merge, GITHUB_OUTPUT=str(output)),
+                )
+                self.assertNotEqual(0, wrong.returncode)
+                self.assertFalse(output.exists())
+                resolved = subprocess.run(
+                    ["bash", "-ec", base_shell], cwd=candidate, capture_output=True, text=True,
+                    env=dict(os.environ, HEAD_SHA=head, GITHUB_SHA=merge, GITHUB_OUTPUT=str(output)),
+                )
+                self.assertEqual(0, resolved.returncode, resolved.stderr)
+                self.assertEqual(f"sha={base}\n", output.read_text())
+                subprocess.run(
+                    ["bash", "-ec", prepare_shell], cwd=root, check=True, capture_output=True,
+                    env=dict(os.environ, BASE_SHA=base),
+                )
+                baseline = root / "baseline"
+                self.assertEqual(base, git(baseline, "rev-parse", "HEAD"))
+                self.assertFalse((baseline / "base.txt").exists())
+                result = root / "result"
+                subprocess.run(
+                    ["python3", scripts / "performance_compare.py", baseline, candidate, result, "--scope-only"],
+                    check=True, capture_output=True,
+                )
+                scope = json.loads((result / "scope.json").read_text())
+                self.assertEqual(should_compare, bool(scope["selected"]))
+                self.assertEqual([path], scope["changed_paths"])
+                if should_compare:
+                    git(baseline, "reset", "--hard", base)
+                    self.assertEqual("baseline", (baseline / "base.txt").read_text())
+                    self.assertFalse((baseline / path).exists())
+                else:
+                    self.assertFalse((baseline / "base.txt").exists())
