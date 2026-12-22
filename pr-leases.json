@@ -1,4 +1,41 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:782": {
+      "owner": "dot-recovery-20261222T1623Z-shared",
+      "key": "pr:782",
+      "operation": "merge verified shared ECS fix from main into branch",
+      "expectedHead": "36e49e392bf6bbca632045589c3715c8573e6400",
+      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
+      "acquiredAt": "2026-12-22T16:23:23.679Z",
+      "leaseUntil": "2026-12-22T16:43:23.679Z"
+    },
+    "pr:777": {
+      "owner": "dot-recovery-20261222T1623Z-shared",
+      "key": "pr:777",
+      "operation": "merge verified shared ECS fix from main into branch",
+      "expectedHead": "0bb6cee11a2bba63f7aaf29704ba8657999996f2",
+      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
+      "acquiredAt": "2026-12-22T16:23:23.679Z",
+      "leaseUntil": "2026-12-22T16:43:23.679Z"
+    },
+    "pr:775": {
+      "owner": "dot-recovery-20261222T1623Z-shared",
+      "key": "pr:775",
+      "operation": "merge verified shared ECS fix from main into branch",
+      "expectedHead": "981692ab8d877e92f949af4dfa91003e458c1bf3",
+      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
+      "acquiredAt": "2026-12-22T16:23:23.679Z",
+      "leaseUntil": "2026-12-22T16:43:23.679Z"
+    },
+    "pr:773": {
+      "owner": "dot-recovery-20261222T1623Z-shared",
+      "key": "pr:773",
+      "operation": "merge verified shared ECS fix from main into branch",
+      "expectedHead": "d6731f72320c40eb88d63dfac4ce3d21f877eb8c",
+      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
+      "acquiredAt": "2026-12-22T16:23:23.679Z",
+      "leaseUntil": "2026-12-22T16:43:23.679Z"
+    }
+  }
 }
