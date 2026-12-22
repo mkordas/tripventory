@@ -1,4 +1,10 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:830": {
+      "owner": "dot-merge526-pending-jobs",
+      "head": "279cf360ff1f5c318f11a4df95dca8746389361c",
+      "expiresAt": "2026-12-22T20:10:55.776Z"
+    }
+  }
 }
