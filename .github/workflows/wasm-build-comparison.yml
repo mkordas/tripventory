@@ -11,10 +11,11 @@ on:
         options: [original-first, candidate-first]
         default: original-first
       comparison:
-        description: "Repeat the original build, or compare the webOnly task graph"
+        description: "Repeat the original, prune only standalone E2E compilation, or compare the webOnly task graph"
         type: choice
         options:
           - repeat-original
+          - skip-e2e-compile
           - web-only
         default: repeat-original
 
@@ -79,6 +80,9 @@ jobs:
             if [[ "$mode" == candidate && "$COMPARISON" == web-only ]]; then
               # Align webpack defaults with the original build before comparing bytes.
               scope+=(-Ptripventory.webOnly=true -Ptripventory.webOnlyPreserveWebpack=true)
+              tasks=(:backend:bootJar :composeApp:wasmJsBrowserDistribution)
+            elif [[ "$mode" == candidate && "$COMPARISON" == skip-e2e-compile ]]; then
+              # Isolate test-class compilation without changing any Kotlin target or webpack setting.
               tasks=(:backend:bootJar :composeApp:wasmJsBrowserDistribution)
             fi
             SECONDS=0
