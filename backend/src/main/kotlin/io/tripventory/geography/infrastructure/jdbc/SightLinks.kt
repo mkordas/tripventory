@@ -42,8 +42,8 @@ internal object SightLinks {
         rows.drop(1).filter { it.isNotBlank() }.forEach { line ->
             val cells = line.split('\t')
             require(cells.size == 2 && cells[0].isNotBlank() && cells[1].isNotBlank()) { "Bad sight map priority: $line" }
-            val leader = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:${cells[0]}")
-            val before = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:${cells[1]}")
+            val leader = ExploreIdentity.sightId(cells[0])
+            val before = ExploreIdentity.sightId(cells[1])
             require(leader != before && result.put(leader, before) == null) {
                 "Invalid or duplicate sight map priority: ${cells[0]} / ${cells[1]}"
             }
