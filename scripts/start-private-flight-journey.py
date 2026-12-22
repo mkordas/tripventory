@@ -14,6 +14,7 @@ import zipfile
 MIGRATIONS = (
     "db/migration/V1093_2__persist_aerodatabox_journey_budget.sql",
     "db/migration/V1093_3__expire_aerodatabox_tracking_and_bind_leg_cooldown.sql",
+    "db/migration/V1093_4__isolate_live_tracking_by_provider.sql",
 )
 GIT = "/usr/bin/git"
 SAFE_PATH = "/usr/bin:/bin"
