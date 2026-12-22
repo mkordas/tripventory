@@ -18,15 +18,6 @@
       "baseHead": "c4f769df2de848b79503983fb7204b811b0e0252",
       "acquiredAt": "2026-12-22T18:27:19.136Z",
       "leaseUntil": "2026-12-22T18:47:19.136Z"
-    },
-    "pr:816": {
-      "owner": "dot-preview-static-doc",
-      "key": "pr:816",
-      "operation": "document seeded-only flight eligibility and generic runtime",
-      "expectedHead": "ed5a62a9255adfa2e662c600175be94e057a7dc7",
-      "baseHead": "17e65567ea64f9983773207b54e69c8b896c3975",
-      "acquiredAt": "2026-12-22T18:27:27.445Z",
-      "leaseUntil": "2026-12-22T18:47:27.445Z"
     }
   }
 }
