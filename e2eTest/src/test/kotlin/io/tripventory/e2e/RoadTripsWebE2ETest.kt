@@ -324,9 +324,23 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         done.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
             com.microsoft.playwright.options.WaitForSelectorState.HIDDEN
         ))
+        val expectedStops = cities.map { (_, localized, cityId) -> cityId to localized }
+        fun orderedStops(trip: com.google.gson.JsonObject) = trip.getAsJsonArray("cityStops").map { stop ->
+            val savedStop = stop.asJsonObject
+            savedStop.get("geoEntityId").asString to savedStop.get("cityName").asString
+        }
+        val finishedTrip = com.google.gson.JsonParser.parseString(finished.text()).asJsonObject
+        assertEquals(savedId, finishedTrip.get("id").asString)
+        assertEquals(expectedStops, orderedStops(finishedTrip), "Final save persisted the localized ordered city identities")
         val trip = page.locator("#road-trip-item-$savedId")
-        val route = trip.getByText(Pattern.compile("^Paryż → Frankfurt.*$")).first()
-        route.waitFor()
+        fun assertLocalizedRouteVisible() {
+            // Closing the editor collapses its height and can leave the card outside the phone viewport.
+            trip.scrollComposeInMainList()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+                trip.locator("#road-trip-card-title-$savedId"),
+            ).hasText("Paryż → Frankfurt")
+        }
+        assertLocalizedRouteVisible()
         val loaded = page.waitForResponse(
             { it.request().method() == "GET" && URI.create(it.url()).path == "/api/v1/road-trips" },
             { page.reload() },
@@ -334,12 +348,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         assertTrue(loaded.ok(), "The saved route must reload from the server: HTTP ${loaded.status()}")
         val persisted = com.google.gson.JsonParser.parseString(loaded.text()).asJsonArray
             .map { it.asJsonObject }.single { it.get("id").asString == savedId }
-        val stops = persisted.getAsJsonArray("cityStops").map { stop ->
-            val savedStop = stop.asJsonObject
-            savedStop.get("geoEntityId").asString to savedStop.get("cityName").asString
-        }
-        assertEquals(cities.map { (_, localized, cityId) -> cityId to localized }, stops)
-        route.waitFor()
+        assertEquals(expectedStops, orderedStops(persisted), "Reload preserved localized ordered city identities")
+        assertLocalizedRouteVisible()
         page.setViewportSize(1440, 1000)
         page.waitForCondition { (page.locator("#main-scroll-list").boundingBox()?.width ?: 0.0) > 600.0 }
         captureResponsiveEvidence("trips-wide", "trips-phone", trip, restoreListGeometry = false)
