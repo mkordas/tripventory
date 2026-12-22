@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:845": {
+      "owner": "dot:merge759-exact:845-facet-proof",
+      "key": "pr:845",
+      "operation": "Prove diverted destination contributes a unique timeline facet",
+      "expectedHead": "226cae6c9775d24c0f22316a2fef5fccb644f90b",
+      "baseHead": "ec5f3c50dacb144a5be42d7fc78f656933d0af7d",
+      "acquiredAt": "2026-12-22T21:00:37.320Z",
+      "leaseUntil": "2026-12-22T21:20:37.320Z"
+    }
+  }
 }
