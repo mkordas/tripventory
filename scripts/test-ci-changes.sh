@@ -363,4 +363,52 @@ check_lint "lint: unavailable base" true push 1111111111111111111111111111111111
 check_lint "lint: schedule" true schedule ""
 check_lint "lint: manual" true workflow_dispatch ""
 
+# Stub only the recent successful-run and exact marker lookups; use real Git
+# history so the cancellation window does not depend on the immediate push base.
+gh() {
+  case "$*" in
+    *actions/workflows/ci.yml/runs*)
+      [[ "$*" == *branch=main* && "$*" == *event=push* && "$*" == *status=success* ]] || return 1
+      [[ -n "${TEST_MAIN_BASE:-}" ]] && printf '123\t%s\n' "$TEST_MAIN_BASE" ;;
+    *actions/runs/123/jobs*) printf '%s\n' "${TEST_MAIN_MARKER:-false}" ;;
+    *) return 1 ;;
+  esac
+}
+timeout() {
+  [[ "$1 $2 $3" == "-k 2 10" ]] || return 1
+  shift 3
+  "$@"
+}
+export -f gh timeout
+export GITHUB_REPOSITORY=test-owner/tripventory
+export TEST_MAIN_BASE="$base" TEST_MAIN_MARKER=true
+git_run reset -q --hard "$base"
+check_lint "main lint: same successful revision" false main-push ""
+echo one >> "$tmp/docs/a.md"; git_run commit -qam single-docs-push
+check_lint "main lint: one docs push" false main-push ""
+workflow_edit 'name: Run PostGIS-backed web E2E' 'name: Verify Web after cancelled push'
+git_run commit -qam workflow-cancelled-push
+workflow_tip="$(git_run rev-parse HEAD)"
+for push in 2 3 4 5 6; do
+  echo "$push" >> "$tmp/docs/a.md"; git_run commit -qam "cancelled-docs-push-$push"
+done
+echo latest >> "$tmp/docs/a.md"; git_run commit -qam latest-docs-push
+check_lint "main lint: workflow from six cancelled predecessors" true main-push ""
+TEST_MAIN_BASE="$workflow_tip" check_lint "main lint: validated workflow and docs-only remainder" false main-push ""
+TEST_MAIN_MARKER=false check_lint "main lint: incompatible success falls back" true main-push ""
+TEST_MAIN_BASE="" check_lint "main lint: unavailable success falls back" true main-push ""
+TEST_MAIN_BASE=1111111111111111111111111111111111111111 check_lint "main lint: unavailable Git history falls back" true main-push ""
+# Undo the change on main too: its earlier path must remain in the scanned union.
+git_run restore --source="$base" -- .github/workflows/ci.yml
+git_run commit -qam reverted-workflow
+check_lint "main lint: transient workflow edit is still in the push union" true main-push ""
+git_run reset -q --hard "$base"
+echo fork >> "$tmp/docs/a.md"; git_run commit -qam unrelated-success
+fork="$(git_run rev-parse HEAD)"
+git_run reset -q --hard "$base"
+echo followup >> "$tmp/docs/a.md"; git_run commit -qam unrelated-live-main
+TEST_MAIN_BASE="$fork" check_lint "main lint: non-first-parent success falls back" true main-push ""
+unset -f gh timeout
+unset GITHUB_REPOSITORY TEST_MAIN_BASE TEST_MAIN_MARKER
+
 [ "$fail" -eq 0 ] && echo "all ci-changes cases passed" || { echo "ci-changes tests FAILED" >&2; exit 1; }

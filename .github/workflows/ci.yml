@@ -23,6 +23,10 @@ env:
 jobs:
   changes:
     name: Select jobs for this change
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -60,11 +64,13 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ steps.tested-revision.outputs.base }}
-          BEFORE_SHA: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
         run: |
-          base="$BASE_SHA"
-          if [[ "$EVENT" == push ]]; then base="$BEFORE_SHA"; fi
-          enabled="$(bash scripts/ci-workflow-lint-needed.sh "$EVENT" "$base")"
+          if [[ "$EVENT" == push ]]; then
+            enabled="$(bash scripts/ci-workflow-lint-needed.sh main-push)"
+          else
+            enabled="$(bash scripts/ci-workflow-lint-needed.sh "$EVENT" "$BASE_SHA")"
+          fi
           printf 'enabled=%s\n' "$enabled" >> "$GITHUB_OUTPUT"
       - name: Validate GitHub Actions workflow syntax and expressions
         if: steps.workflow-lint.outputs.enabled == 'true'
@@ -80,6 +86,9 @@ jobs:
           # v1.7.12 predates GitHub's concurrency.queue field. The exception
           # is limited to that diagnostic; runner labels are configured separately.
           "$RUNNER_TEMP/tripventory-actionlint" -shellcheck= -pyflakes= -ignore 'unexpected key "queue" for "concurrency" section'
+      - name: Main cumulative workflow lint contract v1
+        if: github.event_name == 'push'
+        run: "true"
       - name: Ensure YAML parser for workflow scope
         run: |
           if ! python3 -c 'import yaml'; then
