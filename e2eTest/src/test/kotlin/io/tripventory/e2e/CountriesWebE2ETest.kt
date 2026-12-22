@@ -67,9 +67,12 @@ class CountriesWebE2ETest : WebE2ESupport() {
         val sight = page.locator("[id^='visit-timeline-entry-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Colosseum"))
         sight.waitFor()
         page.getByText("June 15, 2026", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.locator("#visit-feedback").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
-            .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        captureResponsiveEvidence("visits-filled-wide", "visits-filled-phone", sight)
+        if (evidenceRequested("visits-filled-wide") || evidenceRequested("visits-filled-phone")) {
+            // Keep the captured timeline clear of transient success feedback.
+            page.locator("#visit-feedback").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+                .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+            captureResponsiveEvidence("visits-filled-wide", "visits-filled-phone", sight)
+        }
     }
 
     @Test

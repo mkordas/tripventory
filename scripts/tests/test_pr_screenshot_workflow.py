@@ -523,6 +523,24 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                     self.assertIn("TRIPVENTORY_BACKEND_JAR=", env_file.read_text())
                     self.assertIn("TRIPVENTORY_WEB_DIST_DIR=", env_file.read_text())
 
+    def test_cold_head_build_compiles_capture_sources_before_wasm(self):
+        renderer = (ROOT / ".github/workflows/render-pr-screenshots.yml").read_text()
+        capture = (ROOT / "scripts/run-web-e2e.sh").read_text()
+        build = renderer.split("      - name: Build exact branch production bundle", 1)[1]
+        build = build.split("      - name: Retain exact HEAD production bundle", 1)[0]
+        self.assertIn("inputs.capture && inputs.mode == 'head' && steps.head-cache.outputs.hit != 'true'", build)
+        self.assertIn("working-directory: target", build)
+        compile_line = next(line for line in build.splitlines() if ":e2eTest:testClasses" in line)
+        wasm_line = next(line for line in build.splitlines() if ":composeApp:wasmJsBrowserDistribution" in line)
+        self.assertIn("run-current", compile_line)
+        self.assertIn("-Ptripventory.e2eOnly=true :e2eTest:testClasses", compile_line)
+        self.assertIn("run-current", wasm_line)
+        self.assertLess(build.index(compile_line), build.index(wasm_line))
+        early_guard = build.split(compile_line, 1)[1].split(wasm_line, 1)[0]
+        self.assertIn('if [[ "$rc" == 75 ]]; then echo "obsolete=true"', early_guard)
+        self.assertIn('[[ "$rc" == 0 ]] || exit "$rc"', early_guard)
+        self.assertIn('E2E_GRADLE_ARGS+=(-Ptripventory.e2eOnly=true)', capture)
+
     def test_head_bundle_cache_exact_sha_and_production_marker(self):
         self.env.update(REVISION=HEAD)
         for revision, mode, succeeds in [(HEAD, "production-v1", True), (REV, "production-v1", False), (HEAD, "development-v1", False)]:
@@ -556,6 +574,26 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("needs.publish.result != 'success'", caller)
         self.assertIn("Summarize screenshot planning", caller)
         self.assertIn("Summarize screenshot rendering", renderer)
+
+    def test_failed_capture_retains_only_diagnostic_pngs(self):
+        renderer = (ROOT / ".github/workflows/render-pr-screenshots.yml").read_text()
+        capture = renderer.index("        id: capture")
+        diagnostic = renderer.index("      - name: Retain screenshot of failed capture")
+        verify = renderer.index("      - name: Verify full artifact before publication or fallback")
+        self.assertLess(capture, diagnostic)
+        self.assertLess(diagnostic, verify)
+        step = renderer[diagnostic:verify]
+        self.assertIn("if: ${{ failure() && steps.capture.outcome == 'failure' && steps.capture.outputs.obsolete != 'true' }}", step)
+        self.assertIn("continue-on-error: true", step)
+        self.assertIn("uses: actions/upload-artifact@v5", step)
+        self.assertIn("name: pr-ui-capture-failure-${{ inputs.pr }}-${{ inputs.head }}-${{ inputs.mode }}", step)
+        self.assertEqual(["target/e2eTest/build/e2e-artifacts/**/failure.png"], [
+            line.strip().removeprefix("path: ") for line in step.splitlines() if line.strip().startswith("path: ")
+        ])
+        self.assertIn("retention-days: 3", step)
+        self.assertIn("if-no-files-found: warn", step)
+        self.assertNotIn("pr-ui-evidence-", step)
+        self.assertIn("name: pr-ui-evidence-${{ inputs.mode }}", renderer[verify:])
 
     def test_obsolete_renderer_does_not_start_child(self):
         self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-evidence -->\nold"}]
