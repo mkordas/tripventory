@@ -788,6 +788,23 @@ jobs:
           [[ -s "$revision" && "$actual" == "$GITHUB_SHA" && "$(cat "$revision")" == "$actual" ]] || { echo "Web E2E bundle revision mismatch"; exit 1; }
           compgen -G 'build/ci-web-e2e/web-e2e-backend-jar/backend-*.jar' > /dev/null || { echo "Missing Web E2E backend JAR"; exit 1; }
           [[ -s "$TRIPVENTORY_WEB_DIST_DIR/preview-web-mode.txt" ]] || { echo "Missing Web E2E Wasm distribution"; exit 1; }
+      - name: Identify hosted image for the APT cache
+        id: web-apt-image
+        run: |
+          if [[ "${ImageVersion:-}" =~ ^[0-9][0-9.]+$ ]]; then
+            printf 'version=%s\n' "$ImageVersion" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Restore Web E2E APT download cache
+        if: steps.web-apt-image.outputs.version != ''
+        id: web-apt-cache
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/web-e2e-apt
+          key: ${{ runner.os }}-${{ runner.arch }}-ubuntu2404-${{ steps.web-apt-image.outputs.version }}-web-e2e-apt-v1-${{ matrix.browser }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: Seed verified APT archives before installation
+        continue-on-error: true
+        run: bash scripts/web-e2e-apt-cache.sh restore "$RUNNER_TEMP/web-e2e-apt"
       - name: Prepare PostGIS image and Mesa software WebGL
         run: |
           # Independent setup work overlaps, without starting another test job.
@@ -803,6 +820,18 @@ jobs:
           python3 scripts/e2e-run-metrics.py run \
             --output e2eTest/build/e2e-artifacts/run-metrics.json \
             -- bash scripts/run-web-e2e.sh
+      - name: Collect Web E2E APT archives
+        id: collect-web-apt
+        if: ${{ !cancelled() && steps.web-apt-cache.outputs.cache-hit != 'true' }}
+        continue-on-error: true
+        run: bash scripts/web-e2e-apt-cache.sh save "$RUNNER_TEMP/web-e2e-apt"
+      - name: Save reusable Web E2E APT downloads
+        if: ${{ !cancelled() && steps.collect-web-apt.outputs.available == 'true' && steps.web-apt-cache.outputs.cache-primary-key != '' }}
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ runner.temp }}/web-e2e-apt
+          key: ${{ steps.web-apt-cache.outputs.cache-primary-key }}
       - name: Summarize E2E execution overhead
         if: always()
         run: |
