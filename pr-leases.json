@@ -9,6 +9,15 @@
       "baseHead": "a0a328be6d3f21b95f339ff99dd6f5bd073039c5",
       "acquiredAt": "2026-12-22T20:52:26.981Z",
       "leaseUntil": "2026-12-22T21:12:26.981Z"
+    },
+    "pr:787": {
+      "key": "pr:787",
+      "owner": "dot-nearby-fix-787",
+      "operation": "merge main into #787 for shared Nearby fix",
+      "expectedHead": "35d4ccdee08ad4a97a26bff73eb7a34d706f6e7c",
+      "baseHead": "a0a328be6d3f21b95f339ff99dd6f5bd073039c5",
+      "acquiredAt": "2026-12-22T20:53:05.200Z",
+      "leaseUntil": "2026-12-22T21:13:05.200Z"
     }
   }
 }
