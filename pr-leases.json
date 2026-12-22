@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:742": {
-      "owner": "dot-review-20261222T1632Z-742",
-      "key": "pr:742",
-      "operation": "fix residual priority identity Kotlin compilation",
-      "expectedHead": "36e0a2063de1384bcacaf87b7a76afa758d97dcc",
-      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
-      "acquiredAt": "2026-12-22T16:32:58.915Z",
-      "leaseUntil": "2026-12-22T16:52:58.915Z"
-    }
-  }
+  "leases": {}
 }
