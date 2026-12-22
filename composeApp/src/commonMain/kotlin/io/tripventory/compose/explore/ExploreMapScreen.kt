@@ -1261,8 +1261,9 @@ private fun ExploreInteractiveMapPane(
         Column(Modifier.fillMaxSize()) {
             // Credits belong to this map card, but not its projected viewport: a marker can
             // appear beneath any in-map corner after a pan, and must keep its hit target.
-            if (showRasterAttribution) OsmAttribution(Modifier.align(Alignment.Start))
             MapViewport(Modifier.weight(1f).fillMaxWidth())
+            // Loading tiles must not push the map's origin down under the mouse pointer.
+            if (showRasterAttribution) OsmAttribution(Modifier.align(Alignment.Start))
             if (dockSerialPreview && selectedPlace != null) {
                 PlacePreview(
                     selectedPlace,

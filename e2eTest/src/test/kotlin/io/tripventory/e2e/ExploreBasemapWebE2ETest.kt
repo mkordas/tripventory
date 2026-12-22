@@ -93,7 +93,7 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
             "attribution must stay in the map card",
         )
         assertTrue(
-            box.y + box.height <= map.y + 1,
+            box.y >= map.y + map.height - 1,
             "attribution must not cover the projected viewport or any marker hit target",
         )
         for (id in listOf("explore-map-zoom-in", "explore-map-zoom-out")) {
