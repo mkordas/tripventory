@@ -21,19 +21,32 @@ class E2EShardsTest(unittest.TestCase):
         gradle = (ROOT / "e2eTest/build.gradle.kts").read_text()
         self.assertIn('"catalogue" -> assigned.forEach { excludeTestsMatching(it) }', gradle)
         self.assertIn('else -> shardGroups.getValue(shard).forEach { includeTestsMatching(it) }', gradle)
+        self.assertIn('"journeys" -> listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }.forEach { includeTestsMatching(it) }', gradle)
+        self.assertIn('"discovery" -> listOf("explore", "flights", "wrapped").flatMap { shardGroups.getValue(it) }.forEach { excludeTestsMatching(it) }', gradle)
+        # Three production shards and the old five-shard debug selectors cover
+        # identical classes, including future classes in the complement.
+        groups = {name: {cls for group, cls in rows if group == name}
+                  for name in ("explore", "flights", "wrapped", "places")}
+        universe = set(classes) | {"future_unassigned_test"}
+        production = [groups["explore"], groups["flights"] | groups["wrapped"],
+                      universe - groups["explore"] - groups["flights"] - groups["wrapped"]]
+        self.assertEqual(universe, set.union(*production))
+        self.assertEqual(len(universe), sum(map(len, production)))
+        self.assertTrue(groups["places"] <= production[2])
 
-    def test_matrix_has_five_smoke_jobs_and_three_full_jobs(self):
+    def test_matrix_has_three_smoke_jobs_and_three_full_jobs(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         line = next(line for line in workflow.splitlines() if "include: $" in line and '"shard":' in line)
         full, smoke = map(json.loads, re.findall(r"'(\[\{.*?\}\])'", line))
-        self.assertEqual({"explore", "flights", "wrapped", "places", "catalogue"}, {row["shard"] for row in smoke})
-        self.assertEqual(5, len(smoke))
+        self.assertEqual({"explore", "journeys", "discovery"}, {row["shard"] for row in smoke})
+        self.assertEqual(3, len(smoke))
         job = workflow.split("  verify-browser:\n", 1)[1].split("  verify-browser-gate:\n", 1)[0]
-        self.assertIn("max-parallel: 5", job)
+        self.assertIn("max-parallel: 3", job)
         self.assertEqual({"chromium"}, {row["browser"] for row in smoke})
-        self.assertEqual(5, len({row["artifact"] for row in smoke}))
-        self.assertEqual("2", next(row["workers"] for row in smoke if row["shard"] == "catalogue"))
-        self.assertEqual("2", next(row["workers"] for row in smoke if row["shard"] == "places"))
+        self.assertEqual(3, len({row["artifact"] for row in smoke}))
+        self.assertEqual("1", next(row["workers"] for row in smoke if row["shard"] == "explore"))
+        self.assertEqual("2", next(row["workers"] for row in smoke if row["shard"] == "discovery"))
+        self.assertEqual("2", next(row["workers"] for row in smoke if row["shard"] == "journeys"))
         self.assertEqual({"chromium", "firefox", "webkit"}, {row["browser"] for row in full})
         self.assertEqual(3, len(full))
         self.assertTrue(all(row["shard"] == "all" and row["workers"] == "1" for row in full))

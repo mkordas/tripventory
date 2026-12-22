@@ -87,7 +87,7 @@ To reproduce the CI two-worker mode with the standard ports and an isolated loca
 TRIPVENTORY_E2E_WORKERS=2 TRIPVENTORY_E2E_INCLUDE_TAGS=smoke,performance scripts/run-web-e2e.sh
 ```
 
-Leave the variable unset (one worker) for ordinary local debugging, manual server startup and screenshot review. Set `TRIPVENTORY_E2E_SHARD=explore`, `flights`, `wrapped` or `catalogue` to select the corresponding CI shard; unset or `all` runs the entire selected suite. Per-test timing sums overlap in the parallel run; use launcher wall time for speed comparisons.
+Leave the variable unset (one worker) for ordinary local debugging, manual server startup and screenshot review. Set `TRIPVENTORY_E2E_SHARD=explore`, `journeys` (flights + wrapped) or `discovery` (places + catch-all) to select a current CI smoke shard; `flights`, `wrapped`, `places` and `catalogue` remain available for focused diagnostics. Unset or `all` runs the entire selected suite. Per-test timing sums overlap in the parallel run; use launcher wall time for speed comparisons.
 
 The targeted airline artwork sweep retains all 55 reference carriers at both DPR 1 and DPR 3. Six group classes produce the same named contact sheets in the existing job. The audit seeds real, non-overlapping flights in batches of at most ten, retaining each reference date and duration, and opens each actual detail by its persisted ID. Fresh documents between batches and exact asset-response checks prevent cross-fixture confusion. Capture clips preserve the original device-pixel crops. To run just the sweep locally:
 

@@ -255,6 +255,7 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
             selected_checks.append("--ci-backend")
         output.detail("+ " + " ".join(selected_checks) + "\n")
         incomplete = False
+        no_test_evidence = False
         first_lines, diagnostic_lines = [], []
         with subprocess.Popen(selected_checks, cwd=ROOT, env=env,
                               text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
@@ -267,12 +268,18 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
                 if output.log and len(diagnostic_lines) < 8 and re.search(
                         r"^FAILED |^error:|^e: |AssertionError|^Plugin \[", line):
                     diagnostic_lines.append(line)
-                # check.sh deliberately reports skips/missing reports even on exit 0.
+                if line.startswith("NOT_RUN :") and "no executed tests" in line:
+                    no_test_evidence = True
+                # Individual skips can still accompany executed tests and exit 0.
                 if (re.search(r"WARNING: \d+ test\(s\) were skipped", line)
                         or "no test reports found" in line
                         or re.search(r"\(0 tests,", line)):
                     incomplete = True
-            if proc.wait():
+            code = proc.wait()
+            if code == 2 and no_test_evidence:
+                report("NOT_RUN", "some selected tests had no executed results; verify them in CI.")
+                return 2
+            if code:
                 output.failure("".join(diagnostic_lines or first_lines), "selected local checks")
                 report("FAIL", "selected local checks")
                 return 1
