@@ -89,7 +89,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
         page.locator("#experience-month-4").clickComposeInMainList()
         assertThat(page.locator("#place-experience-card")).containsText("Recommended month")
-        frameAboveNav(page.locator("#experience-optimizer-season-chart"), phone)
+        frameAboveNav(page.locator(if (phone) "#experience-optimizer-verdict" else "#experience-optimizer-season-chart"), phone)
     }
 
     private fun closeOptimizerAndOpenFit() {

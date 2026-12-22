@@ -432,23 +432,39 @@ internal fun ConstraintDurationVisualBar(
     fit: ConstraintFit,
     modifier: Modifier = Modifier,
 ) {
+    val strings = LocalUiStrings.current
     val accent = constraintTint(fit)
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val markerColor = MaterialTheme.colorScheme.onSurface
     val ceiling = max(typical.maxMinutes, budgetMinutes).coerceAtLeast(1).toFloat()
 
-    Canvas(modifier.fillMaxWidth().height(18.dp)) {
-        val barTop = 5.dp.toPx()
-        val barH = 8.dp.toPx()
-        val r = CornerRadius(barH / 2f, barH / 2f)
-        drawRoundRect(track, Offset(0f, barTop), Size(size.width, barH), r)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(18.dp)) {
+            val barTop = 5.dp.toPx()
+            val barH = 8.dp.toPx()
+            val r = CornerRadius(barH / 2f, barH / 2f)
+            drawRoundRect(track, Offset(0f, barTop), Size(size.width, barH), r)
 
-        val sx = (typical.minMinutes / ceiling).coerceIn(0f, 1f) * size.width
-        val ex = (typical.maxMinutes / ceiling).coerceIn(0f, 1f) * size.width
-        drawRoundRect(accent, Offset(sx, barTop), Size((ex - sx).coerceAtLeast(8.dp.toPx()), barH), r)
+            val sx = (typical.minMinutes / ceiling).coerceIn(0f, 1f) * size.width
+            val ex = (typical.maxMinutes / ceiling).coerceIn(0f, 1f) * size.width
+            drawRoundRect(accent, Offset(sx, barTop), Size((ex - sx).coerceAtLeast(8.dp.toPx()), barH), r)
 
-        val mx = (budgetMinutes / ceiling).coerceIn(0.02f, 0.98f) * size.width
-        drawLine(markerColor, Offset(mx, 0f), Offset(mx, size.height), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+            val mx = (budgetMinutes / ceiling).coerceIn(0.02f, 0.98f) * size.width
+            drawLine(markerColor, Offset(mx, 0f), Offset(mx, size.height), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                strings.text(UiTextExperience.DURATION_MINUTES, budgetMinutes),
+                fontSize = 10.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                formatDurationRange(typical, strings),
+                fontSize = 10.sp,
+                color = accent,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
     }
 }
 
@@ -585,7 +601,7 @@ internal fun ExperienceCalendarHistogram(counts: List<Int>, selected: Int, onSel
                                 }
                                 Surface(
                                     onClick = { onSelect(month) },
-                                    modifier = Modifier.weight(1f).heightIn(min = 66.dp).testTag("experience-month-$month"),
+                                    modifier = Modifier.weight(1f).heightIn(min = 78.dp).testTag("experience-month-$month"),
                                     shape = RoundedCornerShape(10.dp),
                                     color = if (chosen) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                                     border = if (chosen) BorderStroke(1.5.dp, primary) else null,
@@ -601,18 +617,18 @@ internal fun ExperienceCalendarHistogram(counts: List<Int>, selected: Int, onSel
                                             color = if (chosen) MaterialTheme.colorScheme.onPrimaryContainer else if (count > 0) success else muted,
                                             fontWeight = FontWeight.Bold,
                                         )
-                                        Canvas(Modifier.fillMaxWidth().height(28.dp)) {
+                                        Canvas(Modifier.fillMaxWidth().height(42.dp)) {
                                             val h = size.height
-                                            val barW = (size.width * 0.62f).coerceIn(6.dp.toPx().coerceAtMost(size.width), size.width)
+                                            val barW = (size.width * 0.48f).coerceIn(6.dp.toPx().coerceAtMost(size.width), 22.dp.toPx().coerceAtMost(size.width))
                                             val left = (size.width - barW) / 2f
                                             drawLine(muted.copy(alpha = 0.3f), Offset(0f, h - 1f), Offset(size.width, h - 1f), strokeWidth = 1f)
                                             if (ratio > 0f) {
                                                 val fillH = (h * ratio).coerceAtLeast(4.dp.toPx())
                                                 val top = h - fillH
-                                                val cr = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+                                                val cr = CornerRadius(5.dp.toPx(), 5.dp.toPx())
                                                 drawRoundRect(
                                                     brush = Brush.verticalGradient(
-                                                        colors = listOf(barTint, barTint.copy(alpha = 0.38f)),
+                                                        colors = listOf(barTint, barTint.copy(alpha = 0.36f)),
                                                         startY = top,
                                                         endY = h,
                                                     ),
@@ -620,9 +636,6 @@ internal fun ExperienceCalendarHistogram(counts: List<Int>, selected: Int, onSel
                                                     size = Size(barW, fillH),
                                                     cornerRadius = cr,
                                                 )
-                                                if (chosen) {
-                                                    drawLine(Color(0xFFE0E6FF), Offset(left + 1.5f, top + 1.5f), Offset(left + barW - 1.5f, top + 1.5f), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-                                                }
                                             }
                                         }
                                         Text(

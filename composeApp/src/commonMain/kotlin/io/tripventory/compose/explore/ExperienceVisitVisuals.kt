@@ -55,9 +55,10 @@ internal fun ExperienceSeasonChart(
     guide: ExperienceGuideDto,
     selected: Int? = null,
     currentMonth: Int? = null,
+    modifier: Modifier = Modifier,
     onSelect: ((Int) -> Unit)? = null,
 ) {
-    ExperienceSeasonSpectrum(guide = guide, selected = selected, currentMonth = currentMonth, onSelect = onSelect)
+    ExperienceSeasonSpectrum(guide = guide, selected = selected, currentMonth = currentMonth, onSelect = onSelect, modifier = modifier)
 }
 
 /** Smooth diurnal horizon arc (delegates to [ExperienceDaypartArc]). */
@@ -202,18 +203,19 @@ internal object ExperienceGlyphs {
     val Currency = glyph("Currency", "M11 2H13V5H17V7H10A2 2 0 0 0 10 11H14A4 4 0 0 1 14 19H13V22H11V19H7V17H14A2 2 0 0 0 14 13H10A4 4 0 0 1 10 5H11Z")
 
     fun factor(code: ExperienceFactorCode): ImageVector {
-        val name = code.name
+        val tokens = code.name.split('_').toSet()
         return when {
-            listOf("PHOTO", "VIDEO", "FILM", "DRONE", "TRIPOD", "FLASH", "GEAR", "EQUIPMENT").any { name.contains(it) } -> Camera
-            listOf("PRICE", "COST", "VALUE", "FEE", "PRICING", "PAID", "FREE_ENTRY").any { name.contains(it) } -> Currency
-            listOf("CROWD", "GROUP", "GUIDE", "PRIVACY", "QUEUE", "SOLICITATION", "TOUTS").any { name.contains(it) } -> StatIcons.Groups
-            listOf("BOOK", "RESERV", "ENTRY", "TICKET", "CLOSURE", "OPENING").any { name.contains(it) } -> Ticket
-            listOf("CLOUD", "FOG", "RAIN", "WIND", "WEATHER", "STORM", "COLD").any { name.contains(it) } -> Cloud
-            listOf("WATER", "TIDE", "WAVE").any { name.contains(it) } -> Water
-            listOf("TRANSPORT", "RAIL", "SHUTTLE", "ROAD", "PARKING", "CAR_", "TRANSFER").any { name.contains(it) } -> StatIcons.Train
-            listOf("STAIRS", "WALK", "CLIMB", "ELEVATION", "PHYSICAL", "ALTITUDE").any { name.contains(it) } -> Steps
-            listOf("LIGHT", "HEAT", "SHADE", "SEASON", "BLOOM", "SNOW").any { name.contains(it) } -> Sun
-            name.contains("TIME") -> StatIcons.Timer
+            listOf("PHOTO", "PHOTOGRAPHY", "VIDEO", "FILM", "FILMING", "DRONE", "TRIPOD", "FLASH", "GEAR", "EQUIPMENT").any { it in tokens } -> Camera
+            listOf("PRICE", "COST", "VALUE", "FEE", "FEES", "PRICING", "PAID", "CHARGE").any { it in tokens } ||
+                ("FREE" in tokens && "ENTRY" in tokens) -> Currency
+            "HOUR" in tokens || "HOURS" in tokens || "TIME" in tokens -> StatIcons.Timer
+            listOf("CROWD", "CROWDS", "GROUP", "GUIDE", "PRIVACY", "QUEUE", "SOLICITATION", "TOUTS").any { it in tokens } -> StatIcons.Groups
+            listOf("BOOK", "BOOKING", "RESERV", "RESERVATION", "ENTRY", "TICKET", "TICKETS", "CLOSURE", "OPENING").any { it in tokens } -> Ticket
+            listOf("CLOUD", "FOG", "RAIN", "WIND", "WEATHER", "STORM", "COLD").any { it in tokens } -> Cloud
+            listOf("WATER", "TIDE", "WAVE").any { it in tokens } -> Water
+            listOf("TRANSPORT", "RAIL", "SHUTTLE", "ROAD", "PARKING", "CAR", "TRANSFER").any { it in tokens } -> StatIcons.Train
+            listOf("STAIRS", "WALK", "CLIMB", "ELEVATION", "PHYSICAL", "ALTITUDE").any { it in tokens } -> Steps
+            listOf("LIGHT", "LIGHTING", "HEAT", "SHADE", "SEASON", "SEASONAL", "BLOOM", "SNOW").any { it in tokens } -> Sun
             else -> when (code.category) {
                 ExperienceFactorCategory.BOOKING_AND_VALUE -> Ticket
                 ExperienceFactorCategory.FREEDOM_AND_RULES -> Lock

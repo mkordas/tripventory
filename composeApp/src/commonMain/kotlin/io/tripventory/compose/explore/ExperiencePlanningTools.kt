@@ -3,6 +3,7 @@ package io.tripventory.compose.explore
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
@@ -32,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
@@ -128,7 +131,7 @@ internal fun ExperiencePlanningTools(
                 else -> StatIcons.CalendarMonth
             }
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("experience-optimizer-verdict"),
                 shape = RoundedCornerShape(14.dp),
                 color = verdictAccent.copy(alpha = 0.12f),
             ) {
@@ -252,25 +255,54 @@ internal fun ExperiencePlanningTools(
                 )
             }
 
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                OutlinedTextField(
-                    value = priceBudget,
-                    onValueChange = { input -> if (input.length <= 9 && input.all { it in '0'..'9' }) priceBudget = input },
-                    label = { Text(strings.text(UiTextExperience.ADMISSION_BUDGET)) },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f).testTag("experience-admission-budget"),
-                )
-                OutlinedTextField(
-                    value = budgetCurrency,
-                    onValueChange = { input -> if (input.length <= 3 && input.all { it.isLetter() }) budgetCurrency = input.uppercase() },
-                    label = { Text(strings.text(UiTextExperience.CURRENCY_CODE)) },
-                    singleLine = true,
-                    modifier = Modifier.width(116.dp),
-                )
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val budgetField: @Composable (Modifier) -> Unit = { mod ->
+                    OutlinedTextField(
+                        value = priceBudget,
+                        onValueChange = { input -> if (input.length <= 9 && input.all { it in '0'..'9' }) priceBudget = input },
+                        label = {
+                            Text(
+                                strings.text(UiTextExperience.ADMISSION_BUDGET),
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        singleLine = true,
+                        modifier = mod.testTag("experience-admission-budget"),
+                    )
+                }
+                val currencyField: @Composable (Modifier) -> Unit = { mod ->
+                    OutlinedTextField(
+                        value = budgetCurrency,
+                        onValueChange = { input -> if (input.length <= 3 && input.all { it.isLetter() }) budgetCurrency = input.uppercase() },
+                        label = {
+                            Text(
+                                strings.text(UiTextExperience.CURRENCY_CODE),
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        singleLine = true,
+                        modifier = mod,
+                    )
+                }
+                if (maxWidth >= 480.dp) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        budgetField(Modifier.weight(1f))
+                        currencyField(Modifier.width(196.dp))
+                    }
+                } else {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        budgetField(Modifier.fillMaxWidth())
+                        currencyField(Modifier.widthIn(min = 196.dp).fillMaxWidth(0.65f))
+                    }
+                }
             }
             priceBudget.toLongOrNull()?.takeIf { budgetCurrency.matches(Regex("[A-Z]{3}")) }?.let { budget ->
                 val priceFit = scoped.admissionFit(budget, budgetCurrency)

@@ -129,12 +129,6 @@ private fun verdictColor(verdict: SeasonTimingVerdict): Color = when (verdict) {
     else -> MaterialTheme.colorScheme.outlineVariant
 }
 
-private fun verdictMarker(verdict: SeasonTimingVerdict): String = when (verdict) {
-    SeasonTimingVerdict.PEAK_WINDOW -> "+"
-    SeasonTimingVerdict.AVOID_WINDOW, SeasonTimingVerdict.MIXED_CAUTION -> "!"
-    else -> "–"
-}
-
 private fun verdictLabelKey(verdict: SeasonTimingVerdict): String = when (verdict) {
     SeasonTimingVerdict.PEAK_WINDOW -> UiTextExperience.BEST_MONTHS
     SeasonTimingVerdict.AVOID_WINDOW, SeasonTimingVerdict.MIXED_CAUTION -> UiTextExperience.AVOID_MONTHS
@@ -149,7 +143,7 @@ internal fun constraintTint(fit: ConstraintFit): Color = when (fit) {
     ConstraintFit.UNKNOWN -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
-/** Draws a rounded vertical seasonal pillar with non-color diagonal hatch on caution states. */
+/** Draws a rounded vertical seasonal pillar with subtle diagonal hatch on caution states. */
 @Composable
 private fun SeasonPillarCanvas(
     verdict: SeasonTimingVerdict,
@@ -172,9 +166,9 @@ private fun SeasonPillarCanvas(
             strokeWidth = 1.5f,
         )
         val fraction = seasonBarHeightFraction(verdict)
-        val fillH = (h * fraction).coerceAtLeast(if (verdict == SeasonTimingVerdict.UNKNOWN) 5.dp.toPx() else 12.dp.toPx())
+        val fillH = (h * fraction).coerceAtLeast(if (verdict == SeasonTimingVerdict.UNKNOWN) 5.dp.toPx() else 10.dp.toPx())
         val top = h - fillH
-        val barWidth = (w * 0.72f).coerceIn(8.dp.toPx().coerceAtMost(w), w)
+        val barWidth = (w * 0.52f).coerceIn(6.dp.toPx().coerceAtMost(w), 24.dp.toPx().coerceAtMost(w))
         val left = (w - barWidth) / 2f
         val radius = (barWidth / 2f).coerceAtMost(6.dp.toPx())
         val corner = CornerRadius(radius, radius)
@@ -184,20 +178,13 @@ private fun SeasonPillarCanvas(
                 val baseColor = if (highlighted) primary else success
                 drawRoundRect(
                     brush = Brush.verticalGradient(
-                        colors = listOf(baseColor.copy(alpha = 0.96f), baseColor.copy(alpha = 0.36f)),
+                        colors = listOf(baseColor.copy(alpha = 0.96f), baseColor.copy(alpha = 0.34f)),
                         startY = top,
                         endY = h,
                     ),
                     topLeft = Offset(left, top),
                     size = Size(barWidth, fillH),
                     cornerRadius = corner,
-                )
-                drawLine(
-                    color = baseColor,
-                    start = Offset(left + 2f, top + 1.5f),
-                    end = Offset(left + barWidth - 2f, top + 1.5f),
-                    strokeWidth = 2.5f,
-                    cap = StrokeCap.Round,
                 )
             }
             SeasonTimingVerdict.AVOID_WINDOW, SeasonTimingVerdict.MIXED_CAUTION -> {
@@ -217,31 +204,24 @@ private fun SeasonPillarCanvas(
                 drawPath(
                     path = barPath,
                     brush = Brush.verticalGradient(
-                        colors = listOf(baseColor.copy(alpha = 0.42f), baseColor.copy(alpha = 0.16f)),
+                        colors = listOf(baseColor.copy(alpha = 0.72f), baseColor.copy(alpha = 0.24f)),
                         startY = top,
                         endY = h,
                     ),
                 )
                 clipPath(barPath) {
-                    val step = 6.dp.toPx()
+                    val step = 5.dp.toPx()
                     var x = left - fillH
                     while (x < left + barWidth + fillH) {
                         drawLine(
-                            color = baseColor.copy(alpha = 0.6f),
+                            color = baseColor.copy(alpha = 0.36f),
                             start = Offset(x, h),
                             end = Offset(x + fillH, top),
-                            strokeWidth = 1.6.dp.toPx(),
+                            strokeWidth = 1.2.dp.toPx(),
                         )
                         x += step
                     }
                 }
-                drawLine(
-                    color = baseColor.copy(alpha = 0.95f),
-                    start = Offset(left + 1.5f, top + 1.5f),
-                    end = Offset(left + barWidth - 1.5f, top + 1.5f),
-                    strokeWidth = 2.2.dp.toPx(),
-                    cap = StrokeCap.Round,
-                )
             }
             else -> {
                 val dashH = 5.dp.toPx()
@@ -300,7 +280,7 @@ internal fun ExperienceSeasonSpectrum(
                             Text(it, style = MaterialTheme.typography.labelMedium, color = TripventorySemanticColors.success, fontWeight = FontWeight.SemiBold)
                         }
                         avoidSummary?.let {
-                            Text("! $it", style = MaterialTheme.typography.labelMedium, color = TripventorySemanticColors.warning, fontWeight = FontWeight.SemiBold)
+                            Text(it, style = MaterialTheme.typography.labelMedium, color = TripventorySemanticColors.warning, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -310,13 +290,14 @@ internal fun ExperienceSeasonSpectrum(
                 val columns = if (isInteractive) {
                     when {
                         effectiveWidth >= 680f -> 12
-                        effectiveWidth >= 300f -> 6
+                        effectiveWidth >= 250f -> 6
                         else -> 4
                     }
                 } else {
                     if (effectiveWidth >= 300f) 12 else 6
                 }
                 val isCompactYear = !isInteractive && columns == 12 && effectiveWidth < 460f
+                val readOnlyBarHeight = if (!isInteractive && effectiveWidth >= 460f) 60.dp else 36.dp
                 val gap = if (columns == 12) 4.dp else 6.dp
                 Column(verticalArrangement = Arrangement.spacedBy(if (isInteractive) 6.dp else 8.dp)) {
                     (1..12).chunked(columns).forEach { line ->
@@ -328,27 +309,15 @@ internal fun ExperienceSeasonSpectrum(
                                 val monthName = strings.shortMonthName(month)
                                 val label = strings.text(verdictLabelKey(verdict))
                                 val description = "$monthName: $label"
-                                val markerTint = when (verdict) {
-                                    SeasonTimingVerdict.PEAK_WINDOW -> TripventorySemanticColors.success
-                                    SeasonTimingVerdict.AVOID_WINDOW, SeasonTimingVerdict.MIXED_CAUTION -> TripventorySemanticColors.warning
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                                }
                                 if (!isInteractive) {
                                     Column(
                                         Modifier.weight(1f)
                                             .semantics { contentDescription = description }
                                             .testTag("experience-season-month-$month"),
                                         horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
-                                        Text(
-                                            verdictMarker(verdict),
-                                            color = markerTint,
-                                            fontSize = if (isCompactYear) 10.sp else 11.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            lineHeight = 12.sp,
-                                        )
-                                        SeasonPillarCanvas(verdict = verdict, highlighted = false, barHeight = 42.dp, modifier = Modifier.fillMaxWidth())
+                                        SeasonPillarCanvas(verdict = verdict, highlighted = false, barHeight = readOnlyBarHeight, modifier = Modifier.fillMaxWidth())
                                         Text(
                                             monthName,
                                             style = MaterialTheme.typography.labelSmall,
@@ -373,7 +342,7 @@ internal fun ExperienceSeasonSpectrum(
                                 } else {
                                     Surface(
                                         onClick = { onSelect(month) },
-                                        modifier = Modifier.weight(1f).heightIn(min = 54.dp)
+                                        modifier = Modifier.weight(1f).heightIn(min = 52.dp)
                                             .semantics { contentDescription = description }
                                             .testTag("experience-month-$month"),
                                         shape = RoundedCornerShape(10.dp),
@@ -383,29 +352,19 @@ internal fun ExperienceSeasonSpectrum(
                                         Column(
                                             Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
                                         ) {
-                                            SeasonPillarCanvas(verdict = verdict, highlighted = highlighted, barHeight = 18.dp, modifier = Modifier.fillMaxWidth())
-                                            Row(
-                                                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                            ) {
-                                                Text(
-                                                    verdictMarker(verdict),
-                                                    color = if (highlighted) MaterialTheme.colorScheme.primary else markerTint,
-                                                    fontSize = 10.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                )
-                                                Text(
-                                                    monthName,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    fontSize = 10.sp,
-                                                    color = if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                                    fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Medium,
-                                                    maxLines = 1,
-                                                    softWrap = false,
-                                                )
-                                            }
+                                            SeasonPillarCanvas(verdict = verdict, highlighted = highlighted, barHeight = 20.dp, modifier = Modifier.fillMaxWidth())
+                                            Text(
+                                                monthName,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontSize = 10.sp,
+                                                color = if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                                fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Medium,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                textAlign = TextAlign.Center,
+                                            )
                                         }
                                     }
                                 }
@@ -417,13 +376,32 @@ internal fun ExperienceSeasonSpectrum(
             if (!isInteractive) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(SeasonTimingVerdict.PEAK_WINDOW, SeasonTimingVerdict.AVOID_WINDOW, SeasonTimingVerdict.UNKNOWN).forEach { verdict ->
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Box(
-                                Modifier.size(width = 10.dp, height = if (verdict == SeasonTimingVerdict.UNKNOWN) 4.dp else 10.dp)
-                                    .background(verdictColor(verdict).copy(alpha = if (verdict == SeasonTimingVerdict.UNKNOWN) 0.55f else 0.9f), RoundedCornerShape(3.dp)),
-                            )
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (verdict == SeasonTimingVerdict.AVOID_WINDOW) {
+                                val warning = TripventorySemanticColors.warning
+                                Canvas(Modifier.size(10.dp)) {
+                                    val r = CornerRadius(3.dp.toPx(), 3.dp.toPx())
+                                    val path = Path().apply {
+                                        addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, r))
+                                    }
+                                    drawPath(path, warning.copy(alpha = 0.65f))
+                                    clipPath(path) {
+                                        val step = 4.dp.toPx()
+                                        var x = -size.height
+                                        while (x < size.width + size.height) {
+                                            drawLine(warning.copy(alpha = 0.36f), Offset(x, size.height), Offset(x + size.height, 0f), strokeWidth = 1.2.dp.toPx())
+                                            x += step
+                                        }
+                                    }
+                                }
+                            } else {
+                                Box(
+                                    Modifier.size(width = 10.dp, height = if (verdict == SeasonTimingVerdict.UNKNOWN) 4.dp else 10.dp)
+                                        .background(verdictColor(verdict).copy(alpha = if (verdict == SeasonTimingVerdict.UNKNOWN) 0.55f else 0.9f), RoundedCornerShape(3.dp)),
+                                )
+                            }
                             Text(
-                                "${verdictMarker(verdict)} ${strings.text(verdictLabelKey(verdict))}",
+                                strings.text(verdictLabelKey(verdict)),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

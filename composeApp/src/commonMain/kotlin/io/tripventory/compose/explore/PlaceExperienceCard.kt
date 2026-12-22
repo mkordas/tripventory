@@ -197,12 +197,16 @@ internal fun PlaceExperienceCard(
                 val wideBento = maxWidth >= 680.dp && hasSeason && hasRightColumn
                 if (wideBento) {
                     Row(
-                        Modifier.fillMaxWidth(),
+                        Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.Top,
                     ) {
-                        Column(Modifier.weight(1.28f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            ExperienceSeasonChart(guide = guide, currentMonth = currentMonth)
+                        Column(Modifier.weight(1.28f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            ExperienceSeasonChart(
+                                guide = guide,
+                                currentMonth = currentMonth,
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                            )
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             guide.bestTimeOfDay?.let { ExperienceDaypartChart(it) }
@@ -537,7 +541,7 @@ private fun ExperienceFactorCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
-    val accent = polarityAccent(factor.polarity, factor.severity, MaterialTheme.colorScheme.onSurfaceVariant)
+    val accent = polarityAccent(factor.polarity, factor.severity, MaterialTheme.colorScheme.primary.copy(alpha = 0.78f))
     val polarityLabel = strings.text(UiTextExperience.polarityKey(factor.polarity))
     val factorLabel = strings.text(UiTextExperience.factorKey(factor.code))
     val severityLabel = strings.text(UiTextExperience.severityKey(factor.severity))
@@ -551,11 +555,8 @@ private fun ExperienceFactorCard(
         color = containerColor,
     ) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
-            // Left vertical semantic accent strip (borderless container).
-            Box(
-                Modifier.width(3.dp).fillMaxHeight()
-                    .background(accent, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp)),
-            )
+            // Left vertical semantic accent strip (parent Surface clips rounded corners).
+            Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
             Row(
                 Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -599,10 +600,7 @@ private fun ExperienceFactorCard(
                     }
                 }
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(polarityMarker(factor.polarity), color = accent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                        ImpactSignalMeter(severity = factor.severity, accent = accent)
-                    }
+                    ImpactSignalMeter(severity = factor.severity, accent = accent)
                     Text(
                         severityLabel,
                         style = MaterialTheme.typography.labelSmall,
