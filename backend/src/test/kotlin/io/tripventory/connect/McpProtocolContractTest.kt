@@ -162,12 +162,20 @@ class McpProtocolContractTest {
     }
 
     @Test
-    fun `prompts list and get expose all 5 travel workflows`() {
+    fun `prompts list exposes the four supported travel workflows and get applies arguments`() {
         val listRes = server.dispatch(readOnlyPrincipal, mapOf("jsonrpc" to "2.0", "id" to 5, "method" to "prompts/list"))
         assertNotNull(listRes)
         @Suppress("UNCHECKED_CAST")
         val prompts = (listRes.result as Map<String, Any>)["prompts"] as List<io.tripventory.connect.domain.McpPromptDescriptor>
-        assertEquals(5, prompts.size)
+        assertEquals(
+            listOf(
+                "weekend_getaway_planner",
+                "aviation_aircraft_analysis",
+                "annual_travel_wrapped",
+                "achievement_completion_hunter"
+            ),
+            prompts.map { it.name }
+        )
 
         val getRes = server.dispatch(
             readOnlyPrincipal,
