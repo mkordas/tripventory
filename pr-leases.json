@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:742": {
+      "owner": "dot-recovery-20261222T1623Z-742",
+      "key": "pr:742",
+      "operation": "integrate reviewed residual 743 and shared ECS main",
+      "expectedHead": "24b4795f8a41f1eaa4d916417541957ebfa5a660",
+      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
+      "acquiredAt": "2026-12-22T16:24:58.681Z",
+      "leaseUntil": "2026-12-22T16:44:58.681Z"
+    }
+  }
 }
