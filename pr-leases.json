@@ -9,6 +9,24 @@
       "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
       "acquiredAt": "2026-12-22T18:00:32.039Z",
       "leaseUntil": "2026-12-22T18:20:32.040Z"
+    },
+    "pr:792": {
+      "owner": "dot-exact-red-792-755",
+      "key": "pr:792",
+      "operation": "Repair exact hosted tests without product change",
+      "expectedHead": "1878658cba57145d67470abbed6b2c4dead8cac9",
+      "baseHead": "0f57d2e05d69e3b3aad9a75e29cb1e728bd95736",
+      "acquiredAt": "2026-12-22T18:03:00.955Z",
+      "leaseUntil": "2026-12-22T18:23:00.955Z"
+    },
+    "pr:755": {
+      "owner": "dot-exact-red-792-755",
+      "key": "pr:755",
+      "operation": "Repair exact hosted tests without product change",
+      "expectedHead": "edbfe1f0e1ff8f2d8df5b265e1c7a672055a0631",
+      "baseHead": "ee1016fcacbd20690d7865f50918626c9985b33d",
+      "acquiredAt": "2026-12-22T18:03:00.955Z",
+      "leaseUntil": "2026-12-22T18:23:00.955Z"
     }
   }
 }
