@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import unittest
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "preview-live" / "one-real-flight.json"
@@ -46,6 +47,21 @@ class PreviewFlightFixtureTest(unittest.TestCase):
         self.assertNotEqual(flight["departure"]["localDateTime"][:10], flight["arrival"]["localDateTime"][:10])
         self.assertEqual(as_utc(self.data["earliestPaidOpenUtc"]), departure - dt.timedelta(hours=3))
         self.assertEqual(as_utc(self.data["latestPaidOpenUtc"]), arrival + dt.timedelta(minutes=90))
+
+    def test_airport_reference_matches_the_destination_and_published_offset(self):
+        flight = self.real["flight"]
+        reference = self.data["airportReference"]
+        self.assertEqual(reference["iata"], flight["destinationIata"])
+        self.assertEqual((reference["icao"], reference["countryAlpha2"]), ("LIEE", "IT"))
+        self.assertEqual(reference["name"], "Cagliari Elmas Airport")
+        self.assertEqual((reference["latitude"], reference["longitude"]), (39.251499, 9.054280))
+        self.assertEqual(reference["airportSource"], "https://ourairports.com/airports/LIEE/")
+        self.assertEqual(reference["timezoneSource"], "https://www.geonames.org/6301780/cagliari-elmas-airport.html")
+        zone = ZoneInfo(reference["timezone"])
+        arrival = dt.datetime.fromisoformat(flight["arrival"]["localDateTime"] + flight["arrival"]["utcOffset"])
+        self.assertEqual(reference["timezone"], "Europe/Rome")
+        self.assertEqual(arrival.astimezone(zone).utcoffset(), arrival.utcoffset())
+        self.assertEqual(arrival.astimezone(zone).replace(tzinfo=None), arrival.replace(tzinfo=None))
 
     def test_paid_request_contract_matches_the_real_fixture(self):
         # This checks static data consistency, not a provider, seeder, or live transport.
