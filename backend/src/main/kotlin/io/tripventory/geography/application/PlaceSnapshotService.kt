@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.security.MessageDigest
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicReference
 
 /** Territorial parent facts attached to a place for read-time rarity and offline propagation. */
 data class SnapshotCountryParent(
@@ -112,18 +113,36 @@ class PlaceSnapshotService(
 ) {
     private data class Cached(val snapshot: PlaceSnapshot, val builtAtNanos: Long)
 
-    @Volatile
-    private var cached: Cached? = null
+    private data class CacheState(val cached: Cached? = null)
+
+    private val cacheState = AtomicReference(CacheState())
+    private val buildLock = Any()
 
     fun invalidate() {
-        cached = null
+        // Do not wait for a read which may still be using the pre-invalidation catalogue.
+        cacheState.set(CacheState())
     }
 
     @Transactional(readOnly = true)
     fun snapshot(): PlaceSnapshot {
-        val now = System.nanoTime()
-        cached?.takeIf { cacheSeconds > 0 && now - it.builtAtNanos < cacheSeconds * 1_000_000_000L }?.let { return it.snapshot }
+        if (cacheSeconds <= 0) return buildSnapshot()
+        fun stillFresh(state: CacheState): PlaceSnapshot? = state.cached
+            ?.takeIf { System.nanoTime() - it.builtAtNanos < cacheSeconds * 1_000_000_000L }
+            ?.snapshot
 
+        stillFresh(cacheState.get())?.let { return it }
+        return synchronized(buildLock) {
+            val state = cacheState.get()
+            stillFresh(state)?.let { return@synchronized it }
+            val startedAt = System.nanoTime()
+            val snapshot = buildSnapshot()
+            // If an import invalidated during the build, do not republish its older view.
+            cacheState.compareAndSet(state, CacheState(Cached(snapshot, startedAt)))
+            snapshot
+        }
+    }
+
+    private fun buildSnapshot(): PlaceSnapshot {
         val catalog = worldSets.catalog
         val topCityKeys = catalog.topCities.mapTo(HashSet()) { it.iso3 to PlaceSearchIndex.fold(it.name) }
         val curatedIso3 = catalog.topCities.mapTo(HashSet()) { it.iso3 }
@@ -145,7 +164,7 @@ class PlaceSnapshotService(
             }.toSortedMap(),
             visitProfiles.bundle.version
         )
-        return PlaceSnapshot(versionOf(places, edition), places, edition).also { cached = Cached(it, now) }
+        return PlaceSnapshot(versionOf(places, edition), places, edition)
     }
 
     private fun toAttractionRecord(row: AttractionSnapshotRow): PlaceSnapshotRecord {

@@ -2,6 +2,7 @@ package io.tripventory.geography
 
 import io.tripventory.geography.application.AttractionSnapshotRow
 import io.tripventory.geography.application.CitySnapshotRow
+import io.tripventory.geography.application.PlaceSnapshot
 import io.tripventory.geography.application.PlaceSnapshotRepository
 import io.tripventory.geography.application.PlaceSnapshotService
 import io.tripventory.geography.application.SnapshotCountryParent
@@ -12,10 +13,17 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit.SECONDS
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.locks.LockSupport
 
 class PlaceSnapshotServiceTest {
     private val worldSets = WorldSetCatalogLoader()
@@ -24,6 +32,84 @@ class PlaceSnapshotServiceTest {
     private val brazil = SnapshotCountryParent(UUID.fromString("10000000-0000-4000-8000-000000000004"), "Brazil", "BRA", "BR", "BRA")
     private val argentina = SnapshotCountryParent(UUID.fromString("10000000-0000-4000-8000-000000000005"), "Argentina", "ARG", "AR", "ARG")
     private val unknownCountry = SnapshotCountryParent(UUID.fromString("10000000-0000-4000-8000-000000000099"), "Unknownland", "XXX", "XX", null)
+
+    private class BlockingSnapshotRepository : PlaceSnapshotRepository {
+        val attractionReads = AtomicInteger()
+        val cityReads = AtomicInteger()
+        val firstRead = CountDownLatch(1)
+        val continueRead = CountDownLatch(1)
+
+        override fun loadWorldSetAttractions(): List<AttractionSnapshotRow> {
+            if (attractionReads.incrementAndGet() == 1) {
+                firstRead.countDown()
+                check(continueRead.await(10, SECONDS)) { "test did not release the first catalogue read" }
+            }
+            return emptyList()
+        }
+
+        override fun loadCuratedAndTopCities(
+            curatedIso3: Set<String>,
+            curatedLowerNames: Set<String>,
+            curatedGeoNamesIds: Set<Long>,
+            maxCities: Int
+        ): List<CitySnapshotRow> {
+            cityReads.incrementAndGet()
+            return emptyList()
+        }
+    }
+
+    @Test
+    fun `concurrent cache misses build the full place snapshot once`() {
+        val repo = BlockingSnapshotRepository()
+        val service = PlaceSnapshotService(repo, worldSets, cacheSeconds = 60, visitProfiles = VisitProfileCatalogLoader())
+        val workers = Executors.newFixedThreadPool(2)
+        val secondWorker = AtomicReference<Thread>()
+        try {
+            val first = workers.submit<PlaceSnapshot> { service.snapshot() }
+            assertTrue(repo.firstRead.await(5, SECONDS))
+            val second = workers.submit<PlaceSnapshot> {
+                secondWorker.set(Thread.currentThread())
+                service.snapshot()
+            }
+            // Do not release the blocked build until the second request is waiting at the gate,
+            // or has already started a duplicate read (the behavior this test detects).
+            val deadline = System.nanoTime() + SECONDS.toNanos(5)
+            while (secondWorker.get()?.state != Thread.State.BLOCKED &&
+                repo.attractionReads.get() == 1 && !second.isDone && System.nanoTime() < deadline) {
+                LockSupport.parkNanos(100_000L)
+            }
+            assertEquals(Thread.State.BLOCKED, secondWorker.get()?.state, "second request should share the outstanding build")
+            repo.continueRead.countDown()
+            assertSame(first.get(5, SECONDS), second.get(5, SECONDS))
+            assertEquals(1, repo.attractionReads.get())
+            assertEquals(1, repo.cityReads.get())
+        } finally {
+            repo.continueRead.countDown()
+            workers.shutdownNow()
+        }
+    }
+
+    @Test
+    fun `invalidation during a build prevents it from repopulating the cache`() {
+        val repo = BlockingSnapshotRepository()
+        val service = PlaceSnapshotService(repo, worldSets, cacheSeconds = 60, visitProfiles = VisitProfileCatalogLoader())
+        val workers = Executors.newFixedThreadPool(2)
+        try {
+            val original = workers.submit<PlaceSnapshot> { service.snapshot() }
+            assertTrue(repo.firstRead.await(5, SECONDS))
+            workers.submit { service.invalidate() }.get(5, SECONDS)
+            repo.continueRead.countDown()
+            val prior = original.get(5, SECONDS)
+            val rebuilt = service.snapshot()
+            assertEquals(prior.version, rebuilt.version)
+            assertSame(rebuilt, service.snapshot())
+            assertEquals(2, repo.attractionReads.get())
+            assertEquals(2, repo.cityReads.get())
+        } finally {
+            repo.continueRead.countDown()
+            workers.shutdownNow()
+        }
+    }
 
     private class FakeRepository(
         var attractions: List<AttractionSnapshotRow> = emptyList(),
