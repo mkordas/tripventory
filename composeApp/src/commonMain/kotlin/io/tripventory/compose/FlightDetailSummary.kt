@@ -1,6 +1,16 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isPrimaryPressed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextRange
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -150,19 +160,47 @@ private fun ScheduledValueColumn(
 @Composable
 private fun SelectableArrival(value: String) {
     var field by remember(value) { mutableStateOf(TextFieldValue(value)) }
+    val focus = remember { FocusRequester() }
+    var layout by remember(value) { mutableStateOf<TextLayoutResult?>(null) }
     BasicTextField(
         value = field,
+        onTextLayout = { layout = it },
         onValueChange = { field = it },
         readOnly = true,
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
-        modifier = Modifier.testTag(if (field.selection.collapsed) "flight-detail-select-scheduled-arrival" else "flight-detail-arrival-selected").onPreviewKeyEvent { event ->
-            val range = field.selection
-            if (event.type == KeyEventType.KeyDown && event.key == Key.C &&
-                (event.isCtrlPressed || event.isMetaPressed) && !range.collapsed
-            ) {
-                platformCopyText(value.substring(range.min, range.max))
-            } else false
-        }
+        modifier = Modifier
+            .testTag(if (field.selection.collapsed) "flight-detail-select-scheduled-arrival" else "flight-detail-arrival-selected")
+            .focusRequester(focus)
+            .pointerInput(value) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(pass = PointerEventPass.Initial)
+                    if (down.type != PointerType.Mouse || !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
+                    val text = layout ?: return@awaitEachGesture
+                    val anchor = text.getOffsetForPosition(down.position)
+                    var dragging = false
+                    while (true) {
+                        val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                        val end = text.getOffsetForPosition(change.position)
+                        if (!dragging && end != anchor) {
+                            focus.requestFocus()
+                            dragging = true
+                        }
+                        if (dragging) {
+                            change.consume()
+                            field = field.copy(selection = TextRange(anchor, end))
+                        }
+                        if (!change.pressed) break
+                    }
+                }
+            }
+            .onPreviewKeyEvent { event ->
+                val range = field.selection
+                if (event.type == KeyEventType.KeyDown && event.key == Key.C &&
+                    (event.isCtrlPressed || event.isMetaPressed) && !range.collapsed
+                ) {
+                    platformCopyText(value.substring(range.min, range.max))
+                } else false
+            }
     )
 }
 
