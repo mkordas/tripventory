@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:526": {
-      "key": "pr:526",
-      "owner": "dot:recovery:20261222T035300Z",
-      "operation": "fix-SQV-physical-identity",
-      "expectedHead": "80e34e6284b889e1efc9afa9fe6934de5da70278",
-      "baseHead": "870aa99fede46983163335ee9ef35ee284234260",
-      "acquiredAt": "2026-12-22T03:54:08.518Z",
-      "leaseUntil": "2026-12-22T04:14:08.518Z"
-    }
-  }
+  "leases": {}
 }
