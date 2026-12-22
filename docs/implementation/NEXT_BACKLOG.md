@@ -38,7 +38,7 @@ TV-709 → TV-708 (boarding-pass contracts); TV-811 → TV-809 (Been/Want action
 
 ## R0 production-readiness sprint (TV-1000, 2026-12-19)
 
-<!-- active-sprint-next: TV-1002, TV-1003, TV-1004, TV-1005, TV-1006, TV-1007, TV-1008, TV-1009, TV-1010, TV-1011, TV-1012, TV-1013, TV-1014, TV-1015, TV-1016, TV-1017, TV-1018, TV-1019, TV-1020, TV-1021, TV-1022, TV-1023, TV-1024, TV-1025, TV-1079, TV-1092, TV-377, TV-1135, TV-1141, TV-1136, TV-1137, TV-1138, TV-1139, TV-1140, TV-1026, TV-1001, TV-1034, TV-1048, TV-1101, TV-1102, TV-1103, TV-1104, TV-1060, TV-1061, TV-1062, TV-1063, TV-1071, TV-1072, TV-1073, TV-1074, TV-1075, TV-1077, TV-1030, TV-1031, TV-1032, TV-1033, TV-1035, TV-1036, TV-1038, TV-1040, TV-1041, TV-1043, TV-1050, TV-1051, TV-1052, TV-1053, TV-1054, TV-1055, TV-1070, TV-714, TV-332, TV-354, TV-355, TV-356, TV-357, TV-370, TV-820, TV-821, TV-822, TV-823, TV-824, TV-825, TV-894, TV-410 -->
+<!-- active-sprint-next: TV-1002, TV-1003, TV-1004, TV-1005, TV-1006, TV-1007, TV-1008, TV-1009, TV-1010, TV-1011, TV-1012, TV-1013, TV-1014, TV-1015, TV-1016, TV-1017, TV-1018, TV-1019, TV-1020, TV-1021, TV-1022, TV-1023, TV-1024, TV-1025, TV-1079, TV-1092, TV-377, TV-1135, TV-1141, TV-1136, TV-1137, TV-1138, TV-1139, TV-1140, TV-1026, TV-1001, TV-1034, TV-1048, TV-1101, TV-1102, TV-1103, TV-1104, TV-1060, TV-1061, TV-1062, TV-1063, TV-1071, TV-1072, TV-1073, TV-1074, TV-1077, TV-1030, TV-1031, TV-1032, TV-1033, TV-1035, TV-1036, TV-1038, TV-1040, TV-1041, TV-1043, TV-1050, TV-1051, TV-1052, TV-1053, TV-1054, TV-1055, TV-1070, TV-714, TV-332, TV-354, TV-355, TV-356, TV-357, TV-370, TV-820, TV-821, TV-822, TV-823, TV-824, TV-825, TV-894, TV-410 -->
 
 This marker extends the Explore sprint above (markers form one union). Goal: a production release meeting [PRODUCTION_READINESS.md](../product/PRODUCTION_READINESS.md); the R0 tickets are at the end of this file. Waves follow from `Depends:` and lanes, not from this list's order:
 
@@ -1063,15 +1063,18 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Accept:** One canonical member in two sets moves both and earns entity TP once; EMPTY set, stable paging, localized names, large-text tiles. Stale cache labelled; lists reload on return from a check-in.
 - **Verify:** `scripts/check.sh backend '*EntityDetail*'`, `scripts/check.sh composeApp '*Explore*'`
 
+<!-- active-sprint-next: TV-337 -->
+
 ### TV-337 - Evaluate a saved flight as a read-only conditional scenario
 **PLANNED** · Med · M · P1 · Depends: TV-330 · Lanes: backend-aviation/potential, file/flight-extras-controller, file/flight-api-models, file/user-footprint-repository
-- **Run:** code · Why: a read-only scenario endpoint with a pinned response.
-- **Tier:** Med, because the endpoint, response shape and zero-write rule are pinned, and the scenario function exists.
+- **Run:** code · Why: a private read-only backend endpoint over pinned first-party flight facts and existing footprint and achievement evaluators; no visual acceptance, web research or external provider.
+- **Tier:** Med, because the endpoint, response shape and zero-write rule are pinned. TV-330 already supplies `AchievementInputs` and the input-based evaluator; build only the saved-plan scenario adapter.
 - **Source:** NH-08/09 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#forecast-boundary)
-- **Touch:** new `aviation/application/FlightPotentialService.kt`, `FlightExtrasController`, `UserFootprintRepository`, shared `FootprintPolicy`, `CollectionProgressReader`, TV-330 inputs, `shared/api/FlightApiModels.kt`. UI TV-338.
-- **Spec:** Add `GET /api/v1/flights/{id}/potential` for one own PLANNED segment using the pinned scenario function (accepting a list of plan IDs for TV-369). Response: plan ID/version, assumptions, signed country/airport ID transitions with state, affected set k/N, supported trophy tier changes. Unknown onward/stay yields separate TRANSIT and STAY variants; a recorded override yields one. Keep `FlightCountryImpactService.preview` unchanged; no create/rollback or staging row.
-- **Accept:** TPE→ROR transit vs stay, airport already ground-only, independent country visit, actual diversion, mixed DATE_ONLY and timed onward, recorded override, onward that is another PLANNED leg, equal net count with different IDs, earlier landing lost. Non-PLANNED → 409, foreign ID → 404. Zero writes, bounded query count.
-- **Verify:** `scripts/check.sh backend '*FlightPotential*'`, `scripts/check.sh shared '*Footprint*'`, `scripts/check.sh backend '*QueryBudget*'`
+- **Touch:** new `aviation/application/FlightPotentialService.kt`, `FlightExtrasController`, owner-scoped flight and `UserFootprintRepository` reads, existing shared `FootprintPolicy`, `CollectionProgressReader`, and additive DTOs in `shared/api/FlightApiModels.kt`. UI is TV-338; no migration or schema change.
+- **Spec:** Add `GET /api/v1/flights/{flightId}/potential`. Resolve the caller with `CurrentUserProvider.requireUserId()` and fetch by both owner and ID before checking status: unauthenticated uses existing 401, missing/foreign IDs are indistinguishable 404, own non-`PLANNED` is 409. No caller-supplied user ID. Treat this response as private and non-cacheable. One consistent snapshot; evaluate actual facts once, replace only the selected planned occurrence with an ephemeral flown fact, and keep other plans context-only. Use recorded override where available (one variant); if onward/stay is unknown, return separate TRANSIT and STAY variants with assumptions. No multi-plan API here; keep any reusable input function available for TV-369.
+- **Response:** Plan ID and version; each variant carries assumptions, signed canonical country/airport IDs and before/after states, affected set progress k/N and supported trophy-tier changes. Handle ground-to-flown upgrades, adjacent landing losses and equal net counts with different IDs. Do not return forecast TP/rank, unsupported city/landmark claims, private notes or raw imports. Keep `FlightCountryImpactService.preview` unchanged; no fake create/rollback, staging, persistent prediction, visit grant or outbox write.
+- **Accept:** Owner scoped success and unauthenticated/missing/foreign/non-PLANNED responses; TPE→ROR transit vs stay, airport already ground-only, independent country visit, actual diversion, mixed DATE_ONLY and timed onward, recorded override, planned onward adds no fact, equal net count with different IDs, and earlier landing lost. Assert actual footprint, awards and stored flight/version unchanged across success and rejection; repeat requests are deterministic under unchanged inputs. Bound output and assert query count does not grow per flight or set; use existing batch reads.
+- **Verify:** `scripts/check.sh backend '*FlightPotential*'`, `scripts/check.sh shared '*Footprint*'`, `scripts/check.sh backend '*QueryBudget*'` or their hosted equivalents in CI-only mode.
 
 ### TV-338 - Preview conditional unlocks in saved flight detail
 **PLANNED** · Med · S · P1 · Depends: TV-337 · Lanes: compose-ui/flights, file/flight-detail, file/flight-api-client
@@ -3426,7 +3429,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1141 - Record historical flights with month or year precision
 **PLANNED** · Med · M · P1 · Depends: TV-250, TV-251, TV-277, TV-1135 · Lanes: backend-aviation/history-precision, shared-domain/flight-precision, compose-ui/flights/historical-capture, file/flight-api-models, file/flight-api-client, file/country-catalog-repository, file/flight-correction-service
-- **Run:** code · Why: pinned precision, schema, sync and capture semantics; independent domain and visual review remain required.
+- **Run:** ui · Needs: vision · Why: the implementing agent must inspect and refine how the new day/month/year selector and resulting labels read on compact capture, list and detail screens; independent domain and visual review remain required.
 - **Contract:** [Travel analytics](../architecture/TRAVEL_ANALYTICS.md), Facts, Periods and owner decisions. Extend existing historical DATE_ONLY support rather than adding a second flight store.
 - **Spec:**
   - Add MONTH and YEAR precision to the authoritative historical flight persistence and API. Record a departure year/month or year only as an explicit precision plus closed span; no fabricated day, clock time, offset, or occupied interval. Reuse existing activity identity, status, endpoints, provenance, deletion/restore and sync. Preserve DATE_ONLY and timed behaviour and existing clients; do not emit fake dates on legacy wire fields.
@@ -3691,16 +3694,15 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1075 - Rebalance Web E2E smoke shards by measured duration
 **PLANNED** · Low · S · P1 · Depends: none · Lanes: tests/e2e-shards, file/ci-workflow
-- **Run:** mech · Why: a data-driven edit of `e2eTest/ci-shards.tsv` and the matrix; the existing test pins coverage.
+- **Run:** mech · Why: a measured follow-up only if the existing shard work leaves a verified bottleneck; no parallel implementation.
 - **Contract:** `scripts/tests/test_e2e_shards.py` (disjoint groups, catch-all shard) and `scripts/e2e-run-metrics.py`.
 - **Spec:**
-  - Using the class durations from the last five `main` runs (`e2e-run-metrics.py`), split the catalogue catch-all into three shards.
-  - Raise `max-parallel` from 4 to 6.
-  - Keep the full and cross-browser matrix unchanged.
-  - Update `test_e2e_shards.py` to the six smoke jobs.
-  - Start after PR #476 merges or closes, because it edits the same routing.
-- **Accept:** Every smoke shard's median is ≤ 3.5 min over three runs; the union of shards equals the previous smoke set (existing test); no class runs twice.
-- **Verify:** `python3 -m unittest discover -s scripts/tests -p test_e2e_shards.py`; three CI runs.
+  - Keep this ticket out of the active sprint while [PR #786](https://github.com/mkordas/tripventory/pull/786) owns the same workflow, shard registry and assertions. Do not start a parallel change.
+  - After that PR resolves, compare at least three comparable hosted smoke runs on the resulting baseline using `scripts/e2e-run-metrics.py`. Compare wall-clock critical path and queue separately from class-worker time; do not assume the proposed six-shard layout is needed.
+  - If a persistent shard bottleneck remains, propose only the smallest distinct partition justified by class timings and runner availability. Preserve the full/cross-browser matrix, aggregate gate, catch-all and exact single assignment of every smoke class.
+  - If there is no distinct justified follow-up, retire this ticket rather than reactivating it.
+- **Accept:** Only reactivate after identifying a distinct measured bottleneck and a bounded change that does not duplicate #786. Preserve the previous smoke coverage; no class runs twice.
+- **Verify:** `python3 -m unittest discover -s scripts/tests -p test_e2e_shards.py`; matched hosted baseline and candidate evidence for any follow-up.
 
 ### TV-1076 - Measure Gradle cache misses and stop PR caches evicting them
 **PLANNED** · Low · S · P1 · Depends: none · Lanes: ci/cache-hygiene, file/ci-workflow
@@ -3747,13 +3749,15 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Accept:** Each file is under 40 KB; the CSV and reveal tests pass unchanged; no public API change.
 - **Verify:** `scripts/check.sh backend '*FlightCsvImport*'`, `scripts/check.sh backend '*Reveal*'`.
 
+<!-- active-sprint-next: TV-1078 -->
+
 ### TV-1078 - Share one import batch store between CSV and calendar imports
 **PLANNED** · Low · S · P2 · Depends: TV-1077 · Lanes: backend-imports/batch-store, file/import-writers
-- **Run:** code-low · Why: an extraction with a pinned interface; the existing import tests prove behaviour.
-- **Contract:** Content-hash idempotence already exists in both `FlightCsvImportService` and `FlightIcsImportService`: the same SHA-256 returns the existing batch. Keep that behaviour.
-- **Spec:** Extract `ImportBatchStore` (`findReusable(userId, sha256, schema)`, `create(...)`, `markStatus(...)`) from the two services' duplicated SQL. Both services call it. The future boarding-pass (TV-707) and Gmail (TV-702) sources use the same store.
-- **Accept:** Re-importing the same CSV or ICS returns the same batch ID (existing tests); the duplicated SQL is gone from both services; no migration.
-- **Verify:** `scripts/check.sh backend '*Import*'`.
+- **Run:** code-low · Why: a mechanical extraction after TV-1077 with pinned call sites, behavior, SQL scope and existing tests.
+- **Contract:** Keep `CsvImportStaging.stagePreview` (via `FlightCsvImportService`) and `FlightIcsImportService.stagePreview` behavior identical. On an identical payload for the same user, inspect the latest matching persisted batch by `created_at DESC`; if it is not `COMMITTED` (including a partially committed review), reuse its ID. If the latest is committed, stage a fresh batch and recheck rows against the current log; never fall back to an older unfinished batch.
+- **Spec:** Extract the duplicated `csv_import_batch` lookup and preview insertion into an `ImportBatchStore`, called by those two methods. Keep an explicit lookup scope: CSV currently matches by user and digest only, without filtering `source_schema`; ICS additionally requires `source_schema = 'ICS'`. Do not silently unify them. Preserve nonblank/size checks, SHA-256 of the current original UTF-8 bytes, timeline lock before lookup and batch operations, validation before insert, and the original transaction boundaries. Insert `PREVIEWED` with the original payload, digest and source schema; keep CSV passenger column defaults and ICS `requires_passenger_confirmation = TRUE`, `passenger_confirmed = FALSE`. Keep preview/row parsing, row counts, review/reset, commit and reveal unchanged. Commit status updates already live in `CsvImportCommitter` and ICS delegates commit; do not introduce a second status path. Do not implement boarding-pass or Gmail sources here.
+- **Accept:** Both staging paths use the shared store. Add regression cases for same-digest unfinished reuse (including partial commit where supported), fresh preview after the latest batch is committed, cross-user isolation, distinct CSV/ICS lookup scopes, and unchanged ICS passenger gate. Existing API/output, transaction and lock order, migrations and UI are unchanged; no external research or visual evidence needed.
+- **Verify:** Run the backend suites `FlightCsvImportIntegrationTest`, `FlightIcsImportIntegrationTest` and `ConfirmedChangeCaptureIntegrationTest` (e.g. `scripts/check.sh backend '*FlightCsvImportIntegrationTest*'` and equivalent filters, or exact hosted JVM CI in CI-only mode). Preserve the existing repeated/concurrent CSV commit, ICS passenger confirmation/re-upload, and partial-retry/concurrent ICS-confirm versus CSV-commit tests.
 
 ### TV-1025 - Polish personal records and the Wrapped Studio action row
 **PLANNED** · Low · S · P1 · Depends: TV-1003 · Lanes: compose-ui/records, compose-ui/wrapped/actions

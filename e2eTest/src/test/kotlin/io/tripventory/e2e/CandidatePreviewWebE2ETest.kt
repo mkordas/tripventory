@@ -337,6 +337,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("mobile")
+    @Tag("touch")
     @Tag("smoke")
     fun `phone shows the rounded synthetic score and its expanded method above navigation`() = withFailureArtifact {
         exerciseSyntheticScorePilot(phone = true) { captureEvidence("candidate-preview-synthetic-score-method-phone") }
@@ -424,7 +425,27 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             assertThat(profile.getByText("Synthetic fixture.")).hasCount(0)
             val radar = profile.locator("#sight-score-radar")
             assertThat(radar).isVisible()
-            explanation.clickComposeInMainList()
+            if (phone) {
+                val viewportHeight = checkNotNull(page.viewportSize()).height
+                val nav = page.locator("#navigation-explore")
+                val methodHeight = checkNotNull(explanation.boundingBox()).height
+                val close = details.locator("#candidate-preview-detail-close")
+                // Frame the end of the card, not an arbitrary top band that a short list cannot reach.
+                close.scrollComposeIntoView(
+                    bottomInset = viewportHeight - checkNotNull(nav.boundingBox()).y + 2 * methodHeight,
+                )
+                val method = checkNotNull(explanation.boundingBox())
+                val compare = checkNotNull(details.locator("#candidate-preview-compare-select").boundingBox())
+                org.junit.jupiter.api.Assertions.assertTrue(
+                    method.height > 0 && compare.height > 0 &&
+                        method.y + method.height <= compare.y + 1 &&
+                        compare.y + compare.height <= checkNotNull(nav.boundingBox()).y,
+                    "Score method and Compare must be distinct visible targets above navigation",
+                )
+                explanation.tapComposeInMainList()
+            } else {
+                explanation.clickComposeInMainList()
+            }
             if (phone) assertThat(radar).hasCount(0)
             assertThat(profile).containsText("WOW · 30%")
             assertThat(profile).containsText("Unique · 25%")
@@ -436,6 +457,8 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             assertThat(profile).containsText("https://example.invalid/synthetic")
             val rounding = profile.getByText("Scores are rounded for display; ranking and filters use the exact values.")
             assertThat(rounding).isVisible()
+            // The neighboring Compare action closes this detail and removes the starter.
+            assertThat(details.locator("#candidate-preview-compare-select")).hasCount(1)
             if (phone) {
                 val nav = page.locator("#navigation-explore")
                 val navY = checkNotNull(nav.boundingBox()).y
