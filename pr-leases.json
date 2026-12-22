@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:tv-1012-delivery": {
-      "key": "new:tv-1012-delivery",
-      "owner": "dot:backlog:20261222T033800Z",
-      "operation": "record-tv-1012-merge",
-      "expectedHead": "280413a4946d2f4eb5cc46a71b1b72b5d0e3accd",
-      "baseHead": "280413a4946d2f4eb5cc46a71b1b72b5d0e3accd",
-      "acquiredAt": "2026-12-22T03:40:29.594Z",
-      "leaseUntil": "2026-12-22T04:00:29.594Z"
-    }
-  }
+  "leases": {}
 }
