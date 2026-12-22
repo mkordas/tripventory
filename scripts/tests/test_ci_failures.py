@@ -104,12 +104,13 @@ else:
         archive = self.directory / "report.zip"
         data = io.BytesIO()
         with zipfile.ZipFile(data, "w") as out:
+            out.writestr("build/TEST-bad-encoding.xml", '<?xml version="1.0" encoding="invalid-codec"?><testsuite/>')
             out.writestr("build/TEST-map.xml", xml)
         archive.write_bytes(data.getvalue())
         self.responses[f"actions/runs/{RUN}/artifacts?per_page=100"] = [
             {"artifacts": [{"id": artifact_id, "name": name, "created_at": date, "size_in_bytes": 100}
                            for artifact_id, name, date in (
-                               (1, "web-e2e-chromium", "2026-12-16T17:00:00Z"),
+                               (1, "web-e2e-chromium", "2026-12-17T16:59:59Z"),
                                (2, "jvm-test-reports", STARTED),
                                (3, "web-e2e-chromium", STARTED),
                            )]}]
@@ -118,7 +119,110 @@ else:
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("TEST_STEP_FAILED Web E2E (chromium)", result.stdout)
         self.assertIn("MapTest.paginates | expected 2", result.stdout)
+        self.assertIn(
+            f"Evidence web-e2e-chromium: job https://github.com/mkordas/tripventory/actions/runs/{RUN}/job/405; artifact ID 3",
+            result.stdout,
+        )
+        self.assertNotIn("artifact ID 1", result.stdout)
+        self.assertNotIn("artifact ID 2", result.stdout)
         self.assertEqual([call for call in calls if call.endswith("/zip")], ["actions/artifacts/3/zip"])
+
+    def test_web_bundle_guard_failure_is_not_a_test_failure_or_artifact_read(self):
+        for job_id, name, failed_step in (
+            (407, "Web E2E (chromium / wrapped)", "Verify the tested bundle revision"),
+            (408, "Web E2E (chromium / explore)", "Download the three prebuilt Web E2E artifacts"),
+            (409, "Unrelated check", "Verify the tested bundle revision"),
+        ):
+            self.jobs.append({"id": job_id, "name": name, "status": "completed",
+                              "conclusion": "failure", "started_at": STARTED,
+                              "steps": [{"name": failed_step, "conclusion": "failure"}]})
+        result, calls = self.invoke(PR, "--expect-head", HEAD)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("BUNDLE_NOT_VERIFIED Web E2E (chromium / wrapped)", result.stdout)
+        self.assertIn("no browser test evidence", result.stdout)
+        self.assertIn("FAILURE Web E2E (chromium / explore)", result.stdout)
+        self.assertIn("FAILURE Unrelated check", result.stdout)
+        self.assertNotIn("TEST_STEP_FAILED", result.stdout)
+        self.assertFalse(any("artifacts" in call or "annotations" in call for call in calls))
+
+    def test_jvm_split_uses_each_failed_lane_artifact_not_the_aggregate(self):
+        lanes = (
+            (415, "JVM, shared, Compose and profiled backend packages",
+             "Run JVM verification", "jvm-test-reports", 15, "ProfiledTest"),
+            (416, "JVM backend tests (remaining packages)",
+             "Run remaining backend tests", "jvm-test-reports-backend-remaining", 16, "RemainingTest"),
+        )
+        artifacts = []
+        for job, name, step, artifact_name, artifact_id, test_class in lanes:
+            self.jobs.append({"id": job, "name": name, "status": "completed", "conclusion": "failure",
+                              "started_at": STARTED, "steps": [{"name": step, "conclusion": "failure"}]})
+            archive = self.directory / f"report-{artifact_id}.zip"
+            with zipfile.ZipFile(archive, "w") as out:
+                out.writestr("build/TEST-lane.xml", f'<testsuite><testcase classname="{test_class}" '
+                             'name="rejectsMismatch"><failure message="expected fixture"/></testcase></testsuite>')
+            artifacts.append({"id": artifact_id, "name": artifact_name, "created_at": STARTED,
+                              "size_in_bytes": archive.stat().st_size})
+            self.responses[f"actions/artifacts/{artifact_id}/zip"] = {"file": str(archive)}
+        self.jobs.append({"id": 417, "name": "JVM, shared and backend", "status": "completed",
+                          "conclusion": "failure", "started_at": STARTED,
+                          "steps": [{"name": "Require both JVM lanes", "conclusion": "failure"}]})
+        self.responses[f"actions/runs/{RUN}/artifacts?per_page=100"] = [{"artifacts": artifacts}]
+
+        result, calls = self.invoke(RUN, "--expect-head", HEAD)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("ProfiledTest.rejectsMismatch | expected fixture", result.stdout)
+        self.assertIn("RemainingTest.rejectsMismatch | expected fixture", result.stdout)
+        self.assertEqual([call for call in calls if call.endswith("/zip")],
+                         ["actions/artifacts/15/zip", "actions/artifacts/16/zip"])
+
+    def test_failed_step_without_an_assertion_points_to_its_exact_job(self):
+        for xml in (
+            '<testsuite><testcase classname="MapTest" name="paginates"/></testsuite>',
+            '<invalid',
+            '<unrelated/>',
+            '<testsuites/>',
+            '<testsuites><unrelated/></testsuites>',
+        ):
+            with self.subTest(xml=xml):
+                self.jobs[1:] = [{"id": 407, "name": "Web E2E (chromium)", "status": "completed",
+                                  "conclusion": "failure", "started_at": STARTED,
+                                  "steps": [{"name": "Run PostGIS-backed web E2E", "conclusion": "failure"}]}]
+                archive = self.directory / "without-assertions.zip"
+                with zipfile.ZipFile(archive, "w") as out:
+                    out.writestr("build/TEST-map.xml", xml)
+                self.responses[f"actions/runs/{RUN}/artifacts?per_page=100"] = [
+                    {"artifacts": [{"id": 8, "name": "web-e2e-chromium", "created_at": STARTED,
+                                    "size_in_bytes": archive.stat().st_size}]}]
+                self.responses["actions/artifacts/8/zip"] = {"file": str(archive)}
+                self.calls_file.unlink(missing_ok=True)
+                result, calls = self.invoke(RUN, "--expect-head", HEAD)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("TEST_STEP_FAILED Web E2E (chromium)", result.stdout)
+                expected = "JUnit contains no failed assertions" if xml.startswith("<testsuite>") else "No parseable JUnit XML"
+                self.assertIn(f"{expected} in web-e2e-chromium (artifact ID 8)", result.stdout)
+                self.assertEqual(["actions/artifacts/8/zip"], [call for call in calls if call.endswith("/zip")])
+                self.assertIn(f"/actions/runs/{RUN}/job/407", result.stdout)
+
+    def test_unavailable_artifact_paths_keep_exact_failed_job(self):
+        for case, reason in (
+            ("list unavailable", "Current JUnit artifacts could not be listed"),
+            ("artifact missing", "No usable current-attempt JUnit artifact"),
+            ("download unavailable", "Could not read current JUnit artifact"),
+        ):
+            with self.subTest(case=case):
+                self.jobs[1:] = [{"id": 408, "name": "Web E2E (chromium)", "status": "completed",
+                                  "conclusion": "failure", "started_at": STARTED,
+                                  "steps": [{"name": "Run PostGIS-backed web E2E", "conclusion": "failure"}]}]
+                endpoint = f"actions/runs/{RUN}/artifacts?per_page=100"
+                self.responses.pop(endpoint, None)
+                if case != "list unavailable":
+                    artifacts = [] if case == "artifact missing" else [
+                        {"id": 9, "name": "web-e2e-chromium", "created_at": STARTED, "size_in_bytes": 100}]
+                    self.responses[endpoint] = [{"artifacts": artifacts}]
+                result, _ = self.invoke(RUN, "--expect-head", HEAD)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(reason, result.stdout)
+                self.assertIn(f"/actions/runs/{RUN}/job/408", result.stdout)
 
     def test_explicit_run_rejects_wrong_head_before_reading_jobs(self):
         result, calls = self.invoke(RUN, "--expect-head", BASE)
@@ -206,6 +310,22 @@ else:
         self.assertNotIn("discovery-sight-card-private", result.stdout)
         self.assertIn("unreviewed literal ID | com.microsoft.playwright.TimeoutError", result.stdout)
         self.assertEqual(len(result.stdout.splitlines()), 3)
+        self.assertFalse(calls)
+
+    def test_logbook_quick_capture_timeout_uses_the_reviewed_static_control_id(self):
+        (self.directory / "TEST-logbook.xml").write_text(
+            """<testsuite>
+               <testcase classname="io.tripventory.e2e.LogbookWebE2ETest" name="quick capture after Back">
+                 <failure type="com.microsoft.playwright.TimeoutError">
+                   - waiting for locator('#quick-capture-add-flight-private') to be attached
+                   - waiting for locator('#quick-capture-add-flight') to be visible
+                 </failure>
+               </testcase>
+               </testsuite>""", encoding="utf-8")
+        result, calls = self.invoke("--from-dir", self.directory)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("waiting for #quick-capture-add-flight to be visible", result.stdout)
+        self.assertNotIn("add-flight-private", result.stdout)
         self.assertFalse(calls)
 
     def test_timeout_without_reviewed_selector_only_reports_its_own_kotlin_call_site(self):

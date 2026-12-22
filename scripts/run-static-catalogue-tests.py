@@ -8,10 +8,10 @@ import sys
 
 
 def select_files(root, web_bundle_selected):
-    excluded = {"test_pr_head_age.py", "test_e2e_run_metrics.py"}
+    excluded = {"test_pr_head_age.py", "test_e2e_run_metrics.py", "test_e2e_shards.py"}
     if web_bundle_selected:
         excluded.update({
-            "test_ci_wasm_cache_key.py", "test_run_web_e2e.py", "test_e2e_shards.py",
+            "test_ci_wasm_cache_key.py", "test_run_web_e2e.py",
         })
     return sorted(
         p for p in root.glob("test_*.py")

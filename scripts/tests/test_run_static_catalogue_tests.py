@@ -18,9 +18,9 @@ class StaticCatalogueRunnerTest(unittest.TestCase):
     def test_existing_suite_exclusions_are_preserved(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            duplicated = {"test_ci_wasm_cache_key.py", "test_run_web_e2e.py", "test_e2e_shards.py"}
+            duplicated = {"test_ci_wasm_cache_key.py", "test_run_web_e2e.py"}
             ordinary = {"test_catalogue.py"}
-            always_excluded = {"test_pr_screenshots.py", "test_pr_head_age.py", "test_e2e_run_metrics.py"}
+            always_excluded = {"test_pr_screenshots.py", "test_pr_head_age.py", "test_e2e_run_metrics.py", "test_e2e_shards.py"}
             for name in duplicated | ordinary | always_excluded:
                 (root / name).touch()
 

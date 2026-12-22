@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "occurrences": [
+    {
+      "commit": "0318d0e22e529ed6da1844caae23d57444e51ffc",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "4dcecb29d6f76fe083f0645dd7c2bbccba3678c5e4197f70f8a4b68b93078619",
+      "note": "bootstrap: synthetic historical Kotlin keyword or documentation sample (email), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "0318d0e22e529ed6da1844caae23d57444e51ffc",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "7793adbdbe41ed3039b4d954fc2cf919e7cb44ec9f010308f669c64a9f8bceca",
+      "note": "bootstrap: synthetic historical test token (booking-reference), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "0318d0e22e529ed6da1844caae23d57444e51ffc",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "cfbe21ee0a6ffe77aba6cf4575cb0db4c7e23e1bb8c76c4f857ee73eac12ae11",
+      "note": "bootstrap: synthetic historical test token (booking-reference), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "30b34a938aff112ec81d0ccba9220c978eec69e8",
+      "location": "line",
+      "path": "docs/testing/PRIVACY_FIXTURES.md",
+      "line_sha256": "ca9c8f1a3e0f25bb5742d8ade3d0564bca2754b35b87aaabf3184ae385019704",
+      "note": "bootstrap: synthetic historical Kotlin keyword or documentation sample (email), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "30b34a938aff112ec81d0ccba9220c978eec69e8",
+      "location": "line",
+      "path": "scripts/privacy-scan.py",
+      "line_sha256": "1b8ff8e47f6abc712f41a39e31b51a572e86f7bb5d7f130ef61360190673971a",
+      "note": "bootstrap: synthetic historical Kotlin keyword or documentation sample (email), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "30b34a938aff112ec81d0ccba9220c978eec69e8",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "217b81971888cf0e397ac41f91c746e8b566047fe6dff2527ab5c102101abc0d",
+      "note": "bootstrap: synthetic historical test token (booking-reference), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "30b34a938aff112ec81d0ccba9220c978eec69e8",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "a762e8ee7b33f69207cb2e208902f57b9470ceb81beb1abfed7998fb0c05f2d6",
+      "note": "bootstrap: synthetic historical Kotlin keyword or documentation sample (email), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "485379d634c5d10d98c8baeae3282be097272bb7",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "760f790ec66e530fbb7278a94f6b18c4b55df9fb5309f567d63b2e0762a7c5cf",
+      "note": "bootstrap: synthetic historical Kotlin keyword or documentation sample (email), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "4bd7dca5cd5fa751c81e96a880c0ee9c3fd6899a",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "2143de72272c96d59d6ea56400d4e99fc11ecc590966297531ff8ee0314f2e8e",
+      "note": "bootstrap: synthetic historical Kotlin keyword or documentation sample (email), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "4bd7dca5cd5fa751c81e96a880c0ee9c3fd6899a",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "b509dd3bd014912f31b7557cae92b73c9d799337cad913cc0184ad4a09dadc28",
+      "note": "bootstrap: synthetic historical Kotlin keyword or documentation sample (email), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "51ec3c5787e8f40000852a8307d31cf2c6adf987",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "1bde743b2bd3176cb80519d95576659ab2d1496eda22ff6e28a95d3e5c440abe",
+      "note": "bootstrap: synthetic historical test token (booking-reference), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "51ec3c5787e8f40000852a8307d31cf2c6adf987",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "4a1db9c494be959fa813302c686abab87d9ec6e62e6a56a409a110e5d29bde2b",
+      "note": "bootstrap: synthetic historical test token (booking-reference), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "51ec3c5787e8f40000852a8307d31cf2c6adf987",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "957c3cdd0911a56b1d6ccef5a47adb69dc6245c3a812763a482be8dfe6845821",
+      "note": "bootstrap: synthetic historical test token (booking-reference), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "51ec3c5787e8f40000852a8307d31cf2c6adf987",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "b4adb4b7a6ca142f4cb3d702b20b23b7db5cb4d01bc9931f7407165f70461ebd",
+      "note": "bootstrap: synthetic historical test token (booking-reference), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "57aa79f167a9b5b8cfa35ecbbcb3626688956822",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "2917739f604651fc161626cd279e2581bcfb68af39c311db786343c01ee44e79",
+      "note": "bootstrap: synthetic historical Kotlin keyword or documentation sample (email), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "9b7b7f1153c9ba39b3918441b66501ea81fb2b39",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "7f71c40bb890cd03cc38f3e566ad45910eacf5f8287ead427923970d784b789f",
+      "note": "bootstrap: synthetic historical test token (booking-reference), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "9b7b7f1153c9ba39b3918441b66501ea81fb2b39",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "8b90e5f32fea43c5756060593bbfd80e11070e062720b1c5adbaa37c6304b2d9",
+      "note": "bootstrap: synthetic historical test token (booking-reference), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "9b7b7f1153c9ba39b3918441b66501ea81fb2b39",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "afe98f5fc15691aaa6433b2eb1769ad321d7a95fb1c08fb03669497626f75c7e",
+      "note": "bootstrap: synthetic historical test token (booking-reference), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "9b7b7f1153c9ba39b3918441b66501ea81fb2b39",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "f13597c1d01f146b3a86224f0fe03df9410727e01f76b14fa8a51b8179bbdb38",
+      "note": "bootstrap: synthetic historical test token (booking-reference), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "aee9f62aa6ba7af8efadfa2a5b9e3e6a46bcb503",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "5972c64cc89128f69373fc1ca0f582f6fad9388efa47f282f2b39b7a43f3185d",
+      "note": "bootstrap: synthetic historical Kotlin keyword or documentation sample (email), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "aee9f62aa6ba7af8efadfa2a5b9e3e6a46bcb503",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "84e903e1c105b237277651b81a161e44b88490cd65fd559c8cd8e860ecaaf421",
+      "note": "bootstrap: synthetic historical Kotlin keyword or documentation sample (email), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "ce3f4d716e2f9e10b9da6a5e7377203590bb30d9",
+      "location": "line",
+      "path": "scripts/tests/test_privacy_scan.py",
+      "line_sha256": "62e1a22f049bd1540e317d70dfc1c2ed6fdc4595b61a149d398f076d30d548b4",
+      "note": "bootstrap: synthetic historical Kotlin keyword or documentation sample (email), reviewed by the author; independent review required"
+    },
+    {
+      "commit": "d3c85e42a104bbfc1dfbcafc55907019e4af7345",
+      "location": "line",
+      "path": "docs/testing/PRIVACY_FIXTURES.md",
+      "line_sha256": "34bf1e9d4ce4b18c64676fa805cae90bcae5fe37abb1309ce9bb61d1c9e0a721",
+      "note": "bootstrap: synthetic historical Kotlin keyword or documentation sample (email), reviewed by the author; independent review required"
+    }
+  ]
+}

@@ -135,8 +135,10 @@ class OverviewStatsService(
             }
         }
         // Trips and visits count alongside flights; an undated trip or visit only counts for "all time".
-        val sourceVisits = sources.mapValues { (_, list) -> list.count { allTime || inPeriod(it?.year) } }
-            .mapKeys { UUID.fromString(it.key) }
+        val sourceVisits = sources.entries.associate { (id, dates) ->
+            // The all-time view includes every resolved entry, even an undated one.
+            UUID.fromString(id) to if (allTime) dates.size else dates.count { inPeriod(it?.year) }
+        }
         val sourceCountryIds = sourceVisits.filterValues { it > 0 }.keys
         val candidateIds = if (allTime) sourceCountryIds else sourceCountryIds + flightVisits.keys
         val (total, visited) = countries.overviewCountries(userId, acceptLanguage, countryOptions, landings, candidateIds, allTime)

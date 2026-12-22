@@ -115,6 +115,7 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
                   city.canonical_name AS city_name, country.canonical_name AS country_name,
                   a.latitude, a.longitude, e.lifecycle_status, a.timezone_id,
                   a.source_ident, a.website_url, a.wikipedia_url, a.annual_passengers, a.passengers_year, a.passengers_source,
+                  a.annual_enplanements, a.enplanements_year, a.enplanements_source,
                   a.scheduled_service, a.elevation_meters, a.shortest_commercial_runway_meters, a.unusual_surface_code,
                   a.within_150km_major_hub, a.special_approach_code, a.vaulted_historic_tier
              FROM airport_detail a
@@ -147,7 +148,8 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
                COALESCE(city_label.name, city.canonical_name) AS city_name,
                COALESCE(country_label.name, country.canonical_name) AS country_name,
                a.latitude, a.longitude, e.lifecycle_status, a.timezone_id,
-               a.source_ident, a.website_url, a.wikipedia_url, a.annual_passengers, a.passengers_year, a.passengers_source
+               a.source_ident, a.website_url, a.wikipedia_url, a.annual_passengers, a.passengers_year, a.passengers_source,
+               a.annual_enplanements, a.enplanements_year, a.enplanements_source
                ${if (includeFlag) """,
                    flag_unit.geo_entity_id AS flag_country_id,
                    COALESCE(flag_label.name, flag_entity.canonical_name) AS flag_country_name,
@@ -220,6 +222,9 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
         wikipediaUrl = rs.getString("wikipedia_url"),
         annualPassengers = rs.getObject("annual_passengers", Long::class.javaObjectType),
         passengersYear = rs.getObject("passengers_year", Int::class.javaObjectType),
-        passengersSource = rs.getString("passengers_source")
+        passengersSource = rs.getString("passengers_source"),
+        annualEnplanements = rs.getObject("annual_enplanements", Long::class.javaObjectType),
+        enplanementsYear = rs.getObject("enplanements_year", Int::class.javaObjectType),
+        enplanementsSource = rs.getString("enplanements_source")
     )
 }

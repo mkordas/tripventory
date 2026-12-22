@@ -2,6 +2,20 @@
 # Codespaces lifecycle hook; restart on container start, not on every editor attach.
 set -euo pipefail
 
+usage() {
+  printf '%s\n' 'Usage: scripts/start-codespaces-preview.sh [-h|--help]' \
+    'With no arguments, start the private demo preview only inside GitHub Codespaces.'
+}
+
+if [[ $# == 1 && ( "$1" == -h || "$1" == --help ) ]]; then
+  usage
+  exit 0
+fi
+if [[ $# != 0 ]]; then
+  usage >&2
+  exit 2
+fi
+
 if [[ "${CODESPACES:-}" != "true" ]]; then
   echo "Not in GitHub Codespaces. To run locally: scripts/run-local-demo.sh"
   exit 0

@@ -2,6 +2,8 @@ package io.tripventory.compose.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -43,6 +45,7 @@ import kotlinx.coroutines.launch
  * Settings section for TV-271: fail-closed `ONLY_ME` granular visibility scopes and
  * revocable redacted snapshot share links (pre-aggregated summary figures only).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PrivacySettingsSection(
     api: TravelDataApi,
@@ -144,7 +147,11 @@ fun PrivacySettingsSection(
                 )
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 OutlinedButton(
                     onClick = {
                         if (busy) return@OutlinedButton

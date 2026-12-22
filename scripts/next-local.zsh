@@ -67,13 +67,13 @@ case "$cmd:$#" in
   /claim:*) die 'claim wykonuje launcher przed uruchomieniem modelu; użyj /resume tego worktree.' ;;
   *) usage; exit 2 ;;
 esac
-# A machine can download a render without the selected model being able to inspect it.
-# Enforce the model ceiling before both packet selection and an explicit /claim.
+# Runtime network can fetch known URLs, but does not grant source discovery.
+# Apply the model's research and vision ceiling before selection and claim.
 if [[ -n "$tier" && "$(model_for "$tier")" == glm-5.3 ]]; then
   typeset -a usable_caps=()
   for capability in "${(@s:,:)TRIPVENTORY_CAPS}"; do
     compact_capability="${capability//[[:space:]]/}"
-    [[ "${compact_capability:l}" == vision ]] && continue
+    case "${compact_capability:l}" in web|vision) continue ;; esac
     usable_caps+=("$capability")
   done
   export TRIPVENTORY_CAPS="${(j:,:)usable_caps}"
@@ -101,17 +101,27 @@ case "$repo_origin" in
   https://github.com/mkordas/tripventory.git|https://github.com/mkordas/tripventory|git@github.com:mkordas/tripventory.git) ;;
   *) die 'origin nie jest repozytorium Tripventory.' ;;
 esac
+# The bootstrap pins the local runner revision. Read its Git objects without
+# inheriting the caller's repository overrides, replacement refs or lazy fetch.
+bootstrap_sha="${TRIPVENTORY_BOOTSTRAP_SHA-}"
+unset TRIPVENTORY_BOOTSTRAP_SHA
+[[ -z "$bootstrap_sha" || "$bootstrap_sha" =~ '^[0-9a-f]{40}$' ]] ||
+  die 'nieprawidłowa rewizja bootstrapu.'
+repo_local_git() {
+  /usr/bin/env -i HOME="$HOME" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+    GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 /usr/bin/git -C "$repo" "$@"
+}
 # Read the verified scripts from the locally fetched main, never from a dirty checkout.
 if [[ "$cmd" == /ci ]]; then
   (
-    revision="$(git -C "$repo" rev-parse --verify 'origin/main^{commit}')"
-    git -C "$repo" cat-file -e "${revision}:scripts/next-workflow.sh" 2>/dev/null ||
+    revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
+    repo_local_git cat-file -e "${revision}:scripts/next-workflow.sh" 2>/dev/null ||
       die 'origin/main nie zawiera wspólnego /ci. Odśwież przejrzane origin/main i spróbuj ponownie.'
     scratch="$(mktemp -d "${TMPDIR:-/tmp}/tripventory-ci.XXXXXXXX")"
     trap 'rm -rf -- "$scratch"' EXIT
     mkdir "$scratch/scripts"
     for script in next-workflow.sh wait-ci.py ci-failures.sh ci-failures.py; do
-      git -C "$repo" show "${revision}:scripts/$script" > "$scratch/scripts/$script"
+      repo_local_git cat-file blob "${revision}:scripts/$script" > "$scratch/scripts/$script"
     done
     bash "$scratch/scripts/next-workflow.sh" ci "$2" "$3"
   )
@@ -165,6 +175,12 @@ claim_pinned() {
        ! (sysopen -w -o nofollow,nonblock -u fetch_probe_fd "$fetch_head") 2>/dev/null; then
       die 'brak bezpiecznego zapisu do FETCH_HEAD. Nie zużyto próby; model nie został uruchomiony.'
     fi
+  fi
+  # An older detached run may have been pinned while the launcher advertised web.
+  # Recheck with the current capabilities while locked, without consuming its attempt.
+  if [[ "$cmd" == /resume && "$(model_for "$tier")" == glm-5.3 ]]; then
+    bash scripts/backlog-item.sh --claimable "$ticket" ||
+      die 'przypięte zadanie nie kwalifikuje się do tego uruchomienia; nie zużyto próby claimu.'
   fi
   : > "$selection/claim-attempted"
   rc=0
@@ -220,7 +236,15 @@ check_model_access() {
 if [[ "$cmd" != /resume ]]; then
   zsystem flock -t 45 -f checkout_fd "$coord/checkout.lock" || die 'nie można zająć blokady przygotowania checkoutu.'
   git -C "$repo" fetch --quiet origin main
-  revision="$(git -C "$repo" rev-parse origin/main)"
+  revision="$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')"
+  if [[ -n "$bootstrap_sha" && "$bootstrap_sha" != "$revision" ]]; then
+    before="$(repo_local_git rev-parse --verify "${bootstrap_sha}:scripts/next-local.zsh")" ||
+      die 'brak przypiętego runnera; uruchom ponownie Tripventory.'
+    after="$(repo_local_git rev-parse --verify "${revision}:scripts/next-local.zsh")" ||
+      die 'brak runnera w zaktualizowanym origin/main.'
+    [[ "$before" == "$after" ]] ||
+      die 'runner zmienił się po odświeżeniu origin/main; uruchom ponownie Tripventory. Nie wybrano ani nie zarezerwowano zadania.'
+  fi
   git -C "$repo" cat-file -e "${revision}:.agents/skills/next/SKILL.md"
   if [[ "$cmd" == /check ]]; then
     zsystem flock -u "$checkout_fd"
@@ -393,6 +417,9 @@ if [[ -f "$selection/packet.md" ]]; then
   prompt+=" Use the pinned bounded packet at ${(q)selection}/packet.md; continue from its paths and bounded symbol/line ranges; no broad file dumps."
 fi
 prompt+=" Approval policy is never: do not ask for approvals, broaden permissions or bypass the sandbox. On the first Git metadata permission denial stop and report the exact blocked action without retrying. Use an explicit push to the existing draft branch without -u: git push origin HEAD:refs/heads/$branch. Report claim, tests, review and CI briefly. Do not merge."
+if [[ "$local_model" == glm-5.3 ]]; then
+  prompt+=" Network remains enabled: you may fetch exact public URLs already provided in the ticket, repository, CI or directly by the owner. Do not perform independent source discovery or web research. If acceptance requires discovery, report the capability blocker."
+fi
 if [[ "$verify_mode" == ci-only ]]; then
   prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing run bash scripts/preflight.sh --summary-only --ci-only, then push to the draft for exact CI. Keep it draft until required CI and review pass."
 fi

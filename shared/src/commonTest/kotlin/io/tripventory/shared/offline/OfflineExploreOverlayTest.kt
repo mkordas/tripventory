@@ -500,4 +500,39 @@ class OfflineExploreOverlayTest {
         assertTrue(result.editionMismatch)
         assertTrue(result.state.isStale)
     }
+
+    @Test
+    fun `full history merges repeat visits and closed want episodes when revision matches`() {
+        val placeId = "place-hist"
+        val ev1 = ExploreEvidenceDto(placeId, "ev-1", ExploreEvidenceKind.VISIT, "EXACT_DAY", "2020-01-10", "2020-01-10")
+        val ev2 = ExploreEvidenceDto(placeId, "ev-2", ExploreEvidenceKind.VISIT, "EXACT_DAY", "2022-02-10", "2022-02-10")
+        val ev3 = ExploreEvidenceDto(placeId, "ev-3", ExploreEvidenceKind.VISIT, "EXACT_DAY", "2024-03-10", "2024-03-10")
+        val closedEp = WantEpisodeDto("ep-closed", placeId, "2022-01-01T00:00:00Z", closedAt = "2023-01-01T00:00:00Z")
+        val server = ExploreStateDto(
+            "ed-1", "rev-1",
+            listOf(ExplorePlaceStateDto(placeId, ExplorePlaceStatus.INKED, "1", 3, listOf(ev1, ev2), currentIntent = null)),
+        )
+        val matchingHistory = io.tripventory.shared.api.ExploreHistoryDto(
+            "ed-1", "rev-1",
+            listOf(
+                io.tripventory.shared.api.ExploreHistoryEntryDto(evidence = ev3),
+                io.tripventory.shared.api.ExploreHistoryEntryDto(intent = closedEp),
+            ),
+        )
+        val merged = OfflineExploreOverlay.project(server, emptyList(), fullHistory = matchingHistory)
+        assertEquals(3, merged.state.evidencesByPlace[placeId]?.size)
+        assertEquals(listOf("ep-closed"), merged.state.wantEpisodesByPlace[placeId]?.map { it.episodeId })
+        assertFalse(merged.state.isPartial)
+
+        // Mismatched revision must be ignored so stale history never leaks over newer server state.
+        val staleHistory = matchingHistory.copy(revision = "rev-0")
+        val ignored = OfflineExploreOverlay.project(server, emptyList(), fullHistory = staleHistory)
+        assertEquals(2, ignored.state.evidencesByPlace[placeId]?.size)
+        assertTrue(ignored.state.wantEpisodesByPlace[placeId].isNullOrEmpty())
+
+        // Pending DELETE_HISTORY removes closed episode from merged history.
+        val del = wantMutation(placeId, WantAction.DELETE_HISTORY, expectedRev = "1", episodeId = "ep-closed")
+        val afterDelete = OfflineExploreOverlay.project(server, listOf(del), fullHistory = matchingHistory)
+        assertTrue(afterDelete.state.wantEpisodesByPlace[placeId].isNullOrEmpty())
+    }
 }

@@ -275,7 +275,6 @@ internal fun WrappedStudioScreen(
                 Text(strings.text(UiTextWrapped.COUNTER, current + 1, slides.size), modifier = Modifier.testTag("wrapped-counter"))
                 OutlinedButton(onClick = { go(current + 1) }, enabled = current < slides.size - 1, modifier = Modifier.testTag("wrapped-next")) { Text(strings.text(UiTextWrapped.NEXT)) }
             }
-            Text(strings.text(UiTextWrapped.KEYS_HINT), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (slide.rings.isNotEmpty() && !redaction.numbersOnly) {
                 OutlinedTextField(
                     value = displayName, onValueChange = { displayName = limitWorldmarkName(it); message = null }, singleLine = true,
@@ -478,22 +477,34 @@ internal fun WrappedStudioScreen(
             }
 
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                if (maxWidth >= 760.dp && webBaseUrl != null && !rangeMode) {
-                    Row(
-                        Modifier.widthIn(max = 820.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(20.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
-                        WrappedPreview(model, format, fonts, Modifier.widthIn(max = 320.dp).fillMaxWidth()
-                            .testTag("wrapped-preview"))
-                        CardActions(Modifier.weight(1f))
+                val wide = maxWidth >= 760.dp
+                val previewWidth = if (maxWidth < 480.dp) 264.dp else 360.dp
+                // A Box overlays siblings; keep the hint above the preview in normal layout flow.
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (wide) {
+                        Text(
+                            strings.text(UiTextWrapped.KEYS_HINT),
+                            modifier = Modifier.testTag("wrapped-cards-keyboard-tip"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
-                } else {
-                    val previewWidth = if (maxWidth < 480.dp) 264.dp else 360.dp
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        WrappedPreview(model, format, fonts, Modifier.align(Alignment.CenterHorizontally)
-                            .widthIn(max = previewWidth).fillMaxWidth().testTag("wrapped-preview"))
-                        CardActions(Modifier.fillMaxWidth())
+                    if (wide && webBaseUrl != null && !rangeMode) {
+                        Row(
+                            Modifier.widthIn(max = 820.dp).fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(20.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            WrappedPreview(model, format, fonts, Modifier.widthIn(max = 320.dp).fillMaxWidth()
+                                .testTag("wrapped-preview"))
+                            CardActions(Modifier.weight(1f))
+                        }
+                    } else {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            WrappedPreview(model, format, fonts, Modifier.align(Alignment.CenterHorizontally)
+                                .widthIn(max = previewWidth).fillMaxWidth().testTag("wrapped-preview"))
+                            CardActions(Modifier.fillMaxWidth())
+                        }
                     }
                 }
             }
