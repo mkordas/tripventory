@@ -24,7 +24,7 @@ case "$verify_mode" in ci-only|local) ;; *) die 'TRIPVENTORY_VERIFY_MODE musi by
 export TRIPVENTORY_CAPS="${TRIPVENTORY_CAPS-}"
 export TRIPVENTORY_VERIFY_MODE="$verify_mode"
 # Shared by the actual Codex invocation and the frozen claim provenance. The model stays pinned per tier;
-# the ticket's Run: line only sets the effort for that model (docs/agent/MODEL_GUIDE.md).
+# GLM fresh claims fix effort by tier; other supported routes use the ticket's Run: line. Resume retains provenance.
 model_for() {
   case "$1" in
     low|med) print -r -- glm-5.3 ;;
@@ -318,7 +318,7 @@ if [[ "$cmd" != /resume ]]; then
   if [[ "$cmd" == /check ]]; then
     zsystem flock -u "$checkout_fd"
     check_model_access
-    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, LOW/MED → GLM-5.3 / Go, HIGH → GPT-6.2 Sol / ChatGPT; wysiłek wybiera linia Run: zadania.\n' "$revision"
+    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, LOW → GLM-5.3 Medium / Go, MED → GLM-5.3 High / Go, HIGH → GPT-6.2 Sol / ChatGPT (wysiłek według Run: zadania); /resume zachowuje zapisany model i wysiłek.\n' "$revision"
     if (( visual_enabled )); then print -r -- "Visual bez web-research: LOW Hydrogen / MED Neon / HIGH Carbon (Google AI Ultra; logowanie sprawdzane przed claimem)."; fi
     print -r -- "Weryfikacja: $verify_mode"
     print -r -- "Katalog lokalny: $root"
