@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:773": {
+      "key": "pr:773",
+      "owner": "dot-fix-773-dock-20261222T1313Z",
+      "operation": "Use actual capture dock geometry for last rarity trophy test",
+      "expectedHead": "67e56bc7576226411a2352103c5c62f7b8bde6b0",
+      "baseHead": "fe876b1c6110c8fbfd076649acdf4fa23a7d63d2",
+      "acquiredAt": "2026-12-22T13:11:55.301Z",
+      "leaseUntil": "2026-12-22T13:31:55.301Z"
+    }
+  }
 }
