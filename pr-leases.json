@@ -18,15 +18,6 @@
       "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
       "acquiredAt": "2026-12-22T18:12:37Z",
       "leaseUntil": "2026-12-22T18:32:37.000Z"
-    },
-    "new:preview-live-runtime": {
-      "owner": "dot-live-preview-runtime",
-      "key": "new:preview-live-runtime",
-      "operation": "publish isolated guarded runtime lifecycle code only",
-      "expectedHead": "7eeb03d9150b4556859d160e5b82f95e2db7e7f0",
-      "baseHead": "7eeb03d9150b4556859d160e5b82f95e2db7e7f0",
-      "acquiredAt": "2026-12-22T18:19:47.192Z",
-      "leaseUntil": "2026-12-22T18:39:47.192Z"
     }
   }
 }
