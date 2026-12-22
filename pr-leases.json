@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:748": {
+      "key": "pr:748",
+      "owner": "dot:fix:2026-12-22T02:43:00Z",
+      "operation": "Resolve airport Passport and screenshot integration",
+      "expectedHead": "d50ea2bac63ed683585a8a0128921ba187285c3c",
+      "baseHead": "18793e14f054830435b16ea7fff8ab3de068951e",
+      "acquiredAt": "2026-12-22T02:43:51.625Z",
+      "leaseUntil": "2026-12-22T03:03:51.625Z"
+    }
+  }
 }
