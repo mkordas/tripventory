@@ -1545,7 +1545,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
 
         val detailsToggle = page.locator("#airport-passport-details-toggle")
-        revealBelow(detailsToggle)
+        revealBelow(detailsToggle, frame = false)
         detailsToggle.clickCompose()
         details.getByText("Europe/Warsaw").waitFor()
         details.getByText("Active", Locator.GetByTextOptions().setExact(true)).waitFor()
