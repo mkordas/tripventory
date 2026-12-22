@@ -9,15 +9,17 @@
 3. **Suppression rules.**
    Substitutions and suggestions are suppressed on: transit / "drove through", business-only visits, "saw from far away", visit years earlier than `historical_from_year`, and explicit negations appearing **anywhere** in the story (before or after a positive mention). Per-visit `"Just the town"` choices and rejected suggestions persist so retries never re-select them.
 
-## Global Coverage Summary (v1)
+## Global Coverage Summary (v2 — Pass 2 Reconciled)
 
 | Region | `city-attraction-equivalents.tsv` rows | Notable Examples |
 |---|---:|---|
-| Europe | 36 | Siena (`717`), Assisi (`990`), Venice (`394`), Bruges (`996`), Dubrovnik (`95`), Toledo (`379`), Český Krumlov (`617`), Salzburg (`784`), Tallinn (`822`), Zamość (`564`), Valletta (`131`), Kotor (`125`), Bath (`428`), Berne (`267`), San Marino (`1245`), Safranbolu (`614`) |
-| Asia | 9 | Hoi An (`948`), Luang Prabang (`479`), Lijiang (`811`), Ping Yao (`812`), Ayutthaya (`576`), Galle (`451`), Vigan (`502`), Bukhara (`602`), Macao (`1110`) |
-| Americas | 10 | Antigua Guatemala (`65`), Cartagena (`285`), Sucre (`566`), Arequipa (`1016`), Ouro Preto (`124`), Olinda (`189`), Colonia del Sacramento (`747`), Guanajuato (`482`), Lunenburg (`741`), Quito (`2`) |
+| Europe | 37 | Siena (`717`), Assisi (`990`), Venice (`394`), Verona (`797`), Bruges (`996`), Dubrovnik (`95`), Toledo (`379`), Český Krumlov (`617`), Salzburg (`784`), Tallinn (`822`), Vilnius (`541`), Valletta (`131`), Zamość (`564`), Kotor (`125`), Bath (`428`), Berne (`267`), San Marino (`1245`), Safranbolu (`614`) |
+| Asia | 10 | Hoi An (`948`), Luang Prabang (`479`), Lijiang (`811`), Ping Yao (`812`), Ayutthaya (`576`), Galle (`451`), Vigan (`502`), Bukhara (`602`), Khiva (`543`), Macao (`1110`) |
+| Americas | 11 | Antigua Guatemala (`65`), Cartagena (`285`), Quebec City (`300`), Sucre (`566`), Arequipa (`1016`), Ouro Preto (`124`), Olinda (`189`), Colonia del Sacramento (`747`), Guanajuato (`482`), Lunenburg (`741`), Quito (`2`) |
 | Africa | 5 | Lamu (`1055`), Stone Town / Zanzibar City (`173`), Essaouira (`753`), Fez (`170`), Sousse (`498`) |
-| **Total OD-64 mapped pairs** | **60** | All verified against `unesco-sites.tsv` |
+| **Total OD-64 mapped pairs** | **63** | All 63 verified against `unesco-sites.tsv`; **38** carry verified `city_geonames_id` (incl. `Tallinn 588409`, `Vilnius 593116`, `Valletta 2562305` from `world-capitals.tsv`, plus `Verona 6541865`, `Khiva 1513604` from `unesco-sites.tsv`); **25** fall back deterministically to `(iso3, canonical_name/alias)` rather than fabricating unverified IDs |
+
+**Curated-map reconciliation:** Auditing `city-attraction-equivalents.tsv` and `signature-places.tsv` against `unesco-curated-map.tsv` confirms that only two OD-64 pairs appear in the curated map: **Dubrovnik (`95` / `dubrovnik-old-town`, *Old City of Dubrovnik*)** and **Cartagena (`285` / `cartagena-old-town`, *Port, Fortresses and Group of Monuments, Cartagena*)**. Both describe the walled historic city itself rather than a single monument conflated with a broader historic centre, so both remain OD-53-safe.
 
 **OD-11 City Progress note:** `WITHIN_CITY_BOUNDARY` links allow attraction visits to imply their city in history and footprint. Only capitals and *World Top Cities 250* (e.g., **Venice**) appear as counted/ranked visible cities. Compact towns such as **Siena**, **Assisi**, **Pisa**, and **Mariazell** belong in story and visit history but are **not** counted or ranked in visible city totals.
 

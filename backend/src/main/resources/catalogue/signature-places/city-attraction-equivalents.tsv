@@ -32,10 +32,10 @@ ITA	San Gimignano	6539741	550	Compact walled tower town is the UNESCO property i
 ITA	Pienza	6540485	789	Renaissance planned town core defines the visit	1462	transit;business;negation;from_afar	1	REVIEWED
 ITA	Urbino	6541472	828	Hilltop Renaissance historic centre is the visitor destination	1470	transit;business;negation;from_afar	1	REVIEWED
 ITA	Matera	6537649	670	The Sassi districts define the entire sightseeing destination	1000	transit;business;negation;from_afar	1	REVIEWED
-EST	Tallinn		822	Walled medieval Old Town is the core destination of leisure visits	1300	transit;ferry_only;business;negation;from_afar	1	REVIEWED
+EST	Tallinn	588409	822	Walled medieval Old Town is the core destination of leisure visits	1300	transit;ferry_only;business;negation;from_afar	1	REVIEWED
 LVA	Riga	456172	852	Historic centre and Art Nouveau district define sightseeing visits	1250	transit;airport_only;business;negation;from_afar	1	REVIEWED
-LTU	Vilnius		541	Old Town encompasses the defining visitor core	1400	transit;airport_only;business;negation;from_afar	1	REVIEWED
-MLT	Valletta		131	Compact fortified capital peninsula is the UNESCO property itself	1570	transit;airport_only;business;negation;from_afar	1	REVIEWED
+LTU	Vilnius	593116	541	Old Town encompasses the defining visitor core	1400	transit;airport_only;business;negation;from_afar	1	REVIEWED
+MLT	Valletta	2562305	131	Compact fortified capital peninsula is the UNESCO property itself	1570	transit;airport_only;business;negation;from_afar	1	REVIEWED
 GRC	Rhodes		493	Medieval walled city defines leisure visits to Rhodes town	1350	transit;airport_only;negation;from_afar	1	REVIEWED
 GRC	Corfu		978	Venetian Old Town is the defining destination of Corfu town visits	1550	transit;airport_only;negation;from_afar	1	REVIEWED
 POL	Zamosc	753866	564	Compact Renaissance planned Old City is the destination itself	1580	transit;business;negation;from_afar	1	REVIEWED
@@ -72,3 +72,6 @@ TZA	Zanzibar City		173	Stone Town defines the urban heritage visit	1800	transit;
 MAR	Essaouira		753	Fortified coastal Medina defines sightseeing visits	1765	transit;business;negation;from_afar	1	REVIEWED
 MAR	Fez	2548885	170	Historic Medina of Fez anchors leisure visits	800	transit;airport_only;business;negation;from_afar	1	REVIEWED
 TUN	Sousse		498	Walled Medina defines heritage visits to Sousse	850	transit;business;negation;from_afar	1	REVIEWED
+ITA	Verona	6541865	797	Compact walled historic core defines leisure sightseeing visits to Verona	100	transit;business;negation;from_afar	2	REVIEWED
+UZB	Khiva	1513604	543	Walled inner city of Itchan Kala is synonymous with visiting Khiva	1600	transit;business;negation;from_afar	2	REVIEWED
+CAN	Quebec City		300	Historic District of Old Quebec anchors leisure visits to Quebec City	1608	transit;business;negation;from_afar	2	REVIEWED
