@@ -69,6 +69,19 @@ class ApprovedSightScoreSeedsTest {
     }
 
     @Test
+    fun `Petra is the official whole-site subject without an orphaned Treasury point`() {
+        val entries = ApprovedSightScoreSeeds.entries
+        val links = UnescoCatalogLoader().curatedLinks
+        val petra = entries.single { it.subjectId == "unesco:326" }
+        assertEquals("petra", petra.researchId)
+        assertTrue(entries.none { it.subjectId == "sight:petra-al-khazneh" })
+        assertTrue(UnescoCatalogLoader.entityId("326") !in OfficialSightScopeAudit.retiredCanonicalIds(links))
+        val target = ApprovedSightScoreSeeds.publicationTargets(links).single { it.entry.subjectId == "unesco:326" }
+        assertEquals(CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:petra"), target.reconciledId)
+        assertTrue("sight:petra-al-khazneh" !in OfficialSightPoints.bySubjectId)
+    }
+
+    @Test
     fun `publishing the same canonical attraction under both formats is rejected`() {
         val target = ApprovedSightScoreSeeds.entries.single { it.researchId == "acropolis" }
         val curated = target.copy(binding = ApprovedSightScoreSeeds.Binding(
