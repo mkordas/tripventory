@@ -277,10 +277,12 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         editor.clickComposeInMainList()
         page.locator("#road-trip-city-search").waitFor()
         page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04", closesOnEndSelection = true)
-        for ((query, localized, cityId) in listOf(
+        val cities = listOf(
             Triple("Paris", "Paryż", "20000000-0000-4000-8000-000000000003"),
             Triple("Frankfurt", "Frankfurt", "20000000-0000-4000-8000-000000000002"),
-        )) {
+        )
+        var tripId: String? = null
+        for ((query, localized, cityId) in cities) {
             val results = page.waitForResponse({ response ->
                 val uri = URI.create(response.url())
                 val parameters = uri.query.orEmpty().split('&')
@@ -299,22 +301,45 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             // Playwright evaluates patterns in the browser, where Java's Pattern.quote escapes are literal.
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(option)
                 .hasAccessibleName(Pattern.compile("^\\+ $localized(?:\\s|$)"))
-            option.clickComposeAndDismiss()
+            val alreadySaved = tripId
+            val save = page.waitForResponse({ response ->
+                val expectedPath = if (alreadySaved == null) "/api/v1/road-trips/historical"
+                    else "/api/v1/road-trips/$alreadySaved/historical"
+                val expectedMethod = if (alreadySaved == null) "POST" else "PUT"
+                response.request().method() == expectedMethod && URI.create(response.url()).path == expectedPath
+            }, { option.clickComposeAndDismiss() })
+            assertTrue(save.ok(), "Autosave after adding $localized failed: HTTP ${save.status()}")
+            val savedId = com.google.gson.JsonParser.parseString(save.text()).asJsonObject.get("id").asString
+            if (alreadySaved == null) tripId = savedId else assertEquals(alreadySaved, savedId)
         }
         page.getByText("Zapisano odbytą podróż").waitFor()
-        page.locator("#road-trip-done").clickComposeInMainList()
-        val route = page.getByText(Pattern.compile("^Paryż → Frankfurt.*$")).first()
+        val savedId = checkNotNull(tripId)
+        val done = page.locator("#road-trip-done")
+        // Done performs a final async PUT even if the autosave already put the route in the list.
+        val finished = page.waitForResponse({ response ->
+            response.request().method() == "PUT" &&
+                URI.create(response.url()).path == "/api/v1/road-trips/$savedId/historical"
+        }, { done.clickComposeInMainList() })
+        assertTrue(finished.ok(), "Finishing the saved trip failed: HTTP ${finished.status()}")
+        done.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
+            com.microsoft.playwright.options.WaitForSelectorState.HIDDEN
+        ))
+        val trip = page.locator("#road-trip-item-$savedId")
+        val route = trip.getByText(Pattern.compile("^Paryż → Frankfurt.*$")).first()
         route.waitFor()
         val loaded = page.waitForResponse(
-            { it.request().method() == "GET" && it.url().endsWith("/api/v1/road-trips") },
+            { it.request().method() == "GET" && URI.create(it.url()).path == "/api/v1/road-trips" },
             { page.reload() },
         )
-        assertTrue(loaded.ok(), "The saved route must reload from the server")
+        assertTrue(loaded.ok(), "The saved route must reload from the server: HTTP ${loaded.status()}")
+        val persisted = com.google.gson.JsonParser.parseString(loaded.text()).asJsonArray
+            .map { it.asJsonObject }.single { it.get("id").asString == savedId }
+        val stops = persisted.getAsJsonArray("cityStops").map { stop ->
+            val savedStop = stop.asJsonObject
+            savedStop.get("geoEntityId").asString to savedStop.get("cityName").asString
+        }
+        assertEquals(cities.map { (_, localized, cityId) -> cityId to localized }, stops)
         route.waitFor()
-        val trip = page.locator("[id^='road-trip-item-']").filter(
-            com.microsoft.playwright.Locator.FilterOptions().setHasText("Paryż"),
-        ).first()
-        trip.waitFor()
         page.setViewportSize(1440, 1000)
         page.waitForCondition { (page.locator("#main-scroll-list").boundingBox()?.width ?: 0.0) > 600.0 }
         captureResponsiveEvidence("trips-wide", "trips-phone", trip, restoreListGeometry = false)
