@@ -1184,7 +1184,6 @@ FYJ	86447	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_204
 FYN	93999	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=5	TOTAL_PASSENGERS
 FYU	14474	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 FYV	258	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-GAD	8	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GAI	148	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GAJ	368401	2025	https://www.cab.mlit.go.jp/tcab/files/riyougaikyo%20R7.1-R8.2.pdf#page=2	TOTAL_PASSENGERS
 GAL	23740	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1209,11 +1208,10 @@ GCN	501980	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GCT	15534	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GCW	265768	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GDB	2818	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-GDC	8	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+GDC	20	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 GDL	18696585	2025	https://www.sec.gov/Archives/edgar/data/1347557/000119312526161714/pac-20251231.htm	TOTAL_PASSENGERS
 GDN	7378788	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf	TOTAL_PASSENGERS
 GDV	6120	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-GDW	8	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GDX	49507	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GDZ	294533	2018	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GEA	176899	2025	https://www.ecologie.gouv.fr/sites/default/files/documents/Bulletin_Statistiques_transport_aerien_2025.pdf#page=23	TOTAL_PASSENGERS
@@ -1234,10 +1232,9 @@ GGF	569	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GGG	54320	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GGH	783	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GGW	8894	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-GHU	6	2016	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GHV	227900	2024	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GIB	437172	2025	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-GIF	10	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+GIF	57	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 GIG	17836134	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/	TOTAL_PASSENGERS
 GIR	1427	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GIS	134236	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1248,9 +1245,9 @@ GJR	116	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GJT	639762	2025	https://gjairport.com/wp-content/uploads/2026/07/July-21-2026-Board-Packet.pdf#page=117	TOTAL_PASSENGERS
 GKD	14	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GKN	62	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-GKT	4	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+GKT	4	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 GLA	8207395	2025	https://www.caa.co.uk/Documents/Download/24007/87fb7670-4e10-4aeb-942d-509238aa25a1/17553/#page=1	TOTAL_PASSENGERS
-GLE	4	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+GLE	4	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 GLF	18024	2015	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GLH	7374	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GLJ	7319	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1270,7 +1267,6 @@ GMU	90	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GMZ	128341	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true	TOTAL_PASSENGERS
 GNA	180145	2018	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GNB	261459	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFLS	TOTAL_PASSENGERS
-GNF	4	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GNI	28809	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GNJ	211713	2025	https://www.airport.az/site/assets/files/5371/en_azerbaijan_airports_sustainability_report_2025.pdf#page=92	TOTAL_PASSENGERS
 GNM	28745	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1292,16 +1288,13 @@ GOZ	235	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GPA	170742	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGRX	TOTAL_PASSENGERS
 GPB	365	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GPI	66828	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-GPO	4	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GPS	528000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf	TOTAL_PASSENGERS
 GPT	757276	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-GPZ	10	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GRB	694526	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GRD	12	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GRI	141018	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GRJ	911354	2025	https://capeargus.co.za/saturday-star/news/2026-02-11-acsa-sees-remarkable-passenger-growth-during-peak-travel-season/	TOTAL_PASSENGERS
 GRK	353260	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-GRM	8	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GRO	2185623	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true	TOTAL_PASSENGERS
 GRP	272	2013	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GRQ	102589	2025	https://www.cbs.nl/en-gb/figures/detail/37478eng	TOTAL_PASSENGERS
@@ -1345,13 +1338,12 @@ GWL	291106	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Ann
 GWO	14	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GWT	119763	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GXH	112335	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=5	TOTAL_PASSENGERS
-GXY	4	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GYD	7640000	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_the_former_Soviet_Union#2025_statistics	TOTAL_PASSENGERS
 GYE	4174000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf	TOTAL_PASSENGERS
 GYG	10672	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GYM	5666	2023	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 GYN	3891289	2025	https://portaldeviagenseturismo.com.br/aeroportos-mais-movimentados-do-brasil/	TOTAL_PASSENGERS
-GYR	4	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+GYR	7	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 GYS	595464	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=3	TOTAL_PASSENGERS
 GYU	127510	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=5	TOTAL_PASSENGERS
 GYY	816	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1361,7 +1353,7 @@ GZT	3068199	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/
 HAA	28393	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HAC	214081	2025	https://www.cab.mlit.go.jp/tcab/files/riyougaikyo%20R7.1-R8.2.pdf#page=4	TOTAL_PASSENGERS
 HAD	71649	2025	https://data.riksdagen.se/dokument/HEB360	TOTAL_PASSENGERS
-HAF	4	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+HAF	2	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 HAH	446789	2018	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HAJ	5332850	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDV	TOTAL_PASSENGERS
 HAK	26851102	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=1	TOTAL_PASSENGERS
@@ -1377,7 +1369,6 @@ HBA	2884967	2025	https://flightunpacked.com/airport/hobart/	TOTAL_PASSENGERS
 HBG	30	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HBQ	10444	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=6	TOTAL_PASSENGERS
 HBX	366881	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf	TOTAL_PASSENGERS
-HCA	2	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HCC	32	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HCJ	2018	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=6	TOTAL_PASSENGERS
 HCN	768	2014	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1392,7 +1383,6 @@ HEK	345078	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20
 HEL	16980287	2025	https://www.finavia.fi/en/newsroom/2026/statistics-2025-leisure-travel-driven-airports-northern-finland-lead-growth	TOTAL_PASSENGERS
 HEM	52	2016	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HER	10020427	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGIR	TOTAL_PASSENGERS
-HES	4	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HET	12722692	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=1	TOTAL_PASSENGERS
 HEW	13347914	2000	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HEX	1887	2006	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1418,7 +1408,7 @@ HHZ	2546	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HIA	2007564	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=2	TOTAL_PASSENGERS
 HIB	36586	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HID	116962	2025	https://flightunpacked.com/airports/	TOTAL_PASSENGERS
-HIE	4	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+HIE	11	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 HIF	1566	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HII	22	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HIJ	2933923	2025	https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=2	TOTAL_PASSENGERS
@@ -1430,7 +1420,6 @@ HJJ	417485	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20
 HJR	53891	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf	TOTAL_PASSENGERS
 HKD	2020921	2025	https://www.cab.mlit.go.jp/tcab/files/riyougaikyo%20R7.1-R8.2.pdf#page=1	TOTAL_PASSENGERS
 HKG	61000000	2025	https://www.hongkongairport.com/en/media-centre/press-release/2026/pr_1849	TOTAL_PASSENGERS
-HKS	8	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HKT	17460000	2025	https://www.caat.or.th/wp-content/uploads/2026/06/CAAT-%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%88%E0%B8%B3%E0%B8%9B%E0%B8%B5-2568_50M_U.pdf#page=41	TOTAL_PASSENGERS
 HKY	1296	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HLA	1900000	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1440,7 +1429,6 @@ HLF	52	2008	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HLG	52	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HLH	1107433	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=3	TOTAL_PASSENGERS
 HLI	18	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-HLM	6	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HLN	203247	2025	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HLP	2847422	2025	https://hubud.kemenhub.go.id/publikasi-file/206	TOTAL_PASSENGERS
 HLZ	356000	2025	https://en.wikipedia.org/w/index.php?title=List_of_busiest_airports_in_New_Zealand&oldid=1387684679	TOTAL_PASSENGERS
@@ -1475,7 +1463,7 @@ HPG	6739	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_2041
 HPH	2463094	2025	https://tripwise.vn/du-lieu-hang-khong/bao-cao-thang/2025-12	TOTAL_PASSENGERS
 HPN	1744046	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HQL	16209	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=6	TOTAL_PASSENGERS
-HQM	4	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+HQM	1	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 HQQ	193396	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=5	TOTAL_PASSENGERS
 HRB	24650717	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=1	TOTAL_PASSENGERS
 HRE	1657622	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1485,7 +1473,6 @@ HRK	1340000	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HRL	908910	2023	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HRO	9846	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HRZ	486	2007	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-HSB	8	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HSC	219943	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=4	TOTAL_PASSENGERS
 HSF	49647	2025	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HSG	628786	2025	https://data-bake.com/data/airport-passengers-trend/	TOTAL_PASSENGERS
@@ -1512,7 +1499,7 @@ HUC	243	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HUF	800	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HUH	166500	2025	https://www.ecologie.gouv.fr/sites/default/files/documents/Bulletin_Statistiques_transport_aerien_2025.pdf#page=23	TOTAL_PASSENGERS
 HUI	2021988	2025	https://tripwise.vn/du-lieu-hang-khong/bao-cao-thang/2025-12	TOTAL_PASSENGERS
-HUM	4	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+HUM	91	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 HUN	82461	2025	https://www.tafla.org.tw/Upload/File/%E6%B0%91%E8%88%AA%E5%B1%80114%E5%B9%B4%E5%A0%B1.pdf#page=34	TOTAL_PASSENGERS
 HUO	169575	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=5	TOTAL_PASSENGERS
 HUS	2286	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1540,7 +1527,6 @@ HZB	751	2009	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HZG	239877	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HZH	4433	2024	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 HZK	11633	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-HZL	2	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IAA	278039	2018	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IAB	432	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IAD	29010000	2025	https://www.mwaa.com/news/washingtons-airports-served-record-54-million-passengers-2025	TOTAL_PASSENGERS
@@ -1556,11 +1542,7 @@ IBR	828870	2025	https://www.cab.mlit.go.jp/tcab/files/riyougaikyo%20R7.1-R8.2.pd
 IBZ	9138347	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true	TOTAL_PASSENGERS
 ICN	74126912	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/	TOTAL_PASSENGERS
 ICT	1534965	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-ICY	2	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IDA	351098	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-IDH	4	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-IDI	6	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-IDP	4	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IDR	4166920	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf	TOTAL_PASSENGERS
 IDY	832	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IEG	80210	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf	TOTAL_PASSENGERS
@@ -1572,8 +1554,7 @@ IFO	104700	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IFP	150839	2025	https://tourism.az.gov/wp-content/uploads/2026/03/Airports-December-2025.pdf#page=1	TOTAL_PASSENGERS
 IGD	385438	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTCT	TOTAL_PASSENGERS
 IGG	1246	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-IGM	2	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-IGN	8	2008	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+IGM	10	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 IGR	1785000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf	TOTAL_PASSENGERS
 IGS	90718	2016	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IGT	231633	2018	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1591,7 +1572,6 @@ IKT	4048738	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_t
 ILD	53	2025	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 ILG	1114	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 ILI	12892	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-ILL	8	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 ILM	1826994	2025	https://flyilm.com/airport-documents/	TOTAL_PASSENGERS
 ILN	22	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 ILO	3100000	2025	https://mb.com.ph/2026/05/18/local-philippine-airports-lost-millions-of-passengers-in-2025	TOTAL_PASSENGERS
@@ -1629,7 +1609,6 @@ IPI	29828	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IPL	6824	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IPN	138566	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IPT	40884	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-IPU	9	2016	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IQM	101364	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=5	TOTAL_PASSENGERS
 IQN	607386	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=3	TOTAL_PASSENGERS
 IQQ	1628622	2025	https://www.viajandochile.com/noticias/aeropuertos-de-chile-con-mas-pasajeros-2025-ranking-jac	TOTAL_PASSENGERS
@@ -1641,7 +1620,6 @@ IRI	9583	2024	https://tcaa.go.tz/uploads/documents/en-1790676431-CIVIL%20AVIATIO
 IRJ	82000	2025	https://investors.corporacionamericaairports.com/files/doc_news/2026/Jan/20/CAAP-Passenger-Traffic-December-2025.pdf	TOTAL_PASSENGERS
 IRK	10488	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IRM	9849	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-IRS	4	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IRZ	33	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 ISA	232393	2025	https://flightunpacked.com/airports/	TOTAL_PASSENGERS
 ISC	72244	2025	https://www.caa.co.uk/Documents/Download/24007/87fb7670-4e10-4aeb-942d-509238aa25a1/17553/#page=1	TOTAL_PASSENGERS
@@ -1653,7 +1631,7 @@ ISM	690	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 ISN	139604	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 ISO	26	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 ISP	1580000	2025	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-ISQ	10	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+ISQ	6	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 ISS	20	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IST	84437710	2025	https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/	TOTAL_PASSENGERS
 ISU	574654	2015	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1671,7 +1649,7 @@ IWA	6832	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IWD	10242	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IWJ	145458	2025	https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=3	TOTAL_PASSENGERS
 IWK	543964	2025	https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=2	TOTAL_PASSENGERS
-IWS	10	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+IWS	130	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 IXA	1525409	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf	TOTAL_PASSENGERS
 IXB	3469252	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf	TOTAL_PASSENGERS
 IXC	3899878	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf	TOTAL_PASSENGERS
@@ -1692,7 +1670,6 @@ IXW	328	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IXX	1531	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IXY	35555	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf	TOTAL_PASSENGERS
 IXZ	1779357	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf	TOTAL_PASSENGERS
-IYK	6	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IZA	110090	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 IZO	1137979	2025	https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=3	TOTAL_PASSENGERS
 IZT	18306	2025	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1774,7 +1751,6 @@ JOS	7704	2018	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 JPA	1890382	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true	TOTAL_PASSENGERS
 JPO	2325	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 JPR	64607	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-JRB	10	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 JRF	8	2025	https://hidot.hawaii.gov/airports/files/2026/02/DOT-Air-Statistics-CY-2021-through-Dec-2025.pdf#page=2	TOTAL_PASSENGERS
 JRG	424068	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf	TOTAL_PASSENGERS
 JRH	143645	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf	TOTAL_PASSENGERS
@@ -1801,7 +1777,7 @@ JUJ	492000	2025	https://investors.corporacionamericaairports.com/files/doc_news/
 JUL	666302	2025	https://www.ositran.gob.pe/anterior/wp-content/uploads/2017/12/PN2026_AAP_Segundo-Grupo-de-Aeropuertos-de-Provincia.pdf	TOTAL_PASSENGERS
 JUM	11977	2025	https://giwmscdnone.gov.np/media/pdf_upload/Nepal%20tourism%20statistics%202025_ibddtm6.pdf#page=101	TOTAL_PASSENGERS
 JUZ	1111124	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=3	TOTAL_PASSENGERS
-JVI	2	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+JVI	7	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 JVL	446	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 JXA	437702	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=4	TOTAL_PASSENGERS
 JXN	14	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1844,7 +1820,6 @@ KEM	34829	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/da
 KEO	6008	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 KEP	535926	2025	https://giwmscdnone.gov.np/media/pdf_upload/Nepal%20tourism%20statistics%202025_ibddtm6.pdf#page=101	TOTAL_PASSENGERS
 KER	768096	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-KEV	6	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 KFP	1334	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 KFS	58979	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAL	TOTAL_PASSENGERS
 KFZ	4742	2021	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1870,7 +1845,6 @@ KIH	3206496	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 KIJ	1143193	2025	https://www.cab.mlit.go.jp/tcab/files/riyougaikyo%20R7.1-R8.2.pdf#page=4	TOTAL_PASSENGERS
 KIM	13161	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 KIN	1800699	2025	https://www.jcaa.gov.jm/wp-content/uploads/2026/02/JCAA-Statistical-Report-Oct-Dec-2025.pdf#page=6	TOTAL_PASSENGERS
-KIP	4	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 KIR	440180	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IE_EIKY	TOTAL_PASSENGERS
 KIT	36220	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGKC	TOTAL_PASSENGERS
 KIX	34062645	2025	https://data-bake.com/data/airport-passengers-trend/	TOTAL_PASSENGERS
@@ -1892,7 +1866,6 @@ KKL	12	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 KKN	326102	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENKR	TOTAL_PASSENGERS
 KKQ	16238	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 KKR	3221	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-KKU	2	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 KKX	83466	2025	https://www.cab.mlit.go.jp/wcab/file/pdf/riyousyukei202512.pdf#page=6	TOTAL_PASSENGERS
 KLF	15713	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 KLG	9950	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -1920,7 +1893,6 @@ KNK	2670	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 KNO	6933620	2025	https://hubud.kemenhub.go.id/publikasi-file/206	TOTAL_PASSENGERS
 KNQ	5474	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 KNS	42950	2025	https://flightunpacked.com/airports/	TOTAL_PASSENGERS
-KNT	8	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 KNU	358368	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf	TOTAL_PASSENGERS
 KNW	4738	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 KNX	103338	2025	https://flightunpacked.com/airports/	TOTAL_PASSENGERS
@@ -2057,7 +2029,7 @@ LCH	124114	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LCI	250	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LCJ	489450	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf	TOTAL_PASSENGERS
 LCK	341478	2025	https://flycolumbus.com/wp-content/uploads/2026/01/December-2025-Monthly-Stats-Report.pdf#page=2	TOTAL_PASSENGERS
-LCQ	4	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+LCQ	1039	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 LCR	1647	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LCX	61571	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LCY	3737888	2025	https://www.caa.co.uk/Documents/Download/24007/87fb7670-4e10-4aeb-942d-509238aa25a1/17553/#page=1	TOTAL_PASSENGERS
@@ -2085,13 +2057,12 @@ LET	370277	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LEW	68	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LEX	1413914	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LFI	1590	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-LFK	8	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LFQ	890280	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=3	TOTAL_PASSENGERS
 LFT	531118	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LFW	916659	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LGA	32791050	2025	https://aemstage.panynj.gov/content/dam/airports/statistics/statistics-general-info/annual-atr/ATR_2025.pdf#page=45	TOTAL_PASSENGERS
 LGB	3739307	2023	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-LGC	8	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+LGC	18	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 LGD	16	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LGG	118336	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=BE_EBLG	TOTAL_PASSENGERS
 LGK	2911080	2025	https://www.mot.gov.my/en/Statistik%20Udara/2025%204%20-%20SUKU%20IV%202025/JADUAL%204.4%20JUMLAH%20PENUMPANG%20YANG%20DIKENDALIKAN%20MENGIKUT%20LAPANGAN%20TERBANG%20%28TIDAK%20TERMASUK%20PENUMPANG%20TRANSIT%29%2C%20MALAYSIA%2C%20SUKU%20KEEMPAT%2C%202025.pdf	TOTAL_PASSENGERS
@@ -2125,7 +2096,6 @@ LKL	59646	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LKN	161134	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENLK	TOTAL_PASSENGERS
 LKO	6206918	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf	TOTAL_PASSENGERS
 LKP	54	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-LKV	6	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LKY	36878	2024	https://tcaa.go.tz/uploads/documents/en-1790676431-CIVIL%20AVIATION%20ANNUAL%20STATISTICS%20-2024.pdf#page=16	TOTAL_PASSENGERS
 LLA	1104751	2025	https://data.riksdagen.se/dokument/HEB360	TOTAL_PASSENGERS
 LLB	66160	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=5	TOTAL_PASSENGERS
@@ -2156,7 +2126,6 @@ LOS	7496318	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LOT	138	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LOV	2175	2018	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LOW	60	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-LOZ	10	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LPA	15826412	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true	TOTAL_PASSENGERS
 LPB	950000	2008	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LPD	5724	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -2192,7 +2161,6 @@ LTN	17770247	2025	https://www.caa.co.uk/Documents/Download/24007/87fb7670-4e10-4
 LTO	183381	2025	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LTQ	1124	2018	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LTT	10043	2025	https://www.ecologie.gouv.fr/sites/default/files/documents/Bulletin_Statistiques_transport_aerien_2025.pdf#page=21	TOTAL_PASSENGERS
-LTW	2	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LUA	137207	2025	https://giwmscdnone.gov.np/media/pdf_upload/Nepal%20tourism%20statistics%202025_ibddtm6.pdf#page=101	TOTAL_PASSENGERS
 LUD	5103	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LUF	52	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -2208,7 +2176,6 @@ LUX	5300525	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/
 LUZ	469184	2025	https://ulc.gov.pl/_download/statystyki/2025/q4/wg_portow_lotniczych_4kw2025.pdf	TOTAL_PASSENGERS
 LVA	1073	2011	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LVK	158	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-LVM	8	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LVO	10169	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LVR	3497	2006	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LVS	12	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -2219,7 +2186,7 @@ LWM	46	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LWN	138399	2025	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LWO	2217400	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LWS	80810	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-LWT	6	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+LWT	1	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 LXA	6284823	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=2	TOTAL_PASSENGERS
 LXR	132668	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LXS	168194	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGLM	TOTAL_PASSENGERS
@@ -2231,7 +2198,7 @@ LYI	2467279	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_2
 LYN	8418	2025	https://www.ecologie.gouv.fr/sites/default/files/documents/Bulletin_Statistiques_transport_aerien_2025.pdf#page=21	TOTAL_PASSENGERS
 LYR	200190	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENSB	TOTAL_PASSENGERS
 LYS	10655816	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFLL	TOTAL_PASSENGERS
-LYU	8	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+LYU	3	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 LYX	5	2025	https://www.caa.co.uk/Documents/Download/24007/87fb7670-4e10-4aeb-942d-509238aa25a1/17553/#page=3	TOTAL_PASSENGERS
 LZC	25313	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 LZG	213036	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=4	TOTAL_PASSENGERS
@@ -2300,7 +2267,6 @@ MED	11891855	2025	https://presse.groupeadp.fr/2025-traffic/?lang=en	TOTAL_PASSEN
 MEE	41433	2025	https://www.ecologie.gouv.fr/sites/default/files/documents/Bulletin_Statistiques_transport_aerien_2025.pdf#page=23	TOTAL_PASSENGERS
 MEH	26154	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MEI	39530	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-MEJ	6	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MEL	36694074	2025	https://flightunpacked.com/airport/melbourne/	TOTAL_PASSENGERS
 MEM	4751026	2025	https://flymemphis.com/2026/01/22/memphis-international-airport-served-4-8-million-passengers-handled-6-5-billion-tons-of-cargo-in-2025/	TOTAL_PASSENGERS
 MEO	140	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -2312,7 +2278,6 @@ MFA	28675	2024	https://tcaa.go.tz/uploads/documents/en-1790676431-CIVIL%20AVIATI
 MFB	829	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MFD	20	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MFE	964246	2023	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-MFI	2	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MFK	90350	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MFM	7520000	2025	https://www.macau-airport.com/en/media-centre/news/news-details/32658	TOTAL_PASSENGERS
 MFQ	2895	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -2324,7 +2289,7 @@ MGB	72895	2025	https://flightunpacked.com/airports/	TOTAL_PASSENGERS
 MGC	40	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MGE	544	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MGF	562239	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-MGJ	4	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+MGJ	2	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 MGL	33842	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MGM	389980	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MGN	243	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -2337,12 +2302,10 @@ MHG	39910	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MHK	162614	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MHQ	42308	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FI_EFMA	TOTAL_PASSENGERS
 MHR	188	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-MHS	6	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MHT	1381518	2025	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MHV	32	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MIA	55314661	2025	https://airportscouncil.org/press_release/airports-council-releases-2025-north-american-airport-traffic-rankings/	TOTAL_PASSENGERS
 MIB	1686	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-MIC	10	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MID	3939692	2025	https://www.sec.gov/Archives/edgar/data/1123452/000110465926001361/tm262296d1_ex99-1.htm	TOTAL_PASSENGERS
 MIE	900	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MIG	3286383	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=2	TOTAL_PASSENGERS
@@ -2350,8 +2313,7 @@ MII	52852	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MIM	61866	2025	https://flightunpacked.com/airports/	TOTAL_PASSENGERS
 MIR	1737387	2025	https://fracs.aero/wp-content/uploads/2026/04/ATD_Trends_Bulletin_0426_en.pdf#page=7	TOTAL_PASSENGERS
 MIU	20002	2018	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-MIV	10	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-MIW	2	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+MIV	14	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 MJC	11322	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MJF	70213	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENMS	TOTAL_PASSENGERS
 MJN	39450	2018	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -2383,7 +2345,7 @@ MLM	1508056	2025	https://www.sec.gov/Archives/edgar/data/1347557/000119312526161
 MLN	532494	2025	https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576875162248&ssbinary=true	TOTAL_PASSENGERS
 MLO	121008	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=EL_LGML	TOTAL_PASSENGERS
 MLS	34	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-MLT	2	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+MLT	10	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 MLU	231186	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MLX	849945	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAT	TOTAL_PASSENGERS
 MLY	228	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -2406,7 +2368,6 @@ MND	366	2008	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MNG	9649	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MNI	15374	2018	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MNL	52020000	2025	https://newnaia.com.ph/about-us/news/naia-closes-2025-with-highest-passenger-traffic-on-record	TOTAL_PASSENGERS
-MNM	2	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MNT	418	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MNX	76	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MNZ	1596	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -2426,7 +2387,6 @@ MPK	13761	2007	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MPL	1685180	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFMT	TOTAL_PASSENGERS
 MPM	1103000	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MPO	14	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-MPR	8	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MPV	48	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MPY	31821	2025	https://www.ecologie.gouv.fr/sites/default/files/documents/Bulletin_Statistiques_transport_aerien_2025.pdf#page=23	TOTAL_PASSENGERS
 MPZ	100	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -2446,14 +2406,14 @@ MRC	18	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MRF	58	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MRI	53010	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MRK	282	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-MRN	10	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+MRN	24	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 MRQ	8929	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MRS	11158120	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFML	TOTAL_PASSENGERS
 MRU	3884056	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MRV	4600000	2025	https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_the_former_Soviet_Union#2025_statistics	TOTAL_PASSENGERS
 MRY	659867	2025	https://www.montereyairport.com/press-release/monterey-regional-airport-celebrates-new-passenger-record-and-favorable-rating	TOTAL_PASSENGERS
 MRZ	34334	2025	https://flightunpacked.com/airports/	TOTAL_PASSENGERS
-MSC	6	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+MSC	25	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 MSE	12508	2014	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MSJ	375049	2025	https://www.cab.mlit.go.jp/tcab/files/riyougaikyo%20R7.1-R8.2.pdf#page=3	TOTAL_PASSENGERS
 MSK	20331	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -2478,13 +2438,11 @@ MTO	308	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MTP	176	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MTR	1434557	2025	https://www.sec.gov/Archives/edgar/data/1123452/000110465926001361/tm262296d1_ex99-1.htm	TOTAL_PASSENGERS
 MTT	157913	2025	https://www.sec.gov/Archives/edgar/data/1123452/000110465926001361/tm262296d1_ex99-1.htm	TOTAL_PASSENGERS
-MTW	2	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MTY	15623275	2025	https://www.sec.gov/Archives/edgar/data/1378239/000110465926051987/omab-20251231x20f.htm	TOTAL_PASSENGERS
 MUB	271414	2018	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MUC	43405600	2025	https://report2025.munich-airport.com/impact-report/sustainable-development/sustainability-indicators/	TOTAL_PASSENGERS
 MUE	9233	2025	https://hidot.hawaii.gov/airports/files/2026/02/DOT-Air-Statistics-CY-2021-through-Dec-2025.pdf#page=2	TOTAL_PASSENGERS
 MUH	11883	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-MUL	2	2017	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MUO	1168	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MUZ	4850	2024	https://tcaa.go.tz/uploads/documents/en-1790676431-CIVIL%20AVIATION%20ANNUAL%20STATISTICS%20-2024.pdf#page=16	TOTAL_PASSENGERS
 MVA	22	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
@@ -2510,7 +2468,7 @@ MXL	1272057	2025	https://www.sec.gov/Archives/edgar/data/1347557/000119312526161
 MXN	172	2009	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MXP	31226087	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIMC	TOTAL_PASSENGERS
 MXX	72	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-MXY	6	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+MXY	171	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 MXZ	126119	2025	https://www.zhairport.com/upload/file/20260603/20260603113737_20413.pdf#page=5	TOTAL_PASSENGERS
 MYA	21106	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MYE	28408	2025	https://www.cab.mlit.go.jp/tcab/files/riyougaikyo%20R7.1-R8.2.pdf#page=4	TOTAL_PASSENGERS
@@ -2521,13 +2479,12 @@ MYL	58	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MYQ	91977	2025	https://www.aai.aero/sites/default/files/traffic-news/Dec2k25Annex3.pdf	TOTAL_PASSENGERS
 MYR	3530754	2025	https://www.flymyrtlebeach.com/media/	TOTAL_PASSENGERS
 MYU	3682	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
-MYV	6	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
+MYV	14	2025	https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.pdf	ENPLANEMENTS
 MYW	16399	2024	https://tcaa.go.tz/uploads/documents/en-1790676431-CIVIL%20AVIATION%20ANNUAL%20STATISTICS%20-2024.pdf#page=16	TOTAL_PASSENGERS
 MYY	2272271	2025	https://www.mot.gov.my/en/Statistik%20Udara/2025%204%20-%20SUKU%20IV%202025/JADUAL%204.4%20JUMLAH%20PENUMPANG%20YANG%20DIKENDALIKAN%20MENGIKUT%20LAPANGAN%20TERBANG%20%28TIDAK%20TERMASUK%20PENUMPANG%20TRANSIT%29%2C%20MALAYSIA%2C%20SUKU%20KEEMPAT%2C%202025.pdf	TOTAL_PASSENGERS
 MZA	8633	2022	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MZG	2401323	2025	https://www.tafla.org.tw/Upload/File/%E6%B0%91%E8%88%AA%E5%B1%80114%E5%B9%B4%E5%A0%B1.pdf#page=34	TOTAL_PASSENGERS
 MZH	154954	2025	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=TR_LTAP	TOTAL_PASSENGERS
-MZJ	10	2019	wikidata-p3872-2026-12-07	TOTAL_PASSENGERS
 MZL	66714	2025	https://colombiabound.com/en/data/transport	TOTAL_PASSENGERS
 MZT	1736208	2025	https://www.sec.gov/Archives/edgar/data/1378239/000110465926051987/omab-20251231x20f.htm	TOTAL_PASSENGERS
 MZV	70677	2025	https://www.mot.gov.my/en/Statistik%20Udara/2025%204%20-%20SUKU%20IV%202025/JADUAL%204.4%20JUMLAH%20PENUMPANG%20YANG%20DIKENDALIKAN%20MENGIKUT%20LAPANGAN%20TERBANG%20%28TIDAK%20TERMASUK%20PENUMPANG%20TRANSIT%29%2C%20MALAYSIA%2C%20SUKU%20KEEMPAT%2C%202025.pdf	TOTAL_PASSENGERS

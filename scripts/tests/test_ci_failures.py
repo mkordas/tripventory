@@ -372,6 +372,31 @@ else:
         self.assertIn("untyped assertion | Expected TimeoutError but got 42", result.stdout)
         self.assertFalse(calls)
 
+    def test_compose_intrinsics_signature_is_compact_without_hiding_other_assertions(self):
+        (self.directory / "TEST-compose.xml").write_text(
+            """<testsuite>
+               <testcase classname="FlightTest" name="records">
+                 <failure message="Uncaught browser page errors: kotlin.IllegalStateException: Asking for intrinsic measurements of SubcomposeLayout layouts is not supported. Long compiler guidance."/>
+               </testcase>
+               <testcase classname="ExploreTest" name="history">
+                 <failure message="org.opentest4j.AssertionFailedError: Uncaught browser page errors: kotlin.IllegalStateException: Asking for intrinsic measurements of SubcomposeLayout layouts is not supported. More guidance."/>
+               </testcase>
+               <testcase classname="ExploreTest" name="visit">
+                 <failure type="com.microsoft.playwright.TimeoutError" message="waiting for Marked as visited"/>
+               </testcase>
+               <testcase classname="BackendTest" name="unrelated">
+                 <failure message="Expected a SubcomposeLayout marker but got none"/>
+               </testcase>
+               </testsuite>""", encoding="utf-8")
+        result, calls = self.invoke("--from-dir", self.directory)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("FlightTest.records | Compose: SubcomposeLayout cannot be measured intrinsically", result.stdout)
+        self.assertIn("ExploreTest.history | Compose: SubcomposeLayout cannot be measured intrinsically", result.stdout)
+        self.assertIn("ExploreTest.visit | com.microsoft.playwright.TimeoutError", result.stdout)
+        self.assertIn("BackendTest.unrelated | Expected a SubcomposeLayout marker but got none", result.stdout)
+        self.assertNotIn("guidance", result.stdout)
+        self.assertFalse(calls)
+
     def test_offline_caps_missing_test_assertions_to_sixty_lines(self):
         path = self.directory / "TEST-many.xml"
         path.write_text("<testsuite>" + "".join(

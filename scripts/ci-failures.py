@@ -41,6 +41,10 @@ PLAYWRIGHT_REVIEWED_IDS = frozenset({
     "#quick-capture-add-flight",
 })
 PLAYWRIGHT_TIMEOUT_TYPE = "com.microsoft.playwright.TimeoutError"
+COMPOSE_INTRINSIC_BROWSER_FAILURE = (
+    "Uncaught browser page errors: kotlin.IllegalStateException: Asking for intrinsic "
+    "measurements of SubcomposeLayout layouts is not supported."
+)
 PLAYWRIGHT_ID_WAIT = re.compile(
     r"""(?m)^[ \t-]*waiting for locator\((?P<quote>["'])(?P<id>#[A-Za-z][A-Za-z0-9_-]{0,62})(?P=quote)\)"""
     r" to be (?P<state>visible|hidden|attached|detached|enabled|disabled)\b"
@@ -130,6 +134,10 @@ def assertions_from_reports(reports):
                         site = playwright_source_site(test.get("classname", ""), element.text or "")
                         if site:
                             first += f"; at {site}"
+                elif first.removeprefix("org.opentest4j.AssertionFailedError: ").startswith(COMPOSE_INTRINSIC_BROWSER_FAILURE):
+                    # Only this exact leading assertion has a shared diagnostic. Keep the
+                    # individual test name; do not infer a cause for any nearby timeout.
+                    first = "Compose: SubcomposeLayout cannot be measured intrinsically"
                 name = f"{test.get('classname', '')}.{test.get('name', '')}"
                 record = name, first[:160]
                 if record not in seen:

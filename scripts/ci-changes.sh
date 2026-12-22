@@ -21,6 +21,7 @@ while IFS= read -r f; do
   case "$f" in
     docs/agent/import-review-packets.json|scripts/import-review-packet.py|scripts/tests/test_import_review_packet.py) jvm=true ;; # verify-jvm discovers packet contract tests
     scripts/pr-merge-matrix.py|scripts/tests/test_pr_merge_matrix.py) jvm=true ;; # its exact Python fixture runs in verify-jvm
+    scripts/test-claim-integration.sh) ;; # Backlog Doctor runs this fixture via test-backlog-item.sh
     scripts/tests/test_release_graph.py) ;; # the required agent context digest runs the exact release graph suite
     scripts/model-outcomes.py|scripts/tests/test_model_outcomes.py) jvm=true ;; # verify-jvm runs their exact Python suite; no product inputs
     docs/*|*.md|.github/*TEMPLATE*) ;;                                  # digest check only

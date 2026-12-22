@@ -98,6 +98,24 @@ class AirportEnplanementCatalogTest {
     }
 
     @Test
+    fun `G-M shard ships exactly the reinstated FAA enplanements`() {
+        val enplanements = shipped.filter {
+            it.metric == PassengerMetric.ENPLANEMENTS && it.iataCode.first() in 'G'..'M'
+        }
+        assertEquals(24, enplanements.size)
+        assertTrue(enplanements.all { it.year == 2025 && it.source == faa }, "every G-M enplanement row is FAA CY2025")
+        assertEquals(
+            setOf(
+                "GDC", "GIF", "GKT", "GLE", "GYR", "HAF", "HIE", "HQM", "HUM", "IGM", "ISQ", "IWS", "JVI", "LCQ", "LGC",
+                "LWT", "LYU", "MGJ", "MIV", "MLT", "MRN", "MSC", "MXY", "MYV",
+            ),
+            enplanements.map { it.iataCode }.toSet(),
+        )
+        assertEquals("KGYH", enplanements.single { it.iataCode == "GDC" }.faaSourceIdent)
+        assertEquals("PAMX", enplanements.single { it.iataCode == "MXY" }.faaSourceIdent)
+    }
+
+    @Test
     fun `N-S shard ships exactly the reinstated FAA enplanements`() {
         val enplanements = shipped.filter {
             it.metric == PassengerMetric.ENPLANEMENTS && it.iataCode.first() in 'N'..'S'
