@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:838": {
+      "owner": "dot-838-winner-transaction",
+      "key": "pr:838",
+      "operation": "Start snapshot read transaction only in the cold-build winner",
+      "expectedHead": "4c1cfe6c691c9ed55b069c6d88a08a01cf5ebec8",
+      "baseHead": "759f7ea1518a52f8bc5e80383b3170763dc4c655",
+      "acquiredAt": "2026-12-22T20:31:04.562Z",
+      "leaseUntil": "2026-12-22T20:51:04.562Z"
+    }
+  }
 }
