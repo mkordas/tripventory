@@ -1,7 +1,7 @@
 {
   "pr": 748,
-  "head": "48bf8f6bba222dc215004f97f0671e2216078f9a",
-  "revision": "48bf8f6bba222dc215004f97f0671e2216078f9a",
+  "head": "5e98adf29dceeb32803fff6a35efc1462032b4f2",
+  "revision": "5e98adf29dceeb32803fff6a35efc1462032b4f2",
   "spec": "airport-card-phone, airport-card-wide, airport-weather-phone, airport-details-wide, airport-details-phone, airport-board",
   "views": [
     "airport-card-phone",
@@ -22,5 +22,5 @@
     "airport-details-wide": "desktop",
     "airport-weather-phone": "mobile"
   },
-  "key": "0035b72134408f5e"
+  "key": "31b1fe46b946509b"
 }
