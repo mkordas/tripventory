@@ -38,7 +38,7 @@ TV-709 → TV-708 (boarding-pass contracts); TV-811 → TV-809 (Been/Want action
 
 ## R0 production-readiness sprint (TV-1000, 2026-12-19)
 
-<!-- active-sprint-next: TV-1002, TV-1003, TV-1004, TV-1005, TV-1006, TV-1007, TV-1008, TV-1009, TV-1010, TV-1011, TV-1012, TV-1013, TV-1014, TV-1015, TV-1016, TV-1017, TV-1018, TV-1019, TV-1020, TV-1021, TV-1022, TV-1023, TV-1024, TV-1025, TV-1079, TV-1092, TV-377, TV-1135, TV-1141, TV-1136, TV-1137, TV-1138, TV-1139, TV-1140, TV-1026, TV-1001, TV-1034, TV-1048, TV-1101, TV-1102, TV-1103, TV-1104, TV-1060, TV-1061, TV-1062, TV-1063, TV-1071, TV-1072, TV-1073, TV-1074, TV-1075, TV-1077, TV-1030, TV-1031, TV-1032, TV-1033, TV-1035, TV-1036, TV-1038, TV-1040, TV-1041, TV-1043, TV-1050, TV-1051, TV-1052, TV-1053, TV-1054, TV-1055, TV-1070, TV-714, TV-332, TV-354, TV-355, TV-356, TV-357, TV-370, TV-820, TV-821, TV-822, TV-823, TV-824, TV-825, TV-894, TV-410 -->
+<!-- active-sprint-next: TV-1002, TV-1003, TV-1004, TV-1005, TV-1006, TV-1007, TV-1008, TV-1009, TV-1010, TV-1011, TV-1012, TV-1013, TV-1014, TV-1015, TV-1016, TV-1017, TV-1018, TV-1019, TV-1020, TV-1021, TV-1022, TV-1023, TV-1024, TV-1025, TV-1079, TV-1092, TV-377, TV-1135, TV-1141, TV-1136, TV-1137, TV-1138, TV-1139, TV-1140, TV-1026, TV-1001, TV-1034, TV-1048, TV-1101, TV-1102, TV-1103, TV-1104, TV-1060, TV-1061, TV-1062, TV-1063, TV-1071, TV-1072, TV-1073, TV-1074, TV-1077, TV-1030, TV-1031, TV-1032, TV-1033, TV-1035, TV-1036, TV-1038, TV-1040, TV-1041, TV-1043, TV-1050, TV-1051, TV-1052, TV-1053, TV-1054, TV-1055, TV-1070, TV-714, TV-332, TV-354, TV-355, TV-356, TV-357, TV-370, TV-820, TV-821, TV-822, TV-823, TV-824, TV-825, TV-894, TV-410 -->
 
 This marker extends the Explore sprint above (markers form one union). Goal: a production release meeting [PRODUCTION_READINESS.md](../product/PRODUCTION_READINESS.md); the R0 tickets are at the end of this file. Waves follow from `Depends:` and lanes, not from this list's order:
 
@@ -3429,7 +3429,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1141 - Record historical flights with month or year precision
 **PLANNED** · Med · M · P1 · Depends: TV-250, TV-251, TV-277, TV-1135 · Lanes: backend-aviation/history-precision, shared-domain/flight-precision, compose-ui/flights/historical-capture, file/flight-api-models, file/flight-api-client, file/country-catalog-repository, file/flight-correction-service
-- **Run:** code · Why: pinned precision, schema, sync and capture semantics; independent domain and visual review remain required.
+- **Run:** ui · Needs: vision · Why: the implementing agent must inspect and refine how the new day/month/year selector and resulting labels read on compact capture, list and detail screens; independent domain and visual review remain required.
 - **Contract:** [Travel analytics](../architecture/TRAVEL_ANALYTICS.md), Facts, Periods and owner decisions. Extend existing historical DATE_ONLY support rather than adding a second flight store.
 - **Spec:**
   - Add MONTH and YEAR precision to the authoritative historical flight persistence and API. Record a departure year/month or year only as an explicit precision plus closed span; no fabricated day, clock time, offset, or occupied interval. Reuse existing activity identity, status, endpoints, provenance, deletion/restore and sync. Preserve DATE_ONLY and timed behaviour and existing clients; do not emit fake dates on legacy wire fields.
@@ -3694,16 +3694,15 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1075 - Rebalance Web E2E smoke shards by measured duration
 **PLANNED** · Low · S · P1 · Depends: none · Lanes: tests/e2e-shards, file/ci-workflow
-- **Run:** mech · Why: a data-driven edit of `e2eTest/ci-shards.tsv` and the matrix; the existing test pins coverage.
+- **Run:** mech · Why: a measured follow-up only if the existing shard work leaves a verified bottleneck; no parallel implementation.
 - **Contract:** `scripts/tests/test_e2e_shards.py` (disjoint groups, catch-all shard) and `scripts/e2e-run-metrics.py`.
 - **Spec:**
-  - Using the class durations from the last five `main` runs (`e2e-run-metrics.py`), split the catalogue catch-all into three shards.
-  - Raise `max-parallel` from 4 to 6.
-  - Keep the full and cross-browser matrix unchanged.
-  - Update `test_e2e_shards.py` to the six smoke jobs.
-  - Start after PR #476 merges or closes, because it edits the same routing.
-- **Accept:** Every smoke shard's median is ≤ 3.5 min over three runs; the union of shards equals the previous smoke set (existing test); no class runs twice.
-- **Verify:** `python3 -m unittest discover -s scripts/tests -p test_e2e_shards.py`; three CI runs.
+  - Keep this ticket out of the active sprint while [PR #786](https://github.com/mkordas/tripventory/pull/786) owns the same workflow, shard registry and assertions. Do not start a parallel change.
+  - After that PR resolves, compare at least three comparable hosted smoke runs on the resulting baseline using `scripts/e2e-run-metrics.py`. Compare wall-clock critical path and queue separately from class-worker time; do not assume the proposed six-shard layout is needed.
+  - If a persistent shard bottleneck remains, propose only the smallest distinct partition justified by class timings and runner availability. Preserve the full/cross-browser matrix, aggregate gate, catch-all and exact single assignment of every smoke class.
+  - If there is no distinct justified follow-up, retire this ticket rather than reactivating it.
+- **Accept:** Only reactivate after identifying a distinct measured bottleneck and a bounded change that does not duplicate #786. Preserve the previous smoke coverage; no class runs twice.
+- **Verify:** `python3 -m unittest discover -s scripts/tests -p test_e2e_shards.py`; matched hosted baseline and candidate evidence for any follow-up.
 
 ### TV-1076 - Measure Gradle cache misses and stop PR caches evicting them
 **PLANNED** · Low · S · P1 · Depends: none · Lanes: ci/cache-hygiene, file/ci-workflow
