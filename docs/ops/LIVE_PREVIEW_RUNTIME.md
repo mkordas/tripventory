@@ -14,9 +14,13 @@ After the guarded backend, static fixture and protected live build are integrate
 the owner-authored open PR number, its exact reviewed SHA, the first-attempt
 successful `preview-live.yml` run (no more than 24 hours old), and the successful
 first-attempt owner runtime image publish run. The build run must expose the same
-PR in GitHub metadata and exactly one `preview-live-bundle-<sha>` artifact.
+PR number, exact head SHA and same-repository head/base IDs in GitHub metadata
+and exactly one `preview-live-bundle-<sha>` artifact.
 GitHub's artifact SHA-256 must match before extraction; the GHCR manifest digest
 comes from the canonical publisher's successful job, not the current image tag.
+The publisher commit must remain an ancestor of protected main and contain the
+pinned, audited runtime publisher workflow. Unlike general label handling, smoke
+requires the originating and triggering actors to be the owner.
 If GitHub omits this provenance or the publisher logs have expired, stop rather
 than using a tag, unverified download, or guessed mapping. The protected build can run with
 live deployment disarmed. Do not select or start a Codespace.
