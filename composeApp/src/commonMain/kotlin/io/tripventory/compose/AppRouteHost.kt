@@ -246,6 +246,11 @@ internal fun AppRouteHost(
                             )
                         }
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            val historyFlights = state.savedFlights
+            val historyFilter = flightFilter
+            val flightHistory = if (route == AppRoute.Flights) {
+                rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
+            } else null
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
@@ -446,7 +451,7 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-                if (route == AppRoute.Flights) {
+                if (flightHistory != null) {
                     item("flight-history-header") {
                         val focus = androidx.compose.ui.platform.LocalFocusManager.current
                         FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
@@ -519,8 +524,11 @@ internal fun AppRouteHost(
                             )
                         }
                     }
-                    flightHistoryItems(state.savedFlights, flightHistoryAvailability, airportsByIata, flightFilter, strings,
-                        onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) })
+                    flightHistoryItems(
+                        historyFlights, flightHistoryAvailability, airportsByIata, historyFilter,
+                        flightHistory, strings,
+                        onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) },
+                    )
                 }
                 (route as? AppRoute.RoadTripDetail)?.let { detail ->
                     item {
