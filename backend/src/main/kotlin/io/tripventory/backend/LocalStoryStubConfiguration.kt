@@ -1,0 +1,170 @@
+package io.tripventory.backend
+
+import io.tripventory.intelligence.application.ExtractedJourney
+import io.tripventory.intelligence.application.ExtractedLeg
+import io.tripventory.intelligence.application.ExtractedStory
+import io.tripventory.intelligence.application.ExtractedStoryVisit
+import io.tripventory.intelligence.application.ExtractedSuppressed
+import io.tripventory.intelligence.application.ExtractedTimeCue
+import io.tripventory.intelligence.application.StoryExtractor
+import io.tripventory.intelligence.application.TravelTextExtractionException
+import io.tripventory.story.application.SpeechTranscriber
+import io.tripventory.story.application.TranscriptionRequest
+import io.tripventory.story.application.TranscriptionResult
+import jakarta.servlet.FilterChain
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
+import org.springframework.context.annotation.Profile
+import org.springframework.http.MediaType
+import org.springframework.stereotype.Component
+import org.springframework.web.filter.OncePerRequestFilter
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * Mutable control state for local/E2E Travel Story testing ONLY (`@Profile("local")`).
+ * Reset automatically by `POST /__test/reset`.
+ */
+@Component
+@Profile("local")
+class LocalStoryStubState {
+    val aiAvailable = AtomicBoolean(true)
+    val failNextCommitOnce = AtomicBoolean(false)
+
+    fun reset() {
+        aiAvailable.set(true)
+        failNextCommitOnce.set(false)
+    }
+}
+
+/**
+ * Deterministic `StoryExtractor` registered ONLY in the `local` profile when no live provider bean exists.
+ * Returns the synthetic shifted §14 scenario (`1994`, age 18 = `2002–2003` for birth year `1984`) so
+ * full-stack Web E2E exercises the real Spring Boot API, real PostGIS resolution, OD-64 links,
+ * real commit, real footprint/TP reveal, and real page reload without live AI credentials.
+ */
+@Component
+@Profile("local")
+@ConditionalOnMissingBean(StoryExtractor::class)
+class LocalDeterministicStoryExtractor(
+    private val state: LocalStoryStubState
+) : StoryExtractor {
+    override fun isAvailable(): Boolean = state.aiAvailable.get()
+
+    override fun extractStory(text: String, booking: Boolean, todayIso: String): ExtractedStory {
+        if (!state.aiAvailable.get()) {
+            throw TravelTextExtractionException("AI parser is temporarily unavailable")
+        }
+        val lower = text.lowercase()
+        val hasClassicScenario = lower.contains("siena") || lower.contains("mariacel") || lower.contains("1994") || lower.contains("assisi")
+        if (!hasClassicScenario) {
+            return ExtractedStory(
+                journeys = listOf(
+                    ExtractedJourney(
+                        title = "Italy 1994",
+                        time = ExtractedTimeCue(precision = "YEAR", semantics = "WINDOW", rawDate = "1994"),
+                        orderMode = "UNORDERED",
+                        originPlace = "Poland",
+                        originCountry = "POL",
+                        originSource = "EXPLICIT",
+                        visits = listOf(
+                            ExtractedStoryVisit("Siena", "Siena", "ITA"),
+                            ExtractedStoryVisit("Assisi", "Assisi", "ITA")
+                        ),
+                        legs = listOf(ExtractedLeg(travelMode = "UNKNOWN", direction = "UNSPECIFIED"))
+                    )
+                )
+            )
+        }
+        return ExtractedStory(
+            journeys = listOf(
+                ExtractedJourney(
+                    title = "Italy 1994",
+                    time = ExtractedTimeCue(precision = "MONTH_RANGE", semantics = "WINDOW", rawDate = "1994-07..1994-09"),
+                    orderMode = "UNORDERED",
+                    originPlace = "Poland",
+                    originCountry = "POL",
+                    originSource = "EXPLICIT",
+                    returnPlace = "Poland",
+                    returnCountry = "POL",
+                    returnSource = "EXPLICIT",
+                    visits = listOf(
+                        ExtractedStoryVisit("Siena", "Siena", "ITA"),
+                        ExtractedStoryVisit("Assisi", "Assisi", "ITA"),
+                        ExtractedStoryVisit("Florence", "Florence", "ITA"),
+                        ExtractedStoryVisit("Pisa", "Pisa", "ITA")
+                    ),
+                    legs = listOf(ExtractedLeg(travelMode = "UNKNOWN", direction = "UNSPECIFIED"))
+                ),
+                ExtractedJourney(
+                    title = "Cycling to Italy",
+                    time = ExtractedTimeCue(precision = "YEAR_RANGE", ageYears = 18, rawExpression = "when I was 18"),
+                    orderMode = "PARTIAL",
+                    originPlace = null,
+                    originSource = "UNKNOWN",
+                    returnPlace = "Poland",
+                    returnCountry = "POL",
+                    returnSource = "EXPLICIT",
+                    hasAdditionalUnlistedStops = true,
+                    visits = listOf(
+                        ExtractedStoryVisit("Mariacel", "Mariazell", "AUT", groupLabel = "main"),
+                        ExtractedStoryVisit("Venice", "Venice", "ITA", groupLabel = "main"),
+                        ExtractedStoryVisit("Assisi", "Assisi", "ITA", groupLabel = "main"),
+                        ExtractedStoryVisit("Rome", "Rome", "ITA", groupLabel = "main")
+                    ),
+                    legs = listOf(
+                        ExtractedLeg(travelMode = "BICYCLE", direction = "OUTBOUND"),
+                        ExtractedLeg(
+                            travelMode = "COACH",
+                            direction = "RETURN",
+                            afterMemberGroup = "main",
+                            destinationPlace = "Poland",
+                            destinationCountry = "POL"
+                        )
+                    )
+                )
+            ),
+            suppressed = listOf(ExtractedSuppressed("Austria transit", "TRANSIT_ONLY"))
+        )
+    }
+}
+
+/** Deterministic local STT stub when no live STT credentials are configured. */
+@Component
+@Profile("local")
+@ConditionalOnMissingBean(SpeechTranscriber::class)
+class LocalDeterministicSpeechTranscriber : SpeechTranscriber {
+    override val providerName = "local-stub"
+    override val modelName = "deterministic-1"
+
+    override fun transcribe(request: TranscriptionRequest): TranscriptionResult =
+        TranscriptionResult(
+            transcript = "In 1994 I visited Siena, Assisi, Florence and Pisa from Poland.",
+            provider = providerName,
+            model = modelName
+        )
+}
+
+/** One-shot HTTP 503 fault injector for real full-stack Web E2E retry verification (`@Profile("local")` only). */
+@Component
+@Profile("local")
+class LocalStoryCommitFaultFilter(
+    private val state: LocalStoryStubState
+) : OncePerRequestFilter() {
+    override fun doFilterInternal(
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+        filterChain: FilterChain
+    ) {
+        if (request.method == "POST" &&
+            request.requestURI == "/api/v1/stories/commit" &&
+            state.failNextCommitOnce.compareAndSet(true, false)
+        ) {
+            response.status = HttpServletResponse.SC_SERVICE_UNAVAILABLE
+            response.contentType = MediaType.APPLICATION_JSON_VALUE
+            response.writer.write("""{"title":"Temporarily unavailable"}""")
+            return
+        }
+        filterChain.doFilter(request, response)
+    }
+}

@@ -16,7 +16,8 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/__test")
 class LocalE2eSupportController(
     private val jdbc: JdbcTemplate,
-    private val currentUser: CurrentUserProvider
+    private val currentUser: CurrentUserProvider,
+    private val storyStub: LocalStoryStubState
 ) {
     /** Read-only handshake: reject a misconfigured shared account before parallel tests mutate data. */
     @GetMapping("/fixture")
@@ -26,6 +27,21 @@ class LocalE2eSupportController(
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun resetCurrentUserTravelData() {
         val userId = currentUser.requireUserId()
+        storyStub.reset()
+        jdbc.update("DELETE FROM travel_journey_order_edge WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM travel_journey_leg WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM travel_journey_member WHERE user_id = ?", userId)
+        jdbc.update("UPDATE visit_episode SET journey_id = NULL WHERE user_id = ?", userId)
+        jdbc.update("UPDATE road_trip_entry SET journey_id = NULL WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM travel_journey WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM story_commit_operation WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM story_draft_chunk WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM story_draft WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_travel_base_dismissal WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_travel_base WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_travel_context WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM story_audio_quota_user_daily WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM ai_parse_user_daily WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity_relation WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_change_audit WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM sync_mutation WHERE user_id = ?", userId)
@@ -39,6 +55,17 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
         // Counting options back to their defaults too (manual country marking off, transit limit 6 h).
         jdbc.update("DELETE FROM user_country_counting_options WHERE user_id = ?", userId)
+    }
+
+    /** Test shortcut for toggling local deterministic Travel Story availability and one-shot 503 retry recovery. */
+    @PostMapping("/story-stub")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun configureStoryStub(
+        @org.springframework.web.bind.annotation.RequestParam(required = false) aiAvailable: Boolean?,
+        @org.springframework.web.bind.annotation.RequestParam(required = false) failNextCommitOnce: Boolean?
+    ) {
+        if (aiAvailable != null) storyStub.aiAvailable.set(aiAvailable)
+        if (failNextCommitOnce != null) storyStub.failNextCommitOnce.set(failNextCommitOnce)
     }
 
     /** Test shortcut for the profile setting that lets a country be marked on the map without a flight or trip. */

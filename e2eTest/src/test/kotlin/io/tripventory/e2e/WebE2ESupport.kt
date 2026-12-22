@@ -110,6 +110,8 @@ abstract class WebE2ESupport {
 
     /** Console fragments a test deliberately provokes (e.g. a blocked third-party host); API failures stay fatal. */
     protected val allowedConsoleErrorFragments = mutableSetOf<String>()
+    /** Server 5xx fragments a test deliberately provokes (e.g. a one-shot 503 save-retry test). */
+    protected val allowedServerErrorFragments = mutableSetOf<String>()
 
     @BeforeEach
     fun openBrowserContext(testInfo: TestInfo) {
@@ -127,6 +129,7 @@ abstract class WebE2ESupport {
         apiConflicts.clear()
         allowExpectedConflictConsoleError = false
         allowedConsoleErrorFragments.clear()
+        allowedServerErrorFragments.clear()
         val hiDpi = "hidpi" in testInfo.tags
         val narrowMobile = "narrow-mobile" in testInfo.tags
         val mobile = hiDpi || narrowMobile || "mobile" in testInfo.tags
@@ -178,9 +181,13 @@ abstract class WebE2ESupport {
             allowedConsoleErrorFragments.any { fragment -> it.contains(fragment) }
     }
 
+    private fun unexpectedServerErrors(): List<String> = serverErrorResponses.filterNot {
+        allowedServerErrorFragments.any { fragment -> it.contains(fragment) }
+    }
+
     private fun hasBrowserErrors(): Boolean =
         pageErrors.isNotEmpty() || unexpectedConsoleErrors().isNotEmpty() ||
-            failedApiRequests.isNotEmpty() || serverErrorResponses.isNotEmpty()
+            failedApiRequests.isNotEmpty() || unexpectedServerErrors().isNotEmpty()
 
     @AfterEach
     fun closeBrowserContext() {
@@ -213,7 +220,8 @@ abstract class WebE2ESupport {
                 "Browser console errors: ${unexpected.joinToString(" | ")}${apiConflicts.suffix()}",
             )
             assertTrue(failedApiRequests.isEmpty(), "Failed API requests: ${failedApiRequests.joinToString(" | ")}")
-            assertTrue(serverErrorResponses.isEmpty(), "API 5xx responses: ${serverErrorResponses.joinToString(" | ")}")
+            val unexpected5xx = unexpectedServerErrors()
+            assertTrue(unexpected5xx.isEmpty(), "API 5xx responses: ${unexpected5xx.joinToString(" | ")}")
             if (!evidence.retain(failed)) {
                 bestEffortCapture { Files.deleteIfExists(tracePath) }
             }

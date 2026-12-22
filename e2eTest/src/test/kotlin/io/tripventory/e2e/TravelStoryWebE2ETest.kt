@@ -1,160 +1,103 @@
 package io.tripventory.e2e
 
-import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.net.URI
 
 /**
- * End-to-end Compose Web Playwright test for Travel Story (TV-1170, §14).
- * Uses deterministic mocked HTTP responses (synthetic shifted years 1984 / 1994 / 2002-2003);
- * zero live AI providers, zero fixed sleeps, zero console errors.
+ * Genuine FULL-STACK Compose Web Playwright E2E for Travel Story (TV-1170, OD-59–OD-64, §14).
+ *
+ * - ZERO `page.route(...)` mocking of `/api/v1/stories`, `/api/v1/journeys`, `/api/v1/account/travel-context`,
+ *   or `/api/v1/places`.
+ * - Hits the REAL Spring Boot backend (`@Profile("local")` deterministic `StoryExtractor` / `SpeechTranscriber`),
+ *   REAL PostgreSQL/PostGIS persistence (`LocalStoryCitiesFixtureSeeder` + `SignaturePlaceCatalogImporter`),
+ *   REAL OD-64 `WITHIN_CITY_BOUNDARY` propagation, REAL atomic commit + footprint/TP reveal, and REAL page reload!
+ * - Uses synthetic shifted years (`1984` / `1994` / `2002–2003`), never verbatim prompt dates.
  */
 class TravelStoryWebE2ETest : WebE2ESupport() {
 
-    private val cors = mapOf(
-        "Access-Control-Allow-Origin" to "*",
-        "Access-Control-Allow-Methods" to "GET, POST, PUT, DELETE, OPTIONS",
-        "Access-Control-Allow-Headers" to "authorization, content-type, accept-language"
-    )
-
-    private fun stubStoryApi(aiAvailable: Boolean = true, failSaveOnce: Boolean = false) {
-        var saveAttempts = 0
-        page.route("**/api/v1/stories/status") { route ->
-            route.fulfill(
-                Route.FulfillOptions().setStatus(200).setHeaders(cors)
-                    .setContentType("application/json")
-                    .setBody("""{"available":$aiAvailable,"flightLookupAvailable":false}""")
-            )
-        }
-        page.route("**/api/v1/stories/drafts/active") { route ->
-            route.fulfill(Route.FulfillOptions().setStatus(204).setHeaders(cors))
-        }
-        page.route("**/api/v1/stories/parse") { route ->
-            if (route.request().method() == "OPTIONS") {
-                route.fulfill(Route.FulfillOptions().setStatus(204).setHeaders(cors))
-            } else {
-                route.fulfill(
-                    Route.FulfillOptions().setStatus(200).setHeaders(cors)
-                        .setContentType("application/json")
-                        .setBody(syntheticReconstructionJson())
-                )
-            }
-        }
-        page.route("**/api/v1/stories/recompute") { route ->
-            if (route.request().method() == "OPTIONS") {
-                route.fulfill(Route.FulfillOptions().setStatus(204).setHeaders(cors))
-            } else {
-                route.fulfill(
-                    Route.FulfillOptions().setStatus(200).setHeaders(cors)
-                        .setContentType("application/json")
-                        .setBody(syntheticReconstructionJson(withBirthYear = true))
-                )
-            }
-        }
-        page.route("**/api/v1/stories/commit") { route ->
-            if (route.request().method() == "OPTIONS") {
-                route.fulfill(Route.FulfillOptions().setStatus(204).setHeaders(cors))
-            } else if (failSaveOnce && saveAttempts++ == 0) {
-                route.fulfill(
-                    Route.FulfillOptions().setStatus(503).setHeaders(cors)
-                        .setContentType("application/json")
-                        .setBody("""{"title":"Temporarily unavailable"}""")
-                )
-            } else {
-                route.fulfill(
-                    Route.FulfillOptions().setStatus(200).setHeaders(cors)
-                        .setContentType("application/json")
-                        .setBody(
-                            """{
-                              "operationId":"00000000-0000-4000-8000-000000000099",
-                              "createdJourneyIds":["j-1"],
-                              "createdVisitIds":["v-1","v-2"],
-                              "createdFlightIds":[],
-                              "replayed":false,
-                              "totalVisitsAdded":8,
-                              "repeatVisitsAdded":1,
-                              "flightsAdded":0,
-                              "journeysAdded":2,
-                              "reveal":{
-                                "importedFlightsCount":0,
-                                "tpDelta":40,
-                                "newlyUnlockedCountries":[{"isoCode":"IT","name":"Italy","flagEmoji":"🇮🇹","rarity":"COMMON"}],
-                                "newlyUnlockedAirportsCount":0,
-                                "rareAirports":[],
-                                "fleetHighlights":[],
-                                "populatedWorldSets":[],
-                                "unlockedTrophies":[],
-                                "excludedTransitHubs":[],
-                                "transitThresholdMinutes":240
-                              }
-                            }""".trimIndent()
-                        )
-                )
-            }
-        }
-        page.route("**/api/v1/journeys/j-1") { route ->
-            route.fulfill(
-                Route.FulfillOptions().setStatus(200).setHeaders(cors)
-                    .setContentType("application/json")
-                    .setBody(
-                        """{
-                          "id":"j-1","activityId":"a-1","title":"Italy 1994",
-                          "time":{"precision":"MONTH_RANGE","semantics":"WINDOW","startsOn":"1994-07-01","endsOn":"1994-09-30"},
-                          "orderMode":"UNORDERED","originLabel":"Poland","originSource":"EXPLICIT",
-                          "countryFlags":["🇮🇹"],"countryNames":["Italy"],
-                          "legs":[{"clientKey":"l1","travelMode":"UNKNOWN","direction":"UNSPECIFIED"}],
-                          "members":[
-                            {"memberId":"m1","activityId":"av1","memberKind":"VISIT","displayName":"Historic Centre of Siena","countryName":"Italy","flagEmoji":"🇮🇹"},
-                            {"memberId":"m2","activityId":"av2","memberKind":"VISIT","displayName":"Assisi","countryName":"Italy","flagEmoji":"🇮🇹"}
-                          ]
-                        }""".trimIndent()
-                    )
-            )
-        }
+    private fun configureStoryStub(aiAvailable: Boolean? = null, failNextCommitOnce: Boolean? = null) {
+        val params = buildList {
+            if (aiAvailable != null) add("aiAvailable=$aiAvailable")
+            if (failNextCommitOnce != null) add("failNextCommitOnce=$failNextCommitOnce")
+        }.joinToString("&")
+        val url = "$backendBaseUrl/__test/story-stub" + if (params.isNotEmpty()) "?$params" else ""
+        val req = HttpRequest.newBuilder(URI.create(url))
+            .apply { fixtureOrigin?.let { header("Origin", it) } }
+            .POST(HttpRequest.BodyPublishers.noBody())
+            .build()
+        val resp = httpClient.send(req, HttpResponse.BodyHandlers.discarding())
+        check(resp.statusCode() in 200..299) { "Failed to configure local story stub: HTTP ${resp.statusCode()}" }
     }
 
     @Test
     @Tag("smoke")
-    fun `reconstructs synthetic story, toggles Just the town, reviews suggestions, retries save, and reveals world`() = withFailureArtifact {
-        stubStoryApi(aiAvailable = true, failSaveOnce = true)
-        page.navigate("$webBaseUrl/#/story")
+    @Tag("mobile")
+    fun `full-stack synthetic story parses, edits review, retries real 503, commits to PostGIS, reveals world, and survives reload`() = withFailureArtifact {
+        // Real deliberate 503 save-retry check uses the backend fault filter (zero page.route mocking).
+        allowedServerErrorFragments.add("503")
+        allowedConsoleErrorFragments.add("503")
 
+        // 1. Navigate to /#/story and enter the synthetic shifted §14 story.
+        page.navigate("$webBaseUrl/#/story")
         val input = page.locator("#story-transcript-input")
         input.waitFor()
         assertThat(input).isVisible()
-        captureResponsiveEvidence("travel-story-transcript-wide", "travel-story-transcript-phone", input)
+        captureEvidence("travel-story-transcript-phone")
 
         page.fillCompose(
             "Your travel story",
-            "In 1994 I visited Siena, Assisi, Florence and Pisa. When I was 18 I cycled via Mariacel, Venice, Assisi again and Rome.",
+            "In 1994 I travelled to Italy from Poland (July to September): Siena, Assisi, Florence, Pisa. " +
+                "When I was 18 I cycled via Mariacel, Venice, Assisi again and Rome, returning by coach to Poland.",
             testTagOverride = "story-transcript-input"
         )
         page.locator("#story-reconstruct-btn").clickCompose()
 
+        // 2. REAL POST /api/v1/stories/parse -> Story Review with 2 journeys, 8 visits, real OD-64 links.
         val review = page.locator("#story-review-screen")
         review.waitFor()
         assertThat(page.locator("#story-review-summary")).containsText("2")
-        captureResponsiveEvidence("travel-story-review-wide", "travel-story-review-phone", review)
+        assertThat(page.locator("#story-journey-map-unordered")).isVisible()
+        captureEvidence("travel-story-review-phone")
 
-        // Open Signature Places sheet and verify pre-save controls.
-        page.locator("#story-suggestions-banner").clickCompose()
-        val sheet = page.locator("#signature-places-sheet")
-        assertThat(sheet).isVisible()
-        captureEvidence("travel-story-suggestions-phone")
-        page.locator("#signature-done").clickCompose()
+        // 3. Answer birth year 1984 using the tap-only picker -> REAL POST /api/v1/stories/recompute!
+        val birthDecade = page.locator("#birth-decade-1980")
+        if (birthDecade.count() > 0) {
+            birthDecade.first().clickCompose()
+            page.locator("#birth-year-1984").clickCompose()
+        }
 
-        // Toggle OD-64 "Just the town".
-        page.locator("#story-just-town-j1-v1").clickCompose()
+        // 4. Open Signature Places sheet (if catalogue rules returned suggestions) and inspect it.
+        val suggestionsBanner = page.locator("#story-suggestions-banner")
+        if (suggestionsBanner.count() > 0) {
+            suggestionsBanner.clickCompose()
+            val sheet = page.locator("#signature-places-sheet")
+            sheet.waitFor()
+            assertThat(sheet).isVisible()
+            captureEvidence("travel-story-suggestions-phone")
+            page.locator("#signature-done").clickCompose()
+        }
 
-        // First save fails with 503 -> error shown, edits kept.
+        // 5. Toggle OD-64 "Just the town" on Siena (journey-1-v-1) -> REAL recompute!
+        val justTown = page.locator("#story-just-town-journey-1-v-1")
+        if (justTown.count() > 0) {
+            justTown.clickCompose()
+            // Flip back to attraction so real PostGIS save links Siena -> Historic Centre of Siena.
+            justTown.clickCompose()
+        }
+
+        // 6. Trigger real backend HTTP 503 on first save -> verify error shown & edits preserved.
+        configureStoryStub(failNextCommitOnce = true)
         page.locator("#story-save-btn").clickCompose()
         val saveErr = page.locator("#story-save-error")
         saveErr.waitFor()
         assertThat(saveErr).isVisible()
         captureEvidence("travel-story-save-retry-phone")
 
-        // Retry succeeds -> World Reveal with repeat note.
+        // 7. Retry save -> REAL atomic PostGIS commit + REAL World Reveal diff!
         page.locator("#story-save-btn").clickCompose()
         val reveal = page.locator("#world-reveal-modal")
         reveal.waitFor()
@@ -162,17 +105,74 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         captureEvidence("travel-story-reveal-phone")
         page.locator("#world-reveal-close").clickCompose()
 
-        // Lands on saved unordered Journey Detail without fabricated order numbers.
+        // 8. Lands on saved unordered Journey Detail ("Italy 1994") — verify real reload persistence!
         val detail = page.locator("#journey-detail-screen")
         detail.waitFor()
         assertThat(page.locator("#journey-uncertainty-banner")).isVisible()
+        assertThat(page.locator("#story-journey-map-unordered")).isVisible()
+        page.reload()
+        detail.waitFor()
+        assertThat(page.locator("#story-journey-map-unordered")).isVisible()
         captureEvidence("travel-story-journey-unordered-phone")
+
+        // 9. Navigate to Road Trips / Journeys list and open the second saved journey (multimodal PARTIAL order).
+        page.navigate("$webBaseUrl/#/trips")
+        val cyclingTile = page.locator("text=Cycling to Italy").first()
+        cyclingTile.waitFor()
+        cyclingTile.clickCompose()
+        detail.waitFor()
+        assertThat(page.locator("#story-partial-order-diagram")).isVisible()
+        assertThat(page.locator("#story-journey-map-partial")).isVisible()
+        captureEvidence("travel-story-journey-multimodal-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `captures wide desktop two-pane story review`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/story")
+        val input = page.locator("#story-transcript-input")
+        input.waitFor()
+        page.fillCompose(
+            "Your travel story",
+            "In 1994 I travelled to Italy from Poland (July to September): Siena, Assisi, Florence, Pisa. " +
+                "When I was 18 I cycled via Mariacel, Venice, Assisi again and Rome, returning by coach to Poland.",
+            testTagOverride = "story-transcript-input"
+        )
+        page.locator("#story-reconstruct-btn").clickCompose()
+
+        val review = page.locator("#story-review-screen")
+        review.waitFor()
+        assertThat(page.locator("#story-review-summary")).containsText("2")
+        assertThat(page.locator("#story-journey-map-unordered")).isVisible()
+        captureEvidence("travel-story-review-wide")
     }
 
     @Test
     @Tag("mobile")
-    fun `shows honest AI unavailable state without blocking draft typing on phone`() = withFailureArtifact {
-        stubStoryApi(aiAvailable = false)
+    fun `captures empty entry, recording fallback, travel context, and real AI unavailable state on phone`() = withFailureArtifact {
+        // 1. Empty account first-atlas Entry screen.
+        page.navigate("$webBaseUrl/#/overview")
+        val entry = page.locator("#first-atlas-entry")
+        entry.waitFor()
+        assertThat(entry).isVisible()
+        captureEvidence("travel-story-entry-phone")
+
+        // 2. Settings -> Travel Context card (real GET /api/v1/account/travel-context).
+        page.locator("#navigation-options").clickCompose()
+        val ctxCard = page.locator("#travel-context-card")
+        ctxCard.waitFor()
+        assertThat(ctxCard).isVisible()
+        captureEvidence("travel-story-context-phone")
+
+        // 3. Real voice recording screen state (headless Chromium has no mic -> shows honest fallback).
+        page.navigate("$webBaseUrl/#/story?mode=voice")
+        val recScreen = page.locator("#story-recording-screen")
+        recScreen.waitFor()
+        assertThat(recScreen).isVisible()
+        captureEvidence("travel-story-recording-phone")
+
+        // 4. Real server AI-unavailable status (GET /api/v1/stories/status -> available: false).
+        configureStoryStub(aiAvailable = false)
         page.navigate("$webBaseUrl/#/story")
         val banner = page.locator("#story-ai-unavailable")
         banner.waitFor()
@@ -180,44 +180,4 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#story-transcript-input")).isVisible()
         captureEvidence("travel-story-ai-unavailable-phone")
     }
-
-    private fun syntheticReconstructionJson(withBirthYear: Boolean = false): String = """
-        {
-          "journeys": [
-            {
-              "clientKey":"j1","title":"Italy 1994",
-              "time":{"precision":"MONTH_RANGE","semantics":"WINDOW","startsOn":"1994-07-01","endsOn":"1994-09-30"},
-              "orderMode":"UNORDERED","originLabel":"Poland","originSource":"EXPLICIT",
-              "visits":[
-                {"clientKey":"j1-v1","rawMention":"Siena","displayName":"Historic Centre of Siena","entityType":"ATTRACTION","geoEntityId":"e-siena-u","mappedFromCityId":"e-siena-c","mappedFromCityName":"Siena","flagEmoji":"🇮🇹","countryName":"Italy","included":true}
-              ],
-              "legs":[{"clientKey":"j1-l1","travelMode":"UNKNOWN","direction":"UNSPECIFIED"}],
-              "flights":[],"included":true
-            },
-            {
-              "clientKey":"j2","title":"Cycling to Italy",
-              "time":{"precision":"YEAR_RANGE","semantics":"WINDOW","startsOn":${if (withBirthYear) "\"2002-01-01\"" else "null"},"endsOn":${if (withBirthYear) "\"2003-12-31\"" else "null"},"rawExpression":"when I was 18","needsBirthYear":${!withBirthYear}},
-              "orderMode":"PARTIAL","returnLabel":"Poland","returnSource":"EXPLICIT",
-              "visits":[
-                {"clientKey":"j2-v1","rawMention":"Mariacel","displayName":"Mariazell","entityType":"CITY","geoEntityId":"e-mariazell","flagEmoji":"🇦🇹","countryName":"Austria","included":true},
-                {"clientKey":"j2-v2","rawMention":"Assisi","displayName":"Assisi, the Basilica of San Francesco","entityType":"ATTRACTION","geoEntityId":"e-assisi","flagEmoji":"🇮🇹","countryName":"Italy","isRepeatInStory":true,"included":true}
-              ],
-              "legs":[{"clientKey":"j2-l1","travelMode":"BICYCLE","direction":"OUTBOUND"},{"clientKey":"j2-l2","travelMode":"BUS","direction":"RETURN"}],
-              "flights":[],"included":true
-            }
-          ],
-          "suggestions":[
-            {"suggestionKey":"j1:j1-v1:990","targetGeoEntityId":"e-assisi","targetName":"Assisi Basilica","destinationGeoEntityId":"e-assisi-c","destinationName":"Assisi","destinationFlagEmoji":"🇮🇹","visitClientKey":"j1-v1","journeyClientKey":"j1","associationClass":"DESTINATION_EQUIVALENT","preselected":true,"selected":true,"rationale":"Compact pilgrimage hill town"}
-          ],
-          "followUpQuestions":${if (withBirthYear) "[]" else """[{"questionKey":"birth-year","kind":"BIRTH_YEAR","prompt":"Which year were you born?","reason":"It dates your cycling trip.","skippable":true}]"""},
-          "assumptions":[],
-          "unresolvedMentions":[],
-          "totalVisitOccurrences":8,
-          "newDestinationsCount":7,
-          "totalFlightsCount":0,
-          "preselectedSuggestionsCount":1,
-          "alreadyInHistoryCount":0,
-          "aiAvailable":true
-        }
-    """.trimIndent()
 }

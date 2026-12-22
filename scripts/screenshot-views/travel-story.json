@@ -1,12 +1,16 @@
 {
   "checkpoints": [
     [
-      "travel-story-transcript-phone",
+      "travel-story-entry-phone",
       "mobile"
     ],
     [
-      "travel-story-transcript-wide",
-      "desktop"
+      "travel-story-recording-phone",
+      "mobile"
+    ],
+    [
+      "travel-story-transcript-phone",
+      "mobile"
     ],
     [
       "travel-story-review-phone",
@@ -17,11 +21,19 @@
       "desktop"
     ],
     [
+      "travel-story-journey-unordered-phone",
+      "mobile"
+    ],
+    [
+      "travel-story-journey-multimodal-phone",
+      "mobile"
+    ],
+    [
       "travel-story-suggestions-phone",
       "mobile"
     ],
     [
-      "travel-story-journey-unordered-phone",
+      "travel-story-context-phone",
       "mobile"
     ],
     [
