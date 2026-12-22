@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:742": {
+      "key": "pr:742",
+      "owner": "dot:fix-verify:20261222T031300Z",
+      "operation": "calendar-e2e-shelf-readiness",
+      "expectedHead": "b14c3d728b7c07dc4f452edb31c99f39fd961cd8",
+      "baseHead": "cf6b338821f3cdad7771f86ffcaa8ccab20df1c4",
+      "acquiredAt": "2026-12-22T03:15:30.128Z",
+      "leaseUntil": "2026-12-22T03:35:30.128Z"
+    }
+  }
 }
