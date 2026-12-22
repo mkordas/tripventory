@@ -576,6 +576,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The map and counter had already updated in the regression, while stale
         // unfiltered rows remained on screen. Require exactly the two matching rows.
         assertThat(page.locator("#explore-place-list [id^='explore-result-']")).hasCount(2)
+        captureEvidence("explore-colosseum-search-wide")
         val open = catalogueRow.locator("[id^='explore-place-open-']")
         val id = java.util.UUID.fromString(checkNotNull(open.getAttribute("id")).removePrefix("explore-place-open-"))
         open.clickComposeInMainList()
