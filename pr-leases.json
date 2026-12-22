@@ -9,15 +9,6 @@
       "baseHead": "f86d0754cc784660f0d77a06e09455c88536c702",
       "acquiredAt": "2026-12-22T00:07:22.148Z",
       "leaseUntil": "2026-12-22T00:27:22.148Z"
-    },
-    "pr:579": {
-      "owner": "dot:candidate_10",
-      "key": "pr:579",
-      "operation": "fix merged-base test fixture compile",
-      "expectedHead": "cf2b84d3466b2b9e4624c6664537d442bc05b9c8",
-      "baseHead": "f86d0754cc784660f0d77a06e09455c88536c702",
-      "acquiredAt": "2026-12-22T00:07:43.356Z",
-      "leaseUntil": "2026-12-22T00:17:43.356Z"
     }
   }
 }
