@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "pr:802": {
-      "owner": "dot-flight-telemetry-truth",
-      "key": "pr:802",
-      "operation": "Correct live freshness and exact provider leg matching",
-      "expectedHead": "180741c60d6caa7b22d7ad793bdc5fda705af910",
-      "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
-      "acquiredAt": "2026-12-22T17:35:52.750Z",
-      "leaseUntil": "2026-12-22T18:05:52.750Z"
-    },
     "new:candidate-preview-method": {
       "owner": "dot-candidate-method",
       "key": "new:candidate-preview-method",
