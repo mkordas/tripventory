@@ -11,6 +11,14 @@ on:
   pull_request_target:
     types: [opened, reopened, edited, synchronize]
 permissions: {}
+# Bound automatic backlog before asking for a runner. Never replace an active
+# workflow: it might be publishing. Manual refreshes have their own run identity.
+# Only eligible automatic events share this group; title-only edits cannot evict
+# a pending request. The controller reconciles live HEAD/selector after admission.
+concurrency:
+  group: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.ref == github.event.repository.default_branch && (github.event.action != 'edited' || github.event.changes.body) && format('pr-screenshot-auto-{0}', github.event.pull_request.number) || format('pr-screenshot-explicit-{0}', github.run_id) }}
+  queue: single
+  cancel-in-progress: false
 jobs:
   request:
     if: >-
@@ -75,6 +83,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           OLD_RUN: ${{ steps.request.outputs.superseded_run }}
+          PR: ${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
         run: |
           bash scripts/cancel-superseded-screenshot.sh
       # The plan is still local if artifact upload fails. Report under the

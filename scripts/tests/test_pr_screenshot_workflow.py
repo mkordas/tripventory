@@ -35,6 +35,8 @@ if args[:2] == ["run", "download"]:
         elif name == "web-e2e-wasm-dist":
             (destination / "index.html").touch()
             (destination / "preview-web-mode.txt").write_text(state.get("bundle_mode", "production-v1"))
+        elif name == "pr-head-plan":
+            (destination / "plan.json").write_text(json.dumps(state.get("prior_plan", {"pr": 42, "head": "a" * 40, "revision": "a" * 40, "key": "a" * 16})))
         elif name.startswith("screenshot-head-v1-"):
             (destination / "revision.txt").write_text(state["bundle_revision"])
             (destination / "backend.jar").write_bytes(b"jar")
@@ -60,7 +62,7 @@ elif "/actions/artifacts?name=" in endpoint:
 elif endpoint.endswith("/cancel") and "POST" in args:
     print("{}")
 elif "/actions/runs/" in endpoint and "/artifacts" not in endpoint:
-    print(json.dumps({"id": int(endpoint.rsplit("/", 1)[-1]), "repository": {"full_name": state.get("prior_run_repo", "owner/repo")}, "path": state.get("prior_run_path", ".github/workflows/pr-screenshots.yml"), "event": "pull_request_target", "status": state.get("prior_run_status", "completed")}))
+    print(json.dumps({"id": int(endpoint.rsplit("/", 1)[-1]), "repository": {"full_name": state.get("prior_run_repo", "owner/repo")}, "path": state.get("prior_run_path", ".github/workflows/pr-screenshots.yml"), "event": state.get("prior_run_event", "pull_request_target"), "status": state.get("prior_run_status", "completed")}))
 elif "/actions/runs/" in endpoint and "/artifacts" in endpoint:
     print(json.dumps({"artifacts": [{"name": n, "expired": False, "size_in_bytes": 1} for n in state.get("ready_artifacts", [])]}))
 elif "/contents/.github/workflows/pr-screenshots.yml?ref=" in endpoint:
@@ -208,15 +210,32 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         plan = json.loads((self.root / "pr-head-plan/plan.json").read_text())
         self.assertIn("new-phone", plan["views"])
 
-    def test_delayed_automatic_event_neither_plans_nor_writes(self):
+    def test_out_of_order_event_reconciles_only_live_head(self):
+        self.data["pr"].update(changed_files=1, body="Screenshots: auto", mergeable=False)
+        self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"}]
+        self.data["manifests"] = {"new-screen.json": '{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/NewScreen.kt"]}'}
         self.env["GITHUB_EVENT_NAME"] = "pull_request_target"
         self.prepare({"action": "synchronize", "pull_request": {"head": {"sha": "d" * 40}}})
         result = self.run_script("request-pr-screenshots.sh")
         self.assertEqual(result.returncode, 0, result.stderr)
+        plan = json.loads((self.root / "pr-head-plan/plan.json").read_text())
+        self.assertEqual(plan["head"], HEAD)
+        self.assertIn("new-phone", plan["views"])
+
+    def test_body_edit_can_replace_pending_synchronize_without_losing_capture(self):
+        self.data["pr"].update(changed_files=1, body="Screenshots: auto", mergeable=False)
+        self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"}]
+        self.data["manifests"] = {"new-screen.json": '{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/NewScreen.kt"]}'}
+        self.env["GITHUB_EVENT_NAME"] = "pull_request_target"
+        self.prepare({"action": "edited", "changes": {"body": {"from": "Screenshots: auto"}}, "pull_request": {"head": {"sha": HEAD}}})
+        result = self.run_script("request-pr-screenshots.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("new-phone", json.loads((self.root / "pr-head-plan/plan.json").read_text())["views"])
+        self.outputs.unlink(missing_ok=True)
+        self.prepare({"action": "edited", "changes": {"title": {"from": "old"}}, "pull_request": {"head": {"sha": HEAD}}})
+        result = self.run_script("request-pr-screenshots.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(self.outputs.exists())
-        self.assertNotIn('"POST"', self.log.read_text())
-        self.assertNotIn('"PATCH"', self.log.read_text())
-        self.assertNotIn('/compare/', self.log.read_text())
 
     def test_automatic_duplicate_preserves_active_reservation_and_allows_failed_retry(self):
         self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-evidence -->\nold"}]
@@ -239,16 +258,22 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                 else:
                     self.assertIn("pr-screenshot-run: 2", comment)
 
-    def test_cancel_only_prior_active_screenshot_run_in_same_repository(self):
+    def test_cancel_only_prior_active_automatic_screenshot_run_for_same_pr(self):
         self.env.update(GITHUB_RUN_ID="2", OLD_RUN="1")
-        for status, path, repo, expected in [
-            ("queued", ".github/workflows/pr-screenshots.yml", "owner/repo", True),
-            ("completed", ".github/workflows/pr-screenshots.yml", "owner/repo", False),
-            ("in_progress", ".github/workflows/ci.yml", "owner/repo", False),
-            ("in_progress", ".github/workflows/pr-screenshots.yml", "other/repo", False),
+        for status, path, repo, event, prior_pr, missing, expected in [
+            ("queued", ".github/workflows/pr-screenshots.yml", "owner/repo", "pull_request_target", 42, False, True),
+            ("completed", ".github/workflows/pr-screenshots.yml", "owner/repo", "pull_request_target", 42, False, False),
+            ("in_progress", ".github/workflows/ci.yml", "owner/repo", "pull_request_target", 42, False, False),
+            ("in_progress", ".github/workflows/pr-screenshots.yml", "other/repo", "pull_request_target", 42, False, False),
+            ("in_progress", ".github/workflows/pr-screenshots.yml", "owner/repo", "pull_request_target", 43, False, False),
+            ("in_progress", ".github/workflows/pr-screenshots.yml", "owner/repo", "issue_comment", 42, False, False),
+            ("in_progress", ".github/workflows/pr-screenshots.yml", "owner/repo", "workflow_dispatch", 42, False, False),
+            ("in_progress", ".github/workflows/pr-screenshots.yml", "owner/repo", "pull_request_target", 42, True, False),
         ]:
-            with self.subTest(status=status, path=path, repo=repo):
-                self.data.update(prior_run_status=status, prior_run_path=path, prior_run_repo=repo)
+            with self.subTest(status=status, path=path, repo=repo, event=event, prior_pr=prior_pr, missing=missing):
+                self.data.update(prior_run_status=status, prior_run_path=path, prior_run_repo=repo,
+                                 prior_run_event=event, prior_plan={"pr": prior_pr, "head": HEAD, "revision": HEAD, "key": "a" * 16},
+                                 missing_bundle_artifact="pr-head-plan" if missing else "")
                 self.prepare({})
                 self.log.write_text("")
                 result = self.run_script("cancel-superseded-screenshot.sh")
@@ -630,7 +655,13 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         renderer = (ROOT / ".github/workflows/render-pr-screenshots.yml").read_text()
         self.assertNotIn("  inspect:\n", caller)
         self.assertNotIn("needs: inspect", caller)
-        self.assertIn("queue: max", caller)  # serialize trusted writes, never cancel a publisher mid-write
+        admission = caller.split("concurrency:\n", 1)[1].split("jobs:\n", 1)[0]
+        self.assertIn("queue: single", admission)
+        self.assertIn("cancel-in-progress: false", admission)
+        self.assertIn("format('pr-screenshot-auto-{0}', github.event.pull_request.number)", admission)
+        self.assertIn("format('pr-screenshot-explicit-{0}', github.run_id)", admission)
+        self.assertIn("github.event.changes.body", admission)
+        self.assertIn("queue: max", caller.split("jobs:\n", 1)[1])  # serialized writes, never cancel publisher
         self.assertLess(caller.index("name: pr-head-plan"), caller.index("name: Cancel superseded screenshot run"))
         self.assertIn("needs.request.outputs.capture != 'true' && 'pr-head-plan'", caller)
         self.assertEqual(renderer.count("uses: actions/cache/restore@v5"), 2)

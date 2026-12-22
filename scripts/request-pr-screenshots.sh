@@ -42,18 +42,12 @@ elif [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
     "/screenshots "*) spec="${command#/screenshots }" ;;
     *) exit 0 ;;
   esac
-elif [[ "$action" == edited ]]; then
-  # An edited event for an earlier revision must not reserve the current HEAD.
-  [[ "$(jq -r '.pull_request.head.sha // empty' "$GITHUB_EVENT_PATH")" == "$head" ]] || exit 0
-  jq -r '.changes.body.from // ""' "$GITHUB_EVENT_PATH" > "$work/old-body"
-  jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH" > "$work/event-body"
-  old="$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/old-body" || true)"
-  new="$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/body")"
-  event_spec="$(python3 scripts/pr-screenshots.py field --syntax-only --body "$work/event-body")"
-  [[ "$old" != "$new" && "$event_spec" == "$new" ]] || exit 0
-elif [[ "$action" == synchronize || "$action" == opened || "$action" == reopened ]]; then
-  # Delayed automatic events are not manual refresh requests for the live HEAD.
-  [[ "$(jq -r '.pull_request.head.sha // empty' "$GITHUB_EVENT_PATH")" == "$head" ]] || exit 0
+elif [[ "$action" == edited || "$action" == synchronize || "$action" == opened || "$action" == reopened ]]; then
+  # The latest-only workflow queue can replace a pending synchronize with a
+  # later body edit, or receive webhooks out of order. Always reconcile the
+  # currently open PR's exact live HEAD and selector, never the event snapshot.
+  # Identical active/published selections below remain no-ops.
+  if [[ "$action" == edited ]] && ! jq -e '.changes.body != null' "$GITHUB_EVENT_PATH" >/dev/null; then exit 0; fi
 else
   exit 0
 fi
