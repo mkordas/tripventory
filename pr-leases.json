@@ -1,4 +1,13 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:792": {
+      "owner": "dot/merge579_exact",
+      "purpose": "Correct local-only Connect harness description",
+      "head": "32f652181e8508749f04d0991e94728502e838d7",
+      "baseHead": "0f57d2e05d69e3b3aad9a75e29cb1e728bd95736",
+      "acquiredAt": "2026-12-22T21:10:41.795Z",
+      "expiresAt": "2026-12-22T21:15:41.795Z"
+    }
+  }
 }
