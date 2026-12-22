@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:773": {
-      "key": "pr:773",
-      "owner": "dot-773-rarest-scroll-20261222T1213Z",
-      "operation": "Use stable bounded scroll for last trophy on phone",
-      "expectedHead": "262f03e225aa87a5beb4df32339ed3b4b6bce6bf",
-      "baseHead": "ee1016fcacbd20690d7865f50918626c9985b33d",
-      "acquiredAt": "2026-12-22T12:15:32.592Z",
-      "leaseUntil": "2026-12-22T12:35:32.592Z"
-    }
-  }
+  "leases": {}
 }
