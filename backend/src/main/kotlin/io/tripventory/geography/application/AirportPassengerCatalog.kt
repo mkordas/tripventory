@@ -48,6 +48,9 @@ object AirportPassengerCatalog {
         "EUF", "FFT", "FKN", "FMN",
         "GDC", "GIF", "GKT", "GLE", "GYR", "HAF", "HIE", "HQM", "HUM", "IGM", "ISQ", "IWS",
         "JVI", "LCQ", "LGC", "LWT", "LYU", "MGJ", "MIV", "MLT", "MRN", "MSC", "MXY", "MYV",
+        "NOT", "OBE", "OCE", "OFK", "OLE", "ONH", "ONP", "OWA",
+        "PIM", "PNX", "POC", "PTD", "RBD", "RIE", "RKH", "RMG",
+        "SPA", "SPG", "SPW", "SQA", "SQV", "STE", "SUO", "SUW", "SXQ",
     ).associateWith { "K$it" } + mapOf(
         "CHP" to "CHP",
         "CKU" to "CKU",
@@ -56,6 +59,17 @@ object AirportPassengerCatalog {
         "LYU" to "KELO",
         "MSC" to "KFFZ",
         "MXY" to "PAMX",
+        "NOT" to "KDVO",
+        "OCE" to "KOXB",
+        "ONH" to "KN66",
+        "PNX" to "KGYI",
+        "PTD" to "PAAP",
+        "RIE" to "KRPD",
+        "RKH" to "KUZA",
+        "SQA" to "KIZA",
+        "SQV" to "KW28", // FAA Locid/GPS W28; OurAirports physical ident KW28.
+        "SUO" to "KS21",
+        "SXQ" to "PASX",
     )
 
     internal fun faaSourceIdent(iata: String, source: String, year: Int, metric: PassengerMetric): String? =

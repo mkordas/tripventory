@@ -116,6 +116,26 @@ class AirportEnplanementCatalogTest {
     }
 
     @Test
+    fun `N-S shard ships exactly the reinstated FAA enplanements`() {
+        val enplanements = shipped.filter {
+            it.metric == PassengerMetric.ENPLANEMENTS && it.iataCode.first() in 'N'..'S'
+        }
+        assertEquals(25, enplanements.size)
+        assertTrue(enplanements.all { it.year == 2025 && it.source == faa }, "every N-S enplanement row is FAA CY2025")
+        assertEquals(
+            setOf(
+                "NOT", "OBE", "OCE", "OFK", "OLE", "ONH", "ONP", "OWA", "PIM", "PNX", "POC", "PTD", "RBD", "RIE", "RKH", "RMG",
+                "SPA", "SPG", "SPW", "SQA", "SQV", "STE", "SUO", "SUW", "SXQ",
+            ),
+            enplanements.map { it.iataCode }.toSet(),
+        )
+        assertEquals("KDVO", enplanements.single { it.iataCode == "NOT" }.faaSourceIdent)
+        val sequim = enplanements.single { it.iataCode == "SQV" }
+        assertEquals(2L, sequim.passengers)
+        assertEquals("KW28", sequim.faaSourceIdent)
+    }
+
+    @Test
     fun `airports absent from the FAA table get no figure and no zero`() {
         // Absence from the CY2025 table means no reported enplanements, not a verified zero and not a total.
         listOf("CEY", "DGW", "ETB", "AHD", "AUM", "AUZ", "BDE", "BMC", "BVX", "DUC", "EDE", "ENL", "FLB", "AEL", "ALE", "AXS", "CBK", "EVM", "FET", "FFM", "ACB", "AYS", "BFP", "BWD", "BYG", "CGZ", "CLG", "CNU", "COA", "CSN", "DMT", "DTL", "ECS", "FBL", "ARQ", "CCI", "COH", "BMX", "BNW", "CAD", "CIL", "CRT", "ETN", "FXY", "DAK", "EPA").forEach { code ->
