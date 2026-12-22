@@ -199,7 +199,7 @@ class ConnectOAuthService(
     }
 
     /** Exchanges an authorization code with PKCE S256 verification and creates an active connection. */
-    @Transactional
+    @Transactional(noRollbackFor = [ConnectOAuthException::class])
     fun exchangeAuthorizationCode(
         code: String,
         clientId: String,
@@ -252,7 +252,7 @@ class ConnectOAuthService(
     }
 
     /** Rotates a refresh token. Presenting an already-rotated token revokes the entire token family. */
-    @Transactional
+    @Transactional(noRollbackFor = [ConnectOAuthException::class])
     fun refreshTokens(
         refreshToken: String,
         clientId: String?,

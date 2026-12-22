@@ -31,7 +31,9 @@ import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AttractionAchievementDto
 import io.tripventory.shared.api.ArchiveValidationResultDto
 import io.tripventory.shared.api.CollectionDto
+import io.tripventory.shared.api.ConnectOverviewDto
 import io.tripventory.shared.api.CountryFlightReasonsDto
+import io.tripventory.shared.api.RevokeConnectionResponseDto
 import io.tripventory.shared.api.CountryReasonsDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.OverviewStatsDto

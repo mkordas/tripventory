@@ -46,7 +46,8 @@ class CimdClientMetadataResolver @org.springframework.beans.factory.annotation.A
     fun resolve(clientId: String): ConnectOAuthClient {
         val uri = validateSafeHttpsUri(clientId)
         val body = try {
-            if (fetcher != null) fetcher.invoke(uri) else fetchBounded(uri)
+            val customFetcher = fetcher
+            if (customFetcher != null) customFetcher.invoke(uri) else fetchBounded(uri)
         } catch (ex: ConnectOAuthException) {
             throw ex
         } catch (_: Exception) {

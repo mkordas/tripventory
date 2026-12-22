@@ -34,7 +34,7 @@ class ConnectAuthenticationToken(
 /**
  * Enforces strict token isolation between Tripventory Connect (`tvc_at_*`) and the first-party REST API:
  * - On `/mcp` and `/oauth2/userinfo`: validates `tvc_at_*` and returns RFC 9728 `WWW-Authenticate` on 401.
- * - On `/api/**`: rejects `tvc_at_*` immediately with 401 (prevents token passthrough / confused-deputy abuse).
+ * - On `/api/...`: rejects `tvc_at_*` immediately with 401 (prevents token passthrough / confused-deputy abuse).
  */
 class ConnectBearerAuthenticationFilter(
     private val oauthService: ConnectOAuthService,
@@ -72,7 +72,7 @@ class ConnectBearerAuthenticationFilter(
             return
         }
 
-        if (request.method == "OPTIONS") {
+        if (request.method == "OPTIONS" || (path == "/mcp" && (request.method == "GET" || request.method == "DELETE"))) {
             filterChain.doFilter(request, response)
             return
         }

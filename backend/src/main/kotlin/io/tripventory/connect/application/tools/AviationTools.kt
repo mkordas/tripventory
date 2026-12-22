@@ -34,7 +34,9 @@ internal fun matchesAircraftQuery(aircraftCode: String?, rawQuery: String?): Boo
         "320" to listOf("a32", "a20n", "a21n")
     )
     return familyPatterns.any { (family, prefixes) ->
-        q.contains(family) && prefixes.any { code.contains(it) }
+        val queryMatches = q.contains(family) || prefixes.any { q.contains(it) }
+        val codeMatches = code.contains(family) || prefixes.any { code.contains(it) }
+        queryMatches && codeMatches
     }
 }
 
