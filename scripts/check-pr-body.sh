@@ -119,10 +119,14 @@ def validate():
     current = block(git("show", f"{head}:{path}"))
     if current not in (expected, redacted):
         raise ValueError("Current ticket status does not match the original Claim metadata or its model-only redaction")
-    if block(submitted) != current:
-        raise ValueError("PR body does not match the public ticket status Claim metadata")
     if expected != redacted and current == expected and was_redacted(claim, head, path, redacted):
         raise ValueError("Public claim model cannot be restored after redaction")
+    if block(submitted) != current:
+        # Offer a path only after the public status block passes every provenance check.
+        raise ValueError(
+            f"PR body does not match the public ticket status Claim metadata; "
+            f"copy only the '{HEADING}' block from {path} at the PR head"
+        )
 
 
 try:

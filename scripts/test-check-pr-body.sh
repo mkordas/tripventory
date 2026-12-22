@@ -61,6 +61,12 @@ save_status "IN_PROGRESS (claimed 2026-12-17)" "$claim_block"
 git -C "$repo" commit -qm 'chore(workflow): claim TV-392 (TV-392)' -m "$claim_block" || exit 1
 claim_sha="$(git -C "$repo" rev-parse HEAD)"
 case_history "initial structured claim" 0 "$preamble$claim_block" "$fixture_base"
+case_history "missing body metadata gives a safe source hint" 1 "$preamble" "$fixture_base"
+if ! grep -Fq "copy only the '## Claim metadata' block from docs/implementation/status/TV-392.md at the PR head" "$t/output" ||
+   grep -Eq 'tv-claim-[0-9a-f]{32}|^- (agent|model|tier):' "$t/output"; then
+  echo "FAIL claim hint must identify its verified source without revealing values"
+  fail=1
+fi
 case_history "missing body metadata" 1 "$preamble" "$fixture_base"
 case_history "changed body metadata" 1 "$preamble${claim_block/tier: \`med\`/tier: \`low\`}" "$fixture_base"
 case_history "routed model named in body is refused" 1 "$preamble${claim_block/withheld/example}" "$fixture_base"
@@ -94,6 +100,12 @@ redacted_sha="$(git -C "$repo" rev-parse HEAD)"
 save_status "IMPLEMENTED" "$old_block"
 git -C "$repo" commit -qm 'attempt to restore a previously redacted legacy model' || exit 1
 case_history "joint edits cannot restore a redacted legacy model" 1 "$preamble$old_block" "$fixture_base"
+case_history "unmasking status cannot suggest copying it into the PR body" 1 "$preamble" "$fixture_base"
+if ! grep -Fq "Public claim model cannot be restored after redaction" "$t/output" ||
+   grep -Fq "copy only" "$t/output"; then
+  echo "FAIL invalid public status must never produce the copy hint"
+  fail=1
+fi
 git -C "$repo" commit --allow-empty -qm 'unrelated work after unmask attempt' || exit 1
 case_history "unrelated work cannot erase legacy redaction" 1 "$preamble$old_block" "$fixture_base"
 save_status "IMPLEMENTED" "$claim_block"
