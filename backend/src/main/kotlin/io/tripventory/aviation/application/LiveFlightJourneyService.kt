@@ -181,17 +181,15 @@ class LiveFlightJourneyService(
             sharedTrack?.operationalStatus == "DIVERTED" ||
             actualDest != null
         val isCancelled = flight.status == FlightStatus.CANCELLED || sharedTrack?.operationalStatus == "CANCELED" || sharedTrack?.operationalStatus == "CANCELLED"
-        // An airborne diverted flight keeps polling until it actually arrives at its diversion airport.
-        val isCompleted = flight.status == FlightStatus.COMPLETED ||
-            flight.status == FlightStatus.DIVERTED ||
-            sharedTrack?.operationalStatus == "ARRIVED" ||
-            sharedTrack?.operationalStatus == "LANDED"
         val isSynthetic = sharedTrack?.providerCode == "DEMO_SYNTHETIC"
-
         val revisedDep = sharedTrack?.revisedDepartureAt
         val revisedArr = sharedTrack?.revisedArrivalAt
-        val actualDep = flight.actualDeparture?.instant ?: sharedTrack?.runwayDepartureAt
-        val actualArr = flight.actualArrival?.instant ?: sharedTrack?.runwayArrivalAt
+        val actualDep = (flight.actualDeparture?.instant ?: sharedTrack?.runwayDepartureAt)?.takeUnless { it.isAfter(now) }
+        val actualArr = (flight.actualArrival?.instant ?: sharedTrack?.runwayArrivalAt)
+            ?.takeUnless { it.isAfter(now) || (actualDep != null && it.isBefore(actualDep)) }
+        // Diversion changes the destination, not whether the aircraft has arrived.
+        val isCompleted = flight.status == FlightStatus.COMPLETED || actualArr != null ||
+            sharedTrack?.operationalStatus in setOf("ARRIVED", "LANDED")
         val estArrival = actualArr ?: revisedArr ?: candidate.scheduledArrival.instant
         val delayMinutes = computeDelayMinutes(candidate.scheduledArrival.instant, estArrival)
 
@@ -416,7 +414,8 @@ class LiveFlightJourneyService(
                 return cached
             }
 
-            val isHistorical = flight.status == FlightStatus.COMPLETED || flight.status == FlightStatus.DIVERTED
+            val isHistorical = flight.status == FlightStatus.COMPLETED ||
+                (flight.status == FlightStatus.DIVERTED && flight.actualArrival?.instant?.let { !it.isAfter(now) } == true)
             val preDepartureTooEarly = !isHistorical && Duration.between(now, dep) > PRE_DEPARTURE_POLL_WINDOW
             if (preDepartureTooEarly) {
                 metrics.counter("tripventory.flight.journey.cache_hits").increment()
@@ -475,16 +474,21 @@ class LiveFlightJourneyService(
                 return trackStore.upsert(stub, emptyList())
             }
 
+            val runwayDep = cached?.runwayDepartureAt?.takeUnless { it.isAfter(now) }
+                ?: observation.runwayDepartureAt?.takeUnless { it.isAfter(now) }
+            val runwayArr = sequenceOf(cached?.runwayArrivalAt, observation.runwayArrivalAt)
+                .filterNotNull()
+                .firstOrNull { !it.isAfter(now) && (runwayDep == null || !it.isBefore(runwayDep)) }
             val observedStatus = observation.operationalStatus?.uppercase()
             val shouldStop = isHistorical ||
                 observedStatus in setOf("CANCELLED", "CANCELED") ||
                 (observedStatus in setOf("ARRIVED", "LANDED") &&
-                    now.isAfter((observation.runwayArrivalAt ?: arr).plus(ACTIVE_TERMINAL_WINDOW)))
+                    now.isAfter((runwayArr ?: arr).plus(ACTIVE_TERMINAL_WINDOW)))
 
             val nextIntervalSec = adaptiveIntervalSeconds(
                 now = now,
-                dep = observation.runwayDepartureAt ?: observation.revisedDepartureAt ?: dep,
-                arr = observation.runwayArrivalAt ?: observation.revisedArrivalAt ?: arr,
+                dep = runwayDep ?: observation.revisedDepartureAt ?: dep,
+                arr = runwayArr ?: observation.revisedArrivalAt ?: arr,
                 altitudeMeters = observation.altitudeMeters
             )
             val nextPoll = if (shouldStop) null else now.plusSeconds(nextIntervalSec.toLong())
@@ -531,9 +535,9 @@ class LiveFlightJourneyService(
                 observedAt = sampleAt ?: cached?.observedAt,
                 revisedDepartureAt = observation.revisedDepartureAt,
                 revisedArrivalAt = observation.revisedArrivalAt,
-                runwayDepartureAt = observation.runwayDepartureAt,
-                runwayArrivalAt = observation.runwayArrivalAt,
-                actualDestinationIata = observation.actualDestinationIata,
+                runwayDepartureAt = runwayDep,
+                runwayArrivalAt = runwayArr,
+                actualDestinationIata = observation.actualDestinationIata ?: cached?.actualDestinationIata?.takeIf { runwayArr != null },
                 aircraftRegistration = observation.aircraftRegistration,
                 lastPolledAt = now,
                 nextPollAfter = nextPoll,

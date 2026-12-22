@@ -287,6 +287,45 @@ class LiveFlightJourneyServiceTest {
     }
 
     @Test
+    fun `rejects future and reversed runway times but retains valid observed milestones`() {
+        val now = Instant.parse("2026-12-22T12:00:00Z")
+        val user = UUID.randomUUID()
+        val f = flight(user, status = FlightStatus.DIVERTED)
+        val store = FakeTrackStore()
+        val dep = now.minusSeconds(600)
+        val arr = now.plusSeconds(660)
+        var sample = LiveFlightObservation("TEST_LIVE", operationalStatus = "DIVERTED",
+            runwayDepartureAt = dep, runwayArrivalAt = dep.minusSeconds(1))
+        val provider = object : LiveFlightTrackingProvider {
+            override val enabled = true
+            override val providerCode = "TEST_LIVE"
+            override fun fetch(context: LiveFlightLookupContext) = sample
+        }
+        fun read(at: Instant) = LiveFlightJourneyService(
+            FakeFlightRepo(listOf(f)), catalog, store, provider, SimpleMeterRegistry(), Clock.fixed(at, ZoneOffset.UTC)
+        ).getJourney(user, f.id)
+
+        val first = read(now)
+        assertEquals(dep.toString(), first.actualDepartureUtc)
+        assertNull(first.actualArrivalUtc)
+        assertNotNull(first.pollAfterSeconds)
+
+        sample = sample.copy(runwayDepartureAt = null, runwayArrivalAt = now.plusSeconds(10_000))
+        val second = read(now.plusSeconds(600))
+        assertEquals(dep.toString(), second.actualDepartureUtc)
+        assertNull(second.actualArrivalUtc)
+
+        sample = sample.copy(runwayArrivalAt = arr)
+        val third = read(now.plusSeconds(1200))
+        assertEquals(arr.toString(), third.actualArrivalUtc)
+
+        sample = sample.copy(runwayArrivalAt = null)
+        val fourth = read(now.plusSeconds(1800))
+        assertEquals(dep.toString(), fourth.actualDepartureUtc)
+        assertEquals(arr.toString(), fourth.actualArrivalUtc)
+    }
+
+    @Test
     fun `completed flight stops polling permanently after initial fetch`() {
         val now = Instant.parse("2026-12-25T12:00:00Z")
         val u = UUID.randomUUID()

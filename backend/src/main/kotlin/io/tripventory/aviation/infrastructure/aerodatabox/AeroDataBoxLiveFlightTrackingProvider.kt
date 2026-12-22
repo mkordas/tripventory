@@ -56,7 +56,8 @@ class AeroDataBoxLiveFlightTrackingProvider(
             }
             val scheduled = parseInstant(text(departure.path("scheduledTime"), "utc")) ?: return@mapNotNull null
             val difference = Duration.between(context.scheduledDepartureAt, scheduled).abs()
-            if (difference > Duration.ofHours(6)) return@mapNotNull null
+            // Compare scheduled times, not delay estimates. A large discrepancy can be a different same-day leg.
+            if (difference > Duration.ofMinutes(15)) return@mapNotNull null
             item to difference
         }.sortedBy { it.second }
         val nearest = candidates.firstOrNull() ?: return null
