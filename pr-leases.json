@@ -18,6 +18,24 @@
       "baseHead": "6393aa5d6e1a7097c7b64f4479e12b0f2c9fcedb",
       "acquiredAt": "2026-12-22T18:12:37Z",
       "leaseUntil": "2026-12-22T18:32:37.000Z"
+    },
+    "pr:790": {
+      "owner": "dot-root-merge-1920-790",
+      "key": "pr:790",
+      "operation": "Squash independently reviewed exact green PR 790",
+      "expectedHead": "faed8235eaa43cacfeb0b4a8e8163b016f8c3410",
+      "baseHead": "8b0d949cdcb42c925b816cadefe5b2ee3386537b",
+      "acquiredAt": "2026-12-22T18:22:40.060Z",
+      "leaseUntil": "2026-12-22T18:42:40.060Z"
+    },
+    "merge:main": {
+      "owner": "dot-root-merge-1920-790",
+      "key": "merge:main",
+      "operation": "Squash independently reviewed exact green PR 790",
+      "expectedHead": "faed8235eaa43cacfeb0b4a8e8163b016f8c3410",
+      "baseHead": "8b0d949cdcb42c925b816cadefe5b2ee3386537b",
+      "acquiredAt": "2026-12-22T18:22:40.060Z",
+      "leaseUntil": "2026-12-22T18:42:40.060Z"
     }
   }
 }
