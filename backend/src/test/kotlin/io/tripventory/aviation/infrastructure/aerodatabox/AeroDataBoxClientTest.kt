@@ -46,10 +46,28 @@ class AeroDataBoxClientTest {
         assertFailsWith<ServiceUnavailableException> { safe.get(AeroDataBoxClient.Operation.SEARCH) { it.path("/search").build() } }
         assertFailsWith<ServiceUnavailableException> { safe.get(AeroDataBoxClient.Operation.BOARD) { it.path("/board").build() } }
         assertEquals(0, reservations)
-        assertNull(safe.get(AeroDataBoxClient.Operation.LIVE_TRACKING) { it.path("/journey").build() })
+        assertNull(safe.get(AeroDataBoxClient.Operation.LIVE_TRACKING, journeyLegKey = "test-leg") { it.path("/journey").build() })
         clock.advanceSeconds(1)
-        assertFailsWith<ServiceUnavailableException> { safe.get(AeroDataBoxClient.Operation.LIVE_TRACKING) { it.path("/journey").build() } }
+        assertFailsWith<ServiceUnavailableException> { safe.get(AeroDataBoxClient.Operation.LIVE_TRACKING, journeyLegKey = "test-leg") { it.path("/journey").build() } }
         assertEquals(2, reservations)
+        server.verify()
+    }
+
+    @Test
+    fun `journey-only mode fails closed when persistent budget storage is unavailable`() {
+        val safe = AeroDataBoxClient(builder.build(), AeroDataBoxProperties().apply {
+            journeyOnly = true
+            quotaRequests = 5
+            quotaWindow = Duration.ofMinutes(1)
+            minRequestInterval = Duration.ofSeconds(1)
+            boardReserveRequests = 0
+        }, metrics, clock, reserveJourneyBudget = {
+            throw org.springframework.dao.DataAccessResourceFailureException("test outage")
+        })
+        assertFailsWith<ServiceUnavailableException> {
+            safe.get(AeroDataBoxClient.Operation.LIVE_TRACKING, journeyLegKey = "test-leg") { it.path("/journey").build() }
+        }
+        assertEquals(0.0, metrics.counter("tripventory.flight.provider.attempts", "provider", "AERODATABOX").count())
         server.verify()
     }
 

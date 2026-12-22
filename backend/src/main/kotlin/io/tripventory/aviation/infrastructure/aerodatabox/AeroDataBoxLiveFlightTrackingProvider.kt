@@ -25,7 +25,8 @@ class AeroDataBoxLiveFlightTrackingProvider(
         val response = client.get(
             operation = AeroDataBoxClient.Operation.LIVE_TRACKING,
             validate = { it == null || it.isArray || it.path("items").isArray },
-            waitForPacing = false
+            waitForPacing = false,
+            journeyLegKey = context.key.cacheKey()
         ) { builder ->
             builder.path("/flights/number/{number}/{date}")
                 .queryParam("dateLocalRole", "Departure")

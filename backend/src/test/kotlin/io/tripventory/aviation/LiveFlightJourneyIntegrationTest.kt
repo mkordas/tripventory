@@ -2,6 +2,7 @@ package io.tripventory.aviation
 
 import io.tripventory.aviation.application.LiveFlightKey
 import io.tripventory.aviation.application.TrackPointSnapshot
+import io.tripventory.aviation.infrastructure.aerodatabox.AeroDataBoxTrackingRetention
 import io.tripventory.aviation.infrastructure.aerodatabox.JdbcAeroDataBoxJourneyBudget
 import io.tripventory.aviation.infrastructure.jdbc.JdbcLiveFlightTrackRepository
 import io.tripventory.aviation.infrastructure.jdbc.StoredLiveFlightTrack
@@ -30,6 +31,9 @@ import java.sql.Timestamp
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -163,18 +167,85 @@ class LiveFlightJourneyIntegrationTest {
         val other = "$scope-b"
         fun budget(name: String) = JdbcAeroDataBoxJourneyBudget(jdbc, name, dailyRequests = 2, windowRequests = 3)
         try {
-            assertTrue(budget(scope).reserve())
-            assertTrue(budget(scope).reserve())
-            assertEquals(false, budget(scope).reserve())
-            assertTrue(budget(other).reserve())
+            assertTrue(budget(scope).reserve("first"))
+            assertEquals(false, budget(scope).reserve("first"))
+            assertTrue(budget(scope).reserve("second"), "Cooldown denial must not consume daily quota")
+            assertEquals(false, budget(scope).reserve("third"))
+            assertTrue(budget(other).reserve("first"), "The cooldown and counters are independent by environment")
             jdbc.update("UPDATE aerodatabox_journey_budget SET attempts = ARRAY[now() - interval '25 hours', now() - interval '25 hours'] WHERE scope = ?", scope)
-            assertTrue(budget(scope).reserve())
-            assertEquals(false, budget(scope).reserve())
+            assertTrue(budget(scope).reserve("third"))
+            assertEquals(false, budget(scope).reserve("fourth"))
             jdbc.update("UPDATE aerodatabox_journey_budget SET attempts = ARRAY[now() - interval '745 hours'] WHERE scope = ?", scope)
-            assertTrue(budget(scope).reserve())
-            assertEquals(1, jdbc.queryForObject("SELECT cardinality(attempts) FROM aerodatabox_journey_budget WHERE scope = ?", Int::class.java, scope))
+            assertTrue(budget(scope).reserve("fourth"))
+            jdbc.update("UPDATE aerodatabox_journey_budget SET recent_legs = jsonb_build_object('fourth', now() - interval '31 minutes') WHERE scope = ?", scope)
+            assertTrue(budget(scope).reserve("fourth"), "A leg may be reopened after the cooldown")
+            assertEquals(2, jdbc.queryForObject("SELECT cardinality(attempts) FROM aerodatabox_journey_budget WHERE scope = ?", Int::class.java, scope))
         } finally {
             jdbc.update("DELETE FROM aerodatabox_journey_budget WHERE scope IN (?, ?)", scope, other)
+        }
+    }
+
+    @Test
+    fun `parallel fresh budget workers cannot oversubscribe shared paid admissions`() {
+        val scope = "test-${UUID.randomUUID().toString().take(20)}"
+        val workers = Executors.newFixedThreadPool(8)
+        val ready = CountDownLatch(8)
+        val start = CountDownLatch(1)
+        try {
+            val attempts = (1..8).map { worker ->
+                workers.submit<Boolean> {
+                    ready.countDown()
+                    check(start.await(10, TimeUnit.SECONDS))
+                    JdbcAeroDataBoxJourneyBudget(jdbc, scope, 2, 50).reserve("leg-$worker")
+                }
+            }
+            assertTrue(ready.await(10, TimeUnit.SECONDS))
+            start.countDown()
+            assertEquals(2, attempts.count { it.get(15, TimeUnit.SECONDS) })
+        } finally {
+            start.countDown()
+            workers.shutdownNow()
+            workers.awaitTermination(15, TimeUnit.SECONDS)
+            jdbc.update("DELETE FROM aerodatabox_journey_budget WHERE scope = ?", scope)
+        }
+    }
+
+    @Test
+    fun `expiry physically deletes only old AeroDataBox tracks and old points`() {
+        val flight = "TVEXP802"
+        val day = LocalDate.now()
+        val expired = UUID.randomUUID()
+        val fresh = UUID.randomUUID()
+        val demo = UUID.randomUUID()
+        fun add(id: UUID, provider: String, retainedAge: Long, offset: Long) {
+            jdbc.update(
+                """INSERT INTO flight_live_track
+                    (id, flight_number, departure_date_utc, origin_iata, destination_iata, scheduled_departure_at,
+                     provider_code, phase, last_polled_at, provider_retained_from)
+                    VALUES (?, ?, ?, 'KRK', 'FRA', now() + ? * interval '1 minute', ?, 'CRUISING',
+                            now(), now() - ? * interval '1 hour')""", id, flight, day, offset, provider, retainedAge
+            )
+            jdbc.update(
+                "INSERT INTO flight_track_point(track_id, recorded_at, latitude, longitude) VALUES (?, now() - interval '168 hours', 50, 20)",
+                id
+            )
+        }
+        fun count(table: String, column: String, id: UUID) =
+            jdbc.queryForObject("SELECT count(*) FROM $table WHERE $column = ?", Int::class.java, id)
+        try {
+            add(expired, "AERODATABOX", 168, 1)
+            add(fresh, "AERODATABOX", 1, 2)
+            add(demo, "DEMO_SYNTHETIC", 168, 3)
+            jdbc.update("INSERT INTO flight_track_point(track_id, recorded_at, latitude, longitude) VALUES (?, now(), 50, 20)", fresh)
+            AeroDataBoxTrackingRetention(jdbc).purgeExpired()
+            assertEquals(0, count("flight_live_track", "id", expired))
+            assertEquals(0, count("flight_track_point", "track_id", expired))
+            assertEquals(1, count("flight_live_track", "id", fresh))
+            assertEquals(1, count("flight_track_point", "track_id", fresh))
+            assertEquals(1, count("flight_live_track", "id", demo))
+            assertEquals(1, count("flight_track_point", "track_id", demo))
+        } finally {
+            jdbc.update("DELETE FROM flight_live_track WHERE flight_number = ? AND departure_date_utc = ?", flight, day)
         }
     }
 

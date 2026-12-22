@@ -25,7 +25,7 @@ class AeroDataBoxClient(
     properties: AeroDataBoxProperties,
     private val metrics: MeterRegistry,
     private val clock: Clock = Clock.systemUTC(),
-    private val reserveJourneyBudget: (() -> Boolean)? = null
+    private val reserveJourneyBudget: ((String) -> Boolean)? = null
 ) {
     private val logger = LoggerFactory.getLogger(AeroDataBoxClient::class.java)
     private val journeyOnly = properties.journeyOnly
@@ -81,6 +81,7 @@ class AeroDataBoxClient(
         operation: Operation = Operation.SEARCH,
         validate: (JsonNode?) -> Boolean = { true },
         waitForPacing: Boolean = operation == Operation.BATCH || operation == Operation.SELECTION,
+        journeyLegKey: String? = null,
         uri: (UriBuilder) -> URI
     ): JsonNode? {
         if (journeyOnly && operation != Operation.LIVE_TRACKING) unavailable("journey_only")
@@ -103,7 +104,7 @@ class AeroDataBoxClient(
         return try {
             if (journeyOnly) {
                 val reserved = try {
-                    reserveJourneyBudget?.invoke() == true
+                    journeyLegKey != null && reserveJourneyBudget?.invoke(journeyLegKey) == true
                 } catch (_: org.springframework.dao.DataAccessException) {
                     unavailable("journey_budget_unavailable")
                 }

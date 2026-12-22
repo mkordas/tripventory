@@ -58,7 +58,8 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
                       last_polled_at, next_poll_after, tracking_stopped
                  FROM flight_live_track
                 WHERE flight_number = ? AND departure_date_utc = ? AND origin_iata = ? AND destination_iata = ?
-                  AND scheduled_departure_at = ?""",
+                  AND scheduled_departure_at = ?
+                  AND (provider_code <> 'AERODATABOX' OR provider_retained_from > statement_timestamp() - interval '168 hours')""",
             { rs, _ -> mapTrack(rs) },
             key.flightNumber, key.departureDateUtc, key.originIata, key.destinationIata, Timestamp.from(key.scheduledDepartureAt)
         ).firstOrNull() ?: return null
@@ -82,11 +83,13 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
         replacePoints: Boolean
     ): StoredLiveFlightTrack {
         require(track.providerCode != "DEMO_SYNTHETIC") { "Demo tracking must not be persisted in the shared store" }
-        // Remove a historical exact demo row (and its points by FK cascade) before factual upsert.
+        // Evict unusable old rows (and their points) before sticky fields can merge into a fresh record.
         jdbc.update(
             """DELETE FROM flight_live_track
                 WHERE flight_number = ? AND departure_date_utc = ? AND origin_iata = ? AND destination_iata = ?
-                  AND scheduled_departure_at = ? AND provider_code = 'DEMO_SYNTHETIC'""",
+                  AND scheduled_departure_at = ?
+                  AND (provider_code = 'DEMO_SYNTHETIC' OR
+                       (provider_code = 'AERODATABOX' AND provider_retained_from <= statement_timestamp() - interval '168 hours'))""",
             track.key.flightNumber, track.key.departureDateUtc, track.key.originIata, track.key.destinationIata,
             Timestamp.from(track.key.scheduledDepartureAt)
         )

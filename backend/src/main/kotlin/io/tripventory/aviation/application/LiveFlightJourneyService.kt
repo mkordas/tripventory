@@ -444,16 +444,16 @@ class LiveFlightJourneyService(
                 )
             } catch (_: ServiceUnavailableException) {
                 metrics.counter("tripventory.flight.journey.degraded", "reason", "provider_unavailable").increment()
-                val backoff = now.plusSeconds(POLL_BACKOFF_SECONDS.toLong())
+                val backoff = now.plusSeconds(onDemandPollInterval(POLL_BACKOFF_SECONDS).toLong())
                 if (cached != null) {
-                    return trackStore.upsert(cached.copy(lastPolledAt = now, nextPollAfter = backoff), emptyList())
+                    return trackStore.upsert(cached.copy(nextPollAfter = backoff), emptyList())
                 }
                 return null
             } catch (_: Exception) {
                 metrics.counter("tripventory.flight.journey.degraded", "reason", "provider_error").increment()
-                val backoff = now.plusSeconds(POLL_BACKOFF_SECONDS.toLong())
+                val backoff = now.plusSeconds(onDemandPollInterval(POLL_BACKOFF_SECONDS).toLong())
                 if (cached != null) {
-                    return trackStore.upsert(cached.copy(lastPolledAt = now, nextPollAfter = backoff), emptyList())
+                    return trackStore.upsert(cached.copy(nextPollAfter = backoff), emptyList())
                 }
                 return null
             }
@@ -461,9 +461,8 @@ class LiveFlightJourneyService(
             if (observation == null || (observation.providerCode == "DEMO_SYNTHETIC") != isDemoProvider) {
                 if (isDemoProvider) return null
                 val stopNow = isHistorical
-                val nextPoll = if (stopNow) null else now.plusSeconds(POLL_BACKOFF_SECONDS.toLong())
+                val nextPoll = if (stopNow) null else now.plusSeconds(onDemandPollInterval(POLL_BACKOFF_SECONDS).toLong())
                 val stub = cached?.copy(
-                    lastPolledAt = now,
                     nextPollAfter = nextPoll,
                     trackingStopped = stopNow
                 ) ?: StoredLiveFlightTrack(
@@ -499,7 +498,7 @@ class LiveFlightJourneyService(
                 arr = runwayArr ?: observation.revisedArrivalAt ?: arr,
                 altitudeMeters = observation.altitudeMeters
             )
-            val nextPoll = if (shouldStop) null else now.plusSeconds(nextIntervalSec.toLong())
+            val nextPoll = if (shouldStop) null else now.plusSeconds(onDemandPollInterval(nextIntervalSec).toLong())
 
             val sampleAt = observation.observedAt?.takeIf { reported ->
                 !reported.isAfter(now) && (cached?.observedAt?.takeUnless { it.isAfter(now) }?.let { !reported.isBefore(it) } != false) &&
@@ -572,6 +571,9 @@ class LiveFlightJourneyService(
         val lowAltitude = altitudeMeters != null && altitudeMeters < LOW_ALTITUDE_METERS
         return if (nearDeparture || nearArrival || lowAltitude) POLL_ACTIVE_TERMINAL_SECONDS else POLL_CRUISE_SECONDS
     }
+
+    private fun onDemandPollInterval(seconds: Int): Int =
+        if (provider.automaticRefresh) seconds else maxOf(seconds, 30 * 60)
 
     private fun StoredLiveFlightTrack.isEligibleForFactualJourney(now: Instant): Boolean =
         providerCode != "DEMO_SYNTHETIC" &&
