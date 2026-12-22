@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:screenshot-failure-artifact": {
-      "owner": "dot-screenshot-failure-artifact",
-      "key": "new:screenshot-failure-artifact",
-      "operation": "Publish draft screenshot failure evidence workflow PR",
-      "expectedHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
-      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
-      "acquiredAt": "2026-12-22T16:39:03.000Z",
-      "leaseUntil": "2026-12-22T16:59:03.000Z"
-    }
-  }
+  "leases": {}
 }
