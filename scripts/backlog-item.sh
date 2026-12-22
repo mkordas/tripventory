@@ -526,7 +526,7 @@ if raw_fixed_effort is not None and (not agent_models or
     sys.exit(2)
 if fixed_effort_model is not None and (fixed_effort is None or not agent_models or
         fixed_effort_model not in agent_models or fixed_effort not in agent_models[fixed_effort_model]["efforts"]):
-    sys.stderr.write("Invalid TRIPVENTORY_FIXED_EFFORT_MODEL; declare an applicable model and effort.\\n")
+    sys.stderr.write("Invalid TRIPVENTORY_FIXED_EFFORT_MODEL; declare an applicable model and effort.\n")
     sys.exit(2)
 
 def fixed_effort_for(model_id):

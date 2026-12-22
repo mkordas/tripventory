@@ -250,8 +250,8 @@ If no eligible ticket exists, stop; never retry an uncertain claim or switch tie
   saving available.
 - Record the actual effort in claim metadata; publish the normalized actual model ID for new claims. Do not rewrite original claim provenance; historical redacted copies remain valid under AGENTS.md. Do not quote invented rates.
 - **Measure from what claims already publish.** `scripts/model-outcomes.py [--days 90] [--json]` reads the
-  claim metadata in closed PR bodies, the PR commits, their check runs and the PR reviews. Published claims
-  show the model as `withheld`, so new reports group by profile and effort under that label; they do not get per-model cost estimates. Historical attribution is available only for legacy claims that named the model. It reports, per profile, model and effort:
+  claim metadata in closed PR bodies, the PR commits, their check runs and the PR reviews. New claims
+  publish the normalized model ID and effort, so reports group by model and profile with list-price estimates where available. Historical `withheld` claims remain grouped under that label without per-model cost estimates. It reports, per profile, model and effort:
   - attempts and merges; a PR without its claim commit, or a merged PR without any decisive completed check
     after its claim, is skipped as unmeasurable. Abandoned claims are still counted.
   - the first-pass rate: merged with no red pushed head and no `CHANGES_REQUESTED` review. A head is red when
