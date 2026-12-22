@@ -1,8 +1,18 @@
+import org.gradle.api.attributes.Usage
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
 }
 
 kotlin { jvmToolchain(21) }
+
+// Browser installation needs Playwright and its transitive driver, not the
+// application/shared or test runtime. Keep compilation off this task's graph.
+val playwrightCliRuntime by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage::class.java, Usage.JAVA_RUNTIME))
+}
 
 dependencies {
     testImplementation(libs.kotlin.test)
@@ -11,6 +21,7 @@ dependencies {
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(libs.junit.platform.launcher)
     testImplementation(libs.playwright)
+    add(playwrightCliRuntime.name, libs.playwright)
     testImplementation(project(":shared"))
 }
 
@@ -18,7 +29,7 @@ dependencies {
 tasks.register<JavaExec>("installPlaywrightBrowsers") {
     group = "verification"
     description = "Installs the browser build matching the pinned Playwright Java client."
-    classpath = configurations.getByName("testRuntimeClasspath")
+    classpath = playwrightCliRuntime
     mainClass.set("com.microsoft.playwright.CLI")
     val browser = providers.environmentVariable("TRIPVENTORY_E2E_BROWSER").orElse("chromium").get()
     val installDeps = providers.environmentVariable("TRIPVENTORY_E2E_INSTALL_DEPS").orElse("false").get() == "true"
