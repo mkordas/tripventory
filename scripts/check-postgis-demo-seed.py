@@ -6,15 +6,43 @@ import sys
 
 KEY = r"tripventory\.local\.demo-data\.enabled"
 ENABLE = re.compile(
-    rf'"{KEY}\s*=\s*true"|\b(?:registry\.)?add\(\s*"{KEY}"\s*\)\s*\{{\s*"true"\s*\}}'
+    rf'"{KEY}\s*=\s*true"|\b(?:registry\.)?add\(\s*"{KEY}"\s*\)\s*\{{\s*(?:"true"|true)\s*\}}'
 )
 SHARED = re.compile(r'\bSharedPostgisContainer\s*\.\s*jdbcUrlFor\(\s*"tripventory_test"\s*\)')
 
+TOKEN = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//|/\*')
+BLOCK_TOKEN = re.compile(r"/\*|\*/")
+
+
+def without_comments(source):
+    parts = []
+    position = 0
+    while match := TOKEN.search(source, position):
+        parts.append(source[position:match.start()])
+        token = match.group()
+        position = match.end()
+        if token == "//":
+            end = source.find("\n", position)
+            position = len(source) if end < 0 else end
+            parts.append(" ")
+        elif token == "/*":
+            depth = 1
+            while depth and (marker := BLOCK_TOKEN.search(source, position)):
+                depth += 1 if marker.group() == "/*" else -1
+                position = marker.end()
+            if depth:
+                position = len(source)
+            parts.append(" ")
+        else:
+            parts.append(token)
+    parts.append(source[position:])
+    return "".join(parts)
+
 
 def violation(source):
-    # This targeted guard covers the literal Spring declarations in our test
-    # suites. It does not try to evaluate arbitrary Kotlin or Spring profiles.
-    source = re.sub(r"(?m)^\s*//[^\n]*", "", source)
+    # This intentionally scans one file at a time; it does not associate
+    # multiple independent classes or evaluate Kotlin expressions/profiles.
+    source = without_comments(source)
     return bool(ENABLE.search(source) and SHARED.search(source))
 
 
