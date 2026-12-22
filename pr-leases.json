@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:793": {
-      "owner": "dot-793-score-method-base-refresh",
-      "key": "pr:793",
-      "operation": "Integrate main's merged real phone score-method fix into #793 while preserving performance branch",
-      "expectedHead": "3b32a31d79b37b78767447d57b0d00e9e278427a",
-      "baseHead": "ae2ec5bc74be543036bd8744df5852775c090488",
-      "acquiredAt": "2026-12-22T21:09:11.230Z",
-      "leaseUntil": "2026-12-22T21:29:11.230Z"
-    }
-  }
+  "leases": {}
 }
