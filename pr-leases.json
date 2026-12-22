@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "pr:792": {
-      "owner": "dot-connect-settings-visual",
-      "key": "pr:792",
-      "operation": "Correct default-off Connect Settings and add visual coverage",
-      "expectedHead": "2f2a2067090a8e1cbc306cc7b8d8cd07a255ff62",
-      "baseHead": "0f57d2e05d69e3b3aad9a75e29cb1e728bd95736",
-      "acquiredAt": "2026-12-22T17:09:07Z",
-      "leaseUntil": "2026-12-22T17:29:07.000Z"
-    },
     "new:backlog-sync": {
       "owner": "dot-backlog-tv337",
       "key": "new:backlog-sync",
