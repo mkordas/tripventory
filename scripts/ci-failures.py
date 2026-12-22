@@ -177,6 +177,10 @@ def typed_job(repo, job):
             return f"  INFRASTRUCTURE {name}: hosted runner did not acquire the job; no steps ran.", None
         return f"  NOT_RUN {name} ({conclusion}; cause unverified)", None
     failed_step = next((step["name"] for step in steps if step.get("conclusion") == "failure"), "")
+    if (conclusion == "failure" and name == "Web E2E (chromium)"
+            and failed_step == "Require every browser shard to pass"):
+        return (f"  MATRIX_GATE_FAILED {name}: this check runs no browser tests. "
+                "Inspect the shard outcomes before retrying."), None
     match = TEST_STEPS.get(name)
     if (conclusion == "failure" and name.startswith("Web E2E (") and match
             and failed_step == "Verify the tested bundle revision"):
