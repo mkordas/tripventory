@@ -1,7 +1,7 @@
 {
   "pr": 742,
-  "head": "4b3417a94c8d270ead00bdc83b8b8707be125d66",
-  "revision": "4b3417a94c8d270ead00bdc83b8b8707be125d66",
+  "head": "8225518a977436c92a8fdea30281c7acb9f36f0b",
+  "revision": "8225518a977436c92a8fdea30281c7acb9f36f0b",
   "spec": "place-experience-guide",
   "views": [
     "place-experience-guide-phone",
@@ -32,5 +32,5 @@
     "place-experience-conditions-phone": "mobile",
     "place-experience-fit-constraints-phone": "mobile"
   },
-  "key": "18e8b8180d868a40"
+  "key": "47b026777a5f15e0"
 }
