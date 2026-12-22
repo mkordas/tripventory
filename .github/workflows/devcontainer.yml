@@ -29,6 +29,15 @@ jobs:
       COMPOSE_FILE: compose.yaml:.devcontainer/compose.yaml:.devcontainer/compose.cli.yaml
     steps:
       - uses: actions/checkout@v5
+      - name: Verify preview scripts and configs
+        run: |
+          for script in scripts/start-codespaces-preview.sh scripts/run-local-demo.sh scripts/preview-*.sh; do
+            bash -n "$script"
+          done
+          python3 -m unittest discover -s scripts/tests -p test_preview_controls.py
+          for config in .devcontainer/devcontainer.json .devcontainer/full/devcontainer.json .devcontainer/preview/devcontainer.json .devcontainer/preview-cached/devcontainer.json; do
+            python3 -m json.tool "$config" >/dev/null
+          done
       - name: Build and start the development stack
         run: docker compose up --build --wait --wait-timeout 90
       - name: Verify the development shell
@@ -46,15 +55,6 @@ jobs:
           '
       - name: Verify PostGIS
         run: docker compose exec -T postgres psql -U tripventory -d tripventory -v ON_ERROR_STOP=1 -c 'SELECT PostGIS_Lib_Version();'
-      - name: Verify preview scripts and configs
-        run: |
-          for script in scripts/start-codespaces-preview.sh scripts/run-local-demo.sh scripts/preview-*.sh; do
-            bash -n "$script"
-          done
-          python3 -m unittest discover -s scripts/tests -p test_preview_controls.py
-          for config in .devcontainer/devcontainer.json .devcontainer/full/devcontainer.json .devcontainer/preview/devcontainer.json .devcontainer/preview-cached/devcontainer.json; do
-            python3 -m json.tool "$config" >/dev/null
-          done
       - name: Build preview artifacts once
         run: |
           docker compose exec -T dev bash -euo pipefail -c '

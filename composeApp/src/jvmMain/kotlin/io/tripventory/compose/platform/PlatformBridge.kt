@@ -48,3 +48,6 @@ actual fun rememberOpenMapPoint(): (Double, Double, String) -> Boolean {
 }
 
 actual fun platformWebBaseUrl(): String? = null
+
+@androidx.compose.runtime.Composable
+internal actual fun rememberSensitiveBookingClipboard(): ((String) -> Boolean)? = null

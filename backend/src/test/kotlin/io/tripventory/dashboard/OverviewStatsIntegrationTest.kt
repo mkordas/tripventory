@@ -4,10 +4,12 @@ import io.tripventory.backend.TripventoryApplication
 import io.tripventory.aviation.application.ManualFlightCommand
 import io.tripventory.aviation.application.ManualFlightMoment
 import io.tripventory.aviation.application.ManualFlightService
+import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.dashboard.application.OverviewStatsService
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.countries.application.CountryReasonsService
+import io.tripventory.shared.domain.StatisticsCoverageState
 import io.tripventory.testing.SharedPostgisContainer
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
@@ -89,6 +91,32 @@ class OverviewStatsIntegrationTest {
     }
 
     @Test
+    fun `date only flights keep air time partial or unknown instead of zero`() {
+        fly("KRK", "FRA", "2021-05-01T08:00", "2021-05-01T09:40", "LH1363")
+        flights.create(
+            userId,
+            ManualFlightCommand(
+                UUID.randomUUID(), "LO332", "FRA", "KRK",
+                ManualFlightMoment("2022-06-01"), ManualFlightMoment("2022-06-01"),
+                FlightStatus.COMPLETED, timePrecision = FlightTimePrecision.DATE_ONLY
+            )
+        )
+
+        val all = stats.stats(userId, "UTC", null, "en")
+        assertEquals(2, all.flights)
+        assertEquals(100L, all.minutesInAir)
+        assertEquals(StatisticsCoverageState.PARTIAL, all.timeInAirCoverage.state)
+        assertEquals(1, all.timeInAirCoverage.missingInputs)
+        assertEquals(StatisticsCoverageState.COMPLETE, all.distanceCoverage.state)
+
+        val dateOnlyYear = stats.stats(userId, "UTC", 2022, "en")
+        assertEquals(1, dateOnlyYear.flights)
+        assertEquals(0L, dateOnlyYear.minutesInAir)
+        assertEquals(StatisticsCoverageState.UNKNOWN, dateOnlyYear.timeInAirCoverage.state)
+        assertEquals(1, dateOnlyYear.timeInAirCoverage.missingInputs)
+    }
+
+    @Test
     fun `a dated city visit counts its country in that year and is explained as a visit, not a flight`() {
         val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
         val country = jdbc.queryForObject("SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = ?", UUID::class.java, COUNTRY_ISO)!!
@@ -137,6 +165,12 @@ class OverviewStatsIntegrationTest {
         // The undated Frankfurt visit belongs to "all time" only.
         assertTrue(through2021.countries.none { it.geoEntityId == germany })
         assertTrue(stats.stats(userId, "UTC", null, "en").countries.any { it.geoEntityId == germany })
+
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.EXACT_DAY, LocalDate.of(2021, 2, 3),
+            LocalDate.of(2021, 2, 3), UUID.randomUUID()))
+        assertEquals(2, stats.stats(userId, "UTC", null, "en").countries.first { it.geoEntityId == germany }.visits)
+        assertEquals(1, stats.stats(userId, "UTC", 2021, "en").countries.first { it.geoEntityId == germany }.visits)
+        assertEquals(1, stats.stats(userId, "UTC", null, "en", through = 2021).countries.first { it.geoEntityId == germany }.visits)
 
         assertFailsWith<IllegalArgumentException> { stats.stats(userId, "UTC", 2020, "en", through = 2020) }
     }

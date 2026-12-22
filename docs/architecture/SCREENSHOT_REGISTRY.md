@@ -11,6 +11,21 @@ Each group owns a JSON manifest in `scripts/screenshot-views/<group>.json`. A PR
 
 Paths are case-insensitive repository-relative globs; only Compose and E2E paths are allowed. A changed manifest also selects its own checkpoints in auto mode. Existing screens keep ordered path rules in the manifest's optional `rules` array (priority, order, patterns); the smallest matching priority wins and ties select all groups in declared order. Explicit paths are additive. Old literal registries use the trusted local manifest rules as fallback. Declare globally unique checkpoint IDs in `captureEvidence` or `captureResponsiveEvidence` calls.
 
+The `mobile` checkpoint label specifies image dimensions, not input capability. Resizing an existing browser context does not turn on touchscreen support. For a responsive before/after capture in the same context, use its existing real pointer input and call the result viewport evidence. To verify a tap or long press, use a touch-enabled context (`@Tag("touch")` in the Web fixture; add `@Tag("mobile")` for the phone profile) and assert the resulting state separately. Do not retry a touch failure as a click and call it a touch pass.
+
+### Adding a view without breaking the image budget
+
+A request can select at most 12 images. Explicit selections over the limit fail; auto selection can return the first 12 with an incomplete-coverage warning. Before adding to an existing group, validate the complete explicit `Screenshots:` request (not just the new checkpoint) from the proposed checkout:
+
+```bash
+python3 scripts/pr-screenshots.py field --body /path/to/pr-body.md
+python3 -m unittest discover -s scripts/tests -p test_pr_screenshots.py
+```
+
+The local `field` command has no changed-path list, so it cannot validate an `auto` selection's count or coverage. For `auto`, check the PR's published view manifest and its coverage warning for the exact revision.
+
+If a standard combination already uses all 12 slots, keep its existing coverage and put the new state in a separate group without path rules. Request the exact checkpoint together with only the other views needed for that review. The new manifest still participates in auto selection while it is being introduced; use an explicit request if that combined automatic selection would exceed the budget.
+
 ## Hybrid evidence: merge-preferred, HEAD-guaranteed (protocol 3)
 
 Ordinary integration CI still tests GitHub's synthetic merge. It no longer selects, renders, or publishes PR screenshots. The separate default-branch workflow handles opened, reopened, synchronized PRs, selector edits, maintainer `/screenshots` commands and manual dispatch. Only same-repository PRs targeting the default branch are supported.
@@ -27,7 +42,7 @@ During rollout, older CI jobs skip the protocol-3 publisher (their protocol-2 gu
 
 ## Reviewer quick path
 
-**V0: skip. V1–V3: CI captures, reviewers consume.** Check vision capability first. No vision: mark pending without downloading; finish other work. One primary attempt + one supported fallback per unchanged evidence set. Never poll, rebuild, search other runs or logs, or put Base64 in model text to recover CI evidence.
+**V0: skip. V1–V3: CI captures, reviewers consume.** Check vision capability first. No vision: delegate visual review per [AGENTS.md Independent review](../../AGENTS.md#independent-review) without downloading; finish other work. One primary attempt + one supported fallback per unchanged evidence set. Never poll, rebuild, search other runs or logs, or put Base64 in model text to recover CI evidence.
 
 | Need | Action |
 |---|---|
@@ -54,13 +69,17 @@ If publication is pending but the current bot reservation or trusted handoff alr
 
 For triage, require the plan's PR number and `head` to match the live PR; `revision` must equal that same HEAD. Check the current screenshot selector, that the requested ID is in `views`, and that its PNG matches the specified viewport. If any check fails or the named artifact is missing or expired, stop. Do not retry, scan older runs, or substitute a merge artifact. Label the result **unpublished HEAD triage**; this does not change `PUBLICATION`, record a review receipt, or satisfy any Ready/merge/visual gate. Final review still uses the trusted publication path above.
 
+### When a selected card is still loading
+
+Treat selection and the resulting detail as separate states. A successful search response and a click on its result do not establish that the detail data has arrived. In Chromium, arm `page.waitForResponse` for the exact detail GET before the real click, assert a successful response, then verify the visible title and target state before capturing. For an airport profile this is `/api/v1/airports/<lookup identifier>`, not the directory search. Use the existing test fixture or real local backend; do not add a sleep or substitute a different airport. On failure, a selected profile shell with its loading message means the click landed: diagnose the request/state before changing the locator. (#509, #486.)
+
 ### Recover a failed publication without rendering again
 
 If `render-head / render` succeeded and `publish` failed before publishing (for example during checkout), reuse the existing render. Confirm the open PR's exact HEAD, current screenshot reservation/run, and unchanged selector. Check the original render artifact is available and the bot comment has not already been published for this request. A maintainer can then rerun the **single failed `publish` job** once, not the workflow, render jobs, or application tests. Inspect the new publish attempt and the bot comment afterwards. Do not retry a stale/superseded request or interpret a missing image link as a failed render. If publication still fails, report it as pending; unpublished images remain triage only.
 
 ### Re-review without reopening unchanged screenshots
 
-After actually inspecting an original, keep its `key` and per-view SHA from the CLI output. Use a private, stable identifier for your review session; an independent reviewer uses a different identifier and opens the needed originals. Use a local path outside the repo:
+After actually inspecting an original, keep its `key` and per-view SHA from the CLI output. Use a private, stable identifier for your review session; a separate review pass or reviewer uses a different identifier and opens the needed originals. Use a local path outside the repo:
 
 ```bash
 receipt="$(mktemp -d)/review.json"

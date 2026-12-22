@@ -123,7 +123,10 @@ internal fun RoadTripDetailPage(
                             TravelModeBadge(mode, size = 56)
                             Column(Modifier.weight(1f)) {
                                 Text(name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("road-trip-detail-title"))
-                                Text(meta, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (meta.isNotBlank()) {
+                                    Text(meta, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    TripDateCopyAction(trip.id, meta, strings)
+                                }
                             }
                         }
                         // The mode in words, not only as an icon.

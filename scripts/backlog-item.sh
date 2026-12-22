@@ -254,7 +254,7 @@ for line in lines:
 if cur:
     items.append(cur)
 
-NEEDS = ("web", "vision", "render", "docker", "device", "owner")
+NEEDS = ("web", "web-research", "vision", "render", "docker", "device", "owner")
 # Needs the model itself must satisfy; a client cannot add them to a text-only model.
 MODEL_NEEDS = ("vision",)
 EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max", "fixed")
@@ -461,7 +461,10 @@ def parse_caps(raw):
         problem = f"unknown {', '.join(bad)}" if bad else "duplicate entries"
         sys.stderr.write(f"Invalid TRIPVENTORY_CAPS ({problem}); use none or a comma list of {', '.join(NEEDS)}.\n")
         sys.exit(2)
-    return set(names)
+    result = set(names)
+    if "web-research" in result:
+        result.add("web")
+    return result
 
 agent_caps = parse_caps(os.environ.get("TRIPVENTORY_CAPS"))
 def parse_models(raw):
@@ -496,7 +499,10 @@ if raw_fixed_effort is not None and (not agent_models or
     sys.exit(2)
 
 def caps_ok(it):
-    return agent_caps is None or set(effective_needs(it)) <= agent_caps
+    needs = set(effective_needs(it))
+    if "web-research" in needs and not agent_caps:
+        return False
+    return agent_caps is None or needs <= agent_caps
 
 def agent_slot(it):
     # The first recommendation the agent can launch: override, then primary, then economical.
@@ -573,6 +579,69 @@ def run_expansion(it):
         text += f"; this agent runs: {slot[1]['name']} · {slot[2]} ({slot[0]})" if slot else \
             "; this agent: none of its models is recommended"
     return text + ")*"
+
+STATUS_OPEN_SECTION = re.compile(r"^##\s+(Open|Blockers|Not entered|Missing)\b", re.IGNORECASE)
+# Status declarations are checked; a prose mention of PENDING is not itself a declaration.
+STATUS_PENDING = re.compile(r"^\s*(?:[-*+]\s+|\*\*Status:\*\*\s*)?PENDING\b")
+STATUS_EXTERNAL = re.compile(
+    r"\b(?:OD|TV)-\d+\b|\bhttps?://[^\s]+|"
+    r"\b(?:needs|host|credential|owner decision|capability)\s*:\s*([^\s),;]+)",
+    re.IGNORECASE,
+)
+
+def names_external_dependency(line, ticket_id):
+    # This is a syntax check, not validation of the existence or availability of a link.
+    # A markdown link counts as its target: [label](url) -> url.
+    line = re.sub(r"\[[^\]]*\]\(\s*(\S+?)(?:\s+\"[^\"]*\")?\s*\)", r"\1", line)
+    # This repository's status document for the ticket, or its anchor in NEXT_BACKLOG.md. Leading zeros in the number are the same ticket.
+    prefix, number = ticket_id.split("-", 1)
+    ticket = rf"{re.escape(prefix)}-0*{re.escape(number)}"
+    own_url = re.compile(
+        rf"^https?://(?:www\.)?github\.com/mkordas/tripventory/(?:blob|tree)/\S+?"
+        rf"(?:/docs/implementation/status/{ticket}\.md|/docs/implementation/NEXT_BACKLOG\.md#{ticket})(?:[?#]\S*)?$",
+        re.IGNORECASE,
+    )
+    for match in STATUS_EXTERNAL.finditer(line):
+        # Markup around the value (autolink brackets, emphasis, code spans) is not part of the reference.
+        value = (match.group(1) or match.group()).strip("<>*_`()[]")
+        # Compare the bare identifier: markup, trailing punctuation, a .md suffix and leading zeros are not part of it.
+        bare = re.sub(r"[^A-Za-z0-9-]", "", re.sub(r"\.md$", "", value, flags=re.IGNORECASE)).strip("-")
+        if not bare:
+            continue
+        if re.sub(r"-0+(?=\d)", "-", bare.upper()) == ticket_id:
+            continue
+        if value.lower().startswith(("https://", "http://")) and own_url.search(value.rstrip(")]`*_.,;:'\">")):
+            continue
+        return True
+    return False
+
+
+def status_problems(text, ticket_id):
+    """Completion rules for a ticket status document (AGENTS.md, "Completion and verification")."""
+    status = re.search(r"^\*\*Status:\*\*[ \t]*(\S+)", text, re.M)
+    if not status:
+        return ["missing **Status:** line"]
+    problems = []
+    if status.group(1).upper().startswith("IMPLEMENTED"):
+        sections, heading, body = [], None, []
+        for line in text.splitlines():
+            if line.startswith("## "):
+                if heading is not None:
+                    sections.append((heading, body))
+                heading, body = line, []
+            elif heading is not None:
+                body.append(line)
+        if heading is not None:
+            sections.append((heading, body))
+        for heading, body in sections:
+            if STATUS_OPEN_SECTION.match(heading) and any(line.strip() for line in body):
+                problems.append(f"IMPLEMENTED but '{heading[3:]}' lists open items")
+    for number, line in enumerate(text.splitlines(), start=1):
+        if not STATUS_PENDING.match(line):
+            continue
+        if not names_external_dependency(line, ticket_id):
+            problems.append(f"line {number}: PENDING without a named external dependency")
+    return problems
 
 def status_from_file(tid):
     p = os.path.join(status_dir, f"{tid}.md")
@@ -790,6 +859,12 @@ def doctor():
         visited.add(tid)
     for tid in by_id:
         visit(tid)
+    if os.path.isdir(status_dir):
+        for name in sorted(os.listdir(status_dir)):
+            if re.fullmatch(r"TV-\d+\.md", name):
+                with open(os.path.join(status_dir, name), encoding="utf-8") as handle:
+                    for problem in status_problems(handle.read(), name[:-3]):
+                        errors.append(f"{name[:-3]}: {problem}")
     if errors:
         print("\n".join(sorted(set(errors))), file=sys.stderr)
         return 2
@@ -930,6 +1005,9 @@ elif cmd == "--claim-metadata":
     metadata["session_id"] = "tv-claim-" + uuid4().hex
     print("## Claim metadata")
     for key, value in metadata.items():
+        # The routed model stays in the private claim gate; published provenance never names it.
+        if key == "model":
+            value = "withheld"
         print(f"- {key}: `{value}`")
 elif cmd == "--claimable":
     tid = args[1] if len(args) > 1 else ""
@@ -940,7 +1018,7 @@ elif cmd == "--claimable":
         sys.stderr.write(f"{tid} has an invalid or unavailable Run: profile; claim refused.\n")
         sys.exit(4)
     if not caps_ok(by_id[tid]):
-        missing = sorted(set(effective_needs(by_id[tid])) - agent_caps)
+        missing = sorted(set(effective_needs(by_id[tid])) - (agent_caps or set()))
         sys.stderr.write(f"{tid} needs {', '.join(missing)}; this agent's TRIPVENTORY_CAPS cannot complete it.\n")
         sys.exit(4)
     if not model_ok(by_id[tid]):

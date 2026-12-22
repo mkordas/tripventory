@@ -68,6 +68,9 @@ internal data class AroundMeSession(
 
 internal val aroundMeRadiiMeters = doubleArrayOf(10_000.0, 25_000.0, 50_000.0, 100_000.0, 250_000.0)
 
+internal fun aroundMeEligibleIds(index: ExploreIndex?, filter: ExploreFilter, state: ExploreState): Set<String> =
+    index?.query(ExploreQuery(bounds = null, filter = filter), state)?.ids?.toHashSet().orEmpty()
+
 internal fun aroundMeHits(
     index: ExploreIndex?,
     filter: ExploreFilter,
@@ -76,10 +79,16 @@ internal fun aroundMeHits(
     radiusMeters: Double,
 ): List<Hit> {
     if (index == null || origin == null || !origin.isValid) return emptyList()
-    val eligibleIds = index
-        .query(ExploreQuery(bounds = null, filter = filter), state)
-        .ids
-        .toHashSet()
+    return aroundMeHits(index, aroundMeEligibleIds(index, filter, state), origin, radiusMeters)
+}
+
+internal fun aroundMeHits(
+    index: ExploreIndex?,
+    eligibleIds: Set<String>,
+    origin: GeoPoint?,
+    radiusMeters: Double,
+): List<Hit> {
+    if (index == null || origin == null || !origin.isValid || eligibleIds.isEmpty()) return emptyList()
     return index.within(origin, radiusMeters).filter { it.placeId in eligibleIds }
 }
 
@@ -142,8 +151,13 @@ internal fun AroundMeResults(
 ) {
     val strings = LocalUiStrings.current
     val radiusMeters = aroundMeRadiiMeters[session.radiusIndex.coerceIn(0, aroundMeRadiiMeters.lastIndex)]
-    val hits = remember(index, filter, state, session.origin, radiusMeters) {
-        aroundMeHits(index, filter, state, session.origin, radiusMeters)
+    val hasValidOrigin = session.origin?.isValid == true
+    // A move or radius change affects geometry, not global catalogue eligibility.
+    val eligibleIds = remember(index, filter, state, hasValidOrigin) {
+        if (hasValidOrigin) aroundMeEligibleIds(index, filter, state) else emptySet()
+    }
+    val hits = remember(index, eligibleIds, session.origin, radiusMeters) {
+        aroundMeHits(index, eligibleIds, session.origin, radiusMeters)
     }
     val knownState = state.takeIf { stateKnown }
     val nearestUncollected = remember(hits, knownState) { nearestUncollectedPlaceId(hits, knownState) }

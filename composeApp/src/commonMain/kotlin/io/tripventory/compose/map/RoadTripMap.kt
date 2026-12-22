@@ -133,6 +133,17 @@ internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate
             val visible = WorldMapData.visibleRings(sourceRings = allRings)
             copies.map { buildProjectedAtlas(visible, widthPx, baseHeight, lonOffsetDegrees = 360.0 * it) }
         }
+        // Pan and zoom transform the same geometry; do not project and allocate a GPS path every frame.
+        val projectedTrack = remember(unwrappedTrack, widthPx, baseHeight) {
+            val points = roadGpsOffsets(unwrappedTrack, widthPx, baseHeight)
+            if (points.size < 2) null else ProjectedRoadGpsTrack(
+                Path().apply {
+                    moveTo(points.first().x, points.first().y)
+                    for (i in 1 until points.size) lineTo(points[i].x, points[i].y)
+                },
+                points.first(), points.last(),
+            )
+        }
         Box(Modifier.fillMaxWidth().height(height).testTag("road-trip-detail-map")) {
             Canvas(
                 Modifier.matchParentSize().clip(RoundedCornerShape(16.dp)).background(ocean).semantics { contentDescription = description }
@@ -158,7 +169,7 @@ internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate
                     }) {
                         inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
                             atlases.forEach { atlas -> atlas.rings.forEach { drawPath(it.path, land) } }
-                            drawRoadTrip(stops.map { it.transit }, unwrappedStops, unwrappedTrack, line, ring, scale = 1f / zoom)
+                            drawRoadTrip(stops.map { it.transit }, unwrappedStops, projectedTrack, line, ring, scale = 1f / zoom)
                         }
                     }
                     // Names of the places, drawn in screen space so they keep their size; neighbours alternate above and below.
@@ -206,18 +217,24 @@ private const val MIN_USER_ZOOM = 0.5f
 private const val MAX_USER_ZOOM = 40f
 private const val MAX_LABELLED_STOPS = 12
 
-private fun DrawScope.drawRoadTrip(transit: List<Boolean>, stops: List<UnwrappedPoint>, track: List<UnwrappedPoint>, line: Color, ring: Color, scale: Float) {
+private data class ProjectedRoadGpsTrack(val path: Path, val start: Offset, val end: Offset)
+
+internal fun roadGpsOffsets(track: List<UnwrappedPoint>, width: Float, height: Float): List<Offset> =
+    track.map { point ->
+        val (x, y) = WorldMapProjection.projectUnwrapped(point.longitude, point.latitude)
+        Offset(x * width, y * height)
+    }
+
+private fun DrawScope.drawRoadTrip(transit: List<Boolean>, stops: List<UnwrappedPoint>, track: ProjectedRoadGpsTrack?, line: Color, ring: Color, scale: Float) {
     fun at(c: UnwrappedPoint): Offset {
         val (nx, ny) = WorldMapProjection.projectUnwrapped(c.longitude, c.latitude)
         return Offset(nx * size.width, ny * size.height)
     }
     val width = 2.dp.toPx() * scale
-    if (track.size >= 2) {
-        val path = Path()
-        track.forEachIndexed { i, c -> val o = at(c); if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y) }
-        drawPath(path, line, style = Stroke(width = width, cap = StrokeCap.Round))
-        drawCircle(Color(0xFF2E7D32), 5.dp.toPx() * scale, at(track.first()))
-        drawCircle(Color(0xFFC62828), 5.dp.toPx() * scale, at(track.last()))
+    if (track != null) {
+        drawPath(track.path, line, style = Stroke(width = width, cap = StrokeCap.Round))
+        drawCircle(Color(0xFF2E7D32), 5.dp.toPx() * scale, track.start)
+        drawCircle(Color(0xFFC62828), 5.dp.toPx() * scale, track.end)
     }
     if (stops.size >= 2) {
         val path = Path()

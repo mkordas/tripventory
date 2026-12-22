@@ -1,5 +1,7 @@
 package io.tripventory.dashboard.application
 
+import io.tripventory.countries.application.FlightAirportRead
+import io.tripventory.shared.domain.StatisticsCoverageState
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -16,7 +18,10 @@ class OverviewHighlightsTest {
         scheduledDay: LocalDate = Instant.parse(departure).atZone(utc).toLocalDate(),
     ) = FlownFlight(
         Instant.parse(departure), Instant.parse(departure).plusSeconds(3600),
-        UUID.randomUUID(), UUID.randomUUID(), from, to, km, carrier, scheduledDay,
+        Instant.parse(departure).atZone(utc).toLocalDate(),
+        FlightAirportRead(UUID.randomUUID(), from, null, null),
+        FlightAirportRead(UUID.randomUUID(), to, null, null),
+        km, carrier, scheduledDay,
     )
 
     private val flights = listOf(
@@ -37,6 +42,8 @@ class OverviewHighlightsTest {
         assertEquals(1, studio.flights)
         assertEquals(1, studio.monthly[11].flights)
         assertEquals(60L, studio.minutesInAir)
+        assertEquals("2024-12-31", studio.longestFlight?.date)
+        assertEquals("2024-12-31", studio.shortestFlight?.date)
     }
 
     @Test
@@ -53,7 +60,38 @@ class OverviewHighlightsTest {
     fun monthFollowsTheCallersTimeZone() {
         val late = flight("2025-01-31T23:30:00Z", "WAW", "LHR", 1450.0)
         assertEquals(1, summarize(listOf(late)).monthly[0].flights)
-        assertEquals(1, summarize(listOf(late), ZoneId.of("Europe/Warsaw")).monthly[1].flights)
+        val warsaw = summarize(listOf(late), ZoneId.of("Europe/Warsaw"))
+        assertEquals(1, warsaw.monthly[1].flights)
+        assertEquals("2025-02-01", warsaw.longestFlight?.date)
+    }
+
+    @Test
+    fun equalDistanceHighlightsPreferTheEarliestTimedDepartureRegardlessOfInputOrder() {
+        val early = flight("2025-01-01T04:30:00Z", "KRK", "FRA", 800.0)
+        val late = flight("2025-01-01T05:30:00Z", "WAW", "FRA", 800.0)
+        val dateOnly = early.copy(origin = late.origin, departure = null, arrival = null)
+        for (order in listOf(listOf(late, dateOnly, early), listOf(early, dateOnly, late))) {
+            val summary = summarize(order)
+            assertEquals("KRK", summary.longestFlight?.originIata)
+            assertEquals("KRK", summary.shortestFlight?.originIata)
+        }
+    }
+
+    @Test
+    fun tiedHighlightsUseTheSelectedCalendarBeforeComparingInstants() {
+        val earlyInstant = flight("2025-01-01T22:30:00Z", "KRK", "FRA", 800.0, scheduledDay = LocalDate.of(2025, 1, 2))
+        val earlyScheduled = flight("2025-01-01T23:30:00Z", "WAW", "FRA", 800.0, scheduledDay = LocalDate.of(2025, 1, 1))
+        val warsaw = ZoneId.of("Europe/Warsaw")
+
+        for (order in listOf(listOf(earlyScheduled, earlyInstant), listOf(earlyInstant, earlyScheduled))) {
+            for ((studio, origin) in listOf(false to "KRK", true to "WAW")) {
+                val summary = OverviewHighlights.summarize(order.asSequence(), warsaw, useScheduledLocalDate = studio)
+                for (highlight in listOf(summary.longestFlight, summary.shortestFlight)) {
+                    assertEquals(origin, highlight?.originIata)
+                    assertEquals("2025-01-01", highlight?.date)
+                }
+            }
+        }
     }
 
     @Test
@@ -65,6 +103,49 @@ class OverviewHighlightsTest {
         assertEquals("2025-01-05", all.longestFlight?.date)
         assertEquals("GDN", all.shortestFlight?.destinationIata)
         assertNull(summarize(listOf(unknown)).longestFlight)
+    }
+
+    @Test
+    fun missingDistanceAndTimesStayCoverageInsteadOfZero() {
+        val incomplete = FlownFlight(
+            departure = null,
+            arrival = null,
+            departureDate = LocalDate.of(2025, 5, 1),
+            origin = null,
+            destination = null,
+            km = null,
+            carrier = null,
+            scheduledDepartureDate = LocalDate.of(2025, 5, 1)
+        )
+        val known = flight("2025-05-02T08:00:00Z", "WAW", "LHR", 1450.0)
+        val summary = summarize(listOf(known, incomplete))
+
+        assertEquals(1450.0, summary.distanceKm)
+        assertEquals(StatisticsCoverageState.PARTIAL, summary.distanceCoverage.state)
+        assertEquals(1, summary.distanceCoverage.missingInputs)
+        assertEquals(60L, summary.minutesInAir)
+        assertEquals(StatisticsCoverageState.PARTIAL, summary.timeInAirCoverage.state)
+        assertEquals(1, summary.timeInAirCoverage.missingInputs)
+    }
+
+    @Test
+    fun onlyMissingInputsAreUnknownAndNeverAZeroValue() {
+        val incomplete = FlownFlight(
+            departure = null,
+            arrival = null,
+            departureDate = LocalDate.of(2025, 5, 1),
+            origin = null,
+            destination = null,
+            km = null,
+            carrier = null,
+            scheduledDepartureDate = LocalDate.of(2025, 5, 1)
+        )
+        val summary = summarize(listOf(incomplete))
+
+        assertEquals(0.0, summary.distanceKm)
+        assertEquals(StatisticsCoverageState.UNKNOWN, summary.distanceCoverage.state)
+        assertEquals(0L, summary.minutesInAir)
+        assertEquals(StatisticsCoverageState.UNKNOWN, summary.timeInAirCoverage.state)
     }
 
     @Test
@@ -85,5 +166,7 @@ class OverviewHighlightsTest {
         assertEquals(12, empty.monthly.size)
         assertNull(empty.topAirport)
         assertNull(empty.topAirline)
+        assertEquals(StatisticsCoverageState.COMPLETE, empty.distanceCoverage.state)
+        assertEquals(StatisticsCoverageState.COMPLETE, empty.timeInAirCoverage.state)
     }
 }

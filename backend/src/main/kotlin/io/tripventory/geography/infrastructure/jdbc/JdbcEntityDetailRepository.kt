@@ -111,7 +111,8 @@ class JdbcEntityDetailRepository(
         return EntityDetailDto(
             id = id.toString(), entityType = base.type, name = base.name, lifecycleStatus = base.lifecycle,
             categoryCode = base.categoryCode, latitude = base.latitude, longitude = base.longitude,
-            rarityTier = rarity?.tier?.name, rarityBecause = rarity?.because, tp = rarity?.tier?.entityTp,
+            rarityTier = rarity?.tier?.name, rarityBecause = rarity?.because, rarityEstimated = rarity?.estimated == true,
+            tp = rarity?.tier?.entityTp,
             geometry = extras.geometry(id),
             unescoKind = base.unescoRef?.let { unesco.kindsByRef[it]?.name },
             artKey = base.artKey,

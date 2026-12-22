@@ -34,8 +34,11 @@ data class AirportProfileResponse(
     val mapUrl: String?,
     val weather: AirportWeatherResponse?,
     val flightBoard: AirportFlightBoardResponse?,
-    val passengerStatistics: AirportPassengerStatisticsResponse? = null
+    val passengerStatistics: AirportPassengerStatisticsResponse? = null,
+    val enplanements: AirportEnplanementsResponse? = null
 )
+
+data class AirportEnplanementsResponse(val boardings: Long, val year: Int, val sourceUrl: String? = null)
 
 data class AirportPassengerStatisticsResponse(
     val passengers: Long,

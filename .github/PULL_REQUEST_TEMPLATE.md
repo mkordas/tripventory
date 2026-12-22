@@ -8,8 +8,11 @@
 ## Summary
 <!-- Scope + canonical owners reused where relevant; mention intentional departures. -->
 
+## Product vision and acceptance
+<!-- Product changes: link one relevant Product Vision section or accepted owner decision, state the user outcome and testable acceptance. Review: verify the actual outcome against that reference at the current HEAD; note gaps and exact evidence. If registering a new TV task in this PR, include its backlog entry, distinct scope, non-goals and dependencies. -->
+
 ## Tests and quality evidence
-<!-- Actual commands/results or CI link, relevant changed invariants and test names. For UI: risk V1/V2/V3, visual reference, inspected captures and remaining checks. Independent design verdict per TEST_STRATEGY (separate from technical). Cite existing coverage instead of duplicating tests. Do not list unrelated N/A items. -->
+<!-- Actual commands/results or CI link, relevant changed invariants and test names. For UI: risk V1/V2/V3, visual reference, inspected captures and remaining checks. Visual review mode, tested SHA and design verdict per AGENTS.md Independent review (separate from technical). Cite existing coverage instead of duplicating tests. Do not list unrelated N/A items. -->
 
 ## Limitations / follow-ups
 <!-- Required unverified gates block approval; cite tracked out-of-scope work. -->

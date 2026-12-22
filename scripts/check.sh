@@ -12,8 +12,18 @@ set -u
 print_usage() {
   awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "${BASH_SOURCE[0]}"
 }
+usage_error() {
+  echo "Expected a module and at most one test filter. See scripts/check.sh --help." >&2
+  exit 2
+}
+[ "$#" -le 2 ] || usage_error
 case "${1:-}" in
+  -h|--help) [ "$#" -eq 1 ] || usage_error; print_usage; exit 0 ;;
+  -*) usage_error ;;
+esac
+case "${2:-}" in
   -h|--help) print_usage; exit 0 ;;
+  -*) usage_error ;;
 esac
 if [ "${TRIPVENTORY_VERIFY_MODE:-}" = ci-only ]; then
   echo "NOT_RUN local Gradle disabled in ci-only mode; use scripts/preflight.sh --ci-only and draft CI." >&2

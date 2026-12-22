@@ -51,7 +51,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
+import io.tripventory.compose.AirportEstimateLabel
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.isEstimatedRarityExplanation
 import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
@@ -86,6 +88,8 @@ data class OmniSearchResult(
     val subtitle: String?,
     val category: OmniSearchCategory,
     val rarityTier: RarityTier? = null,
+    /** An airport tier that rests on an estimated passenger figure; the pill is labelled. */
+    val rarityEstimated: Boolean = false,
     val visited: Boolean = false,
     val emblem: CollectibleCategory? = null,
     val unescoKind: UnescoKind? = null,
@@ -168,6 +172,7 @@ internal object OmniSearchEngine {
                     subtitle = listOfNotNull(airport.cityName, airport.countryName).joinToString(", ").ifBlank { null },
                     category = OmniSearchCategory.AIRPORTS,
                     rarityTier = parseRarityTier(airport.rarityTier),
+                    rarityEstimated = airport.rarityExplanation.isEstimatedRarityExplanation(),
                     visited = airport.geoEntityId in visitedAirportIds,
                     emblem = CollectibleCategory.TRANSPORT_HUB
                 )
@@ -286,6 +291,7 @@ internal object OmniSearchEngine {
                         subtitle = listOfNotNull(airport.cityName, airport.countryName).joinToString(", ").ifBlank { null },
                         category = OmniSearchCategory.AIRPORTS,
                         rarityTier = tier,
+                        rarityEstimated = airport.rarityExplanation.isEstimatedRarityExplanation(),
                         visited = airport.geoEntityId in visitedAirportIds,
                         emblem = CollectibleCategory.TRANSPORT_HUB
                     )
@@ -616,6 +622,7 @@ internal fun OmniSearchResultRow(
             )
         }
         item.rarityTier?.let { tier -> RarityBadge(tier) }
+        if (item.rarityEstimated && item.rarityTier != null) AirportEstimateLabel()
         if (item.visited) {
             Icon(
                 imageVector = Icons.Filled.Check,

@@ -7,6 +7,7 @@ import io.tripventory.intelligence.application.ProposalType
 import io.tripventory.intelligence.application.StagedProposal
 import io.tripventory.intelligence.application.TripProposal
 import io.tripventory.intelligence.application.VisitProposal
+import io.tripventory.shared.domain.NameMatchVerdict
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Repository
@@ -119,28 +120,36 @@ class JdbcStagedProposalRepository(
         airportId, airportId, airportId
     )
 
-    fun insert(userId: UUID, details: ProposalDetails, source: ProposalSource, confidence: Double?): StagedProposal {
+    fun insert(
+        userId: UUID,
+        details: ProposalDetails,
+        source: ProposalSource,
+        confidence: Double?,
+        passengerNameVerdict: NameMatchVerdict? = null
+    ): StagedProposal {
         val type = when (details) {
             is FlightProposal -> ProposalType.FLIGHT_PROPOSAL
             is TripProposal -> ProposalType.TRIP_PROPOSAL
             is VisitProposal -> ProposalType.VISIT_PROPOSAL
         }
         return jdbc.query(
-            """INSERT INTO import_staging_proposal(id, user_id, proposal_type, source, confidence, details)
-               VALUES (?, ?, ?, ?, ?, ?::jsonb) RETURNING id, proposal_type, source, confidence, details, created_at""".trimIndent(),
-            { rs, _ -> mapProposal(rs) }, UUID.randomUUID(), userId, type.name, source.name, confidence,
-            objectMapper.writeValueAsString(details)
+            """INSERT INTO import_staging_proposal(id, user_id, proposal_type, source, confidence, details, passenger_name_verdict)
+               VALUES (?, ?, ?, ?, ?, ?::jsonb, ?)
+               RETURNING id, proposal_type, source, confidence, details, created_at, passenger_name_verdict""".trimIndent(),
+            { rs, _ -> mapProposal(rs) },
+            UUID.randomUUID(), userId, type.name, source.name, confidence,
+            objectMapper.writeValueAsString(details), passengerNameVerdict?.name
         ).single()
     }
 
     fun list(userId: UUID): List<StagedProposal> = jdbc.query(
-        """SELECT id, proposal_type, source, confidence, details, created_at
+        """SELECT id, proposal_type, source, confidence, details, created_at, passenger_name_verdict
            FROM import_staging_proposal WHERE user_id = ? ORDER BY created_at DESC, id""".trimIndent(),
         { rs, _ -> mapProposal(rs) }, userId
     )
 
     fun lock(userId: UUID, id: UUID): StagedProposal? = jdbc.query(
-        """SELECT id, proposal_type, source, confidence, details, created_at
+        """SELECT id, proposal_type, source, confidence, details, created_at, passenger_name_verdict
            FROM import_staging_proposal WHERE user_id = ? AND id = ? FOR UPDATE""".trimIndent(),
         { rs, _ -> mapProposal(rs) }, userId, id
     ).singleOrNull()
@@ -159,12 +168,14 @@ class JdbcStagedProposalRepository(
             ProposalType.TRIP_PROPOSAL -> TripProposal::class.java
             ProposalType.VISIT_PROPOSAL -> VisitProposal::class.java
         }
+        val verdict = rs.getString("passenger_name_verdict")?.let(NameMatchVerdict::valueOf)
         return StagedProposal(
             id = rs.getObject("id", UUID::class.java),
             source = ProposalSource.valueOf(rs.getString("source")),
             confidence = rs.getObject("confidence", Double::class.javaObjectType),
             details = objectMapper.readValue(rs.getString("details"), detailsClass),
-            createdAt = rs.getTimestamp("created_at").toInstant()
+            createdAt = rs.getTimestamp("created_at").toInstant(),
+            passengerNameVerdict = verdict
         )
     }
 }
