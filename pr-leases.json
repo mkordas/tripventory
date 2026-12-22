@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:755": {
+      "key": "pr:755",
+      "owner": "dot-fix-explicit-preview-checkpoint-755-1797916197457",
+      "operation": "fix-explicit-preview-checkpoint",
+      "expectedHead": "ed364e14a926f273e0553faadfe5ae5fc8c6cc59",
+      "baseHead": "9d61f6cddd3e31049f541e7aa562b1122948a023",
+      "acquiredAt": "2026-12-22T05:09:59.378Z",
+      "leaseUntil": "2026-12-22T05:29:59.378Z"
+    }
+  }
 }
