@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:832": {
-      "owner": "dot-release-fixture-receipts",
-      "key": "pr:832",
-      "operation": "Assert real release asset validation receipts without repeating release check",
-      "expectedHead": "668dc4be39abe0cb712151334a1affa9e2f79749",
-      "baseHead": "f829118b8feabfb798be2291c77719e6d5767393",
-      "acquiredAt": "2026-12-22T20:03:30.701Z",
-      "leaseUntil": "2026-12-22T20:23:30.701Z"
-    }
-  }
+  "leases": {}
 }
