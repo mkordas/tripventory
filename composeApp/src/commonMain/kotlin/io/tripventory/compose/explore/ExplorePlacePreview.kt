@@ -3,6 +3,8 @@ package io.tripventory.compose.explore
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -85,6 +87,7 @@ internal fun previewDistanceKm(
     return Geodesic.distanceMeters(origin, anchor) / 1_000.0
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ExplorePlacePreview(
     place: ExplorePlace,
@@ -217,7 +220,7 @@ internal fun ExplorePlacePreview(
                     }
                     IconButton(
                         onClick = onClose,
-                        modifier = Modifier.size(40.dp).testTag("explore-preview-close-${place.id}"),
+                        modifier = Modifier.size(48.dp).testTag("explore-preview-close-${place.id}"),
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Clear,
@@ -227,21 +230,30 @@ internal fun ExplorePlacePreview(
                 }
 
                 val rarity = place.rarity
-                if (place.unescoKind != null || rarity != null || place.publishedScore != null) {
-                    Row(
+                val hasBadges = place.unescoKind != null || rarity != null || place.publishedScore != null
+                if (hasBadges || collectionCode != null) {
+                    FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        place.unescoKind?.let { kind -> UnescoKindLabel(kind) }
-                        rarity?.let { rarity -> RarityBadge(rarity) }
-                        place.publishedScore?.let { SightScoreBadge(it.score) }
+                        if (hasBadges) {
+                            Row(
+                                modifier = Modifier.heightIn(min = if (collectionCode == null) 0.dp else 48.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                place.unescoKind?.let { kind -> UnescoKindLabel(kind) }
+                                rarity?.let { RarityBadge(it) }
+                                place.publishedScore?.let { SightScoreBadge(it.score) }
+                            }
+                        }
+                        collectionCode?.let { code ->
+                            TextButton(
+                                onClick = { onOpenCollection(code) },
+                                modifier = Modifier.testTag("explore-preview-sets-${place.id}"),
+                            ) { Text(setDisplayName(code), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        }
                     }
-                }
-                collectionCode?.let { code ->
-                    TextButton(
-                        onClick = { onOpenCollection(code) },
-                        modifier = Modifier.testTag("explore-preview-sets-${place.id}"),
-                    ) { Text(setDisplayName(code), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
                 if (onRetryDetail != null) {
                     Text(

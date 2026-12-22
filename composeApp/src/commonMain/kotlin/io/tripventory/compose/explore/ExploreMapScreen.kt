@@ -305,9 +305,9 @@ internal fun ExploreMapScreen(
             Row(
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 10.dp),
             ) {
-                Icon(
+                if (!compact || queryState.text.isEmpty()) Icon(
                     imageVector = Icons.Filled.Search,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -334,16 +334,6 @@ internal fun ExploreMapScreen(
                         webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                }
-                if (compact) {
-                    // Keep the 48 dp lens action without adding a row to the narrow filter toolbar.
-                    IconToggleButton(
-                        checked = uiState.dreamMapActive,
-                        onCheckedChange = { toggleDreamMap() },
-                        modifier = Modifier.size(48.dp).testTag("explore-dream-map-toggle"),
-                    ) {
-                        Icon(imageVector = Icons.Filled.Star, contentDescription = dreamMapLabel)
-                    }
                 }
                 if (queryState.text.isNotEmpty()) {
                     IconButton(
@@ -453,6 +443,15 @@ internal fun ExploreMapScreen(
             cityLayerVisible = uiState.cityLayerVisible,
             onToggleCities = viewModel::setCityLayerVisible,
         )
+        if (compact) {
+            IconToggleButton(
+                checked = uiState.dreamMapActive,
+                onCheckedChange = { toggleDreamMap() },
+                modifier = Modifier.size(48.dp).testTag("explore-dream-map-toggle"),
+            ) {
+                Icon(imageVector = Icons.Filled.Star, contentDescription = dreamMapLabel)
+            }
+        }
         onOpenCandidatePreview?.let { openPreview ->
             TextButton(
                 onClick = openPreview,

@@ -15,6 +15,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
+        val stats = page.locator("#road-trip-stats")
+        assertEquals(0, stats.count(), "An empty history has no distance to summarize")
         page.locator("#trip-mode").clickCompose()
         page.locator("#trip-mode-FERRY").clickCompose()
         page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04")
@@ -31,6 +33,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByText("Ferry · July 1, 2026 – July 4, 2026").waitFor()
         page.getByText("France, Germany", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("477.9 km", Page.GetByTextOptions().setExact(true)).waitFor()
+        stats.waitFor()
         page.getByText("2 countries · 478 km").waitFor()
     }
 

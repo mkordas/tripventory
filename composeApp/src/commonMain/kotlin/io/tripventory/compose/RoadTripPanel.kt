@@ -865,19 +865,21 @@ fun RoadTripPanel(
         }
 
         // 3. Stats.
-        val uniqueCountries = liveTrips.flatMap { it.countriesVisited }.toSet().size
-        val uniqueCities = liveTrips.flatMap { trip -> trip.cityStops.map { it.geoEntityId } }.toSet().size
-        val totalKm = liveTrips.measuredTripDistanceKm()
-        val partialDistance = liveTrips.any { it.hasIncompleteDistance() }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(strings.text(UiTextWorld.TRAVEL_STATS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    InfoHint(strings.text(UiTextWorld.DISTANCE_NOTE), tag = "road-trip-distance-info")
+        if (liveTrips.isNotEmpty()) {
+            val uniqueCountries = liveTrips.flatMap { it.countriesVisited }.toSet().size
+            val uniqueCities = liveTrips.flatMap { trip -> trip.cityStops.map { it.geoEntityId } }.toSet().size
+            val totalKm = liveTrips.measuredTripDistanceKm()
+            val partialDistance = liveTrips.any { it.hasIncompleteDistance() }
+            Card(Modifier.fillMaxWidth().testTag("road-trip-stats"), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(strings.text(UiTextWorld.TRAVEL_STATS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        InfoHint(strings.text(UiTextWorld.DISTANCE_NOTE), tag = "road-trip-distance-info")
+                    }
+                    Text(roadTripTravelStatsSummary(uniqueCountries, totalKm, strings, partialDistance), style = MaterialTheme.typography.headlineSmall)
+                    Text(strings.text(UiTextWorld.CITY_TRIPS, uniqueCities, liveTrips.size), style = MaterialTheme.typography.bodySmall)
+                    RoadTripHighlightsRow(tripHighlights(liveTrips), strings)
                 }
-                Text(roadTripTravelStatsSummary(uniqueCountries, totalKm, strings, partialDistance), style = MaterialTheme.typography.headlineSmall)
-                Text(strings.text(UiTextWorld.CITY_TRIPS, uniqueCities, liveTrips.size), style = MaterialTheme.typography.bodySmall)
-                if (liveTrips.isNotEmpty()) RoadTripHighlightsRow(tripHighlights(liveTrips), strings)
             }
         }
 
