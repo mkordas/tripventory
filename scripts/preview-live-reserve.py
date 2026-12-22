@@ -108,8 +108,8 @@ def reserve(run_id, io=github, calculate=proposal, clock=time.time):
     if not isinstance(after, list) or set(proposed) != {"schema", "reservations"} or len(after) != len(before) + 1 or after[:-1] != before:
         raise Refused("Budget policy did not append to the exact controller ledger.")
     row = after[-1]
-    if set(row) != {"run_id", "reserved_at", "expires_at", "calls"} or row["run_id"] != run_id or type(row["calls"]) is not int or row["calls"] != 2:
-        raise Refused("Budget policy did not return one two-call reservation.")
+    if set(row) != {"run_id", "reserved_at", "expires_at", "calls"} or row["run_id"] != run_id or type(row["calls"]) is not int or row["calls"] != 1:
+        raise Refused("Budget policy did not return one single-call reservation.")
     reserved_at = row["reserved_at"]
     expires_at = row["expires_at"]
     now = int(clock())
