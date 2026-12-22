@@ -1,0 +1,36 @@
+{
+  "pr": 742,
+  "head": "34f1da7c821c026fa716e52ac55d7be9d81340fd",
+  "revision": "34f1da7c821c026fa716e52ac55d7be9d81340fd",
+  "spec": "place-experience-guide-phone, place-experience-guide-wide, place-experience-sun-phone, place-experience-sun-wide, place-experience-hours-phone, place-experience-hours-wide, sight-score-detail-phone, sight-score-detail-wide, place-experience-fit-phone, place-experience-fit-wide, place-experience-calendar-phone, place-experience-optimizer-wide",
+  "views": [
+    "place-experience-guide-phone",
+    "place-experience-guide-wide",
+    "place-experience-sun-phone",
+    "place-experience-sun-wide",
+    "place-experience-hours-phone",
+    "place-experience-hours-wide",
+    "sight-score-detail-phone",
+    "sight-score-detail-wide",
+    "place-experience-fit-phone",
+    "place-experience-fit-wide",
+    "place-experience-calendar-phone",
+    "place-experience-optimizer-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "place-experience-guide-phone": "mobile",
+    "place-experience-guide-wide": "desktop",
+    "place-experience-optimizer-wide": "desktop",
+    "place-experience-fit-wide": "desktop",
+    "place-experience-calendar-phone": "mobile",
+    "place-experience-hours-phone": "mobile",
+    "place-experience-hours-wide": "desktop",
+    "place-experience-fit-phone": "mobile",
+    "sight-score-detail-wide": "desktop",
+    "sight-score-detail-phone": "mobile",
+    "place-experience-sun-wide": "desktop",
+    "place-experience-sun-phone": "mobile"
+  },
+  "key": "38d3060ce6802c2b"
+}
