@@ -134,9 +134,16 @@ if (backendCiShard != null) {
             javaLauncher.set(javaToolchains.launcherFor {
                 languageVersion.set(JavaLanguageVersion.of(21))
             })
-            // Keep the raw sample distributions in the test XML as before; JVM pause
-            // timestamps in the CI log help distinguish runtime stalls from slow SQL.
-            jvmArgs("-Xlog:gc,safepoint")
+            // Store pause diagnostics alongside the uploaded reports, but outside
+            // the Test task's own results directories so it cannot clear them.
+            val gcLog = layout.buildDirectory.file("reports/tests/queryBudgetTest-gc/gc.log").get().asFile
+            outputs.file(gcLog)
+            doFirst {
+                check(gcLog.parentFile.isDirectory || gcLog.parentFile.mkdirs()) {
+                    "Could not create query-budget diagnostic directory"
+                }
+            }
+            jvmArgs("-Xlog:gc,safepoint:file=${gcLog.absolutePath}:uptime,level,tags")
             filter {
                 includeTestsMatching(queryBudgetClass)
                 isFailOnNoMatchingTests = true
