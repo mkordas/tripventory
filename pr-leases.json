@@ -1,23 +1,14 @@
 {
   "schema": 1,
   "leases": {
-    "pr:770": {
-      "key": "pr:770",
-      "owner": "dot-merge770-20261222T1005Z",
-      "operation": "merge independently reviewed static benchmark routing PR 770",
-      "expectedHead": "3a4f8b547bcd1f08a7391668a256d1a9edea3528",
-      "baseHead": "b7f4a2a8cc76315b0e5804376425fce0284cf27d",
-      "acquiredAt": "2026-12-22T10:05:51.743Z",
-      "leaseUntil": "2026-12-22T10:25:51.743Z"
-    },
-    "merge:main": {
-      "key": "merge:main",
-      "owner": "dot-merge770-20261222T1005Z",
-      "operation": "merge independently reviewed static benchmark routing PR 770",
-      "expectedHead": "3a4f8b547bcd1f08a7391668a256d1a9edea3528",
-      "baseHead": "b7f4a2a8cc76315b0e5804376425fce0284cf27d",
-      "acquiredAt": "2026-12-22T10:05:51.743Z",
-      "leaseUntil": "2026-12-22T10:25:51.743Z"
+    "pr:742": {
+      "key": "pr:742",
+      "owner": "dot-742-compile-main-20261222T1048Z",
+      "operation": "fix two nullable E2E calls and resolve exact main test conflict",
+      "expectedHead": "0eb0791ab7e0b66703f8cabd5e645288038c7d8e",
+      "baseHead": "33797efaa157b7423cc39d7d09c3f4592306baa7",
+      "acquiredAt": "2026-12-22T10:49:08.325Z",
+      "leaseUntil": "2026-12-22T11:09:08.325Z"
     }
   }
 }
