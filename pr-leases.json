@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:781": {
-      "owner": "dot:review-local-model-policy",
-      "key": "pr:781",
-      "operation": "fix independent review policy documentation and diagnostic",
-      "expectedHead": "d94ef918e41bfdb467241c11b1818538e212c7c3",
-      "baseHead": "b85b707a031f9896249feb827012372c67a696fe",
-      "acquiredAt": "2026-12-22T14:45:41.067Z",
-      "leaseUntil": "2026-12-22T15:05:41.067Z"
-    }
-  }
+  "leases": {}
 }
