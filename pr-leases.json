@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "pr:755": {
-      "owner": "dot-polish-trip-seed",
-      "key": "pr:755",
-      "operation": "Fix localized synthetic Paris fixture and E2E capture",
-      "expectedHead": "a7493fe4f296fde8df8c7036f3b616257690b7b3",
-      "baseHead": "a7493fe4f296fde8df8c7036f3b616257690b7b3",
-      "acquiredAt": "2026-12-22T16:38:13.300Z",
-      "leaseUntil": "2026-12-22T17:23:13.300Z"
-    },
     "new:screenshot-failure-artifact": {
       "owner": "dot-screenshot-failure-artifact",
       "key": "new:screenshot-failure-artifact",
