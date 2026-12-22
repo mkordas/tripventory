@@ -153,7 +153,7 @@ class LiveFlightJourneyService(
         val sharedTrack = if (canTrack) {
             fetchOrUseCache(key, flight, origin, scheduledDest, effectiveDep, effectiveArr, now)
         } else if (trackableNumber && flight.status != FlightStatus.CANCELLED) {
-            trackStore.findByKey(key, includePoints = true)?.takeUnless { it.providerCode == "DEMO_SYNTHETIC" }
+            trackStore.findByKey(key, includePoints = true)?.takeIf { it.isEligibleForFactualJourney(now) }
         } else {
             null
         }
@@ -165,7 +165,10 @@ class LiveFlightJourneyService(
         val targetCoord = targetDest?.coord()
         val originCoord = origin?.coord()
 
-        val trackDtos = sharedTrack?.points.orEmpty().filterNot { it.recordedAt.isAfter(now) }.map { pt ->
+        val trackDtos = sharedTrack?.points.orEmpty().filter {
+            !it.recordedAt.isAfter(now) &&
+                (sharedTrack?.providerCode != "AERODATABOX" || it.recordedAt.isAfter(now.minus(Duration.ofDays(7))))
+        }.map { pt ->
             FlightTrackPointDto(
                 recordedAtUtc = pt.recordedAt.toString(),
                 latitude = pt.latitude,
@@ -359,7 +362,7 @@ class LiveFlightJourneyService(
 
         val holdingDetected = !isCompleted && !isCancelled && FlightJourneyEngine.detectHoldingPattern(trackDtos)
         val pollAfterSeconds = computeClientPollSeconds(
-            canTrack = canTrack,
+            canTrack = canTrack && provider.automaticRefresh,
             stopped = sharedTrack?.trackingStopped == true || isCompleted || isCancelled,
             nextPollAfter = sharedTrack?.nextPollAfter,
             now = now,
@@ -411,7 +414,7 @@ class LiveFlightJourneyService(
             // The local demo is deterministic and must never read or write shared factual tracking rows.
             val isDemoProvider = provider.providerCode == "DEMO_SYNTHETIC"
             val cached = if (isDemoProvider) null else {
-                trackStore.findByKey(key, includePoints = true)?.takeUnless { it.providerCode == "DEMO_SYNTHETIC" }
+                trackStore.findByKey(key, includePoints = true)?.takeIf { it.isEligibleForFactualJourney(now) }
             }
             if (cached != null && (cached.trackingStopped || (cached.nextPollAfter != null && now.isBefore(cached.nextPollAfter)))) {
                 metrics.counter("tripventory.flight.journey.cache_hits").increment()
@@ -569,6 +572,10 @@ class LiveFlightJourneyService(
         val lowAltitude = altitudeMeters != null && altitudeMeters < LOW_ALTITUDE_METERS
         return if (nearDeparture || nearArrival || lowAltitude) POLL_ACTIVE_TERMINAL_SECONDS else POLL_CRUISE_SECONDS
     }
+
+    private fun StoredLiveFlightTrack.isEligibleForFactualJourney(now: Instant): Boolean =
+        providerCode != "DEMO_SYNTHETIC" &&
+            (providerCode != "AERODATABOX" || lastPolledAt.isAfter(now.minus(Duration.ofDays(7))))
 
     private fun computeClientPollSeconds(
         canTrack: Boolean,

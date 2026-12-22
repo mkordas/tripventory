@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
 import org.springframework.http.client.SimpleClientHttpRequestFactory
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.web.client.RestClient
 import java.net.HttpURLConnection
 import java.net.URI
@@ -35,6 +36,11 @@ class AeroDataBoxProperties {
     var authBackoff: Duration = Duration.ofMinutes(5)
     var rapidApi = false
     var routeWindowHours = 12
+    var journeyOnly = false
+    var journeyBudgetScope = ""
+    var journeyDailyRequests = 2
+    var journeyWindowRequests = 50
+    var journeyAutomaticRefresh = false
 }
 
 @Configuration(proxyBeanMethods = false)
@@ -43,7 +49,7 @@ class AeroDataBoxProperties {
 @ConditionalOnProperty(prefix = "tripventory.flight.aerodatabox", name = ["enabled"], havingValue = "true")
 class AeroDataBoxConfiguration {
     @Bean
-    fun aeroDataBoxClient(properties: AeroDataBoxProperties, metrics: MeterRegistry): AeroDataBoxClient {
+    fun aeroDataBoxClient(properties: AeroDataBoxProperties, metrics: MeterRegistry, jdbc: JdbcTemplate): AeroDataBoxClient {
         require(properties.apiKey.isNotBlank()) {
             "TRIPVENTORY_AERODATABOX_API_KEY is required when the AeroDataBox provider is enabled"
         }
@@ -81,7 +87,16 @@ class AeroDataBoxConfiguration {
                 throw AeroDataBoxRedirectException()
             }
             .build()
-        return AeroDataBoxClient(client, properties, metrics)
+        val reserve = if (properties.journeyOnly) {
+            require(properties.journeyBudgetScope.matches(Regex("[a-z][a-z0-9-]{0,31}")) &&
+                properties.journeyDailyRequests in 1..2 && properties.journeyWindowRequests in 1..50) {
+                "Journey-only mode requires a stable budget scope and caps of at most 2 requests/24h and 50 requests/31d"
+            }
+            val budget = JdbcAeroDataBoxJourneyBudget(jdbc, properties.journeyBudgetScope,
+                properties.journeyDailyRequests, properties.journeyWindowRequests)
+            budget::reserve
+        } else null
+        return AeroDataBoxClient(client, properties, metrics, reserveJourneyBudget = reserve)
     }
 
     @Bean
@@ -97,6 +112,9 @@ class AeroDataBoxConfiguration {
         AeroDataBoxAirportFlightBoardProvider(client)
 
     @Bean
-    fun aeroDataBoxLiveFlightTrackingProvider(client: AeroDataBoxClient): io.tripventory.aviation.application.LiveFlightTrackingProvider =
-        AeroDataBoxLiveFlightTrackingProvider(client)
+    fun aeroDataBoxLiveFlightTrackingProvider(
+        client: AeroDataBoxClient,
+        properties: AeroDataBoxProperties
+    ): io.tripventory.aviation.application.LiveFlightTrackingProvider =
+        AeroDataBoxLiveFlightTrackingProvider(client, automaticRefresh = !properties.journeyOnly && properties.journeyAutomaticRefresh)
 }

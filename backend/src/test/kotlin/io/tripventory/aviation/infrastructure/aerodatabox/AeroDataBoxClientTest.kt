@@ -32,6 +32,28 @@ class AeroDataBoxClientTest {
     private val client = fakeAeroDataBoxClient(builder.build(), clock, metrics, quota = 3, circuitThreshold = 2)
 
     @Test
+    fun `journey-only mode cannot spend quota on search or boards and denies unreserved tracking`() {
+        var reservations = 0
+        val safe = AeroDataBoxClient(builder.build(), AeroDataBoxProperties().apply {
+            journeyOnly = true
+            quotaRequests = 5
+            quotaWindow = Duration.ofMinutes(1)
+            minRequestInterval = Duration.ofSeconds(1)
+            boardReserveRequests = 0
+        }, metrics, clock, reserveJourneyBudget = { ++reservations == 1 })
+        server.expect(requestTo("$base/journey")).andRespond(withNoContent())
+
+        assertFailsWith<ServiceUnavailableException> { safe.get(AeroDataBoxClient.Operation.SEARCH) { it.path("/search").build() } }
+        assertFailsWith<ServiceUnavailableException> { safe.get(AeroDataBoxClient.Operation.BOARD) { it.path("/board").build() } }
+        assertEquals(0, reservations)
+        assertNull(safe.get(AeroDataBoxClient.Operation.LIVE_TRACKING) { it.path("/journey").build() })
+        clock.advanceSeconds(1)
+        assertFailsWith<ServiceUnavailableException> { safe.get(AeroDataBoxClient.Operation.LIVE_TRACKING) { it.path("/journey").build() } }
+        assertEquals(2, reservations)
+        server.verify()
+    }
+
+    @Test
     fun `search and board share rate and quota and expired reservations release capacity`() {
         server.expect(requestTo("$base/search")).andRespond(withNoContent())
         server.expect(requestTo("$base/board")).andRespond(withNoContent())

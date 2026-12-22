@@ -61,6 +61,7 @@ data class LiveFlightLookupContext(
 interface LiveFlightTrackingProvider {
     val providerCode: String
     val enabled: Boolean
+    val automaticRefresh: Boolean get() = true
     fun fetch(context: LiveFlightLookupContext): LiveFlightObservation?
 }
 

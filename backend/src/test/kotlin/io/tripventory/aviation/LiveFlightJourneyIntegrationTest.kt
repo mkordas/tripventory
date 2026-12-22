@@ -2,6 +2,7 @@ package io.tripventory.aviation
 
 import io.tripventory.aviation.application.LiveFlightKey
 import io.tripventory.aviation.application.TrackPointSnapshot
+import io.tripventory.aviation.infrastructure.aerodatabox.JdbcAeroDataBoxJourneyBudget
 import io.tripventory.aviation.infrastructure.jdbc.JdbcLiveFlightTrackRepository
 import io.tripventory.aviation.infrastructure.jdbc.StoredLiveFlightTrack
 import io.tripventory.backend.TripventoryApplication
@@ -153,6 +154,27 @@ class LiveFlightJourneyIntegrationTest {
             assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, demoId))
         } finally {
             jdbc.update("DELETE FROM flight_live_track WHERE flight_number = ? AND departure_date_utc = ?", key.flightNumber, day)
+        }
+    }
+
+    @Test
+    fun `journey budget survives worker reconstruction and isolates environment scopes`() {
+        val scope = "test-${UUID.randomUUID().toString().take(20)}"
+        val other = "$scope-b"
+        fun budget(name: String) = JdbcAeroDataBoxJourneyBudget(jdbc, name, dailyRequests = 2, windowRequests = 3)
+        try {
+            assertTrue(budget(scope).reserve())
+            assertTrue(budget(scope).reserve())
+            assertEquals(false, budget(scope).reserve())
+            assertTrue(budget(other).reserve())
+            jdbc.update("UPDATE aerodatabox_journey_budget SET attempts = ARRAY[now() - interval '25 hours', now() - interval '25 hours'] WHERE scope = ?", scope)
+            assertTrue(budget(scope).reserve())
+            assertEquals(false, budget(scope).reserve())
+            jdbc.update("UPDATE aerodatabox_journey_budget SET attempts = ARRAY[now() - interval '745 hours'] WHERE scope = ?", scope)
+            assertTrue(budget(scope).reserve())
+            assertEquals(1, jdbc.queryForObject("SELECT cardinality(attempts) FROM aerodatabox_journey_budget WHERE scope = ?", Int::class.java, scope))
+        } finally {
+            jdbc.update("DELETE FROM aerodatabox_journey_budget WHERE scope IN (?, ?)", scope, other)
         }
     }
 

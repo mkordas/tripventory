@@ -117,7 +117,7 @@ internal fun LiveFlightJourneyScreen(
                     break
                 }
                 liveRefreshFailed = true
-                delay(60_000L)
+                break
             }
         }
     }

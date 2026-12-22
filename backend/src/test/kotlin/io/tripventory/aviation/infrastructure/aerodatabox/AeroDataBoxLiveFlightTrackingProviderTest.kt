@@ -39,7 +39,7 @@ class AeroDataBoxLiveFlightTrackingProviderTest {
     fun `parses live aircraft position, telemetry, registration and revised arrival`() {
         val builder = RestClient.builder().baseUrl("https://api.aerodatabox.com")
         val server = MockRestServiceServer.bindTo(builder).build()
-        server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true"))
+        server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true&withFlightPlan=false"))
             .andExpect(method(HttpMethod.GET))
             .andRespond(
                 withSuccess(
@@ -80,7 +80,7 @@ class AeroDataBoxLiveFlightTrackingProviderTest {
     fun `parses diverted destination when status is diverted`() {
         val builder = RestClient.builder().baseUrl("https://api.aerodatabox.com")
         val server = MockRestServiceServer.bindTo(builder).build()
-        server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true"))
+        server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true&withFlightPlan=false"))
             .andRespond(
                 withSuccess(
                     """[{
@@ -104,7 +104,7 @@ class AeroDataBoxLiveFlightTrackingProviderTest {
         fun lookup(vararg items: String): io.tripventory.aviation.application.LiveFlightObservation? {
             val builder = RestClient.builder().baseUrl("https://api.aerodatabox.com")
             val server = MockRestServiceServer.bindTo(builder).build()
-            server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true"))
+            server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true&withFlightPlan=false"))
                 .andRespond(withSuccess(items.joinToString(",", "[", "]"), MediaType.APPLICATION_JSON))
             return AeroDataBoxLiveFlightTrackingProvider(fakeAeroDataBoxClient(builder.build())).fetch(context)
                 .also { server.verify() }
@@ -132,7 +132,7 @@ class AeroDataBoxLiveFlightTrackingProviderTest {
     fun `propagates rate limit as ServiceUnavailableException for graceful degradation`() {
         val builder = RestClient.builder().baseUrl("https://api.aerodatabox.com")
         val server = MockRestServiceServer.bindTo(builder).build()
-        server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true"))
+        server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true&withFlightPlan=false"))
             .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS))
 
         assertFailsWith<ServiceUnavailableException> {

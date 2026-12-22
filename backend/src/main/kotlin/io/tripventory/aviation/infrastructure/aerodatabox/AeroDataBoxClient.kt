@@ -24,9 +24,11 @@ class AeroDataBoxClient(
     private val client: RestClient,
     properties: AeroDataBoxProperties,
     private val metrics: MeterRegistry,
-    private val clock: Clock = Clock.systemUTC()
+    private val clock: Clock = Clock.systemUTC(),
+    private val reserveJourneyBudget: (() -> Boolean)? = null
 ) {
     private val logger = LoggerFactory.getLogger(AeroDataBoxClient::class.java)
+    private val journeyOnly = properties.journeyOnly
     private val quotaRequests = properties.quotaRequests
     private val quotaWindow = properties.quotaWindow
     private val minRequestInterval = properties.minRequestInterval
@@ -81,6 +83,7 @@ class AeroDataBoxClient(
         waitForPacing: Boolean = operation == Operation.BATCH || operation == Operation.SELECTION,
         uri: (UriBuilder) -> URI
     ): JsonNode? {
+        if (journeyOnly && operation != Operation.LIVE_TRACKING) unavailable("journey_only")
         val start = System.nanoTime()
         var admission = reserveAttempt(operation)
         while (admission.reason == "local_rate_limit" &&
@@ -97,9 +100,17 @@ class AeroDataBoxClient(
             admission = reserveAttempt(operation)
         }
         val attempt = admission.attempt ?: unavailable(checkNotNull(admission.reason))
-        metrics.counter("tripventory.flight.provider.attempts", "provider", "AERODATABOX").increment()
-        metrics.counter("tripventory.flight.provider.operations", "provider", "AERODATABOX", "operation", operation.name).increment()
         return try {
+            if (journeyOnly) {
+                val reserved = try {
+                    reserveJourneyBudget?.invoke() == true
+                } catch (_: org.springframework.dao.DataAccessException) {
+                    unavailable("journey_budget_unavailable")
+                }
+                if (!reserved) unavailable("journey_budget")
+            }
+            metrics.counter("tripventory.flight.provider.attempts", "provider", "AERODATABOX").increment()
+            metrics.counter("tripventory.flight.provider.operations", "provider", "AERODATABOX", "operation", operation.name).increment()
             val response = client.get().uri(uri).retrieve().toEntity(JsonNode::class.java)
             val result = response.body
             if ((result == null && response.statusCode.value() != 204) || !validate(result)) {

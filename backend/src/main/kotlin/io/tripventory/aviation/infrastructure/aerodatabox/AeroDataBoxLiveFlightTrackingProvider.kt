@@ -13,7 +13,8 @@ import java.time.OffsetDateTime
  * pacing, circuit breaker, bulkhead and Micrometer metrics.
  */
 class AeroDataBoxLiveFlightTrackingProvider(
-    private val client: AeroDataBoxClient
+    private val client: AeroDataBoxClient,
+    override val automaticRefresh: Boolean = false
 ) : LiveFlightTrackingProvider {
     override val providerCode: String = "AERODATABOX"
     override val enabled: Boolean = true
@@ -30,6 +31,7 @@ class AeroDataBoxLiveFlightTrackingProvider(
                 .queryParam("dateLocalRole", "Departure")
                 .queryParam("withAircraftImage", false)
                 .queryParam("withLocation", true)
+                .queryParam("withFlightPlan", false)
                 .build(number, date.toString())
         }
         val items = response?.takeIf(JsonNode::isArray)
