@@ -298,6 +298,9 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#experience-season-chart")).isVisible()
         assertThat(page.locator("#experience-daypart-chart")).containsText("At opening")
         assertThat(page.locator("#experience-solar-arc")).isVisible()
+        assertThat(page.locator("#experience-daypart-pointer")).isVisible()
+        assertThat(page.locator("#experience-solar-neutral")).isVisible()
+        assertThat(page.locator("[id^='experience-solar-phase-']")).hasCount(0)
         assertThat(page.locator("#place-experience-reliability")).containsText("Consistent")
         assertThat(page.locator("#experience-season-month-4")).isVisible()
         val price = page.locator("#place-experience-price-tier")
@@ -345,6 +348,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         captureEvidence("sight-score-detail-wide")
         page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
         assertThat(page.locator("#experience-solar-arc")).isVisible()
+        assertThat(page.locator("#experience-daypart-pointer")).isVisible()
+        assertThat(page.locator("#experience-solar-phase-golden_hour")).isVisible()
         frameEvidence(page.locator("#experience-daypart-chart"), phone = false)
         captureEvidence("place-experience-sun-wide")
     }
@@ -367,6 +372,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         captureEvidence("sight-score-detail-phone")
         page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
         assertThat(page.locator("#experience-solar-arc")).isVisible()
+        assertThat(page.locator("#experience-daypart-pointer")).isVisible()
+        assertThat(page.locator("#experience-solar-phase-golden_hour")).isVisible()
         frameEvidence(page.locator("#experience-daypart-chart"), phone = true)
         captureEvidence("place-experience-sun-phone")
     }

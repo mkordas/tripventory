@@ -29,7 +29,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -57,7 +59,7 @@ private val dayparts = listOf(
 /**
  * The luminous horizon from the original experience guide is qualitative, not a local clock or
  * solar prediction. Opening is an event without a known hour; retain the neutral arc and name the
- * event in text instead of placing a beacon at an assumed morning position.
+ * event in the recommendation capsule instead of placing a beacon at an assumed morning position.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -70,6 +72,7 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
     val muted = scheme.onSurfaceVariant
     val selectedPhase = phaseIndex(timing)
     val allDay = timing == VisitTimeOfDay.ANY
+    val beacon = if (timing == VisitTimeOfDay.GOLDEN_HOUR || timing == VisitTimeOfDay.MIDDAY) gold else primary
 
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("experience-daypart-chart"),
@@ -93,90 +96,146 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
                     Text(strings.text(UiTextExperience.DAYPART_CHART), style = MaterialTheme.typography.labelLarge)
                 }
                 Surface(shape = RoundedCornerShape(50), color = primary.copy(alpha = 0.15f)) {
-                    Text(
-                        strings.text(UiTextExperience.timeOfDayKey(timing)),
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = primary,
-                    )
+                    Row(
+                        Modifier.padding(start = 7.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        if (!allDay) {
+                            // A recommendation symbol, not a position on the clock (especially OPENING).
+                            Canvas(Modifier.size(20.dp).testTag("experience-daypart-pointer")) {
+                                val tip = Offset(size.width * 0.74f, size.height * 0.26f)
+                                val arrow = Path().apply {
+                                    moveTo(size.width * 0.24f, size.height * 0.76f)
+                                    lineTo(tip.x, tip.y)
+                                    moveTo(size.width * 0.36f, tip.y)
+                                    lineTo(tip.x, tip.y)
+                                    lineTo(tip.x, size.height * 0.64f)
+                                }
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        listOf(primary.copy(alpha = 0.32f), Color.Transparent),
+                                        center = center,
+                                        radius = size.minDimension / 2f,
+                                    ),
+                                )
+                                drawPath(arrow, primary.copy(alpha = 0.24f), style = Stroke(5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                                drawPath(arrow, primary, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                            }
+                        }
+                        Text(
+                            strings.text(UiTextExperience.timeOfDayKey(timing)),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = primary,
+                        )
+                    }
                 }
             }
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Canvas(
-                        Modifier.fillMaxWidth().height(if (effectiveWidth >= 440f) 74.dp else 58.dp)
-                            .testTag("experience-solar-arc"),
-                    ) {
-                        val pad = 13.dp.toPx().coerceAtMost(size.width / 2)
-                        val span = (size.width - 2 * pad).coerceAtLeast(0f)
-                        val base = size.height - 7.dp.toPx()
-                        val amplitude = (size.height - 23.dp.toPx()).coerceAtLeast(0f)
-                        fun pointAt(t: Float): Offset =
-                            Offset(pad + span * t, base - sin(PI * t).toFloat() * amplitude)
+                    Box(Modifier.fillMaxWidth().testTag("experience-solar-arc")) {
+                        val phaseTag = when {
+                            selectedPhase != null -> "experience-solar-phase-${timing.name.lowercase()}"
+                            allDay -> "experience-solar-all-day"
+                            else -> "experience-solar-neutral"
+                        }
+                        Canvas(
+                            Modifier.fillMaxWidth().height(if (effectiveWidth >= 440f) 94.dp else 78.dp)
+                                .testTag(phaseTag),
+                        ) {
+                            val pad = 13.dp.toPx().coerceAtMost(size.width / 2)
+                            val span = (size.width - 2 * pad).coerceAtLeast(0f)
+                            val base = size.height - 7.dp.toPx()
+                            val amplitude = (size.height - 35.dp.toPx()).coerceAtLeast(0f)
+                            fun pointAt(t: Float): Offset =
+                                Offset(pad + span * t, base - sin(PI * t).toFloat() * amplitude)
 
-                        val arc = Path().apply {
-                            moveTo(pad, base)
-                            for (i in 1..64) pointAt(i / 64f).let { lineTo(it.x, it.y) }
-                        }
-                        val atmosphere = Path().apply {
-                            addPath(arc)
-                            lineTo(pad + span, base)
-                            lineTo(pad, base)
-                            close()
-                        }
-                        drawPath(
-                            atmosphere,
-                            Brush.verticalGradient(
-                                colors = listOf(gold.copy(alpha = 0.16f), primary.copy(alpha = 0.08f), Color.Transparent),
-                                startY = base - amplitude,
-                                endY = base,
-                            ),
-                        )
-                        drawLine(horizon.copy(alpha = 0.8f), Offset(pad, base), Offset(pad + span, base), 1.dp.toPx())
-                        drawPath(
-                            arc,
-                            Brush.horizontalGradient(
-                                colors = listOf(primary.copy(alpha = 0.14f), gold.copy(alpha = 0.22f), primary.copy(alpha = 0.14f)),
-                                startX = pad,
-                                endX = pad + span,
-                            ),
-                            style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round),
-                        )
-                        drawPath(
-                            arc,
-                            Brush.horizontalGradient(
-                                colors = listOf(primary.copy(alpha = 0.56f), gold.copy(alpha = 0.85f), primary.copy(alpha = 0.56f)),
-                                startX = pad,
-                                endX = pad + span,
-                            ),
-                            style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round),
-                        )
+                            val arc = Path().apply {
+                                moveTo(pad, base)
+                                for (i in 1..64) pointAt(i / 64f).let { lineTo(it.x, it.y) }
+                            }
+                            val atmosphere = Path().apply {
+                                addPath(arc)
+                                lineTo(pad + span, base)
+                                lineTo(pad, base)
+                                close()
+                            }
+                            drawPath(
+                                atmosphere,
+                                Brush.verticalGradient(
+                                    colors = listOf(gold.copy(alpha = 0.20f), primary.copy(alpha = 0.10f), Color.Transparent),
+                                    startY = base - amplitude,
+                                    endY = base,
+                                ),
+                            )
+                            drawLine(horizon.copy(alpha = 0.8f), Offset(pad, base), Offset(pad + span, base), 1.dp.toPx())
+                            drawPath(
+                                arc,
+                                Brush.horizontalGradient(
+                                    colors = listOf(primary.copy(alpha = 0.18f), gold.copy(alpha = 0.28f), primary.copy(alpha = 0.18f)),
+                                    startX = pad,
+                                    endX = pad + span,
+                                ),
+                                style = Stroke(width = 9.dp.toPx(), cap = StrokeCap.Round),
+                            )
+                            drawPath(
+                                arc,
+                                Brush.horizontalGradient(
+                                    colors = listOf(primary.copy(alpha = 0.78f), gold, primary.copy(alpha = 0.78f)),
+                                    startX = pad,
+                                    endX = pad + span,
+                                ),
+                                style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round),
+                            )
 
-                        if (allDay) {
-                            drawPath(arc, primary.copy(alpha = 0.20f), style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round))
-                            drawPath(arc, primary, style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round))
-                        }
-                        daypartAnchors.forEachIndexed { index, t ->
-                            val point = pointAt(t)
-                            val active = selectedPhase == index
-                            if (active) {
-                                drawLine(primary.copy(alpha = 0.52f), point, Offset(point.x, base), 1.2.dp.toPx())
-                                val radius = 14.dp.toPx()
-                                drawCircle(
-                                    brush = Brush.radialGradient(
-                                        colors = listOf(primary.copy(alpha = 0.5f), Color.Transparent),
-                                        center = point,
+                            if (allDay) {
+                                drawPath(arc, primary.copy(alpha = 0.20f), style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round))
+                                drawPath(arc, primary, style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round))
+                            }
+                            daypartAnchors.forEachIndexed { index, t ->
+                                val point = pointAt(t)
+                                val active = selectedPhase == index
+                                if (active) {
+                                    drawLine(beacon.copy(alpha = 0.64f), point, Offset(point.x, base), 1.2.dp.toPx())
+                                    val radius = 17.dp.toPx()
+                                    drawCircle(
+                                        brush = Brush.radialGradient(
+                                            colors = listOf(beacon.copy(alpha = 0.55f), Color.Transparent),
+                                            center = point,
+                                            radius = radius,
+                                        ),
                                         radius = radius,
-                                    ),
-                                    radius = radius,
-                                    center = point,
-                                )
-                                drawCircle(primary, 5.dp.toPx(), point)
-                                drawCircle(scheme.onPrimaryContainer, 2.dp.toPx(), point)
-                            } else {
-                                drawCircle(if (allDay) primary else muted.copy(alpha = 0.6f), 2.dp.toPx(), point)
+                                        center = point,
+                                    )
+                                    // A luminous, pointed wayfinder aimed at the actual qualitative phase.
+                                    val tip = point - Offset(0f, 4.dp.toPx())
+                                    val pointer = Path().apply {
+                                        moveTo(tip.x, tip.y)
+                                        lineTo(tip.x - 7.dp.toPx(), tip.y - 10.dp.toPx())
+                                        lineTo(tip.x - 2.5.dp.toPx(), tip.y - 10.dp.toPx())
+                                        lineTo(tip.x - 2.5.dp.toPx(), tip.y - 21.dp.toPx())
+                                        lineTo(tip.x + 2.5.dp.toPx(), tip.y - 21.dp.toPx())
+                                        lineTo(tip.x + 2.5.dp.toPx(), tip.y - 10.dp.toPx())
+                                        lineTo(tip.x + 7.dp.toPx(), tip.y - 10.dp.toPx())
+                                        close()
+                                    }
+                                    drawPath(pointer, beacon.copy(alpha = 0.20f), style = Stroke(6.dp.toPx(), join = StrokeJoin.Round))
+                                    drawPath(
+                                        pointer,
+                                        Brush.verticalGradient(
+                                            listOf(beacon.copy(alpha = 0.52f), beacon, lerp(beacon, scheme.onSurface, 0.55f)),
+                                            startY = tip.y - 21.dp.toPx(),
+                                            endY = tip.y,
+                                        ),
+                                    )
+                                    drawPath(pointer, beacon, style = Stroke(0.9.dp.toPx(), join = StrokeJoin.Round))
+                                    drawCircle(beacon, 5.dp.toPx(), point, style = Stroke(1.6.dp.toPx()))
+                                    drawCircle(lerp(beacon, scheme.onSurface, 0.65f), 2.4.dp.toPx(), point)
+                                } else {
+                                    drawCircle(if (allDay) primary else muted.copy(alpha = 0.6f), 2.dp.toPx(), point)
+                                }
                             }
                         }
                     }
