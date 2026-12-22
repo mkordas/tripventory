@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:755": {
+      "key": "pr:755",
+      "owner": "dot-fix-airport-collections-proof-755-1797916024789",
+      "operation": "fix-airport-collections-proof",
+      "expectedHead": "302a03fad146edf83530ee38bb11bb50a56911a3",
+      "baseHead": "9d61f6cddd3e31049f541e7aa562b1122948a023",
+      "acquiredAt": "2026-12-22T05:07:09.806Z",
+      "leaseUntil": "2026-12-22T05:27:09.806Z"
+    }
+  }
 }
