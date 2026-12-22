@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "owner": "dot-ready-pending-job-summary",
+      "key": "new:agent-productivity",
+      "operation": "Add exact opt-in pending job queue diagnostic to existing CI waiter",
+      "expectedHead": "f829118b8feabfb798be2291c77719e6d5767393",
+      "baseHead": "f829118b8feabfb798be2291c77719e6d5767393",
+      "acquiredAt": "2026-12-22T19:52:39.292Z",
+      "leaseUntil": "2026-12-22T20:12:39.292Z"
+    }
+  }
 }
