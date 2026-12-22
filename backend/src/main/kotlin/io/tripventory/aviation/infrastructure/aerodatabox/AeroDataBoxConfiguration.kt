@@ -97,6 +97,7 @@ class AeroDataBoxConfiguration {
         AeroDataBoxAirportFlightBoardProvider(client)
 
     @Bean
+    @ConditionalOnProperty(prefix = "tripventory.flight.opensky", name = ["enabled"], havingValue = "false", matchIfMissing = true)
     fun aeroDataBoxLiveFlightTrackingProvider(client: AeroDataBoxClient): io.tripventory.aviation.application.LiveFlightTrackingProvider =
         AeroDataBoxLiveFlightTrackingProvider(client)
 }
