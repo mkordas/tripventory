@@ -1,7 +1,7 @@
 {
   "pr": 773,
-  "head": "6a2c7095ce13411da4079777bc2053f07f0386cc",
-  "revision": "6a2c7095ce13411da4079777bc2053f07f0386cc",
+  "head": "d6731f72320c40eb88d63dfac4ce3d21f877eb8c",
+  "revision": "d6731f72320c40eb88d63dfac4ce3d21f877eb8c",
   "spec": "auto",
   "views": [
     "dark-only-overview-wide",
@@ -16,5 +16,5 @@
     "overview-empty-phone": "mobile",
     "overview-collected-emblem-wide-dark": "desktop"
   },
-  "key": "f9843dc231110a81"
+  "key": "63472da7dcae1867"
 }
