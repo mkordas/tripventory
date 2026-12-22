@@ -3747,13 +3747,15 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Accept:** Each file is under 40 KB; the CSV and reveal tests pass unchanged; no public API change.
 - **Verify:** `scripts/check.sh backend '*FlightCsvImport*'`, `scripts/check.sh backend '*Reveal*'`.
 
+<!-- active-sprint-next: TV-1078 -->
+
 ### TV-1078 - Share one import batch store between CSV and calendar imports
 **PLANNED** · Low · S · P2 · Depends: TV-1077 · Lanes: backend-imports/batch-store, file/import-writers
-- **Run:** code-low · Why: an extraction with a pinned interface; the existing import tests prove behaviour.
-- **Contract:** Content-hash idempotence already exists in both `FlightCsvImportService` and `FlightIcsImportService`: the same SHA-256 returns the existing batch. Keep that behaviour.
-- **Spec:** Extract `ImportBatchStore` (`findReusable(userId, sha256, schema)`, `create(...)`, `markStatus(...)`) from the two services' duplicated SQL. Both services call it. The future boarding-pass (TV-707) and Gmail (TV-702) sources use the same store.
-- **Accept:** Re-importing the same CSV or ICS returns the same batch ID (existing tests); the duplicated SQL is gone from both services; no migration.
-- **Verify:** `scripts/check.sh backend '*Import*'`.
+- **Run:** code-low · Why: a mechanical extraction after TV-1077 with pinned call sites, behavior, SQL scope and existing tests.
+- **Contract:** Keep `CsvImportStaging.stagePreview` (via `FlightCsvImportService`) and `FlightIcsImportService.stagePreview` behavior identical. On an identical payload for the same user, inspect the latest matching persisted batch by `created_at DESC`; if it is not `COMMITTED` (including a partially committed review), reuse its ID. If the latest is committed, stage a fresh batch and recheck rows against the current log; never fall back to an older unfinished batch.
+- **Spec:** Extract the duplicated `csv_import_batch` lookup and preview insertion into an `ImportBatchStore`, called by those two methods. Keep an explicit lookup scope: CSV currently matches by user and digest only, without filtering `source_schema`; ICS additionally requires `source_schema = 'ICS'`. Do not silently unify them. Preserve nonblank/size checks, SHA-256 of the current original UTF-8 bytes, timeline lock before lookup and batch operations, validation before insert, and the original transaction boundaries. Insert `PREVIEWED` with the original payload, digest and source schema; keep CSV passenger column defaults and ICS `requires_passenger_confirmation = TRUE`, `passenger_confirmed = FALSE`. Keep preview/row parsing, row counts, review/reset, commit and reveal unchanged. Commit status updates already live in `CsvImportCommitter` and ICS delegates commit; do not introduce a second status path. Do not implement boarding-pass or Gmail sources here.
+- **Accept:** Both staging paths use the shared store. Add regression cases for same-digest unfinished reuse (including partial commit where supported), fresh preview after the latest batch is committed, cross-user isolation, distinct CSV/ICS lookup scopes, and unchanged ICS passenger gate. Existing API/output, transaction and lock order, migrations and UI are unchanged; no external research or visual evidence needed.
+- **Verify:** Run the backend suites `FlightCsvImportIntegrationTest`, `FlightIcsImportIntegrationTest` and `ConfirmedChangeCaptureIntegrationTest` (e.g. `scripts/check.sh backend '*FlightCsvImportIntegrationTest*'` and equivalent filters, or exact hosted JVM CI in CI-only mode). Preserve the existing repeated/concurrent CSV commit, ICS passenger confirmation/re-upload, and partial-retry/concurrent ICS-confirm versus CSV-commit tests.
 
 ### TV-1025 - Polish personal records and the Wrapped Studio action row
 **PLANNED** · Low · S · P1 · Depends: TV-1003 · Lanes: compose-ui/records, compose-ui/wrapped/actions
