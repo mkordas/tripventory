@@ -214,3 +214,19 @@ These directives were stated explicitly in the owner's strategic brief, so they 
 - **Architecture.** Stay unified: no Kafka, no microservices.
 - **Statistics.** Personal statistics must not mislead.
 - **Process.** Agents do not merge their own PRs.
+
+## Owner decisions — Travel Story (2026-12-22)
+
+Approved by the product owner on 2026-12-22 for the Travel Story initiative (`TV-1170`). These narrowly amend earlier product prose only within the stated scope; all other locked invariants remain in force.
+
+| ID | Area | Binding decision | Implementation boundary |
+|---|---|---|---|
+| OD-59 | **Priority** | Travel Story is an approved new owner priority, an exception to the OD-58 rule "do not start new product scope". | The Explore sprint remains valid for other work. Check open PRs and lanes before touching shared files. |
+| OD-60 | **Travel Base & Birth Date** | Private, user-editable travel bases (current and historical, city or country) and optional date of birth (or birth year) may be stored, solely to interpret travel stories. A base may also be inferred deterministically from where trips most often start. | Narrowly amends the "no home/base" exclusion. No location tracking, days-away analytics, or automatic visit credit. Never send raw birth dates to an external LLM; resolve age expressions deterministically server-side. |
+| OD-61 | **Story Drafts** | Audio chunks and transcripts may be held temporarily so a long story survives interruption: account-scoped, encrypted in transit and at rest, deleted on confirm, discard, sign-out or account erasure, and expired after at most 7 days. | Audio is deleted as soon as its transcript is safely stored. Narrowly amends the "never stored" behaviour (TV-264, TV-297, OD-09) for drafts only. Logs never contain audio, transcripts, birth dates, payloads or tokens. |
+| OD-62 | **Preselected Signature Places** | Strong curated Signature Places may be preselected in the Travel Story review. | Narrowly amends the "opt-in, never auto-marked" rule (FP-06, OD-11) for this review only. Suggestions must be plainly visible, counted in the save action, removable in one step, and never written before the user saves. Model confidence alone is never sufficient to preselect. |
+| OD-63 | **Domain Extensions** | Visit precision and semantics (`DURATION` vs `WINDOW`), visit ordering (`ORDERED`, `PARTIAL`, `UNORDERED`), optional journey grouping, transport modes (including `UNKNOWN`), flight date precision (`MONTH`, `YEAR`), proposal types, and overlap validation for uncertain windows may be extended via forward-only, backward-compatible migrations. | Existing data retains its IDs and precision. Timed activities retain strict UTC overlap validation under `UserTimelineLock` + `TimelineValidator`. No mandatory `Trip` parent. |
+| OD-64 | **City Becomes Its Attraction** | In every trip form (Travel Story, pasted text, manual past trip, road-trip stops, editing), a city with a reviewed destination-equivalent mapping within `WITHIN_CITY_BOUNDARY` is filled in as that attraction by default, with a one-tap switch to a city-only visit ("Just the town" / "Tylko miasto"). | Extends OD-62 to every trip form and permits reviewed `WITHIN_CITY_BOUNDARY` links for those pairs. Never writes two separate visits; attraction implies city at read time. Existing saved history is not converted. Excludes ambiguous monument = UNESCO property pairs (e.g., Colosseum/91, Pisa/395, Florence Duomo/174) pending owner decision under OD-53. |
+
+**Still requires owner approval before proceeding:** merging or splitting canonical entities; changing propagation, TP, rarity or achievement rules; changing deletion semantics; a new paid provider or subscription; production credentials or activation; a new dependency outside existing decisions; new signature art or rendering; merging PRs.
+

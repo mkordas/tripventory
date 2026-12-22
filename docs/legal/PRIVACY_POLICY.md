@@ -37,9 +37,12 @@ Tripventory is a signed-in personal travel record and world catalogue. The app s
 | Flight CSV rows | Import preview and commit | Flight import controllers/tests |
 | Optional first name (profile) | Display / matching | Flyway `V378__app_user_first_name.sql` |
 
-### Optional AI travel-text parsing
+### Optional AI travel-text and voice parsing (Travel Story)
 
-When the server enables Gemini (`tripventory.gemini.*` in `application.yml`), text you submit for parsing is sent to Google's Generative Language API for structured extraction. **Evidence:** `TravelTextParsingService.kt`, `GeminiTravelParserAdapter.kt`, `TravelProposalController.kt`. Quotas and abuse limits: `docs/api/ABUSE_LIMITS.md` (TV-1006). We do not use parsing output to train Tripventory models beyond storing your confirmed edits in your account.
+When the server enables Gemini (`tripventory.intelligence.gemini.*`) or a configured speech-to-text provider (`tripventory.intelligence.stt.*`, e.g., Gemini or OpenAI), text and **voice audio** you submit are sent to that provider for transcription and structured extraction. **Evidence:** `TravelTextParsingService.kt`, `GeminiTravelParserAdapter.kt`, `StoryReconstructionService.kt`, `StoryDraftService.kt`, `SpeechTranscriber.kt`. Quotas and abuse limits: `docs/api/ABUSE_LIMITS.md` (TV-1006, TV-1170). We do not use your stories, audio or parsing output to train Tripventory models beyond storing the confirmed trips, flights and visits you save in your account.
+
+- **Temporary story drafts (OD-61):** Long recordings and transcripts may be stored temporarily in your account scope so a story survives interruption. Draft audio chunks and transcript text are encrypted in transit and at rest. Audio is deleted immediately once its transcript is safely stored. Drafts are deleted immediately when you confirm/save, discard, sign out, or erase your account, and expire automatically after at most 7 days. Logs never contain audio, transcripts, story text, birth dates, payloads or tokens.
+- **Travel Context (OD-60):** Optional date of birth (or birth year) and current/earlier travel bases (city or country) are stored privately in your account solely to interpret travel stories (e.g., resolving "when I was 18" and suggesting missing trip origins). Your raw birth date is never sent to an external AI provider; age expressions are resolved deterministically on our server. Travel bases never credit countries or cities as visited and are never used for location tracking or days-away analytics.
 
 ### Data fetched on your device (not stored on our servers by default)
 
@@ -69,13 +72,14 @@ GeoNames and OurAirports imports run on the infrastructure you operate (demo/ops
 
 | Action | Effect | Evidence |
 | --- | --- | --- |
-| Export archive | JSON or ZIP download of your data | `GET /api/v1/account/export` — `PersonalArchiveController.kt` |
-| Delete account | Synchronous hard erasure of user rows, sessions, and linked data | `DELETE /api/v1/account` — `PersonalArchiveService.eraseAccount`, `JdbcPersonalArchiveRepository` |
-| Soft-deleted visits/flights | Restorable until account erasure | Domain rules in `docs/agent/DOMAIN_RULES.md` |
+| Export archive | JSON or ZIP download of your data, including journeys, visits, flights and Travel Context | `GET /api/v1/account/export` — `PersonalArchiveController.kt` |
+| Delete account | Synchronous hard erasure of user rows, sessions, story drafts, Travel Context, journeys and linked data | `DELETE /api/v1/account` — `PersonalArchiveService.eraseAccount`, `JdbcPersonalArchiveRepository` |
+| Story draft expiry / discard / sign-out | Temporary encrypted audio/transcript drafts deleted immediately on confirm, discard, sign-out or account erasure; expired at most 7 days after creation | `StoryDraftService.kt`, `StoryDraftCleanupJob` |
+| Soft-deleted visits/flights/journeys | Restorable until account erasure | Domain rules in `docs/agent/DOMAIN_RULES.md` |
 
 ## Security
 
-HTTPS to the API; first-party tokens; CSRF header for cookie-based web sessions. See README § API security.
+HTTPS to the API; AES-256-GCM encryption at rest for temporary story drafts; first-party tokens; CSRF header for cookie-based web sessions. See README § API security.
 
 ## Your rights
 
