@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:776": {
-      "key": "pr:776",
-      "owner": "dot-recovery-776-local-only-20261222T1257Z",
-      "operation": "Restore local-only agent CI scope and add end-to-end launcher fixtures",
-      "expectedHead": "c4b829043c6d45755faec9e00b17f18ab43372b9",
-      "baseHead": "ee1016fcacbd20690d7865f50918626c9985b33d",
-      "acquiredAt": "2026-12-22T12:56:15.599Z",
-      "leaseUntil": "2026-12-22T13:16:15.599Z"
-    }
-  }
+  "leases": {}
 }
