@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:airport-visit-membership-index": {
+      "key": "new:airport-visit-membership-index",
+      "owner": "dot:app:2026-12-22T02:57:00Z",
+      "operation": "Publish airport visit membership allocation reduction",
+      "expectedHead": "968eabf3d55b5caeebdecd7774a3219c75cc810f",
+      "baseHead": "cf6b338821f3cdad7771f86ffcaa8ccab20df1c4",
+      "acquiredAt": "2026-12-22T02:59:31.493Z",
+      "leaseUntil": "2026-12-22T03:19:31.493Z"
+    }
+  }
 }
