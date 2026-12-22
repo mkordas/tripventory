@@ -417,6 +417,15 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             val profile = details.locator("#sight-score-profile")
             assertThat(profile).isVisible()
             assertThat(profile).containsText("Tripventory Score")
+            if (phone) {
+                val viewportHeight = checkNotNull(page.viewportSize()).height
+                val navTop = checkNotNull(page.locator("#navigation-explore").boundingBox()).y
+                // The detail's bring-into-view can leave the method beside the lower canvas controls.
+                // Move it well into the usable viewport before the single real click below.
+                profile.locator("#sight-score-explanation").scrollComposeIntoView(
+                    bottomInset = viewportHeight - navTop * (2.0 / 3.0),
+                )
+            }
             val roundedTotal = profile.getByText("9.3", Locator.GetByTextOptions().setExact(true))
             assertThat(roundedTotal).hasCount(1) // Exact fixture total 9.273, rounded only for display.
             assertThat(profile.getByText("9.9", Locator.GetByTextOptions().setExact(true))).hasCount(1) // WOW 9.91.
@@ -433,6 +442,8 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             assertThat(profile).containsText("https://example.invalid/synthetic")
             val rounding = profile.getByText("Scores are rounded for display; ranking and filters use the exact values.")
             assertThat(rounding).isVisible()
+            // The neighboring Compare action closes this detail and removes the starter.
+            assertThat(details.locator("#candidate-preview-compare-select")).hasCount(1)
             if (phone) {
                 val nav = page.locator("#navigation-explore")
                 val navY = checkNotNull(nav.boundingBox()).y
