@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -315,14 +316,19 @@ private fun AirportBoardSegments(current: String, onSelect: (String) -> Unit) {
         val inline = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f) >= 268f
         val segment: @Composable (Modifier, String, String) -> Unit = { modifier, key, title ->
             val active = key == current
-            Surface(
-                onClick = { onSelect(key) },
-                shape = RoundedCornerShape(50),
-                color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = modifier.heightIn(min = 48.dp).padding(vertical = 6.dp).semantics { selected = active }
+            androidx.compose.foundation.layout.Box(
+                modifier.heightIn(min = 48.dp).semantics { selected = active }
+                    .clickable(role = androidx.compose.ui.semantics.Role.Tab) { onSelect(key) },
+                contentAlignment = Alignment.Center
             ) {
-                androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
-                    Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(50),
+                    color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+                ) {
+                    androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
+                        Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
+                    }
                 }
             }
         }
@@ -330,12 +336,12 @@ private fun AirportBoardSegments(current: String, onSelect: (String) -> Unit) {
         val arrivals = strings.text(UiTextAviation.AIRPORT_ARRIVALS)
         Surface(shape = if (inline) RoundedCornerShape(50) else MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             if (inline) {
-                Row(Modifier.fillMaxWidth().padding(4.dp)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
                     segment(Modifier.weight(1f), "DEPARTURES", departures)
                     segment(Modifier.weight(1f), "ARRIVALS", arrivals)
                 }
             } else {
-                Column(Modifier.fillMaxWidth().padding(4.dp)) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
                     segment(Modifier.fillMaxWidth(), "DEPARTURES", departures)
                     segment(Modifier.fillMaxWidth(), "ARRIVALS", arrivals)
                 }
@@ -374,7 +380,7 @@ private fun AirportPassengerStatisticsCard(profile: AirportProfileDto, onOpenUrl
 private fun AirportBoardFlightRow(flight: AirportBoardFlightDto) {
     val strings = LocalUiStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val scheduled = airportBoardTime(flight.scheduledTimeLocal)
             val estimated = airportBoardTime(flight.estimatedTimeLocal)
             if (estimated != null && scheduled != null && estimated != scheduled) {

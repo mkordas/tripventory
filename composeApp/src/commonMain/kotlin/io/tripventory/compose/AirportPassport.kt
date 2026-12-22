@@ -385,7 +385,7 @@ private fun AirportPassportStrip(profile: AirportProfileDto, weather: AirportWea
         val forecast: @Composable () -> Unit = {
             if (weather != null) {
                 Row(Modifier.testTag("airport-passport-weather"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    WeatherIllustration(weather.conditionKey, weather.isDay, iconSize = 32.dp)
+                    WeatherIllustration(weather.conditionKey, weather.isDay, iconSize = 44.dp)
                     Column(Modifier.weight(1f)) {
                         Text("${weather.temperatureC.toInt()}°C", style = MaterialTheme.typography.headlineSmall)
                         Text(strings.text(weather.conditionKey), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -500,6 +500,8 @@ private fun AirportPassportDetails(
                     hasSecond = weather.humidityPercent != null
                 )
             }
+        }
+        val operations: @Composable () -> Unit = {
             AirportPair(
                 first = {
                     AirportFact(TripventoryIcons.Flight, strings.text(UiTextAviation.AIRPORT_PASSPORT_STATUS)) {
@@ -516,6 +518,8 @@ private fun AirportPassportDetails(
                 },
                 hasSecond = airport.timeZoneId != null
             )
+        }
+        val location: @Composable () -> Unit = {
             if (airport.latitude != null && airport.longitude != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(StatIcons.Place, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -534,13 +538,21 @@ private fun AirportPassportDetails(
             val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
             if (effectiveWidth >= 600f && (snapshot != null || profile.passengerStatistics != null)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    Column(Modifier.weight(0.42f), verticalArrangement = Arrangement.spacedBy(8.dp)) { traffic() }
-                    Column(Modifier.weight(0.58f), verticalArrangement = Arrangement.spacedBy(16.dp)) { conditions() }
+                    Column(Modifier.weight(0.42f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        traffic()
+                        operations()
+                    }
+                    Column(Modifier.weight(0.58f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        conditions()
+                        location()
+                    }
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     traffic()
                     conditions()
+                    operations()
+                    location()
                 }
             }
         }

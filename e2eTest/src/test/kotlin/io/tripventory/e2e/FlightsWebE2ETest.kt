@@ -1563,7 +1563,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val profile = JsonParser.parseString(response.text()).asJsonObject
             profile.add("flightBoard", JsonParser.parseString(
                 """{
-                    "sourceCode":"E2E_FIXTURE","refreshedAt":"2025-03-12T08:00:00Z",
+                    "sourceCode":"Demo","refreshedAt":"2025-03-12T08:00:00Z",
                     "departures":[{"flightNumber":"LO9001","direction":"DEPARTURE","otherAirportCode":"FRA","otherAirportName":"Frankfurt Airport","scheduledTimeLocal":"2025-03-12T09:00:00"}],
                     "arrivals":[{"flightNumber":"LO9002","direction":"ARRIVAL","otherAirportCode":"CDG","scheduledTimeLocal":"2025-03-12T10:00:00"}]
                 }""".trimIndent(),

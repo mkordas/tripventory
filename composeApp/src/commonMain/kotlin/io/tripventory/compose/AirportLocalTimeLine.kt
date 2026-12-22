@@ -22,7 +22,7 @@ internal fun AirportLocalTimeLine(airportId: String, zoneId: String?, strings: U
     val local = airportLocalTime(now, zoneId) ?: return
     if (detailed) {
         Text(
-            strings.text(UiTextAviation.AIRPORT_LOCAL_TIME, local.time, local.utcOffset),
+            local.utcOffset,
             modifier = Modifier.testTag("airport-local-time-details"),
             style = MaterialTheme.typography.bodyMedium,
         )
