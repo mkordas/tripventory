@@ -351,8 +351,37 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             .map { it.asJsonObject }.single { it.get("id").asString == savedId }
         assertEquals(expectedStops, orderedStops(persisted), "Reload preserved localized ordered city identities")
         assertLocalizedRouteVisible()
+
+        fun assertSortHeader(compact: Boolean) {
+            val heading = page.locator("#road-trip-list-heading")
+            val added = page.locator("#road-trip-sort-added")
+            val date = page.locator("#road-trip-sort-date")
+            heading.scrollComposeInMainList()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(added).containsText("Ostatnio dodane")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(date).containsText("Data podróży")
+            page.waitForCondition {
+                val title = heading.boundingBox()
+                val a = added.boundingBox()
+                val b = date.boundingBox()
+                val list = page.locator("#main-scroll-list").boundingBox()
+                title != null && a != null && b != null && list != null &&
+                    a.width >= 85.0 && b.width >= 76.0 && a.height in 24.0..64.0 && b.height in 24.0..64.0 &&
+                    listOf(a, b).all { it.x >= list.x - 1.0 && it.x + it.width <= list.x + list.width + 1.0 } &&
+                    if (compact) {
+                        a.y >= title.y + title.height - 2.0 && b.y >= title.y + title.height - 2.0
+                    } else {
+                        kotlin.math.abs(a.y + a.height / 2.0 - title.y - title.height / 2.0) <= 8.0 &&
+                            kotlin.math.abs(b.y + b.height / 2.0 - title.y - title.height / 2.0) <= 8.0
+                    }
+            }
+        }
+        assertSortHeader(compact = true)
+        page.setViewportSize(360, 844)
+        page.waitForCondition { (page.locator("#main-scroll-list").boundingBox()?.width ?: 0.0) in 240.0..360.0 }
+        assertSortHeader(compact = true)
         page.setViewportSize(1440, 1000)
         page.waitForCondition { (page.locator("#main-scroll-list").boundingBox()?.width ?: 0.0) > 600.0 }
+        assertSortHeader(compact = false)
         captureResponsiveEvidence("trips-wide", "trips-phone", trip, restoreListGeometry = false)
     }
 

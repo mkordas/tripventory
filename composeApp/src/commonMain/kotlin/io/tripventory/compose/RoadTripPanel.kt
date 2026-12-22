@@ -30,7 +30,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
@@ -44,7 +43,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -928,16 +926,12 @@ fun RoadTripPanel(
         val tripList = rememberSavedTripList(trips, draft.tripId, tripSort)
         val listed = tripList.trips
         if (listed.isNotEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(strings.text(UiText.MY_TRIPS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
-                    Text("${listed.count { it.id !in pendingDeletes }}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
-                }
-                Spacer(Modifier.weight(1f))
-                // Two orders: when the trip was added (default) or when it happened.
-                FilterChip(selected = tripSort == TripSort.ADDED, onClick = { tripSort = TripSort.ADDED }, label = { Text(strings.text(UiTextWorld.ROAD_SORT_ADDED), style = MaterialTheme.typography.labelMedium) }, modifier = Modifier.testTag("road-trip-sort-added"))
-                FilterChip(selected = tripSort == TripSort.TRIP_DATE, onClick = { tripSort = TripSort.TRIP_DATE }, label = { Text(strings.text(UiTextWorld.ROAD_SORT_DATE), style = MaterialTheme.typography.labelMedium) }, modifier = Modifier.testTag("road-trip-sort-date"))
-            }
+            RoadTripListHeader(
+                count = listed.count { it.id !in pendingDeletes },
+                sort = tripSort,
+                strings = strings,
+                onSortChanged = { tripSort = it },
+            )
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 tripList.groups.forEach { group ->
                     val km = group.totalKm?.let { " · ${roadTripDistanceLabel(it, group.partialDistance, strings, decimals = 0)}" }.orEmpty()
