@@ -32,7 +32,7 @@ status="$repo/docs/implementation/status/TV-392.md"
 preamble=$'## What you can try\n\nExample change.\n\n'
 claim_block='## Claim metadata
 - agent: `codex`
-- model: `example`
+- model: `withheld`
 - tier: `med`
 - reasoning_effort: `medium`
 - session_id: `tv-claim-0123456789abcdef0123456789abcdef`'
@@ -68,7 +68,8 @@ if ! grep -Fq "copy only the '## Claim metadata' block from docs/implementation/
   fail=1
 fi
 case_history "missing body metadata" 1 "$preamble" "$fixture_base"
-case_history "changed body metadata" 1 "$preamble${claim_block/example/other}" "$fixture_base"
+case_history "changed body metadata" 1 "$preamble${claim_block/tier: \`med\`/tier: \`low\`}" "$fixture_base"
+case_history "routed model named in body is refused" 1 "$preamble${claim_block/withheld/example}" "$fixture_base"
 case_history "duplicate body metadata" 1 "$preamble$claim_block"$'\n\n'"$claim_block" "$fixture_base"
 case_history "raw session identifier is rejected" 1 "$preamble${claim_block/tv-claim-/raw-session-}" "$fixture_base"
 
@@ -76,7 +77,7 @@ save_status "IMPLEMENTED" "$claim_block"
 git -C "$repo" commit -qm 'implementation' || exit 1
 implementation_sha="$(git -C "$repo" rev-parse HEAD)"
 case_history "implemented claim retains provenance" 0 "$preamble$claim_block" "$fixture_base"
-save_status "IMPLEMENTED" "${claim_block/example/other}"
+save_status "IMPLEMENTED" "${claim_block/tier: \`med\`/tier: \`low\`}"
 git -C "$repo" commit -qm 'accidental provenance edit' || exit 1
 case_history "status metadata no longer matches claim" 1 "$preamble$claim_block" "$fixture_base"
 case_history "explicit event head ignores checkout HEAD" 0 "$preamble$claim_block" "$fixture_base" --head "$implementation_sha"
@@ -84,4 +85,46 @@ case_history "explicit event head ignores checkout HEAD" 0 "$preamble$claim_bloc
 git -C "$repo" checkout -q --detach "$claim_sha" || exit 1
 git -C "$repo" rm -q "$status" && git -C "$repo" commit -qm 'accidental status removal' || exit 1
 case_history "missing status file on head" 1 "$preamble$claim_block" "$fixture_base"
+# Legacy claims can redact only the public model field in both copies.
+git -C "$repo" checkout -q --detach "$fixture_base" || exit 1
+old_block="${claim_block/withheld/legacy-model}"
+save_status "IN_PROGRESS (claimed 2026-12-17)" "$old_block"
+git -C "$repo" commit -qm 'chore(workflow): claim TV-392 (TV-392)' -m "$old_block" || exit 1
+case_history "pre-rollout named claim stays valid unchanged" 0 "$preamble$old_block" "$fixture_base"
+case_history "pre-rollout body cannot rewrite model" 1 "$preamble$claim_block" "$fixture_base"
+save_status "IMPLEMENTED" "$claim_block"
+git -C "$repo" commit -qm 'changed model in status' || exit 1
+case_history "legacy redaction rejects unchanged public body" 1 "$preamble$old_block" "$fixture_base"
+case_history "legacy joint model-only redaction" 0 "$preamble$claim_block" "$fixture_base"
+redacted_sha="$(git -C "$repo" rev-parse HEAD)"
+save_status "IMPLEMENTED" "$old_block"
+git -C "$repo" commit -qm 'attempt to restore a previously redacted legacy model' || exit 1
+case_history "joint edits cannot restore a redacted legacy model" 1 "$preamble$old_block" "$fixture_base"
+case_history "unmasking status cannot suggest copying it into the PR body" 1 "$preamble" "$fixture_base"
+if ! grep -Fq "Public claim model cannot be restored after redaction" "$t/output" ||
+   grep -Fq "copy only" "$t/output"; then
+  echo "FAIL invalid public status must never produce the copy hint"
+  fail=1
+fi
+git -C "$repo" commit --allow-empty -qm 'unrelated work after unmask attempt' || exit 1
+case_history "unrelated work cannot erase legacy redaction" 1 "$preamble$old_block" "$fixture_base"
+save_status "IMPLEMENTED" "$claim_block"
+git -C "$repo" commit -qm 'return to the valid redacted state' || exit 1
+case_history "previous invalid restore does not block a corrected public claim" 0 "$preamble$claim_block" "$fixture_base"
+git -C "$repo" checkout -q --detach "$redacted_sha" || exit 1
+save_status "IMPLEMENTED" "${claim_block/tier: \`med\`/tier: \`low\`}"
+git -C "$repo" commit -qm 'redacted model and unrelated field edit' || exit 1
+case_history "joint redaction cannot change tier" 1 "$preamble${claim_block/tier: \`med\`/tier: \`low\`}" "$fixture_base"
+save_status "IMPLEMENTED" "${old_block/legacy-model/replacement-model}"
+git -C "$repo" commit -qm 'substituted model name' || exit 1
+case_history "legacy named model cannot be substituted" 1 "$preamble${old_block/legacy-model/replacement-model}" "$fixture_base"
+git -C "$repo" checkout -q --detach "$fixture_base" || exit 1
+save_status "IN_PROGRESS (claimed 2026-12-17)" "$old_block"
+git -C "$repo" commit -qm 'chore(workflow): claim TV-392 (TV-392)' -m "$claim_block" || exit 1
+case_history "joint redaction cannot repair initial provenance" 1 "$preamble$claim_block" "$fixture_base"
+git -C "$repo" checkout -q --detach "$claim_sha" || exit 1
+save_status "IMPLEMENTED" "$old_block"
+git -C "$repo" commit -qm 'attempt to disclose masked model' || exit 1
+case_history "joint edits cannot unmask an originally withheld model" 1 "$preamble$old_block" "$fixture_base"
+
 exit "$fail"

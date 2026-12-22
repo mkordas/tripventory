@@ -10,12 +10,15 @@ gh run download "$BUNDLE_RUN" --repo "$repo" --name web-e2e-revision --dir "$roo
   echo "Retained bundle belongs to a different revision; falling back to HEAD."
   exit 1
 }
-gh run download "$BUNDLE_RUN" --repo "$repo" --name web-e2e-backend-jar --dir "$root/backend"
-gh run download "$BUNDLE_RUN" --repo "$repo" --name web-e2e-wasm-dist --dir "$root/web"
-mapfile -t jars < <(find "$root/backend" -maxdepth 1 -name 'backend-*.jar' ! -name '*-plain.jar' -type f)
-[[ "${#jars[@]}" == 1 && -s "${jars[0]}" && -f "$root/web/index.html" && -f "$root/web/preview-web-mode.txt" && "$(cat "$root/web/preview-web-mode.txt")" == production-v1 ]] || {
+# With multiple named artifacts gh extracts each into its own named directory.
+gh run download "$BUNDLE_RUN" --repo "$repo" \
+  --name web-e2e-backend-jar --name web-e2e-wasm-dist --dir "$root"
+backend="$root/web-e2e-backend-jar"
+web="$root/web-e2e-wasm-dist"
+mapfile -t jars < <(find "$backend" -maxdepth 1 -name 'backend-*.jar' ! -name '*-plain.jar' -type f)
+[[ "${#jars[@]}" == 1 && -s "${jars[0]}" && -f "$web/index.html" && -f "$web/preview-web-mode.txt" && "$(cat "$web/preview-web-mode.txt")" == production-v1 ]] || {
   echo "Incomplete or incompatible production bundle; falling back to HEAD."
   exit 1
 }
-printf 'TRIPVENTORY_BACKEND_JAR=%s\nTRIPVENTORY_WEB_DIST_DIR=%s\n' "${jars[0]}" "$root/web" >> "$GITHUB_ENV"
+printf 'TRIPVENTORY_BACKEND_JAR=%s\nTRIPVENTORY_WEB_DIST_DIR=%s\n' "${jars[0]}" "$web" >> "$GITHUB_ENV"
 echo "Reusing exact merge bundle from run $BUNDLE_RUN."

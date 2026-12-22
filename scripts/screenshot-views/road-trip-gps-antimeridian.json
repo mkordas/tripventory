@@ -1,0 +1,15 @@
+{
+  "checkpoints": [
+    [
+      "road-trip-gps-antimeridian-phone",
+      "mobile"
+    ],
+    [
+      "road-trip-gps-antimeridian-zoom-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/**/RoadTripMap.kt"
+  ]
+}

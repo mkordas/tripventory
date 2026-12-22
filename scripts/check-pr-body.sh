@@ -69,6 +69,20 @@ def require_block(text, expected, location):
         raise ValueError(f"{location} does not match the original Claim metadata")
 
 
+def was_redacted(claim, head, path, redacted):
+    # Inspect only first-parent commits that touched the status after the claim.
+    # An intermediate missing or malformed status is not a valid redaction.
+    edits = git("log", "--first-parent", "--full-history", "--diff-filter=AMRT",
+                "--format=%H", f"{claim}..{head}", "--", path).splitlines()
+    for commit in edits:
+        try:
+            if block(git("show", f"{commit}:{path}")) == redacted:
+                return True
+        except ValueError:
+            continue
+    return False
+
+
 def validate():
     base = git("rev-parse", "--verify", "--end-of-options", BASE + "^{commit}").strip()
     head = git("rev-parse", "--verify", "--end-of-options", HEAD + "^{commit}").strip()
@@ -91,20 +105,27 @@ def validate():
         if not re.search(r"^\*\*Status:\*\* IN_PROGRESS \(claimed \d{4}-\d{2}-\d{2}\)$", initial, re.M):
             raise ValueError("provenance-bearing commit lacks its initial IN_PROGRESS marker")
         require_block(initial, message_block, "Initial ticket status")
-        source = path, message_block
+        source = commit, path, message_block
     submitted = Path(BODY).read_text(encoding="utf-8")
     if source is None:
         if block(submitted) is not None:
             raise ValueError("submitted Claim metadata has no provenance-bearing claim commit")
         return
-    path, expected = source
-    require_block(git("show", f"{head}:{path}"), expected, "Current ticket status")
-    try:
-        require_block(submitted, expected, "PR body")
-    except ValueError as exc:
-        # The status block was already checked against the first-parent claim.
-        # Name the verified source without printing any metadata values.
-        raise ValueError(f"{exc}; copy only the '{HEADING}' block from {path} at the PR head") from None
+    claim, path, expected = source
+    # The original commit and its initial status remain exact. Only the two
+    # published copies may jointly redact the model, never substitute a name.
+    redacted = expected[:2] + ("- model: `withheld`",) + expected[3:]
+    current = block(git("show", f"{head}:{path}"))
+    if current not in (expected, redacted):
+        raise ValueError("Current ticket status does not match the original Claim metadata or its model-only redaction")
+    if expected != redacted and current == expected and was_redacted(claim, head, path, redacted):
+        raise ValueError("Public claim model cannot be restored after redaction")
+    if block(submitted) != current:
+        # Offer a path only after the public status block passes every provenance check.
+        raise ValueError(
+            f"PR body does not match the public ticket status Claim metadata; "
+            f"copy only the '{HEADING}' block from {path} at the PR head"
+        )
 
 
 try:

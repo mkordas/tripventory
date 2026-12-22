@@ -44,6 +44,7 @@ object UiTextDiscovery {
     const val CONTEXT_COUNTED = "discovery.context_counted"
     const val CONTEXT_TRANSIT = "discovery.context_transit"
     const val PASTE_TITLE = "discovery.paste_title"
+    const val PASTE_BOOKING_MODE = "discovery.paste_booking_mode"
     const val PASTE_HINT = "discovery.paste_hint"
     const val PASTE_TEXT_LABEL = "discovery.paste_text_label"
     const val PASTE_INFO = "discovery.paste_info"
@@ -90,4 +91,9 @@ object UiTextDiscovery {
     const val PROPOSAL_FLIGHTS_FAILED = "discovery.proposal_flights_failed"
     const val PROPOSAL_FLIGHTS_NEED_DATE = "discovery.proposal_flights_need_date"
     const val PROPOSAL_FLIGHTS_USE = "discovery.proposal_flights_use"
+    const val PROPOSAL_BOOKED_FOR_YOU = "discovery.proposal_booked_for_you"
+    const val PROPOSAL_PASSENGER_OTHER = "discovery.proposal_passenger_other"
+    const val PROPOSAL_PASSENGER_UNKNOWN = "discovery.proposal_passenger_unknown"
+    const val PROPOSAL_PASSENGER_YES = "discovery.proposal_passenger_yes"
+    const val PROPOSAL_PASSENGER_NO = "discovery.proposal_passenger_no"
 }

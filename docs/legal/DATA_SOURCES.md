@@ -1,0 +1,129 @@
+# Data sources, licences and attribution register
+
+This document is the human-readable register for external geographic, aviation, weather, map and catalogue data used by Tripventory. The machine-readable twin lives at `composeApp/src/commonMain/composeResources/files/legal/attributions.json`. Catalogue file headers are mapped to register IDs in `backend/src/main/resources/catalogue/data-source-header-refs.tsv` and validated by `scripts/check-data-sources.py`.
+
+**Release blocker (owner decision pending):** redistribution of the bundled UNESCO World Heritage snapshot under CC BY-SA 4.0 requires an explicit owner decision on ShareAlike compliance before release. See `UNESCO_LICENSE_REVIEW` in `scripts/data-doctor.py` and the `releaseBlockers` entry in `attributions.json`. Owner residual data-rights acceptance (OD-57) is not third-party licence clearance.
+
+Approved baseline sources are also listed in OD-06 (Wikidata, UNESCO coordinates/metadata, OurAirports, GeoNames).
+
+## Catalogue header sources
+
+| Register ID | Catalogue files (header refs) |
+| --- | --- |
+| `wikidata` | `airport-passengers.tsv`, `sets/unesco-sites.tsv` |
+| `national_statistics` | `airport-passengers.tsv` |
+| `eurostat` | `airport-passengers.tsv` |
+| `aci_world` | `airport-passengers.tsv` |
+| `geonames` | `country-classifications.properties` |
+| `iso_3166_country_lists` | `country-classifications.properties` |
+| `unesco_datahub` | `sets/unesco-sites.tsv`, `sets/unesco-kinds.tsv` |
+| `unesco_cc` | `sets/unesco-sites.tsv` |
+
+## Fetched at runtime (not bundled)
+
+These sources are not named in catalogue headers but are included in the register because the app fetches them live.
+
+| Register ID | Role |
+| --- | --- |
+| `geonames` | Full place gazetteer import (user device/server import runner) |
+| `ourairports` | Airport CSV import for the world catalogue |
+| `open_meteo` | Airport and flight weather summaries from public coordinates |
+| `carto_osm` | Explore basemap tiles (with on-map attribution when enabled) |
+
+## Register entries
+
+### `wikidata`
+
+- **Licence:** [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- **URL:** https://www.wikidata.org/
+- **Attribution:** Wikidata contributors
+- **Where shown:** Airport passenger figures keyed as `wikidata-p3872-*` in `airport-passengers.tsv`; enrichment QIDs in the UNESCO snapshot. Provenance is surfaced on airport profiles when that source key is stored.
+
+### `geonames`
+
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **URL:** https://www.geonames.org/
+- **Attribution:** GeoNames
+- **Where shown:** Footer string `app.geo_credit` in all seven UI locales; README and `docs/data/GEONAMES.md`.
+
+### `ourairports`
+
+- **Licence:** Public Domain ([OurAirports data](https://ourairports.com/data/))
+- **URL:** https://ourairports.com/data/
+- **Attribution:** OurAirports (David Megginson)
+- **Where shown:** Canonical airport coordinates and facets imported via `OurAirportsImportService`; described in `docs/data/AIRPORT_INTELLIGENCE_SOURCES.md`. No dedicated in-app footer at this revision.
+
+### `open_meteo`
+
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([Open-Meteo terms](https://open-meteo.com/en/terms))
+- **URL:** https://open-meteo.com/
+- **Attribution:** Open-Meteo
+- **Where shown:** `airport.weather_privacy` and `flightd.weather_note` i18n strings before weather is loaded.
+
+### `carto_osm`
+
+- **Licence:** [CARTO Basemaps terms](https://carto.com/legal/basemaps); map data © OpenStreetMap contributors under [ODbL 1.0](https://www.openstreetmap.org/copyright)
+- **URL:** https://carto.com/basemaps/
+- **Attribution:** © OpenStreetMap contributors, © CARTO
+- **Where shown:** Explore map attribution control (`explore-map-attribution`) when CARTO/OSM tiles are visible; qualified deployment rules in `docs/architecture/EXPLORE_MAP_DECISION.md`.
+
+### `unesco_datahub`
+
+- **Licence:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (dataset `whc001`)
+- **URL:** https://data.unesco.org/explore/assets/whc001/
+- **Attribution:** UNESCO World Heritage Centre via UNESCO DataHub
+- **Where shown:** Bundled UNESCO catalogue under `catalogue/sets/unesco-*`; property names and categories in Explore and world collections.
+- **Owner decision required:** See release blocker above—ShareAlike obligations for redistributing adapted snapshot data in the shipped app are not cleared by this register row alone.
+
+### `unesco_cc`
+
+- **Licence:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- **URL:** https://www.unesco.cc/
+- **Attribution:** Unesco.cc (enrichment only)
+- **Where shown:** Documented in `sets/unesco-source.properties` as an enrichment source for geographic and Italian-name fields; not a substitute for whc001 attribution.
+
+### `eurostat`
+
+- **Licence:** [Eurostat reuse guidelines](https://ec.europa.eu/eurostat/help/hub/eurostat-visualisation-tools/data-reuse-guidelines) (acknowledge Eurostat as source)
+- **URL:** https://ec.europa.eu/eurostat/
+- **Attribution:** Source: Eurostat (localized via `airport.eurostat_attribution`)
+- **Where shown:** Passenger rows in `airport-passengers.tsv` that cite `ec.europa.eu/eurostat` URLs; airport profile provenance when stored.
+
+### `national_statistics`
+
+- **Licence:** Varies per cited publisher (civil aviation authority, airport operator, transport ministry, national statistics office, etc.)
+- **URL:** Each accepted figure must cite a direct report URL in `airport-passengers.tsv` `source` column (or an equivalent stored `passengers_source` on the airport row).
+- **Attribution:** Use the publisher named in the cited report; UI uses `airport.passenger_data_source` with the stored provenance label or URL.
+- **Where shown:** Airport profile passenger section with a link when a URL is stored.
+
+### `iso_3166_country_lists`
+
+- **Licence:** ISO 3166 and UN list terms for reference; Tripventory adds curated travel definitions on top.
+- **URL:** https://www.iso.org/iso-3166-country-codes.html
+- **Attribution:** ISO 3166-1; UN member and observer lists (see `country-classifications.properties` header)
+- **Where shown:** Country counting definitions in settings; not third-party branding in the UI.
+
+### `natural_earth`
+
+- **Licence:** Public Domain ([Natural Earth terms](https://www.naturalearthdata.com/about/terms-of-use/))
+- **URL:** https://www.naturalearthdata.com/
+- **Attribution:** Natural Earth
+- **Where shown:** README country-map note; simplified offline political boundaries in the visited-countries map.
+
+### `inter_font`
+
+- **Licence:** [SIL Open Font License 1.1](https://scripts.sil.org/OFL)
+- **URL:** https://rsms.me/inter/
+- **Attribution:** Inter font by Rasmus Andersson
+- **Where shown:** Bundled UI typography; full licence text in `docs/legal/INTER_FONT_LICENSE.txt`.
+
+## Maintenance
+
+- When a catalogue header names a new upstream source, add a register row, a `### \`id\`` section here, and rows in `data-source-header-refs.tsv`, then run `python3 scripts/check-data-sources.py`.
+- When the owner resolves `UNESCO_LICENSE_REVIEW`, update `releaseBlockers` in `attributions.json`, this document, and the data-doctor review item in the same change set (owner approval required).
+
+### `aci_world`
+
+- **Source:** [Airports Council International World Data Center](https://aci.aero/resources/data-center/).
+- **Usage:** The airport-passenger catalogue header identifies ACI World among the publishers used for final figures. Preserve the exact source on each applicable row.
+- **Rights:** Terms for the cited publication are not verified here. This register entry is not a licence determination or permission to redistribute.

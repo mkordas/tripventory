@@ -15,6 +15,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -96,7 +97,8 @@ internal fun RoadTripGpxImportPanel(
     onLandmarksSaved: () -> Unit = {},
     flightApi: FlightApi? = null,
     airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
-    onOpenEntity: ((String) -> Unit)? = null
+    onOpenEntity: ((String) -> Unit)? = null,
+    gpsAvailable: Boolean = true
 ) {
     val scope = rememberCoroutineScope()
     var fileName by remember { mutableStateOf<String?>(null) }
@@ -136,11 +138,19 @@ internal fun RoadTripGpxImportPanel(
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(strings.text(UiTextWorld.ROAD_GPX_IMPORT_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(strings.text(UiTextWorld.ROAD_GPX_IMPORT_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Button(
-                enabled = !busy,
-                onClick = openFile,
-                modifier = Modifier.testTag("road-trip-gpx-pick-file")
-            ) { Text(strings.text(UiTextWorld.ROAD_GPX_CHOOSE_FILE)) }
+            if (roadTripWebRecordingUiState(gpsAvailable).importActionPrimary) {
+                Button(
+                    enabled = !busy,
+                    onClick = openFile,
+                    modifier = Modifier.testTag("road-trip-gpx-pick-file")
+                ) { Text(strings.text(UiTextWorld.ROAD_GPX_CHOOSE_FILE)) }
+            } else {
+                OutlinedButton(
+                    enabled = !busy,
+                    onClick = openFile,
+                    modifier = Modifier.testTag("road-trip-gpx-pick-file")
+                ) { Text(strings.text(UiTextWorld.ROAD_GPX_CHOOSE_FILE)) }
+            }
             fileName?.let { name ->
                 Text(name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("road-trip-gpx-file-name"))
             }

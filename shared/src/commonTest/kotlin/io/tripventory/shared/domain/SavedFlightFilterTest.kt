@@ -3,6 +3,7 @@ package io.tripventory.shared.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class SavedFlightFilterTest {
@@ -26,6 +27,27 @@ class SavedFlightFilterTest {
     fun `no filter keeps every flight and reports no active filters`() {
         assertEquals(listOf("1", "2", "3"), ids(SavedFlightFilter()))
         assertFalse(SavedFlightFilter().hasActiveFilters)
+    }
+
+    @Test
+    fun `clear and whitespace only search visit no rows of a long history`() {
+        var accesses = 0
+        val largeHistory = object : AbstractList<SavedFlightOption>() {
+            override val size = 5_000
+            override fun get(index: Int): SavedFlightOption {
+                require(index in indices)
+                accesses++
+                return flights[index % flights.size]
+            }
+        }
+        assertSame(largeHistory, SavedFlightFilter().apply(largeHistory))
+        assertSame(largeHistory, SavedFlightFilter(query = " \t\n ").apply(largeHistory))
+        assertEquals(0, accesses)
+
+        val matching = SavedFlightFilter(statuses = setOf("PLANNED")).apply(largeHistory)
+        assertEquals(5_000, accesses)
+        assertEquals(1_667, matching.size)
+        assertTrue(matching.all { it.status == "PLANNED" })
     }
 
     @Test
