@@ -1841,6 +1841,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#sightach-checklist").waitFor()
+        page.locator("#sightach-art-summit").waitFor()
+        page.locator("#sightach-art-riffelsee-reflection").waitFor()
         page.getByText("0 of 8 confirmed").waitFor()
         // Every Matterhorn milestone has an exact point, so each offers a Navigate button.
         page.locator("#sightach-navigate-summit").waitFor()

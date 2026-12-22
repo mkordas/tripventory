@@ -1,6 +1,8 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -123,6 +125,7 @@ internal fun AttractionAchievementChecklist(
             Text(strings.text(UiTextSightAchievements.SEPARATE_NOTE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (failed) Text(strings.text(UiTextSightAchievements.FAILED), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("sightach-failed"))
+        val illustrations = rememberMilestoneArtwork(attractionId)
         list.forEach { item ->
             val confirmation = item.confirmation
             val accent = TripventorySemanticColors.success
@@ -134,11 +137,25 @@ internal fun AttractionAchievementChecklist(
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                        StatusBadge(if (confirmation != null) StatIcons.CheckCircle else StatIcons.EmojiEvents, active = confirmation != null)
+                        Box(Modifier.size(60.dp, 48.dp), contentAlignment = Alignment.Center) {
+                            val art = illustrations[item.slug]
+                            if (art == null) {
+                                StatusBadge(if (confirmation != null) StatIcons.CheckCircle else StatIcons.EmojiEvents, active = confirmation != null)
+                            } else {
+                                Image(
+                                    imageVector = art, contentDescription = null,
+                                    modifier = Modifier.size(60.dp, 48.dp).clip(RoundedCornerShape(8.dp))
+                                        .testTag("sightach-art-${item.slug}"),
+                                )
+                            }
+                        }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(item.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             RarityTier.entries.firstOrNull { it.name == item.tier }?.let { tier ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
+                                    if (confirmation != null && item.slug in illustrations) {
+                                        Icon(StatIcons.CheckCircle, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
+                                    }
                                     RarityBadge(tier)
                                     if (!item.archived || item.countsTowardProgress) {
                                         Text(strings.text(UiTextEntity.TP, item.tp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("sightach-tp-${item.slug}"))
