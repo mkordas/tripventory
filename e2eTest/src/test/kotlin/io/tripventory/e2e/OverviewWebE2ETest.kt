@@ -106,7 +106,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition {
             val viewport = list.boundingBox() ?: return@waitForCondition false
             val action = capture.boundingBox() ?: return@waitForCondition false
-            viewport.y + viewport.height <= action.y - 7.0
+            viewport.y + viewport.height <= action.y - 7.0 &&
+                action.width in 48.0..64.0 && action.height in 48.0..64.0
         }
         val eraEnd = page.locator("#overview-era-all-time")
         val eraHint = page.locator("#overview-era-hint")
@@ -934,7 +935,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition {
             val card = phonePreview.boundingBox() ?: return@waitForCondition false
             val control = zoom.boundingBox() ?: return@waitForCondition false
-            card.x + card.width <= control.x + 1.0
+            val map = page.locator("#explore-sight-map").boundingBox() ?: return@waitForCondition false
+            card.y >= map.y + map.height - 1.0 && card.y >= control.y + control.height - 1.0 &&
+                card.width >= map.width - 16.0
         }
         val firstResult = page.locator("#explore-place-list [id^='explore-result-']").first()
         val navigation = page.locator("#navigation-explore")
@@ -960,7 +963,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             val label = components.boundingBox() ?: return@waitForCondition false
             button.height >= 47.0 && button.y >= card.y &&
                 button.y + button.height <= card.y + card.height &&
-                label.y >= card.y && label.y + label.height <= button.y
+                label.y >= button.y - 1.0 && label.y + label.height <= button.y + button.height + 1.0
         }
         captureEvidence("explore-serial-components-phone-dark")
 
@@ -1167,7 +1170,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             stableFrames >= 3
         }
         val point = checkNotNull(previous)
-        // Pins preserve the parent preview. Its separate action opens the parent detail.
+        // Pins preserve the parent preview. Tapping the card opens the parent detail.
         val parentId = expectedParent.removePrefix("explore-marker-preview-")
         assertTrue(point.id.startsWith("explore-component-$parentId-"))
         val componentNumber = point.id.substringAfterLast('-').toInt() + 1

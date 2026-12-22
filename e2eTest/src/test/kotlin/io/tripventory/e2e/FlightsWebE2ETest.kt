@@ -976,14 +976,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         val picker = page.locator("#road-trip-gpx-pick-file")
-        revealBelow(picker)
+        // The empty state replaces the loading row above the picker and changes its tap coordinates.
+        page.locator("#screen-state-empty").waitFor()
         val gpx = Files.createTempFile("wawel-preview-", ".gpx")
         try {
             // Real catalogue anchor: Dragon's Den, a component of Kraków's Wawel Castle.
             Files.writeString(gpx, """<gpx version="1.1" creator="Tripventory test" xmlns="http://www.topografix.com/GPX/1/1">
               <trk><trkseg><trkpt lat="50.0538" lon="19.9348"><time>2026-07-01T08:00:00Z</time></trkpt>
               <trkpt lat="50.0542" lon="19.9350"><time>2026-07-01T08:03:00Z</time></trkpt></trkseg></trk></gpx>""")
-            page.waitForFileChooser { picker.clickCompose() }.setFiles(gpx)
+            page.waitForFileChooser { picker.clickComposeInMainList() }.setFiles(gpx)
             page.locator("#road-trip-gpx-points").waitFor()
             val candidate = page.locator("[id^='road-trip-gpx-landmark-']").first()
             revealBelow(candidate)

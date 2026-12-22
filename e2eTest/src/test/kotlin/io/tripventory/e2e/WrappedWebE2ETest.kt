@@ -427,7 +427,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         assertThat(page.getByLabel("France, France flag, Visited")).isVisible()
         page.locator("#navigation-achievements").clickCompose()
         page.waitForCondition { page.url().endsWith("#/achievements") }
-        page.getByText("Create Travel Wrapped").clickComposeInMainList()
+        page.locator("#wrapped-open").clickComposeInMainList()
         enterVideoFromCards()
         page.locator("#motion-preview").waitFor()
         page.locator("#motion-settings-toggle").clickComposeInMainList()
@@ -484,7 +484,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
     fun `mobile wrapped has unobstructed player and returns to cards`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
-        page.getByText("Create Travel Wrapped").clickComposeInMainList()
+        page.locator("#wrapped-open").clickComposeInMainList()
         page.locator("#wrapped-preview").waitFor()
         assertThat(page.locator("#wrapped-cards-keyboard-tip")).hasCount(0)
         if (evidenceRequested("wrapped-studio-cards-phone")) {
@@ -513,6 +513,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         val phonePreview = requireNotNull(page.locator("#motion-preview").boundingBox())
         val phoneScrub = requireNotNull(page.locator("#motion-scrub").boundingBox())
         val player = requireNotNull(page.locator("#motion-player").boundingBox())
+        assertTrue(phonePreview.width >= player.width * 0.75, "use the available phone width for the film")
         assertEquals(player.x + player.width / 2, phonePreview.x + phonePreview.width / 2, 1.0)
         assertEquals(0, page.locator("#motion-scene-previous, #motion-scene-next").count())
         val bottomNav = requireNotNull(page.locator("#navigation-achievements").boundingBox())
@@ -543,7 +544,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
     fun `responsive wrapped preserves mode while resizing and returns to cards`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
-        page.getByText("Create Travel Wrapped").clickComposeInMainList()
+        page.locator("#wrapped-open").clickComposeInMainList()
         enterVideoFromCards()
         page.locator("#motion-preview").waitFor()
         page.setViewportSize(390, 844)
@@ -566,7 +567,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
     fun `keyboard browses cards after video and playback stops at the last frame`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
-        page.getByText("Create Travel Wrapped").clickComposeInMainList()
+        page.locator("#wrapped-open").clickComposeInMainList()
         page.locator("#wrapped-next").waitFor()
         assertTrue(page.locator("#wrapped-next").isEnabled(), "fixture must have more than one card")
         enterVideoFromCards()
@@ -679,7 +680,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
     fun `travel wrapped saves a png in both formats and offers the privacy chips`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
-        page.getByText("Create Travel Wrapped").clickCompose()
+        page.locator("#wrapped-open").clickCompose()
         page.getByText("Your travel cards are private by default.", Page.GetByTextOptions().setExact(false)).waitFor()
         page.locator("#global-quick-capture").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.getByText("No dates", Page.GetByTextOptions().setExact(true)).waitFor()

@@ -1,6 +1,7 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -18,7 +19,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -136,8 +138,11 @@ internal fun ExplorePlacePreview(
         // when tapping another marker or cycling a stack of overlapping markers.
         val scroll = key(place.id) { rememberScrollState() }
         val scrollThumbColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
-        Column(Modifier.padding(12.dp)) {
-            // Reserve room for the primary action before measuring the scrollable details.
+        Column(
+            Modifier.fillMaxWidth()
+                .clickable(onClickLabel = strings.text(UiTextWorld.EXPLORE_OPEN_PLACE), role = Role.Button, onClick = onOpen)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+        ) {
             Column(
                 modifier = Modifier
                     .weight(1f, fill = false)
@@ -145,7 +150,7 @@ internal fun ExplorePlacePreview(
                         drawContent()
                         val maxScroll = scroll.maxValue
                         if (maxScroll in 1 until Int.MAX_VALUE && size.height >= 20.dp.toPx()) {
-                            // Use the card's existing 12 dp padding, not the content or footer height.
+                            // Draw within the horizontal padding.
                             val x = if (layoutDirection == LayoutDirection.Ltr) size.width + 5.dp.toPx() else -5.dp.toPx()
                             val track = size.height - 4.dp.toPx()
                             val thumb = (track * size.height / (size.height + maxScroll))
@@ -155,10 +160,11 @@ internal fun ExplorePlacePreview(
                         }
                     }
                     .verticalScroll(scroll),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("explore-preview-open-${place.id}"),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
                     var artReady by remember(place.id, canonicalArtKey) { mutableStateOf(false) }
@@ -217,6 +223,11 @@ internal fun ExplorePlacePreview(
                             )
                         }
                     }
+                    Icon(
+                        Icons.Filled.KeyboardArrowRight, contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.align(Alignment.CenterVertically).size(18.dp),
+                    )
                     IconButton(
                         onClick = onClose,
                         modifier = Modifier.size(48.dp).testTag("explore-preview-close-${place.id}"),
@@ -287,18 +298,6 @@ internal fun ExplorePlacePreview(
                         onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
                     )
                 }
-            }
-            if (scroll.canScrollForward || scroll.canScrollBackward) {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-            }
-            TextButton(
-                onClick = onOpen,
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .heightIn(min = 48.dp)
-                    .testTag("explore-preview-open-${place.id}"),
-            ) {
-                Text(strings.text(UiTextWorld.EXPLORE_OPEN_PLACE), style = MaterialTheme.typography.labelLarge)
             }
         }
     }

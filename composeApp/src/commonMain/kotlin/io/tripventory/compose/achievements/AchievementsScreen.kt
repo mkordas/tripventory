@@ -2,6 +2,8 @@ package io.tripventory.compose.achievements
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -41,7 +43,7 @@ import io.tripventory.compose.common.OfflineOrStaleNotice
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.ScreenStateKind
 import io.tripventory.compose.common.UserFacingError
-import io.tripventory.compose.wrapped.WrappedOpenBanner
+import io.tripventory.compose.wrapped.WrappedOpenAction
 import io.tripventory.compose.wrapped.WrappedStudioScreen
 import io.tripventory.compose.wrapped.loadWrappedInput
 import io.tripventory.shared.domain.wrapped.WrappedInput
@@ -176,13 +178,7 @@ private fun AccountAchievementsScreen(
                     }
                 }
                 OfflineOrStaleNotice(offline = refreshFailed, lastUpdated = null)
-                TpBanner(dto)
-                WrappedOpenBanner(
-                    title = strings.text(if (preparingWrapped) UiTextWrapped.LOADING else UiTextWrapped.OPEN),
-                    subtitle = strings.text(UiTextWrapped.INTRO), enabled = !preparingWrapped,
-                    onClick = openWrapped,
-                    modifier = Modifier.testTag("wrapped-open")
-                )
+                TpBanner(dto, preparingWrapped, openWrapped)
                 if (wrappedFailed) RetryState(UserFacingError(strings.text(UiTextWrapped.OPEN_FAILED)), onRetry = openWrapped)
                 val vault = remember(dto.families) { AchievementsLogic.vault(dto.families) }
                 if (vault.isNotEmpty()) {
@@ -196,13 +192,24 @@ private fun AccountAchievementsScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TpBanner(dto: AchievementsDto) {
+private fun TpBanner(dto: AchievementsDto, preparingWrapped: Boolean, openWrapped: () -> Unit) {
     val strings = LocalUiStrings.current
     Card(Modifier.fillMaxWidth().testTag("achievements-banner"), shape = RoundedCornerShape(14.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(strings.text(UiTextAchievements.TP_LABEL), style = MaterialTheme.typography.labelLarge)
-            Text(dto.totalTp.total.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black, modifier = Modifier.testTag("achievements-tp"))
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.padding(end = 8.dp)) {
+                    Text(strings.text(UiTextAchievements.TP_LABEL), style = MaterialTheme.typography.labelLarge)
+                    Text(dto.totalTp.total.toString(), style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Black, modifier = Modifier.testTag("achievements-tp"))
+                }
+                WrappedOpenAction(
+                    title = strings.text(if (preparingWrapped) UiTextWrapped.LOADING else UiTextWrapped.OPEN),
+                    enabled = !preparingWrapped, onClick = openWrapped,
+                    modifier = Modifier.testTag("wrapped-open"),
+                )
+            }
             Text(strings.text(UiTextAchievements.TP_BREAKDOWN, dto.totalTp.entityTp, dto.totalTp.trophyTp), style = MaterialTheme.typography.bodySmall)
             // The rank comes from total TP (OD-14); with no TP there is no rank yet.
             Text(

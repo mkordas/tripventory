@@ -235,8 +235,8 @@ internal fun WrappedVideoPanel(
         // Keep a complete portrait frame and transport together on ordinary phone viewports.
         // On very small windows, preserve a useful minimum and allow the page to scroll.
         val mobileRatio = format.widthPx.toFloat() / format.heightPx
-        val mobileHeight = if (windowHeight > 0.dp) (windowHeight - 310.dp).coerceAtLeast(160.dp) else 400.dp
-        val mobilePreviewWidth = minOf(if (expandedPreview) 320.dp else 250.dp, mobileHeight * mobileRatio, maxWidth)
+        val mobileHeight = if (windowHeight > 0.dp) (windowHeight - 292.dp).coerceAtLeast(160.dp) else 400.dp
+        val mobilePreviewWidth = minOf(if (expandedPreview) 340.dp else 280.dp, mobileHeight * mobileRatio, maxWidth)
         @Composable
         fun LengthAndPreview() {
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_LENGTH)) {

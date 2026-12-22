@@ -682,7 +682,7 @@ internal fun ExploreMapScreen(
                                 active = active,
                                 onOpenEntity = openEntity,
                                 aroundMeSession = aroundMeSession,
-                                dockSerialPreview = (uiState.selectedPlaceId?.let { id ->
+                                dockPreview = (uiState.selectedPlaceId?.let { id ->
                                     uiState.catalogue?.index?.findById(id)?.componentCount
                                 } ?: 0) > 1,
                                 modifier = Modifier.fillMaxSize(),
@@ -832,7 +832,7 @@ private fun PhoneExploreSheetLayout(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(mapHeight),
-                dockSerialPreview = dockSerialPreview,
+                dockPreview = selected != null,
             )
         }
 
@@ -998,7 +998,7 @@ private fun ExploreInteractiveMapPane(
     onOpenEntity: (String) -> Unit,
     aroundMeSession: AroundMeSession?,
     modifier: Modifier = Modifier,
-    dockSerialPreview: Boolean = false,
+    dockPreview: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val index = uiState.catalogue?.index
@@ -1191,7 +1191,7 @@ private fun ExploreInteractiveMapPane(
                 }
             }
 
-            if (!dockSerialPreview && selectedPlace != null) {
+            if (!dockPreview && selectedPlace != null) {
                 PlacePreview(
                     selectedPlace,
                     Modifier.align(Alignment.BottomStart)
@@ -1245,8 +1245,10 @@ private fun ExploreInteractiveMapPane(
                             .testTag("explore-map-reset"),
                     ) { controlFace(TripventoryIcons.CenterFocusStrong, true) }
                 }
-                // A selected preview reserves only a 64 dp gutter at the trailing edge.
-                if (compactControls && selectedPlace == null) Row { controls() } else Column { controls() }
+                // Keep the map centre clear for component pins on the taller serial map.
+                if (compactControls && (selectedPlace == null || (dockPreview && selectedPlace.componentCount <= 1))) {
+                    Row { controls() }
+                } else Column { controls() }
             }
         }
     }
@@ -1263,10 +1265,12 @@ private fun ExploreInteractiveMapPane(
             MapViewport(Modifier.weight(1f).fillMaxWidth())
             // Loading tiles must not push the map's origin down under the mouse pointer.
             if (showRasterAttribution) OsmAttribution(Modifier.align(Alignment.Start))
-            if (dockSerialPreview && selectedPlace != null) {
+            if (dockPreview && selectedPlace != null) {
                 PlacePreview(
                     selectedPlace,
-                    Modifier.padding(6.dp).heightIn(max = 160.dp).widthIn(max = 340.dp),
+                    Modifier.align(Alignment.CenterHorizontally)
+                        .heightIn(max = if (selectedPlace.componentCount > 1) 160.dp else 116.dp)
+                        .widthIn(max = 420.dp),
                 )
             }
         }
