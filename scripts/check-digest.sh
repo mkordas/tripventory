@@ -60,3 +60,7 @@ python3 -m unittest discover -s "$root/scripts/tests" -p test_release_graph.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_model_outcomes.py
 
 python3 -m unittest discover -s "$root/scripts/tests" -p test_privacy_scan.py
+
+# Verify private preview admission and lifecycle with synthetic data only.
+python3 -m unittest discover -s "$root/scripts/tests" -p test_preview_live_lifecycle.py
+python3 -m unittest discover -s "$root/scripts/tests" -p test_preview_live_smoke_provenance.py
