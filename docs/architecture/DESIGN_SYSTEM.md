@@ -41,7 +41,7 @@ A screen fails visual review (even when functional CI is green) if it exhibits a
 
 - **Raw data / CRUD dumps:** Unformatted key-value lists, repeated text headings, or wall-of-text summaries where a visual chart, scale, or icon-led tile communicates faster.
 - **ASCII pseudo-markers:** Text glyphs like `+`, `-`, `–`, `!`, `•`, `[OK]`, or `***` used as status/polarity indicators. Communicate state via semantic color + icon, bar height/fill, diagonal hatch, or discrete signal pips instead.
-- **Free-text boxes for coarse filters:** Manual `OutlinedTextField` inputs (e.g. numeric budget + currency text boxes) where a compact tier marker or segmented selector (`$0`, `<$10`, `$10–30`, `$30+`) is clearer, faster, and immune to wrapped-label border-notch bugs.
+- **Free-text boxes for coarse display/filters:** Manual `OutlinedTextField` inputs (e.g. numeric budget + currency text boxes) where a read-only visual marker/barometer (`$0`, `<$10`, `$10–30`, `$30+`) or compact selector is clearer, faster, and immune to wrapped-label border-notch bugs. Do not add budget/time-limit input forms or affordability judgments when a screen only needs to present verified cost and duration clearly.
 - **Bloated mobile chrome:** Oversized `FilterChip` walls, giant buttons, or 4–5 stacked separate bordered accordion cards on phones.
 - **Layout & Compose Web defects:** Clipped or colliding text, bottom-bar occlusion on phones, missing `LocalFocusManager.current.clearFocus(force = true)` before removing/collapsing tapped nodes, or wrapping `BoxWithConstraints` inside `IntrinsicSize.Min` (Compose runtime crash).
 - **Fabricated precision or palette drift:** Invented scores/probabilities/clock hours, light-theme regressions, neon color floods, or per-feature color/icon systems.
@@ -55,10 +55,10 @@ Reference techniques proven in Place Experience Intelligence ([`ExperienceCharts
   - *Diurnal Solar Arc:* Smooth horizon curve with soft atmospheric fill underneath, baseline, glowing phase nodes (dawn → morning → golden hour → night), and highlighted optimal span.
   - *24-Hour Chronograph Ruler:* Continuous twilight → daylight → dusk → night gradient rail with crisp tick marks (`00 / 06 / 12 / 18 / 24`) and glowing verified time-window pills (only for real clock intervals; never fabricate hours for `OPENING`/`ANY`).
   - *Multi-Axis Radar & Sparklines:* Translucent 5-axis radar polygon paired with tabular dimension bars; ultra-compact mini sparklines inside list cards.
-  - *Bento Telemetry Tiles:* Pair tabular numbers with proportional range bars (duration span), 4-bar signal strength meters (reliability/severity), and compact semantic markers (USD price tier).
+  - *Bento Telemetry Tiles:* Pair exact tabular numbers with calibrated duration gauges (hour ticks, soft halo, gradient span, bright endpoint caps), 4-bar signal strength meters (reliability/severity), and a custom `Canvas` exact-USD price barometer (4 tier segments `$0 · <$10 · $10–30 · $30+` with luminous exact position dot/range).
 - **Compact, cohesive controls:**
   - *Slim capsule pills* (`RoundedCornerShape(50)`, `10–12 dp` horizontal / `6–7 dp` vertical padding, `14 dp` icon, `labelMedium` text, subtle hairline border) for multi-select tags/interests instead of heavy Material chips.
-  - *Segmented control bars* (one `surfaceContainerHigh` pill container, brand-tinted active segment) for mutually exclusive choices (time budget, price tier).
+  - *Segmented control bars* (one `surfaceContainerHigh` pill container, brand-tinted active segment) for genuine mutually exclusive view/mode switches — not for unnecessary price/time limit inputs.
   - *Unified collapsible drawer groups* (one `Surface` container with `HorizontalDivider` rows: icon + label + summary chip + chevron) instead of stacked separate expander cards.
 - **Discipline & maintainability:**
   - Layered dark depth (`#101522` canvas → `surfaceContainerLow` → `surfaceContainer` → `surfaceContainerHigh`) with restrained semantic accents.
