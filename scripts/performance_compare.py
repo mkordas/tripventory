@@ -55,6 +55,9 @@ NON_BENCHMARK_PREFIXES = ("composeApp/src/", "androidApp/src/", "e2eTest/src/", 
 NON_BENCHMARK_FILES = frozenset({
     "AGENTS.md",
     ".agents/skills/next/SKILL.md",
+    # Screenshot capture and its harness are validated outside the paired Gradle suites.
+    ".github/workflows/render-pr-screenshots.yml",
+    "scripts/tests/test_pr_screenshot_workflow.py",
     ".github/workflows/top-1000-research.yml",
     "scripts/backlog-item.sh",
     "scripts/test-backlog-item.sh",

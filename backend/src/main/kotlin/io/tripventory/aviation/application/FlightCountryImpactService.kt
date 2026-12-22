@@ -49,8 +49,9 @@ class FlightCountryImpactService(
     private val transaction = TransactionTemplate(transactionManager)
 
     fun reasons(userId: UUID, acceptLanguage: String?): List<CountryFlightReasons> {
-        val visited = countries.progress(userId, acceptLanguage).countries.filter { it.visited }.map { it.geoEntityId }
-        val counted = countries.flightLandings(userId).filter { it.counted }
+        val (progress, landings) = countries.progressWithLandings(userId, acceptLanguage)
+        val visited = progress.countries.filter { it.visited }.map { it.geoEntityId }
+        val counted = landings.filter { it.counted }
             .flatMap { landing -> landing.countryEntityIds.map { it to landing } }.groupBy({ it.first }, { it.second })
         return visited.map { id -> counted[id].orEmpty().let { CountryFlightReasons(id, it, otherSources = it.isEmpty()) } }
     }
@@ -59,10 +60,11 @@ class FlightCountryImpactService(
     fun landing(userId: UUID, flightId: UUID): FlightLanding? = countries.flightLandings(userId).firstOrNull { it.flightId == flightId }
 
     fun preview(userId: UUID, command: ManualFlightCommand, acceptLanguage: String?): FlightCountryImpact {
-        val threshold = countries.progress(userId, acceptLanguage).transitThresholdMinutes
-        val beforeItems = countries.progress(userId, acceptLanguage).countries.filter { it.visited }.associateBy { it.geoEntityId }
+        val (beforeProgress, beforeLandingRows) = countries.progressWithLandings(userId, acceptLanguage)
+        val threshold = beforeProgress.transitThresholdMinutes
+        val beforeItems = beforeProgress.countries.filter { it.visited }.associateBy { it.geoEntityId }
         val beforeVisited = beforeItems.keys
-        val beforeLandings = countries.flightLandings(userId).associateBy { it.flightId }
+        val beforeLandings = beforeLandingRows.associateBy { it.flightId }
         return transaction.execute { status ->
             status.setRollbackOnly()
             val created = try {
@@ -72,11 +74,13 @@ class FlightCountryImpactService(
             } catch (error: ConflictException) {
                 return@execute rejected(threshold, error.message)
             }
-            val afterProgress = countries.progress(userId, acceptLanguage)
+            val (afterProgress, afterLandingRows) = countries.progressWithLandings(userId, acceptLanguage)
             val afterVisited = afterProgress.countries.filter { it.visited }.associateBy { it.geoEntityId }
-            val afterLandings = countries.flightLandings(userId)
-            val flightId = created.id
-            val newLanding = afterLandings.firstOrNull { it.flightId == flightId }
+            val afterLandings = buildMap {
+                // Preserve the first-match policy of the former list searches.
+                afterLandingRows.forEach { row -> if (!containsKey(row.flightId)) put(row.flightId, row) }
+            }
+            val newLanding = afterLandings[created.id]
 
             val gained = afterVisited.filterKeys { it !in beforeVisited }.values
                 .map { ImpactCountry(it.geoEntityId, it.name, it.isoAlpha2) }
@@ -85,8 +89,8 @@ class FlightCountryImpactService(
                 // The cause is reported with its after-state stay: that is the shortened stay the user needs to see.
                 val causes = beforeLandings.values.filter { before ->
                     id in before.countryEntityIds && before.counted &&
-                        afterLandings.firstOrNull { it.flightId == before.flightId }?.counted != true
-                }.map { before -> afterLandings.firstOrNull { it.flightId == before.flightId } ?: before }
+                        afterLandings[before.flightId]?.counted != true
+                }.map { before -> afterLandings[before.flightId] ?: before }
                 ImpactCountry(id, beforeItems[id]?.name ?: causes.firstOrNull()?.countryName.orEmpty(), beforeItems[id]?.isoAlpha2, causes)
             }
             FlightCountryImpact(

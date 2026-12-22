@@ -17,6 +17,14 @@ case_ "ui pending"         0 $'## What you can try\nVisual gate: pending (cannot
 case_ "ui explicit"        0 $'## What you can try\nScreenshots: flight-detail mobile\n' "$ui"
 case_ "ui invalid view"    1 $'## What you can try\nScreenshots: unknown-view\n' "$ui"
 case_ "duplicate selector" 1 $'## What you can try\nScreenshots: overview\nScreenshots: flights\n' "$ui"
+case_ "declared capture requires selector" 1 $'## What you can try\nx\n## Screenshots / visual preview\nPending CI screenshot capture for settings.\n' "$ui"
+case_ "declared capture accepts named view" 0 $'## What you can try\nx\n## Screenshots / visual preview\nPending CI screenshot capture for settings.\nScreenshots: flight-detail mobile\n' "$ui"
+case_ "declared capture rejects auto" 1 $'## What you can try\nx\n## Screenshots / visual preview\nPending CI screenshot capture for settings.\nScreenshots: auto\n' "$ui"
+case_ "declared capture rejects none" 1 $'## What you can try\nx\n## Screenshots / visual preview\nPending CI screenshot capture for settings.\nScreenshots: none\n' "$ui"
+case_ "declared capture rejects blank" 1 $'## What you can try\nx\n## Screenshots / visual preview\nPending CI screenshot capture for settings.\nScreenshots:\n' "$ui"
+case_ "V0 remains optional" 0 $'## What you can try\nx\n## Screenshots / visual preview\nV0: no UI change.\n' "$be"
+case_ "outside section is not a declaration" 0 $'## What you can try\nx\n## Screenshots / visual preview\nV0: backend only.\n## Summary\nPending CI screenshot capture from an old PR.\n' "$be"
+case_ "substring is not a declaration" 0 $'## What you can try\nx\n## Screenshots / visual preview\nNot pending CI screenshot capture.\nPending CI screenshot captureguide example.\n' "$be"
 # Pre-publication filter on stdin must use the same format grammar without requiring a fake files list.
 case_stdin() {
   local name="$1" expected="$2" submitted="$3" rc

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class E2EShardsTest(unittest.TestCase):
     def test_explicit_groups_are_disjoint_and_exist(self):
         rows = [line.split("\t") for line in (ROOT / "e2eTest/ci-shards.tsv").read_text().splitlines() if line]
-        self.assertEqual({"explore", "flights", "wrapped"}, {group for group, _ in rows})
+        self.assertEqual({"explore", "flights", "wrapped", "places"}, {group for group, _ in rows})
         classes = [name for _, name in rows]
         self.assertEqual(len(classes), len(set(classes)))
         source = "\n".join(p.read_text() for p in (ROOT / "e2eTest/src/test/kotlin").rglob("*.kt"))
@@ -22,15 +22,18 @@ class E2EShardsTest(unittest.TestCase):
         self.assertIn('"catalogue" -> assigned.forEach { excludeTestsMatching(it) }', gradle)
         self.assertIn('else -> shardGroups.getValue(shard).forEach { includeTestsMatching(it) }', gradle)
 
-    def test_matrix_has_four_smoke_jobs_and_three_full_jobs(self):
+    def test_matrix_has_five_smoke_jobs_and_three_full_jobs(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         line = next(line for line in workflow.splitlines() if "include: $" in line and '"shard":' in line)
         full, smoke = map(json.loads, re.findall(r"'(\[\{.*?\}\])'", line))
-        self.assertEqual({"explore", "flights", "wrapped", "catalogue"}, {row["shard"] for row in smoke})
-        self.assertEqual(4, len(smoke))
+        self.assertEqual({"explore", "flights", "wrapped", "places", "catalogue"}, {row["shard"] for row in smoke})
+        self.assertEqual(5, len(smoke))
+        job = workflow.split("  verify-browser:\n", 1)[1].split("  verify-browser-gate:\n", 1)[0]
+        self.assertIn("max-parallel: 5", job)
         self.assertEqual({"chromium"}, {row["browser"] for row in smoke})
-        self.assertEqual(4, len({row["artifact"] for row in smoke}))
+        self.assertEqual(5, len({row["artifact"] for row in smoke}))
         self.assertEqual("2", next(row["workers"] for row in smoke if row["shard"] == "catalogue"))
+        self.assertEqual("2", next(row["workers"] for row in smoke if row["shard"] == "places"))
         self.assertEqual({"chromium", "firefox", "webkit"}, {row["browser"] for row in full})
         self.assertEqual(3, len(full))
         self.assertTrue(all(row["shard"] == "all" and row["workers"] == "1" for row in full))
