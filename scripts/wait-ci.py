@@ -69,7 +69,7 @@ class Snapshot:
 
     def summary(self):
         return (f"PR #{self.number} (head={self.head[:8]} base={self.base[:8]} "
-                f"merge={self.merge[:8] or 'pending'}) draft={str(self.draft).lower()} "
+                f"current_merge={self.merge[:8] or 'pending'}) draft={str(self.draft).lower()} "
                 f"mergeable_state={self.mergeable_state}")
 
 
@@ -166,13 +166,17 @@ def metadata_is_current(repo, run, field, label, pr, cache):
     return None  # The job ended before recording any verifiable input.
 
 
-def merge_is_attested(repo, run, cache):
+def attested_merge_sha(repo, run, cache):
     # The run is already bound to this PR, HEAD and target branch. Retain the
     # actual tested revision without requiring today's synthetic merge SHA.
     steps = executed_steps(repo, run, cache)
     markers = {step for step in steps
                if re.fullmatch(re.escape(MERGE_LABEL) + r" \[sha=[a-f0-9]{40}\]", step)}
-    return len(markers) == 1 if markers else None
+    if not markers:
+        return None
+    if len(markers) != 1:
+        return False
+    return next(iter(markers)).split("sha=", 1)[1][:-1]
 
 
 def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=None,
@@ -198,11 +202,14 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
                     missing_metadata.append(run)
                     if proof is None:
                         unavailable.append(run)
+    tested_merges = {}
     if merge_proof:
         for run in runs:
             if workflow_path(run) in MERGE_BOUND and run.get("status") == "completed":
                 proof = merge_proof(run)
-                if proof is not True:
+                if isinstance(proof, str):
+                    tested_merges[run["id"]] = proof
+                else:
                     missing_merge[run["id"]] = run, proof
     # Do not accept a green run for old metadata or missing/ambiguous revision provenance.
     runs = [run for run in runs if run not in missing_metadata and run["id"] not in missing_merge]
@@ -228,7 +235,8 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
         elif conclusion not in ({"success"} if required else OPTIONAL_OK):
             failed.append(rid)
             hard_fail |= conclusion in FAILURES or (required and conclusion in OPTIONAL_OK)
-        lines.append(f"  {status or 'unknown':11s} {conclusion or '-':10s} {name} (run {rid})")
+        tested = f" [tested merge={tested_merges[rid]}]" if rid in tested_merges else ""
+        lines.append(f"  {status or 'unknown':11s} {conclusion or '-':10s} {name} (run {rid}){tested}")
     for run in missing_metadata:
         if run in unavailable:
             lines.append(f"{run['name']} ended ({run.get('conclusion') or 'unknown'}) without recording PR metadata "
@@ -366,7 +374,7 @@ def wait(repo, opts):
                     repo, run, field, label, pr, proofs)) if verify_metadata else None
                 ready_proof = (lambda run: READY_STEP in executed_steps(
                     repo, run, proofs)) if verify_metadata else None
-                merge_proof = (lambda run: merge_is_attested(
+                merge_proof = (lambda run: attested_merge_sha(
                     repo, run, proofs)) if verify_metadata else None
                 return evaluate(pages, extra, not opts.no_fail_fast, pr, ready[0] if ready else "",
                                 check, require_performance=scope, ready_in_same_second=ready_proof,
