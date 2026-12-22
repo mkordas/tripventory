@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:748": {
-      "key": "pr:748",
-      "owner": "dot-fix-airport-profile-context-748-1797915926673",
-      "operation": "fix-airport-profile-context",
-      "expectedHead": "5e98adf29dceeb32803fff6a35efc1462032b4f2",
-      "baseHead": "9d61f6cddd3e31049f541e7aa562b1122948a023",
-      "acquiredAt": "2026-12-22T05:05:30.031Z",
-      "leaseUntil": "2026-12-22T05:25:30.031Z"
-    }
-  }
+  "leases": {}
 }
