@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "new:overview-country-read": {
-      "owner": "dot-overview-read",
-      "key": "new:overview-country-read",
-      "operation": "Optimize Overview country read without altering performance gate",
-      "expectedHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
-      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
-      "acquiredAt": "2026-12-22T16:37:28.583Z",
-      "leaseUntil": "2026-12-22T17:22:28.583Z"
-    },
     "pr:755": {
       "owner": "dot-polish-trip-seed",
       "key": "pr:755",
