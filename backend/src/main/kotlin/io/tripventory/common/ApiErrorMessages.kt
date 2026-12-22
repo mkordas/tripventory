@@ -14,6 +14,7 @@ enum class ApiErrorCode(val key: String) {
     PAYLOAD_TOO_LARGE("payload_too_large"),
     UNSUPPORTED_MEDIA_TYPE("unsupported_media_type"),
     TOO_MANY_REQUESTS("too_many_requests"),
+    AI_PARSE_GLOBAL_LIMIT("ai_parse_global_limit"),
     CONFLICT("conflict"),
     UNAVAILABLE("unavailable"),
     UNEXPECTED("unexpected")

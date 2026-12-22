@@ -70,6 +70,27 @@ class PreviewMainAdmissionTest(unittest.TestCase):
             with self.subTest(name=name, value=value):
                 self.assert_denied(self.invoke(**{name: value}))
 
+    def test_preflight_cli_does_not_invoke_git_for_help_or_typo(self):
+        bash = shutil.which("bash")
+        preflight = SCRIPT.with_name("preview-main-preflight.sh")
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            fake_git = root / "git"
+            calls = root / "calls"
+            fake_git.write_text('#!/bin/sh\nprintf "%s\n" "$*" >> "$CALLS"\nexit 86\n')
+            fake_git.chmod(0o700)
+            env = {"PATH": f"{root}{os.pathsep}{os.defpath}", "CALLS": str(calls)}
+            for args, code in [(("--help",), 0), (("-h",), 0), (("--typo",), 2), (("--help", "extra"), 2)]:
+                with self.subTest(args=args):
+                    result = subprocess.run(
+                        [bash, str(preflight), *args], env=env, capture_output=True,
+                        text=True, check=False, timeout=5,
+                    )
+                    self.assertEqual(code, result.returncode, result.stderr)
+                    self.assertIn("Usage:", result.stdout if code == 0 else result.stderr)
+                    self.assertNotIn("admitted", result.stdout)
+                    self.assertFalse(calls.exists(), "Informational commands must not call git")
+
     def test_preflight_fetches_main_and_rejects_stale_dispatch(self):
         def git(cwd, *args):
             return subprocess.run(

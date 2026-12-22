@@ -1,0 +1,16 @@
+{
+  "checkpoints": [
+    [
+      "place-coordinate-copy-phone",
+      "mobile"
+    ],
+    [
+      "place-coordinate-copy-wide",
+      "desktop"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/PlaceCoordinateCopy.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/PlaceCoordinateCopyWebE2ETest.kt"
+  ]
+}

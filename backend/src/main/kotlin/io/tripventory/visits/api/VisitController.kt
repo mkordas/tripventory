@@ -1,6 +1,7 @@
 package io.tripventory.visits.api
 
 import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.visits.application.AutoVisitCommitService
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.UpdateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
@@ -25,7 +26,18 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/visits")
-class VisitController(private val visits: VisitEpisodeService, private val timeline: VisitTimelineService, private val currentUser: CurrentUserProvider) {
+class VisitController(
+    private val visits: VisitEpisodeService,
+    private val timeline: VisitTimelineService,
+    private val currentUser: CurrentUserProvider,
+    private val autoVisits: AutoVisitCommitService,
+) {
+    @PostMapping("/auto/consent-epochs")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun upsertConsentEpoch(@Valid @RequestBody request: AutoVisitConsentEpochRequest) {
+        autoVisits.upsertConsentEpoch(currentUser.requireUserId(), request.toCommand())
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun create(
@@ -34,8 +46,10 @@ class VisitController(private val visits: VisitEpisodeService, private val timel
     ) = visits.create(
         currentUser.requireUserId(), CreateVisitCommand(
             request.geoEntityId, request.precision, request.startsOn, request.endsOn,
-            request.stayGroupId, request.parentEpisodeId, request.notes, VisitSource.MANUAL_USER,
-            request.countryGeoEntityIds, request.firstVisitOnly
+            request.stayGroupId, request.parentEpisodeId, request.notes,
+            request.source ?: VisitSource.MANUAL_USER,
+            request.countryGeoEntityIds, request.firstVisitOnly,
+            request.autoVisitReceipt?.toDomain()
         )
     ).let { it.toResponse(visits.placeName(it.geoEntityId, acceptLanguage ?: "en")) }
 
@@ -72,6 +86,8 @@ data class CreateVisitRequest(
     @field:Size(max = 2000) val notes: String? = null,
     @field:Size(max = 8) val countryGeoEntityIds: List<UUID>? = null,
     val firstVisitOnly: Boolean = false,
+    val source: VisitSource? = null,
+    val autoVisitReceipt: GpsAutomaticReceiptRequest? = null,
 )
 
 data class UpdateVisitRequest(

@@ -48,6 +48,8 @@ class PreflightTest(unittest.TestCase):
         self.write("scripts/ci-changes.sh", "printf 'jvm=true\\nweb=false\\nandroid=false\\nios=false\\nui=false\\n'\n")
         self.write("scripts/check-digest.sh", "echo digest-executed\n")
         self.write("scripts/check-changed.sh", 'if [ "$1" = --dry-run ]; then echo "would run: scripts/check.sh shared"; else echo local-checks-executed; fi\n'.replace('"$1"', '"'+chr(36)+'{1:-}"'))
+        # The integration tree contains the same Kotlin byte-limit declaration as the real build.
+        self.write("build.gradle.kts", "val maxKotlinBytes = 65_536L\n")
         self.write("file.txt", "original\n")
         self.write("docs/implementation/NEXT_BACKLOG.md", "\n".join(f"stable line {n}" for n in range(20)) + "\n")
         self.commit("base")
@@ -100,6 +102,55 @@ class PreflightTest(unittest.TestCase):
         self.assertIn("local-checks-executed", output)
         self.assertIn("digest-executed", output)
 
+    def test_rejects_duplicate_platform_flag_before_local_checks(self):
+        self.write("scripts/ci-changes.sh",
+                   "printf 'jvm=true\\nweb=false\\nandroid=false\\nios=false\\nui=false\\njvm=false\\n'\n")
+        self.commit("make classifier emit conflicting JVM flags")
+        output = self.preflight(1)
+        self.assertIn("FAIL invalid change classification", output)
+        self.assertNotIn("digest-executed", output)
+        self.assertNotIn("local-checks-executed", output)
+
+    def test_rejects_malformed_platform_scope_before_local_checks(self):
+        required = ["jvm=true", "web=false", "android=false", "ios=false", "ui=false"]
+        cases = {
+            "missing platform": required[:-1],
+            "unknown platform": required + ["desktop=false"],
+            "non-boolean value": required[:-1] + ["ui=maybe"],
+            "malformed output": required + ["unexpected diagnostic"],
+        }
+        for name, lines in cases.items():
+            with self.subTest(case=name):
+                output_lines = "\n".join(lines) + "\n"
+                self.write("scripts/ci-changes.sh", f"printf '{output_lines}'\n")
+                self.commit(f"make classifier emit {name}")
+                output = self.preflight(1)
+                self.assertIn("FAIL invalid change classification", output)
+                self.assertNotIn("digest-executed", output)
+                self.assertNotIn("local-checks-executed", output)
+
+    def test_ci_only_checks_curated_nature_set_generator_before_selected_jobs(self):
+        self.write("scripts/generate-curated-nature-sets.py", "# changed source")
+        self.write(
+            "scripts/tests/test_generate_curated_nature_sets.py",
+            "import unittest\n"
+            "class NatureSets(unittest.TestCase):\n"
+            "    def test_drift(self):\n"
+            "        self.fail('generated catalogue differs')\n"
+            "if __name__ == '__main__': unittest.main()\n",
+        )
+        self.commit("drift in the curated nature sets")
+        output = self.preflight(1, "--ci-only")
+        self.assertIn("FAIL curated nature sets differ from generator output", output)
+        self.assertNotIn("local-checks-executed", output)
+
+    def test_ci_only_rejects_missing_curated_nature_set_check(self):
+        self.write("scripts/generate-curated-nature-sets.py", "# changed source")
+        self.commit("requires absent curated nature test")
+        output = self.preflight(1, "--ci-only")
+        self.assertIn("FAIL curated nature sets differ from generator output", output)
+        self.assertNotIn("local-checks-executed", output)
+
     def test_summary_retains_full_log_and_disables_reruns(self):
         self.write("scripts/check-changed.sh", """if [ "${1:-}" = --dry-run ]; then exit 0; fi
 echo noisy-local-check
@@ -134,6 +185,7 @@ exit "${MOCK_GRADLE_EXIT:-0}"
         (self.repo / "gradlew").chmod(0o755)
         self.write("scripts/check-changed.sh", "exit 93\n")
         self.write("scripts/run-web-e2e.sh", "exit 94\n")
+        self.write("scripts/tests/test_generate_curated_nature_sets.py", "raise SystemExit(95)\n")
         self.commit("fake compile and fail-fast non-compile entrypoints")
 
         with patch.dict(os.environ, {"TASK": "test", "CHECK_RERUN": "1", "CHECK_GRADLE_SCOPE": "full"}):
@@ -381,6 +433,35 @@ if [ "${FAIL_GRADLE:-0}" = 1 ]; then echo 'e: could not compile backend tests'; 
         output = self.preflight(1)
         self.assertIn("FAIL scripts/data-doctor.py", output)
         self.assertNotIn("local-checks-executed", output)
+
+
+class DigestContextOnlyTest(unittest.TestCase):
+    def test_exact_backlog_ticket_check_does_not_run_the_heavy_suites(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            script = root / "scripts/check-digest.sh"
+            script.parent.mkdir()
+            shutil.copyfile(SOURCE / script.name, script)
+            # Omit the full suite's executables: the fast mode must not touch them.
+            backlog = root / "docs/implementation/NEXT_BACKLOG.md"
+            digest = root / "docs/agent/CONTEXT_DIGEST.md"
+            backlog.parent.mkdir(parents=True)
+            digest.parent.mkdir()
+            backlog.write_text("### TV-1234 - prior\n### TV-12345 - new\n")
+            digest.write_text("Only TV-123456 and TV-12345-preview.\n")
+            command = ["bash", str(script), "--context-only"]
+            missing = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(1, missing.returncode)
+            self.assertIn("backlog goes up to TV-12345", missing.stderr)
+            digest.write_text("Current reference: TV-12345.\n")
+            current = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(0, current.returncode, current.stderr)
+            self.assertIn("OK digest mentions TV-12345", current.stdout)
+            self.assertNotEqual(0, subprocess.run(["bash", str(script)], capture_output=True).returncode)
+            backlog.write_text("")
+            empty = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(1, empty.returncode)
+            self.assertIn("has no ticket headings", empty.stderr)
 
 
 if __name__ == "__main__":

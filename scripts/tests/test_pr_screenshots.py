@@ -20,6 +20,13 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(unknown, [])
         self.assertEqual(screens.select("auto", ["backend/src/main/Foo.kt"]), ([], []))
 
+    def test_auto_flight_route_map_keeps_flight_detail_evidence(self):
+        path = "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightZoomedRouteMap.kt"
+        names, unknown = screens.select("auto", [path])
+        self.assertIn("flight-detail-phone-dark", names)
+        self.assertIn("flight-detail-wide-dark", names)
+        self.assertEqual(unknown, [])
+
     def test_override_deduplicates_and_filters(self):
         names, unknown = screens.select("flights mobile, flight-list-phone, airport-card:desktop", [])
         self.assertEqual(names, ["flight-list-phone", "airport-card-wide"])
@@ -154,6 +161,15 @@ class ScreenshotSelectionTest(unittest.TestCase):
         methods = screens.scenario_filters(root, recovery)
         self.assertEqual(len(methods), len(recovery))
         self.assertTrue(all(".FlightRecoveryWebE2ETest." in method for method in methods))
+
+    def test_flight_support_copy_denial_can_be_requested_without_expanding_recovery(self):
+        names, unknown = screens.select("flight-support-copy-denied", [])
+        self.assertEqual((names, unknown), (["flight-support-copy-denied-wide", "flight-support-copy-denied-phone"], []))
+        root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
+        methods = screens.scenario_filters(root, names)
+        self.assertEqual(len(methods), 1)
+        self.assertIn(".FlightRecoveryWebE2ETest.", methods[0])
+        self.assertTrue(set(names).isdisjoint(name for name, _ in screens.VIEWS["flight-recovery"]))
 
     def test_flight_import_changes_select_recovery_scenarios(self):
         prefix = "composeApp/src/commonMain/kotlin/io/tripventory/compose/"
@@ -448,18 +464,40 @@ class ScreenshotSelectionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             resolve(["unknown-view"])
 
+    def test_inventory_accepts_multiline_literal_capture_arguments(self):
+        kotlin = '''
+            captureEvidence(
+                /* this valid literal is the first argument */
+                "example-single",
+            )
+            /*
+            captureEvidence(
+                "commented-out"
+            )
+            */
+            captureResponsiveEvidence(
+                "example-wide",
+                "example-phone",
+                target, phoneBottomInset = 104.0,
+            )
+        '''
+        self.assertEqual(["example-single", "example-wide", "example-phone"], screens.source_capture_ids(kotlin))
+
+
     def test_catalogue_has_unique_checkpoint_names(self):
         ids = [name for views in screens.VIEWS.values() for name, _ in views]
         self.assertEqual(len(ids), len(set(ids)))
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
-        code = "\n".join(f.read_text() for f in root.glob("*.kt"))
-        import re
-        checkpoints = re.findall(r'captureEvidence\("([a-z0-9-]+)"(?:\s*,|\))', code)
-        for wide, phone in re.findall(r'captureResponsiveEvidence\("([a-z0-9-]+)", "([a-z0-9-]+)"', code):
-            checkpoints.extend([wide, phone])
+        checkpoints = [
+            view for file in root.glob("*.kt")
+            for view in screens.source_capture_ids(file.read_text(encoding="utf-8"))
+        ]
         self.assertEqual(len(checkpoints), len(set(checkpoints)), "Duplicate capture checkpoints")
         self.assertEqual(set(ids) - set(checkpoints), set(), "Registered views without a capture")
         self.assertEqual(set(checkpoints) - set(ids), set(), "Capture checkpoints missing from registry")
+        # The fast preflight also checks what the actual renderer can select. A literal
+        # inside an ordinary helper passes the source inventory but has no JUnit owner.
+        screens.filters_from_owners(screens.scenario_owners(root), ids)
 
 if __name__ == "__main__":
     unittest.main()
