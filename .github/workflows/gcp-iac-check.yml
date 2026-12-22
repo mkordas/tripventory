@@ -31,11 +31,50 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Identify changes to the status receipt alone
+        id: receipt-scope
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          classify() {
+            local revision base head extra changed before after
+            local receipt=docs/implementation/status/TV-714.md
+            revision="$(git rev-parse HEAD)" || return 1
+            [[ "$revision" == "$GITHUB_SHA" && "$revision" =~ ^[0-9a-f]{40}$ ]] || return 1
+            case "$GITHUB_EVENT_NAME" in
+              pull_request)
+                IFS=' ' read -r revision base head extra < <(git rev-list --parents -n 1 "$GITHUB_SHA") || return 1
+                [[ "$revision" == "$GITHUB_SHA" && "$head" == "$PR_HEAD" && -z "$extra" ]] || return 1
+                ;;
+              push)
+                base="$PUSH_BEFORE"
+                [[ "$base" =~ ^[0-9a-f]{40}$ ]] || return 1
+                git merge-base --is-ancestor "$base" "$revision" 2>/dev/null || return 1
+                ;;
+              *) return 1 ;;
+            esac
+            [[ "${base:-}" =~ ^[0-9a-f]{40}$ && "$base" != "$revision" ]] || return 1
+            changed="$(git diff --no-renames --name-status "$base" "$revision" --)" || return 1
+            [[ "$changed" == "$(printf 'M\t%s' "$receipt")" ]] || return 1
+            before="$(git ls-tree "$base" -- "$receipt")" || return 1
+            after="$(git ls-tree "$revision" -- "$receipt")" || return 1
+            [[ "$before" == '100644 blob '* && "$after" == '100644 blob '* ]]
+          }
+          if classify; then
+            echo "receipt_only=true" >> "$GITHUB_OUTPUT"
+            echo "Only the TV-714 receipt changed; the static IaC contract still runs."
+          else
+            echo "receipt_only=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify fail-closed IaC contract
+        run: bash scripts/test-gcp-iac.sh
       - uses: hashicorp/setup-terraform@v3
+        if: steps.receipt-scope.outputs.receipt_only != 'true'
         with:
           terraform_version: "1.10.5"
           terraform_wrapper: false
-      - name: Verify fail-closed IaC contract
-        run: bash scripts/test-gcp-iac.sh
       - name: Validate and plan with dummy values
+        if: steps.receipt-scope.outputs.receipt_only != 'true'
         run: bash scripts/validate-gcp-iac.sh
