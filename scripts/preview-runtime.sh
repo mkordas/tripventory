@@ -185,7 +185,7 @@ case "$command" in
       >"$state/runtime.log" 2>&1 </dev/null 8>&- &
     child=$!
     disown "$child" 2>/dev/null || true
-    for _ in {1..180}; do
+    for _ in {1..360}; do
       if ready; then tail -n 4 "$state/runtime.log"; exit 0; fi
       kill -0 "$child" 2>/dev/null || break
       sleep 1
@@ -242,13 +242,56 @@ db_key="$pr:$key"
 fresh=false
 if [[ "$(cat "$state/db-key" 2>/dev/null)" != "$db_key" ]] ||
    [[ "$(psql -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname='tripventory'")" != 1 ]]; then
-  rm -f "$state/db-key"
+  rm -f "$state/db-key" "$state/geonames-imported"
   dropdb --if-exists --force tripventory
   createdb tripventory
   fresh=true
 fi
 
-# Clear ambient credentials/configuration. Only synthetic history, no external import or live providers.
+# One-time GeoNames import (cities500 + localized alternate names) cached under $state/geonames.
+# Runs before LocalDemoDataSeeder (and backfills reused DBs lacking the marker) so demo routes
+# resolve canonical entities and localized names.
+if [[ "${TRIPVENTORY_PREVIEW_GEONAMES:-true}" != "false" ]] &&
+   { $fresh || [[ "$(cat "$state/geonames-imported" 2>/dev/null)" != "$db_key" ]]; }; then
+  gn_dir="${GEONAMES_DATA_DIR:-$state/geonames}"
+  mkdir -p "$gn_dir"
+  fetch_preview_gn() {
+    local name="$1" target="$gn_dir/$1"
+    if [[ -s "$target" ]]; then return 0; fi
+    if curl -fsSL --connect-timeout 8 --max-time 60 --retry 3 --retry-delay 2 \
+      "https://download.geonames.org/export/dump/$name" -o "$target.part"; then
+      mv "$target.part" "$target"
+    else
+      rm -f "$target.part"
+      return 1
+    fi
+  }
+  if fetch_preview_gn cities500.zip &&
+     fetch_preview_gn alternateNamesV2.zip &&
+     fetch_preview_gn countryInfo.txt; then
+    echo "Importing GeoNames cities500 and localized alternate names..."
+    if env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 \
+      java -Xms64m -Xmx768m -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 \
+      -jar "$bundle/app.jar" --spring.profiles.active=geonames-import --spring.main.web-application-type=none \
+      --spring.datasource.url=jdbc:postgresql://127.0.0.1:54329/tripventory \
+      --spring.datasource.username=tripventory --spring.datasource.password=preview-local-only \
+      --tripventory.geonames.import.enabled=true \
+      --tripventory.geonames.import.all-countries-path="$gn_dir/cities500.zip" \
+      --tripventory.geonames.import.alternate-names-path="$gn_dir/alternateNamesV2.zip" \
+      --tripventory.geonames.import.country-info-path="$gn_dir/countryInfo.txt" \
+      --tripventory.ourairports.import.enabled=false \
+      --logging.level.io.tripventory=INFO >"$state/geonames-import.log" 2>&1; then
+      printf '%s\n' "$db_key" >"$state/geonames-imported"
+    else
+      echo "WARNING: GeoNames preview import failed; continuing with synthetic demo places." >&2
+      tail -n 20 "$state/geonames-import.log" >&2 || true
+    fi
+  else
+    echo "WARNING: GeoNames dumps unavailable; continuing with synthetic demo places." >&2
+  fi
+fi
+
+# Clear ambient credentials/configuration. Only synthetic history, no live providers.
 env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 \
   java -Xms64m -Xmx768m -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 \
   -jar "$bundle/app.jar" --spring.profiles.active=local \

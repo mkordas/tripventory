@@ -8,9 +8,10 @@
 #   scripts/run-local-demo.sh --clean    stop a leftover demo database, delete .local/demo and the demo build outputs, then exit
 #   scripts/run-local-demo.sh --cities=SET  import another GeoNames list (cities15000|cities5000|cities1000|cities500) instead of the default cities500
 #   scripts/run-local-demo.sh --no-cities  skip the one-time import of ~235,000 world cities; incompatible with --cities or --city-names
-#   scripts/run-local-demo.sh --city-names  add localized names to the imported list
+#   scripts/run-local-demo.sh --city-names  add localized names to the imported list (enabled by default)
+#   scripts/run-local-demo.sh --no-city-names  skip localized alternateNamesV2.zip and keep canonical names only
 #   scripts/run-local-demo.sh --no-airports skip the one-time import of commercial and scheduled-service airports (imported by default, after the cities)
-#   scripts/run-local-demo.sh --preview-lite  small, isolated PR demo; no catalogue downloads or watcher
+#   scripts/run-local-demo.sh --preview-lite  small, isolated PR demo with GeoNames cities and localized names; no airport download or watcher
 #   scripts/run-local-demo.sh --preview  serve web and API together on private loopback port 8081
 #   scripts/run-local-demo.sh --smoke    start, check the services and the demo data, stop (for CI)
 #
@@ -37,6 +38,7 @@ WATCH=true
 CITIES=""
 NO_CITIES=false
 CITY_NAMES=false
+CITY_NAMES_SET=false
 NO_AIRPORTS=false
 for arg in "$@"; do
   case "$arg" in
@@ -51,7 +53,8 @@ for arg in "$@"; do
     --no-cities) NO_CITIES=true ;;
     --cities=*) CITIES="${arg#--cities=}"
       case "$CITIES" in cities15000|cities5000|cities1000|cities500) ;; *) echo "Unknown city list: $CITIES (use cities15000, cities5000, cities1000 or cities500)" >&2; exit 2 ;; esac ;;
-    --city-names) CITY_NAMES=true ;;
+    --city-names) CITY_NAMES=true; CITY_NAMES_SET=true ;;
+    --no-city-names) CITY_NAMES=false; CITY_NAMES_SET=true ;;
     --no-airports) NO_AIRPORTS=true ;;
     -h|--help) awk 'NR>1 && /^#/ {sub(/^# ?/,""); print; next} NR>1 {exit}' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
@@ -64,7 +67,6 @@ if $NO_CITIES && { [[ -n "$CITIES" ]] || $CITY_NAMES; }; then
 fi
 DEMO_VARIANT=demo
 if $PREVIEW_LITE; then
-  [[ -z "$CITIES" && "$CITY_NAMES" == false ]] || { echo "Lite preview cannot import city catalogues." >&2; exit 2; }
   # Never point the small isolated preview at an existing or remote database.
   if [[ -n "${DB_URL:-}" || -n "${SPRING_DATASOURCE_URL:-}" || -n "${SPRING_APPLICATION_JSON:-}" ]]; then
     echo "Lite preview requires its own local database; remove external Spring/database configuration." >&2
@@ -75,11 +77,12 @@ if $PREVIEW_LITE; then
   export TRIPVENTORY_GEMINI_ENABLED=false TRIPVENTORY_AERODATABOX_ENABLED=false
   export TRIPVENTORY_GEONAMES_IMPORT_ENABLED=false TRIPVENTORY_OURAIRPORTS_IMPORT_ENABLED=false
   DEMO_VARIANT=preview
-  WATCH=false; NO_CITIES=true; NO_AIRPORTS=true
+  WATCH=false; NO_AIRPORTS=true
 fi
 if $SMOKE; then WATCH=false; NO_AIRPORTS=true; fi
 # Almost every city of the world is searchable by default (one-time import); the CI smoke check and --no-cities skip it.
 if [[ -z "$CITIES" ]] && ! $SMOKE && ! $NO_CITIES; then CITIES="cities500"; fi
+if [[ -n "$CITIES" ]] && ! $CITY_NAMES_SET; then CITY_NAMES=true; fi
 
 if $CLEAN; then
   DEMO_HOME="$ROOT_DIR/.local/$DEMO_VARIANT"
@@ -359,16 +362,26 @@ if [[ -n "$CITIES" ]]; then
     elif curl -fsI --connect-timeout 8 -m 20 "https://download.geonames.org/export/dump/countryInfo.txt" >/dev/null 2>&1; then
       fetch_gn "$CITIES.zip"
       fetch_gn countryInfo.txt
-    elif [[ "$CITIES" == "cities500" ]] && ! $CITY_NAMES; then
+    elif [[ "$CITIES" == "cities500" ]]; then
       echo "download.geonames.org is not reachable; using the offline city list instead."
       geonames_offline_prepare "$GN_DIR"
+      if $CITY_NAMES && [[ ! -s "$GN_DIR/alternateNamesV2.zip" ]]; then
+        echo "WARNING: alternateNamesV2.zip is unavailable offline; continuing with canonical names only." >&2
+        CITY_NAMES=false
+      fi
     else
       die "download.geonames.org is not reachable. Use the default --cities=cities500 (offline copy) or rerun with --no-cities."
     fi
     if $CITY_NAMES; then
-      fetch_gn alternateNamesV2.zip
-      ALT_ZIP="$GN_DIR/alternateNamesV2.zip"
-    else
+      if fetch_gn alternateNamesV2.zip; then
+        ALT_ZIP="$GN_DIR/alternateNamesV2.zip"
+      else
+        rm -f "$GN_DIR/alternateNamesV2.zip.part"
+        echo "WARNING: failed to download alternateNamesV2.zip; continuing with canonical names only." >&2
+        CITY_NAMES=false
+      fi
+    fi
+    if ! $CITY_NAMES; then
       # Canonical names only: an empty alternate-names file keeps the import to a minute or two.
       ALT_ZIP="$GN_DIR/alternateNames-empty.zip"
       if [[ ! -s "$ALT_ZIP" ]]; then

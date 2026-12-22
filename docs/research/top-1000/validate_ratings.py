@@ -182,10 +182,56 @@ def check_row(name, row, owner, anchor_ids, anchors):
         raise RatingError(f"{where}: an anchor keeps its anchor values {'/'.join(anchors[key])}")
 
 
+JUDGEMENT_FILES = {"en": "judgements-en.tsv", "pl": "judgements-pl.tsv"}
+JUDGEMENT_HEADER = ["place_key", "judgement"]
+JUDGEMENT_MAX_CHARS = 1200
+# The five dimensions are written as a slash-delimited vector in research notes.
+# Stop those vectors from leaking into public copy, without banning short dates.
+_JUDGEMENT_SCORE = r"(?:1000|[0-9]{1,3}(?:[.,][0-9]{1,2})?)"
+JUDGEMENT_RAW_VECTOR = re.compile(
+    rf"(?<![\w.,/]){_JUDGEMENT_SCORE}(?:\s*/\s*{_JUDGEMENT_SCORE}){{4,}}(?![\w/]|[.,]\d)"
+)
+JUDGEMENT_FORBIDDEN = re.compile(r"https?://|\bv0\.\d+\s+seed\b|\brecalibrated\s+from\b", re.IGNORECASE)
+
+
 def batch_files(ratings_dir):
-    # TV-1045 supplies screening candidates, not a scored batch.
-    return sorted(path for path in ratings_dir.glob("*.tsv")
-                  if path.name not in {"manifest.tsv", "airport-pool.tsv"})
+    # TV-1045 supplies screening candidates, not a scored batch; judgement files are optional user copy.
+    excluded = {"manifest.tsv", "airport-pool.tsv", *JUDGEMENT_FILES.values()}
+    return sorted(path for path in ratings_dir.glob("*.tsv") if path.name not in excluded)
+
+
+def load_judgements(ratings_dir, owner):
+    """Validate optional EN/PL user-facing judgement companion files (aligned with public-rationale-i18n)."""
+    loaded = {}
+    for locale, filename in JUDGEMENT_FILES.items():
+        path = ratings_dir / filename
+        if not path.exists():
+            continue
+        entries = {}
+        for row in read_tsv(path, JUDGEMENT_HEADER):
+            key = row["place_key"]
+            text = row["judgement"].strip()
+            if key in entries:
+                raise RatingError(f"{filename}: duplicate place_key {key}")
+            if subject_of(key) is None:
+                raise RatingError(f"{filename}: invalid place_key {key}")
+            if key not in owner:
+                raise RatingError(f"{filename}: {key} is not in manifest.tsv")
+            if not text:
+                raise RatingError(f"{filename}: {key} has empty judgement")
+            if len(text) > JUDGEMENT_MAX_CHARS:
+                raise RatingError(f"{filename}: {key} exceeds {JUDGEMENT_MAX_CHARS} characters ({len(text)})")
+            if JUDGEMENT_RAW_VECTOR.search(text):
+                raise RatingError(f"{filename}: {key} must not contain a raw score vector")
+            if JUDGEMENT_FORBIDDEN.search(text):
+                raise RatingError(f"{filename}: {key} must not contain URLs or calibration deltas")
+            entries[key] = text
+        loaded[locale] = entries
+    pl_only = set(loaded.get("pl", ())) - set(loaded.get("en", ()))
+    if pl_only:
+        sample = ", ".join(sorted(pl_only)[:5])
+        raise RatingError(f"{JUDGEMENT_FILES['pl']}: keys missing from {JUDGEMENT_FILES['en']} ({sample})")
+    return loaded
 
 
 def load_batches(ratings_dir, owner, anchor_ids, anchors):
@@ -243,6 +289,7 @@ def validate(root=ROOT, seed_catalogue=None):
         aliases = load_known_seed_aliases(seed_catalogue, owner)
         for row in rows:
             check_known_seed_alias(row, aliases)
+    load_judgements(root / "ratings", owner)
     return owner, rows
 
 

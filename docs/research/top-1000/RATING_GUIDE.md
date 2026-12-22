@@ -227,6 +227,15 @@ Pick relevant examples as needed. Verify the exact named encounter and current a
 
 Alongside the existing batch sample, inspect close peers split across files, changed scope and status, top-ranked and unusually low entries, ties and large reversals. Include different regions and attraction types to expose blind spots without imposing quotas. Check that the same restriction has comparable effects on equivalent visits and that parent routes do not inherit separately ticketed highlights. Recheck the affected rows after corrections. Record which rows were sampled and why, with the evidence actually checked. A successful validator run establishes structural consistency, not factual accuracy or editorial agreement.
 
+#### Optional user-facing judgements (EN/PL)
+
+Keep research `note` text separate from user-facing copy. Optional companion files `ratings/judgements-en.tsv` and `ratings/judgements-pl.tsv` (`place_key`, `judgement`) hold concise, publishable judgements (at most 1,200 characters per row, aligned with `public-rationale-i18n` in PR #745).
+
+- Both files are optional; existing rating batch TSV schemas do not change.
+- Keys must exist in `manifest.tsv` and stay unique per file; `judgements-pl.tsv` keys must be a subset of `judgements-en.tsv`.
+- Never put URLs, raw score vectors, `v0.3 seed` deltas or recalibration history in judgement text. Write idiomatic, gender-neutral Polish.
+- When PR #745's offline translation pipeline is enabled for score explanations, EN and PL serve as editorial sources while the remaining five locales can be generated through the persistent cache.
+
 ## Worldwide rating roadmap
 
 Merging this guide is the only approval. The batch tickets below depend on TV-1000 and become dispatchable on that merge. TV-1030 to TV-1032 also depend on implemented TV-902 (PR #344), which supplies their seed file; TV-1033 depends on its score schema. Closing #344 without merging the implementation does not satisfy either dependency.
