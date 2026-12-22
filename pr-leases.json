@@ -1,15 +1,6 @@
 {
   "schema": 1,
   "leases": {
-    "new:app-performance": {
-      "key": "new:app-performance",
-      "owner": "dot-app-perf-20261222T1157Z",
-      "operation": "Reuse country landing projections for flight preview and reasons",
-      "expectedHead": "ee1016fcacbd20690d7865f50918626c9985b33d",
-      "baseHead": "ee1016fcacbd20690d7865f50918626c9985b33d",
-      "acquiredAt": "2026-12-22T11:57:36.977Z",
-      "leaseUntil": "2026-12-22T12:17:36.977Z"
-    },
     "pr:755": {
       "key": "pr:755",
       "owner": "dot-755-logging-20261222T1202Z",
