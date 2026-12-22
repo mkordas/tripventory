@@ -9,6 +9,15 @@
       "baseHead": "a0a328be6d3f21b95f339ff99dd6f5bd073039c5",
       "acquiredAt": "2026-12-22T20:52:26.981Z",
       "leaseUntil": "2026-12-22T21:12:26.981Z"
+    },
+    "pr:812": {
+      "owner": "dot:merge759-exact:812-ios-retry",
+      "key": "pr:812",
+      "operation": "Retry cancelled pre-start iOS check for #812",
+      "expectedHead": "d60182e6a24c14c628ff0ce05f34ce56085d5877",
+      "baseHead": "759f7ea1518a52f8bc5e80383b3170763dc4c655",
+      "acquiredAt": "2026-12-22T20:53:38.959Z",
+      "leaseUntil": "2026-12-22T21:13:38.960Z"
     }
   }
 }
