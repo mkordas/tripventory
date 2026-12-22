@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:782": {
+      "owner": "dot-review-20261222T1649Z-782-body",
+      "key": "pr:782",
+      "operation": "update accurate residual scope after upstream source merged",
+      "expectedHead": "29afeb7477afc7387dd707dc6bd5a7c7d140e0fd",
+      "baseHead": "c12b1e4c0c15ba00e8b6a3e1f2b54168bed64f60",
+      "acquiredAt": "2026-12-22T16:49:30.542Z",
+      "leaseUntil": "2026-12-22T17:09:30.542Z"
+    }
+  }
 }
