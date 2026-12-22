@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:541": {
-      "key": "pr:541",
-      "owner": "dot-rerun-ios-after-runner-recovery-541-1797914711663",
-      "operation": "rerun-ios-after-runner-recovery",
-      "expectedHead": "2711a8c4223a58eb811ee3c63398d2e0ba73759d",
-      "baseHead": "09311182ee35dceaaacf26fada21efc5b0b45348",
-      "acquiredAt": "2026-12-22T04:45:14.085Z",
-      "leaseUntil": "2026-12-22T05:05:14.085Z"
-    }
-  }
+  "leases": {}
 }
