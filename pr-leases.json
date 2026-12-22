@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:742": {
-      "owner": "dot:742-screens:20261222T2256Z",
-      "key": "pr:742",
-      "operation": "Direct owner screenshot fix from exact failed phone frame: wait for actual Fit collapse before Notes",
-      "expectedHead": "b74a3b927c616cb0d1aa5fbdb43ac3f3431dd76f",
-      "baseHead": "1104222d0c32ebf35b8ccc5b790839e2c1566c60",
-      "acquiredAt": "2026-12-22T22:56:50.146Z",
-      "leaseUntil": "2026-12-22T23:16:50.146Z"
-    }
-  }
+  "leases": {}
 }
