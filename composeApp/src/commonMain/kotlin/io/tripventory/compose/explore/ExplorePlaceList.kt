@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,6 +110,10 @@ internal fun ExplorePlaceList(
         mappedPlaces = uiState.displayedIds.mapNotNull { index.findById(it) }
         unmappedPlaces = emptyList()
     }
+
+    // The map and result count can update before the lazy item provider observes a new query.
+    // Read the current rows inside its content lambda, while keeping the existing scroll state.
+    val currentMappedPlaces = rememberUpdatedState(mappedPlaces)
 
     val overlapPlaces = remember(uiState.overlapCluster, index) {
         val cluster = uiState.overlapCluster ?: return@remember emptyList()
@@ -277,7 +282,7 @@ internal fun ExplorePlaceList(
                         }
                     }
 
-                    items(mappedPlaces, key = { it.id }) { place ->
+                    items(currentMappedPlaces.value, key = { it.id }) { place ->
                         val isSelected = place.id == selectedId
                         val shouldOpenDirectly = !uiState.query.filter.queryText.isNullOrBlank() ||
                             uiState.mapHidden ||

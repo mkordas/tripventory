@@ -1053,8 +1053,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         continueInkInMoment()
 
         // The sight's country is now collected (read-time, nothing written for it): open its card from the parents.
-        page.locator("#entity-parents").getByText("Italy", Locator.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.locator("#memory-hunt-start").clickCompose()
+        page.locator("#entity-parents").getByText("Italy", Locator.GetByTextOptions().setExact(true))
+            .first().clickComposeInMainList()
+        assertThat(page.locator("#entity-name")).hasText("Italy")
+        page.locator("#memory-hunt-start").clickComposeInMainList()
         page.locator("#memory-hunt-list").waitFor()
         val rows = page.locator("[id^='memory-hunt-mark-']")
         rows.first().waitFor()
@@ -1747,6 +1749,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.fillCompose("Search countries, cities, sights or airports", name)
             val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText(name)).first()
             row.waitFor()
+            assertThat(page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")))
+                .hasCount(0)
             page.locator("[id^='explore-result-'][id$='-art-ready-ghost']")
                 .filter(Locator.FilterOptions().setHasText(name)).first().waitFor()
             if (key == "eiffel") captureEvidence("signature-eiffel-search-dark")
