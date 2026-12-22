@@ -105,12 +105,14 @@ internal fun ExperiencePlanningDrawerRows(
                     label = strings.text(UiTextExperience.VARIANT_OVERVIEW),
                     selected = selectedVariant == null,
                     onClick = { selectedVariant = null },
+                    modifier = Modifier.testTag("experience-variant-choice-overview"),
                 )
                 guide.variants.forEach { item ->
                     ExperiencePill(
-                        label = strings.text(UiTextExperience.variantKey(item.kind)),
+                        label = experienceVariantTitle(item, strings),
                         selected = selectedVariant == item.variantId,
                         onClick = { selectedVariant = item.variantId },
+                        modifier = Modifier.testTag("experience-variant-choice-${item.variantId}"),
                     )
                 }
             }

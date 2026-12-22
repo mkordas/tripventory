@@ -1,6 +1,7 @@
 package io.tripventory.experience.application
 
 import io.tripventory.shared.api.ExperienceFactorCode
+import io.tripventory.shared.api.ExperienceVariantLabel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -12,7 +13,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 class ExperienceCatalogueTest {
-    private val today = LocalDate.of(2026, 12, 21)
+    private val today = LocalDate.of(2026, 12, 22)
     private val locales = ExperienceCatalogue.SHIPPED_LOCALES.associateWith { loc ->
         mapOf("sig.a" to "Signature $loc", "fac.a" to "Factor $loc")
     }
@@ -35,10 +36,34 @@ class ExperienceCatalogueTest {
         assertEquals(75, en.typicalDuration?.minMinutes)
         assertTrue(en.factors.any { it.code == ExperienceFactorCode.TIME_LIMIT_INSIDE })
         assertEquals(2, en.variants.size)
+        assertEquals(ExperienceVariantLabel.ARENA_ACCESS, en.variants.single { it.variantId == "arena" }.label)
+        assertEquals(ExperienceVariantLabel.AMPHITHEATRE_ENTRY, en.variants.single { it.variantId == "standard" }.label)
         assertEquals(90L, en.variants.single { it.variantId == "arena" }.factors.single { it.code == ExperienceFactorCode.TIME_LIMIT_INSIDE }.measurement?.maximum)
         val pl = requireNotNull(source.buildGuide(colosseum, "pl", today))
         assertTrue(pl.proTip!!.contains("75 minut"))
         assertNull(source.buildGuide(UUID.randomUUID(), "en", today))
+    }
+
+    @Test
+    fun `reusable variant label requires a variant identity and can be its only profile field`() {
+        val fields = listOf("curated:alpha") + List(9) { "" } + listOf(
+            "https://example.org/a", "2026-12-01", "arena", "SPECIAL_ACCESS", "ARENA_ACCESS",
+        )
+        val profiles = "${ExperienceCatalogue.LABELED_PROFILE_HEADER}\n" + fields.joinToString("\t") + "\n"
+        val catalogue = ExperienceCatalogue.parse(
+            listOf(shard(profiles = profiles, factors = ExperienceCatalogue.FACTOR_HEADER + "\n", localePacks = emptyMap())),
+            { it == "curated:alpha" },
+            today,
+        )
+        assertEquals(ExperienceVariantLabel.ARENA_ACCESS, catalogue.variantsOf("curated:alpha").single().variantLabel)
+        val invalid = profiles.replace("\tarena\tSPECIAL_ACCESS\t", "\t\t\t")
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(
+                listOf(shard(profiles = invalid, factors = ExperienceCatalogue.FACTOR_HEADER + "\n", localePacks = emptyMap())),
+                { it == "curated:alpha" },
+                today,
+            )
+        }
     }
 
     @Test

@@ -4,6 +4,7 @@ import io.tripventory.shared.api.DetourWorthiness
 import io.tripventory.shared.api.DurationRangeDto
 import io.tripventory.shared.api.ExperienceFactorCode
 import io.tripventory.shared.api.ExperienceVariantKind
+import io.tripventory.shared.api.ExperienceVariantLabel
 import io.tripventory.shared.api.ExperienceReliability
 import io.tripventory.shared.api.ExperienceMeasurementDto
 import io.tripventory.shared.api.ExperienceMeasureUnit
@@ -37,6 +38,7 @@ data class ExperienceProfileRecord(
     val verifiedOn: LocalDate,
     val variantId: String? = null,
     val variantKind: ExperienceVariantKind? = null,
+    val variantLabel: ExperienceVariantLabel? = null,
 )
 
 /** Parsed factor row from `catalogue/experience-factors/<shard>.tsv`. */
@@ -100,6 +102,7 @@ class ExperienceCatalogue private constructor(
             "place_key\tbest_months\tavoid_months\tbest_time_of_day\ttypical_duration_min\t" +
                 "reliability\tdetour_worthiness\tsignature_experience\tpro_tip\tbest_viewpoint\tsource\tverified_on"
         const val EXTENDED_PROFILE_HEADER = "$PROFILE_HEADER\tvariant_id\tvariant_kind"
+        const val LABELED_PROFILE_HEADER = "$EXTENDED_PROFILE_HEADER\tvariant_label"
         const val FACTOR_HEADER =
             "place_key\tfactor\tpolarity\tseverity\tdetail_key\tsource\tverified_on"
         const val EXTENDED_FACTOR_HEADER = "$FACTOR_HEADER\tfact_state\tmeasurement"
@@ -226,7 +229,8 @@ class ExperienceCatalogue private constructor(
                 "experience/${shard.name}.tsv exceeds 512 KB"
             }
             val lines = shard.profilesTsv.removePrefix("\uFEFF").split('\n').map { it.removeSuffix("\r") }
-            val extended = lines.firstOrNull() == EXTENDED_PROFILE_HEADER
+            val labeled = lines.firstOrNull() == LABELED_PROFILE_HEADER
+            val extended = labeled || lines.firstOrNull() == EXTENDED_PROFILE_HEADER
             require(extended || lines.firstOrNull() == PROFILE_HEADER) {
                 "experience/${shard.name}.tsv header must be exactly: $PROFILE_HEADER"
             }
@@ -234,7 +238,7 @@ class ExperienceCatalogue private constructor(
                 if (index == 0 || line.isEmpty() || line.startsWith("#")) return@forEachIndexed
                 val where = "experience/${shard.name}.tsv line ${index + 1}"
                 val cols = line.split('\t')
-                require(cols.size == if (extended) 14 else 12) { "$where: incorrect number of profile columns" }
+                require(cols.size == if (labeled) 15 else if (extended) 14 else 12) { "$where: incorrect number of profile columns" }
                 val placeKey = cols[0]
                 require(PLACE_KEY_REGEX.matches(placeKey)) { "$where: invalid place_key '$placeKey'" }
                 require(isKnownPlaceKey(placeKey)) { "$where: unknown place_key '$placeKey'" }
@@ -244,6 +248,11 @@ class ExperienceCatalogue private constructor(
                         ?: throw IllegalArgumentException("$where: unknown variant kind")
                 }
                 require((variantId == null) == (variantKind == null)) { "$where: variant id and kind must appear together" }
+                val variantLabel = cols.getOrNull(14)?.takeIf { it.isNotEmpty() }?.let { raw ->
+                    ExperienceVariantLabel.entries.firstOrNull { it.name == raw }
+                        ?: throw IllegalArgumentException("$where: unknown variant label")
+                }
+                require(variantLabel == null || variantId != null) { "$where: variant label requires a variant" }
                 val storageKey = variantKey(placeKey, variantId)
                 require(storageKey !in out) { "$where: duplicate profile for '$storageKey'" }
 
@@ -275,7 +284,7 @@ class ExperienceCatalogue private constructor(
 
                 val hasAnyField = bestMonths.isNotEmpty() || avoidMonths.isNotEmpty() || bestTime != null ||
                     duration != null || reliability != null || detour != null ||
-                    signatureKey != null || proTipKey != null || viewpointKey != null
+                    signatureKey != null || proTipKey != null || viewpointKey != null || variantLabel != null
                 require(hasAnyField) { "$where: profile row for '$placeKey' has no populated fields" }
 
                 val sources = parseSources(cols[10], where)
@@ -297,6 +306,7 @@ class ExperienceCatalogue private constructor(
                     verifiedOn = verifiedOn,
                     variantId = variantId,
                     variantKind = variantKind,
+                    variantLabel = variantLabel,
                 )
             }
         }

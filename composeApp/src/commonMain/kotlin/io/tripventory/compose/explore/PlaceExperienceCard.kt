@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
@@ -78,12 +79,7 @@ internal fun formatDurationRange(duration: DurationRangeDto, strings: UiStrings)
         min == max && minHours -> strings.text(UiTextExperience.DURATION_HOURS, min / 60)
         min == max -> strings.text(UiTextExperience.DURATION_MINUTES, min)
         minHours && maxHours -> strings.text(UiTextExperience.DURATION_HOURS_RANGE, min / 60, max / 60)
-        !minHours && !maxHours -> strings.text(UiTextExperience.DURATION_MINUTES_RANGE, min, max)
-        else -> strings.text(
-            UiTextExperience.DURATION_MIXED_RANGE,
-            if (minHours) strings.text(UiTextExperience.DURATION_HOURS, min / 60) else strings.text(UiTextExperience.DURATION_MINUTES, min),
-            if (maxHours) strings.text(UiTextExperience.DURATION_HOURS, max / 60) else strings.text(UiTextExperience.DURATION_MINUTES, max),
-        )
+        else -> strings.text(UiTextExperience.DURATION_MINUTES_RANGE, min, max)
     }
 }
 
@@ -174,6 +170,7 @@ private val factualExperienceCodes = setOf(
     ExperienceFactorCode.HEALTH_RESTRICTION,
     ExperienceFactorCode.STEP_FREE_ACCESS,
     ExperienceFactorCode.PARTIAL_STEP_FREE_ACCESS,
+    ExperienceFactorCode.WHEELCHAIR_MOBILITY,
     ExperienceFactorCode.TOILET_ACCESS,
     ExperienceFactorCode.FOUR_WHEEL_DRIVE_REQUIRED,
     ExperienceFactorCode.NO_PUBLIC_TRANSPORT,
@@ -272,7 +269,7 @@ internal fun PlaceExperienceCard(
             val hasSeason = seasonChartMonths(guide).any { it != io.tripventory.shared.experience.SeasonTimingVerdict.UNKNOWN }
             val hasTelemetry = guide.typicalDuration != null || guide.reliability != null || resolvedPrice != null
             val hasRightColumn = guide.bestTimeOfDay != null || hasTelemetry
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
+            BoxWithConstraints(Modifier.fillMaxWidth().testTag("experience-guide-overview")) {
                 val wideBento = maxWidth >= 680.dp && hasSeason && hasRightColumn
                 if (wideBento) {
                     // Both responsive charts use BoxWithConstraints. Measure columns normally,
@@ -372,8 +369,9 @@ internal fun PlaceExperienceCard(
                         showVariants = !showVariants
                     },
                 ) {
-                    BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        val columns = if (maxWidth >= 640.dp) 2 else 1
+                    BoxWithConstraints(Modifier.fillMaxWidth().testTag("experience-variant-grid")) {
+                        val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+                        val columns = if (effectiveWidth >= 640f) 2 else 1
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             guide.variants.chunked(columns).forEach { rowItems ->
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -472,18 +470,28 @@ internal fun PlaceExperienceCard(
 
 @Composable
 private fun ExperienceTelemetryRow(guide: ExperienceGuideDto) {
-    Row(
-        Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        guide.typicalDuration?.let { duration ->
-            DurationTelemetryTile(duration = duration, modifier = Modifier.weight(1f).fillMaxHeight())
-        }
-        guide.reliability?.let { reliability ->
-            ReliabilityTelemetryTile(reliability = reliability, modifier = Modifier.weight(1f).fillMaxHeight())
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+        if (effectiveWidth < 250f) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                guide.typicalDuration?.let { DurationTelemetryTile(it, Modifier.fillMaxWidth()) }
+                guide.reliability?.let { ReliabilityTelemetryTile(it, Modifier.fillMaxWidth()) }
+            }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                guide.typicalDuration?.let { DurationTelemetryTile(it, Modifier.weight(1f).fillMaxHeight()) }
+                guide.reliability?.let { ReliabilityTelemetryTile(it, Modifier.weight(1f).fillMaxHeight()) }
+            }
         }
     }
 }
+
+/** Specific reusable titles take precedence over broad categories, without parsing local prose. */
+internal fun experienceVariantTitle(variant: ExperienceVariantDto, strings: UiStrings): String =
+    strings.text(variant.label?.let(UiTextExperience::variantLabelKey) ?: UiTextExperience.variantKey(variant.kind))
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -493,7 +501,7 @@ private fun ExperienceVariantTile(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().testTag("experience-variant-${variant.variantId}"),
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
@@ -506,7 +514,7 @@ private fun ExperienceVariantTile(
                     Icon(StatIcons.Explore, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(14.dp))
                 }
                 Text(
-                    strings.text(UiTextExperience.variantKey(variant.kind)),
+                    experienceVariantTitle(variant, strings),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),

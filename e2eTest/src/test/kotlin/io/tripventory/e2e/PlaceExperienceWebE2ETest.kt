@@ -70,7 +70,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
 
     private fun showGuide(phone: Boolean) {
         openColosseumAndVerifyGuide()
-        frameAboveNav(page.locator("#experience-season-chart"), phone)
+        val overview = page.locator("#experience-guide-overview")
+        if (phone) frameAboveNav(overview, phone = true) else overview.scrollComposeInMainList()
     }
 
     private fun showConditions(phone: Boolean = false) {
@@ -82,13 +83,27 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     private fun openVariants(phone: Boolean = false) {
         val toggle = page.locator("#experience-variants-toggle")
         toggle.clickComposeInMainList()
-        assertThat(page.locator("#place-experience-card")).containsText("Full Experience Arena")
-        frameAboveNav(toggle, phone)
+        val grid = page.locator("#experience-variant-grid")
+        val arena = page.locator("#experience-variant-arena")
+        val standard = page.locator("#experience-variant-standard")
+        assertThat(arena).containsText("Arena access")
+        assertThat(standard).containsText("Amphitheatre entry")
+        assertThat(arena).containsText("Full Experience Arena")
+        frameAboveNav(grid, phone)
     }
 
     private fun closeVariantsAndOpenOptimizer(phone: Boolean = false) {
         page.locator("#experience-variants-toggle").clickComposeInMainList()
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
+        val arena = page.locator("#experience-variant-choice-arena")
+        val standard = page.locator("#experience-variant-choice-standard")
+        assertThat(arena).containsText("Arena access")
+        assertThat(standard).containsText("Amphitheatre entry")
+        arena.clickComposeInMainList()
+        assertThat(page.locator("#experience-optimizer-verdict")).containsText("Full Experience Arena")
+        standard.clickComposeInMainList()
+        assertThat(page.locator("#experience-optimizer-verdict")).containsText("Standard tickets cap time")
+        page.locator("#experience-variant-choice-overview").clickComposeInMainList()
         page.locator("#experience-month-4").clickComposeInMainList()
         assertThat(page.locator("#place-experience-card")).containsText("Recommended month")
         frameAboveNav(page.locator(if (phone) "#experience-optimizer-verdict" else "#experience-optimizer-season-chart"), phone)
@@ -193,6 +208,10 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val timed = page.locator("#place-experience-factor-timed_entry_required")
         assertThat(timed).containsText("Yes")
         assertThat(timed).not().containsText("High")
+        val access = page.locator("#place-experience-factor-partial_step_free_access")
+        assertThat(access).containsText("Step-free access")
+        assertThat(access).containsText("Partial")
+        assertThat(page.locator("#place-experience-timing")).containsText("60–90 min")
         frameAboveNav(hours, phone)
     }
 

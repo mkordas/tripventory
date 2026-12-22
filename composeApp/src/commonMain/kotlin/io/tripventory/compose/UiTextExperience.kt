@@ -72,6 +72,7 @@ object UiTextExperience {
     fun compactInterestKey(value: io.tripventory.shared.experience.TravelerInterestPreset): String = "experience.interest_short.${value.name.lowercase()}"
     fun interestKey(value: io.tripventory.shared.experience.TravelerInterestPreset): String = "experience.interest.${value.name.lowercase()}"
     fun variantKey(value: io.tripventory.shared.api.ExperienceVariantKind): String = "experience.variant.${value.name.lowercase()}"
+    fun variantLabelKey(value: io.tripventory.shared.api.ExperienceVariantLabel): String = "experience.variant_label.${value.name.lowercase()}"
     fun measureKey(value: io.tripventory.shared.api.ExperienceMeasureUnit): String = "experience.measure.${value.name.lowercase()}"
 
     fun timeOfDayKey(value: VisitTimeOfDay): String = "experience.time.${value.name.lowercase()}"

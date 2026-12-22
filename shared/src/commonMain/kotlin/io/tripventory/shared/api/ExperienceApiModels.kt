@@ -322,6 +322,10 @@ data class ExperienceFactorDto(
 @Serializable
 enum class ExperienceVariantKind { EXTERIOR_VIEW, STANDARD_ENTRY, SUMMIT_OR_CLIMB, SPECIAL_ACCESS, EXTENDED_ROUTE }
 
+/** Reusable, translator-owned display terms, independent of variant identity and broad kind. */
+@Serializable
+enum class ExperienceVariantLabel { ARENA_ACCESS, AMPHITHEATRE_ENTRY, FOUNTAIN_BASIN_ENTRY, PUBLIC_SQUARE_VIEW }
+
 @Serializable
 data class ExperienceVariantDto(
     val variantId: String,
@@ -337,6 +341,7 @@ data class ExperienceVariantDto(
     val sourceUrls: List<String> = emptyList(),
     val verifiedOn: String,
     val factors: List<ExperienceFactorDto> = emptyList(),
+    val label: ExperienceVariantLabel? = null,
 )
 
 /**

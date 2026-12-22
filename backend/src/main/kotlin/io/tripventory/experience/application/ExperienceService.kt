@@ -138,6 +138,7 @@ class ExperienceCatalogueSource {
                 sourceUrls = variant.sourceUrls,
                 verifiedOn = variant.verifiedOn.toString(),
                 factors = factorsFor(variant.variantId).filterNot { it.stale },
+                label = variant.variantLabel,
             )
         }
         val profileStale = profile != null &&

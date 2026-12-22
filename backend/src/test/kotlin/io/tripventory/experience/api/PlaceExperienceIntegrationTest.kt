@@ -44,7 +44,7 @@ class PlaceExperienceIntegrationTest {
         @Bean
         @Primary
         fun fixedClock(): Clock =
-            Clock.fixed(LocalDate.of(2026, 12, 21).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+            Clock.fixed(LocalDate.of(2026, 12, 22).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
     }
 
     @Autowired private lateinit var context: WebApplicationContext

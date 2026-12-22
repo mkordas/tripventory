@@ -38,7 +38,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -210,7 +209,7 @@ internal fun DurationTelemetryTile(duration: DurationRangeDto, modifier: Modifie
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Icon(StatIcons.Timer, contentDescription = null, tint = primary, modifier = Modifier.size(14.dp))
-                Text(strings.text(UiTextExperience.DURATION), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(strings.text(UiTextExperience.DURATION), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(formatDurationRange(duration, strings), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Canvas(Modifier.fillMaxWidth().height(18.dp)) {
@@ -289,9 +288,9 @@ internal fun ReliabilityTelemetryTile(reliability: ExperienceReliability, modifi
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Icon(StatIcons.Shield, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
-                Text(strings.text(UiTextExperience.RELIABILITY_LABEL), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(strings.text(UiTextExperience.RELIABILITY_LABEL), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(strings.text(UiTextExperience.reliabilityKey(reliability)), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(strings.text(UiTextExperience.reliabilityKey(reliability)), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = accent)
             Canvas(Modifier.fillMaxWidth().height(6.dp)) {
                 val gap = 3.dp.toPx()
                 val segW = (size.width - gap * 3f) / 4f

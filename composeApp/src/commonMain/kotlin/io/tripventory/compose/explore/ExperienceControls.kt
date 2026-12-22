@@ -319,33 +319,31 @@ internal fun ExperiencePill(
     } else {
         BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f))
     }
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = bg,
-        border = border,
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
-            .clip(RoundedCornerShape(50))
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { this.selected = selected },
     ) {
-        Row(
-            Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            icon?.let {
-                Icon(it, contentDescription = null, tint = fg, modifier = Modifier.size(13.dp))
+        Surface(shape = RoundedCornerShape(50), color = bg, border = border) {
+            Row(
+                Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                icon?.let {
+                    Icon(it, contentDescription = null, tint = fg, modifier = Modifier.size(13.dp))
+                }
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontSize = 12.sp,
+                    color = fg,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                )
             }
-            Text(
-                label,
-                style = MaterialTheme.typography.labelMedium,
-                fontSize = 12.sp,
-                color = fg,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }

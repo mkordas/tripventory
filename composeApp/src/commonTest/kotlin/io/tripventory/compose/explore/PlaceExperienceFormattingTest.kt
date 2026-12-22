@@ -9,6 +9,9 @@ import io.tripventory.shared.api.ExperienceFactorCode
 import io.tripventory.shared.api.ExperienceFactorDto
 import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.shared.api.ExperienceReliability
+import io.tripventory.shared.api.ExperienceVariantDto
+import io.tripventory.shared.api.ExperienceVariantKind
+import io.tripventory.shared.api.ExperienceVariantLabel
 import io.tripventory.shared.api.FactorFactState
 import io.tripventory.shared.api.FactorPolarity
 import io.tripventory.shared.api.FactorSeverity
@@ -37,13 +40,27 @@ class PlaceExperienceFormattingTest {
     }
 
     @Test
-    fun `formatDurationRange renders concise minutes, hours, and mixed ranges`() {
+    fun `formatDurationRange renders concise minutes or hours with units consistent across ranges`() {
         assertEquals("45 min", formatDurationRange(DurationRangeDto(45, 45), en))
         assertEquals("2 h", formatDurationRange(DurationRangeDto(120, 120), en))
         assertEquals("2–4 h", formatDurationRange(DurationRangeDto(120, 240), en))
         assertEquals("30–45 min", formatDurationRange(DurationRangeDto(30, 45), en))
-        assertEquals("90 min–2 h", formatDurationRange(DurationRangeDto(90, 120), en))
+        assertEquals("90–120 min", formatDurationRange(DurationRangeDto(90, 120), en))
+        assertEquals("60–90 min", formatDurationRange(DurationRangeDto(60, 90), en))
         assertEquals("75–90 min", formatDurationRange(DurationRangeDto(75, 90), en))
+    }
+
+    @Test
+    fun `specific variant titles are localized and fall back to their broad kind`() {
+        val variant = ExperienceVariantDto(
+            variantId = "arena",
+            kind = ExperienceVariantKind.SPECIAL_ACCESS,
+            verifiedOn = "2026-12-21",
+            label = ExperienceVariantLabel.ARENA_ACCESS,
+        )
+        assertEquals("Arena access", experienceVariantTitle(variant, en))
+        assertEquals("Wejście na arenę", experienceVariantTitle(variant, pl))
+        assertEquals("Additional areas", experienceVariantTitle(variant.copy(label = null), en))
     }
 
     @Test
@@ -144,6 +161,7 @@ class PlaceExperienceFormattingTest {
         // Absence of the partial-access assertion does not prove complete access.
         assertEquals("Partially step-free access", experienceFactorReadout(partial.copy(factState = FactorFactState.ABSENT), en).title)
         assertEquals("Not confirmed", experienceFactorReadout(partial.copy(code = ExperienceFactorCode.STEP_FREE_ACCESS, factState = null), en).value)
+        assertEquals(ExperienceFactorReadout("Wheelchair access", "Not confirmed", false), experienceFactorReadout(partial.copy(code = ExperienceFactorCode.WHEELCHAIR_MOBILITY, factState = null), en))
 
         val crowd = timed.copy(code = ExperienceFactorCode.MIDDAY_CROWDS, polarity = FactorPolarity.DIMINISHES)
         assertTrue(experienceFactorReadout(crowd, en).showImpact)

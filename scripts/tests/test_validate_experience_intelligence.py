@@ -42,11 +42,24 @@ class ExperienceValidatorTest(unittest.TestCase):
         return root
 
     def test_shipped_catalogue_validates_with_coverage_report(self):
-        report = mod.validate(mod.CAT, today=datetime.date(2026, 12, 21))
+        report = mod.validate(mod.CAT, today=datetime.date(2026, 12, 22))
         self.assertGreaterEqual(report["attractions_total"], 10)
         self.assertGreaterEqual(report["profiles_total"], 14)
         self.assertGreaterEqual(report["variant_profiles"], 4)
         self.assertGreaterEqual(report["factors_total"], 25)
+
+    def test_reusable_variant_label_schema(self):
+        root = self._make_fixture()
+        path = root / "experience/sample.tsv"
+        _, row = path.read_text().splitlines()
+        original = row + "\t\t\t"
+        variant = "\t".join(["curated:alpha", *[""] * 9, "https://example.org/a", "2026-12-01", "arena", "SPECIAL_ACCESS", "ARENA_ACCESS"])
+        path.write_text("\t".join(mod.LABELED_PROFILE_HEADER) + "\n" + original + "\n" + variant + "\n", encoding="utf-8")
+        self.assertEqual(mod.validate(root, today=datetime.date(2026, 12, 22))["variant_profiles"], 1)
+        for invalid in (variant.replace("ARENA_ACCESS", "UNKNOWN"), original + "ARENA_ACCESS"):
+            path.write_text("\t".join(mod.LABELED_PROFILE_HEADER) + "\n" + invalid + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(mod.ExperienceError, "invalid variant label"):
+                mod.validate(root, today=datetime.date(2026, 12, 22))
 
     def test_extended_schema_and_calendar_month_boundary(self):
         root = self._make_fixture()

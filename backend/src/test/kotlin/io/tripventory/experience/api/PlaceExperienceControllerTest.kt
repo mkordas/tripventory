@@ -26,7 +26,7 @@ import java.util.UUID
 class PlaceExperienceControllerTest {
     private val knownId = UUID.fromString("a1a0a188-efdc-6a1d-2abe-b9980c45fb1c")
     private val emptyId = UUID.fromString("22222222-2222-2222-2222-222222222222")
-    private val clock = Clock.fixed(LocalDate.of(2026, 12, 21).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+    private val clock = Clock.fixed(LocalDate.of(2026, 12, 22).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
 
     private val reader = object : ExperienceGuideReader {
         override fun guide(attractionId: UUID, language: LanguagePreferences, today: LocalDate): ExperienceGuideDto? =

@@ -15,7 +15,7 @@ curated:matterhorn	ALTITUDE_EXPOSURE	CONDITION	MODERATE	fac.matterhorn.altitude	
 curated:sagrada-familia	ID_REQUIRED	CONDITION	MODERATE		https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21	PRESENT		
 curated:sagrada-familia	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21	PRESENT		
 curated:sagrada-familia	AUDIOGUIDE_INCLUDED	ENHANCES	MODERATE		https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21	PRESENT		
-curated:sagrada-familia	WHEELCHAIR_MOBILITY	ENHANCES	MODERATE		https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21			
+curated:sagrada-familia	PARTIAL_STEP_FREE_ACCESS	DIMINISHES	MODERATE		https://sagradafamilia.org/en/web/guest/faqs	2026-12-22	PRESENT		
 curated:sagrada-familia	LIGHT_TIMING_SENSITIVITY	ENHANCES	HIGH		https://sagradafamilia.org/en/sagrada-familia-ticket	2026-12-21			
 curated:skocjan-caves	FIXED_ROUTE	DIMINISHES	MODERATE		https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-21	PRESENT		
 curated:skocjan-caves	GUIDE_REQUIRED	CONDITION	HIGH		https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-21	PRESENT		

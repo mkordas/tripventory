@@ -24,10 +24,12 @@ PROFILE_HEADER = [
     "source", "verified_on",
 ]
 EXTENDED_PROFILE_HEADER = PROFILE_HEADER + ["variant_id", "variant_kind"]
+LABELED_PROFILE_HEADER = EXTENDED_PROFILE_HEADER + ["variant_label"]
 FACTOR_HEADER = ["place_key", "factor", "polarity", "severity", "detail_key", "source", "verified_on"]
 EXTENDED_FACTOR_HEADER = FACTOR_HEADER + ["fact_state", "measurement"]
 VARIANT_FACTOR_HEADER = EXTENDED_FACTOR_HEADER + ["variant_id"]
 VARIANT_KINDS = {"EXTERIOR_VIEW", "STANDARD_ENTRY", "SUMMIT_OR_CLIMB", "SPECIAL_ACCESS", "EXTENDED_ROUTE"}
+VARIANT_LABELS = {"ARENA_ACCESS", "AMPHITHEATRE_ENTRY", "FOUNTAIN_BASIN_ENTRY", "PUBLIC_SQUARE_VIEW"}
 IDENTITIES_HEADER = ["place_key", "geo_entity_id"]
 
 PLACE_KEY_RE = re.compile(r"^(curated|unesco|sight):[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -463,11 +465,14 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
         prof_path = exp_dir / f"{shard}.tsv"
         if prof_path.is_file():
             header = first_line_header(prof_path)
-            schema = EXTENDED_PROFILE_HEADER if header == EXTENDED_PROFILE_HEADER else PROFILE_HEADER
+            schema = LABELED_PROFILE_HEADER if header == LABELED_PROFILE_HEADER else EXTENDED_PROFILE_HEADER if header == EXTENDED_PROFILE_HEADER else PROFILE_HEADER
             for idx, row in enumerate(read_tsv(prof_path, schema), start=2):
                 where = f"experience/{shard}.tsv:{idx}"
                 pk, best, avoid, tod, dur, rel, det, sig, tip, view, src, ver = row[:12]
-                variant_id, kind = row[12:] if len(row) == 14 else ("", "")
+                variant_id, kind = row[12:14] if len(row) >= 14 else ("", "")
+                label = row[14] if len(row) == 15 else ""
+                if label and (not variant_id or label not in VARIANT_LABELS):
+                    raise ExperienceError(f"{where}: invalid variant label")
                 if bool(variant_id) != bool(kind) or (kind and kind not in VARIANT_KINDS) or (variant_id and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", variant_id)):
                     raise ExperienceError(f"{where}: invalid variant id or kind")
                 storage_key = f"{pk}#{variant_id}" if variant_id else pk
@@ -498,7 +503,7 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                             raise ExperienceError(f"{where}: missing {col} key '{val}'")
                         used_keys.add(val)
                         local_copy_places.add(pk)
-                if not any((best, avoid, tod, dur, rel, det, sig, tip, view)):
+                if not any((best, avoid, tod, dur, rel, det, sig, tip, view, label)):
                     raise ExperienceError(f"{where}: empty profile row '{pk}'")
                 check_sources(src, where)
                 verified = check_date(ver, today, where)
