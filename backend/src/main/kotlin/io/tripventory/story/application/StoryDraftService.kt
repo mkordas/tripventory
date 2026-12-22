@@ -60,9 +60,9 @@ class StoryDraftService(
         val expiresAt = now.plus(MAX_TTL)
         val encTranscript = if (request.transcript.isEmpty()) null else cipher.encryptText(request.transcript)
         jdbc.update(
-            """INSERT INTO story_draft(id, user_id, status, encrypted_transcript, total_duration_seconds, next_chunk_index, created_at, updated_at, expires_at)
-               VALUES (?, ?, 'RECORDING', ?, 0, 0, ?, ?, ?)""".trimIndent(),
-            id, userId, encTranscript, Timestamp.from(now), Timestamp.from(now), Timestamp.from(expiresAt)
+            """INSERT INTO story_draft(id, user_id, status, encrypted_transcript, encrypted_text_base, total_duration_seconds, next_chunk_index, created_at, updated_at, expires_at)
+               VALUES (?, ?, 'RECORDING', ?, ?, 0, 0, ?, ?, ?)""".trimIndent(),
+            id, userId, encTranscript, encTranscript, Timestamp.from(now), Timestamp.from(now), Timestamp.from(expiresAt)
         )
         return get(userId, id)
     }
@@ -122,13 +122,24 @@ class StoryDraftService(
     fun updateTranscript(userId: UUID, draftId: UUID, transcript: String): StoryDraftDto {
         require(transcript.length <= MAX_TRANSCRIPT_CHARS) { "Draft transcript is too long" }
         val now = Timestamp.from(clock.instant())
-        val updated = jdbc.update(
-            """UPDATE story_draft SET encrypted_transcript = ?, status = 'EDITING', updated_at = ?
-                WHERE user_id = ? AND id = ? AND expires_at > ?""".trimIndent(),
-            if (transcript.isEmpty()) null else cipher.encryptText(transcript),
-            now, userId, draftId, now
+        val nextIndex = jdbc.query(
+            "SELECT next_chunk_index FROM story_draft WHERE user_id = ? AND id = ? AND expires_at > ? FOR UPDATE",
+            { rs, _ -> rs.getInt(1) }, userId, draftId, now
+        ).firstOrNull() ?: throw NotFoundException("Story draft was not found")
+        val stats = loadChunkStats(userId, draftId)
+        if (stats.pending > 0 || stats.failedIndices.isNotEmpty() || stats.completed != nextIndex) {
+            throw ConflictException("Resolve unsynced audio segments before editing the transcript.")
+        }
+        // The user's text is authoritative. Earlier chunks remain available for idempotent
+        // replay and duration accounting, but must never regenerate text the user removed.
+        val encrypted = if (transcript.isEmpty()) null else cipher.encryptText(transcript)
+        jdbc.update(
+            """UPDATE story_draft
+                  SET encrypted_transcript = ?, encrypted_text_base = ?, text_base_next_chunk_index = ?,
+                      status = 'EDITING', updated_at = ?
+                WHERE user_id = ? AND id = ?""".trimIndent(),
+            encrypted, encrypted, nextIndex, now, userId, draftId
         )
-        if (updated == 0) throw NotFoundException("Story draft was not found")
         return get(userId, draftId)
     }
 
@@ -468,16 +479,29 @@ class StoryDraftService(
     }
 
     private fun rebuildOrderedTranscript(userId: UUID, draftId: UUID): Pair<String, Int> {
+        val (textBase, baseNextIndex) = jdbc.query(
+            "SELECT encrypted_text_base, text_base_next_chunk_index FROM story_draft WHERE id = ? AND user_id = ?",
+            { rs, _ -> cipher.decryptText(rs.getBytes(1)) to rs.getInt(2) }, draftId, userId
+        ).firstOrNull() ?: throw NotFoundException("Story draft was not found")
         val rows = jdbc.query(
             """SELECT chunk_index, duration_seconds, encrypted_segment_transcript
                  FROM story_draft_chunk
                 WHERE draft_id = ? AND user_id = ? AND status = 'COMPLETED'
                 ORDER BY chunk_index ASC""".trimIndent(),
-            { rs, _ -> rs.getInt("duration_seconds") to cipher.decryptText(rs.getBytes("encrypted_segment_transcript")) },
+            { rs, _ ->
+                Triple(rs.getInt("chunk_index"), rs.getInt("duration_seconds"), cipher.decryptText(rs.getBytes("encrypted_segment_transcript")))
+            },
             draftId, userId
         )
-        val totalDuration = rows.sumOf { it.first }
-        val stitched = rows.fold("") { acc, (_, segment) -> TranscriptStitcher.stitch(acc, segment) }
+        val totalDuration = rows.sumOf { it.second }
+        val newSpeech = rows.filter { it.first >= baseNextIndex }
+            .fold("") { acc, (_, _, segment) -> TranscriptStitcher.stitch(acc, segment) }
+        // A newly recorded passage does not overlap a manually edited text base.
+        val stitched = when {
+            newSpeech.isBlank() -> textBase
+            textBase.isBlank() -> newSpeech
+            else -> textBase + "\n" + newSpeech
+        }
         return stitched to totalDuration
     }
 

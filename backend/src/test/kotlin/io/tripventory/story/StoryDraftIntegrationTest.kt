@@ -179,6 +179,32 @@ class StoryDraftIntegrationTest {
     }
 
     @Test
+    fun `typed and edited text survives recording append and completed chunk replay`() {
+        val draft = drafts.create(userId, CreateStoryDraftRequestDto(transcript = "My typed Siena story.", optedIn = true))
+        val id = UUID.fromString(draft.id)
+        fun upload(index: Int, text: String) = drafts.uploadChunk(
+            userId, id, UploadStoryAudioChunkRequestDto(
+                chunkIndex = index, idempotencyKey = "append-$index", mimeType = "audio/webm",
+                audioBase64 = Base64.getEncoder().encodeToString(text.toByteArray()), durationSeconds = 30
+            )
+        )
+        val first = upload(0, "I saw Assisi.")
+        assertEquals("My typed Siena story.\nI saw Assisi.", first.fullTranscript)
+        assertEquals(first.fullTranscript, drafts.finalize(userId, id).transcript)
+        drafts.updateTranscript(userId, id, "Corrected travel notes.")
+        val replay = upload(0, "I saw Assisi.")
+        assertTrue(replay.replayed)
+        assertEquals("Corrected travel notes.", replay.fullTranscript)
+        val second = upload(1, "Later I visited Rome.")
+        assertEquals("Corrected travel notes.\nLater I visited Rome.", second.fullTranscript)
+        assertEquals(60, second.totalDurationSeconds)
+        assertEquals(second.fullTranscript, drafts.finalize(userId, id).transcript)
+        drafts.updateTranscript(userId, id, "")
+        assertEquals("A new beginning.", upload(2, "A new beginning.").fullTranscript)
+        assertEquals("A new beginning.", drafts.finalize(userId, id).transcript)
+    }
+
+    @Test
     fun `stitches out-of-order chunk completions strictly by chunk_index and persists nextChunkIndex`() {
         val draft = drafts.create(userId, CreateStoryDraftRequestDto(optedIn = true))
         val draftId = UUID.fromString(draft.id)
@@ -238,6 +264,9 @@ class StoryDraftIntegrationTest {
         assertEquals(listOf(0), failedState.failedChunkIndices)
         assertEquals(1, failedState.failedChunksCount)
         assertEquals(1, failedState.nextChunkIndex)
+        assertFailsWith<io.tripventory.common.ConflictException> {
+            drafts.updateTranscript(userId, draftId, "Do not overwrite unresolved speech.")
+        }
         val retainedAudio = jdbc.queryForObject(
             "SELECT encrypted_audio IS NOT NULL FROM story_draft_chunk WHERE draft_id = ? AND chunk_index = 0",
             Boolean::class.java, draftId
