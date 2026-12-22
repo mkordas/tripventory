@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:app-performance": {
+      "key": "new:app-performance",
+      "owner": "dot-app-perf-20261222T1057Z",
+      "operation": "Stream earliest airport touches in flight list",
+      "expectedHead": "2f44fbb65acf676883672a7f7993ec8375e971bf",
+      "baseHead": "2f44fbb65acf676883672a7f7993ec8375e971bf",
+      "acquiredAt": "2026-12-22T11:00:26.310Z",
+      "leaseUntil": "2026-12-22T11:20:26.310Z"
+    }
+  }
 }
