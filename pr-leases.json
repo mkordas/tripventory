@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:privacy-scanner-fixture": {
+      "owner": "dot:recovery-20261222-1423",
+      "key": "new:privacy-scanner-fixture",
+      "operation": "publish deterministic initial branch fixture fix",
+      "expectedHead": "b85b707a031f9896249feb827012372c67a696fe",
+      "baseHead": "b85b707a031f9896249feb827012372c67a696fe",
+      "acquiredAt": "2026-12-22T14:43:00.203Z",
+      "leaseUntil": "2026-12-22T15:03:00.203Z"
+    }
+  }
 }
