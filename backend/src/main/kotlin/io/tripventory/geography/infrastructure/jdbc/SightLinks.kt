@@ -28,4 +28,26 @@ internal object SightLinks {
         }
         links
     }
+
+    /** Optional map-cell priority rules: leader slug leads before_slug when both fall in one cell. */
+    val mapPriorities: Map<UUID, UUID> by lazy {
+        val rows = ClassPathResource("catalogue/sight-map-priority.tsv").inputStream
+            .bufferedReader(Charsets.UTF_8).use { it.readLines() }
+        parseMapPriorities(rows)
+    }
+
+    fun parseMapPriorities(rows: List<String>): Map<UUID, UUID> {
+        require(rows.firstOrNull() == "leader_slug\tbefore_slug") { "Bad sight map priority header" }
+        val result = linkedMapOf<UUID, UUID>()
+        rows.drop(1).filter { it.isNotBlank() }.forEach { line ->
+            val cells = line.split('\t')
+            require(cells.size == 2 && cells[0].isNotBlank() && cells[1].isNotBlank()) { "Bad sight map priority: $line" }
+            val leader = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:${cells[0]}")
+            val before = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:${cells[1]}")
+            require(leader != before && result.put(leader, before) == null) {
+                "Invalid or duplicate sight map priority: ${cells[0]} / ${cells[1]}"
+            }
+        }
+        return result
+    }
 }

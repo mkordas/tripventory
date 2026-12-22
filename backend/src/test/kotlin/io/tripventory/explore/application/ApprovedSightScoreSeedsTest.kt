@@ -20,7 +20,25 @@ class ApprovedSightScoreSeedsTest {
             assertEquals("curated:$slug", entry.subjectId)
             assertEquals(slug, entry.binding?.externalId)
         }
-        assertEquals(300, byResearchId.getValue("four-corners-monument").score.wow)
+        val fourCorners = byResearchId.getValue("four-corners-monument")
+        assertEquals(300, fourCorners.score.wow)
+        assertEquals("2026-12-21", fourCorners.reviewedOn)
+        assertEquals("Owner-approved standalone identity, v0.4 calibration anchor", fourCorners.reviewReference)
+        val priorities = io.tripventory.geography.infrastructure.jdbc.SightLinks.mapPriorities
+        assertEquals(
+            CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:jungfrau"),
+            priorities[CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:jungfraujoch")],
+        )
+        assertFails {
+            io.tripventory.geography.infrastructure.jdbc.SightLinks.parseMapPriorities(
+                listOf("leader_slug\tbefore_slug", "alpha\talpha"),
+            )
+        }
+        assertFails {
+            io.tripventory.geography.infrastructure.jdbc.SightLinks.parseMapPriorities(
+                listOf("leader_slug\tbefore_slug", "alpha\tbeta", "alpha\tgamma"),
+            )
+        }
         assertEquals(entries.size, byResearchId.size)
         assertEquals(entries.size, entries.map { it.subjectId }.toSet().size)
         assertTrue(entries.all { item ->
