@@ -125,7 +125,10 @@ jobs:
           cache-disabled: true
       - name: Install software WebGL
         if: steps.preflight.outputs.active == 'true' && inputs.capture
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2
+        run: |
+          # Use the hosted indexes when possible, like the standard Web E2E job.
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2 ||
+            (sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2)
       - name: Restore exact HEAD production bundle (optional)
         id: head-cache
         if: steps.preflight.outputs.active == 'true' && inputs.capture && inputs.mode == 'head'
