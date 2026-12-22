@@ -19,13 +19,16 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         showGuide(phone = false)
         captureEvidence("place-experience-guide-wide")
         showConditions()
+        captureEvidence("place-experience-conditions-wide")
         openVariants()
+        captureEvidence("place-experience-variants-wide")
         closeVariantsAndOpenOptimizer()
         captureEvidence("place-experience-optimizer-wide")
         closeOptimizerAndOpenFit()
         verifyConstraints()
         captureEvidence("place-experience-fit-wide")
         closeFitAndVerifyNotesAndSources()
+        captureEvidence("place-experience-notes-wide")
         openCalendar()
         captureEvidence("place-experience-calendar-wide")
         openVerifiedHours()
@@ -48,10 +51,40 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         verifyConstraints()
         captureEvidence("place-experience-fit-constraints-phone")
         closeFitAndVerifyNotesAndSources()
+        captureEvidence("place-experience-notes-phone")
         openCalendar()
         captureEvidence("place-experience-calendar-phone")
         openVerifiedHours()
         captureEvidence("place-experience-hours-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `compact phone keeps visit charts and controls inside the usable viewport`() = withFailureArtifact {
+        page.setViewportSize(360, 844)
+        showGuide(phone = true)
+        val january = checkNotNull(page.locator("#experience-season-month-1").boundingBox())
+        val december = checkNotNull(page.locator("#experience-season-month-12").boundingBox())
+        assertTrue(kotlin.math.abs(january.y - december.y) < 2.0)
+        assertTrue(january.x >= 0 && december.x + december.width <= 361.0)
+        page.locator("#experience-optimizer-toggle").clickComposeInMainList()
+        val target = page.locator("#experience-month-4")
+        target.scrollComposeInMainList()
+        val bounds = checkNotNull(target.boundingBox())
+        val nav = checkNotNull(page.locator("#navigation-explore").boundingBox())
+        assertTrue(bounds.width >= 47.5 && bounds.height >= 47.5 && bounds.y + bounds.height <= nav.y)
+        target.clickComposeInMainList()
+        assertThat(target).hasAttribute("aria-selected", "true")
+        page.locator("#experience-optimizer-toggle").clickComposeInMainList()
+        assertThat(page.locator("#experience-optimizer-season-chart")).hasCount(0)
+        page.locator("#experience-fit-toggle").clickComposeInMainList()
+        val limit = page.locator("#experience-price-budget-50")
+        limit.scrollComposeInMainList()
+        val box = checkNotNull(limit.boundingBox())
+        assertTrue(box.width >= 47.5 && box.height >= 47.5 && box.x + box.width <= 361.0 && box.y + box.height <= nav.y)
+        limit.clickComposeInMainList()
+        assertThat(limit).hasAttribute("aria-selected", "true")
     }
 
     private fun showGuide(phone: Boolean) {
@@ -117,7 +150,9 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         page.locator("#experience-time-budget-60").clickComposeInMainList()
         assertThat(page.locator("#experience-time-fit-result")).containsText("Exceeds your limit")
         page.locator("#experience-admission-budget").scrollComposeInMainList()
-        page.fillCompose("Admission budget (whole amount)", "20", testTagOverride = "experience-admission-budget")
+        val budget = page.locator("#experience-price-budget-20")
+        budget.clickComposeInMainList()
+        assertThat(budget).hasAttribute("aria-selected", "true")
         val priceFit = page.locator("#experience-price-fit-result")
         assertThat(priceFit).containsText("Not enough verified data")
         priceFit.scrollComposeInMainList()
@@ -132,6 +167,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val sources = page.locator("#place-experience-sources")
         assertThat(sources).isVisible()
         assertThat(sources).containsText("colosseo.it")
+        page.locator("#place-experience-sources-toggle").scrollComposeInMainList()
     }
 
     private fun openCalendar() {
@@ -202,5 +238,42 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val card = page.locator("#place-experience-card")
         card.waitFor()
         assertThat(card).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `visit destination score and sunlight on wide`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/22f15065-3bc4-97bd-2b76-040f298ada45")
+        page.locator("#entity-mark-visited").clickComposeInMainList()
+        val choice = page.locator("#entity-visit-choice")
+        assertThat(choice).containsText("Lower Antelope Canyon")
+        choice.scrollComposeInMainList()
+        captureEvidence("sight-visit-choice-wide")
+        page.locator("#entity-visit-parts").getByText("Upper Antelope Canyon").clickComposeInMainList()
+        assertThat(page.locator("#entity-hero-score")).containsText("9.3")
+        page.locator("#sight-score-profile").scrollComposeInMainList()
+        captureEvidence("sight-score-detail-wide")
+        page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
+        page.locator("#experience-solar-arc").scrollComposeInMainList()
+        captureEvidence("place-experience-sun-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `visit destination score and sunlight on phone`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/22f15065-3bc4-97bd-2b76-040f298ada45")
+        page.locator("#entity-mark-visited").clickComposeInMainList()
+        val choice = page.locator("#entity-visit-choice")
+        assertThat(choice).containsText("Lower Antelope Canyon")
+        choice.scrollComposeInMainList()
+        captureEvidence("sight-visit-choice-phone")
+        page.locator("#entity-visit-parts").getByText("Upper Antelope Canyon").clickComposeInMainList()
+        assertThat(page.locator("#entity-hero-score")).containsText("9.3")
+        page.locator("#sight-score-profile").scrollComposeInMainList()
+        captureEvidence("sight-score-detail-phone")
+        page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
+        page.locator("#experience-solar-arc").scrollComposeInMainList()
+        captureEvidence("place-experience-sun-phone")
     }
 }

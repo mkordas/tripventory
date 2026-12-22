@@ -136,4 +136,20 @@ class PlaceExperienceFormattingTest {
         val markers = FactorPolarity.entries.map(::polarityMarker).toSet()
         assertEquals(3, markers.size)
     }
+
+    @Test
+    fun `spectrum preserves a single row at compact widths until accessible reflow`() {
+        for (inner in listOf(272f, 302f, 324f)) {
+            assertEquals(12, spectrumColumns(inner / 1.3f))
+            assertEquals(6, spectrumColumns(inner / 2f))
+        }
+        assertEquals(12, spectrumColumns(840f / 2f))
+    }
+
+    @Test
+    fun `only explicit dayparts select a solar phase`() {
+        assertEquals(null, phaseIndex(VisitTimeOfDay.OPENING))
+        assertEquals(null, phaseIndex(VisitTimeOfDay.ANY))
+        assertEquals((0..5).toList(), VisitTimeOfDay.entries.mapNotNull(::phaseIndex))
+    }
 }

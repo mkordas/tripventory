@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
@@ -73,14 +72,12 @@ internal fun ExperienceWowCalendar(
             open = !open
         }
         if (open) {
-            FilterChip(
-                selected = onlyUnvisited, onClick = { onlyUnvisited = !onlyUnvisited },
-                label = { Text(strings.text(UiTextExperience.UNVISITED_ONLY)) },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
+            ChoicePill(strings.text(UiTextExperience.UNVISITED_ONLY), onlyUnvisited, "experience-unvisited") {
+                onlyUnvisited = !onlyUnvisited
+            }
             val entries = items
             if (failed) {
-                TextButton(onClick = { retry++ }) { Text(strings.text(UiTextExperience.CALENDAR_RETRY)) }
+                TextButton(onClick = { focus.clearFocus(force = true); retry++ }) { Text(strings.text(UiTextExperience.CALENDAR_RETRY)) }
             } else if (entries == null) {
                 Text(strings.text(UiTextExperience.CALENDAR_LOADING))
             } else {
@@ -117,12 +114,12 @@ internal fun ExperienceWowCalendar(
                                 val subtitle = (listOfNotNull(sight.countryName) + variants).joinToString(" · ")
                                 if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            scores[sight.geoEntityId]?.let { SightScoreBadge(it) }
+                            scores[sight.geoEntityId]?.let { ScorePreview(it) }
                             Icon(ExperienceGlyphs.ChevronRight, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
-                if (matching.size > limit) TextButton(onClick = { limit += 12 }) { Text(strings.text(UiTextExperience.CALENDAR_MORE)) }
+                if (matching.size > limit) TextButton(onClick = { focus.clearFocus(force = true); limit += 12 }) { Text(strings.text(UiTextExperience.CALENDAR_MORE)) }
             }
         }
     }

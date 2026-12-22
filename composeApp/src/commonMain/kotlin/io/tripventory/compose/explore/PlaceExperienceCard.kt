@@ -1,6 +1,8 @@
 package io.tripventory.compose.explore
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -73,27 +75,35 @@ internal fun visibleExperienceFactors(guide: ExperienceGuideDto, expanded: Boole
     val sorted = guide.freshFactors()
     return if (expanded || sorted.size <= DEFAULT_VISIBLE_FACTORS) sorted else sorted.take(DEFAULT_VISIBLE_FACTORS)
 }
-
-/** Distinct non-color text marker paired with semantic colors so polarity never relies on hue alone. */
-internal fun polarityMarker(polarity: FactorPolarity): String = when (polarity) {
-    FactorPolarity.ENHANCES -> "+"
-    FactorPolarity.CONDITION -> "•"
-    FactorPolarity.DIMINISHES -> "!"
+internal fun polarityMarker(polarity: FactorPolarity) = when (polarity) {
+    FactorPolarity.ENHANCES -> StatIcons.Favorite
+    FactorPolarity.CONDITION -> StatIcons.Info
+    FactorPolarity.DIMINISHES -> StatIcons.Shield
 }
 
+@Composable
+internal fun VisitColumns(first: @Composable () -> Unit, second: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+        if (effectiveWidth >= 504f) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) { first() }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) { second() }
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                first()
+                second()
+            }
+        }
+    }
+}
+
+@Composable
 private fun polarityAccent(polarity: FactorPolarity, severity: FactorSeverity, fallback: Color): Color = when (polarity) {
-    FactorPolarity.ENHANCES -> TripventorySemanticColors.success
+    FactorPolarity.ENHANCES -> MaterialTheme.colorScheme.primary
     FactorPolarity.CONDITION -> fallback
     FactorPolarity.DIMINISHES -> if (severity == FactorSeverity.CRITICAL) TripventorySemanticColors.warning else TripventorySemanticColors.warning.copy(alpha = 0.88f)
-}
-
-private fun detourContainer(level: DetourWorthiness): Pair<Color, Color> = when (level) {
-    DetourWorthiness.WORLD_JOURNEY -> TripventorySemanticColors.achievementContainer to TripventorySemanticColors.onAchievementContainer
-    DetourWorthiness.MAJOR_DETOUR -> TripventorySemanticColors.successContainer to TripventorySemanticColors.onSuccessContainer
-    DetourWorthiness.WORTH_A_STOP,
-    DetourWorthiness.IF_PASSING_BY,
-    DetourWorthiness.SKIP_OR_NICHE,
-    -> TripventorySemanticColors.successContainer.copy(alpha = 0.45f) to Color.Unspecified
 }
 
 /** Progressive-disclosure *Plan your visit* card rendered on canonical attraction detail pages. */
@@ -132,195 +142,166 @@ internal fun PlaceExperienceCard(
         }.minOrNull()
     }
 
-    val detourChip: (@Composable () -> Unit)? = if (freshProfile) guide.detourWorthiness?.let { detour ->
-        {
-            val (bg, fg) = detourContainer(detour)
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = if (fg == Color.Unspecified) MaterialTheme.colorScheme.secondaryContainer else bg,
-                modifier = Modifier.testTag("place-experience-detour"),
-            ) {
-                Text(
-                    strings.text(UiTextExperience.detourKey(detour)),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (fg == Color.Unspecified) MaterialTheme.colorScheme.onSecondaryContainer else fg,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                )
-            }
-        }
-    } else null
-
-    EntitySection(
-        title = strings.text(UiTextExperience.TITLE),
-        modifier = modifier.testTag("place-experience-card"),
-        trailing = detourChip,
-    ) {
-        if (freshProfile) {
-            if (!optimizing) ExperienceSeasonChart(guide)
-            val timing: @Composable () -> Unit = {
-                if (guide.typicalDuration != null || guide.reliability != null) {
-                    FlowRow(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        guide.typicalDuration?.let { duration ->
-                            ExperienceMetaChip(
-                                label = strings.text(UiTextExperience.DURATION),
-                                value = formatDurationRange(duration, strings),
-                                accent = MaterialTheme.colorScheme.primary,
-                                tag = "place-experience-timing",
-                            )
-                        }
-                        guide.reliability?.let { reliability ->
-                            ExperienceMetaChip(
-                                label = strings.text(UiTextExperience.RELIABILITY_LABEL),
-                                value = strings.text(UiTextExperience.reliabilityKey(reliability)),
-                                accent = MaterialTheme.colorScheme.secondary,
-                                tag = "place-experience-reliability",
-                            )
-                        }
-                    }
+    Surface(modifier.fillMaxWidth().testTag("place-experience-card"), shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(strings.text(UiTextExperience.TITLE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                if (freshProfile) guide.detourWorthiness?.let {
+                    Text(strings.text(UiTextExperience.detourKey(it)), Modifier.testTag("place-experience-detour"),
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 }
             }
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val daypart = guide.bestTimeOfDay
-                val hasTiming = guide.typicalDuration != null || guide.reliability != null
-                val width = maxWidth.value / androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
-                if (width >= 720f && daypart != null && hasTiming) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1.35f)) { ExperienceDaypartChart(daypart) }
-                        Column(Modifier.weight(1f)) { timing() }
-                    }
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        daypart?.let { ExperienceDaypartChart(it) }
-                        timing()
-                    }
-                }
-            }
-            ExperienceHourWindowChart(allFactors)
-        }
-
-        if (allFactors.isNotEmpty()) {
             if (freshProfile) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-            }
-            Text(
-                strings.text(UiTextExperience.KEY_FACTORS),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            ExperienceFactorGrid(shownFactors, strings)
-            if (allFactors.size > DEFAULT_VISIBLE_FACTORS) {
-                val hiddenCount = allFactors.size - DEFAULT_VISIBLE_FACTORS
-                TextButton(
-                    onClick = {
-                        if (showAllFactors) focus.clearFocus(force = true)
-                        showAllFactors = !showAllFactors
-                    },
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("place-experience-factors-toggle"),
-                ) {
-                    Text(
-                        if (showAllFactors) {
-                            strings.text(UiTextExperience.SHOW_FEWER_FACTORS)
-                        } else {
-                            strings.text(UiTextExperience.SHOW_ALL_FACTORS, hiddenCount)
-                        },
-                    )
-                }
-            }
-        }
-
-        if (guide.variants.isNotEmpty()) {
-            var showVariants by remember(guide.attractionId) { mutableStateOf(false) }
-            ExperienceDisclosure(strings.text(UiTextExperience.VARIANTS), StatIcons.Explore, showVariants, "experience-variants-toggle") {
-                if (showVariants) focus.clearFocus(force = true)
-                showVariants = !showVariants
-            }
-            if (showVariants) guide.variants.forEach { variant ->
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(strings.text(UiTextExperience.variantKey(variant.kind)), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    variant.signatureExperience?.let { Text(it) }
-                    variant.bestMonths.takeIf { it.isNotEmpty() }?.let { Text(formatMonthRanges(it, strings)) }
-                    variant.avoidMonths.takeIf { it.isNotEmpty() }?.let {
-                        Text(strings.text(UiTextExperience.AVOID_MONTHS) + ": " + formatMonthRanges(it, strings))
-                    }
-                    variant.bestTimeOfDay?.let { Text(strings.text(UiTextExperience.timeOfDayKey(it))) }
-                    variant.typicalDuration?.let { Text(formatDurationRange(it, strings)) }
-                    variant.proTip?.let { Text(it) }
-                    variant.bestViewpoint?.let { Text(it) }
-                    ExperienceFactorGrid(variant.factors, strings)
-                    variant.factors.forEach { factor ->
-                        factor.detail?.takeIf { it.isNotBlank() }?.let {
-                            Text(strings.text(UiTextExperience.factorKey(factor.code)) + ": " + it, style = MaterialTheme.typography.bodySmall)
+                val summary: @Composable () -> Unit = {
+                    guide.bestTimeOfDay?.let { ExperienceDaypartChart(it) }
+                        if (guide.typicalDuration != null || guide.reliability != null) {
+                            FlowRow(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                guide.typicalDuration?.let { duration ->
+                                    ExperienceMetaChip(
+                                        label = strings.text(UiTextExperience.DURATION),
+                                        value = formatDurationRange(duration, strings),
+                                        accent = MaterialTheme.colorScheme.primary,
+                                        tag = "place-experience-timing",
+                                    )
+                                }
+                                guide.reliability?.let { reliability ->
+                                    ExperienceMetaChip(
+                                        label = strings.text(UiTextExperience.RELIABILITY_LABEL),
+                                        value = strings.text(UiTextExperience.reliabilityKey(reliability)),
+                                        accent = MaterialTheme.colorScheme.secondary,
+                                        tag = "place-experience-reliability",
+                                    )
+                                }
+                            }
                         }
-                    }
                 }
+                val hasSeason = !optimizing && (guide.bestMonths.isNotEmpty() || guide.avoidMonths.isNotEmpty())
+                val hasSummary = guide.bestTimeOfDay != null || guide.typicalDuration != null || guide.reliability != null
+                when {
+                    hasSeason && hasSummary -> VisitColumns({ ExperienceSeasonChart(guide) }, summary)
+                    hasSeason -> ExperienceSeasonChart(guide)
+                    hasSummary -> summary()
                 }
+                ExperienceHourWindowChart(allFactors)
             }
-        }
-
-        ExperiencePlanningTools(guide, score, currentMonth, exploreStore, optimizing) { optimizing = !optimizing }
-
-        if ((freshProfile && listOf(guide.signatureExperience, guide.proTip, guide.bestViewpoint).any { !it.isNullOrBlank() }) || allFactors.any { !it.detail.isNullOrBlank() }) {
-            ExperienceDisclosure(strings.text(UiTextExperience.LOCAL_NOTES), StatIcons.Info, showNotes, "place-experience-notes-toggle") {
-                if (showNotes) focus.clearFocus(force = true)
-                showNotes = !showNotes
-            }
-            if (showNotes) {
-                guide.signatureExperience?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("place-experience-signature"))
-                }
-                guide.bestViewpoint?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
-                    ExperienceCalloutRow(StatIcons.Place, strings.text(UiTextExperience.BEST_VIEWPOINT), it, MaterialTheme.colorScheme.primary, "place-experience-viewpoint")
-                }
-                guide.proTip?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
-                    ExperienceCalloutRow(StatIcons.Info, strings.text(UiTextExperience.PRO_TIP), it, TripventorySemanticColors.achievement, "place-experience-pro-tip")
-                }
-                allFactors.forEach { factor ->
-                    factor.detail?.takeIf { it.isNotBlank() }?.let {
-                        ExperienceCalloutRow(ExperienceGlyphs.factor(factor.code), strings.text(UiTextExperience.factorKey(factor.code)), it, MaterialTheme.colorScheme.onSurfaceVariant, "experience-factor-note-${factor.code.name.lowercase()}")
-                    }
-                }
-            }
-        }
-
-        if (sources.isNotEmpty()) {
-            ExperienceDisclosure(
-                strings.text(if (showSources) UiTextExperience.SOURCES_HIDE else UiTextExperience.SOURCES_SHOW),
-                StatIcons.Public, showSources, "place-experience-sources-toggle",
-            ) {
-                if (showSources) focus.clearFocus(force = true)
-                showSources = !showSources
-            }
-            if (showSources) {
-                Column(
-                    Modifier.fillMaxWidth().testTag("place-experience-sources"),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    oldestVerified?.let { date ->
+            if (allFactors.isNotEmpty()) {
+                Text(
+                    strings.text(UiTextExperience.KEY_FACTORS),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                ExperienceFactorGrid(shownFactors, strings)
+                if (allFactors.size > DEFAULT_VISIBLE_FACTORS) {
+                    val hiddenCount = allFactors.size - DEFAULT_VISIBLE_FACTORS
+                    TextButton(
+                        onClick = {
+                            if (showAllFactors) focus.clearFocus(force = true)
+                            showAllFactors = !showAllFactors
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("place-experience-factors-toggle"),
+                    ) {
                         Text(
-                            strings.text(UiTextExperience.OLDEST_VERIFIED_ON, date),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            if (showAllFactors) {
+                                strings.text(UiTextExperience.SHOW_FEWER_FACTORS)
+                            } else {
+                                strings.text(UiTextExperience.SHOW_ALL_FACTORS, hiddenCount)
+                            },
                         )
                     }
-                    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-                    sources.forEach { url ->
-                        TextButton(onClick = { runCatching { uriHandler.openUri(url) } }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(sourceDisplayLabel(url), style = MaterialTheme.typography.bodySmall, modifier = Modifier.semantics { contentDescription = url })
+                }
+            }
+
+            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+                Column {
+                    if (guide.variants.isNotEmpty()) {
+                        var showVariants by remember(guide.attractionId) { mutableStateOf(false) }
+                        ExperienceDisclosure(strings.text(UiTextExperience.VARIANTS), StatIcons.Explore, showVariants, "experience-variants-toggle", guide.variants.size.toString()) {
+                            if (showVariants) focus.clearFocus(force = true)
+                            showVariants = !showVariants
+                        }
+                        if (showVariants) guide.variants.forEach { variant ->
+
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(strings.text(UiTextExperience.variantKey(variant.kind)), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                variant.signatureExperience?.let { Text(it) }
+                                variant.bestMonths.takeIf { it.isNotEmpty() }?.let { Text(formatMonthRanges(it, strings)) }
+                                variant.avoidMonths.takeIf { it.isNotEmpty() }?.let {
+                                    Text(strings.text(UiTextExperience.AVOID_MONTHS) + ": " + formatMonthRanges(it, strings))
+                                }
+                                variant.bestTimeOfDay?.let { Text(strings.text(UiTextExperience.timeOfDayKey(it))) }
+                                variant.typicalDuration?.let { Text(formatDurationRange(it, strings)) }
+                                variant.proTip?.let { Text(it) }
+                                variant.bestViewpoint?.let { Text(it) }
+                                ExperienceFactorGrid(variant.factors, strings)
+                                variant.factors.forEach { factor ->
+                                    factor.detail?.takeIf { it.isNotBlank() }?.let {
+                                        Text(strings.text(UiTextExperience.factorKey(factor.code)) + ": " + it, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    ExperiencePlanningTools(guide, score, currentMonth, exploreStore, optimizing) { optimizing = !optimizing }
+
+                    if ((freshProfile && listOf(guide.signatureExperience, guide.proTip, guide.bestViewpoint).any { !it.isNullOrBlank() }) || allFactors.any { !it.detail.isNullOrBlank() }) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        ExperienceDisclosure(strings.text(UiTextExperience.LOCAL_NOTES), StatIcons.Info, showNotes, "place-experience-notes-toggle") {
+                            if (showNotes) focus.clearFocus(force = true)
+                            showNotes = !showNotes
+                        }
+                        if (showNotes) Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            guide.signatureExperience?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
+                                Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("place-experience-signature"))
+                            }
+                            guide.bestViewpoint?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
+                                ExperienceCalloutRow(StatIcons.Place, strings.text(UiTextExperience.BEST_VIEWPOINT), it, MaterialTheme.colorScheme.primary, "place-experience-viewpoint")
+                            }
+                            guide.proTip?.takeUnless { guide.stale }?.takeIf { it.isNotBlank() }?.let {
+                                ExperienceCalloutRow(StatIcons.Info, strings.text(UiTextExperience.PRO_TIP), it, TripventorySemanticColors.achievement, "place-experience-pro-tip")
+                            }
+                            allFactors.forEach { factor ->
+                                factor.detail?.takeIf { it.isNotBlank() }?.let {
+                                    ExperienceCalloutRow(ExperienceGlyphs.factor(factor.code), strings.text(UiTextExperience.factorKey(factor.code)), it, MaterialTheme.colorScheme.onSurfaceVariant, "experience-factor-note-${factor.code.name.lowercase()}")
+                                }
+                            }
+                        }
+                    }
+
+                    if (sources.isNotEmpty()) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        ExperienceDisclosure(
+                            strings.text(if (showSources) UiTextExperience.SOURCES_HIDE else UiTextExperience.SOURCES_SHOW),
+                            StatIcons.Public, showSources, "place-experience-sources-toggle", sources.size.toString(),
+                        ) {
+                            if (showSources) focus.clearFocus(force = true)
+                            showSources = !showSources
+                        }
+                        if (showSources) {
+                            Column(
+                                Modifier.fillMaxWidth().testTag("place-experience-sources"),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                oldestVerified?.let { date ->
+                                    Text(
+                                        strings.text(UiTextExperience.OLDEST_VERIFIED_ON, date),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                                sources.forEach { url ->
+                                    TextButton(onClick = { focus.clearFocus(force = true); runCatching { uriHandler.openUri(url) } }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                        Text(sourceDisplayLabel(url), style = MaterialTheme.typography.bodySmall, modifier = Modifier.semantics { contentDescription = url })
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -380,10 +361,11 @@ internal fun sourceDisplayLabel(url: String): String {
 private fun ExperienceFactorGrid(factors: List<ExperienceFactorDto>, strings: UiStrings) {
     if (factors.isEmpty()) return
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("experience-factor-grid")) {
+        val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
         val columns = when {
             factors.size == 1 -> 1
-            maxWidth >= 864.dp && factors.size == 3 -> 3
-            maxWidth >= 640.dp -> 2
+            effectiveWidth >= 740f && factors.size == 3 -> 3
+            effectiveWidth >= 490f -> 2
             else -> 1
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -427,7 +409,7 @@ private fun ExperienceFactorRow(factor: ExperienceFactorDto, strings: UiStrings)
         ) {
             Column(Modifier.padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(ExperienceGlyphs.factor(factor.code), contentDescription = null, modifier = Modifier.size(22.dp), tint = accent)
-                Text(polarityMarker(factor.polarity), color = accent, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                Icon(polarityMarker(factor.polarity), null, Modifier.size(14.dp), tint = accent)
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -438,11 +420,17 @@ private fun ExperienceFactorRow(factor: ExperienceFactorDto, strings: UiStrings)
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Text(
-                    strings.text(UiTextExperience.SEVERITY_PREFIX, severityLabel),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = accent,
-                )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Canvas(Modifier.size(28.dp, 16.dp)) {
+                    val cell = size.width / 4
+                    repeat(4) { i ->
+                        val x = cell * (i + 0.5f)
+                        drawLine(if (i <= factor.severity.ordinal) accent else accent.copy(alpha = 0.22f),
+                            Offset(x, size.height), Offset(x, size.height * (3 - i) / 4), cell * 0.58f)
+                    }
+                }
+                Text(severityLabel, style = MaterialTheme.typography.labelSmall, color = accent)
+            }
             }
             val factLabel = when (factor.factState) {
                 io.tripventory.shared.api.FactorFactState.ABSENT -> UiTextExperience.FACT_ABSENT
