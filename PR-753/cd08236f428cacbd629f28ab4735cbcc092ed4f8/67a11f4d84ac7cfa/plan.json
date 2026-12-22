@@ -1,0 +1,16 @@
+{
+  "pr": 753,
+  "head": "cd08236f428cacbd629f28ab4735cbcc092ed4f8",
+  "revision": "cd08236f428cacbd629f28ab4735cbcc092ed4f8",
+  "spec": "trips-phone, trips-wide",
+  "views": [
+    "trips-phone",
+    "trips-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "trips-wide": "desktop",
+    "trips-phone": "mobile"
+  },
+  "key": "67a11f4d84ac7cfa"
+}
