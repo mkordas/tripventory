@@ -81,8 +81,7 @@ class SettingsWebE2ETest : WebE2ESupport() {
             val control = page.locator("#privacy-create-$action-link")
             // The modal's fixed footer covers the semantics before the browser viewport ends.
             val footerInset = 220.0
-            control.scrollComposeIntoView(bottomInset = footerInset)
-            control.clickCompose(bottomInset = footerInset)
+            control.clickCompose(bottomInset = footerInset, requireWholeBounds = true)
             assertThat(path).containsText("test_settings_share_${index + 1}")
         }
         assertEquals(listOf("WRAPPED_SUMMARY", "TROPHY_CABINET"), scopes)
