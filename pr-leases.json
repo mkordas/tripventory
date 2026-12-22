@@ -9,6 +9,11 @@
       "baseHead": "ec5f3c50dacb144a5be42d7fc78f656933d0af7d",
       "acquiredAt": "2026-12-22T20:58:42.728Z",
       "leaseUntil": "2026-12-22T21:18:42.729Z"
+    },
+    "new:playwright-installer-classpath": {
+      "owner": "dot-merge526-ci-perf",
+      "head": "ec5f3c50dacb144a5be42d7fc78f656933d0af7d",
+      "expiresAt": "2026-12-22T21:19:28.271Z"
     }
   }
 }
