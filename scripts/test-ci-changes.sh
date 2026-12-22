@@ -104,6 +104,9 @@ run_case "Top 1000 research workflow and rating validator" "false false false fa
 run_case "Top 1000 research workflow plus published data" "true true false false false" $'.github/workflows/top-1000-research.yml\nbackend/src/main/resources/catalogue/candidate-preview.tsv'
 run_case "Top 1000 research workflow plus native iOS" "true false false true false" $'.github/workflows/top-1000-research.yml\niosApp/App.swift'
 run_case "unknown workflow" "true true true true false" $'.github/workflows/new-unclassified.yml'
+run_case "privacy scanner fixture only uses required digest" "false false false false false" "scripts/tests/test_privacy_scan.py"
+run_case "privacy scanner fixture beside a native change" "true false true false false" $'scripts/tests/test_privacy_scan.py\nandroidApp/src/main/AndroidManifest.xml'
+run_case "unknown neighboring privacy fixture still uses JVM" "true false false false false" "scripts/tests/test_privacy_scan_extra.py"
 run_case "preflight fixture only uses required digest" "false false false false false" "scripts/tests/test_preflight.py"
 run_case "preflight fixture beside a native change" "true false true false false" $'scripts/tests/test_preflight.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "unknown neighboring fixture still uses JVM" "true false false false false" "scripts/tests/test_preflight_extra.py"
