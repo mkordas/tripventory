@@ -2,7 +2,6 @@ import datetime as dt
 import json
 from pathlib import Path
 import unittest
-from unittest.mock import Mock
 from uuid import UUID
 
 
@@ -45,20 +44,22 @@ class PreviewFlightFixtureTest(unittest.TestCase):
         self.assertEqual(arrival, as_utc(self.data["scheduledArrivalUtc"]))
         self.assertEqual(departure.date(), arrival.date())
         self.assertNotEqual(flight["departure"]["localDateTime"][:10], flight["arrival"]["localDateTime"][:10])
-        self.assertEqual(self.data["earliestPaidOpenUtc"], "2026-12-22T18:10:00Z")
-        self.assertEqual(self.data["latestPaidOpenUtc"], "2026-12-23T01:10:00Z")
+        self.assertEqual(as_utc(self.data["earliestPaidOpenUtc"]), departure - dt.timedelta(hours=3))
+        self.assertEqual(as_utc(self.data["latestPaidOpenUtc"]), arrival + dt.timedelta(minutes=90))
 
-    def test_mock_fixture_request_contract_never_selects_synthetic_entries(self):
-        transport = Mock()
-        for row in [*self.synthetic, self.real]:
-            flight = row["flight"]
-            if flight["timePrecision"] == "EXACT_INSTANT" and flight["flightNumber"]:
-                transport(
-                    method="GET",
-                    path=f"/flights/number/{flight['flightNumber']}/{flight['departure']['localDateTime'][:10]}",
-                    query={"dateLocalRole": "Departure", "withAircraftImage": "false", "withLocation": "true", "withFlightPlan": "false"},
-                )
-        transport.assert_called_once_with(**self.data["expectedPaidRequest"])
+    def test_paid_request_contract_matches_the_real_fixture(self):
+        # This checks static data consistency, not a provider, seeder, or live transport.
+        flight = self.real["flight"]
+        request = self.data["expectedPaidRequest"]
+        self.assertEqual(request["method"], "GET")
+        self.assertEqual(
+            request["path"],
+            f"/flights/number/{flight['flightNumber']}/{flight['departure']['localDateTime'][:10]}",
+        )
+        self.assertEqual(
+            request["query"],
+            {"dateLocalRole": "Departure", "withAircraftImage": "false", "withLocation": "true", "withFlightPlan": "false"},
+        )
 
 
 if __name__ == "__main__":
