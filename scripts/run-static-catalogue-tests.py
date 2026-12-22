@@ -6,6 +6,17 @@ from pathlib import Path
 import subprocess
 import sys
 
+# The two December 22 JVM profiles (jobs 157849735753 and 157853234426)
+# put these four suites far ahead of the others. Start the longest first so
+# the slower preview suite does not become an almost-individual tail.
+SLOW_FILES = (
+    "test_preview_controls.py",
+    "test_generate_art_registry.py",
+    "test_airline_brand_rasters.py",
+    "test_preflight.py",
+)
+SCHEDULING_PRIORITY = {name: index for index, name in enumerate(SLOW_FILES)}
+
 
 def select_files(root, web_bundle_selected):
     excluded = {"test_pr_head_age.py", "test_e2e_run_metrics.py", "test_e2e_shards.py"}
@@ -38,8 +49,11 @@ def run(root, web_bundle_selected):
         return 1
     failed = False
     with ThreadPoolExecutor(max_workers=2) as workers:
-        # Keep log order deterministic regardless of scheduling/completion order.
-        for path, result in zip(files, workers.map(run_file, files), strict=True):
+        # Submit long files first; report every result in stable filename order.
+        scheduled = sorted(files, key=lambda path: SCHEDULING_PRIORITY.get(path.name, len(SLOW_FILES)))
+        results = {path: workers.submit(run_file, path) for path in scheduled}
+        for path in files:
+            result = results[path].result()
             print(f"--- {path.name} ---")
             print(result.stdout, end="")
             failed |= result.returncode != 0
