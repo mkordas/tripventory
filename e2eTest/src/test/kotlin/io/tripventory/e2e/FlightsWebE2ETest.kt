@@ -42,7 +42,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
         }
         locator.waitFor()
-        locator.scrollComposeIntoView()
+        if (frame) locator.scrollComposeIntoView()
     }
 
     private fun openSeededFlight(expectedStatus: String = "ARRIVED", number: String = "LH1363") {
@@ -51,22 +51,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // The clickable card merges its child semantics on Web. Locate the card by its
         // real test tag rather than relying on an independent text node for the number.
         val card = page.locator("[id^='flight-item-']").first()
-        revealBelow(card)
+        revealBelow(card, frame = false)
         assertEquals(0, page.getByText("Change history").count(), "The per-flight change history button was removed")
-        // A wheel scroll can still be animating after the card enters the viewport.
-        // Click only once its real canvas-backed bounds stop moving.
-        card.scrollComposeIntoView()
-        var lastBounds = card.boundingBox()
-        var stableFrames = 0
-        page.waitForCondition {
-            val current = card.boundingBox()
-            stableFrames = if (current != null && lastBounds != null &&
-                kotlin.math.abs(current.y - lastBounds!!.y) < 0.5 &&
-                kotlin.math.abs(current.height - lastBounds!!.height) < 0.5) stableFrames + 1 else 0
-            lastBounds = current
-            stableFrames >= 3
-        }
-        card.clickCompose()
+        // Position the mounted row once and click the real canvas-backed target.
+        card.clickComposeInMainList()
         page.waitForCondition { page.url().contains("#/flights/") }
         page.locator("#flight-detail-number").waitFor()
         page.getByText(number, Page.GetByTextOptions().setExact(true)).waitFor()
@@ -1157,6 +1145,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     fun `removing a flight from its page takes it out of the list`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         openSeededFlight()
