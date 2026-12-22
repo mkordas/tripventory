@@ -117,7 +117,9 @@ internal fun SightScoreProfile(
                 }
             } else {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SightScoreRadarChart(score)
+                    // Keep the summary and method closer on phones. The labeled bars retain
+                    // every criterion while the expanded method temporarily replaces the radar.
+                    if (!explanation) SightScoreRadarChart(score)
                     bars(Modifier.fillMaxWidth())
                 }
             }

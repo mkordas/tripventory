@@ -129,8 +129,14 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     private fun openCalendar(phone: Boolean = false) {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
-        page.locator("#explore-tab-collections").clickCompose()
-        page.locator("#experience-wow-calendar-toggle").clickComposeInMainList()
+        // Loading the last-member shelf moves the calendar toggle on both viewports.
+        page.waitForResponse({ response -> response.url().endsWith("/api/v1/collections/last-members") }) {
+            page.locator("#explore-tab-collections").clickCompose()
+        }
+        val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
+            page.locator("#experience-wow-calendar-toggle").clickComposeInMainList()
+        }
+        assertTrue(response.ok(), "Calendar request failed with HTTP ${response.status()}")
         val calendar = page.locator("#experience-calendar-month-chart")
         assertThat(calendar).isVisible()
         page.locator("#experience-month-4").clickComposeInMainList()
