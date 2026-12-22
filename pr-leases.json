@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:817": {
-      "owner": "dot-live-preview-rapidapi",
-      "key": "pr:817",
-      "operation": "pin official RapidAPI mode and endpoint in isolated runtime",
-      "expectedHead": "aed2625c91e5ae8c1e540b79055414a8ce9954c4",
-      "baseHead": "7eeb03d9150b4556859d160e5b82f95e2db7e7f0",
-      "acquiredAt": "2026-12-22T18:28:51.356Z",
-      "leaseUntil": "2026-12-22T18:48:51.356Z"
-    }
-  }
+  "leases": {}
 }
