@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:838": {
-      "owner": "dot:merge759-exact:838-entry-regression",
-      "key": "pr:838",
-      "operation": "Pin public place snapshot entrypoint transaction boundary in regression",
-      "expectedHead": "b2f31c96e6e3093f542ed50abd6f5bdc41b5b040",
-      "baseHead": "759f7ea1518a52f8bc5e80383b3170763dc4c655",
-      "acquiredAt": "2026-12-22T20:36:39.274Z",
-      "leaseUntil": "2026-12-22T20:56:39.274Z"
-    }
-  }
+  "leases": {}
 }
