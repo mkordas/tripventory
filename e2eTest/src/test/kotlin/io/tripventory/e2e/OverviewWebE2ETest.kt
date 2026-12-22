@@ -683,34 +683,36 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
-        page.locator("#entity-set-world_icons_250").clickCompose()
+        // The asynchronous guide sits above the set controls and changes their scroll offset.
+        page.locator("#place-experience-card").waitFor()
+        page.locator("#entity-set-world_icons_250").clickComposeInMainList()
         page.locator("#entity-set-panel").waitFor()
         // The All and Missing pages reuse the same More button. Wait for the
         // edition counts and the new page before scrolling to its pagination control.
         val missing = page.locator("#entity-set-filter-missing")
-        missing.filter(Locator.FilterOptions().setHasText("·")).clickCompose()
+        missing.filter(Locator.FilterOptions().setHasText("·")).clickComposeInMainList()
         page.locator("#entity-set-filter-missing[aria-selected=true]").waitFor()
-        page.locator("#entity-set-more:not([aria-disabled=true])").clickCompose()
+        page.locator("#entity-set-more:not([aria-disabled=true])").clickComposeInMainList()
         page.locator("#entity-set-member-list").waitFor()
         page.locator("#entity-set-member-missing").first().waitFor()
-        page.locator("#entity-set-close").clickCompose()
+        page.locator("#entity-set-close").clickComposeInMainList()
 
-        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#entity-mark-visited").clickComposeInMainList()
         page.locator("#checkin-sheet").waitFor()
         // Date pickers refine step by step (year, then month, then day); with nothing picked it saves "some time in the past".
         page.getByText("Some time in the past").waitFor()
-        page.locator("[id^='checkin-year-']").first().clickCompose()
-        page.locator("#checkin-month-1").clickCompose()
-        page.locator("#checkin-day-1").clickCompose()
+        page.locator("[id^='checkin-year-']").first().clickComposeInMainList()
+        page.locator("#checkin-month-1").clickComposeInMainList()
+        page.locator("#checkin-day-1").clickComposeInMainList()
         page.getByText(Pattern.compile("^1 Jan \\d{4}$")).waitFor()
-        page.locator("#checkin-confirm").clickCompose()
+        page.locator("#checkin-confirm").clickComposeInMainList()
         page.getByText("Marked as visited").waitFor()
         page.locator("#entity-mark-visited").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-mark-visited")).containsText("Log another visit")
-        page.locator("#entity-set-world_icons_250").clickCompose()
-        page.locator("#entity-set-filter-collected").clickCompose()
+        page.locator("#entity-set-world_icons_250").clickComposeInMainList()
+        page.locator("#entity-set-filter-collected").clickComposeInMainList()
         page.locator("#entity-set-member-collected").filter(Locator.FilterOptions().setHasText("Colosseum")).first().waitFor()
-        page.locator("#entity-set-close").clickCompose()
+        page.locator("#entity-set-close").clickComposeInMainList()
 
         val sightId = page.url().substringAfterLast("/")
         var detailRequests = 0
