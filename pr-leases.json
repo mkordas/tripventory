@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:554": {
-      "key": "pr:554",
-      "owner": "dot-red-554",
-      "operation": "Refresh full revision-consistent Wrapped CI",
-      "expectedHead": "d95eea70992b32a538ae9470fb01b978c13e2a17",
-      "baseHead": "f86d0754cc784660f0d77a06e09455c88536c702",
-      "acquiredAt": "2026-12-21T23:59:36.316Z",
-      "leaseUntil": "2026-12-22T00:19:36.316Z"
-    }
-  }
+  "leases": {}
 }
