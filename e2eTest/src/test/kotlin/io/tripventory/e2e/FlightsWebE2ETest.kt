@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
@@ -1527,6 +1528,55 @@ class FlightsWebE2ETest : WebE2ESupport() {
             assertThat(page.locator("#airport-search")).isVisible()
             assertThat(passport).hasCount(0)
         }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `airport flight board opens switches to distinct arrivals and closes`() = withFailureArtifact {
+        page.route("**/api/v1/airports/KRK") { route ->
+            // Keep the real airport response and replace only the live provider's board.
+            val response = route.fetch()
+            assertTrue(response.ok(), "The seeded KRK profile must load")
+            val profile = JsonParser.parseString(response.text()).asJsonObject
+            profile.add("flightBoard", JsonParser.parseString(
+                """{
+                    "sourceCode":"E2E_FIXTURE","refreshedAt":"2025-03-12T08:00:00Z",
+                    "departures":[{"flightNumber":"LO9001","direction":"DEPARTURE","otherAirportCode":"FRA","scheduledTimeLocal":"2025-03-12T09:00:00"}],
+                    "arrivals":[{"flightNumber":"LO9002","direction":"ARRIVAL","otherAirportCode":"CDG","scheduledTimeLocal":"2025-03-12T10:00:00"}]
+                }""".trimIndent(),
+            ))
+            route.fulfill(Route.FulfillOptions()
+                .setStatus(response.status())
+                .setHeaders(response.headers().filterKeys {
+                    it.lowercase() !in setOf("content-length", "content-encoding", "transfer-encoding")
+                })
+                .setContentType("application/json")
+                .setBody(profile.toString()))
+        }
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-airport-tools").clickCompose()
+        page.fillCompose("Search airports", "EPKK")
+        page.locator("#airport-result-KRK").clickComposeInMainList()
+
+        val board = page.locator("#airport-board-toggle")
+        val departure = page.getByText("LO9001", Page.GetByTextOptions().setExact(true))
+        val arrival = page.getByText("LO9002", Page.GetByTextOptions().setExact(true))
+        val arrivals = page.getByText("Arrivals", Page.GetByTextOptions().setExact(true))
+        revealBelow(board, frame = false)
+        assertThat(board).isVisible()
+        assertThat(arrivals).hasCount(0)
+
+        board.clickComposeInMainList()
+        assertThat(departure).isVisible()
+        assertThat(arrival).hasCount(0)
+        arrivals.clickComposeInMainList()
+        assertThat(arrival).isVisible()
+        assertThat(departure).hasCount(0)
+
+        board.clickComposeInMainList()
+        assertThat(board).isVisible()
+        assertThat(arrivals).hasCount(0)
+        assertThat(arrival).hasCount(0)
     }
 
     @Test
