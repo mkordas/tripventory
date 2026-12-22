@@ -8,6 +8,15 @@
       "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
       "acquiredAt": "2026-12-22T17:48:41.882Z",
       "leaseUntil": "2026-12-22T18:08:41.882Z"
+    },
+    "pr:802": {
+      "owner": "dot-flight-journey-demo-isolation",
+      "key": "pr:802",
+      "operation": "isolate demo tracks and verify JDBC exact leg identity",
+      "expectedHead": "dfd52149ea2ee2747f66e406fefbe27dfb08a514",
+      "baseHead": "40aa870afeb7f2c3d0df859613ea7c386d7b3cb9",
+      "acquiredAt": "2026-12-22T17:49:28.534Z",
+      "leaseUntil": "2026-12-22T18:09:28.534Z"
     }
   }
 }
