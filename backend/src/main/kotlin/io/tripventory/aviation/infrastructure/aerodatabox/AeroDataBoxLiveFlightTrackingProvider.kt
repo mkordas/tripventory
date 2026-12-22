@@ -4,6 +4,7 @@ import io.tripventory.aviation.application.LiveFlightLookupContext
 import io.tripventory.aviation.application.LiveFlightObservation
 import io.tripventory.aviation.application.LiveFlightTrackingProvider
 import tools.jackson.databind.JsonNode
+import java.time.Duration
 import java.time.Instant
 import java.time.OffsetDateTime
 
@@ -12,7 +13,8 @@ import java.time.OffsetDateTime
  * pacing, circuit breaker, bulkhead and Micrometer metrics.
  */
 class AeroDataBoxLiveFlightTrackingProvider(
-    private val client: AeroDataBoxClient
+    private val client: AeroDataBoxClient,
+    override val automaticRefresh: Boolean = false
 ) : LiveFlightTrackingProvider {
     override val providerCode: String = "AERODATABOX"
     override val enabled: Boolean = true
@@ -23,41 +25,47 @@ class AeroDataBoxLiveFlightTrackingProvider(
         val response = client.get(
             operation = AeroDataBoxClient.Operation.LIVE_TRACKING,
             validate = { it == null || it.isArray || it.path("items").isArray },
-            waitForPacing = false
+            waitForPacing = false,
+            journeyLegKey = context.key.cacheKey()
         ) { builder ->
             builder.path("/flights/number/{number}/{date}")
                 .queryParam("dateLocalRole", "Departure")
                 .queryParam("withAircraftImage", false)
                 .queryParam("withLocation", true)
+                .queryParam("withFlightPlan", false)
                 .build(number, date.toString())
         }
         val items = response?.takeIf(JsonNode::isArray)
             ?: response?.path("items")?.takeIf(JsonNode::isArray)
             ?: return null
 
-        val match = findMatchingLeg(items, context.key.originIata, context.key.destinationIata, context.scheduledDepartureAt) ?: return null
+        val match = findMatchingLeg(items, context) ?: return null
         return mapObservation(match, context.key.destinationIata)
     }
 
-    private fun findMatchingLeg(
-        items: JsonNode,
-        originIata: String,
-        destinationIata: String,
-        scheduledDepartureAt: Instant
-    ): JsonNode? {
-        val candidates = (0 until items.size()).map { items.get(it) }
-        return candidates.firstOrNull { item ->
-            val dep = text(item.path("departure").path("airport"), "iata")
-            val arr = text(item.path("arrival").path("airport"), "iata")
-            dep.equals(originIata, ignoreCase = true) && arr.equals(destinationIata, ignoreCase = true)
-        } ?: candidates.firstOrNull { item ->
-            // Diverted flights may report the actual destination; guard by time proximity to avoid matching a different sector.
-            val depMatches = text(item.path("departure").path("airport"), "iata").equals(originIata, ignoreCase = true)
-            if (!depMatches) return@firstOrNull false
-            val schedUtc = parseInstant(text(item.path("departure").path("scheduledTime"), "utc"))
-                ?: parseInstant(text(item.path("departure").path("revisedTime"), "utc"))
-            schedUtc != null && kotlin.math.abs(java.time.Duration.between(scheduledDepartureAt, schedUtc).toHours()) <= 6
-        }
+    private fun findMatchingLeg(items: JsonNode, context: LiveFlightLookupContext): JsonNode? {
+        val key = context.key
+        val candidates = (0 until items.size()).mapNotNull { index ->
+            val item = items.get(index)
+            val number = text(item, "number")?.filterNot(Char::isWhitespace)
+            if (!number.equals(key.flightNumber.filterNot(Char::isWhitespace), ignoreCase = true)) return@mapNotNull null
+            val departure = item.path("departure")
+            val origin = text(departure.path("airport"), "iata")
+            if (!origin.equals(key.originIata, ignoreCase = true)) return@mapNotNull null
+            val destination = text(item.path("arrival").path("airport"), "iata")
+            val explicitDiversion = text(item, "status").equals("DIVERTED", ignoreCase = true)
+            if (destination == null || (!destination.equals(key.destinationIata, ignoreCase = true) && !explicitDiversion)) {
+                return@mapNotNull null
+            }
+            val scheduled = parseInstant(text(departure.path("scheduledTime"), "utc")) ?: return@mapNotNull null
+            val difference = Duration.between(context.scheduledDepartureAt, scheduled).abs()
+            // Compare scheduled times, not delay estimates. A large discrepancy can be a different same-day leg.
+            if (difference > Duration.ofMinutes(15)) return@mapNotNull null
+            item to difference
+        }.sortedBy { it.second }
+        val nearest = candidates.firstOrNull() ?: return null
+        // Equal-distance compatible records do not identify a unique flight.
+        return nearest.first.takeUnless { candidates.getOrNull(1)?.second == nearest.second }
     }
 
     private fun mapObservation(item: JsonNode, scheduledDestinationIata: String): LiveFlightObservation {
@@ -85,7 +93,7 @@ class AeroDataBoxLiveFlightTrackingProvider(
         val runwayArr = parseInstant(text(arrival.path("runwayTime"), "utc"))
         val status = text(item, "status")?.uppercase()
         val reportedArrIata = text(arrival.path("airport"), "iata")?.uppercase()
-        val actualDestination = if (status == "DIVERTED" || (reportedArrIata != null && !reportedArrIata.equals(scheduledDestinationIata, ignoreCase = true))) {
+        val actualDestination = if (status == "DIVERTED" && reportedArrIata != null && !reportedArrIata.equals(scheduledDestinationIata, ignoreCase = true)) {
             reportedArrIata
         } else {
             null

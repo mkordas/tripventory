@@ -146,7 +146,7 @@ class LiveFlightJourneyServiceTest {
         store.upsert(
             StoredLiveFlightTrack(
                 id = UUID.randomUUID(),
-                key = LiveFlightKey("AY1654", f.candidate.scheduledDeparture.instant.atZone(ZoneOffset.UTC).toLocalDate(), "BCN", "HEL"),
+                key = LiveFlightKey("AY1654", f.candidate.scheduledDeparture.instant.atZone(ZoneOffset.UTC).toLocalDate(), "BCN", "HEL", f.candidate.scheduledDeparture.instant),
                 providerCode = "TEST_LIVE",
                 operationalStatus = "ENROUTE",
                 phase = "CRUISING",
@@ -176,6 +176,8 @@ class LiveFlightJourneyServiceTest {
         val dto = service.getJourney(u, f.id)
         assertEquals(PositionSource.LAST_KNOWN.name, dto.positionSource)
         assertEquals(600L, dto.currentPosition?.freshnessSeconds)
+        assertNull(dto.currentPosition?.groundSpeedKmh)
+        assertNull(dto.currentPosition?.altitudeMeters)
         assertEquals(1.0, metrics.counter("tripventory.flight.journey.degraded", "reason", "provider_unavailable").count())
     }
 
@@ -195,6 +197,132 @@ class LiveFlightJourneyServiceTest {
         assertNull(dto.currentPosition?.altitudeMeters)
         assertNull(dto.currentPosition?.groundSpeedKmh)
         assertNull(dto.pollAfterSeconds)
+    }
+
+    @Test
+    fun `a response without coordinates cannot refresh an older sample timestamp`() {
+        val now = Instant.parse("2026-12-22T12:00:00Z")
+        val user = UUID.randomUUID()
+        val f = flight(user)
+        val store = FakeTrackStore()
+        var sample = LiveFlightObservation("TEST_LIVE", latitude = 49.0, longitude = 10.0,
+            groundSpeedKmh = 800, altitudeMeters = 10500, observedAt = now)
+        val provider = object : LiveFlightTrackingProvider {
+            override val enabled = true
+            override val providerCode = "TEST_LIVE"
+            override fun fetch(context: LiveFlightLookupContext) = sample
+        }
+        fun read(at: Instant) = LiveFlightJourneyService(
+            FakeFlightRepo(listOf(f)), catalog, store, provider, SimpleMeterRegistry(), Clock.fixed(at, ZoneOffset.UTC)
+        ).getJourney(user, f.id)
+
+        assertEquals(PositionSource.LIVE_OBSERVED.name, read(now).positionSource)
+        val later = now.plusSeconds(600)
+        sample = LiveFlightObservation("TEST_LIVE", observedAt = later)
+        val stale = read(later)
+        assertEquals(PositionSource.LAST_KNOWN.name, stale.positionSource)
+        assertEquals(600L, stale.currentPosition?.freshnessSeconds)
+        assertNull(stale.currentPosition?.groundSpeedKmh)
+    }
+
+    @Test
+    fun `same numbered route on the same UTC day keeps different scheduled legs isolated`() {
+        val now = Instant.parse("2026-12-22T12:00:00Z")
+        val user = UUID.randomUUID()
+        val first = flight(user)
+        val second = flight(user, depUtc = Instant.parse("2026-12-22T11:00:00Z"), arrUtc = Instant.parse("2026-12-22T15:00:00Z"))
+        val calls = AtomicInteger()
+        val provider = object : LiveFlightTrackingProvider {
+            override val enabled = true
+            override val providerCode = "TEST_LIVE"
+            override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation {
+                val count = calls.incrementAndGet()
+                return LiveFlightObservation(providerCode, latitude = 49.0 + count, longitude = 10.0, observedAt = now)
+            }
+        }
+        val service = LiveFlightJourneyService(
+            FakeFlightRepo(listOf(first, second)), catalog, FakeTrackStore(), provider, SimpleMeterRegistry(), Clock.fixed(now, ZoneOffset.UTC)
+        )
+        assertEquals(50.0, service.getJourney(user, first.id).currentPosition?.latitude)
+        assertEquals(51.0, service.getJourney(user, second.id).currentPosition?.latitude)
+        assertEquals(50.0, service.getJourney(user, first.id).currentPosition?.latitude)
+        assertEquals(2, calls.get())
+    }
+
+    @Test
+    fun `future sample and disabled provider never produce live telemetry or infer arrival`() {
+        val now = Instant.parse("2026-12-22T15:00:00Z")
+        val user = UUID.randomUUID()
+        val f = flight(user)
+        val store = FakeTrackStore()
+        val key = LiveFlightKey("AY1654", f.candidate.scheduledDeparture.instant.atZone(ZoneOffset.UTC).toLocalDate(), "BCN", "HEL", f.candidate.scheduledDeparture.instant)
+        val track = StoredLiveFlightTrack(
+            id = UUID.randomUUID(), key = key, providerCode = "TEST_LIVE", operationalStatus = "ENROUTE",
+            phase = "CRUISING", latitude = 49.0, longitude = 10.0, altitudeMeters = 10500,
+            groundSpeedKmh = 800, headingDegrees = 42.0, verticalSpeedMps = 0.0, observedAt = now.plusSeconds(10),
+            revisedDepartureAt = null, revisedArrivalAt = null, runwayDepartureAt = null, runwayArrivalAt = null,
+            actualDestinationIata = null, aircraftRegistration = null, lastPolledAt = now,
+            nextPollAfter = now.plusSeconds(60), trackingStopped = false
+        )
+        store.upsert(track, emptyList())
+        val clock = Clock.fixed(now, ZoneOffset.UTC)
+        val enabledProvider = object : LiveFlightTrackingProvider {
+            override val enabled = true
+            override val providerCode = "TEST_LIVE"
+            override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation? = error("Fresh cache must not poll")
+        }
+        val enabled = LiveFlightJourneyService(FakeFlightRepo(listOf(f)), catalog, store, enabledProvider, SimpleMeterRegistry(), clock)
+        val future = enabled.getJourney(user, f.id)
+        assertEquals(PositionSource.ESTIMATED.name, future.positionSource)
+        assertEquals("UNKNOWN", future.phase)
+        assertNull(future.currentPosition?.groundSpeedKmh)
+
+        store.upsert(track.copy(observedAt = now.minusSeconds(30)), emptyList())
+        val disabled = LiveFlightJourneyService(
+            FakeFlightRepo(listOf(f)), catalog, store, NoOpLiveFlightTrackingProvider(), SimpleMeterRegistry(), clock
+        ).getJourney(user, f.id)
+        assertEquals(PositionSource.LAST_KNOWN.name, disabled.positionSource)
+        assertNull(disabled.currentPosition?.groundSpeedKmh)
+        assertNull(disabled.currentPosition?.altitudeMeters)
+    }
+
+    @Test
+    fun `rejects future and reversed runway times but retains valid observed milestones`() {
+        val now = Instant.parse("2026-12-22T12:00:00Z")
+        val user = UUID.randomUUID()
+        val f = flight(user, status = FlightStatus.DIVERTED)
+        val store = FakeTrackStore()
+        val dep = now.minusSeconds(600)
+        val arr = now.plusSeconds(660)
+        var sample = LiveFlightObservation("TEST_LIVE", operationalStatus = "DIVERTED",
+            runwayDepartureAt = dep, runwayArrivalAt = dep.minusSeconds(1))
+        val provider = object : LiveFlightTrackingProvider {
+            override val enabled = true
+            override val providerCode = "TEST_LIVE"
+            override fun fetch(context: LiveFlightLookupContext) = sample
+        }
+        fun read(at: Instant) = LiveFlightJourneyService(
+            FakeFlightRepo(listOf(f)), catalog, store, provider, SimpleMeterRegistry(), Clock.fixed(at, ZoneOffset.UTC)
+        ).getJourney(user, f.id)
+
+        val first = read(now)
+        assertEquals(dep.toString(), first.actualDepartureUtc)
+        assertNull(first.actualArrivalUtc)
+        assertNotNull(first.pollAfterSeconds)
+
+        sample = sample.copy(runwayDepartureAt = null, runwayArrivalAt = now.plusSeconds(10_000))
+        val second = read(now.plusSeconds(600))
+        assertEquals(dep.toString(), second.actualDepartureUtc)
+        assertNull(second.actualArrivalUtc)
+
+        sample = sample.copy(runwayArrivalAt = arr)
+        val third = read(now.plusSeconds(1200))
+        assertEquals(arr.toString(), third.actualArrivalUtc)
+
+        sample = sample.copy(runwayArrivalAt = null)
+        val fourth = read(now.plusSeconds(1800))
+        assertEquals(dep.toString(), fourth.actualDepartureUtc)
+        assertEquals(arr.toString(), fourth.actualArrivalUtc)
     }
 
     @Test

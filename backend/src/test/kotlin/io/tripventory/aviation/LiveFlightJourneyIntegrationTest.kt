@@ -1,11 +1,20 @@
 package io.tripventory.aviation
 
+import io.tripventory.aviation.application.LiveFlightKey
+import io.tripventory.aviation.application.TrackPointSnapshot
+import io.tripventory.aviation.infrastructure.aerodatabox.AeroDataBoxTrackingRetention
+import io.tripventory.aviation.infrastructure.aerodatabox.JdbcAeroDataBoxJourneyBudget
+import io.tripventory.aviation.infrastructure.jdbc.ExpiredLiveFlightTrackException
+import io.tripventory.aviation.infrastructure.jdbc.JdbcLiveFlightTrackRepository
+import io.tripventory.aviation.infrastructure.jdbc.StoredLiveFlightTrack
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.geography.application.AirportCatalog
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -22,7 +31,11 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.sql.Timestamp
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -44,6 +57,9 @@ class LiveFlightJourneyIntegrationTest {
 
     @Autowired
     private lateinit var jdbc: JdbcTemplate
+
+    @Autowired
+    private lateinit var tracks: JdbcLiveFlightTrackRepository
 
     @Autowired
     private lateinit var airportCatalog: AirportCatalog
@@ -68,8 +84,8 @@ class LiveFlightJourneyIntegrationTest {
 
         val dep = Instant.parse("2026-06-10T08:00:00Z")
         val arr = Instant.parse("2026-06-10T09:50:00Z")
-        insertFlight(flightId, localUserId, origin!!.geoEntityId, dest!!.geoEntityId, "LH1363", dep, arr, "COMPLETED")
-        insertFlight(otherFlightId, otherUser, origin.geoEntityId, dest.geoEntityId, "LH1365", dep, arr, "COMPLETED")
+        insertFlight(flightId, localUserId, origin!!.geoEntityId, dest!!.geoEntityId, "TVD802", dep, arr, "COMPLETED")
+        insertFlight(otherFlightId, otherUser, origin.geoEntityId, dest.geoEntityId, "TVD803", dep, arr, "COMPLETED")
 
         try {
             val res = http.send(
@@ -82,6 +98,7 @@ class LiveFlightJourneyIntegrationTest {
             assertEquals("DEMO_SYNTHETIC", body.path("providerCode").asString())
             assertTrue(body.path("replayAvailable").asBoolean())
             assertTrue(body.path("flownTrack").size() >= 10)
+            assertNull(tracks.findByKey(LiveFlightKey("TVD802", LocalDate.parse("2026-06-10"), "KRK", "FRA", dep), true))
 
             val denied = http.send(
                 HttpRequest.newBuilder(URI("http://127.0.0.1:$port/api/v1/flights/$otherFlightId/journey")).GET().build(),
@@ -89,10 +106,192 @@ class LiveFlightJourneyIntegrationTest {
             )
             assertEquals(404, denied.statusCode(), "Must not expose another user's flight journey")
         } finally {
-            jdbc.update("DELETE FROM flight_live_track WHERE flight_number = 'LH1363' AND origin_iata = 'KRK' AND destination_iata = 'FRA'")
+            jdbc.update("DELETE FROM flight_live_track WHERE flight_number = 'TVD802' AND origin_iata = 'KRK' AND destination_iata = 'FRA'")
             jdbc.update("DELETE FROM flight_activity WHERE activity_id IN (?, ?)", flightId, otherFlightId)
             jdbc.update("DELETE FROM activity WHERE id IN (?, ?)", flightId, otherFlightId)
             jdbc.update("DELETE FROM app_user WHERE id = ?", otherUser)
+        }
+    }
+
+    @Test
+    fun `JDBC isolates same-route departures and never hydrates legacy or demo evidence into factual rows`() {
+        val day = LocalDate.parse("2026-06-11")
+        val key = LiveFlightKey("TVTEST802", day, "KRK", "FRA", Instant.parse("2026-06-11T08:00:00Z"))
+        val later = key.copy(scheduledDepartureAt = key.scheduledDepartureAt.plusSeconds(7200))
+        val legacyId = UUID.randomUUID()
+        val demoId = UUID.randomUUID()
+        fun addPrior(id: UUID, provider: String, instant: Instant?, latitude: Double) {
+            jdbc.update(
+                """INSERT INTO flight_live_track
+                    (id, flight_number, departure_date_utc, origin_iata, destination_iata, scheduled_departure_at,
+                     provider_code, phase, last_polled_at, aircraft_registration, actual_destination_iata)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 'CRUISING', ?, 'PRIOR', 'HEL')""",
+                id, key.flightNumber, day, key.originIata, key.destinationIata, instant?.let(Timestamp::from),
+                provider, Timestamp.from(key.scheduledDepartureAt)
+            )
+            jdbc.update(
+                "INSERT INTO flight_track_point(track_id, recorded_at, latitude, longitude) VALUES (?, ?, ?, ?)",
+                id, Timestamp.from(key.scheduledDepartureAt), latitude, 17.0
+            )
+        }
+        fun header(k: LiveFlightKey) = StoredLiveFlightTrack(
+            id = UUID.randomUUID(), key = k, providerCode = "REAL_TEST", operationalStatus = null,
+            phase = "CRUISING", latitude = null, longitude = null, altitudeMeters = null, groundSpeedKmh = null,
+            headingDegrees = null, verticalSpeedMps = null, observedAt = null, revisedDepartureAt = null,
+            revisedArrivalAt = null, runwayDepartureAt = null, runwayArrivalAt = null, actualDestinationIata = null,
+            aircraftRegistration = null, lastPolledAt = k.scheduledDepartureAt, nextPollAfter = null, trackingStopped = false
+        )
+        try {
+            addPrior(legacyId, "REAL_TEST", null, 47.0)
+            assertNull(tracks.findByKey(key, true), "A legacy null-departure row cannot satisfy an exact key")
+            addPrior(demoId, "DEMO_SYNTHETIC", key.scheduledDepartureAt, 48.0)
+            val first = tracks.upsert(header(key), emptyList(), false)
+            assertTrue(first.id != demoId)
+            assertTrue(first.points.isEmpty())
+            assertNull(first.aircraftRegistration)
+            assertNull(first.actualDestinationIata)
+            val firstMove = TrackPointSnapshot(key.scheduledDepartureAt, 49.0, 17.0, null, null, null)
+            val laterMove = TrackPointSnapshot(later.scheduledDepartureAt, 50.0, 17.0, null, null, null)
+            assertEquals(first.id, tracks.upsert(header(key), listOf(firstMove), false).id)
+            assertTrue(tracks.upsert(header(later), listOf(laterMove), false).id != first.id)
+            assertEquals(listOf(49.0), tracks.findByKey(key, true)?.points?.map { it.latitude })
+            assertEquals(listOf(50.0), tracks.findByKey(later, true)?.points?.map { it.latitude })
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, legacyId))
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, demoId))
+        } finally {
+            jdbc.update("DELETE FROM flight_live_track WHERE flight_number = ? AND departure_date_utc = ?", key.flightNumber, day)
+        }
+    }
+
+    @Test
+    fun `journey budget survives worker reconstruction and isolates environment scopes`() {
+        val scope = "test-${UUID.randomUUID().toString().take(20)}"
+        val other = "$scope-b"
+        fun budget(name: String) = JdbcAeroDataBoxJourneyBudget(jdbc, name, dailyRequests = 2, windowRequests = 3)
+        try {
+            assertTrue(budget(scope).reserve("first"))
+            assertEquals(false, budget(scope).reserve("first"))
+            assertTrue(budget(scope).reserve("second"), "Cooldown denial must not consume daily quota")
+            assertEquals(false, budget(scope).reserve("third"))
+            assertTrue(budget(other).reserve("first"), "The cooldown and counters are independent by environment")
+            jdbc.update("UPDATE aerodatabox_journey_budget SET attempts = ARRAY[now() - interval '25 hours', now() - interval '25 hours'] WHERE scope = ?", scope)
+            assertTrue(budget(scope).reserve("third"))
+            assertEquals(false, budget(scope).reserve("fourth"))
+            jdbc.update("UPDATE aerodatabox_journey_budget SET attempts = ARRAY[now() - interval '745 hours'] WHERE scope = ?", scope)
+            assertTrue(budget(scope).reserve("fourth"))
+            jdbc.update("UPDATE aerodatabox_journey_budget SET recent_legs = jsonb_build_object('fourth', now() - interval '31 minutes') WHERE scope = ?", scope)
+            assertTrue(budget(scope).reserve("fourth"), "A leg may be reopened after the cooldown")
+            assertEquals(2, jdbc.queryForObject("SELECT cardinality(attempts) FROM aerodatabox_journey_budget WHERE scope = ?", Int::class.java, scope))
+        } finally {
+            jdbc.update("DELETE FROM aerodatabox_journey_budget WHERE scope IN (?, ?)", scope, other)
+        }
+    }
+
+    @Test
+    fun `parallel fresh budget workers cannot oversubscribe shared paid admissions`() {
+        val scope = "test-${UUID.randomUUID().toString().take(20)}"
+        val workers = Executors.newFixedThreadPool(8)
+        val ready = CountDownLatch(8)
+        val start = CountDownLatch(1)
+        try {
+            val attempts = (1..8).map { worker ->
+                workers.submit<Boolean> {
+                    ready.countDown()
+                    check(start.await(10, TimeUnit.SECONDS))
+                    JdbcAeroDataBoxJourneyBudget(jdbc, scope, 2, 50).reserve("leg-$worker")
+                }
+            }
+            assertTrue(ready.await(10, TimeUnit.SECONDS))
+            start.countDown()
+            assertEquals(2, attempts.count { it.get(15, TimeUnit.SECONDS) })
+        } finally {
+            start.countDown()
+            workers.shutdownNow()
+            workers.awaitTermination(15, TimeUnit.SECONDS)
+            jdbc.update("DELETE FROM aerodatabox_journey_budget WHERE scope = ?", scope)
+        }
+    }
+
+    @Test
+    fun `expiry physically deletes only old AeroDataBox tracks and old points`() {
+        val flight = "TVEXP802"
+        val day = LocalDate.now()
+        val expired = UUID.randomUUID()
+        val fresh = UUID.randomUUID()
+        val demo = UUID.randomUUID()
+        fun add(id: UUID, provider: String, retainedAge: Long, offset: Long) {
+            jdbc.update(
+                """INSERT INTO flight_live_track
+                    (id, flight_number, departure_date_utc, origin_iata, destination_iata, scheduled_departure_at,
+                     provider_code, phase, last_polled_at, provider_retained_from)
+                    VALUES (?, ?, ?, 'KRK', 'FRA', now() + ? * interval '1 minute', ?, 'CRUISING',
+                            now(), now() - ? * interval '1 hour')""", id, flight, day, offset, provider, retainedAge
+            )
+            jdbc.update(
+                "INSERT INTO flight_track_point(track_id, recorded_at, latitude, longitude) VALUES (?, now() - interval '168 hours', 50, 20)",
+                id
+            )
+        }
+        fun count(table: String, column: String, id: UUID) =
+            jdbc.queryForObject("SELECT count(*) FROM $table WHERE $column = ?", Int::class.java, id)
+        try {
+            add(expired, "AERODATABOX", 168, 1)
+            add(fresh, "AERODATABOX", 1, 2)
+            add(demo, "DEMO_SYNTHETIC", 168, 3)
+            jdbc.update("INSERT INTO flight_track_point(track_id, recorded_at, latitude, longitude) VALUES (?, now(), 50, 20)", fresh)
+            AeroDataBoxTrackingRetention(jdbc).purgeExpired()
+            assertEquals(0, count("flight_live_track", "id", expired))
+            assertEquals(0, count("flight_track_point", "track_id", expired))
+            assertEquals(1, count("flight_live_track", "id", fresh))
+            assertEquals(1, count("flight_track_point", "track_id", fresh))
+            assertEquals(1, count("flight_live_track", "id", demo))
+            assertEquals(1, count("flight_track_point", "track_id", demo))
+        } finally {
+            jdbc.update("DELETE FROM flight_live_track WHERE flight_number = ? AND departure_date_utc = ?", flight, day)
+        }
+    }
+
+    @Test
+    fun `a response or retry holding an expired provider snapshot cannot resurrect its telemetry`() {
+        val flight = "TVRACE802"
+        val day = LocalDate.now()
+        val departure = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)
+        val key = LiveFlightKey(flight, day, "KRK", "FRA", departure)
+        val id = UUID.randomUUID()
+        jdbc.update(
+            """INSERT INTO flight_live_track
+                (id, flight_number, departure_date_utc, origin_iata, destination_iata, scheduled_departure_at,
+                 provider_code, phase, last_polled_at, aircraft_registration, runway_arrival_at)
+               VALUES (?, ?, ?, 'KRK', 'FRA', ?, 'AERODATABOX', 'LANDED', now(), 'OUTDATED', ?)""",
+            id, flight, day, Timestamp.from(departure), Timestamp.from(departure.minusSeconds(60))
+        )
+        try {
+            val cached = requireNotNull(tracks.findProviderByKey(key, "AERODATABOX", true))
+            assertNotNull(cached.providerRetainedFrom)
+            val alternate = tracks.upsert(cached.copy(
+                id = UUID.randomUUID(), providerCode = "OTHER_REAL", providerRetainedFrom = null,
+                aircraftRegistration = "OTHER", runwayArrivalAt = null
+            ), listOf(TrackPointSnapshot(departure, 49.0, 17.0)), false)
+            assertTrue(alternate.id != cached.id)
+            assertEquals("OUTDATED", tracks.findProviderByKey(key, "AERODATABOX", true)?.aircraftRegistration)
+            jdbc.update("UPDATE flight_live_track SET provider_retained_from = now() - interval '168 hours' WHERE id = ?", id)
+            AeroDataBoxTrackingRetention(jdbc).purgeExpired()
+            assertNull(tracks.deferPoll(cached, departure.plusSeconds(1800), false))
+            assertThrows<ExpiredLiveFlightTrackException> {
+                tracks.upsert(cached.copy(observedAt = departure), listOf(TrackPointSnapshot(departure, 50.0, 17.0)), false)
+            }
+            assertNull(tracks.findProviderByKey(key, "AERODATABOX", true))
+            val fresh = tracks.upsert(cached.copy(
+                id = UUID.randomUUID(), providerRetainedFrom = null, phase = "CRUISING",
+                aircraftRegistration = null, runwayArrivalAt = null, observedAt = departure
+            ), listOf(TrackPointSnapshot(departure, 51.0, 17.0)), false)
+            assertNull(fresh.runwayArrivalAt)
+            assertNull(fresh.aircraftRegistration)
+            assertEquals(listOf(51.0), fresh.points.map { it.latitude })
+            assertEquals("OTHER", tracks.findProviderByKey(key, "OTHER_REAL", true)?.aircraftRegistration)
+            assertEquals(listOf(49.0), tracks.findProviderByKey(key, "OTHER_REAL", true)?.points?.map { it.latitude })
+        } finally {
+            jdbc.update("DELETE FROM flight_live_track WHERE flight_number = ? AND departure_date_utc = ?", flight, day)
         }
     }
 

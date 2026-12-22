@@ -278,7 +278,20 @@ internal fun FlightJourneyPanel(
     val origin = journey.origin
     val dest = effectiveDestination(journey)
     val depClock = formatJourneyClockTime(journey.actualDepartureUtc ?: journey.revisedDepartureUtc ?: journey.scheduledDepartureUtc, origin?.timeZoneId)
-    val arrClock = formatJourneyClockTime(journey.actualArrivalUtc ?: journey.progress.estimatedArrivalUtc ?: journey.scheduledArrivalUtc, dest?.timeZoneId)
+    val depLabel = when {
+        journey.actualDepartureUtc != null -> UiTextFlightJourney.TIME_ACTUAL
+        journey.revisedDepartureUtc != null -> UiTextFlightJourney.TIME_ESTIMATED
+        else -> UiTextFlightJourney.TIME_SCHEDULED
+    }
+    val observedArrival = journey.actualArrivalUtc ?: journey.revisedArrivalUtc
+    // A scheduled arrival belongs to the planned airport, never to the diversion airport.
+    val routeArrival = observedArrival ?: journey.scheduledArrivalUtc.takeIf { journey.actualDestination == null }
+    val arrClock = formatJourneyClockTime(routeArrival, dest?.timeZoneId)
+    val arrLabel = when {
+        journey.actualArrivalUtc != null -> UiTextFlightJourney.TIME_ACTUAL
+        journey.revisedArrivalUtc != null -> UiTextFlightJourney.TIME_ESTIMATED
+        else -> UiTextFlightJourney.TIME_SCHEDULED
+    }
 
     Surface(
         modifier = modifier.fillMaxWidth().testTag("flight-journey-panel"),
@@ -294,17 +307,23 @@ internal fun FlightJourneyPanel(
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(origin?.iataCode ?: "—", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    val originSub = listOfNotNull(origin?.cityName, depClock).joinToString(" · ")
+                    val originSub = origin?.cityName.orEmpty()
                     if (originSub.isNotBlank()) {
                         Text(originSub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    depClock?.let { time ->
+                        Text(strings.text(depLabel, time), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Icon(TripventoryIcons.Flight, contentDescription = null, modifier = Modifier.size(18.dp).padding(horizontal = 4.dp), tint = MaterialTheme.colorScheme.primary)
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                     Text(dest?.iataCode ?: "—", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    val destSub = listOfNotNull(dest?.cityName, arrClock).joinToString(" · ")
+                    val destSub = dest?.cityName.orEmpty()
                     if (destSub.isNotBlank()) {
                         Text(destSub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    arrClock?.let { time ->
+                        Text(strings.text(arrLabel, time), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -351,7 +370,7 @@ internal fun FlightJourneyPanel(
                 )
                 MetricCell(
                     label = strings.text(UiTextFlightJourney.ETA),
-                    value = arrClock ?: strings.text(phaseLabelKey(phase)),
+                    value = arrClock?.let { strings.text(arrLabel, it) } ?: strings.text(phaseLabelKey(phase)),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -428,7 +447,8 @@ internal fun FlightJourneyPanel(
     if (!compact) {
         val totalKm = journey.progress.totalDistanceKm
         val schedDep = formatJourneyClockTime(journey.scheduledDepartureUtc, origin?.timeZoneId)
-        val schedArr = formatJourneyClockTime(journey.scheduledArrivalUtc, dest?.timeZoneId)
+        val plannedDestination = journey.destination
+        val schedArr = formatJourneyClockTime(journey.scheduledArrivalUtc, plannedDestination?.timeZoneId)
         val hasDetails = totalKm != null || !journey.aircraftTypeCode.isNullOrBlank() ||
             !journey.aircraftRegistration.isNullOrBlank() || origin?.name != null || dest?.name != null
         if (hasDetails) {
@@ -443,10 +463,10 @@ internal fun FlightJourneyPanel(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     origin?.let {
-                        DetailLine(it.iataCode, listOfNotNull(it.name, schedDep).joinToString(" · "))
+                        DetailLine(it.iataCode, listOfNotNull(it.name, schedDep?.let { time -> strings.text(UiTextFlightJourney.TIME_SCHEDULED, time) }).joinToString(" · "))
                     }
-                    dest?.let {
-                        DetailLine(it.iataCode, listOfNotNull(it.name, schedArr).joinToString(" · "))
+                    plannedDestination?.let {
+                        DetailLine(it.iataCode, listOfNotNull(it.name, schedArr?.let { time -> strings.text(UiTextFlightJourney.TIME_SCHEDULED, time) }).joinToString(" · "))
                     }
                     totalKm?.let {
                         DetailLine(strings.text(UiTextFlightJourney.TITLE), formatJourneyDistance(it, unit))

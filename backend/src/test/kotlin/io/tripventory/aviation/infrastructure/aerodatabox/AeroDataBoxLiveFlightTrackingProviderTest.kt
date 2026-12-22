@@ -26,7 +26,7 @@ class AeroDataBoxLiveFlightTrackingProviderTest {
     private val origin = Airport(UUID.randomUUID(), "BCN", "LEBL", "El Prat", "Barcelona", "Spain", 41.2974, 2.0833, "ACTIVE", "Europe/Madrid")
     private val dest = Airport(UUID.randomUUID(), "HEL", "EFHK", "Helsinki", "Helsinki", "Finland", 60.3172, 24.9633, "ACTIVE", "Europe/Helsinki")
     private val context = LiveFlightLookupContext(
-        key = LiveFlightKey("AY1654", LocalDate.parse("2026-12-22"), "BCN", "HEL"),
+        key = LiveFlightKey("AY1654", LocalDate.parse("2026-12-22"), "BCN", "HEL", Instant.parse("2026-12-22T10:00:00Z")),
         origin = origin,
         destination = dest,
         scheduledDepartureAt = Instant.parse("2026-12-22T10:00:00Z"),
@@ -39,7 +39,7 @@ class AeroDataBoxLiveFlightTrackingProviderTest {
     fun `parses live aircraft position, telemetry, registration and revised arrival`() {
         val builder = RestClient.builder().baseUrl("https://api.aerodatabox.com")
         val server = MockRestServiceServer.bindTo(builder).build()
-        server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true"))
+        server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true&withFlightPlan=false"))
             .andExpect(method(HttpMethod.GET))
             .andRespond(
                 withSuccess(
@@ -47,7 +47,7 @@ class AeroDataBoxLiveFlightTrackingProviderTest {
                         "number":"AY 1654",
                         "status":"EnRoute",
                         "aircraft":{"reg":"OH-LWB"},
-                        "departure":{"airport":{"iata":"BCN"},"runwayTime":{"utc":"2026-12-22T10:08:00Z"}},
+                        "departure":{"airport":{"iata":"BCN"},"scheduledTime":{"utc":"2026-12-22T10:00:00Z"},"runwayTime":{"utc":"2026-12-22T10:08:00Z"}},
                         "arrival":{"airport":{"iata":"HEL"},"revisedTime":{"utc":"2026-12-22T14:15:00Z"}},
                         "location":{
                             "lat":48.85,"lon":8.12,
@@ -80,7 +80,7 @@ class AeroDataBoxLiveFlightTrackingProviderTest {
     fun `parses diverted destination when status is diverted`() {
         val builder = RestClient.builder().baseUrl("https://api.aerodatabox.com")
         val server = MockRestServiceServer.bindTo(builder).build()
-        server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true"))
+        server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true&withFlightPlan=false"))
             .andRespond(
                 withSuccess(
                     """[{
@@ -100,10 +100,39 @@ class AeroDataBoxLiveFlightTrackingProviderTest {
     }
 
     @Test
+    fun `selects nearest timed route and rejects ambiguous or unverified sectors`() {
+        fun lookup(vararg items: String): io.tripventory.aviation.application.LiveFlightObservation? {
+            val builder = RestClient.builder().baseUrl("https://api.aerodatabox.com")
+            val server = MockRestServiceServer.bindTo(builder).build()
+            server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true&withFlightPlan=false"))
+                .andRespond(withSuccess(items.joinToString(",", "[", "]"), MediaType.APPLICATION_JSON))
+            return AeroDataBoxLiveFlightTrackingProvider(fakeAeroDataBoxClient(builder.build())).fetch(context)
+                .also { server.verify() }
+        }
+
+        fun leg(time: String, reg: String, destination: String = "HEL", status: String = "EnRoute", number: String = "AY 1654") =
+            """{"number":"$number","status":"$status","aircraft":{"reg":"$reg"},
+                "departure":{"airport":{"iata":"BCN"},"scheduledTime":{"utc":"$time"}},
+                "arrival":{"airport":{"iata":"$destination"}}}"""
+        val sameRouteLater = leg("2026-12-22T12:00:00Z", "LATER")
+        val ownLeg = leg("2026-12-22T10:00:00Z", "MATCH")
+        assertEquals("MATCH", lookup(sameRouteLater, ownLeg)?.aircraftRegistration)
+        assertNull(lookup(sameRouteLater))
+        val rounded = leg("2026-12-22T10:01:00Z", "ROUNDED")
+        assertEquals("ROUNDED", lookup(rounded)?.aircraftRegistration)
+        assertEquals("MATCH", lookup(rounded, ownLeg)?.aircraftRegistration)
+        assertNull(lookup(ownLeg, leg("2026-12-22T10:00:00Z", "AMBIGUOUS")))
+        assertNull(lookup(leg("2026-12-23T10:00:00Z", "OTHER-DAY")))
+        assertNull(lookup(leg("2026-12-22T10:00:00Z", "OTHER-ROUTE", "TLL")))
+        assertNull(lookup(leg("2026-12-22T16:01:00Z", "TOO-LATE", "TLL", "Diverted")))
+        assertNull(lookup(leg("2026-12-22T10:00:00Z", "OTHER-NUMBER", number = "AY 999")))
+    }
+
+    @Test
     fun `propagates rate limit as ServiceUnavailableException for graceful degradation`() {
         val builder = RestClient.builder().baseUrl("https://api.aerodatabox.com")
         val server = MockRestServiceServer.bindTo(builder).build()
-        server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true"))
+        server.expect(requestTo("https://api.aerodatabox.com/flights/number/AY1654/2026-12-22?dateLocalRole=Departure&withAircraftImage=false&withLocation=true&withFlightPlan=false"))
             .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS))
 
         assertFailsWith<ServiceUnavailableException> {

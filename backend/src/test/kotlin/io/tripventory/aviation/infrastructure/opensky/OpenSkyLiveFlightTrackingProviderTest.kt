@@ -37,7 +37,13 @@ class OpenSkyLiveFlightTrackingProviderTest {
     private val dest = Airport(UUID.randomUUID(), "HEL", "EFHK", "Helsinki", "Helsinki", "Finland", 60.3172, 24.9633, "ACTIVE", "Europe/Helsinki")
 
     private fun activeContext() = LiveFlightLookupContext(
-        key = LiveFlightKey("AY1654", LocalDate.parse("2026-12-22"), "BCN", "HEL"),
+        key = LiveFlightKey(
+            "AY1654",
+            LocalDate.parse("2026-12-22"),
+            "BCN",
+            "HEL",
+            Instant.parse("2026-12-22T10:00:00Z")
+        ),
         origin = origin,
         destination = dest,
         scheduledDepartureAt = Instant.parse("2026-12-22T10:00:00Z"),
@@ -167,7 +173,9 @@ class OpenSkyLiveFlightTrackingProviderTest {
             )
 
         val provider = OpenSkyLiveFlightTrackingProvider(anonymousClient(builder.build()), lookup, clock)
-        val completedContext = activeContext().copy(
+        val base = activeContext()
+        val completedContext = base.copy(
+            key = base.key.copy(scheduledDepartureAt = dep),
             scheduledDepartureAt = dep,
             scheduledArrivalAt = arr,
             flightStatus = "COMPLETED"
@@ -200,7 +208,15 @@ class OpenSkyLiveFlightTrackingProviderTest {
             .andRespond(withStatus(HttpStatus.NOT_FOUND))
 
         val provider = OpenSkyLiveFlightTrackingProvider(anonymousClient(builder.build()), lookup, clock)
-        val result = provider.fetch(activeContext().copy(scheduledDepartureAt = dep, scheduledArrivalAt = arr, flightStatus = "COMPLETED"))
+        val base = activeContext()
+        val result = provider.fetch(
+            base.copy(
+                key = base.key.copy(scheduledDepartureAt = dep),
+                scheduledDepartureAt = dep,
+                scheduledArrivalAt = arr,
+                flightStatus = "COMPLETED"
+            )
+        )
         assertNull(result)
         server.verify()
     }
@@ -216,6 +232,7 @@ class OpenSkyLiveFlightTrackingProviderTest {
             .withBean(MeterRegistry::class.java, { SimpleMeterRegistry() })
             .withBean(Clock::class.java, { Clock.systemUTC() })
             .withBean(AirportCatalogService::class.java, { mock(AirportCatalogService::class.java) })
+            .withBean(org.springframework.jdbc.core.JdbcTemplate::class.java, { mock(org.springframework.jdbc.core.JdbcTemplate::class.java) })
 
         runner.withPropertyValues(
             "tripventory.flight.opensky.enabled=true",

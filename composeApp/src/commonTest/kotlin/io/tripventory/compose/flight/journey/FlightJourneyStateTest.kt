@@ -11,6 +11,15 @@ import kotlin.test.assertTrue
 
 class FlightJourneyStateTest {
     @Test
+    fun `live position expires on the clock or a failed refresh without changing replay provenance`() {
+        assertEquals(PositionSource.LIVE_OBSERVED, presentedPositionSource(PositionSource.LIVE_OBSERVED, 300, false))
+        assertEquals(PositionSource.LAST_KNOWN, presentedPositionSource(PositionSource.LIVE_OBSERVED, 301, false))
+        assertEquals(PositionSource.LAST_KNOWN, presentedPositionSource(PositionSource.LIVE_OBSERVED, 20, true))
+        assertEquals(PositionSource.LAST_KNOWN, presentedPositionSource(PositionSource.LIVE_OBSERVED, null, false))
+        assertEquals(PositionSource.RECORDED_TRAJECTORY, presentedPositionSource(PositionSource.RECORDED_TRAJECTORY, 301, true))
+    }
+
+    @Test
     fun `camera mode switches from follow to free explore on user gesture only`() {
         assertEquals(JourneyCameraMode.FREE_EXPLORE, cameraModeAfterUserGesture(JourneyCameraMode.FOLLOW_AIRCRAFT))
         assertEquals(JourneyCameraMode.FREE_EXPLORE, cameraModeAfterUserGesture(JourneyCameraMode.FREE_EXPLORE))

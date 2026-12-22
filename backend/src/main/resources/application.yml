@@ -104,6 +104,11 @@ tripventory:
       auth-backoff: ${TRIPVENTORY_AERODATABOX_AUTH_BACKOFF:5m}
       rapid-api: ${TRIPVENTORY_AERODATABOX_RAPID_API:false}
       route-window-hours: ${TRIPVENTORY_AERODATABOX_ROUTE_WINDOW_HOURS:12}
+      journey-only: ${TRIPVENTORY_AERODATABOX_JOURNEY_ONLY:false}
+      journey-budget-scope: ${TRIPVENTORY_AERODATABOX_JOURNEY_BUDGET_SCOPE:}
+      journey-daily-requests: ${TRIPVENTORY_AERODATABOX_JOURNEY_DAILY_REQUESTS:2}
+      journey-window-requests: ${TRIPVENTORY_AERODATABOX_JOURNEY_WINDOW_REQUESTS:50}
+      journey-automatic-refresh: ${TRIPVENTORY_AERODATABOX_JOURNEY_AUTOMATIC_REFRESH:false}
     opensky:
       enabled: ${TRIPVENTORY_OPENSKY_ENABLED:false}
       base-url: ${TRIPVENTORY_OPENSKY_BASE_URL:https://opensky-network.org/api}

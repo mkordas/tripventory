@@ -1,5 +1,7 @@
 package io.tripventory.shared.flight.journey
 
+const val LIVE_POSITION_FRESHNESS_SECONDS = 300L
+
 /** Explicit epistemic provenance of the rendered aircraft position and path. */
 enum class PositionSource {
     /** Recent live aircraft observation from a tracking provider (freshness <= 5 min). */
