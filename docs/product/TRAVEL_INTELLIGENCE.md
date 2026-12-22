@@ -141,10 +141,11 @@ Airports use the rating guide's five keys and weights, read as an airport. The s
 
 Catalogue text written by research agents (experience keys, airport knowledge keys, Crown Jewels reasons and world-sight names) follows one pipeline, so the catalogue grows without ever retranslating what has not changed. `scripts/i18n/catalogue_i18n.py` (TV-1079) implements it.
 
-- **English is the source.** Researchers write only `en.properties`. The other six locales are generated from it.
-- **Translation state.** `translation-state.tsv` sits in each translation unit: a `<catalogue>-i18n/` directory, or `<catalogue>-i18n/<shard>/` for sharded catalogues. Its columns are `key`, `locale`, `source_sha256`, `method` and `checked_on`. `method` is `AGENT`, `HUMAN` (a person checked it) or `LEGACY` (present before this pipeline, provenance unknown), and `source_sha256` is the hash of the English text that was translated.
+- **Small sets.** Translate around 20 simple source strings in all seven locales immediately in the feature PR, including short catalogue labels. Keep them outside automatic prefixes. A small shard of a large description corpus remains bulk.
+- **English is the source for bulk descriptions.** Author EN by default. A unit may reserve PL or any other supported locale for editorial work. Use the [shared Google workflow](../i18n/CATALOGUE_TRANSLATION.md) for eligible public copy. Keep names and internal research outside machine translation.
+- **Translation state.** `translation-state.tsv` sits in each translation unit: a `<catalogue>-i18n/` directory, or `<catalogue>-i18n/<shard>/` for sharded catalogues. Its columns are `key`, `locale`, `source_sha256`, `method` and `checked_on`. `method` is `AGENT`, `HUMAN` (a person checked it) `LEGACY` (existing text of unknown provenance) or `GOOGLE` (automatic, with additional `target_sha256` and `cache_id` columns in mixed units), and `source_sha256` is the hash of the English text that was translated.
 - **Incremental updates.** `--plan` lists only the `(key, locale)` pairs that need work: the key is new, its English hash changed, or its locale row is missing. A changed English string re-translates that key alone. A deleted key is removed from every locale. Untouched keys are never re-translated, so a batch PR changes only its own keys.
-- **Who translates.** The agent of the batch ticket translates its own keys in the same PR, with no paid translation API. A text-only model may translate, but any of the checks below can fail the PR.
+- **Bulk translation.** Never use model tokens for bulk locale expansion. An authorized publisher populates the persistent Google cache for approved public text. Agents apply validated cache hits offline and review exceptions. Keep one authored source, separate human overrides and per-key provenance. A missing credential never authorizes invented translations or a bypass of locale checks.
 - **Automated checks (`--check`, run by CI through `scripts/check-changed.sh` for changed i18n files):**
   - all seven locales hold the same keys, and every value is non-empty
   - `Utf8Properties.parseStrict` parses every file
@@ -154,5 +155,5 @@ Catalogue text written by research agents (experience keys, airport knowledge ke
   - no target text equals its English text when it has more than three words, unless the key is listed in its unit's `same-as-source.tsv`, which sits beside `translation-state.tsv`
   - the characters fit the locale's script, so no Cyrillic or CJK appears in a Latin-script locale by accident
   - every state row's hash matches the current English text
-- **Sampled review.** The independent reviewer, from a different model family than the translator, reads 5 % of the PR's translated keys per locale, with at least 10, and records the sample and any fixes in the status file. A failed sample sends the whole locale of that PR back.
+- **Sampled review.** The independent reviewer, from a different model family than the translator, reads 5 % of the PR's translated keys per locale, with at least 10 (all if fewer), and records the sample and any fixes in the status file. A failed sample sends the whole locale of that PR back.
 - **Gender-neutral and concise.** The [UX rules](../../AGENTS.md) apply: idiomatic, gender-neutral, with no calques.

@@ -22,6 +22,7 @@ V0: skip. CI captures automatically. Review current evidence: `scripts/screensho
 - Reuse canonical footprint, membership, rarity, art, check-in; no shadow predicates. Atomic intent, safe retries, explicit sides, online/offline parity, stale-response guards, affected projection refresh.
 
 ## Engineering
+- **Localization:** Translate small sets of simple strings (around 20 source keys) into all seven locales in the feature PR, including short catalogue labels. No Google setup or wait. For bulk descriptions (hundreds of places, airport facts or rating explanations), author EN plus optional editorial locales such as PL. Use the [Google cache](docs/i18n/CATALOGUE_TRANSLATION.md) for the rest. Never spend model tokens on mass translation. Split mixed work by content, not by PR size. Preserve reviewed overrides, names, UI parity, privacy and attribution. No credentials in code or live translation in clients or CI.
 - Test fixtures are synthetic: reserved domains, booking references like ABC123, share tokens marked SYNTH/EXAMPLE/TEST; `scripts/privacy-scan.py` reports potential additions in the separate PR-head observation step; activating enforcement requires a reviewed change. See [PRIVACY_FIXTURES](docs/testing/PRIVACY_FIXTURES.md).
 - Privacy-sensitive redaction needs adversarial tests: encodings, separators, casing, Unicode, labels, concurrency.
 - Modular domain/application/infrastructure; stable UUIDs, parameterized indexed SQL, O(U) touched entities + bounded ancestors, no global graph loads.

@@ -6,6 +6,7 @@ import argparse
 import csv
 import datetime
 import hashlib
+import json
 import re
 import sys
 from dataclasses import dataclass
@@ -31,6 +32,39 @@ class CatalogueI18nError(Exception):
 
 def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+POLICY = "translation-policy.json"
+ENGINE = "google-v3-general-nmt-en-plain-v1"
+
+
+def load_policy(unit: Path):
+    path = unit / POLICY
+    if not path.exists():
+        return None
+    try:
+        policy = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(policy, dict) or set(policy) != {"context", "editorial", "public_prefixes", "attribution_ready"}:
+            raise ValueError()
+        locales, prefixes = policy["editorial"], policy["public_prefixes"]
+        if not (isinstance(locales, list) and "en" in locales and set(locales) <= set(LOCALES)
+                and isinstance(prefixes, list) and prefixes
+                and all(re.fullmatch(r"[a-zA-Z0-9._-]+", prefix) for prefix in prefixes)
+                and re.fullmatch(r"[a-z0-9.-]+", policy["context"])
+                and isinstance(policy["attribution_ready"], bool)):
+            raise ValueError()
+        return policy
+    except (ValueError, TypeError) as exc:
+        raise CatalogueI18nError(f"{path}: invalid public catalogue translation policy") from exc
+
+
+def machine_allowed(policy, key, locale):
+    return bool(policy and locale in TARGET_LOCALES and locale not in policy["editorial"]
+                and key.startswith(tuple(policy["public_prefixes"])))
+
+
+def cache_id(policy, locale, digest):
+    return sha256_text(json.dumps([ENGINE, policy["context"], locale, digest]))
 
 
 def parse_strict_properties(text: str) -> dict[str, str]:
@@ -191,26 +225,32 @@ def load_state(unit: Path) -> dict[tuple[str, str], dict[str, str]]:
 
 def write_state(unit: Path, rows: list[dict[str, str]]) -> None:
     """Write translation state, splitting across parts to stay under the static-data size guardrail."""
+    for row in rows:
+        if row.get("method") != "GOOGLE" and (row.get("target_sha256") or row.get("cache_id")):
+            raise CatalogueI18nError("Inconsistent machine provenance. Review the original state before writing.")
+    columns = STATE_COLUMNS
+    if any(row.get("method") == "GOOGLE" for row in rows):
+        columns += ("target_sha256", "cache_id")
     unit.mkdir(parents=True, exist_ok=True)
     for stale in unit.glob("translation-state.[0-9][0-9].tsv"):
         stale.unlink()
     ordered = [row for row in rows]
     if not ordered:
         (unit / STATE_FILE).write_text(
-            "\t".join(STATE_COLUMNS) + "\n",
+            "\t".join(columns) + "\n",
             encoding="utf-8",
         )
         return
 
     chunks: list[list[dict[str, str]]] = []
     current: list[dict[str, str]] = []
-    current_size = len("\t".join(STATE_COLUMNS)) + 1
+    current_size = len("\t".join(columns)) + 1
     for row in ordered:
-        row_size = len("\t".join(row.get(name, "") for name in STATE_COLUMNS)) + 1
+        row_size = len("\t".join(row.get(name, "") for name in columns)) + 1
         if current and current_size + row_size > STATE_PART_BYTES:
             chunks.append(current)
             current = []
-            current_size = len("\t".join(STATE_COLUMNS)) + 1
+            current_size = len("\t".join(columns)) + 1
         current.append(row)
         current_size += row_size
     if current:
@@ -218,7 +258,7 @@ def write_state(unit: Path, rows: list[dict[str, str]]) -> None:
 
     for index, chunk in enumerate(chunks):
         path = unit / STATE_FILE if index == 0 else unit / f"translation-state.{index + 1:02d}.tsv"
-        _write_tsv(path, list(STATE_COLUMNS), chunk)
+        _write_tsv(path, list(columns), chunk)
 
 
 def load_same_as_source(unit: Path) -> set[str]:
@@ -333,6 +373,7 @@ def apply_translations(unit: Path, translations_path: Path, method_default: str 
     locale_maps = {locale: read_locale_map(unit, locale) for locale in LOCALES}
     locale_maps["en"] = dict(english)
 
+    seen = set()
     for row in rows:
         key = row.get("key", "").strip()
         locale = row.get("locale", "").strip()
@@ -347,6 +388,13 @@ def apply_translations(unit: Path, translations_path: Path, method_default: str 
             raise CatalogueI18nError(f"{key} [{locale}]: missing or stale source_sha256; regenerate the --plan")
         if method not in ("AGENT", "HUMAN"):
             raise CatalogueI18nError(f"{key} [{locale}]: --apply method must be AGENT or HUMAN")
+        pair = (key, locale)
+        if pair in seen:
+            raise CatalogueI18nError(f"{key} [{locale}]: duplicate translation in --apply")
+        seen.add(pair)
+        previous = state.get(pair, {})
+        if previous.get("method") == "GOOGLE" and previous.get("target_sha256") == sha256_text(value):
+            raise CatalogueI18nError(f"{key} [{locale}]: unchanged Google translation must keep its attribution")
         locale_maps[locale][key] = value
         state[(key, locale)] = {
             "key": key,
@@ -402,6 +450,7 @@ def check_unit(unit: Path, catalogue_cap: int, glossary: dict[tuple[str, str], s
     same_as_source = load_same_as_source(unit)
     maps = {locale: read_locale_map(unit, locale) for locale in LOCALES}
 
+    policy = load_policy(unit)
     en_keys = set(english)
     for locale in LOCALES:
         keys = set(maps[locale])
@@ -456,6 +505,18 @@ def check_unit(unit: Path, catalogue_cap: int, glossary: dict[tuple[str, str], s
         if key not in english:
             errors.append(f"{unit}: stale state for removed key {key} [{locale}]")
             continue
+        method = row.get("method")
+        if method not in {"GOOGLE", "LEGACY", "AGENT", "HUMAN"}:
+            errors.append(f"{unit}: unknown translation method for {key} [{locale}]")
+        if method != "GOOGLE" and (row.get("target_sha256") or row.get("cache_id")):
+            errors.append(f"{unit}: inconsistent machine provenance for {key} [{locale}]")
+        if method == "GOOGLE":
+            if not machine_allowed(policy, key, locale) or not policy["attribution_ready"]:
+                errors.append(f"{unit}: unapproved Google output for {key} [{locale}]")
+            elif row.get("cache_id") != cache_id(policy, locale, row.get("source_sha256")):
+                errors.append(f"{unit}: stale translation context for {key} [{locale}]")
+            elif row.get("target_sha256") != sha256_text(maps[locale].get(key, "")):
+                errors.append(f"{unit}: edited machine text for {key} [{locale}], use --apply")
         if row.get("source_sha256") != sha256_text(english[key]):
             errors.append(f"{unit}: stale hash for {key} [{locale}]")
 

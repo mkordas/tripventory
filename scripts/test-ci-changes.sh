@@ -15,6 +15,7 @@ run_case() { # name expected files
 }
 
 #        name                 jvm   web   android ios   ui
+run_case "Google catalogue translation tooling" "true false false false false" $'scripts/i18n/google_catalogue.py\nscripts/tests/test_catalogue_i18n_google.py'
 run_case "catalogue translation tooling only" "true false false false false" $'scripts/i18n/catalogue_i18n.py\nscripts/tests/test_catalogue_i18n.py'
 run_case "catalogue translation tooling with native input keeps native build" "true false false true false" $'scripts/i18n/catalogue_i18n.py\niosApp/App.swift'
 run_case "catalogue translator does not exempt unknown adjacent tooling" "true true true true false" $'scripts/i18n/catalogue_i18n.py\nscripts/i18n/other.py'
