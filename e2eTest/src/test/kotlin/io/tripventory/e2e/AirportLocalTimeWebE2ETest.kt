@@ -102,10 +102,15 @@ class AirportLocalTimeWebE2ETest : WebE2ESupport() {
 
         val clock = page.locator("#airport-local-time")
         clock.scrollComposeInMainList()
-        assertThat(clock).hasText(Pattern.compile("Local time: (?:[01][0-9]|2[0-3]):[0-5][0-9] · UTC[+]0[12]:00"))
+        assertThat(clock).containsText("Local time")
+        val timePattern = "(?:[01][0-9]|2[0-3]):[0-5][0-9]"
+        assertThat(clock.locator("#airport-local-time-value")).hasText(Pattern.compile("^" + timePattern + "$"))
         val detailsToggle = page.locator("#airport-passport-details-toggle")
         detailsToggle.scrollComposeInMainList()
         detailsToggle.clickComposeInMainList()
-        assertThat(page.locator("#airport-passport-details")).containsText("Europe/Warsaw")
+        val details = page.locator("#airport-passport-details")
+        assertThat(details).containsText("Europe/Warsaw")
+        assertThat(details.locator("#airport-local-time-details"))
+            .hasText(Pattern.compile("Local time: " + timePattern + " · UTC[+]0[12]:00"))
     }
 }
