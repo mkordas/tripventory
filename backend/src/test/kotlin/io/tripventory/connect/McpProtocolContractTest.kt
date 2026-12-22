@@ -127,6 +127,17 @@ class McpProtocolContractTest {
     }
 
     @Test
+    fun `previously issued write scope cannot enable a disabled mutation`() {
+        val legacy = readOnlyPrincipal.copy(scopes = readOnlyPrincipal.scopes + "flights:write")
+        val res = server.dispatch(
+            legacy,
+            mapOf("jsonrpc" to "2.0", "id" to 3, "method" to "tools/call", "params" to mapOf("name" to "confirm_flight_import"))
+        )
+        assertEquals(JsonRpcError.INSUFFICIENT_SCOPE, res?.error?.code)
+        assertEquals("Connect mutations are disabled", res?.error?.message)
+    }
+
+    @Test
     fun `resources read serves all 5 MCP Apps HTML views with correct MIME type`() {
         listOf(
             "ui://tripventory/travel-overview",

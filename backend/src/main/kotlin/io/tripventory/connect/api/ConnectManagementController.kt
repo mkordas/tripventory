@@ -67,11 +67,11 @@ class ConnectManagementController(
         ConnectProviderInfoDto(
             id = "chatgpt",
             displayName = "ChatGPT",
-            availability = ConnectProviderAvailabilityDto.AVAILABLE,
+            availability = ConnectProviderAvailabilityDto.EXPERIMENTAL,
             supportsInteractiveUi = true,
             supportsOAuthDcr = true,
-            supportsOAuthCimd = true,
-            eligibilityNote = null,
+            supportsOAuthCimd = false,
+            eligibilityNote = "Read-only integration preview. Browser sign-in and consent are not verified.",
             setupSteps = listOf(
                 "Open ChatGPT settings and add a custom MCP server or plugin.",
                 "Paste the Tripventory Connect server URL below.",
@@ -87,11 +87,11 @@ class ConnectManagementController(
         ConnectProviderInfoDto(
             id = "claude",
             displayName = "Claude",
-            availability = ConnectProviderAvailabilityDto.AVAILABLE,
+            availability = ConnectProviderAvailabilityDto.EXPERIMENTAL,
             supportsInteractiveUi = true,
             supportsOAuthDcr = true,
-            supportsOAuthCimd = true,
-            eligibilityNote = null,
+            supportsOAuthCimd = false,
+            eligibilityNote = "Read-only integration preview. Browser sign-in and consent are not verified.",
             setupSteps = listOf(
                 "Open Claude → Plugins / Connectors → Add custom connector.",
                 "Paste the Tripventory Connect server URL and keep OAuth automatic registration enabled.",
@@ -107,7 +107,7 @@ class ConnectManagementController(
         ConnectProviderInfoDto(
             id = "gemini",
             displayName = "Google Gemini",
-            availability = ConnectProviderAvailabilityDto.REGIONAL_LIMITED,
+            availability = ConnectProviderAvailabilityDto.EXPERIMENTAL,
             supportsInteractiveUi = false,
             supportsOAuthDcr = true,
             supportsOAuthCimd = false,
@@ -119,7 +119,7 @@ class ConnectManagementController(
             ),
             examplePrompts = listOf(
                 "Recommend five spectacular destinations for a long weekend.",
-                "Import flights from this booking confirmation (preview first).",
+                "Summarize my upcoming flights.",
                 "Build my annual Travel Wrapped summary from real Tripventory stats."
             ),
             docsUrl = "https://support.google.com/gemini/answer/17209137"

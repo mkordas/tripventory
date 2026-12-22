@@ -26,9 +26,19 @@ enum class ConnectScope(
 
         fun fromValue(raw: String): ConnectScope? = byValue[raw.trim()]
 
-        fun allSupportedValues(): List<String> = entries.map { it.value }
+        fun allSupportedValues(): List<String> = entries.filter { !it.isWrite && it != OPENID && it != EMAIL }.map { it.value }
 
         fun defaultScopes(): List<String> = entries.filter { it.defaultGranted }.map { it.value }
+
+        fun parseReadOnlyRequest(raw: String?): List<String> {
+            if (raw.isNullOrBlank()) return defaultScopes()
+            val supported = allSupportedValues()
+            val requested = raw.trim().split(Regex("\\s+")).distinct()
+            if (requested.any { it !in supported }) {
+                throw ConnectOAuthException("invalid_scope", "Only supported read-only Connect scopes are available")
+            }
+            return requested
+        }
 
         /** Parses a whitespace-delimited scope string, dropping unknown scopes and falling back to least-privilege defaults. */
         fun parseOrDefault(raw: String?): List<String> {

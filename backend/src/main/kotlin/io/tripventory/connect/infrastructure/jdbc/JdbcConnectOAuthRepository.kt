@@ -229,13 +229,14 @@ class JdbcConnectOAuthRepository(
     fun consumeConfirmation(
         tokenHash: String,
         userId: UUID,
+        connectionId: UUID,
         operationType: String,
         now: Instant
     ): ConnectConfirmationRecord? =
         jdbc.query(
             """UPDATE connect_mutation_confirmation
                SET consumed_at = ?
-               WHERE token_hash = ? AND user_id = ? AND operation_type = ?
+               WHERE token_hash = ? AND user_id = ? AND connection_id = ? AND operation_type = ?
                  AND consumed_at IS NULL AND expires_at > ?
                RETURNING token_hash, user_id, connection_id, operation_type, payload_hash, summary_json::text, expires_at, consumed_at""".trimIndent(),
             { rs, _ ->
@@ -253,6 +254,7 @@ class JdbcConnectOAuthRepository(
             Timestamp.from(now),
             tokenHash,
             userId,
+            connectionId,
             operationType,
             Timestamp.from(now)
         ).firstOrNull()

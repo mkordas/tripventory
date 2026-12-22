@@ -1,5 +1,7 @@
 # Tripventory Connect: Distribution & Live Verification Checklist
 
+> Not ready for distribution. Read-only DCR preview only; the production browser consent path and separately authenticated mutation approval are release blockers. Remote CIMD is disabled.
+
 This checklist captures every external owner action required to publish Tripventory Connect across consumer AI ecosystems after deploying the backend.
 
 ## 1. Infrastructure & Environment Variables

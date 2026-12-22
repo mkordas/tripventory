@@ -45,6 +45,19 @@ class ConnectOAuthSecurityTest {
     }
 
     @Test
+    fun `staged OAuth scopes and CIMD transport fail closed`() {
+        assertFalse("flights:write" in ConnectScope.allSupportedValues())
+        assertEquals(listOf("flights:read"), ConnectScope.parseReadOnlyRequest("flights:read"))
+        assertFailsWith<ConnectOAuthException> { ConnectScope.parseReadOnlyRequest("flights:write") }
+        val resolver = CimdClientMetadataResolver(
+            objectMapper = objectMapper,
+            clock = Clock.systemUTC(),
+            addressResolver = { error("Disabled remote metadata must not resolve DNS") }
+        )
+        assertFailsWith<ConnectOAuthException> { resolver.resolve("https://assistant.example.test/client.json") }
+    }
+
+    @Test
     fun `CIMD resolver blocks HTTP, localhost, private IPs, and cloud metadata IPs`() {
         val resolver = CimdClientMetadataResolver(
             objectMapper = objectMapper,

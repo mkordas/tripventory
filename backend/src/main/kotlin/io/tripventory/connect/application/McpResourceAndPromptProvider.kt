@@ -95,13 +95,6 @@ class McpResourceAndPromptProvider(
         McpPromptDescriptor(
             name = "achievement_completion_hunter",
             description = "Find achievements and collections closest to completion and suggest concrete next steps."
-        ),
-        McpPromptDescriptor(
-            name = "booking_confirmation_import",
-            description = "Safely preview and import flights from a booking confirmation with duplicate detection.",
-            arguments = listOf(
-                McpPromptArgument("booking_text", "Pasted booking confirmation text", required = true)
-            )
         )
     )
 
@@ -146,17 +139,6 @@ class McpResourceAndPromptProvider(
                     "user",
                     McpTextContent(
                         text = "Call `get_achievements_and_collections` with category='ALMOST_COMPLETE' and category='AVIATION'. Rank the closest milestones and explain the exact missing entities."
-                    )
-                )
-            )
-        }
-        "booking_confirmation_import" -> {
-            val booking = arguments["booking_text"].orEmpty()
-            "Preview flight import from booking" to listOf(
-                McpPromptMessage(
-                    "user",
-                    McpTextContent(
-                        text = "First call `preview_flight_import` with the booking text below. Present duplicates and parsed segments clearly and wait for my explicit confirmation before calling `confirm_flight_import`.\n\n$booking"
                     )
                 )
             )

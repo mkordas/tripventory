@@ -50,6 +50,13 @@ class ConnectBearerAuthenticationFilter(
         val path = request.servletPath
         val isConnectEndpoint = path == "/mcp" || path == "/oauth2/userinfo"
         val isApiEndpoint = path.startsWith("/api/")
+        val connectProtocolRoute = path == "/mcp" || path.startsWith("/oauth2/") ||
+            path.startsWith("/.well-known/oauth-") || path == "/.well-known/openid-configuration"
+        if (!properties.enabled && connectProtocolRoute) {
+            response.status = HttpStatus.NOT_FOUND.value()
+            response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store")
+            return
+        }
         val header = request.getHeader(HttpHeaders.AUTHORIZATION)
         val rawToken = if (header != null && header.startsWith("Bearer ", ignoreCase = true)) {
             header.substring(7).trim()

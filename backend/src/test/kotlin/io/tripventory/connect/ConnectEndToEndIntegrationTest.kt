@@ -33,7 +33,11 @@ import java.nio.charset.StandardCharsets
 import java.util.UUID
 
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+    classes = [TripventoryApplication::class],
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+    properties = ["tripventory.connect.enabled=true"]
+)
 @ActiveProfiles("local")
 class ConnectEndToEndIntegrationTest {
     @LocalServerPort private var port: Int = 0
@@ -67,7 +71,7 @@ class ConnectEndToEndIntegrationTest {
         assertEquals(200, asMeta.statusCode())
         val asBody: Map<String, Any?> = objectMapper.readValue(asMeta.body())
         assertEquals(true, asBody["authorization_response_iss_parameter_supported"])
-        assertEquals(true, asBody["client_id_metadata_document_supported"])
+        assertEquals(false, asBody["client_id_metadata_document_supported"])
         assertEquals(listOf("S256"), asBody["code_challenge_methods_supported"])
 
         val unauthMcp = httpPostJson("/mcp", """{"jsonrpc":"2.0","id":1,"method":"ping"}""", null)
@@ -77,6 +81,25 @@ class ConnectEndToEndIntegrationTest {
 
         val getMcp = httpGet("/mcp")
         assertEquals(405, getMcp.statusCode())
+    }
+
+    @Test
+    fun `authorization redirects only to the client registered callback`() {
+        val registered = "https://assistant.example.test/callback"
+        val client = oauthService.registerClient(io.tripventory.connect.application.DcrRequest("Example assistant", listOf(registered)))
+        val request = arrayOf("client_id" to client.clientId, "redirect_uri" to "https://assistant.example.test/other")
+        val invalidGet = httpGet("/oauth2/authorize?" + form(*request, "response_type" to "unsupported"))
+        val invalidDeny = httpPostForm("/oauth2/authorize", form(*request, "decision" to "deny"))
+        val invalidApprove = httpPostForm("/oauth2/authorize", form(*request, "decision" to "approve"))
+        for (result in listOf(invalidGet, invalidDeny, invalidApprove)) {
+            assertEquals(400, result.statusCode())
+            assertTrue(result.headers().firstValue("Location").isEmpty)
+        }
+        val valid = httpPostForm("/oauth2/authorize", form(
+            "client_id" to client.clientId, "redirect_uri" to registered, "decision" to "deny"
+        ))
+        assertEquals(302, valid.statusCode())
+        assertTrue(valid.headers().firstValue("Location").orElseThrow().startsWith("$registered?"))
     }
 
     @Test
@@ -99,7 +122,7 @@ class ConnectEndToEndIntegrationTest {
             "client_id" to clientId,
             "redirect_uri" to redirectUri,
             "decision" to "approve",
-            "scope" to "profile:read travel:read flights:read discovery:read trips:read flights:write trips:write",
+            "scope" to "profile:read travel:read flights:read discovery:read trips:read",
             "state" to "xyz123",
             "code_challenge" to challenge,
             "code_challenge_method" to "S256",
@@ -161,29 +184,21 @@ class ConnectEndToEndIntegrationTest {
         assertEquals(200, countriesResp.statusCode())
         assertTrue(countriesResp.body().contains("UNVISITED"))
 
-        // 6. Preview flight import -> reject forged approval -> verify cross-tenant confirmation token isolation
-        val previewResp = mcpCall(
-            accessToken,
-            "tools/call",
-            mapOf("name" to "preview_flight_import", "arguments" to mapOf("bookingText" to "LH1363 WAW-FRA 2026-07-10 08:15 10:05"))
-        )
-        assertEquals(200, previewResp.statusCode())
-        val previewJson: Map<String, Any?> = objectMapper.readValue(previewResp.body())
-        @Suppress("UNCHECKED_CAST")
-        val previewStructured = ((previewJson["result"] as Map<String, Any?>)["structuredContent"]) as Map<String, Any?>
-        val confirmationToken = previewStructured["confirmationToken"] as String
-        assertTrue(confirmationToken.startsWith("tvc_cfm_"))
+        // 6. Write tools are not listed or callable in the read-only preview.
+        val inventory = mcpCall(accessToken, "tools/list", emptyMap())
+        assertTrue(inventory.body().contains("get_profile"))
+        assertTrue(!inventory.body().contains("preview_flight_import"))
+        val denied = mcpCall(accessToken, "tools/call", mapOf("name" to "confirm_flight_import"))
+        assertTrue(denied.body().contains("-32003"))
 
-        val forgedResp = mcpCall(
-            accessToken,
-            "tools/call",
-            mapOf("name" to "confirm_flight_import", "arguments" to mapOf("confirmationToken" to "approved=true", "idempotencyKey" to "k1"))
-        )
-        assertTrue(forgedResp.body().contains("invalid_confirmation_token"))
-
-        // User B must NOT be able to consume User A's confirmation token.
-        val crossTenant = confirmations.consumeAndVerify(confirmationToken, userB, "FLIGHT_IMPORT")
-        assertTrue(crossTenant is io.tripventory.connect.application.ConfirmationVerification.Rejected)
+        val issuingConnection = requireNotNull(oauthService.authenticateAccessToken(accessToken)).connectionId
+        val issuedPreview = confirmations.issue(userA, issuingConnection, "FLIGHT_IMPORT", emptyMap<String, Any>(), emptyMap<String, Any>())
+        assertTrue(confirmations.consumeAndVerify(issuedPreview.confirmationToken, userB, issuingConnection, "FLIGHT_IMPORT")
+            is io.tripventory.connect.application.ConfirmationVerification.Rejected)
+        assertTrue(confirmations.consumeAndVerify(issuedPreview.confirmationToken, userA, UUID.randomUUID(), "FLIGHT_IMPORT")
+            is io.tripventory.connect.application.ConfirmationVerification.Rejected)
+        assertTrue(confirmations.consumeAndVerify(issuedPreview.confirmationToken, userA, issuingConnection, "FLIGHT_IMPORT")
+            is io.tripventory.connect.application.ConfirmationVerification.Valid)
 
         // 7. Refresh token rotation & replay family revocation
         val refreshResp = httpPostForm(

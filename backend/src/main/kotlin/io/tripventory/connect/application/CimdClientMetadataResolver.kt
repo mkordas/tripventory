@@ -7,11 +7,7 @@ import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.readValue
 import java.net.InetAddress
 import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse
 import java.time.Clock
-import java.time.Duration
 import java.time.Instant
 
 /**
@@ -35,19 +31,16 @@ class CimdClientMetadataResolver @org.springframework.beans.factory.annotation.A
         this.addressResolver = addressResolver
         this.fetcher = fetcher
     }
-    private val httpClient: HttpClient = HttpClient.newBuilder()
-        .connectTimeout(Duration.ofSeconds(5))
-        .followRedirects(HttpClient.Redirect.NEVER)
-        .build()
 
     fun isCimdClientId(clientId: String): Boolean =
         clientId.startsWith("https://", ignoreCase = true) && clientId.length <= MAX_URL_LENGTH
 
     fun resolve(clientId: String): ConnectOAuthClient {
+        val customFetcher = fetcher
+            ?: throw ConnectOAuthException("invalid_client", "Remote client metadata is disabled", 401)
         val uri = validateSafeHttpsUri(clientId)
         val body = try {
-            val customFetcher = fetcher
-            if (customFetcher != null) customFetcher.invoke(uri) else fetchBounded(uri)
+            customFetcher.invoke(uri)
         } catch (ex: ConnectOAuthException) {
             throw ex
         } catch (_: Exception) {
@@ -125,24 +118,12 @@ class CimdClientMetadataResolver @org.springframework.beans.factory.annotation.A
             addr.hostAddress.startsWith("fc") ||
             addr.hostAddress.startsWith("fd")
 
-    private fun fetchBounded(uri: URI): String {
-        val req = HttpRequest.newBuilder(uri)
-            .GET()
-            .timeout(Duration.ofSeconds(5))
-            .header("Accept", "application/json")
-            .build()
-        val resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString())
-        if (resp.statusCode() !in 200..299) {
-            throw ConnectOAuthException("invalid_client", "Client metadata document returned HTTP ${resp.statusCode()}")
-        }
-        return resp.body().orEmpty()
-    }
-
     private fun resolveAuthMethod(doc: Map<String, Any?>): String {
         val supported = (doc["token_endpoint_auth_methods_supported"] as? List<*>)?.filterIsInstance<String>().orEmpty()
         val preferred = doc["token_endpoint_auth_method"] as? String
-        if (preferred == "none" || "none" in supported) return "none"
-        if (preferred == "private_key_jwt" || "private_key_jwt" in supported) return "private_key_jwt"
+        if (preferred != null && preferred != "none" || supported.isNotEmpty() && "none" !in supported) {
+            throw ConnectOAuthException("invalid_client", "Unsupported client metadata authentication method")
+        }
         return "none"
     }
 

@@ -56,7 +56,7 @@ tripventory:
       refill-per-minute: ${TRIPVENTORY_CONNECT_IP_REFILL_PER_MINUTE:120}
     trusted-proxies: []
   connect:
-    enabled: ${TRIPVENTORY_CONNECT_ENABLED:true}
+    enabled: ${TRIPVENTORY_CONNECT_ENABLED:false}
     issuer-url: ${TRIPVENTORY_CONNECT_ISSUER_URL:https://api.tripventory.app}
     resource-url: ${TRIPVENTORY_CONNECT_RESOURCE_URL:https://api.tripventory.app/mcp}
     web-base-url: ${TRIPVENTORY_CONNECT_WEB_BASE_URL:https://tripventory.app}
@@ -65,7 +65,6 @@ tripventory:
     auth-code-ttl: ${TRIPVENTORY_CONNECT_AUTH_CODE_TTL:5m}
     confirmation-ttl: ${TRIPVENTORY_CONNECT_CONFIRMATION_TTL:10m}
     dcr-enabled: ${TRIPVENTORY_CONNECT_DCR_ENABLED:true}
-    cimd-enabled: ${TRIPVENTORY_CONNECT_CIMD_ENABLED:true}
     allow-loopback-redirects: ${TRIPVENTORY_CONNECT_ALLOW_LOOPBACK:false}
   security:
     google:

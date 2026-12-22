@@ -391,7 +391,7 @@ class ConfirmFlightImportTool(
             return McpCallToolResult.success("Returning idempotent result for flight import.\n$cached", map)
         }
         val token = McpArgs.requireString(arguments, "confirmationToken", maxLen = 128)
-        val verified = confirmations.consumeAndVerify(token, principal.userId, OP_TYPE)
+        val verified = confirmations.consumeAndVerify(token, principal.userId, principal.connectionId, OP_TYPE)
         val summaryJson = when (verified) {
             is ConfirmationVerification.Rejected -> return McpCallToolResult.error(verified.code, verified.message)
             is ConfirmationVerification.Valid -> verified.summaryJson
@@ -546,7 +546,7 @@ class RecordPlaceVisitTool(
                 }
                 val token = McpArgs.requireString(arguments, "confirmationToken", maxLen = 128)
                 val expectedHash = confirmations.hashCanonicalPayload(canonicalPayload)
-                when (val check = confirmations.consumeAndVerify(token, principal.userId, OP_TYPE, expectedHash)) {
+                when (val check = confirmations.consumeAndVerify(token, principal.userId, principal.connectionId, OP_TYPE, expectedHash)) {
                     is ConfirmationVerification.Rejected -> return McpCallToolResult.error(check.code, check.message)
                     is ConfirmationVerification.Valid -> Unit
                 }

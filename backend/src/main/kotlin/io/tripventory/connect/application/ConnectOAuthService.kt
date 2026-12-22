@@ -51,7 +51,6 @@ class ConnectOAuthService(
     private val properties: ConnectProperties,
     private val repo: JdbcConnectOAuthRepository,
     private val audit: JdbcConnectAuditRepository,
-    private val cimd: CimdClientMetadataResolver,
     private val profiles: UserProfileService,
     private val clock: Clock = Clock.systemUTC()
 ) {
@@ -65,7 +64,7 @@ class ConnectOAuthService(
         "resource_documentation" to "${properties.normalizedWebBase()}/docs/connect"
     )
 
-    /** RFC 8414 Authorization Server Metadata & OpenID Connect Discovery document. */
+    /** RFC 8414 Authorization Server Metadata. */
     fun authorizationServerMetadata(): Map<String, Any> {
         val issuer = properties.normalizedIssuer()
         return buildMap {
@@ -80,9 +79,8 @@ class ConnectOAuthService(
             put("grant_types_supported", listOf("authorization_code", "refresh_token"))
             put("code_challenge_methods_supported", listOf("S256"))
             put("token_endpoint_auth_methods_supported", listOf("none", "client_secret_post", "client_secret_basic"))
-            put("client_id_metadata_document_supported", properties.cimdEnabled)
+            put("client_id_metadata_document_supported", false)
             put("authorization_response_iss_parameter_supported", true)
-            put("subject_types_supported", listOf("public"))
         }
     }
 
@@ -131,18 +129,19 @@ class ConnectOAuthService(
         )
     }
 
-    /** Resolves a registered DCR/static client or fetches a CIMD client document on demand. */
-    @Transactional
-    fun resolveOrLoadClient(clientId: String): ConnectOAuthClient {
-        repo.findClient(clientId)?.let { return it }
-        if (properties.cimdEnabled && cimd.isCimdClientId(clientId)) {
-            val resolved = cimd.resolve(clientId)
-            resolved.redirectUris.forEach { validateRedirectUri(it) }
-            repo.upsertClient(resolved)
-            return resolved
+    /** Remote client metadata stays disabled until HTTPS egress is connection-bound and byte-capped. */
+    @Transactional(readOnly = true)
+    fun resolveOrLoadClient(clientId: String): ConnectOAuthClient =
+        repo.findClient(clientId)?.takeUnless { it.registrationType == "CIMD" }
+            ?: throw ConnectOAuthException("invalid_client", "Unknown or unsupported OAuth client_id", 401)
+
+    fun requireRegisteredRedirect(clientId: String, redirectUri: String): ConnectOAuthClient =
+        resolveOrLoadClient(clientId).also { client ->
+            validateRedirectUri(redirectUri)
+            if (redirectUri !in client.redirectUris) {
+                throw ConnectOAuthException("invalid_redirect_uri", "redirect_uri is not registered for this client")
+            }
         }
-        throw ConnectOAuthException("invalid_client", "Unknown OAuth client_id", 401)
-    }
 
     /** Issues a single-use authorization code bound to PKCE S256, redirect URI, resource, and authenticated user. */
     @Transactional
@@ -156,15 +155,12 @@ class ConnectOAuthService(
         resource: String?,
         nonce: String?
     ): String {
-        val client = resolveOrLoadClient(clientId)
-        if (redirectUri !in client.redirectUris) {
-            throw ConnectOAuthException("invalid_redirect_uri", "redirect_uri is not registered for this client")
-        }
+        val client = requireRegisteredRedirect(clientId, redirectUri)
         if (codeChallengeMethod != "S256" || codeChallenge.isNullOrBlank() || codeChallenge.length !in 43..128) {
             throw ConnectOAuthException("invalid_request", "PKCE S256 code_challenge is required")
         }
         val expectedAudience = resolveAndValidateAudience(resource)
-        val grantedScopes = ConnectScope.parseOrDefault(rawScope)
+        val grantedScopes = ConnectScope.parseReadOnlyRequest(rawScope)
         val rawCode = ConnectTokenCrypto.generateToken(ConnectTokenCrypto.AUTH_CODE_PREFIX)
         val now = clock.instant()
         repo.saveAuthorizationCode(
@@ -284,11 +280,11 @@ class ConnectOAuthService(
         if (connection == null || connection.status != "ACTIVE") {
             throw ConnectOAuthException("invalid_grant", "Connection has been revoked")
         }
+        val audience = if (!resource.isNullOrBlank()) resolveAndValidateAudience(resource) else record.audience
         if (!repo.markTokenRotated(tokenHash, now)) {
             repo.revokeTokenFamily(record.tokenFamily, now)
             throw ConnectOAuthException("invalid_grant", "Refresh token already rotated")
         }
-        val audience = if (!resource.isNullOrBlank()) resolveAndValidateAudience(resource) else record.audience
         val issued = mintTokenPair(connection, record.tokenFamily, audience, record.scopes, now)
         audit.record(record.userId, connection.id, connection.providerId, "OAUTH_REFRESHED", outcome = "SUCCESS")
         return issued
@@ -340,6 +336,9 @@ class ConnectOAuthService(
 
     @Transactional(readOnly = true)
     fun userInfo(principal: ConnectPrincipal): Map<String, Any> {
+        if (!principal.hasScope(ConnectScope.PROFILE_READ.value)) {
+            throw ConnectOAuthException("insufficient_scope", "Profile scope required", 403)
+        }
         val profile = profiles.get(principal.userId)
         return buildMap {
             put("sub", "prf_${principal.userId}")
@@ -430,7 +429,7 @@ class ConnectOAuthService(
             "http" -> properties.allowLoopbackRedirects && isLoopback
             else -> false
         }
-        if (!valid || uri.fragment != null) {
+        if (!valid || uri.fragment != null || uri.userInfo != null) {
             throw ConnectOAuthException("invalid_redirect_uri", "Redirect URI must use HTTPS without fragments")
         }
     }

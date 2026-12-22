@@ -65,6 +65,7 @@ class ConnectConfirmationService(
     fun consumeAndVerify(
         rawToken: String,
         userId: UUID,
+        connectionId: UUID,
         operationType: String,
         expectedPayloadHash: String? = null
     ): ConfirmationVerification {
@@ -77,6 +78,7 @@ class ConnectConfirmationService(
         val record = repo.consumeConfirmation(
             tokenHash = ConnectTokenCrypto.sha256Hex(rawToken),
             userId = userId,
+            connectionId = connectionId,
             operationType = operationType,
             now = clock.instant()
         ) ?: return ConfirmationVerification.Rejected(

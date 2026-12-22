@@ -39,10 +39,7 @@ class ConnectOAuthController(
             .header(HttpHeaders.CACHE_CONTROL, "public, max-age=300")
             .body(oauthService.protectedResourceMetadata())
 
-    @GetMapping(
-        "/.well-known/oauth-authorization-server",
-        "/.well-known/openid-configuration"
-    )
+    @GetMapping("/.well-known/oauth-authorization-server")
     fun authorizationServerMetadata(): ResponseEntity<Map<String, Any>> =
         ResponseEntity.ok()
             .header(HttpHeaders.CACHE_CONTROL, "public, max-age=300")
@@ -93,13 +90,13 @@ class ConnectOAuthController(
         @RequestParam("resource", required = false) resource: String?,
         @RequestParam("nonce", required = false) nonce: String?
     ): ResponseEntity<String> {
+        val client = oauthService.requireRegisteredRedirect(clientId, redirectUri)
         if (responseType != "code") {
             return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create(oauthService.buildRedirectUrl(redirectUri, mapOf("error" to "unsupported_response_type", "state" to state))))
                 .build()
         }
-        val client = oauthService.resolveOrLoadClient(clientId)
-        val requestedScopes = ConnectScope.parseOrDefault(scope)
+        val requestedScopes = ConnectScope.parseReadOnlyRequest(scope)
         val scopeItems = requestedScopes.joinToString("\n") { s ->
             val meta = ConnectScope.fromValue(s)
             val badge = if (meta?.isWrite == true) "WRITE" else "READ"
@@ -153,6 +150,7 @@ button{flex:1;padding:12px;border-radius:12px;border:0;font-weight:600;cursor:po
         @RequestParam("resource", required = false) resource: String?,
         @RequestParam("nonce", required = false) nonce: String?
     ): ResponseEntity<Void> {
+        oauthService.requireRegisteredRedirect(clientId, redirectUri)
         if (decision != "approve") {
             val target = oauthService.buildRedirectUrl(
                 redirectUri,

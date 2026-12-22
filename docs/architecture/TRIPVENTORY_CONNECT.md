@@ -1,5 +1,10 @@
 # Tripventory Connect: External AI Ecosystem Integration (ADR & Architecture)
 
+> **Implementation status: internal read-only preview, disabled by default.** Tables describing full provider support and write flows below are design targets, not shipped behavior. Remote CIMD and all mutations are disabled. The enabled preview accepts registered DCR clients and read-only scopes only.
+>
+> Before production rollout: add an authenticated first-party consent screen with an expiring one-time authorization request bound to the exact client, redirect, scope, user and PKCE challenge; test real browser sign-in, approval and denial under production security. Before enabling writes, add a separate first-party recorded approval (bound to user, connection, operation and payload) and test approval, rejection, cross-connection isolation and replay. Preview tokens are not approval. Before enabling remote CIMD, use connection-bound address validation and cap the response stream before buffering; advertise only implemented client authentication methods.
+
+
 **Status:** Implemented (PR branch `feat/tripventory-connect`)
 **Date:** 2026-12-22
 **Scope:** Provider-neutral remote MCP server, OAuth 2.1 Authorization Server & Resource Server, MCP Apps interactive UI, safe write confirmations, and Settings management UI across OpenAI ChatGPT, Anthropic Claude, and Google Gemini.
@@ -91,7 +96,7 @@ Capabilities below were verified against official provider documentation as of D
 | **Token passthrough / confused deputy** | `ConnectBearerAuthenticationFilter` accepts `tvc_at_*` **only** on `/mcp` and `/oauth2/userinfo`; `/api/v1/**` rejects `tvc_at_*` with `401`. Strict RFC 8707 `resource` / `aud` verification. |
 | **Authorization server mix-up** | RFC 9207 `iss` parameter included on every authorization redirect (success and error); `authorization_response_iss_parameter_supported: true`. |
 | **Refresh token theft / replay** | Single-use refresh token rotation within a `token_family`. Replaying a rotated refresh token immediately revokes the entire token family. |
-| **SSRF via CIMD client metadata URLs** | HTTPS-only, DNS resolution rejects loopback/private/link-local/multicast/unspecified IPs, no redirects to private IPs, 5s timeout, 64 KB response cap. |
+| **SSRF via CIMD client metadata URLs** | Remote metadata is disabled pending safe egress and a byte-capped response stream. |
 | **Open redirect / scheme injection via DCR** | HTTPS redirect URIs required (loopback `http://localhost` / `http://127.0.0.1` permitted only when explicitly allowed in non-prod). `javascript:` and `data:` URIs rejected. |
 | **Cross-tenant data access** | Every repository query and domain service call scopes strictly to the authenticated `userId` resolved from the verified `tvc_at_*` token — never from tool arguments. |
 | **Prompt injection / coerced mutations** | Destructive/sensitive writes require a server-issued, short-lived, user-bound, payload-SHA256-bound `confirmationToken` (`tvc_cfm_*`). A model-supplied `approved: true` is never accepted. All string arguments are bounded in length. |
@@ -158,7 +163,6 @@ tripventory:
     confirmation-ttl: 10m
     auth-code-ttl: 5m
     dcr-enabled: true
-    cimd-enabled: true
     allow-loopback-redirects: false
 ```
 
