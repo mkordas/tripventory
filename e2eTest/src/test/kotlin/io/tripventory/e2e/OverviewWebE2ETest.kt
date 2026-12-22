@@ -17,6 +17,7 @@ import java.util.regex.Pattern
 
 // The same curated row gains an art-ready suffix when its miniature resolves.
 private const val CURATED_COLOSSEUM_RESULT = ":is([id='explore-result-sight:colosseum'],[id^='explore-result-sight:colosseum-art-ready-'])"
+private const val CURATED_MACHU_PICCHU_RESULT = ":is([id='explore-result-sight:machu-picchu'],[id^='explore-result-sight:machu-picchu-art-ready-'])"
 
 @Order(1)
 class OverviewWebE2ETest : WebE2ESupport() {
@@ -1473,8 +1474,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
         // The native editor accepts the keyboard input before the projected Compose list moves.
         assertThat(page.locator("#explore-counter-line")).containsText("of 2 everywhere")
-        assertThat(page.locator("#explore-place-list [id='explore-result-sight:machu-picchu']")).isVisible()
-        val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
+        // The curated row may gain an art-ready suffix. Require both actual results
+        // and no retained rows from the pre-search list before touching the sanctuary.
+        val resultRows = page.locator("#explore-place-list [id^='explore-result-']")
+        assertThat(resultRows).hasCount(2)
+        assertThat(resultRows.filter(Locator.FilterOptions().setHasText("Machu Picchu"))).hasCount(2)
+        assertThat(page.locator("#explore-place-list $CURATED_MACHU_PICCHU_RESULT")).containsText("Machu Picchu Citadel")
+        val row = page.locator("#explore-place-list [id^='explore-result-']:not($CURATED_MACHU_PICCHU_RESULT)")
+            .filter(Locator.FilterOptions().setHasText("Machu Picchu"))
+        assertThat(row).containsText("UNESCO")
         row.waitFor()
         val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
         val want = page.locator("#explore-want-$id")
@@ -1641,7 +1649,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.keyboard().press("ControlOrMeta+A")
         page.keyboard().type("Machu Picchu")
         assertThat(fullListSearch).hasValue("Machu Picchu")
-        val exactFullListResult = page.locator("#explore-place-list [id='explore-result-sight:machu-picchu']")
+        val exactFullListResult = page.locator("#explore-place-list $CURATED_MACHU_PICCHU_RESULT")
         assertThat(exactFullListResult).isVisible()
 
         // The native editor is removed while a Compose popup may overlap it.
@@ -1656,9 +1664,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-sort-toggle")).containsText("Prominence")
         page.locator("#explore-sight-map").waitFor()
         page.locator("#explore-sheet-expand").waitFor()
-        val citadel = page.locator("[id='explore-result-sight:machu-picchu']")
+        val citadel = page.locator(CURATED_MACHU_PICCHU_RESULT)
         assertThat(citadel).containsText("Machu Picchu Citadel")
-        val sanctuary = page.locator("[id^='explore-result-']:not([id='explore-result-sight:machu-picchu'])")
+        val sanctuary = page.locator("[id^='explore-result-']:not($CURATED_MACHU_PICCHU_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Machu Picchu"))
         assertThat(sanctuary).containsText("UNESCO")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
