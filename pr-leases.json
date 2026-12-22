@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:test-engineering": {
-      "owner": "dot-visit-screenshot-only-toast-wait",
-      "key": "new:test-engineering",
-      "operation": "Scope visit success notice dismissal wait to requested evidence",
-      "expectedHead": "759f7ea1518a52f8bc5e80383b3170763dc4c655",
-      "baseHead": "759f7ea1518a52f8bc5e80383b3170763dc4c655",
-      "acquiredAt": "2026-12-22T20:46:43.587Z",
-      "leaseUntil": "2026-12-22T21:06:43.587Z"
-    }
-  }
+  "leases": {}
 }
