@@ -438,8 +438,13 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-expand").clickComposeInMainList()
         page.locator("#motion-details-toggle").clickComposeInMainList()
         page.locator("#motion-scene-details").waitFor()
+        fun advanceScene() {
+            page.locator("#motion-keyboard").clickComposeInMainList()
+            page.evaluate("() => document.querySelector('canvas')?.focus()")
+            page.keyboard().press("PageDown")
+        }
         // The only recorded travel fact in this fixture is a country; other catalogue progress may follow.
-        page.locator("#motion-scene-next").clickComposeInMainList()
+        advanceScene()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("Countries shown on map")).waitFor()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor()
         // Frame only requested screenshots; the real pointer controls settle themselves.
@@ -452,7 +457,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         }
         // Details are scoped to one story, not one scene. Ordinary smoke runs can
         // read the next scene without closing and reopening the same panel.
-        page.locator("#motion-scene-next").clickComposeInMainList()
+        advanceScene()
         if (frameMapEvidence) page.locator("#motion-details-toggle").clickComposeInMainList()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("Selected countries")).waitFor()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor()
@@ -466,7 +471,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-geography[aria-selected=true]").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#motion-preview").waitFor()
-        page.locator("#motion-scene-next").clickComposeInMainList()
+        advanceScene()
         page.locator("#motion-details-toggle").clickComposeInMainList()
         page.locator("#motion-scene-details").waitFor()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor(
@@ -507,11 +512,12 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-player").scrollComposeIntoView(bottomInset = 112.0)
         val phonePreview = requireNotNull(page.locator("#motion-preview").boundingBox())
         val phoneScrub = requireNotNull(page.locator("#motion-scrub").boundingBox())
-        val phoneNext = requireNotNull(page.locator("#motion-scene-next").boundingBox())
+        val player = requireNotNull(page.locator("#motion-player").boundingBox())
+        assertEquals(player.x + player.width / 2, phonePreview.x + phonePreview.width / 2, 1.0)
+        assertEquals(0, page.locator("#motion-scene-previous, #motion-scene-next").count())
         val bottomNav = requireNotNull(page.locator("#navigation-achievements").boundingBox())
         assertTrue(phonePreview.y >= -1.0, "the whole film must be visible alongside transport")
         assertTrue(phoneScrub.y + phoneScrub.height <= bottomNav.y, "phone scrubber must be above the bottom navigation")
-        assertTrue(phoneNext.y + phoneNext.height <= bottomNav.y, "scene controls must be above the bottom navigation")
         captureEvidence("wrapped-studio-video-phone")
         page.locator("#motion-play").clickComposeInMainList()
         page.locator("#motion-pause").waitFor()

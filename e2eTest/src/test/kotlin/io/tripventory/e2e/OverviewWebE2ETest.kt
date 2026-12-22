@@ -388,7 +388,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#road-trip-city-search").waitFor()
         // The next action leaves Trips; don't require identical pre-capture list bounds on the old route.
         captureResponsiveEvidence(
-            "trips-wide", "trips-phone", page.locator("#road-trip-city-search"),
+            "trips-wide", "trips-phone", page.locator("#road-trip-editor"),
             restoreListGeometry = false,
         )
 

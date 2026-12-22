@@ -240,6 +240,26 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("mobile")
+    fun `empty trip editor opens on demand and keeps a started search visible`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.locator("#navigation-road_trips").clickCompose()
+        val editor = page.locator("#road-trip-editor")
+        editor.waitFor()
+        val search = page.locator("#road-trip-city-search")
+        assertEquals(0, search.count())
+        editor.tapComposeInMainList()
+        search.waitFor()
+        page.locator("#road-trip-collapse").tapComposeInMainList()
+        page.waitForCondition { search.count() == 0 }
+        editor.tapComposeInMainList()
+        search.waitFor()
+        page.fillCompose("Search a place you visited", "Paris")
+        page.waitForCondition { page.locator("#road-trip-collapse").count() == 0 }
+        assertTrue(search.isVisible)
+    }
+
+    @Test
     @Tag("smoke")
     @Tag("mobile")
     fun `a recorded antimeridian route keeps its endpoints while zooming`() = withFailureArtifact {

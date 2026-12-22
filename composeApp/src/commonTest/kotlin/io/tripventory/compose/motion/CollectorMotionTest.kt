@@ -6,6 +6,7 @@ import io.tripventory.shared.domain.motion.MotionFormat
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class CollectorMotionTest {
     private val fill = Rect(left = 20f, top = 40f, right = 140f, bottom = 60f)
@@ -41,6 +42,11 @@ class CollectorMotionTest {
         for (format in MotionFormat.entries) {
             val size = Size(format.width.toFloat(), format.height.toFloat())
             val bounds = MotionSafeArea.REELS_V1.bounds(size)
+            val frame = MotionSafeArea.REELS_V1.centeredBounds(size)
+            assertEquals(size.width / 2f, frame.center.x, 0.001f)
+            assertEquals(size.height / 2f, frame.center.y, 0.001f)
+            assertTrue(frame.left >= bounds.left && frame.top >= bounds.top)
+            assertTrue(frame.right <= bounds.right + 0.001f && frame.bottom <= bounds.bottom + 0.001f)
             assertEquals(0.08f, bounds.left / size.width, 0.0001f)
             assertEquals(0.12f, bounds.top / size.height, 0.0001f)
             assertEquals(0.15f, (size.width - bounds.right) / size.width, 0.0001f)

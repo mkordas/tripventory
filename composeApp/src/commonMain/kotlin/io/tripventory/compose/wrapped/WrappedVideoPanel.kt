@@ -3,6 +3,8 @@ package io.tripventory.compose.wrapped
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -307,13 +309,20 @@ internal fun WrappedVideoPanel(
                             }
                             when (event.key) {
                                 Key.Spacebar -> { togglePlay(); true }
-                                Key.DirectionRight, Key.PageDown -> { seek(frame + 10); true }
-                                Key.DirectionLeft, Key.PageUp -> { seek(frame - 10); true }
+                                Key.DirectionRight -> { seek(frame + 10); true }
+                                Key.DirectionLeft -> { seek(frame - 10); true }
+                                Key.PageDown, Key.PageUp -> {
+                                    val index = timeline.scenes.indexOfLast { frame >= it.startFrame + it.overlapFrames }.coerceAtLeast(0)
+                                    val target = index + if (event.key == Key.PageDown) 1 else -1
+                                    if (target in timeline.scenes.indices) seek(MotionPreviewClock.presentationFrame(timeline, target))
+                                    true
+                                }
                                 Key.MoveHome -> { seek(0); true }
                                 Key.MoveEnd -> { seek(MotionPreviewClock.lastIndex(total)); true }
                                 else -> false
                             }
                         }
+                        .pointerInput(focus) { detectTapGestures { focus.requestFocus() } }
                         .focusable()
                         .border(1.dp, if (keyboardFocused) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(8.dp))
                         .padding(4.dp),
@@ -400,25 +409,6 @@ internal fun WrappedVideoPanel(
                         }
                     }
                     @Composable
-                    fun SceneNavigation() {
-                        val index by remember(story) {
-                            derivedStateOf {
-                                timeline.scenes.indexOfLast { frame >= it.startFrame + it.overlapFrames }.coerceAtLeast(0)
-                            }
-                        }
-                        fun jump(target: Int) {
-                            playing = false
-                            playbackEpoch++
-                            frame = MotionPreviewClock.presentationFrame(timeline, target.coerceIn(timeline.scenes.indices))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            TextButton(onClick = { jump(index - 1) }, enabled = index > 0,
-                                modifier = Modifier.testTag("motion-scene-previous")) { Text(strings.text("motion.scene.previous")) }
-                            TextButton(onClick = { jump(index + 1) }, enabled = index < timeline.scenes.lastIndex,
-                                modifier = Modifier.testTag("motion-scene-next")) { Text(strings.text("motion.scene.next")) }
-                        }
-                    }
-                    @Composable
                     fun SecondaryActions() {
                         TextButton(
                             onClick = { frame = 0; playbackEpoch++; playing = true },
@@ -442,11 +432,15 @@ internal fun WrappedVideoPanel(
                             horizontalAlignment = Alignment.CenterHorizontally) {
                             Transport()
                             Scrub()
-                            SceneNavigation()
                         }
                     }
                     if (sideBySide) {
-                        Row(Modifier.fillMaxWidth().testTag("motion-player"), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Top) {
+                        Row(
+                            Modifier.align(Alignment.CenterHorizontally).widthIn(max = widePreviewWidth * 2f + 24.dp)
+                                .fillMaxWidth().testTag("motion-player"),
+                            horizontalArrangement = Arrangement.spacedBy(24.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
                             MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
                                 widePreviewWidth, showDetails = detailsExpanded)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {

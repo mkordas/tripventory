@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -201,6 +204,7 @@ fun RoadTripPanel(
     val deleteJobs = remember { mutableMapOf<String, Job>() }
     val editorPosition = remember { BringIntoViewRequester() }
     val modePosition = remember { BringIntoViewRequester() }
+    var editorExpanded by remember(accountNamespace) { mutableStateOf(false) }
     var quickModeRequired by remember { mutableStateOf(false) }
     var quickCityFocus by remember { mutableStateOf(false) }
     var modeMenuPresent by remember { mutableStateOf(false) }
@@ -356,6 +360,7 @@ fun RoadTripPanel(
     }
 
     fun resetEditor() {
+        editorExpanded = false
         quickModeRequired = false
         quickCityFocus = false
         quickFinishRequired = false
@@ -492,6 +497,7 @@ fun RoadTripPanel(
     }
 
     fun startEditing(trip: RoadTripDto) {
+        editorExpanded = true
         quickModeRequired = false
         quickCityFocus = false
         quickFinishRequired = false
@@ -569,6 +575,7 @@ fun RoadTripPanel(
         statusMessage = null
         errorMessage = null
         serverError = null
+        editorExpanded = true
         selectedCities.addAll(stops)
         editRequests++
         onPrefillHandled()
@@ -679,19 +686,42 @@ fun RoadTripPanel(
         }
 
         // 2. Add a trip that already happened. Works while a recording is running.
-        Card(
-            shape = RoundedCornerShape(22.dp),
+        val compactEditor = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() < 600.dp }
+        val editorModifier = Modifier.fillMaxWidth().bringIntoViewRequester(editorPosition).testTag("road-trip-editor")
+        val emptyEditor = selectedCities.isEmpty() && draft.tripId == null && draft.queuedId == null &&
+            cityQuery.isEmpty() && startsOn.isEmpty() && endsOn.isEmpty() && title.isEmpty()
+        val canCollapse = compactEditor && emptyEditor && !quickCapture && !quickModeRequired && !quickCityFocus
+        if (canCollapse && !editorExpanded) {
+            androidx.compose.material3.FilledTonalButton(
+                onClick = { editorExpanded = true },
+                modifier = editorModifier.heightIn(min = 48.dp),
+                shape = RoundedCornerShape(16.dp),
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(strings.text(UiText.ADD_PAST_TRIP), modifier = Modifier.padding(start = 8.dp))
+            }
+        } else Card(
+            shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-            modifier = Modifier.fillMaxWidth().bringIntoViewRequester(editorPosition).testTag("road-trip-editor")
+            modifier = editorModifier
         ) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(strings.text(UiText.ADD_PAST_TRIP), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(strings.text(UiText.ADD_PAST_TRIP), modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    if (canCollapse) {
+                        IconButton(onClick = { editorExpanded = false }, modifier = Modifier.testTag("road-trip-collapse")) {
+                            Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.DISMISS))
+                        }
+                    }
+                }
                 TravelModeSelector(
                     travelMode, strings, enabled = true, tagPrefix = "trip-mode",
                     selectionRequired = quickModeRequired,
                     onMenuPresenceChanged = { modeMenuPresent = it },
                     modifier = Modifier.bringIntoViewRequester(modePosition),
                     onSelect = {
+                        editorExpanded = true
                         travelMode = it
                         if (quickModeRequired) { quickModeRequired = false; quickCityFocus = true }
                         if (selectedCities.isNotEmpty()) autosavePastTrip(modeSnapshot = it)
@@ -733,6 +763,7 @@ fun RoadTripPanel(
                 val donePosition = remember { BringIntoViewRequester() }
                 LaunchedEffect(quickCapture) {
                     if (quickCapture) {
+                        editorExpanded = true
                         // Set the gate before yielding a frame: a fast selection must not be overwritten
                         // by a late quick-capture effect. Never append to an unfinished previous trip.
                         if (selectedCities.isNotEmpty()) {

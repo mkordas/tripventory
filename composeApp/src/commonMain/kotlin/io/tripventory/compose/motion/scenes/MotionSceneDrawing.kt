@@ -80,8 +80,10 @@ private object MotionTravelPaths {
 /** Per-frame painter: one instance per draw call, nothing survives between frames. */
 internal class MotionScenePainter(private val scope: DrawScope, private val env: MotionSceneEnvironment, val input: MotionFrameInput) {
     private val alpha = input.opacityPermille / 1000f
-    private val scale = scope.size.width / 1080f
-    val bounds: Rect = MotionSafeArea.REELS_V1.bounds(scope.size)
+    val bounds: Rect = MotionSafeArea.REELS_V1.centeredBounds(scope.size)
+    private val scale = MotionSafeArea.REELS_V1.bounds(scope.size).let { safe ->
+        scope.size.width / 1080f * minOf(bounds.width / safe.width, bounds.height / safe.height)
+    }
     private val measurer = CollectorTextMeasurer(env.measurer, env.density, env.direction, env.fonts, scale)
     private val reduced = input.motion == CollectorMotion.REDUCED
 

@@ -18,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -292,14 +291,14 @@ internal fun ExplorePlacePreview(
             if (scroll.canScrollForward || scroll.canScrollBackward) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             }
-            FilledTonalButton(
+            TextButton(
                 onClick = onOpen,
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .align(Alignment.End)
                     .heightIn(min = 48.dp)
                     .testTag("explore-preview-open-${place.id}"),
             ) {
-                Text(strings.text(UiTextWorld.EXPLORE_OPEN_PLACE))
+                Text(strings.text(UiTextWorld.EXPLORE_OPEN_PLACE), style = MaterialTheme.typography.labelLarge)
             }
         }
     }

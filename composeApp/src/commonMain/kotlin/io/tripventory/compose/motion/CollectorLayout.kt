@@ -31,5 +31,12 @@ internal object CollectorLayoutTokens {
 internal enum class MotionSafeArea(private val left: Float, private val top: Float, private val right: Float, private val bottom: Float) {
     REELS_V1(0.08f, 0.12f, 0.15f, 0.22f);
 
+    // Mirror the stricter clearance on each axis without changing the platform overlay guide.
+    fun centeredBounds(size: Size): Rect {
+        val x = size.width * maxOf(left, right)
+        val y = size.height * maxOf(top, bottom)
+        return Rect(x, y, size.width - x, size.height - y)
+    }
+
     fun bounds(size: Size): Rect = Rect(size.width * left, size.height * top, size.width * (1f - right), size.height * (1f - bottom))
 }
