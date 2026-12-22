@@ -165,6 +165,17 @@ class PlaceExperienceFormattingTest {
     }
 
     @Test
+    fun `interactive month chart has touch sized columns and duration scale covers full range`() {
+        assertEquals(12, interactiveMonthColumns(624f))
+        assertEquals(6, interactiveMonthColumns(312f))
+        assertEquals(4, interactiveMonthColumns(272f))
+        assertEquals(2, interactiveMonthColumns(130f))
+        assertEquals(360L, durationScaleMaximum(90))
+        assertEquals(480L, durationScaleMaximum(361))
+        assertEquals(720L, durationScaleMaximum(720))
+    }
+
+    @Test
     fun `free access and movement are distinct from admission price`() {
         assertEquals(ExperienceGlyphs.Currency, ExperienceGlyphs.factor(ExperienceFactorCode.FREE_ENTRY))
         for (code in listOf(ExperienceFactorCode.PARTIAL_STEP_FREE_ACCESS, ExperienceFactorCode.STEP_FREE_ACCESS,

@@ -27,6 +27,7 @@ import io.tripventory.shared.experience.ExperienceFitEvaluator
 import io.tripventory.shared.experience.TravelerInterestPreset
 import io.tripventory.shared.experience.evaluateCombined
 import io.tripventory.shared.experience.optimizeVisit
+import io.tripventory.shared.experience.SeasonTimingVerdict
 import io.tripventory.shared.experience.durationFit
 import io.tripventory.shared.experience.admissionFit
 import io.tripventory.shared.api.ExperienceFactorCode
@@ -111,6 +112,7 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
     var selectedMonth by remember(guide.attractionId, currentMonth) { mutableStateOf(currentMonth) }
     var selectedVariant by remember(guide.attractionId) { mutableStateOf<String?>(null) }
     var fitting by remember(guide.attractionId) { mutableStateOf(false) }
+    var showConstraints by remember(guide.attractionId) { mutableStateOf(false) }
     var interests by remember(guide.attractionId, exploreStore) { mutableStateOf(exploreStore?.experienceInterests().orEmpty()) }
     var timeBudget by remember(guide.attractionId) { mutableStateOf<Int?>(null) }
     var priceBudget by remember(guide.attractionId) { mutableStateOf<Long?>(null) }
@@ -146,12 +148,30 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
         Column(Modifier.fillMaxWidth().padding(12.dp).testTag("experience-optimizer-content"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             variantBar()
             val plan = scoped.optimizeVisit(selectedMonth)
-            ExperienceSeasonChart(scoped, selectedMonth) { selectedMonth = it }
+            ExperienceSeasonChart(scoped, selected = selectedMonth, currentMonth = currentMonth) { selectedMonth = it }
             VisitColumns(
                 first = {
-                    Text(strings.text(UiTextExperience.timingKey(plan.timing)), style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary)
-                    plan.keyConditions.forEach { ConditionLine(it.code) }
+                    val accent = when (plan.timing) {
+                        SeasonTimingVerdict.PEAK_WINDOW -> TripventorySemanticColors.success
+                        SeasonTimingVerdict.AVOID_WINDOW, SeasonTimingVerdict.MIXED_CAUTION -> TripventorySemanticColors.warning
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    val icon = when (plan.timing) {
+                        SeasonTimingVerdict.PEAK_WINDOW -> StatIcons.CheckCircle
+                        SeasonTimingVerdict.AVOID_WINDOW, SeasonTimingVerdict.MIXED_CAUTION -> StatIcons.Info
+                        else -> StatIcons.CalendarMonth
+                    }
+                    Surface(Modifier.fillMaxWidth().testTag("experience-optimizer-verdict"), shape = RoundedCornerShape(14.dp),
+                        color = accent.copy(alpha = 0.12f)) {
+                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(icon, null, Modifier.size(18.dp), tint = accent)
+                                Text(strings.text(UiTextExperience.timingKey(plan.timing)), Modifier.weight(1f).testTag("experience-optimizer-timing-title"),
+                                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = accent)
+                            }
+                            plan.keyConditions.forEach { ConditionLine(it.code) }
+                        }
+                    }
                 },
                 second = {
                     if (!scoped.stale) scoped.bestTimeOfDay?.let { ExperienceDaypartChart(it) }
@@ -163,7 +183,7 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     ExperienceDisclosure(strings.text(UiTextExperience.PERSONAL_FIT), StatIcons.Favorite, fitting,
         "experience-fit-toggle", interests.size.takeIf { it > 0 }?.toString()) {
-        if (fitting) focus.clearFocus(force = true)
+        if (fitting) { focus.clearFocus(force = true); showConstraints = false }
         fitting = !fitting
     }
     if (fitting) {
@@ -208,7 +228,13 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
                         Modifier.testTag("experience-price-fit-result"), style = MaterialTheme.typography.bodySmall)
                 }
             }
-            VisitColumns(time, admission)
+            val activeLimitCount = listOf(timeBudget != null, priceBudget != null).count { it }
+            ExperienceDisclosure(strings.text(UiTextExperience.AVAILABLE_TIME) + " · " + strings.text(UiTextExperience.ADMISSION_BUDGET),
+                StatIcons.Timer, showConstraints, "experience-fit-constraints-toggle",
+                activeLimitCount.takeIf { it > 0 }?.let { strings.integer(it.toLong()) }) {
+                showConstraints = !showConstraints
+            }
+            if (showConstraints) VisitColumns(time, admission)
         }
     }
 }

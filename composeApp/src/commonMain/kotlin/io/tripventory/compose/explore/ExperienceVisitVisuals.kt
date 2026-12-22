@@ -69,11 +69,13 @@ internal fun spectrumColumns(effectiveWidth: Float) = when {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ExperienceSeasonChart(guide: ExperienceGuideDto, selected: Int? = null, onSelect: ((Int) -> Unit)? = null) {
+internal fun ExperienceSeasonChart(
+    guide: ExperienceGuideDto, selected: Int? = null, currentMonth: Int? = null, onSelect: ((Int) -> Unit)? = null,
+) {
     val strings = LocalUiStrings.current
     val months = seasonChartMonths(guide)
     if (months.all { it == SeasonTimingVerdict.UNKNOWN } && onSelect == null) return
-    val brand = MaterialTheme.colorScheme.primary
+    val brand = TripventorySemanticColors.success
     val caution = TripventorySemanticColors.warning
     Column(
         Modifier.fillMaxWidth().testTag(if (onSelect == null) "experience-season-chart" else "experience-optimizer-season-chart"),
@@ -88,9 +90,13 @@ internal fun ExperienceSeasonChart(guide: ExperienceGuideDto, selected: Int? = n
                 RangeLabel(strings.text(UiTextExperience.AVOID_MONTHS), formatMonthRanges(guide.avoidMonths, strings), caution)
             }
         }
-        MonthSpectrum(months, null, selected, interactive = onSelect != null)
-        if (onSelect != null) MonthSelector(selected, onSelect) { month ->
-            strings.text(seasonLabel(months[month - 1]))
+        MonthSpectrum(months, null, selected, currentMonth, onSelect)
+        if (months.any { it == SeasonTimingVerdict.UNKNOWN }) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(12.dp, 3.dp).background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f), RoundedCornerShape(2.dp)))
+                Text(strings.text(UiTextExperience.SEASON_UNRATED), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }
@@ -103,112 +109,118 @@ private fun RangeLabel(label: String, value: String, tint: Color) {
     }
 }
 
-/** Equal height for each qualitative category. Only the discovery calendar supplies numeric counts. */
+/** Interactive cells merge the chart and its controls; counts are exact, qualitative states are not numeric scores. */
+internal fun interactiveMonthColumns(effectiveWidth: Float): Int = when {
+    effectiveWidth >= 624f -> 12
+    effectiveWidth >= 312f -> 6
+    effectiveWidth >= 208f -> 4
+    effectiveWidth >= 156f -> 3
+    else -> 2
+}
+
 @Composable
-private fun MonthSpectrum(verdicts: List<SeasonTimingVerdict>?, counts: List<Int>?, chosen: Int?, interactive: Boolean) {
+private fun MonthSpectrum(
+    verdicts: List<SeasonTimingVerdict>?, counts: List<Int>?, chosen: Int?, currentMonth: Int?, onSelect: ((Int) -> Unit)?,
+) {
     val strings = LocalUiStrings.current
     val brand = MaterialTheme.colorScheme.primary
     val caution = TripventorySemanticColors.warning
+    val success = TripventorySemanticColors.success
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val maximum = counts?.maxOrNull()?.coerceAtLeast(1) ?: 1
+    val interactive = onSelect != null
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
-        val columns = spectrumColumns(effectiveWidth)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val columns = if (interactive) interactiveMonthColumns(effectiveWidth) else spectrumColumns(effectiveWidth)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             (1..12).chunked(columns).forEach { line ->
-                Canvas(Modifier.fillMaxWidth().height(if (columns == 12) 64.dp else 44.dp)) {
-                    val cell = size.width / line.size
-                    val bar = minOf(cell * 0.62f, 30.dp.toPx())
-                    val base = size.height - 2.dp.toPx()
-                    for (i in 0..3) {
-                        val y = base * i / 3
-                        drawLine(muted.copy(alpha = 0.13f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
-                    }
-                    line.forEachIndexed { index, month ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (interactive) 4.dp else 2.dp)) {
+                    line.forEach { month ->
                         val verdict = verdicts?.get(month - 1)
+                        val count = counts?.getOrElse(month - 1) { 0 }
                         val avoid = verdict == SeasonTimingVerdict.AVOID_WINDOW || verdict == SeasonTimingVerdict.MIXED_CAUTION
-                        val value = when {
-                            counts != null -> counts.getOrElse(month - 1) { 0 }.toFloat() / maximum
-                            verdict == SeasonTimingVerdict.PEAK_WINDOW -> 1f
-                            avoid -> 0.52f
-                            else -> 0f
-                        }
-                        val tone = when {
+                        val recommended = verdict == SeasonTimingVerdict.PEAK_WINDOW
+                        val unknown = verdicts != null && !avoid && !recommended
+                        val fraction = if (count != null) count.toFloat() / maximum else if (unknown) 0f else 1f
+                        val tint = when {
                             avoid -> caution
-                            value == 0f -> muted.copy(alpha = 0.45f)
-                            else -> brand
+                            unknown || count == 0 -> muted.copy(alpha = 0.55f)
+                            chosen == month && count != null -> brand
+                            else -> success
                         }
-                        val x = cell * (index + 0.5f)
-                        val h = if (counts == null) maxOf(3.dp.toPx(), value * (base - 6.dp.toPx())) else value * (base - 6.dp.toPx())
-                        val y = base - h
-                        val left = x - bar / 2
-                        val radius = CornerRadius(minOf(h / 2, 4.dp.toPx()))
-                        if (h > 0f) drawRoundRect(Brush.verticalGradient(listOf(tone, tone.copy(alpha = 0.45f)), y, base),
-                            Offset(left, y), Size(bar, h), radius)
-                        if (avoid) clipRect(left, y + 2.dp.toPx(), left + bar, base - 2.dp.toPx()) {
-                            var at = y
-                            while (at < base + bar) {
-                                drawLine(caution, Offset(left, at), Offset(left + bar, at - bar), 1.5.dp.toPx())
-                                at += 6.dp.toPx()
+                        val name = strings.shortMonthName(month)
+                        val detail = verdict?.let { strings.text(seasonLabel(it)) } ?: strings.integer((count ?: 0).toLong())
+                        val nowLabel = if (month == currentMonth) ", ${strings.text(UiTextExperience.CURRENT_MONTH)}" else ""
+                        val description = "$name, $detail$nowLabel"
+                        val content: @Composable () -> Unit = {
+                            Column(
+                                Modifier.fillMaxWidth().padding(horizontal = if (interactive) 4.dp else 0.dp, vertical = 4.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(3.dp),
+                            ) {
+                                count?.let {
+                                    Text(strings.integer(it.toLong()), Modifier.testTag("experience-calendar-count-$month"),
+                                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
+                                        color = if (month == chosen) MaterialTheme.colorScheme.onPrimaryContainer else tint)
+                                }
+                                Canvas(Modifier.fillMaxWidth().height(if (interactive && counts != null) 32.dp else if (interactive) 14.dp else 40.dp)) {
+                                    val baseline = size.height - 1.dp.toPx()
+                                    val width = minOf(size.width * 0.72f, 26.dp.toPx())
+                                    val x = (size.width - width) / 2f
+                                    val h = if (unknown) 3.dp.toPx() else fraction * (baseline - 1.dp.toPx())
+                                    val top = baseline - h
+                                    drawLine(muted.copy(alpha = 0.24f), Offset(0f, baseline), Offset(size.width, baseline), 1.dp.toPx())
+                                    if (h > 0f && width > 0f) {
+                                        drawRoundRect(Brush.verticalGradient(listOf(tint, tint.copy(alpha = 0.45f)), top, baseline),
+                                            Offset(x, top), Size(width, h), CornerRadius(minOf(h / 2, 4.dp.toPx())))
+                                        if (avoid) clipRect(x, top, x + width, baseline) {
+                                            var at = top
+                                            while (at < baseline + width) {
+                                                drawLine(caution, Offset(x, at), Offset(x + width, at - width), 1.5.dp.toPx())
+                                                at += 6.dp.toPx()
+                                            }
+                                        }
+                                    }
+                                }
+                                Text(if (!interactive && columns == 12 && effectiveWidth < 440f) name.take(1).uppercase() else name,
+                                    textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (month == chosen || month == currentMonth) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (month == chosen) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (currentMonth != null) {
+                                    Box(Modifier.size(4.dp).background(if (month == currentMonth) brand else Color.Transparent, CircleShape))
+                                }
                             }
                         }
-                        if (month == chosen) drawCircle(brand, 2.5.dp.toPx(), Offset(x, y - 3.dp.toPx()))
-                    }
-                }
-                // At full width the interactive month row itself labels each pillar.
-                if (!interactive || effectiveWidth < 672f) Row(Modifier.fillMaxWidth()) {
-                    line.forEach { month ->
-                        val name = strings.shortMonthName(month)
-                        val detail = verdicts?.let { strings.text(seasonLabel(it[month - 1])) }
-                            ?: strings.integer(counts.orEmpty().getOrElse(month - 1) { 0 }.toLong())
-                        Text(if (effectiveWidth < 440f) name.take(1).uppercase() else name,
-                            modifier = Modifier.weight(1f).semantics { contentDescription = "$name, $detail" }.testTag("experience-season-month-$month"),
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (month == chosen) brand else muted)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MonthSelector(chosen: Int?, onSelect: (Int) -> Unit, detail: (Int) -> String) {
-    val strings = LocalUiStrings.current
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
-        val columns = when {
-            effectiveWidth >= 672f -> 12
-            effectiveWidth >= 288f -> 6
-            effectiveWidth >= 208f -> 4
-            effectiveWidth >= 150f -> 3
-            else -> 2
-        }
-        Column {
-            (1..12).chunked(columns).forEach { line ->
-                Row {
-                    line.forEach { month ->
-                        val name = strings.shortMonthName(month)
-                        val description = "$name, ${detail(month)}"
-                        ChoicePill(name, chosen == month, "experience-month-$month",
-                            Modifier.weight(1f).semantics { contentDescription = description }, segmented = true) {
-                            onSelect(month)
+                        if (onSelect != null) {
+                            Surface(selected = month == chosen, onClick = { onSelect(month) },
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                    .semantics { contentDescription = description }.testTag("experience-month-$month"),
+                                color = if (month == chosen) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                shape = RoundedCornerShape(12.dp),
+                                border = if (month == chosen) androidx.compose.foundation.BorderStroke(1.dp, brand) else null,
+                                content = content)
+                        } else {
+                            Box(Modifier.weight(1f).semantics { contentDescription = description }.testTag("experience-season-month-$month")) { content() }
                         }
                     }
                 }
             }
         }
     }
+    if (currentMonth != null) {
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(4.dp).background(brand, CircleShape))
+            Text(strings.text(UiTextExperience.CURRENT_MONTH), style = MaterialTheme.typography.labelSmall, color = muted)
+        }
+    }
 }
 
 @Composable
-internal fun ExperienceCalendarMonthChart(counts: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
+internal fun ExperienceCalendarMonthChart(counts: List<Int>, selected: Int, currentMonth: Int? = null, onSelect: (Int) -> Unit) {
     val strings = LocalUiStrings.current
     Column(Modifier.fillMaxWidth().testTag("experience-calendar-month-chart"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(strings.text(UiTextExperience.CALENDAR_COUNTS), style = MaterialTheme.typography.titleSmall)
-        MonthSpectrum(null, counts, selected, interactive = true)
-        MonthSelector(selected, onSelect) { strings.integer(counts.getOrElse(it - 1) { 0 }.toLong()) }
+        MonthSpectrum(null, counts, selected, currentMonth, onSelect)
     }
 }
 
@@ -517,16 +529,18 @@ internal fun PriceTierTelemetryTile(resolved: ResolvedPriceTier, modifier: Modif
                 val gap = 4.dp.toPx()
                 val height = 7.dp.toPx()
                 val top = (size.height - height) / 2f
-                val segmentWidth = ((size.width - 3 * gap) / 4f).coerceAtLeast(0f)
+                val inset = 4.dp.toPx()
+                val usable = (size.width - 2 * inset).coerceAtLeast(0f)
+                val segmentWidth = ((usable - 3 * gap) / 4f).coerceAtLeast(0f)
                 repeat(4) { index ->
                     drawRoundRect(
                         if (index in classifyUsdTier(resolved.minUsd).ordinal..resolved.tier.ordinal) accent.copy(alpha = .7f) else track,
-                        Offset(index * (segmentWidth + gap), top), Size(segmentWidth, height),
+                        Offset(inset + index * (segmentWidth + gap), top), Size(segmentWidth, height),
                         CornerRadius(height / 2f),
                     )
                 }
-                val startX = usdScaleFraction(resolved.minUsd) * size.width
-                val endX = usdScaleFraction(resolved.maxUsd) * size.width
+                val startX = inset + usdScaleFraction(resolved.minUsd) * usable
+                val endX = inset + usdScaleFraction(resolved.maxUsd) * usable
                 val centerY = size.height / 2f
                 drawLine(accent, Offset(startX, centerY), Offset(endX, centerY), 3.dp.toPx(), StrokeCap.Round)
                 drawCircle(accent, radius = 4.dp.toPx(), center = Offset(startX, centerY))
@@ -545,6 +559,48 @@ internal fun PriceTierTelemetryTile(resolved: ResolvedPriceTier, modifier: Modif
                     }
                 } else {
                     Text(resolved.tier.label, style = MaterialTheme.typography.labelMedium, color = accent)
+                }
+            }
+        }
+    }
+}
+
+/** Whole-hour scale covers the actual range, including visits longer than six hours. */
+internal fun durationScaleMaximum(maxMinutes: Int): Long = maxOf(360L, ((maxMinutes.toLong() + 119L) / 120L) * 120L)
+
+@Composable
+internal fun DurationTelemetryTile(duration: io.tripventory.shared.api.DurationRangeDto) {
+    val strings = LocalUiStrings.current
+    val primary = MaterialTheme.colorScheme.primary
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val maximum = durationScaleMaximum(duration.maxMinutes)
+    Surface(Modifier.fillMaxWidth().testTag("place-experience-timing"), shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(StatIcons.Timer, null, Modifier.size(16.dp), tint = primary)
+                Text(strings.text(UiTextExperience.DURATION), style = MaterialTheme.typography.labelMedium, color = muted, modifier = Modifier.weight(1f))
+                Text(formatDurationRange(duration, strings), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            }
+            Canvas(Modifier.fillMaxWidth().height(20.dp)) {
+                val inset = 4.dp.toPx()
+                val width = (size.width - 2 * inset).coerceAtLeast(0f)
+                val center = size.height / 2
+                val height = 6.dp.toPx()
+                drawRoundRect(track, Offset(inset, center - height / 2), Size(width, height), CornerRadius(height / 2))
+                for (tick in 0..6) {
+                    val x = inset + width * tick / 6f
+                    drawLine(muted.copy(alpha = .45f), Offset(x, center + height / 2), Offset(x, center + height), 1.dp.toPx())
+                }
+                val start = inset + width * (duration.minMinutes / maximum.toFloat()).coerceIn(0f, 1f)
+                val end = inset + width * (duration.maxMinutes / maximum.toFloat()).coerceIn(0f, 1f)
+                drawLine(primary, Offset(start, center), Offset(end, center), height)
+                for (x in listOf(start, end).distinct()) drawCircle(primary, 3.dp.toPx(), Offset(x, center))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                listOf(0L, maximum / 120, maximum / 60).forEach { hour ->
+                    Text(strings.text(UiTextExperience.DURATION_HOURS, hour.toInt()), style = MaterialTheme.typography.labelSmall, color = muted)
                 }
             }
         }
@@ -572,7 +628,13 @@ internal fun PersonalFitGaugeCard(
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
+                val compactGauge = LocalDensity.current.fontScale <= 1.3f
+                val value = strings.decimal(personalTenths / 10.0, 1)
+                val accessibleScore = strings.text(UiTextExperience.PERSONAL_SCORE, value)
+                if (compactGauge) Box(
+                    Modifier.size(72.dp).clearAndSetSemantics { contentDescription = accessibleScore },
+                    contentAlignment = Alignment.Center,
+                ) {
                     Canvas(Modifier.size(72.dp)) {
                         val stroke = 7.dp.toPx()
                         val inset = stroke / 2f
@@ -581,9 +643,13 @@ internal fun PersonalFitGaugeCard(
                         drawArc(primary, 150f, 240f * (personalTenths / 100f).coerceIn(0f, 1f),
                             false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
                     }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("/10", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(strings.text(UiTextExperience.PERSONAL_SCORE, strings.decimal(personalTenths / 10.0, 1)),
+                    Text(if (compactGauge) strings.text(UiTextExperience.PERSONAL_FIT) else accessibleScore,
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     if (delta != null && delta != 0) {
                         val sign = if (delta > 0) "+" else "–"

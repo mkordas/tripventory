@@ -16,6 +16,7 @@ object UiTextExperience {
     const val CALENDAR_EMPTY = "experience.calendar_empty"
     const val SEASON_CHART = "experience.season_chart"
     const val SEASON_UNRATED = "experience.season_unrated"
+    const val CURRENT_MONTH = "experience.current_month"
     const val DAYPART_CHART = "experience.daypart_chart"
     const val LOCAL_NOTES = "experience.local_notes"
     const val SEVERITY_PREFIX = "experience.severity_prefix"

@@ -83,6 +83,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
         assertThat(page.locator("#experience-optimizer-season-chart")).hasCount(0)
         page.locator("#experience-fit-toggle").clickComposeInMainList()
+        assertThat(page.locator("#experience-admission-budget")).hasCount(0)
+        page.locator("#experience-fit-constraints-toggle").clickComposeInMainList()
         val limit = page.locator("#experience-price-budget-50")
         limit.scrollComposeInMainList()
         val box = checkNotNull(limit.boundingBox())
@@ -161,7 +163,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(march).hasAttribute("aria-selected", "true")
         april.clickComposeInMainList()
         assertThat(april).hasAttribute("aria-selected", "true")
-        assertThat(card).containsText("Recommended month")
+        assertThat(page.locator("#experience-optimizer-timing-title")).containsText("Recommended month")
         assertThat(page.locator("#experience-season-chart")).hasCount(0)
         frameGroupOrChild(page.locator("#experience-optimizer-content"), chart, phone)
     }
@@ -174,11 +176,14 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val toggle = page.locator("#experience-fit-toggle")
         toggle.clickComposeInMainList()
         assertThat(page.locator("#experience-variant-arena")).isVisible()
+        assertThat(page.locator("#experience-admission-budget")).hasCount(0)
+        page.locator("#experience-fit-constraints-toggle").clickComposeInMainList()
         page.locator("#experience-time-budget-60").clickComposeInMainList()
         assertThat(page.locator("#experience-time-fit-result")).containsText("Not enough verified data")
         page.locator("#experience-variant-default").clickComposeInMainList()
         assertThat(page.locator("#experience-time-fit-result")).containsText("Exceeds your limit")
         page.locator("#experience-time-budget-60").clickComposeInMainList()
+        page.locator("#experience-fit-constraints-toggle").clickComposeInMainList()
         assertThat(page.locator("#experience-interest-spectacle_first")).isVisible()
         page.locator("#experience-interest-spectacle_first").clickComposeInMainList()
         page.locator("#experience-interest-calm_atmosphere").clickComposeInMainList()
@@ -186,6 +191,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     }
 
     private fun verifyConstraints(phone: Boolean = false) {
+        page.locator("#experience-fit-constraints-toggle").clickComposeInMainList()
         page.locator("#experience-time-budget-60").clickComposeInMainList()
         assertThat(page.locator("#experience-time-fit-result")).containsText("Exceeds your limit")
         page.locator("#experience-admission-budget").scrollComposeInMainList()
@@ -263,6 +269,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         // Exercise an actual selection transition even if the runner's current month is April.
         val march = page.locator("#experience-month-3")
         val april = page.locator("#experience-month-4")
+        assertThat(april).containsText(java.util.regex.Pattern.compile("[0-9]"))
         march.clickComposeInMainList()
         assertThat(march).hasAttribute("aria-selected", "true")
         april.clickComposeInMainList()

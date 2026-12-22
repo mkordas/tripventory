@@ -1,6 +1,9 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Arrangement
@@ -262,34 +265,19 @@ internal fun PlaceExperienceCard(
                 Column(Modifier.fillMaxWidth().testTag("experience-guide-overview"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     val summary: @Composable () -> Unit = {
                         guide.bestTimeOfDay?.let { ExperienceDaypartChart(it) }
-                        if (guide.typicalDuration != null || guide.reliability != null) {
-                            FlowRow(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                guide.typicalDuration?.let { duration ->
-                                    ExperienceMetaChip(
-                                        label = strings.text(UiTextExperience.DURATION),
-                                        value = formatDurationRange(duration, strings),
-                                        accent = MaterialTheme.colorScheme.primary,
-                                        tag = "place-experience-timing",
-                                    )
-                                }
-                                guide.reliability?.let { reliability ->
-                                    ExperienceMetaChip(
-                                        label = strings.text(UiTextExperience.RELIABILITY_LABEL),
-                                        value = strings.text(UiTextExperience.reliabilityKey(reliability)),
-                                        accent = MaterialTheme.colorScheme.secondary,
-                                        tag = "place-experience-reliability",
-                                    )
-                                }
-                            }
+                        guide.typicalDuration?.let { DurationTelemetryTile(it) }
+                        guide.reliability?.let { reliability ->
+                            ExperienceMetaChip(
+                                label = strings.text(UiTextExperience.RELIABILITY_LABEL),
+                                value = strings.text(UiTextExperience.reliabilityKey(reliability)),
+                                accent = MaterialTheme.colorScheme.secondary,
+                                tag = "place-experience-reliability",
+                            )
                         }
                     }
                     when {
-                        hasSeason && hasSummary -> VisitColumns({ ExperienceSeasonChart(guide) }, summary)
-                        hasSeason -> ExperienceSeasonChart(guide)
+                        hasSeason && hasSummary -> VisitColumns({ ExperienceSeasonChart(guide, currentMonth = currentMonth) }, summary)
+                        hasSeason -> ExperienceSeasonChart(guide, currentMonth = currentMonth)
                         hasSummary -> summary()
                     }
                     resolvedPrice?.let { PriceTierTelemetryTile(it) }
@@ -526,45 +514,35 @@ private fun ExperienceFactorGrid(factors: List<ExperienceFactorDto>, strings: Ui
 
 @Composable
 private fun ExperienceFactorRow(factor: ExperienceFactorDto, strings: UiStrings) {
-    val accent = polarityAccent(factor.polarity, factor.severity, MaterialTheme.colorScheme.onSurfaceVariant)
-    val polarityLabel = strings.text(UiTextExperience.polarityKey(factor.polarity))
     val readout = experienceFactorReadout(factor, strings)
-    val a11ySummary = "$polarityLabel: ${readout.title} (${readout.value})"
+    val inactive = factor.factState == FactorFactState.ABSENT || factor.factState == FactorFactState.NOT_APPLICABLE ||
+        (!readout.showImpact && factor.factState == null && factor.measurement == null)
+    val accent = if (inactive) MaterialTheme.colorScheme.onSurfaceVariant else
+        polarityAccent(factor.polarity, factor.severity, MaterialTheme.colorScheme.onSurfaceVariant)
+    val a11ySummary = if (readout.showImpact) {
+        "${strings.text(UiTextExperience.polarityKey(factor.polarity))}: ${readout.title} (${readout.value})"
+    } else "${readout.title}: ${readout.value}"
 
     Row(
-        Modifier.fillMaxWidth()
-            .semantics { contentDescription = a11ySummary }
+        Modifier.fillMaxWidth().semantics { contentDescription = a11ySummary }
             .testTag("place-experience-factor-${factor.code.name.lowercase()}"),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(9.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(
-            shape = RoundedCornerShape(6.dp),
-            color = accent.copy(alpha = 0.16f),
-            modifier = Modifier.padding(top = 2.dp),
-        ) {
-            Column(Modifier.padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(ExperienceGlyphs.factor(factor.code), contentDescription = null, modifier = Modifier.size(22.dp), tint = accent)
-                Icon(polarityMarker(factor.polarity), null, Modifier.size(14.dp), tint = accent)
-            }
+        Box(Modifier.size(32.dp).background(accent.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(ExperienceGlyphs.factor(factor.code), null, Modifier.size(17.dp), tint = accent)
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(
-                readout.title,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(readout.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (readout.showImpact) {
-                    Canvas(Modifier.size(28.dp, 16.dp)) {
+                    Icon(polarityMarker(factor.polarity), null, Modifier.size(13.dp), tint = accent)
+                    Canvas(Modifier.size(22.dp, 13.dp)) {
                         val cell = size.width / 4
                         repeat(4) { i ->
                             val x = cell * (i + 0.5f)
-                            drawLine(
-                                if (i <= factor.severity.ordinal) accent else accent.copy(alpha = 0.22f),
-                                Offset(x, size.height), Offset(x, size.height * (3 - i) / 4), cell * 0.58f,
-                            )
+                            drawLine(if (i <= factor.severity.ordinal) accent else accent.copy(alpha = 0.22f),
+                                Offset(x, size.height), Offset(x, size.height * (3 - i) / 4), cell * 0.58f)
                         }
                     }
                 }

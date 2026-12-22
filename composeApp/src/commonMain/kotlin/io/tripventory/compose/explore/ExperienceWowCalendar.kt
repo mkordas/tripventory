@@ -58,7 +58,8 @@ internal fun ExperienceWowCalendar(
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     var open by remember(accountNamespace) { mutableStateOf(false) }
-    var month by remember(accountNamespace) { mutableStateOf(Clock.System.todayIn(TimeZone.currentSystemDefault()).monthNumber) }
+    val currentMonth = Clock.System.todayIn(TimeZone.currentSystemDefault()).monthNumber
+    var month by remember(accountNamespace) { mutableStateOf(currentMonth) }
     var onlyUnvisited by remember(accountNamespace) { mutableStateOf(false) }
     var items by remember(accountNamespace) { mutableStateOf<List<ExperienceCalendarEntryDto>?>(null) }
     var failed by remember(accountNamespace) { mutableStateOf(false) }
@@ -99,7 +100,7 @@ internal fun ExperienceWowCalendar(
                 val monthCounts = remember(eligible) {
                     (1..12).map { target -> eligible.count { (_, entry) -> entry.summary.isPeakIn(target) || matchingVariants(entry, target).isNotEmpty() } }
                 }
-                ExperienceCalendarMonthChart(monthCounts, month) { month = it }
+                ExperienceCalendarMonthChart(monthCounts, month, currentMonth) { month = it }
                 val matching = eligible.filter { (_, entry) -> entry.summary.isPeakIn(month) || matchingVariants(entry).isNotEmpty() }
                     .sortedWith(compareByDescending<Pair<SightCatalogItemDto, ExperienceCalendarEntryDto>> {
                         scores[it.first.geoEntityId]?.totalTenThousandths ?: -1
