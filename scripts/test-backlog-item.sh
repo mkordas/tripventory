@@ -51,6 +51,7 @@ unset TRIPVENTORY_CLAIM_AGENT TRIPVENTORY_CLAIM_MODEL TRIPVENTORY_CLAIM_TIER \
   TRIPVENTORY_CLAIM_REASONING_EFFORT TRIPVENTORY_CLAIM_SESSION_ID
 # Fixtures exercise their own model and capability combinations, not the caller's routing policy.
 unset TRIPVENTORY_MODELS TRIPVENTORY_CAPS TRIPVENTORY_FIXED_EFFORT
+unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
 unset CODEX_THREAD_ID CLAUDECODE CURSOR_AGENT
 metadata="$(run_bl "" --claim-metadata TV-117)"
 [[ "$(printf '%s\n' "$metadata" | sed '$d')" == '## Claim metadata
@@ -614,6 +615,29 @@ TRIPVENTORY_MODELS=glm-5.3 dispatch --doctor | grep -Fq 'models glm-5.3 are not 
 [[ "$(dispatch --ready low)" == *'TV-984 - Screen [low · XS · lane:ui/d · run:ui(vision)]'* ]]
 if TRIPVENTORY_CAPS=render dispatch --next low >/dev/null 2>&1; then echo 'vision profile without vision'; exit 1; fi
 [[ "$(TRIPVENTORY_CAPS=render,vision dispatch --next low | head -n1)" == '### TV-984 - Screen' ]]
+# A mixed local launcher never lends the visual provider's capabilities to other work.
+(
+  export TRIPVENTORY_MODELS=glm-5.3,gemini-4-hydrogen TRIPVENTORY_CAPS=vision,render,web
+  export TRIPVENTORY_ROUTE_BASE_MODEL=glm-5.3 TRIPVENTORY_ROUTE_VISUAL_MODEL=gemini-4-hydrogen TRIPVENTORY_ROUTE_BASE_CAPS=web
+  [[ "$(dispatch --run-model TV-984)" == 'gemini-4-hydrogen medium' ]]
+  [[ "$(dispatch --run-model TV-980)" == 'glm-5.3 high' ]]
+  if dispatch --run-model TV-981 >/dev/null 2>&1; then echo 'text ticket routed to visual model'; exit 1; fi
+  TRIPVENTORY_ROUTE_BASE_CAPS= dispatch --claimable TV-984
+  if TRIPVENTORY_ROUTE_BASE_CAPS= dispatch --claimable TV-980 >/dev/null 2>&1; then echo 'visual web leaked to base model'; exit 1; fi
+  if TRIPVENTORY_ROUTE_BASE_CAPS= dispatch --run-model TV-980 >/dev/null 2>&1; then echo 'run-model ignored per-route capabilities'; exit 1; fi
+  if TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-984 --direct >/dev/null 2>&1; then echo 'mismatched claim accepted'; exit 1; fi
+  TRIPVENTORY_CLAIM_MODEL=gemini-4-hydrogen TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-984 --direct >/dev/null
+  printf '\n### TV-985 - Visual research\n**PLANNED** · Low · XS · P0 · Depends: none\n- **Run:** ui · Needs: web-research · Why: discover visual sources.\n' >>"$BACKLOG_FILE"
+  if dispatch --run-model TV-985 >/dev/null 2>&1; then echo 'visual research routed to Ultra'; exit 1; fi
+  printf '\n### TV-986 - Text only\n**PLANNED** · Med · XS · P0 · Depends: none\n- **Run:** code · Why: bounded text.\n' >>"$BACKLOG_FILE"
+  [[ "$(dispatch --run-model TV-986)" == 'glm-5.3 high' ]]
+  printf '\n### TV-987 - Vision with full discovery\n**PLANNED** · High · XS · P0 · Depends: none\n- **Run:** ui · Model: Model C high · Needs: web-research · Why: original sources.\n' >>"$BACKLOG_FILE"
+  export TRIPVENTORY_MODELS=gpt-6.2-sol,gemini-4-hydrogen TRIPVENTORY_ROUTE_BASE_MODEL=gpt-6.2-sol
+  export TRIPVENTORY_ROUTE_BASE_CAPS=vision,web-research TRIPVENTORY_CAPS=vision,render,web-research
+  [[ "$(dispatch --run-model TV-987)" == 'gpt-6.2-sol high' ]]
+  if TRIPVENTORY_ROUTE_BASE_CAPS=vision dispatch --run-model TV-987 >/dev/null 2>&1; then echo 'visual research bypassed declared research capability'; exit 1; fi
+  [[ "$(dispatch --run-model TV-984)" == 'gemini-4-hydrogen medium' ]]
+)
 # A text-only model can never be recommended for vision work: in a profile, as a slot, or by override.
 for bad in '- **Run:** code · Needs: vision · Why: x.' '- **Run:** ui · Model: Model A high · Why: x.' \
     '- **Run:** code · Model: Model Q high · Why: x.' '- **Run:** code · Model: Model X high · Why: x.'; do
