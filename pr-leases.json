@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:785": {
-      "owner": "dot-independent-checkfix-20261222T1619Z",
-      "key": "pr:785",
-      "operation": "move mocked diagnostic regression to actual launcher fixture",
-      "expectedHead": "43ee976bd997912dea667ebfb9f07b8959554ac3",
-      "baseHead": "b750482e176e769206c6702ba083f7101cdd55e8",
-      "acquiredAt": "2026-12-22T16:19:40.888Z",
-      "leaseUntil": "2026-12-22T16:39:40.888Z"
-    }
-  }
+  "leases": {}
 }
