@@ -9,14 +9,14 @@ import sys
 
 SHA = re.compile(r"[a-f0-9]{40}")
 LABEL = "preview-live"
-# Source blobs pin #802 guards and #816 single-flight revision da5543e7. Updates to this
+# Source blobs pin #802 guards and #816 single-flight revision 324a4667. Updates to this
 # allowlist must be reviewed on the protected control branch, not in a PR preview.
 PREFIX = "backend/src/main/"
 AERO = PREFIX + "kotlin/io/tripventory/aviation/infrastructure/aerodatabox/"
 RES = PREFIX + "resources/"
 GUARD = {
     AERO + "AeroDataBoxClient.kt": "3f0682da50364972be0593c28bf2bcafd3613d48",
-    AERO + "AeroDataBoxConfiguration.kt": "59087c0297bd53ae0550f1077ccef055fc4f283b",
+    AERO + "AeroDataBoxConfiguration.kt": "a741b6d02945dd9616f1716c6614a17d25dd3df2",
     AERO + "AeroDataBoxLiveFlightTrackingProvider.kt": "3c2d553561a5c8949b8f07da178e24103dfe6ce7",
     AERO + "JdbcAeroDataBoxJourneyBudget.kt": "a919f41b45fd814d2f82382e2c51e10ad9896ece",
     PREFIX + "kotlin/io/tripventory/aviation/application/LiveFlightJourneyService.kt": "a719cd975c131696a754983aec711222675c72a3",
