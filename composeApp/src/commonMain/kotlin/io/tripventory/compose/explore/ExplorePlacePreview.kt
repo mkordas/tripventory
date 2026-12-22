@@ -1,7 +1,7 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -20,7 +20,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.KeyboardArrowRight
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -138,9 +139,12 @@ internal fun ExplorePlacePreview(
         // when tapping another marker or cycling a stack of overlapping markers.
         val scroll = key(place.id) { rememberScrollState() }
         val scrollThumbColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
+        // A clickable ancestor merges the country, component count and title on Wasm.
+        // Keep a keyboard-accessible action below and extend its hit area to unhandled taps.
+        val openPlace by rememberUpdatedState(onOpen)
         Column(
             Modifier.fillMaxWidth()
-                .clickable(onClickLabel = strings.text(UiTextWorld.EXPLORE_OPEN_PLACE), role = Role.Button, onClick = onOpen)
+                .pointerInput(place.id) { detectTapGestures { openPlace() } }
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
             Column(
@@ -163,7 +167,7 @@ internal fun ExplorePlacePreview(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("explore-preview-open-${place.id}"),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
@@ -223,11 +227,17 @@ internal fun ExplorePlacePreview(
                             )
                         }
                     }
-                    Icon(
-                        Icons.Filled.KeyboardArrowRight, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.align(Alignment.CenterVertically).size(18.dp),
-                    )
+                    IconButton(
+                        onClick = onOpen,
+                        modifier = Modifier.size(48.dp).testTag("explore-preview-open-${place.id}"),
+                    ) {
+                        Icon(
+                            Icons.Filled.KeyboardArrowRight,
+                            contentDescription = strings.text(UiTextWorld.EXPLORE_OPEN_PLACE),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                     IconButton(
                         onClick = onClose,
                         modifier = Modifier.size(48.dp).testTag("explore-preview-close-${place.id}"),

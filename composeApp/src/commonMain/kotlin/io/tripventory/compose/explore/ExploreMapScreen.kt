@@ -1200,7 +1200,9 @@ private fun ExploreInteractiveMapPane(
                 )
             }
 
-            val controlsAlignment = if (compactControls) Alignment.BottomEnd else Alignment.TopEnd
+            // The selected marker's caption occupies the lower half of a short phone map.
+            val shortDock = dockPreview && selectedPlace != null && selectedPlace.componentCount <= 1
+            val controlsAlignment = if (compactControls && !shortDock) Alignment.BottomEnd else Alignment.TopEnd
             Box(
                 Modifier.align(controlsAlignment).padding(6.dp).onGloballyPositioned { coordinates ->
                     mapControlsBounds = coordinates.boundsInParent()
@@ -1246,7 +1248,7 @@ private fun ExploreInteractiveMapPane(
                     ) { controlFace(TripventoryIcons.CenterFocusStrong, true) }
                 }
                 // Keep the map centre clear for component pins on the taller serial map.
-                if (compactControls && (selectedPlace == null || (dockPreview && selectedPlace.componentCount <= 1))) {
+                if (compactControls && (selectedPlace == null || shortDock)) {
                     Row { controls() }
                 } else Column { controls() }
             }

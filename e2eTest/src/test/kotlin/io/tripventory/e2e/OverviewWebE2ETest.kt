@@ -955,21 +955,25 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val serialPreview = page.locator("[id^='explore-marker-preview-']").filter(
             Locator.FilterOptions().setHasText("Sagrada"),
         )
+        serialPreview.scrollComposeInMainList()
         val openDetails = serialPreview.locator("[id^='explore-preview-open-']")
         val components = serialPreview.locator("[id^='explore-preview-components-']")
         page.waitForCondition {
             val card = serialPreview.boundingBox() ?: return@waitForCondition false
             val button = openDetails.boundingBox() ?: return@waitForCondition false
             val label = components.boundingBox() ?: return@waitForCondition false
-            button.height >= 47.0 && button.y >= card.y &&
-                button.y + button.height <= card.y + card.height &&
-                label.y >= button.y - 1.0 && label.y + label.height <= button.y + button.height + 1.0
+            val nav = navigation.boundingBox() ?: return@waitForCondition false
+            button.width >= 47.0 && button.height >= 47.0 && button.y >= card.y - 1.0 &&
+                button.y + button.height <= card.y + card.height + 1.0 &&
+                label.y >= card.y - 1.0 && label.y + label.height <= card.y + card.height + 1.0 &&
+                card.y + card.height <= nav.y + 1.0
         }
         captureEvidence("explore-serial-components-phone-dark")
 
         val parentId = checkNotNull(serialPreview.getAttribute("id")).removePrefix("explore-marker-preview-")
         assertEquals("explore-preview-open-$parentId", openDetails.getAttribute("id"))
-        openDetails.tapCompose(bottomInset = 88.0)
+        // The text itself opens the card. Other flows exercise the dedicated arrow.
+        components.tapCompose(bottomInset = 88.0)
         page.waitForCondition { page.url().endsWith("#/explore/$parentId") }
         page.locator("#entity-name").filter(Locator.FilterOptions().setHasText("Sagrada")).waitFor()
         page.locator("#entity-back").tapCompose(bottomInset = 88.0)
