@@ -22,7 +22,8 @@ class SignaturePilotWebE2ETest : WebE2ESupport() {
             .first { File(it, "catalogue-art/manifest.json").isFile }
         val pilot = File(root, "catalogue-art/pilot/concept-3")
         val sources = pilot.listFiles().orEmpty().filter { it.extension == "svg" }
-        if (sources.isEmpty()) return@withFailureArtifact
+        assertTrue(sources.any { it.name == "unesco-996.svg" },
+            "The Brugge Signature Pilot smoke requires catalogue-art/pilot/concept-3/unesco-996.svg")
         val approved = File(root, "catalogue-art/places/production").listFiles().orEmpty()
             .filter { it.extension == "svg" }
         val drawings = (approved + sources).map {
@@ -39,7 +40,6 @@ class SignaturePilotWebE2ETest : WebE2ESupport() {
             if (bytes == null) route.abort()
             else route.fulfill(Route.FulfillOptions().setContentType("application/octet-stream").setBodyBytes(bytes))
         }
-        resetDemoTravelData()
         page.setViewportSize(1440, 1000)
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
