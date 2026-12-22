@@ -83,7 +83,7 @@ class SignaturePlaceEngine(
             if (globalSuppression || beforeExistence) {
                 return@map visit
             }
-            val keepTown = visit.justTheTown || visit.clientKey in justTheTownKeys
+            val keepTown = visit.clientKey in justTheTownKeys
             if (keepTown) {
                 visit.copy(
                     justTheTown = true,
@@ -115,6 +115,7 @@ class SignaturePlaceEngine(
     ): List<SignaturePlaceSuggestionDto> {
         val rulesByCity = loader.signatureRules.groupBy { "${it.cityCountryIso3}:${it.cityName.lowercase()}" }
         if (rulesByCity.isEmpty()) return emptyList()
+        val alpha2ToAlpha3 = loadAlpha2ToAlpha3()
         val suppressedLower = suppressedEntities.map { it.trim().lowercase() }.toSet()
         val out = mutableListOf<SignaturePlaceSuggestionDto>()
         val seenKeys = mutableSetOf<String>()
@@ -125,8 +126,9 @@ class SignaturePlaceEngine(
                 // Determine city context: either the visit itself is a CITY, or it was substituted from a city (skip duplicating that exact equivalent).
                 if (visit.entityType != "CITY" && visit.mappedFromCityId == null) return@forEach
                 val cityName = (visit.mappedFromCityName ?: visit.displayName ?: visit.rawMention).lowercase()
-                val country = visit.countryCode?.uppercase() ?: return@forEach
-                val matchingRules = rulesByCity["$country:$cityName"] ?: return@forEach
+                val rawCode = visit.countryCode?.uppercase() ?: return@forEach
+                val countryIso3 = if (rawCode.length == 2) alpha2ToAlpha3[rawCode] ?: rawCode else rawCode
+                val matchingRules = rulesByCity["$countryIso3:$cityName"] ?: return@forEach
                 val visitYear = visit.time.startsOn?.take(4)?.toIntOrNull() ?: tripYear
 
                 matchingRules.forEach { rule ->
@@ -193,6 +195,11 @@ class SignaturePlaceEngine(
         }
         return null
     }
+
+    private fun loadAlpha2ToAlpha3(): Map<String, String> = jdbc.query(
+        "SELECT upper(iso_3166_1_alpha2), upper(iso_3166_1_alpha3) FROM territorial_unit_detail WHERE iso_3166_1_alpha2 IS NOT NULL AND iso_3166_1_alpha3 IS NOT NULL",
+        { rs, _ -> rs.getString(1) to rs.getString(2) }
+    ).toMap()
 
     private fun loadCountrySideIds(entityId: UUID): List<String> = jdbc.query(
         """SELECT r.parent_geo_entity_id FROM geo_entity_relationship r

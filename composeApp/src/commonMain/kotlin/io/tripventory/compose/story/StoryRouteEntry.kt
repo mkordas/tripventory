@@ -183,7 +183,12 @@ private fun TravelStoryFlow(
                         birthYear = birthYear,
                         skippedQuestionKeys = nextSkipped.toList(),
                         rejectedSuggestionKeys = nextRejected.toList(),
-                        justTheTownKeys = nextTownKeys.toList()
+                        justTheTownKeys = nextTownKeys.toList(),
+                        draftId = current.draftId,
+                        standaloneVisits = current.standaloneVisits,
+                        standaloneFlights = current.standaloneFlights,
+                        suppressedMentions = current.suppressedMentions,
+                        unresolvedMentions = current.unresolvedMentions
                     )
                 )
             }.onSuccess { updated ->

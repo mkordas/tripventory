@@ -229,7 +229,12 @@ data class StoryRecomputeRequestDto(
     val overrideBaseLabel: String? = null,
     val skippedQuestionKeys: List<String> = emptyList(),
     val rejectedSuggestionKeys: List<String> = emptyList(),
-    val justTheTownKeys: List<String> = emptyList()
+    val justTheTownKeys: List<String> = emptyList(),
+    val draftId: String? = null,
+    val standaloneVisits: List<StoryVisitDraftDto> = emptyList(),
+    val standaloneFlights: List<StoryFlightDraftDto> = emptyList(),
+    val suppressedMentions: List<StorySuppressedMentionDto> = emptyList(),
+    val unresolvedMentions: List<String> = emptyList()
 )
 
 @Serializable

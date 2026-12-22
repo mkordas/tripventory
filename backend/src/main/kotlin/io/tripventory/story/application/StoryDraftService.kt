@@ -39,6 +39,7 @@ class StoryDraftService(
     private val transcriberProvider: ObjectProvider<SpeechTranscriber>,
     private val quota: StoryQuotaService,
     private val reconstruction: StoryReconstructionService,
+    private val txManager: org.springframework.transaction.PlatformTransactionManager,
     private val clock: Clock = Clock.systemUTC()
 ) : StoryDraftCleanupPort {
 
@@ -111,39 +112,13 @@ class StoryDraftService(
      * 3. Stitches transcript with chunk-boundary overlap deduplication ([TranscriptStitcher]).
      * 4. **Immediately NULLs `encrypted_audio`** once the transcript is safely persisted!
      */
-    @Transactional
     fun uploadChunk(userId: UUID, draftId: UUID, request: UploadStoryAudioChunkRequestDto): UploadStoryAudioChunkResponseDto {
         require(request.chunkIndex >= 0) { "Chunk index must be non-negative" }
         require(request.durationSeconds in 0..MAX_CHUNK_SECONDS) { "Keep each audio chunk under ${MAX_CHUNK_SECONDS}s" }
         require(request.idempotencyKey.isNotBlank() && request.idempotencyKey.length <= 128) { "Invalid chunk idempotency key" }
         val mime = request.mimeType.substringBefore(';').trim().lowercase()
         require(mime in SUPPORTED_MIME_TYPES) { "Unsupported audio format" }
-
-        // Ensure draft belongs to caller and is unexpired.
-        val draftRow = jdbc.query(
-            "SELECT encrypted_transcript, total_duration_seconds FROM story_draft WHERE user_id = ? AND id = ? AND expires_at > ? FOR UPDATE",
-            { rs, _ -> rs.getBytes(1) to rs.getInt(2) },
-            userId, draftId, Timestamp.from(clock.instant())
-        ).firstOrNull() ?: throw NotFoundException("Story draft was not found")
-
-        // Idempotent replay check.
-        val replay = jdbc.query(
-            """SELECT chunk_index, encrypted_segment_transcript FROM story_draft_chunk
-                WHERE draft_id = ? AND user_id = ? AND (idempotency_key = ? OR chunk_index = ?)""".trimIndent(),
-            { rs, _ -> rs.getInt(1) to rs.getBytes(2) },
-            draftId, userId, request.idempotencyKey, request.chunkIndex
-        ).firstOrNull()
-        if (replay != null) {
-            return UploadStoryAudioChunkResponseDto(
-                draftId = draftId.toString(),
-                chunkIndex = replay.first,
-                segmentTranscript = cipher.decryptText(replay.second),
-                fullTranscript = cipher.decryptText(draftRow.first),
-                totalDurationSeconds = draftRow.second,
-                audioDeleted = true,
-                replayed = true
-            )
-        }
+        require(request.audioBase64.length <= MAX_ENCODED_BASE64_LEN) { "Audio chunk is empty or too large" }
 
         val audioBytes = try {
             Base64.getDecoder().decode(request.audioBase64)
@@ -152,59 +127,96 @@ class StoryDraftService(
         }
         require(audioBytes.isNotEmpty() && audioBytes.size <= MAX_CHUNK_BYTES) { "Audio chunk is empty or too large" }
 
-        val transcriber = transcriberProvider.getIfAvailable()
-            ?: throw ServiceUnavailableException("Voice transcription is not enabled right now. Your draft is safe; you can paste or type instead.")
+        val tx = org.springframework.transaction.support.TransactionTemplate(txManager)
+        // TX 1 (short): verify ownership, check idempotency replay, reserve quota, store encrypted audio temporarily.
+        val prep = tx.execute {
+            val draftRow = jdbc.query(
+                "SELECT encrypted_transcript, total_duration_seconds FROM story_draft WHERE user_id = ? AND id = ? AND expires_at > ? FOR UPDATE",
+                { rs, _ -> rs.getBytes(1) to rs.getInt(2) },
+                userId, draftId, Timestamp.from(clock.instant())
+            ).firstOrNull() ?: throw NotFoundException("Story draft was not found")
 
-        quota.reserveSeconds(userId, request.durationSeconds)
+            val replay = jdbc.query(
+                """SELECT chunk_index, encrypted_segment_transcript FROM story_draft_chunk
+                    WHERE draft_id = ? AND user_id = ? AND (idempotency_key = ? OR chunk_index = ?)""".trimIndent(),
+                { rs, _ -> rs.getInt(1) to rs.getBytes(2) },
+                draftId, userId, request.idempotencyKey, request.chunkIndex
+            ).firstOrNull()
+            if (replay != null) {
+                return@execute UploadStoryAudioChunkResponseDto(
+                    draftId = draftId.toString(),
+                    chunkIndex = replay.first,
+                    segmentTranscript = cipher.decryptText(replay.second),
+                    fullTranscript = cipher.decryptText(draftRow.first),
+                    totalDurationSeconds = draftRow.second,
+                    audioDeleted = true,
+                    replayed = true
+                ) to null
+            }
 
-        val chunkId = UUID.randomUUID()
-        val now = clock.instant()
-        // Persist encrypted audio briefly during transcription so an interruption doesn't lose state.
-        jdbc.update(
-            """INSERT INTO story_draft_chunk(id, draft_id, user_id, chunk_index, idempotency_key, mime_type, duration_seconds, overlap_ms, encrypted_audio, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
-            chunkId, draftId, userId, request.chunkIndex, request.idempotencyKey, mime,
-            request.durationSeconds, request.overlapMs.coerceAtLeast(0), cipher.encryptBytes(audioBytes), Timestamp.from(now)
-        )
+            val transcriber = transcriberProvider.getIfAvailable()
+                ?: throw ServiceUnavailableException("Voice transcription is not enabled right now. Your draft is safe; you can paste or type instead.")
+            quota.reserveSeconds(userId, request.durationSeconds)
 
+            val chunkId = UUID.randomUUID()
+            val now = clock.instant()
+            jdbc.update(
+                """INSERT INTO story_draft_chunk(id, draft_id, user_id, chunk_index, idempotency_key, mime_type, duration_seconds, overlap_ms, encrypted_audio, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
+                chunkId, draftId, userId, request.chunkIndex, request.idempotencyKey, mime,
+                request.durationSeconds, request.overlapMs.coerceAtLeast(0), cipher.encryptBytes(audioBytes), Timestamp.from(now)
+            )
+            null to (chunkId to transcriber)
+        } ?: error("Unexpected transaction failure")
+
+        prep.first?.let { return it }
+        val (chunkId, transcriber) = prep.second!!
+
+        // External HTTP STT call intentionally runs OUTSIDE any DB transaction or row lock.
         val result = try {
             transcriber.transcribe(TranscriptionRequest(mime, audioBytes, request.languageHint))
         } catch (error: SpeechTranscriptionException) {
-            // Preserve the draft without keeping audio un-transcribed forever if provider fails.
-            jdbc.update("DELETE FROM story_draft_chunk WHERE id = ? AND user_id = ?", chunkId, userId)
+            tx.executeWithoutResult {
+                jdbc.update("DELETE FROM story_draft_chunk WHERE id = ? AND user_id = ?", chunkId, userId)
+            }
             throw ServiceUnavailableException(error.message ?: "Speech transcription is unavailable right now")
         }
 
-        val currentTranscript = cipher.decryptText(draftRow.first)
-        val stitched = TranscriptStitcher.stitch(currentTranscript, result.transcript)
-        val nextDuration = draftRow.second + request.durationSeconds
-        val deletedAt = clock.instant()
-
-        // Immediately delete audio bytes once transcript is stored (OD-61)!
-        jdbc.update(
-            """UPDATE story_draft_chunk
-                  SET encrypted_audio = NULL,
-                      encrypted_segment_transcript = ?,
-                      audio_deleted_at = ?
-                WHERE id = ? AND user_id = ?""".trimIndent(),
-            cipher.encryptText(result.transcript), Timestamp.from(deletedAt), chunkId, userId
-        )
-        jdbc.update(
-            """UPDATE story_draft
-                  SET encrypted_transcript = ?, total_duration_seconds = ?, updated_at = ?
-                WHERE id = ? AND user_id = ?""".trimIndent(),
-            cipher.encryptText(stitched), nextDuration, Timestamp.from(deletedAt), draftId, userId
-        )
-
-        return UploadStoryAudioChunkResponseDto(
-            draftId = draftId.toString(),
-            chunkIndex = request.chunkIndex,
-            segmentTranscript = result.transcript,
-            fullTranscript = stitched,
-            totalDurationSeconds = nextDuration,
-            audioDeleted = true,
-            replayed = false
-        )
+        // TX 2 (short): stitch transcript and immediately NULL encrypted_audio (OD-61).
+        return tx.execute {
+            val draftRow = jdbc.query(
+                "SELECT encrypted_transcript, total_duration_seconds FROM story_draft WHERE user_id = ? AND id = ? FOR UPDATE",
+                { rs, _ -> rs.getBytes(1) to rs.getInt(2) },
+                userId, draftId
+            ).firstOrNull() ?: throw NotFoundException("Story draft was not found")
+            val currentTranscript = cipher.decryptText(draftRow.first)
+            val stitched = TranscriptStitcher.stitch(currentTranscript, result.transcript)
+            val nextDuration = draftRow.second + request.durationSeconds
+            val deletedAt = clock.instant()
+            jdbc.update(
+                """UPDATE story_draft_chunk
+                      SET encrypted_audio = NULL,
+                          encrypted_segment_transcript = ?,
+                          audio_deleted_at = ?
+                    WHERE id = ? AND user_id = ?""".trimIndent(),
+                cipher.encryptText(result.transcript), Timestamp.from(deletedAt), chunkId, userId
+            )
+            jdbc.update(
+                """UPDATE story_draft
+                      SET encrypted_transcript = ?, total_duration_seconds = ?, updated_at = ?
+                    WHERE id = ? AND user_id = ?""".trimIndent(),
+                cipher.encryptText(stitched), nextDuration, Timestamp.from(deletedAt), draftId, userId
+            )
+            UploadStoryAudioChunkResponseDto(
+                draftId = draftId.toString(),
+                chunkIndex = request.chunkIndex,
+                segmentTranscript = result.transcript,
+                fullTranscript = stitched,
+                totalDurationSeconds = nextDuration,
+                audioDeleted = true,
+                replayed = false
+            )
+        } ?: error("Unexpected transaction failure")
     }
 
     fun parseDraft(userId: UUID, draftId: UUID, hemisphereHint: String? = null): StoryReconstructionDto {
@@ -250,6 +262,7 @@ class StoryDraftService(
         const val MAX_TRANSCRIPT_CHARS = 50_000
         const val MAX_CHUNK_SECONDS = 120
         const val MAX_CHUNK_BYTES = 5 * 1024 * 1024
+        const val MAX_ENCODED_BASE64_LEN = ((MAX_CHUNK_BYTES + 2) / 3) * 4
         val SUPPORTED_MIME_TYPES = setOf(
             "audio/wav", "audio/x-wav", "audio/mp3", "audio/mpeg",
             "audio/mp4", "audio/m4a", "audio/x-m4a", "audio/aac",

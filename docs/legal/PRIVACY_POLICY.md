@@ -74,7 +74,7 @@ GeoNames and OurAirports imports run on the infrastructure you operate (demo/ops
 | --- | --- | --- |
 | Export archive | JSON or ZIP download of your data, including journeys, visits, flights and Travel Context | `GET /api/v1/account/export` — `PersonalArchiveController.kt` |
 | Delete account | Synchronous hard erasure of user rows, sessions, story drafts, Travel Context, journeys and linked data | `DELETE /api/v1/account` — `PersonalArchiveService.eraseAccount`, `JdbcPersonalArchiveRepository` |
-| Story draft expiry / discard / sign-out | Temporary encrypted audio/transcript drafts deleted immediately on confirm, discard, sign-out or account erasure; expired at most 7 days after creation | `StoryDraftService.kt`, `StoryDraftCleanupJob` |
+| Story draft expiry / discard / sign-out | Temporary encrypted audio/transcript drafts deleted immediately on confirm, discard, sign-out or account erasure; expired at most 7 days after creation | `StoryDraftService.kt`, `StoryDraftService.purgeExpired` |
 | Soft-deleted visits/flights/journeys | Restorable until account erasure | Domain rules in `docs/agent/DOMAIN_RULES.md` |
 
 ## Security

@@ -231,12 +231,12 @@ class StoryCommitService(
                 "INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, 'UNKNOWN_TRANSPORT', 'COMPLETED')",
                 journeyActivityId, userId
             )
-            val startsOn = journey.time.startsOn?.let(LocalDate::parse)
-            val endsOn = journey.time.endsOn?.let(LocalDate::parse)
+            val precision = journey.time.precision.uppercase().takeIf { it in VALID_PRECISIONS } ?: "UNKNOWN"
+            val startsOn = if (precision == "UNKNOWN") null else journey.time.startsOn?.let(LocalDate::parse)
+            val endsOn = if (precision == "UNKNOWN") null else journey.time.endsOn?.let(LocalDate::parse)
             val orderMode = journey.orderMode.uppercase().takeIf { it in setOf("ORDERED", "PARTIAL", "UNORDERED") } ?: "UNORDERED"
             val originSource = journey.originSource.uppercase().takeIf { it in VALID_ORIGIN_SOURCES } ?: "UNKNOWN"
             val returnSource = journey.returnSource.uppercase().takeIf { it in VALID_ORIGIN_SOURCES } ?: "UNKNOWN"
-            val precision = journey.time.precision.uppercase().takeIf { it in VALID_PRECISIONS } ?: "UNKNOWN"
             val semantics = journey.time.semantics.uppercase().takeIf { it in VALID_SEMANTICS } ?: "UNSPECIFIED"
 
             jdbc.update(

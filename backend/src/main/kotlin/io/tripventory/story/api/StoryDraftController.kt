@@ -68,7 +68,9 @@ class StoryDraftController(
     fun parseDraft(
         @PathVariable id: UUID,
         @RequestParam(required = false) hemisphereHint: String?
-    ): StoryReconstructionDto = drafts.parseDraft(currentUser.requireUserId(), id, hemisphereHint)
+    ): ResponseEntity<StoryReconstructionDto> =
+        ResponseEntity.ok().cacheControl(CacheControl.noStore())
+            .body(drafts.parseDraft(currentUser.requireUserId(), id, hemisphereHint))
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

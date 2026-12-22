@@ -336,15 +336,21 @@ class StoryReconstructionService(
             if (s.suggestionKey in rejected) s.copy(selected = false, rejected = true) else s
         }
         val questions = buildFollowUpQuestions(appliedJourneys, skipped)
-        val allVisits = appliedJourneys.flatMap { it.visits }
+        val reTimedStandalone = request.standaloneVisits.map { v -> v.copy(time = reResolveAge(v.time, birthContext)) }
+        val allVisits = appliedJourneys.flatMap { it.visits } + reTimedStandalone
         return StoryReconstructionDto(
+            draftId = request.draftId,
             journeys = appliedJourneys,
+            standaloneVisits = reTimedStandalone,
+            standaloneFlights = request.standaloneFlights,
             suggestions = suggestions,
             followUpQuestions = questions,
             assumptions = assumptions,
+            suppressedMentions = request.suppressedMentions,
+            unresolvedMentions = request.unresolvedMentions,
             newDestinationsCount = allVisits.filter { it.included && !it.alreadyInHistory }.mapNotNull { it.geoEntityId }.distinct().size,
             totalVisitOccurrences = allVisits.count { it.included },
-            totalFlightsCount = appliedJourneys.sumOf { j -> j.flights.count { it.included } },
+            totalFlightsCount = appliedJourneys.sumOf { j -> j.flights.count { it.included } } + request.standaloneFlights.count { it.included },
             preselectedSuggestionsCount = suggestions.count { it.selected && !it.rejected },
             alreadyInHistoryCount = allVisits.count { it.alreadyInHistory },
             inferredBaseSuggestion = inferredBases.firstOrNull()?.toDto(),
@@ -429,6 +435,7 @@ class StoryReconstructionService(
             dayUnknown -> "MONTH"
             else -> "DATE_ONLY"
         }
+        val hasKnownDate = !dateUnknown && !yearUnknown
         val verdict = if (booking) NameMatchPolicy.verdict(profileFirstName, ef.passengerNames).name else null
         return StoryFlightDraftDto(
             clientKey = clientKey,
@@ -438,13 +445,17 @@ class StoryReconstructionService(
             destinationIata = dest.second,
             originLabel = origin.second,
             destinationLabel = dest.second,
-            departureDate = if (rawDate != null && FULL_DATE.matches(rawDate)) rawDate else lookupDate.toString().takeIf { !dateUnknown },
+            departureDate = when {
+                rawDate != null && FULL_DATE.matches(rawDate) -> rawDate
+                hasKnownDate -> lookupDate.toString()
+                else -> null
+            },
             arrivalDate = ef.arrivalDate?.takeIf { FULL_DATE.matches(it) },
             departureTime = ef.departureTime,
             arrivalTime = ef.arrivalTime,
             flightNumber = ef.flightNumber?.uppercase()?.replace(" ", ""),
             timePrecision = precision,
-            status = if (!dateUnknown && lookupDate.isAfter(LocalDate.now(ZoneOffset.UTC))) "PLANNED" else "COMPLETED",
+            status = if (hasKnownDate && lookupDate.isAfter(LocalDate.now(ZoneOffset.UTC))) "PLANNED" else "COMPLETED",
             yearUnknown = yearUnknown,
             dayUnknown = dayUnknown,
             dateUnknown = dateUnknown,
@@ -520,8 +531,13 @@ class StoryReconstructionService(
     }
 
     private fun reResolveAge(time: StoryTimeDto, birth: BirthContext?): StoryTimeDto {
-        val age = time.ageYears ?: return time
         if (birth == null || !birth.isKnown) return time
+        val age = time.ageYears
+        if (age == null) {
+            val raw = time.rawExpression?.lowercase().orEmpty()
+            val isChildhood = time.needsBirthYear && (raw.contains("child") || raw.contains("dziec") || raw.contains("kind"))
+            return if (isChildhood) StoryDateResolver.resolveChildhood(birth, time.rawExpression).toDto() else time
+        }
         val res = when {
             time.openEndDirection in setOf("BEFORE", "AFTER") ->
                 StoryDateResolver.resolveRelativeAgeBound(age, time.openEndDirection!!, birth, time.rawExpression)

@@ -116,12 +116,40 @@ class SignaturePlacesIntegrationTest {
         assertEquals(sienaCityId.toString(), substituted.mappedFromCityId)
         assertFalse(substituted.justTheTown)
 
-        // "Just the town" toggle keeps the city as a single item and never flips back
+        // "Just the town" toggle keeps the city as a single item, and removing the key flips back cleanly (no sticky-ON).
         val townOnly = engine.enrichVisitsWithCityEquivalents(listOf(baseVisit), emptySet(), 1994, setOf("j1-v-1")).single()
         assertEquals(sienaCityId.toString(), townOnly.geoEntityId)
         assertEquals("CITY", townOnly.entityType)
         assertNull(townOnly.mappedFromCityId)
         assertTrue(townOnly.justTheTown)
+
+        val flippedBack = engine.enrichVisitsWithCityEquivalents(listOf(townOnly), emptySet(), 1994, emptySet()).single()
+        assertEquals(sienaUnescoId.toString(), flippedBack.geoEntityId)
+        assertEquals("ATTRACTION", flippedBack.entityType)
+        assertFalse(flippedBack.justTheTown)
+
+        // Alpha-2 country code ("IT") from JdbcPlaceCandidateResolver must resolve cleanly against ISO-3 signature rules.
+        val journeyWithAlpha2 = io.tripventory.shared.api.StoryJourneyDraftDto(
+            clientKey = "j-alpha2",
+            title = "Rome check",
+            time = StoryTimeDto(precision = "YEAR", startsOn = "2020-01-01", endsOn = "2020-12-31"),
+            visits = listOf(
+                StoryVisitDraftDto(
+                    clientKey = "v-rome",
+                    rawMention = "Rome",
+                    geoEntityId = UUID.randomUUID().toString(),
+                    displayName = "Rome",
+                    entityType = "CITY",
+                    countryCode = "IT"
+                )
+            )
+        )
+        val romeSuggestions = engine.suggestForJourneys(listOf(journeyWithAlpha2), emptySet(), emptySet(), emptySet())
+        // §4.6 conflated ref 91 must be returned unselected only (never preselected) if seeded.
+        val ref91Exists = jdbc.queryForObject("SELECT count(*) FROM place_detail WHERE unesco_ref = '91'", Int::class.java) ?: 0
+        if (ref91Exists > 0) {
+            assertTrue(romeSuggestions.any { it.targetUnescoRef == "91" && !it.preselected && !it.selected })
+        }
 
         // Transit suppresses substitution
         val transit = engine.enrichVisitsWithCityEquivalents(listOf(baseVisit), setOf("TRANSIT_ONLY"), 1994, emptySet()).single()

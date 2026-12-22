@@ -253,13 +253,17 @@ internal fun TapOnlyBirthYearPicker(
     onSelectDecade: (Int?) -> Unit,
     onSelectYear: (Int) -> Unit
 ) {
+    val today = remember {
+        val now = kotlin.time.Clock.System.now()
+        kotlinx.datetime.LocalDate.fromEpochDays((now.epochSeconds / 86_400L).toInt())
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         if (selectedDecade == null) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                earlierDecades(kotlinx.datetime.LocalDate(2026, 1, 1)).reversed().forEach { decade ->
+                earlierDecades(today).reversed().forEach { decade ->
                     OutlinedButton(
                         onClick = { onSelectDecade(decade) },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("birth-decade-$decade")
@@ -275,7 +279,7 @@ internal fun TapOnlyBirthYearPicker(
                     onClick = { onSelectDecade(null) },
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) { Text("←") }
-                (selectedDecade..selectedDecade + 9).forEach { year ->
+                (selectedDecade..minOf(selectedDecade + 9, today.year)).forEach { year ->
                     OutlinedButton(
                         onClick = { onSelectYear(year) },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("birth-year-$year")
