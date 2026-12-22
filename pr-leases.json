@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:agent-productivity": {
+      "key": "new:agent-productivity",
+      "owner": "dot-ap-pr-body-precheck-20261222T1251Z",
+      "operation": "Add stdin PR body format validation before publication",
+      "expectedHead": "ee1016fcacbd20690d7865f50918626c9985b33d",
+      "baseHead": "ee1016fcacbd20690d7865f50918626c9985b33d",
+      "acquiredAt": "2026-12-22T12:51:52.684Z",
+      "leaseUntil": "2026-12-22T13:11:52.684Z"
+    }
+  }
 }
