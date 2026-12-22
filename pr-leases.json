@@ -27,15 +27,6 @@
       "baseHead": "7eeb03d9150b4556859d160e5b82f95e2db7e7f0",
       "acquiredAt": "2026-12-22T18:22:45.785Z",
       "leaseUntil": "2026-12-22T18:42:45.785Z"
-    },
-    "pr:816": {
-      "owner": "dot-preview-static-fixture",
-      "key": "pr:816",
-      "operation": "replace production delta with preview-only fixture data",
-      "expectedHead": "324a46670a3641fe4455deedc9bb5c3f70b5be50",
-      "baseHead": "17e65567ea64f9983773207b54e69c8b896c3975",
-      "acquiredAt": "2026-12-22T18:23:42.115Z",
-      "leaseUntil": "2026-12-22T18:43:42.115Z"
     }
   }
 }
