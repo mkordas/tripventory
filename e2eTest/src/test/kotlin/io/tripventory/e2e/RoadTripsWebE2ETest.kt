@@ -336,9 +336,10 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         fun assertLocalizedRouteVisible() {
             // Closing the editor collapses its height and can leave the card outside the phone viewport.
             trip.scrollComposeInMainList()
-            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
-                trip.locator("#road-trip-card-title-$savedId"),
-            ).hasText("Paryż → Frankfurt")
+            val card = com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(trip)
+            card.isVisible()
+            // Compose merges the title into this clickable card's accessible name.
+            card.hasAccessibleName(Pattern.compile("^Paryż → Frankfurt\\s+Samochód\\b"))
         }
         assertLocalizedRouteVisible()
         val loaded = page.waitForResponse(
