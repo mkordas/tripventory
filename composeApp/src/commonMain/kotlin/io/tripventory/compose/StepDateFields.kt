@@ -235,7 +235,7 @@ internal fun StepMonthField(
                         onValueChange("")
                     }
                 },
-                today, tag, showToday = false, showEnd = false
+                today, tag, showToday = false, showEnd = false, showDay = false
             )
         }
     }
@@ -269,7 +269,7 @@ internal fun StepYearField(
                         onValueChange("")
                     }
                 },
-                today, tag, showToday = false, showEnd = false
+                today, tag, showToday = false, showEnd = false, showMonth = false, showDay = false
             )
         }
     }

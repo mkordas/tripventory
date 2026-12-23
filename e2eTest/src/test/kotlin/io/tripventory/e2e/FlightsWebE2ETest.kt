@@ -755,6 +755,80 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `wide historical month and year render without invented day or time`() = withFailureArtifact {
+        val (month, _) = openCoarseFlights()
+        captureEvidence("flight-historical-list-wide")
+        month.clickComposeInMainList(minimumStableMillis = 250L)
+        val header = page.locator("#flight-detail-date-header")
+        assertThat(header).hasText("March 2024")
+        assertThat(page.locator("#flight-detail-duration")).hasCount(0)
+        assertThat(page.locator("#flight-detail-countdown")).hasCount(0)
+        captureEvidence("flight-historical-month-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone year flight requires an explicit month before refining precision`() = withFailureArtifact {
+        val (_, year) = openCoarseFlights()
+        captureEvidence("flight-historical-list-phone")
+        val id = checkNotNull(year.getAttribute("id")).removePrefix("flight-item-")
+        year.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 250L)
+        val header = page.locator("#flight-detail-date-header")
+        assertThat(header).hasText("2024")
+        assertThat(page.locator("#flight-detail-duration")).hasCount(0)
+        assertThat(page.locator("#flight-detail-countdown")).hasCount(0)
+        captureEvidence("flight-historical-year-phone")
+        val edit = page.locator("#flight-detail-edit-historical")
+        revealBelow(edit, frame = false)
+        edit.clickComposeInMainList(browserBottomInset = 88.0)
+        page.locator("#historical-edit-precision-month").clickComposeInMainList(browserBottomInset = 88.0)
+        val month = page.locator("#historical-edit-dep-month")
+        assertThat(month).containsText("–")
+        assertThat(month).not().containsText("January")
+        month.clickComposeInMainList(browserBottomInset = 88.0)
+        page.locator("#historical-edit-dep-month-year-2024").clickComposeInMainList(browserBottomInset = 88.0)
+        assertThat(page.locator("#historical-edit-dep-month-step-day")).hasCount(0)
+        val march = page.locator("#historical-edit-dep-month-month-3")
+        march.scrollComposeInMainList()
+        captureEvidence("flight-historical-picker-phone")
+        march.clickComposeInMainList(browserBottomInset = 88.0)
+        assertThat(month).containsText("March 2024")
+        val saved = page.waitForResponse(
+            { it.request().method() == "PATCH" && it.url().endsWith("/api/v1/flights/$id") },
+            { page.locator("#historical-edit-save").clickComposeInMainList(browserBottomInset = 88.0) },
+        )
+        assertTrue(saved.ok(), "The real historical precision correction must persist")
+        assertThat(header).hasText("March 2024")
+        page.reload()
+        assertThat(header).hasText("March 2024")
+        assertThat(page.locator("#flight-detail-duration")).hasCount(0)
+    }
+
+    private fun openCoarseFlights(): Pair<Locator, Locator> {
+        fun seed(number: String, precision: String, start: String, end: String, destination: String) {
+            val payload = """{"clientMutationId":"${java.util.UUID.randomUUID()}","flight":{"flightNumber":"$number","originIata":"KRK","destinationIata":"$destination","status":"COMPLETED","timePrecision":"$precision","departureSpanStart":"$start","departureSpanEnd":"$end"}}"""
+            val response = httpClient.send(
+                backendRequest("/api/v1/flights/manual").header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(payload)).build(), HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(201, response.statusCode(), "Real coarse historical flight must be accepted: ${response.body()}")
+        }
+        seed("LO3911", "MONTH", "2024-03-01", "2024-03-31", "FRA")
+        seed("LO3912", "YEAR", "2024-01-01", "2024-12-31", "CDG")
+        page.navigate("$webBaseUrl/#/flights")
+        val rows = page.locator("[id^='flight-item-']")
+        val month = rows.filter(Locator.FilterOptions().setHasText("LO3911"))
+        val year = rows.filter(Locator.FilterOptions().setHasText("LO3912"))
+        assertThat(month).containsText("March 2024")
+        assertThat(month).containsText("Month-only flight")
+        assertThat(year).containsText("Year-only flight")
+        assertThat(year).not().containsText("January")
+        return month to year
+    }
+
+    @Test
+    @Tag("smoke")
     fun `date only flight remains readable with unavailable offline catalogue`() = withFailureArtifact {
         // A syntactically valid but empty snapshot is rejected by the catalogue; no fabricated airport coordinates.
         var snapshotRequests = 0

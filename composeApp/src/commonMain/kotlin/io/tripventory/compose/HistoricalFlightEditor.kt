@@ -61,7 +61,11 @@ internal fun HistoricalFlightEditor(
         mutableStateOf(flight.scheduledArrivalLocal?.take(10).orEmpty())
     }
     var depMonth by remember(flight.id, flight.rowVersion) {
-        mutableStateOf((flight.departureSpanStart ?: flight.scheduledDepartureLocal)?.take(7).orEmpty())
+        // A YEAR span starts on January 1 for storage only. It is not evidence of January.
+        mutableStateOf(
+            if (flight.timePrecision == "YEAR") ""
+            else (flight.departureSpanStart ?: flight.scheduledDepartureLocal)?.take(7).orEmpty()
+        )
     }
     var depYear by remember(flight.id, flight.rowVersion) {
         mutableStateOf((flight.departureSpanStart ?: flight.scheduledDepartureLocal)?.take(4).orEmpty())
