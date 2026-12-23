@@ -6,12 +6,6 @@
       "expectedHead": "ef91c7cb538724cb990743262bdda150010e7bd0",
       "baseHead": "ef91c7cb538724cb990743262bdda150010e7bd0",
       "leaseUntil": "2026-12-23T11:42:29.185416Z"
-    },
-    "pr:872": {
-      "owner": "dot-B-cc84e0f14487",
-      "expectedHead": "00646ca9d35bab200371196077514a44b7e57915",
-      "baseHead": "ef91c7cb538724cb990743262bdda150010e7bd0",
-      "leaseUntil": "2026-12-23T11:42:42.984324Z"
     }
   }
 }
