@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:742": {
-      "owner": "dot-A-0245-742-native",
-      "key": "pr:742",
-      "operation": "One targeted native retry: previous canceled runner0, all other exact checks and 12 visuals passed",
-      "expectedHead": "f12790467e3b8cf106f189c59c91c77c824daece",
-      "baseHead": "dc335f989276d5288c394f75972b4c75a9f03318",
-      "acquiredAt": "2026-12-23T01:46:04.662Z",
-      "leaseUntil": "2026-12-23T01:56:04.662Z"
-    }
-  }
+  "leases": {}
 }
