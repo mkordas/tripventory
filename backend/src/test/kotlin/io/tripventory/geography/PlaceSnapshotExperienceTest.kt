@@ -1,5 +1,7 @@
 package io.tripventory.geography
 
+import io.tripventory.experience.application.ExperienceCatalogueSource
+import io.tripventory.experience.application.ExperienceContentException
 import io.tripventory.geography.application.AttractionSnapshotRow
 import io.tripventory.geography.application.CitySnapshotRow
 import io.tripventory.geography.application.PlaceSnapshotRepository
@@ -38,7 +40,11 @@ class PlaceSnapshotExperienceTest {
         parentCountries = emptyList(),
     )
 
-    private fun explore(today: String, rows: List<AttractionSnapshotRow>) = PlaceSnapshotService(
+    private fun explore(
+        today: String,
+        rows: List<AttractionSnapshotRow>,
+        experience: ExperienceCatalogueSource = ExperienceCatalogueSource(),
+    ) = PlaceSnapshotService(
         object : PlaceSnapshotRepository {
             override fun loadWorldSetAttractions() = rows
             override fun loadCuratedAndTopCities(
@@ -52,6 +58,7 @@ class PlaceSnapshotExperienceTest {
         cacheSeconds = 0,
         visitProfiles = VisitProfileCatalogLoader(),
         transactionManager = snapshotTestTransactionManager(),
+        experience = experience,
         clock = Clock.fixed(Instant.parse("${today}T12:00:00Z"), ZoneOffset.UTC),
     ).snapshot().places.associate { it.geoEntityId to it.explore!! }
 
@@ -70,6 +77,14 @@ class PlaceSnapshotExperienceTest {
         assertTrue(overhead in 1..256, "summary adds $overhead characters")
 
         assertNull(explore("2026-12-23", listOf(row(colosseum, "CLOSED"))).getValue(colosseum).experience)
+    }
+
+    @Test
+    fun `PlaceSnapshot still builds without summaries when guide content is invalid`() {
+        val broken = object : ExperienceCatalogueSource() {
+            override val boundEntityIds: Set<UUID> get() = throw ExperienceContentException("synthetic broken shard")
+        }
+        assertNull(explore("2026-12-23", listOf(row(colosseum)), broken).getValue(colosseum).experience)
     }
 
     @Test
