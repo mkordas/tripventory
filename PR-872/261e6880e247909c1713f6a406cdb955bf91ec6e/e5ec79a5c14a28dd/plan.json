@@ -1,0 +1,20 @@
+{
+  "pr": 872,
+  "head": "261e6880e247909c1713f6a406cdb955bf91ec6e",
+  "revision": "261e6880e247909c1713f6a406cdb955bf91ec6e",
+  "spec": "explore-collections-entry, personal-records",
+  "views": [
+    "explore-collections-entry-phone",
+    "explore-collections-entry-360-phone",
+    "personal-records-elevation-wide",
+    "personal-records-elevation-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-collections-entry-phone": "mobile",
+    "explore-collections-entry-360-phone": "mobile-compact",
+    "personal-records-elevation-wide": "desktop",
+    "personal-records-elevation-phone": "mobile"
+  },
+  "key": "e5ec79a5c14a28dd"
+}
