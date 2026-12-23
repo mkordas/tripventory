@@ -104,6 +104,11 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByText("Paris → Frankfurt", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.locator("#road-trip-detail-page").waitFor()
         page.locator("#road-trip-detail-map").waitFor()
+        // The actual dated city trip has no attraction-bound experience summary.
+        // Unknown timing must not invent a warning or recommendation.
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+            page.locator("#road-trip-timing-strip")
+        ).hasCount(0)
         page.locator("#road-trip-detail-share").clickCompose()
         page.locator("#road-trip-detail-share-text").waitFor()
         page.getByText("1. Paris (France)").waitFor()

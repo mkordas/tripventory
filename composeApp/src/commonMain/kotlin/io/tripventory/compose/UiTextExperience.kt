@@ -80,6 +80,16 @@ object UiTextExperience {
     const val PREVIEW_CROWDED_PEAK = "experience.preview.crowded_peak"
     const val PREVIEW_BEST_NOW = "experience.preview.best_now"
 
+    const val TIMING_ASSISTANT_TITLE = "experience.timing_assistant.title"
+    const val TIMING_ASSISTANT_TITLE_SHOWN = "experience.timing_assistant.title_shown"
+    const val TIMING_ASSISTANT_BEST_OVERLAP = "experience.timing_assistant.best_overlap"
+    const val TIMING_ASSISTANT_COMPROMISE = "experience.timing_assistant.compromise"
+    const val TIMING_ASSISTANT_AVOID = "experience.timing_assistant.avoid"
+    const val TIMING_ASSISTANT_MIXED = "experience.timing_assistant.mixed"
+    const val TIMING_ASSISTANT_PEAK = "experience.timing_assistant.peak"
+    const val TIMING_ASSISTANT_UNKNOWN_COUNT = "experience.timing_assistant.unknown_count"
+    const val TIMING_ASSISTANT_MONTH_ALL = "experience.timing_assistant.month_all"
+
     fun constraintKey(value: io.tripventory.shared.experience.ConstraintFit): String = "experience.constraint.${value.name.lowercase()}"
     fun timingKey(value: io.tripventory.shared.experience.SeasonTimingVerdict): String = "experience.timing.${value.name.lowercase()}"
     fun compactInterestKey(value: io.tripventory.shared.experience.TravelerInterestPreset): String = "experience.interest_short.${value.name.lowercase()}"
