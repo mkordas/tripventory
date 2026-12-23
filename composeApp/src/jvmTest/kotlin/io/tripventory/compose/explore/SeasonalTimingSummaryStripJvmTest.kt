@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
@@ -11,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.clearSkikoComposeImplementation
 import androidx.compose.ui.platform.registerSkikoComposeImplementation
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -151,7 +155,40 @@ class SeasonalTimingSummaryStripJvmTest {
     }
 
     @Test
-    fun capsLongPlaceListsWithPlusCountAndRendersAvoidWarning() {
+    fun anyMonthResetRemainsReachableWhenSelectedMonthIsFarAlongRail() {
+        val places = listOf(TripTimingPlace("a", "Place A", ExperienceSummaryDto(
+            bestMonthsMask = MonthWindow.toBitmask(MonthWindow.parseRanges("12")),
+        )))
+        var selected by mutableStateOf<Int?>(12)
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        val scene = ImageComposeScene(width = 390, height = 800, density = Density(1f)) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalUiStrings provides strings) {
+                    SeasonalTimingSummaryStrip(
+                        advice = TripTimingAdvisor.assess(places, selectedMonth = selected),
+                        tagPrefix = "collection",
+                        selectedMonth = selected,
+                        onSelectMonth = { selected = it },
+                    )
+                }
+            }
+        }
+        try {
+            scene.render(0L).close()
+            scene.render(32_000_000L).close()
+            val reset = assertNotNull(findByTag(scene, "collection-timing-month-all"))
+            assertTrue(reset.boundsInRoot.width >= 48f)
+            assertTrue(reset.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true)
+            scene.render(64_000_000L).close()
+            scene.render(96_000_000L).close()
+            assertNull(selected)
+        } finally {
+            scene.close()
+        }
+    }
+
+    @Test
+    fun capsLongPlaceListsButAllowsViewingEveryAvoidWarning() {
         val avoidSummary = ExperienceSummaryDto(
             bestMonthsMask = 0,
             avoidMonthsMask = MonthWindow.toBitmask(MonthWindow.parseRanges("7")),
@@ -172,6 +209,14 @@ class SeasonalTimingSummaryStripJvmTest {
             val avoidNode = assertNotNull(findByTag(scene, "collection-timing-avoid"))
             val text = semanticText(avoidNode)
             assertTrue(text.contains("Place 1, Place 2, Place 3, Place 4, Place 5 +2"))
+            val disclosure = assertNotNull(findByTag(scene, "collection-timing-avoid-all"))
+            assertNull(findByTag(scene, "collection-timing-avoid-all-content"))
+            assertTrue(disclosure.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true)
+            scene.render(64_000_000L).close()
+            scene.render(96_000_000L).close()
+            val expanded = assertNotNull(findByTag(scene, "collection-timing-avoid-all-content"))
+            assertTrue(semanticText(expanded).contains("Place 6"))
+            assertTrue(semanticText(expanded).contains("Place 7"))
         } finally {
             scene.close()
         }
