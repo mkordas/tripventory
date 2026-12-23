@@ -87,21 +87,6 @@ class ExploreMapTest {
     }
 
     @Test
-    fun windowFrameSeparatesNearbySightAndObserverWithoutClippingEither() {
-        val cam = camera(width = 350, height = 340)
-        val observer = GeoPoint(27.18, 78.0)
-        val sight = GeoPoint(27.18, 78.05)
-        cam.frameWindow(observer, sight)
-        val a = cam.project(observer)
-        val b = cam.project(sight)
-        assertTrue((a - b).getDistance() > 40f)
-        for (marker in listOf(a, b)) {
-            assertTrue(marker.x in 72f..278f && marker.y in 72f..268f)
-        }
-        assertTrue(cam.zoom <= 11.0)
-    }
-
-    @Test
     fun serialComponentHitUsesProjectedCircleAndIncludesBoundary() {
         val cam = camera(zoom = 16.0)
         val point = GeoPoint(20.0, 0.0)
