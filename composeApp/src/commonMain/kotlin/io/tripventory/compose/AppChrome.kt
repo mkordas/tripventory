@@ -50,7 +50,7 @@ internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail, is AppRoute.JourneyDetail -> AppDestination.ROAD_TRIPS
     is AppRoute.Explore, is AppRoute.EntityCard -> AppDestination.EXPLORE
     AppRoute.Achievements, is AppRoute.WrappedJourney, AppRoute.WrappedWorldmark -> AppDestination.ACHIEVEMENTS
-    AppRoute.Trash, is AppRoute.TravelStory, is AppRoute.SharedSnapshot -> AppDestination.OVERVIEW
+    AppRoute.Trash, is AppRoute.TravelStory, is AppRoute.Settings, is AppRoute.SharedSnapshot -> AppDestination.OVERVIEW
 }
 
 

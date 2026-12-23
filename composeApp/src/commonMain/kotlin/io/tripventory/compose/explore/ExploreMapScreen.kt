@@ -63,6 +63,8 @@ import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.lens.AroundMeLensChip
 import io.tripventory.compose.explore.lens.AroundMeResults
 import io.tripventory.compose.explore.lens.AroundMeSession
+import io.tripventory.compose.explore.lens.HuntLensBackLink
+import io.tripventory.compose.explore.lens.huntLensCounts
 import io.tripventory.compose.explore.lens.SurpriseMe
 import io.tripventory.compose.explore.lens.aroundMeZoom
 import io.tripventory.compose.explore.lens.uncollectedPlaceIds
@@ -326,6 +328,7 @@ internal fun ExploreMapScreen(
         uiState.query.filter.continentCodes.isNotEmpty(),
         uiState.query.filter.minimumScoreHundredths != null,
         uiState.query.filter.topScoreCount != null,
+        uiState.query.filter.ids.isNotEmpty(),
         !uiState.query.filter.queryText.isNullOrBlank(),
     ).count { it }
     val phoneBadgeCount = explorePhoneControlBadgeCount(
@@ -508,6 +511,18 @@ internal fun ExploreMapScreen(
                     }
                 }
             }
+        }
+
+        if (uiState.query.filter.ids.isNotEmpty()) {
+            HuntLensBackLink(
+                count = huntLensCounts(uiState.viewportResult).total,
+                onBack = {
+                    focusManager.clearFocus(force = true)
+                    viewModel.closeHuntLens()?.let { restored ->
+                        queryState.edit { replace(0, length, restored) }
+                    }
+                },
+            )
         }
 
         if (uiState.timeMachineActive) {
@@ -712,9 +727,13 @@ internal fun ExploreMapScreen(
                             ) {
                                 ExploreCounterLine(
                                     nearbyScope = aroundMeSession != null,
-                                    counts = if (uiState.showUnmapped) uiState.viewportResult.unmappedCounts else uiState.viewportResult.mappedCounts,
+                                    counts = when {
+                                        uiState.huntLensActive -> huntLensCounts(uiState.viewportResult)
+                                        uiState.showUnmapped -> uiState.viewportResult.unmappedCounts
+                                        else -> uiState.viewportResult.mappedCounts
+                                    },
                                     unmappedCount = uiState.viewportResult.unmappedCounts.total,
-                                    isGlobalScope = uiState.showUnmapped,
+                                    isGlobalScope = uiState.huntLensActive || uiState.showUnmapped,
                                     stateKnown = uiState.stateKnown,
                                     statusFilterPending = uiState.statusFilterPending,
                                     showingUnmapped = uiState.showUnmapped,
@@ -918,11 +937,12 @@ private fun PhoneExploreSheetLayout(
                             nearbyScope = aroundMeSession != null,
                             counts = when {
                                 uiState.isGlobalListScope -> uiState.viewportResult.counts
+                                uiState.huntLensActive -> huntLensCounts(uiState.viewportResult)
                                 uiState.showUnmapped -> uiState.viewportResult.unmappedCounts
                                 else -> uiState.viewportResult.mappedCounts
                             },
                             unmappedCount = uiState.viewportResult.unmappedCounts.total,
-                            isGlobalScope = uiState.isGlobalListScope || uiState.showUnmapped,
+                            isGlobalScope = uiState.isGlobalListScope || uiState.showUnmapped || uiState.huntLensActive,
                             stateKnown = uiState.stateKnown,
                             statusFilterPending = uiState.statusFilterPending,
                             showingUnmapped = uiState.showUnmapped,

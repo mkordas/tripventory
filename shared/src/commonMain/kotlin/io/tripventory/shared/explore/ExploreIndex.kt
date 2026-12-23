@@ -730,6 +730,7 @@ class ExploreIndex(
         val minimumScore = filter.minimumScoreHundredths
         val minimumScoreDimension = filter.minimumScoreDimension
         val topScoreCount = filter.topScoreCount
+        val ids = filter.ids
         val queryTokens = filter.queryText?.let { ExploreText.tokenize(ExploreText.fold(it)) }?.takeIf { it.isNotEmpty() }
 
         val hasStaticConstraints: Boolean =
@@ -742,11 +743,13 @@ class ExploreIndex(
                 autoVisitModes.isNotEmpty() ||
                 minimumScore != null ||
                 topScoreCount != null ||
+                ids.isNotEmpty() ||
                 queryTokens != null
 
         fun matchesStatic(entry: Entry): Boolean {
             if (!hasStaticConstraints) return true
             val p = entry.place
+            if (ids.isNotEmpty() && p.id !in ids) return false
             if (unescoKinds.isNotEmpty() && (p.unescoKind == null || p.unescoKind !in unescoKinds)) return false
             if (categories.isNotEmpty() && (p.categoryCode == null || p.categoryCode.trim().uppercase() !in categories)) return false
             if (rarities.isNotEmpty() && (p.rarity == null || p.rarity !in rarities)) return false

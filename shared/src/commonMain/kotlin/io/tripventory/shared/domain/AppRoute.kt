@@ -27,18 +27,21 @@ sealed interface AppRoute {
     data class TravelStory(val draftId: String? = null, val startVoice: Boolean = false) : AppRoute
     /** Saved Travel Story journey detail (`#/journeys/<id>`). */
     data class JourneyDetail(val journeyId: String) : AppRoute
+    /** Full-screen Settings destination (`#/settings` or `#/settings/<group>`, TV-1021). */
+    data class Settings(val group: String? = null) : AppRoute
     /** Public read-only shared snapshot card (`#/s/<token>`, TV-376); needs no sign-in and loads no account data. */
     data class SharedSnapshot(val token: String) : AppRoute
 }
 
 /**
- * Maps routes to URL fragments (`#/overview`, `#/flights`, `#/flights/import`, `#/flights/<id>`, `#/trips`, `#/trips/<id>`, `#/explore`, `#/explore/<entity id>`, `#/achievements`, `#/trash`, `#/story`, `#/journeys/<id>`).
+ * Maps routes to URL fragments, including Settings, Travel Story and saved journey detail.
  * Legacy `#/places/...` fragments redirect to `#/explore/...` (and `#/places/import` to `#/flights/import`).
  * Fragments work on any static host without a server-side fallback. Unknown or empty input opens the Overview, the default screen.
  */
 object AppRoutes {
     val DEFAULT: AppRoute = AppRoute.Overview
     val EXPLORE_SECTIONS = setOf("countries", "visits", "collections", "ledger")
+    val SETTINGS_GROUPS = listOf("account", "travel-counting", "privacy", "language", "data", "about", "danger-zone")
 
     fun toHash(route: AppRoute): String = when (route) {
         AppRoute.Overview -> "#/overview"
@@ -60,6 +63,7 @@ object AppRoutes {
         AppRoute.Trash -> "#/trash"
         is AppRoute.TravelStory -> "#/story" + (route.draftId?.let { "/$it" } ?: "") + (if (route.startVoice) "?mode=voice" else "")
         is AppRoute.JourneyDetail -> "#/journeys/${route.journeyId}"
+        is AppRoute.Settings -> "#/settings" + (route.group?.let { "/$it" } ?: "")
         is AppRoute.SharedSnapshot -> "#/s/${route.token}"
     }
 
@@ -102,6 +106,7 @@ object AppRoutes {
                 startVoice = "mode=voice" in query.split('&')
             )
             "journeys" -> segments.getOrNull(1)?.takeIf(::isSafeId)?.let(AppRoute::JourneyDetail) ?: AppRoute.RoadTrips
+            "settings" -> AppRoute.Settings(segments.getOrNull(1)?.lowercase()?.takeIf { it in SETTINGS_GROUPS })
             "s" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::SharedSnapshot) ?: DEFAULT
             else -> DEFAULT
         }

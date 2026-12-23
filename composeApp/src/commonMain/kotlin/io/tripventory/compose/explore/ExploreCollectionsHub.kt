@@ -93,6 +93,7 @@ internal fun ExploreCollectionsHub(
     onBrowseUnesco: (UnescoKind?) -> Unit,
     canBrowseSystemSet: (String) -> Boolean,
     onBrowseSystemSet: (String, SetMemberFilter) -> Unit,
+    onShowHuntOnMap: (Set<String>) -> Unit,
     refreshOfflineQueue: suspend () -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -435,7 +436,12 @@ internal fun ExploreCollectionsHub(
             val countryNames = remember(sights, unescoSights) {
                 (sights + unescoSights).mapNotNull { item -> item.countryName?.let { item.geoEntityId to it } }.toMap()
             }
-            LastMemberShelf(rows = lastMembers, onOpen = onOpenEntity, countryNames = countryNames)
+            LastMemberShelf(
+                rows = lastMembers,
+                onOpen = onOpenEntity,
+                countryNames = countryNames,
+                onShowOnMap = onShowHuntOnMap,
+            )
             if (active && onOpenEntity != null) ExperienceWowCalendar(api, accountNamespace, allSights, collectionScores, onOpenEntity)
         }
 

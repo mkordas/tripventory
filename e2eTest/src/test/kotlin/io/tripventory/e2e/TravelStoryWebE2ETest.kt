@@ -297,12 +297,18 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
 
         // 2. Settings -> Travel Context card (real GET /api/v1/account/travel-context).
         page.locator("#navigation-options").clickComposeInMainList(minimumStableMillis = 250L)
+        page.waitForCondition { page.url().endsWith("#/settings") }
+        page.locator("#settings-group-privacy").clickCompose(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/settings/privacy") }
         val ctxCard = page.locator("#travel-context-card")
         ctxCard.waitFor()
         ctxCard.scrollComposeIntoView(bottomInset = 220.0)
         assertThat(ctxCard).isVisible()
         captureEvidence("travel-story-context-phone")
-        page.locator("#settings-close").clickCompose()
+        page.locator("#settings-back").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/settings") }
+        page.locator("#settings-back").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/overview") }
         assertThat(ctxCard).isHidden()
 
         // 3. Real voice recording screen state (headless Chromium has no mic -> shows honest fallback).
