@@ -1230,7 +1230,7 @@ class ExploreViewModelTest {
     fun `hunt lens list keeps unmapped held ids without inventing map pins`() = runTest {
         // basePlaces already includes p-unmapped; a duplicate ID rejects the entire snapshot.
         val places = basePlaces()
-        assertEquals(places.size, places.map { it.id }.distinct().size)
+        assertEquals(places.size, places.map { it.geoEntityId }.distinct().size)
         val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v-unmapped", places)) }
         val vm = ExploreViewModel("acct-hunt-unmapped")
         vm.camera.updateViewport(IntSize(900, 560), 1f)
