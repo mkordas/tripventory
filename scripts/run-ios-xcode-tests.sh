@@ -68,11 +68,11 @@ framework_outputs_present() {
 framework_manifest() {
   # Compare full byte-level contents, not merely the existence of a binary and one resource.
   # Paths are relative to the checkout so the same exact cache works on another runner.
-  find "${FRAMEWORK_BIN%/ComposeApp}" "$COMPOSE_RESOURCES_CACHE" -type f -print |
-    LC_ALL=C sort |
-    while IFS= read -r file; do
-      shasum -a 256 "${file#"$ROOT_DIR"/}" || exit 1
-    done
+  local framework_dir="${FRAMEWORK_BIN%/ComposeApp}"
+  # Hash in batches rather than spawning a process per asset. NUL separation handles spaces.
+  find "${framework_dir#"$ROOT_DIR"/}" "${COMPOSE_RESOURCES_CACHE#"$ROOT_DIR"/}" -type f -print0 |
+    xargs -0 shasum -a 256 |
+    LC_ALL=C sort
 }
 
 framework_ready() {
