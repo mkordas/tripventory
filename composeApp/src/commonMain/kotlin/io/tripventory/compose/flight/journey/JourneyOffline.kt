@@ -1,6 +1,15 @@
 package io.tripventory.compose.flight.journey
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -12,6 +21,8 @@ import io.tripventory.shared.api.FlightJourneyPositionDto
 import io.tripventory.shared.api.FlightJourneyProgressDto
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
 import kotlin.time.Clock
@@ -75,6 +86,45 @@ internal fun FlightJourneyDto.restoreEstimate(): FlightJourneyDto {
         .advanceEstimate(1).copy(evaluatedAtUtc = now.toString())
 }
 
+/** Non-blocking acknowledgement rendered in the same canvas as the journey controls. */
+internal data class JourneyOfflineNotice(
+    val key: String,
+    val linkLabel: String? = null,
+    val onLink: (() -> Unit)? = null,
+    val linkStatus: String? = null,
+)
+
+@Composable
+internal fun JourneyOfflineNoticeCard(
+    notice: JourneyOfflineNotice,
+    strings: UiStrings,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    fun label(key: String) = strings.text("flight_journey." + key)
+    Surface(
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = 6.dp,
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(label(notice.key), modifier = Modifier.testTag("journey-message-${notice.key}"))
+            notice.linkStatus?.let { Text(label(it), style = MaterialTheme.typography.bodySmall) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                if (notice.onLink != null && notice.linkLabel != null) {
+                    TextButton(onClick = notice.onLink, modifier = Modifier.testTag("journey-link-wingbits")) {
+                        Text(label(notice.linkLabel))
+                    }
+                }
+                TextButton(onClick = onClose, modifier = Modifier.testTag("journey-message-close")) {
+                    Text(label("close"))
+                }
+            }
+        }
+    }
+}
+
 @Composable
 internal fun JourneyOfflineActions(
     flight: FlightJourneyDto,
@@ -83,10 +133,11 @@ internal fun JourneyOfflineActions(
     preparePlaces: suspend () -> Boolean,
     download: suspend () -> FlightJourneyDto?,
     identify: suspend () -> FlightJourneyDto?,
+    onNotice: (JourneyOfflineNotice?) -> Unit,
     onSaved: (FlightJourneyDto) -> Unit
 ) {
     var busy by remember(cache, flight.flightId) { mutableStateOf(false) }
-    var message by remember(cache, flight.flightId) { mutableStateOf<String?>(null) }
+    var managePack by remember(cache, flight.flightId) { mutableStateOf(false) }
     // Re-read after the parent invalidates a stale itinerary, including on an authoritative edit.
     var stored by remember(cache, flight.flightId, flight.scheduledDepartureUtc, flight.scheduledArrivalUtc, flight.archiveState,
         flight.status, flight.origin?.iataCode, flight.destination?.iataCode, flight.flightNumber) {
@@ -106,7 +157,7 @@ internal fun JourneyOfflineActions(
                     else -> flight
                 }
                 val pack = result?.takeIf { it.flightId == id }?.offlineSnapshot()
-                message = when {
+                val resultMessage = when {
                     link && result?.flightId == id && result.archiveState in setOf("LINKED", "QUEUED") -> {
                         onSaved(result)
                         result.archiveState.lowercase()
@@ -134,10 +185,19 @@ internal fun JourneyOfflineActions(
                         }
                     }
                 }
+                val prepared = resultMessage == "pack_ready" || resultMessage == "route_only"
+                val canLink = prepared && flight.archiveState in setOf("LINK_AVAILABLE", "CAN_QUEUE")
+                onNotice(JourneyOfflineNotice(
+                    key = resultMessage,
+                    linkLabel = if (canLink) if (flight.archiveState == "CAN_QUEUE") "queue" else "link" else null,
+                    onLink = if (canLink) ({ onNotice(null); perform(false, link = true) }) else null,
+                    linkStatus = if (prepared && flight.archiveState in setOf("LINKED", "QUEUED")) flight.archiveState.lowercase() else null,
+                ))
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
-                message = "network_error"
+            } catch (_: Throwable) {
+                currentCoroutineContext().ensureActive()
+                onNotice(JourneyOfflineNotice("network_error"))
             } finally {
                 busy = false
             }
@@ -147,9 +207,8 @@ internal fun JourneyOfflineActions(
     val downloadLabel = label(if (historical) "archive_download" else "prepare")
     // The primary action should be directly discoverable, not hidden behind a transient popup.
     // A previous download can be removed with an explicit confirmation; no second API call.
-    var managePack by remember(cache, flight.flightId) { mutableStateOf(false) }
     IconButton(
-        onClick = { if (stored != null) managePack = true else perform(false) },
+        onClick = { onNotice(null); if (stored != null) managePack = true else perform(false) },
         enabled = !busy && (stored != null || historical || flight.offlineSnapshot() != null),
         modifier = Modifier.size(48.dp).testTag(if (stored == null) "journey-download" else "journey-manage-pack")
     ) {
@@ -162,7 +221,7 @@ internal fun JourneyOfflineActions(
         if (flight.archiveState in setOf("LINK_AVAILABLE", "CAN_QUEUE")) {
             TextButton(
                 enabled = !busy,
-                onClick = { managePack = false; message = null; perform(false, link = true) },
+                onClick = { managePack = false; onNotice(null); perform(false, link = true) },
                 modifier = Modifier.testTag("journey-link-wingbits")
             ) { Text(label(if (flight.archiveState == "CAN_QUEUE") "queue" else "link")) }
         } else if (flight.archiveState in setOf("LINKED", "QUEUED")) Text(label(flight.archiveState.lowercase()))
@@ -183,18 +242,5 @@ internal fun JourneyOfflineActions(
             },
             dismissButton = { TextButton(onClick = { managePack = false }) { Text(label("close")) } },
         )
-    }
-    message?.let { key ->
-        AlertDialog(onDismissRequest = { message = null }, text = {
-            androidx.compose.foundation.layout.Column {
-                Text(label(key), modifier = Modifier.testTag("journey-message-$key"))
-                if (key == "pack_ready" || key == "route_only") linkAction()
-            }
-        },
-            confirmButton = {
-                TextButton(onClick = { message = null }, modifier = Modifier.testTag("journey-message-close")) {
-                    Text(label("close"))
-                }
-            })
     }
 }

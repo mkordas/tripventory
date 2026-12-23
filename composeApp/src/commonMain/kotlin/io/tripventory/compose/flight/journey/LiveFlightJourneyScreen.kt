@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -53,6 +54,7 @@ import io.tripventory.shared.flight.FlightRouteGeometry
 import io.tripventory.shared.flight.journey.FlightJourneyEngine
 import io.tripventory.shared.flight.journey.PositionSource
 import io.tripventory.shared.marginalia.DistanceUnit
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -79,6 +81,7 @@ internal fun LiveFlightJourneyScreen(
     var journey by remember(flightId, readCache) {
         mutableStateOf(readCache.preparedJourney(flightId)?.restoreEstimate())
     }
+    var offlineNotice by remember(flightId, readCache) { mutableStateOf<JourneyOfflineNotice?>(null) }
     var loading by remember(flightId) { mutableStateOf(true) }
     var loadError by remember(flightId) { mutableStateOf<io.tripventory.compose.common.UserFacingError?>(null) }
     var reloadNonce by remember(flightId) { mutableIntStateOf(0) }
@@ -128,7 +131,9 @@ internal fun LiveFlightJourneyScreen(
                 loadError = null
                 val nextPollSec = fetched?.pollAfterSeconds ?: break
                 delay(nextPollSec.coerceIn(30, 900) * 1000L)
-            } catch (error: Exception) {
+            } catch (error: Throwable) {
+                // Ktor/Wasm transport failures are not always Kotlin Exceptions.
+                if (error is CancellationException) throw error
                 currentCoroutineContext().ensureActive()
                 loading = false
                 val retryable = io.tripventory.compose.isRetryableForOffline(error)
@@ -321,7 +326,7 @@ internal fun LiveFlightJourneyScreen(
                     placeCatalogue.ensureAvailable()
                     placeCatalogue.exploreCatalogue(strings.language.code) != null
                 }.getOrDefault(false)
-            }, { api.downloadFlightTrack(flightId) }, { api.identifyFlightAircraft(flightId) }) {
+            }, { api.downloadFlightTrack(flightId) }, { api.identifyFlightAircraft(flightId) }, { offlineNotice = it }) {
                 isReplaying = false
                 replayPlaying = false
                 journey = it
@@ -512,6 +517,13 @@ internal fun LiveFlightJourneyScreen(
                     modifier = Modifier.heightIn(max = sheetLimit).verticalScroll(rememberScrollState())
                 )
             }
+        }
+        offlineNotice?.let { notice ->
+            JourneyOfflineNoticeCard(
+                notice, strings, onClose = { offlineNotice = null },
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 84.dp, start = 12.dp, end = 12.dp)
+                    .widthIn(max = 420.dp).fillMaxWidth()
+            )
         }
         if (inGap) {
             androidx.compose.material3.Surface(modifier = Modifier.align(Alignment.Center), shape = MaterialTheme.shapes.medium) {
