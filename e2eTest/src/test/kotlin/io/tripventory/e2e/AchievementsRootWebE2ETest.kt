@@ -20,6 +20,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         captureEvidence("achievements-airlines-phone", stable = true)
         verifyTravelPatternCabinet(touch = true)
         captureEvidence("achievements-patterns-phone", stable = true)
+        verifyAircraftCabinet(touch = true, capture50 = { captureEvidence("achievements-cabin-50-phone", stable = true) }, capture5 = { captureEvidence("achievements-cabin-5-phone", stable = true) })
     }
 
     @Test
@@ -31,6 +32,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         captureEvidence("achievements-airlines-wide", stable = true)
         verifyTravelPatternCabinet(touch = false)
         captureEvidence("achievements-patterns-wide", stable = true)
+        verifyAircraftCabinet(touch = false, capture50 = { captureEvidence("achievements-cabin-50-wide", stable = true) }, capture5 = { captureEvidence("achievements-cabin-5-wide", stable = true) })
     }
 
     private fun verifyTravelPatternCabinet(touch: Boolean) {
@@ -47,12 +49,44 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         val bottomInset = nav?.let { requireNotNull(page.viewportSize()).height - it.y + 8.0 } ?: 0.0
         card.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
         assertThat(card).containsText("Continental Weave")
+        assertThat(card).not().containsText("M49")
         assertThat(cabinet.locator("#trophy-family-domestic_window")).hasCount(1)
         assertThat(cabinet.locator("#trophy-family-parallel_paths")).hasCount(1)
         val bounds = checkNotNull(card.boundingBox())
         val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
         check(bounds.y >= list.y && bounds.y + bounds.height <= minOf(list.y + list.height, nav?.y ?: Double.MAX_VALUE)) {
             "The complete pattern trophy must be above the fixed navigation before capture"
+        }
+    }
+
+    private fun verifyAircraftCabinet(touch: Boolean, capture50: () -> Unit, capture5: () -> Unit) {
+        val cabinet = page.locator("#trophy-cabinet")
+        val aircraft = cabinet.locator("#cabinet-domain-aircraft")
+        cabinet.locator("#cabinet-filter-all").scrollComposeInMainList()
+        if (touch) {
+            revealDomainOnPhone(aircraft)
+            aircraft.tapComposeInMainList()
+        } else aircraft.clickComposeInMainList()
+        assertThat(aircraft).hasAttribute("aria-selected", "true")
+        val nav = if (touch) checkNotNull(page.locator("#navigation-achievements").boundingBox()) else null
+        val inset = nav?.let { requireNotNull(page.viewportSize()).height - it.y + 8.0 } ?: 0.0
+        for ((seats, tier, title) in listOf(
+            Triple(100, "uncommon", "Regional Flyer"),
+            Triple(50, "rare", "Small Cabin"),
+            Triple(25, "epic", "Intimate Skies"),
+            Triple(15, "legendary", "Flying Minibus"),
+            Triple(5, "mythic", "Pocket Wings"),
+        )) {
+            val card = cabinet.locator("#trophy-cabin_under_$seats-$tier")
+            card.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 350L)
+            assertThat(card).containsText(title)
+            assertThat(cabinet.locator("#trophy-art-cabin_under_$seats")).isVisible()
+            if (seats == 50 || seats == 5) {
+                val bounds = checkNotNull(card.boundingBox())
+                val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+                check(bounds.y >= list.y && bounds.y + bounds.height <= minOf(list.y + list.height, nav?.y ?: Double.MAX_VALUE))
+                if (seats == 50) capture50() else capture5()
+            }
         }
     }
 
