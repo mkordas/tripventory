@@ -289,7 +289,7 @@ internal fun StoryRecordingScreen(
             } else {
                 OutlinedButton(
                     onClick = { focus.clearFocus(force = true); onResume() },
-                    enabled = !finalizing,
+                    enabled = !finalizing && !hasRecoverableIssues,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-resume")
                 ) { Text(strings.text(UiTextStory.RECORD_RESUME)) }
             }

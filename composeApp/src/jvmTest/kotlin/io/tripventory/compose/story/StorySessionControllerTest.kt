@@ -265,6 +265,39 @@ class StorySessionControllerTest {
     }
 
     @Test
+    fun `upload lost before reaching server retries the same audio and does not record until recovered`() = runTest {
+        val api = FakeStoryApi()
+        val attempts = mutableListOf<UploadStoryAudioChunkRequestDto>()
+        api.uploadHandler = { id, request ->
+            attempts += request
+            if (attempts.size == 1) throw RuntimeException("network drop before server receipt")
+            UploadStoryAudioChunkResponseDto(id, request.chunkIndex, "recovered", "hello recovered", 45, nextChunkIndex = 3)
+        }
+        val audio = FakeAudioSession()
+        val controller = StorySessionController(this, api, audio, audioSupported = true, initialDraftId = "draft-1")
+        controller.startRecording()
+        advanceUntilIdle()
+        audio.onChunkCallback!!.invoke(StoryAudioChunk(2, "audio/webm", "AAAA", 15, 123))
+        advanceUntilIdle()
+        assertEquals(listOf(2), controller.state.value.failedChunkIndices)
+        assertEquals(StoryRecordingState.PAUSED, audio.state.value)
+        controller.resumeRecording()
+        assertEquals(StoryRecordingState.PAUSED, audio.state.value)
+        controller.resumeDraft()
+        advanceUntilIdle()
+        assertEquals(listOf(2), controller.state.value.failedChunkIndices)
+        controller.retryFailedChunk(2)
+        controller.retryFailedChunk(2)
+        advanceUntilIdle()
+        assertEquals(2, attempts.size)
+        assertEquals(attempts[0], attempts[1])
+        assertEquals(emptyList(), controller.state.value.failedChunkIndices)
+        assertEquals("hello recovered", controller.state.value.transcript)
+        controller.resumeRecording()
+        assertEquals(StoryRecordingState.RECORDING, audio.state.value)
+    }
+
+    @Test
     fun `discarding recording blocks stale upload completion from mutating transcript`() = runTest {
         val api = FakeStoryApi()
         val gate = CompletableDeferred<UploadStoryAudioChunkResponseDto>()

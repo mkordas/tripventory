@@ -96,6 +96,10 @@ internal class StorySessionController(
 
     private var draftGeneration = 0
     private val inFlightChunkJobs = mutableListOf<Job>()
+    // Keep only unacknowledged audio in memory, scoped to this draft/session. The
+    // server cannot retry a chunk that never reached it; resend the exact request.
+    private val failedUploads = mutableMapOf<Int, UploadStoryAudioChunkRequestDto>()
+    private val retryingChunks = mutableSetOf<Int>()
     private var debounceSaveJob: Job? = null
     private var transcriptDirty = false
     private var parseJob: Job? = null
@@ -215,7 +219,7 @@ internal class StorySessionController(
     }
 
     fun startRecording(unavailableFallbackMessage: String = "") {
-        if (_state.value.finalizing) return
+        if (_state.value.finalizing || failedUploads.isNotEmpty()) return
         val gen = draftGeneration
         _state.update { it.copy(stage = StoryStage.RECORD, finalizing = true, errorMsg = null) }
         scope.launch {
@@ -251,19 +255,17 @@ internal class StorySessionController(
                             pendingUploadsCount = it.pendingUploadsCount + 1
                         )
                     }
+                    val request = UploadStoryAudioChunkRequestDto(
+                        chunkIndex = chunk.chunkIndex,
+                        idempotencyKey = "$draftId-${chunk.chunkIndex}",
+                        mimeType = chunk.mimeType,
+                        audioBase64 = chunk.base64Data,
+                        durationSeconds = chunk.durationSeconds,
+                        overlapMs = chunk.overlapMs
+                    )
                     val job = scope.launch {
                         try {
-                            val res = api.uploadChunk(
-                                draftId,
-                                UploadStoryAudioChunkRequestDto(
-                                    chunkIndex = chunk.chunkIndex,
-                                    idempotencyKey = "$draftId-${chunk.chunkIndex}",
-                                    mimeType = chunk.mimeType,
-                                    audioBase64 = chunk.base64Data,
-                                    durationSeconds = chunk.durationSeconds,
-                                    overlapMs = chunk.overlapMs
-                                )
-                            )
+                            val res = api.uploadChunk(draftId, request)
                             if (gen == draftGeneration && draftId == _state.value.activeDraftId) {
                                 _state.update {
                                     it.copy(
@@ -279,6 +281,9 @@ internal class StorySessionController(
                             throw cancelled
                         } catch (err: Exception) {
                             if (gen == draftGeneration && draftId == _state.value.activeDraftId) {
+                                failedUploads[chunk.chunkIndex] = request
+                                // Prevent an unattended outage from accumulating a recording in memory.
+                                audioSession.pause()
                                 _state.update {
                                     val nextFailed = if (chunk.chunkIndex in it.failedChunkIndices) it.failedChunkIndices
                                     else (it.failedChunkIndices + chunk.chunkIndex).sorted()
@@ -300,16 +305,21 @@ internal class StorySessionController(
     }
 
     fun pauseRecording() = audioSession.pause()
-    fun resumeRecording() = audioSession.resume()
+    fun resumeRecording() {
+        if (failedUploads.isEmpty()) audioSession.resume()
+    }
 
     fun retryFailedChunk(chunkIndex: Int) {
         val dId = _state.value.activeDraftId ?: return
         val gen = draftGeneration
+        if (chunkIndex !in _state.value.failedChunkIndices || !retryingChunks.add(chunkIndex)) return
+        val retained = failedUploads[chunkIndex]
         _state.update { it.copy(pendingUploadsCount = it.pendingUploadsCount + 1) }
         val job = scope.launch {
             try {
-                val res = api.retryChunk(dId, chunkIndex)
+                val res = if (retained != null) api.uploadChunk(dId, retained) else api.retryChunk(dId, chunkIndex)
                 if (gen == draftGeneration && dId == _state.value.activeDraftId) {
+                    failedUploads.remove(chunkIndex)
                     _state.update {
                         val nextFailed = it.failedChunkIndices - chunkIndex
                         it.copy(
@@ -331,6 +341,7 @@ internal class StorySessionController(
                 }
             } finally {
                 if (gen == draftGeneration) {
+                    retryingChunks.remove(chunkIndex)
                     _state.update { it.copy(pendingUploadsCount = (it.pendingUploadsCount - 1).coerceAtLeast(0)) }
                 }
             }
@@ -363,6 +374,8 @@ internal class StorySessionController(
                 try {
                     val finalized = api.finalizeDraft(dId, allowPartial = allowPartial)
                     if (gen == draftGeneration && dId == _state.value.activeDraftId) {
+                        // Explicit partial acceptance is the only path that drops unsent audio.
+                        if (allowPartial) failedUploads.clear()
                         applyDraftSnapshot(finalized, fillTranscriptIfBlank = true, overwriteTranscript = true)
                         _state.update {
                             it.copy(
@@ -395,6 +408,8 @@ internal class StorySessionController(
         debounceSaveJob?.cancel()
         inFlightChunkJobs.forEach { it.cancel() }
         inFlightChunkJobs.clear()
+        failedUploads.clear()
+        retryingChunks.clear()
         val id = _state.value.activeDraftId
         audioSession.discard()
         _state.update {
@@ -435,6 +450,8 @@ internal class StorySessionController(
         debounceSaveJob?.cancel()
         inFlightChunkJobs.forEach { it.cancel() }
         inFlightChunkJobs.clear()
+        failedUploads.clear()
+        retryingChunks.clear()
         val id = _state.value.activeDraftId ?: return
         _state.update {
             StorySessionUiState(
@@ -816,6 +833,8 @@ internal class StorySessionController(
         debounceSaveJob?.cancel()
         inFlightChunkJobs.forEach { it.cancel() }
         inFlightChunkJobs.clear()
+        failedUploads.clear()
+        retryingChunks.clear()
         recomputeJob?.cancel()
         reviewRevision.invalidate()
         parseJob?.cancel()
@@ -887,7 +906,7 @@ internal class StorySessionController(
                 nextChunkIndex = maxOf(it.nextChunkIndex, draft.nextChunkIndex),
                 completedChunksCount = draft.completedChunksCount,
                 stalePendingChunksCount = draft.stalePendingChunksCount,
-                failedChunkIndices = draft.failedChunkIndices,
+                failedChunkIndices = (draft.failedChunkIndices + failedUploads.keys).distinct().sorted(),
                 transcript = when {
                     overwriteTranscript -> draft.transcript
                     fillTranscriptIfBlank && it.transcript.isBlank() -> draft.transcript
