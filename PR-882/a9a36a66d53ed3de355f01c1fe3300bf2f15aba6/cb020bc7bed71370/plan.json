@@ -1,0 +1,24 @@
+{
+  "pr": 882,
+  "head": "a9a36a66d53ed3de355f01c1fe3300bf2f15aba6",
+  "revision": "a9a36a66d53ed3de355f01c1fe3300bf2f15aba6",
+  "spec": "collection-personal-fit, place-experience-fit-phone, place-experience-fit-wide",
+  "views": [
+    "collections-personal-fit-lens-wide",
+    "collections-personal-fit-lens-phone",
+    "collections-personal-fit-rank-wide",
+    "collections-personal-fit-rank-phone",
+    "place-experience-fit-phone",
+    "place-experience-fit-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "collections-personal-fit-lens-wide": "desktop",
+    "collections-personal-fit-lens-phone": "mobile",
+    "collections-personal-fit-rank-wide": "desktop",
+    "collections-personal-fit-rank-phone": "mobile",
+    "place-experience-fit-wide": "desktop",
+    "place-experience-fit-phone": "mobile"
+  },
+  "key": "cb020bc7bed71370"
+}
