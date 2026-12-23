@@ -1,7 +1,7 @@
 {
   "pr": 883,
-  "head": "c4a6cab3ca138424e4db9b7395b4b034e6a5c269",
-  "revision": "c4a6cab3ca138424e4db9b7395b4b034e6a5c269",
+  "head": "b81bef9b63c686917c0e8473bfb1c722c04ae8ed",
+  "revision": "b81bef9b63c686917c0e8473bfb1c722c04ae8ed",
   "spec": "collection-seasonal-timing",
   "views": [
     "collection-seasonal-timing-wide",
@@ -12,5 +12,5 @@
     "collection-seasonal-timing-wide": "desktop",
     "collection-seasonal-timing-phone": "mobile"
   },
-  "key": "e8da0b4faade6c91"
+  "key": "758de818535c8e1a"
 }
