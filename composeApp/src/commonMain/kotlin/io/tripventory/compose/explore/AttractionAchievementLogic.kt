@@ -2,7 +2,33 @@ package io.tripventory.compose.explore
 
 import io.tripventory.shared.api.AchievementObservationDto
 import io.tripventory.shared.api.AttractionAchievementDto
+import io.tripventory.shared.api.ExperienceFactorCode
+import io.tripventory.shared.api.ExperienceFactorDto
+import io.tripventory.shared.api.ExperienceGuideDto
+import io.tripventory.shared.api.FactorPolarity
+import io.tripventory.shared.api.FactorSeverity
 import kotlinx.datetime.LocalDate
+
+private val ACHIEVEMENT_PREP_FACTORS = setOf(
+    ExperienceFactorCode.RESERVATION_DEMAND,
+    ExperienceFactorCode.TIME_LIMIT_INSIDE,
+    ExperienceFactorCode.PHYSICAL_DEMAND,
+    ExperienceFactorCode.ALTITUDE_EXPOSURE,
+    ExperienceFactorCode.GUIDE_POLICY,
+    ExperienceFactorCode.GUIDE_REQUIRED,
+    ExperienceFactorCode.RENOVATION_CLOSURE,
+)
+
+/**
+ * Returns the highest-impact fresh visit-condition factor relevant to preparing for attraction achievements,
+ * or null when [guide] is null, has no fresh qualifying factor, or only has `ENHANCES` / low-moderate factors.
+ */
+internal fun achievementPrepFactor(guide: ExperienceGuideDto?): ExperienceFactorDto? =
+    guide?.freshFactors()?.firstOrNull { factor ->
+        factor.code in ACHIEVEMENT_PREP_FACTORS &&
+            factor.polarity != FactorPolarity.ENHANCES &&
+            (factor.severity == FactorSeverity.HIGH || factor.severity == FactorSeverity.CRITICAL)
+    }
 
 /** Elevation bounds shared with the curated catalogue and the backend check. */
 internal const val MIN_OBSERVED_ELEVATION = -500

@@ -394,4 +394,49 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         frameEvidence(page.locator("#experience-daypart-chart"), phone = true)
         captureEvidence("place-experience-sun-phone")
     }
+
+    @Test
+    @Tag("smoke")
+    fun `achievement checklist shows prep hint for high-severity conditions and scrolls to plan your visit`() = withFailureArtifact {
+        verifyChecklistPrepHint(phone = false)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone achievement checklist shows prep hint above navigation`() = withFailureArtifact {
+        verifyChecklistPrepHint(phone = true)
+    }
+
+    private fun verifyChecklistPrepHint(phone: Boolean) {
+        page.navigate("$webBaseUrl/#/explore/a1a0a188-efdc-6a1d-2abe-b9980c45fb1c")
+        page.locator("#place-experience-card").waitFor()
+        val hint = page.locator("#sightach-prep-hint")
+        hint.waitFor()
+        assertThat(hint).containsText("Booking demand")
+        assertThat(hint).containsText("Plan your visit")
+        frameEvidence(hint, phone)
+        captureEvidence(if (phone) "sightach-prep-hint-phone" else "sightach-prep-hint-wide")
+
+        val bottomInset = if (phone) {
+            val navigation = page.locator("#navigation-explore")
+            assertThat(navigation).isVisible()
+            val navBounds = checkNotNull(navigation.boundingBox())
+            requireNotNull(page.viewportSize()).height - navBounds.y + 8.0
+        } else 0.0
+        hint.clickComposeInMainList(browserBottomInset = bottomInset)
+        val card = page.locator("#place-experience-card")
+        page.waitForCondition {
+            val box = card.boundingBox()
+            val viewport = page.viewportSize()
+            box != null && viewport != null && box.y < viewport.height && box.y + box.height > 0.0
+        }
+
+        page.navigate("$webBaseUrl/#/explore/d6347f0c-a9dc-8e1b-dc49-837ce4a3035e")
+        val checklist = page.locator("#sightach-checklist")
+        checklist.waitFor()
+        assertThat(page.locator("#sightach-prep-hint")).hasCount(0)
+        frameEvidence(page.locator("#sightach-progress"), phone)
+        captureEvidence(if (phone) "sightach-no-prep-hint-phone" else "sightach-no-prep-hint-wide")
+    }
 }
