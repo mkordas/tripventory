@@ -1,0 +1,24 @@
+{
+  "checkpoints": [
+    [
+      "sightach-prep-hint-phone",
+      "mobile"
+    ],
+    [
+      "sightach-prep-hint-wide",
+      "desktop"
+    ],
+    [
+      "sightach-no-prep-hint-phone",
+      "mobile"
+    ],
+    [
+      "sightach-no-prep-hint-wide",
+      "desktop"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/AttractionAchievementChecklist.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/AttractionAchievementLogic.kt"
+  ]
+}

@@ -1,0 +1,186 @@
+package io.tripventory.compose
+
+import io.tripventory.shared.domain.AppRoute
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class AppChromeLayoutTest {
+    @Test
+    fun narrowFlightAndPlaceDetailSuppressRedundantGlobalChrome() {
+        val routes = listOf(
+            AppRoute.FlightDetail("flight-1"),
+            AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45"),
+            AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45", overviewRoot = "22f15065-3bc4-97bd-2b76-040f298ada45"),
+            AppRoute.EntityCard("sight:matterhorn"),
+        )
+        for (route in routes) {
+            val layout = resolveAppChromeLayout(
+                route = route,
+                expandedLayout = false,
+                hasSyncConflicts = false,
+                inWrappedStudio = false,
+                bodyWidthDp = 390f,
+                mainContentMaxWidthDp = 1040f,
+            )
+            assertTrue(layout.focusedNarrowDetail, "Expected focused narrow detail for $route")
+            assertFalse(layout.showGlobalHeader, "Expected no redundant global header for $route")
+            assertFalse(layout.showBottomNavigation, "Expected no bottom navigation for $route")
+            assertFalse(layout.showFloatingCapture, "Expected no floating FAB for $route")
+            assertFalse(layout.showCaptureDock, "Expected no empty capture dock for $route")
+            assertFalse(layout.showCaptureInDock, "Expected no capture button in dock for $route")
+            assertFalse(layout.showFlightDetailHeaderCapture, "Expected no global quick capture in narrow detail header for $route")
+            assertFalse(layout.showFlightDetailHeaderOptions, "Expected no global settings gear in narrow detail header for $route")
+            assertTrue(layout.compactTopPadding, "Expected compact top padding for $route")
+        }
+    }
+
+    @Test
+    fun narrowDetailPreservesSyncConflictDockWithoutQuickCaptureFab() {
+        for (route in listOf(AppRoute.FlightDetail("flight-1"), AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45"))) {
+            val layout = resolveAppChromeLayout(
+                route = route,
+                expandedLayout = false,
+                hasSyncConflicts = true,
+                inWrappedStudio = false,
+                bodyWidthDp = 360f,
+                mainContentMaxWidthDp = 1040f,
+            )
+            assertTrue(layout.focusedNarrowDetail)
+            assertFalse(layout.showBottomNavigation)
+            assertTrue(layout.showCaptureDock, "Sync conflicts must remain visible on narrow detail $route")
+            assertFalse(layout.showCaptureInDock, "Sync conflict dock must not reintroduce the Quick Capture FAB on $route")
+            assertFalse(layout.showFloatingCapture)
+        }
+    }
+
+    @Test
+    fun narrowRootDestinationsKeepNavigationAndContextAppropriateCapture() {
+        val overview = resolveAppChromeLayout(
+            route = AppRoute.Overview,
+            expandedLayout = false,
+            hasSyncConflicts = false,
+            inWrappedStudio = false,
+            bodyWidthDp = 390f,
+            mainContentMaxWidthDp = 1040f,
+        )
+        assertFalse(overview.focusedNarrowDetail)
+        assertTrue(overview.showGlobalHeader)
+        assertTrue(overview.showBottomNavigation)
+        assertTrue(overview.showCaptureDock)
+        assertTrue(overview.showCaptureInDock)
+        assertFalse(overview.showFloatingCapture)
+
+        val roadTrips = resolveAppChromeLayout(
+            route = AppRoute.RoadTrips,
+            expandedLayout = false,
+            hasSyncConflicts = false,
+            inWrappedStudio = false,
+            bodyWidthDp = 390f,
+            mainContentMaxWidthDp = 1040f,
+        )
+        assertFalse(roadTrips.focusedNarrowDetail)
+        assertTrue(roadTrips.showBottomNavigation)
+        assertTrue(roadTrips.showCaptureDock)
+        assertTrue(roadTrips.showCaptureInDock)
+
+        val flights = resolveAppChromeLayout(
+            route = AppRoute.Flights,
+            expandedLayout = false,
+            hasSyncConflicts = false,
+            inWrappedStudio = false,
+            bodyWidthDp = 390f,
+            mainContentMaxWidthDp = 1040f,
+        )
+        assertFalse(flights.focusedNarrowDetail)
+        assertTrue(flights.showGlobalHeader)
+        assertTrue(flights.showBottomNavigation)
+        assertFalse(flights.showCaptureDock)
+
+        val exploreMap = resolveAppChromeLayout(
+            route = AppRoute.Explore(),
+            expandedLayout = false,
+            hasSyncConflicts = false,
+            inWrappedStudio = false,
+            bodyWidthDp = 390f,
+            mainContentMaxWidthDp = 1040f,
+        )
+        assertFalse(exploreMap.focusedNarrowDetail)
+        assertFalse(exploreMap.showGlobalHeader)
+        assertTrue(exploreMap.showBottomNavigation)
+        assertFalse(exploreMap.showCaptureDock)
+
+        val exploreCollections = resolveAppChromeLayout(
+            route = AppRoute.Explore("collections"),
+            expandedLayout = false,
+            hasSyncConflicts = false,
+            inWrappedStudio = false,
+            bodyWidthDp = 390f,
+            mainContentMaxWidthDp = 1040f,
+        )
+        assertFalse(exploreCollections.focusedNarrowDetail)
+        assertTrue(exploreCollections.showGlobalHeader)
+        assertTrue(exploreCollections.showBottomNavigation)
+    }
+
+    @Test
+    fun fullScreenFlightJourneyPreservesOnlyConflictDockOnPhoneAndDesktop() {
+        for (expandedLayout in listOf(false, true)) {
+            for (hasSyncConflicts in listOf(false, true)) {
+                val route = AppRoute.FlightJourney("flight-1")
+                val layout = resolveAppChromeLayout(
+                    route = route,
+                    expandedLayout = expandedLayout,
+                    hasSyncConflicts = hasSyncConflicts,
+                    inWrappedStudio = false,
+                    bodyWidthDp = if (expandedLayout) 1500f else 390f,
+                    mainContentMaxWidthDp = 1040f,
+                )
+                assertFalse(layout.focusedNarrowDetail, "Journey has its own full-screen layout")
+                assertFalse(layout.showGlobalHeader)
+                assertFalse(layout.showBottomNavigation)
+                assertFalse(layout.showFloatingCapture)
+                assertFalse(layout.showCaptureInDock)
+                assertFalse(layout.showFlightDetailHeaderCapture)
+                assertFalse(layout.showFlightDetailHeaderOptions)
+                if (hasSyncConflicts) {
+                    assertTrue(layout.showCaptureDock, "Sync conflicts must remain actionable in Journey")
+                } else {
+                    assertFalse(layout.showCaptureDock, "No empty capture dock on Journey")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun wideDesktopDetailRoutesPreserveExistingDesktopChrome() {
+        val flightDetail = resolveAppChromeLayout(
+            route = AppRoute.FlightDetail("flight-1"),
+            expandedLayout = true,
+            hasSyncConflicts = false,
+            inWrappedStudio = false,
+            bodyWidthDp = 1344f,
+            mainContentMaxWidthDp = 1280f,
+        )
+        assertFalse(flightDetail.focusedNarrowDetail)
+        assertFalse(flightDetail.showGlobalHeader)
+        assertFalse(flightDetail.showBottomNavigation)
+        assertTrue(flightDetail.showFlightDetailHeaderCapture)
+        assertFalse(flightDetail.showFlightDetailHeaderOptions)
+        assertFalse(flightDetail.compactTopPadding)
+
+        val entityDetail = resolveAppChromeLayout(
+            route = AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45"),
+            expandedLayout = true,
+            hasSyncConflicts = false,
+            inWrappedStudio = false,
+            bodyWidthDp = 1344f,
+            mainContentMaxWidthDp = 1040f,
+        )
+        assertFalse(entityDetail.focusedNarrowDetail)
+        assertTrue(entityDetail.showGlobalHeader)
+        assertFalse(entityDetail.showBottomNavigation)
+        assertFalse(entityDetail.showCaptureDock)
+        assertFalse(entityDetail.compactTopPadding)
+    }
+}

@@ -169,7 +169,7 @@ internal fun VisitTargets(
                     Icon(entityTypeIcon(part.entityType), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(part.name, style = MaterialTheme.typography.titleSmall)
-                        meta?.localizedDescriptions?.get(strings.language.code)?.let {
+                        meta?.resolveDescription(strings.language.code, supportsAttribution = false)?.text?.let {
                             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (snapshot != null && !snapshot.editionMismatch && !snapshot.isStale &&

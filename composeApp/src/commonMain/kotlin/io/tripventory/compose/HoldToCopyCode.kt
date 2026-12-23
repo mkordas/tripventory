@@ -16,6 +16,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -46,6 +47,7 @@ internal fun HoldToCopyCode(
     action: String,
     tag: String,
     sensitive: Boolean = false,
+    reportFocusInTag: Boolean = false,
     content: @Composable (Modifier, HoldCopyFeedback?) -> Unit,
 ) {
     @Suppress("DEPRECATION")
@@ -78,11 +80,13 @@ internal fun HoldToCopyCode(
         }
     }
     val currentCopy by rememberUpdatedState(copy)
-    val focusRing = if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
-        else Modifier
+    // Keep the modifier topology stable when focus changes: adding/removing a modifier
+    // around the focus target can invalidate focus during the Web semantics update.
+    // The ring and test tag must describe the same actual focus target.
+    val focusColor = if (focused) MaterialTheme.colorScheme.primary else Color.Transparent
     content(
-        Modifier.then(focusRing)
-            .testTag(tag)
+        Modifier.border(2.dp, focusColor, RoundedCornerShape(8.dp))
+            .testTag(if (reportFocusInTag && focused) "$tag-focused" else tag)
             .onFocusChanged { focused = it.isFocused }
             .onPreviewKeyEvent { event ->
                 if (event.key != Key.Enter && event.key != Key.Spacebar) return@onPreviewKeyEvent false
