@@ -61,7 +61,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         review.waitFor()
         assertThat(page.locator("#story-review-summary")).containsText("2")
         assertThat(page.locator("#story-journey-map-unordered")).isVisible()
-        captureEvidence("travel-story-review-phone")
+        captureEvidence("travel-story-review-phone", stable = true)
 
         // 3. Answer birth year 1984 using the tap-only picker -> REAL POST /api/v1/stories/recompute!
         val birthDecade = page.locator("#birth-decade-1980")
@@ -215,6 +215,14 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         val recScreen = page.locator("#story-recording-screen")
         recScreen.waitFor()
         assertThat(recScreen).isVisible()
+        val discard = page.locator("#story-record-discard")
+        discard.waitFor()
+        assertThat(discard).isVisible()
+        val discardBox = requireNotNull(discard.boundingBox()) { "Discard bounds unavailable" }
+        val navBox = requireNotNull(page.locator("#navigation-overview").boundingBox()) { "Bottom nav bounds unavailable" }
+        check(discardBox.y + discardBox.height <= navBox.y - 2.0) {
+            "Recording Discard button clipped behind bottom nav bar: discardBottom=${discardBox.y + discardBox.height}, navTop=${navBox.y}"
+        }
         captureEvidence("travel-story-recording-phone")
 
         // 4. Real server AI-unavailable status (GET /api/v1/stories/status -> available: false).

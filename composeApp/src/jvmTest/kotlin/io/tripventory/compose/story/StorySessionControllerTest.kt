@@ -476,7 +476,7 @@ class StorySessionControllerTest {
         controller.commit()
         advanceUntilIdle()
         assertFalse(controller.state.value.saving)
-        assertEquals("Network error", controller.state.value.saveError)
+        assertEquals("", controller.state.value.saveError)
         assertEquals(before, controller.state.value.reconstruction)
         controller.commit()
         advanceUntilIdle()

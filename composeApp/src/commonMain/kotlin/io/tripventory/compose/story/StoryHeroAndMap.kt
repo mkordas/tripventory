@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
@@ -157,7 +158,7 @@ internal fun StoryDestinationHero(
 
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (flags.isNotEmpty()) {
-                            Text(flags.joinToString("  "), style = MaterialTheme.typography.titleMedium)
+                            TripFlagRow(flags)
                         }
                         Text(
                             text = title,
@@ -366,6 +367,10 @@ internal fun StoryJourneyMap(
                 // Screen-space place labels with concise names and collision avoidance.
                 if (pins.size <= 14) {
                     val placedBoxes = mutableListOf<androidx.compose.ui.geometry.Rect>()
+                    val pinReserve = 10.dp.toPx()
+                    val pinBoxes = pinOffsets.map {
+                        androidx.compose.ui.geometry.Rect(it.x - pinReserve, it.y - pinReserve, it.x + pinReserve, it.y + pinReserve)
+                    }
                     val padX = 5.dp.toPx()
                     val padY = 2.dp.toPx()
                     val gap = 10.dp.toPx()
@@ -391,10 +396,16 @@ internal fun StoryJourneyMap(
                             Offset((pt.x - w / 2f).coerceIn(6f, maxX), (pt.y - gap - h * 2.2f).coerceIn(4f, maxY)),
                             Offset((pt.x - w / 2f).coerceIn(6f, maxX), (pt.y + gap + h * 1.2f).coerceIn(4f, maxY))
                         )
+                        fun hitsControls(cand: Offset) =
+                            cand.x + w > size.width - rightControlsReserve && cand.y < 140.dp.toPx()
                         val chosen = candidates.firstOrNull { cand ->
                             val rect = androidx.compose.ui.geometry.Rect(cand.x, cand.y, cand.x + w, cand.y + h)
-                            val hitsRightControls = cand.x + w > size.width - rightControlsReserve && cand.y < 140.dp.toPx()
-                            !hitsRightControls && placedBoxes.none { it.overlaps(rect) }
+                            !hitsControls(cand) &&
+                                placedBoxes.none { it.overlaps(rect) } &&
+                                pinBoxes.none { it.overlaps(rect) }
+                        } ?: candidates.firstOrNull { cand ->
+                            val rect = androidx.compose.ui.geometry.Rect(cand.x, cand.y, cand.x + w, cand.y + h)
+                            !hitsControls(cand) && placedBoxes.none { it.overlaps(rect) }
                         } ?: candidates.first()
                         placedBoxes += androidx.compose.ui.geometry.Rect(chosen.x, chosen.y, chosen.x + w, chosen.y + h)
                         drawRoundRect(

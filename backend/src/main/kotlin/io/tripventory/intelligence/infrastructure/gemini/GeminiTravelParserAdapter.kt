@@ -65,6 +65,9 @@ class GeminiTravelParserAdapter(
             systemInstruction = "$instructions\nToday's date is $today.",
             userParts = userParts(text, audio)
         )
+        if (result.truncated && result.node.isEmpty) {
+            throw TravelTextExtractionException("The travel parser answer could not be read")
+        }
         val parsed = parsePayload(result.node)
         return parsed.copy(
             flights = if (booking) parsed.flights else parsed.flights.map { it.copy(passengerNames = emptyList()) },
@@ -84,8 +87,13 @@ class GeminiTravelParserAdapter(
     companion object {
         private const val MAX_ITEMS = 50
 
-        internal fun parse(responseBody: String, mapper: ObjectMapper): ExtractedTravel =
-            parsePayload(GeminiJsonClient.parseJson(responseBody, mapper).node)
+        internal fun parse(responseBody: String, mapper: ObjectMapper): ExtractedTravel {
+            val result = GeminiJsonClient.parseJson(responseBody, mapper)
+            if (result.truncated && result.node.isEmpty) {
+                throw TravelTextExtractionException("The travel parser answer could not be read")
+            }
+            return parsePayload(result.node)
+        }
 
         private fun parsePayload(payload: JsonNode): ExtractedTravel = ExtractedTravel(
             flights = payload.path("flights").take(MAX_ITEMS).map(::flight),

@@ -805,7 +805,8 @@ internal class StorySessionController(
                 throw cancelled
             } catch (err: Exception) {
                 if (gen == draftGeneration) {
-                    _state.update { it.copy(saveError = err.message ?: "", saving = false) }
+                    val transient = err is ApiCallException && (err.statusCode == 0 || err.statusCode == 408 || err.statusCode >= 500)
+                    _state.update { it.copy(saveError = if (transient) "" else (err.message ?: ""), saving = false) }
                 }
             } finally {
                 if (gen == draftGeneration) _state.update { it.copy(saving = false) }

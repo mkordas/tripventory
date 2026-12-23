@@ -90,9 +90,9 @@ internal fun StoryRecordingScreen(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp)
+            .padding(vertical = 6.dp)
             .testTag("story-recording-screen"),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
@@ -116,15 +116,15 @@ internal fun StoryRecordingScreen(
             shape = RoundedCornerShape(20.dp),
             color = scheme.surface,
             border = BorderStroke(1.dp, scheme.outlineVariant),
-            modifier = Modifier.fillMaxWidth().height(92.dp).testTag("story-record-waveform")
+            modifier = Modifier.fillMaxWidth().height(76.dp).testTag("story-record-waveform")
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 bars.forEach { level ->
-                    val heightDp = (6f + level * 54f).dp
+                    val heightDp = (6f + level * 46f).dp
                     Box(
                         modifier = Modifier
                             .width(4.dp)
@@ -161,7 +161,7 @@ internal fun StoryRecordingScreen(
                 border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
                 modifier = Modifier.fillMaxWidth().testTag("story-record-error")
             ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val messageKey = when (recorderError) {
                         StoryRecorderError.PERMISSION_DENIED -> UiTextStory.RECORD_PERMISSION_DENIED
                         StoryRecorderError.UNSUPPORTED_CODEC -> UiTextStory.RECORD_CODEC_ERROR
@@ -260,17 +260,15 @@ internal fun StoryRecordingScreen(
         Surface(
             shape = RoundedCornerShape(18.dp),
             color = scheme.surface,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp)
+            modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp)
         ) {
             Text(
                 text = transcriptPreview.ifBlank { strings.text(UiTextStory.RECORD_TRANSCRIPT_LATER) },
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (transcriptPreview.isBlank()) scheme.onSurfaceVariant else scheme.onSurface,
-                modifier = Modifier.padding(16.dp).testTag("story-record-transcript")
+                modifier = Modifier.padding(12.dp).testTag("story-record-transcript")
             )
         }
-
-        Spacer(Modifier.height(4.dp))
 
         // Primary controls (48 dp touch targets)
         Row(
@@ -300,7 +298,7 @@ internal fun StoryRecordingScreen(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = if (recorderError == null) Arrangement.SpaceBetween else Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             TextButton(
@@ -309,11 +307,13 @@ internal fun StoryRecordingScreen(
                 modifier = Modifier.heightIn(min = 48.dp).testTag("story-record-discard")
             ) { Text(strings.text(UiTextStory.RECORD_DISCARD), color = scheme.onSurfaceVariant) }
 
-            TextButton(
-                onClick = { focus.clearFocus(force = true); onPasteInstead() },
-                enabled = !finalizing && pendingUploadsCount == 0 && !hasRecoverableIssues,
-                modifier = Modifier.heightIn(min = 48.dp)
-            ) { Text(strings.text(UiTextStory.RECORD_PASTE_INSTEAD), color = scheme.primary) }
+            if (recorderError == null) {
+                TextButton(
+                    onClick = { focus.clearFocus(force = true); onPasteInstead() },
+                    enabled = !finalizing && pendingUploadsCount == 0 && !hasRecoverableIssues,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) { Text(strings.text(UiTextStory.RECORD_PASTE_INSTEAD), color = scheme.primary) }
+            }
         }
     }
 
