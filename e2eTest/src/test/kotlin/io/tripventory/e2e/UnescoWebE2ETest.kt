@@ -162,6 +162,45 @@ class UnescoWebE2ETest : WebE2ESupport() {
             iconRows.filter(Locator.FilterOptions().setHasText("Eiffel Tower")).first().scrollComposeIntoView()
             captureEvidence("collections-world-icons-wide")
         }
+        val personalFitLens = page.locator("#world-set-personal-fit-unesco-sights")
+        assertThat(personalFitLens).isVisible()
+        val firstIconIdBefore = requireNotNull(iconRows.first().getAttribute("id"))
+        val ratedIcon = iconRows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
+        val scorePill = ratedIcon.locator("[id^=world-set-member-personal-fit-]")
+        // The curated roster can arrive before its independently verified score snapshot.
+        // Wait for this exact ranked member to hydrate; do not infer missing scores.
+        ratedIcon.scrollComposeInMainList()
+        assertThat(scorePill).containsText(
+            Pattern.compile("[0-9]+(?:\\.[0-9]+)?"),
+            com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(15000.0),
+        )
+        // Row shows only the compact emblem + numeric score (no verbose text labels).
+        assertThat(ratedIcon).not().containsText("Personal travel fit")
+        assertThat(ratedIcon).not().containsText("Tripventory Score")
+        personalFitLens.clickComposeInMainList()
+        val fitDialog = page.locator("#personal-fit-detail-dialog")
+        assertThat(fitDialog).isVisible()
+        val spectacleChip = page.locator("#experience-interest-spectacle_first")
+        val rareChip = page.locator("#experience-interest-rare_and_unique")
+        spectacleChip.clickCompose(requireWholeBounds = true)
+        assertThat(spectacleChip).hasAttribute("aria-selected", "true")
+        rareChip.clickCompose(requireWholeBounds = true)
+        assertThat(rareChip).hasAttribute("aria-selected", "true")
+        page.locator("#personal-fit-dialog-done").clickCompose(requireWholeBounds = true)
+        assertThat(personalFitLens).containsText("2")
+        assertThat(iconRows.first()).hasAttribute("id", firstIconIdBefore)
+        captureResponsiveEvidence("collections-personal-fit-lens-wide", "collections-personal-fit-lens-phone", personalFitLens, phoneBottomInset = 112.0)
+        captureResponsiveEvidence("collections-personal-fit-rank-wide", "collections-personal-fit-rank-phone", ratedIcon, phoneBottomInset = 112.0)
+        // Clicking the compact score emblem opens details with universal score & quick adjustments.
+        scorePill.clickComposeInMainList()
+        assertThat(fitDialog).isVisible()
+        assertThat(page.locator("#personal-fit-universal-score")).containsText("Universal score")
+        spectacleChip.clickCompose(requireWholeBounds = true)
+        assertThat(spectacleChip).not().hasAttribute("aria-selected", "true")
+        rareChip.clickCompose(requireWholeBounds = true)
+        assertThat(rareChip).not().hasAttribute("aria-selected", "true")
+        page.locator("#personal-fit-dialog-done").clickCompose(requireWholeBounds = true)
+        assertThat(personalFitLens).not().containsText("2")
         val heritageTrigger = page.locator("[id^=related-unesco-303-355-world-unesco-sights-]")
         val heritageDetails = page.locator("[id^=related-unesco-details-world-unesco-sights-]")
         val fallsRow = iconRows.filter(Locator.FilterOptions().setHasText("Iguazú Falls"))
@@ -204,6 +243,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page).hasURL("$webBaseUrl/#/explore/collections")
         val phoneTrigger = requireNotNull(heritageTrigger.boundingBox())
         assertTrue(phoneTrigger.height >= 48.0 && phoneTrigger.width >= 48.0)
+        val phoneMemberBounds = requireNotNull(fallsRow.boundingBox())
+        assertTrue(phoneMemberBounds.y + phoneMemberBounds.height <= phoneTrigger.y + 1.0,
+            "The narrow UNESCO disclosure must be a separate target beneath its member")
         assertThat(heritageDetails).containsText("Iguaçu National Park · Brazil")
         if (evidenceRequested("collections-related-unesco-phone")) {
             heritageDetails.scrollComposeIntoView(bottomInset = 112.0)
@@ -424,6 +466,93 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertTrue(Regex("\"items\"\\s*:\\s*\\[\\s*]").containsMatchIn(membersAfterReload.text()))
         page.locator("#collection-place-search").waitFor()
         assertThat(rows).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `collection seasonal timing updates from real selected months and fits phone navigation`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        page.locator("#world-set-toggle-unesco-heritage").waitFor()
+        page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
+        page.locator("#collection-new-toggle").clickComposeInMainList()
+        page.locator("#collection-name").waitFor()
+        page.fillCompose("New collection", "Spring city landmarks")
+        page.locator("#collection-create").clickCompose()
+        val search = page.locator("#collection-place-search")
+        assertThat(search).isEnabled()
+        val rows = page.locator("[id^=collection-member-row-]")
+        val places = listOf(
+            "Colosseum" to "a1a0a188-efdc-6a1d-2abe-b9980c45fb1c",
+            "Eiffel Tower" to "e2a21283-f9b7-26e7-864c-b426d39a2a7e",
+        )
+        places.forEachIndexed { index, (name, id) ->
+            page.fillCompose("Add a place", name)
+            val option = page.locator("#collection-add-$id")
+            assertThat(option).containsText(name)
+            option.clickComposeAndDismiss()
+            assertThat(rows).hasCount(index + 1)
+        }
+        val strip = page.locator("#collection-timing-strip")
+        val overlap = page.locator("#collection-timing-overlap")
+        val peak = page.locator("#collection-timing-peak")
+        val avoid = page.locator("#collection-timing-avoid")
+        val all = page.locator("#collection-timing-month-all")
+        val april = page.locator("#collection-timing-month-4")
+        strip.waitFor()
+        assertThat(strip).isVisible()
+        assertThat(overlap).containsText("Best overlapping months")
+        all.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(all).hasAttribute("aria-selected", "true")
+        assertThat(peak).hasCount(0)
+        assertThat(avoid).hasCount(0)
+        april.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(april).hasAttribute("aria-selected", "true")
+        assertThat(peak).containsText("Colosseum")
+        assertThat(peak).containsText("Eiffel Tower")
+        assertThat(avoid).hasCount(0)
+        strip.scrollComposeInMainList(minimumStableMillis = 350L)
+        captureEvidence("collection-seasonal-timing-wide", stable = true)
+
+        // A fresh phone layout avoids stale desktop accessibility coordinates.
+        page.setViewportSize(390, 844)
+        page.reload()
+        assertThat(page.locator("#collection-picker")).containsText("Spring city landmarks")
+        assertThat(rows).hasCount(2)
+        strip.waitFor()
+        assertThat(strip).isVisible()
+        val nav = checkNotNull(page.locator("#navigation-explore").boundingBox())
+        val bottomInset = requireNotNull(page.viewportSize()).height - nav.y + 8.0
+        all.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        assertThat(all).hasAttribute("aria-selected", "true")
+        assertThat(peak).hasCount(0)
+        assertThat(avoid).hasCount(0)
+
+        // July lies outside the initial phone-width horizontal month list. Scroll
+        // the actual row and tap its real canvas coordinate, not a DOM override.
+        val months = page.locator("#collection-timing-months")
+        months.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        val monthBounds = checkNotNull(months.boundingBox())
+        page.mouse().move(monthBounds.x + monthBounds.width / 2.0, monthBounds.y + monthBounds.height / 2.0)
+        page.mouse().wheel(monthBounds.width, 0.0)
+        val july = page.locator("#collection-timing-month-7")
+        page.waitForCondition {
+            val rowBounds = months.boundingBox() ?: return@waitForCondition false
+            val pill = july.boundingBox() ?: return@waitForCondition false
+            pill.width >= 47.0 && pill.x >= rowBounds.x && pill.x + pill.width <= rowBounds.x + rowBounds.width
+        }
+        july.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        assertThat(july).hasAttribute("aria-selected", "true")
+        assertThat(avoid).containsText("Colosseum")
+        assertThat(avoid).not().containsText("Eiffel Tower")
+        assertThat(peak).hasCount(0)
+        assertThat(overlap).containsText("Best overlapping months")
+        strip.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        val warning = checkNotNull(avoid.boundingBox())
+        val navigation = checkNotNull(page.locator("#navigation-explore").boundingBox())
+        assertTrue(warning.y >= 0.0 && warning.y + warning.height <= navigation.y - 8.0,
+            "The confirmed seasonal warning must be entirely above phone navigation")
+        captureEvidence("collection-seasonal-timing-phone", stable = true)
+        assertThat(rows).hasCount(2)
     }
 
     @Test

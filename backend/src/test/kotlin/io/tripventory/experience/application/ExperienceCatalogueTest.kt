@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.UUID
 
 class ExperienceCatalogueTest {
@@ -33,7 +34,8 @@ class ExperienceCatalogueTest {
     fun `shipped anchors shard loads cleanly and serves localized EN and PL guides`() {
         val source = ExperienceCatalogueSource()
         val colosseum = UUID.fromString("a1a0a188-efdc-6a1d-2abe-b9980c45fb1c")
-        val en = requireNotNull(source.buildGuide(colosseum, "en", today))
+        val shippedToday = LocalDate.now(ZoneOffset.UTC)
+        val en = requireNotNull(source.buildGuide(colosseum, "en", shippedToday))
         assertTrue(en.hasFreshContent)
         assertEquals(75, en.typicalDuration?.minMinutes)
         assertTrue(en.factors.any { it.code == ExperienceFactorCode.TIME_LIMIT_INSIDE })
@@ -41,9 +43,9 @@ class ExperienceCatalogueTest {
         assertEquals(ExperienceVariantLabel.ARENA_ACCESS, en.variants.single { it.variantId == "arena" }.label)
         assertEquals(ExperienceVariantLabel.AMPHITHEATRE_ENTRY, en.variants.single { it.variantId == "standard" }.label)
         assertEquals(90L, en.variants.single { it.variantId == "arena" }.factors.single { it.code == ExperienceFactorCode.TIME_LIMIT_INSIDE }.measurement?.maximum)
-        val pl = requireNotNull(source.buildGuide(colosseum, "pl", today))
+        val pl = requireNotNull(source.buildGuide(colosseum, "pl", shippedToday))
         assertTrue(pl.proTip!!.contains("75 minut"))
-        assertNull(source.buildGuide(UUID.randomUUID(), "en", today))
+        assertNull(source.buildGuide(UUID.randomUUID(), "en", shippedToday))
     }
 
     @Test
@@ -132,6 +134,8 @@ class ExperienceCatalogueTest {
     fun `stale renovation factor drops detail while fresh profile remains`() {
         val source = ExperienceCatalogueSource()
         val acropolis = UUID.fromString("405c2e5e-5f5b-6fda-8945-b7ce9916b96f")
+        // Validate the shipped catalogue at the actual date before simulating anchor ageing.
+        source.catalogue(LocalDate.now(ZoneOffset.UTC))
         // Closure detail expires sooner than the profile.
         val future = LocalDate.of(2027, 5, 1)
         val guide = requireNotNull(source.buildGuide(acropolis, "en", future))

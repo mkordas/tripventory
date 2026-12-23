@@ -47,6 +47,14 @@
     [
       "place-experience-fit-phone",
       "mobile"
+    ],
+    [
+      "place-personal-fit-dialog-wide",
+      "desktop"
+    ],
+    [
+      "place-personal-fit-dialog-phone",
+      "mobile"
     ]
   ],
   "paths": [

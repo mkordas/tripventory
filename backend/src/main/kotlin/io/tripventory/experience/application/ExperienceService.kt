@@ -1,12 +1,14 @@
 package io.tripventory.experience.application
 
 import io.tripventory.explore.application.ExploreIdentity
+import io.tripventory.geography.application.ContinentCatalogLoader
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.geography.infrastructure.jdbc.JdbcEntityDetailRepository
 import io.tripventory.shared.api.ExperienceAlternativeDto
 import io.tripventory.shared.api.ExperienceCalendarEntryDto
 import io.tripventory.shared.api.ExperienceCoverageDto
+import io.tripventory.shared.api.ExperienceCoverageGroupDto
 import io.tripventory.shared.api.ExperienceVariantSeasonDto
 import io.tripventory.shared.experience.MonthWindow
 import io.tripventory.shared.api.ExperienceVariantDto
@@ -220,6 +222,13 @@ class ExperienceService(
     private val jdbc: JdbcTemplate,
     private val source: ExperienceCatalogueSource,
 ) : ExperienceGuideReader {
+
+    private data class CoverageRow(
+        val id: UUID,
+        val category: String,
+        val continents: List<String>,
+    )
+
     private fun activeBoundIds(requestedIds: Collection<UUID> = source.boundEntityIds): List<UUID> =
         requestedIds.distinct().filter { it in source.boundEntityIds }.chunked(500).flatMap { ids ->
             val marks = ids.joinToString(",") { "?" }
@@ -291,11 +300,8 @@ class ExperienceService(
         }.sortedBy { it.attractionId }
 
     override fun coverage(today: LocalDate): ExperienceCoverageDto {
-        val total = jdbc.queryForObject(
-            "SELECT count(*) FROM geo_entity e WHERE ${ExploreIdentity.PUBLISHED}",
-            Long::class.java,
-        ) ?: 0L
-        val guides = activeBoundIds().mapNotNull { source.buildGuide(it, "en", today) }
+        val activeIds = activeBoundIds().toSet()
+        val guides = activeIds.mapNotNull { source.buildGuide(it, "en", today) }
         val factorCoverage = mutableMapOf<String, Int>()
         guides.forEach { guide ->
             (guide.freshFactors() + guide.variants.flatMap { it.factors })
@@ -303,12 +309,74 @@ class ExperienceService(
                     factorCoverage[code] = (factorCoverage[code] ?: 0) + 1
                 }
         }
-        return ExperienceCoverageDto(
-            total,
-            guides.size,
-            guides.count { !it.stale && it.bestMonths.isNotEmpty() || it.variants.any { variant -> variant.bestMonths.isNotEmpty() } },
-            factorCoverage.toSortedMap(),
+        val rows = activeCoverageRows()
+        val freshGuideIds = guides.map { UUID.fromString(it.attractionId) }.toSet()
+        val knownSeasonIds = guides.filter {
+            !it.stale && it.bestMonths.isNotEmpty() || it.variants.any { variant -> variant.bestMonths.isNotEmpty() }
+        }.map { UUID.fromString(it.attractionId) }.toSet()
+
+        fun group(ids: Set<UUID>): ExperienceCoverageGroupDto = ExperienceCoverageGroupDto(
+            ids.size,
+            (ids intersect freshGuideIds).size,
+            (ids intersect knownSeasonIds).size,
         )
+        val eligibleIds = rows.map { it.id }.toSet()
+        // Use the same reviewed canonical ordering as Explore. Never fill missing ratings with arbitrary UUIDs.
+        val top1000Ids = jdbc.query(
+            "SELECT geo_entity_id FROM current_sight_score ORDER BY score_ordinal",
+            { rs, _ -> rs.getObject("geo_entity_id", UUID::class.java) },
+        ).filter { it in eligibleIds }.take(1000).toSet()
+
+        return ExperienceCoverageDto(
+            rows.size.toLong(),
+            guides.size,
+            knownSeasonIds.size,
+            factorCoverage.toSortedMap(),
+            rows.flatMap { row ->
+                row.continents.ifEmpty { listOf("UNKNOWN") }.map { continent -> continent to row }
+            }.groupBy({ it.first }, { it.second })
+                .mapValues { (_, continentRows) -> group(continentRows.map { it.id }.toSet()) }
+                .toSortedMap(),
+            rows.groupBy { it.category }.mapValues { (_, categoryRows) ->
+                group(categoryRows.map { it.id }.toSet())
+            }.toSortedMap(),
+            group(top1000Ids),
+            (source.boundEntityIds - activeIds).sorted().map { it.toString() },
+        )
+    }
+
+    private fun activeCoverageRows(): List<CoverageRow> {
+        val continents = ContinentCatalogLoader.loadResource()
+        val categories = mutableMapOf<UUID, String>()
+        val territories = mutableMapOf<UUID, MutableSet<String>>()
+        jdbc.query(
+            """SELECT e.id, pd.category_code, tu.iso_3166_1_alpha3 AS iso3
+                 FROM geo_entity e
+                 LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
+                 LEFT JOIN geo_entity_relationship rel
+                   ON rel.child_geo_entity_id = e.id AND rel.relationship_type = 'LOCATED_IN'
+                 LEFT JOIN territorial_unit_detail tu
+                   ON tu.geo_entity_id = rel.parent_geo_entity_id
+                  AND tu.unit_kind IN ('SOVEREIGN_STATE', 'DEPENDENT_TERRITORY', 'DE_FACTO_ENTITY', 'DISPUTED_AREA')
+                WHERE ${ExploreIdentity.PUBLISHED}
+                ORDER BY e.id, iso3""".trimIndent(),
+        ) { rs, _ ->
+            val id = rs.getObject("id", UUID::class.java)
+            categories[id] = rs.getString("category_code")?.takeIf { it.isNotBlank() } ?: "UNKNOWN"
+            rs.getString("iso3")?.takeIf { it.isNotBlank() }?.let { iso3 ->
+                territories.getOrPut(id) { mutableSetOf() }.add(iso3)
+            }
+        }
+        return categories.keys.sorted().map { id ->
+            val continentNames = territories[id].orEmpty()
+                .mapNotNull { iso3 -> continents.assignmentOf(iso3)?.productContinent?.name }
+                .sorted()
+            CoverageRow(
+                id = id,
+                category = categories.getValue(id),
+                continents = continentNames,
+            )
+        }
     }
 
     override fun guide(attractionId: UUID, language: LanguagePreferences, today: LocalDate): ExperienceGuideDto? {

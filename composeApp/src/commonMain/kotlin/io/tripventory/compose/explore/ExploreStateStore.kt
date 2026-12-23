@@ -37,6 +37,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import io.tripventory.shared.experience.TravelerInterestPreset
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -85,6 +86,26 @@ data class ExploreStoreSnapshot(
  * - Handles storage quota failures non-fatally and exposes explicit conflict recovery (discard or retry at latest revision).
  */
 internal data class WantEdit(val placeId: String, val action: WantAction, val episodeId: String? = null, val evidenceId: String? = null)
+
+@Serializable
+data class ExperienceFitConstraints(
+    val maxMinutes: Int? = null,
+    val admissionBudgetMajor: Long? = null,
+    val admissionCurrency: String? = null,
+) {
+    /** Drops out-of-range or orphaned budget fields so corrupted cache values cannot fail domain checks. */
+    fun sanitized(): ExperienceFitConstraints {
+        val safeMinutes = maxMinutes?.takeIf { it > 0 }
+        val safeCurrency = admissionCurrency?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+        val safeBudget = admissionBudgetMajor
+            ?.takeIf { it in 0..1_000_000_000 && safeCurrency != null }
+        return ExperienceFitConstraints(
+            maxMinutes = safeMinutes,
+            admissionBudgetMajor = safeBudget,
+            admissionCurrency = safeCurrency,
+        )
+    }
+}
 
 class ExploreStateStore(
     val accountNamespace: String,
@@ -440,6 +461,17 @@ class ExploreStateStore(
         }
     }
 
+    private val _personalInterests = MutableStateFlow(experienceInterests())
+    val personalInterests: StateFlow<Set<TravelerInterestPreset>> = _personalInterests.asStateFlow()
+    private val _personalConstraints = MutableStateFlow(experienceFitConstraints())
+    val personalConstraints: StateFlow<ExperienceFitConstraints> = _personalConstraints.asStateFlow()
+
+    /** Settings may use a separate store; refresh the shared detail state when entering a page. */
+    fun refreshPersonalPreferences() {
+        _personalInterests.value = experienceInterests()
+        _personalConstraints.value = experienceFitConstraints()
+    }
+
     /** Account-local preference, not part of universal ratings or public profile data. */
     fun experienceInterests(): Set<TravelerInterestPreset> =
         readCache.load(OfflineReadCache.KEY_EXPERIENCE_INTERESTS, ListSerializer(String.serializer()))
@@ -448,6 +480,18 @@ class ExploreStateStore(
     fun saveExperienceInterests(interests: Set<TravelerInterestPreset>) {
         readCache.save(OfflineReadCache.KEY_EXPERIENCE_INTERESTS, ListSerializer(String.serializer()),
             interests.map { it.name }.sorted())
+        _personalInterests.value = interests.toSet()
+    }
+
+    /** Account-local time and currency-specific admission budget for Personal Experience Fit. */
+    fun experienceFitConstraints(): ExperienceFitConstraints =
+        (readCache.load(OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS, ExperienceFitConstraints.serializer())
+            ?: ExperienceFitConstraints()).sanitized()
+
+    fun saveExperienceFitConstraints(constraints: ExperienceFitConstraints) {
+        val sanitized = constraints.sanitized()
+        readCache.save(OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS, ExperienceFitConstraints.serializer(), sanitized)
+        _personalConstraints.value = sanitized
     }
 
     /** Clears all private Explore state from memory and the account's local cache (e.g. on sign-out). */
@@ -455,6 +499,9 @@ class ExploreStateStore(
         outbox.clearWantAcknowledgements()
         readCache.remove(OfflineReadCache.KEY_EXPLORE_STATE)
         readCache.remove(OfflineReadCache.KEY_EXPERIENCE_INTERESTS)
+        readCache.remove(OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS)
+        _personalInterests.value = emptySet()
+        _personalConstraints.value = ExperienceFitConstraints()
         cachedServerState = null
         cachedFullHistory = null
         activeHistoryRevision = null
