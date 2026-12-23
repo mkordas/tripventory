@@ -1,7 +1,7 @@
 {
   "pr": 866,
-  "head": "6e2538b23601b6e5560d8d9aa9ad60f54e9fcf5c",
-  "revision": "6e2538b23601b6e5560d8d9aa9ad60f54e9fcf5c",
+  "head": "d03d55623ff52fc5d0ae292162406b2b8e6558e6",
+  "revision": "d03d55623ff52fc5d0ae292162406b2b8e6558e6",
   "spec": "achievements-patterns-phone, achievements-patterns-wide, achievements-cabin-50-phone, achievements-cabin-50-wide, achievements-cabin-5-phone, achievements-cabin-5-wide, achievements-cabin-detail-50-phone, achievements-cabin-detail-50-wide, wrapped-studio-closest-phone, wrapped-studio-closest-wide",
   "views": [
     "achievements-patterns-phone",
@@ -28,5 +28,5 @@
     "wrapped-studio-closest-wide": "desktop",
     "wrapped-studio-closest-phone": "mobile"
   },
-  "key": "61f9918c0399e2b9"
+  "key": "1e58a102462a6140"
 }
