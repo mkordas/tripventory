@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:852": {
-      "owner": "dot-C-0338-852-hunt-return",
-      "key": "pr:852",
-      "operation": "Restore current hunt return bookmark and search editor, regression test",
-      "expectedHead": "40de8fb7dec9d4a1992b2e3038647c1540a8bf64",
-      "baseHead": "7135c8aecf5c2bae9704bb65df0a431ada8b3dca",
-      "acquiredAt": "2026-12-23T02:41:53.361046+00:00",
-      "leaseUntil": "2026-12-23T02:51:53.361046+00:00"
-    }
-  }
+  "leases": {}
 }
