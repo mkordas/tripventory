@@ -78,11 +78,17 @@ import io.tripventory.compose.resources.trophy_cabin_under_100
 import io.tripventory.compose.resources.trophy_cabin_under_25
 import io.tripventory.compose.resources.trophy_cabin_under_15
 import io.tripventory.compose.resources.trophy_cabin_under_5
+import androidx.compose.ui.unit.Dp
 import org.jetbrains.compose.resources.painterResource
 
 /** Family artwork is decorative and independent of the places actually collected. */
 @Composable
-internal fun TrophyIllustration(familyId: String) {
+internal fun TrophyIllustration(
+    familyId: String,
+    width: Dp = 54.dp,
+    height: Dp = 43.dp,
+    cornerRadius: Dp = 10.dp,
+) {
     val art = when (familyId) {
         "airport_rarity" -> Res.drawable.trophy_airport_rarity
         "best_of_both_worlds" -> Res.drawable.trophy_best_of_both_worlds
@@ -158,7 +164,7 @@ internal fun TrophyIllustration(familyId: String) {
     Image(
         painter = painterResource(art),
         contentDescription = null,
-        modifier = Modifier.size(65.dp, 52.dp).clip(RoundedCornerShape(8.dp))
+        modifier = Modifier.size(width, height).clip(RoundedCornerShape(cornerRadius))
             .testTag("trophy-art-$familyId"),
     )
 }

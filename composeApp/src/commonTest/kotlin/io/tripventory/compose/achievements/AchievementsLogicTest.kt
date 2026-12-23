@@ -76,6 +76,27 @@ class AchievementsLogicTest {
     }
 
     @Test
+    fun `unearned family groups sort closest to unlock before distant milestones`() {
+        val near = family("airline_passport", null).copy(
+            collected = 4,
+            tiers = listOf(
+                AchievementTierDto(RarityTier.COMMON, threshold = 5, unlocked = false),
+                AchievementTierDto(RarityTier.RARE, threshold = 20, unlocked = false),
+            ),
+        )
+        val far = family("flight_timeline", null).copy(
+            collected = 1,
+            tiers = listOf(
+                AchievementTierDto(RarityTier.COMMON, threshold = 10, unlocked = false),
+                AchievementTierDto(RarityTier.MYTHIC, threshold = 500, unlocked = false),
+            ),
+        )
+        val earned = family("un193", RarityTier.UNCOMMON)
+        val sorted = AchievementsLogic.cabinetGroups(AchievementsLogic.cabinet(listOf(far, near, earned), null))
+        assertEquals(listOf("un193", "airline_passport", "flight_timeline"), sorted.map { it.primary.family.familyId })
+    }
+
+    @Test
     fun `toast announces only new epic or better unlocks and never on the first load`() {
         val families = listOf(family("un193", RarityTier.LEGENDARY))
         assertTrue(AchievementsLogic.newHighUnlocks(null, families).isEmpty())

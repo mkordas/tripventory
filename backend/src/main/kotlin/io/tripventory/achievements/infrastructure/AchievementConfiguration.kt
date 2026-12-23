@@ -78,7 +78,7 @@ class CountryAchievementMembership(
         )
     }
 
-    fun resolvedSets(): Set<String> = setOf(UN_SET, ISO_SET) + ContinentalAchievementMembership.SET_IDS + setOf(AnnualDiscoveryMembership.SET_ID, AnnualDiscoveryMembership.CONSECUTIVE_SET, AnnualDiscoveryMembership.DECADES_SET) + CountryDepthMembership.SET_IDS
+    fun resolvedSets(): Set<String> = setOf(UN_SET, ISO_SET, JourneyCollectorRules.MANY_DOORS) + ContinentalAchievementMembership.SET_IDS + setOf(AnnualDiscoveryMembership.SET_ID, AnnualDiscoveryMembership.CONSECUTIVE_SET, AnnualDiscoveryMembership.DECADES_SET) + CountryDepthMembership.SET_IDS
 
     private companion object {
         const val UN_SET = "UN_193_COUNTRIES"

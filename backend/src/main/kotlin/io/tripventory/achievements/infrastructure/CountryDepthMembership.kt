@@ -15,12 +15,7 @@ import java.util.UUID
 class CountryDepthMembership(private val jdbc: JdbcTemplate, private val worldSets: WorldSetCatalogLoader) {
     fun resolve(members: List<CountryMemberFact>, footprint: FootprintResult?, sightSets: Map<String, Set<String>>): Map<String, Set<String>> {
         if (footprint == null) return emptyMap()
-        val cityIds = footprint.cities.keys.map(UUID::fromString)
-        val identities = if (cityIds.isEmpty()) emptyMap() else jdbc.query(
-            """SELECT geo_entity_id, external_id FROM geo_entity_external_id
-                WHERE source_code = 'GEONAMES' AND geo_entity_id = ANY(?::uuid[])""".trimIndent(),
-            { rs, _ -> rs.getString(1) to rs.getString(2).toLongOrNull() }, cityIds.toTypedArray(),
-        ).groupBy({ it.first }, { it.second }).mapValues { (_, ids) -> ids.filterNotNull().toSet() }
+        val identities = loadGeoNamesIds(jdbc, footprint.cities.keys.map(UUID::fromString))
         val result = evaluateDepth(members, footprint, sightSets, identities, worldSets.catalog).toMutableMap()
         val eligiblePlaces = sightSets.values.flatten().toSet()
         // Only single point geometries with no serial components; a centroid of a broad
@@ -89,4 +84,13 @@ class CountryDepthMembership(private val jdbc: JdbcTemplate, private val worldSe
         const val FOUR_CHAPTERS = "CURATED_PLACES_ALL_FOUR_QUARTERS"
         val SET_IDS = setOf(BEYOND_CAPITAL, COUNTRY_PORTRAIT, FOUR_CHAPTERS, LocalLensMembership.SET_ID)
     }
+}
+
+internal fun loadGeoNamesIds(jdbc: JdbcTemplate, entityIds: Collection<UUID>): Map<String, Set<Long>> {
+    if (entityIds.isEmpty()) return emptyMap()
+    return jdbc.query(
+        """SELECT geo_entity_id, external_id FROM geo_entity_external_id
+            WHERE source_code = 'GEONAMES' AND geo_entity_id = ANY(?::uuid[])""".trimIndent(),
+        { rs, _ -> rs.getString(1) to rs.getString(2).toLongOrNull() }, entityIds.toTypedArray(),
+    ).groupBy({ it.first }, { it.second }).mapValues { (_, ids) -> ids.filterNotNull().toSet() }
 }

@@ -33,7 +33,8 @@
       "patterns": [
         "*achievementsroot*",
         "*achievements/*",
-        "*trophy_*.xml"
+        "*trophy_*.xml",
+        "*achievements-i18n/*.properties"
       ]
     }
   ]

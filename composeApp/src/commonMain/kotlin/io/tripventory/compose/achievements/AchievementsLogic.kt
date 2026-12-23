@@ -12,8 +12,8 @@ internal enum class VaultDomain(val labelKey: String) {
     LANDMARKS(UiTextAchievements.DOMAIN_LANDMARKS),
     CAPITALS(UiTextAchievements.DOMAIN_CAPITALS),
     AIRCRAFT(UiTextAchievements.DOMAIN_AIRCRAFT),
-    FLIGHTS("achievements.domain_flights"),
-    AIRLINES("achievements.domain_airlines")
+    FLIGHTS(UiTextAchievements.DOMAIN_FLIGHTS),
+    AIRLINES(UiTextAchievements.DOMAIN_AIRLINES)
 }
 
 /** One trophy: a tier of one Achievement family. */
@@ -122,7 +122,7 @@ internal object AchievementsLogic {
             }
             .sortedWith(compareByDescending<Trophy> { it.tier.unlocked }.thenByDescending { it.tier.tier.ordinal })
 
-    /** Keep every filtered tier reachable; display the highest earned tier or the next unearned milestone first. */
+    /** Keep every filtered tier reachable; display the highest earned tier or the next unearned milestone first, sorted closest-to-unlock. */
     fun cabinetGroups(trophies: List<Trophy>): List<TrophyFamilyGroup> = trophies
         .groupBy { it.family.familyId }
         .values.map { tiers ->
@@ -130,6 +130,19 @@ internal object AchievementsLogic {
                 ?: tiers.minWithOrNull(compareBy<Trophy> { it.tier.threshold }.thenBy { it.tier.tier.ordinal })!!
             TrophyFamilyGroup(primary, tiers.filterNot { it.key == primary.key }.sortedBy { it.tier.tier.ordinal })
         }
+        .sortedWith(
+            compareByDescending<TrophyFamilyGroup> { it.primary.tier.unlocked }
+                .thenByDescending { group ->
+                    if (group.primary.tier.unlocked) group.primary.tier.tier.ordinal.toDouble()
+                    else {
+                        val collected = group.primary.family.collected ?: 0
+                        val threshold = group.primary.tier.threshold
+                        if (threshold > 0) (collected.toDouble() / threshold).coerceIn(0.0, 1.0) else 0.0
+                    }
+                }
+                .thenBy { it.primary.tier.threshold }
+                .thenBy { it.primary.family.familyId }
+        )
 
     fun untrackedCount(families: List<AchievementFamilyDto>): Int = families.count { !it.resolved }
 

@@ -32,11 +32,7 @@ class JourneyCollectorMembership(
         val ferryCityIds = footprint.transportArrivals.filter { it.mode == TravelMode.FERRY }
             .flatMap { listOf(it.fromCityId, it.toCityId) }.distinct().map(UUID::fromString)
         if (ferryCityIds.isNotEmpty()) {
-            val identities = jdbc.query(
-                """SELECT geo_entity_id, external_id FROM geo_entity_external_id
-                    WHERE source_code = 'GEONAMES' AND geo_entity_id = ANY(?::uuid[])""".trimIndent(),
-                { rs, _ -> rs.getString(1) to rs.getString(2).toLongOrNull() }, ferryCityIds.toTypedArray()
-            ).groupBy({ it.first }, { it.second }).mapValues { (_, ids) -> ids.filterNotNull().toSet() }
+            val identities = loadGeoNamesIds(jdbc, ferryCityIds)
             result[JourneyCollectorRules.ISLANDS] = result.getValue(JourneyCollectorRules.ISLANDS) +
                 JourneyCollectorRules.ferryIslands(footprint, identities, ferryPairs)
         }

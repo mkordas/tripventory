@@ -2,122 +2,221 @@ package io.tripventory.compose.achievements
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.progressSemantics
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
-import io.tripventory.compose.RarityBadge
+import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextAchievements
 import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.labelKey
+import io.tripventory.shared.api.AchievementFamilyDto
+import io.tripventory.shared.api.AchievementTierDto
 import io.tripventory.shared.domain.RarityTier
 
-/** One tier of one Achievement family: title, tier badge, the threshold and whether it is unlocked. */
+internal const val FLIGHT_DISTANCE_FAMILY_ID = "flight_distance"
+
+internal fun formatTrophyTitle(family: AchievementFamilyDto, strings: UiStrings): String {
+    val base = strings.text(family.titleKey)
+    val year = family.periodYear ?: return base
+    return if (base.contains(year.toString())) base else "$base · $year"
+}
+
+internal fun formatTrophyValue(familyId: String, value: Int, strings: UiStrings): String {
+    val formatted = strings.integer(value.toLong())
+    return if (familyId == FLIGHT_DISTANCE_FAMILY_ID) {
+        "$formatted ${strings.text(UiTextAchievements.UNIT_KM)}"
+    } else {
+        formatted
+    }
+}
+
+internal fun tabularStyle(base: TextStyle): TextStyle = base.copy(fontFeatureSettings = "tnum")
+
+/**
+ * Compact achievement card with a calm, thin gradient progress bar and inline tier pips.
+ * Tapping opens [TrophyDetailDialog] with the full "How to earn" guide and milestone ladder.
+ */
 @Composable
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-internal fun TrophyCard(trophy: Trophy, modifier: Modifier = Modifier) {
+internal fun TrophyCard(
+    trophy: Trophy,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+) {
     val strings = LocalUiStrings.current
+    val family = trophy.family
     val tier = trophy.tier
     val accent = tier.tier.accent()
+    val count = family.collected
+    val showProgress = !tier.unlocked && count != null && tier.threshold > 0
+    val progress = when {
+        tier.unlocked -> 1f
+        showProgress && count != null -> (count.toFloat() / tier.threshold).coerceIn(0f, 1f)
+        else -> null
+    }
+    val meterTag = if (showProgress) {
+        Modifier.testTag("trophy-progress-${family.familyId}-${tier.tier.name.lowercase()}")
+    } else Modifier
+    val borderColor = if (tier.unlocked) {
+        accent.copy(alpha = 0.55f)
+    } else {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+    }
+    val clickModifier = if (onClick != null) {
+        Modifier.clickable(role = Role.Button, onClick = onClick)
+    } else Modifier
+    val shape = RoundedCornerShape(16.dp)
+
     Card(
-        modifier = modifier.fillMaxWidth()
-            .testTag("trophy-${trophy.family.familyId}-${tier.tier.name.lowercase()}"),
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, if (tier.unlocked) accent else MaterialTheme.colorScheme.outlineVariant),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .then(clickModifier)
+            .testTag("trophy-${family.familyId}-${tier.tier.name.lowercase()}"),
+        shape = shape,
+        border = BorderStroke(1.dp, borderColor),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
-        Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            val count = trophy.family.collected
-            val showProgress = !tier.unlocked && count != null && tier.threshold > 0
-            val progress = when {
-                tier.unlocked -> 1f
-                showProgress && count != null -> (count.toFloat() / tier.threshold).coerceIn(0f, 1f)
-                else -> null
-            }
-            val meterTag = if (showProgress) {
-                Modifier.testTag("trophy-progress-${trophy.family.familyId}-${tier.tier.name.lowercase()}")
-            } else Modifier
-            TrophyIllustration(trophy.family.familyId)
-            Column(Modifier.weight(1f)) {
-                val title = strings.text(trophy.family.titleKey) +
-                    (trophy.family.periodYear?.let { " · $it" } ?: "")
-                Text(
-                    if (showProgress || trophy.family.familyId.startsWith("cabin_under_")) title
-                    else strings.text("achievements.trophy_title_threshold", title, tier.threshold),
-                    fontWeight = FontWeight.SemiBold
-                )
-                FlowRow(
-                    modifier = Modifier.padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically,
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TrophyIllustration(family.familyId, width = 54.dp, height = 43.dp, cornerRadius = 10.dp)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (progress != null) {
-                        Box(meterTag) { TrophyMeter(tier.tier, progress) }
-                    } else {
-                        RarityBadge(tier.tier, muted = true)
-                    }
-                    if (showProgress && count != null) {
-                        Text("$count / ${tier.threshold}", style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    } else {
-                        Text(
-                            strings.text(if (tier.unlocked) UiTextAchievements.UNLOCKED else UiTextAchievements.LOCKED),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Text(
+                        text = formatTrophyTitle(family, strings),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (onClick != null) {
+                        Icon(
+                            imageVector = Icons.Filled.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                            modifier = Modifier.size(16.dp),
                         )
                     }
                 }
-                if (tier.unlocked && tier.evidenceArt.isNotEmpty()) {
-                    FlowRow(
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                if (progress != null) {
+                    Box(modifier = meterTag.fillMaxWidth()) {
+                        TrophyMeter(rarity = tier.tier, progress = progress, height = 5.dp)
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.padding(top = 8.dp)
-                            .testTag("trophy-member-art-${trophy.family.familyId}-${tier.tier.name.lowercase()}")
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        tier.evidenceArt.forEach { art ->
-                            PlaceArt(
-                                artKey = art.artKey,
-                                category = CollectibleCategory.fromPlaceCode(art.categoryCode),
-                                state = InkState.INKED,
-                                size = 32.dp,
-                                reducedMotion = true,
-                                readyTestTag = "trophy-evidence-art-${art.id}",
-                                contentDescription = strings.text(
-                                    UiTextAchievements.MEMBER_ART,
-                                    art.name ?: strings.text(trophy.family.titleKey)
-                                )
-                            )
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(if (tier.unlocked) accent else accent.copy(alpha = 0.45f))
+                        )
+                        val metaText = when {
+                            showProgress && count != null -> {
+                                val current = strings.integer(count.toLong())
+                                val target = formatTrophyValue(family.familyId, tier.threshold, strings)
+                                "$current / $target"
+                            }
+                            tier.unlocked -> {
+                                "${strings.text(tier.tier.labelKey())} · ${strings.text(UiTextAchievements.UNLOCKED)}"
+                            }
+                            else -> strings.text(UiTextAchievements.LOCKED)
                         }
+                        Text(
+                            text = metaText,
+                            style = tabularStyle(MaterialTheme.typography.labelSmall),
+                            color = if (tier.unlocked) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (tier.unlocked && tier.evidenceArt.isNotEmpty()) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.testTag(
+                                "trophy-member-art-${family.familyId}-${tier.tier.name.lowercase()}"
+                            ),
+                        ) {
+                            tier.evidenceArt.take(3).forEach { art ->
+                                PlaceArt(
+                                    artKey = art.artKey,
+                                    category = CollectibleCategory.fromPlaceCode(art.categoryCode),
+                                    state = InkState.INKED,
+                                    size = 20.dp,
+                                    reducedMotion = true,
+                                    readyTestTag = "trophy-evidence-art-${art.id}",
+                                    contentDescription = strings.text(
+                                        UiTextAchievements.MEMBER_ART,
+                                        art.name ?: strings.text(family.titleKey)
+                                    ),
+                                )
+                            }
+                        }
+                    } else if (family.tiers.size > 1) {
+                        TierPips(tiers = family.tiers, activeTier = tier.tier)
                     }
                 }
             }
@@ -125,31 +224,77 @@ internal fun TrophyCard(trophy: Trophy, modifier: Modifier = Modifier) {
     }
 }
 
-/** Clip the full capsule at the exact ratio, with no minimum fill or quantisation. */
+/**
+ * Refined, calm progress bar: whisper-quiet rounded track with a soft rarity gradient fill.
+ * Zero heavy stroke and exact proportional width (no minimum fill or quantization).
+ */
 @Composable
-private fun TrophyMeter(rarity: RarityTier, progress: Float) {
+internal fun TrophyMeter(
+    rarity: RarityTier,
+    progress: Float,
+    modifier: Modifier = Modifier,
+    height: Dp = 5.dp,
+) {
     val label = LocalUiStrings.current.text(rarity.labelKey())
     val accent = rarity.accent()
+    val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+    val clamped = progress.coerceIn(0f, 1f)
+    val fillStart = accent.copy(alpha = if (clamped >= 1f) 0.85f else 0.65f)
+    val fillEnd = accent
+
     Canvas(
-        Modifier.size(72.dp, 14.dp).testTag("rarity-badge-${rarity.name.lowercase()}")
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height)
+            .testTag("rarity-badge-${rarity.name.lowercase()}")
             .semantics { contentDescription = label }
-            .progressSemantics(progress)
+            .progressSemantics(clamped)
     ) {
-        val stroke = 1.dp.toPx()
-        val inset = stroke / 2f
-        val radius = CornerRadius(size.height / 2f)
+        val radius = CornerRadius(size.height / 2f, size.height / 2f)
         drawRoundRect(
-            color = accent, topLeft = Offset(inset, inset),
-            size = Size(size.width - stroke, size.height - stroke),
-            cornerRadius = radius, style = Stroke(stroke),
+            color = trackColor,
+            topLeft = Offset.Zero,
+            size = size,
+            cornerRadius = radius,
         )
-        if (progress > 0f) {
+        if (clamped > 0f) {
+            val fillWidth = (size.width * clamped).coerceAtLeast(0f)
             scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
-                val inner = Size(size.width - 2 * stroke, size.height - 2 * stroke)
-                clipRect(right = stroke + inner.width * progress) {
-                    drawRoundRect(color = accent, topLeft = Offset(stroke, stroke), size = inner, cornerRadius = radius)
-                }
+                drawRoundRect(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(fillStart, fillEnd),
+                        startX = 0f,
+                        endX = fillWidth.coerceAtLeast(1f),
+                    ),
+                    topLeft = Offset.Zero,
+                    size = Size(fillWidth, size.height),
+                    cornerRadius = radius,
+                )
             }
+        }
+    }
+}
+
+/** Ultra-compact inline dots showing earned, active, and remaining tiers on multi-tier cards. */
+@Composable
+private fun TierPips(tiers: List<AchievementTierDto>, activeTier: RarityTier) {
+    val mutedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        tiers.sortedBy { it.threshold }.forEach { t ->
+            val dotColor = when {
+                t.unlocked -> t.tier.accent()
+                t.tier == activeTier -> t.tier.accent().copy(alpha = 0.45f)
+                else -> mutedColor
+            }
+            Box(
+                modifier = Modifier
+                    .size(if (t.tier == activeTier && !t.unlocked) 6.dp else 4.5.dp)
+                    .clip(CircleShape)
+                    .background(dotColor)
+            )
         }
     }
 }
