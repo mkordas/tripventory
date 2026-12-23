@@ -44,4 +44,43 @@ expect 19 'PROVISION cities= localized=false' --no-cities
 expect 19 'PROVISION cities=cities15000 localized=true' --cities=cities15000 --city-names
 expect 19 'PROVISION cities=cities500 localized=true'
 expect 19 'PROVISION cities=cities500 localized=false' --no-city-names
-echo "Local demo option tests passed."
+
+# Exercise the exact backend argv assembly, bypassing provisioning and Java.
+# macOS ships Bash 3.2, where "${empty_array[@]}" under nounset is an error.
+sed -n '/^PREVIEW_ARGS=()/,/^stop_backend() {/p' "$script" | sed '$d' > "$tmp/backend-launch.sh"
+grep -q '^start_backend()' "$tmp/backend-launch.sh"
+launch_arguments() (
+  set -euo pipefail
+  PREVIEW="$1" PREVIEW_LITE="$2"
+  BACKEND_PORT=8081
+  BACKEND_CLASSPATH_ARGFILE="$tmp/classpath with space.args"
+  WEB_DIST_DIR="$tmp/web assets"
+  LAST_GIT_ID=$'main\t123456\tfalse'
+  WATCH=false
+  LOG_DIR="$tmp"
+  java() { printf '%s\n' "$@"; }
+  source "$tmp/backend-launch.sh"
+  start_backend test-build
+  wait "$BACKEND_PID"
+)
+printf '%s\n' \
+  '-XX:TieredStopAtLevel=1' "@$tmp/classpath with space.args" \
+  'io.tripventory.backend.TripventoryApplicationKt' '--spring.profiles.active=local' \
+  '--tripventory.local.demo-data.enabled=true' '--tripventory.local.dev.branch=main' \
+  '--tripventory.local.dev.revision=123456' '--tripventory.local.dev.dirty=false' \
+  '--tripventory.local.dev.build-id=test-build' '--tripventory.local.dev.live-reload-enabled=false' \
+  > "$tmp/expected"
+launch_arguments false false
+cmp "$tmp/expected" "$tmp/backend.log"
+printf '%s\n' '--server.address=127.0.0.1' '--server.forward-headers-strategy=framework' \
+  "--spring.web.resources.static-locations=file:$tmp/web assets/" \
+  '--spring.web.resources.cache.cachecontrol.no-store=true' >> "$tmp/expected"
+launch_arguments true false
+cmp "$tmp/expected" "$tmp/backend.log"
+printf '%s\n' '--tripventory.local.demo-data.preview=true' '--server.compression.enabled=true' \
+  '--server.compression.mime-types=application/wasm' >> "$tmp/expected"
+launch_arguments true true
+cmp "$tmp/expected" "$tmp/backend.log"
+
+
+echo "Local demo option and backend argument tests passed."

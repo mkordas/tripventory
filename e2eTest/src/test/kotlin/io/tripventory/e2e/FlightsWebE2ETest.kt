@@ -118,7 +118,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     private fun assertRecordSource(sight: String) {
         assertThat(page).hasURL("$webBaseUrl/#/explore/$sight?from=flight-records")
-        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+        // Hash routing completes before the canonical entity card is loaded and composed.
+        val name = page.locator("#entity-name")
+        name.filter(Locator.FilterOptions().setHasText("Matterhorn")).waitFor()
+        assertThat(name).hasText("Matterhorn")
         assertThat(page.locator("#entity-back")).containsText("Flights")
     }
 
@@ -187,6 +190,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val highest = records.locator("#record-observed-highest")
         val lowest = records.locator("#record-observed-lowest")
         lowest.scrollComposeIntoView(bottomInset = bottomInset)
+        if (keyboardTools) {
+            // Grouped Personal Records are ~360 dp shorter than before TV-1025; frame the
+            // full card so desktop Tab traversal walks Personal Records instead of the offline form above.
+            records.locator("#record-busiest-year").scrollComposeIntoView(bottomInset = bottomInset)
+        }
         val frames = listOf(highest, lowest).map { requireNotNull(it.boundingBox()) }
         val viewport = requireNotNull(page.viewportSize())
         assertTrue(frames.all { it.y >= 0.0 && it.y + it.height <= viewport.height - bottomInset },

@@ -88,7 +88,8 @@ class ExploreCatalogue private constructor(
                     componentCount = meta.componentCount,
                     componentPoints = meta.componentPoints.map { GeoPoint(it.lat, it.lon) },
                     autoVisit = mode,
-                    publishedScore = meta.publishedScore
+                    publishedScore = meta.publishedScore,
+                    experience = meta.experience
                 )
             }
             return ExploreCatalogue(snapshot.version, places, profiles)

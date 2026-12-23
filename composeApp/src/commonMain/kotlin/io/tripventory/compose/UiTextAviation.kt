@@ -453,6 +453,7 @@ object UiTextAviation {
     const val RECORDS_BASIS_CATALOGUE = "records.basis_catalogue"
     const val RECORDS_BASIS_OBSERVED = "records.basis_observed"
     const val RECORDS_TIE = "records.tie"
+    const val RECORDS_RAREST_SO_FAR = "records.rarest_so_far"
     const val SETS_TITLE = "airport_sets.title"
     const val SETS_INTRO = "airport_sets.intro"
     const val SETS_PROGRESS = "airport_sets.progress"
