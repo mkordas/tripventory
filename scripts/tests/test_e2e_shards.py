@@ -24,6 +24,8 @@ class E2EShardsTest(unittest.TestCase):
         self.assertIn('"smoke-explore" -> smokeExplore.forEach { includeTestsMatching(it) }', gradle)
         self.assertIn('"journeys" -> smokeJourneys.forEach { includeTestsMatching(it) }', gradle)
         self.assertIn('"discovery" -> (smokeExplore + smokeJourneys).forEach { excludeTestsMatching(it) }', gradle)
+        self.assertIn('val smokeExplore = shardGroups.getValue("explore") + smokeExploreExtra', gradle)
+        self.assertIn('val smokeJourneys = listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }', gradle)
         extra = re.search(r'val smokeExploreExtra = listOf\(([^)]*)\)', gradle)
         self.assertIsNotNone(extra)
         moved = re.findall(r'"([A-Za-z][A-Za-z0-9]*)"', extra.group(1))
