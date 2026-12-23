@@ -44,6 +44,7 @@ internal data class StorySessionUiState(
     val finalizing: Boolean = false,
     val processingKey: String? = null,
     val recomputing: Boolean = false,
+    val recomputeError: String? = null,
     val errorMsg: String? = null,
     val reconstruction: StoryReconstructionDto? = null,
     val showSuggestions: Boolean = false,
@@ -68,7 +69,7 @@ internal data class StorySessionUiState(
  * - `finishRecording()` awaits EVERY in-flight chunk upload and NEVER leaves `RECORD` on failed finalize
  *   or unrecovered failed/stale chunks (unless the user explicitly opts into `proceedWithPartialDraft()`).
  * - Monotonic `draftGeneration` isolates stale uploads/results after discard or account switch.
- * - Monotonic `recomputeSeq` + `recomputing` flag prevents committing stale reconstructions.
+ * - [StoryReviewRevision] gates `commit()` until the latest server recompute succeeds (never commits stale or failed edits).
  */
 @OptIn(ExperimentalUuidApi::class)
 internal class StorySessionController(
@@ -95,7 +96,7 @@ internal class StorySessionController(
     private var debounceSaveJob: Job? = null
     private var parseJob: Job? = null
     private var recomputeJob: Job? = null
-    private var recomputeSeq = 0L
+    private val reviewRevision = StoryReviewRevision()
 
     fun initialize(startVoice: Boolean) {
         val gen = draftGeneration
@@ -426,6 +427,8 @@ internal class StorySessionController(
                     )
                 )
                 if (gen == draftGeneration) {
+                    recomputeJob?.cancel()
+                    reviewRevision.invalidate()
                     _state.update {
                         it.copy(
                             reconstruction = res,
@@ -436,6 +439,7 @@ internal class StorySessionController(
                             clearedOriginKeys = emptySet(),
                             answeredBirthYear = null,
                             recomputing = false,
+                            recomputeError = null,
                             saveError = null,
                             stage = StoryStage.REVIEW
                         )
@@ -461,7 +465,10 @@ internal class StorySessionController(
     }
 
     fun editTranscript() {
-        _state.update { it.copy(stage = StoryStage.WRITE) }
+        if (_state.value.saving) return
+        recomputeJob?.cancel()
+        reviewRevision.invalidate()
+        _state.update { it.copy(stage = StoryStage.WRITE, recomputing = false, recomputeError = null, showSuggestions = false) }
     }
 
     // ---- Authoritative Review Edits ----
@@ -593,15 +600,18 @@ internal class StorySessionController(
     }
 
     fun toggleFlightIncluded(jKey: String, fKey: String) {
+        if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
         val updated = current.copy(journeys = current.journeys.map { j ->
             if (j.clientKey == jKey) j.copy(flights = j.flights.map { if (it.clientKey == fKey) it.copy(included = !it.included) else it })
             else j
         })
         _state.update { it.copy(reconstruction = updated) }
+        recompute(updated)
     }
 
     fun removeAssumption(key: String) {
+        if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
         val removed = current.assumptions.firstOrNull { it.assumptionKey == key }
         val jKey = removed?.journeyClientKey
@@ -639,26 +649,28 @@ internal class StorySessionController(
     }
 
     fun acceptBirthYear(year: Int) {
+        if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
         _state.update { it.copy(answeredBirthYear = year) }
         recompute(current, birthYear = year)
     }
 
     fun skipQuestion(key: String) {
+        if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
-        _state.update {
-            it.copy(
-                skippedQuestions = it.skippedQuestions + key,
-                reconstruction = current.copy(followUpQuestions = current.followUpQuestions.filterNot { q -> q.questionKey == key })
-            )
-        }
+        val nextSkipped = _state.value.skippedQuestions + key
+        val updated = current.copy(followUpQuestions = current.followUpQuestions.filterNot { q -> q.questionKey == key })
+        _state.update { it.copy(skippedQuestions = nextSkipped, reconstruction = updated) }
+        recompute(updated, nextSkipped = nextSkipped)
     }
 
     fun setShowSuggestions(show: Boolean) {
+        if (show && _state.value.saving) return
         _state.update { it.copy(showSuggestions = show) }
     }
 
     fun toggleSuggestion(key: String) {
+        if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
         val updated = current.suggestions.map { s ->
             if (s.suggestionKey == key) {
@@ -666,42 +678,44 @@ internal class StorySessionController(
                 s.copy(selected = nextSel, rejected = !nextSel)
             } else s
         }
-        _state.update {
-            it.copy(
-                rejectedSuggestions = updated.filter { s -> s.rejected }.map { s -> s.suggestionKey }.toSet(),
-                reconstruction = current.copy(suggestions = updated)
-            )
-        }
+        val nextRejected = updated.filter { s -> s.rejected }.map { s -> s.suggestionKey }.toSet()
+        val edited = current.copy(suggestions = updated)
+        _state.update { it.copy(rejectedSuggestions = nextRejected, reconstruction = edited) }
+        recompute(edited, nextRejected = nextRejected)
     }
 
     fun acceptAllSuggestions() {
+        if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
-        _state.update {
-            it.copy(
-                rejectedSuggestions = emptySet(),
-                reconstruction = current.copy(suggestions = current.suggestions.map { s -> s.copy(selected = true, rejected = false) })
-            )
-        }
+        val edited = current.copy(suggestions = current.suggestions.map { s -> s.copy(selected = true, rejected = false) })
+        _state.update { it.copy(rejectedSuggestions = emptySet(), reconstruction = edited) }
+        recompute(edited, nextRejected = emptySet())
     }
 
     fun clearAllSuggestions() {
+        if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
-        _state.update {
-            it.copy(
-                rejectedSuggestions = current.suggestions.map { s -> s.suggestionKey }.toSet(),
-                reconstruction = current.copy(suggestions = current.suggestions.map { s -> s.copy(selected = false, rejected = true) })
-            )
-        }
+        val nextRejected = current.suggestions.map { s -> s.suggestionKey }.toSet()
+        val edited = current.copy(suggestions = current.suggestions.map { s -> s.copy(selected = false, rejected = true) })
+        _state.update { it.copy(rejectedSuggestions = nextRejected, reconstruction = edited) }
+        recompute(edited, nextRejected = nextRejected)
     }
 
     fun setPassengerMatches(matches: Boolean) {
+        if (_state.value.saving) return
         _state.update { it.copy(passengerMatches = matches) }
+    }
+
+    fun retryRecompute() {
+        val current = _state.value.reconstruction ?: return
+        if (_state.value.saving) return
+        recompute(current)
     }
 
     fun commit() {
         val snapshot = _state.value
         val current = snapshot.reconstruction ?: return
-        if (snapshot.saving || snapshot.recomputing) return
+        if (snapshot.saving || !reviewRevision.canSave) return
         _state.update { it.copy(saving = true, saveError = null) }
         val gen = draftGeneration
         scope.launch {
@@ -732,6 +746,7 @@ internal class StorySessionController(
     }
 
     fun dismissRevealForNextStory() {
+        reviewRevision.invalidate()
         _state.update {
             StorySessionUiState(
                 stage = StoryStage.WRITE,
@@ -751,6 +766,7 @@ internal class StorySessionController(
         inFlightChunkJobs.forEach { it.cancel() }
         inFlightChunkJobs.clear()
         recomputeJob?.cancel()
+        reviewRevision.invalidate()
         parseJob?.cancel()
         audioSession.clearForAccountSwitch()
     }
@@ -763,9 +779,9 @@ internal class StorySessionController(
         nextTownKeys: Set<String> = _state.value.justTheTownKeys,
         nextClearedOrigins: Set<String> = _state.value.clearedOriginKeys
     ) {
-        val seq = ++recomputeSeq
         recomputeJob?.cancel()
-        _state.update { it.copy(recomputing = true) }
+        val token = reviewRevision.begin()
+        _state.update { it.copy(recomputing = reviewRevision.pending, recomputeError = reviewRevision.error) }
         recomputeJob = scope.launch {
             try {
                 val updated = api.recompute(
@@ -784,16 +800,25 @@ internal class StorySessionController(
                         unresolvedMentions = current.unresolvedMentions
                     )
                 )
-                if (seq == recomputeSeq) {
-                    _state.update { it.copy(reconstruction = updated) }
+                if (reviewRevision.succeed(token)) {
+                    _state.update {
+                        it.copy(
+                            reconstruction = updated,
+                            recomputing = reviewRevision.pending,
+                            recomputeError = reviewRevision.error
+                        )
+                    }
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
-                // Keep optimistic local edit; surface errors on commit if unresolvable.
-            } finally {
-                if (seq == recomputeSeq) {
-                    _state.update { it.copy(recomputing = false) }
+            } catch (err: Exception) {
+                if (reviewRevision.fail(token, err.message.orEmpty())) {
+                    _state.update {
+                        it.copy(
+                            recomputing = reviewRevision.pending,
+                            recomputeError = reviewRevision.error
+                        )
+                    }
                 }
             }
         }

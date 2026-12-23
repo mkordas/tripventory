@@ -138,6 +138,8 @@ private fun TravelStoryFlow(
                 reconstruction = current,
                 saving = uiState.saving,
                 recomputing = uiState.recomputing,
+                recomputeError = uiState.recomputeError,
+                onRetryRecompute = controller::retryRecompute,
                 saveError = uiState.saveError,
                 passengerNameMatches = uiState.passengerMatches,
                 onToggleJourneyIncluded = controller::toggleJourneyIncluded,

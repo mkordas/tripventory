@@ -93,14 +93,19 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
 
         // 6. Trigger real backend HTTP 503 on first save -> verify error shown & edits preserved.
         configureStoryStub(failNextCommitOnce = true)
-        page.locator("#story-save-btn").clickCompose()
+        val save = page.locator("#story-save-btn")
+        // The latest server recompute must finish before the user can commit;
+        // never force-click an old optimistic review snapshot.
+        assertThat(save).isEnabled()
+        save.clickCompose()
         val saveErr = page.locator("#story-save-error")
         saveErr.waitFor()
         assertThat(saveErr).isVisible()
         captureEvidence("travel-story-save-retry-phone")
 
         // 7. Retry save -> REAL atomic PostGIS commit + REAL World Reveal diff!
-        page.locator("#story-save-btn").clickCompose()
+        assertThat(save).isEnabled()
+        save.clickCompose()
         val reveal = page.locator("#world-reveal-modal")
         reveal.waitFor()
         assertThat(page.locator("#world-reveal-repeat-note")).isVisible()

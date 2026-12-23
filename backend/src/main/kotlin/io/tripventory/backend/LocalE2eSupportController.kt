@@ -4,6 +4,7 @@ import io.tripventory.identity.CurrentUserProvider
 import org.springframework.context.annotation.Profile
 import org.springframework.http.HttpStatus
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
@@ -24,6 +25,7 @@ class LocalE2eSupportController(
     fun fixture(): String = currentUser.requireUserId().toString()
 
     @PostMapping("/reset")
+    @Transactional
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun resetCurrentUserTravelData() {
         val userId = currentUser.requireUserId()
@@ -37,7 +39,7 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM story_commit_operation WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM story_draft_chunk WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM story_draft WHERE user_id = ?", userId)
-        jdbc.update("DELETE FROM user_travel_base_dismissal WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_rejected_base_inference WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_travel_base WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_travel_context WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM story_audio_quota_user_daily WHERE user_id = ?", userId)

@@ -59,6 +59,8 @@ internal fun StoryReviewScreen(
     reconstruction: StoryReconstructionDto,
     saving: Boolean,
     recomputing: Boolean = false,
+    recomputeError: String? = null,
+    onRetryRecompute: () -> Unit = {},
     saveError: String?,
     passengerNameMatches: Boolean?,
     onToggleJourneyIncluded: (journeyKey: String) -> Unit,
@@ -97,7 +99,7 @@ internal fun StoryReviewScreen(
     val totalToSave = includedVisitsCount + includedFlightsCount + selectedSuggestionsCount
     val needsPassenger = includedJourneys.any { j -> j.flights.any { it.included && it.needsPassengerConfirmation } } ||
         reconstruction.standaloneFlights.any { it.included && it.needsPassengerConfirmation }
-    val canSave = !saving && !recomputing && totalToSave > 0 && (!needsPassenger || passengerNameMatches == true)
+    val canSave = !saving && !recomputing && recomputeError == null && totalToSave > 0 && (!needsPassenger || passengerNameMatches == true)
 
     Column(
         modifier = modifier.fillMaxWidth().padding(bottom = 28.dp).testTag("story-review-screen"),
@@ -361,6 +363,27 @@ internal fun StoryReviewScreen(
                         onCheckedChange = onPassengerConfirmedChanged,
                         modifier = Modifier.testTag("story-passenger-confirm-switch")
                     )
+                }
+            }
+        }
+
+        if (recomputeError != null) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = TripventorySemanticColors.warningContainer,
+                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth().testTag("story-recompute-error")
+            ) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = recomputeError.ifBlank { strings.text(UiTextStory.REVIEW_SAVE_ERROR) },
+                        modifier = Modifier.weight(1f),
+                        color = TripventorySemanticColors.warning,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    TextButton(onClick = onRetryRecompute, modifier = Modifier.heightIn(min = 48.dp).testTag("story-recompute-retry")) {
+                        Text(strings.text(UiTextStory.INPUT_RETRY))
+                    }
                 }
             }
         }
