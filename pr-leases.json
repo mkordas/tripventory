@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:860": {
+      "owner": "dot-lab-20261223-0553-860",
+      "expectedHead": "ec5217b02ab09621057d41381c58070ce358ad50",
+      "baseHead": "7d942402273016711cba2640eb96b97f9d532fe6",
+      "leaseUntil": "2026-12-23T05:01:51.642114Z"
+    }
+  }
 }
