@@ -176,7 +176,9 @@ internal fun ExploreScreen(
                         ) {
                             Text(
                                 label,
-                                modifier = Modifier.padding(horizontal = 6.dp),
+                                // Keep the entire last 48 dp target inside the 360 dp
+                                // compact row, not just its visible label.
+                                modifier = Modifier.padding(horizontal = 3.dp),
                                 style = MaterialTheme.typography.labelMedium,
                                 maxLines = 1,
                                 softWrap = false,
