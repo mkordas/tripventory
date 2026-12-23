@@ -30,9 +30,12 @@ internal class AviationCollectorMembership(
 
         // ID-only consumers cannot manufacture event counts. Real history and event-aware reveals pass the same facts.
         val events = inputs.completedFlightFacts ?: return@buildMap
-        val uniqueEvents = events.filter { it.segmentId != null }.groupBy { it.segmentId }
-            .values.mapNotNull { rows -> rows.distinct().singleOrNull() }
+        val uniqueEvents = uniqueCompletedEvents(events)
         put("COMPLETED_FLIGHTS", uniqueEvents.mapNotNullTo(linkedSetOf()) { it.segmentId })
+        val distanceWitnesses = measuredFlights(events)
+        if (events.isEmpty() || distanceWitnesses.isNotEmpty()) {
+            put(DISTANCE_SET, distanceWitnesses.mapNotNullTo(linkedSetOf()) { it.segmentId })
+        }
         val routes = uniqueEvents.filter { it.actualEndpointKnown && it.originAirportId != it.destinationAirportId }
         fun route(fact: CompletedFlightFact) =
             listOf(fact.originAirportId.toString(), fact.destinationAirportId.toString()).sorted().joinToString(":")
@@ -61,11 +64,29 @@ internal class AviationCollectorMembership(
         }.distinct().singleOrNull()
     }
 
+    fun measuredCounts(inputs: AchievementInputs): Map<String, Int> {
+        val events = inputs.completedFlightFacts ?: return emptyMap()
+        val witnesses = measuredFlights(events)
+        if (events.isNotEmpty() && witnesses.isEmpty()) return emptyMap()
+        val kilometres = witnesses.sumOf { it.distanceKm!! }
+        return mapOf(DISTANCE_SET to kilometres.coerceAtMost(Int.MAX_VALUE.toDouble()).toInt())
+    }
+
+    private fun measuredFlights(events: List<CompletedFlightFact>) = uniqueCompletedEvents(events).filter { fact ->
+        fact.actualEndpointKnown && fact.distanceKm?.let { it.isFinite() && it >= 0.0 } == true
+    }
+
     companion object {
+        const val DISTANCE_SET = "FLOWN_DISTANCE_KM"
+
+        private fun uniqueCompletedEvents(events: List<CompletedFlightFact>) =
+            events.filter { it.segmentId != null }.groupBy { it.segmentId }
+                .values.mapNotNull { rows -> rows.distinct().singleOrNull() }
+
         val SET_IDS = setOf(
             "KNOWN_AIRCRAFT_TYPES", "AIRCRAFT_FAMILIES", "AIRCRAFT_MANUFACTURERS", "PROPELLER_FAMILIES",
             "CLASSIC_AIRCRAFT", "FLOWN_AIRPORTS", "COMPLETED_FLIGHTS", "FLOWN_ROUTES", "RECORDED_CARRIERS",
-            "CARRIER_COUNTRIES", "HISTORICAL_CARRIERS", "MULTI_CARRIER_ROUTES", "FLIGHT_MONTHS", "FLIGHT_YEARS",
+            "CARRIER_COUNTRIES", "HISTORICAL_CARRIERS", "MULTI_CARRIER_ROUTES", "FLIGHT_MONTHS", "FLIGHT_YEARS", DISTANCE_SET,
         )
 
         fun fromCatalogue(aircraft: List<AircraftTypeEntry>): AviationCollectorMembership {

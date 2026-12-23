@@ -68,7 +68,8 @@ internal fun TrophyCard(trophy: Trophy, modifier: Modifier = Modifier) {
             } else Modifier
             TrophyIllustration(trophy.family.familyId)
             Column(Modifier.weight(1f)) {
-                val title = strings.text(trophy.family.titleKey)
+                val title = strings.text(trophy.family.titleKey) +
+                    (trophy.family.periodYear?.let { " · $it" } ?: "")
                 Text(
                     if (showProgress) title else strings.text("achievements.trophy_title_threshold", title, tier.threshold),
                     fontWeight = FontWeight.SemiBold

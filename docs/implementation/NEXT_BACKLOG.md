@@ -2,13 +2,16 @@
 
 Prioritized implementation roadmap (`2026-12-09` reset). Query one ticket at a time via `scripts/backlog-item.sh TV-2xx` or list open work via `scripts/backlog-item.sh --open`; do not read this entire file during routine single-ticket sessions.
 
-## Active sprint — Explore first (OD-58)
+## Active sprint — Explore first (OD-58) + owner-directed collector lane
 
 <!-- active-sprint-next: TV-888, TV-802, TV-803, TV-890, TV-817, TV-818, TV-881, TV-836, TV-897, TV-899, TV-902, TV-826, TV-827, TV-829, TV-887 -->
+<!-- active-sprint-next: TV-349, TV-405, TV-329, TV-334, TV-363, TV-380, TV-381, TV-338, TV-388, TV-398 -->
 
 Automatic `--next` and `--wave` dispatch stay inside this focus while it is active; hard prerequisites, tier and lane checks still apply. `--ready` remains a full inventory and direct claims retain existing rules for regressions and explicitly authorized exceptions. Outside Explore, fix confirmed regressions; do not start new product scope. Replace this sprint list only with the next owner priority.
 
 Next unblocked work: positive CARTO evidence → map layer and style → protected owner-only Web; in parallel, the fixed golden edition and its release validator. The private 48-place calibration (TV-899, [#424](https://github.com/mkordas/tripventory/pull/424)) and repository-backed editorial ratings (TV-902, [#344](https://github.com/mkordas/tripventory/pull/344)) are already on `main`; neither is new work or deployment evidence. The editorial ratings are available by default to signed-in accounts without a manual import. Full-catalogue art expansion does not gate the first Explore handoff. A claim, docs PR, or preflight is not completion.
+
+Owner-directed collector lane (2026-12-23, PR #866): reactivate Cabinet of Curiosities and Country Seals publication/reveal after their prerequisites. Active dispatch now includes the requested non-deferred dependency chain; no change to unrelated deferred features, lane locks or required evidence. Sequence TV-348 → TV-349 → TV-405 and TV-363 → TV-380 → TV-381, with TV-398 conditional briefing after its own prerequisites.
 
 ## Shared execution contract (applies to every ticket)
 - **Small sets first:** Translate around 20 simple source strings directly into all seven locales in the same PR. This includes short catalogue labels and captions. No Google setup, credentials or separate translation ticket. Use judgment around 20. This rule takes precedence over bulk-copy guidance throughout the backlog.
@@ -1147,7 +1150,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 **PLANNED** · High · M · P1 · Depends: TV-231 · Lanes: backend-places/seal-catalogue
 - **Source:** NH-11, CS-A · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses)
 - **Touch:** `docs/product/country-seals-proposal.json` (en/pl labels), `NEXT_HORIZON_COUNTRY_SEALS_VOICE.md` (other five locales, joined by slug), `catalogue/iso-territories.json`, `catalogue/sets/microstates.json`, `catalogue/achievements.json`; new test-only validator; output `docs/product/country-seals-resolution.tsv`.
-- **Spec:** A deterministic backend test resolves all 45 slugs: ISO3 → canonical territorial unit, source, edition, seven labels, equality with shipped sets and overlap with achievement families. It writes the reviewed TSV (slug, member ISO3, canonical ID, status, exception) for the TV-349 owner decision. Proposal data never enters runtime.
+- **Spec:** A deterministic backend test resolves all 81 slugs: ISO3 → canonical territorial unit, source, edition, seven labels, equality with shipped sets and overlap with achievement families. It writes the reviewed TSV (slug, member ISO3, canonical ID, status, exception) for the TV-349 owner decision. Proposal data never enters runtime.
 - **Accept:** Fail on missing/ambiguous ISO mapping, duplicate slug, missing source or label. Report explicitly: the five world seals (shared-island states in Island Nations, VAT in Landlocked World, Factbook disagreements), VAT, `nordics` vs `scandinavia`, `europe_microstates` vs TV-231's 16 microstates, ASEAN `TLS` and Mercosur membership lacking dates. No system set, art, points or user rows change.
 - **Verify:** `scripts/check.sh backend '*CountrySeal*'`
 
@@ -1237,7 +1240,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Source:** NH-11, CS-A/B/C/D · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#sets-and-lenses) · [Decision](../architecture/OWNER_DECISIONS.md#next-horizon-approvals)
 - **Touch:** `WorldSetCatalogLoader`, system set sync, `catalogue/achievements.json` (new `country_seals` family), `AchievementEvaluator`, `WorldSetCard`, `CollectibleEmblems`, seven locales.
 - **Catalogue copy:** Use the Google cache for public seal descriptions. Keep collection names and qualification rules editorial, and derive progress locally.
-- **Spec:** Publish every TV-348 row with status OK as an immutable SYSTEM_SET edition with resource keys in seven locales. Withhold rows with an exception until a later reviewed edition. Each completed seal is a one-shot award (family `country_seals`, key = slug). Its tier follows the member count: ≤4 COMMON, 5–9 UNCOMMON, 10–19 RARE, 20–34 EPIC, ≥35 LEGENDARY. It pays that tier's OD-05 trophy bonus. Overlapping groups each award once; entity TP is unchanged. Reuse the existing set detail and compact adaptive grid. TV-405 owns confirmed-change transition integration; no fabricated reveal keys before that ticket. Withdrawal unpublishes and revokes, and never edits recorded facts. Stage data separately from UI if the emblem review is large.
+- **Spec:** Publish every TV-348 row with status OK (81 proposed groups, including the four TV-1188 additions) as an immutable SYSTEM_SET edition with resource keys in seven locales. Withhold rows with an exception until a later reviewed edition. Each completed seal is a one-shot award (family `country_seals`, key = slug). Its tier follows the member count: ≤4 COMMON, 5–9 UNCOMMON, 10–19 RARE, 20–34 EPIC, ≥35 LEGENDARY. It pays that tier's OD-05 trophy bonus. Overlapping groups each award once; entity TP is unchanged. Reuse the existing set detail and compact adaptive grid. TV-405 owns confirmed-change transition integration; no fabricated reveal keys before that ticket. Withdrawal unpublishes and revokes, and never edits recorded facts. Stage data separately from UI if the emblem review is large.
 - **Accept:** 4/5 stays partial on transit. Independent visits across years complete the edition, and personal lens toggles do not affect it. Nordic/Scandinavian both award, and replacement mapping is correct. Deleting the last member's evidence revokes the seal and its TP; restore is quiet. Every published slug, locale and emblem at 32dp/200% font; TP totals match the tier table.
 - **Verify:** `scripts/check.sh backend '*WorldSet*'`, `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh composeApp '*Explore*'`, Explore smoke
 
@@ -1251,19 +1254,19 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-363 - Open the Cabinet of Curiosities with flight and time feats
-**DEFERRED** · High · M · P1 · Depends: TV-332, TV-334, TV-390 · Lanes: shared-domain/curiosities, backend-achievements/scoring, file/achievement-evaluator, file/achievements-screen, compose-ui/cabinet
-- **Deferred:** TV-1000 reset: engagement layer after the production release; revisit with usage data.
+**PLANNED** · High · M · P1 · Depends: TV-332, TV-334, TV-390 · Lanes: shared-domain/curiosities, backend-achievements/scoring, file/achievement-evaluator, file/achievements-screen, compose-ui/cabinet
+- **Owner priority:** Reactivated 2026-12-23 with TV-1188; all existing evidence and dependency gates remain.
 - **Parallelization:** TV-390 owns JourneyFacts models/loader; consume them, do not implement a second loader.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
 - **Touch:** move `docs/product/curiosities.json` to `catalogue/curiosities.json` and repoint every docs link to it, new shared `curiosities/{CuriosityKinds,CuriosityEvaluator}.kt`, `AchievementEvaluator`, `AchievementsScreen`, TV-331 award keys, seven locales (`curiosity.<id>.{name,hint}`).
 - **Catalogue copy:** Reuse Google-cached public explanations by curiosity ID. Localize parameterized hints and evidence with reviewed templates. Never submit journey facts.
 - **Spec:** Consume TV-390's pinned `JourneyFacts` loader and build one evaluator that runs manifest entries by `kind`. Implement the kinds TRANSITION, FLIGHT, FLIGHT_SUM, FLIGHT_COUNT, ALPHABET and YEARS_AGO exactly as the manifest defines them, which activates the 40 entries whose `ticket` is TV-363; entries of other kinds stay hidden. A new "Cabinet of Curiosities" shelf groups entries by chapter in manifest order. Locked entries show a dark specimen tile with "?" and the hint. Unlocked entries show a lit tile with the name, tier colour (existing `RarityStyle`), rule summary, the date of the first qualifying evidence at its known precision, and 1–3 evidence links (TV-334). Awards are one-shot (family `curiosity`, key = id) and pay the OD-05 trophy bonus of the tier. Absent idents/types make an entry UNAVAILABLE (hidden).
-- **Accept:** One fixture per entry on and either side of each boundary (23:00/04:59, 50/12,000/15,000 km, both date-line directions, New Year midnight in the departure zone, Friday 13th in local time, offset shift 10 h, the 100-hour sum, a missing letter, a code reused after closure, 365 days before closure/after opening). DATE_ONLY never satisfies a timed filter; planned, cancelled and deleted flights never unlock; deleting evidence revokes, restore is quiet; one reveal per operation. `JourneyFacts` stays within the query budget for 10,000 flights.
+- **Accept:** No exact predicate alias with the TV-1188 families (lifetime distance, annual first-year discoveries, airport editions, metro gateways and continent completion). Reuse an existing award key if equivalent; do not pay twice. One fixture per entry on and either side of each boundary (23:00/04:59, 50/12,000/15,000 km, both date-line directions, New Year midnight in the departure zone, Friday 13th in local time, offset shift 10 h, the 100-hour sum, a missing letter, a code reused after closure, 365 days before closure/after opening). DATE_ONLY never satisfies a timed filter; planned, cancelled and deleted flights never unlock; deleting evidence revokes, restore is quiet; one reveal per operation. `JourneyFacts` stays within the query budget for 10,000 flights.
 - **Verify:** `scripts/check.sh shared '*Curiosit*'`, `scripts/check.sh backend '*Achievement*'`, `scripts/check.sh backend '*QueryBudget*'`, `scripts/check.sh composeApp '*Achievement*'`
 
 ### TV-380 - Add Curiosities for continents, calendars, returns and elevation
-**DEFERRED** · High · M · P1 · Depends: TV-363, TV-395 · Lanes: shared-domain/curiosities, backend-places/continents
-- **Deferred:** TV-1000 reset: engagement layer after the production release; revisit with usage data.
+**PLANNED** · High · M · P1 · Depends: TV-363, TV-395 · Lanes: shared-domain/curiosities, backend-places/continents
+- **Owner priority:** Reactivated 2026-12-23 with TV-1188; all existing evidence and dependency gates remain.
 - **Parallelization:** TV-395 owns continent catalogue; this ticket adds CuriosityKinds and integration only.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json)
 - **Touch:** `CuriosityKinds`, `JourneyFactsLoader` (dated country presence), seven locales.
@@ -1424,8 +1427,8 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*FlightPotential*'`, `scripts/check.sh composeApp '*Flight*'`
 
 ### TV-381 - Add Curiosities for longitudes, antipodes and great journeys
-**DEFERRED** · High · M · P2 · Depends: TV-380 · Lanes: shared-domain/curiosities
-- **Deferred:** TV-1000 reset: engagement layer after the production release; revisit with usage data.
+**PLANNED** · High · M · P2 · Depends: TV-380 · Lanes: shared-domain/curiosities
+- **Owner priority:** Reactivated 2026-12-23 with TV-1188; all existing evidence and dependency gates remain.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json)
 - **Touch:** `CuriosityKinds` (SPATIAL, SEQUENCE), `catalogue/curiosities.json`, seven locales.
 - **Catalogue copy:** Reuse Google-cached public explanations by curiosity ID. Localize parameterized hints and evidence with reviewed templates. Never submit journey facts.
@@ -1590,8 +1593,8 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Reveal*'
 
 ### TV-398 - Add conditional Curiosities to the flight Briefing
-**DEFERRED** · Med · S · P1 · Depends: TV-388, TV-363 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
-- **Deferred:** TV-1000 reset: engagement layer after the production release; revisit with usage data.
+**PLANNED** · Med · S · P1 · Depends: TV-388, TV-363 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
+- **Owner priority:** Reactivated 2026-12-23 with TV-1188; all existing evidence and dependency gates remain.
 - **Touch:** FlightPotentialService, FlightPotentialCard, CuriosityEvaluator.
 - **Catalogue copy:** Reuse cached public airport or curiosity descriptions. Build the actual briefing, times and personal hints locally without sending flight details.
 - **Spec:** Extract TV-388's final Curiosities within reach group using the TV-337 scenario and actual eligible facts plus the one plan; show only hint for locked entries. No predicted award or write.
@@ -4975,6 +4978,6 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1188 - Expand the collector trophy cabinet with aviation and continental journeys
 **PLANNED** · High · L · P1 · Depends: TV-240, TV-241, TV-242, TV-290, TV-292 · Lanes: backend-achievements/collector, shared-domain/achievements-catalogue, compose-ui/achievements/collector
 - **Run:** code · Why: extend the existing declarative evaluator, actual completed-flight facts and canonical country membership; visual review of original trophy art and responsive cabinet is required.
-- **Scope:** Owner-requested catalogue expansion: aircraft diversity, lineages, manufacturers, propeller families and classics; airport atlas, completed flight history, distinct routes, recorded carriers, carrier countries and heritage, comparison of explicit operators, calendar months and years; six UN-member continental completions. [Contract and exclusions](../product/COLLECTOR_ACHIEVEMENTS.md).
-- **Accept:** All 20 new families use the existing six-tier ladder or single completion tier, original art, seven locale labels, canonical progress and evidence; completed flights only; duplicate/import/correction parity; preserve existing identifiers, thresholds, entity TP and the disabled rank-edition gate. Domain filtering and progressive disclosure make the cabinet navigable on compact and wide.
+- **Scope:** Owner-requested catalogue expansion: aircraft diversity, lineages, manufacturers, propeller families and classics; airport atlas, completed flight history, distinct routes, recorded carriers, carrier countries and heritage, comparison of explicit operators, calendar months and years; six UN-member continental completions; fixed source-backed Polish and Dutch airport editions, multiple metro gateways, cumulative measured flight distance, best year for first-time UN-country discovery. Four new country-seal definitions are in the canonical proposal, to be published only under TV-349. [Contract and exclusions](../product/COLLECTOR_ACHIEVEMENTS.md).
+- **Accept:** All 25 new families use the existing six-tier ladder or single completion tier, original art, seven locale labels, canonical progress and evidence; completed flights only; duplicate/import/correction parity; preserve existing identifiers, thresholds, entity TP and the disabled rank-edition gate. Domain filtering and progressive disclosure make the cabinet navigable on compact and wide.
 - **Verify:** Achievement membership/evaluator/backend integration and Compose tests, pinned edition regression, artwork validator and registered current-HEAD phone/wide screenshot review; remain draft until all gates pass.

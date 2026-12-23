@@ -33,6 +33,11 @@ import io.tripventory.compose.resources.trophy_unesco
 import io.tripventory.compose.resources.trophy_vaulted_time_traveller
 import io.tripventory.compose.resources.trophy_where_worlds_meet
 import io.tripventory.compose.resources.trophy_world_icons
+import io.tripventory.compose.resources.trophy_airport_completion_pl
+import io.tripventory.compose.resources.trophy_airport_completion_nl
+import io.tripventory.compose.resources.trophy_metro_explorer
+import io.tripventory.compose.resources.trophy_flight_distance
+import io.tripventory.compose.resources.trophy_year_of_discovery
 import io.tripventory.compose.resources.trophy_flight_timeline
 import io.tripventory.compose.resources.trophy_airport_atlas
 import io.tripventory.compose.resources.trophy_route_odyssey
@@ -83,6 +88,11 @@ internal fun TrophyIllustration(familyId: String) {
         "vaulted_time_traveller" -> Res.drawable.trophy_vaulted_time_traveller
         "where_worlds_meet" -> Res.drawable.trophy_where_worlds_meet
         "world_icons" -> Res.drawable.trophy_world_icons
+        "airport_completion_pl" -> Res.drawable.trophy_airport_completion_pl
+        "airport_completion_nl" -> Res.drawable.trophy_airport_completion_nl
+        "metro_explorer" -> Res.drawable.trophy_metro_explorer
+        "flight_distance" -> Res.drawable.trophy_flight_distance
+        "year_of_discovery" -> Res.drawable.trophy_year_of_discovery
         "flight_timeline" -> Res.drawable.trophy_flight_timeline
         "airport_atlas" -> Res.drawable.trophy_airport_atlas
         "route_odyssey" -> Res.drawable.trophy_route_odyssey

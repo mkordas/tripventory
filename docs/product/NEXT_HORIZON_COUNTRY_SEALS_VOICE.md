@@ -81,3 +81,7 @@
 | papiamento_world | Papiamento Duo | Duet papiamento | Papiamento-Duo | Dúo del papiamento | Duo du papiamento | Duo del papiamento | Dueto do papiamento |
 | chamorro_world | Chamorro Duo | Duet chamorro | Chamorro-Duo | Dúo chamorro | Duo chamorro | Duo chamorro | Dueto chamorro |
 | samoan_world | Samoan Duo | Samoański duet | Samoanisches Duo | Dúo samoano | Duo samoan | Duo samoano | Dueto samoano |
+| balkans | Balkan Ten | Bałkańska dziesiątka | Balkan-Zehn | Diez Balcanes | Dix des Balkans | Dieci Balcani | Dez Balcãs |
+| britain_ireland | Britain & Ireland | Brytania i Irlandia | Britannien und Irland | Gran Bretaña e Irlanda | Grande-Bretagne et Irlande | Gran Bretagna e Irlanda | Grã-Bretanha e Irlanda |
+| caribbean_complete | Caribbean Atlas | Atlas Karaibów | Karibik-Atlas | Atlas del Caribe | Atlas des Caraïbes | Atlante caraibico | Atlas das Caraíbas |
+| eastern_africa_states | Eastern Africa | Afryka Wschodnia | Ostafrika | África oriental | Afrique orientale | Africa orientale | África Oriental |

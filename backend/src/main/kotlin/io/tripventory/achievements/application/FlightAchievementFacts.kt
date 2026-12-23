@@ -14,6 +14,8 @@ data class CompletedFlightFact(
     val departureYear: Int? = null,
     val departureMonth: Int? = null,
     val actualEndpointKnown: Boolean = true,
+    /** Same great-circle estimate as Overview; null when either actual endpoint is unknown. */
+    val distanceKm: Double? = null,
 )
 
 /** Port for the user's completed flights (`O(U)`: only that user's rows, by index). Completed and diverted flights count; planned, cancelled and unconfirmed ones never do. */

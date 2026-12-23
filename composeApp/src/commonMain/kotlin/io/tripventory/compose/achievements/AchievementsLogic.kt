@@ -66,7 +66,12 @@ internal object AchievementsLogic {
         "continent_eu" to VaultDomain.COUNTRIES,
         "continent_na" to VaultDomain.COUNTRIES,
         "continent_sa" to VaultDomain.COUNTRIES,
-        "continent_oc" to VaultDomain.COUNTRIES
+        "continent_oc" to VaultDomain.COUNTRIES,
+        "airport_completion_pl" to VaultDomain.AIRPORTS,
+        "airport_completion_nl" to VaultDomain.AIRPORTS,
+        "metro_explorer" to VaultDomain.AIRPORTS,
+        "flight_distance" to VaultDomain.FLIGHTS,
+        "year_of_discovery" to VaultDomain.COUNTRIES
     )
 
     fun unlockKey(familyId: String, tier: RarityTier): String = "$familyId:${tier.name}"

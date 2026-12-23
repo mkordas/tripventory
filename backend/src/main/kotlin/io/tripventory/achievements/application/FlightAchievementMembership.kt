@@ -16,6 +16,7 @@ class FlightAchievementMembership(
     private val aircraft: AircraftTypeService,
 ) {
     private val aircraftByIcao by lazy { aircraft.all().associateBy { it.icao.uppercase() } }
+    private val airportEditions by lazy { AirportCollectorEditions.load() }
     private val collector by lazy { AviationCollectorMembership.fromCatalogue(aircraft.catalogueEntries()) }
 
     /** The touched airports (eligible flown endpoints) and aircraft types of the user's completed flights. */
@@ -37,8 +38,9 @@ class FlightAchievementMembership(
         val rareOrBetter = linkedSetOf<String>()
         val vaulted = linkedSetOf<String>()
         val entities = mutableListOf<CanonicalTpEntity>()
+        val airportRows = airports.airportsByIds(airportIds)
         if (airportIds.isNotEmpty()) {
-            airports.airportsByIds(airportIds).forEach { airport ->
+            airportRows.forEach { airport ->
                 val assessment = AirportSnapshotService.assess(airport)
                 val tier = assessment.tier ?: return@forEach // gated out (general aviation) or unknown: not a collectible
                 val id = airport.geoEntityId.toString()
@@ -58,17 +60,19 @@ class FlightAchievementMembership(
             }
         }
 
+        val collectorSets = collector.resolve(inputs)
         return ResolvedMembership(
             collected = mapOf(
                 "AIRPORTS_RARE_OR_BETTER" to rareOrBetter,
                 "AIRPORTS_VAULTED" to vaulted,
                 "AIRCRAFT_RARE_OR_BETTER" to rareAircraft,
-            ) + collector.resolve(inputs),
+            ) + collectorSets + airportEditions.resolve(airportRows, collectorSets.getValue("FLOWN_AIRPORTS")),
             tpEntities = entities,
+            measuredCounts = collector.measuredCounts(inputs),
         )
     }
 
-    fun resolvedSets(): Set<String> = RESOLVED + AviationCollectorMembership.SET_IDS
+    fun resolvedSets(): Set<String> = RESOLVED + AviationCollectorMembership.SET_IDS + airportEditions.setIds
 
     companion object {
         val RESOLVED = setOf("AIRPORTS_RARE_OR_BETTER", "AIRPORTS_VAULTED", "AIRCRAFT_RARE_OR_BETTER")

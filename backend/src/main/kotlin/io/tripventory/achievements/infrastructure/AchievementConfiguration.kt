@@ -6,6 +6,9 @@ import io.tripventory.achievements.application.AchievementMembershipSource
 import io.tripventory.achievements.application.FlightAchievementMembership
 import io.tripventory.achievements.application.ResolvedMembership
 import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.achievements.application.AnnualDiscoveryMembership
+import io.tripventory.achievements.application.countryPresenceYears
+import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.sights.application.SightCatalogRepository
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.achievements.AchievementManifest
@@ -44,18 +47,21 @@ class CountryAchievementMembership(
 
     fun load(userId: UUID): Set<UUID> = countries.visitedCountryIds(userId)
 
-    fun resolve(countryIds: Set<UUID>): ResolvedMembership {
+    fun resolve(countryIds: Set<UUID>, presenceYears: Map<UUID, Set<Int?>>? = null): ResolvedMembership {
         val members = countries.countryMembers(countryIds) // one lookup per request
+        val bestYear = AnnualDiscoveryMembership.bestYear(members, presenceYears)
         fun ids(category: String) = members.filter { category in it.categoryCodes }.mapTo(linkedSetOf()) { it.geoEntityId.toString() }
         return ResolvedMembership(
-            collected = mapOf(UN_SET to ids("UN_MEMBER_STATE"), ISO_SET to ids("ISO_3166_1_ENTITY")) + continents.resolve(members),
+            collected = mapOf(UN_SET to ids("UN_MEMBER_STATE"), ISO_SET to ids("ISO_3166_1_ENTITY")) + continents.resolve(members) +
+                bestYear?.let { mapOf(AnnualDiscoveryMembership.SET_ID to it.countryIds) }.orEmpty(),
+            periodYears = bestYear?.year?.let { mapOf(AnnualDiscoveryMembership.SET_ID to it) }.orEmpty(),
             tpEntities = members.filter { "ISO_3166_1_ENTITY" in it.categoryCodes }.mapNotNull { item ->
                 CountryRarity.of(item.annualVisitors)?.let { CanonicalTpEntity(item.geoEntityId.toString(), it.tier) }
             },
         )
     }
 
-    fun resolvedSets(): Set<String> = setOf(UN_SET, ISO_SET) + ContinentalAchievementMembership.SET_IDS
+    fun resolvedSets(): Set<String> = setOf(UN_SET, ISO_SET) + ContinentalAchievementMembership.SET_IDS + AnnualDiscoveryMembership.SET_ID
 
     private companion object {
         const val UN_SET = "UN_193_COUNTRIES"
@@ -121,19 +127,21 @@ class CompositeAchievementMembership(
     private val countries: CountryAchievementMembership,
     private val flights: FlightAchievementMembership,
     private val sights: SightAchievementMembership,
+    private val footprint: UserFootprintService,
 ) : AchievementMembershipSource {
     override fun load(userId: UUID): AchievementInputs {
         val flightInputs = flights.load(userId)
-        return flightInputs.copy(countryIds = countries.load(userId), placeIds = sights.load(userId))
+        return flightInputs.copy(countryIds = countries.load(userId), placeIds = sights.load(userId),
+            countryPresenceYears = footprint.footprint(userId).countryPresenceYears())
     }
 
     override fun resolve(userId: UUID): ResolvedMembership = resolve(load(userId))
 
     override fun resolve(inputs: AchievementInputs): ResolvedMembership {
-        val c = countries.resolve(inputs.countryIds)
+        val c = countries.resolve(inputs.countryIds, inputs.countryPresenceYears)
         val f = flights.resolve(inputs)
         val collected = c.collected + f.collected + sights.collectedBySet(inputs.placeIds)
-        return ResolvedMembership(collected, c.tpEntities + f.tpEntities, collected.keys)
+        return ResolvedMembership(collected, c.tpEntities + f.tpEntities, collected.keys, f.measuredCounts, c.periodYears)
     }
 
     override fun collectedBySet(userId: UUID): Map<String, Set<String>> = resolve(userId).collected

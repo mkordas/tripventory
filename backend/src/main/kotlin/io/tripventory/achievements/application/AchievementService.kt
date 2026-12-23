@@ -43,12 +43,16 @@ data class AchievementInputs(
     val placeIds: Set<UUID> = emptySet(),
     /** Null means an ID-only projection cannot infer flight-event achievements. */
     val completedFlightFacts: List<CompletedFlightFact>? = null,
+    /** Known local years of canonical counted-country presence; null year denotes an undated prior visit. */
+    val countryPresenceYears: Map<UUID, Set<Int?>>? = null,
 )
 
 data class ResolvedMembership(
     val collected: Map<String, Set<String>>,
     val tpEntities: List<CanonicalTpEntity>,
-    val resolvedSets: Set<String>? = null
+    val resolvedSets: Set<String>? = null,
+    val measuredCounts: Map<String, Int> = emptyMap(),
+    val periodYears: Map<String, Int> = emptyMap(),
 )
 
 data class TierEvidenceArt(val id: String, val name: String?, val artKey: String?, val categoryCode: String?)
@@ -77,6 +81,7 @@ data class FamilyView(
     val highest: RarityTier?,
     val next: RarityTier?,
     val tiers: List<TierEvidence>,
+    val periodYear: Int? = null,
 )
 
 data class AchievementsView(
@@ -104,7 +109,7 @@ class AchievementService(
         require(resolvedMembership.collected.keys.all { it in manifest.setsById }) { "Unknown achievement membership set" }
         val resolvedSets = resolvedMembership.resolvedSets ?: membership.resolvedSets()
         val collected = resolvedMembership.collected.filterKeys { it in resolvedSets }
-        val progress = AchievementEvaluator.evaluate(manifest, collected)
+        val progress = AchievementEvaluator.evaluate(manifest, collected, resolvedMembership.measuredCounts.filterKeys { it in resolvedSets })
         val progressByFamily: Map<String, FamilyProgress> = progress.associateBy { it.familyId }
         val artworkIds = manifest.families.flatMap { family ->
             val familyProgress = progressByFamily.getValue(family.id)
@@ -129,10 +134,15 @@ class AchievementService(
                 total = set.total,
                 highest = if (isResolved) p.highest else null,
                 next = if (isResolved) p.next?.tier else null,
+                periodYear = if (isResolved) resolvedMembership.periodYears[family.setId] else null,
                 // Unresolved families expose no tiers: a locked tier there would read as a real miss.
                 tiers = if (!isResolved) emptyList() else family.tiers.map { tier ->
                     val unlocked = tier.tier in p.unlocked
-                    val evidenceIds = if (unlocked) members.take(tier.threshold) else emptyList()
+                    val evidenceIds = if (unlocked) {
+                        // A scalar has flight witnesses rather than one fabricated ID per kilometre.
+                        val limit = if (set.measure == io.tripventory.shared.domain.achievements.AchievementMeasure.DISTANCE_KM) TROPHY_MEMBER_ART_LIMIT else tier.threshold
+                        members.take(limit)
+                    } else emptyList()
                     TierEvidence(
                         tier = tier.tier,
                         threshold = tier.threshold,

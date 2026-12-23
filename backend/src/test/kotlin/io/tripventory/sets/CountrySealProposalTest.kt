@@ -50,7 +50,7 @@ class CountrySealProposalTest {
         assertEquals("2026-12-11", proposal.field("edition"))
         assertEquals(proposal.field("edition"), evidence.field("edition"))
         assertTrue(LocalDate.parse(evidence.field("reviewedOn")) >= LocalDate.parse(proposal.field("edition")))
-        assertEquals(77, groups.size)
+        assertEquals(81, groups.size)
         assertEquals(uniqueIndex(groups, "id").keys, reviews.keys)
         uniqueIndex(territories, "isoAlpha2")
         uniqueIndex(territories, "mapKey")
@@ -75,7 +75,9 @@ class CountrySealProposalTest {
             val review = reviews.getValue(slug)
             assertEquals(group.field("source"), review.field("source"), slug)
             assertEquals(source.field("url"), review.field("sourceUrl"), "$slug: source evidence drift")
-            assertEquals(evidence.field("reviewedOn"), review.field("reviewedOn"), slug)
+            val reviewedOn = LocalDate.parse(review.field("reviewedOn"))
+            assertTrue(reviewedOn >= LocalDate.parse(proposal.field("edition")) &&
+                reviewedOn <= LocalDate.parse(evidence.field("reviewedOn")), slug)
             for (link in review.array("corroboratingUrls")) {
                 val corroboratingUri = URI.create(link.asString())
                 assertTrue(corroboratingUri.scheme == "https" && !corroboratingUri.host.isNullOrBlank(), slug)
@@ -89,6 +91,19 @@ class CountrySealProposalTest {
             val exception = requireNotNull(review.get("exception")).asString()
             assertTrue(status == "OK" && exception.isEmpty() || status == "EXCEPTION" && exception.isNotBlank(), slug)
         }
+    }
+
+    @Test
+    fun expandedRegionalSealsUseFrozenDistinctMembership() {
+        val bySlug = uniqueIndex(groups, "id")
+        fun codes(slug: String) = members(bySlug.getValue(slug)).toSet()
+        val m49 = ContinentCatalogLoader.loadResource()
+        assertEquals(setOf("GBR", "IRL"), codes("britain_ireland"))
+        assertEquals(setOf("ALB", "BIH", "BGR", "HRV", "GRC", "MNE", "MKD", "ROU", "SRB", "SVN"), codes("balkans"))
+        assertEquals(m49.territories.filter { it.m49Subregion == "029" }.map { it.iso3 }.toSet(), codes("caribbean_complete"))
+        assertEquals(m49.territories.filter { it.m49Subregion == "014" &&
+            "UN_MEMBER_STATE" in CountryCategoryRules.categoryCodes(canonical.getValue(it.iso3).field("isoAlpha2"))
+        }.map { it.iso3 }.toSet(), codes("eastern_africa_states"))
     }
 
     @Test
@@ -158,7 +173,7 @@ class CountrySealProposalTest {
             for (code in members(group)) {
                 // mapKey is the stable catalogue lookup key, NOT a database UUID.
                 appendLine(listOf(slug, code, canonical.getValue(code).field("mapKey"), review.field("status"),
-                    requireNotNull(review.get("exception")).asString()).joinToString("\t"))
+                    requireNotNull(review.get("exception")).asString().ifEmpty { "-" }).joinToString("\t"))
             }
         }
     }
@@ -176,7 +191,7 @@ class CountrySealProposalTest {
             val slug = group.field("id")
             val codes = members(group).toSet()
             fun row(kind: String, target: String, relation: String, common: Set<String> = emptySet()) {
-                appendLine(listOf(slug, kind, target, relation, common.sorted().joinToString(",")).joinToString("\t"))
+                appendLine(listOf(slug, kind, target, relation, common.sorted().joinToString(",").ifEmpty { "-" }).joinToString("\t"))
             }
             for (other in groups) {
                 if (other == group) continue
@@ -202,7 +217,9 @@ class CountrySealProposalTest {
                     "COMPLETED_FLIGHTS", "FLOWN_AIRPORTS", "FLOWN_ROUTES", "RECORDED_CARRIERS",
                     "CARRIER_COUNTRIES", "HISTORICAL_CARRIERS", "MULTI_CARRIER_ROUTES",
                     "KNOWN_AIRCRAFT_TYPES", "AIRCRAFT_FAMILIES", "AIRCRAFT_MANUFACTURERS",
-                    "PROPELLER_FAMILIES", "CLASSIC_AIRCRAFT", "FLIGHT_MONTHS", "FLIGHT_YEARS" ->
+                    "PROPELLER_FAMILIES", "CLASSIC_AIRCRAFT", "FLIGHT_MONTHS", "FLIGHT_YEARS",
+                    "AIRPORT_COMPLETION_PL", "AIRPORT_COMPLETION_NL", "MULTI_AIRPORT_METROS",
+                    "FLOWN_DISTANCE_KM", "BEST_YEAR_NEW_UN_COUNTRIES" ->
                         row("ACHIEVEMENT", id, "DISTINCT_CRITERION")
                     "UN_CONTINENT_AF", "UN_CONTINENT_AS", "UN_CONTINENT_EU",
                     "UN_CONTINENT_NA", "UN_CONTINENT_SA", "UN_CONTINENT_OC" -> {

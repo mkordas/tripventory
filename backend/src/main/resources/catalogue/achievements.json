@@ -182,6 +182,30 @@
       "id": "UN_CONTINENT_OC",
       "description": "All 14 UN-193 countries in product continent OC, pinned M49 edition",
       "total": 14
+    },
+    {
+      "id": "AIRPORT_COMPLETION_PL",
+      "description": "Frozen official Polish airport network (15 airports; 2026-12-23 edition)",
+      "total": 15
+    },
+    {
+      "id": "AIRPORT_COMPLETION_NL",
+      "description": "Frozen five main airports of the European Netherlands (2026-12-23 edition)",
+      "total": 5
+    },
+    {
+      "id": "MULTI_AIRPORT_METROS",
+      "description": "Distinct reviewed metro gateway groups with at least two flown airports"
+    },
+    {
+      "id": "FLOWN_DISTANCE_KM",
+      "description": "Sum of known actual endpoint great-circle kilometres, floored once",
+      "measure": "DISTANCE_KM"
+    },
+    {
+      "id": "BEST_YEAR_NEW_UN_COUNTRIES",
+      "description": "Most distinct UN-193 countries first recorded in any one local calendar year",
+      "total": 193
     }
   ],
   "families": [
@@ -1320,6 +1344,123 @@
         }
       ],
       "oneShot": true
+    },
+    {
+      "id": "airport_completion_pl",
+      "titleKey": "achievement.family.airport_completion_pl.title",
+      "setId": "AIRPORT_COMPLETION_PL",
+      "tiers": [
+        {
+          "tier": "EPIC",
+          "threshold": 15
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "airport_completion_nl",
+      "titleKey": "achievement.family.airport_completion_nl.title",
+      "setId": "AIRPORT_COMPLETION_NL",
+      "tiers": [
+        {
+          "tier": "UNCOMMON",
+          "threshold": 5
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "metro_explorer",
+      "titleKey": "achievement.family.metro_explorer.title",
+      "setId": "MULTI_AIRPORT_METROS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "RARE",
+          "threshold": 3
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 4
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 5
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 6
+        }
+      ]
+    },
+    {
+      "id": "flight_distance",
+      "titleKey": "achievement.family.flight_distance.title",
+      "setId": "FLOWN_DISTANCE_KM",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 25000
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 100000
+        },
+        {
+          "tier": "RARE",
+          "threshold": 250000
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 500000
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 1000000
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 1609344
+        }
+      ]
+    },
+    {
+      "id": "year_of_discovery",
+      "titleKey": "achievement.family.year_of_discovery.title",
+      "setId": "BEST_YEAR_NEW_UN_COUNTRIES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 10
+        },
+        {
+          "tier": "RARE",
+          "threshold": 20
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 30
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 40
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 50
+        }
+      ]
     }
   ]
 }

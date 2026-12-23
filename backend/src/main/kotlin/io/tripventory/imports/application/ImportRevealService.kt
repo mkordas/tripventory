@@ -1,6 +1,7 @@
 package io.tripventory.imports.application
 
 import io.tripventory.achievements.application.CompletedFlightFact
+import io.tripventory.achievements.application.countryPresenceYears
 import io.tripventory.achievements.application.FlightAchievementFacts
 import io.tripventory.achievements.application.AchievementInputs
 import io.tripventory.achievements.application.AchievementMembershipSource
@@ -111,14 +112,15 @@ class ImportRevealService(
             postFlights.forEach { add(it.departureAirportId); add(it.arrivalAirportId) }
             userFacts.stops.forEach { add(it.entityId); it.selectedTerritorialUnitId?.let(::add) }
             userFacts.visits.forEach { add(it.entityId); addAll(it.allSelectedTerritorialUnitIds) }
+            userFacts.achievements.forEach { add(it.parentAttractionId) }
         }
         val nodes = if (touchedEntityIds.isEmpty()) emptyMap() else footprintRepository.loadNodes(userId, touchedEntityIds)
 
         val preFootprint = FootprintPolicy.evaluate(
-            preFlights, userFacts.stops, userFacts.visits, nodes, userFacts.transitThresholdMinutes
+            preFlights, userFacts.stops, userFacts.visits, nodes, userFacts.transitThresholdMinutes, userFacts.achievements
         )
         val postFootprint = FootprintPolicy.evaluate(
-            postFlights, userFacts.stops, userFacts.visits, nodes, userFacts.transitThresholdMinutes
+            postFlights, userFacts.stops, userFacts.visits, nodes, userFacts.transitThresholdMinutes, userFacts.achievements
         )
 
         val allCountryIds = preFootprint.countedCountries + postFootprint.countedCountries
@@ -248,8 +250,8 @@ class ImportRevealService(
         val batchIds = batchFlights.mapTo(hashSetOf()) { it.segment.id }
         val preMembership = membership.resolve(achievementInputs(preFootprint, preFleet, eventFacts?.filter { it.segmentId !in batchIds }))
         val postMembership = membership.resolve(achievementInputs(postFootprint, postFleet, eventFacts))
-        val preProgress = AchievementEvaluator.evaluate(manifest, preMembership.collected)
-        val postProgress = AchievementEvaluator.evaluate(manifest, postMembership.collected)
+        val preProgress = AchievementEvaluator.evaluate(manifest, preMembership.collected, preMembership.measuredCounts)
+        val postProgress = AchievementEvaluator.evaluate(manifest, postMembership.collected, postMembership.measuredCounts)
 
         val preUnlockedByFamily = preProgress.associate { it.familyId to it.unlocked.toSet() }
         val familiesById = manifest.families.associateBy { it.id }
@@ -300,6 +302,7 @@ class ImportRevealService(
 
     private fun achievementInputs(footprint: FootprintResult, fleet: List<FleetEntry>, events: List<CompletedFlightFact>?) = AchievementInputs(
         completedFlightFacts = events,
+        countryPresenceYears = footprint.countryPresenceYears(),
         countryIds = footprint.countedCountries.mapTo(linkedSetOf(), UUID::fromString),
         // Flown endpoints only (as the cabinet): ground-visit-only airports are not flight achievements.
         airportIds = footprint.airports.filterValues { it.flownTakeoffs + it.qualifyingStayLandings + it.transitLandings > 0 }
