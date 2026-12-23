@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:main-mobile-airport": {
-      "owner": "dot-E-20261223T2118",
-      "expectedHead": "95db3b5fac35562bdebcafa5cbaae9dede3a0f8f",
-      "baseHead": "95db3b5fac35562bdebcafa5cbaae9dede3a0f8f",
-      "leaseUntil": "2026-12-23T21:26:26.098Z"
-    }
-  }
+  "leases": {}
 }
