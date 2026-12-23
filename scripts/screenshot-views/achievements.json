@@ -23,6 +23,22 @@
     [
       "achievements-patterns-wide",
       "desktop"
+    ],
+    [
+      "achievements-cabin-50-phone",
+      "mobile"
+    ],
+    [
+      "achievements-cabin-50-wide",
+      "desktop"
+    ],
+    [
+      "achievements-cabin-5-phone",
+      "mobile"
+    ],
+    [
+      "achievements-cabin-5-wide",
+      "desktop"
     ]
   ],
   "paths": [],
