@@ -269,7 +269,7 @@ class PlaceSnapshotServiceTest {
     }
 
     @Test
-    fun `cities enforce OD-11 visibility, match accented names to curated sets, deduplicate twins, and keep curated cities above cap`() {
+    fun `cities enforce OD-11 visibility, match pinned city identities, deduplicate twins, and keep curated cities above cap`() {
         val parisGeo = UUID.fromString("20000000-0000-4000-8000-000000000010")
         val parisFixture = UUID.fromString("20000000-0000-4000-8000-000000000011")
         val krakowId = UUID.fromString("20000000-0000-4000-8000-000000000012")
@@ -280,7 +280,7 @@ class PlaceSnapshotServiceTest {
             cities = listOf(
                 CitySnapshotRow(parisGeo, "Paris", "Paris", "ACTIVE", 48.8566, 2.3522, 2_100_000, geoNamesIds = setOf(2988507L), listOf(france)),
                 CitySnapshotRow(parisFixture, "Paris", "Paris", "ACTIVE", 48.8566, 2.3522, 2_100_000, geoNamesIds = emptySet(), listOf(france)),
-                CitySnapshotRow(krakowId, "Kraków", "Kraków", "ACTIVE", 50.0647, 19.9445, 779_000, geoNamesIds = emptySet(), listOf(poland)),
+                CitySnapshotRow(krakowId, "Kraków", "Kraków", "ACTIVE", 50.0647, 19.9445, 779_000, geoNamesIds = setOf(3094802L), listOf(poland)),
                 CitySnapshotRow(lodzId, "Łódź", "Łódź", "ACTIVE", 51.7592, 19.4560, 670_000, geoNamesIds = setOf(1L), listOf(poland)),
                 CitySnapshotRow(smallTownId, "Radom", "Radom", "ACTIVE", 51.4027, 21.1471, 200_000, geoNamesIds = setOf(1L), listOf(poland))
             )
