@@ -461,6 +461,17 @@ class ExploreStateStore(
         }
     }
 
+    private val _personalInterests = MutableStateFlow(experienceInterests())
+    val personalInterests: StateFlow<Set<TravelerInterestPreset>> = _personalInterests.asStateFlow()
+    private val _personalConstraints = MutableStateFlow(experienceFitConstraints())
+    val personalConstraints: StateFlow<ExperienceFitConstraints> = _personalConstraints.asStateFlow()
+
+    /** Settings may use a separate store; refresh the shared detail state when entering a page. */
+    fun refreshPersonalPreferences() {
+        _personalInterests.value = experienceInterests()
+        _personalConstraints.value = experienceFitConstraints()
+    }
+
     /** Account-local preference, not part of universal ratings or public profile data. */
     fun experienceInterests(): Set<TravelerInterestPreset> =
         readCache.load(OfflineReadCache.KEY_EXPERIENCE_INTERESTS, ListSerializer(String.serializer()))
@@ -469,6 +480,7 @@ class ExploreStateStore(
     fun saveExperienceInterests(interests: Set<TravelerInterestPreset>) {
         readCache.save(OfflineReadCache.KEY_EXPERIENCE_INTERESTS, ListSerializer(String.serializer()),
             interests.map { it.name }.sorted())
+        _personalInterests.value = interests.toSet()
     }
 
     /** Account-local time and currency-specific admission budget for Personal Experience Fit. */
@@ -477,7 +489,9 @@ class ExploreStateStore(
             ?: ExperienceFitConstraints()).sanitized()
 
     fun saveExperienceFitConstraints(constraints: ExperienceFitConstraints) {
-        readCache.save(OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS, ExperienceFitConstraints.serializer(), constraints.sanitized())
+        val sanitized = constraints.sanitized()
+        readCache.save(OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS, ExperienceFitConstraints.serializer(), sanitized)
+        _personalConstraints.value = sanitized
     }
 
     /** Clears all private Explore state from memory and the account's local cache (e.g. on sign-out). */
@@ -486,6 +500,8 @@ class ExploreStateStore(
         readCache.remove(OfflineReadCache.KEY_EXPLORE_STATE)
         readCache.remove(OfflineReadCache.KEY_EXPERIENCE_INTERESTS)
         readCache.remove(OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS)
+        _personalInterests.value = emptySet()
+        _personalConstraints.value = ExperienceFitConstraints()
         cachedServerState = null
         cachedFullHistory = null
         activeHistoryRevision = null
