@@ -1,0 +1,21 @@
+{
+  "checkpoints": [
+    [
+      "collections-personal-fit-lens-wide",
+      "desktop"
+    ],
+    [
+      "collections-personal-fit-lens-phone",
+      "mobile"
+    ],
+    [
+      "collections-personal-fit-rank-wide",
+      "desktop"
+    ],
+    [
+      "collections-personal-fit-rank-phone",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

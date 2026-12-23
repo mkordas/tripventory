@@ -182,6 +182,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // The clickable member row merges score text into its accessible node.
         assertThat(ratedIcon).containsText(initialScore)
         assertThat(ratedIcon).containsText(Pattern.compile("Personal travel fit\\s*·\\s*[0-9]+(?:\\.[0-9]+)?"))
+        captureResponsiveEvidence("collections-personal-fit-lens-wide", "collections-personal-fit-lens-phone", personalFitLens, phoneBottomInset = 112.0)
+        captureResponsiveEvidence("collections-personal-fit-rank-wide", "collections-personal-fit-rank-phone", ratedIcon, phoneBottomInset = 112.0)
+        assertThat(spectacleChip).hasAttribute("aria-selected", "true")
+        assertThat(iconRows.first()).hasAttribute("id", firstIconIdBefore)
+        assertThat(ratedIcon).containsText(initialScore)
         spectacleChip.clickComposeInMainList()
         assertThat(spectacleChip).not().hasAttribute("aria-selected", "true")
         assertThat(iconRows.filter(Locator.FilterOptions().setHasText("Personal travel fit"))).hasCount(0)
