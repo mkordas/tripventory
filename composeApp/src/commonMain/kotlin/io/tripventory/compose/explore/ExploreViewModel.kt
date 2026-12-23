@@ -1046,7 +1046,13 @@ internal class ExploreViewModel(val accountNamespace: String) {
         if (anchors.isEmpty()) return false
         if (camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return false
         hasUserCameraPosition = true
-        fitSightSearch(camera, anchors)
+        if (_uiState.value.huntLensActive && anchors.size == 1) {
+            // The offline map has national contours, not detailed local streets.
+            // For a single target keep its surrounding geography visible.
+            camera.moveTo(anchors.single(), 3.0)
+        } else {
+            fitSightSearch(camera, anchors)
+        }
         syncBoundsFromCamera()
         return true
     }
