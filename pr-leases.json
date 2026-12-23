@@ -1,4 +1,23 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:783": {
+      "owner": "dot-A-0345-783-merge",
+      "key": "pr:783",
+      "operation": "Squash merge exact independently reviewed CI-routing PR after green hosted CI and 223/223 integrated routing + 38/38 comparator checks",
+      "expectedHead": "ac1210df753e08b8ebc46edf655b67f23af5ed74",
+      "baseHead": "7135c8aecf5c2bae9704bb65df0a431ada8b3dca",
+      "acquiredAt": "2026-12-23T02:56:11.552Z",
+      "leaseUntil": "2026-12-23T03:06:11.552Z"
+    },
+    "merge:main": {
+      "owner": "dot-A-0345-783-merge",
+      "key": "merge:main",
+      "operation": "Squash merge exact independently reviewed CI-routing PR after green hosted CI and 223/223 integrated routing + 38/38 comparator checks",
+      "expectedHead": "ac1210df753e08b8ebc46edf655b67f23af5ed74",
+      "baseHead": "7135c8aecf5c2bae9704bb65df0a431ada8b3dca",
+      "acquiredAt": "2026-12-23T02:56:11.552Z",
+      "leaseUntil": "2026-12-23T03:06:11.552Z"
+    }
+  }
 }
