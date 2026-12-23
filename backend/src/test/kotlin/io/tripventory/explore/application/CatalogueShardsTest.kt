@@ -87,6 +87,34 @@ class CatalogueShardsTest {
     }
 
     @Test
+    fun `classpath resolver reads actual UTF-8 shards in filename order`() {
+        val root = "fixtures/catalogue-shards"
+        assertEquals(
+            listOf(header, "a\tŁódź", "b\tMünchen", "c\t京都"),
+            CatalogueShards.readTable("$root/main.tsv", "$root/ordered", header, keyOf),
+        )
+    }
+
+    @Test
+    fun `classpath resolver rejects duplicates across actual shard resources`() {
+        val root = "fixtures/catalogue-shards"
+        val error = assertFailsWith<IllegalArgumentException> {
+            CatalogueShards.readTable("$root/main.tsv", "$root/duplicate", header, keyOf)
+        }
+        assertTrue("duplicate/first.tsv" in error.message.orEmpty())
+        assertTrue("duplicate/second.tsv" in error.message.orEmpty())
+    }
+
+    @Test
+    fun `classpath resolver rejects a wrong header in an actual shard`() {
+        val root = "fixtures/catalogue-shards"
+        val error = assertFailsWith<IllegalArgumentException> {
+            CatalogueShards.readTable("$root/main.tsv", "$root/bad", header, keyOf)
+        }
+        assertTrue("bad/wrong.tsv" in error.message.orEmpty())
+    }
+
+    @Test
     fun `every catalogue TSV stays under the 512 KB data budget`() {
         val limit = 512L * 1024
         val files = PathMatchingResourcePatternResolver().getResources("classpath*:catalogue/**/*.tsv")
