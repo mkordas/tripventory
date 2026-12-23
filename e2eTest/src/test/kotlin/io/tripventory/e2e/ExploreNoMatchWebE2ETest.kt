@@ -72,16 +72,26 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
             page.locator("#explore-phone-header").waitFor()
             page.locator("[id^='explore-result-']").first().waitFor()
             val capture = checkNotNull(page.locator("#global-quick-capture").boundingBox())
-            for ((tab, route) in listOf("ledger" to "ledger", "collections" to "collections",
-                "visits" to "visits", "map" to "")) {
+            // The compact chrome is a Map-specific contract. Check all four
+            // real targets before switching to another destination, whose full
+            // width header intentionally differs from the Map header.
+            for (tab in listOf("map", "ledger", "collections", "visits")) {
                 val control = page.locator("#explore-tab-$tab")
-                assertThat(control).isVisible()
+                page.waitForCondition { control.boundingBox() != null }
                 val box = checkNotNull(control.boundingBox())
                 assertTrue(box.width >= 47.0 && box.height >= 47.0, "$tab must keep a 48 dp target")
                 assertTrue(box.x >= 0.0 && box.x + box.width <= capture.x + 1.0,
                     "$tab must be visible before the action buttons at $width dp")
+            }
+            for ((tab, route) in listOf("ledger" to "ledger", "collections" to "collections",
+                "visits" to "visits", "map" to "")) {
+                val control = page.locator("#explore-tab-$tab")
+                // Route replacement detaches the old Compose semantics nodes.
+                // Wait for the newly mounted real target, then perform one click.
+                page.waitForCondition { control.boundingBox() != null }
                 control.clickCompose()
                 page.waitForCondition { page.url().endsWith(if (route.isEmpty()) "#/explore" else "#/explore/$route") }
+                page.locator("#explore-tab-$tab[aria-selected=true]").waitFor()
             }
         }
     }
