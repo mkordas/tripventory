@@ -95,13 +95,16 @@ jobs:
           set -euo pipefail
           bash scripts/ops/restore-drill.sh --synthetic --dump "$DUMP" --record "$RECORD"
           python3 - "$RECORD" <<'PY'
+          import hashlib
           import json
+          import os
           import sys
           from pathlib import Path
 
           record = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
           assert record["schemaVersion"] == 1
           assert record["status"] == "completed"
+          assert record["dumpSha256"] == hashlib.sha256(Path(os.environ["DUMP"]).read_bytes()).hexdigest()
           assert record["smokeMode"] == "synthetic"
           assert isinstance(record["durationSeconds"], (int, float))
           assert record["durationSeconds"] >= 0

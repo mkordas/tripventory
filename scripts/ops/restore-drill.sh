@@ -9,6 +9,7 @@ smoke_mode=application
 dump_path=""
 record_path="restore-drill-record.json"
 container=""
+digest_path=""
 
 usage() {
   cat <<'EOF'
@@ -135,6 +136,8 @@ command -v docker >/dev/null 2>&1 || die 'Docker is required for a real restore 
 docker image inspect "$IMAGE" >/dev/null 2>&1 || docker pull "$IMAGE"
 
 start_ns="$(python3 -c 'import time; print(time.time_ns())')"
+start_tick="$(python3 -c 'import time; print(time.monotonic_ns())')"
+digest_path="$(mktemp)"
 container="$(docker run --rm -d --network none \
   -e POSTGRES_PASSWORD=restore-drill-only \
   "$IMAGE")"
@@ -155,8 +158,21 @@ docker exec "$container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
   -c "CREATE DATABASE $DATABASE;"
 docker exec "$container" psql -U postgres -d "$DATABASE" -v ON_ERROR_STOP=1 \
   -c 'CREATE EXTENSION IF NOT EXISTS postgis;'
-docker exec -i "$container" pg_restore -U postgres -d "$DATABASE" \
-  --exit-on-error --no-owner --no-privileges --no-comments <"$dump_path"
+# Hash exactly the bytes sent to pg_restore, not a second read of a path
+# that could have changed during the restore. Pipe failures fail the drill.
+python3 - "$dump_path" "$digest_path" <<'PY_STREAM' | docker exec -i "$container" pg_restore -U postgres -d "$DATABASE" \
+  --exit-on-error --no-owner --no-privileges --no-comments
+import hashlib
+import sys
+from pathlib import Path
+digest = hashlib.sha256()
+with Path(sys.argv[1]).open("rb") as dump:
+    for chunk in iter(lambda: dump.read(1024 * 1024), b""):
+        sys.stdout.buffer.write(chunk)
+        digest.update(chunk)
+sys.stdout.buffer.flush()
+Path(sys.argv[2]).write_text(digest.hexdigest(), encoding="ascii")
+PY_STREAM
 
 if [[ "$smoke_mode" == synthetic ]]; then
   smoke_sql="$(cat <<'SQL'
@@ -189,25 +205,25 @@ smoke_output="$(docker exec -i "$container" psql -U postgres -d "$DATABASE" -v O
   die 'Fixed smoke query set failed.'
 }
 
+end_tick="$(python3 -c 'import time; print(time.monotonic_ns())')"
 end_ns="$(python3 -c 'import time; print(time.time_ns())')"
-python3 - "$record_path" "$start_ns" "$end_ns" "$dump_path" "$IMAGE" "$smoke_mode" "$smoke_sql" "$expected_smoke_output" <<'PY'
+python3 - "$record_path" "$start_ns" "$end_ns" "$start_tick" "$end_tick" "$dump_path" "$digest_path" "$IMAGE" "$smoke_mode" "$smoke_sql" "$expected_smoke_output" <<'PY'
 import datetime as dt
-import hashlib
 import json
+import os
+import re
 import sys
+import tempfile
 from pathlib import Path
 
-record_path, start_ns, end_ns, dump_path, image, mode, smoke_sql, expected = sys.argv[1:]
+record_path, start_ns, end_ns, start_tick, end_tick, dump_path, digest_path, image, mode, smoke_sql, expected = sys.argv[1:]
 start_ns, end_ns = int(start_ns), int(end_ns)
-duration = round((end_ns - start_ns) / 1_000_000_000, 3)
+duration = round((int(end_tick) - int(start_tick)) / 1_000_000_000, 3)
 if duration < 0:
     raise SystemExit("FAIL: measured restore duration is negative")
-
-with Path(dump_path).open("rb") as dump:
-    dump_sha256 = hashlib.sha256()
-    for chunk in iter(lambda: dump.read(1024 * 1024), b""):
-        dump_sha256.update(chunk)
-    dump_sha256 = dump_sha256.hexdigest()
+dump_sha256 = Path(digest_path).read_text(encoding="ascii")
+if not re.fullmatch(r"[a-f0-9]{64}", dump_sha256):
+    raise SystemExit("FAIL: missing exact streamed backup digest")
 
 record = {
     "schemaVersion": 1,
@@ -222,7 +238,20 @@ record = {
     "fixedSmokeQueries": smoke_sql.splitlines(),
     "expectedSmokeOutput": expected.splitlines(),
 }
-Path(record_path).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+# Atomic output avoids partial success records and never writes through a
+# symlink/hardlink to the backup. Recheck aliasing after the long restore.
+destination, dump = Path(record_path), Path(dump_path)
+if destination.resolve() == dump.resolve() or (destination.exists() and os.path.samefile(destination, dump)):
+    raise SystemExit("FAIL: Record path must not alias the input dump.")
+temporary = None
+try:
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=destination.parent, delete=False) as out:
+        temporary = Path(out.name)
+        out.write(json.dumps(record, indent=2) + "\n")
+    os.replace(temporary, destination)
+finally:
+    if temporary is not None:
+        temporary.unlink(missing_ok=True)
 PY
 
 printf 'PASS: isolated PostGIS restore completed in %s seconds; record: %s\n' \
