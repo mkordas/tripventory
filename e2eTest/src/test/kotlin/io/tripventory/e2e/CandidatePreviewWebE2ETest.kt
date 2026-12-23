@@ -313,11 +313,18 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         val threshold = tools.locator("#canonical-score-min-950")
         threshold.clickComposeInMainList()
         fun searchWithCanvasInput(query: String) {
-            val search = page.locator("#explore-omni-search")
-            // Use the Compose viewport for the pointer hit; a DOM auto-scroll can
-            // shift the backing input behind the sticky filters after framing it.
-            search.scrollComposeInMainList(verticalInset = 140.0)
-            search.clickComposeInMainList()
+            val search = page.locator("input#explore-omni-search")
+            // The native input overlay can retain stale bounds while the actual
+            // Compose toolbar is clipped above the list. Frame its visible anchor,
+            // then use Playwright's real actionable click and prove keyboard focus.
+            val anchor = if (search.inputValue().isBlank()) {
+                page.locator("#explore-search-placeholder")
+            } else {
+                page.locator("#explore-search-clear")
+            }
+            anchor.scrollComposeInMainList()
+            assertThat(search).isVisible()
+            search.click()
             page.waitForCondition { search.evaluate("element => element.matches(':focus')") == true }
             page.keyboard().press("ControlOrMeta+A")
             page.keyboard().insertText(query)
