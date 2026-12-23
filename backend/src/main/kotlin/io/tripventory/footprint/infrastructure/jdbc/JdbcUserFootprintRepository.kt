@@ -62,8 +62,8 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         """SELECT f.activity_id, f.origin_airport_id, 
                   CASE WHEN f.flight_status = 'DIVERTED' THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id) ELSE f.destination_airport_id END AS destination_airport_id,
                   f.flight_status,
-                  COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date) AS dep_date,
-                  COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) AS arr_date,
+                  COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date, f.departure_span_start) AS dep_date,
+                  COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date, f.departure_span_end) AS arr_date,
                   f.time_precision,
                   COALESCE(f.actual_departure_at, f.scheduled_departure_at) AS dep_at,
                   COALESCE(f.actual_arrival_at, f.scheduled_arrival_at) AS arr_at,
@@ -79,7 +79,12 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         id = getObject("activity_id", UUID::class.java).toString(),
         departureAirportId = getObject("origin_airport_id", UUID::class.java).toString(),
         arrivalAirportId = getObject("destination_airport_id", UUID::class.java).toString(),
-        precision = if (getString("time_precision") == "DATE_ONLY") FlightPrecision.DATE_ONLY else FlightPrecision.TIMED,
+        precision = when (getString("time_precision")) {
+            "MONTH" -> FlightPrecision.MONTH
+            "YEAR" -> FlightPrecision.YEAR
+            "DATE_ONLY" -> FlightPrecision.DATE_ONLY
+            else -> FlightPrecision.TIMED
+        },
         departLocalDate = getDate("dep_date").toLocalDate().toKx(),
         arriveLocalDate = getDate("arr_date").toLocalDate().toKx(),
         departUtcMs = getTimestamp("dep_at")?.time,

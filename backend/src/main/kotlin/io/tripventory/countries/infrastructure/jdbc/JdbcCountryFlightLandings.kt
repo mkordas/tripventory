@@ -33,6 +33,9 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val scheduledDepartureDate: LocalDate,
         val flightNumber: String,
         val overrideMode: String?,
+        val timePrecision: String = "EXACT_INSTANT",
+        val departureSpanStart: LocalDate? = null,
+        val departureSpanEnd: LocalDate? = null,
     )
 
     private data class Airport(
@@ -57,18 +60,19 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         require(selectedFlightId == null || (!includeOverview && !includeContacts))
         val arrivalOrder = if (includeOverview) "" else
             """ORDER BY COALESCE(f.actual_arrival_at, f.scheduled_arrival_at,
-                                  f.scheduled_arrival_date::timestamp AT TIME ZONE 'UTC'), f.activity_id"""
+                                  COALESCE(f.scheduled_arrival_date, f.departure_span_end)::timestamp AT TIME ZONE 'UTC'), f.activity_id"""
         val flights = jdbc.query(
             """SELECT f.activity_id, f.flight_status, f.flight_number, f.origin_airport_id,
                       CASE WHEN f.flight_status = 'DIVERTED' THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id)
                            ELSE f.destination_airport_id END AS destination_id,
                       UPPER(COALESCE(NULLIF(f.operating_carrier_code, ''), NULLIF(f.marketing_carrier_code, ''),
                                      SUBSTRING(f.flight_number FROM 1 FOR 2))) AS carrier,
-                      COALESCE(f.scheduled_departure_local::date, f.scheduled_departure_date) - DATE '1970-01-01' AS scheduled_dep_day,
+                      COALESCE(f.scheduled_departure_local::date, f.scheduled_departure_date, f.departure_span_start) - DATE '1970-01-01' AS scheduled_dep_day,
                       ((EXTRACT(EPOCH FROM COALESCE(f.actual_departure_at, f.scheduled_departure_at)) - $POSTGRES_EPOCH_SECONDS) * 1000000)::bigint AS dep_micros,
-                      COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date) - DATE '1970-01-01' AS dep_day,
+                      COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date, f.departure_span_start) - DATE '1970-01-01' AS dep_day,
                       ((EXTRACT(EPOCH FROM COALESCE(f.actual_arrival_at, f.scheduled_arrival_at)) - $POSTGRES_EPOCH_SECONDS) * 1000000)::bigint AS arr_micros,
-                      COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date) - DATE '1970-01-01' AS arr_day,
+                      COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date, f.departure_span_end) - DATE '1970-01-01' AS arr_day,
+                      f.time_precision, f.departure_span_start, f.departure_span_end,
                       stay_override.mode
                  FROM flight_activity f
                  JOIN activity a ON a.id = f.activity_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
@@ -88,6 +92,9 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                     rs.flightDate("scheduled_dep_day"),
                     rs.getString("flight_number").orEmpty(),
                     rs.getString("mode"),
+                    rs.getString("time_precision") ?: "EXACT_INSTANT",
+                    rs.getObject("departure_span_start", LocalDate::class.java),
+                    rs.getObject("departure_span_end", LocalDate::class.java),
                 )
             }, userId
         )
@@ -143,7 +150,11 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                 countryName = countryName,
                 countryIsoAlpha2 = destination.iso,
                 countryMapKey = destination.mapKey,
-                arrivedOn = arrival.date.toString(),
+                arrivedOn = when (flight.timePrecision) {
+                    "MONTH" -> (flight.departureSpanStart ?: arrival.date).toString().take(7)
+                    "YEAR" -> (flight.departureSpanStart ?: arrival.date).year.toString()
+                    else -> arrival.date.toString()
+                },
                 stayMinutes = stay?.let { (it.seconds + 30) / 60 },
                 counted = counted,
                 overrideMode = override,
@@ -154,13 +165,19 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         }
         val overviewFlights = if (includeOverview) landed.map { flight ->
             OverviewFlightRead(
-                flight.departure.at,
-                flight.arrival.at,
-                flight.departure.date,
-                airports[flight.departure.airportId]?.read,
-                airports[flight.destinationId]?.read,
-                flight.carrier,
-                flight.scheduledDepartureDate
+                departure = flight.departure.at,
+                arrival = flight.arrival.at,
+                departureDate = flight.departure.date,
+                origin = airports[flight.departure.airportId]?.read,
+                destination = airports[flight.destinationId]?.read,
+                carrier = flight.carrier,
+                scheduledDepartureDate = flight.scheduledDepartureDate,
+                timePrecision = flight.timePrecision,
+                departureSpanStart = flight.departureSpanStart,
+                departureSpanEnd = flight.departureSpanEnd,
+                flightId = flight.arrival.id,
+                flightNumber = flight.flightNumber.takeIf(String::isNotBlank),
+                diverted = flight.status == "DIVERTED",
             )
         } else emptyList()
         val contacts = if (includeContacts) endpointContacts(landed, airports, classifier) else emptyList()
@@ -200,12 +217,17 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         )
 
     private fun Flight.toFact(destinationAirportId: UUID, override: String? = null): FlightSegmentFact {
-        val timed = departure.at != null && arrival.at != null
+        val precision = when (timePrecision) {
+            "MONTH" -> FlightPrecision.MONTH
+            "YEAR" -> FlightPrecision.YEAR
+            "DATE_ONLY" -> FlightPrecision.DATE_ONLY
+            else -> if (departure.at != null && arrival.at != null) FlightPrecision.TIMED else FlightPrecision.DATE_ONLY
+        }
         return FlightSegmentFact(
             id = departure.id.toString(),
             departureAirportId = departure.airportId.toString(),
             arrivalAirportId = destinationAirportId.toString(),
-            precision = if (timed) FlightPrecision.TIMED else FlightPrecision.DATE_ONLY,
+            precision = precision,
             departLocalDate = departure.date.toKotlinLocalDate(),
             arriveLocalDate = arrival.date.toKotlinLocalDate(),
             departUtcMs = departure.at?.toEpochMilli(),

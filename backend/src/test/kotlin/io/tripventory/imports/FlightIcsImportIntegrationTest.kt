@@ -20,10 +20,12 @@ import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
+import java.security.MessageDigest
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /** TV-253: Flighty & App in the Air CSV adapters and staged `.ics` import with mandatory passenger confirmation. */
@@ -48,6 +50,54 @@ class FlightIcsImportIntegrationTest {
         jdbc.update("DELETE FROM flight_change_audit WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
+    }
+
+    @Test
+    fun `csv and ics batch lookup scopes remain distinct and ics reuse preserves passenger gate`() {
+        val nonIcsText = "not,a,valid,calendar"
+        val nonIcsDigest = sha256Hex(nonIcsText)
+        jdbc.update(
+            """INSERT INTO csv_import_batch(id, user_id, original_csv, content_sha256, status, source_schema)
+               VALUES (?, ?, ?, ?, 'PREVIEWED', 'NATIVE')""".trimIndent(),
+            UUID.randomUUID(),
+            userId,
+            nonIcsText,
+            nonIcsDigest,
+        )
+        assertFailsWith<IllegalArgumentException> { icsImports.stagePreview(userId, nonIcsText) }
+
+        val icsLabeledText = "not,a,valid,csv"
+        val icsLabeledDigest = sha256Hex(icsLabeledText)
+        val icsLabeledBatch = UUID.randomUUID()
+        jdbc.update(
+            """INSERT INTO csv_import_batch(id, user_id, original_csv, content_sha256, status, source_schema)
+               VALUES (?, ?, ?, ?, 'PREVIEWED', 'ICS')""".trimIndent(),
+            icsLabeledBatch,
+            userId,
+            icsLabeledText,
+            icsLabeledDigest,
+        )
+        assertEquals(icsLabeledBatch, csvImports.stagePreview(userId, icsLabeledText).batchId)
+
+        val ics = listOf(
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "BEGIN:VEVENT",
+            "UID:flight-krk-fra",
+            "DTSTART:20240611T060000Z",
+            "DTEND:20240611T074000Z",
+            "SUMMARY:LO3902 KRK → FRA",
+            "END:VEVENT",
+            "END:VCALENDAR"
+        ).joinToString("\r\n")
+        val first = icsImports.stagePreview(userId, ics)
+        val second = icsImports.stagePreview(userId, ics)
+        assertEquals(first.batchId, second.batchId)
+        assertTrue(second.reused)
+        val preview = csvImports.readPreview(userId, first.batchId)
+        assertTrue(preview.requiresPassengerConfirmation)
+        assertFalse(preview.passengerConfirmed)
+        assertNotEquals(0, preview.rows.size)
     }
 
     @Test
@@ -201,4 +251,7 @@ class FlightIcsImportIntegrationTest {
             registry.add("spring.datasource.password") { SharedPostgisContainer.password }
         }
     }
+
+    private fun sha256Hex(value: String): String =
+        MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
 }

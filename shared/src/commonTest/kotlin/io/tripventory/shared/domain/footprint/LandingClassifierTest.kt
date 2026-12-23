@@ -118,4 +118,27 @@ class LandingClassifierTest {
             assertEquals(expected, classifier.classify(f), f.id)
         }
     }
+
+    @Test
+    fun coarse_month_and_year_flights_do_not_credit_country_without_override_and_do_not_interfere_with_exact_flights() {
+        val monthFlight = FlightSegmentFact(
+            "m1", "X", "Y", FlightPrecision.MONTH, LocalDate(2024, 3, 1), LocalDate(2024, 3, 31)
+        )
+        val yearFlightCount = FlightSegmentFact(
+            "y1", "X", "Z", FlightPrecision.YEAR, LocalDate(2024, 1, 1), LocalDate(2024, 12, 31),
+            landingOverride = LandingOverride.COUNT
+        )
+        val yearFlightTransit = FlightSegmentFact(
+            "y2", "X", "W", FlightPrecision.YEAR, LocalDate(2024, 1, 1), LocalDate(2024, 12, 31),
+            landingOverride = LandingOverride.TRANSIT
+        )
+        // Exact-day arrival at X on 2024-03-01 must NOT be turned into TRANSIT by monthFlight starting 2024-03-01.
+        val exactArrivalAtX = dateOnly("d1", "Z", "X", LocalDate(2024, 3, 1))
+        val classifier = LandingClassifier(listOf(monthFlight, yearFlightCount, yearFlightTransit, exactArrivalAtX), 360)
+
+        assertEquals(LandingDecision(LandingClass.TRANSIT, null), classifier.decide(monthFlight))
+        assertEquals(LandingDecision(LandingClass.STAY, null), classifier.decide(yearFlightCount))
+        assertEquals(LandingDecision(LandingClass.TRANSIT, null), classifier.decide(yearFlightTransit))
+        assertEquals(LandingClass.STAY, classifier.classify(exactArrivalAtX))
+    }
 }

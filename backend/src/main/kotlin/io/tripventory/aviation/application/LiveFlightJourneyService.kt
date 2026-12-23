@@ -87,12 +87,18 @@ class LiveFlightJourneyService(
     }
 
     private fun buildDateOnlyJourney(flight: DateOnlyFlight, now: Instant): FlightJourneyDto {
-        val origin = lookupAirport(flight.originIata)
-        val destination = lookupAirport(flight.destinationIata)
-        val originDto = origin?.toDto()
-        val destDto = destination?.toDto()
+        // The saved physical airport identity is authoritative even when IATA
+        // was transferred to a different airport. Never substitute today's holder.
+        val ids = flightRepository.journeyAirportIds(flight.userId, flight.id)
+        val airports = ids?.let { airportCatalog.findForRarity(setOfNotNull(it.first, it.second, it.third)).associateBy(Airport::geoEntityId) }.orEmpty()
+        val origin = if (ids == null) lookupAirport(flight.originIata) else airports[ids.first]
+        val destination = if (ids == null) lookupAirport(flight.destinationIata) else airports[ids.second]
+        val actual = ids?.third?.let { airports[it] }
+        val originDto = origin?.toDto(flight.originIata)
+        val destDto = destination?.toDto(flight.destinationIata)
+        val target = if (flight.status == FlightStatus.DIVERTED) actual else destination
         val originCoord = origin?.coord()
-        val destCoord = destination?.coord()
+        val destCoord = target?.coord()
         val totalKm = if (originCoord != null && destCoord != null) {
             FlightDistanceCalculator.greatCircleKm(originCoord, destCoord)
         } else null
@@ -105,13 +111,13 @@ class LiveFlightJourneyService(
         return FlightJourneyDto(
             flightId = flight.id.toString(),
             flightNumber = flight.flightNumber,
-            status = FlightStatus.COMPLETED.name,
+            status = flight.status.name,
             positionSource = source.name,
             phase = FlightJourneyPhase.LANDED.name,
             providerCode = null,
             origin = originDto,
             destination = destDto,
-            actualDestination = null,
+            actualDestination = actual?.toDto(flight.actualDestinationIata),
             currentPosition = null,
             flownTrack = emptyList(),
             scheduledDepartureUtc = null,
@@ -736,9 +742,9 @@ class LiveFlightJourneyService(
 
     private fun Airport.coord(): GeoCoordinate? = GeoCoordinate.fromNullable(latitude, longitude)
 
-    private fun Airport.toDto(): FlightJourneyAirportDto? {
+    private fun Airport.toDto(historicalIata: String? = null): FlightJourneyAirportDto? {
         val c = coord() ?: return null
-        val code = iataCode?.takeIf(String::isNotBlank) ?: return null
+        val code = (historicalIata ?: iataCode)?.takeIf(String::isNotBlank) ?: return null
         return FlightJourneyAirportDto(
             iataCode = code,
             name = name,

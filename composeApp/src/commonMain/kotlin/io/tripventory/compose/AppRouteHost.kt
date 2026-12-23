@@ -437,6 +437,10 @@ internal fun AppRouteHost(
                                 roadTripPrefill = stops
                                 navigateTo(AppDestination.ROAD_TRIPS)
                             },
+                            onHistoricalUpdated = {
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            },
                             onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) }
                         )
                     }

@@ -38,6 +38,10 @@ interface FlightActivityRepository {
     fun findByIdForUser(userId: UUID, flightId: UUID): FlightActivity?
     /** Physical scheduled endpoints, including for date-only flights. */
     fun scheduledAirportIds(userId: UUID, flightId: UUID): Pair<UUID, UUID>? = null
+    /** Physical origin, scheduled destination and recorded diversion endpoint for a saved flight. */
+    fun journeyAirportIds(userId: UUID, flightId: UUID): Triple<UUID, UUID, UUID?>? =
+        scheduledAirportIds(userId, flightId)?.let { Triple(it.first, it.second, null) }
+
     /** The user's saved date-only flights, newest first (TV-277). */
     fun findDateOnlyForUser(userId: UUID): List<io.tripventory.aviation.domain.DateOnlyFlight> = emptyList()
     /** A date-only flight stored under the same request id, if any (idempotent replay). */

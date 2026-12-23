@@ -122,6 +122,7 @@ internal fun FlightDetailPage(
     travelApi: TravelDataApi? = null,
     onVisitsChanged: () -> Unit = {},
     onAddAirportTrip: ((List<PlaceDto>) -> Unit)? = null,
+    onHistoricalUpdated: () -> Unit = {},
     onOpenJourney: ((String) -> Unit)? = null
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -193,8 +194,13 @@ internal fun FlightDetailPage(
                             headerAction = { FlightDetailProvenance(flight, strings) }
                         ) {
                             if (flight.dateOnly) {
-                                // No scheduled/actual times to compare or correct: editing would invent a clock time.
-                                Text(strings.text(UiTextAviation.FLIGHTD_DATE_ONLY_NOTE), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("flight-detail-date-only-note"))
+                                val noteKey = when (flight.timePrecision) {
+                                    "MONTH" -> UiTextAviation.FLIGHTD_MONTH_ONLY_NOTE
+                                    "YEAR" -> UiTextAviation.FLIGHTD_YEAR_ONLY_NOTE
+                                    else -> UiTextAviation.FLIGHTD_DATE_ONLY_NOTE
+                                }
+                                Text(strings.text(noteKey), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("flight-detail-date-only-note"))
+                                HistoricalFlightEditor(flight, api, strings, onHistoricalUpdated)
                             } else {
                                 FlightDetailSummary(flight, strings, namesLoaded = names, airports = airports)
                                 if (flight.status != "CANCELLED") HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -230,12 +236,12 @@ private fun FlightHeaderCard(
     airports: Map<String, AirportSnapshotEntryDto>, airportCounters: Map<String, AirportCounters>, api: FlightApi, strings: UiStrings, namesLoaded: Boolean,
     routeMap: FlightRouteMap, heroWide: Boolean, onOpenPlace: ((String) -> Unit)? = null
 ) {
-    val airlineDate = airlineDepartureDate(departureLocal)
+    val airlineDate = airlineDepartureDate(departureLocal ?: flight.departureSpanStart)
     val airline = if (namesLoaded) FlightReferenceNames.airlineIdentity(flight.carrierCode, flight.flightNumber, airlineDate) else null
     val times = flightHeaderTimes(flight)
     val zone = runCatching { TimeZone.of(flight.actualDepartureZone?.takeIf { times.actual } ?: flight.departureZone) }.getOrElse { TimeZone.currentSystemDefault() }
     val today = Clock.System.now().toLocalDateTime(zone).date
-    val departureDate = (times.departure ?: departureLocal)?.substringBefore('T')?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    val departureDate = if (flight.isCoarseHistorical) null else (times.departure ?: departureLocal)?.substringBefore('T')?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val countdown = departureDate?.let { flightRelativeDateLabel(it, today, flight.status, strings) }
     val duration = times.duration
     var bookingEditing by remember(flight.id) { mutableStateOf(false) }
@@ -257,7 +263,12 @@ private fun FlightHeaderCard(
             ) {
                 Column(Modifier.width(infoWidth), verticalArrangement = Arrangement.spacedBy(if (heroWide) 10.dp else 4.dp)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(flightDateHeader(strings, times.departure ?: departureLocal), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            flightDateHeader(strings, times.departure ?: departureLocal, flight.timePrecision, flight.departureSpanStart),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("flight-detail-date-header")
+                        )
                         countdown?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-detail-countdown")) }
                     }
                     FlowRow(
@@ -783,6 +794,7 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
             stay.overrideMode == "TRANSIT" -> strings.text(UiTextAviation.FLIGHTD_OVERRIDE_FORCED_TRANSIT, country)
             stay.counted && stay.stayMinutes != null -> strings.text(UiTextAviation.FLIGHTD_STAY_LONG, country, formatDuration(stay.stayMinutes!!), limit)
             stay.counted -> strings.text(UiTextAviation.FLIGHTD_STAY_NO_ONWARD, stay.destinationIata ?: country)
+            flight.isCoarseHistorical -> strings.text(UiTextAviation.FLIGHTD_STAY_COARSE_UNCONFIRMED, country)
             else -> strings.text(UiTextAviation.FLIGHTD_STAY_TRANSIT, stay.destinationIata ?: country, formatDuration(stay.stayMinutes ?: 0), limit)
         }
         if (stay.counted) {
@@ -827,7 +839,12 @@ private fun FlightActionsRow(
     suspend fun facts(includeBooking: Boolean = true) = FlightShareFacts(
         flightId = flight.id, flightNumber = flight.flightNumber, originIata = origin, destinationIata = destination,
         originName = airports[origin]?.let { "${it.cityName ?: it.name}" }, destinationName = airports[destination]?.let { listOfNotNull(it.cityName ?: it.name, it.countryName).joinToString(", ") },
-        departureLocal = departureLocal.orEmpty(), arrivalLocal = arrivalLocal.orEmpty(),
+        departureLocal = when (flight.timePrecision) {
+            "MONTH" -> flight.departureSpanStart?.take(7).orEmpty()
+            "YEAR" -> flight.departureSpanStart?.take(4).orEmpty()
+            else -> departureLocal.orEmpty()
+        },
+        arrivalLocal = if (flight.isCoarseHistorical) "" else arrivalLocal.orEmpty(),
         departureInstantUtc = flight.scheduledDepartureInstant.orEmpty(), arrivalInstantUtc = flight.scheduledArrivalInstant.orEmpty(),
         bookingCode = if (includeBooking) runCatching { api.flightBooking(flight.id) }.getOrNull() else null
     )
@@ -854,16 +871,18 @@ private fun FlightActionsRow(
                 },
             ) { Text(strings.text(UiTextAviation.FLIGHTD_COPY_ROUTE)) }
         }
-        OutlinedButton(onClick = {
-            scope.launch {
-                val ics = if (flight.dateOnly) {
-                    FlightCalendarFile.buildDateOnly(facts(includeBooking = false), Clock.System.now())
-                } else FlightCalendarFile.build(facts())
-                val filename = if (flight.dateOnly) "tripventory-flight.ics" else "${flight.flightNumber}.ics"
-                notice = if (ics != null && saveFile(filename, "text/calendar", ics)) strings.text(UiTextAviation.FLIGHTD_CALENDAR_SAVED)
-                else strings.text(UiTextAviation.FLIGHTD_CALENDAR_UNAVAILABLE)
-            }
-        }, modifier = Modifier.testTag("flight-detail-calendar")) { Text(strings.text(UiTextAviation.FLIGHTD_CALENDAR)) }
+        if (!flight.isCoarseHistorical) {
+            OutlinedButton(onClick = {
+                scope.launch {
+                    val ics = if (flight.dateOnly) {
+                        FlightCalendarFile.buildDateOnly(facts(includeBooking = false), Clock.System.now())
+                    } else FlightCalendarFile.build(facts())
+                    val filename = if (flight.dateOnly) "tripventory-flight.ics" else "${flight.flightNumber}.ics"
+                    notice = if (ics != null && saveFile(filename, "text/calendar", ics)) strings.text(UiTextAviation.FLIGHTD_CALENDAR_SAVED)
+                    else strings.text(UiTextAviation.FLIGHTD_CALENDAR_UNAVAILABLE)
+                }
+            }, modifier = Modifier.testTag("flight-detail-calendar")) { Text(strings.text(UiTextAviation.FLIGHTD_CALENDAR)) }
+        }
     }
     routeCopyResult?.let { copied ->
         Text(

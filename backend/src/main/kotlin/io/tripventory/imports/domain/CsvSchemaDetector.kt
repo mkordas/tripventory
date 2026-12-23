@@ -23,7 +23,11 @@ data class CsvFlightFields(
     val arrivalTime: LocalTime?,
     val duration: Duration?,
     val problems: List<CsvFieldProblem> = emptyList(),
-    val arrivalDate: LocalDate? = null
+    val arrivalDate: LocalDate? = null,
+    /** Explicit precision for coarse unambiguous dates (`MONTH` for `YYYY-MM`, `YEAR` for `YYYY`); null for exact day/timed rows. */
+    val coarsePrecision: String? = null,
+    val departureSpanStart: LocalDate? = null,
+    val departureSpanEnd: LocalDate? = null,
 )
 
 /** Turns one record of a third-party export into [CsvFlightFields]; [columns] maps normalised header -> value. */
@@ -78,6 +82,39 @@ internal object CsvFieldParsers {
     private val digitsOnlyPattern = Regex("\\d{1,4}[A-Z]?")
     private val carrierPattern = Regex("[A-Z0-9]{2,3}")
     private val durationPattern = Regex("(\\d+):(\\d{2})(?::(\\d{2}))?")
+    private val isoMonthPattern = Regex("(\\d{4})-(0[1-9]|1[0-2])")
+    private val isoYearPattern = Regex("(\\d{4})")
+
+    data class ParsedDateOrSpan(
+        val date: LocalDate? = null,
+        val coarsePrecision: String? = null,
+        val spanStart: LocalDate? = null,
+        val spanEnd: LocalDate? = null,
+    )
+
+    /**
+     * Parses an exact ISO date (`YYYY-MM-DD`), an unambiguous month (`YYYY-MM`), or an unambiguous year (`YYYY`).
+     * Ambiguous inputs (e.g. `03/2024`, `2024-3`, month names) are rejected as `INVALID_DATE` and never coerced to Jan 1.
+     */
+    fun coarseOrExactDate(raw: String, problems: MutableList<CsvFieldProblem>): ParsedDateOrSpan {
+        val trimmed = raw.trim()
+        isoMonthPattern.matchEntire(trimmed)?.let { m ->
+            val year = m.groupValues[1].toInt()
+            val month = m.groupValues[2].toInt()
+            if (year in 1900..2200) {
+                val start = LocalDate.of(year, month, 1)
+                return ParsedDateOrSpan(coarsePrecision = "MONTH", spanStart = start, spanEnd = start.withDayOfMonth(start.lengthOfMonth()))
+            }
+        }
+        isoYearPattern.matchEntire(trimmed)?.let { m ->
+            val year = m.groupValues[1].toInt()
+            if (year in 1900..2200) {
+                return ParsedDateOrSpan(coarsePrecision = "YEAR", spanStart = LocalDate.of(year, 1, 1), spanEnd = LocalDate.of(year, 12, 31))
+            }
+        }
+        val exact = date(raw, problems)
+        return ParsedDateOrSpan(date = exact)
+    }
 
     fun flightNumber(raw: String, problems: MutableList<CsvFieldProblem>): String? {
         val value = raw.filterNot(Char::isWhitespace).uppercase().takeIf(String::isNotEmpty) ?: return null
