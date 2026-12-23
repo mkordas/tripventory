@@ -1,0 +1,28 @@
+{
+  "pr": 866,
+  "head": "215b1a0c8e98ee2ebbd5b9372b1b217fd235dcb9",
+  "revision": "215b1a0c8e98ee2ebbd5b9372b1b217fd235dcb9",
+  "spec": "achievements-phone, achievements-wide, achievements-airlines-phone, achievements-airlines-wide, achievements-patterns-phone, achievements-patterns-wide, trophy-unlocked-art-phone-dark, trophy-unlocked-art-wide-dark",
+  "views": [
+    "achievements-phone",
+    "achievements-wide",
+    "achievements-airlines-phone",
+    "achievements-airlines-wide",
+    "achievements-patterns-phone",
+    "achievements-patterns-wide",
+    "trophy-unlocked-art-phone-dark",
+    "trophy-unlocked-art-wide-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "achievements-phone": "mobile",
+    "achievements-wide": "desktop",
+    "achievements-airlines-phone": "mobile",
+    "achievements-airlines-wide": "desktop",
+    "achievements-patterns-phone": "mobile",
+    "achievements-patterns-wide": "desktop",
+    "trophy-unlocked-art-wide-dark": "desktop",
+    "trophy-unlocked-art-phone-dark": "mobile"
+  },
+  "key": "5aa33b49c70bceaa"
+}
