@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:849": {
-      "owner": "dot-D-20261223-0143-reset",
-      "key": "pr:849",
-      "operation": "Fix confirmed reset 500 (wrong table) and explicit Story visual evidence on #849",
-      "expectedHead": "433d73cb826b1381f4822693d25101030bea3ba2",
-      "baseHead": "3e4618d6794064efd19b6b100245b7b93b5a9978",
-      "acquiredAt": "2026-12-23T00:51:03.649Z",
-      "leaseUntil": "2026-12-23T01:11:03.649Z"
-    }
-  }
+  "leases": {}
 }
