@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:802": {
-      "owner": "dot-C-0208-archivequota",
-      "key": "pr:802",
-      "operation": "Preserve real historical archive quota on delete, remove account/flight identity from 24h operational ledger, add regression",
-      "expectedHead": "f029be27d33773e0606a2b4c697332536c1d96bc",
-      "baseHead": "dc335f989276d5288c394f75972b4c75a9f03318",
-      "acquiredAt": "2026-12-23T01:10:59.828Z",
-      "leaseUntil": "2026-12-23T01:30:59.828Z"
-    }
-  }
+  "leases": {}
 }
