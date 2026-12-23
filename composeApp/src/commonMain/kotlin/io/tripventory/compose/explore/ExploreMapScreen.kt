@@ -853,7 +853,7 @@ private fun PhoneExploreSheetLayout(
             val mapHeight = when {
                 // Keep a useful map viewport even when the serial card is docked directly below it.
                 dockSerialPreview -> 368.dp
-                uiState.selectedPlaceId != null -> 224.dp
+                uiState.selectedPlaceId != null -> 272.dp
                 uiState.unescoBarVisible || filterBarVisible -> 152.dp
                 // Give the Explore map >= 55% of the first 390x844 phone viewport (TV-1022 D3).
                 else -> 504.dp

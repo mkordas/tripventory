@@ -82,11 +82,15 @@ class MobileDetailFocusWebE2ETest : WebE2ESupport() {
     private fun awaitCompactHero(backTag: String, heroTag: String) {
         // Compose route and font/layout settle asynchronously. The real rendered
         // geometry must satisfy both top budget and adjacent touch-target gap.
-        page.waitForCondition {
-            val back = page.locator("#$backTag").boundingBox()
-            val hero = page.locator("#$heroTag").boundingBox()
-            back != null && hero != null && back.height >= 47.5 &&
-                hero.y <= 97.0 && hero.y - (back.y + back.height) in -1.0..9.0
+        try {
+            page.waitForCondition {
+                val back = page.locator("#$backTag").boundingBox()
+                val hero = page.locator("#$heroTag").boundingBox()
+                back != null && hero != null && back.height >= 47.5 &&
+                    hero.y <= 97.0 && hero.y - (back.y + back.height) in -1.0..9.0
+            }
+        } catch (timeout: com.microsoft.playwright.TimeoutError) {
+            throw AssertionError("Compact hero geometry: back=${page.locator("#$backTag").boundingBox()}, hero=${page.locator("#$heroTag").boundingBox()}", timeout)
         }
     }
 }

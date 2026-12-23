@@ -130,13 +130,16 @@ internal fun FlightDetailPage(
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = onBack, modifier = Modifier.weight(1f, fill = false).heightIn(min = 48.dp).testTag("flight-detail-back"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(
-                    backLabel ?: strings.text(UiTextAviation.FLIGHTD_BACK),
-                    modifier = Modifier.padding(start = 8.dp),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // Size the actual clickable surface, not only Material minimum outer spacing.
+                Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(
+                        backLabel ?: strings.text(UiTextAviation.FLIGHTD_BACK),
+                        modifier = Modifier.padding(start = 8.dp),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             if (onQuickCapture != null || onOpenOptions != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
