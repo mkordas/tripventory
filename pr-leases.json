@@ -1,4 +1,17 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:892": {
+      "owner": "A:2026-12-23T23:30:00Z",
+      "expectedHead": "ac5a759971d3124cdf1f9fd70d2af0930fbf6759",
+      "baseHead": "37ec103bf81b13ec9b6b73156a1fd0073a9d1c2a",
+      "leaseUntil": "2026-12-23T23:34:29.329Z"
+    },
+    "merge:main": {
+      "owner": "A:2026-12-23T23:30:00Z",
+      "expectedHead": "ac5a759971d3124cdf1f9fd70d2af0930fbf6759",
+      "baseHead": "37ec103bf81b13ec9b6b73156a1fd0073a9d1c2a",
+      "leaseUntil": "2026-12-23T23:34:29.329Z"
+    }
+  }
 }
