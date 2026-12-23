@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:802": {
-      "owner": "dot-D-0013-802-arrival",
-      "key": "pr:802",
-      "operation": "Fix actual clipped journey arrival metric",
-      "expectedHead": "79e5cc0a91cd3c1657fa907a8f1cf7ee28c44ce7",
-      "baseHead": "0189dbf553a87e8f3817097e3ef4087bca17102e",
-      "acquiredAt": "2026-12-23T00:15:45.077Z",
-      "leaseUntil": "2026-12-23T00:35:45.077Z"
-    }
-  }
+  "leases": {}
 }
