@@ -1,0 +1,16 @@
+{
+  "pr": 861,
+  "head": "f24d9be3d4bede04a5ca8c30446b061eff539d0e",
+  "revision": "f24d9be3d4bede04a5ca8c30446b061eff539d0e",
+  "spec": "personal-records-elevation-phone, wrapped-studio-cards-phone",
+  "views": [
+    "personal-records-elevation-phone",
+    "wrapped-studio-cards-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "personal-records-elevation-phone": "mobile",
+    "wrapped-studio-cards-phone": "mobile"
+  },
+  "key": "5302b25ff7e789fe"
+}
