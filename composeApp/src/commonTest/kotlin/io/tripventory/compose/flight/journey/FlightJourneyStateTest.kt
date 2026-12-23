@@ -78,6 +78,27 @@ class FlightJourneyStateTest {
     }
 
     @Test
+    fun `offline preparation rejects stale flight identity but accepts new telemetry`() {
+        val requested = FlightJourneyDto(
+            flightId = "test", flightNumber = "LO123", status = "PLANNED", positionSource = "ESTIMATED", phase = "SCHEDULED",
+            origin = FlightJourneyAirportDto("AAA", "Start", latitude = 0.0, longitude = 0.0),
+            destination = FlightJourneyAirportDto("BBB", "End", latitude = 0.0, longitude = 20.0),
+            scheduledDepartureUtc = "2026-12-22T10:00:00Z", scheduledArrivalUtc = "2026-12-22T12:00:00Z",
+            evaluatedAtUtc = "2026-12-22T10:00:00Z", progress = FlightJourneyProgressDto(distanceBasis = "SCHEDULE_ESTIMATE"),
+        )
+        assertTrue(requested.isCurrentPreparationTarget(requested.copy(
+            archiveState = "LINKED", currentPosition = FlightJourneyPositionDto(0.0, 10.0),
+            origin = requested.origin?.copy(name = "Localized start"),
+        )))
+        assertFalse(requested.isCurrentPreparationTarget(requested.copy(scheduledArrivalUtc = "2026-12-22T13:00:00Z")))
+        assertFalse(requested.isCurrentPreparationTarget(requested.copy(destination = requested.destination?.copy(longitude = 30.0))))
+        assertFalse(requested.isCurrentPreparationTarget(requested.copy(status = "CANCELLED")))
+        assertFalse(requested.isCurrentPreparationTarget(null))
+        val landed = requested.copy(status = "COMPLETED", actualArrivalUtc = "2026-12-22T12:00:00Z")
+        assertFalse(landed.isCurrentPreparationTarget(landed.copy(actualArrivalUtc = "2026-12-22T12:30:00Z")))
+    }
+
+    @Test
     fun `live position expires on the clock or a failed refresh without changing replay provenance`() {
         assertEquals(PositionSource.LIVE_OBSERVED, presentedPositionSource(PositionSource.LIVE_OBSERVED, 300, false))
         assertEquals(PositionSource.LAST_KNOWN, presentedPositionSource(PositionSource.LIVE_OBSERVED, 301, false))

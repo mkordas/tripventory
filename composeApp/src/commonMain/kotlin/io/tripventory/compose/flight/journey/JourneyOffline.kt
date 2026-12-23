@@ -60,6 +60,23 @@ internal suspend fun OfflineReadCache.writeJourney(id: String, snapshot: FlightJ
     return confirmsPersisted(key, packs, entries)
 }
 
+/** Stable itinerary identity, independent of progress, localization or refreshed telemetry. */
+internal fun FlightJourneyDto.sameJourneyRoute(other: FlightJourneyDto): Boolean {
+    fun identity(airport: io.tripventory.shared.api.FlightJourneyAirportDto?) =
+        airport?.let { Triple(it.iataCode, it.latitude, it.longitude) }
+    return flightId == other.flightId && flightNumber == other.flightNumber &&
+        scheduledDepartureUtc == other.scheduledDepartureUtc && scheduledArrivalUtc == other.scheduledArrivalUtc &&
+        identity(origin) == identity(other.origin) && identity(destination) == identity(other.destination) &&
+        identity(actualDestination) == identity(other.actualDestination)
+}
+
+/** A response for an edited or disappeared flight cannot overwrite the currently reviewed itinerary. */
+internal fun FlightJourneyDto.isCurrentPreparationTarget(current: FlightJourneyDto?): Boolean =
+    current != null && sameJourneyRoute(current) && status == current.status &&
+        status != "CANCELLED" &&
+        (status !in setOf("COMPLETED", "DIVERTED") ||
+            (actualDepartureUtc == current.actualDepartureUtc && actualArrivalUtc == current.actualArrivalUtc))
+
 // Store only the user's itinerary for estimates. Live telemetry has its own lifecycle.
 internal fun FlightJourneyDto.offlineSnapshot(): FlightJourneyDto? {
     if (archiveState == "SESSION") return null
@@ -134,6 +151,7 @@ internal fun JourneyOfflineActions(
     download: suspend () -> FlightJourneyDto?,
     identify: suspend () -> FlightJourneyDto?,
     onNotice: (JourneyOfflineNotice?) -> Unit,
+    currentFlight: () -> FlightJourneyDto?,
     onSaved: (FlightJourneyDto) -> Unit
 ) {
     var busy by remember(cache, flight.flightId) { mutableStateOf(false) }
@@ -147,14 +165,25 @@ internal fun JourneyOfflineActions(
     val historical = flight.replayAvailable
     val id = flight.flightId
     fun perform(remove: Boolean, link: Boolean = false) {
+        val requested = flight
+        fun stillCurrent() = requested.isCurrentPreparationTarget(currentFlight())
         busy = true
         scope.launch {
             try {
+                if (!remove && !stillCurrent()) {
+                    onNotice(JourneyOfflineNotice("flight_changed"))
+                    return@launch
+                }
                 val result = when {
                     remove -> null
                     link -> identify()
                     historical && flight.archiveState != "SAVED" -> download()
                     else -> flight
+                }
+                currentCoroutineContext().ensureActive()
+                if (!remove && (!stillCurrent() || (result != null && !requested.isCurrentPreparationTarget(result)))) {
+                    onNotice(JourneyOfflineNotice("flight_changed"))
+                    return@launch
                 }
                 val pack = result?.takeIf { it.flightId == id }?.offlineSnapshot()
                 val resultMessage = when {
@@ -174,6 +203,13 @@ internal fun JourneyOfflineActions(
                         else -> "archive_missing"
                     }
                     !cache.writeJourney(id, pack) -> "storage_error"
+                    !remove && !stillCurrent() -> {
+                        // The IndexedDB persistence acknowledgment may suspend while a
+                        // poll invalidates this exact itinerary. Never remove a newer pack.
+                        if (cache.preparedJourney(id) == pack) removePreparedJourney(cache, id)
+                        stored = cache.preparedJourney(id)
+                        "flight_changed"
+                    }
                     else -> {
                         stored = pack
                         if (pack?.archiveState == "SAVED") onSaved(pack)
@@ -184,6 +220,14 @@ internal fun JourneyOfflineActions(
                             else -> "route_only"
                         }
                     }
+                }
+                // Preparing places can suspend too; do not report the old route saved
+                // if the authoritative itinerary changed while that work was in flight.
+                if (!remove && !stillCurrent()) {
+                    if (pack != null && cache.preparedJourney(id) == pack) removePreparedJourney(cache, id)
+                    stored = cache.preparedJourney(id)
+                    onNotice(JourneyOfflineNotice("flight_changed"))
+                    return@launch
                 }
                 val prepared = resultMessage == "pack_ready" || resultMessage == "route_only"
                 val canLink = prepared && flight.archiveState in setOf("LINK_AVAILABLE", "CAN_QUEUE")

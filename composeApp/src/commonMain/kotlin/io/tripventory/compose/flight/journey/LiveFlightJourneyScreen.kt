@@ -117,13 +117,9 @@ internal fun LiveFlightJourneyScreen(
                 liveRefreshFailed = false
                 val previous = journey
                 if (previous != null && (fetched == null || fetched.status == "CANCELLED" ||
-                        previous.scheduledDepartureUtc != fetched.scheduledDepartureUtc ||
-                        previous.scheduledArrivalUtc != fetched.scheduledArrivalUtc ||
-                        previous.origin?.iataCode != fetched.origin?.iataCode ||
-                        previous.destination?.iataCode != fetched.destination?.iataCode ||
-                        previous.flightNumber != fetched.flightNumber ||
+                        !previous.sameJourneyRoute(fetched) ||
                         (previous.archiveState == "SAVED" && (fetched.archiveState != "SAVED" ||
-                            previous.actualDestination?.iataCode != fetched.actualDestination?.iataCode)))) {
+                            !previous.isCurrentPreparationTarget(fetched))))) {
                     removePreparedJourney(readCache, flightId)
                 }
                 journey = fetched
@@ -326,7 +322,7 @@ internal fun LiveFlightJourneyScreen(
                     placeCatalogue.ensureAvailable()
                     placeCatalogue.exploreCatalogue(strings.language.code) != null
                 }.getOrDefault(false)
-            }, { api.downloadFlightTrack(flightId) }, { api.identifyFlightAircraft(flightId) }, { offlineNotice = it }) {
+            }, { api.downloadFlightTrack(flightId) }, { api.identifyFlightAircraft(flightId) }, { offlineNotice = it }, { journey }) {
                 isReplaying = false
                 replayPlaying = false
                 journey = it
