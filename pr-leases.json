@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:local-visual-completion-gate": {
-      "owner": "dot-F-8f01dd324a01",
-      "expectedHead": "87f0cab9a4aa9befd463197d6902f62df91a932c",
-      "baseHead": "87f0cab9a4aa9befd463197d6902f62df91a932c",
-      "leaseUntil": "2026-12-23T12:08:17.254604Z"
-    }
-  }
+  "leases": {}
 }
