@@ -185,6 +185,11 @@ class LiveFlightJourneyService(
                 flight.actualArrival != null || now < (flight.actualDeparture ?: flight.candidate.scheduledDeparture).instant ||
                 now >= effectiveCutoff
             ) return@repeat
+            val airportIds = flightRepository.journeyAirportIds(request.owner, request.id)
+            if (airportIds != null) {
+                val expectedIds = setOfNotNull(airportIds.first, airportIds.second, airportIds.third)
+                if (!airportCatalog.findForRarity(expectedIds).map(Airport::geoEntityId).containsAll(expectedIds)) return@repeat
+            }
             if (store.boundAircraft(request.id, request.owner, request.leg) != null ||
                 !store.reserve(request.id, "bind|${request.leg}")
             ) return@repeat
@@ -200,14 +205,17 @@ class LiveFlightJourneyService(
         val physicalAirports = airportIds?.let {
             airportCatalog.findForRarity(setOfNotNull(it.first, it.second, it.third)).associateBy(Airport::geoEntityId)
         }.orEmpty()
-        val origin = (airportIds?.let { physicalAirports[it.first] }) ?: lookupAirport(candidate.originIata)
-        val scheduledDest = (airportIds?.let { physicalAirports[it.second] }) ?: lookupAirport(candidate.destinationIata)
+        val origin = if (airportIds == null) lookupAirport(candidate.originIata) else physicalAirports[airportIds.first]
+        val scheduledDest = if (airportIds == null) lookupAirport(candidate.destinationIata) else physicalAirports[airportIds.second]
         val storedActualDest = airportIds?.third?.let { physicalAirports[it] }
+        val unresolvedPhysicalAirport = airportIds != null &&
+            (origin == null || scheduledDest == null || (airportIds.third != null && storedActualDest == null))
         val effectiveDep = flight.actualDeparture?.instant ?: candidate.scheduledDeparture.instant
         val effectiveArr = flight.actualArrival?.instant ?: candidate.scheduledArrival.instant
         val trackableNumber = candidate.flightNumber.isNotBlank() &&
             !candidate.flightNumber.equals("UNKNOWN", ignoreCase = true)
-        val canTrack = provider.providerCode != "WINGBITS" && provider.enabled && flight.status != FlightStatus.CANCELLED && trackableNumber
+        val canTrack = provider.providerCode != "WINGBITS" && provider.enabled &&
+            flight.status != FlightStatus.CANCELLED && trackableNumber && !unresolvedPhysicalAirport
 
         val key = legKey(flight)
 
@@ -218,7 +226,8 @@ class LiveFlightJourneyService(
         var state = "NONE"
         val wingbits = provider.enabled && provider.providerCode == "WINGBITS"
         val bindingKey = key.cacheKey()
-        if (wingbits && archive != null && !finished && trackableNumber && flight.status != FlightStatus.CANCELLED &&
+        if (wingbits && archive != null && !finished && trackableNumber && !unresolvedPhysicalAirport &&
+            flight.status != FlightStatus.CANCELLED &&
             now < effectiveArr && effectiveDep < effectiveArr) {
             state = when {
                 archive.boundAircraft(flight.id, flight.userId, bindingKey) != null -> "LINKED"
@@ -239,9 +248,13 @@ class LiveFlightJourneyService(
         }
         if (download && finished && saved == null) {
             val store = archive
-            val target = storedActualDest ?: flight.actualDestinationIata?.let(::lookupAirport) ?: scheduledDest
+            val target = if (airportIds?.third != null) {
+                storedActualDest
+            } else {
+                flight.actualDestinationIata?.let(::lookupAirport) ?: scheduledDest
+            }
             state = when {
-                !trackableNumber || origin?.icaoCode == null || target?.icaoCode == null ||
+                unresolvedPhysicalAirport || !trackableNumber || origin?.icaoCode == null || target?.icaoCode == null ||
                     (flight.status == FlightStatus.DIVERTED && flight.actualDestinationIata == null) ||
                     (flight.actualDestinationIata != null && target.iataCode != flight.actualDestinationIata) ||
                     effectiveArr.isAfter(now) || !effectiveArr.isAfter(effectiveDep) -> "UNAVAILABLE"
@@ -295,11 +308,12 @@ class LiveFlightJourneyService(
             storedActualDest != null -> storedActualDest.takeUnless {
                 airportIds != null && it.geoEntityId == airportIds.second
             }
+            airportIds?.third != null -> null
             actualDestIata != null && !actualDestIata.equals(candidate.destinationIata, ignoreCase = true) ->
                 lookupAirport(actualDestIata)
             else -> null
         }
-        val targetDest = actualDest ?: scheduledDest
+        val targetDest = if (airportIds?.third != null && storedActualDest == null) null else actualDest ?: scheduledDest
         val targetCoord = targetDest?.coord()
         val originCoord = origin?.coord()
 
@@ -519,9 +533,9 @@ class LiveFlightJourneyService(
             phase = phase.name,
             archiveState = state,
             providerCode = if (saved != null) "WINGBITS" else sharedTrack?.providerCode,
-            origin = origin?.toDto(),
-            destination = scheduledDest?.toDto(),
-            actualDestination = actualDest?.toDto(),
+            origin = origin?.toDto(candidate.originIata),
+            destination = scheduledDest?.toDto(candidate.destinationIata),
+            actualDestination = actualDest?.toDto(actualDestIata),
             currentPosition = currentPosition,
             flownTrack = trackDtos,
             scheduledDepartureUtc = candidate.scheduledDeparture.instant.toString(),

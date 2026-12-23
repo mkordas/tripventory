@@ -524,25 +524,25 @@ internal fun WindowMarker(
     val accent = MaterialTheme.colorScheme.primary
     val outline = MaterialTheme.colorScheme.surface
     val attraction = MaterialTheme.colorScheme.tertiary
-    val ringColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f)
+    val ringColor = MaterialTheme.colorScheme.onSurfaceVariant
     val dash = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 8f)) }
     val ringDash = remember { PathEffect.dashPathEffect(floatArrayOf(5f, 7f)) }
     val arrow = remember { Path() }
     Canvas(modifier) {
         val project = camera.projector()
         val here = project(point)
-        // Subtle radar range rings and cardinal crosshairs give spatial depth over inland flat polygons.
+        // Screen-space radar guides (not a distance scale) remain visible over inland flat polygons.
         val radii = listOf(48.dp.toPx(), 108.dp.toPx(), 176.dp.toPx())
         radii.forEachIndexed { idx, r ->
             drawCircle(
-                color = ringColor.copy(alpha = if (idx == 0) 0.42f else 0.24f),
+                color = ringColor.copy(alpha = if (idx == 0) 0.36f else 0.25f),
                 radius = r,
                 center = here,
                 style = Stroke(width = 1.dp.toPx(), pathEffect = if (idx == 1) ringDash else null)
             )
         }
         val cross = radii.last()
-        drawLine(ringColor.copy(alpha = 0.18f), Offset(here.x - cross, here.y), Offset(here.x + cross, here.y), 1.dp.toPx())
+        drawLine(ringColor.copy(alpha = 0.22f), Offset(here.x - cross, here.y), Offset(here.x + cross, here.y), 1.dp.toPx())
         drawLine(ringColor.copy(alpha = 0.18f), Offset(here.x, here.y - cross), Offset(here.x, here.y + cross), 1.dp.toPx())
 
         session.selected?.let {
