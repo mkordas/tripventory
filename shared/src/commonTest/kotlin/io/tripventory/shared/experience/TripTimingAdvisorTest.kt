@@ -92,6 +92,20 @@ class TripTimingAdvisorTest {
         // Month 4 has peak=2, avoid=1; Month 5 has peak=3, avoid=0 -> Month 5 wins.
         assertEquals(listOf(5), advice.bestOverlappingMonths)
         assertEquals(listOf(MonthRangeDto(5, 5)), advice.bestOverlappingRanges)
+        assertFalse(advice.bestOverlapHasAvoidWarnings)
+    }
+
+    @Test
+    fun marksBestCompromiseWhenEveryPeakMonthHasAnAvoidWarning() {
+        val places = listOf(
+            TripTimingPlace("a", "Place A", summary(best = "4", avoid = "7")),
+            TripTimingPlace("b", "Place B", summary(best = "7", avoid = "4")),
+        )
+        val all = TripTimingAdvisor.assess(places)
+        assertEquals(listOf(4, 7), all.bestOverlappingMonths)
+        assertTrue(all.bestOverlapHasAvoidWarnings)
+        assertTrue(all.avoidPlaces.isEmpty()) // no specific month selected
+        assertEquals(listOf("Place B"), TripTimingAdvisor.assess(places, 4).avoidPlaces.map { it.name })
     }
 
     @Test

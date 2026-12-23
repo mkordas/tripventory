@@ -79,6 +79,7 @@ object UiTextExperience {
 
     const val TIMING_ASSISTANT_TITLE = "experience.timing_assistant.title"
     const val TIMING_ASSISTANT_BEST_OVERLAP = "experience.timing_assistant.best_overlap"
+    const val TIMING_ASSISTANT_COMPROMISE = "experience.timing_assistant.compromise"
     const val TIMING_ASSISTANT_AVOID = "experience.timing_assistant.avoid"
     const val TIMING_ASSISTANT_MIXED = "experience.timing_assistant.mixed"
     const val TIMING_ASSISTANT_PEAK = "experience.timing_assistant.peak"

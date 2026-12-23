@@ -98,11 +98,17 @@ internal fun SeasonalTimingSummaryStrip(
 
             if (advice.bestOverlappingRanges.isNotEmpty()) {
                 val formatted = formatMonthRanges(advice.bestOverlappingRanges, strings)
+                val compromise = advice.bestOverlapHasAvoidWarnings
                 TimingSummaryLine(
-                    icon = StatIcons.CalendarMonth,
-                    tint = scheme.primary,
-                    text = strings.text(UiTextExperience.TIMING_ASSISTANT_BEST_OVERLAP, formatted),
+                    icon = if (compromise) StatIcons.Info else StatIcons.CalendarMonth,
+                    tint = if (compromise) TripventorySemanticColors.warning else scheme.primary,
+                    text = strings.text(
+                        if (compromise) UiTextExperience.TIMING_ASSISTANT_COMPROMISE
+                        else UiTextExperience.TIMING_ASSISTANT_BEST_OVERLAP,
+                        formatted,
+                    ),
                     tag = "$tagPrefix-timing-overlap",
+                    maxLines = if (compromise) Int.MAX_VALUE else 3,
                 )
             }
 
@@ -160,6 +166,7 @@ private fun TimingSummaryLine(
     tint: Color,
     text: String,
     tag: String,
+    maxLines: Int = 3,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().testTag(tag),
@@ -176,7 +183,7 @@ private fun TimingSummaryLine(
             text = text,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 3,
+            maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
         )
     }

@@ -27,6 +27,7 @@ data class TripTimingAdvice(
     val assessments: List<PlaceTimingAssessment>,
     val bestOverlappingMonths: List<Int>,
     val bestOverlappingRanges: List<MonthRangeDto>,
+    val bestOverlapHasAvoidWarnings: Boolean,
     val peakPlaces: List<PlaceTimingAssessment>,
     val avoidPlaces: List<PlaceTimingAssessment>,
     val mixedCautionPlaces: List<PlaceTimingAssessment>,
@@ -93,6 +94,9 @@ object TripTimingAdvisor {
             assessments = assessments,
             bestOverlappingMonths = bestMonths,
             bestOverlappingRanges = bestRanges,
+            bestOverlapHasAvoidWarnings = bestMonths.any { month ->
+                knownPlaces.any { place -> MonthWindow.containsMonth(place.summary!!.avoidMonthsMask, month) }
+            },
             peakPlaces = assessments.filter { it.verdict == SeasonTimingVerdict.PEAK_WINDOW },
             avoidPlaces = assessments.filter { it.verdict == SeasonTimingVerdict.AVOID_WINDOW },
             mixedCautionPlaces = assessments.filter { it.verdict == SeasonTimingVerdict.MIXED_CAUTION },

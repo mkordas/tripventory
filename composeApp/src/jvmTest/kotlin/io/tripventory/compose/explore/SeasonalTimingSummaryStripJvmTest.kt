@@ -118,6 +118,40 @@ class SeasonalTimingSummaryStripJvmTest {
         }
     }
 
+    @Test
+    fun anyMonthLabelsUnavoidableTradeoffsAsCompromise() {
+        fun summary(best: String, avoid: String) = ExperienceSummaryDto(
+            bestMonthsMask = MonthWindow.toBitmask(MonthWindow.parseRanges(best)),
+            avoidMonthsMask = MonthWindow.toBitmask(MonthWindow.parseRanges(avoid)),
+        )
+        val advice = TripTimingAdvisor.assess(listOf(
+            TripTimingPlace("a", "Place A", summary("4", "7")),
+            TripTimingPlace("b", "Place B", summary("7", "4")),
+        ))
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        val scene = ImageComposeScene(width = 390, height = 400, density = Density(1f, fontScale = 2f)) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalUiStrings provides strings) {
+                    SeasonalTimingSummaryStrip(advice = advice, tagPrefix = "collection")
+                }
+            }
+        }
+        try {
+            scene.render(0L).close()
+            scene.render(32_000_000L).close()
+            val overlap = assertNotNull(findByTag(scene, "collection-timing-overlap"))
+            val rendered = semanticText(overlap)
+            assertTrue(rendered.contains("Best compromise"))
+            assertTrue(rendered.contains("Some places are best avoided then."))
+        } finally {
+            scene.close()
+        }
+    }
+
+    private fun semanticText(node: SemanticsNode): String =
+        (node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text } +
+            " " + node.children.joinToString(" ") { semanticText(it) }).trim()
+
     private fun findByTag(scene: ImageComposeScene, tag: String): SemanticsNode? =
         scene.semanticsOwners.firstNotNullOfOrNull { findByTag(it.unmergedRootSemanticsNode, tag) }
 
