@@ -9,7 +9,6 @@ import io.tripventory.connect.application.tools.GetPlaceDetailsTool
 import io.tripventory.connect.domain.ConnectPrincipal
 import io.tripventory.connect.domain.ConnectScope
 import io.tripventory.shared.api.ExperienceGuideDto
-import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.testing.SharedPostgisContainer
 import org.hamcrest.Matchers.containsString
@@ -19,6 +18,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.AfterEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.TestConfiguration
@@ -54,7 +54,7 @@ class PlaceExperienceIntegrationTest {
         @Bean
         @Primary
         fun fixedClock(): Clock =
-            Clock.fixed(LocalDate.of(2026, 12, 22).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+            Clock.fixed(TEST_TODAY.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
     }
 
     @Autowired private lateinit var context: WebApplicationContext
@@ -62,6 +62,22 @@ class PlaceExperienceIntegrationTest {
     @Autowired private lateinit var experience: ExperienceGuideReader
     @Autowired private lateinit var connectDetails: GetPlaceDetailsTool
     @Autowired private lateinit var jdbc: JdbcTemplate
+
+    private val testOwnedAttractions = mutableListOf<UUID>()
+
+    private fun unseededFixture(): UUID = UUID.randomUUID().also { id ->
+        jdbc.update(
+            "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'ATTRACTION', 'Test unseeded place', 'ACTIVE')",
+            id,
+        )
+        testOwnedAttractions += id
+    }
+
+    @AfterEach
+    fun deleteTestOwnedAttractions() {
+        testOwnedAttractions.forEach { id -> jdbc.update("DELETE FROM geo_entity WHERE id = ?", id) }
+        testOwnedAttractions.clear()
+    }
 
     private val mockMvc: MockMvc by lazy {
         MockMvcBuilders.webAppContextSetup(context).build()
@@ -101,8 +117,8 @@ class PlaceExperienceIntegrationTest {
             .andExpect(header().stringValues(HttpHeaders.VARY, hasItem(HttpHeaders.ACCEPT_LANGUAGE)))
             .andExpect(jsonPath("$.proTip", containsString("75 minut")))
 
-        // UNESCO ref 10 (Lalibela / active unseeded attraction) returns 204 No Content.
-        val unseededId = UnescoCatalogLoader.entityId("10")
+        // A test-owned active attraction remains unbound even when real catalogue coverage reaches 100%.
+        val unseededId = unseededFixture()
         mockMvc.perform(get("/api/v1/places/$unseededId/experience"))
             .andExpect(status().isNoContent)
             .andExpect(header().stringValues(HttpHeaders.VARY, hasItem(HttpHeaders.ACCEPT_LANGUAGE)))
@@ -115,9 +131,9 @@ class PlaceExperienceIntegrationTest {
     @Test
     fun `Connect uses the same localized fresh guide and bulk read omits unbound ids`() {
         val colosseumId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:colosseum")
-        val unseededId = UnescoCatalogLoader.entityId("10")
+        val unseededId = unseededFixture()
         val missing = UUID.randomUUID()
-        val today = LocalDate.of(2026, 12, 22)
+        val today = TEST_TODAY
         val language = LanguagePreferences.fromAcceptLanguage("pl")
         val expected = checkNotNull(experience.guide(colosseumId, language, today))
         val bulk = experience.guides(listOf(colosseumId, colosseumId, unseededId, missing), language, today)
@@ -139,7 +155,7 @@ class PlaceExperienceIntegrationTest {
             "SELECT count(*) FROM geo_entity e WHERE ${ExploreIdentity.PUBLISHED}",
             Long::class.java,
         ) ?: 0L
-        val today = LocalDate.of(2026, 12, 22)
+        val today = TEST_TODAY
         val activeBoundIds = source.boundEntityIds.filter { id ->
             jdbc.queryForObject(
                 """SELECT EXISTS (
@@ -177,6 +193,8 @@ class PlaceExperienceIntegrationTest {
     }
 
     companion object {
+        private val TEST_TODAY = LocalDate.now(ZoneOffset.UTC)
+
         @JvmStatic
         @DynamicPropertySource
         fun registerDatabase(registry: DynamicPropertyRegistry) {

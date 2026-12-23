@@ -46,7 +46,7 @@ class ExperienceValidatorTest(unittest.TestCase):
         return root
 
     def test_shipped_catalogue_validates_with_coverage_report(self):
-        report = mod.validate(mod.CAT, today=datetime.date(2026, 12, 22))
+        report = mod.validate(mod.CAT, today=datetime.date.today())
         self.assertGreaterEqual(report["attractions_total"], 12)
         self.assertGreaterEqual(report["profiles_total"], 14)
         self.assertGreaterEqual(report["variant_profiles"], 4)
