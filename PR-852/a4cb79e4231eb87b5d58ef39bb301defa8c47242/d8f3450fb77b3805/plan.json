@@ -1,7 +1,7 @@
 {
   "pr": 852,
-  "head": "61dea495fca0592802ea5d4d3fc3c2db719be175",
-  "revision": "61dea495fca0592802ea5d4d3fc3c2db719be175",
+  "head": "a4cb79e4231eb87b5d58ef39bb301defa8c47242",
+  "revision": "a4cb79e4231eb87b5d58ef39bb301defa8c47242",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
@@ -36,5 +36,5 @@
     "sight-summit-wide": "desktop",
     "sight-summit-phone": "mobile"
   },
-  "key": "62458feb269f6154"
+  "key": "d8f3450fb77b3805"
 }
