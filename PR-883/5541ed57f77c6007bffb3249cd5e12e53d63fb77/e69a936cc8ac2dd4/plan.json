@@ -1,0 +1,40 @@
+{
+  "pr": 883,
+  "head": "5541ed57f77c6007bffb3249cd5e12e53d63fb77",
+  "revision": "5541ed57f77c6007bffb3249cd5e12e53d63fb77",
+  "spec": "auto",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "road-trip-named-gpx-ready",
+    "trips-wide",
+    "trips-phone",
+    "collections-explore-header-phone",
+    "collections-unesco-wide",
+    "collections-unesco-phone",
+    "collections-world-icons-wide",
+    "collections-members-wide",
+    "collections-members-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextExperience.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "collections-explore-header-phone": "mobile",
+    "collections-unesco-wide": "desktop",
+    "collections-unesco-phone": "mobile",
+    "collections-world-icons-wide": "desktop",
+    "collections-members-wide": "desktop",
+    "collections-members-phone": "mobile",
+    "road-trip-named-gpx-ready": "desktop",
+    "trips-wide": "desktop",
+    "trips-phone": "mobile"
+  },
+  "key": "e69a936cc8ac2dd4"
+}
