@@ -89,7 +89,7 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
                 // Route replacement detaches the old Compose semantics nodes.
                 // Wait for the newly mounted real target, then perform one click.
                 page.waitForCondition { control.boundingBox() != null }
-                control.clickCompose()
+                control.clickComposeInMainList(minimumStableMillis = 350L)
                 page.waitForCondition { page.url().endsWith(if (route.isEmpty()) "#/explore" else "#/explore/$route") }
                 page.locator("#explore-tab-$tab[aria-selected=true]").waitFor()
             }
