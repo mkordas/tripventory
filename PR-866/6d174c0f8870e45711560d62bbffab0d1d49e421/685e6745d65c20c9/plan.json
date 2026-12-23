@@ -1,7 +1,7 @@
 {
   "pr": 866,
-  "head": "201e4d68cffd673229a5b328a1daf378b6a3efca",
-  "revision": "201e4d68cffd673229a5b328a1daf378b6a3efca",
+  "head": "6d174c0f8870e45711560d62bbffab0d1d49e421",
+  "revision": "6d174c0f8870e45711560d62bbffab0d1d49e421",
   "spec": "achievements-phone, achievements-wide, achievements-airlines-phone, achievements-airlines-wide, trophy-unlocked-art-phone-dark, trophy-unlocked-art-wide-dark",
   "views": [
     "achievements-phone",
@@ -20,5 +20,5 @@
     "trophy-unlocked-art-wide-dark": "desktop",
     "trophy-unlocked-art-phone-dark": "mobile"
   },
-  "key": "dcc897a54aef443e"
+  "key": "685e6745d65c20c9"
 }
