@@ -33,6 +33,9 @@ cleanup() {
   if [[ -n "$container" ]]; then
     docker rm -f "$container" >/dev/null 2>&1 || true
   fi
+  if [[ -n "$digest_path" ]]; then
+    rm -f -- "$digest_path"
+  fi
 }
 trap cleanup EXIT INT TERM
 
@@ -68,6 +71,12 @@ self_test() {
     grep -Fq 'Record path must not alias the input dump' "$temporary/alias.txt"
   done
   grep -Fxq 'synthetic input must survive' "$temporary/input.dump"
+
+  digest_path="$temporary/digest"
+  printf '%s\n' 'synthetic digest' >"$digest_path"
+  cleanup
+  [[ ! -e "$digest_path" ]] || die 'Restore temporary digest was not cleaned.'
+  digest_path=""
 
   local terraform_major
   terraform_major="$(sed -nE 's/^[[:space:]]*database_version[[:space:]]*=[[:space:]]*"POSTGRES_([0-9]+)".*/\1/p' "$(dirname "${BASH_SOURCE[0]}")/../../deploy/gcp/main.tf")"

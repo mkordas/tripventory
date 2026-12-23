@@ -113,3 +113,12 @@ jobs:
           PY
           bash scripts/ops/restore-drill.sh --dump "$DUMP" --record "$RECORD.app"
           python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["smokeMode"]=="application" and r["expectedSmokeOutput"]==["1","t","t","t","t","t","t"]' "$RECORD.app"
+      - name: Retain synthetic restore receipts only
+        uses: actions/upload-artifact@v5
+        with:
+          name: restore-drill-receipts
+          path: |
+            ${{ runner.temp }}/restore-drill-record.json
+            ${{ runner.temp }}/restore-drill-record.json.app
+          if-no-files-found: error
+          retention-days: 7
