@@ -444,14 +444,18 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     }
 
     private fun openMatterhornAndVerifyNoPrepHint(phone: Boolean) {
+        page.navigate("about:blank")
         page.navigate("$webBaseUrl/#/explore/d6347f0c-a9dc-8e1b-dc49-837ce4a3035e")
         page.locator("#place-experience-card").waitFor()
+        page.locator("#sight-score-radar").waitFor()
         val checklist = page.locator("#sightach-checklist")
         checklist.waitFor()
         // The negative fixture must have a loaded checklist, not a particular editorial milestone slug.
         val progress = page.locator("#sightach-progress")
         progress.waitFor()
-        frameEvidence(progress, phone)
+        val firstConfirm = page.locator("[id^='sightach-confirm-']").first()
+        firstConfirm.waitFor()
+        frameEvidence(firstConfirm, phone)
         assertThat(page.locator("#sightach-load-failed")).hasCount(0)
         assertThat(page.locator("#sightach-prep-hint")).hasCount(0)
     }
