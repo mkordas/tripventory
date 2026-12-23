@@ -676,6 +676,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
         departure.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
         assertThat(page.locator("#flight-detail-copy-aircraft-registration")).hasCount(0)
+        val potential = page.locator("#flight-potential")
+        potential.waitFor()
+        assertThat(page.locator("#flight-potential-loading")).hasCount(0)
+        assertThat(page.locator("#flight-potential-unavailable")).hasCount(0)
+        assertThat(page.locator("#flight-potential-stale")).hasCount(0)
+        val upgrades = page.locator("#flight-potential-row-airport")
+        assertThat(upgrades.first()).containsText("KRK")
+        assertThat(upgrades.first()).containsText("FRA")
+        assertThat(upgrades.first()).containsText("Not recorded")
+        assertThat(upgrades.first()).containsText("Transit only")
+        assertThat(upgrades.first()).containsText("Visited by air")
+        captureResponsiveEvidence("flight-potential-wide", "flight-potential-phone", potential, phoneBottomInset = 104.0)
+        if (evidenceRequested("flight-potential-wide") || evidenceRequested("flight-potential-phone")) {
+            page.locator("#flight-detail-header").scrollComposeIntoView()
+        }
 
         page.setViewportSize(800, 900)
         page.locator("#flight-header-compact").waitFor()
@@ -729,6 +744,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             { save.clickCompose() }
         )
         assertTrue(correction.ok(), "Flight correction must be accepted by the real API: ${correction.status()} ${correction.text()}")
+        // A reloaded cached planned row must never issue a live potential request for this completed flight.
+        var potentialRequestsAfterCorrection = 0
+        page.onRequest { request ->
+            if (request.method() == "GET" && request.url().substringBefore('?').endsWith("/potential")) {
+                potentialRequestsAfterCorrection++
+            }
+        }
         // Reload only after persistence, not while the correction is in flight.
         page.reload()
         page.locator("#flight-detail-number").waitFor()
@@ -785,6 +807,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val left = origin.boundingBox()!!
         val right = destination.boundingBox()!!
         assertTrue(left.x + left.width <= right.x && right.x + right.width <= 390, "Localized route stays within the phone viewport")
+        assertThat(page.locator("#flight-potential")).hasCount(0)
+        assertEquals(0, potentialRequestsAfterCorrection, "Completed flight reload must not request planned-flight potential")
     }
 
     @Test
