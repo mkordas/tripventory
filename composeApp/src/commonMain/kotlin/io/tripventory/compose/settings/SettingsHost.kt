@@ -1006,7 +1006,7 @@ private fun PersonalFitSettingsSection(
     val budget = constraints.admissionBudgetMajor?.takeIf { activeCurrency != null }
 
     Column(
-        modifier = Modifier.fillMaxWidth().testTag("settings-personal-fit-section"),
+        modifier = Modifier.fillMaxWidth().semantics { }.testTag("settings-personal-fit-section"),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(

@@ -254,9 +254,9 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(universalBadge).hasText(universalScoreBefore)
         detailFit.clickComposeInMainList()
         assertThat(page.locator("#personal-fit-detail-dialog")).isVisible()
-        page.locator("#personal-fit-dialog-settings-link").clickComposeInMainList()
+        page.locator("#personal-fit-dialog-settings-link").clickCompose()
         // Configure global preferred currency + default budget through the real Settings link.
-        assertThat(page.locator("#settings-personal-fit-section")).isVisible()
+        assertThat(page.locator("#settings-detail-personal-fit")).isVisible()
         page.locator("#settings-fit-currency-usd").clickComposeInMainList()
         page.locator("#settings-fit-budget-30").clickComposeInMainList()
         // Return to Eiffel Tower and confirm Settings currency/budget apply globally.
