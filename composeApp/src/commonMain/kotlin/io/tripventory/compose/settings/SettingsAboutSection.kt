@@ -1,14 +1,17 @@
 package io.tripventory.compose.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,12 +21,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.OfflineCatalogueAttributionFixtureCard
+import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextSettings
 import io.tripventory.compose.resources.readBundledResourceBytes
+import io.tripventory.shared.resources.GoogleTranslateAttribution
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -59,6 +66,7 @@ internal fun SettingsAboutSection(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
+    val uriHandler = LocalUriHandler.current
     var sources by remember { mutableStateOf<List<LegalAttributionSource>?>(null) }
 
     LaunchedEffect(Unit) {
@@ -81,19 +89,66 @@ internal fun SettingsAboutSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = strings.text(UiTextSettings.ABOUT_VERSION_LABEL),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
-                )
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = strings.text(UiTextSettings.ABOUT_VERSION_LABEL),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = strings.text(UiText.APP_DESCRIPTION),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("settings-about-description")
+                    )
+                }
                 Text(
                     text = appVersion,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.testTag("settings-about-version")
+                    modifier = Modifier.padding(start = 12.dp).testTag("settings-about-version")
                 )
             }
         }
+
+        Card(
+            shape = MaterialTheme.shapes.medium,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+            modifier = Modifier.fillMaxWidth().testTag("settings-about-translations")
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = strings.text(UiTextSettings.ABOUT_TRANSLATIONS_TITLE),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = strings.text(UiTextSettings.ABOUT_TRANSLATIONS_DISCLOSURE),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedButton(
+                    onClick = { uriHandler.openUri(GoogleTranslateAttribution.CLOUD_TRANSLATION_URL) },
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("settings-about-cloud-translation-link")
+                ) {
+                    Text(strings.text(UiTextSettings.ABOUT_TRANSLATIONS_CLOUD_LINK))
+                }
+                Text(
+                    text = strings.text(UiTextSettings.ABOUT_TRANSLATIONS_DISCLAIMER),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        OfflineCatalogueAttributionFixtureCard(strings = strings)
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(

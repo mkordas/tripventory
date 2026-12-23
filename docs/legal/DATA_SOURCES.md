@@ -127,3 +127,10 @@ These sources are not named in catalogue headers but are included in the registe
 - **Source:** [Airports Council International World Data Center](https://aci.aero/resources/data-center/).
 - **Usage:** The airport-passenger catalogue header identifies ACI World among the publishers used for final figures. Preserve the exact source on each applicable row.
 - **Rights:** Terms for the cited publication are not verified here. This register entry is not a licence determination or permission to redistribute.
+
+### `google_translate`
+
+- **Licence:** [Google Cloud Terms of Service](https://cloud.google.com/terms) and [Cloud Translation attribution](https://cloud.google.com/translate/attribution) / [HTML markup](https://cloud.google.com/translate/markup) requirements.
+- **URL:** https://cloud.google.com/translate
+- **Attribution:** Powered by Google Translate (official unaltered badge adjacent to automatic translations, linked to https://translate.google.com on web).
+- **Where shown:** Shared `AttributedCatalogueTextView` for `GOOGLE`-translated offline catalogue entries, Settings → About disclosure and help, and `docs/i18n/CATALOGUE_TRANSLATION.md`. Human-authored and source-fallback copy is never attributed to Google.
