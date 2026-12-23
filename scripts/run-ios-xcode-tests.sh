@@ -2,18 +2,27 @@
 set -euo pipefail
 
 usage() {
-  printf '%s\n' 'Usage: scripts/run-ios-xcode-tests.sh [-h|--help]' \
+  printf '%s\n' 'Usage: scripts/run-ios-xcode-tests.sh [--framework-only|--verify-framework|-h|--help]' \
     'Run Tripventory XCUITest on an iPhone Simulator with the pinned Xcode version.' \
-    'TRIPVENTORY_IOS_SIMULATOR_ID overrides automatic simulator selection.'
+    'TRIPVENTORY_IOS_SIMULATOR_ID overrides automatic simulator selection.' \
+    '--framework-only prepares framework/resources; --verify-framework checks them without running Xcode tests.'
 }
 
+FRAMEWORK_ONLY=false
+VERIFY_FRAMEWORK=false
 if (( $# > 0 )); then
   if (( $# == 1 )) && [[ "$1" == "-h" || "$1" == "--help" ]]; then
     usage
     exit 0
   fi
-  usage >&2
-  exit 2
+  if (( $# == 1 )) && [[ "$1" == "--framework-only" ]]; then
+    FRAMEWORK_ONLY=true
+  elif (( $# == 1 )) && [[ "$1" == "--verify-framework" ]]; then
+    VERIFY_FRAMEWORK=true
+  else
+    usage >&2
+    exit 2
+  fi
 fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,10 +30,6 @@ cd "$ROOT_DIR"
 
 command -v xcodebuild >/dev/null 2>&1 || {
   echo "Xcode 27 is required to run the iOS simulator UI tests." >&2
-  exit 1
-}
-command -v xcrun >/dev/null 2>&1 || {
-  echo "xcrun is required to discover an iOS Simulator." >&2
   exit 1
 }
 
@@ -43,6 +48,128 @@ if [[ "${CI:-}" == "true" ]]; then
   }
   XCODE_PROJECT_ARGS+=(-disableAutomaticPackageResolution)
 fi
+
+
+BUILD_DIR="$ROOT_DIR/iosApp/build"
+DERIVED_DATA="$BUILD_DIR/DerivedData"
+PRODUCTS_DIR="$DERIVED_DATA/Build/Products/Debug-iphonesimulator"
+SOURCE_PACKAGES_DIR="${TRIPVENTORY_IOS_SOURCE_PACKAGES_DIR:-$BUILD_DIR/SourcePackages}"
+RESULT_BUNDLE="${TRIPVENTORY_XCODE_RESULT_BUNDLE:-$BUILD_DIR/Tripventory.xcresult}"
+FRAMEWORK_ROOT="$ROOT_DIR/composeApp/build/xcode-frameworks"
+FRAMEWORK_BIN="$FRAMEWORK_ROOT/Debug/iphonesimulator${XCODE_VERSION}/ComposeApp.framework/ComposeApp"
+FRAMEWORK_MARKER="$FRAMEWORK_ROOT/.tripventory-framework-ready"
+COMPOSE_RESOURCES_CACHE="$ROOT_DIR/composeApp/build/compose-resources-cache"
+APP_COMPOSE_RESOURCES="$PRODUCTS_DIR/Tripventory.app/compose-resources"
+framework_outputs_present() {
+  [[ -s "$FRAMEWORK_BIN" && -d "$COMPOSE_RESOURCES_CACHE" ]] &&
+    find "$COMPOSE_RESOURCES_CACHE" -type f -size +0c -print | awk 'NR == 1 { found = 1 } END { exit !found }'
+}
+
+framework_manifest() {
+  # Compare full byte-level contents, not merely the existence of a binary and one resource.
+  # Paths are relative to the checkout so the same exact cache works on another runner.
+  local framework_dir="${FRAMEWORK_BIN%/ComposeApp}"
+  # Hash in batches rather than spawning a process per asset. NUL separation handles spaces.
+  find "${framework_dir#"$ROOT_DIR"/}" "${COMPOSE_RESOURCES_CACHE#"$ROOT_DIR"/}" -type f -print0 |
+    xargs -0 shasum -a 256 |
+    LC_ALL=C sort
+}
+
+framework_ready() {
+  [[ -s "$FRAMEWORK_MARKER" ]] && framework_outputs_present &&
+    framework_manifest | cmp -s "$FRAMEWORK_MARKER" -
+}
+
+if [[ "$VERIFY_FRAMEWORK" == "true" ]]; then
+  framework_ready
+  exit
+fi
+mkdir -p "$BUILD_DIR" "$SOURCE_PACKAGES_DIR"
+rm -rf "$RESULT_BUNDLE"
+
+# Always relink app and UI test bundles against the current ComposeApp.framework while preserving
+# cached SwiftPM intermediates inside DerivedData.
+rm -rf "$PRODUCTS_DIR/Tripventory.app" \
+  "$PRODUCTS_DIR/TripventoryUITests-Runner.app" \
+  "$DERIVED_DATA/Build/Products"/*.xctestrun
+
+# On memory/CPU-constrained CI runners (3 vCPU, 7 GB RAM), avoid spawning an extra Gradle daemon
+# that we immediately stop afterwards, and cap JVM heaps to prevent macOS swap thrashing.
+if [[ "${CI:-}" == "true" ]]; then
+  export GRADLE_OPTS="${GRADLE_OPTS:--Xmx2g}"
+  export TRIPVENTORY_IOS_GRADLE_ARGS="${TRIPVENTORY_IOS_GRADLE_ARGS:---no-daemon --max-workers=3 -Dorg.gradle.jvmargs=-Xmx2g -Pkotlin.daemon.jvmargs=-Xmx2g}"
+fi
+
+USE_PREBUILT_FRAMEWORK=false
+if [[ "${TRIPVENTORY_IOS_PREBUILT_FRAMEWORK:-false}" == "true" ]] && framework_ready; then
+  USE_PREBUILT_FRAMEWORK=true
+  printf 'Reusing cached ComposeApp.framework (%s); skipping Gradle framework build.\n' "$FRAMEWORK_BIN"
+fi
+if [[ "${TRIPVENTORY_IOS_REQUIRE_PREBUILT_FRAMEWORK:-false}" == "true" && "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
+  echo "The prepared iOS framework or Compose resources are missing; refusing to run Xcode against stale outputs." >&2
+  exit 1
+fi
+
+# Build ComposeApp.framework before booting the simulator so Gradle gets full runner RAM/CPU,
+# then stop Gradle daemons before booting the simulator in parallel with xcodebuild.
+GRADLE_ELAPSED=0
+if [[ "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
+  GRADLE_START=$SECONDS
+  rm -f "$FRAMEWORK_MARKER"
+  if [[ "$FRAMEWORK_ONLY" == "true" ]]; then
+    # A rejected cache may still contain a nonempty binary. Require this run's outputs.
+    rm -rf "$FRAMEWORK_ROOT" "$COMPOSE_RESOURCES_CACHE"
+  fi
+  printf 'Building ComposeApp.framework for iphonesimulator%s with Gradle...\n' "$XCODE_VERSION"
+  mkdir -p "$PRODUCTS_DIR/Tripventory.app"
+  GRADLE_EXTRA_ARGS=()
+  if [[ -n "${TRIPVENTORY_IOS_GRADLE_ARGS:-}" ]]; then
+    read -r -a GRADLE_EXTRA_ARGS <<< "$TRIPVENTORY_IOS_GRADLE_ARGS"
+  fi
+  CONFIGURATION=Debug \
+  SDK_NAME="iphonesimulator${XCODE_VERSION}" \
+  PLATFORM_NAME=iphonesimulator \
+  ARCHS=arm64 \
+  CONFIGURATION_BUILD_DIR="$PRODUCTS_DIR" \
+  TARGET_BUILD_DIR="$PRODUCTS_DIR" \
+  BUILT_PRODUCTS_DIR="$PRODUCTS_DIR" \
+  FRAMEWORKS_FOLDER_PATH="Tripventory.app/Frameworks" \
+  CONTENTS_FOLDER_PATH="Tripventory.app" \
+  UNLOCALIZED_RESOURCES_FOLDER_PATH="Tripventory.app" \
+  ENABLE_USER_SCRIPT_SANDBOXING=NO \
+  CODE_SIGNING_ALLOWED=NO \
+  ./gradlew -Ptripventory.iosSimOnly=true ${GRADLE_EXTRA_ARGS[@]+"${GRADLE_EXTRA_ARGS[@]}"} \
+    :composeApp:embedAndSignAppleFrameworkForXcode
+  GRADLE_ELAPSED=$((SECONDS - GRADLE_START))
+  printf 'Gradle framework build completed in %ds.\n' "$GRADLE_ELAPSED"
+
+  if [[ -s "$FRAMEWORK_BIN" && -d "$APP_COMPOSE_RESOURCES" ]]; then
+    rm -rf "$COMPOSE_RESOURCES_CACHE"
+    cp -R "$APP_COMPOSE_RESOURCES" "$COMPOSE_RESOURCES_CACHE"
+    if framework_outputs_present; then
+      framework_manifest > "$FRAMEWORK_MARKER"
+    fi
+  fi
+
+  # Reclaim any remaining Gradle/Kotlin daemon memory before booting the iOS Simulator on CI runners.
+  if [[ "${CI:-}" == "true" ]]; then
+    ./gradlew --stop >/dev/null 2>&1 || true
+  fi
+fi
+
+if [[ "$FRAMEWORK_ONLY" == "true" ]]; then
+  framework_ready || {
+    echo "The iOS build did not produce both the framework and Compose resources; nothing is cacheable." >&2
+    exit 1
+  }
+  printf 'Verified iOS framework and Compose resources; Xcode tests have not run.\n'
+  exit 0
+fi
+
+command -v xcrun >/dev/null 2>&1 || {
+  echo "xcrun is required to discover an iOS Simulator." >&2
+  exit 1
+}
 
 SIMULATOR_ID="${TRIPVENTORY_IOS_SIMULATOR_ID:-}"
 SIMULATOR_DESC=""
@@ -86,80 +213,6 @@ fi
   exit 1
 }
 printf 'Selected iOS Simulator: %s\n' "$SIMULATOR_DESC"
-
-BUILD_DIR="$ROOT_DIR/iosApp/build"
-DERIVED_DATA="$BUILD_DIR/DerivedData"
-PRODUCTS_DIR="$DERIVED_DATA/Build/Products/Debug-iphonesimulator"
-SOURCE_PACKAGES_DIR="${TRIPVENTORY_IOS_SOURCE_PACKAGES_DIR:-$BUILD_DIR/SourcePackages}"
-RESULT_BUNDLE="${TRIPVENTORY_XCODE_RESULT_BUNDLE:-$BUILD_DIR/Tripventory.xcresult}"
-FRAMEWORK_ROOT="$ROOT_DIR/composeApp/build/xcode-frameworks"
-FRAMEWORK_BIN="$FRAMEWORK_ROOT/Debug/iphonesimulator${XCODE_VERSION}/ComposeApp.framework/ComposeApp"
-FRAMEWORK_MARKER="$FRAMEWORK_ROOT/.tripventory-framework-ready"
-COMPOSE_RESOURCES_CACHE="$ROOT_DIR/composeApp/build/compose-resources-cache"
-APP_COMPOSE_RESOURCES="$PRODUCTS_DIR/Tripventory.app/compose-resources"
-mkdir -p "$BUILD_DIR" "$SOURCE_PACKAGES_DIR"
-rm -rf "$RESULT_BUNDLE"
-
-# Always relink app and UI test bundles against the current ComposeApp.framework while preserving
-# cached SwiftPM intermediates inside DerivedData.
-rm -rf "$PRODUCTS_DIR/Tripventory.app" \
-  "$PRODUCTS_DIR/TripventoryUITests-Runner.app" \
-  "$DERIVED_DATA/Build/Products"/*.xctestrun
-
-# On memory/CPU-constrained CI runners (3 vCPU, 7 GB RAM), avoid spawning an extra Gradle daemon
-# that we immediately stop afterwards, and cap JVM heaps to prevent macOS swap thrashing.
-if [[ "${CI:-}" == "true" ]]; then
-  export GRADLE_OPTS="${GRADLE_OPTS:--Xmx2g}"
-  export TRIPVENTORY_IOS_GRADLE_ARGS="${TRIPVENTORY_IOS_GRADLE_ARGS:---no-daemon --max-workers=3 -Dorg.gradle.jvmargs=-Xmx2g -Pkotlin.daemon.jvmargs=-Xmx2g}"
-fi
-
-USE_PREBUILT_FRAMEWORK=false
-if [[ "${TRIPVENTORY_IOS_PREBUILT_FRAMEWORK:-false}" == "true" && -f "$FRAMEWORK_BIN" && -f "$FRAMEWORK_MARKER" ]]; then
-  USE_PREBUILT_FRAMEWORK=true
-  printf 'Reusing cached ComposeApp.framework (%s); skipping Gradle framework build.\n' "$FRAMEWORK_BIN"
-fi
-
-# Build ComposeApp.framework before booting the simulator so Gradle gets full runner RAM/CPU,
-# then stop Gradle daemons before booting the simulator in parallel with xcodebuild.
-GRADLE_ELAPSED=0
-if [[ "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
-  GRADLE_START=$SECONDS
-  printf 'Building ComposeApp.framework for iphonesimulator%s with Gradle...\n' "$XCODE_VERSION"
-  mkdir -p "$PRODUCTS_DIR/Tripventory.app"
-  GRADLE_EXTRA_ARGS=()
-  if [[ -n "${TRIPVENTORY_IOS_GRADLE_ARGS:-}" ]]; then
-    read -r -a GRADLE_EXTRA_ARGS <<< "$TRIPVENTORY_IOS_GRADLE_ARGS"
-  fi
-  CONFIGURATION=Debug \
-  SDK_NAME="iphonesimulator${XCODE_VERSION}" \
-  PLATFORM_NAME=iphonesimulator \
-  ARCHS=arm64 \
-  CONFIGURATION_BUILD_DIR="$PRODUCTS_DIR" \
-  TARGET_BUILD_DIR="$PRODUCTS_DIR" \
-  BUILT_PRODUCTS_DIR="$PRODUCTS_DIR" \
-  FRAMEWORKS_FOLDER_PATH="Tripventory.app/Frameworks" \
-  CONTENTS_FOLDER_PATH="Tripventory.app" \
-  UNLOCALIZED_RESOURCES_FOLDER_PATH="Tripventory.app" \
-  ENABLE_USER_SCRIPT_SANDBOXING=NO \
-  CODE_SIGNING_ALLOWED=NO \
-  ./gradlew -Ptripventory.iosSimOnly=true ${GRADLE_EXTRA_ARGS[@]+"${GRADLE_EXTRA_ARGS[@]}"} \
-    :composeApp:embedAndSignAppleFrameworkForXcode
-  GRADLE_ELAPSED=$((SECONDS - GRADLE_START))
-  printf 'Gradle framework build completed in %ds.\n' "$GRADLE_ELAPSED"
-
-  if [[ -f "$FRAMEWORK_BIN" ]]; then
-    touch "$FRAMEWORK_MARKER"
-    if [[ -d "$APP_COMPOSE_RESOURCES" ]]; then
-      rm -rf "$COMPOSE_RESOURCES_CACHE"
-      cp -R "$APP_COMPOSE_RESOURCES" "$COMPOSE_RESOURCES_CACHE"
-    fi
-  fi
-
-  # Reclaim any remaining Gradle/Kotlin daemon memory before booting the iOS Simulator on CI runners.
-  if [[ "${CI:-}" == "true" ]]; then
-    ./gradlew --stop >/dev/null 2>&1 || true
-  fi
-fi
 
 # When SwiftPM intermediates are cached, start booting the iOS Simulator in the background while
 # xcodebuild compiles our two Swift files and links. On a cold DerivedData build, let xcodebuild

@@ -46,6 +46,102 @@ class IosRunnerArgumentsTest(unittest.TestCase):
                 self.assertIn("Usage:", result.stderr)
                 self.assertEqual("", calls)
 
+    def test_framework_only_accepts_complete_artifact_without_running_xcode_tests(self):
+        for outcome in ("complete", "missing-resources", "stale-binary", "gradle-failed"):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                scripts = root / "scripts"
+                scripts.mkdir()
+                runner = scripts / SCRIPT.name
+                runner.write_bytes(SCRIPT.read_bytes())
+                package = root / "iosApp/Tripventory.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+                package.parent.mkdir(parents=True)
+                package.write_text("fixture", encoding="utf-8")
+                bin_dir = root / "bin"
+                bin_dir.mkdir()
+                calls = root / "calls"
+                framework_root = root / "composeApp/build/xcode-frameworks"
+                binary = framework_root / "Debug/iphonesimulator27.2/ComposeApp.framework/ComposeApp"
+                binary.parent.mkdir(parents=True)
+                binary.write_text("stale cached binary", encoding="utf-8")
+                marker = framework_root / ".tripventory-framework-ready"
+                marker.touch()
+                resources = root / "composeApp/build/compose-resources-cache"
+                resources.mkdir()
+                (resources / "stale.txt").write_text("stale cached resources", encoding="utf-8")
+                # DerivedData is independently cached; prove old app resources are cleared too.
+                old_app = root / "iosApp/build/DerivedData/Build/Products/Debug-iphonesimulator/Tripventory.app/compose-resources"
+                old_app.mkdir(parents=True)
+                (old_app / "old-app.txt").write_text("stale DerivedData resources", encoding="utf-8")
+                stubs = {
+                    "xcodebuild": 'if [[ "$*" != "-version" ]]; then exit 90; fi\necho Xcode 27.2\n',
+                    "xcrun": "exit 91\n",  # No simulator action before early cache publication.
+                    "gradlew": 'if [[ "$1" == "--stop" ]]; then exit 0; fi\n'
+                    'echo "gradle $*" >> "$CALLS"\n'
+                    'if [[ "$OUTCOME" == "gradle-failed" ]]; then exit 7; fi\n'
+                    'if [[ "$OUTCOME" != "stale-binary" ]]; then\n'
+                    '  mkdir -p composeApp/build/xcode-frameworks/Debug/iphonesimulator27.2/ComposeApp.framework\n'
+                    '  echo fresh-binary > composeApp/build/xcode-frameworks/Debug/iphonesimulator27.2/ComposeApp.framework/ComposeApp\n'
+                    'fi\n'
+                    'if [[ "$OUTCOME" != "missing-resources" ]]; then\n'
+                    '  mkdir -p "$BUILT_PRODUCTS_DIR/Tripventory.app/compose-resources"\n'
+                    '  echo resource > "$BUILT_PRODUCTS_DIR/Tripventory.app/compose-resources/fixture.txt"\n'
+                    'fi\n',
+                }
+                for name, script in stubs.items():
+                    target = (root if name == "gradlew" else bin_dir) / name
+                    target.write_text("#!/usr/bin/env bash\nset -eu\n" + script, encoding="utf-8")
+                    target.chmod(0o755)
+                env = {
+                    **os.environ,
+                    "CI": "true",
+                    "CALLS": str(calls),
+                    "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
+                    "TRIPVENTORY_IOS_SIMULATOR_ID": "",  # verify/prepare must work with no simulator discovery
+                    "TRIPVENTORY_IOS_PREBUILT_FRAMEWORK": "false",
+                    "TRIPVENTORY_IOS_REQUIRE_PREBUILT_FRAMEWORK": "false",
+                    "OUTCOME": outcome,
+                }
+                for phase in ("--framework-only", "--verify-framework"):
+                    result = subprocess.run(
+                        ["bash", runner, phase], capture_output=True, text=True, timeout=5, env=env,
+                    )
+                    expected = 0 if outcome == "complete" else 7 if outcome == "gradle-failed" and phase == "--framework-only" else 1
+                    self.assertEqual(expected, result.returncode, result.stderr)
+                    self.assertNotIn("Running Tripventory XCUITest", result.stdout)
+                self.assertEqual(outcome == "complete", marker.is_file())
+                if outcome == "stale-binary":
+                    self.assertFalse(binary.exists(), "A cached binary must not survive cold fallback")
+                if outcome == "complete":
+                    self.assertEqual("fresh-binary", binary.read_text(encoding="utf-8").strip())
+                    self.assertFalse((resources / "stale.txt").exists())
+                    self.assertFalse((resources / "old-app.txt").exists())
+                    # Nonempty corruption must not pass a cache readiness marker.
+                    (resources / "fixture.txt").write_text("corrupted resource", encoding="utf-8")
+                    corrupt = subprocess.run(["bash", runner, "--verify-framework"],
+                                             capture_output=True, text=True, timeout=5, env=env)
+                    self.assertEqual(1, corrupt.returncode)
+                    (resources / "fixture.txt").write_text("resource\n", encoding="utf-8")
+                    binary.write_text("corrupted framework", encoding="utf-8")
+                    corrupt = subprocess.run(["bash", runner, "--verify-framework"],
+                                             capture_output=True, text=True, timeout=5, env=env)
+                    self.assertEqual(1, corrupt.returncode)
+                self.assertIn(":composeApp:embedAndSignAppleFrameworkForXcode", calls.read_text(encoding="utf-8"))
+
+    def test_workflow_saves_only_verified_framework_before_running_full_xcuitest(self):
+        workflow = (SCRIPT.parents[1] / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        job = workflow.split("  verify-ios:\n", 1)[1]
+        restore = job.index("actions/cache/restore@v5")
+        verify = job.index("--verify-framework")
+        prep = job.index("--framework-only")
+        save = job.index("actions/cache/save@v5")
+        tests = job.index('TRIPVENTORY_IOS_REQUIRE_PREBUILT_FRAMEWORK: "true"')
+        self.assertEqual([restore, verify, prep, save, tests], sorted([restore, verify, prep, save, tests]))
+        self.assertIn("ios-framework-v2-jdk${{ env.JAVA_VERSION }}", job[restore:verify])
+        self.assertIn("steps.ios-framework-build.outcome == 'success'", job[prep:save])
+        self.assertIn("steps.ios-framework-cache.outputs.cache-hit != 'true'", job[prep:save])
+        self.assertIn("steps.ios-framework-cache.outputs.cache-primary-key", job[save:tests])
+
     def test_default_still_checks_the_exact_xcode_version(self):
         result, calls = self.invoke()
         self.assertEqual(1, result.returncode, result.stderr)
