@@ -1693,9 +1693,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         map.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
         val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
-        row.clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
-        val id = page.url().substringAfterLast("/")
+        // The freshly filtered list can relocate while the search keyboard closes.
+        // Open the explicit detail action only when its real viewport position settles.
+        val open = row.locator("[id^='explore-place-open-']")
+        val id = java.util.UUID.fromString(checkNotNull(open.getAttribute("id")).removePrefix("explore-place-open-")).toString()
+        open.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page).hasURL("$webBaseUrl/#/explore/$id")
         val want = page.locator("#explore-want-$id")
         want.waitFor()
         if (want.getAttribute("aria-selected") == "true") {
