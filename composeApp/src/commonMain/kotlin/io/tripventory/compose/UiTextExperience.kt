@@ -67,6 +67,9 @@ object UiTextExperience {
     const val AVAILABLE_TIME = "experience.available_time"
     const val ADMISSION_BUDGET = "experience.admission_budget"
     const val CURRENCY_CODE = "experience.currency_code"
+    const val PREVIEW_BOOK_AHEAD = "experience.preview.book_ahead"
+    const val PREVIEW_CROWDED_PEAK = "experience.preview.crowded_peak"
+    const val PREVIEW_BEST_NOW = "experience.preview.best_now"
 
     const val TIMING_ASSISTANT_TITLE = "experience.timing_assistant.title"
     const val TIMING_ASSISTANT_BEST_OVERLAP = "experience.timing_assistant.best_overlap"
