@@ -23,7 +23,7 @@ class ExplorePlacePreviewTest {
     }
 
     @Test
-    fun `transboundary country sides are explicit and set preview shows at most three names`() {
+    fun `transboundary country sides are explicit and primary collection considers the full membership`() {
         val detail = EntityDetailDto(
             id = "p-carpathians",
             entityType = "ATTRACTION",
@@ -45,8 +45,26 @@ class ExplorePlacePreviewTest {
         val place = place(setCodes = listOf("WORLD_UNESCO", "ALPHA", "BETA", "GAMMA", "DELTA"))
 
         assertEquals(listOf("Slovakia", "Ukraine"), previewCountryNames(detail))
-        assertEquals(listOf("ALPHA", "BETA", "GAMMA"), previewSetCodes(place, detail))
-        assertEquals(listOf("ALPHA", "BETA", "GAMMA"), previewSetCodes(place, detail.copy(sets = emptyList())))
+        assertEquals("ALPHA", primaryPreviewSet(place, detail))
+        assertEquals("ALPHA", primaryPreviewSet(place, detail.copy(sets = emptyList())))
+        val icons = detail.copy(sets = detail.sets.orEmpty() + EntitySetDto("WORLD_ICONS_250"))
+        assertEquals("WORLD_ICONS_250", primaryPreviewSet(place, icons))
+        assertEquals("WORLD_ICONS_250", primaryPreviewSet(this.place(setCodes = place.setCodes + "WORLD_ICONS_250"), null))
+        assertEquals(null, primaryPreviewSet(this.place(setCodes = listOf("WORLD_UNESCO", "UNESCO_SITES")), null))
+    }
+
+    @Test
+    fun `preview uses localized country names and never falls back to raw ISO codes`() {
+        val detail = EntityDetailDto(
+            id = "postojna", entityType = "ATTRACTION", name = "Jaskinia Postojna",
+            lifecycleStatus = "ACTIVE", ancestors = listOf(
+                EntityRefDto("city", "CITY", "Postojna"),
+                EntityRefDto("country", "TERRITORIAL_UNIT", "Słowenia"),
+            ),
+        )
+        assertEquals(listOf("Słowenia"), previewCountryNames(detail, listOf("SVN")))
+        assertEquals(listOf("Słowenia"), previewCountryNames(null, listOf("SVN"), mapOf("SVN" to "Słowenia")))
+        assertEquals(emptyList(), previewCountryNames(null, listOf("SVN")))
     }
 
     @Test

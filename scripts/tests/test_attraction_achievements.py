@@ -1,4 +1,5 @@
 import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -15,6 +16,52 @@ def copy_for(*keys):
 
 
 class AchievementValidationTest(unittest.TestCase):
+    def test_access_evidence_needs_provenance_and_a_matching_milestone(self):
+        relative = "attraction-achievements-evidence/access.tsv"
+        header, first, *_ = (validator.CATALOGUE / relative).read_text(encoding="utf-8").splitlines()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / relative
+            path.parent.mkdir()
+            for field in (2, 3, 4, 5, 6):
+                with self.subTest(field=field):
+                    cells = first.split("\t")
+                    cells[field] = ""
+                    path.write_text(header + "\n" + "\t".join(cells), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        validator.access_evidence(Path(directory))
+        with self.assertRaisesRegex(ValueError, "Orphan access evidence"):
+            validator.published_rows([], [], {("unknown", "forest"): (3, 2)})
+
+    def test_rarity_catalogue_has_exact_weights_and_versioned_successors(self):
+        def read(name):
+            lines = (validator.CATALOGUE / name).read_text(encoding="utf-8").splitlines()
+            return [line.split("\t") for line in lines[1:]]
+
+        rows = read("attraction-achievements.tsv")
+        edges = read("attraction-achievement-successors.tsv")
+        evidence = validator.access_evidence(validator.CATALOGUE)
+        self.assertEqual((3, 2), evidence[("unesco-850", "cedars-of-god")])
+        self.assertEqual((0, 2), evidence[("unesco-850", "qadisha-valley")])
+        published = validator.published_rows(rows, edges, evidence)
+        parents = {row[0]: row[0] for row in rows + edges}
+        validator.validate_successors(edges, parents, published)
+        self.assertEqual(len(rows), len({(row[0], row[1]) for row in published}))
+        for raw, current in zip(rows, published):
+            a, e, c = map(int, raw[5:8])
+            reach, logistics = evidence.get(tuple(raw[:2]), (0, 0))
+            score = (45 * max(a, reach) + 35 * e + 20 * max(c, logistics)) // 5
+            self.assertEqual(validator.TIERS[sum(score >= n for n in (16, 32, 49, 68, 88))], current[2])
+
+    def test_rarity_rejects_stale_tier_bad_axes_and_missing_history(self):
+        row = ["doges-palace", "venice-carnival", "UNCOMMON", "", "", "0", "1", "4", "2"]
+        edge = [row[0], row[1], row[0], "venice-carnival-v2", "PUBLISHED"]
+        self.assertEqual(edge[3], validator.published_rows([row], [edge])[0][1])
+        with self.assertRaisesRegex(ValueError, "Missing successor"):
+            validator.published_rows([row], [])
+        for i, bad in [(2, "RARE"), (5, "-1"), (6, "6"), (7, ""), (8, "02")]:
+            with self.subTest(i=i), self.assertRaises(ValueError):
+                validator.published_rows([row[:i] + [bad] + row[i + 1:]], [edge])
+
     def test_valid(self):
         self.assertEqual(1, validator.validate([("matterhorn", "summit", "EPIC")], {"matterhorn"}, copy_for("matterhorn.summit")))
 

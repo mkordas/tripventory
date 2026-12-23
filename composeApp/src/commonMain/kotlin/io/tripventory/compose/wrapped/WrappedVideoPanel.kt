@@ -3,6 +3,8 @@ package io.tripventory.compose.wrapped
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -175,10 +177,11 @@ internal fun WrappedVideoPanel(
     var frame by remember(story) { mutableIntStateOf(0) }
     var playbackEpoch by remember(story) { mutableIntStateOf(0) }
     var expandedPreview by remember { mutableStateOf(false) }
+    var detailsExpanded by remember(story) { mutableStateOf(false) }
     var settingsExpanded by remember { mutableStateOf(false) }
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val fonts = collectorFontFamily()
-    val registry = rememberPreviewRegistry(fonts, story, visibleAtlas)
+    val registry = rememberPreviewRegistry(fonts, story, visibleAtlas, safeZone)
     val reducedControl = wrappedReducedMotionControl(reduced, systemReduced)
     val motion = if (reducedControl.selected) CollectorMotion.REDUCED else CollectorMotion.STANDARD
     val unsupported = remember(story, registry, motion) {
@@ -232,8 +235,9 @@ internal fun WrappedVideoPanel(
         // Keep a complete portrait frame and transport together on ordinary phone viewports.
         // On very small windows, preserve a useful minimum and allow the page to scroll.
         val mobileRatio = format.widthPx.toFloat() / format.heightPx
-        val mobileHeight = if (windowHeight > 0.dp) (windowHeight - 310.dp).coerceAtLeast(160.dp) else 400.dp
-        val mobilePreviewWidth = minOf(if (expandedPreview) 320.dp else 250.dp, mobileHeight * mobileRatio, maxWidth)
+        val reservedHeight = if (expandedPreview) 254.dp else 292.dp
+        val mobileHeight = if (windowHeight > 0.dp) (windowHeight - reservedHeight).coerceAtLeast(160.dp) else 400.dp
+        val mobilePreviewWidth = minOf(if (expandedPreview) 340.dp else 306.dp, mobileHeight * mobileRatio, maxWidth)
         @Composable
         fun LengthAndPreview() {
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_LENGTH)) {
@@ -269,7 +273,7 @@ internal fun WrappedVideoPanel(
             if (systemReduced) Text(strings.text("motion.systemReduced"), style = MaterialTheme.typography.labelSmall)
         }
         @Composable
-        fun VideoSettings(forceExpanded: Boolean = false) {
+        fun VideoSettings(forceExpanded: Boolean = false, secondaryActions: @Composable () -> Unit = {}) {
             if (!forceExpanded) {
                 OutlinedButton(onClick = { settingsExpanded = !settingsExpanded },
                     modifier = Modifier.fillMaxWidth().testTag("motion-settings-toggle").semantics {
@@ -280,6 +284,7 @@ internal fun WrappedVideoPanel(
             }
             if (forceExpanded || settingsExpanded) {
                 WrappedFilterCard(Modifier.testTag("wrapped-controls")) {
+                    secondaryActions()
                     settings()
                     LengthAndPreview()
                 }
@@ -305,13 +310,20 @@ internal fun WrappedVideoPanel(
                             }
                             when (event.key) {
                                 Key.Spacebar -> { togglePlay(); true }
-                                Key.DirectionRight, Key.PageDown -> { seek(frame + 10); true }
-                                Key.DirectionLeft, Key.PageUp -> { seek(frame - 10); true }
+                                Key.DirectionRight -> { seek(frame + 10); true }
+                                Key.DirectionLeft -> { seek(frame - 10); true }
+                                Key.PageDown, Key.PageUp -> {
+                                    val index = timeline.scenes.indexOfLast { frame >= it.startFrame + it.overlapFrames }.coerceAtLeast(0)
+                                    val target = index + if (event.key == Key.PageDown) 1 else -1
+                                    if (target in timeline.scenes.indices) seek(MotionPreviewClock.presentationFrame(timeline, target))
+                                    true
+                                }
                                 Key.MoveHome -> { seek(0); true }
                                 Key.MoveEnd -> { seek(MotionPreviewClock.lastIndex(total)); true }
                                 else -> false
                             }
                         }
+                        .pointerInput(focus) { detectTapGestures { focus.requestFocus() } }
                         .focusable()
                         .border(1.dp, if (keyboardFocused) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(8.dp))
                         .padding(4.dp),
@@ -342,25 +354,26 @@ internal fun WrappedVideoPanel(
                 else -> {
                     val last = MotionPreviewClock.lastIndex(total)
                     @Composable
+                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                     fun Transport() {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        androidx.compose.foundation.layout.FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+                            itemVerticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Button(
                                 onClick = { togglePlay() },
                                 modifier = Modifier.testTag(if (playing) "motion-pause" else "motion-play"),
                             ) { Text(strings.text(if (playing) UiTextMotion.PAUSE else UiTextMotion.PLAY)) }
-                            OutlinedButton(
-                                onClick = { frame = 0; playbackEpoch++; playing = true },
-                                modifier = Modifier.testTag("motion-replay"),
-                            ) { Text(strings.text(UiTextMotion.REPLAY)) }
+                            Text(
+                                strings.text(UiTextMotion.COUNTER, playbackTime(frame, total), playbackTime(total, total)),
+                                modifier = Modifier.testTag("motion-counter"),
+                                style = MaterialTheme.typography.labelMedium,
+                            )
                         }
                     }
                     @Composable
                     fun Scrub() {
-                        Text(
-                            strings.text(UiTextMotion.COUNTER, playbackTime(frame, total), playbackTime(total, total)),
-                            modifier = Modifier.testTag("motion-counter"),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
                         key(story) {
                             val sliderState = rememberSliderState(value = frame.toFloat(), trackRange = 0f..last.toFloat())
                             LaunchedEffect(frame) { if (sliderState.value != frame.toFloat()) sliderState.value = frame.toFloat() }
@@ -380,12 +393,14 @@ internal fun WrappedVideoPanel(
                     }
                     @Composable
                     fun Notices() {
-                        Text(strings.text(UiTextMotion.NO_EXPORT), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-no-export"))
-                        if (story.usesCachedReads) {
-                            Text(strings.text(UiTextMotion.NOTICE_CACHED), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-cached"))
+                        val historyNotice = when {
+                            story.usesCachedReads && story.preview.incomplete -> "motion.notice.cachedIncomplete"
+                            story.usesCachedReads -> UiTextMotion.NOTICE_CACHED
+                            story.preview.incomplete -> UiTextMotion.NOTICE_INCOMPLETE
+                            else -> null
                         }
-                        if (story.preview.incomplete) {
-                            Text(strings.text(UiTextMotion.NOTICE_INCOMPLETE), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-incomplete"))
+                        historyNotice?.let {
+                            Text(strings.text(it), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-history-notice"))
                         }
                         wrappedGeographyNotice(story, showGeography, atlasStatus, atlasKeys)?.let { notice ->
                             Text(strings.text(notice), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-geography-notice"))
@@ -400,29 +415,22 @@ internal fun WrappedVideoPanel(
                         }
                     }
                     @Composable
-                    fun SceneNavigation() {
-                        val index by remember(story) {
-                            derivedStateOf {
-                                timeline.scenes.indexOfLast { frame >= it.startFrame + it.overlapFrames }.coerceAtLeast(0)
-                            }
-                        }
-                        fun jump(target: Int) {
-                            playing = false
-                            playbackEpoch++
-                            frame = MotionPreviewClock.presentationFrame(timeline, target.coerceIn(timeline.scenes.indices))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            TextButton(onClick = { jump(index - 1) }, enabled = index > 0,
-                                modifier = Modifier.testTag("motion-scene-previous")) { Text(strings.text("motion.scene.previous")) }
-                            TextButton(onClick = { jump(index + 1) }, enabled = index < timeline.scenes.lastIndex,
-                                modifier = Modifier.testTag("motion-scene-next")) { Text(strings.text("motion.scene.next")) }
-                        }
-                    }
-                    @Composable
-                    fun ExpandPreview() {
+                    fun SecondaryActions() {
+                        TextButton(
+                            onClick = { frame = 0; playbackEpoch++; playing = true },
+                            modifier = Modifier.testTag("motion-replay"),
+                        ) { Text(strings.text(UiTextMotion.REPLAY)) }
                         TextButton(onClick = { expandedPreview = !expandedPreview }, modifier = Modifier.testTag("motion-expand")) {
                             Text(strings.text(if (expandedPreview) "motion.preview.compact" else "motion.preview.expand"))
                         }
+                        TextButton(onClick = { detailsExpanded = !detailsExpanded }, modifier = Modifier.testTag("motion-details-toggle")) {
+                            Text(strings.text(if (detailsExpanded) "motion.details.close" else "motion.details.open"))
+                        }
+                        Text(
+                            strings.text(UiTextMotion.NO_EXPORT),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("motion-no-export"),
+                        )
                     }
                     @Composable
                     fun PlayerControls() {
@@ -430,17 +438,20 @@ internal fun WrappedVideoPanel(
                             horizontalAlignment = Alignment.CenterHorizontally) {
                             Transport()
                             Scrub()
-                            SceneNavigation()
                         }
                     }
                     if (sideBySide) {
-                        Row(Modifier.fillMaxWidth().testTag("motion-player"), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Top) {
+                        Row(
+                            Modifier.align(Alignment.CenterHorizontally).widthIn(max = widePreviewWidth * 2f + 24.dp)
+                                .fillMaxWidth().testTag("motion-player"),
+                            horizontalArrangement = Arrangement.spacedBy(24.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
                             MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
-                                widePreviewWidth, showDetails = expandedPreview)
+                                widePreviewWidth, showDetails = detailsExpanded)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 WrappedFilterCard { PlayerControls() }
-                                ExpandPreview()
-                                VideoSettings()
+                                VideoSettings { SecondaryActions() }
                                 Notices()
                             }
                         }
@@ -448,11 +459,10 @@ internal fun WrappedVideoPanel(
                         Column(Modifier.fillMaxWidth().testTag("motion-player"), horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
-                                mobilePreviewWidth, showDetails = expandedPreview)
+                                mobilePreviewWidth, showDetails = detailsExpanded)
                             PlayerControls()
                         }
-                        ExpandPreview()
-                        VideoSettings()
+                        VideoSettings { SecondaryActions() }
                         Notices()
                     }
                 }
@@ -467,7 +477,7 @@ private fun playbackTime(frame: Int, total: Int): String {
 }
 
 @Composable
-private fun rememberPreviewRegistry(fonts: FontFamily, story: WrappedMotionStory?, atlas: List<WorldMapRing>): MotionFrameRegistry {
+private fun rememberPreviewRegistry(fonts: FontFamily, story: WrappedMotionStory?, atlas: List<WorldMapRing>, safeZone: Boolean): MotionFrameRegistry {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer(cacheSize = 64)
     val density = LocalDensity.current
@@ -475,8 +485,8 @@ private fun rememberPreviewRegistry(fonts: FontFamily, story: WrappedMotionStory
     val text = remember(strings) {
         MotionSceneText { key, _ -> strings.text(key).takeUnless { it == key } }
     }
-    val env = remember(text, measurer, density, fonts, direction) {
-        MotionSceneEnvironment(text, measurer, density, fonts, direction)
+    val env = remember(text, measurer, density, fonts, direction, safeZone) {
+        MotionSceneEnvironment(text, measurer, density, fonts, direction, studioLayout = !safeZone)
     }
     return remember(env, story, atlas) { wrappedPreviewRegistry(env, story, atlas) }
 }
@@ -594,10 +604,9 @@ private fun MotionPreviewCanvas(
         }.distinct().joinToString(". ")
     }
     val ratio = format.widthPx.toFloat() / format.heightPx
-    var detailsExpanded by remember(story, showDetails) { mutableStateOf(false) }
     Column(Modifier.widthIn(max = maxPreviewWidth).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Box(Modifier.fillMaxWidth().aspectRatio(ratio).testTag("motion-preview").semantics {
-            if (!showDetails || !detailsExpanded) contentDescription = accessibleText
+            if (!showDetails) contentDescription = accessibleText
         }) {
             Canvas(Modifier.fillMaxSize()) {
                 drawWrappedMotionFrame(story, frame(), registry, motion, factIndex)
@@ -612,13 +621,8 @@ private fun MotionPreviewCanvas(
             }
         }
         if (showDetails && accessibleText.isNotBlank()) {
-            TextButton(onClick = { detailsExpanded = !detailsExpanded }, modifier = Modifier.testTag("motion-details-toggle")) {
-                Text(strings.text(if (detailsExpanded) "motion.details.close" else "motion.details.open"))
-            }
-            if (detailsExpanded) {
-                Text(accessibleText, style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.testTag("motion-scene-details"))
-            }
+            Text(accessibleText, style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("motion-scene-details"))
         }
     }
 }

@@ -12,6 +12,55 @@ Owner direction, 2026-12-10: visiting an attraction and accomplishing a specific
 - Keep achievement counts separate from attraction counts; no duplicate canonical targets across collections. Existing Huayna Picchu should be linked, not duplicated.
 - Historical lawful visits may count; never encourage restricted access. No automatic award from a viewpoint pin.
 
+## Attraction milestone rarity
+
+Each of the three integer ratings in `attraction-achievements.tsv` ranges from 0 to 5.
+They are editorial estimates for the specific visit criterion, independent of the
+traveller's home, spend and account history. They do not measure completion rates.
+Use the published access route and criterion. Give no extra credit for unsafe or
+restricted activity. Do not treat unknown visitor counts as evidence of isolation.
+
+| Rating | Access and popularity (45%) | On-site effort (35%) | Timing and logistics (20%) |
+| --- | --- | --- | --- |
+| 0 | Mainstream urban stop | Look or enter | Ordinary visit |
+| 1 | Established visitor route | Short walk or participation | Opening hours or normal ticket |
+| 2 | Regional detour | Sustained outing | Timed transport or booking |
+| 3 | Remote approach | Strenuous trek | Seasonal window or arranged access |
+| 4 | Isolated destination | Technical or expedition effort | Annual event, limited permits or multiple constraints |
+| 5 | Expedition-only access | Extreme endurance or technical ascent | Exceptional combinations of access restrictions |
+
+Count travel to the starting point once under access. Score only the activity
+after arrival under effort. Score independent timing, transport coordination and
+permit conditions under constraints. The score is `9 × access + 7 × effort + 4 × constraints`.
+Inclusive lower cutoffs are 0, 16, 32, 49, 68 and 88 for Common through Mythic.
+The score is distinct from TP. The existing tier weights still apply.
+Venice Carnival (0, 1, 4) scores 23 for costumed participation during the event.
+Ahu Tongariki (4, 0, 1) scores 40 for an isolated but straightforward visit.
+
+When available, reviewed evidence in `attraction-achievements-evidence/access.tsv`
+sets lower bounds on access and constraints. Use the higher value on each axis,
+never add the same barrier twice. Use an annual count for the exact attraction
+with a year and source. Apply the six cited visitor bands in `PlaceRarity` as
+0–5. Keep missing attendance unknown. A dated advisory documenting disruption
+to ordinary transport sets a logistics floor of 2. A country's safety label
+alone has no effect. Refresh evidence through catalogue review and version
+any tier changes, without querying live services at startup.
+
+The [Lebanon Reforestation Initiative report, table 6](https://api.lri-lb.org/Content/uploads/resourcepublications/Mapping_Forest_EcosystemServices.pdf#page=38)
+records 62,648 visits at Cedars of God Bcharreh in 2019. This historical figure
+does not cover the adjacent valley. The [Lebanon advisory](https://travel.state.gov/en/international-travel/travel-advisories/lebanon.html)
+reviewed on 2026-12-22 documents possible disruption to commercial flights and
+airport access. The resulting scores are 35 for the forest and 33 for the valley.
+
+The materialized tier must match the factors. Both the loader and the validator
+reject drift. The resource slug stays stable for translations, research and art.
+Publication version 1 uses the resource slug. For a changed tier increment the
+version and link the old published key to `<slug>-vN` in the successor file.
+Mark any incoming edge to a now retired version RETIRED. Never rewrite a
+confirmation. Archived records retain their original tier and TP. Published
+checklists require explicit confirmation of the new version. Only one effective
+confirmation contributes to history, including after revocation.
+
 ## Initial editorial shortlist (not production data)
 
 | Parent slug | Achievement slug | Manual criterion |

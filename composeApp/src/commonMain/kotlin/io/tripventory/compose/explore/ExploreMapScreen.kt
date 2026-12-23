@@ -99,6 +99,7 @@ import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
 import io.tripventory.compose.explore.map.hitsSerialComponent
 import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.explore.ExploreSort
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.explore.ExplorePlace
@@ -185,7 +186,7 @@ internal fun ExploreMapScreen(
         if (active && uiState.timeMachineActive && exploreSnapshot.historyRevision != null) exploreStore.ensureFullHistory()
     }
 
-    LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, active) {
+    LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, strings.language.code, active) {
         if (!active) return@LaunchedEffect
         val cachedCountries = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
         viewModel.updateCountryProgress(cachedCountries)
@@ -305,9 +306,9 @@ internal fun ExploreMapScreen(
             Row(
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 10.dp),
             ) {
-                Icon(
+                if (!compact || queryState.text.isEmpty()) Icon(
                     imageVector = Icons.Filled.Search,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -334,16 +335,6 @@ internal fun ExploreMapScreen(
                         webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                }
-                if (compact) {
-                    // Keep the 48 dp lens action without adding a row to the narrow filter toolbar.
-                    IconToggleButton(
-                        checked = uiState.dreamMapActive,
-                        onCheckedChange = { toggleDreamMap() },
-                        modifier = Modifier.size(48.dp).testTag("explore-dream-map-toggle"),
-                    ) {
-                        Icon(imageVector = Icons.Filled.Star, contentDescription = dreamMapLabel)
-                    }
                 }
                 if (queryState.text.isNotEmpty()) {
                     IconButton(
@@ -453,6 +444,15 @@ internal fun ExploreMapScreen(
             cityLayerVisible = uiState.cityLayerVisible,
             onToggleCities = viewModel::setCityLayerVisible,
         )
+        if (compact) {
+            IconToggleButton(
+                checked = uiState.dreamMapActive,
+                onCheckedChange = { toggleDreamMap() },
+                modifier = Modifier.size(48.dp).testTag("explore-dream-map-toggle"),
+            ) {
+                Icon(imageVector = Icons.Filled.Star, contentDescription = dreamMapLabel)
+            }
+        }
         onOpenCandidatePreview?.let { openPreview ->
             TextButton(
                 onClick = openPreview,
@@ -683,7 +683,7 @@ internal fun ExploreMapScreen(
                                 active = active,
                                 onOpenEntity = openEntity,
                                 aroundMeSession = aroundMeSession,
-                                dockSerialPreview = (uiState.selectedPlaceId?.let { id ->
+                                dockPreview = (uiState.selectedPlaceId?.let { id ->
                                     uiState.catalogue?.index?.findById(id)?.componentCount
                                 } ?: 0) > 1,
                                 modifier = Modifier.fillMaxSize(),
@@ -838,7 +838,7 @@ private fun PhoneExploreSheetLayout(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(mapHeight),
-                dockSerialPreview = dockSerialPreview,
+                dockPreview = selected != null,
             )
         }
 
@@ -1004,7 +1004,7 @@ private fun ExploreInteractiveMapPane(
     onOpenEntity: (String) -> Unit,
     aroundMeSession: AroundMeSession?,
     modifier: Modifier = Modifier,
-    dockSerialPreview: Boolean = false,
+    dockPreview: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val index = uiState.catalogue?.index
@@ -1029,12 +1029,12 @@ private fun ExploreInteractiveMapPane(
 
     val selectedPlace = uiState.selectedPlaceId?.let { placeId -> index?.findById(placeId) }
     val requestedId = uiState.selectedPlaceId
-    var previewDetail by remember(api, active, requestedId) { mutableStateOf<EntityDetailDto?>(null) }
+    var previewDetail by remember(api, active, requestedId, strings.language.code) { mutableStateOf<EntityDetailDto?>(null) }
     var previewFailed by remember(api, active, requestedId) { mutableStateOf(false) }
 
     var previewAttempt by remember(api, active, requestedId) { mutableStateOf(0) }
 
-    LaunchedEffect(api, active, requestedId, selectedPlace?.canRecordVisit, previewAttempt) {
+    LaunchedEffect(api, active, requestedId, selectedPlace?.canRecordVisit, strings.language.code, previewAttempt) {
         if (!active || requestedId == null) return@LaunchedEffect
 
         if (selectedPlace?.canRecordVisit != true) return@LaunchedEffect
@@ -1070,7 +1070,13 @@ private fun ExploreInteractiveMapPane(
             snapshot = if (uiState.timeMachineActive) {
                 uiState.stateSnapshot.copy(state = uiState.effectiveExploreState)
             } else uiState.stateSnapshot,
-            distanceKm = previewDistanceKm(viewModel.camera.center, place, uiState.query.bounds),
+            countryNamesByIso3 = uiState.countryNamesByIso3,
+            distanceKm = if (uiState.query.sort == ExploreSort.DISTANCE) {
+                previewDistanceKm(viewModel.camera.center, place, uiState.query.bounds)
+            } else null,
+            onOpenCollection = { code ->
+                if (viewModel.applySystemSetScope(code)) viewModel.selectPlace(null)
+            },
             onRetryDetail = if (previewFailed) {
                 {
                     if (previewFailed && viewModel.uiState.value.selectedPlaceId == place.id) {
@@ -1116,7 +1122,8 @@ private fun ExploreInteractiveMapPane(
                 territoryOptions = uiState.territoryOptions,
                 anchorLookup = viewModel::anchorFor,
                 nodeMetadata = metadata,
-                wheelZoomRequiresModifier = true,
+                // This is the dedicated map screen, not an inline map in a scrolling page.
+                wheelZoomRequiresModifier = false,
                 clusterBadgeObstruction = mapControlsBounds,
                 contextLayer = if (uiState.cityLayerVisible) {
                     { _, layerModifier -> ExploreCityLayer(viewModel.camera, uiState.cityLayerPoints, layerModifier) }
@@ -1190,7 +1197,7 @@ private fun ExploreInteractiveMapPane(
                 }
             }
 
-            if (!dockSerialPreview && selectedPlace != null) {
+            if (!dockPreview && selectedPlace != null) {
                 PlacePreview(
                     selectedPlace,
                     Modifier.align(Alignment.BottomStart)
@@ -1199,7 +1206,9 @@ private fun ExploreInteractiveMapPane(
                 )
             }
 
-            val controlsAlignment = if (compactControls) Alignment.BottomEnd else Alignment.TopEnd
+            // The selected marker's caption occupies the lower half of a short phone map.
+            val shortDock = dockPreview && selectedPlace != null && selectedPlace.componentCount <= 1
+            val controlsAlignment = if (compactControls && !shortDock) Alignment.BottomEnd else Alignment.TopEnd
             Box(
                 Modifier.align(controlsAlignment).padding(6.dp).onGloballyPositioned { coordinates ->
                     mapControlsBounds = coordinates.boundsInParent()
@@ -1244,8 +1253,10 @@ private fun ExploreInteractiveMapPane(
                             .testTag("explore-map-reset"),
                     ) { controlFace(TripventoryIcons.CenterFocusStrong, true) }
                 }
-                // A selected preview reserves only a 64 dp gutter at the trailing edge.
-                if (compactControls && selectedPlace == null) Row { controls() } else Column { controls() }
+                // Keep the map centre clear for component pins on the taller serial map.
+                if (compactControls && (selectedPlace == null || shortDock)) {
+                    Row { controls() }
+                } else Column { controls() }
             }
         }
     }
@@ -1259,12 +1270,15 @@ private fun ExploreInteractiveMapPane(
         Column(Modifier.fillMaxSize()) {
             // Credits belong to this map card, but not its projected viewport: a marker can
             // appear beneath any in-map corner after a pan, and must keep its hit target.
-            if (showRasterAttribution) OsmAttribution(Modifier.align(Alignment.Start))
             MapViewport(Modifier.weight(1f).fillMaxWidth())
-            if (dockSerialPreview && selectedPlace != null) {
+            // Loading tiles must not push the map's origin down under the mouse pointer.
+            if (showRasterAttribution) OsmAttribution(Modifier.align(Alignment.Start))
+            if (dockPreview && selectedPlace != null) {
                 PlacePreview(
                     selectedPlace,
-                    Modifier.padding(6.dp).heightIn(max = 160.dp).widthIn(max = 340.dp),
+                    Modifier.align(Alignment.CenterHorizontally)
+                        .heightIn(max = if (selectedPlace.componentCount > 1) 160.dp else 116.dp)
+                        .widthIn(max = 420.dp),
                 )
             }
         }

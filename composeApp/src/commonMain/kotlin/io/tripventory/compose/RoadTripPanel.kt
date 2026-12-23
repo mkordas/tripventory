@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -27,7 +30,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
@@ -41,7 +43,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -107,12 +108,16 @@ internal fun roadTripWebRecordingUiState(gpsAvailable: Boolean): RoadTripWebReco
         importActionPrimary = !gpsAvailable
     )
 
-internal fun roadTripTravelStatsSummary(uniqueCountries: Int, totalKm: Double, strings: UiStrings): String =
-    if (totalKm <= 0.0) {
-        strings.text(UiTextWorld.COUNTRY_DISTANCE_UNKNOWN, uniqueCountries)
-    } else {
-        strings.text(UiTextWorld.COUNTRY_DISTANCE, uniqueCountries, strings.decimal(totalKm, 0))
-    }
+internal fun roadTripTravelStatsSummary(
+    uniqueCountries: Int,
+    totalKm: Double?,
+    strings: UiStrings,
+    partial: Boolean = false
+): String = when {
+    totalKm == null -> strings.text(UiTextWorld.COUNTRY_DISTANCE_UNKNOWN, uniqueCountries)
+    partial -> strings.text(UiTextWorld.COUNTRY_DISTANCE_PARTIAL, uniqueCountries, strings.decimal(totalKm, 0))
+    else -> strings.text(UiTextWorld.COUNTRY_DISTANCE, uniqueCountries, strings.decimal(totalKm, 0))
+}
 
 /** How long a deleted trip can be brought back before the delete is sent to the server. */
 internal const val DELETE_UNDO_WINDOW_MS = 6_000L
@@ -197,6 +202,7 @@ fun RoadTripPanel(
     val deleteJobs = remember { mutableMapOf<String, Job>() }
     val editorPosition = remember { BringIntoViewRequester() }
     val modePosition = remember { BringIntoViewRequester() }
+    var editorExpanded by remember(accountNamespace) { mutableStateOf(false) }
     var quickModeRequired by remember { mutableStateOf(false) }
     var quickCityFocus by remember { mutableStateOf(false) }
     var modeMenuPresent by remember { mutableStateOf(false) }
@@ -352,6 +358,7 @@ fun RoadTripPanel(
     }
 
     fun resetEditor() {
+        editorExpanded = false
         quickModeRequired = false
         quickCityFocus = false
         quickFinishRequired = false
@@ -488,6 +495,7 @@ fun RoadTripPanel(
     }
 
     fun startEditing(trip: RoadTripDto) {
+        editorExpanded = true
         quickModeRequired = false
         quickCityFocus = false
         quickFinishRequired = false
@@ -565,6 +573,7 @@ fun RoadTripPanel(
         statusMessage = null
         errorMessage = null
         serverError = null
+        editorExpanded = true
         selectedCities.addAll(stops)
         editRequests++
         onPrefillHandled()
@@ -675,19 +684,44 @@ fun RoadTripPanel(
         }
 
         // 2. Add a trip that already happened. Works while a recording is running.
-        Card(
-            shape = RoundedCornerShape(22.dp),
+        val compactEditor = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() < 600.dp }
+        val editorModifier = Modifier.fillMaxWidth().bringIntoViewRequester(editorPosition).testTag("road-trip-editor")
+        val emptyEditor = selectedCities.isEmpty() && draft.tripId == null && draft.queuedId == null &&
+            cityQuery.isEmpty() && startsOn.isEmpty() && endsOn.isEmpty() && title.isEmpty()
+        val canCollapse = (compactEditor || liveTrips.isNotEmpty()) && emptyEditor && !quickCapture && !quickModeRequired && !quickCityFocus
+        if (canCollapse && !editorExpanded) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                TextButton(
+                    onClick = { editorExpanded = true },
+                    modifier = Modifier.bringIntoViewRequester(editorPosition).heightIn(min = 48.dp)
+                        .testTag("road-trip-editor"),
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(strings.text(UiText.ADD_PAST_TRIP), modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+        } else Card(
+            shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-            modifier = Modifier.fillMaxWidth().bringIntoViewRequester(editorPosition).testTag("road-trip-editor")
+            modifier = editorModifier
         ) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(strings.text(UiText.ADD_PAST_TRIP), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(strings.text(UiText.ADD_PAST_TRIP), modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    if (canCollapse) {
+                        IconButton(onClick = { editorExpanded = false }, modifier = Modifier.testTag("road-trip-collapse")) {
+                            Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.DISMISS))
+                        }
+                    }
+                }
                 TravelModeSelector(
                     travelMode, strings, enabled = true, tagPrefix = "trip-mode",
                     selectionRequired = quickModeRequired,
                     onMenuPresenceChanged = { modeMenuPresent = it },
                     modifier = Modifier.bringIntoViewRequester(modePosition),
                     onSelect = {
+                        editorExpanded = true
                         travelMode = it
                         if (quickModeRequired) { quickModeRequired = false; quickCityFocus = true }
                         if (selectedCities.isNotEmpty()) autosavePastTrip(modeSnapshot = it)
@@ -729,6 +763,7 @@ fun RoadTripPanel(
                 val donePosition = remember { BringIntoViewRequester() }
                 LaunchedEffect(quickCapture) {
                     if (quickCapture) {
+                        editorExpanded = true
                         // Set the gate before yielding a frame: a fast selection must not be overwritten
                         // by a late quick-capture effect. Never append to an unfinished previous trip.
                         if (selectedCities.isNotEmpty()) {
@@ -791,7 +826,9 @@ fun RoadTripPanel(
                     // Live preview: how far this place is from the last one on the route.
                     val previewKm = selectedCities.lastOrNull()?.let { routeDistance(listOf(it, place)).legsKm.firstOrNull() }
                     OutlinedButton(
-                        onClick = { addCity(place) }, enabled = !quickModeRequired && !quickFinishRequired, modifier = Modifier.fillMaxWidth()
+                        onClick = { addCity(place) },
+                        enabled = !quickModeRequired && !quickFinishRequired,
+                        modifier = Modifier.fillMaxWidth().testTag("road-trip-city-option-${place.geoEntityId}")
                     ) { Text("+ ${place.name}${place.countryName?.takeUnless { it.equals(place.name, true) }?.let { " · $it" } ?: ""}" + (previewKm?.let { " · +${strings.decimal(it, 0)} km" } ?: "") + if (optionIndex == 0) "   ⇥ Tab" else "") }
                 }
                 if (selectedCities.isNotEmpty()) {
@@ -861,18 +898,21 @@ fun RoadTripPanel(
         }
 
         // 3. Stats.
-        val uniqueCountries = liveTrips.flatMap { it.countriesVisited }.toSet().size
-        val uniqueCities = liveTrips.flatMap { trip -> trip.cityStops.map { it.geoEntityId } }.toSet().size
-        val totalKm = liveTrips.mapNotNull { it.distanceKm }.sum()
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(strings.text(UiTextWorld.TRAVEL_STATS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    InfoHint(strings.text(UiTextWorld.DISTANCE_NOTE), tag = "road-trip-distance-info")
+        if (liveTrips.isNotEmpty()) {
+            val uniqueCountries = liveTrips.flatMap { it.countriesVisited }.toSet().size
+            val uniqueCities = liveTrips.flatMap { trip -> trip.cityStops.map { it.geoEntityId } }.toSet().size
+            val totalKm = liveTrips.measuredTripDistanceKm()
+            val partialDistance = liveTrips.any { it.hasIncompleteDistance() }
+            Card(Modifier.fillMaxWidth().testTag("road-trip-stats"), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(strings.text(UiTextWorld.TRAVEL_STATS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        InfoHint(strings.text(UiTextWorld.DISTANCE_NOTE), tag = "road-trip-distance-info")
+                    }
+                    Text(roadTripTravelStatsSummary(uniqueCountries, totalKm, strings, partialDistance), style = MaterialTheme.typography.headlineSmall)
+                    Text(strings.text(UiTextWorld.CITY_TRIPS, uniqueCities, liveTrips.size), style = MaterialTheme.typography.bodySmall)
+                    RoadTripHighlightsRow(tripHighlights(liveTrips), strings)
                 }
-                Text(roadTripTravelStatsSummary(uniqueCountries, totalKm, strings), style = MaterialTheme.typography.headlineSmall)
-                Text(strings.text(UiTextWorld.CITY_TRIPS, uniqueCities, liveTrips.size), style = MaterialTheme.typography.bodySmall)
-                if (liveTrips.isNotEmpty()) RoadTripHighlightsRow(tripHighlights(liveTrips), strings)
             }
         }
 
@@ -886,19 +926,15 @@ fun RoadTripPanel(
         val tripList = rememberSavedTripList(trips, draft.tripId, tripSort)
         val listed = tripList.trips
         if (listed.isNotEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(strings.text(UiText.MY_TRIPS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
-                    Text("${listed.count { it.id !in pendingDeletes }}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
-                }
-                Spacer(Modifier.weight(1f))
-                // Two orders: when the trip was added (default) or when it happened.
-                FilterChip(selected = tripSort == TripSort.ADDED, onClick = { tripSort = TripSort.ADDED }, label = { Text(strings.text(UiTextWorld.ROAD_SORT_ADDED), style = MaterialTheme.typography.labelMedium) }, modifier = Modifier.testTag("road-trip-sort-added"))
-                FilterChip(selected = tripSort == TripSort.TRIP_DATE, onClick = { tripSort = TripSort.TRIP_DATE }, label = { Text(strings.text(UiTextWorld.ROAD_SORT_DATE), style = MaterialTheme.typography.labelMedium) }, modifier = Modifier.testTag("road-trip-sort-date"))
-            }
+            RoadTripListHeader(
+                count = listed.count { it.id !in pendingDeletes },
+                sort = tripSort,
+                strings = strings,
+                onSortChanged = { tripSort = it },
+            )
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 tripList.groups.forEach { group ->
-                    val km = if (group.totalKm > 0) " · ${strings.decimal(group.totalKm, 0)} km" else ""
+                    val km = group.totalKm?.let { " · ${roadTripDistanceLabel(it, group.partialDistance, strings, decimals = 0)}" }.orEmpty()
                     if (group.showHeading) Text(
                         (group.year ?: strings.text(UiTextWorld.ROAD_UNDATED)) + km,
                         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
