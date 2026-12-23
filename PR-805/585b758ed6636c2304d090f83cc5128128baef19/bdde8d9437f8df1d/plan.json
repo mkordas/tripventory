@@ -1,0 +1,16 @@
+{
+  "pr": 805,
+  "head": "585b758ed6636c2304d090f83cc5128128baef19",
+  "revision": "585b758ed6636c2304d090f83cc5128128baef19",
+  "spec": "auto",
+  "views": [
+    "road-trip-map-handoff-wide",
+    "road-trip-map-handoff-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "road-trip-map-handoff-wide": "desktop",
+    "road-trip-map-handoff-phone": "mobile"
+  },
+  "key": "bdde8d9437f8df1d"
+}
