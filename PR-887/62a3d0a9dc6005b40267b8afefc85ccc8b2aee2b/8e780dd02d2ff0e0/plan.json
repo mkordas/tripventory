@@ -1,7 +1,7 @@
 {
   "pr": 887,
-  "head": "c8e5e3aa5b40318b5e0415b0129ee07683a08d3b",
-  "revision": "c8e5e3aa5b40318b5e0415b0129ee07683a08d3b",
+  "head": "62a3d0a9dc6005b40267b8afefc85ccc8b2aee2b",
+  "revision": "62a3d0a9dc6005b40267b8afefc85ccc8b2aee2b",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
@@ -37,5 +37,5 @@
     "flight-journey-window-phone-dark": "mobile",
     "flight-journey-archive-unavailable-wide": "desktop"
   },
-  "key": "872262f9bd456ba1"
+  "key": "8e780dd02d2ff0e0"
 }
