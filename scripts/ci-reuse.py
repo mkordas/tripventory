@@ -35,26 +35,44 @@ def gh(endpoint):
 
 
 def lane_verdict(jobs, required):
-    """True: every job passed its test steps. False: one failed. None: no usable verdict."""
-    results, proven = [], True
+    """True: all real tests passed. False: unsafe evidence. None: unselected or cancelled."""
+    results = []
     for name, steps in required.items():
         matching = [job for job in jobs if job["name"] == name]
-        if len(matching) != 1:
+        if len(matching) > 1:
+            return False
+        if not matching:
             results.append(None)
             continue
-        results.append(matching[0].get("conclusion"))
-        passed = [step["name"] for step in matching[0].get("steps") or [] if step.get("conclusion") == "success"]
-        proven = proven and all(passed.count(step) == 1 for step in steps)
-    if any(result in ("failure", "timed_out") for result in results):
-        return False
-    return True if proven and all(result == "success" for result in results) else None
+        job = matching[0]
+        conclusion = job.get("conclusion")
+        if conclusion not in ("success", "skipped", "cancelled"):
+            # A newer failure, pending result or unknown conclusion must not
+            # be hidden by an earlier green run.
+            return False
+        actual = job.get("steps") or []
+        for test_name in steps:
+            matches = [step for step in actual if step["name"] == test_name]
+            if len(matches) > 1:
+                return False
+            if matches and matches[0].get("conclusion") in (
+                    "failure", "timed_out", "action_required", "startup_failure", "stale"):
+                return False
+            if conclusion == "success" and (
+                    len(matches) != 1 or matches[0].get("conclusion") != "success"):
+                return False
+        results.append(conclusion)
+    return True if all(result == "success" for result in results) else None
 
 
 def tested_merge(jobs):
-    shas = {match.group(1) for job in jobs for step in job.get("steps") or []
-            if step.get("conclusion") == "success"
-            for match in [MARKER.fullmatch(step["name"])] if match}
-    return shas.pop() if len(shas) == 1 else None
+    selectors = [job for job in jobs if job["name"] == "Select jobs for this change"]
+    if len(selectors) != 1 or selectors[0].get("conclusion") != "success":
+        return None
+    markers = [(match.group(1), step.get("conclusion"))
+               for step in selectors[0].get("steps") or []
+               for match in [MARKER.fullmatch(step["name"])] if match]
+    return markers[0][0] if len(markers) == 1 and markers[0][1] == "success" else None
 
 
 def find(api, repo, number, head, base_ref, current_run):
