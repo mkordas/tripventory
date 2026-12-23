@@ -214,12 +214,11 @@ fi
 }
 printf 'Selected iOS Simulator: %s\n' "$SIMULATOR_DESC"
 
-# When SwiftPM intermediates are cached, start booting the iOS Simulator in the background while
-# xcodebuild compiles our two Swift files and links. On a cold DerivedData build, let xcodebuild
-# finish compiling SPM packages with all 3 vCPUs before booting the simulator.
+# Boot in the background when Gradle no longer competes for memory. The simulator keeps doing
+# first-boot work after bootstatus reports ready, so an early boot shortens the XCUITest start.
 SIM_BOOT_PID=""
 BOOT_START=0
-if [[ "${TRIPVENTORY_IOS_DERIVED_CACHE_HIT:-false}" == "true" ]]; then
+if [[ "$USE_PREBUILT_FRAMEWORK" == "true" || "${TRIPVENTORY_IOS_DERIVED_CACHE_HIT:-false}" == "true" ]]; then
   BOOT_START=$SECONDS
   printf 'Starting iOS Simulator %s boot in background...\n' "$SIMULATOR_DESC"
   xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 &
