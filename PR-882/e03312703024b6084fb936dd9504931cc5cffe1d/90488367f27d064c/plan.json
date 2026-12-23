@@ -1,0 +1,28 @@
+{
+  "pr": 882,
+  "head": "e03312703024b6084fb936dd9504931cc5cffe1d",
+  "revision": "e03312703024b6084fb936dd9504931cc5cffe1d",
+  "spec": "collection-personal-fit, place-experience-fit-phone, place-experience-fit-wide, place-personal-fit-dialog-phone, place-personal-fit-dialog-wide",
+  "views": [
+    "collections-personal-fit-lens-wide",
+    "collections-personal-fit-lens-phone",
+    "collections-personal-fit-rank-wide",
+    "collections-personal-fit-rank-phone",
+    "place-experience-fit-phone",
+    "place-experience-fit-wide",
+    "place-personal-fit-dialog-phone",
+    "place-personal-fit-dialog-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "collections-personal-fit-lens-wide": "desktop",
+    "collections-personal-fit-lens-phone": "mobile",
+    "collections-personal-fit-rank-wide": "desktop",
+    "collections-personal-fit-rank-phone": "mobile",
+    "place-experience-fit-wide": "desktop",
+    "place-experience-fit-phone": "mobile",
+    "place-personal-fit-dialog-wide": "desktop",
+    "place-personal-fit-dialog-phone": "mobile"
+  },
+  "key": "90488367f27d064c"
+}
