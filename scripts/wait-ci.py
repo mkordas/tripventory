@@ -47,6 +47,7 @@ class Snapshot:
     body: str = ""
     head_repo: str = ""
     head_ref: str = ""
+    base_ref: str = ""
 
     @classmethod
     def from_pr(cls, data):
@@ -55,11 +56,12 @@ class Snapshot:
                    data["draft"], data.get("mergeable"), data.get("mergeable_state") or "unknown",
                    data["title"], data["body"] or "",
                    (data["head"].get("repo") or {}).get("full_name") or "",
-                   data["head"].get("ref") or "")
+                   data["head"].get("ref") or "", data["base"].get("ref") or "")
 
     @property
     def revision(self):
-        return self.state, self.head, self.base, self.merge, self.draft, self.head_repo, self.head_ref
+        # Base/merge SHA drift alone does not invalidate evidence for this HEAD.
+        return self.state, self.head, self.draft, self.head_repo, self.head_ref, self.base_ref
 
     @property
     def evidence(self):
@@ -67,7 +69,7 @@ class Snapshot:
 
     def summary(self):
         return (f"PR #{self.number} (head={self.head[:8]} base={self.base[:8]} "
-                f"merge={self.merge[:8] or 'pending'}) draft={str(self.draft).lower()} "
+                f"current_merge={self.merge[:8] or 'pending'}) draft={str(self.draft).lower()} "
                 f"mergeable_state={self.mergeable_state}")
 
 
@@ -75,13 +77,13 @@ def workflow_path(run):
     return str(run.get("path") or "").split("@", 1)[0]
 
 
-def belongs_to(run, pr, *, current_base=True):
+def belongs_to(run, pr):
     return (
         run.get("event") == "pull_request"
         and run.get("head_sha") == pr.head
         and any(link.get("number") == pr.number
                 and (link.get("head") or {}).get("sha") == pr.head
-                and (not current_base or (link.get("base") or {}).get("sha") == pr.base)
+                and (not pr.base_ref or (link.get("base") or {}).get("ref") == pr.base_ref)
                 for link in run.get("pull_requests") or [])
     )
 
@@ -102,16 +104,6 @@ def latest_runs(pages, pr=None, ready_since=""):
             if key not in latest or order > latest[key][0]:
                 latest[key] = order, run
     return [run for _, run in latest.values()]
-
-
-def base_blockers(pages, pr):
-    current = {workflow_path(run) for run in latest_runs(pages, pr)}
-    historical = {workflow_path(run) for page in pages for run in page["workflow_runs"]
-                  if belongs_to(run, pr, current_base=False) and not belongs_to(run, pr)}
-    # These PR workflows don't start when main alone advances. Waiting for the
-    # already-started checks of a different base cannot repair the missing run.
-    return sorted(CORE[path] for path in (historical - current) & CORE.keys()
-                  if path in (".github/workflows/pr-title.yml", ".github/workflows/backlog-doctor.yml"))
 
 
 def executed_steps(repo, run, cache):
@@ -174,13 +166,21 @@ def metadata_is_current(repo, run, field, label, pr, cache):
     return None  # The job ended before recording any verifiable input.
 
 
-def merge_is_current(repo, run, pr, cache):
-    steps = executed_steps(repo, run, cache)
-    if f"{MERGE_LABEL} [sha={pr.merge}]" in steps:
-        return True
-    if any(re.fullmatch(re.escape(MERGE_LABEL) + r" \[sha=[a-f0-9]{40}\]", step) for step in steps):
+def merge_sha_from_steps(steps):
+    """Return the unique tested merge marker, or None/False for missing/ambiguous evidence."""
+    markers = {step for step in steps
+               if re.fullmatch(re.escape(MERGE_LABEL) + r" \[sha=[a-f0-9]{40}\]", step)}
+    if not markers:
+        return None
+    if len(markers) != 1:
         return False
-    return None
+    return next(iter(markers)).split("sha=", 1)[1][:-1]
+
+
+def attested_merge_sha(repo, run, cache):
+    # The run is already bound to this PR, HEAD and target branch. Retain the
+    # actual tested revision without requiring today's synthetic merge SHA.
+    return merge_sha_from_steps(executed_steps(repo, run, cache))
 
 
 def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=None,
@@ -206,13 +206,16 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
                     missing_metadata.append(run)
                     if proof is None:
                         unavailable.append(run)
+    tested_merges = {}
     if merge_proof:
         for run in runs:
             if workflow_path(run) in MERGE_BOUND and run.get("status") == "completed":
                 proof = merge_proof(run)
-                if proof is not True:
+                if isinstance(proof, str):
+                    tested_merges[run["id"]] = proof
+                else:
                     missing_merge[run["id"]] = run, proof
-    # Don't read obsolete job failures or accept a green run for old metadata or a different merge.
+    # Do not accept a green run for old metadata or missing/ambiguous revision provenance.
     runs = [run for run in runs if run not in missing_metadata and run["id"] not in missing_merge]
     # Only the offline, legacy fixture format may omit workflow paths.
     names = {run.get("name") for run in runs}
@@ -236,7 +239,8 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
         elif conclusion not in ({"success"} if required else OPTIONAL_OK):
             failed.append(rid)
             hard_fail |= conclusion in FAILURES or (required and conclusion in OPTIONAL_OK)
-        lines.append(f"  {status or 'unknown':11s} {conclusion or '-':10s} {name} (run {rid})")
+        tested = f" [tested merge={tested_merges[rid]}]" if rid in tested_merges else ""
+        lines.append(f"  {status or 'unknown':11s} {conclusion or '-':10s} {name} (run {rid}){tested}")
     for run in missing_metadata:
         if run in unavailable:
             lines.append(f"{run['name']} ended ({run.get('conclusion') or 'unknown'}) without recording PR metadata "
@@ -248,12 +252,12 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
         if proof is None:
             lines.append(f"{label} ended without recording the tested merge SHA; inspect the check.")
         else:
-            lines.append(f"Awaiting {run['name']} for merge {pr.merge[:8]}; {label} targeted a different merge.")
+            lines.append(f"{label} recorded ambiguous tested merge SHAs; inspect the check.")
     if missing:
         lines.append("Awaiting workflows: " + ", ".join(sorted(missing)))
         if pr:
-            lines.append("Only pull_request runs attached to this PR and current head/base count.")
-    unavailable_merge = any(proof is None for _, proof in missing_merge.values())
+            lines.append("Only pull_request runs attached to this PR, current HEAD and target branch count.")
+    unavailable_merge = bool(missing_merge)
     waiting = incomplete or bool(missing_metadata) or bool(missing_merge)
     if (fail_fast and hard_fail) or (not waiting and failed):
         return 1, lines, failed
@@ -288,7 +292,7 @@ def gh(endpoint, paginate=False):
 
 def get_pr(repo, number):
     pr = Snapshot.from_pr(gh(f"repos/{repo}/pulls/{number}"))
-    if pr.number != number or not all(re.fullmatch(r"[a-f0-9]{40}", sha) for sha in (pr.head, pr.base)):
+    if pr.number != number or not pr.base_ref or not all(re.fullmatch(r"[a-f0-9]{40}", sha) for sha in (pr.head, pr.base)):
         raise ValueError("invalid PR metadata")
     return pr
 
@@ -369,33 +373,28 @@ def wait(repo, opts):
         else:
             pages = gh(f"repos/{repo}/actions/runs?event=pull_request&head_sha={pr.head}&per_page=100",
                        paginate=True)
-            blockers = base_blockers(pages, pr)
-            if blockers:
-                code, lines = 4, ["Base changed; no current run for: " + ", ".join(blockers)
-                                  + ". Update the PR branch from its base, push, then check again."]
-            else:
-                def verdict(scope=False, verify_metadata=False):
-                    check = (lambda run, field, label: metadata_is_current(
-                        repo, run, field, label, pr, proofs)) if verify_metadata else None
-                    ready_proof = (lambda run: READY_STEP in executed_steps(
-                        repo, run, proofs)) if verify_metadata else None
-                    merge_proof = (lambda run: merge_is_current(
-                        repo, run, pr, proofs)) if verify_metadata else None
-                    return evaluate(pages, extra, not opts.no_fail_fast, pr, ready[0] if ready else "",
-                                    check, require_performance=scope, ready_in_same_second=ready_proof,
-                                    merge_proof=merge_proof)
+            def verdict(scope=False, verify_metadata=False):
+                check = (lambda run, field, label: metadata_is_current(
+                    repo, run, field, label, pr, proofs)) if verify_metadata else None
+                ready_proof = (lambda run: READY_STEP in executed_steps(
+                    repo, run, proofs)) if verify_metadata else None
+                merge_proof = (lambda run: attested_merge_sha(
+                    repo, run, proofs)) if verify_metadata else None
+                return evaluate(pages, extra, not opts.no_fail_fast, pr, ready[0] if ready else "",
+                                check, require_performance=scope, ready_in_same_second=ready_proof,
+                                merge_proof=merge_proof)
 
+            code, lines, failed = verdict()
+            if code in (0, 1) and not pr.draft:
+                ready = ready_event(repo, opts.pr)
                 code, lines, failed = verdict()
-                if code in (0, 1) and not pr.draft:
-                    ready = ready_event(repo, opts.pr)
-                    code, lines, failed = verdict()
-                if code in (0, 1):
-                    # Every PR runs the performance workflow. Its exact-tree scope step owns
-                    # applicability (including explicit N/A); no REST file-list approximation.
-                    code, lines, failed = verdict(True, verify_metadata=True)
-                if code == 0 and (pr.mergeable is not True or not re.fullmatch(r"[a-f0-9]{40}", pr.merge)):
-                    code = 2
-                    lines.append("Awaiting a current mergeable PR revision.")
+            if code in (0, 1):
+                # Every PR runs the performance workflow. Its exact-tree scope step owns
+                # applicability (including explicit N/A); no REST file-list approximation.
+                code, lines, failed = verdict(True, verify_metadata=True)
+            if code == 0 and pr.mergeable is not True:
+                code = 2
+                lines.append("Awaiting a current mergeable PR revision.")
         if code != 2 or opts.once or time.monotonic() >= deadline:
             current = get_pr(repo, opts.pr)
             if expected and current.state == "open" and (current.head != expected or code in (0, 1)):

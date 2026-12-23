@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-# Use the waiter's PR, base, workflow and Ready selection predicates.
+# Use the waiter's PR, target branch, workflow, Ready and merge-attestation predicates.
 CI = runpy.run_path(str(ROOT / "scripts/wait-ci.py"))
 SHA = re.compile(r"[0-9a-f]{40}")
 NO_RUNNER = "The job was not acquired by Runner of type hosted even after multiple attempts"
@@ -259,7 +259,8 @@ def analyze(repo, run, jobs):
 def pr_snapshot(repo, number):
     data = gh(repo, f"pulls/{number}")
     fields = CI["Snapshot"].from_pr(data)
-    if fields.number != number or any(not SHA.fullmatch(sha) for sha in (fields.head, fields.base)):
+    if (fields.number != number or not fields.base_ref
+            or any(not SHA.fullmatch(sha) for sha in (fields.head, fields.base))):
         raise ValueError("invalid PR metadata")
     return fields
 
@@ -287,7 +288,7 @@ def inspect(repo, ident, expected):
         ready = ("", 0) if pr.draft else CI["ready_event"](repo, ident)
         run = pr_run(repo, pr, ready)
         if not run:
-            return 2, ["PENDING: no Tripventory CI run for the current PR head/base."]
+            return 2, ["PENDING: no Tripventory CI run for the current PR HEAD and target branch."]
     else:
         run = gh(repo, f"actions/runs/{ident}")
         if run["id"] != ident or not SHA.fullmatch(run.get("head_sha") or ""):
@@ -297,14 +298,18 @@ def inspect(repo, ident, expected):
 
     jobs = jobs_for_attempt(repo, run)
     if by_pr:
+        executed = {step["name"] for job in jobs for step in job.get("steps") or []
+                    if step.get("conclusion") in ("success", "failure")}
         successful_steps = {step["name"] for job in jobs for step in job.get("steps") or []
                             if step.get("conclusion") == "success"}
-        if not SHA.fullmatch(pr.merge) or f"{CI['MERGE_LABEL']} [sha={pr.merge}]" not in successful_steps:
-            return 2, ["No successful attestation for the current tested merge; no CI diagnosis."]
+        tested_merge = CI["merge_sha_from_steps"](executed)
+        if not isinstance(tested_merge, str) or f"{CI['MERGE_LABEL']} [sha={tested_merge}]" not in successful_steps:
+            return 2, ["Missing, failed or ambiguous tested merge attestation; no CI diagnosis."]
         if ready[0] and ready[0] == run.get("created_at") and CI["READY_STEP"] not in successful_steps:
             return 2, ["No Ready attestation for this run; no CI diagnosis."]
     lines = analyze(repo, run, jobs)
     if by_pr:
+        lines.insert(1, f"  Tested merge={tested_merge}")
         current = pr_snapshot(repo, ident)
         if current.revision != pr.revision or (not pr.draft and CI["ready_event"](repo, ident) != ready):
             return 2, ["PR revision changed; previous diagnosis discarded."]
