@@ -2,6 +2,7 @@ package io.tripventory.compose.wrapped
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -14,8 +15,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -130,6 +136,8 @@ internal fun WrappedStudioScreen(
     var preparedShareLink by remember(year, rangeMode, studioTab) { mutableStateOf<String?>(null) }
     var showManualShareLink by remember(year, rangeMode, studioTab) { mutableStateOf(false) }
     var shareMessage by remember(year, rangeMode, studioTab) { mutableStateOf<String?>(null) }
+    var sharingMenuExpanded by remember(year, rangeMode, studioTab) { mutableStateOf(false) }
+    var shareLinkPanelVisible by remember(year, rangeMode, studioTab) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
@@ -369,13 +377,47 @@ internal fun WrappedStudioScreen(
             @Composable
             fun CardActions(modifier: Modifier = Modifier) {
                 Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { save(false) }, modifier = Modifier.testTag("wrapped-save")) { Text(strings.text(UiTextWrapped.SAVE)) }
-                        OutlinedButton(onClick = { save(true) }, modifier = Modifier.testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
-                        OutlinedButton(onClick = { saveAll() }, modifier = Modifier.testTag("wrapped-save-all")) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { save(true) }, modifier = Modifier.testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
+                        Box {
+                            IconButton(
+                                onClick = { sharingMenuExpanded = true },
+                                modifier = Modifier.testTag("wrapped-share-options"),
+                            ) {
+                                Icon(Icons.Filled.MoreVert, contentDescription = strings.text(UiTextWrapped.MORE_SHARING_OPTIONS))
+                            }
+                            DropdownMenu(
+                                expanded = sharingMenuExpanded,
+                                onDismissRequest = { sharingMenuExpanded = false },
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text(strings.text(UiTextWrapped.SAVE)) },
+                                    onClick = { sharingMenuExpanded = false; save(false) },
+                                    modifier = Modifier.testTag("wrapped-save"),
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(strings.text(UiTextWrapped.SAVE_ALL)) },
+                                    onClick = { sharingMenuExpanded = false; saveAll() },
+                                    modifier = Modifier.testTag("wrapped-save-all"),
+                                )
+                                if (webBaseUrl != null && !rangeMode) {
+                                    DropdownMenuItem(
+                                        text = { Text(strings.text(UiTextWrapped.SHARE_BY_LINK)) },
+                                        onClick = { sharingMenuExpanded = false; shareLinkPanelVisible = true },
+                                        modifier = Modifier.testTag("wrapped-share-group"),
+                                    )
+                                }
+                            }
+                        }
                     }
-                    if (webBaseUrl != null && !rangeMode) {
+                    if (shareLinkPanelVisible && webBaseUrl != null && !rangeMode) {
                         val shareGroup = remember { BringIntoViewRequester() }
+                        LaunchedEffect(shareLinkPanelVisible) {
+                            if (shareLinkPanelVisible) {
+                                withFrameNanos { }
+                                shareGroup.bringIntoView()
+                            }
+                        }
                         LaunchedEffect(shareMessage) {
                             if (shareMessage != null) {
                                 withFrameNanos { }

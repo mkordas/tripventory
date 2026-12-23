@@ -321,7 +321,7 @@ private fun RecordTile(tile: RecordTileData, modifier: Modifier, onOpenEntity: (
     }
 }
 
-private fun recordTiles(r: PersonalRecords, s: UiStrings): List<RecordTileData> = buildList {
+internal fun recordTiles(r: PersonalRecords, s: UiStrings): List<RecordTileData> = buildList {
     fun notes(vararg parts: String?) = parts.filterNotNull().filter { it.isNotBlank() }.joinToString(" · ").ifBlank { null }
     fun tie(e: RecordEntry) = if (e.tieCount > 1) s.text(UiTextAviation.RECORDS_TIE, e.tieCount - 1) else null
     fun km(v: Double?) = s.text(UiTextAviation.RECORDS_VALUE_KM, (v ?: 0.0).roundToLong())
@@ -335,16 +335,24 @@ private fun recordTiles(r: PersonalRecords, s: UiStrings): List<RecordTileData> 
             Extreme.NORTH to UiTextAviation.RECORDS_NORTH, Extreme.SOUTH to UiTextAviation.RECORDS_SOUTH,
             Extreme.EAST to UiTextAviation.RECORDS_EAST, Extreme.WEST to UiTextAviation.RECORDS_WEST,
             Extreme.HIGHEST to UiTextAviation.RECORDS_HIGHEST
-        ).forEach { (ex, key) ->
-            extremes[ex]?.let { e ->
-                // Pin-based height is a fact of the collected place, not something the user measured.
-                val note = if (ex == Extreme.HIGHEST && prefix == "place") {
-                    notes(s.text(UiTextAviation.RECORDS_VALUE_M, (e.value ?: 0.0).roundToLong()), s.text(UiTextAviation.RECORDS_BASIS_CATALOGUE), tie(e))
-                } else if (ex == Extreme.HIGHEST) {
-                    notes(s.text(UiTextAviation.RECORDS_VALUE_M, (e.value ?: 0.0).roundToLong()), tie(e))
-                } else tie(e)
-                add(RecordTileData("$prefix-${ex.name.lowercase()}", "$heading · ${s.text(key)}", e.label, note, e.sourceId))
+        ).mapNotNull { (ex, key) ->
+            extremes[ex]?.let { e -> Triple(ex, key, e) }
+        }.groupBy { it.third.sourceId }.forEach { (sourceId, heldExtremes) ->
+            fun noteFor(ex: Extreme, e: RecordEntry) = if (ex == Extreme.HIGHEST && prefix == "place") {
+                notes(s.text(UiTextAviation.RECORDS_VALUE_M, (e.value ?: 0.0).roundToLong()), s.text(UiTextAviation.RECORDS_BASIS_CATALOGUE), tie(e))
+            } else if (ex == Extreme.HIGHEST) {
+                notes(s.text(UiTextAviation.RECORDS_VALUE_M, (e.value ?: 0.0).roundToLong()), tie(e))
+            } else tie(e)
+            if (sourceId == null) {
+                heldExtremes.forEach { (ex, key, e) ->
+                    add(RecordTileData("$prefix-${ex.name.lowercase()}", "$heading · ${s.text(key)}", e.label, noteFor(ex, e), e.sourceId))
+                }
+                return@forEach
             }
+            val (firstExtreme, _, firstEntry) = heldExtremes.first()
+            val extremeLabels = heldExtremes.joinToString(", ") { (_, key, _) -> s.text(key) }
+            val note = heldExtremes.mapNotNull { (ex, _, e) -> noteFor(ex, e) }.joinToString(" · ").ifBlank { null }
+            add(RecordTileData("$prefix-${firstExtreme.name.lowercase()}", "$heading · $extremeLabels", firstEntry.label, note, firstEntry.sourceId))
         }
     }
     fun observed() {
@@ -358,10 +366,18 @@ private fun recordTiles(r: PersonalRecords, s: UiStrings): List<RecordTileData> 
     group("airport", s.text(UiTextAviation.RECORDS_AIRPORTS), r.airportExtremes)
     group("place", s.text(UiTextAviation.RECORDS_PLACES), r.placeExtremes)
     observed()
-    add("rarest-country", UiTextAviation.RECORDS_RAREST_COUNTRY, r.rarestCountry) { e -> e.tier?.let { t -> s.text(t.labelKey()) } }
-    add("rarest-airport", UiTextAviation.RECORDS_RAREST_AIRPORT, r.rarestAirport) { e -> e.tier?.let { t -> s.text(t.labelKey()) } }
-    add("rarest-place", UiTextAviation.RECORDS_RAREST_PLACE, r.rarestPlace) { e -> e.tier?.let { t -> s.text(t.labelKey()) } }
-    add("rarest-aircraft", UiTextAviation.RECORDS_RAREST_AIRCRAFT, r.rarestAircraft) { e -> e.tier?.let { t -> s.text(t.labelKey()) } }
+    fun addRarest(tag: String, labelKey: String, e: RecordEntry?) {
+        if (e == null) return
+        val note = when (e.tier) {
+            RarityTier.COMMON -> s.text(UiTextAviation.RECORDS_RAREST_SO_FAR, s.text(RarityTier.COMMON.labelKey()))
+            else -> e.tier?.let { t -> s.text(t.labelKey()) }
+        }
+        add(RecordTileData(tag, s.text(labelKey), e.label, note, e.sourceId))
+    }
+    addRarest("rarest-country", UiTextAviation.RECORDS_RAREST_COUNTRY, r.rarestCountry)
+    addRarest("rarest-airport", UiTextAviation.RECORDS_RAREST_AIRPORT, r.rarestAirport)
+    addRarest("rarest-place", UiTextAviation.RECORDS_RAREST_PLACE, r.rarestPlace)
+    addRarest("rarest-aircraft", UiTextAviation.RECORDS_RAREST_AIRCRAFT, r.rarestAircraft)
     add("longest-flight", UiTextAviation.RECORDS_LONGEST_FLIGHT, r.longestFlight) { km(it.value) }
     add("shortest-flight", UiTextAviation.RECORDS_SHORTEST_FLIGHT, r.shortestFlight) { km(it.value) }
     add("route", UiTextAviation.RECORDS_ROUTE, r.mostFlownRoute) { times(it.value) }
