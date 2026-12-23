@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:849": {
+      "owner": "dot-F-0253-story-save-collision",
+      "key": "pr:849",
+      "operation": "Fix duplicate backlog ID from merged Experience lane and actual save hang; preserve immutable history",
+      "expectedHead": "ddbf68d94e3596a9ff3dbe78cfc9eaff5bf40b70",
+      "baseHead": "f5deb0d6bf34c001fb411d2de17ffa4d69f838ac",
+      "acquiredAt": "2026-12-23T01:57:23.079Z",
+      "leaseUntil": "2026-12-23T02:17:23.079Z"
+    }
+  }
 }
