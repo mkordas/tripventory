@@ -155,15 +155,85 @@ class AirportKnowledgeTest {
             "airport.knowledge.fact.water_refill",
             "airport.knowledge.unit.minutes",
             "airport.knowledge.unit.lounges",
+            "airport.knowledge.unit.lounges_one",
+            "airport.knowledge.unit.lounges_few",
+            "airport.knowledge.unit.lounges_many",
             "airport.knowledge.checked",
             "airport.knowledge.sources",
         )
+        val placeholderRegex = Regex("\\{\\d+}")
+        val enTranslations = UiStrings(UiLanguages.fromTag("en")).ownTranslations()
         for (locale in UiLanguages.supported) {
             val translations = UiStrings(locale).ownTranslations()
             for (key in keys) {
                 val value = translations[key]
                 assertTrue(!value.isNullOrBlank(), "Missing $key in ${locale.code}")
+                val expectedPlaceholders = placeholderRegex.findAll(enTranslations.getValue(key)).map { it.value }.toSet()
+                val actualPlaceholders = placeholderRegex.findAll(value).map { it.value }.toSet()
+                assertEquals(expectedPlaceholders, actualPlaceholders, "Placeholder mismatch for $key in ${locale.code}")
             }
         }
+    }
+
+    @Test
+    fun `lounge counts use singular and plural forms across locales`() {
+        fun format(lang: String, count: Int): String =
+            buildAirportKnowledgeGroups(
+                AirportKnowledgeDto(listOf(AirportFactDto("AIRSIDE_LOUNGES", count.toString(), listOf("https://example.test/l"), "2026-12-01", false))),
+                UiStrings(UiLanguages.fromTag(lang)),
+            ).single().facts.single().valueText
+
+        assertEquals("1 lounge", format("en", 1))
+        assertEquals("0 lounges", format("en", 0))
+        assertEquals("1 Lounge", format("de", 1))
+        assertEquals("2 Lounges", format("de", 2))
+        assertEquals("1 sala", format("es", 1))
+        assertEquals("1 salon", format("fr", 1))
+        assertEquals("1 sala", format("pt", 1))
+        assertEquals("1 lounge", format("it", 1))
+        assertEquals("1 salonik", format("pl", 1))
+        assertEquals("2 saloniki", format("pl", 2))
+        assertEquals("5 saloników", format("pl", 5))
+        assertEquals("12 saloników", format("pl", 12))
+    }
+
+    @Test
+    fun `oldest fresh verified date wins while stale dates and unsafe URLs are excluded`() {
+        val dto = AirportKnowledgeDto(
+            facts = listOf(
+                AirportFactDto("AIRSIDE_LOUNGES", "2", listOf("https://www.example.test/lounges", "javascript:alert(1)", "http://example.test/insecure"), "2026-10-15", stale = false),
+                AirportFactDto("PAY_PER_USE_LOUNGE", "YES", listOf("https://www.example.test/lounges", "https://www.example.test/ppu"), "2026-06-05", stale = false),
+                AirportFactDto("OPEN_24H", "YES", listOf("https://stale.example.test/24h"), "2024-01-01", stale = true),
+            )
+        )
+        val group = buildAirportKnowledgeGroups(dto, en).single()
+        assertEquals("Checked June 2026", group.checkedLabel)
+        assertEquals(
+            listOf("https://www.example.test/lounges", "https://www.example.test/ppu"),
+            group.sourceUrls,
+        )
+        val labels = airportKnowledgeSourceLabels(group.sourceUrls).map { it.second }
+        assertEquals(2, labels.distinct().size)
+        assertTrue(labels.all { it.startsWith("example.test · ") })
+    }
+
+    @Test
+    fun `invalid dates, negative numbers, unknown codes, and duplicate codes are handled safely`() {
+        val dto = AirportKnowledgeDto(
+            facts = listOf(
+                AirportFactDto("AIRSIDE_LOUNGES", "-1", listOf("https://example.test/a"), "2026-12-01", false),
+                AirportFactDto("CITY_RAIL_MIN", "abc", listOf("https://example.test/b"), "2026-12-01", false),
+                AirportFactDto("UNKNOWN_CODE", "YES", listOf("https://example.test/c"), "2026-12-01", false),
+                AirportFactDto("FREE_WIFI", "MAYBE", listOf("https://example.test/d"), "2026-12-01", false),
+                AirportFactDto("WATER_REFILL", "YES", listOf("https://example.test/first"), "2026-02-31", false),
+                AirportFactDto("WATER_REFILL", "NO", listOf("https://example.test/second"), "2026-12-20abc", false),
+            )
+        )
+        val group = buildAirportKnowledgeGroups(dto, en).single()
+        assertEquals(AirportKnowledgeGroupKey.PRACTICAL, group.group)
+        assertEquals("Yes", group.facts.single().valueText)
+        assertEquals(AirportKnowledgePolarity.YES, group.facts.single().polarity)
+        assertEquals(null, group.checkedLabel)
+        assertEquals(listOf("https://example.test/first"), group.sourceUrls)
     }
 }

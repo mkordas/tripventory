@@ -389,14 +389,21 @@ class KtorTravelDataApiTest {
                         headers = headersOf(HttpHeaders.ContentType, "application/json"),
                     )
                 }
-                "/api/v1/airports/KRK/knowledge" -> respond(
-                    content = """{"facts":[]}""",
-                    status = HttpStatusCode.OK,
-                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
-                )
+                "/api/v1/airports/KRK/knowledge" -> {
+                    assertEquals(listOf("de"), request.headers.getAll(HttpHeaders.AcceptLanguage))
+                    respond(
+                        content = """{"facts":[]}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
                 "/api/v1/airports/NOC/knowledge" -> respond(
                     content = "",
                     status = HttpStatusCode.NoContent,
+                )
+                "/api/v1/airports/ERR/knowledge" -> respond(
+                    content = "",
+                    status = HttpStatusCode.InternalServerError,
                 )
                 else -> respond(
                     content = "",
@@ -406,15 +413,16 @@ class KtorTravelDataApiTest {
         }
         val client = testClient(engine)
         try {
-            val api = KtorTravelDataApi(client, "https://api.tripventory.test")
+            val api = KtorTravelDataApi(client, "https://api.tripventory.test", languageTag = "de")
             val sin = api.airportKnowledge("SIN", "pl")
             assertEquals("SIGNATURE_AMENITY", sin?.facts?.single()?.code)
             assertEquals("changi.jewel", sin?.facts?.single()?.value)
             assertEquals("Wodospad w terminalu", sin?.facts?.single()?.localizedText)
             assertEquals("891e74ca-bc9d-344f-8898-033b1e356c7d", sin?.airportId)
-            assertEquals(emptyList(), api.airportKnowledge("KRK")?.facts)
+            assertEquals(emptyList(), api.airportKnowledge("KRK", "   ")?.facts)
             assertNull(api.airportKnowledge("NOC"))
             assertNull(api.airportKnowledge("ZZZ"))
+            assertFailsWith<Exception> { api.airportKnowledge("ERR") }
         } finally {
             client.close()
         }

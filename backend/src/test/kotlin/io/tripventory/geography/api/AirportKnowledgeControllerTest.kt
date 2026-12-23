@@ -89,6 +89,14 @@ class AirportKnowledgeControllerTest {
     }
 
     @Test
+    fun `missing Accept-Language header defaults to empty string`() {
+        val reader = FakeReader()
+        mvc(reader).get("/api/v1/airports/SIN/knowledge")
+            .andExpect { status { isOk() } }
+        assertEquals(listOf(""), reader.languages)
+    }
+
+    @Test
     fun `the request date comes from the injected clock`() {
         val reader = FakeReader(mapOf("SIN" to changi))
         mvc(reader).get("/api/v1/airports/SIN/knowledge")

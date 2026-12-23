@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -159,9 +160,10 @@ internal fun AirportPassport(
     val hasClock = remember(airport.timeZoneId) {
         airportLocalTime(Clock.System.now(), airport.timeZoneId) != null
     }
-    val hasKnowledge = remember(knowledge, strings.language.code) {
-        buildAirportKnowledgeGroups(knowledge, strings).isNotEmpty()
+    val knowledgeGroups = remember(knowledge, strings.language.code) {
+        buildAirportKnowledgeGroups(knowledge, strings)
     }
+    val hasKnowledge = knowledgeGroups.isNotEmpty()
     val hasVisits = data?.facts?.counters?.let {
         it.flownTakeoffs > 0 || it.qualifyingStayLandings > 0 || it.transitLandings > 0 || it.groundVisits > 0
     } == true
@@ -182,18 +184,18 @@ internal fun AirportPassport(
                             identity()
                             // When there is no personal history, practical airport information
                             // belongs under the identity instead of leaving an empty primary column.
-                            if (!hasVisits) AirportPassportKnowledge(knowledge, onOpenUrl)
+                            if (!hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
                         }
                         Column(Modifier.weight(0.4f).testTag("airport-passport-right"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             AirportPassportStrip(profile, weather, hasClock)
-                            if (hasVisits) AirportPassportKnowledge(knowledge, onOpenUrl)
+                            if (hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
                             if (profile.flightBoard == null) connections()
                         }
                     }
                 } else {
                     Column(Modifier.fillMaxWidth().testTag("airport-passport-left"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         identity()
-                        AirportPassportKnowledge(knowledge, onOpenUrl)
+                        AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
                         AirportPassportStrip(profile, weather, hasClock)
                     }
                 }
@@ -616,7 +618,21 @@ private data class AirportPassportVisit(
 
 @Composable
 internal fun AirportDisclosure(
-    label: String, tag: String, open: Boolean, icon: ImageVector, onChange: (Boolean) -> Unit
+    label: String,
+    tag: String,
+    open: Boolean,
+    icon: ImageVector,
+    textStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.titleSmall,
+    textColor: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
+    iconTint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
+    iconSize: androidx.compose.ui.unit.Dp = 20.dp,
+    chevronSize: androidx.compose.ui.unit.Dp = 20.dp,
+    horizontalPadding: androidx.compose.ui.unit.Dp = 16.dp,
+    verticalPadding: androidx.compose.ui.unit.Dp = 8.dp,
+    minHeight: androidx.compose.ui.unit.Dp = 48.dp,
+    shape: androidx.compose.ui.graphics.Shape = androidx.compose.ui.graphics.RectangleShape,
+    stateDescription: String? = null,
+    onChange: (Boolean) -> Unit,
 ) {
     val focus = LocalFocusManager.current
     fun toggle() {
@@ -624,14 +640,26 @@ internal fun AirportDisclosure(
         onChange(!open)
     }
     Row(
-        Modifier.fillMaxWidth().testTag(tag).clickable(role = Role.Button, onClick = ::toggle)
+        Modifier.fillMaxWidth()
+            .let { if (shape != androidx.compose.ui.graphics.RectangleShape) it.then(Modifier.background(androidx.compose.ui.graphics.Color.Transparent, shape)) else it }
+            .testTag(tag)
+            .clickable(role = Role.Button, onClick = ::toggle)
             .semantics {
+                stateDescription?.let { this.stateDescription = it }
                 if (open) collapse { toggle(); true } else expand { toggle(); true }
-            }.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
+            }
+            .heightIn(min = minHeight)
+            .padding(horizontal = horizontalPadding, vertical = verticalPadding),
+        horizontalArrangement = Arrangement.spacedBy(if (horizontalPadding == 0.dp) 8.dp else 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
-        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-        Icon(Icons.Filled.KeyboardArrowDown, null, Modifier.size(20.dp).rotate(if (open) 180f else 0f))
+        Icon(icon, null, Modifier.size(iconSize), tint = iconTint)
+        Text(label, Modifier.weight(1f), style = textStyle, color = textColor)
+        Icon(
+            Icons.Filled.KeyboardArrowDown,
+            null,
+            Modifier.size(chevronSize).rotate(if (open) 180f else 0f),
+            tint = iconTint,
+        )
     }
 }

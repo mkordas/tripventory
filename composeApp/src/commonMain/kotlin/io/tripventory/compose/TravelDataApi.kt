@@ -384,7 +384,9 @@ class KtorTravelDataApi(
 
     override suspend fun airportKnowledge(iata: String, requestedLanguage: String?): AirportKnowledgeDto? = call { token ->
         try {
-            val response = http.get("$baseUrl/api/v1/airports/$iata/knowledge") { auth(token, requestedLanguage ?: languageTag) }
+            val response = http.get("$baseUrl/api/v1/airports/$iata/knowledge") {
+                auth(token, requestedLanguage?.takeIf { it.isNotBlank() } ?: languageTag)
+            }
             if (response.status == HttpStatusCode.NoContent) null else response.body<AirportKnowledgeDto>()
         } catch (error: ClientRequestException) {
             if (error.response.status == HttpStatusCode.NotFound) null else throw error

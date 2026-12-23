@@ -1,21 +1,21 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,17 +23,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.explore.parseIsoDate
+import io.tripventory.compose.explore.sourceDisplayLabel
+import io.tripventory.compose.explore.urlHostLabel
 import io.tripventory.shared.api.AirportFactDto
 import io.tripventory.shared.api.AirportKnowledgeDto
 
@@ -44,6 +46,12 @@ internal enum class AirportKnowledgeGroupKey(val key: String) {
     GETTING_THERE("getting_there"),
     HIGHLIGHTS("highlights"),
     PRACTICAL("practical"),
+}
+
+internal enum class AirportKnowledgePolarity {
+    YES,
+    NO,
+    NEUTRAL,
 }
 
 private enum class AirportKnowledgeValueKind {
@@ -83,6 +91,8 @@ internal data class AirportKnowledgeFactModel(
     val label: String,
     val valueText: String,
     val isMultiline: Boolean,
+    val polarity: AirportKnowledgePolarity = AirportKnowledgePolarity.NEUTRAL,
+    val isNumeric: Boolean = false,
 )
 
 internal data class AirportKnowledgeGroupModel(
@@ -98,7 +108,11 @@ internal fun buildAirportKnowledgeGroups(
     strings: UiStrings,
 ): List<AirportKnowledgeGroupModel> {
     if (dto == null || dto.facts.isEmpty()) return emptyList()
-    val byCode = dto.facts.associateBy { it.code }
+    val byCode = buildMap<String, AirportFactDto> {
+        for (fact in dto.facts) {
+            if (fact.code !in this) put(fact.code, fact)
+        }
+    }
     return AirportKnowledgeGroupKey.entries.mapNotNull { groupKey ->
         val specs = AIRPORT_KNOWLEDGE_SPECS.filter { it.group == groupKey }
         val renderedDtos = mutableListOf<AirportFactDto>()
@@ -107,21 +121,29 @@ internal fun buildAirportKnowledgeGroups(
             if (fact.stale) return@mapNotNull null
             val formatted = formatFactValue(spec.kind, fact.value, fact.localizedText, strings) ?: return@mapNotNull null
             renderedDtos += fact
+            val polarity = when {
+                spec.kind != AirportKnowledgeValueKind.YES_NO -> AirportKnowledgePolarity.NEUTRAL
+                fact.value?.trim() == "YES" -> AirportKnowledgePolarity.YES
+                fact.value?.trim() == "NO" -> AirportKnowledgePolarity.NO
+                else -> AirportKnowledgePolarity.NEUTRAL
+            }
             AirportKnowledgeFactModel(
                 code = spec.code,
                 label = strings.text(UiTextAviation.AIRPORT_KNOWLEDGE_FACT_PREFIX + spec.code.lowercase()),
                 valueText = formatted,
                 isMultiline = spec.kind == AirportKnowledgeValueKind.TEXT,
+                polarity = polarity,
+                isNumeric = spec.kind == AirportKnowledgeValueKind.MINUTES || spec.kind == AirportKnowledgeValueKind.LOUNGES,
             )
         }
         if (facts.isEmpty()) return@mapNotNull null
-        val oldestVerified = renderedDtos.mapNotNull { parseIsoDateParts(it.verifiedOn) }.minByOrNull { it.sortKey }
+        val oldestVerified = renderedDtos.mapNotNull { parseIsoDate(it.verifiedOn) }.minOrNull()
         val checkedLabel = oldestVerified?.let {
-            strings.text(UiTextAviation.AIRPORT_KNOWLEDGE_CHECKED, strings.monthName(it.month), it.year)
+            strings.text(UiTextAviation.AIRPORT_KNOWLEDGE_CHECKED, strings.monthName(it.monthNumber), it.year)
         }
         val sourceUrls = renderedDtos.flatMap { it.sourceUrls }
             .map { it.trim() }
-            .filter { it.startsWith("https://") || it.startsWith("http://") }
+            .filter(::isSafeKnowledgeSourceUrl)
             .distinct()
         AirportKnowledgeGroupModel(
             group = groupKey,
@@ -131,6 +153,14 @@ internal fun buildAirportKnowledgeGroups(
             sourceUrls = sourceUrls,
         )
     }
+}
+
+private fun isSafeKnowledgeSourceUrl(url: String): Boolean {
+    if (url.any { it.isWhitespace() }) return false
+    val lower = url.lowercase()
+    if (!lower.startsWith("https://")) return false
+    val host = urlHostLabel(url)
+    return host.isNotBlank() && host != url && !host.contains('@')
 }
 
 private fun formatFactValue(
@@ -149,51 +179,62 @@ private fun formatFactValue(
         AirportKnowledgeValueKind.MINUTES -> trimmed.toIntOrNull()?.takeIf { it >= 0 }?.let {
             strings.text(UiTextAviation.AIRPORT_KNOWLEDGE_UNIT_MINUTES, it)
         }
-        AirportKnowledgeValueKind.LOUNGES -> trimmed.toIntOrNull()?.takeIf { it >= 0 }?.let {
-            strings.text(UiTextAviation.AIRPORT_KNOWLEDGE_UNIT_LOUNGES, it)
+        AirportKnowledgeValueKind.LOUNGES -> trimmed.toIntOrNull()?.takeIf { it >= 0 }?.let { count ->
+            val key = when {
+                count == 1 -> UiTextAviation.AIRPORT_KNOWLEDGE_UNIT_LOUNGES_ONE
+                count % 10 in 2..4 && count % 100 !in 12..14 -> UiTextAviation.AIRPORT_KNOWLEDGE_UNIT_LOUNGES_FEW
+                else -> UiTextAviation.AIRPORT_KNOWLEDGE_UNIT_LOUNGES_MANY
+            }
+            strings.text(key, count)
         }
         AirportKnowledgeValueKind.TEXT -> localizedText?.trim()?.takeIf { it.isNotEmpty() && it != trimmed }
     }
 }
 
-private data class IsoDateParts(val year: Int, val month: Int, val day: Int) {
-    val sortKey: Int get() = year * 10_000 + month * 100 + day
-}
+internal fun airportKnowledgeSourceLabel(url: String): String = urlHostLabel(url)
 
-private fun parseIsoDateParts(value: String): IsoDateParts? {
-    val parts = value.trim().take(10).split('-').mapNotNull { it.toIntOrNull() }
-    if (parts.size != 3) return null
-    val (year, month, day) = parts
-    if (year !in 1..9999 || month !in 1..12 || day !in 1..31) return null
-    return IsoDateParts(year, month, day)
+internal fun airportKnowledgeSourceLabels(urls: List<String>): List<Pair<String, String>> {
+    val hosts = urls.map(::urlHostLabel)
+    val hostCounts = hosts.groupingBy { it }.eachCount()
+    return urls.mapIndexed { index, url ->
+        val host = hosts[index]
+        val label = if ((hostCounts[host] ?: 0) > 1) sourceDisplayLabel(url) else host
+        url to label
+    }
 }
-
-internal fun airportKnowledgeSourceLabel(url: String): String =
-    url.removePrefix("https://")
-        .removePrefix("http://")
-        .removePrefix("www.")
-        .substringBefore('/')
-        .ifBlank { url }
 
 private fun groupIcon(group: AirportKnowledgeGroupKey): ImageVector = when (group) {
     AirportKnowledgeGroupKey.TRANSIT -> StatIcons.Repeat
     AirportKnowledgeGroupKey.REST -> StatIcons.DarkMode
-    AirportKnowledgeGroupKey.LOUNGES -> StatIcons.Luggage
+    AirportKnowledgeGroupKey.LOUNGES -> StatIcons.Weekend
     AirportKnowledgeGroupKey.GETTING_THERE -> StatIcons.Train
     AirportKnowledgeGroupKey.HIGHLIGHTS -> StatIcons.EmojiEvents
     AirportKnowledgeGroupKey.PRACTICAL -> StatIcons.CheckCircle
 }
 
+private fun groupAccent(group: AirportKnowledgeGroupKey, primary: Color, success: Color, achievement: Color): Color = when (group) {
+    AirportKnowledgeGroupKey.TRANSIT -> primary
+    AirportKnowledgeGroupKey.REST -> primary
+    AirportKnowledgeGroupKey.LOUNGES -> achievement
+    AirportKnowledgeGroupKey.GETTING_THERE -> primary
+    AirportKnowledgeGroupKey.HIGHLIGHTS -> achievement
+    AirportKnowledgeGroupKey.PRACTICAL -> success
+}
+
 @Composable
 internal fun AirportPassportKnowledge(
-    knowledge: AirportKnowledgeDto?,
+    groups: List<AirportKnowledgeGroupModel>,
     onOpenUrl: (String) -> Unit,
+    resetKey: Any? = null,
 ) {
-    val strings = LocalUiStrings.current
-    val groups = remember(knowledge, strings.language.code) { buildAirportKnowledgeGroups(knowledge, strings) }
     if (groups.isEmpty()) return
 
+    val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
+    val primary = MaterialTheme.colorScheme.primary
+    val success = TripventorySemanticColors.success
+    val achievement = TripventorySemanticColors.achievement
+
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("airport-passport-knowledge"),
         shape = MaterialTheme.shapes.medium,
@@ -205,29 +246,42 @@ internal fun AirportPassportKnowledge(
         ) {
             groups.forEachIndexed { index, group ->
                 if (index > 0) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                 }
+                val accent = groupAccent(group.group, primary, success, achievement)
                 Column(
                     modifier = Modifier.fillMaxWidth().testTag("airport-knowledge-group-${group.group.key}"),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Icon(
-                            groupIcon(group.group),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(accent.copy(alpha = 0.14f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                groupIcon(group.group),
+                                contentDescription = null,
+                                modifier = Modifier.size(17.dp),
+                                tint = accent,
+                            )
+                        }
                         Text(
                             group.heading,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(start = 2.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         group.facts.forEach { fact ->
                             val tag = Modifier.testTag("airport-knowledge-fact-${fact.code.lowercase()}")
                             if (fact.isMultiline) {
@@ -255,80 +309,75 @@ internal fun AirportPassportKnowledge(
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
-                                    Text(
-                                        fact.valueText,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                    )
+                                    AirportKnowledgeValueBadge(fact)
                                 }
                             }
                         }
                     }
                     if (group.checkedLabel != null || group.sourceUrls.isNotEmpty()) {
-                        var showSources by remember(group.group.key, knowledge) { mutableStateOf(false) }
-                        fun toggleSources() {
-                            focus.clearFocus(force = true)
-                            showSources = !showSources
-                        }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("airport-knowledge-sources-toggle-${group.group.key}")
-                                .clickable(role = Role.Button, onClick = ::toggleSources)
-                                .semantics {
-                                    if (showSources) collapse { toggleSources(); true } else expand { toggleSources(); true }
-                                }
-                                .heightIn(min = 48.dp)
-                                .padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                StatIcons.Info,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        var showSources by remember(group.group.key, resetKey) { mutableStateOf(false) }
+                        val sourceItems = remember(group.sourceUrls) { airportKnowledgeSourceLabels(group.sourceUrls) }
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            AirportDisclosure(
+                                label = strings.text(UiTextAviation.AIRPORT_KNOWLEDGE_SOURCES),
+                                tag = "airport-knowledge-sources-toggle-${group.group.key}",
+                                open = showSources,
+                                icon = StatIcons.Info,
+                                onChange = { showSources = it },
+                                textStyle = MaterialTheme.typography.labelMedium,
+                                textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                iconSize = 15.dp,
+                                chevronSize = 18.dp,
+                                horizontalPadding = 0.dp,
+                                verticalPadding = 0.dp,
+                                minHeight = 48.dp,
+                                shape = RoundedCornerShape(8.dp),
                             )
-                            Text(
-                                strings.text(UiTextAviation.AIRPORT_KNOWLEDGE_SOURCES),
-                                modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Icon(
-                                Icons.Filled.KeyboardArrowDown,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp).rotate(if (showSources) 180f else 0f),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        if (showSources) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("airport-knowledge-sources-${group.group.key}"),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                group.checkedLabel?.let { checked ->
-                                    Text(
-                                        checked,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                group.sourceUrls.forEach { url ->
-                                    TextButton(
-                                        onClick = {
-                                            focus.clearFocus(force = true)
-                                            onOpenUrl(url)
-                                        },
-                                        modifier = Modifier.heightIn(min = 48.dp),
-                                    ) {
+                            if (showSources) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("airport-knowledge-sources-${group.group.key}"),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
+                                    group.checkedLabel?.let { checked ->
                                         Text(
-                                            airportKnowledgeSourceLabel(url),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            modifier = Modifier.semantics { contentDescription = url },
+                                            checked,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
+                                    }
+                                    sourceItems.forEach { (url, label) ->
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(6.dp))
+                                                .clickable(role = Role.Button) {
+                                                    focus.clearFocus(force = true)
+                                                    onOpenUrl(url)
+                                                }
+                                                .heightIn(min = 48.dp)
+                                                .padding(vertical = 4.dp)
+                                                .semantics(mergeDescendants = true) {
+                                                    contentDescription = "$label, $url"
+                                                },
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        ) {
+                                            Text(
+                                                label,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                fontWeight = FontWeight.Medium,
+                                            )
+                                            Icon(
+                                                StatIcons.OpenInNew,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(14.dp),
+                                                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -336,6 +385,56 @@ internal fun AirportPassportKnowledge(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AirportKnowledgeValueBadge(fact: AirportKnowledgeFactModel) {
+    val success = TripventorySemanticColors.success
+    when (fact.polarity) {
+        AirportKnowledgePolarity.YES -> {
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(success.copy(alpha = 0.14f))
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Icon(
+                    StatIcons.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(13.dp),
+                    tint = success,
+                )
+                Text(
+                    fact.valueText,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = success,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+        AirportKnowledgePolarity.NO -> {
+            Text(
+                fact.valueText,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+        AirportKnowledgePolarity.NEUTRAL -> {
+            Text(
+                fact.valueText,
+                style = if (fact.isNumeric) {
+                    MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum")
+                } else {
+                    MaterialTheme.typography.bodyMedium
+                },
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
     }
 }
