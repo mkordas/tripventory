@@ -763,6 +763,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(header).hasText("March 2024")
         assertThat(page.locator("#flight-detail-duration")).hasCount(0)
         assertThat(page.locator("#flight-detail-countdown")).hasCount(0)
+        // A real localized country name, never an unexpanded template parameter.
+        val stayText = page.locator("#flight-detail-stay-text")
+        assertThat(stayText).containsText("Germany")
+        assertTrue(!stayText.textContent().contains("%s") && !stayText.textContent().contains("{0}"))
         captureEvidence("flight-historical-month-wide")
     }
 
