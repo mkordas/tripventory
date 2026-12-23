@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:849": {
+      "owner": "dot-B-0203-fixture849",
+      "key": "pr:849",
+      "operation": "Fix confirmed disabled Story parser in local E2E, explicit fixture gate and 14 shell tests",
+      "expectedHead": "9846e604714ee0f224ab186834e98c13418bbdd3",
+      "baseHead": "dc335f989276d5288c394f75972b4c75a9f03318",
+      "acquiredAt": "2026-12-23T01:06:57.253Z",
+      "leaseUntil": "2026-12-23T01:26:57.253Z"
+    }
+  }
 }
