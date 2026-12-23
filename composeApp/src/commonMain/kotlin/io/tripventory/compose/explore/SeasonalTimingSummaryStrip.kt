@@ -2,32 +2,51 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.CardDetailsDisclosure
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextExperience
+import io.tripventory.compose.UiTextWorld
+import io.tripventory.shared.experience.PlaceTimingAssessment
 import io.tripventory.shared.experience.TripTimingAdvice
+
+private const val MAX_INLINE_TIMING_PLACES = 5
+
+internal fun formatTimingPlaceNames(
+    places: List<PlaceTimingAssessment>,
+    limit: Int = MAX_INLINE_TIMING_PLACES,
+): String {
+    if (places.size <= limit) return places.joinToString(", ") { it.name }
+    val shown = places.take(limit).joinToString(", ") { it.name }
+    return "$shown +${places.size - limit}"
+}
 
 /**
  * Read-only seasonal timing summary strip for Collection detail and Road Trip detail screens.
@@ -43,12 +62,19 @@ internal fun SeasonalTimingSummaryStrip(
     partialScope: Boolean = false,
 ) {
     if (!advice.hasAnyTimingData) return
+    val hasBodyContent = advice.bestOverlappingRanges.isNotEmpty() ||
+        advice.avoidPlaces.isNotEmpty() ||
+        advice.mixedCautionPlaces.isNotEmpty() ||
+        advice.peakPlaces.isNotEmpty() ||
+        advice.unknownCount > 0
+    if (!hasBodyContent && onSelectMonth == null) return
+
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
 
     Surface(
         modifier = modifier.fillMaxWidth().testTag("$tagPrefix-timing-strip"),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = scheme.surfaceContainer,
         border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.55f)),
     ) {
@@ -75,24 +101,59 @@ internal fun SeasonalTimingSummaryStrip(
             }
 
             if (onSelectMonth != null) {
-                val monthOptions: List<Int?> = listOf(null) + (1..12).toList()
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth().testTag("$tagPrefix-timing-months"),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    items(monthOptions) { month ->
-                        val label = if (month == null) {
-                            strings.text(UiTextExperience.TIMING_ASSISTANT_MONTH_ALL)
-                        } else {
-                            strings.shortMonthName(month)
+                val monthListState = rememberLazyListState(
+                    initialFirstVisibleItemIndex = (selectedMonth ?: 1).coerceIn(1, 12) - 1,
+                )
+                LaunchedEffect(selectedMonth) {
+                    val targetIndex = (selectedMonth ?: 1).coerceIn(1, 12) - 1
+                    val layout = monthListState.layoutInfo
+                    val alreadyVisible = layout.visibleItemsInfo.any { item ->
+                        item.index == targetIndex && item.offset >= layout.viewportStartOffset &&
+                            item.offset + item.size <= layout.viewportEndOffset
+                    }
+                    if (!alreadyVisible) monthListState.animateScrollToItem(targetIndex)
+                }
+                val allMonths: @Composable () -> Unit = {
+                    ChoicePill(
+                        label = strings.text(UiTextExperience.TIMING_ASSISTANT_MONTH_ALL),
+                        chosen = selectedMonth == null,
+                        tag = "$tagPrefix-timing-month-all",
+                        onPick = { onSelectMonth(null) },
+                    )
+                }
+                val monthPills: @Composable (Modifier) -> Unit = { rowModifier ->
+                    LazyRow(
+                        state = monthListState,
+                        modifier = rowModifier.testTag("$tagPrefix-timing-months"),
+                        contentPadding = PaddingValues(horizontal = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        items((1..12).toList()) { month ->
+                            ChoicePill(
+                                label = strings.shortMonthName(month),
+                                chosen = selectedMonth == month,
+                                tag = "$tagPrefix-timing-month-$month",
+                                onPick = { onSelectMonth(month) },
+                            )
                         }
-                        val tag = if (month == null) "$tagPrefix-timing-month-all" else "$tagPrefix-timing-month-$month"
-                        ChoicePill(
-                            label = label,
-                            chosen = selectedMonth == month,
-                            tag = tag,
-                            onPick = { onSelectMonth(month) },
-                        )
+                    }
+                }
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    // Keep the reset reachable even when the current month is offscreen.
+                    // At narrow widths / large type, give the month rail the full width.
+                    if (maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f) < 280f) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            allMonths()
+                            monthPills(Modifier.fillMaxWidth())
+                        }
+                    } else {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            allMonths()
+                            monthPills(Modifier.weight(1f))
+                        }
                     }
                 }
             }
@@ -114,37 +175,31 @@ internal fun SeasonalTimingSummaryStrip(
             }
 
             if (advice.avoidPlaces.isNotEmpty()) {
-                TimingSummaryLine(
-                    icon = StatIcons.Info,
+                TimingPlacesLine(
+                    icon = StatIcons.Shield,
                     tint = TripventorySemanticColors.warning,
-                    text = strings.text(
-                        UiTextExperience.TIMING_ASSISTANT_AVOID,
-                        advice.avoidPlaces.joinToString(", ") { it.name },
-                    ),
+                    textKey = UiTextExperience.TIMING_ASSISTANT_AVOID,
+                    places = advice.avoidPlaces,
                     tag = "$tagPrefix-timing-avoid",
                 )
             }
 
             if (advice.mixedCautionPlaces.isNotEmpty()) {
-                TimingSummaryLine(
+                TimingPlacesLine(
                     icon = StatIcons.Info,
                     tint = TripventorySemanticColors.warning,
-                    text = strings.text(
-                        UiTextExperience.TIMING_ASSISTANT_MIXED,
-                        advice.mixedCautionPlaces.joinToString(", ") { it.name },
-                    ),
+                    textKey = UiTextExperience.TIMING_ASSISTANT_MIXED,
+                    places = advice.mixedCautionPlaces,
                     tag = "$tagPrefix-timing-mixed",
                 )
             }
 
             if (advice.peakPlaces.isNotEmpty()) {
-                TimingSummaryLine(
+                TimingPlacesLine(
                     icon = StatIcons.CheckCircle,
                     tint = TripventorySemanticColors.success,
-                    text = strings.text(
-                        UiTextExperience.TIMING_ASSISTANT_PEAK,
-                        advice.peakPlaces.joinToString(", ") { it.name },
-                    ),
+                    textKey = UiTextExperience.TIMING_ASSISTANT_PEAK,
+                    places = advice.peakPlaces,
                     tag = "$tagPrefix-timing-peak",
                 )
             }
@@ -157,6 +212,38 @@ internal fun SeasonalTimingSummaryStrip(
                     modifier = Modifier.testTag("$tagPrefix-timing-unknown"),
                 )
             }
+        }
+    }
+}
+
+/** The compact preview must not make any seasonal warning inaccessible. */
+@Composable
+private fun TimingPlacesLine(
+    icon: ImageVector,
+    tint: Color,
+    textKey: String,
+    places: List<PlaceTimingAssessment>,
+    tag: String,
+) {
+    val strings = LocalUiStrings.current
+    TimingSummaryLine(
+        icon = icon,
+        tint = tint,
+        text = strings.text(textKey, formatTimingPlaceNames(places)),
+        tag = tag,
+        maxLines = Int.MAX_VALUE,
+    )
+    if (places.size > MAX_INLINE_TIMING_PLACES) {
+        CardDetailsDisclosure(
+            identity = places.joinToString("|") { it.id },
+            tag = "$tag-all",
+            label = strings.text(UiTextWorld.EXPLORE_LEDGER_SHOW_ALL, strings.integer(places.size.toLong())),
+        ) {
+            Text(
+                text = places.joinToString("\n") { it.name },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
     }
 }

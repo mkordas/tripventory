@@ -9,5 +9,8 @@
       "mobile"
     ]
   ],
-  "paths": []
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/SeasonalTimingSummaryStrip.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/RoadTripDetailPage.kt"
+  ]
 }
