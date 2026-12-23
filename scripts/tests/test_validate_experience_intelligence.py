@@ -23,7 +23,6 @@ class ExperienceValidatorTest(unittest.TestCase):
         (root / "experience-identities.tsv").write_text(
             "place_key\tgeo_entity_id\n"
             "curated:alpha\tfbe5a584-a7a9-588d-a1c2-5680fb690f2f\n"
-            "curated:beta\t2961ce22-cab2-cd1a-d086-3ae7d5ad3b60\n",
             encoding="utf-8",
         )
         (root / "experience/sample.tsv").write_text(
@@ -96,6 +95,12 @@ class ExperienceValidatorTest(unittest.TestCase):
 
     def test_alternative_schema_and_rejections(self):
         root = self._make_fixture()
+        (root / "experience-identities.tsv").write_text(
+            "place_key\tgeo_entity_id\n"
+            "curated:alpha\tfbe5a584-a7a9-588d-a1c2-5680fb690f2f\n"
+            "curated:beta\t2961ce22-cab2-cd1a-d086-3ae7d5ad3b60\n",
+            encoding="utf-8",
+        )
         (root / "experience-alternatives").mkdir()
         path = root / "experience-alternatives/sample.tsv"
         row = "curated:alpha\tcurated:beta\tEASIER_BOOKING\tfac.a\thttps://example.org/alt\t2026-12-01\n"
