@@ -138,7 +138,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(earnedMilestone).containsText("2")
         assertThat(lockedMilestone).containsText("Epic")
         assertThat(lockedMilestone).containsText("3")
-        dialog.locator("#trophy-detail-close").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        dialog.locator("#trophy-detail-close").clickCompose(requireWholeBounds = true)
         assertThat(dialog).hasCount(0)
         assertEquals(0, trophy.locator("[id^='trophy-progress-']").count())
         assertEquals(0, page.locator("#cabinet-filter-rare").count(), "Rarity belongs in the secondary disclosure")

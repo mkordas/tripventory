@@ -103,7 +103,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
                 captureDetail50()
             }
             val close = dialog.locator("#trophy-detail-close")
-            if (touch) close.tapCompose(bottomInset = 0.0) else close.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+            if (touch) close.tapCompose(bottomInset = 0.0) else close.clickCompose(requireWholeBounds = true)
             assertThat(dialog).hasCount(0)
         }
     }
@@ -131,7 +131,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         assertThat(dialog.locator("#trophy-detail-how")).isVisible()
         assertThat(dialog.locator("#trophy-detail-milestones")).isVisible()
         val close = dialog.locator("#trophy-detail-close")
-        if (touch) close.tapCompose(bottomInset = 0.0) else close.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        if (touch) close.tapCompose(bottomInset = 0.0) else close.clickCompose(requireWholeBounds = true)
         assertThat(dialog).hasCount(0)
         assertThat(cabinet.locator("#trophy-flight_timeline-common")).hasCount(0)
         // Show actual chosen filter and the compact grouped cabinet, not its tail.
