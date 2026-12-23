@@ -81,8 +81,9 @@ internal fun TrophyDetailDialog(
     ) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth(0.92f)
+                .padding(horizontal = 16.dp)
                 .widthIn(max = 440.dp)
+                .fillMaxWidth()
                 .heightIn(max = 680.dp)
                 .testTag("trophy-detail-dialog"),
             shape = RoundedCornerShape(24.dp),
@@ -139,11 +140,12 @@ internal fun TrophyDetailDialog(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RarityBadge(primaryTier.tier, muted = !primaryTier.unlocked)
+                            val status = strings.text(
+                                if (primaryTier.unlocked) UiTextAchievements.UNLOCKED
+                                else UiTextAchievements.LOCKED
+                            )
                             Text(
-                                text = strings.text(
-                                    if (primaryTier.unlocked) UiTextAchievements.UNLOCKED
-                                    else UiTextAchievements.LOCKED
-                                ),
+                                text = "${strings.text(primaryTier.tier.labelKey())} · $status",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (primaryTier.unlocked) accent else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
