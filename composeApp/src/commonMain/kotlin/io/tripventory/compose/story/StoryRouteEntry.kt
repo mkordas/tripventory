@@ -173,23 +173,25 @@ private fun TravelStoryFlow(
     uiState.commitReveal?.let { saved ->
         val revealDto = saved.reveal
         if (revealDto != null) {
-            WorldRevealModal(
-                reveal = revealDto,
-                repeatVisitsNote = if (saved.repeatVisitsAdded > 0) saved.repeatVisitsAdded else null,
-                onExploreMap = {
-                    controller.clearReveal()
-                    onNavigate(AppRoute.Explore())
-                },
-                onTellAnotherStory = {
-                    controller.dismissRevealForNextStory()
-                },
-                onDismiss = {
-                    controller.clearReveal()
-                    val firstJourney = saved.createdJourneyIds.firstOrNull()
-                    if (firstJourney != null) onNavigate(AppRoute.JourneyDetail(firstJourney))
-                    else onNavigate(AppRoute.Overview)
-                }
-            )
+            androidx.compose.foundation.text.selection.DisableSelection {
+                WorldRevealModal(
+                    reveal = revealDto,
+                    repeatVisitsNote = if (saved.repeatVisitsAdded > 0) saved.repeatVisitsAdded else null,
+                    onExploreMap = {
+                        controller.clearReveal()
+                        onNavigate(AppRoute.Explore())
+                    },
+                    onTellAnotherStory = {
+                        controller.dismissRevealForNextStory()
+                    },
+                    onDismiss = {
+                        controller.clearReveal()
+                        val firstJourney = saved.createdJourneyIds.firstOrNull()
+                        if (firstJourney != null) onNavigate(AppRoute.JourneyDetail(firstJourney))
+                        else onNavigate(AppRoute.Overview)
+                    }
+                )
+            }
         }
     }
 }

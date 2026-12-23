@@ -486,7 +486,9 @@ data class UploadStoryAudioChunkResponseDto(
     val nextChunkIndex: Int = 0,
     val pendingChunksCount: Int = 0,
     val failedChunksCount: Int = 0,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    // Server transcript revision; nullable for older API response compatibility.
+    val rowVersion: Long? = null
 )
 
 // OD-64 City-becomes-attraction lookup

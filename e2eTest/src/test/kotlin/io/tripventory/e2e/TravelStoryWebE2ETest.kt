@@ -85,6 +85,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         val sheet = page.locator("#signature-places-sheet")
         sheet.waitFor()
         assertThat(sheet).isVisible()
+        assertThat(sheet).not().containsText("EXCLUDED from preselection")
         captureEvidence("travel-story-suggestions-phone")
         page.locator("#signature-done").clickCompose()
         assertThat(sheet).isHidden()

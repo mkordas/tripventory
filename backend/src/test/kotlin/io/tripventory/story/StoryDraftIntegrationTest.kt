@@ -44,6 +44,12 @@ import kotlin.test.assertTrue
 @TestPropertySource(properties = ["tripventory.local.demo-data.enabled=false"])
 class StoryDraftIntegrationTest {
 
+    private class RetryRace(val failOld: Boolean) {
+        val started = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        val attempts = java.util.concurrent.atomic.AtomicInteger()
+    }
+
     @TestConfiguration
     class StubSttConfig {
         private val failedOnce = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
@@ -55,6 +61,15 @@ class StoryDraftIntegrationTest {
             override val modelName = "stub-1"
             override fun transcribe(request: TranscriptionRequest): TranscriptionResult {
                 val text = String(request.audioBytes, Charsets.UTF_8)
+                retryRaces[text]?.let { race ->
+                    if (race.attempts.incrementAndGet() == 1) {
+                        race.started.countDown()
+                        check(race.release.await(10, java.util.concurrent.TimeUnit.SECONDS))
+                        if (race.failOld) throw io.tripventory.story.application.SpeechTranscriptionException("Old attempt failed")
+                        return TranscriptionResult("OUTDATED", providerName, modelName)
+                    }
+                    return TranscriptionResult("RECOVERED", providerName, modelName)
+                }
                 if (text.startsWith("FAIL_ONCE_MARKER:") && failedOnce.add(text)) {
                     throw io.tripventory.story.application.SpeechTranscriptionException("Simulated transient STT failure")
                 }
@@ -109,7 +124,7 @@ class StoryDraftIntegrationTest {
                 UploadStoryAudioChunkRequestDto(
                     chunkIndex = 0, idempotencyKey = "k-0", mimeType = "audio/webm",
                     audioBase64 = Base64.getEncoder().encodeToString(chunk1Text.toByteArray()),
-                    durationSeconds = 60
+                    durationSeconds = 60, overlapMs = 1500
                 )
             )
             assertTrue(replay.replayed)
@@ -384,6 +399,60 @@ class StoryDraftIntegrationTest {
     }
 
     @Test
+    fun `chunk replay binds both identities and immutable transcription metadata`() {
+        val draftId = UUID.fromString(drafts.create(userId, CreateStoryDraftRequestDto(optedIn = true)).id)
+        val request = UploadStoryAudioChunkRequestDto(
+            chunkIndex = 0, idempotencyKey = "stable-key", mimeType = "audio/webm",
+            audioBase64 = Base64.getEncoder().encodeToString("SYNTH_AUDIO".toByteArray()),
+            durationSeconds = 10, overlapMs = 100, languageHint = "en"
+        )
+        drafts.uploadChunk(userId, draftId, request)
+        listOf(request.copy(chunkIndex = 1), request.copy(idempotencyKey = "different-key"),
+            request.copy(durationSeconds = 11), request.copy(mimeType = "audio/wav"),
+            request.copy(overlapMs = 101), request.copy(languageHint = "pl")).forEach { changed ->
+            assertFailsWith<io.tripventory.common.ConflictException> { drafts.uploadChunk(userId, draftId, changed) }
+        }
+        assertTrue(drafts.uploadChunk(userId, draftId, request).replayed)
+        assertEquals(1, drafts.get(userId, draftId).completedChunksCount)
+    }
+
+    @Test
+    fun `late stale attempts cannot overwrite a successful retry`() {
+        for (failOld in listOf(false, true)) {
+            val draftId = UUID.fromString(drafts.create(userId, CreateStoryDraftRequestDto(optedIn = true)).id)
+            val marker = "SYNTH_RACE_${UUID.randomUUID()}"
+            val race = RetryRace(failOld)
+            retryRaces[marker] = race
+            val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
+            try {
+                val old = executor.submit<Throwable?> {
+                    runCatching {
+                        drafts.uploadChunk(userId, draftId, UploadStoryAudioChunkRequestDto(
+                            0, "race-key", "audio/webm", Base64.getEncoder().encodeToString(marker.toByteArray()),
+                            durationSeconds = 10
+                        ))
+                    }.exceptionOrNull()
+                }
+                assertTrue(race.started.await(10, java.util.concurrent.TimeUnit.SECONDS))
+                jdbc.update("UPDATE story_draft_chunk SET updated_at = ? WHERE draft_id = ? AND chunk_index = 0",
+                    Timestamp.from(Instant.now().minusSeconds(600)), draftId)
+                assertEquals("RECOVERED", drafts.retryChunk(userId, draftId, 0).fullTranscript)
+                race.release.countDown()
+                assertTrue(old.get(10, java.util.concurrent.TimeUnit.SECONDS) != null)
+                val final = drafts.get(userId, draftId)
+                assertEquals("RECOVERED", final.transcript)
+                assertEquals(1, final.completedChunksCount)
+                assertEquals(0, final.failedChunksCount)
+                assertEquals(0, final.pendingChunksCount)
+            } finally {
+                race.release.countDown()
+                executor.shutdownNow()
+                retryRaces.remove(marker)
+            }
+        }
+    }
+
+    @Test
     fun `expectedRowVersion enforces optimistic concurrency and allows intentional clear to empty string`() {
         val draft = drafts.create(userId, CreateStoryDraftRequestDto(transcript = "Initial story", optedIn = true))
         val draftId = UUID.fromString(draft.id)
@@ -431,6 +500,8 @@ class StoryDraftIntegrationTest {
     }
 
     companion object {
+        private val retryRaces = java.util.concurrent.ConcurrentHashMap<String, RetryRace>()
+
         @JvmStatic
         @DynamicPropertySource
         fun database(registry: DynamicPropertyRegistry) {
