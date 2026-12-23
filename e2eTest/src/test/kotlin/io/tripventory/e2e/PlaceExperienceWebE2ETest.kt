@@ -445,6 +445,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
 
     private fun openMatterhornAndVerifyNoPrepHint(phone: Boolean) {
         page.navigate("$webBaseUrl/#/explore/d6347f0c-a9dc-8e1b-dc49-837ce4a3035e")
+        page.locator("#place-experience-card").waitFor()
         val checklist = page.locator("#sightach-checklist")
         checklist.waitFor()
         // The negative fixture must have a loaded checklist, not a particular editorial milestone slug.
