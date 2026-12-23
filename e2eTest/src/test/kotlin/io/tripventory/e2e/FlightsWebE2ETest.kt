@@ -88,7 +88,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     private fun tabAndEnter(tag: String) {
         // Compose owns focus on the canvas. Wait for its semantics after each real Tab.
         val focused = page.locator("#$tag-focused")
-        repeat(80) {
+        repeat(48) {
             page.keyboard().press("Tab")
             try {
                 focused.waitFor(Locator.WaitForOptions().setTimeout(250.0))
@@ -170,6 +170,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(lowest).containsText("Lowest you recorded")
         assertThat(lowest).containsText("-430 m · recorded by you")
         lowest.scrollComposeIntoView(bottomInset = bottomInset)
+        if (keyboardTools) {
+            // Grouped Personal Records are ~360 dp shorter than before TV-1025; frame the
+            // full card so desktop Tab traversal walks Personal Records instead of the offline form above.
+            records.locator("#record-busiest-year").scrollComposeIntoView(bottomInset = bottomInset)
+        }
         val frames = listOf(highest, lowest).map { requireNotNull(it.boundingBox()) }
         val viewport = requireNotNull(page.viewportSize())
         assertTrue(frames.all { it.y >= 0.0 && it.y + it.height <= viewport.height - bottomInset },
