@@ -1,7 +1,7 @@
 {
   "pr": 882,
-  "head": "e03312703024b6084fb936dd9504931cc5cffe1d",
-  "revision": "e03312703024b6084fb936dd9504931cc5cffe1d",
+  "head": "3f5965c567d9cd49ebfcae3b703c76f438535cd4",
+  "revision": "3f5965c567d9cd49ebfcae3b703c76f438535cd4",
   "spec": "collection-personal-fit, place-experience-fit-phone, place-experience-fit-wide, place-personal-fit-dialog-phone, place-personal-fit-dialog-wide",
   "views": [
     "collections-personal-fit-lens-wide",
@@ -24,5 +24,5 @@
     "place-personal-fit-dialog-wide": "desktop",
     "place-personal-fit-dialog-phone": "mobile"
   },
-  "key": "90488367f27d064c"
+  "key": "0f8515090ae48d0c"
 }
