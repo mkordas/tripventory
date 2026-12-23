@@ -102,6 +102,14 @@ internal fun JourneyDetailScreen(
                 color = scheme.onBackground,
                 modifier = Modifier.weight(1f).semantics { heading() }
             )
+            if (journey != null) {
+                TextButton(
+                    onClick = { focus.clearFocus(force = true); editing = !editing },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("journey-edit-btn")
+                ) {
+                    Text(strings.text(UiTextStory.REVIEW_EDIT), color = scheme.primary)
+                }
+            }
         }
 
         if (journey == null) {
@@ -141,15 +149,7 @@ internal fun JourneyDetailScreen(
             leadCategory = storyArtCategoryFor(lead?.entityType, null, lead?.displayName),
             stopsCount = visitMembers.size,
             flightsCount = flightMembers.size,
-            showChronologyHint = false,
-            trailingAction = {
-                TextButton(
-                    onClick = { editing = !editing },
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("journey-edit-btn")
-                ) {
-                    Text(strings.text(UiTextStory.REVIEW_EDIT), color = scheme.primary)
-                }
-            }
+            showChronologyHint = false
         )
 
         if (editing) {
@@ -274,7 +274,7 @@ internal fun JourneyDetailScreen(
 
         OutlinedButton(
             onClick = { focus.clearFocus(force = true); showDeleteDialog = true },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("journey-delete-btn")
+            modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp).testTag("journey-delete-btn")
         ) { Text(strings.text(UiTextStory.REVIEW_REMOVE)) }
     }
 

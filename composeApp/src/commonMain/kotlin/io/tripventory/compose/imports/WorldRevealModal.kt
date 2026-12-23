@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -65,6 +66,7 @@ fun WorldRevealModal(
     emptyOverride: String? = null
 ) {
     val strings = LocalUiStrings.current
+    val hasSecondaryActions = onExploreMap != null || onTellAnotherStory != null
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -76,6 +78,7 @@ fun WorldRevealModal(
             tonalElevation = 6.dp,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier
+                .then(if (hasSecondaryActions) Modifier.widthIn(max = 640.dp) else Modifier)
                 .fillMaxWidth(0.94f)
                 .heightIn(max = 680.dp)
                 .testTag("world-reveal-modal")
@@ -91,6 +94,7 @@ fun WorldRevealModal(
                 Column(
                     modifier = Modifier
                         .weight(1f, fill = false)
+                        .testTag("world-reveal-content")
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
@@ -150,52 +154,55 @@ fun WorldRevealModal(
                     if (reveal.unlockedTrophies.isNotEmpty()) {
                         TrophiesRevealSection(trophies = reveal.unlockedTrophies, strings = strings)
                     }
-                }
-
-                if (onExploreMap != null || onTellAnotherStory != null) {
-                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                        val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
-                        val stackButtons = effectiveWidth < 380f
-                        if (stackButtons) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                if (onExploreMap != null) {
-                                    androidx.compose.material3.OutlinedButton(
-                                        onClick = onExploreMap,
-                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("world-reveal-explore-map")
-                                    ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_EXPLORE_MAP)) }
+                    // Secondary destinations belong after all highlights, not in a fixed footer
+                    // that can consume most of a compact or large-text viewport.
+                    if (hasSecondaryActions) {
+                        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                            val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+                            val stackButtons = effectiveWidth < 300f
+                            if (stackButtons) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    if (onExploreMap != null) {
+                                        androidx.compose.material3.OutlinedButton(
+                                            onClick = onExploreMap,
+                                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("world-reveal-explore-map")
+                                        ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_EXPLORE_MAP), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                                    }
+                                    if (onTellAnotherStory != null) {
+                                        androidx.compose.material3.OutlinedButton(
+                                            onClick = onTellAnotherStory,
+                                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("world-reveal-tell-another")
+                                        ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_TELL_ANOTHER), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                                    }
                                 }
-                                if (onTellAnotherStory != null) {
-                                    androidx.compose.material3.OutlinedButton(
-                                        onClick = onTellAnotherStory,
-                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("world-reveal-tell-another")
-                                    ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_TELL_ANOTHER)) }
-                                }
-                            }
-                        } else {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                if (onExploreMap != null) {
-                                    androidx.compose.material3.OutlinedButton(
-                                        onClick = onExploreMap,
-                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("world-reveal-explore-map")
-                                    ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_EXPLORE_MAP)) }
-                                }
-                                if (onTellAnotherStory != null) {
-                                    androidx.compose.material3.OutlinedButton(
-                                        onClick = onTellAnotherStory,
-                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("world-reveal-tell-another")
-                                    ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_TELL_ANOTHER)) }
+                            } else {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    if (onExploreMap != null) {
+                                        androidx.compose.material3.OutlinedButton(
+                                            onClick = onExploreMap,
+                                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("world-reveal-explore-map")
+                                        ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_EXPLORE_MAP), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                                    }
+                                    if (onTellAnotherStory != null) {
+                                        androidx.compose.material3.OutlinedButton(
+                                            onClick = onTellAnotherStory,
+                                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("world-reveal-tell-another")
+                                        ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_TELL_ANOTHER), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                                    }
                                 }
                             }
                         }
                     }
+
                 }
 
+                if (hasSecondaryActions) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Button(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("world-reveal-close")
@@ -540,7 +547,7 @@ private fun TrophiesRevealSection(trophies: List<RevealTrophyDto>, strings: UiSt
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, tier?.accent()?.copy(alpha = 0.65f) ?: MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("world-reveal-trophy-card")
             ) {
                 Row(
                     modifier = Modifier.padding(12.dp),

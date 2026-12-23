@@ -65,6 +65,35 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         }
     }
 
+    /** Scroll the actual reveal content, never the dimmed story review behind it. */
+    private fun frameRevealTarget(target: com.microsoft.playwright.Locator) {
+        val content = page.locator("#world-reveal-content")
+        val done = page.locator("#world-reveal-close")
+        target.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
+            com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        fun framed(): Boolean {
+            val box = target.boundingBox() ?: return false
+            val scroll = content.boundingBox() ?: return false
+            val footer = done.boundingBox() ?: return false
+            return box.y >= scroll.y - 1.0 && box.y + box.height <= minOf(scroll.y + scroll.height, footer.y) - 2.0
+        }
+        repeat(5) {
+            if (framed()) {
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                if (framed()) return
+            }
+            val box = requireNotNull(target.boundingBox())
+            val scroll = requireNotNull(content.boundingBox())
+            val footer = requireNotNull(done.boundingBox())
+            val centerY = (scroll.y + minOf(scroll.y + scroll.height, footer.y)) / 2.0
+            page.mouse().move(scroll.x + scroll.width / 2.0, centerY)
+            page.mouse().wheel(0.0, box.y + box.height / 2.0 - centerY)
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            runCatching { page.waitForCondition({ framed() }, com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(1000.0)) }
+        }
+        check(framed()) { "World Reveal target is clipped instead of fully visible above Done: $target" }
+    }
+
     @Test
     @Tag("smoke")
     @Tag("mobile")
@@ -259,8 +288,16 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         val reveal = page.locator("#world-reveal-modal")
         reveal.waitFor()
         assertThat(page.locator("#world-reveal-repeat-note")).isVisible()
+        // The entire unlocked trophy (title, progress and bonus) must be above the sticky primary action.
+        val trophy = page.locator("#world-reveal-trophy-card").first()
+        frameRevealTarget(trophy)
+        assertThat(trophy).containsText("UNESCO")
         captureEvidence("travel-story-reveal-phone")
-        page.locator("#world-reveal-close").clickCompose()
+        frameRevealTarget(page.locator("#world-reveal-explore-map"))
+        frameRevealTarget(page.locator("#world-reveal-tell-another"))
+        // Scroll back proves the highlights remain reachable after the secondary actions.
+        frameRevealTarget(trophy)
+        page.locator("#world-reveal-close").clickFocusedStoryControl()
 
         // 8. Lands on saved unordered Journey Detail ("Italy 1994") — verify real reload persistence!
         val detail = page.locator("#journey-detail-screen")
@@ -275,7 +312,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         // 8b. Post-save edit persisted to PostGIS and survives reload!
         val editBtn = page.locator("#journey-edit-btn")
         editBtn.waitFor()
-        editBtn.clickCompose()
+        editBtn.clickFocusedStoryControl()
         val titleField = page.locator("#story-editor-title")
         titleField.waitFor()
         page.fillCompose("Title", "Tuscany 1994 Edited", testTagOverride = "story-editor-title")
