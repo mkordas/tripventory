@@ -1848,7 +1848,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             captureEvidence("airport-weather-phone", stable = true)
         }
         revealBelow(detailsToggle, frame = false)
-        detailsToggle.clickComposeInMainList()
+        // The middle text surface can select the label after the phone resize; the real chevron is the collapse action.
+        detailsToggle.clickComposeInMainList(horizontalFraction = 0.92, browserBottomInset = 88.0, minimumStableMillis = 350L)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy).hasCount(0)
         assertEquals(0, page.locator("#airport-passenger-statistics").count())
 
