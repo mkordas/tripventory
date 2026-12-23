@@ -42,7 +42,7 @@ class AircraftCatalogIntegrationTest {
         @JvmStatic
         @DynamicPropertySource
         fun databaseProperties(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_aircraft_catalogue_test") }
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlForMigrated("tripventory_aircraft_catalogue_test") }
             registry.add("spring.datasource.username") { SharedPostgisContainer.username }
             registry.add("spring.datasource.password") { SharedPostgisContainer.password }
         }
