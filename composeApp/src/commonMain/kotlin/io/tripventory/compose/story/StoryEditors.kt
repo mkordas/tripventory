@@ -32,18 +32,32 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.StepStoryTimeField
 import io.tripventory.compose.TravelModeSelector
 import io.tripventory.shared.api.StoryLegDraftDto
 import io.tripventory.shared.api.StoryTimeDto
 import io.tripventory.shared.api.StoryVisitDraftDto
 import io.tripventory.shared.domain.TravelMode
 
+/** Cohesive payload emitted by [InlineJourneyEditor] for both Story Review and Saved Journey Detail. */
+internal data class JourneyEditPayload(
+    val title: String,
+    val orderMode: String,
+    val time: StoryTimeDto,
+    val originLabel: String?,
+    val clearOrigin: Boolean,
+    val returnLabel: String?,
+    val clearReturn: Boolean,
+    val notes: String?,
+    val clearNotes: Boolean,
+    val legs: List<StoryLegDraftDto>,
+    val orderedVisitIds: List<String>
+)
+
 /**
- * Inline, Compose-Web-safe editor for a journey's title, chronology, tap-only period, origin,
- * transport legs, and notes. Reused by both Story Review and Saved Journey Detail (§5, §6).
- *
- * - Zero Material DatePicker dialogs and zero typed date inputs (PRODUCT_PRINCIPLES §3).
- * - Always clears focus before collapsing or applying changes.
+ * Inline, Compose-Web-safe editor for a journey's title, chronology, visit ordering,
+ * shared tap-only [StepStoryTimeField], origin/return, transport legs, and notes.
+ * Reused by both Story Review and Saved Journey Detail (§3.2, §3.8, §10).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -52,35 +66,34 @@ internal fun InlineJourneyEditor(
     initialOrderMode: String,
     initialTime: StoryTimeDto,
     initialOriginLabel: String?,
+    initialReturnLabel: String? = null,
     initialNotes: String?,
     initialLegs: List<StoryLegDraftDto>,
-    onApply: (
-        title: String,
-        orderMode: String,
-        time: StoryTimeDto,
-        originLabel: String?,
-        originCleared: Boolean,
-        notes: String?,
-        legs: List<StoryLegDraftDto>
-    ) -> Unit,
+    orderedVisits: List<Pair<String, String>> = emptyList(),
+    onApply: (JourneyEditPayload) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
     val focus = LocalFocusManager.current
+
     var title by remember(initialTitle) { mutableStateOf(initialTitle) }
     var orderMode by remember(initialOrderMode) { mutableStateOf(initialOrderMode) }
     var time by remember(initialTime) { mutableStateOf(initialTime) }
     var originLabel by remember(initialOriginLabel) { mutableStateOf(initialOriginLabel ?: "") }
-    var originCleared by remember(initialOriginLabel) { mutableStateOf(initialOriginLabel.isNullOrBlank()) }
+    var clearOrigin by remember(initialOriginLabel) { mutableStateOf(false) }
+    var returnLabel by remember(initialReturnLabel) { mutableStateOf(initialReturnLabel ?: "") }
+    var clearReturn by remember(initialReturnLabel) { mutableStateOf(false) }
     var notes by remember(initialNotes) { mutableStateOf(initialNotes ?: "") }
+    var clearNotes by remember(initialNotes) { mutableStateOf(false) }
     var legs by remember(initialLegs) { mutableStateOf(initialLegs) }
-    var selectedDecade by remember { mutableStateOf<Int?>(null) }
+    var visitOrder by remember(orderedVisits) { mutableStateOf(orderedVisits) }
 
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = StoryPalette.Surface,
-        border = BorderStroke(1.dp, StoryPalette.BrandBlue.copy(alpha = 0.5f)),
+        color = scheme.surface,
+        border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.5f)),
         modifier = modifier.fillMaxWidth().testTag("story-inline-journey-editor")
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -88,21 +101,25 @@ internal fun InlineJourneyEditor(
                 text = strings.text(UiTextStory.EDITOR_JOURNEY_TITLE),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onBackground
+                color = scheme.onBackground
             )
 
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text("Title") },
+                label = { Text(strings.text(UiTextStory.EDITOR_TITLE_LABEL)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag("story-editor-title")
             )
 
             // Chronology selector (never fabricates order unless user explicitly selects ORDERED).
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(strings.text(UiTextStory.EDITOR_VISIT_ORDER), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    strings.text(UiTextStory.EDITOR_VISIT_ORDER),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = scheme.onSurfaceVariant
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(
                         "UNORDERED" to strings.text(UiTextStory.EDITOR_ORDER_UNKNOWN),
                         "PARTIAL" to strings.text(UiTextStory.EDITOR_ORDER_PARTIAL),
@@ -110,11 +127,11 @@ internal fun InlineJourneyEditor(
                     ).forEach { (code, label) ->
                         FilterChip(
                             selected = orderMode == code,
-                            onClick = { orderMode = code },
+                            onClick = { focus.clearFocus(force = true); orderMode = code },
                             label = { Text(label) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = StoryPalette.BrandBlueContainer,
-                                selectedLabelColor = StoryPalette.BrandBlue
+                                selectedContainerColor = scheme.primaryContainer,
+                                selectedLabelColor = scheme.primary
                             ),
                             modifier = Modifier.heightIn(min = 48.dp).testTag("story-order-chip-${code.lowercase()}")
                         )
@@ -122,54 +139,67 @@ internal fun InlineJourneyEditor(
                 }
             }
 
-            // Tap-only period precision editor (no typed date fields, no popups!).
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = "When: ${formatStoryPeriod(time).ifBlank { "Unknown" }}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(
-                        selected = time.precision == "UNKNOWN",
-                        onClick = {
-                            selectedDecade = null
-                            time = StoryTimeDto(precision = "UNKNOWN", semantics = "UNSPECIFIED")
-                        },
-                        label = { Text("Unknown") },
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    )
-                    listOf(1960, 1970, 1980, 1990, 2000, 2010, 2020).forEach { dec ->
-                        FilterChip(
-                            selected = selectedDecade == dec,
-                            onClick = { selectedDecade = if (selectedDecade == dec) null else dec },
-                            label = { Text("${dec}s") },
-                            modifier = Modifier.heightIn(min = 48.dp)
-                        )
-                    }
-                }
-                selectedDecade?.let { dec ->
-                    val maxYear = io.tripventory.compose.story.currentUtcYear()
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        (dec..(dec + 9).coerceAtMost(maxYear)).forEach { y ->
-                            OutlinedButton(
-                                onClick = {
-                                    time = StoryTimeDto(
-                                        precision = "YEAR",
-                                        semantics = "WINDOW",
-                                        startsOn = "$y-01-01",
-                                        endsOn = "$y-12-31"
-                                    )
-                                    selectedDecade = null
-                                },
-                                modifier = Modifier.heightIn(min = 48.dp)
-                            ) { Text("$y") }
+            // Explicit visit reordering when user chooses ORDERED.
+            if (orderMode == "ORDERED" && visitOrder.size > 1) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("story-editor-order-list")) {
+                    visitOrder.forEachIndexed { idx, (id, label) ->
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = scheme.surfaceContainerHigh,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = "${idx + 1}. $label",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = scheme.onSurface,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                TextButton(
+                                    onClick = {
+                                        focus.clearFocus(force = true)
+                                        if (idx > 0) {
+                                            val mutable = visitOrder.toMutableList()
+                                            val item = mutable.removeAt(idx)
+                                            mutable.add(idx - 1, item)
+                                            visitOrder = mutable
+                                        }
+                                    },
+                                    enabled = idx > 0,
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("story-move-up-$id")
+                                ) { Text(strings.text(UiTextStory.EDITOR_MOVE_UP)) }
+                                TextButton(
+                                    onClick = {
+                                        focus.clearFocus(force = true)
+                                        if (idx < visitOrder.lastIndex) {
+                                            val mutable = visitOrder.toMutableList()
+                                            val item = mutable.removeAt(idx)
+                                            mutable.add(idx + 1, item)
+                                            visitOrder = mutable
+                                        }
+                                    },
+                                    enabled = idx < visitOrder.lastIndex,
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("story-move-down-$id")
+                                ) { Text(strings.text(UiTextStory.EDITOR_MOVE_DOWN)) }
+                            }
                         }
                     }
                 }
             }
 
-            // Origin edit / clear
+            // Shared canonical tap-only temporal picker extending WhenPicker (zero popups or typed dates).
+            StepStoryTimeField(
+                value = time,
+                onValueChange = { time = it },
+                label = strings.text(UiTextStory.EDITOR_WHEN_LABEL),
+                tag = "story-editor-time"
+            )
+
+            // Origin edit / explicit clear
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -177,21 +207,44 @@ internal fun InlineJourneyEditor(
             ) {
                 OutlinedTextField(
                     value = originLabel,
-                    onValueChange = { originLabel = it; originCleared = it.isBlank() },
-                    label = { Text("Started from (optional)") },
+                    onValueChange = { originLabel = it; clearOrigin = it.isBlank() },
+                    label = { Text(strings.text(UiTextStory.EDITOR_ORIGIN_LABEL)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f).testTag("story-editor-origin")
                 )
                 TextButton(
-                    onClick = { originLabel = ""; originCleared = true },
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) { Text("Clear") }
+                    onClick = { focus.clearFocus(force = true); originLabel = ""; clearOrigin = true },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("story-editor-clear-origin")
+                ) { Text(strings.text(UiTextStory.EDITOR_CLEAR)) }
+            }
+
+            // Return edit / explicit clear
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = returnLabel,
+                    onValueChange = { returnLabel = it; clearReturn = it.isBlank() },
+                    label = { Text(strings.text(UiTextStory.EDITOR_RETURN_LABEL)) },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f).testTag("story-editor-return")
+                )
+                TextButton(
+                    onClick = { focus.clearFocus(force = true); returnLabel = ""; clearReturn = true },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("story-editor-clear-return")
+                ) { Text(strings.text(UiTextStory.EDITOR_CLEAR)) }
             }
 
             // Multimodal transport legs mode pickers
             if (legs.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(strings.text(UiTextStory.JOURNEY_TRANSPORT), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        strings.text(UiTextStory.JOURNEY_TRANSPORT),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = scheme.onSurfaceVariant
+                    )
                     legs.forEachIndexed { idx, leg ->
                         TravelModeSelector(
                             selected = TravelMode.fromStoryApi(leg.travelMode),
@@ -206,14 +259,27 @@ internal fun InlineJourneyEditor(
                 }
             }
 
-            OutlinedTextField(
-                value = notes,
-                onValueChange = { notes = it },
-                label = { Text("Notes (optional)") },
-                minLines = 2,
-                maxLines = 4,
-                modifier = Modifier.fillMaxWidth().testTag("story-editor-notes")
-            )
+            // Notes edit / explicit clear
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = notes,
+                    onValueChange = { notes = it; clearNotes = it.isBlank() },
+                    label = { Text(strings.text(UiTextStory.EDITOR_NOTES_LABEL)) },
+                    minLines = 2,
+                    maxLines = 4,
+                    modifier = Modifier.weight(1f).testTag("story-editor-notes")
+                )
+                if (notes.isNotBlank() || !initialNotes.isNullOrBlank()) {
+                    TextButton(
+                        onClick = { focus.clearFocus(force = true); notes = ""; clearNotes = true },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("story-editor-clear-notes")
+                    ) { Text(strings.text(UiTextStory.EDITOR_CLEAR)) }
+                }
+            }
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(
@@ -224,18 +290,24 @@ internal fun InlineJourneyEditor(
                     onClick = {
                         focus.clearFocus(force = true)
                         onApply(
-                            title.trim().ifBlank { initialTitle },
-                            orderMode,
-                            time,
-                            originLabel.trim().ifBlank { null },
-                            originCleared,
-                            notes.trim().ifBlank { null },
-                            legs
+                            JourneyEditPayload(
+                                title = title.trim().ifBlank { initialTitle },
+                                orderMode = orderMode,
+                                time = time,
+                                originLabel = originLabel.trim().ifBlank { null },
+                                clearOrigin = clearOrigin || (originLabel.isBlank() && !initialOriginLabel.isNullOrBlank()),
+                                returnLabel = returnLabel.trim().ifBlank { null },
+                                clearReturn = clearReturn || (returnLabel.isBlank() && !initialReturnLabel.isNullOrBlank()),
+                                notes = notes.trim().ifBlank { null },
+                                clearNotes = clearNotes || (notes.isBlank() && !initialNotes.isNullOrBlank()),
+                                legs = legs,
+                                orderedVisitIds = visitOrder.map { it.first }
+                            )
                         )
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = StoryPalette.BrandBlue,
-                        contentColor = StoryPalette.Background
+                        containerColor = scheme.primary,
+                        contentColor = scheme.onPrimary
                     ),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-editor-apply")
                 ) { Text(strings.text(UiTextStory.REVIEW_APPLY)) }
@@ -244,7 +316,7 @@ internal fun InlineJourneyEditor(
     }
 }
 
-/** Inline visit note + date-precision editor inside Story Review (zero popup DatePickers!). */
+/** Inline visit note + shared [StepStoryTimeField] editor inside Story Review (zero popup DatePickers!). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun InlineVisitEditor(
@@ -256,44 +328,47 @@ internal fun InlineVisitEditor(
 ) {
     val focus = LocalFocusManager.current
     val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
     var notes by remember(visit.clientKey) { mutableStateOf(visit.notes ?: "") }
     var time by remember(visit.clientKey) { mutableStateOf(visit.time) }
-    var orderRank by remember(visit.clientKey) { mutableStateOf(visit.orderRank) }
 
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = StoryPalette.Surface,
-        border = BorderStroke(1.dp, StoryPalette.BrandBlue.copy(alpha = 0.5f)),
+        color = scheme.surface,
+        border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.5f)),
         modifier = modifier.fillMaxWidth().testTag("story-inline-visit-editor")
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 text = visit.displayName ?: visit.rawMention,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                color = scheme.onSurface
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = time.precision == "UNKNOWN",
-                    onClick = { time = StoryTimeDto(precision = "UNKNOWN", semantics = "UNSPECIFIED") },
-                    label = { Text("Date unknown") },
-                    modifier = Modifier.heightIn(min = 48.dp)
-                )
-                if (journeyTime.precision != "UNKNOWN" && journeyTime.startsOn != null) {
+            if (journeyTime.precision != "UNKNOWN" && journeyTime.startsOn != null) {
+                val periodText = formatStoryPeriod(journeyTime, strings)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = time.inheritedFromJourney,
                         onClick = {
+                            focus.clearFocus(force = true)
                             time = journeyTime.copy(semantics = "WINDOW", inheritedFromJourney = true)
                         },
-                        label = { Text("Within ${formatStoryPeriod(journeyTime)}") },
+                        label = { Text(strings.text(UiTextStory.TIME_WITHIN, periodText)) },
                         modifier = Modifier.heightIn(min = 48.dp)
                     )
                 }
             }
+            StepStoryTimeField(
+                value = time,
+                onValueChange = { time = it.copy(inheritedFromJourney = false) },
+                label = strings.text(UiTextStory.EDITOR_WHEN_LABEL),
+                tag = "story-visit-editor-time"
+            )
             OutlinedTextField(
                 value = notes,
                 onValueChange = { notes = it },
-                label = { Text("Notes (optional)") },
+                label = { Text(strings.text(UiTextStory.EDITOR_NOTES_LABEL)) },
                 minLines = 2,
                 maxLines = 3,
                 modifier = Modifier.fillMaxWidth()
@@ -306,9 +381,9 @@ internal fun InlineVisitEditor(
                 Button(
                     onClick = {
                         focus.clearFocus(force = true)
-                        onApply(visit.copy(time = time, notes = notes.trim().ifBlank { null }, orderRank = orderRank))
+                        onApply(visit.copy(time = time, notes = notes.trim().ifBlank { null }))
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = StoryPalette.BrandBlue, contentColor = StoryPalette.Background),
+                    colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) { Text(strings.text(UiTextStory.REVIEW_APPLY)) }
             }

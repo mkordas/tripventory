@@ -98,7 +98,7 @@ fun WorldRevealModal(
                     if (repeatVisitsNote != null && repeatVisitsNote > 0) {
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = io.tripventory.compose.story.StoryPalette.SurfaceHigh,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             modifier = Modifier.fillMaxWidth().testTag("world-reveal-repeat-note")
                         ) {
                             Text(

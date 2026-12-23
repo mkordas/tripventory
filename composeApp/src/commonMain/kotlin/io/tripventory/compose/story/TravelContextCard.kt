@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.explore.earlierDecades
 import io.tripventory.shared.api.DismissInferredBaseRequestDto
 import io.tripventory.shared.api.TravelBaseDto
@@ -49,6 +50,7 @@ internal fun TravelContextCard(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     var context by remember { mutableStateOf<TravelContextDto?>(null) }
@@ -70,12 +72,12 @@ internal fun TravelContextCard(
             text = strings.text(UiTextStory.CONTEXT_TITLE),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
+            color = scheme.onSurface
         )
         Text(
             text = strings.text(UiTextStory.CONTEXT_BODY),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = scheme.onSurfaceVariant
         )
 
         val ctx = context
@@ -89,7 +91,7 @@ internal fun TravelContextCard(
                 Text(
                     text = ctx?.birthDate ?: ctx?.birthYear?.toString() ?: "—",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = scheme.onSurfaceVariant,
                     modifier = Modifier.testTag("travel-context-birth-value")
                 )
             }
@@ -133,8 +135,8 @@ internal fun TravelContextCard(
             ctx.bases.forEach { base ->
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = StoryPalette.Surface,
-                    border = BorderStroke(1.dp, StoryPalette.SubtleBorder),
+                    color = scheme.surface,
+                    border = BorderStroke(1.dp, scheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -153,7 +155,7 @@ internal fun TravelContextCard(
                                 Text(
                                     text = listOfNotNull(if (base.isCurrent) strings.text(UiTextStory.CONTEXT_CURRENT_BASE) else null, period.ifBlank { null }).joinToString(" · "),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = scheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -174,21 +176,22 @@ internal fun TravelContextCard(
         }
 
         if (ctx != null && ctx.suggestedBases.isNotEmpty()) {
-            Text(strings.text(UiTextStory.CONTEXT_SUGGESTED_BASE), style = MaterialTheme.typography.labelLarge, color = StoryPalette.Warning)
+            Text(strings.text(UiTextStory.CONTEXT_SUGGESTED_BASE), style = MaterialTheme.typography.labelLarge, color = TripventorySemanticColors.warning)
             ctx.suggestedBases.forEach { sug ->
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = StoryPalette.WarningContainer,
-                    border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.4f)),
+                    color = TripventorySemanticColors.warningContainer,
+                    border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
                     modifier = Modifier.fillMaxWidth().testTag("suggested-base-${sug.geoEntityId}")
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             text = "${sug.flagEmoji.orEmpty()} ${sug.label}".trim(),
                             style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            color = TripventorySemanticColors.onWarningContainer
                         )
-                        Text(sug.reason, style = MaterialTheme.typography.bodySmall, color = StoryPalette.Warning)
+                        Text(sug.reason, style = MaterialTheme.typography.bodySmall, color = TripventorySemanticColors.warning)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
                                 onClick = {
@@ -212,7 +215,7 @@ internal fun TravelContextCard(
                                         }.onSuccess { context = it }
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = StoryPalette.BrandBlue, contentColor = StoryPalette.Background),
+                                colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) { Text(strings.text(UiTextStory.CONTEXT_ACCEPT)) }
                             OutlinedButton(
@@ -240,7 +243,7 @@ internal fun TravelContextCard(
         }
 
         errorText?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = StoryPalette.Warning)
+            Text(it, style = MaterialTheme.typography.bodySmall, color = TripventorySemanticColors.warning)
         }
     }
 }

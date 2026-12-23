@@ -47,13 +47,14 @@ internal fun SignaturePlacesSheet(
     onDismiss: () -> Unit
 ) {
     val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
     val focus = LocalFocusManager.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = StoryPalette.Background,
+        containerColor = scheme.background,
         modifier = Modifier.testTag("signature-places-sheet")
     ) {
         Column(
@@ -67,12 +68,12 @@ internal fun SignaturePlacesSheet(
                 text = strings.text(UiTextStory.SUGGESTIONS_TITLE),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onBackground
+                color = scheme.onBackground
             )
             Text(
                 text = strings.text(UiTextStory.SUGGESTIONS_SUBTITLE),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = scheme.onSurfaceVariant
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(
@@ -89,10 +90,10 @@ internal fun SignaturePlacesSheet(
                 val selected = item.selected && !item.rejected
                 Surface(
                     shape = RoundedCornerShape(18.dp),
-                    color = if (selected) StoryPalette.BrandBlueContainer else StoryPalette.Surface,
+                    color = if (selected) scheme.primaryContainer else scheme.surface,
                     border = BorderStroke(
                         1.dp,
-                        if (selected) StoryPalette.BrandBlue else StoryPalette.SubtleBorder
+                        if (selected) scheme.primary else scheme.outlineVariant
                     ),
                     modifier = Modifier.fillMaxWidth().testTag("signature-item-${item.suggestionKey}")
                 ) {
@@ -105,7 +106,7 @@ internal fun SignaturePlacesSheet(
                         Box(modifier = Modifier.size(48.dp)) {
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = StoryPalette.SurfaceHigh,
+                                color = scheme.surfaceContainerHigh,
                                 modifier = Modifier.size(48.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -133,12 +134,12 @@ internal fun SignaturePlacesSheet(
                                 text = item.targetName,
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = scheme.onSurface
                             )
                             Text(
                                 text = "${item.destinationName} · ${item.rationale}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = scheme.onSurfaceVariant
                             )
                         }
                         TextButton(
@@ -147,7 +148,7 @@ internal fun SignaturePlacesSheet(
                         ) {
                             Text(
                                 text = if (selected) strings.text(UiTextStory.REVIEW_REMOVE) else strings.text(UiTextStory.REVIEW_RESTORE),
-                                color = if (selected) StoryPalette.BrandBlue else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (selected) scheme.primary else scheme.onSurfaceVariant
                             )
                         }
                     }
@@ -156,7 +157,7 @@ internal fun SignaturePlacesSheet(
 
             Button(
                 onClick = { focus.clearFocus(force = true); onDismiss() },
-                colors = ButtonDefaults.buttonColors(containerColor = StoryPalette.BrandBlue, contentColor = StoryPalette.Background),
+                colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 20.dp).heightIn(min = 48.dp).testTag("signature-done")
             ) {
                 Text(strings.text(UiTextStory.SUGGESTIONS_DONE))

@@ -47,7 +47,7 @@ internal fun CityEquivalentBanner(
             Text(
                 text = if (justTheTown) strings.text(UiTextStory.REVIEW_SHOW_ATTRACTION)
                 else strings.text(UiTextStory.REVIEW_JUST_THE_TOWN),
-                color = StoryPalette.BrandBlue,
+                color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.labelMedium
             )
         }

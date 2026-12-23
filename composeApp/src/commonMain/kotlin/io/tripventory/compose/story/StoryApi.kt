@@ -57,8 +57,8 @@ interface StoryApi {
     suspend fun updateDraft(draftId: String, request: UpdateStoryDraftRequestDto): StoryDraftDto
     suspend fun uploadChunk(draftId: String, request: UploadStoryAudioChunkRequestDto): UploadStoryAudioChunkResponseDto
     suspend fun retryChunk(draftId: String, chunkIndex: Int): UploadStoryAudioChunkResponseDto
-    suspend fun finalizeDraft(draftId: String): StoryDraftDto
-    suspend fun parseDraft(draftId: String, hemisphereHint: String? = null): StoryReconstructionDto
+    suspend fun finalizeDraft(draftId: String, allowPartial: Boolean = false): StoryDraftDto
+    suspend fun parseDraft(draftId: String, hemisphereHint: String? = null, allowPartial: Boolean = false): StoryReconstructionDto
     suspend fun deleteDraft(draftId: String)
 
     suspend fun listJourneys(): List<SavedJourneyDto>
@@ -138,16 +138,19 @@ class KtorStoryApi(
         }.body()
     }
 
-    override suspend fun finalizeDraft(draftId: String): StoryDraftDto = call { token ->
+    override suspend fun finalizeDraft(draftId: String, allowPartial: Boolean): StoryDraftDto = call { token ->
         http.post("$baseUrl/api/v1/stories/drafts/$draftId/finalize") {
             auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(io.tripventory.shared.api.FinalizeStoryDraftRequestDto(allowPartial = allowPartial))
         }.body()
     }
 
-    override suspend fun parseDraft(draftId: String, hemisphereHint: String?): StoryReconstructionDto = call { token ->
+    override suspend fun parseDraft(draftId: String, hemisphereHint: String?, allowPartial: Boolean): StoryReconstructionDto = call { token ->
         http.post("$baseUrl/api/v1/stories/drafts/$draftId/parse") {
             auth(token)
             if (hemisphereHint != null) parameter("hemisphereHint", hemisphereHint)
+            if (allowPartial) parameter("allowPartial", true)
         }.body()
     }
 

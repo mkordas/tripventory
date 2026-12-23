@@ -40,13 +40,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.platform.StoryRecorderError
 import io.tripventory.compose.platform.StoryRecordingState
 
 /**
  * Focused long-session voice recording screen (§5, §6, §7).
  * - Waveform bars are driven strictly by **real microphone amplitude** (`amplitude` 0f..1f).
- * - Supports pause, resume, finish, discard with confirmation, honest error recovery, and paste fallback.
+ * - Uses shared `MaterialTheme.colorScheme` and `TripventorySemanticColors` exclusively.
+ * - Supports pause, resume, finish, discard with confirmation, retry failed segments,
+ *   and an explicit opt-in path to proceed with completed segments when recovery fails.
  */
 @Composable
 internal fun StoryRecordingScreen(
@@ -57,11 +60,13 @@ internal fun StoryRecordingScreen(
     recorderError: StoryRecorderError?,
     backgroundNotice: String?,
     pendingUploadsCount: Int = 0,
+    stalePendingChunksCount: Int = 0,
     completedChunksCount: Int = 0,
     failedChunkIndices: List<Int> = emptyList(),
     finalizing: Boolean = false,
     syncError: String? = null,
     onRetryFailedChunk: (Int) -> Unit = {},
+    onProceedPartial: () -> Unit = {},
     onPause: () -> Unit,
     onResume: () -> Unit,
     onFinish: () -> Unit,
@@ -70,8 +75,10 @@ internal fun StoryRecordingScreen(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
     val focus = LocalFocusManager.current
     var showDiscardDialog by remember { mutableStateOf(false) }
+    val hasRecoverableIssues = failedChunkIndices.isNotEmpty() || stalePendingChunksCount > 0
 
     // Rolling real-amplitude waveform history (28 bars, initialized to 0f).
     val bars = remember { mutableStateListOf<Float>().apply { repeat(28) { add(0f) } } }
@@ -95,7 +102,7 @@ internal fun StoryRecordingScreen(
             text = strings.text(UiTextStory.RECORD_TITLE),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground
+            color = scheme.onBackground
         )
 
         // Tabular elapsed clock
@@ -103,15 +110,15 @@ internal fun StoryRecordingScreen(
             text = formatElapsedClock(elapsedSeconds),
             style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.Light,
-            color = if (recordingState == StoryRecordingState.RECORDING) StoryPalette.BrandBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (recordingState == StoryRecordingState.RECORDING) scheme.primary else scheme.onSurfaceVariant,
             modifier = Modifier.testTag("story-record-clock")
         )
 
         // Real-amplitude waveform visualizer
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = StoryPalette.Surface,
-            border = BorderStroke(1.dp, StoryPalette.SubtleBorder),
+            color = scheme.surface,
+            border = BorderStroke(1.dp, scheme.outlineVariant),
             modifier = Modifier.fillMaxWidth().height(92.dp).testTag("story-record-waveform")
         ) {
             Row(
@@ -127,8 +134,8 @@ internal fun StoryRecordingScreen(
                             .height(heightDp)
                             .clip(CircleShape)
                             .background(
-                                if (recordingState == StoryRecordingState.RECORDING && level > 0.02f) StoryPalette.BrandBlue
-                                else StoryPalette.SubtleBorder
+                                if (recordingState == StoryRecordingState.RECORDING && level > 0.02f) scheme.primary
+                                else scheme.outlineVariant
                             )
                     )
                 }
@@ -138,13 +145,13 @@ internal fun StoryRecordingScreen(
         if (backgroundNotice != null) {
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = StoryPalette.WarningContainer,
+                color = TripventorySemanticColors.warningContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = backgroundNotice,
                     style = MaterialTheme.typography.bodySmall,
-                    color = StoryPalette.Warning,
+                    color = TripventorySemanticColors.warning,
                     modifier = Modifier.padding(12.dp)
                 )
             }
@@ -153,8 +160,8 @@ internal fun StoryRecordingScreen(
         if (recorderError != null) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = StoryPalette.WarningContainer,
-                border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.4f)),
+                color = TripventorySemanticColors.warningContainer,
+                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
                 modifier = Modifier.fillMaxWidth().testTag("story-record-error")
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -166,12 +173,12 @@ internal fun StoryRecordingScreen(
                     Text(
                         text = strings.text(messageKey),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = StoryPalette.Warning
+                        color = TripventorySemanticColors.warning
                     )
                     Button(
                         onClick = { focus.clearFocus(force = true); onPasteInstead() },
-                        enabled = !finalizing && pendingUploadsCount == 0 && failedChunkIndices.isEmpty(),
-                        colors = ButtonDefaults.buttonColors(containerColor = StoryPalette.BrandBlue, contentColor = StoryPalette.Background),
+                        enabled = !finalizing && pendingUploadsCount == 0 && !hasRecoverableIssues,
+                        colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("story-record-paste-instead")
                     ) {
                         Text(strings.text(UiTextStory.RECORD_PASTE_INSTEAD))
@@ -183,42 +190,69 @@ internal fun StoryRecordingScreen(
         if (completedChunksCount > 0 || pendingUploadsCount > 0 || finalizing) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = StoryPalette.SurfaceHigh,
+                color = scheme.surfaceContainerHigh,
                 modifier = Modifier.testTag("story-record-sync-status")
             ) {
                 val statusLabel = when {
-                    finalizing -> "Syncing final audio segments…"
-                    pendingUploadsCount > 0 -> "$completedChunksCount synced · $pendingUploadsCount transcribing…"
-                    else -> "$completedChunksCount audio segment(s) synced"
+                    finalizing -> strings.text(UiTextStory.RECORD_SYNCING)
+                    pendingUploadsCount > 0 -> strings.text(UiTextStory.RECORD_CHUNKS_SYNCING, completedChunksCount, pendingUploadsCount)
+                    else -> strings.text(UiTextStory.RECORD_CHUNKS_SYNCED, completedChunksCount)
                 }
                 Text(
                     text = statusLabel,
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (pendingUploadsCount > 0 || finalizing) StoryPalette.BrandBlue else StoryPalette.Confirmed,
+                    color = if (pendingUploadsCount > 0 || finalizing) scheme.primary else TripventorySemanticColors.success,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             }
         }
 
         if (syncError != null) {
-            Text(syncError, color = StoryPalette.Warning, style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.fillMaxWidth().testTag("story-record-sync-error"))
+            Text(
+                text = syncError,
+                color = TripventorySemanticColors.warning,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth().testTag("story-record-sync-error")
+            )
         }
 
-        if (failedChunkIndices.isNotEmpty()) {
+        if (hasRecoverableIssues) {
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = StoryPalette.WarningContainer,
-                border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.45f)),
+                color = TripventorySemanticColors.warningContainer,
+                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth().testTag("story-record-failed-chunks")
             ) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        failedChunkIndices.forEach { idx ->
-                            OutlinedButton(
-                                onClick = { onRetryFailedChunk(idx) },
-                                modifier = Modifier.heightIn(min = 48.dp).testTag("story-retry-chunk-$idx")
-                            ) { Text(strings.text(UiTextStory.RECORD_RETRY_CHUNK, idx + 1)) }
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = strings.text(UiTextStory.RECORD_PARTIAL_WARNING),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TripventorySemanticColors.onWarningContainer
+                    )
+                    if (stalePendingChunksCount > 0) {
+                        Text(
+                            text = strings.text(UiTextStory.RECORD_STALE_PENDING, stalePendingChunksCount),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TripventorySemanticColors.warning,
+                            modifier = Modifier.testTag("story-record-stale-pending")
+                        )
+                    }
+                    if (failedChunkIndices.isNotEmpty()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            failedChunkIndices.forEach { idx ->
+                                OutlinedButton(
+                                    onClick = { focus.clearFocus(force = true); onRetryFailedChunk(idx) },
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("story-retry-chunk-$idx")
+                                ) { Text(strings.text(UiTextStory.RECORD_RETRY_CHUNK, idx + 1)) }
+                            }
+                        }
+                    }
+                    if (!finalizing && pendingUploadsCount == 0 && (completedChunksCount > 0 || transcriptPreview.isNotBlank())) {
+                        OutlinedButton(
+                            onClick = { focus.clearFocus(force = true); onProceedPartial() },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("story-record-proceed-partial")
+                        ) {
+                            Text(strings.text(UiTextStory.RECORD_PROCEED_PARTIAL))
                         }
                     }
                 }
@@ -228,13 +262,13 @@ internal fun StoryRecordingScreen(
         // Transcript preview (honest fallback when live chunks have not arrived yet)
         Surface(
             shape = RoundedCornerShape(18.dp),
-            color = StoryPalette.Surface,
+            color = scheme.surface,
             modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp)
         ) {
             Text(
                 text = transcriptPreview.ifBlank { strings.text(UiTextStory.RECORD_TRANSCRIPT_LATER) },
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (transcriptPreview.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                color = if (transcriptPreview.isBlank()) scheme.onSurfaceVariant else scheme.onSurface,
                 modifier = Modifier.padding(16.dp).testTag("story-record-transcript")
             )
         }
@@ -262,7 +296,7 @@ internal fun StoryRecordingScreen(
             Button(
                 onClick = { focus.clearFocus(force = true); onFinish() },
                 enabled = !finalizing,
-                colors = ButtonDefaults.buttonColors(containerColor = StoryPalette.BrandBlue, contentColor = StoryPalette.Background),
+                colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-finish")
             ) { Text(if (finalizing) strings.text(UiTextStory.RECORD_SYNCING) else strings.text(UiTextStory.RECORD_FINISH)) }
         }
@@ -276,13 +310,13 @@ internal fun StoryRecordingScreen(
                 onClick = { focus.clearFocus(force = true); showDiscardDialog = true },
                 enabled = !finalizing,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("story-record-discard")
-            ) { Text(strings.text(UiTextStory.RECORD_DISCARD), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            ) { Text(strings.text(UiTextStory.RECORD_DISCARD), color = scheme.onSurfaceVariant) }
 
             TextButton(
                 onClick = { focus.clearFocus(force = true); onPasteInstead() },
-                enabled = !finalizing && pendingUploadsCount == 0 && failedChunkIndices.isEmpty(),
+                enabled = !finalizing && pendingUploadsCount == 0 && !hasRecoverableIssues,
                 modifier = Modifier.heightIn(min = 48.dp)
-            ) { Text(strings.text(UiTextStory.RECORD_PASTE_INSTEAD), color = StoryPalette.BrandBlue) }
+            ) { Text(strings.text(UiTextStory.RECORD_PASTE_INSTEAD), color = scheme.primary) }
         }
     }
 

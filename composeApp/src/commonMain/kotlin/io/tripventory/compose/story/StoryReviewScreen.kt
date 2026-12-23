@@ -35,49 +35,37 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.StoryAssumptionDto
 import io.tripventory.shared.api.StoryCandidatePlaceDto
 import io.tripventory.shared.api.StoryJourneyDraftDto
-import io.tripventory.shared.api.StoryLegDraftDto
 import io.tripventory.shared.api.StoryReconstructionDto
-import io.tripventory.shared.api.StoryTimeDto
 import io.tripventory.shared.api.StoryVisitDraftDto
 import io.tripventory.shared.domain.GeoCoordinate
 
 /**
- * Redesigned editorial Story Review screen (§5, §6, §9–§11, PRODUCT_PRINCIPLES §5).
- * - Destination-led hero compositions with canonical [PlaceArt].
- * - Genuine interactive maps ([StoryJourneyMap]): independent pins for `UNORDERED`,
- *   cluster halo + outbound/return anchor arcs for `PARTIAL`, numbered path only for `ORDERED`.
- * - Distinct multimodal transport stages ([MultimodalTransportStages]) & [PartialOrderDiagram].
- * - Visual visited-place grid ([ReviewPlacesGrid]) with OD-64 `"Just the town"`, fuzzy picker,
- *   and inline editors ([InlineJourneyEditor], [InlineVisitEditor]).
- * - Intentional mobile (390 px) & wide desktop (≥ 840 dp two-pane) compositions.
+ * Editorial Story Review screen (§5, §6, §9–§11, PRODUCT_PRINCIPLES §5).
+ * - Uses shared `MaterialTheme.colorScheme` and `TripventorySemanticColors` exclusively.
+ * - Uses canonical DTO coordinates from `geo_entity_geometry` (zero hardcoded country centers).
+ * - Disables Save while an async recomputation is in flight so stale results are never committed.
+ * - Surfaces `REVIEW_TRUNCATED_WARNING` honestly when long input hit model output truncation.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun StoryReviewScreen(
     reconstruction: StoryReconstructionDto,
     saving: Boolean,
+    recomputing: Boolean = false,
     saveError: String?,
     passengerNameMatches: Boolean?,
     onToggleJourneyIncluded: (journeyKey: String) -> Unit,
     onToggleVisitIncluded: (journeyKey: String, visitKey: String) -> Unit,
     onToggleJustTheTown: (journeyKey: String, visitKey: String) -> Unit,
     onPickCandidate: (journeyKey: String, visitKey: String, candidate: StoryCandidatePlaceDto) -> Unit,
-    onUpdateJourney: (
-        journeyKey: String,
-        title: String,
-        orderMode: String,
-        time: StoryTimeDto,
-        originLabel: String?,
-        originCleared: Boolean,
-        notes: String?,
-        legs: List<StoryLegDraftDto>
-    ) -> Unit,
+    onUpdateJourney: (journeyKey: String, payload: JourneyEditPayload) -> Unit,
     onUpdateVisit: (journeyKey: String, updated: StoryVisitDraftDto) -> Unit,
     onToggleFlightIncluded: (journeyKey: String, flightKey: String) -> Unit,
     onRemoveAssumption: (assumptionKey: String) -> Unit,
@@ -90,6 +78,7 @@ internal fun StoryReviewScreen(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
     val focus = LocalFocusManager.current
     var birthDecade by remember { mutableStateOf<Int?>(null) }
     var candidatePickerTarget by remember { mutableStateOf<Triple<String, String, List<StoryCandidatePlaceDto>>?>(null) }
@@ -108,7 +97,7 @@ internal fun StoryReviewScreen(
     val totalToSave = includedVisitsCount + includedFlightsCount + selectedSuggestionsCount
     val needsPassenger = includedJourneys.any { j -> j.flights.any { it.included && it.needsPassengerConfirmation } } ||
         reconstruction.standaloneFlights.any { it.included && it.needsPassengerConfirmation }
-    val canSave = !saving && totalToSave > 0 && (!needsPassenger || passengerNameMatches == true)
+    val canSave = !saving && !recomputing && totalToSave > 0 && (!needsPassenger || passengerNameMatches == true)
 
     Column(
         modifier = modifier.fillMaxWidth().padding(bottom = 28.dp).testTag("story-review-screen"),
@@ -120,7 +109,7 @@ internal fun StoryReviewScreen(
                 text = strings.text(UiTextStory.REVIEW_TITLE),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onBackground
+                color = scheme.onBackground
             )
             Text(
                 text = strings.text(
@@ -130,17 +119,34 @@ internal fun StoryReviewScreen(
                     includedFlightsCount
                 ),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = scheme.onSurfaceVariant,
                 modifier = Modifier.testTag("story-review-summary")
             )
+        }
+
+        // Honest truncation warning if a very long story hit model output limits even after auto-splitting
+        if (reconstruction.truncated) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = TripventorySemanticColors.warningContainer,
+                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth().testTag("story-truncated-warning")
+            ) {
+                Text(
+                    text = strings.text(UiTextStory.REVIEW_TRUNCATED_WARNING),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TripventorySemanticColors.onWarningContainer,
+                    modifier = Modifier.padding(14.dp)
+                )
+            }
         }
 
         // Listen first, ask later — skippable inline follow-up (e.g. birth year)
         reconstruction.followUpQuestions.forEach { q ->
             Surface(
                 shape = RoundedCornerShape(18.dp),
-                color = StoryPalette.WarningContainer,
-                border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.45f)),
+                color = TripventorySemanticColors.warningContainer,
+                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth().testTag("story-followup-${q.questionKey}")
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -148,9 +154,9 @@ internal fun StoryReviewScreen(
                         text = q.prompt.ifBlank { strings.text(UiTextStory.REVIEW_ASK_BIRTH_TITLE) },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = scheme.onSurface
                     )
-                    Text(q.reason, style = MaterialTheme.typography.bodySmall, color = StoryPalette.Warning)
+                    Text(q.reason, style = MaterialTheme.typography.bodySmall, color = TripventorySemanticColors.warning)
                     if (q.kind == "BIRTH_YEAR") {
                         TapOnlyBirthYearPicker(
                             selectedDecade = birthDecade,
@@ -183,8 +189,8 @@ internal fun StoryReviewScreen(
             Surface(
                 onClick = { focus.clearFocus(force = true); onOpenSuggestions() },
                 shape = RoundedCornerShape(18.dp),
-                color = StoryPalette.BrandBlueContainer,
-                border = BorderStroke(1.dp, StoryPalette.BrandBlue.copy(alpha = 0.5f)),
+                color = scheme.primaryContainer,
+                border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.5f)),
                 modifier = Modifier.fillMaxWidth().testTag("story-suggestions-banner")
             ) {
                 Row(
@@ -194,7 +200,7 @@ internal fun StoryReviewScreen(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = StoryPalette.Surface.copy(alpha = 0.8f),
+                        color = scheme.surface.copy(alpha = 0.8f),
                         modifier = Modifier.size(40.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -213,19 +219,19 @@ internal fun StoryReviewScreen(
                             text = strings.text(UiTextStory.REVIEW_SUGGESTIONS_BANNER, reconstruction.suggestions.size),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = scheme.onSurface
                         )
                         Text(
-                            text = "$selectedSuggestionsCount included in save",
+                            text = strings.text(UiTextStory.REVIEW_SUGGESTIONS_INCLUDED, selectedSuggestionsCount),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = scheme.onSurfaceVariant
                         )
                     }
                     Text(
                         text = strings.text(UiTextStory.REVIEW_REVIEW_ACTION),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color = StoryPalette.BrandBlue
+                        color = scheme.primary
                     )
                 }
             }
@@ -263,8 +269,8 @@ internal fun StoryReviewScreen(
                             editingVisit = editingVisitTarget?.takeIf { it.first == active.clientKey }?.second,
                             mapHeightDp = 280,
                             onStartEdit = { editingJourneyKey = if (editingJourneyKey == active.clientKey) null else active.clientKey },
-                            onApplyEdit = { t, om, tm, orig, cleared, n, legs ->
-                                onUpdateJourney(active.clientKey, t, om, tm, orig, cleared, n, legs)
+                            onApplyEdit = { payload ->
+                                onUpdateJourney(active.clientKey, payload)
                                 editingJourneyKey = null
                             },
                             onCancelEdit = { editingJourneyKey = null },
@@ -288,8 +294,8 @@ internal fun StoryReviewScreen(
                             editingVisit = editingVisitTarget?.takeIf { it.first == journey.clientKey }?.second,
                             mapHeightDp = 216,
                             onStartEdit = { editingJourneyKey = if (editingJourneyKey == journey.clientKey) null else journey.clientKey },
-                            onApplyEdit = { t, om, tm, orig, cleared, n, legs ->
-                                onUpdateJourney(journey.clientKey, t, om, tm, orig, cleared, n, legs)
+                            onApplyEdit = { payload ->
+                                onUpdateJourney(journey.clientKey, payload)
                                 editingJourneyKey = null
                             },
                             onCancelEdit = { editingJourneyKey = null },
@@ -311,16 +317,25 @@ internal fun StoryReviewScreen(
         if (reconstruction.unresolvedMentions.isNotEmpty()) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = StoryPalette.Surface,
-                border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.4f)),
+                color = scheme.surface,
+                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
                 modifier = Modifier.fillMaxWidth().testTag("story-unresolved-card")
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(strings.text(UiTextStory.REVIEW_UNRESOLVED), style = MaterialTheme.typography.labelLarge, color = StoryPalette.Warning)
+                    Text(
+                        strings.text(UiTextStory.REVIEW_UNRESOLVED),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = TripventorySemanticColors.warning
+                    )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         reconstruction.unresolvedMentions.forEach { mention ->
-                            Surface(shape = RoundedCornerShape(8.dp), color = StoryPalette.SurfaceHigh) {
-                                Text(mention, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                            Surface(shape = RoundedCornerShape(8.dp), color = scheme.surfaceContainerHigh) {
+                                Text(
+                                    mention,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = scheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
                             }
                         }
                     }
@@ -331,8 +346,8 @@ internal fun StoryReviewScreen(
         if (needsPassenger) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = StoryPalette.Surface,
-                border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.4f)),
+                color = scheme.surface,
+                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -353,32 +368,35 @@ internal fun StoryReviewScreen(
         if (saveError != null) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = StoryPalette.WarningContainer,
-                border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.45f)),
+                color = TripventorySemanticColors.warningContainer,
+                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth().testTag("story-save-error")
             ) {
                 Text(
                     text = saveError.ifBlank { strings.text(UiTextStory.REVIEW_SAVE_ERROR) },
                     style = MaterialTheme.typography.bodySmall,
-                    color = StoryPalette.Warning,
+                    color = TripventorySemanticColors.warning,
                     modifier = Modifier.padding(14.dp)
                 )
             }
         }
 
-        // Primary Save CTA (brand blue before confirmation, exact write count)
+        // Primary Save CTA (brand blue before confirmation, exact write count, blocked during recompute)
         Button(
             onClick = { focus.clearFocus(force = true); onSave() },
             enabled = canSave,
             colors = ButtonDefaults.buttonColors(
-                containerColor = StoryPalette.BrandBlue,
-                contentColor = StoryPalette.Background
+                containerColor = scheme.primary,
+                contentColor = scheme.onPrimary
             ),
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("story-save-btn")
         ) {
             Text(
-                text = if (saving) strings.text(UiTextStory.REVIEW_SAVING)
-                else strings.text(UiTextStory.REVIEW_SAVE, totalToSave),
+                text = when {
+                    saving -> strings.text(UiTextStory.REVIEW_SAVING)
+                    recomputing -> strings.text(UiTextStory.REVIEW_RECOMPUTING)
+                    else -> strings.text(UiTextStory.REVIEW_SAVE, totalToSave)
+                },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
@@ -387,7 +405,7 @@ internal fun StoryReviewScreen(
         TextButton(
             onClick = { focus.clearFocus(force = true); onEditTranscript() },
             modifier = Modifier.heightIn(min = 48.dp)
-        ) { Text(strings.text(UiTextStory.REVIEW_EDIT), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        ) { Text(strings.text(UiTextStory.REVIEW_EDIT), color = scheme.onSurfaceVariant) }
     }
 
     candidatePickerTarget?.let { (jKey, vKey, candidates) ->
@@ -422,8 +440,8 @@ private fun AssumptionStrip(assumption: StoryAssumptionDto, onRemove: () -> Unit
     val strings = LocalUiStrings.current
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = StoryPalette.WarningContainer,
-        border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.35f)),
+        color = TripventorySemanticColors.warningContainer,
+        border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.35f)),
         modifier = Modifier.fillMaxWidth().testTag("story-assumption-${assumption.assumptionKey}")
     ) {
         Row(
@@ -435,9 +453,10 @@ private fun AssumptionStrip(assumption: StoryAssumptionDto, onRemove: () -> Unit
                 Text(
                     text = strings.text(UiTextStory.REVIEW_ASSUMED_ORIGIN, assumption.label),
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
+                    color = TripventorySemanticColors.onWarningContainer
                 )
-                Text(assumption.reason, style = MaterialTheme.typography.bodySmall, color = StoryPalette.Warning)
+                Text(assumption.reason, style = MaterialTheme.typography.bodySmall, color = TripventorySemanticColors.warning)
             }
             TextButton(
                 onClick = onRemove,
@@ -457,13 +476,14 @@ private fun JourneyOverviewTile(
     onToggleIncluded: () -> Unit
 ) {
     val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
     val lead = journey.visits.firstOrNull()
     val flags = journey.visits.mapNotNull { it.flagEmoji }.distinct().joinToString(" ")
     Surface(
         onClick = onSelect,
         shape = RoundedCornerShape(18.dp),
-        color = if (selected) StoryPalette.BrandBlueContainer else StoryPalette.Surface,
-        border = BorderStroke(1.dp, if (selected) StoryPalette.BrandBlue else StoryPalette.SubtleBorder),
+        color = if (selected) scheme.primaryContainer else scheme.surface,
+        border = BorderStroke(1.dp, if (selected) scheme.primary else scheme.outlineVariant),
         modifier = Modifier.fillMaxWidth().testTag("story-journey-tile-${journey.clientKey}")
     ) {
         Row(
@@ -471,7 +491,7 @@ private fun JourneyOverviewTile(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(shape = RoundedCornerShape(12.dp), color = StoryPalette.SurfaceHigh, modifier = Modifier.size(44.dp)) {
+            Surface(shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainerHigh, modifier = Modifier.size(44.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                     PlaceArt(
                         artKey = lead?.artSlug,
@@ -488,15 +508,16 @@ private fun JourneyOverviewTile(
                     journey.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 val meta = listOfNotNull(
                     flags.ifBlank { null },
-                    formatStoryPeriod(journey.time).ifBlank { null },
-                    "${journey.visits.count { it.included }} places"
+                    formatStoryPeriod(journey.time, strings).ifBlank { null },
+                    strings.text(UiTextStory.HERO_PLACES_COUNT, journey.visits.count { it.included })
                 ).joinToString(" · ")
-                Text(meta, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(meta, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             TextButton(onClick = onToggleIncluded, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(
@@ -515,7 +536,7 @@ private fun StoryJourneyShowcase(
     editingVisit: StoryVisitDraftDto?,
     mapHeightDp: Int,
     onStartEdit: () -> Unit,
-    onApplyEdit: (String, String, StoryTimeDto, String?, Boolean, String?, List<StoryLegDraftDto>) -> Unit,
+    onApplyEdit: (JourneyEditPayload) -> Unit,
     onCancelEdit: () -> Unit,
     onToggleIncluded: () -> Unit,
     onToggleVisitIncluded: (String) -> Unit,
@@ -527,11 +548,18 @@ private fun StoryJourneyShowcase(
     onToggleFlightIncluded: (String) -> Unit
 ) {
     val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
     val lead = journey.visits.firstOrNull { it.included } ?: journey.visits.firstOrNull()
     val flags = journey.visits.mapNotNull { it.flagEmoji }.distinct()
     val pins = journey.visits.filter { it.included && it.latitude != null && it.longitude != null }.map {
         StoryMapPin(it.clientKey, it.displayName ?: it.rawMention, it.latitude!!, it.longitude!!, it.orderRank, it.isRepeatInStory)
     }
+    val originCoord = if (journey.originLatitude != null && journey.originLongitude != null) {
+        GeoCoordinate(journey.originLatitude!!, journey.originLongitude!!)
+    } else null
+    val returnCoord = if (journey.returnLatitude != null && journey.returnLongitude != null) {
+        GeoCoordinate(journey.returnLatitude!!, journey.returnLongitude!!)
+    } else null
 
     Column(
         modifier = Modifier.fillMaxWidth().testTag("story-journey-card-${journey.clientKey}"),
@@ -554,13 +582,13 @@ private fun StoryJourneyShowcase(
             trailingAction = {
                 Column(horizontalAlignment = Alignment.End) {
                     TextButton(onClick = onStartEdit, modifier = Modifier.heightIn(min = 40.dp).testTag("story-edit-journey-${journey.clientKey}")) {
-                        Text(strings.text(UiTextStory.REVIEW_EDIT), style = MaterialTheme.typography.labelSmall, color = StoryPalette.BrandBlue)
+                        Text(strings.text(UiTextStory.REVIEW_EDIT), style = MaterialTheme.typography.labelSmall, color = scheme.primary)
                     }
                     TextButton(onClick = onToggleIncluded, modifier = Modifier.heightIn(min = 40.dp)) {
                         Text(
                             if (journey.included) strings.text(UiTextStory.REVIEW_REMOVE) else strings.text(UiTextStory.REVIEW_RESTORE),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = scheme.onSurfaceVariant
                         )
                     }
                 }
@@ -573,8 +601,13 @@ private fun StoryJourneyShowcase(
                 initialOrderMode = journey.orderMode,
                 initialTime = journey.time,
                 initialOriginLabel = journey.originLabel,
+                initialReturnLabel = journey.returnLabel,
                 initialNotes = journey.notes,
                 initialLegs = journey.legs,
+                orderedVisits = journey.visits
+                    .filter { it.included }
+                    .sortedBy { it.orderRank ?: Int.MAX_VALUE }
+                    .map { it.clientKey to (it.displayName ?: it.rawMention) },
                 onApply = onApplyEdit,
                 onCancel = onCancelEdit
             )
@@ -586,8 +619,8 @@ private fun StoryJourneyShowcase(
                 legs = journey.legs,
                 orderMode = journey.orderMode,
                 confirmed = false,
-                originCoord = approximateCountryCenter(journey.originLabel),
-                returnCoord = approximateCountryCenter(journey.returnLabel),
+                originCoord = originCoord,
+                returnCoord = returnCoord,
                 mapHeightDp = mapHeightDp
             )
         }
@@ -630,16 +663,4 @@ private fun StoryJourneyShowcase(
             StoryFlightCard(flight = flight, onToggleIncluded = { onToggleFlightIncluded(flight.clientKey) })
         }
     }
-}
-
-/** Optional coarse anchor coordinate strictly for schematic outbound/return map arcs when origin is country-level. */
-internal fun approximateCountryCenter(label: String?): GeoCoordinate? = when (label?.trim()?.lowercase()) {
-    "poland", "polska", "polen" -> GeoCoordinate(52.0, 19.0)
-    "germany", "niemcy", "deutschland" -> GeoCoordinate(51.1, 10.4)
-    "austria", "österreich" -> GeoCoordinate(47.5, 14.5)
-    "italy", "włochy", "italien" -> GeoCoordinate(42.5, 12.6)
-    "france", "francja", "frankreich" -> GeoCoordinate(46.2, 2.2)
-    "united kingdom", "uk", "england" -> GeoCoordinate(53.4, -2.0)
-    "spain", "hiszpania", "spanien" -> GeoCoordinate(40.2, -3.7)
-    else -> null
 }

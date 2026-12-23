@@ -3,78 +3,53 @@ package io.tripventory.compose.story
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.inset
-import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
-import io.tripventory.compose.map.FlightRouteViewport
+import io.tripventory.compose.map.InteractiveWorldMapBox
 import io.tripventory.compose.map.UnwrappedPoint
-import io.tripventory.compose.map.WorldMapData
-import io.tripventory.compose.map.WorldMapProjection
-import io.tripventory.compose.map.buildProjectedAtlas
 import io.tripventory.compose.map.unwrapLongitudes
-import io.tripventory.compose.map.worldCopiesFor
 import io.tripventory.shared.api.StoryLegDraftDto
 import io.tripventory.shared.api.StoryTimeDto
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.TravelMode
-import kotlin.math.max
 import kotlin.math.sqrt
 
 /** Pin plotted on [StoryJourneyMap]. */
@@ -88,8 +63,8 @@ internal data class StoryMapPin(
 )
 
 /**
- * Destination-led dark-atlas hero header for both Story Review and Saved Journey Detail (§5, §6).
- * Uses canonical [PlaceArt] (never stock photos or wrong-place artwork) over a subtle dark meridian canvas.
+ * Destination-led dark-atlas hero header for both Story Review and Saved Journey Detail (§5, §11).
+ * Uses shared `MaterialTheme.colorScheme`, `TripventorySemanticColors`, and canonical [PlaceArt].
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -110,9 +85,10 @@ internal fun StoryDestinationHero(
     trailingAction: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    val strings = io.tripventory.compose.LocalUiStrings.current
-    val accentColor = if (confirmed) StoryPalette.Confirmed else StoryPalette.BrandBlue
-    val periodText = formatStoryPeriod(time)
+    val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
+    val accentColor = if (confirmed) TripventorySemanticColors.success else scheme.primary
+    val periodText = formatStoryPeriod(time, strings)
     val semanticsHint = when {
         time.needsBirthYear -> strings.text(UiTextStory.REVIEW_ASK_BIRTH_TITLE)
         orderMode == "UNORDERED" && stopsCount > 1 -> strings.text(UiTextStory.REVIEW_UNORDERED_NOTE)
@@ -121,35 +97,23 @@ internal fun StoryDestinationHero(
         else -> null
     }
     val heroBrush = Brush.linearGradient(
-        colors = listOf(
-            Color(0xFF1A263D),
-            Color(0xFF131B2C),
-            StoryPalette.Background
-        )
+        colors = listOf(scheme.surfaceContainerHighest, scheme.surfaceContainerLow, scheme.background)
     )
 
     Surface(
-        shape = RoundedCornerShape(22.dp),
+        shape = MaterialTheme.shapes.large,
         color = Color.Transparent,
         border = BorderStroke(1.dp, accentColor.copy(alpha = if (confirmed) 0.35f else 0.25f)),
         modifier = modifier.fillMaxWidth()
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(heroBrush)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth().background(heroBrush)) {
             // Subtle atlas meridian gridlines behind hero content.
             Canvas(modifier = Modifier.matchParentSize()) {
                 val gridColor = accentColor.copy(alpha = 0.06f)
                 val vStep = size.width / 6f
-                for (i in 1..5) {
-                    drawLine(gridColor, Offset(vStep * i, 0f), Offset(vStep * i, size.height), strokeWidth = 1f)
-                }
+                for (i in 1..5) drawLine(gridColor, Offset(vStep * i, 0f), Offset(vStep * i, size.height), strokeWidth = 1f)
                 val hStep = size.height / 3f
-                for (j in 1..2) {
-                    drawLine(gridColor, Offset(0f, hStep * j), Offset(size.width, hStep * j), strokeWidth = 1f)
-                }
+                for (j in 1..2) drawLine(gridColor, Offset(0f, hStep * j), Offset(size.width, hStep * j), strokeWidth = 1f)
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(accentColor.copy(alpha = 0.14f), Color.Transparent),
@@ -171,9 +135,9 @@ internal fun StoryDestinationHero(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = StoryPalette.Surface.copy(alpha = 0.85f),
-                        border = BorderStroke(1.dp, StoryPalette.SubtleBorder),
+                        shape = MaterialTheme.shapes.medium,
+                        color = scheme.surface.copy(alpha = 0.85f),
+                        border = BorderStroke(1.dp, scheme.outlineVariant),
                         modifier = Modifier.size(72.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -189,66 +153,50 @@ internal fun StoryDestinationHero(
                         }
                     }
 
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (flags.isNotEmpty()) {
-                            Text(
-                                text = flags.joinToString(" "),
-                                style = MaterialTheme.typography.titleMedium,
-                                letterSpacing = 2.sp
-                            )
+                            Text(flags.joinToString(" "), style = MaterialTheme.typography.titleMedium, letterSpacing = 2.sp)
                         }
                         Text(
                             text = title,
                             style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onBackground,
+                            color = scheme.onBackground,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                         val metaLine = buildList {
                             if (periodText.isNotBlank()) add(periodText)
-                            if (stopsCount > 0) add(if (stopsCount == 1) "1 place" else "$stopsCount places")
-                            if (flightsCount > 0) add(if (flightsCount == 1) "1 flight" else "$flightsCount flights")
+                            if (stopsCount > 0) add(strings.text(UiTextStory.HERO_PLACES_COUNT, stopsCount))
+                            if (flightsCount > 0) add(strings.text(UiTextStory.HERO_FLIGHTS_COUNT, flightsCount))
                         }.joinToString(" · ")
                         if (metaLine.isNotBlank()) {
-                            Text(
-                                text = metaLine,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            Text(metaLine, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                         }
                     }
 
                     trailingAction?.invoke()
                 }
 
-                // Origin / return & honest uncertainty row
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (!originLabel.isNullOrBlank() || !returnLabel.isNullOrBlank()) {
                         val isAssumed = originSource in setOf("INFERRED_BASE", "SAVED_BASE")
                         val routeText = buildString {
-                            if (!originLabel.isNullOrBlank()) append("From $originLabel")
+                            if (!originLabel.isNullOrBlank()) append(strings.text(UiTextStory.HERO_FROM, originLabel))
                             if (!originLabel.isNullOrBlank() && !returnLabel.isNullOrBlank()) append(" · ")
-                            if (!returnLabel.isNullOrBlank()) append("Back to $returnLabel")
+                            if (!returnLabel.isNullOrBlank()) append(strings.text(UiTextStory.HERO_BACK_TO, returnLabel))
                         }
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (isAssumed) StoryPalette.WarningContainer else StoryPalette.SurfaceHigh.copy(alpha = 0.85f),
+                            shape = MaterialTheme.shapes.small,
+                            color = if (isAssumed) TripventorySemanticColors.warningContainer else scheme.surfaceContainerHighest.copy(alpha = 0.85f),
                             border = BorderStroke(
                                 1.dp,
-                                if (isAssumed) StoryPalette.Warning.copy(alpha = 0.45f) else StoryPalette.SubtleBorder
+                                if (isAssumed) TripventorySemanticColors.warning.copy(alpha = 0.45f) else scheme.outlineVariant
                             )
                         ) {
                             Text(
-                                text = if (isAssumed && !originReason.isNullOrBlank()) "$routeText (assumed)" else routeText,
+                                text = if (isAssumed && !originReason.isNullOrBlank()) "$routeText ${strings.text(UiTextStory.HERO_ASSUMED)}" else routeText,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isAssumed) StoryPalette.Warning else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (isAssumed) TripventorySemanticColors.warning else scheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                             )
                         }
@@ -257,13 +205,13 @@ internal fun StoryDestinationHero(
                     if (semanticsHint != null) {
                         val warn = orderMode != "ORDERED" || time.needsBirthYear
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (warn) StoryPalette.WarningContainer else StoryPalette.SurfaceHigh.copy(alpha = 0.85f)
+                            shape = MaterialTheme.shapes.small,
+                            color = if (warn) TripventorySemanticColors.warningContainer else scheme.surfaceContainerHighest.copy(alpha = 0.85f)
                         ) {
                             Text(
                                 text = semanticsHint,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (warn) StoryPalette.Warning else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (warn) TripventorySemanticColors.warning else scheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                             )
                         }
@@ -275,9 +223,10 @@ internal fun StoryDestinationHero(
 }
 
 /**
- * Genuine interactive offline world map tailored for Travel Story chronology honesty:
+ * Interactive offline world map tailored for Travel Story chronology honesty (§3.7, §7):
+ * Built directly on shared [InteractiveWorldMapBox] (reused with `RoadTripMap`).
  * - `UNORDERED`: independent glowing pins ONLY — zero connecting lines, zero numbers.
- * - `PARTIAL`: subtle dashed cluster halo around unordered stops + distinct outbound/return anchor arcs (never stop-to-stop).
+ * - `PARTIAL`: subtle dashed cluster halo + outbound/return anchor arcs (never stop-to-stop).
  * - `ORDERED`: numbered markers connected by a schematic dashed path.
  */
 @Composable
@@ -292,25 +241,16 @@ internal fun StoryJourneyMap(
     modifier: Modifier = Modifier
 ) {
     if (pins.isEmpty()) return
-
-    var allRings by remember { mutableStateOf(WorldMapData.rings) }
-    LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = WorldMapData.ensureLoaded() }
-
-    val land = Color(0xFF263449)
-    val ocean = Color(0xFF0A1423)
-    val pinAccent = if (confirmed) StoryPalette.Confirmed else StoryPalette.BrandBlue
+    val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
+    val ocean = scheme.surfaceContainerLowest
+    val land = scheme.surfaceContainerHighest
+    val pinAccent = if (confirmed) TripventorySemanticColors.success else scheme.primary
+    val warnAccent = TripventorySemanticColors.warning
     val textMeasurer = rememberTextMeasurer()
-    val labelStyle = TextStyle(
-        fontSize = 11.sp,
-        fontWeight = FontWeight.SemiBold,
-        color = Color(0xFFEAF0FB)
-    )
-    val rankStyle = TextStyle(
-        fontSize = 10.sp,
-        fontWeight = FontWeight.Bold,
-        color = Color(0xFF0D1422)
-    )
-    val labelBg = Color(0xDD0E1929)
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
+    val rankStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = scheme.background)
+    val labelBg = ocean.copy(alpha = 0.86f)
 
     val coordsForFraming = remember(pins, originCoord, returnCoord, orderMode) {
         buildList {
@@ -325,251 +265,140 @@ internal fun StoryJourneyMap(
     val unwrappedPins = remember(pins) { unwrapLongitudes(pins.map { GeoCoordinate(it.latitude, it.longitude) }) }
 
     val mapDesc = when (orderMode) {
-        "UNORDERED" -> "Map showing ${pins.size} independent places without connecting lines; exact order unknown."
-        "PARTIAL" -> "Map showing ${pins.size} places with anchored transport arcs and unordered internal stops."
-        else -> "Map showing ${pins.size} ordered places."
+        "UNORDERED" -> strings.text(UiTextStory.MAP_UNORDERED_LEGEND)
+        "PARTIAL" -> strings.text(UiTextStory.MAP_PARTIAL_LEGEND)
+        else -> strings.text(UiTextStory.MAP_ORDERED_LEGEND)
     }
 
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = MaterialTheme.shapes.large,
         color = ocean,
-        border = BorderStroke(1.dp, StoryPalette.SubtleBorder),
+        border = BorderStroke(1.dp, scheme.outlineVariant),
         modifier = modifier.fillMaxWidth()
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val density = LocalDensity.current
-            val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
-            val heightPx = with(density) { mapHeightDp.dp.toPx() }.coerceAtLeast(1f)
-            val viewport = remember(unwrappedAll, widthPx, heightPx) {
-                val minLat = unwrappedAll.minOf { it.latitude }
-                val maxLat = unwrappedAll.maxOf { it.latitude }
-                val minLon = unwrappedAll.minOf { it.longitude }
-                val maxLon = unwrappedAll.maxOf { it.longitude }
-                val cLat = (minLat + maxLat) / 2.0
-                val cLon = (minLon + maxLon) / 2.0
-                val halfLat = max((maxLat - minLat) / 2.0, 1.35)
-                val halfLon = max((maxLon - minLon) / 2.0, 2.2)
-                val framed = listOf(
-                    UnwrappedPoint((cLat + halfLat).coerceAtMost(85.0), cLon - halfLon),
-                    UnwrappedPoint((cLat - halfLat).coerceAtLeast(-85.0), cLon + halfLon)
-                ) + unwrappedAll
-                FlightRouteViewport.fitProjected(
-                    framed.map { WorldMapProjection.projectUnwrapped(it.longitude, it.latitude) },
-                    widthPx,
-                    heightPx,
-                    maxZoom = 120f
-                )
-            }
-            var userZoom by remember(viewport) { mutableFloatStateOf(1f) }
-            var pan by remember(viewport) { mutableStateOf(Offset.Zero) }
-            val centre = Offset(widthPx / 2f, heightPx / 2f)
-            fun zoomAt(focus: Offset, factor: Float) {
-                val next = (userZoom * factor).coerceIn(0.6f, 24f)
-                val z = next / userZoom
-                pan = (focus - centre) * (1f - z) + pan * z
-                userZoom = next
-            }
-            val zoom = viewport.zoom * userZoom
-            val tx = centre.x + userZoom * (viewport.translateX - centre.x) + pan.x
-            val ty = centre.y + userZoom * (viewport.translateY - centre.y) + pan.y
-            val baseHeight = widthPx / WorldMapProjection.ASPECT_RATIO
-            val copies = remember(unwrappedAll) {
-                worldCopiesFor(unwrappedAll.minOf { it.longitude }, unwrappedAll.maxOf { it.longitude }).ifEmpty { listOf(0) }
-            }
-            val atlases = remember(allRings, widthPx, copies) {
-                val visible = WorldMapData.visibleRings(sourceRings = allRings)
-                copies.map { buildProjectedAtlas(visible, widthPx, baseHeight, lonOffsetDegrees = 360.0 * it) }
-            }
+        Box(Modifier.fillMaxWidth()) {
+            InteractiveWorldMapBox(
+                framingPoints = unwrappedAll,
+                description = mapDesc,
+                height = mapHeightDp.dp,
+                mapTestTag = "story-journey-map-${orderMode.lowercase()}",
+                cornerRadius = 22.dp,
+                oceanColor = ocean,
+                landColor = land,
+                controlsAlignment = Alignment.TopEnd,
+                zoomStepFactor = 1.5f,
+                zoomInTag = "story-map-zoom-in",
+                zoomOutTag = "story-map-zoom-out",
+                resetTag = "story-map-zoom-reset",
+                alwaysShowReset = true
+            ) { camera ->
+                val pinOffsets = unwrappedPins.map(camera::screenOffset)
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(mapHeightDp.dp)
-                    .testTag("story-journey-map-${orderMode.lowercase()}")
-            ) {
-                Canvas(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(ocean)
-                        .semantics { contentDescription = mapDesc }
-                        .pointerInput(viewport) {
-                            detectTransformGestures { focus, panChange, zoomChange, _ ->
-                                zoomAt(focus, zoomChange)
-                                pan += panChange
-                            }
-                        }
-                        .pointerInput(viewport) {
-                            awaitPointerEventScope {
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    if (event.type == PointerEventType.Scroll) {
-                                        val change = event.changes.firstOrNull() ?: continue
-                                        zoomAt(change.position, if (change.scrollDelta.y < 0f) 1.25f else 0.8f)
-                                        change.consume()
-                                    }
-                                }
-                            }
-                        }
-                ) {
-                    fun screenOffset(p: UnwrappedPoint): Offset {
-                        val (nx, ny) = WorldMapProjection.projectUnwrapped(p.longitude, p.latitude)
-                        return Offset(nx * widthPx * zoom + tx, ny * baseHeight * zoom + ty)
+                // PARTIAL: cluster envelope + outbound/return anchor arcs (NO stop-to-stop lines!).
+                if (orderMode == "PARTIAL" && pinOffsets.size >= 2) {
+                    val avgX = pinOffsets.map { it.x }.average().toFloat()
+                    val avgY = pinOffsets.map { it.y }.average().toFloat()
+                    val center = Offset(avgX, avgY)
+                    val radius = pinOffsets.maxOf {
+                        val dx = it.x - avgX; val dy = it.y - avgY
+                        sqrt(dx * dx + dy * dy)
+                    } + 18.dp.toPx()
+                    drawCircle(warnAccent.copy(alpha = 0.08f), radius, center)
+                    drawCircle(
+                        warnAccent.copy(alpha = 0.45f), radius, center,
+                        style = Stroke(width = 1.4.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx())))
+                    )
+                    val outboundMode = legs.firstOrNull { it.direction == "OUTBOUND" }?.travelMode
+                    val returnMode = legs.firstOrNull { it.direction == "RETURN" }?.travelMode
+                    if (originCoord != null && outboundMode != null) {
+                        val start = camera.screenOffset(UnwrappedPoint(originCoord.latitude, originCoord.longitude))
+                        val (_, modeTint) = TravelMode.fromStoryApi(outboundMode).accent()
+                        drawArcLine(start, center, bend = -28.dp.toPx(), color = modeTint.copy(alpha = 0.9f), dashed = true)
+                        drawCircle(modeTint, 4.dp.toPx(), start)
                     }
-
-                    clipRect {
-                        // Draw offline landmasses in world space.
-                        withTransform({
-                            translate(tx, ty)
-                            scale(zoom, zoom, pivot = Offset.Zero)
-                        }) {
-                            inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
-                                atlases.forEach { atlas ->
-                                    atlas.rings.forEach { drawPath(it.path, land) }
-                                }
-                            }
-                        }
-
-                        val pinOffsets = unwrappedPins.map(::screenOffset)
-
-                        // PARTIAL: subtle cluster envelope + outbound/return anchor arcs (NO stop-to-stop lines!).
-                        if (orderMode == "PARTIAL" && pinOffsets.size >= 2) {
-                            val avgX = pinOffsets.map { it.x }.average().toFloat()
-                            val avgY = pinOffsets.map { it.y }.average().toFloat()
-                            val center = Offset(avgX, avgY)
-                            val radius = pinOffsets.maxOf {
-                                val dx = it.x - avgX; val dy = it.y - avgY
-                                sqrt(dx * dx + dy * dy)
-                            } + 18.dp.toPx()
-                            drawCircle(
-                                color = StoryPalette.Warning.copy(alpha = 0.08f),
-                                radius = radius,
-                                center = center
-                            )
-                            drawCircle(
-                                color = StoryPalette.Warning.copy(alpha = 0.45f),
-                                radius = radius,
-                                center = center,
-                                style = Stroke(
-                                    width = 1.4.dp.toPx(),
-                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))
-                                )
-                            )
-                            val outboundMode = legs.firstOrNull { it.direction == "OUTBOUND" }?.travelMode
-                            val returnMode = legs.firstOrNull { it.direction == "RETURN" }?.travelMode
-                            if (originCoord != null && outboundMode != null) {
-                                val start = screenOffset(UnwrappedPoint(originCoord.latitude, originCoord.longitude))
-                                val (_, modeTint) = TravelMode.fromStoryApi(outboundMode).accent()
-                                drawArcLine(start, center, bend = -28.dp.toPx(), color = modeTint.copy(alpha = 0.9f), dashed = true)
-                                drawCircle(modeTint, 4.dp.toPx(), start)
-                            }
-                            if (returnCoord != null && returnMode != null) {
-                                val end = screenOffset(UnwrappedPoint(returnCoord.latitude, returnCoord.longitude))
-                                val (_, modeTint) = TravelMode.fromStoryApi(returnMode).accent()
-                                drawArcLine(center, end, bend = 28.dp.toPx(), color = modeTint.copy(alpha = 0.9f), dashed = true)
-                                drawCircle(modeTint, 4.dp.toPx(), end)
-                            }
-                        }
-
-                        // ORDERED ONLY: dashed schematic line connecting pins in explicit rank order.
-                        if (orderMode == "ORDERED" && pinOffsets.size >= 2) {
-                            val path = Path().apply {
-                                moveTo(pinOffsets.first().x, pinOffsets.first().y)
-                                for (i in 1 until pinOffsets.size) lineTo(pinOffsets[i].x, pinOffsets[i].y)
-                            }
-                            drawPath(
-                                path = path,
-                                color = pinAccent.copy(alpha = 0.78f),
-                                style = Stroke(
-                                    width = 2.dp.toPx(),
-                                    cap = StrokeCap.Round,
-                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx()))
-                                )
-                            )
-                        }
-
-                        // Draw pins (independent glowing dots for UNORDERED/PARTIAL; numbered ONLY when ORDERED).
-                        pinOffsets.forEachIndexed { idx, pt ->
-                            val pin = pins[idx]
-                            val radius = if (orderMode == "ORDERED" && pin.orderRank != null) 9.dp.toPx() else 6.dp.toPx()
-                            drawCircle(pinAccent.copy(alpha = 0.25f), radius + 5.dp.toPx(), pt)
-                            drawCircle(Color(0xFF0A1423), radius + 1.5.dp.toPx(), pt)
-                            drawCircle(if (pin.isRepeat) StoryPalette.Warning else pinAccent, radius, pt)
-                            if (orderMode == "ORDERED" && pin.orderRank != null) {
-                                val rLayout = textMeasurer.measure("${pin.orderRank}", rankStyle)
-                                drawText(rLayout, topLeft = Offset(pt.x - rLayout.size.width / 2f, pt.y - rLayout.size.height / 2f))
-                            }
-                        }
-
-                        // Screen-space place labels (alternated above/below to minimize collisions).
-                        if (pins.size <= 14) {
-                            pinOffsets.forEachIndexed { idx, pt ->
-                                val label = pins[idx].label
-                                if (label.isBlank()) return@forEachIndexed
-                                val layout = textMeasurer.measure(
-                                    label,
-                                    labelStyle,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    constraints = Constraints(maxWidth = (size.width * 0.42f).toInt().coerceAtLeast(1))
-                                )
-                                val gap = 10.dp.toPx()
-                                val lx = (pt.x - layout.size.width / 2f).coerceIn(6f, (size.width - layout.size.width - 6f).coerceAtLeast(6f))
-                                val ly = (if (idx % 2 == 0) pt.y - gap - layout.size.height else pt.y + gap)
-                                    .coerceIn(4f, (size.height - layout.size.height - 4f).coerceAtLeast(4f))
-                                drawRoundRect(
-                                    color = labelBg,
-                                    topLeft = Offset(lx - 5.dp.toPx(), ly - 2.dp.toPx()),
-                                    size = androidx.compose.ui.geometry.Size(layout.size.width + 10.dp.toPx(), layout.size.height + 4.dp.toPx()),
-                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx())
-                                )
-                                drawText(layout, topLeft = Offset(lx, ly))
-                            }
-                        }
+                    if (returnCoord != null && returnMode != null) {
+                        val end = camera.screenOffset(UnwrappedPoint(returnCoord.latitude, returnCoord.longitude))
+                        val (_, modeTint) = TravelMode.fromStoryApi(returnMode).accent()
+                        drawArcLine(center, end, bend = 28.dp.toPx(), color = modeTint.copy(alpha = 0.9f), dashed = true)
+                        drawCircle(modeTint, 4.dp.toPx(), end)
                     }
                 }
 
-                // Compact chronology legend pill (bottom-left)
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = Color(0xD90E1929),
-                    border = BorderStroke(1.dp, StoryPalette.SubtleBorder.copy(alpha = 0.7f)),
-                    modifier = Modifier.align(Alignment.BottomStart).padding(10.dp)
-                ) {
-                    val strings = io.tripventory.compose.LocalUiStrings.current
-                    Text(
-                        text = when (orderMode) {
-                            "UNORDERED" -> strings.text(UiTextStory.MAP_UNORDERED_LEGEND)
-                            "PARTIAL" -> strings.text(UiTextStory.MAP_PARTIAL_LEGEND)
-                            else -> strings.text(UiTextStory.MAP_ORDERED_LEGEND)
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (orderMode == "ORDERED") MaterialTheme.colorScheme.onSurfaceVariant else StoryPalette.Warning,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                // ORDERED ONLY: schematic dashed line connecting ranked pins in explicit order.
+                if (orderMode == "ORDERED" && pinOffsets.size >= 2) {
+                    val orderedPoints = pins.zip(pinOffsets)
+                        .sortedBy { it.first.orderRank ?: Int.MAX_VALUE }
+                        .map { it.second }
+                    val path = Path().apply {
+                        moveTo(orderedPoints.first().x, orderedPoints.first().y)
+                        for (i in 1 until orderedPoints.size) lineTo(orderedPoints[i].x, orderedPoints[i].y)
+                    }
+                    drawPath(
+                        path = path,
+                        color = pinAccent.copy(alpha = 0.78f),
+                        style = Stroke(
+                            width = 2.dp.toPx(), cap = StrokeCap.Round,
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx()))
+                        )
                     )
                 }
 
-                // Zoom controls (48 dp targets)
-                Column(
-                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    StoryMapButton(Icons.Filled.Add, "Zoom in", "story-map-zoom-in") { zoomAt(centre, 1.5f) }
-                    StoryMapButton(TripventoryIcons.Remove, "Zoom out", "story-map-zoom-out") { zoomAt(centre, 1f / 1.5f) }
-                    StoryMapButton(TripventoryIcons.CenterFocusStrong, "Reset map", "story-map-zoom-reset") { userZoom = 1f; pan = Offset.Zero }
+                // Pins (independent dots for UNORDERED/PARTIAL; numbered ONLY when ORDERED).
+                pinOffsets.forEachIndexed { idx, pt ->
+                    val pin = pins[idx]
+                    val radius = if (orderMode == "ORDERED" && pin.orderRank != null) 9.dp.toPx() else 6.dp.toPx()
+                    drawCircle(pinAccent.copy(alpha = 0.25f), radius + 5.dp.toPx(), pt)
+                    drawCircle(ocean, radius + 1.5.dp.toPx(), pt)
+                    drawCircle(if (pin.isRepeat) warnAccent else pinAccent, radius, pt)
+                    if (orderMode == "ORDERED" && pin.orderRank != null) {
+                        val rLayout = textMeasurer.measure("${pin.orderRank}", rankStyle)
+                        drawText(rLayout, topLeft = Offset(pt.x - rLayout.size.width / 2f, pt.y - rLayout.size.height / 2f))
+                    }
                 }
+
+                // Screen-space place labels (alternated above/below).
+                if (pins.size <= 14) {
+                    pinOffsets.forEachIndexed { idx, pt ->
+                        val label = pins[idx].label
+                        if (label.isBlank()) return@forEachIndexed
+                        val layout = textMeasurer.measure(
+                            label, labelStyle, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            constraints = Constraints(maxWidth = (size.width * 0.42f).toInt().coerceAtLeast(1))
+                        )
+                        val gap = 10.dp.toPx()
+                        val lx = (pt.x - layout.size.width / 2f).coerceIn(6f, (size.width - layout.size.width - 6f).coerceAtLeast(6f))
+                        val ly = (if (idx % 2 == 0) pt.y - gap - layout.size.height else pt.y + gap)
+                            .coerceIn(4f, (size.height - layout.size.height - 4f).coerceAtLeast(4f))
+                        drawRoundRect(
+                            color = labelBg,
+                            topLeft = Offset(lx - 5.dp.toPx(), ly - 2.dp.toPx()),
+                            size = Size(layout.size.width + 10.dp.toPx(), layout.size.height + 4.dp.toPx()),
+                            cornerRadius = CornerRadius(6.dp.toPx())
+                        )
+                        drawText(layout, topLeft = Offset(lx, ly))
+                    }
+                }
+            }
+
+            // Chronology legend pill (bottom-left)
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = ocean.copy(alpha = 0.86f),
+                border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.7f)),
+                modifier = Modifier.align(Alignment.BottomStart).padding(10.dp)
+            ) {
+                Text(
+                    text = mapDesc,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (orderMode == "ORDERED") scheme.onSurfaceVariant else warnAccent,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                )
             }
         }
     }
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawArcLine(
-    start: Offset,
-    end: Offset,
-    bend: Float,
-    color: Color,
-    dashed: Boolean
-) {
+private fun DrawScope.drawArcLine(start: Offset, end: Offset, bend: Float, color: Color, dashed: Boolean) {
     val mid = Offset((start.x + end.x) / 2f, (start.y + end.y) / 2f + bend)
     val path = Path().apply {
         moveTo(start.x, start.y)
@@ -584,19 +413,4 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawArcLine(
             pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())) else null
         )
     )
-}
-
-@Composable
-private fun StoryMapButton(icon: ImageVector, contentDesc: String, tag: String, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = StoryPalette.Surface.copy(alpha = 0.9f),
-        border = BorderStroke(1.dp, StoryPalette.SubtleBorder),
-        modifier = Modifier.size(48.dp).semantics { contentDescription = contentDesc }.testTag(tag)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp))
-        }
-    }
 }

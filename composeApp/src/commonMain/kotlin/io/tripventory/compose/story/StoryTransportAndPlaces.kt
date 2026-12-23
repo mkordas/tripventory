@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelModeBadge
 import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
@@ -58,7 +59,7 @@ internal fun storyArtCategoryFor(entityType: String?, mappedFromCityId: String?,
 
 /**
  * Multimodal transport stage cards with real [TravelModeBadge] icons and distinct mode accents
- * (e.g., emerald Bicycle outbound vs teal Coach/Bus return vs slate Unknown).
+ * (e.g., Bicycle outbound vs Coach/Bus return vs Unknown).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -71,13 +72,14 @@ internal fun MultimodalTransportStages(
 ) {
     if (legs.isEmpty()) return
     val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = strings.text(UiTextStory.JOURNEY_TRANSPORT),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground
+            color = scheme.onBackground
         )
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -99,19 +101,19 @@ internal fun MultimodalTransportStages(
                     ?: if (leg.direction == "RETURN") journeyReturnLabel else null
                 val endpoints = when {
                     !fromText.isNullOrBlank() && !toText.isNullOrBlank() -> "$fromText → $toText"
-                    !fromText.isNullOrBlank() -> "From $fromText"
-                    !toText.isNullOrBlank() -> "To $toText"
-                    leg.originEditableGuess -> "Departure city not stated"
+                    !fromText.isNullOrBlank() -> strings.text(UiTextStory.HERO_FROM, fromText)
+                    !toText.isNullOrBlank() -> strings.text(UiTextStory.LEG_TO, toText)
+                    leg.originEditableGuess -> strings.text(UiTextStory.LEG_ORIGIN_UNKNOWN)
                     else -> null
                 }
                 val isAssumed = leg.originInferred || leg.originSource in setOf("INFERRED_BASE", "SAVED_BASE")
 
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = StoryPalette.SurfaceHigh,
+                    color = scheme.surfaceContainerHigh,
                     border = BorderStroke(
                         1.dp,
-                        if (isAssumed) StoryPalette.Warning.copy(alpha = 0.45f)
+                        if (isAssumed) TripventorySemanticColors.warning.copy(alpha = 0.45f)
                         else badgeFg.copy(alpha = 0.25f)
                     ),
                     modifier = Modifier
@@ -129,19 +131,19 @@ internal fun MultimodalTransportStages(
                                 text = dirLabel.uppercase(),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (mode == TravelMode.UNKNOWN) StoryPalette.Warning else Color(badgeBg.red, badgeBg.green, badgeBg.blue, 0.92f)
+                                color = if (mode == TravelMode.UNKNOWN) TripventorySemanticColors.warning else Color(badgeBg.red, badgeBg.green, badgeBg.blue, 0.92f)
                             )
                             Text(
                                 text = localizedTravelMode(strings, mode),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = scheme.onSurface
                             )
                             if (endpoints != null) {
                                 Text(
                                     text = endpoints,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (isAssumed) StoryPalette.Warning else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (isAssumed) TripventorySemanticColors.warning else scheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -167,11 +169,12 @@ internal fun PartialOrderDiagram(
     val outbound = legs.firstOrNull { it.direction == "OUTBOUND" }
     val ret = legs.firstOrNull { it.direction == "RETURN" }
     val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
 
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = Color(0xFF151E30),
-        border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.3f)),
+        color = scheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.3f)),
         modifier = modifier.fillMaxWidth().testTag("story-partial-order-diagram")
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -179,7 +182,7 @@ internal fun PartialOrderDiagram(
                 text = strings.text(UiTextStory.PARTIAL_KNOWN_SEQUENCE),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = StoryPalette.Warning
+                color = TripventorySemanticColors.warning
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -188,7 +191,7 @@ internal fun PartialOrderDiagram(
             ) {
                 if (outbound != null) {
                     val m = TravelMode.fromStoryApi(outbound.travelMode)
-                    Surface(shape = RoundedCornerShape(12.dp), color = StoryPalette.SurfaceHigh) {
+                    Surface(shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainerHigh) {
                         Row(
                             Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -198,32 +201,35 @@ internal fun PartialOrderDiagram(
                             Text(localizedTravelMode(strings, m), style = MaterialTheme.typography.labelMedium)
                         }
                     }
-                    Text("→", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
+                    Text("→", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
                 }
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = StoryPalette.WarningContainer.copy(alpha = 0.65f),
-                    border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.4f))
+                    color = TripventorySemanticColors.warningContainer.copy(alpha = 0.65f),
+                    border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f))
                 ) {
                     Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
                         Text(
                             text = stopNames.joinToString(" · ") + if (hasAdditionalStops) " · +" else "",
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = scheme.onSurface
                         )
                         Text(
-                            text = if (hasAdditionalStops) "Order unknown · possibly other stops" else "Order between these stops unknown",
+                            text = strings.text(
+                                if (hasAdditionalStops) UiTextStory.PARTIAL_UNORDERED_EXTRA
+                                else UiTextStory.PARTIAL_UNORDERED_EXACT
+                            ),
                             style = MaterialTheme.typography.labelSmall,
-                            color = StoryPalette.Warning
+                            color = TripventorySemanticColors.warning
                         )
                     }
                 }
 
                 if (ret != null) {
-                    Text("→", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
+                    Text("→", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
                     val m = TravelMode.fromStoryApi(ret.travelMode)
-                    Surface(shape = RoundedCornerShape(12.dp), color = StoryPalette.SurfaceHigh) {
+                    Surface(shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainerHigh) {
                         Row(
                             Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -231,7 +237,7 @@ internal fun PartialOrderDiagram(
                         ) {
                             TravelModeBadge(m, size = 24)
                             Text(
-                                text = localizedTravelMode(strings, m) + if (ret.originEditableGuess) " (from ?)" else "",
+                                text = localizedTravelMode(strings, m) + if (ret.originEditableGuess) " (?)" else "",
                                 style = MaterialTheme.typography.labelMedium
                             )
                         }
@@ -256,6 +262,7 @@ internal fun ReviewPlacesGrid(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val cols = if (maxWidth >= 560.dp) 3 else 2
         val rows = visits.chunked(cols)
@@ -269,14 +276,14 @@ internal fun ReviewPlacesGrid(
                         val cat = storyArtCategoryFor(visit.entityType, visit.mappedFromCityId, visit.displayName)
                         Surface(
                             shape = RoundedCornerShape(16.dp),
-                            color = if (visit.included) Color(0xFF1A2438) else Color(0xFF151C2A),
+                            color = if (visit.included) scheme.surfaceContainer else scheme.surfaceContainerLow,
                             border = BorderStroke(
                                 1.dp,
                                 when {
-                                    !visit.included -> StoryPalette.SubtleBorder.copy(alpha = 0.45f)
-                                    visit.needsResolution -> StoryPalette.Warning.copy(alpha = 0.6f)
-                                    visit.isRepeatInStory -> StoryPalette.BrandBlue.copy(alpha = 0.55f)
-                                    else -> StoryPalette.SubtleBorder
+                                    !visit.included -> scheme.outlineVariant.copy(alpha = 0.45f)
+                                    visit.needsResolution -> TripventorySemanticColors.warning.copy(alpha = 0.6f)
+                                    visit.isRepeatInStory -> scheme.primary.copy(alpha = 0.55f)
+                                    else -> scheme.outlineVariant
                                 }
                             ),
                             modifier = Modifier
@@ -295,7 +302,7 @@ internal fun ReviewPlacesGrid(
                                     Box {
                                         Surface(
                                             shape = RoundedCornerShape(12.dp),
-                                            color = StoryPalette.SurfaceHigh,
+                                            color = scheme.surfaceContainerHigh,
                                             modifier = Modifier.size(48.dp)
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
@@ -312,14 +319,14 @@ internal fun ReviewPlacesGrid(
                                         if (orderMode == "ORDERED" && visit.orderRank != null) {
                                             Surface(
                                                 shape = RoundedCornerShape(6.dp),
-                                                color = StoryPalette.BrandBlue,
+                                                color = scheme.primary,
                                                 modifier = Modifier.align(Alignment.TopStart)
                                             ) {
                                                 Text(
                                                     "${visit.orderRank}",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = StoryPalette.Background,
+                                                    color = scheme.onPrimary,
                                                     modifier = Modifier.padding(horizontal = 4.dp)
                                                 )
                                             }
@@ -332,7 +339,7 @@ internal fun ReviewPlacesGrid(
                                     text = visit.displayName ?: visit.rawMention,
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = if (visit.included) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = if (visit.included) scheme.onSurface else scheme.onSurfaceVariant,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -350,8 +357,8 @@ internal fun ReviewPlacesGrid(
                                         text = subtitle,
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (visit.isRepeatInStory || (!visit.alreadyInHistory && visit.geoEntityId != null)) {
-                                            StoryPalette.BrandBlue
-                                        } else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            scheme.primary
+                                        } else scheme.onSurfaceVariant,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -361,18 +368,18 @@ internal fun ReviewPlacesGrid(
                                     Text(
                                         text = "“${visit.rawMention}”",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = scheme.onSurfaceVariant,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
 
-                                val visitWindow = formatStoryPeriod(visit.time)
+                                val visitWindow = formatStoryPeriod(visit.time, strings)
                                 if (visitWindow.isNotBlank()) {
                                     Text(
-                                        text = if (visit.time.inheritedFromJourney) "Within $visitWindow" else visitWindow,
+                                        text = if (visit.time.inheritedFromJourney) strings.text(UiTextStory.TIME_WITHIN, visitWindow) else visitWindow,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = scheme.onSurfaceVariant,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -387,7 +394,7 @@ internal fun ReviewPlacesGrid(
                                             text = if (visit.justTheTown) strings.text(UiTextStory.REVIEW_SHOW_ATTRACTION)
                                             else strings.text(UiTextStory.REVIEW_JUST_THE_TOWN),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = StoryPalette.BrandBlue,
+                                            color = scheme.primary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -402,7 +409,7 @@ internal fun ReviewPlacesGrid(
                                         Text(
                                             strings.text(UiTextStory.REVIEW_PICK_PLACE),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = StoryPalette.Warning
+                                            color = TripventorySemanticColors.warning
                                         )
                                     }
                                 }
@@ -418,7 +425,7 @@ internal fun ReviewPlacesGrid(
                                         Text(
                                             strings.text(UiTextStory.REVIEW_EDIT),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = scheme.onSurfaceVariant
                                         )
                                     }
                                     TextButton(
@@ -429,7 +436,7 @@ internal fun ReviewPlacesGrid(
                                             if (visit.included) strings.text(UiTextStory.REVIEW_REMOVE)
                                             else strings.text(UiTextStory.REVIEW_RESTORE),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = if (visit.included) MaterialTheme.colorScheme.onSurfaceVariant else StoryPalette.BrandBlue
+                                            color = if (visit.included) scheme.onSurfaceVariant else scheme.primary
                                         )
                                     }
                                 }
@@ -457,6 +464,8 @@ internal fun SavedPlacesGrid(
     modifier: Modifier = Modifier
 ) {
     if (members.isEmpty()) return
+    val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val cols = if (maxWidth >= 560.dp) 3 else 2
         val rows = members.chunked(cols)
@@ -467,8 +476,8 @@ internal fun SavedPlacesGrid(
                         val cat = storyArtCategoryFor(member.entityType, null, member.displayName)
                         Surface(
                             shape = RoundedCornerShape(16.dp),
-                            color = StoryPalette.Surface,
-                            border = BorderStroke(1.dp, StoryPalette.Confirmed.copy(alpha = 0.25f)),
+                            color = scheme.surface,
+                            border = BorderStroke(1.dp, TripventorySemanticColors.success.copy(alpha = 0.25f)),
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("journey-member-${member.memberId}")
@@ -489,7 +498,7 @@ internal fun SavedPlacesGrid(
                                     Box {
                                         Surface(
                                             shape = RoundedCornerShape(12.dp),
-                                            color = StoryPalette.SurfaceHigh,
+                                            color = scheme.surfaceContainerHigh,
                                             modifier = Modifier.size(48.dp)
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
@@ -507,14 +516,14 @@ internal fun SavedPlacesGrid(
                                         if (orderMode == "ORDERED" && member.orderRank != null) {
                                             Surface(
                                                 shape = RoundedCornerShape(6.dp),
-                                                color = StoryPalette.Confirmed,
+                                                color = TripventorySemanticColors.success,
                                                 modifier = Modifier.align(Alignment.TopStart)
                                             ) {
                                                 Text(
                                                     "${member.orderRank}",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = StoryPalette.Background,
+                                                    color = TripventorySemanticColors.onSuccess,
                                                     modifier = Modifier.padding(horizontal = 4.dp)
                                                 )
                                             }
@@ -527,31 +536,31 @@ internal fun SavedPlacesGrid(
                                     text = member.displayName,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    color = scheme.onSurface,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                val period = formatStoryPeriod(member.time)
+                                val period = formatStoryPeriod(member.time, strings)
                                 val meta = listOfNotNull(
                                     member.countryName,
                                     if (period.isNotBlank()) {
-                                        if (member.time.inheritedFromJourney) "Within $period" else period
+                                        if (member.time.inheritedFromJourney) strings.text(UiTextStory.TIME_WITHIN, period) else period
                                     } else null
                                 ).joinToString(" · ")
                                 if (meta.isNotBlank()) {
                                     Text(
                                         text = meta,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = scheme.onSurfaceVariant,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
                                 if (member.rawMention != null && !member.rawMention.equals(member.displayName, ignoreCase = true)) {
                                     Text(
-                                        text = "From “${member.rawMention}”",
+                                        text = "“${member.rawMention}”",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                        color = scheme.onSurfaceVariant.copy(alpha = 0.8f),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -576,12 +585,13 @@ internal fun StoryFlightCard(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = StoryPalette.SurfaceHigh,
+        color = scheme.surfaceContainerHigh,
         border = BorderStroke(
             1.dp,
-            if (flight.needsPassengerConfirmation) StoryPalette.Warning.copy(alpha = 0.45f) else StoryPalette.SubtleBorder
+            if (flight.needsPassengerConfirmation) TripventorySemanticColors.warning.copy(alpha = 0.45f) else scheme.outlineVariant
         ),
         modifier = modifier.fillMaxWidth().testTag("story-flight-card-${flight.clientKey}")
     ) {
@@ -593,13 +603,13 @@ internal fun StoryFlightCard(
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .background(StoryPalette.BrandBlueContainer, RoundedCornerShape(10.dp)),
+                    .background(scheme.primaryContainer, RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     TripventoryIcons.Flight,
                     contentDescription = null,
-                    tint = StoryPalette.BrandBlue,
+                    tint = scheme.primary,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -608,17 +618,17 @@ internal fun StoryFlightCard(
                     text = "${flight.originIata ?: flight.originLabel ?: "?"}  →  ${flight.destinationIata ?: flight.destinationLabel ?: "?"}",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = scheme.onSurface
                 )
                 val details = listOfNotNull(
                     flight.flightNumber,
-                    flight.departureDate ?: flight.knownYear?.toString() ?: "Date unknown",
-                    flight.status.takeIf { it == "PLANNED" }?.let { "Planned" }
+                    flight.departureDate ?: flight.knownYear?.toString() ?: strings.text(UiTextStory.EDITOR_UNKNOWN),
+                    flight.status.takeIf { it == "PLANNED" }?.let { strings.text(UiTextStory.FLIGHT_PLANNED) }
                 ).joinToString(" · ")
                 Text(
                     text = details,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = scheme.onSurfaceVariant
                 )
             }
             if (onToggleIncluded != null) {

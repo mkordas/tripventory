@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.QuickCaptureIcons
+import io.tripventory.compose.TripventorySemanticColors
 
 /**
  * Editorial Travel Story workspace (§5):
@@ -73,6 +74,7 @@ internal fun TravelStoryScreen(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
     val focus = LocalFocusManager.current
     var showInfo by remember { mutableStateOf(false) }
     val busy = processingStageKey != null
@@ -93,12 +95,12 @@ internal fun TravelStoryScreen(
                     text = strings.text(UiTextStory.INPUT_TITLE),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = scheme.onBackground
                 )
                 Text(
                     text = strings.text(UiTextStory.ENTRY_SUBTITLE),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = scheme.onSurfaceVariant
                 )
             }
             IconButton(
@@ -108,7 +110,7 @@ internal fun TravelStoryScreen(
                 Icon(
                     imageVector = Icons.Outlined.Info,
                     contentDescription = strings.text(UiTextStory.INPUT_INFO_DESC),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = scheme.onSurfaceVariant
                 )
             }
         }
@@ -116,8 +118,8 @@ internal fun TravelStoryScreen(
         if (hasActiveDraft && transcript.isBlank()) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = StoryPalette.BrandBlueContainer,
-                border = BorderStroke(1.dp, StoryPalette.BrandBlue.copy(alpha = 0.5f)),
+                color = scheme.primaryContainer,
+                border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.5f)),
                 modifier = Modifier.fillMaxWidth().testTag("story-resume-banner")
             ) {
                 Row(
@@ -129,13 +131,13 @@ internal fun TravelStoryScreen(
                         text = strings.text(UiTextStory.ENTRY_RESUME_DRAFT),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = scheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
                     TextButton(
                         onClick = onResumeDraft,
                         modifier = Modifier.heightIn(min = 48.dp).testTag("story-resume-draft-btn")
-                    ) { Text(strings.text(UiTextStory.REVIEW_REVIEW_ACTION), color = StoryPalette.BrandBlue) }
+                    ) { Text(strings.text(UiTextStory.REVIEW_REVIEW_ACTION), color = scheme.primary) }
                 }
             }
         }
@@ -143,14 +145,14 @@ internal fun TravelStoryScreen(
         if (!aiAvailable) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = StoryPalette.WarningContainer,
-                border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.4f)),
+                color = TripventorySemanticColors.warningContainer,
+                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
                 modifier = Modifier.fillMaxWidth().testTag("story-ai-unavailable")
             ) {
                 Text(
                     text = strings.text(UiTextStory.INPUT_AI_UNAVAILABLE),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = StoryPalette.Warning,
+                    color = TripventorySemanticColors.warning,
                     modifier = Modifier.padding(14.dp)
                 )
             }
@@ -161,7 +163,7 @@ internal fun TravelStoryScreen(
             Text(
                 text = strings.text(UiTextStory.ENTRY_EXAMPLE),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = scheme.onSurfaceVariant
             )
         }
 
@@ -171,10 +173,10 @@ internal fun TravelStoryScreen(
             enabled = !busy,
             placeholder = { Text(strings.text(UiTextStory.INPUT_PLACEHOLDER)) },
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = StoryPalette.Surface,
-                unfocusedContainerColor = StoryPalette.Surface,
-                focusedBorderColor = StoryPalette.BrandBlue,
-                unfocusedBorderColor = StoryPalette.SubtleBorder
+                focusedContainerColor = scheme.surface,
+                unfocusedContainerColor = scheme.surface,
+                focusedBorderColor = scheme.primary,
+                unfocusedBorderColor = scheme.outlineVariant
             ),
             shape = RoundedCornerShape(18.dp),
             minLines = 7,
@@ -205,7 +207,7 @@ internal fun TravelStoryScreen(
             Text(
                 text = strings.text(UiTextStory.INPUT_BOOKING),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = scheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
             )
             Switch(
@@ -219,8 +221,8 @@ internal fun TravelStoryScreen(
         if (busy) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = StoryPalette.Surface,
-                border = BorderStroke(1.dp, StoryPalette.BrandBlue.copy(alpha = 0.5f)),
+                color = scheme.surface,
+                border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.5f)),
                 modifier = Modifier.fillMaxWidth().testTag("story-processing-card")
             ) {
                 Row(
@@ -229,14 +231,14 @@ internal fun TravelStoryScreen(
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     CircularProgressIndicator(
-                        color = StoryPalette.BrandBlue,
+                        color = scheme.primary,
                         strokeWidth = 2.5.dp,
                         modifier = Modifier.size(22.dp)
                     )
                     Text(
                         text = strings.text(processingStageKey),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = scheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
                     TextButton(
@@ -250,8 +252,8 @@ internal fun TravelStoryScreen(
         if (errorMessage != null) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = StoryPalette.WarningContainer,
-                border = BorderStroke(1.dp, StoryPalette.Warning.copy(alpha = 0.4f)),
+                color = TripventorySemanticColors.warningContainer,
+                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
                 modifier = Modifier.fillMaxWidth().testTag("story-error-banner")
             ) {
                 Row(
@@ -262,14 +264,14 @@ internal fun TravelStoryScreen(
                     Text(
                         text = errorMessage,
                         style = MaterialTheme.typography.bodySmall,
-                        color = StoryPalette.Warning,
+                        color = TripventorySemanticColors.warning,
                         modifier = Modifier.weight(1f)
                     )
                     if (transcript.isNotBlank() && aiAvailable) {
                         TextButton(
                             onClick = { focus.clearFocus(force = true); onReconstruct() },
                             modifier = Modifier.heightIn(min = 48.dp).testTag("story-retry-btn")
-                        ) { Text(strings.text(UiTextStory.INPUT_RETRY), color = StoryPalette.BrandBlue) }
+                        ) { Text(strings.text(UiTextStory.INPUT_RETRY), color = scheme.primary) }
                     }
                 }
             }
@@ -280,8 +282,8 @@ internal fun TravelStoryScreen(
                 Button(
                     onClick = { focus.clearFocus(force = true); onStartVoice() },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = StoryPalette.BrandBlue,
-                        contentColor = StoryPalette.Background
+                        containerColor = scheme.primary,
+                        contentColor = scheme.onPrimary
                     ),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("story-start-voice-btn")
                 ) {

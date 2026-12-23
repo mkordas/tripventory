@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.shared.api.SavedJourneyDto
 
 /**
@@ -35,6 +36,7 @@ internal fun SavedJourneysCard(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
+    val scheme = MaterialTheme.colorScheme
     var journeys by remember(api) { mutableStateOf<List<SavedJourneyDto>>(emptyList()) }
 
     LaunchedEffect(api) {
@@ -51,14 +53,14 @@ internal fun SavedJourneysCard(
             text = strings.text(UiTextStory.JOURNEY_TITLE),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground
+            color = scheme.onBackground
         )
         journeys.forEach { journey ->
             Surface(
                 onClick = { onOpenJourney(journey.id) },
                 shape = RoundedCornerShape(18.dp),
-                color = StoryPalette.Surface,
-                border = BorderStroke(1.dp, StoryPalette.SubtleBorder),
+                color = scheme.surface,
+                border = BorderStroke(1.dp, scheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth().testTag("saved-journey-${journey.id}")
             ) {
                 Row(
@@ -71,26 +73,26 @@ internal fun SavedJourneysCard(
                             text = journey.title,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = scheme.onSurface
                         )
-                        val period = formatStoryPeriod(journey.time)
+                        val period = formatStoryPeriod(journey.time, strings)
                         val flags = journey.countryFlags.joinToString(" ")
                         val meta = listOfNotNull(flags.ifBlank { null }, period.ifBlank { null }).joinToString(" · ")
                         if (meta.isNotBlank()) {
-                            Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(meta, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                         }
                         if (journey.orderMode == "UNORDERED" && journey.members.size > 1) {
                             Text(
                                 text = strings.text(UiTextStory.REVIEW_UNORDERED_NOTE),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = StoryPalette.Warning
+                                color = TripventorySemanticColors.warning
                             )
                         }
                     }
                     Text(
                         text = "${journey.members.size}",
                         style = MaterialTheme.typography.labelLarge,
-                        color = StoryPalette.BrandBlue
+                        color = scheme.primary
                     )
                 }
             }
