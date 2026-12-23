@@ -329,8 +329,8 @@ internal class StorySessionController(
                             draftRowVersion = maxOf(it.draftRowVersion, res.rowVersion ?: it.draftRowVersion),
                             nextChunkIndex = maxOf(it.nextChunkIndex, res.nextChunkIndex),
                             failedChunkIndices = nextFailed,
-                            completedChunksCount = it.completedChunksCount + 1,
-                            stalePendingChunksCount = (it.stalePendingChunksCount - 1).coerceAtLeast(0),
+                            completedChunksCount = it.completedChunksCount + if (res.replayed) 0 else 1,
+                            stalePendingChunksCount = if (retained == null) (it.stalePendingChunksCount - 1).coerceAtLeast(0) else it.stalePendingChunksCount,
                             errorMsg = if (nextFailed.isEmpty()) null else it.errorMsg
                         )
                     }

@@ -146,4 +146,26 @@ class GeminiStoryParserAdapterTest {
         assertTrue(result.truncated)
         assertEquals(1, result.journeys.size)
     }
+
+    @Test
+    fun `MAX_TOKENS with malformed truncated JSON returns truncated=true so caller can auto-split`() {
+        val (adapter, server) = adapter()
+        val envelope = mapper.writeValueAsString(
+            mapOf(
+                "candidates" to listOf(
+                    mapOf(
+                        "finishReason" to "MAX_TOKENS",
+                        "content" to mapOf("parts" to listOf(mapOf("text" to """{"journeys":[{"title":"Half cut""")))
+                    )
+                )
+            )
+        )
+        server.expect(requestTo("https://gemini.example/v1beta/models/gemini-2.5-flash:generateContent"))
+            .andRespond(withSuccess(envelope, MediaType.APPLICATION_JSON))
+
+        val result = adapter.extractStory("Extremely long story", booking = false, todayIso = "2026-12-22")
+        server.verify()
+        assertTrue(result.truncated)
+        assertTrue(result.journeys.isEmpty())
+    }
 }

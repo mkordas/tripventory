@@ -60,8 +60,8 @@ internal fun FirstAtlasEntry(
         modifier = modifier.fillMaxWidth().testTag("first-atlas-entry")
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 text = if (onStartVoiceStory != null || onStartTextStory != null) strings.text(io.tripventory.compose.story.UiTextStory.ENTRY_TITLE)

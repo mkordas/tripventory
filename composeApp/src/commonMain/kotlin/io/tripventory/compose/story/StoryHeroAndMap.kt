@@ -264,7 +264,12 @@ internal fun StoryJourneyMap(
         }
     }
     val unwrappedAll = remember(coordsForFraming) { unwrapLongitudes(coordsForFraming) }
-    val unwrappedPins = remember(pins) { unwrapLongitudes(pins.map { GeoCoordinate(it.latitude, it.longitude) }) }
+    val unwrappedPins = remember(unwrappedAll, pins.size) { unwrappedAll.take(pins.size) }
+    val hasEndpointsInFraming = orderMode == "PARTIAL" || orderMode == "ORDERED"
+    val unwrappedOrigin = if (hasEndpointsInFraming && originCoord != null) unwrappedAll.getOrNull(pins.size) else null
+    val unwrappedReturn = if (hasEndpointsInFraming && returnCoord != null) {
+        unwrappedAll.getOrNull(pins.size + if (originCoord != null) 1 else 0)
+    } else null
 
     val mapDesc = when (orderMode) {
         "UNORDERED" -> strings.text(UiTextStory.MAP_UNORDERED_LEGEND)
@@ -312,14 +317,14 @@ internal fun StoryJourneyMap(
                     )
                     val outboundMode = legs.firstOrNull { it.direction == "OUTBOUND" }?.travelMode
                     val returnMode = legs.firstOrNull { it.direction == "RETURN" }?.travelMode
-                    if (originCoord != null && outboundMode != null) {
-                        val start = camera.screenOffset(UnwrappedPoint(originCoord.latitude, originCoord.longitude))
+                    if (unwrappedOrigin != null && outboundMode != null) {
+                        val start = camera.screenOffset(unwrappedOrigin)
                         val (_, modeTint) = TravelMode.fromStoryApi(outboundMode).accent()
                         drawArcLine(start, center, bend = -28.dp.toPx(), color = modeTint.copy(alpha = 0.9f), dashed = true)
                         drawCircle(modeTint, 4.dp.toPx(), start)
                     }
-                    if (returnCoord != null && returnMode != null) {
-                        val end = camera.screenOffset(UnwrappedPoint(returnCoord.latitude, returnCoord.longitude))
+                    if (unwrappedReturn != null && returnMode != null) {
+                        val end = camera.screenOffset(unwrappedReturn)
                         val (_, modeTint) = TravelMode.fromStoryApi(returnMode).accent()
                         drawArcLine(center, end, bend = 28.dp.toPx(), color = modeTint.copy(alpha = 0.9f), dashed = true)
                         drawCircle(modeTint, 4.dp.toPx(), end)

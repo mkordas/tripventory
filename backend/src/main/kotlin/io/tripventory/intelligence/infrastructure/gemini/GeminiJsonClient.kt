@@ -84,7 +84,12 @@ internal class GeminiJsonClient(
                     .filter { !it.path("thought").asBoolean(false) }
                     .joinToString("") { it.path("text").asString("") }
                 require(text.isNotBlank())
-                GeminiJsonResult(mapper.readTree(text), truncated)
+                val parsed = try {
+                    mapper.readTree(text)
+                } catch (jsonError: Exception) {
+                    if (truncated) mapper.createObjectNode() else throw jsonError
+                }
+                GeminiJsonResult(parsed, truncated)
             } catch (error: Exception) {
                 throw TravelTextExtractionException("The travel parser answer could not be read")
             }

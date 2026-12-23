@@ -201,7 +201,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         captureEvidence("travel-story-entry-phone")
 
         // 2. Settings -> Travel Context card (real GET /api/v1/account/travel-context).
-        page.locator("#navigation-options").clickCompose()
+        page.locator("#navigation-options").clickComposeInMainList(minimumStableMillis = 250L)
         val ctxCard = page.locator("#travel-context-card")
         ctxCard.waitFor()
         ctxCard.scrollComposeIntoView(bottomInset = 220.0)
