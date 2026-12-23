@@ -1,0 +1,11 @@
+{
+  "context": "attribution-fixture",
+  "editorial": [
+    "en",
+    "pl"
+  ],
+  "public_prefixes": [
+    "fixture.automatic."
+  ],
+  "attribution_ready": true
+}

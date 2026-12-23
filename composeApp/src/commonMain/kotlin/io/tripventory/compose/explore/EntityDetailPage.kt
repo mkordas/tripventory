@@ -1,6 +1,7 @@
 package io.tripventory.compose.explore
 
 import io.tripventory.compose.AirportEstimateLabel
+import io.tripventory.compose.AttributedCatalogueTextView
 import io.tripventory.compose.UiTextWorld
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -202,14 +203,16 @@ internal fun EntityDetailPage(
                 // Static catalogue copy only: do not infer personal visit state offline.
                 cachedPlace?.let { cached ->
                     val meta = cached.explore
-                    val description = meta?.localizedDescriptions?.let { descriptions ->
-                        descriptions[strings.language.code] ?: descriptions["en"]
-                    }
-                    if (!description.isNullOrBlank()) {
+                    val description = meta?.resolveDescription(strings.language.code, supportsAttribution = true)
+                    if (description != null && description.text.isNotBlank()) {
                         Text(meta?.localizedNames?.get(strings.language.code) ?: cached.name,
                             style = MaterialTheme.typography.titleLarge)
-                        Text(description, style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.testTag("entity-cached-description"))
+                        AttributedCatalogueTextView(
+                            content = description,
+                            textStyle = MaterialTheme.typography.bodyMedium,
+                            tagPrefix = "entity-cached-description",
+                            authoredSourceFallback = meta?.localizedDescriptions?.get("en")
+                        )
                     }
                 }
                 RetryState(error = UserFacingError(strings.text(UiTextEntity.LOAD_FAILED)), onRetry = { reload++ })
