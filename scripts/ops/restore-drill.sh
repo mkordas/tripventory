@@ -57,6 +57,17 @@ self_test() {
   fi
   grep -Fq 'Dump does not exist or is not readable' "$temporary/missing-dump.txt"
 
+  printf 'synthetic input must survive\n' >"$temporary/input.dump"
+  ln "$temporary/input.dump" "$temporary/input-alias.dump"
+  for alias in "$temporary/input.dump" "$temporary/input-alias.dump"; do
+    if "${BASH_SOURCE[0]}" --dump "$temporary/input.dump" --record "$alias" \
+        >"$temporary/alias.txt" 2>&1; then
+      die 'record alias must fail before Docker starts'
+    fi
+    grep -Fq 'Record path must not alias the input dump' "$temporary/alias.txt"
+  done
+  grep -Fxq 'synthetic input must survive' "$temporary/input.dump"
+
   local terraform_major
   terraform_major="$(sed -nE 's/^[[:space:]]*database_version[[:space:]]*=[[:space:]]*"POSTGRES_([0-9]+)".*/\1/p' "$(dirname "${BASH_SOURCE[0]}")/../../deploy/gcp/main.tf")"
   [[ -n "$terraform_major" && "$IMAGE" == "postgis/postgis:$terraform_major-"* ]] ||
@@ -109,16 +120,24 @@ done
 
 [[ -n "$dump_path" ]] || die 'A dump path is required.'
 [[ -f "$dump_path" && -r "$dump_path" ]] || die 'Dump does not exist or is not readable.'
+# Never overwrite the caller's only backup, including a symlink or hard link.
+python3 - "$dump_path" "$record_path" <<'PY_CHECK'
+import os
+import sys
+from pathlib import Path
+dump, record = map(Path, sys.argv[1:])
+if dump.resolve() == record.resolve() or (record.exists() and os.path.samefile(dump, record)):
+    raise SystemExit("FAIL: Record path must not alias the input dump.")
+PY_CHECK
 mkdir -p -- "$(dirname -- "$record_path")"
 
 command -v docker >/dev/null 2>&1 || die 'Docker is required for a real restore drill.'
 docker image inspect "$IMAGE" >/dev/null 2>&1 || docker pull "$IMAGE"
 
-container="tv-restore-drill-$$"
 start_ns="$(python3 -c 'import time; print(time.time_ns())')"
-docker run --rm -d --name "$container" \
+container="$(docker run --rm -d --network none \
   -e POSTGRES_PASSWORD=restore-drill-only \
-  "$IMAGE" >/dev/null
+  "$IMAGE")"
 
 ready=false
 for _ in {1..60}; do
