@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:743": {
-      "owner": "dot-0301-743-superseded",
-      "key": "pr:743",
-      "operation": "Close superseded #743; delivery verified in merged #742",
-      "expectedHead": "5b9e3f1cf985710da197b1749cd42a728b8718f8",
-      "baseHead": "85e1eacba2e40d8156fec0c8a92977bacbc49df4",
-      "acquiredAt": "2026-12-23T02:02:02.539503+00:00",
-      "leaseUntil": "2026-12-23T02:12:02.539503+00:00"
-    }
-  }
+  "leases": {}
 }
