@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:855": {
-      "owner": "dot-merge-20261223-0701-ready855",
-      "expectedHead": "71d1644a93808b172ed36b1d71b5158f95d0eb53",
-      "baseHead": "7d942402273016711cba2640eb96b97f9d532fe6",
-      "leaseUntil": "2026-12-23T06:06:20.206485Z"
-    }
-  }
+  "leases": {}
 }
