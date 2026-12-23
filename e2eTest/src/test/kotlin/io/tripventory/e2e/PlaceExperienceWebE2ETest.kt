@@ -448,6 +448,6 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val checklist = page.locator("#sightach-checklist")
         checklist.waitFor()
         assertThat(page.locator("#sightach-prep-hint")).hasCount(0)
-        frameEvidence(page.locator("#sightach-progress"), phone)
+        frameEvidence(page.locator("#sightach-5-seenweg"), phone)
     }
 }
