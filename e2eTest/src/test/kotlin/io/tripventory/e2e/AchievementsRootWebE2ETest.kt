@@ -42,6 +42,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         passport.scrollComposeInMainList()
         assertThat(passport).isVisible()
         assertThat(cabinet.locator("#trophy-flight_timeline-common")).hasCount(0)
+        captureEvidence(if (touch) "achievements-airlines-phone" else "achievements-airlines-wide", stable = true)
     }
 
     /** The domain chips form a horizontal Compose scroller, not the vertical main list. */

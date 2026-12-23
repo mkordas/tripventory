@@ -1,7 +1,21 @@
 {
   "checkpoints": [
-    ["achievements-phone", "mobile"],
-    ["achievements-wide", "desktop"]
+    [
+      "achievements-phone",
+      "mobile"
+    ],
+    [
+      "achievements-wide",
+      "desktop"
+    ],
+    [
+      "achievements-airlines-phone",
+      "mobile"
+    ],
+    [
+      "achievements-airlines-wide",
+      "desktop"
+    ]
   ],
   "paths": [],
   "rules": [
@@ -10,7 +24,8 @@
       "order": 1,
       "patterns": [
         "*achievementsroot*",
-        "*achievements/*"
+        "*achievements/*",
+        "*trophy_*.xml"
       ]
     }
   ]
