@@ -283,7 +283,7 @@ internal fun PersonalRecordsGrid(records: PersonalRecords, strings: UiStrings, o
     }
 }
 
-private data class RecordTileData(val tag: String, val label: String, val value: String, val note: String? = null, val sourceId: String? = null)
+internal data class RecordTileData(val tag: String, val label: String, val value: String, val note: String? = null, val sourceId: String? = null)
 
 @Composable
 private fun RecordTile(tile: RecordTileData, modifier: Modifier, onOpenEntity: ((AppRoute.EntityCard) -> Unit)?) {
@@ -337,7 +337,9 @@ internal fun recordTiles(r: PersonalRecords, s: UiStrings): List<RecordTileData>
             Extreme.HIGHEST to UiTextAviation.RECORDS_HIGHEST
         ).mapNotNull { (ex, key) ->
             extremes[ex]?.let { e -> Triple(ex, key, e) }
-        }.groupBy { it.third.sourceId }.forEach { (sourceId, heldExtremes) ->
+        }.groupBy { (extreme, _, entry) -> entry.sourceId?.let { "id:$it" } ?: "missing:${extreme.name}" }
+            .forEach { (_, heldExtremes) ->
+            val sourceId = heldExtremes.first().third.sourceId
             fun noteFor(ex: Extreme, e: RecordEntry) = if (ex == Extreme.HIGHEST && prefix == "place") {
                 notes(s.text(UiTextAviation.RECORDS_VALUE_M, (e.value ?: 0.0).roundToLong()), s.text(UiTextAviation.RECORDS_BASIS_CATALOGUE), tie(e))
             } else if (ex == Extreme.HIGHEST) {

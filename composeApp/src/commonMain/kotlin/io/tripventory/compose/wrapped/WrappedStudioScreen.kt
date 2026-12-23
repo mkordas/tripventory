@@ -377,8 +377,8 @@ internal fun WrappedStudioScreen(
             @Composable
             fun CardActions(modifier: Modifier = Modifier) {
                 Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { save(true) }, modifier = Modifier.testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
+                    Row(modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { save(true) }, modifier = Modifier.weight(1f).testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
                         Box {
                             IconButton(
                                 onClick = { sharingMenuExpanded = true },
@@ -404,7 +404,7 @@ internal fun WrappedStudioScreen(
                                     DropdownMenuItem(
                                         text = { Text(strings.text(UiTextWrapped.SHARE_BY_LINK)) },
                                         onClick = { sharingMenuExpanded = false; shareLinkPanelVisible = true },
-                                        modifier = Modifier.testTag("wrapped-share-group"),
+                                        modifier = Modifier.testTag("wrapped-share-by-link"),
                                     )
                                 }
                             }

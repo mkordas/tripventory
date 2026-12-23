@@ -488,7 +488,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-open").clickComposeInMainList()
         page.locator("#wrapped-preview").waitFor()
         assertThat(page.locator("#wrapped-share")).isVisible()
-        assertEquals(0, page.locator("#wrapped-save, #wrapped-save-all, #wrapped-share-group").count())
+        assertEquals(0, page.locator("#wrapped-save, #wrapped-save-all, #wrapped-share-group, #wrapped-share-by-link").count())
         assertThat(page.locator("#wrapped-cards-keyboard-tip")).hasCount(0)
         if (evidenceRequested("wrapped-studio-cards-phone")) {
             // The desktop-only hint sits between the slide counter and the preview. Frame both,
@@ -646,7 +646,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
     }
 
     private fun openWrappedShareLinkPanel() {
-        selectWrappedOverflowAction("wrapped-share-group")
+        selectWrappedOverflowAction("wrapped-share-by-link")
         page.locator("#wrapped-prepare-link").waitFor()
     }
 

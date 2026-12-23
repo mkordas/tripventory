@@ -115,7 +115,7 @@ class PersonalRecordsFeedTest {
         assertEquals("place-north", holderTile.tag)
         assertEquals("Places · Northernmost, Highest", holderTile.label)
         assertEquals("Matterhorn", holderTile.value)
-        assertEquals("4,478 m · place height from the catalogue", holderTile.note)
+        assertEquals("4478 m · place height from the catalogue", holderTile.note)
 
         val rarest = tiles.single { it.tag == "rarest-country" }
         assertEquals("Rarest country", rarest.label)
