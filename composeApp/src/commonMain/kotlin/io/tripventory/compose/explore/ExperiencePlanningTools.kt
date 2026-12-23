@@ -3,6 +3,7 @@ package io.tripventory.compose.explore
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -521,11 +522,19 @@ private fun ExperienceFitConstraintsSection(
                         }
                     }
                     if (activeCurrency == null) {
+                        val openSettings = LocalOpenPersonalFitSettings.current
                         Text(
                             strings.text(UiTextExperience.CURRENCY_IN_SETTINGS),
-                            modifier = Modifier.testTag("experience-fit-currency-hint"),
+                            modifier = Modifier
+                                .let {
+                                    if (openSettings != null) it.clickable(role = Role.Button) {
+                                        focus.clearFocus(force = true)
+                                        openSettings()
+                                    } else it
+                                }
+                                .testTag("experience-fit-currency-hint"),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (openSettings != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     } else if (budget != null) {
                         ConstraintFitStatusLine(

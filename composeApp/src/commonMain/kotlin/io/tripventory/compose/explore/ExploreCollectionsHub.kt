@@ -148,10 +148,14 @@ internal fun ExploreCollectionsHub(
     var personalInterests by remember(accountNamespace, exploreStore) {
         mutableStateOf(exploreStore.experienceInterests())
     }
+    var preferredCurrency by remember(accountNamespace, exploreStore) {
+        mutableStateOf(exploreStore.experienceFitConstraints().admissionCurrency)
+    }
     val exploreSnapshot by exploreStore.snapshot.collectAsState()
     LaunchedEffect(exploreStore, active, setsReload, countryPrefsVersion) {
         if (active) {
             personalInterests = exploreStore.experienceInterests()
+            preferredCurrency = exploreStore.experienceFitConstraints().admissionCurrency
             exploreStore.loadCached()
             exploreStore.refresh()
         }
@@ -531,9 +535,7 @@ internal fun ExploreCollectionsHub(
                                     }
                                 } else null,
                                 personalInterests = if (summary.id == "unesco-sights") personalInterests else emptySet(),
-                                preferredCurrency = if (summary.id == "unesco-sights") {
-                                    exploreStore.experienceFitConstraints().admissionCurrency
-                                } else null,
+                                preferredCurrency = if (summary.id == "unesco-sights") preferredCurrency else null,
                                 onTogglePersonalInterest = if (summary.id == "unesco-sights") { preset ->
                                     personalInterests = toggleExperienceInterest(personalInterests, preset, focusManager, exploreStore)
                                 } else null,

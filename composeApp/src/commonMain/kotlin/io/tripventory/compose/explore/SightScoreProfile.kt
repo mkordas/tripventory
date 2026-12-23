@@ -84,14 +84,37 @@ internal fun SightScoreProfile(
     modifier: Modifier = Modifier,
     heading: String? = null,
     showSummary: Boolean = true,
+    personalInterests: Set<io.tripventory.shared.experience.TravelerInterestPreset> = emptySet(),
+    preferredCurrency: String? = null,
+    onTogglePersonalInterest: ((io.tripventory.shared.experience.TravelerInterestPreset) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     var explanation by remember(score) { mutableStateOf(false) }
+    var showFitDialog by remember(score) { mutableStateOf(false) }
     Column(modifier.fillMaxWidth().testTag("sight-score-profile"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (showSummary) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(heading ?: strings.text(UiTextWorld.SIGHT_SCORE_TITLE), modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium)
-            Box(Modifier.testTag("sight-score-ranked-total")) { SightScoreBadge(score) }
+            if (onTogglePersonalInterest != null) {
+                PersonalScorePill(
+                    score = score,
+                    personalInterests = personalInterests,
+                    tag = "sight-score-ranked-total",
+                    onClick = { showFitDialog = true },
+                )
+            } else {
+                Box(Modifier.testTag("sight-score-ranked-total")) { SightScoreBadge(score) }
+            }
+        }
+        if (showFitDialog && onTogglePersonalInterest != null) {
+            PersonalFitDetailDialog(
+                title = heading,
+                score = score,
+                personalInterests = personalInterests,
+                preferredCurrency = preferredCurrency,
+                onToggleInterest = onTogglePersonalInterest,
+                onDismiss = { showFitDialog = false },
+            )
         }
         if (explanation) {
             Text(strings.text(UiTextWorld.SIGHT_SCORE_EXACT_NOTE), style = MaterialTheme.typography.bodySmall)

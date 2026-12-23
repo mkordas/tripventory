@@ -1071,6 +1071,7 @@ private fun PersonalFitSettingsSection(
                 prefix = "settings-fit-budget",
                 minimum = 64,
                 enabled = activeCurrency != null,
+                accessibilityLabel = { id, label -> activeCurrency?.let { "$id $it" } ?: label },
             ) { raw ->
                 val amount = raw.toLong()
                 val selected = activeCurrency != null && budget == amount

@@ -593,6 +593,19 @@ internal fun EntityDetailPage(
                         }
                     }
                     EntitySection(strings.text(UiTextWorld.SIGHT_SCORE_TITLE), trailing = unrankedTotal) {
+                        val fitFocus = androidx.compose.ui.platform.LocalFocusManager.current
+                        var detailInterests by remember(card.id, exploreStore) {
+                            mutableStateOf(exploreStore?.experienceInterests().orEmpty())
+                        }
+                        var detailCurrency by remember(card.id, exploreStore) {
+                            mutableStateOf(exploreStore?.experienceFitConstraints()?.admissionCurrency)
+                        }
+                        LaunchedEffect(card.id, exploreStore) {
+                            if (exploreStore != null) {
+                                detailInterests = exploreStore.experienceInterests()
+                                detailCurrency = exploreStore.experienceFitConstraints().admissionCurrency
+                            }
+                        }
                         SightScoreProfile(
                             score = published.score,
                             showSummary = published.officialRank,
@@ -601,6 +614,11 @@ internal fun EntityDetailPage(
                                 strings.integer(published.rank.toLong()),
                                 strings.integer(published.rankedCount.toLong()),
                             ) else null,
+                            personalInterests = detailInterests,
+                            preferredCurrency = detailCurrency,
+                            onTogglePersonalInterest = if (exploreStore != null) { preset ->
+                                detailInterests = toggleExperienceInterest(detailInterests, preset, fitFocus, exploreStore)
+                            } else null,
                         )
                         if (card.entityType == "ATTRACTION") SightScoreShareCard(card.name, card.artKey, published)
                     }

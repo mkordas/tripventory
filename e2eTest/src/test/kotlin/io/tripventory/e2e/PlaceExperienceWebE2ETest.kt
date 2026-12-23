@@ -220,8 +220,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(partialAccess).not().containsText("Moderate")
         val universalBadge = page.locator("#sight-score-ranked-total")
         universalBadge.scrollComposeInMainList()
-        val universalScoreBefore = requireNotNull(universalBadge.textContent()).trim()
-        assertTrue(universalScoreBefore.isNotBlank())
+        assertThat(universalBadge).isVisible()
         val toggle = page.locator("#experience-fit-toggle")
         assertThat(toggle).containsText("2")
         toggle.clickComposeInMainList()
@@ -264,7 +263,10 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         // Eiffel Tower has no verified admission price, so USD honestly reports unknown.
         assertThat(page.locator("#experience-fit-budget-status")).containsText("Not enough verified data")
         universalBadge.scrollComposeInMainList()
-        assertThat(universalBadge).hasText(universalScoreBefore)
+        universalBadge.clickComposeInMainList()
+        assertThat(page.locator("#personal-fit-detail-dialog")).isVisible()
+        assertThat(page.locator("#personal-fit-universal-score")).containsText("Universal score")
+        page.locator("#personal-fit-dialog-done").clickComposeInMainList()
         grid.scrollComposeInMainList()
         if (phone) {
             val first = page.locator("#experience-interest-spectacle_first")
