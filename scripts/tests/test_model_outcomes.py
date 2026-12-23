@@ -21,6 +21,11 @@ def run(conclusion="success", status="completed"):
 
 
 class ModelOutcomesTest(unittest.TestCase):
+    def test_versioned_sonnet_claims_keep_a_price(self):
+        table = {"claude-sonnet": (2.0, 10.0)}
+        self.assertEqual((2.0, 10.0), M["price_for"](table, "claude-sonnet-5-5"))
+        self.assertIsNone(M["price_for"](table, "claude-opus-4-6"))
+
     def test_claim_block_is_parsed_strictly(self):
         self.assertEqual("glm-5.3", M["parse_claim"]("Intro\n\n" + CLAIM + "\n\nMore")["model"])
         self.assertIsNone(M["parse_claim"]("no claim"))

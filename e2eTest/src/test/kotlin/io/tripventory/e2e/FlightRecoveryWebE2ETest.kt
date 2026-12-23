@@ -381,7 +381,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         val response = page.waitForResponse({ candidate ->
             candidate.request().method() == "GET" &&
                 candidate.url().substringBefore('?').endsWith("/api/v1/flights/$flightId/country-stay")
-        }, { retry.tapCompose(bottomInset = 90.0) })
+        }, { retry.tapComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 350L) })
         assertEquals(200, response.status(), "A single real retry must reload the seeded flight country stay")
         page.locator("#flight-detail-stay-counted").waitFor()
     }

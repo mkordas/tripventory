@@ -245,7 +245,15 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
 private fun LogbookRow(entry: LogbookEntryDto, onOpen: (() -> Unit)?) {
     val strings = LocalUiStrings.current
     val kind = strings.text(when (entry.kind) { "FLIGHT" -> UiTextWorld.LOGBOOK_KIND_FLIGHT; "TRIP" -> UiTextWorld.LOGBOOK_KIND_TRIP; else -> UiTextWorld.LOGBOOK_KIND_VISIT })
-    val date = listOfNotNull(entry.occurredOn, entry.endsOn?.takeIf { it != entry.occurredOn }).joinToString(" – ") { strings.date(it) }.ifBlank { strings.text(UiTextWorld.ROAD_UNDATED) }
+    val date = when {
+        entry.occurredOn == null -> strings.text(UiTextWorld.ROAD_UNDATED)
+        entry.datePrecision == "MONTH" -> {
+            val month = entry.occurredOn!!.drop(5).take(2).toIntOrNull()?.takeIf { it in 1..12 }
+            if (month != null) "${strings.monthName(month)} ${entry.occurredOn!!.take(4)}" else entry.occurredOn!!
+        }
+        entry.datePrecision == "YEAR" -> entry.occurredOn!!.take(4)
+        else -> listOfNotNull(entry.occurredOn, entry.endsOn?.takeIf { it != entry.occurredOn }).joinToString(" – ") { strings.date(it) }
+    }.ifBlank { strings.text(UiTextWorld.ROAD_UNDATED) }
     val content: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(when (entry.kind) {

@@ -46,10 +46,19 @@ sealed interface ManualFlightProblem {
     data object DateInFuture : ManualFlightProblem
     /** DATE_ONLY: a single flight cannot span more than one calendar day. */
     data object DatesTooFarApart : ManualFlightProblem
+    /** MONTH/YEAR: the value is not a valid `YYYY-MM` or `YYYY` period. */
+    data object PeriodFormat : ManualFlightProblem
+    /** MONTH/YEAR: a coarse historical flight cannot be in a future month or year. */
+    data object PeriodInFuture : ManualFlightProblem
     data object CarrierInvalid : ManualFlightProblem
 }
 
-enum class FlightTimePrecision { EXACT_INSTANT, DATE_ONLY, MONTH, YEAR }
+enum class FlightTimePrecision {
+    EXACT_INSTANT, DATE_ONLY, MONTH, YEAR;
+
+    val isHistoricalCoarse: Boolean get() = this == MONTH || this == YEAR
+    val isUntimed: Boolean get() = this != EXACT_INSTANT
+}
 
 data class ManualFlightDraft(
     val flightNumber: String?,
@@ -92,12 +101,15 @@ sealed interface ManualFlightPlan {
 object ManualFlightPlanner {
     private val carrierPattern = Regex("[A-Z0-9]{2,3}")
     private val flightNumberPattern = Regex("[A-Z0-9]{2,3}\\d{1,4}[A-Z]?")
+    private val monthPattern = Regex("(\\d{4})-(0[1-9]|1[0-2])")
+    private val yearPattern = Regex("(\\d{4})")
     private val maxDuration = 30.hours
 
     fun normalizeFlightNumber(value: String?): String = value.orEmpty().filterNot(Char::isWhitespace).uppercase()
 
     fun plan(draft: ManualFlightDraft, now: Instant): ManualFlightPlan {
         if (draft.timePrecision == FlightTimePrecision.DATE_ONLY) return planDateOnly(draft, now)
+        if (draft.timePrecision.isHistoricalCoarse) return planCoarseHistorical(draft, now)
         val problems = mutableListOf<ManualFlightProblem>()
         val number = normalizeFlightNumber(draft.flightNumber)
         if (!flightNumberPattern.matches(number)) problems += ManualFlightProblem.FlightNumberInvalid
@@ -169,6 +181,68 @@ object ManualFlightPlanner {
             status = "COMPLETED",
             timePrecision = FlightTimePrecision.DATE_ONLY.name,
             carrierCode = carrier
+        )
+        return ManualFlightPlan.Ready(flight, departure = null, arrival = null)
+    }
+
+    /** A historical flight with month (`YYYY-MM`) or year (`YYYY`) precision: COMPLETED, closed span only, no fabricated day or time. */
+    private fun planCoarseHistorical(draft: ManualFlightDraft, now: Instant): ManualFlightPlan {
+        val problems = mutableListOf<ManualFlightProblem>()
+        val number = normalizeFlightNumber(draft.flightNumber).takeIf { it.isNotEmpty() }
+        if (number != null && !flightNumberPattern.matches(number)) problems += ManualFlightProblem.FlightNumberInvalid
+        val carrier = draft.carrierCode?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+        if (carrier != null && !carrierPattern.matches(carrier)) problems += ManualFlightProblem.CarrierInvalid
+        if (draft.origin == null) problems += ManualFlightProblem.OriginMissing
+        if (draft.destination == null) problems += ManualFlightProblem.DestinationMissing
+        if (draft.origin != null && draft.origin.iataCode == draft.destination?.iataCode) problems += ManualFlightProblem.SameAirport
+
+        val todayPlusSlack = now.toLocalDateTime(TimeZone.UTC).date.plus(1, DateTimeUnit.DAY)
+        val raw = draft.departureLocal.trim()
+        val span: Pair<LocalDate, LocalDate>? = when (draft.timePrecision) {
+            FlightTimePrecision.MONTH -> {
+                val match = monthPattern.matchEntire(raw)
+                val year = match?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it in 1900..2200 }
+                val month = match?.groupValues?.get(2)?.toIntOrNull()
+                if (year == null || month == null) {
+                    problems += ManualFlightProblem.PeriodFormat
+                    null
+                } else {
+                    val start = LocalDate(year, month, 1)
+                    val end = start.plus(1, DateTimeUnit.MONTH).plus(-1, DateTimeUnit.DAY)
+                    if (year > todayPlusSlack.year || (year == todayPlusSlack.year && month > todayPlusSlack.monthNumber)) {
+                        problems += ManualFlightProblem.PeriodInFuture
+                    }
+                    start to end
+                }
+            }
+            FlightTimePrecision.YEAR -> {
+                val match = yearPattern.matchEntire(raw)
+                val year = match?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it in 1900..2200 }
+                if (year == null) {
+                    problems += ManualFlightProblem.PeriodFormat
+                    null
+                } else {
+                    if (year > todayPlusSlack.year) {
+                        problems += ManualFlightProblem.PeriodInFuture
+                    }
+                    LocalDate(year, 1, 1) to LocalDate(year, 12, 31)
+                }
+            }
+            else -> null
+        }
+
+        if (problems.isNotEmpty() || span == null) return ManualFlightPlan.Invalid(problems)
+        val flight = ManualFlightDto(
+            flightNumber = number,
+            originIata = draft.origin!!.iataCode,
+            destinationIata = draft.destination!!.iataCode,
+            departure = null,
+            arrival = null,
+            status = "COMPLETED",
+            timePrecision = draft.timePrecision.name,
+            carrierCode = carrier,
+            departureSpanStart = span.first.toString(),
+            departureSpanEnd = span.second.toString(),
         )
         return ManualFlightPlan.Ready(flight, departure = null, arrival = null)
     }

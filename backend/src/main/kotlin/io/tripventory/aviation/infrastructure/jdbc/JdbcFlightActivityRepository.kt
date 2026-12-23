@@ -6,7 +6,6 @@ import io.tripventory.aviation.domain.FlightActivity
 import io.tripventory.aviation.domain.FlightCandidate
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTime
-import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.common.NotFoundException
 import io.tripventory.shared.domain.ActivityId
 import io.tripventory.shared.domain.ActivityInterval
@@ -144,29 +143,46 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val t
         jdbc.query(selectDateOnly() + " AND f.provider_code = ? AND f.provider_candidate_id = ?", dateOnlyMapper(userId), userId, providerCode, candidateId).firstOrNull()
 
     override fun findDateOnlyForUser(userId: UUID): List<DateOnlyFlight> =
-        jdbc.query(selectDateOnly() + " ORDER BY f.scheduled_departure_date DESC, a.created_at DESC", dateOnlyMapper(userId), userId)
+        jdbc.query(selectDateOnly() + " ORDER BY COALESCE(f.scheduled_departure_date, f.departure_span_start) DESC, a.created_at DESC", dateOnlyMapper(userId), userId)
 
     private fun selectDateOnly() = """
-        SELECT a.id, a.created_at, f.provider_candidate_id, f.flight_number, f.marketing_carrier_code,
-               f.scheduled_departure_date, f.scheduled_arrival_date, f.time_precision,
-               airport_iata_on(f.origin_airport_id, f.scheduled_departure_date) AS origin_iata,
-               airport_iata_on(f.destination_airport_id, f.scheduled_arrival_date) AS destination_iata
+        SELECT a.id, a.created_at, a.row_version, f.flight_status, f.time_precision,
+               f.provider_candidate_id, f.flight_number, f.marketing_carrier_code,
+               f.scheduled_departure_date, f.scheduled_arrival_date,
+               f.departure_span_start, f.departure_span_end,
+               airport_iata_on(f.origin_airport_id, COALESCE(f.scheduled_departure_date, f.departure_span_start)) AS origin_iata,
+               airport_iata_on(f.destination_airport_id, COALESCE(f.scheduled_arrival_date, f.departure_span_end)) AS destination_iata,
+               CASE WHEN f.actual_destination_airport_id IS NOT NULL
+                    THEN airport_iata_on(f.actual_destination_airport_id, COALESCE(f.scheduled_arrival_date, f.departure_span_end))
+               END AS actual_destination_iata
           FROM activity a JOIN flight_activity f ON f.activity_id = a.id
-         WHERE a.user_id = ? AND f.time_precision IN ('DATE_ONLY','MONTH','YEAR') AND a.deleted_at IS NULL""".trimIndent()
+         WHERE a.user_id = ? AND f.time_precision IN ('DATE_ONLY', 'MONTH', 'YEAR') AND a.deleted_at IS NULL""".trimIndent()
 
     private fun dateOnlyMapper(userId: UUID) = org.springframework.jdbc.core.RowMapper { rs: ResultSet, _: Int ->
+        val precision = io.tripventory.aviation.domain.FlightTimePrecision.valueOf(rs.getString("time_precision"))
         DateOnlyFlight(
-            rs.getObject("id", UUID::class.java), userId, rs.getString("provider_candidate_id"), rs.getString("flight_number"), rs.getString("marketing_carrier_code"),
-            rs.getString("origin_iata").trim(), rs.getString("destination_iata").trim(),
-            rs.getObject("scheduled_departure_date", java.time.LocalDate::class.java), rs.getObject("scheduled_arrival_date", java.time.LocalDate::class.java),
-            rs.getTimestamp("created_at").toInstant(),
-            FlightTimePrecision.valueOf(rs.getString("time_precision"))
+            id = rs.getObject("id", UUID::class.java),
+            userId = userId,
+            candidateId = rs.getString("provider_candidate_id"),
+            flightNumber = rs.getString("flight_number"),
+            carrierCode = rs.getString("marketing_carrier_code"),
+            originIata = rs.getString("origin_iata").trim(),
+            destinationIata = rs.getString("destination_iata").trim(),
+            departureDate = rs.getObject("scheduled_departure_date", java.time.LocalDate::class.java),
+            arrivalDate = rs.getObject("scheduled_arrival_date", java.time.LocalDate::class.java),
+            createdAt = rs.getTimestamp("created_at").toInstant(),
+            timePrecision = precision,
+            departureSpanStart = rs.getObject("departure_span_start", java.time.LocalDate::class.java),
+            departureSpanEnd = rs.getObject("departure_span_end", java.time.LocalDate::class.java),
+            status = FlightStatus.valueOf(rs.getString("flight_status")),
+            actualDestinationIata = rs.getString("actual_destination_iata")?.trim(),
+            rowVersion = rs.getLong("row_version"),
         )
     }
 
     @Transactional
     override fun saveDateOnly(flight: DateOnlyFlight, originAirportId: UUID, destinationAirportId: UUID, providerCode: String, dataQualityLabel: String): DateOnlyFlight {
-        // No occupied window: a date-only flight has no clock time, so it can never create a fabricated overlap.
+        // No occupied window: an untimed historical flight has no clock time, so it can never create a fabricated overlap.
         jdbc.update(
             "INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, 'FLIGHT', 'COMPLETED')",
             flight.id, flight.userId
@@ -175,10 +191,11 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val t
             """INSERT INTO flight_activity(
                  activity_id, user_id, provider_code, provider_candidate_id, flight_number, marketing_carrier_code,
                  origin_airport_id, destination_airport_id, scheduled_departure_date, scheduled_arrival_date,
-                 time_precision, flight_status)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'COMPLETED')""".trimIndent(),
+                 departure_span_start, departure_span_end, time_precision, flight_status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
             flight.id, flight.userId, providerCode, flight.candidateId, flight.flightNumber, flight.carrierCode,
-            originAirportId, destinationAirportId, flight.departureDate, flight.arrivalDate, flight.timePrecision.name
+            originAirportId, destinationAirportId, flight.departureDate, flight.arrivalDate,
+            flight.departureSpanStart, flight.departureSpanEnd, flight.timePrecision.name, flight.status.name
         )
         return flight
     }

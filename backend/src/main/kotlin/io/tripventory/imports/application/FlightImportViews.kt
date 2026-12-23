@@ -99,7 +99,7 @@ class FlightImportViews(private val jdbc: JdbcTemplate, private val objectMapper
         val fetched = jdbc.query(
             """SELECT r.row_number, r.row_state, r.reviewed, r.skipped_invalid, r.flight_number, r.origin_iata,
                       r.destination_iata, r.departure_local, r.departure_date, r.arrival_local, r.arrival_date,
-                      r.time_precision, r.passenger_hint, r.issues::text AS issues, r.committed_activity_id,
+                      r.departure_span_start, r.time_precision, r.passenger_hint, r.issues::text AS issues, r.committed_activity_id,
                       r.row_version, fa.flight_status
                FROM csv_import_row r
                LEFT JOIN flight_activity fa ON fa.activity_id = r.committed_activity_id
@@ -111,6 +111,13 @@ class FlightImportViews(private val jdbc: JdbcTemplate, private val objectMapper
                     rs.getString("issues"),
                     objectMapper.typeFactory.constructCollectionType(List::class.java, CsvImportIssue::class.java)
                 )
+                val precision = rs.getString("time_precision")
+                val spanStart = rs.getObject("departure_span_start", LocalDate::class.java)
+                val depDisplay = when (precision) {
+                    "MONTH" -> spanStart?.toString()?.take(7)
+                    "YEAR" -> spanStart?.year?.toString()
+                    else -> (rs.getObject("departure_local", LocalDateTime::class.java) ?: rs.getObject("departure_date", LocalDate::class.java))?.toString()
+                }
                 CsvImportRowSummary(
                     rowNumber = rs.getInt("row_number"),
                     state = rs.getString("row_state"),
@@ -119,9 +126,9 @@ class FlightImportViews(private val jdbc: JdbcTemplate, private val objectMapper
                     flightNumber = rs.getString("flight_number"),
                     originIata = rs.getString("origin_iata")?.trim(),
                     destinationIata = rs.getString("destination_iata")?.trim(),
-                    departureLocal = (rs.getObject("departure_local", LocalDateTime::class.java) ?: rs.getObject("departure_date", LocalDate::class.java))?.toString(),
-                    arrivalLocal = (rs.getObject("arrival_local", LocalDateTime::class.java) ?: rs.getObject("arrival_date", LocalDate::class.java))?.toString(),
-                    timePrecision = rs.getString("time_precision"),
+                    departureLocal = depDisplay,
+                    arrivalLocal = if (precision == "MONTH" || precision == "YEAR") null else (rs.getObject("arrival_local", LocalDateTime::class.java) ?: rs.getObject("arrival_date", LocalDate::class.java))?.toString(),
+                    timePrecision = precision,
                     passengerHint = rs.getString("passenger_hint"),
                     issues = issues,
                     activityId = rs.getObject("committed_activity_id", UUID::class.java)?.toString(),

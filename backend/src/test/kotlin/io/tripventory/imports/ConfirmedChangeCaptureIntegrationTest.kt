@@ -248,6 +248,7 @@ class ConfirmedChangeCaptureIntegrationTest {
         assertTrue(first.discoveries.any { it.kind == DiscoveryKind.FIRST_ITEM })
         assertTrue(first.discoveries.any { it.key == "NEW_ENTITY:$krk" })
         assertTrue(first.discoveries.any { it.key == "NEW_ENTITY:$fra" })
+        assertEquals(batchId, csvImports.stagePreview(userId, csv).batchId)
 
         // Immediate retry on PARTIALLY_COMMITTED batch transitions nothing -> zero discoveries.
         val retry = csvImports.commitResult(userId, batchId)

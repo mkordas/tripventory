@@ -286,40 +286,36 @@ class TravelStoryDomainIntegrationTest {
     }
 
     @Test
-    fun `month and year flights persist without fabricated times and read back actual precision`() {
-        val monthFlight = flights.create(
-            userId,
-            ManualFlightCommand(
-                clientMutationId = UUID.randomUUID(),
-                flightNumber = null,
-                originIata = "WAW",
-                destinationIata = "FCO",
-                departure = ManualFlightMoment("2015-07-01"),
-                arrival = ManualFlightMoment("2015-07-31"),
-                status = FlightStatus.COMPLETED,
-                timePrecision = FlightTimePrecision.MONTH
-            )
+    fun `story month and year flights use canonical spans without invented days and replay safely`() {
+        val request = StoryCommitRequestDto(
+            operationId = UUID.randomUUID().toString(),
+            standaloneFlights = listOf(
+                StoryFlightDraftDto(clientKey = "month-flight", originAirportId = wawId.toString(),
+                    destinationAirportId = fcoId.toString(), departureDate = "2015-07-14", timePrecision = "MONTH"),
+                StoryFlightDraftDto(clientKey = "year-flight", originAirportId = fcoId.toString(),
+                    destinationAirportId = wawId.toString(), departureDate = "2016-01-01", timePrecision = "YEAR"),
+            ),
         )
-        val yearFlight = flights.create(
-            userId,
-            ManualFlightCommand(
-                clientMutationId = UUID.randomUUID(),
-                flightNumber = null,
-                originIata = "FCO",
-                destinationIata = "WAW",
-                departure = ManualFlightMoment("2016-01-01"),
-                arrival = ManualFlightMoment("2016-12-31"),
-                status = FlightStatus.COMPLETED,
-                timePrecision = FlightTimePrecision.YEAR
-            )
-        )
-        val stored = flightRepo.findDateOnlyForUser(userId).associateBy { it.id }
-        assertEquals(FlightTimePrecision.MONTH, stored[monthFlight.id]?.timePrecision)
-        assertEquals(FlightTimePrecision.YEAR, stored[yearFlight.id]?.timePrecision)
-
+        val saved = commits.commit(userId, request)
+        assertEquals(2, saved.createdFlightIds.size)
+        assertEquals(saved.createdFlightIds, commits.commit(userId, request).createdFlightIds)
+        val rows = flightRepo.findDateOnlyForUser(userId).associateBy { it.timePrecision }
+        val month = assertNotNull(rows[FlightTimePrecision.MONTH])
+        val year = assertNotNull(rows[FlightTimePrecision.YEAR])
+        assertEquals(java.time.LocalDate.of(2015, 7, 1), month.departureSpanStart)
+        assertEquals(java.time.LocalDate.of(2015, 7, 31), month.departureSpanEnd)
+        assertEquals(java.time.LocalDate.of(2016, 1, 1), year.departureSpanStart)
+        assertEquals(java.time.LocalDate.of(2016, 12, 31), year.departureSpanEnd)
+        assertEquals(wawId to fcoId, flightRepo.scheduledAirportIds(userId, month.id))
+        assertEquals(fcoId to wawId, flightRepo.scheduledAirportIds(userId, year.id))
+        for (flight in listOf(month, year)) {
+            assertNull(flight.departureDate)
+            assertNull(flight.arrivalDate)
+        }
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ?", Int::class.java, userId))
         val occupied = jdbc.queryForObject(
             "SELECT count(*) FROM activity WHERE id IN (?, ?) AND (occupied_start_at IS NOT NULL OR occupied_end_at IS NOT NULL)",
-            Int::class.java, monthFlight.id, yearFlight.id
+            Int::class.java, month.id, year.id
         )
         assertEquals(0, occupied)
     }

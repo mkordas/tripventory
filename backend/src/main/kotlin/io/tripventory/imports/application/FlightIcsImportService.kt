@@ -7,7 +7,6 @@ import io.tripventory.common.NotFoundException
 import io.tripventory.common.batchInsert
 import io.tripventory.geography.application.HistoricalAirportResolver
 import io.tripventory.geography.application.ResolvedAirport
-import io.tripventory.imports.domain.CsvSchema
 import io.tripventory.imports.domain.IcsExtractedFlight
 import io.tripventory.imports.domain.IcsFlightExtractor
 import io.tripventory.shared.domain.ActivityId
@@ -37,6 +36,7 @@ import java.util.UUID
 @Service
 class FlightIcsImportService(
     private val jdbc: JdbcTemplate,
+    private val batchStore: ImportBatchStore,
     private val airports: HistoricalAirportResolver,
     private val flightRepository: FlightActivityRepository,
     private val csvImports: FlightCsvImportService,
@@ -56,25 +56,13 @@ class FlightIcsImportService(
         flightRepository.lockUserTimeline(userId)
 
         val digest = MessageDigest.getInstance("SHA-256").digest(icsText.toByteArray()).joinToString("") { "%02x".format(it) }
-        val existingBatch = jdbc.query(
-            "SELECT id, status FROM csv_import_batch WHERE user_id = ? AND content_sha256 = ? AND source_schema = 'ICS' ORDER BY created_at DESC LIMIT 1",
-            { rs, _ -> rs.getObject("id", UUID::class.java) to rs.getString("status") },
-            userId, digest
-        ).firstOrNull()
-        if (existingBatch != null && existingBatch.second != "COMMITTED") {
-            return StagedBatch(existingBatch.first, reused = true)
-        }
+        batchStore.findReusableIcsBatch(userId, digest)?.let { return it }
 
         val extracted = IcsFlightExtractor.extract(icsText)
         require(extracted.isNotEmpty()) { "No flight events were found in the .ics calendar" }
         require(extracted.size <= MAX_EVENTS) { "Calendar contains more than 5,000 flight events; split the file into smaller imports" }
 
-        val batchId = UUID.randomUUID()
-        jdbc.update(
-            """INSERT INTO csv_import_batch(id, user_id, original_csv, content_sha256, status, source_schema, requires_passenger_confirmation, passenger_confirmed)
-               VALUES (?, ?, ?, ?, 'PREVIEWED', ?, TRUE, FALSE)""".trimIndent(),
-            batchId, userId, icsText, digest, CsvSchema.ICS.name
-        )
+        val batchId = batchStore.insertIcsPreview(userId, icsText, digest)
 
         val existingExactByKey = mutableMapOf<String, UUID>()
         val existingSameDayByKey = mutableMapOf<String, UUID>()

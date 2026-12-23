@@ -92,6 +92,8 @@ data class ArchiveFlightDto(
     val actualDestinationAirportIata: String? = null,
     val scheduledDepartureDate: String? = null,
     val scheduledArrivalDate: String? = null,
+    val departureSpanStart: String? = null,
+    val departureSpanEnd: String? = null,
     val scheduledDepartureLocal: String? = null,
     val scheduledDepartureZone: String? = null,
     val scheduledDepartureOffset: String? = null,

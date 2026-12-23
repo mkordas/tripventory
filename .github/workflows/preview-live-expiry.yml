@@ -1,0 +1,44 @@
+name: Flight journey live preview expiry
+on:
+  workflow_run:
+    workflows: ["Flight journey live preview"]
+    types: [completed]
+permissions: {}
+
+jobs:
+  expiry:
+    if: >-
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      github.event.workflow_run.event == 'pull_request_target' &&
+      github.event.workflow_run.actor.login == github.repository_owner &&
+      github.event.workflow_run.triggering_actor.login == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      actions: read
+    environment: tripventory-preview
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify originating owner run and immutable expired target
+        id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/preview-live-expiry.py
+      - name: Reap exact private machine at the reservation deadline
+        if: steps.target.outputs.run_id != ''
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_CODESPACES_TOKEN }}
+          PREVIEW_CONTROL_TOKEN: ${{ github.token }}
+          PREVIEW_LIVE_REAP_RUN_ID: ${{ steps.target.outputs.run_id }}
+          PREVIEW_LIVE_HEAD: ${{ steps.target.outputs.head_sha }}
+          PREVIEW_LIVE_EXPIRES_AT: ${{ steps.target.outputs.expires_at }}
+        run: |
+          [[ "$PREVIEW_LIVE_EXPIRES_AT" =~ ^[0-9]+$ ]]
+          remaining="$((PREVIEW_LIVE_EXPIRES_AT - $(date -u +%s)))"
+          (( remaining <= 900 ))
+          if (( remaining > 0 )); then sleep "$remaining"; fi
+          bash scripts/preview-live-launch.sh reap

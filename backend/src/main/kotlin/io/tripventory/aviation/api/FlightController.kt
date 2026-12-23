@@ -143,19 +143,33 @@ data class ManualFlightBody(
     @field:Size(max = 12) val flightNumber: String? = null,
     @field:NotBlank @field:Pattern(regexp = "(?i)[a-z0-9]{3}", message = "Origin must be a three-character IATA code") val originIata: String,
     @field:NotBlank @field:Pattern(regexp = "(?i)[a-z0-9]{3}", message = "Destination must be a three-character IATA code") val destinationIata: String,
-    @field:Valid val departure: ManualFlightMomentRequest,
-    @field:Valid val arrival: ManualFlightMomentRequest,
+    @field:Valid val departure: ManualFlightMomentRequest? = null,
+    @field:Valid val arrival: ManualFlightMomentRequest? = null,
     @field:NotBlank val status: String,
-    /** EXACT_INSTANT (default) or DATE_ONLY (historical flight: dates only, no times, completed). */
+    /** EXACT_INSTANT (default), DATE_ONLY, MONTH or YEAR. */
     val timePrecision: String = "EXACT_INSTANT",
-    @field:Size(max = 3) val carrierCode: String? = null
+    @field:Size(max = 3) val carrierCode: String? = null,
+    val departureSpanStart: String? = null,
+    val departureSpanEnd: String? = null,
 ) {
     fun toCommand(clientMutationId: UUID): ManualFlightCommand {
         val parsed = runCatching { FlightStatus.valueOf(status.uppercase()) }
             .getOrElse { throw IllegalArgumentException("Status must be PLANNED or COMPLETED") }
         val precision = runCatching { FlightTimePrecision.valueOf(timePrecision.uppercase()) }
-            .getOrElse { throw IllegalArgumentException("Time precision must be EXACT_INSTANT, DATE_ONLY, MONTH, or YEAR") }
-        return ManualFlightCommand(clientMutationId, flightNumber, originIata, destinationIata, departure.toMoment(), arrival.toMoment(), parsed, precision, carrierCode)
+            .getOrElse { throw IllegalArgumentException("Time precision must be EXACT_INSTANT, DATE_ONLY, MONTH or YEAR") }
+        return ManualFlightCommand(
+            clientMutationId = clientMutationId,
+            flightNumber = flightNumber,
+            originIata = originIata,
+            destinationIata = destinationIata,
+            departure = departure?.toMoment(),
+            arrival = arrival?.toMoment(),
+            status = parsed,
+            timePrecision = precision,
+            carrierCode = carrierCode,
+            departureSpanStart = departureSpanStart,
+            departureSpanEnd = departureSpanEnd,
+        )
     }
 }
 
@@ -277,7 +291,7 @@ internal fun FlightCandidate.toResponse() = FlightCandidateResponse(
     aircraftTypeCode, dataQualityLabel
 )
 
-/** A historical flight known only by dates: no times, zones or instants are ever invented. */
+/** A historical untimed flight (`DATE_ONLY`, `MONTH` or `YEAR`): no times, zones or instants are ever invented. */
 data class DateOnlyFlightResponse(
     val id: UUID,
     val status: String,
@@ -286,14 +300,30 @@ data class DateOnlyFlightResponse(
     val carrierCode: String?,
     val originIata: String,
     val destinationIata: String,
-    val departureDate: String,
-    val arrivalDate: String,
-    val createdAt: String
+    val departureDate: String?,
+    val arrivalDate: String?,
+    val createdAt: String,
+    val departureSpanStart: String? = null,
+    val departureSpanEnd: String? = null,
+    val actualDestinationIata: String? = null,
+    val rowVersion: Long = 0,
 )
 
 private fun DateOnlyFlight.toResponse() = DateOnlyFlightResponse(
-    id, "COMPLETED", timePrecision.name, flightNumber, carrierCode, originIata, destinationIata,
-    departureDate.toString(), arrivalDate.toString(), createdAt.toString()
+    id = id,
+    status = status.name,
+    timePrecision = timePrecision.name,
+    flightNumber = flightNumber,
+    carrierCode = carrierCode,
+    originIata = originIata,
+    destinationIata = destinationIata,
+    departureDate = departureDate?.toString(),
+    arrivalDate = arrivalDate?.toString(),
+    createdAt = createdAt.toString(),
+    departureSpanStart = departureSpanStart?.toString(),
+    departureSpanEnd = departureSpanEnd?.toString(),
+    actualDestinationIata = actualDestinationIata,
+    rowVersion = rowVersion,
 )
 
 private fun FlightActivity.toResponse() = FlightActivityResponse(

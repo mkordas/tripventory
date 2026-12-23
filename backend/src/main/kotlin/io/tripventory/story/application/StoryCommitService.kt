@@ -186,7 +186,8 @@ class StoryCommitService(
                 flight.status.equals("COMPLETED", ignoreCase = true) -> FlightStatus.COMPLETED
                 else -> throw IllegalArgumentException("Choose whether the flight is planned or completed before saving")
             }
-            val (depMoment, arrMoment) = buildFlightMoments(flight, precision)
+            val coarseSpan = buildCoarseFlightSpan(flight, precision)
+            val (depMoment, arrMoment) = if (coarseSpan == null) buildFlightMoments(flight, precision) else null to null
             val created = flights.create(
                 userId,
                 ManualFlightCommand(
@@ -197,7 +198,9 @@ class StoryCommitService(
                     departure = depMoment,
                     arrival = arrMoment,
                     status = status,
-                    timePrecision = precision
+                    timePrecision = precision,
+                    departureSpanStart = coarseSpan?.first?.toString(),
+                    departureSpanEnd = coarseSpan?.second?.toString(),
                 )
             )
             // The chosen canonical airport must survive historical code resolution.
@@ -465,17 +468,23 @@ class StoryCommitService(
         return sameCountry > 0
     }
 
+    /** Draft year/month fields describe a closed period, not an observed calendar day. */
+    private fun buildCoarseFlightSpan(flight: StoryFlightDraftDto, precision: FlightTimePrecision): Pair<LocalDate, LocalDate>? {
+        if (precision != FlightTimePrecision.MONTH && precision != FlightTimePrecision.YEAR) return null
+        val date = LocalDate.parse(requireNotNull(flight.departureDate) { "A flight date is required before saving" })
+        return if (precision == FlightTimePrecision.MONTH) {
+            val month = YearMonth.from(date)
+            month.atDay(1) to month.atEndOfMonth()
+        } else {
+            LocalDate.of(date.year, 1, 1) to LocalDate.of(date.year, 12, 31)
+        }
+    }
+
     private fun buildFlightMoments(flight: StoryFlightDraftDto, precision: FlightTimePrecision): Pair<ManualFlightMoment, ManualFlightMoment> {
         val depDateStr = requireNotNull(flight.departureDate) { "A flight date is required before saving" }
         val depDate = LocalDate.parse(depDateStr)
         return when (precision) {
-            FlightTimePrecision.MONTH -> {
-                val ym = YearMonth.from(depDate)
-                ManualFlightMoment(ym.atDay(1).toString()) to ManualFlightMoment(ym.atEndOfMonth().toString())
-            }
-            FlightTimePrecision.YEAR -> {
-                ManualFlightMoment(LocalDate.of(depDate.year, 1, 1).toString()) to ManualFlightMoment(LocalDate.of(depDate.year, 12, 31).toString())
-            }
+            FlightTimePrecision.MONTH, FlightTimePrecision.YEAR -> error("Coarse flight moments must be absent")
             FlightTimePrecision.DATE_ONLY -> {
                 val arrDate = flight.arrivalDate?.let(LocalDate::parse) ?: depDate
                 ManualFlightMoment(depDate.toString()) to ManualFlightMoment(arrDate.toString())

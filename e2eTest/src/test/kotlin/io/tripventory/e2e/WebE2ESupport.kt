@@ -322,9 +322,14 @@ abstract class WebE2ESupport {
     }
 
     /** Touch the stable canvas coordinate without substituting a desktop mouse click. */
-    protected fun Locator.tapComposeInMainList(horizontalFraction: Double = 0.5) {
+    protected fun Locator.tapComposeInMainList(
+        horizontalFraction: Double = 0.5,
+        browserBottomInset: Double = 0.0,
+        minimumStableMillis: Long = 0L,
+    ) {
         require(horizontalFraction in 0.0..1.0) { "Invalid horizontal tap fraction: $horizontalFraction" }
-        val target = settleInMainList(horizontalFraction)
+        require(browserBottomInset.isFinite() && browserBottomInset >= 0.0 && minimumStableMillis >= 0L)
+        val target = settleInMainList(horizontalFraction, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis)
         check(isEnabled()) { "Compose target is disabled: $this" }
         page().touchscreen().tap(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
     }
@@ -363,8 +368,13 @@ abstract class WebE2ESupport {
     }
 
     /** Frame the real canvas viewport, including the bottom navigation clearance. */
-    protected fun Locator.scrollComposeInMainList(verticalInset: Double = 8.0) {
-        settleInMainList(verticalInset = verticalInset)
+    protected fun Locator.scrollComposeInMainList(
+        verticalInset: Double = 8.0,
+        browserBottomInset: Double = 0.0,
+        minimumStableMillis: Long = 0L,
+    ) {
+        require(browserBottomInset.isFinite() && browserBottomInset >= 0.0 && minimumStableMillis >= 0L)
+        settleInMainList(verticalInset = verticalInset, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis)
     }
 
     private fun Locator.settleInMainList(

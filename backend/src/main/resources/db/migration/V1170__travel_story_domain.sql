@@ -187,29 +187,7 @@ ALTER TABLE road_trip_entry ADD CONSTRAINT ck_road_trip_order_mode CHECK (
     order_mode IN ('ORDERED','PARTIAL','UNORDERED')
 );
 
--- 5. Flight activity: allow MONTH and YEAR precision for historical Travel Story flights (OD-63).
--- Never fabricates clock times or occupies a timeline window.
-ALTER TABLE flight_activity DROP CONSTRAINT IF EXISTS ck_flight_time_precision;
-ALTER TABLE flight_activity ADD CONSTRAINT ck_flight_time_precision CHECK (
-    (time_precision = 'EXACT_INSTANT'
-        AND scheduled_departure_local IS NOT NULL AND scheduled_departure_zone IS NOT NULL
-        AND scheduled_departure_offset IS NOT NULL AND scheduled_departure_at IS NOT NULL
-        AND scheduled_arrival_local IS NOT NULL AND scheduled_arrival_zone IS NOT NULL
-        AND scheduled_arrival_offset IS NOT NULL AND scheduled_arrival_at IS NOT NULL
-        AND scheduled_departure_at < scheduled_arrival_at
-        AND scheduled_departure_date IS NULL AND scheduled_arrival_date IS NULL)
-    OR
-    (time_precision IN ('DATE_ONLY','MONTH','YEAR')
-        AND scheduled_departure_local IS NULL AND scheduled_departure_zone IS NULL
-        AND scheduled_departure_offset IS NULL AND scheduled_departure_at IS NULL
-        AND scheduled_arrival_local IS NULL AND scheduled_arrival_zone IS NULL
-        AND scheduled_arrival_offset IS NULL AND scheduled_arrival_at IS NULL
-        AND actual_departure_local IS NULL AND actual_departure_at IS NULL
-        AND actual_arrival_local IS NULL AND actual_arrival_at IS NULL AND actual_destination_airport_id IS NULL
-        AND scheduled_departure_date IS NOT NULL AND scheduled_arrival_date IS NOT NULL
-        AND scheduled_departure_date <= scheduled_arrival_date
-        AND flight_status = 'COMPLETED')
-);
+-- 5. Historical flight precision is owned by V1141, not Travel Story.
 
 -- 6. Idempotent atomic story commit receipts (erased with account).
 CREATE TABLE story_commit_operation (

@@ -21,7 +21,7 @@ data class GeoNode(
     val replacedBy: Set<String> = emptySet(),
 )
 
-enum class FlightPrecision { TIMED, DATE_ONLY }
+enum class FlightPrecision { TIMED, DATE_ONLY, MONTH, YEAR }
 
 /** `COUNT` forces a stay landing; `TRANSIT` forces transit; `null` uses the default rule. */
 enum class LandingOverride { COUNT, TRANSIT }

@@ -38,14 +38,18 @@ data class ManualFlightCommand(
     val flightNumber: String?,
     val originIata: String,
     val destinationIata: String,
-    val departure: ManualFlightMoment,
-    val arrival: ManualFlightMoment,
+    val departure: ManualFlightMoment? = null,
+    val arrival: ManualFlightMoment? = null,
     /** PLANNED or COMPLETED only; the client derives it from its clock when the flight is entered and sends it explicitly. */
     val status: FlightStatus,
-    /** DATE_ONLY: [ManualFlightMoment.localDateTime] is a plain `YYYY-MM-DD`, no clock time is stored and the flight is COMPLETED. */
+    /** EXACT_INSTANT (default), DATE_ONLY (`YYYY-MM-DD`), MONTH (`departureSpanStart..End`), or YEAR (`departureSpanStart..End`). */
     val timePrecision: FlightTimePrecision = FlightTimePrecision.EXACT_INSTANT,
     /** Optional airline code, kept when the number is unknown. */
-    val carrierCode: String? = null
+    val carrierCode: String? = null,
+    /** Closed inclusive span start (`YYYY-MM-01` for MONTH; `YYYY-01-01` for YEAR). */
+    val departureSpanStart: String? = null,
+    /** Closed inclusive span end (`YYYY-MM-last` for MONTH; `YYYY-12-31` for YEAR). */
+    val departureSpanEnd: String? = null,
 )
 
 data class ManualFlightResult(val activity: FlightActivity?, val created: Boolean, val dateOnly: DateOnlyFlight? = null) {
@@ -73,17 +77,21 @@ class ManualFlightService(
         require(command.status == FlightStatus.PLANNED || command.status == FlightStatus.COMPLETED) {
             "A manually added flight can only be PLANNED or COMPLETED"
         }
-        if (command.timePrecision in setOf(FlightTimePrecision.DATE_ONLY, FlightTimePrecision.MONTH, FlightTimePrecision.YEAR)) {
-            return createDateOnly(userId, command)
+        if (command.timePrecision == FlightTimePrecision.DATE_ONLY) return createDateOnly(userId, command)
+        if (command.timePrecision.isHistoricalCoarse) return createCoarseHistorical(userId, command)
+        require(command.departureSpanStart == null && command.departureSpanEnd == null) {
+            "A timed flight must not carry a coarse departure span"
         }
+        val depMoment = requireNotNull(command.departure) { "Departure time is required for a timed flight" }
+        val arrMoment = requireNotNull(command.arrival) { "Arrival time is required for a timed flight" }
         require(command.carrierCode.isNullOrBlank()) { "An airline code without a flight number is only for flights with just a date" }
         val flightNumber = normalizeFlightNumber(command.flightNumber)
         // The airport depends on the flight date (a code can be reused or retired), so the local date is read before the zone is known.
-        val origin = airports.resolve(command.originIata, localDate(command.departure, "Departure"), "Origin")
-        val destination = airports.resolve(command.destinationIata, localDate(command.arrival, "Arrival"), "Destination")
+        val origin = airports.resolve(command.originIata, localDate(depMoment, "Departure"), "Origin")
+        val destination = airports.resolve(command.destinationIata, localDate(arrMoment, "Arrival"), "Destination")
         require(origin.airport.geoEntityId != destination.airport.geoEntityId) { "Origin and destination must be different airports" }
-        val departure = resolve(command.departure, origin.airport, "Departure")
-        val arrival = resolve(command.arrival, destination.airport, "Arrival")
+        val departure = resolve(depMoment, origin.airport, "Departure")
+        val arrival = resolve(arrMoment, destination.airport, "Arrival")
         require(departure.instant.isBefore(arrival.instant)) { "Departure must be before arrival (compare the local times and their airports' time zones)" }
         require(Duration.between(departure.instant, arrival.instant) <= MAX_FLIGHT_DURATION) {
             "A single flight cannot last more than ${MAX_FLIGHT_DURATION.toHours()} hours; check the dates"
@@ -139,36 +147,19 @@ class ManualFlightService(
         return ManualFlightResult(repository.saveWithAirports(activity, origin.airport.geoEntityId, destination.airport.geoEntityId), created = true)
     }
 
-    /** Historical flight with dates only (or MONTH/YEAR): COMPLETED, no times, no timeline window. Same-day onward departures are classified by the country rules (RV-02). */
+    /** Historical flight with dates only: COMPLETED, no times, no timeline window. Same-day onward departures are classified by the country rules (RV-02). */
     private fun createDateOnly(userId: UUID, command: ManualFlightCommand): ManualFlightResult {
         require(command.status == FlightStatus.COMPLETED) { "A flight with only a date must be a completed (historical) flight" }
-        require(command.departure.utcOffset == null && command.arrival.utcOffset == null) { "A flight with only a date has no UTC offset" }
-        val departureDate = parseDate(command.departure.localDateTime, "Departure")
-        val arrivalDate = parseDate(command.arrival.localDateTime, "Arrival")
+        require(command.departureSpanStart == null && command.departureSpanEnd == null) { "A date-only flight must not carry a coarse departure span" }
+        val depMoment = requireNotNull(command.departure) { "Departure date is required" }
+        val arrMoment = requireNotNull(command.arrival) { "Arrival date is required" }
+        require(depMoment.utcOffset == null && arrMoment.utcOffset == null) { "A flight with only a date has no UTC offset" }
+        val departureDate = parseDate(depMoment.localDateTime, "Departure")
+        val arrivalDate = parseDate(arrMoment.localDateTime, "Arrival")
         require(!arrivalDate.isBefore(departureDate)) { "Arrival date cannot be before the departure date" }
-        when (command.timePrecision) {
-            FlightTimePrecision.DATE_ONLY -> {
-                require(java.time.temporal.ChronoUnit.DAYS.between(departureDate, arrivalDate) <= 1) { "A single flight cannot span more than one calendar day; check the dates" }
-                require(!arrivalDate.isAfter(LocalDate.ofInstant(clock.instant().plus(CLOCK_TOLERANCE), ZoneOffset.UTC))) {
-                    "A completed flight cannot land in the future; add it as planned instead"
-                }
-            }
-            FlightTimePrecision.MONTH -> {
-                val ym = java.time.YearMonth.from(departureDate)
-                require(departureDate == ym.atDay(1) && arrivalDate == ym.atEndOfMonth()) { "MONTH precision flight must span one full calendar month" }
-                require(!departureDate.isAfter(LocalDate.ofInstant(clock.instant().plus(CLOCK_TOLERANCE), ZoneOffset.UTC))) {
-                    "A completed flight cannot start in the future; add it as planned instead"
-                }
-            }
-            FlightTimePrecision.YEAR -> {
-                require(departureDate == LocalDate.of(departureDate.year, 1, 1) && arrivalDate == LocalDate.of(departureDate.year, 12, 31)) {
-                    "YEAR precision flight must span one full calendar year"
-                }
-                require(departureDate.year <= LocalDate.ofInstant(clock.instant().plus(CLOCK_TOLERANCE), ZoneOffset.UTC).year) {
-                    "A completed flight cannot be in a future year; add it as planned instead"
-                }
-            }
-            FlightTimePrecision.EXACT_INSTANT -> error("unreachable")
+        require(java.time.temporal.ChronoUnit.DAYS.between(departureDate, arrivalDate) <= 1) { "A single flight cannot span more than one calendar day; check the dates" }
+        require(!arrivalDate.isAfter(LocalDate.ofInstant(clock.instant().plus(CLOCK_TOLERANCE), ZoneOffset.UTC))) {
+            "A completed flight cannot land in the future; add it as planned instead"
         }
         val number = command.flightNumber?.takeIf { it.isNotBlank() }?.let(::normalizeFlightNumber)
         val carrier = command.carrierCode?.takeIf { it.isNotBlank() }?.trim()?.uppercase()
@@ -180,7 +171,8 @@ class ManualFlightService(
         repository.lockUserTimeline(userId)
         val candidateId = command.clientMutationId.toString()
         repository.findDateOnlyByCandidate(userId, PROVIDER_CODE, candidateId)?.let { existing ->
-            val same = existing.flightNumber == number && existing.carrierCode == carrier &&
+            val same = existing.timePrecision == FlightTimePrecision.DATE_ONLY &&
+                existing.flightNumber == number && existing.carrierCode == carrier &&
                 repository.scheduledAirportIds(userId, existing.id) == (origin.airport.geoEntityId to destination.airport.geoEntityId) &&
                 existing.departureDate == departureDate && existing.arrivalDate == arrivalDate
             if (!same) throw ConflictException("This request id was already used for a different flight")
@@ -189,9 +181,86 @@ class ManualFlightService(
         if (repository.candidateIdUsed(userId, PROVIDER_CODE, candidateId)) {
             throw ConflictException("This request id was already used for a flight that has since been deleted")
         }
-        val flight = DateOnlyFlight(UUID.randomUUID(), userId, candidateId, number, carrier, origin.iata, destination.iata, departureDate, arrivalDate, clock.instant(), command.timePrecision)
+        val flight = DateOnlyFlight(UUID.randomUUID(), userId, candidateId, number, carrier, origin.iata, destination.iata, departureDate, arrivalDate, clock.instant())
         val saved = repository.saveDateOnly(flight, origin.airport.geoEntityId, destination.airport.geoEntityId, PROVIDER_CODE, DATA_QUALITY_LABEL)
         return ManualFlightResult(null, created = true, dateOnly = saved)
+    }
+
+    /** Historical flight with MONTH or YEAR precision: COMPLETED only, explicit closed span, no fabricated day or clock time. */
+    private fun createCoarseHistorical(userId: UUID, command: ManualFlightCommand): ManualFlightResult {
+        require(command.status == FlightStatus.COMPLETED) { "A historical month or year flight must be a completed flight" }
+        require(command.departure == null && command.arrival == null) {
+            "A ${command.timePrecision.name} flight must not carry exact departure or arrival dates or times"
+        }
+        val spanStart = parseDate(requireNotNull(command.departureSpanStart) { "Departure span start is required" }, "Departure span start")
+        val spanEnd = parseDate(requireNotNull(command.departureSpanEnd) { "Departure span end is required" }, "Departure span end")
+        validateCoarseSpan(command.timePrecision, spanStart, spanEnd)
+        val todayPlusSlack = LocalDate.ofInstant(clock.instant().plus(CLOCK_TOLERANCE), ZoneOffset.UTC)
+        when (command.timePrecision) {
+            FlightTimePrecision.MONTH -> require(
+                spanStart.year < todayPlusSlack.year ||
+                    (spanStart.year == todayPlusSlack.year && spanStart.monthValue <= todayPlusSlack.monthValue)
+            ) { "A historical month flight cannot be in the future" }
+            FlightTimePrecision.YEAR -> require(spanStart.year <= todayPlusSlack.year) {
+                "A historical year flight cannot be in the future"
+            }
+            else -> Unit
+        }
+        val number = command.flightNumber?.takeIf { it.isNotBlank() }?.let(::normalizeFlightNumber)
+        val carrier = command.carrierCode?.takeIf { it.isNotBlank() }?.trim()?.uppercase()
+        require(carrier == null || CARRIER_CODE.matches(carrier)) { "Airline code must be 2 or 3 letters or digits" }
+        val origin = airports.resolveCoarse(command.originIata, spanStart, spanEnd, "Origin")
+        val destination = airports.resolveCoarse(command.destinationIata, spanStart, spanEnd, "Destination")
+        require(origin.airport.geoEntityId != destination.airport.geoEntityId) { "Origin and destination must be different airports" }
+
+        repository.lockUserTimeline(userId)
+        val candidateId = command.clientMutationId.toString()
+        repository.findDateOnlyByCandidate(userId, PROVIDER_CODE, candidateId)?.let { existing ->
+            val same = existing.timePrecision == command.timePrecision &&
+                existing.flightNumber == number && existing.carrierCode == carrier &&
+                repository.scheduledAirportIds(userId, existing.id) == (origin.airport.geoEntityId to destination.airport.geoEntityId) &&
+                existing.departureSpanStart == spanStart && existing.departureSpanEnd == spanEnd
+            if (!same) throw ConflictException("This request id was already used for a different flight")
+            return ManualFlightResult(null, created = false, dateOnly = existing)
+        }
+        if (repository.candidateIdUsed(userId, PROVIDER_CODE, candidateId)) {
+            throw ConflictException("This request id was already used for a flight that has since been deleted")
+        }
+        val flight = DateOnlyFlight(
+            id = UUID.randomUUID(),
+            userId = userId,
+            candidateId = candidateId,
+            flightNumber = number,
+            carrierCode = carrier,
+            originIata = origin.iata,
+            destinationIata = destination.iata,
+            departureDate = null,
+            arrivalDate = null,
+            createdAt = clock.instant(),
+            timePrecision = command.timePrecision,
+            departureSpanStart = spanStart,
+            departureSpanEnd = spanEnd,
+        )
+        val saved = repository.saveDateOnly(flight, origin.airport.geoEntityId, destination.airport.geoEntityId, PROVIDER_CODE, DATA_QUALITY_LABEL)
+        return ManualFlightResult(null, created = true, dateOnly = saved)
+    }
+
+    internal fun validateCoarseSpan(precision: FlightTimePrecision, start: LocalDate, end: LocalDate) {
+        require(start.year in 1900..2200) { "Year must be between 1900 and 2200" }
+        when (precision) {
+            FlightTimePrecision.MONTH -> {
+                val expectedEnd = start.withDayOfMonth(start.lengthOfMonth())
+                require(start.dayOfMonth == 1 && end == expectedEnd) {
+                    "MONTH precision requires a closed single-month span (first day to last day of the month)"
+                }
+            }
+            FlightTimePrecision.YEAR -> {
+                require(start.monthValue == 1 && start.dayOfMonth == 1 && end.year == start.year && end.monthValue == 12 && end.dayOfMonth == 31) {
+                    "YEAR precision requires a closed single-year span (Jan 1 to Dec 31 of the same year)"
+                }
+            }
+            else -> throw IllegalArgumentException("Expected MONTH or YEAR precision")
+        }
     }
 
     private fun parseDate(text: String, label: String): LocalDate = try {
