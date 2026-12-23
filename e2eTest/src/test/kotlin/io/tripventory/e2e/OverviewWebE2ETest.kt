@@ -1389,9 +1389,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         if (checkList) {
             val row = page.locator("#explore-place-list [id='explore-result-$id'], #explore-place-list [id^='explore-result-$id-art-ready-']")
             assertThat(row).containsText("Matterhorn")
-            val listPills = row.locator("[id^='explore-experience-$id-pill-']")
-            assertThat(row.locator("[id='explore-experience-$id-pill-world_journey']")).isVisible()
-            assertTrue(listPills.count() in 1..2)
+            // The clickable result row merges its descendants into one accessible node.
+            // Compare the actual rendered pill vocabulary with the independently tagged marker pills.
+            val labels = listOf("Worth a journey", "Major detour", "Book ahead", "Crowded peak", "Best now")
+            val markerCopy = listOfNotNull(preview.textContent(), preview.getAttribute("aria-label")).joinToString(" ")
+            val rowCopy = listOfNotNull(row.textContent(), row.getAttribute("aria-label")).joinToString(" ")
+            val markerLabels = labels.filter { it in markerCopy }
+            assertTrue(markerLabels.size in 1..2 && "Worth a journey" in markerLabels)
+            assertEquals(markerLabels, labels.filter { it in rowCopy }, "List and marker must expose identical compact experience pills")
         }
     }
 
