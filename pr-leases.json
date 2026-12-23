@@ -1,4 +1,23 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:828": {
+      "owner": "dot-A-0000-828",
+      "key": "pr:828",
+      "operation": "Squash independently reviewed exact green PR 828",
+      "expectedHead": "941ca8c9974321f7b2b72e7f14606924e0c96c26",
+      "baseHead": "a951b10700a8f2bc646c373fb7260f63c8cf48c5",
+      "acquiredAt": "2026-12-23T00:00:24.577Z",
+      "leaseUntil": "2026-12-23T00:20:24.577Z"
+    },
+    "merge:main": {
+      "owner": "dot-A-0000-828",
+      "key": "merge:main",
+      "operation": "Squash independently reviewed exact green PR 828",
+      "expectedHead": "941ca8c9974321f7b2b72e7f14606924e0c96c26",
+      "baseHead": "a951b10700a8f2bc646c373fb7260f63c8cf48c5",
+      "acquiredAt": "2026-12-23T00:00:24.577Z",
+      "leaseUntil": "2026-12-23T00:20:24.577Z"
+    }
+  }
 }
