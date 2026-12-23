@@ -256,6 +256,36 @@ class TravelStoryDomainIntegrationTest {
     }
 
     @Test
+    fun `story flight uses reviewed canonical airports and rejects unknown precision or status atomically`() {
+        val reviewed = StoryFlightDraftDto(
+            clientKey = "flight-reviewed",
+            originAirportId = wawId.toString(),
+            destinationAirportId = fcoId.toString(),
+            // These are merely display hints; deliberately stale values cannot override the selected IDs.
+            originIata = "FCO",
+            destinationIata = "WAW",
+            departureDate = "2015-07-14",
+            timePrecision = "DATE_ONLY",
+        )
+        for (invalid in listOf(reviewed.copy(timePrecision = "UNKNOWN"), reviewed.copy(status = "UNKNOWN"))) {
+            assertFailsWith<IllegalArgumentException> {
+                commits.commit(userId, StoryCommitRequestDto(
+                    operationId = UUID.randomUUID().toString(),
+                    standaloneFlights = listOf(invalid),
+                ))
+            }
+            assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ?", Int::class.java, userId))
+            assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM story_commit_operation WHERE user_id = ?", Int::class.java, userId))
+        }
+        val saved = commits.commit(userId, StoryCommitRequestDto(
+            operationId = UUID.randomUUID().toString(),
+            standaloneFlights = listOf(reviewed),
+        ))
+        val id = UUID.fromString(saved.createdFlightIds.single())
+        assertEquals(wawId to fcoId, flightRepo.scheduledAirportIds(userId, id))
+    }
+
+    @Test
     fun `month and year flights persist without fabricated times and read back actual precision`() {
         val monthFlight = flights.create(
             userId,

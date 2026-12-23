@@ -1,5 +1,6 @@
 package io.tripventory.story.application
 
+import io.tripventory.aviation.application.FlightActivityRepository
 import io.tripventory.aviation.application.ManualFlightCommand
 import io.tripventory.aviation.application.ManualFlightMoment
 import io.tripventory.aviation.application.ManualFlightService
@@ -53,6 +54,7 @@ class StoryCommitService(
     private val timelineLock: UserTimelineLock,
     private val visits: VisitEpisodeService,
     private val flights: ManualFlightService,
+    private val flightRepository: FlightActivityRepository,
     private val footprintRepository: UserFootprintRepository,
     private val revealEvaluator: TravelRevealEvaluator,
     private val objectMapper: ObjectMapper,
@@ -176,10 +178,14 @@ class StoryCommitService(
                 ?: throw IllegalArgumentException("Choose a destination airport for flight")
             val originCode = airportCode(originId) ?: throw IllegalArgumentException("Origin airport has no code")
             val destCode = airportCode(destId) ?: throw IllegalArgumentException("Destination airport has no code")
-            val precision = runCatching { FlightTimePrecision.valueOf(flight.timePrecision.uppercase()) }
-                .getOrElse { FlightTimePrecision.DATE_ONLY }
+            val precision = FlightTimePrecision.entries.firstOrNull { it.name.equals(flight.timePrecision, ignoreCase = true) }
+                ?: throw IllegalArgumentException("Choose a supported flight date precision before saving")
             val mutationId = deterministicUuid(operationId, "flight:${flight.clientKey}")
-            val status = if (flight.status.equals("PLANNED", ignoreCase = true)) FlightStatus.PLANNED else FlightStatus.COMPLETED
+            val status = when {
+                flight.status.equals("PLANNED", ignoreCase = true) -> FlightStatus.PLANNED
+                flight.status.equals("COMPLETED", ignoreCase = true) -> FlightStatus.COMPLETED
+                else -> throw IllegalArgumentException("Choose whether the flight is planned or completed before saving")
+            }
             val (depMoment, arrMoment) = buildFlightMoments(flight, precision)
             val created = flights.create(
                 userId,
@@ -194,6 +200,11 @@ class StoryCommitService(
                     timePrecision = precision
                 )
             )
+            // The chosen canonical airport must survive historical code resolution.
+            // A reused IATA code must not silently save a different airport.
+            require(flightRepository.scheduledAirportIds(userId, created.id) == (originId to destId)) {
+                "The saved flight airports do not match the reviewed airports for this date. Please choose them again."
+            }
             createdFlightIds += created.id.toString()
             addedFlightIds += created.id.toString()
             if (journeyId != null) {
@@ -479,7 +490,12 @@ class StoryCommitService(
     }
 
     private fun airportCode(geoEntityId: UUID): String? = jdbc.query(
-        "SELECT COALESCE(NULLIF(trim(current_iata_code), ''), source_ident) FROM airport_detail WHERE geo_entity_id = ?",
+        // The resolver interprets a three-character code as historical IATA. Prefer the
+        // selected airport's stable ICAO/OurAirports identifier wherever possible.
+        """SELECT CASE WHEN length(trim(source_ident)) <> 3 AND length(trim(source_ident)) >= 2
+                       THEN trim(source_ident)
+                       ELSE COALESCE(NULLIF(trim(current_iata_code), ''), source_ident) END
+             FROM airport_detail WHERE geo_entity_id = ?""".trimIndent(),
         { rs, _ -> rs.getString(1) }, geoEntityId
     ).firstOrNull()
 
