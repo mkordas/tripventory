@@ -22,7 +22,7 @@ class ExperienceValidatorTest(unittest.TestCase):
         (root / "experience-i18n/sample").mkdir(parents=True)
         (root / "experience-identities.tsv").write_text(
             "place_key\tgeo_entity_id\n"
-            "curated:alpha\tfbe5a584-a7a9-588d-a1c2-5680fb690f2f\n"
+            "curated:alpha\tfbe5a584-a7a9-588d-a1c2-5680fb690f2f\n",
             encoding="utf-8",
         )
         (root / "experience/sample.tsv").write_text(
