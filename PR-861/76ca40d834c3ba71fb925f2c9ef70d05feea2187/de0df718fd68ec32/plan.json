@@ -1,0 +1,20 @@
+{
+  "pr": 861,
+  "head": "76ca40d834c3ba71fb925f2c9ef70d05feea2187",
+  "revision": "76ca40d834c3ba71fb925f2c9ef70d05feea2187",
+  "spec": "personal-records-elevation-phone, wrapped-studio-cards-phone, wrapped-studio-share-only-me-wide, wrapped-studio-share-prepared-phone",
+  "views": [
+    "personal-records-elevation-phone",
+    "wrapped-studio-cards-phone",
+    "wrapped-studio-share-only-me-wide",
+    "wrapped-studio-share-prepared-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "personal-records-elevation-phone": "mobile",
+    "wrapped-studio-share-only-me-wide": "desktop",
+    "wrapped-studio-share-prepared-phone": "mobile",
+    "wrapped-studio-cards-phone": "mobile"
+  },
+  "key": "de0df718fd68ec32"
+}
