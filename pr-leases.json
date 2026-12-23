@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:864": {
+      "owner": "dot-B-0533-864-fixtures",
+      "key": "pr:864",
+      "operation": "Update test fixtures for pinned Top City identity and retain negative search-only checks",
+      "expectedHead": "94de444622152dfa17fca000fcc80e5d00065817",
+      "baseHead": "fb7088d103c78f7e1679fa5a0f141e724259cd1d",
+      "acquiredAt": "2026-12-23T04:34:03.200495+00:00",
+      "leaseUntil": "2026-12-23T04:39:03.200495+00:00"
+    }
+  }
 }
