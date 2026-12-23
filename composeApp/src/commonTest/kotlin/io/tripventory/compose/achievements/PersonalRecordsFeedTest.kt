@@ -14,6 +14,8 @@ import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.records.Extreme
 import io.tripventory.shared.domain.records.RecordDistanceBasis
+import io.tripventory.shared.domain.records.PersonalRecords
+import io.tripventory.shared.domain.records.RecordEntry
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -80,6 +82,52 @@ class PersonalRecordsFeedTest {
         assertEquals(6190.0, records.placeExtremes[Extreme.HIGHEST]?.value)
         assertEquals("Denali", records.rarestPlace?.label)
         assertEquals(RarityTier.EPIC, records.rarestPlace?.tier)
+    }
+
+    @Test
+    fun `record tiles group holder extremes and soften common rarity`() {
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        val matterhorn = RecordEntry("Matterhorn", value = 4478.0, sourceId = "p-matterhorn")
+        val records = PersonalRecords(
+            airportExtremes = emptyMap(),
+            placeExtremes = mapOf(
+                Extreme.NORTH to matterhorn,
+                Extreme.HIGHEST to matterhorn,
+            ),
+            observedElevations = emptyMap(),
+            rarestCountry = RecordEntry("France", tier = RarityTier.COMMON),
+            rarestAirport = null,
+            rarestPlace = null,
+            rarestAircraft = null,
+            longestFlight = null,
+            shortestFlight = null,
+            mostFlownRoute = null,
+            mostFlownAircraft = null,
+            mostFlownTail = null,
+            mostFlownAirline = null,
+            busiestMonth = null,
+            busiestYear = null,
+            longestTrip = null,
+        )
+
+        val tiles = recordTiles(records, strings)
+        val holderTile = tiles.single { it.sourceId == "p-matterhorn" }
+        assertEquals("place-north", holderTile.tag)
+        assertEquals("Places · Northernmost, Highest", holderTile.label)
+        assertEquals("Matterhorn", holderTile.value)
+        assertEquals("4478 m · place height from the catalogue", holderTile.note)
+        assertEquals("Places", holderTile.groupedHeading)
+        assertEquals(listOf("Northernmost", "Highest"), holderTile.groupedExtremes)
+        assertTrue(!holderTile.wide)
+        val wideHolder = holderTile.copy(groupedExtremes = listOf("Northernmost", "Southernmost", "Highest"))
+        val simple = RecordTileData("other", "Other", "FRA")
+        assertEquals(listOf(listOf(simple), listOf(wideHolder), listOf(holderTile, simple)),
+            recordTileRows(listOf(simple, wideHolder, holderTile, simple)))
+
+        val rarest = tiles.single { it.tag == "rarest-country" }
+        assertEquals("Rarest country", rarest.label)
+        assertEquals("France", rarest.value)
+        assertEquals("Rarest so far: Common", rarest.note)
     }
 
     @Test

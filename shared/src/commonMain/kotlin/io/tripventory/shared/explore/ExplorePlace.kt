@@ -1,5 +1,6 @@
 package io.tripventory.shared.explore
 
+import io.tripventory.shared.api.ExperienceSummaryDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.api.PublishedSightScore
 
@@ -40,6 +41,8 @@ data class ExplorePlace(
     val publishedScore: PublishedSightScore? = null,
     val canRecordVisit: Boolean = true,
     val aliases: List<String> = emptyList(),
+    /** Fresh visit facts from the snapshot; null means unknown. */
+    val experience: ExperienceSummaryDto? = null,
 ) {
     /** Valid primary coordinate, or null when missing or out of WGS-84 range. */
     val primaryPoint: GeoPoint?

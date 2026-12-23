@@ -3,6 +3,7 @@ package io.tripventory.compose.story
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.platform.StoryAudioSession
 import io.tripventory.shared.api.CreateStoryDraftRequestDto
+import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.StoryCandidatePlaceDto
 import io.tripventory.shared.api.StoryCommitRequestDto
 import io.tripventory.shared.api.StoryCommitResponseDto
@@ -59,7 +60,8 @@ internal data class StorySessionUiState(
     val rejectedSuggestions: Set<String> = emptySet(),
     val justTheTownKeys: Set<String> = emptySet(),
     val clearedOriginKeys: Set<String> = emptySet(),
-    val answeredBirthYear: Int? = null
+    val answeredBirthYear: Int? = null,
+    val answeredBase: PlaceDto? = null
 )
 
 /**
@@ -502,6 +504,7 @@ internal class StorySessionController(
                             justTheTownKeys = emptySet(),
                             clearedOriginKeys = emptySet(),
                             answeredBirthYear = null,
+                            answeredBase = null,
                             recomputing = false,
                             recomputeError = null,
                             saveError = null,
@@ -719,6 +722,14 @@ internal class StorySessionController(
         recompute(current, birthYear = year)
     }
 
+    fun acceptTravelBase(place: PlaceDto) {
+        if (_state.value.saving || place.lifecycleStatus != "ACTIVE" ||
+            place.entityType !in setOf("CITY", "TERRITORIAL_UNIT")) return
+        val current = _state.value.reconstruction ?: return
+        _state.update { it.copy(answeredBase = place) }
+        recompute(current)
+    }
+
     fun skipQuestion(key: String) {
         if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
@@ -847,6 +858,7 @@ internal class StorySessionController(
     private fun recompute(
         current: StoryReconstructionDto,
         birthYear: Int? = _state.value.answeredBirthYear,
+        base: PlaceDto? = _state.value.answeredBase,
         nextSkipped: Set<String> = _state.value.skippedQuestions,
         nextRejected: Set<String> = _state.value.rejectedSuggestions,
         nextTownKeys: Set<String> = _state.value.justTheTownKeys,
@@ -862,6 +874,8 @@ internal class StorySessionController(
                         journeys = current.journeys,
                         suggestions = current.suggestions,
                         birthYear = birthYear,
+                        overrideBaseGeoEntityId = base?.geoEntityId,
+                        overrideBaseLabel = base?.name,
                         skippedQuestionKeys = nextSkipped.toList(),
                         rejectedSuggestionKeys = nextRejected.toList(),
                         justTheTownKeys = nextTownKeys.toList(),

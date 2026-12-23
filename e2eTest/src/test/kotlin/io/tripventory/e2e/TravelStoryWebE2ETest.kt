@@ -36,6 +36,34 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    fun `a missing departure can be filled from the real catalogue and removed again without saving`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/story")
+        page.locator("#story-transcript-input").waitFor()
+        page.fillCompose(
+            "Your travel story",
+            "I visited Siena without specifying a departure.",
+            testTagOverride = "story-transcript-input"
+        )
+        page.locator("#story-reconstruct-btn").clickComposeInMainList(minimumStableMillis = 350L)
+        val question = page.locator("#story-followup-ask-travel-base")
+        assertThat(question).isVisible()
+        assertThat(page.locator("#story-base-query")).hasCount(0)
+        page.locator("#story-followup-open-base").clickComposeInMainList(minimumStableMillis = 350L)
+        page.fillCompose("Search city or country", "Mariazell", testTagOverride = "story-base-query")
+        val match = page.locator("[id^='story-base-result-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Mariazell"))
+        assertThat(match).hasCount(1)
+        match.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(question).isHidden()
+        val assumption = page.locator("[id^='story-assumption-origin:']")
+        assertThat(assumption).containsText("Mariazell")
+        page.locator("[id^='story-assumption-remove-origin:']").clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(assumption).isHidden()
+        assertThat(question).isHidden()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `full-stack synthetic story parses, edits review, retries real 503, commits to PostGIS, reveals world, and survives reload`() = withFailureArtifact {
         // Real deliberate 503 save-retry check uses the backend fault filter (zero page.route mocking).
         allowedServerErrorFragments.add("503")
@@ -82,6 +110,8 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
 
         // 3. Answer birth year 1984 using the tap-only picker -> REAL POST /api/v1/stories/recompute!
         val birthDecade = page.locator("#birth-decade-1980")
+        assertThat(birthDecade).hasCount(0)
+        page.locator("#story-followup-open-birth").clickComposeInMainList(minimumStableMillis = 350L)
         birthDecade.first().waitFor()
         assertThat(birthDecade.first()).isVisible()
         birthDecade.first().clickCompose()

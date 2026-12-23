@@ -13,6 +13,7 @@ internal object ApprovedSightScoreSeeds {
     const val REVIEWED_ON = "2026-12-18"
     const val REVIEW_REFERENCE = "TV-902 owner-approved editorial batch"
     private const val RESOURCE = "catalogue/approved-sight-score-seeds.tsv"
+    private const val SHARD_DIR = "catalogue/sight-score-seeds"
     private const val HEADER = "place_key\tpreview_id_override\tdecision\twow\tuniqueness\tsignificance\tatmosphere\texperience\tsource\trationale"
     private val previewIdPattern = Regex("[a-z0-9]+(?:-[a-z0-9]+)*")
     private val unescoRefPattern = Regex("[1-9][0-9]*")
@@ -23,7 +24,7 @@ internal object ApprovedSightScoreSeeds {
 
     val entries: List<Entry> by lazy {
         // Keep the frozen TV-902 research manifest stable while deriving promotions from standalone-sights.tsv.
-        val original = ClassPathResource(RESOURCE).inputStream.bufferedReader(Charsets.UTF_8).use { it.readLines() }
+        val original = CatalogueShards.readTable(RESOURCE, SHARD_DIR, HEADER) { it.substringBefore('\t') }
         val additions = ClassPathResource(ANCHOR_RESOURCE).inputStream
             .bufferedReader(Charsets.UTF_8).use { it.readLines() }
         val standaloneLines = ClassPathResource("catalogue/standalone-sights.tsv").inputStream

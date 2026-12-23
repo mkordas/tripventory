@@ -13,6 +13,8 @@ import io.tripventory.intelligence.application.ExtractedTimeCue
 import io.tripventory.intelligence.application.StoryExtractor
 import io.tripventory.shared.api.DismissInferredBaseRequestDto
 import io.tripventory.shared.api.StoryCommitRequestDto
+import io.tripventory.shared.api.StoryJourneyDraftDto
+import io.tripventory.shared.api.StoryLegDraftDto
 import io.tripventory.shared.api.StoryParseRequestDto
 import io.tripventory.shared.api.StoryRecomputeRequestDto
 import io.tripventory.shared.api.TravelBaseDto
@@ -43,6 +45,7 @@ import org.testcontainers.junit.jupiter.Testcontainers
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -153,6 +156,50 @@ class TravelStoryAcceptanceIntegrationTest {
             jdbc.update("DELETE FROM geo_entity_relationship WHERE parent_geo_entity_id = ? OR child_geo_entity_id = ?", id, id)
             jdbc.update("DELETE FROM geo_entity WHERE id = ?", id)
         }
+    }
+
+    @Test
+    fun `canonical review base fills missing origins without overriding explicit or cleared ones or saving context`() {
+        val cityId = UUID.randomUUID()
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'CITY', ?, 'ACTIVE')", cityId, "Review Base City")
+        ownedIds += cityId
+        val missing = StoryJourneyDraftDto(
+            clientKey = "missing",
+            title = "Italy",
+            legs = listOf(StoryLegDraftDto(clientKey = "out", direction = "OUTBOUND", travelMode = "BICYCLE"))
+        )
+        val explicit = missing.copy(clientKey = "explicit", originGeoEntityId = austriaId.toString(), originLabel = "Austria", originSource = "EXPLICIT")
+        val cleared = missing.copy(clientKey = "cleared", originClearedByUser = true)
+        val initial = reconstruction.recompute(userId, StoryRecomputeRequestDto(journeys = listOf(missing)))
+        assertTrue(initial.followUpQuestions.any { it.kind == "TRAVEL_BASE" })
+        val request = StoryRecomputeRequestDto(
+            journeys = listOf(missing, explicit, cleared),
+            overrideBaseGeoEntityId = cityId.toString(),
+            overrideBaseLabel = "untrusted client label"
+        )
+        val result = reconstruction.recompute(userId, request)
+        assertEquals(cityId.toString(), result.journeys[0].originGeoEntityId)
+        assertEquals("Review Base City", result.journeys[0].originLabel)
+        assertEquals("Chosen for this story", result.journeys[0].originReason)
+        assertEquals(cityId.toString(), result.journeys[0].legs.single().originGeoEntityId)
+        assertEquals(austriaId.toString(), result.journeys[1].originGeoEntityId)
+        assertNull(result.journeys[2].originGeoEntityId)
+        assertTrue(result.followUpQuestions.none { it.kind == "TRAVEL_BASE" })
+        assertTrue(travelContext.loadSavedBases(userId).isEmpty())
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM travel_journey WHERE user_id = ?", Int::class.java, userId))
+        assertFailsWith<IllegalArgumentException> {
+            reconstruction.recompute(userId, request.copy(overrideBaseGeoEntityId = UUID.randomUUID().toString()))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            reconstruction.recompute(userId, request.copy(overrideBaseGeoEntityId = null))
+        }
+        val attraction = jdbc.query("SELECT id FROM geo_entity WHERE entity_type = 'ATTRACTION' AND lifecycle_status = 'ACTIVE' LIMIT 1") { rs, _ ->
+            rs.getObject(1, UUID::class.java)
+        }.single()
+        assertFailsWith<IllegalArgumentException> {
+            reconstruction.recompute(userId, request.copy(overrideBaseGeoEntityId = attraction.toString()))
+        }
+        assertTrue(travelContext.loadSavedBases(userId).isEmpty())
     }
 
     @Test

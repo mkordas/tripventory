@@ -58,6 +58,19 @@ class LocalDeterministicStoryExtractor(
             throw TravelTextExtractionException("AI parser is temporarily unavailable")
         }
         val lower = text.lowercase()
+        // A separate synthetic journey intentionally omits the departure; the classic §14 fixture stays unchanged.
+        if (lower == "i visited siena without specifying a departure.") {
+            return ExtractedStory(
+                journeys = listOf(
+                    ExtractedJourney(
+                        title = "A visit to Siena",
+                        originSource = "UNKNOWN",
+                        visits = listOf(ExtractedStoryVisit("Siena", "Siena", "ITA")),
+                        legs = listOf(ExtractedLeg(travelMode = "UNKNOWN", direction = "OUTBOUND"))
+                    )
+                )
+            )
+        }
         val hasClassicScenario = lower.contains("siena") || lower.contains("mariacel") || lower.contains("1994") || lower.contains("assisi")
         if (!hasClassicScenario) {
             return ExtractedStory(

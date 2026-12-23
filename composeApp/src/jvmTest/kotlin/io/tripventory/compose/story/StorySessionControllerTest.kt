@@ -14,6 +14,7 @@ import io.tripventory.shared.api.StoryCommitResponseDto
 import io.tripventory.shared.api.StoryDraftDto
 import io.tripventory.shared.api.StoryJourneyDraftDto
 import io.tripventory.shared.api.StoryParseRequestDto
+import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.StoryRecomputeRequestDto
 import io.tripventory.shared.api.StoryReconstructionDto
 import io.tripventory.shared.api.StoryTimeDto
@@ -530,6 +531,49 @@ class StorySessionControllerTest {
         controller.commit()
         advanceUntilIdle()
         assertEquals(1, api.commitCount)
+    }
+
+    @Test
+    fun `review-only canonical base survives subsequent edits and blocks stale save`() = runTest {
+        val api = FakeStoryApi()
+        val controller = StorySessionController(this, api, FakeAudioSession(), audioSupported = false, debounceMs = 10L)
+        controller.initialize(startVoice = false)
+        advanceUntilIdle()
+        controller.onTranscriptChanged("Italy 1994")
+        controller.reconstruct()
+        advanceUntilIdle()
+
+        val requests = mutableListOf<StoryRecomputeRequestDto>()
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        api.recomputeHandler = { req ->
+            requests += req
+            gate.await()
+            StoryReconstructionDto(draftId = req.draftId, journeys = req.journeys, suggestions = req.suggestions)
+        }
+        controller.acceptTravelBase(PlaceDto("invalid", "ATTRACTION", "Not a base", "ACTIVE"))
+        advanceUntilIdle()
+        assertTrue(requests.isEmpty())
+        val city = PlaceDto("city-id", "CITY", "Kraków", "ACTIVE")
+        controller.acceptTravelBase(city)
+        advanceUntilIdle()
+        assertEquals(city.geoEntityId, requests.single().overrideBaseGeoEntityId)
+        assertEquals(city.name, requests.single().overrideBaseLabel)
+        assertTrue(controller.state.value.recomputing)
+        controller.commit()
+        advanceUntilIdle()
+        assertEquals(0, api.commitCount)
+        gate.complete(Unit)
+        advanceUntilIdle()
+        controller.acceptBirthYear(1984)
+        advanceUntilIdle()
+        assertEquals(2, requests.size)
+        assertEquals(city.geoEntityId, requests.last().overrideBaseGeoEntityId)
+        assertEquals(1984, requests.last().birthYear)
+        controller.editTranscript()
+        controller.reconstruct()
+        advanceUntilIdle()
+        assertEquals(null, controller.state.value.answeredBase)
+        controller.dispose()
     }
 
     @Test

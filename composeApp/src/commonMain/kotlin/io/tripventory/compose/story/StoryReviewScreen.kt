@@ -18,11 +18,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,15 +38,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TripventorySemanticColors
+import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
+import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.StoryAssumptionDto
 import io.tripventory.shared.api.StoryCandidatePlaceDto
 import io.tripventory.shared.api.StoryJourneyDraftDto
 import io.tripventory.shared.api.StoryReconstructionDto
 import io.tripventory.shared.api.StoryVisitDraftDto
 import io.tripventory.shared.domain.GeoCoordinate
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 
 /**
  * Editorial Story Review screen (§5, §6, §9–§11, PRODUCT_PRINCIPLES §5).
@@ -72,6 +78,9 @@ internal fun StoryReviewScreen(
     onToggleFlightIncluded: (journeyKey: String, flightKey: String) -> Unit,
     onRemoveAssumption: (assumptionKey: String) -> Unit,
     onAcceptBirthYear: (Int) -> Unit,
+    travelDataApi: TravelDataApi,
+    onAcceptTravelBase: (PlaceDto) -> Unit,
+    reviewBaseId: String?,
     onSkipQuestion: (questionKey: String) -> Unit,
     onOpenSuggestions: () -> Unit,
     onPassengerConfirmedChanged: (Boolean) -> Unit,
@@ -82,7 +91,6 @@ internal fun StoryReviewScreen(
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
     val focus = LocalFocusManager.current
-    var birthDecade by remember { mutableStateOf<Int?>(null) }
     var candidatePickerTarget by remember { mutableStateOf<Triple<String, String, List<StoryCandidatePlaceDto>>?>(null) }
     var editingJourneyKey by remember { mutableStateOf<String?>(null) }
     var editingVisitTarget by remember { mutableStateOf<Pair<String, StoryVisitDraftDto>?>(null) }
@@ -145,21 +153,37 @@ internal fun StoryReviewScreen(
 
         // Listen first, ask later — skippable inline follow-up (e.g. birth year)
         reconstruction.followUpQuestions.forEach { q ->
+            val birthQuestion = q.kind == "BIRTH_YEAR"
+            val baseQuestion = q.kind == "TRAVEL_BASE"
+            var expanded by remember(q.questionKey) { mutableStateOf(false) }
+            var birthDecade by remember(q.questionKey) { mutableStateOf<Int?>(null) }
             Surface(
                 shape = RoundedCornerShape(18.dp),
-                color = TripventorySemanticColors.warningContainer,
-                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.45f)),
+                color = scheme.surfaceContainerHigh,
+                border = BorderStroke(1.dp, scheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth().testTag("story-followup-${q.questionKey}")
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = q.prompt.ifBlank { strings.text(UiTextStory.REVIEW_ASK_BIRTH_TITLE) },
+                        text = when {
+                            birthQuestion -> strings.text(UiTextStory.REVIEW_ASK_BIRTH_TITLE)
+                            baseQuestion -> strings.text(UiTextStory.REVIEW_ASK_BASE_TITLE)
+                            else -> q.prompt.ifBlank { strings.text(UiTextStory.REVIEW_UNRESOLVED) }
+                        },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = scheme.onSurface
                     )
-                    Text(q.reason, style = MaterialTheme.typography.bodySmall, color = TripventorySemanticColors.warning)
-                    if (q.kind == "BIRTH_YEAR") {
+                    Text(
+                        text = when {
+                            birthQuestion -> strings.text(UiTextStory.REVIEW_ASK_BIRTH_REASON)
+                            baseQuestion -> strings.text(UiTextStory.REVIEW_ASK_BASE_REASON)
+                            else -> q.reason
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant
+                    )
+                    if (birthQuestion && expanded) {
                         TapOnlyBirthYearPicker(
                             selectedDecade = birthDecade,
                             onSelectDecade = { birthDecade = it },
@@ -170,10 +194,40 @@ internal fun StoryReviewScreen(
                             }
                         )
                     }
-                    TextButton(
-                        onClick = { focus.clearFocus(force = true); onSkipQuestion(q.questionKey) },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("story-followup-skip-${q.questionKey}")
-                    ) { Text(strings.text(UiTextStory.REVIEW_SKIP)) }
+                    if (baseQuestion && expanded) {
+                        StoryTravelBasePicker(
+                            api = travelDataApi,
+                            enabled = !recomputing && !saving,
+                            onChoose = { place ->
+                                focus.clearFocus(force = true)
+                                expanded = false
+                                onAcceptTravelBase(place)
+                            }
+                        )
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (baseQuestion && !expanded) {
+                            Button(
+                                onClick = { expanded = true },
+                                enabled = !recomputing && !saving,
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("story-followup-open-base")
+                            ) { Text(strings.text(UiTextStory.REVIEW_CHOOSE_BASE)) }
+                        }
+                        if (birthQuestion && !expanded) {
+                            Button(
+                                onClick = { expanded = true },
+                                enabled = !recomputing && !saving,
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("story-followup-open-birth")
+                            ) { Text(strings.text(UiTextStory.REVIEW_CHOOSE_BIRTH_YEAR)) }
+                        }
+                        if (q.skippable) {
+                            TextButton(
+                                onClick = { focus.clearFocus(force = true); onSkipQuestion(q.questionKey) },
+                                enabled = !recomputing && !saving,
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("story-followup-skip-${q.questionKey}")
+                            ) { Text(strings.text(UiTextStory.REVIEW_SKIP)) }
+                        }
+                    }
                 }
             }
         }
@@ -182,6 +236,7 @@ internal fun StoryReviewScreen(
         reconstruction.assumptions.forEach { assumption ->
             AssumptionStrip(
                 assumption = assumption,
+                chosenForStory = reviewBaseId != null && assumption.geoEntityId == reviewBaseId && assumption.kind == "SAVED_BASE",
                 onRemove = { focus.clearFocus(force = true); onRemoveAssumption(assumption.assumptionKey) }
             )
         }
@@ -458,8 +513,69 @@ internal fun StoryReviewScreen(
     }
 }
 
+/** A review-only choice of a canonical city or country, never free-text or a settings write. */
 @Composable
-private fun AssumptionStrip(assumption: StoryAssumptionDto, onRemove: () -> Unit) {
+private fun StoryTravelBasePicker(api: TravelDataApi, enabled: Boolean, onChoose: (PlaceDto) -> Unit) {
+    val strings = LocalUiStrings.current
+    var query by remember { mutableStateOf("") }
+    var retry by remember { mutableStateOf(0) }
+    val term = query.trim()
+    var results by remember(api, term, retry) { mutableStateOf<List<PlaceDto>>(emptyList()) }
+    var failed by remember(api, term, retry) { mutableStateOf(false) }
+    var loading by remember(api, term, retry) { mutableStateOf(term.length >= 2) }
+    LaunchedEffect(api, term, retry) {
+        if (term.length < 2) return@LaunchedEffect
+        delay(300)
+        try {
+            val cities = api.searchPlaces(term, "CITY")
+            val countries = api.searchPlaces(term, "TERRITORIAL_UNIT")
+            results = (cities + countries)
+                .filter { it.lifecycleStatus == "ACTIVE" && it.entityType in setOf("CITY", "TERRITORIAL_UNIT") }
+                .distinctBy { it.geoEntityId }
+                .sortedByDescending { it.name.equals(term, ignoreCase = true) }
+                .take(6)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            failed = true
+        } finally {
+            loading = false
+        }
+    }
+    OutlinedTextField(
+        value = query,
+        onValueChange = { query = it },
+        enabled = enabled,
+        label = { Text(strings.text(UiTextStory.REVIEW_BASE_QUERY)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().testTag("story-base-query")
+    )
+    when {
+        loading -> Text(strings.text(UiTextStory.REVIEW_BASE_LOADING), style = MaterialTheme.typography.bodySmall)
+        failed -> {
+            Text(strings.text(UiTextStory.REVIEW_BASE_ERROR), style = MaterialTheme.typography.bodySmall)
+            TextButton(onClick = { retry++ }, enabled = enabled) { Text(strings.text(UiTextStory.REVIEW_BASE_RETRY)) }
+        }
+        term.length >= 2 && results.isEmpty() -> Text(strings.text(UiTextStory.REVIEW_BASE_EMPTY), style = MaterialTheme.typography.bodySmall)
+    }
+    results.forEach { place ->
+        OutlinedButton(
+            onClick = { onChoose(place) },
+            enabled = enabled,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("story-base-result-${place.geoEntityId}")
+        ) {
+            Column(Modifier.fillMaxWidth()) {
+                Text(place.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                place.countryName?.takeIf { it.isNotBlank() && it != place.name }?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AssumptionStrip(assumption: StoryAssumptionDto, chosenForStory: Boolean, onRemove: () -> Unit) {
     val strings = LocalUiStrings.current
     Surface(
         shape = RoundedCornerShape(14.dp),
@@ -474,12 +590,14 @@ private fun AssumptionStrip(assumption: StoryAssumptionDto, onRemove: () -> Unit
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = strings.text(UiTextStory.REVIEW_ASSUMED_ORIGIN, assumption.label),
+                    text = if (chosenForStory) {
+                        strings.text(UiTextStory.REVIEW_BASE_DEPARTURE, assumption.geoEntityName.orEmpty())
+                    } else strings.text(UiTextStory.REVIEW_ASSUMED_ORIGIN, assumption.label),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     color = TripventorySemanticColors.onWarningContainer
                 )
-                Text(assumption.reason, style = MaterialTheme.typography.bodySmall, color = TripventorySemanticColors.warning)
+                Text(if (chosenForStory) strings.text(UiTextStory.REVIEW_BASE_CHOSEN) else assumption.reason, style = MaterialTheme.typography.bodySmall, color = TripventorySemanticColors.warning)
             }
             TextButton(
                 onClick = onRemove,

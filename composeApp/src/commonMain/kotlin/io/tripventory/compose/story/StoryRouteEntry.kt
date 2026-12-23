@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.imports.WorldRevealModal
 import io.tripventory.compose.platform.createPlatformStoryAudioSession
 import io.tripventory.compose.platform.platformStoryAudioSupported
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 internal fun StoryRouteEntry(
     route: AppRoute,
     storyApi: StoryApi,
+    travelDataApi: TravelDataApi,
     onNavigate: (AppRoute) -> Unit,
     onSavedRefresh: () -> Unit
 ) {
@@ -35,6 +37,7 @@ internal fun StoryRouteEntry(
             initialDraftId = route.draftId,
             startVoice = route.startVoice,
             api = storyApi,
+            travelDataApi = travelDataApi,
             onNavigate = onNavigate,
             onSavedRefresh = onSavedRefresh
         )
@@ -57,6 +60,7 @@ private fun TravelStoryFlow(
     initialDraftId: String?,
     startVoice: Boolean,
     api: StoryApi,
+    travelDataApi: TravelDataApi,
     onNavigate: (AppRoute) -> Unit,
     onSavedRefresh: () -> Unit
 ) {
@@ -151,6 +155,9 @@ private fun TravelStoryFlow(
                 onToggleFlightIncluded = controller::toggleFlightIncluded,
                 onRemoveAssumption = controller::removeAssumption,
                 onAcceptBirthYear = controller::acceptBirthYear,
+                travelDataApi = travelDataApi,
+                onAcceptTravelBase = controller::acceptTravelBase,
+                reviewBaseId = uiState.answeredBase?.geoEntityId,
                 onSkipQuestion = controller::skipQuestion,
                 onOpenSuggestions = { controller.setShowSuggestions(true) },
                 onPassengerConfirmedChanged = controller::setPassengerMatches,

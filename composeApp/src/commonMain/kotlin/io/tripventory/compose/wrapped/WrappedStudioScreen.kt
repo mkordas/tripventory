@@ -9,13 +9,21 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -40,6 +48,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
@@ -61,6 +70,7 @@ import io.tripventory.compose.StatIcons
 import io.tripventory.compose.StepDateRangeField
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.UiTextPrivacy
@@ -130,6 +140,8 @@ internal fun WrappedStudioScreen(
     var preparedShareLink by remember(year, rangeMode, studioTab) { mutableStateOf<String?>(null) }
     var showManualShareLink by remember(year, rangeMode, studioTab) { mutableStateOf(false) }
     var shareMessage by remember(year, rangeMode, studioTab) { mutableStateOf<String?>(null) }
+    var sharingMenuExpanded by remember(year, rangeMode, studioTab) { mutableStateOf(false) }
+    var shareLinkPanelVisible by remember(year, rangeMode, studioTab) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
@@ -214,8 +226,18 @@ internal fun WrappedStudioScreen(
     Column(
         // The key handler sits before (outside) focusable(), so it also sees keys while the Column itself holds the focus.
         Modifier.fillMaxWidth().testTag("wrapped-studio")
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown && event.key == Key.Escape &&
+                    (sharingMenuExpanded || shareLinkPanelVisible)
+                ) {
+                    sharingMenuExpanded = false
+                    shareLinkPanelVisible = false
+                    true
+                } else false
+            }
             .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown || typing) return@onKeyEvent false
+                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                if (typing) return@onKeyEvent false
                 if (studioTab == WrappedStudioTab.VIDEO) return@onKeyEvent false
                 if (slides.isEmpty()) return@onKeyEvent false
                 when (event.key) {
@@ -369,13 +391,66 @@ internal fun WrappedStudioScreen(
             @Composable
             fun CardActions(modifier: Modifier = Modifier) {
                 Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { save(false) }, modifier = Modifier.testTag("wrapped-save")) { Text(strings.text(UiTextWrapped.SAVE)) }
-                        OutlinedButton(onClick = { save(true) }, modifier = Modifier.testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
-                        OutlinedButton(onClick = { saveAll() }, modifier = Modifier.testTag("wrapped-save-all")) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
+                    Row(
+                        modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Button(onClick = { save(true) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
+                        FilledTonalIconButton(
+                            onClick = {
+                                shareLinkPanelVisible = false
+                                sharingMenuExpanded = !sharingMenuExpanded
+                            },
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
+                            modifier = Modifier.size(48.dp).testTag("wrapped-share-options"),
+                        ) {
+                            Icon(Icons.Filled.MoreVert, contentDescription = strings.text(UiTextWrapped.MORE_SHARING_OPTIONS))
+                        }
                     }
-                    if (webBaseUrl != null && !rangeMode) {
+                    // Inline disclosure deliberately shares the main Compose canvas. Web popup
+                    // items can be visible and hit-tested correctly yet never receive the pointer.
+                    if (sharingMenuExpanded) {
+                        Surface(
+                            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
+                            Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                OutlinedButton(
+                                    onClick = { focus.requestFocus(); sharingMenuExpanded = false; save(false) },
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("wrapped-save"),
+                                ) { Text(strings.text(UiTextWrapped.SAVE)) }
+                                OutlinedButton(
+                                    onClick = { focus.requestFocus(); sharingMenuExpanded = false; saveAll() },
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("wrapped-save-all"),
+                                ) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
+                                if (webBaseUrl != null && !rangeMode) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            // The focused menu item disappears when the inline panel opens.
+                                            // Move focus to the Studio before removing it so Escape has a target.
+                                            focus.requestFocus()
+                                            sharingMenuExpanded = false
+                                            shareLinkPanelVisible = true
+                                        },
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("wrapped-share-by-link"),
+                                    ) { Text(strings.text(UiTextWrapped.SHARE_BY_LINK)) }
+                                }
+                            }
+                        }
+                    }
+                    if (shareLinkPanelVisible && webBaseUrl != null && !rangeMode) {
                         val shareGroup = remember { BringIntoViewRequester() }
+                        LaunchedEffect(shareLinkPanelVisible) {
+                            if (shareLinkPanelVisible) {
+                                withFrameNanos { }
+                                shareGroup.bringIntoView()
+                            }
+                        }
                         LaunchedEffect(shareMessage) {
                             if (shareMessage != null) {
                                 withFrameNanos { }
@@ -400,8 +475,14 @@ internal fun WrappedStudioScreen(
                                         strings.text(UiTextPrivacy.WRAPPED_LINK_TITLE),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.testTag("wrapped-share-title"),
+                                        modifier = Modifier.weight(1f).testTag("wrapped-share-title"),
                                     )
+                                    IconButton(
+                                        onClick = { focus.requestFocus(); shareLinkPanelVisible = false },
+                                        modifier = Modifier.size(48.dp).testTag("wrapped-share-close"),
+                                    ) {
+                                        Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.DISMISS))
+                                    }
                                 }
                                 Text(
                                     strings.text(UiTextPrivacy.WRAPPED_LINK_DISCLOSURE),

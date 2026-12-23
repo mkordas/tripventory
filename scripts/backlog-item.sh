@@ -844,22 +844,25 @@ def descendants(tid):
     return seen
 
 def priority_key(it):
-    return (it["priority"], -len(descendants(it["id"])), items.index(it))
+    return (bool(sprint_focus and it["id"] not in sprint_focus), it["priority"], -len(descendants(it["id"])), items.index(it))
 
 def dispatchable_items(tier=""):
     # Automatic selection needs a declared, valid execution profile and the agent's capabilities.
     return [it for it in ready_items(tier)
-            if (not sprint_focus or it["id"] in sprint_focus) and lanes_available(it["lanes"], busy_lanes)
+            if lanes_available(it["lanes"], busy_lanes)
             and profile_ok(it) and caps_ok(it) and model_ok(it)]
 
 def wave_items(tier=""):
     candidates = dispatchable_items(tier)
     def conflicts(it):
         return sum(not lanes_available(it["lanes"], other["lanes"]) for other in candidates if other is not it)
-    # Try multiple deterministic orderings; keep the widest, breaking ties by priority.
-    orders = [candidates, sorted(candidates, key=priority_key),
-              sorted(candidates, key=lambda it: (conflicts(it), priority_key(it))),
-              sorted(candidates, key=lambda it: (len(it["lanes"]), conflicts(it), priority_key(it)))]
+    # Sprint items have first choice of lanes; non-sprint work fills unused capacity.
+    # Compare deterministic heuristics without trading away sprint capacity.
+    def outside_sprint(it):
+        return bool(sprint_focus and it["id"] not in sprint_focus)
+    orders = [sorted(candidates, key=outside_sprint), sorted(candidates, key=priority_key),
+              sorted(candidates, key=lambda it: (outside_sprint(it), conflicts(it), priority_key(it))),
+              sorted(candidates, key=lambda it: (outside_sprint(it), len(it["lanes"]), conflicts(it), priority_key(it)))]
     waves = []
     for order in orders:
         selected, used = [], set(busy_lanes)
@@ -868,7 +871,8 @@ def wave_items(tier=""):
                 selected.append(it)
                 used.update(it["lanes"])
         waves.append(selected)
-    return min(waves, key=lambda w: (-len(w), sum(it["priority"] for it in w),
+    return min(waves, key=lambda w: (-sum(it["id"] in sprint_focus for it in w),
+                                     -len(w), sum(it["priority"] for it in w),
                                      -sum(len(descendants(it["id"])) for it in w)))
 
 def doctor():
@@ -1086,8 +1090,7 @@ elif cmd == "--next":
     tier = args[1] if len(args) > 1 else "med"
     rdy = dispatchable_items(tier)
     if not rdy:
-        scope = " in the active sprint" if sprint_focus else ""
-        sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}{scope}.\n")
+        sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}.\n")
         sys.exit(1)
     print_item(min(rdy, key=priority_key))
 elif cmd == "--wave":

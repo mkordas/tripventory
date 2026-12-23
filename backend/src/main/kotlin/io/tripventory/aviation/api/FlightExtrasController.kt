@@ -4,12 +4,26 @@ import io.tripventory.aviation.application.CountryFlightReasons
 import io.tripventory.aviation.application.FlightCountryImpact
 import io.tripventory.aviation.application.FlightCountryImpactService
 import io.tripventory.aviation.application.FlightExtrasService
+import io.tripventory.aviation.application.FlightPotential
+import io.tripventory.aviation.application.FlightPotentialAirport
+import io.tripventory.aviation.application.FlightPotentialCountry
+import io.tripventory.aviation.application.FlightPotentialService
+import io.tripventory.aviation.application.FlightPotentialSetProgress
+import io.tripventory.aviation.application.FlightPotentialTrophyTier
 import io.tripventory.common.NotFoundException
 import io.tripventory.countries.application.FlightLanding
 import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.shared.api.FlightPotentialAirportDto
+import io.tripventory.shared.api.FlightPotentialCountryDto
+import io.tripventory.shared.api.FlightPotentialDto
+import io.tripventory.shared.api.FlightPotentialSetProgressDto
+import io.tripventory.shared.api.FlightPotentialTrophyTierDto
+import io.tripventory.shared.api.FlightPotentialVariantDto
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Size
+import org.springframework.http.CacheControl
 import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -26,6 +40,7 @@ import java.util.UUID
 class FlightExtrasController(
     private val impact: FlightCountryImpactService,
     private val extras: FlightExtrasService,
+    private val potential: FlightPotentialService,
     private val currentUser: CurrentUserProvider
 ) {
     @GetMapping("/api/v1/countries/flight-reasons")
@@ -47,6 +62,13 @@ class FlightExtrasController(
     @GetMapping("/api/v1/flights/{flightId}/booking")
     fun booking(@PathVariable flightId: UUID) = BookingResponse(extras.bookingCode(currentUser.requireUserId(), flightId))
 
+    /** Private, non-cacheable read-only scenario for one saved planned flight; nothing is written. */
+    @GetMapping("/api/v1/flights/{flightId}/potential")
+    fun potential(@PathVariable flightId: UUID): ResponseEntity<FlightPotentialDto> =
+        ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore())
+            .body(potential.evaluate(currentUser.requireUserId(), flightId).toDto())
+
     @PutMapping("/api/v1/flights/{flightId}/booking")
     fun setBooking(@PathVariable flightId: UUID, @Valid @RequestBody request: BookingRequest) =
         BookingResponse(extras.setBookingCode(currentUser.requireUserId(), flightId, request.bookingCode))
@@ -65,3 +87,36 @@ data class BookingRequest(@field:Size(max = 16) val bookingCode: String? = null)
 data class BookingResponse(val bookingCode: String?)
 data class StayOverrideRequest(@field:Size(min = 4, max = 12) val mode: String)
 data class StayOverrideResponse(val overrideMode: String?)
+
+private fun FlightPotential.toDto() = FlightPotentialDto(
+    flightId = flightId.toString(),
+    version = version,
+    variants = variants.map { variant ->
+        FlightPotentialVariantDto(
+            assumption = variant.assumption.name,
+            countries = variant.countries.map { it.toDto() },
+            airports = variant.airports.map { it.toDto() },
+            setProgress = variant.setProgress.map { it.toDto() },
+            trophyTiers = variant.trophyTiers.map { it.toDto() },
+            truncated = variant.truncated,
+        )
+    },
+)
+
+private fun FlightPotentialCountry.toDto() = FlightPotentialCountryDto(countryId, beforeCounted, afterCounted)
+
+private fun FlightPotentialAirport.toDto() =
+    FlightPotentialAirportDto(airportId, beforeStates.map { it.name }, afterStates.map { it.name })
+
+private fun FlightPotentialSetProgress.toDto() = FlightPotentialSetProgressDto(
+    collectionId = collectionId.toString(),
+    systemCode = systemCode,
+    editionToken = editionToken,
+    beforeCollected = beforeCollected,
+    afterCollected = afterCollected,
+    total = total,
+    state = state.name,
+)
+
+private fun FlightPotentialTrophyTier.toDto() =
+    FlightPotentialTrophyTierDto(familyId, tier, beforeUnlocked, afterUnlocked)

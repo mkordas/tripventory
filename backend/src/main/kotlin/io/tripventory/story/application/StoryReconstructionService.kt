@@ -308,8 +308,20 @@ class StoryReconstructionService(
             else -> ctxPort?.loadBirthContext(userId)
         }
         val savedBases = buildList {
-            if (!request.overrideBaseGeoEntityId.isNullOrBlank() && !request.overrideBaseLabel.isNullOrBlank()) {
-                add(SavedTravelBase(request.overrideBaseGeoEntityId!!, request.overrideBaseLabel!!, "TERRITORIAL_UNIT", isCurrent = true))
+            request.overrideBaseGeoEntityId?.let { rawId ->
+                val id = UUID.fromString(rawId)
+                val base = jdbc.query(
+                    """SELECT canonical_name, entity_type FROM geo_entity
+                        WHERE id = ? AND lifecycle_status = 'ACTIVE' AND canonical_entity_id IS NULL
+                          AND entity_type IN ('CITY', 'TERRITORIAL_UNIT')""".trimIndent(),
+                    { rs, _ -> SavedTravelBase(id.toString(), rs.getString("canonical_name"), rs.getString("entity_type"), isCurrent = true) },
+                    id
+                ).singleOrNull()
+                requireNotNull(base) { "Choose an active city or country for your travel base" }
+                add(base)
+            }
+            require(request.overrideBaseGeoEntityId != null || request.overrideBaseLabel == null) {
+                "A travel base must have a canonical place identity"
             }
             addAll(ctxPort?.loadSavedBases(userId).orEmpty())
         }
@@ -377,7 +389,7 @@ class StoryReconstructionService(
 
         val storyObs = buildObservations(reTimed)
         val inferredBases = ctxPort?.inferBases(userId, storyObs) ?: BaseInferencePolicy.inferBases(storyObs)
-        val (appliedJourneys, assumptions) = applyOrigins(reTimed, savedBases, inferredBases)
+        val (appliedJourneys, assumptions) = applyOrigins(reTimed, savedBases, inferredBases, request.overrideBaseGeoEntityId)
         val hydratedJourneys = hydrateEndpointCoordinates(appliedJourneys)
         val reTimedStandalone = request.standaloneVisits.map { v -> v.copy(time = reResolveAge(v.time, birthContext)) }
         val existingVisited = loadExistingVisitedEntities(userId, hydratedJourneys, reTimedStandalone)
@@ -669,7 +681,8 @@ class StoryReconstructionService(
     private fun applyOrigins(
         journeys: List<StoryJourneyDraftDto>,
         savedBases: List<SavedTravelBase>,
-        inferredBases: List<InferredBaseResult>
+        inferredBases: List<InferredBaseResult>,
+        reviewBaseId: String? = null,
     ): Pair<List<StoryJourneyDraftDto>, List<StoryAssumptionDto>> {
         val assumptions = mutableListOf<StoryAssumptionDto>()
         val updated = journeys.map { j ->
@@ -685,12 +698,15 @@ class StoryReconstructionService(
                 inferredBases = inferredBases
             )
             if (resolved.inferred && resolved.geoEntityId != null) {
+                val reason = if (resolved.source.name == "SAVED_BASE" && resolved.geoEntityId == reviewBaseId) {
+                    "Chosen for this story"
+                } else resolved.reason
                 assumptions += StoryAssumptionDto(
                     assumptionKey = "origin:${j.clientKey}",
                     journeyClientKey = j.clientKey,
                     kind = resolved.source.name,
                     label = "Left from ${resolved.label}",
-                    reason = resolved.reason ?: "Assumed from your travel base",
+                    reason = reason ?: "Assumed from your travel base",
                     geoEntityId = resolved.geoEntityId,
                     geoEntityName = resolved.label,
                     canSaveToContext = resolved.source.name == "INFERRED_BASE"
@@ -702,7 +718,7 @@ class StoryReconstructionService(
                             originLabel = resolved.label,
                             originInferred = true,
                             originSource = resolved.source.name,
-                            originReason = resolved.reason
+                            originReason = reason
                         )
                     } else leg
                 }
@@ -710,7 +726,7 @@ class StoryReconstructionService(
                     originGeoEntityId = resolved.geoEntityId,
                     originLabel = resolved.label,
                     originSource = resolved.source.name,
-                    originReason = resolved.reason,
+                    originReason = reason,
                     legs = updatedLegs
                 )
             } else j

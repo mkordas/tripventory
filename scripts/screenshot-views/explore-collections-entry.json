@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "explore-collections-entry-phone",
+      "mobile"
+    ],
+    [
+      "explore-collections-entry-360-phone",
+      "mobile-compact"
+    ]
+  ],
+  "paths": []
+}
