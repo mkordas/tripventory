@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:856": {
+      "owner": "dot-F-0523-856-recovery",
+      "key": "pr:856",
+      "operation": "fix(flights): preserve unknown route year and register isolated precision fixture (TV-1141)",
+      "expectedHead": "1e39c5647b8b540517b527bb846fe999af4ee015",
+      "baseHead": "fb7088d103c78f7e1679fa5a0f141e724259cd1d",
+      "acquiredAt": "2026-12-23T04:26:55.079488+00:00",
+      "leaseUntil": "2026-12-23T04:36:55.079488+00:00"
+    }
+  }
 }
