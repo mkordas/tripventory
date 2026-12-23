@@ -122,7 +122,8 @@ internal fun FlightDetailPage(
     onVisitsChanged: () -> Unit = {},
     onAddAirportTrip: ((List<PlaceDto>) -> Unit)? = null,
     onHistoricalUpdated: () -> Unit = {},
-    onOpenJourney: ((String) -> Unit)? = null
+    potentialHistoryAvailability: FlightHistoryAvailability,
+    onOpenJourney: ((String) -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -209,6 +210,9 @@ internal fun FlightDetailPage(
                         if (wide) FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                     }
                     Column(Modifier.width(secondaryWidth).testTag("flight-detail-secondary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        if (shouldLoadFlightPotential(flight.status, potentialHistoryAvailability)) {
+                            FlightPotentialCard(flight, api, strings, airports)
+                        }
                         FlightCountryStayCard(flight, api, strings, stayRevision, onStayChanged, compactDesktop = heroWide)
                         FlightTimeZoneCard(flight, strings)
                         if (flight.dateOnly && (!flight.aircraftTypeCode.isNullOrBlank() || !flight.actualAircraftRegistration.isNullOrBlank())) {
@@ -747,14 +751,8 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
     var loading by remember(flight.id, flight.rowVersion) { mutableStateOf(true) }
     var loadError by remember(flight.id, flight.rowVersion) { mutableStateOf<UserFacingError?>(null) }
     var reload by remember(flight.id) { mutableStateOf(0) }
-    if (flight.status == "CANCELLED") return
+    if (flight.status !in setOf("COMPLETED", "DIVERTED")) return
     LaunchedEffect(flight.id, flight.rowVersion, flight.status, reload, stayRevision, api) {
-        if (flight.status !in setOf("COMPLETED", "DIVERTED")) {
-            landing = null
-            loadError = null
-            loading = false
-            return@LaunchedEffect
-        }
         loading = true
         loadError = null
         val result = cancellableRunCatching { api.flightLanding(flight.id) }
@@ -771,9 +769,7 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
     FlightDetailPanel(Modifier.testTag("flight-detail-country"), strings.text(UiTextAviation.FLIGHTD_STAY_TITLE), TripventoryIcons.Public) {
         val stay = landing
         if (stay == null) {
-            if (flight.status !in setOf("COMPLETED", "DIVERTED")) {
-                Text(strings.text(UiTextAviation.FLIGHTD_STAY_NOT_COMPLETED), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else if (loading) {
+            if (loading) {
                 LoadingState(tag = "flight-detail-stay-loading")
             } else {
                 RetryState(

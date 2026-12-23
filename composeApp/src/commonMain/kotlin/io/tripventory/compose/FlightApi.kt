@@ -33,6 +33,7 @@ import io.tripventory.shared.api.FlightBookingDto
 import io.tripventory.shared.api.ManualFlightRequestDto
 import io.tripventory.shared.api.FlightLandingDto
 import io.tripventory.shared.api.FlightCountryImpactDto
+import io.tripventory.shared.api.FlightPotentialDto
 import io.tripventory.shared.api.FlightStayOverrideRequestDto
 import io.tripventory.shared.api.FlightCorrectionHistoryEntryDto
 import io.tripventory.shared.api.FlightNumberSearchRequest
@@ -76,6 +77,8 @@ interface FlightApi {
     suspend fun flightCorrectionHistory(flightId: String): List<FlightCorrectionHistoryEntryDto> = emptyList()
     /** Dry run of adding a manual flight; null when the server cannot answer (offline), so the add is never blocked. */
     suspend fun flightCountryImpact(request: ManualFlightRequestDto): FlightCountryImpactDto? = null
+    /** Private read-only preview for one planned flight; a failure never blocks the saved flight. */
+    suspend fun flightPotential(flightId: String): FlightPotentialDto? = null
     suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = emptyList()
     /** null when the flight has not landed yet or the server cannot answer. */
     suspend fun flightLanding(flightId: String): FlightLandingDto? = null
@@ -282,6 +285,10 @@ class KtorFlightApi(
         http.post("$baseUrl/api/v1/flights/country-impact") {
             authed(token); contentType(ContentType.Application.Json); setBody(request)
         }.body<FlightCountryImpactDto>()
+    }
+
+    override suspend fun flightPotential(flightId: String): FlightPotentialDto = call { token ->
+        http.get("$baseUrl/api/v1/flights/$flightId/potential") { authed(token) }.body()
     }
 
     override suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = call { token ->
