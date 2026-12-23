@@ -1705,7 +1705,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `desktop airport knowledge shows verified SIN facts and their sources`() = withFailureArtifact {
-        verifyAirportKnowledge(touch = false, device = "wide")
+        verifyAirportKnowledge(
+            touch = false,
+            captureLounges = { captureEvidence("airport-knowledge-lounges-wide") },
+            captureRail = { captureEvidence("airport-knowledge-rail-wide") },
+        )
     }
 
     @Test
@@ -1713,10 +1717,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     @Tag("touch")
     fun `phone airport knowledge shows verified SIN facts and their sources`() = withFailureArtifact {
-        verifyAirportKnowledge(touch = true, device = "phone")
+        verifyAirportKnowledge(
+            touch = true,
+            captureLounges = { captureEvidence("airport-knowledge-lounges-phone") },
+            captureRail = { captureEvidence("airport-knowledge-rail-phone") },
+        )
     }
 
-    private fun verifyAirportKnowledge(touch: Boolean, device: String) {
+    private fun verifyAirportKnowledge(touch: Boolean, captureLounges: () -> Unit, captureRail: () -> Unit) {
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
         assertThat(page.locator("#flight-history-total")).isVisible()
@@ -1765,13 +1773,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 bounds.x >= 0 && bounds.x + bounds.width <= viewport.width &&
                     bounds.y >= 0 && bounds.y + bounds.height <= bottom - 8
             }
-            if (group == "lounges") {
-                if (device == "wide") captureEvidence("airport-knowledge-lounges-wide")
-                else captureEvidence("airport-knowledge-lounges-phone")
-            } else {
-                if (device == "wide") captureEvidence("airport-knowledge-rail-wide")
-                else captureEvidence("airport-knowledge-rail-phone")
-            }
+            if (group == "lounges") captureLounges() else captureRail()
             if (touch) toggle.tapComposeInMainList() else toggle.clickComposeInMainList()
             assertThat(sources).hasCount(0)
         }
