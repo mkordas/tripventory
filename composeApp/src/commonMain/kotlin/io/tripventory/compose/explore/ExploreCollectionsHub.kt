@@ -65,6 +65,7 @@ import io.tripventory.shared.offline.airports.AirportWorldSet
 import io.tripventory.shared.offline.airports.AirportWorldSets
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.ListSerializer
 import kotlin.time.Clock
 
@@ -144,9 +145,17 @@ internal fun ExploreCollectionsHub(
     val exploreStore = remember(accountNamespace, api, readCache, offlineOutbox) {
         ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
     }
+    var personalInterests by remember(accountNamespace, exploreStore) {
+        mutableStateOf(exploreStore.experienceInterests())
+    }
+    var preferredCurrency by remember(accountNamespace, exploreStore) {
+        mutableStateOf(exploreStore.experienceFitConstraints().admissionCurrency)
+    }
     val exploreSnapshot by exploreStore.snapshot.collectAsState()
     LaunchedEffect(exploreStore, active, setsReload, countryPrefsVersion) {
         if (active) {
+            personalInterests = exploreStore.experienceInterests()
+            preferredCurrency = exploreStore.experienceFitConstraints().admissionCurrency
             exploreStore.loadCached()
             exploreStore.refresh()
         }
@@ -311,6 +320,14 @@ internal fun ExploreCollectionsHub(
     val countriesByName = remember(countryProgress) { collectionCountriesByName(countryProgress?.countries.orEmpty()) }
     var collectionScores by remember(accountNamespace, placeCatalogue) {
         mutableStateOf<Map<String, io.tripventory.shared.api.SightScore>>(emptyMap())
+    }
+    // Collection scores must also hydrate after direct navigation to a cold catalogue.
+    // The existing serialized on-demand loader reuses an available snapshot and
+    // publishes only verified replacements, without depending on the Map tab.
+    LaunchedEffect(accountNamespace, placeCatalogue, active) {
+        if (active && placeCatalogue != null) {
+            withTimeoutOrNull(8_000L) { placeCatalogue.ensureAvailable() }
+        }
     }
     val scoreSnapshotUpdates = placeCatalogue?.snapshotUpdates?.collectAsState()?.value
     LaunchedEffect(accountNamespace, placeCatalogue, active, scoreSnapshotUpdates) {
@@ -516,6 +533,11 @@ internal fun ExploreCollectionsHub(
                                         focusManager.clearFocus(force = true)
                                         onBrowseUnesco(kind)
                                     }
+                                } else null,
+                                personalInterests = if (summary.id == "unesco-sights") personalInterests else emptySet(),
+                                preferredCurrency = if (summary.id == "unesco-sights") preferredCurrency else null,
+                                onTogglePersonalInterest = if (summary.id == "unesco-sights") { preset ->
+                                    personalInterests = toggleExperienceInterest(personalInterests, preset, null, exploreStore)
                                 } else null,
                             )
                         }

@@ -135,11 +135,53 @@ class ExploreStateStoreTest {
             OfflineReadCache(storage, account), OfflineOutbox(settings, account))
         val selected = setOf(io.tripventory.shared.experience.TravelerInterestPreset.SPECTACLE_FIRST,
             io.tripventory.shared.experience.TravelerInterestPreset.CALM_ATMOSPHERE)
-        store("a").saveExperienceInterests(selected)
+        val observed = store("a")
+        assertTrue(observed.personalInterests.value.isEmpty())
+        observed.saveExperienceInterests(selected)
+        assertEquals(selected, observed.personalInterests.value)
         assertEquals(selected, store("a").experienceInterests())
         assertTrue(store("b").experienceInterests().isEmpty())
         store("a").clearPrivateState()
+        observed.refreshPersonalPreferences()
+        assertTrue(observed.personalInterests.value.isEmpty())
+        observed.saveExperienceInterests(selected)
+        observed.clearPrivateState()
+        assertTrue(observed.personalInterests.value.isEmpty())
         assertTrue(store("a").experienceInterests().isEmpty())
+    }
+
+    @Test
+    fun experienceFitConstraintsPersistPerAccountAndClearOnSignOut() = runTest {
+        val storage = TestCacheStorage()
+        val settings = MapSettingsFake()
+        fun store(account: String) = ExploreStateStore(account, FakeExploreApi(),
+            OfflineReadCache(storage, account), OfflineOutbox(settings, account))
+        val constraints = ExperienceFitConstraints(maxMinutes = 120, admissionBudgetMajor = 30L, admissionCurrency = "EUR")
+        store("a").saveExperienceFitConstraints(constraints)
+        assertEquals(constraints, store("a").experienceFitConstraints())
+        assertEquals(ExperienceFitConstraints(), store("b").experienceFitConstraints())
+        store("a").clearPrivateState()
+        assertEquals(ExperienceFitConstraints(), store("a").experienceFitConstraints())
+    }
+
+    @Test
+    fun experienceFitConstraintsSanitizeInvalidAndOrphanedValues() = runTest {
+        val storage = TestCacheStorage()
+        val settings = MapSettingsFake()
+        val cache = OfflineReadCache(storage, "a")
+        val store = ExploreStateStore("a", FakeExploreApi(), cache, OfflineOutbox(settings, "a"))
+        cache.save(
+            OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS,
+            ExperienceFitConstraints.serializer(),
+            ExperienceFitConstraints(maxMinutes = 0, admissionBudgetMajor = 30L, admissionCurrency = null),
+        )
+        assertEquals(ExperienceFitConstraints(), store.experienceFitConstraints())
+        cache.save(
+            OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS,
+            ExperienceFitConstraints.serializer(),
+            ExperienceFitConstraints(maxMinutes = -15, admissionBudgetMajor = -5L, admissionCurrency = " eur "),
+        )
+        assertEquals(ExperienceFitConstraints(admissionCurrency = "EUR"), store.experienceFitConstraints())
     }
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 

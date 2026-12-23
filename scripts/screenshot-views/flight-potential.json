@@ -1,0 +1,16 @@
+{
+  "checkpoints": [
+    [
+      "flight-potential-wide",
+      "desktop"
+    ],
+    [
+      "flight-potential-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightPotentialCard.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightDetailPage.kt"
+  ]
+}

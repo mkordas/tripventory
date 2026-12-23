@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -78,6 +79,13 @@ import io.tripventory.compose.explore.CollectionPageControls
 import io.tripventory.compose.explore.CollectionVisitMark
 import io.tripventory.compose.explore.RelatedUnescoLabel
 import io.tripventory.compose.explore.RelatedUnescoDetails
+import io.tripventory.compose.explore.SeasonalTimingSummaryStrip
+import io.tripventory.shared.api.ExperienceSummaryDto
+import io.tripventory.shared.experience.TripTimingAdvisor
+import io.tripventory.shared.experience.TripTimingPlace
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
+import kotlin.time.Clock
 import io.tripventory.compose.explore.WorldSetProgressBar
 import io.tripventory.compose.explore.WORLD_SET_PAGE_SIZE
 import io.tripventory.compose.explore.labelKey
@@ -220,6 +228,9 @@ internal fun CollectionsCard(
     var memberLoadError by remember(accountNamespace, selectedCollection) { mutableStateOf(false) }
     var memberLoadVersion by remember(accountNamespace, selectedCollection) { mutableStateOf(0) }
     var collectionsLoadVersion by remember(accountNamespace) { mutableStateOf(0) }
+    var memberSummaries by remember(accountNamespace, selectedCollection) { mutableStateOf<Map<String, ExperienceSummaryDto?>>(emptyMap()) }
+    val defaultTimingMonth = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()).monthNumber }
+    var selectedTimingMonth by remember(accountNamespace, selectedCollection) { mutableStateOf<Int?>(defaultTimingMonth) }
     LaunchedEffect(strings.language.code) { message = null }
 
     suspend fun refreshCollections() {
@@ -246,6 +257,17 @@ internal fun CollectionsCard(
     }
 
     LaunchedEffect(api, active) { if (active) refreshCollections() }
+    val timingSnapshotRevision = placeCatalogue?.snapshotUpdates?.collectAsState()?.value
+    LaunchedEffect(members, placeCatalogue, timingSnapshotRevision) {
+        val catalogue = placeCatalogue
+        if (catalogue == null || members.isEmpty()) {
+            memberSummaries = emptyMap()
+        } else {
+            val entries = cancellableRunCatching { catalogue.findByIds(members.map { it.geoEntityId }.toSet()) }
+                .getOrDefault(emptyList())
+            memberSummaries = entries.associate { it.geoEntityId to it.explore?.experience }
+        }
+    }
     LaunchedEffect(api, active, selected?.id, memberFilter, memberPageCursors, memberReload, strings.language.code) {
         val id = selected?.id ?: return@LaunchedEffect
         if (!active) return@LaunchedEffect
@@ -458,6 +480,22 @@ internal fun CollectionsCard(
                     strings.text(UiText.STATE_EMPTY), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (membersLoaded && !memberLoadError && members.isNotEmpty()) {
+                    val timingAdvice = remember(members, memberSummaries, selectedTimingMonth) {
+                        TripTimingAdvisor.assess(
+                            places = members.map { TripTimingPlace(it.geoEntityId, it.name, memberSummaries[it.geoEntityId]) },
+                            selectedMonth = selectedTimingMonth,
+                        )
+                    }
+                    SeasonalTimingSummaryStrip(
+                        advice = timingAdvice,
+                        tagPrefix = "collection",
+                        partialScope = memberFilter.isNotBlank() || memberNextCursor != null ||
+                            memberPageCursors.size > 1 || members.size < selected.memberCount,
+                        selectedMonth = selectedTimingMonth,
+                        onSelectMonth = { selectedTimingMonth = it },
+                    )
+                }
                 if (membersLoaded && (memberPageCursors.size > 1 || memberNextCursor != null)) {
                     CollectionPageControls(
                         offset = (memberPageCursors.size - 1) * WORLD_SET_PAGE_SIZE,

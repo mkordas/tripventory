@@ -12,6 +12,8 @@ import io.tripventory.aviation.application.FlightPotentialSetProgress
 import io.tripventory.aviation.application.FlightPotentialTrophyTier
 import io.tripventory.common.NotFoundException
 import io.tripventory.countries.application.FlightLanding
+import io.tripventory.geography.application.AirportSnapshotService
+import io.tripventory.geography.domain.Airport
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.shared.api.FlightPotentialAirportDto
 import io.tripventory.shared.api.FlightPotentialCountryDto
@@ -41,7 +43,8 @@ class FlightExtrasController(
     private val impact: FlightCountryImpactService,
     private val extras: FlightExtrasService,
     private val potential: FlightPotentialService,
-    private val currentUser: CurrentUserProvider
+    private val currentUser: CurrentUserProvider,
+    private val airportSnapshot: AirportSnapshotService
 ) {
     @GetMapping("/api/v1/countries/flight-reasons")
     fun reasons(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?): List<CountryFlightReasons> =
@@ -64,10 +67,15 @@ class FlightExtrasController(
 
     /** Private, non-cacheable read-only scenario for one saved planned flight; nothing is written. */
     @GetMapping("/api/v1/flights/{flightId}/potential")
-    fun potential(@PathVariable flightId: UUID): ResponseEntity<FlightPotentialDto> =
-        ResponseEntity.ok()
+    fun potential(@PathVariable flightId: UUID): ResponseEntity<FlightPotentialDto> {
+        val result = potential.evaluate(currentUser.requireUserId(), flightId)
+        val touched = result.variants.flatMap { it.airports }.map { UUID.fromString(it.airportId) }.toSet()
+        val airports = if (touched.isEmpty()) emptyMap() else
+            airportSnapshot.airportsByIds(touched).associateBy { it.geoEntityId.toString() }
+        return ResponseEntity.ok()
             .cacheControl(CacheControl.noStore())
-            .body(potential.evaluate(currentUser.requireUserId(), flightId).toDto())
+            .body(result.toDto(airports))
+    }
 
     @PutMapping("/api/v1/flights/{flightId}/booking")
     fun setBooking(@PathVariable flightId: UUID, @Valid @RequestBody request: BookingRequest) =
@@ -88,14 +96,14 @@ data class BookingResponse(val bookingCode: String?)
 data class StayOverrideRequest(@field:Size(min = 4, max = 12) val mode: String)
 data class StayOverrideResponse(val overrideMode: String?)
 
-private fun FlightPotential.toDto() = FlightPotentialDto(
+private fun FlightPotential.toDto(airports: Map<String, Airport>) = FlightPotentialDto(
     flightId = flightId.toString(),
     version = version,
     variants = variants.map { variant ->
         FlightPotentialVariantDto(
             assumption = variant.assumption.name,
             countries = variant.countries.map { it.toDto() },
-            airports = variant.airports.map { it.toDto() },
+            airports = variant.airports.map { it.toDto(airports[it.airportId]) },
             setProgress = variant.setProgress.map { it.toDto() },
             trophyTiers = variant.trophyTiers.map { it.toDto() },
             truncated = variant.truncated,
@@ -105,8 +113,10 @@ private fun FlightPotential.toDto() = FlightPotentialDto(
 
 private fun FlightPotentialCountry.toDto() = FlightPotentialCountryDto(countryId, beforeCounted, afterCounted)
 
-private fun FlightPotentialAirport.toDto() =
-    FlightPotentialAirportDto(airportId, beforeStates.map { it.name }, afterStates.map { it.name })
+private fun FlightPotentialAirport.toDto(airport: Airport?) =
+    FlightPotentialAirportDto(
+        airportId, beforeStates.map { it.name }, afterStates.map { it.name }, airport?.iataCode, airport?.name
+    )
 
 private fun FlightPotentialSetProgress.toDto() = FlightPotentialSetProgressDto(
     collectionId = collectionId.toString(),
