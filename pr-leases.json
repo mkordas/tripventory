@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:visual-acceptance-routing": {
+      "owner": "dot-F-96167a5c4b48",
+      "expectedHead": "9b3cb69569587bd5f171c8817da5cfc2c3e38ad8",
+      "baseHead": "9b3cb69569587bd5f171c8817da5cfc2c3e38ad8",
+      "leaseUntil": "2026-12-23T12:34:04.033678Z"
+    }
+  }
 }
