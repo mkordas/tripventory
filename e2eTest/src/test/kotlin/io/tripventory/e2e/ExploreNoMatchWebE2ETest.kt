@@ -67,7 +67,7 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `phone Explore tabs fit compact widths and navigate all four destinations`() = withFailureArtifact {
         for (width in listOf(390, 360)) {
-            page.setViewportSize(width, 844)
+            page.setViewportSize(width, if (width == 360) 800 else 844)
             page.navigate("$webBaseUrl/#/explore/map")
             page.locator("#explore-phone-header").waitFor()
             page.locator("[id^='explore-result-']").first().waitFor()
