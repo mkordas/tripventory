@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.AirportKnowledgeDto
 import io.tripventory.shared.api.AirportProfileDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.AirportVisitKind
@@ -149,19 +150,24 @@ internal fun AirportPassport(
     onOpenFlights: ((SavedFlightFilter) -> Unit)?,
     connections: @Composable () -> Unit,
     boardContent: @Composable () -> Unit,
-    extraDetails: @Composable () -> Unit
+    extraDetails: @Composable () -> Unit,
+    knowledge: AirportKnowledgeDto? = null,
+    onOpenUrl: (String) -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
     val airport = profile.airport
     val hasClock = remember(airport.timeZoneId) {
         airportLocalTime(Clock.System.now(), airport.timeZoneId) != null
     }
+    val hasKnowledge = remember(knowledge, strings.language.code) {
+        buildAirportKnowledgeGroups(knowledge, strings).isNotEmpty()
+    }
     AutoWeatherLine(
         strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), airport.latitude, airport.longitude,
         rememberAirportWeatherSource(), strings, "airport-passport-weather"
     ) { weather, _ ->
         BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-passport")) {
-            val wide = airportPassportUsesTwoColumns(maxWidth.value, LocalDensity.current.fontScale, hasClock || weather != null)
+            val wide = airportPassportUsesTwoColumns(maxWidth.value, LocalDensity.current.fontScale, hasClock || weather != null || hasKnowledge)
             val identity: @Composable () -> Unit = {
                 AirportPassportHeader(profile, data)
                 AirportPassportVisits(data, onOpenFlights)
@@ -174,12 +180,14 @@ internal fun AirportPassport(
                         }
                         Column(Modifier.weight(0.4f).testTag("airport-passport-right"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             AirportPassportStrip(profile, weather, hasClock)
+                            AirportPassportKnowledge(knowledge, onOpenUrl)
                             if (profile.flightBoard == null) connections()
                         }
                     }
                 } else {
                     Column(Modifier.fillMaxWidth().testTag("airport-passport-left"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         identity()
+                        AirportPassportKnowledge(knowledge, onOpenUrl)
                         AirportPassportStrip(profile, weather, hasClock)
                     }
                 }

@@ -19,6 +19,7 @@ import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class KtorTravelDataApiTest {
@@ -374,6 +375,43 @@ class KtorTravelDataApiTest {
             assertEquals(listOf("a1"), items.map { it.activityId })
             assertEquals("VISIT", items.single().activityType)
         } finally { client.close() }
+    }
+
+    @Test
+    fun `airportKnowledge decodes facts empty payload and defensive 204 or 404`() = runBlocking {
+        val engine = MockEngine { request ->
+            when (request.url.encodedPath) {
+                "/api/v1/airports/SIN/knowledge" -> respond(
+                    content = """{"facts":[{"code":"CITY_RAIL_LINK","value":"YES","sourceUrls":["https://example.test/sin"],"verifiedOn":"2026-12-20","stale":false}]}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+                "/api/v1/airports/KRK/knowledge" -> respond(
+                    content = """{"facts":[]}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+                "/api/v1/airports/NOC/knowledge" -> respond(
+                    content = "",
+                    status = HttpStatusCode.NoContent,
+                )
+                else -> respond(
+                    content = "",
+                    status = HttpStatusCode.NotFound,
+                )
+            }
+        }
+        val client = testClient(engine)
+        try {
+            val api = KtorTravelDataApi(client, "https://api.tripventory.test")
+            val sin = api.airportKnowledge("SIN")
+            assertEquals("CITY_RAIL_LINK", sin?.facts?.single()?.code)
+            assertEquals(emptyList(), api.airportKnowledge("KRK")?.facts)
+            assertNull(api.airportKnowledge("NOC"))
+            assertNull(api.airportKnowledge("ZZZ"))
+        } finally {
+            client.close()
+        }
     }
 
     private fun testClient(engine: MockEngine) = HttpClient(engine) {

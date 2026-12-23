@@ -21,6 +21,7 @@ import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.AccountErasureResponseDto
 import io.tripventory.shared.api.AirportContactPageDto
 import io.tripventory.shared.api.AirportContactUnresolvedDto
+import io.tripventory.shared.api.AirportKnowledgeDto
 import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.shared.api.ExperienceCalendarEntryDto
 import io.tripventory.shared.api.LastMemberDto
@@ -122,6 +123,8 @@ interface TravelDataApi {
     /** Collectible Entity Card read model; null when the place does not exist. */
     suspend fun editorialSights(): List<EditorialSightDto> = emptyList()
     suspend fun entityDetail(entityId: String): EntityDetailDto? = null
+    /** Structured Airport Knowledge Engine facts for one IATA code (TV-1049); null on 204/404 or when unconfigured. */
+    suspend fun airportKnowledge(iata: String): AirportKnowledgeDto? = null
     /** Sourced Place Experience Intelligence guide for one canonical attraction; null on 204/404. */
     suspend fun experienceGuide(entityId: String, languageTag: String? = null): ExperienceGuideDto? = null
     suspend fun experienceCalendar(): List<ExperienceCalendarEntryDto> = emptyList()
@@ -376,6 +379,15 @@ class KtorTravelDataApi(
             http.get("$baseUrl/api/v1/entities/$entityId") { auth(token) }.body<EntityDetailDto>()
         } catch (error: ClientRequestException) {
             if (error.response.status.value == 404) null else throw error
+        }
+    }
+
+    override suspend fun airportKnowledge(iata: String): AirportKnowledgeDto? = call { token ->
+        try {
+            val response = http.get("$baseUrl/api/v1/airports/$iata/knowledge") { auth(token) }
+            if (response.status == HttpStatusCode.NoContent) null else response.body<AirportKnowledgeDto>()
+        } catch (error: ClientRequestException) {
+            if (error.response.status == HttpStatusCode.NotFound) null else throw error
         }
     }
 

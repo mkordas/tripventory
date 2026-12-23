@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportBoardFlightDto
 import io.tripventory.shared.api.AirportDirectoryItemDto
+import io.tripventory.shared.api.AirportKnowledgeDto
 import io.tripventory.shared.api.AirportProfileDto
 import io.tripventory.shared.domain.SavedFlightFilter
 import io.tripventory.shared.domain.SavedFlightOption
@@ -63,7 +64,8 @@ fun AirportExplorerPanel(
     collector: AirportCollectorSources? = null,
     /** Opens a recorded flight from the Lost to Time shelf; the shelf rows are plain text when absent. */
     onOpenFlight: ((String) -> Unit)? = null,
-    onOpenFlights: ((SavedFlightFilter) -> Unit)? = null
+    onOpenFlights: ((SavedFlightFilter) -> Unit)? = null,
+    travelDataApi: TravelDataApi? = null,
 ) {
     val strings = LocalUiStrings.current
     val uriHandler = LocalUriHandler.current
@@ -71,6 +73,7 @@ fun AirportExplorerPanel(
     var results by remember(accountNamespace) { mutableStateOf(emptyList<AirportDirectoryItemDto>()) }
     var resolvedDirectoryQuery by remember(accountNamespace) { mutableStateOf<String?>(null) }
     var profile by remember(accountNamespace) { mutableStateOf<AirportProfileDto?>(null) }
+    var knowledge by remember(accountNamespace) { mutableStateOf<AirportKnowledgeDto?>(null) }
     var selectedBoardTab by remember(accountNamespace) { mutableStateOf("DEPARTURES") }
     var loading by remember(accountNamespace) { mutableStateOf(false) }
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
@@ -82,6 +85,7 @@ fun AirportExplorerPanel(
         query = value
         onSelectionChanged(null)
         profile = null
+        knowledge = null
         results = emptyList()
         resolvedDirectoryQuery = null
         message = null
@@ -123,19 +127,34 @@ fun AirportExplorerPanel(
             }
         }
     }
-    LaunchedEffect(identifier, api, accountNamespace) {
+    LaunchedEffect(identifier, api, travelDataApi, accountNamespace) {
         if (identifier == null) {
             profile = null
+            knowledge = null
             loading = false
             return@LaunchedEffect
         }
+        knowledge = null
         loading = true
         message = null
         val response = cancellableRunCatching { api.airportProfile(identifier) }
         if (latestSelected?.lookupIdentifier != identifier) return@LaunchedEffect
-        response.onSuccess { profile = it }
-            .onFailure { profile = null; message = strings.text(UiTextAviation.AIRPORT_LOAD_FAILED) }
-        loading = false
+        response.onSuccess { loaded ->
+            profile = loaded
+            loading = false
+            val iata = loaded.airport.iataCode?.trim()?.uppercase()?.takeIf { it.length == 3 }
+            if (iata != null && travelDataApi != null) {
+                val knowledgeResult = cancellableRunCatching { travelDataApi.airportKnowledge(iata) }
+                if (latestSelected?.lookupIdentifier == identifier) {
+                    knowledge = knowledgeResult.getOrNull()
+                }
+            }
+        }.onFailure {
+            profile = null
+            knowledge = null
+            loading = false
+            message = strings.text(UiTextAviation.AIRPORT_LOAD_FAILED)
+        }
     }
 
     Card(
@@ -228,7 +247,8 @@ fun AirportExplorerPanel(
                     onBoardTabChanged = { selectedBoardTab = it },
                     onOpenUrl = { url -> try { uriHandler.openUri(url) } catch (_: Throwable) {} },
                     onOpenFlights = onOpenFlights,
-                    collectorView = collectorView?.takeIf { it.airport.geoEntityId == current.airport.geoEntityId }
+                    collectorView = collectorView?.takeIf { it.airport.geoEntityId == current.airport.geoEntityId },
+                    knowledge = knowledge,
                 )
                 if (current.flightBoard != null) {
                     AirportConnectionsSection(api, collector, current.airport.geoEntityId, current.airport.iataCode, accountNamespace)
@@ -247,7 +267,8 @@ private fun AirportProfileContent(
     onBoardTabChanged: (String) -> Unit,
     onOpenUrl: (String) -> Unit,
     collectorView: AirportPassportData? = null,
-    onOpenFlights: ((SavedFlightFilter) -> Unit)? = null
+    onOpenFlights: ((SavedFlightFilter) -> Unit)? = null,
+    knowledge: AirportKnowledgeDto? = null,
 ) {
     val strings = LocalUiStrings.current
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
@@ -306,7 +327,7 @@ private fun AirportProfileContent(
                 }
             }
         }
-    }, extraDetails = { AirportPassengerStatisticsCard(profile, onOpenUrl) })
+    }, extraDetails = { AirportPassengerStatisticsCard(profile, onOpenUrl) }, knowledge = knowledge, onOpenUrl = onOpenUrl)
 }
 
 @Composable
