@@ -394,7 +394,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#collection-picker")).containsText("Collection UI regression")
         assertThat(rows).hasCount(1)
         assertThat(removes).hasCount(0)
-        page.locator("#collection-edit-members").clickCompose(bottomInset = 112.0)
+        // Browser coordinates alone are insufficient after a resize/reload: the
+        // main scroll viewport starts below fixed chrome. Use the actual list bounds.
+        page.locator("#collection-edit-members").clickComposeInMainList(
+            browserBottomInset = 112.0, minimumStableMillis = 350L,
+        )
         assertThat(removes).hasCount(1)
         assertThat(page.locator("#collection-edit-members")).containsText("Done")
         // Keep both the evidence and pointer target above fixed bottom navigation.
@@ -403,7 +407,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val removed = page.waitForResponse(
             { it.url().contains("/api/v1/collections/") && it.url().contains("/members/") &&
                 it.request().method() == "DELETE" },
-            { removes.first().clickCompose(bottomInset = 112.0) }
+            { removes.first().clickComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L) }
         )
         assertTrue(removed.ok(), "Removing the member must succeed on the server")
         assertThat(rows).hasCount(0)
@@ -503,13 +507,17 @@ class UnescoWebE2ETest : WebE2ESupport() {
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )
 
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         val dreamMap = page.locator("#explore-dream-map-toggle")
         assertThat(dreamMap).hasAccessibleName("Dream Map")
         assertTrue(checkNotNull(dreamMap.boundingBox()).width >= 48.0)
         dreamMap.clickComposeInMainList()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         assertThat(page.locator("#explore-dream-map-list")).isVisible()
         captureEvidence("explore-dream-map-phone")
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         dreamMap.clickComposeInMainList()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         assertThat(page.locator("#explore-dream-map-list")).hasCount(0)
     }
 

@@ -363,7 +363,8 @@ fun App(
             settingsOriginRoute = route
         }
         if (route.destination() == target.destination() && route != target &&
-            (route is AppRoute.EntityCard || target is AppRoute.EntityCard)
+            (route is AppRoute.EntityCard || target is AppRoute.EntityCard ||
+                (route is AppRoute.Explore && target is AppRoute.Explore))
         ) {
             mainListState.requestScrollToItem(0)
         }

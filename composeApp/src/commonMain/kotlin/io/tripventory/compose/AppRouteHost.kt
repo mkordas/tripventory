@@ -184,6 +184,11 @@ internal fun AppRouteHost(
                 val expandedLayout = maxWidth >= 840.dp
                 val railWidth = if (expandedLayout) 96.dp else 0.dp
                 val isLogbook = route == AppRoute.Logbook
+                val isExploreMapPhone = !expandedLayout &&
+                    selectedDestination == AppDestination.EXPLORE &&
+                    (route as? AppRoute.Explore)?.let {
+                        it.section == null || it.section.equals("map", ignoreCase = true)
+                    } == true
                 val mainContentMaxWidth = when {
                     isLogbook -> 760.dp
                     route is AppRoute.FlightDetail -> 1280.dp
@@ -305,10 +310,10 @@ internal fun AppRouteHost(
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = if (isLogbook || route == AppRoute.Flights) 8.dp else 20.dp, end = 20.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(if (route == AppRoute.Flights) 8.dp else 16.dp)
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = if (isLogbook || route == AppRoute.Flights || isExploreMapPhone) 8.dp else 20.dp, end = 20.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(if (route == AppRoute.Flights || isExploreMapPhone) 8.dp else 16.dp)
             ) {
-                if (!isLogbook && route !is AppRoute.FlightDetail) item {
+                if (!isLogbook && route !is AppRoute.FlightDetail && !isExploreMapPhone) item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -736,7 +741,9 @@ internal fun AppRouteHost(
                             quickCapture = captureFocus == QuickCaptureTarget.CHECK_IN,
                             onQuickCaptureHandled = { captureFocus = null },
                             searchEditorObscured = showQuickCapture || isSettings || showConflictDrawer,
-                            placeCatalogue = placeCatalogue
+                            placeCatalogue = placeCatalogue,
+                            onQuickCapture = if (isExploreMapPhone) ({ showQuickCapture = true }) else null,
+                            onOpenSettings = if (isExploreMapPhone) ({ navigate(AppRoute.Settings()) }) else null,
                         ) { controller.refreshPendingMutations() }
                     }
                 }

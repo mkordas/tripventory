@@ -35,7 +35,6 @@ import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.rememberOpenMapPoint
-import io.tripventory.compose.MapLinks
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
@@ -218,29 +217,71 @@ internal fun EntityDetailPage(
                     }
                     // A generic missing-art pin is not a hero illustration. Keep the existing category/UNESCO labels until approved art is available.
                     val hasArt = card.entityType == "ATTRACTION" && publishedArt
+                    val regionLine = remember(card) { entityRegionLine(card) }
                     val coordinates: @Composable () -> Unit = {
                         val latitude = card.latitude
                         val longitude = card.longitude
-                        if (latitude != null && longitude != null) {
-                            val canCopy = canCopyCatalogueCoordinate(card.entityType, card.lifecycleStatus)
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                // The coordinates are a link: tapping them shows the exact point in a map app (system chooser on Android).
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
-                                        .then(Modifier.heightIn(min = 48.dp))
-                                        .padding(vertical = 4.dp).testTag("entity-location")
-                                ) {
-                                    Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                                    Text(
-                                        strings.text(UiTextEntity.COORDINATES, MapLinks.coordinate(latitude, 4), MapLinks.coordinate(longitude, 4)),
-                                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
-                                    )
+                        if (regionLine != null || (latitude != null && longitude != null)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (regionLine != null) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        Icon(
+                                            StatIcons.Place,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        Text(
+                                            regionLine,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.testTag("entity-region-line"),
+                                        )
+                                    }
                                 }
-                                if (canCopy) {
-                                    PlaceCoordinateCopy(card.id, latitude, longitude)
+                                if (latitude != null && longitude != null) {
+                                    val canCopy = canCopyCatalogueCoordinate(card.entityType, card.lifecycleStatus)
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        // Tapping opens the exact point in a map app via MapLinks (system chooser on Android).
+                                        Surface(
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
+                                                .heightIn(min = 48.dp)
+                                                .testTag("entity-location"),
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Icon(
+                                                    StatIcons.Place,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp),
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                )
+                                                Text(
+                                                    strings.text(UiTextEntity.OPEN_IN_MAPS),
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                )
+                                            }
+                                        }
+                                        if (canCopy) {
+                                            PlaceCoordinateCopy(card.id, latitude, longitude)
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -552,7 +593,23 @@ internal fun EntityDetailPage(
                     val territories = (card.countrySides + card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }).distinctBy { it.id }
                     AttractionAchievementChecklist(api, card.id, territories, today, onChanged = { reload++; onChanged() })
                 }
-                EntitySection(strings.text(UiTextEntity.YOUR_VISITS)) {
+                val usesExploreActions = exploreStore != null && card.lifecycleStatus == "ACTIVE" &&
+                    (card.entityType == "ATTRACTION" || card.sets.isNotEmpty())
+                val exploreSnap = exploreStore?.snapshot?.collectAsState()?.value
+                val repeatVisitInSection = usesExploreActions &&
+                    exploreSnap?.serverRevision != null &&
+                    !exploreSnap.editionMismatch &&
+                    !sheetOpen &&
+                    (card.visited || exploreSnap.state.project(card.id).isBeen)
+                val logAnotherAction: (@Composable () -> Unit)? = if (repeatVisitInSection) {
+                    {
+                        TextButton(
+                            onClick = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("entity-mark-visited"),
+                        ) { Text(strings.text(UiTextEntity.MARK_AGAIN)) }
+                    }
+                } else null
+                EntitySection(strings.text(UiTextEntity.YOUR_VISITS), trailing = logAnotherAction) {
                     if (card.visits.isEmpty()) Text(strings.text(UiTextEntity.NO_VISITS), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-visits"))
                     card.visits.forEach { visit ->
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -635,4 +692,23 @@ private fun visitLabel(visit: VisitEpisodeDto, undated: String): String = when {
     visit.startsOn == null -> undated
     visit.endsOn == null || visit.endsOn == visit.startsOn -> visit.startsOn!!
     else -> "${visit.startsOn} – ${visit.endsOn}"
+}
+
+/** Human-readable region line (city and/or country sides) replacing raw coordinates on place detail (TV-1022). */
+internal fun entityRegionLine(card: EntityDetailDto): String? {
+    val city = card.ancestors.firstOrNull { it.entityType == "CITY" && it.name.isNotBlank() }?.name
+    val countries = card.countrySides.map { it.name }.filter(String::isNotBlank).distinct().ifEmpty {
+        card.ancestors.filter { it.entityType in setOf("TERRITORIAL_UNIT", "COUNTRY") && it.name.isNotBlank() }
+            .map { it.name }
+            .distinct()
+    }
+    val parts = buildList {
+        if (city != null && !city.equals(card.name, ignoreCase = true)) add(city)
+        countries.forEach { country ->
+            if (!country.equals(card.name, ignoreCase = true) && none { it.equals(country, ignoreCase = true) }) {
+                add(country)
+            }
+        }
+    }
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(", ")
 }

@@ -1,10 +1,14 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -12,8 +16,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,15 +32,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
@@ -43,8 +54,24 @@ import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.shared.domain.RarityTier as SharedRarityTier
 import io.tripventory.shared.explore.ExploreCatalogue
 import io.tripventory.shared.explore.ExploreFilter
+import io.tripventory.shared.explore.ExploreSort
 import io.tripventory.shared.explore.ExploreStatusFilter
 import io.tripventory.shared.explore.filterExploreOptionsByQuery
+
+/** Count of active filters, sort, list mode and layers folded into the phone filter button badge (TV-1022 D3). */
+internal fun explorePhoneControlBadgeCount(
+    activeFilterCount: Int,
+    sort: ExploreSort,
+    mapHidden: Boolean,
+    cityLayerVisible: Boolean,
+    dreamMapActive: Boolean,
+    timeMachineActive: Boolean,
+): Int = activeFilterCount +
+    (if (sort != ExploreSort.PROMINENCE) 1 else 0) +
+    (if (mapHidden) 1 else 0) +
+    (if (cityLayerVisible) 1 else 0) +
+    (if (dreamMapActive) 1 else 0) +
+    (if (timeMachineActive) 1 else 0)
 
 /** Compact map toolbar control for the expandable Living Atlas filter panel. */
 @Composable
@@ -53,15 +80,66 @@ internal fun ExploreFilterToggle(
     expanded: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val label = strings.text(UiTextWorld.EXPLORE_FILTERS)
-    FilterChip(
-        selected = expanded || activeCount > 0,
-        onClick = onToggle,
-        label = { Text(if (activeCount > 0) "$label · $activeCount" else label) },
-        modifier = modifier.heightIn(min = 48.dp).testTag("explore-filter-toggle"),
-    )
+    val active = expanded || activeCount > 0
+    if (compact) {
+        val description = if (activeCount > 0) "$label · $activeCount" else label
+        val chipShape = MaterialTheme.shapes.small
+        Surface(
+            shape = chipShape,
+            color = if (active) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+            border = BorderStroke(
+                1.dp,
+                if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+                else MaterialTheme.colorScheme.outlineVariant,
+            ),
+            modifier = modifier
+                .heightIn(min = 48.dp)
+                .widthIn(min = 48.dp)
+                .clip(chipShape)
+                .semantics {
+                    contentDescription = description
+                    selected = active
+                }
+                .clickable(role = Role.Button, onClick = onToggle)
+                .testTag("explore-filter-toggle"),
+        ) {
+            Box(
+                modifier = Modifier.padding(horizontal = if (activeCount > 0) 10.dp else 0.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        imageVector = TripventoryIcons.Tune,
+                        contentDescription = null,
+                        tint = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    if (activeCount > 0) {
+                        Text(
+                            text = activeCount.toString(),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
+                }
+            }
+        }
+    } else {
+        FilterChip(
+            selected = active,
+            onClick = onToggle,
+            label = { Text(if (activeCount > 0) "$label · $activeCount" else label) },
+            modifier = modifier.heightIn(min = 48.dp).testTag("explore-filter-toggle"),
+        )
+    }
 }
 
 /**

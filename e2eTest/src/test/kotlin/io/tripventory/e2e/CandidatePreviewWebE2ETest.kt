@@ -416,7 +416,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             page.route("**/api/v1/explore/candidate-preview/approved-scores") { route ->
                 route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody("{}"))
             }
-            openPreview()
+            openPreview(touch = phone)
             val sort = page.locator("#candidate-preview-score-sort")
             assertThat(sort).hasCount(0)
             val pick = page.locator("#candidate-preview-import-pilot")
@@ -502,17 +502,27 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     }
 
     /** Compatibility calibration tests use the explicit owner surface, never the ordinary Explore route. */
-    private fun openPreview() {
+    private fun openPreview(touch: Boolean = false) {
         page.route("**/api/v1/explore/candidate-preview/pilot-access") { route ->
             route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody("true"))
         }
         page.navigate("$webBaseUrl/#/explore")
-        openPreviewFromMapToolbar()
+        openPreviewFromMapToolbar(touch)
         page.locator("#candidate-preview-map").waitFor()
     }
 
-    private fun openPreviewFromMapToolbar() {
-        val toolbarAction = page.locator("#explore-map-screen").locator("#explore-candidate-preview-toggle")
-        toolbarAction.clickComposeInMainList()
+    private fun openPreviewFromMapToolbar(touch: Boolean = false) {
+        val map = page.locator("#explore-map-screen")
+        map.waitFor()
+        if (map.locator("#explore-phone-toolbar").isVisible) {
+            val controls = map.locator("#explore-phone-filter-sheet-controls")
+            if (!controls.isVisible) {
+                val filters = map.locator("#explore-filter-toggle")
+                if (touch) filters.tapComposeInMainList() else filters.clickComposeInMainList()
+            }
+            assertThat(controls).isVisible()
+        }
+        val toolbarAction = map.locator("#explore-candidate-preview-toggle")
+        if (touch) toolbarAction.tapComposeInMainList() else toolbarAction.clickComposeInMainList()
     }
 }
