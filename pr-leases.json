@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:853": {
-      "owner": "dot-B-0333-853-description",
-      "key": "pr:853",
-      "operation": "Replace stale claim-only description after implementation and exact passing CI; preserve provenance verbatim",
-      "expectedHead": "144911dbe7c4fc55e3a62e7bb00ba4d6866c06b7",
-      "baseHead": "7135c8aecf5c2bae9704bb65df0a431ada8b3dca",
-      "acquiredAt": "2026-12-23T02:36:28.246577+00:00",
-      "leaseUntil": "2026-12-23T02:46:28.246577+00:00"
-    }
-  }
+  "leases": {}
 }
