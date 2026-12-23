@@ -51,7 +51,7 @@ class ReviewPolicyStructureTests(unittest.TestCase):
                     self.assertIn(target, anchors)
 
     def test_policy_check_runs_in_backlog_doctor(self):
-        workflow = self.read(".github/workflows/backlog-doctor.yml")
+        workflow = self.read(".github/workflows/pr-checks.yml")
         self.assertIn("test_review_policy.py", workflow)
 
 

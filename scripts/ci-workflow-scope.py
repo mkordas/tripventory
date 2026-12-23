@@ -11,7 +11,6 @@ import sys
 PATH = ".github/workflows/ci.yml"
 SCOPES = {
     "changes": "all",
-    "digest": "all",
     "verify-jvm-profiled": "jvm",
     "verify-jvm-backend-remaining": "jvm",
     "validate-place-art": "all",
@@ -27,7 +26,6 @@ SCOPES = {
 # (e.g. a web job newly depending on a native job).
 EXPECTED_NEEDS = {
     "changes": set(),
-    "digest": set(),
     "verify-jvm-profiled": {"changes"},
     "verify-jvm-backend-remaining": {"changes"},
     "validate-place-art": {"changes"},
@@ -39,7 +37,6 @@ EXPECTED_NEEDS = {
 }
 EXPECTED_IF = {
     "changes": None,
-    "digest": None,
     "verify-jvm-profiled": "needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'",
     "verify-jvm-backend-remaining": "needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'",
     "validate-place-art": "needs.changes.outputs.art_shards != ''",

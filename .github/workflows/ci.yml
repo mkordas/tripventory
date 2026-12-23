@@ -226,13 +226,7 @@ jobs:
             if grep -Eq '(^composeApp/src/commonMain/composeResources/files/catalogue/airline-|/FlightAirline(Artwork|Brand|Identities)\.kt$|/AirlineArtworkAuditWebE2ETest\.kt$)' <<< "$changed"; then enabled=true; fi
           fi
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
-
-  digest:
-    name: Agent context digest
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v5
+      # Formerly a separate job; it runs last so job flags are computed first.
       - name: Verify agent context digest is current
         run: bash scripts/check-digest.sh
       - name: Observe privacy findings on the PR head
@@ -241,7 +235,7 @@ jobs:
           PRIVACY_HEAD: ${{ github.event.pull_request.head.sha }}
           PRIVACY_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          git fetch --no-tags --depth=100 origin "$PRIVACY_BASE" "$PRIVACY_HEAD"
+          git fetch --no-tags origin "$PRIVACY_BASE" "$PRIVACY_HEAD"
           worktree="$(mktemp -d "$RUNNER_TEMP/privacy-head-XXXXXX")"
           rmdir "$worktree"
           cleanup() { git worktree remove --force "$worktree" || true; }

@@ -16,9 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CI_PATH = ".github/workflows/ci.yml"
 CORE = {
     CI_PATH: "Tripventory CI",
-    ".github/workflows/pr-title.yml": "PR title",
-    ".github/workflows/pr-body.yml": "PR body",
-    ".github/workflows/backlog-doctor.yml": "Backlog Doctor",
+    ".github/workflows/pr-checks.yml": "PR checks",
 }
 FAILURES = {"failure", "timed_out", "action_required", "startup_failure"}
 OPTIONAL_OK = {"success", "neutral", "skipped"}
@@ -28,8 +26,8 @@ PERFORMANCE = "Continuous performance comparison"
 MERGE_BOUND = {CI_PATH, PERFORMANCE_PATH}
 MERGE_LABEL = "Tested PR merge"
 METADATA = {
-    ".github/workflows/pr-title.yml": ("title", "Check Conventional Commit title"),
-    ".github/workflows/pr-body.yml": ("body", "Check PR body"),
+    ".github/workflows/pr-checks.yml": (("title", "Check Conventional Commit title"),
+                                        ("body", "Check PR body")),
 }
 
 
@@ -201,7 +199,9 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
         for run in runs:
             path = workflow_path(run)
             if path in METADATA and run.get("status") == "completed":
-                proof = metadata(run, *METADATA[path])
+                proofs = [metadata(run, *entry) for entry in METADATA[path]]
+                # Older input outranks unavailable evidence: a newer run can still attest it.
+                proof = False if False in proofs else None if None in proofs else True
                 if proof is not True:
                     missing_metadata.append(run)
                     if proof is None:

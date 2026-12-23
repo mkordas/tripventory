@@ -28,7 +28,8 @@ EXCLUDED_FILES = frozenset({
     # The place-art launcher only invokes the JVM authoring/classpath task.
     b"scripts/place-art.sh",
     b".github/workflows/pr-title.yml", b".github/workflows/pr-body.yml",
-    b".github/workflows/backlog-doctor.yml", b".github/workflows/wasm-build-comparison.yml",
+    b".github/workflows/backlog-doctor.yml", b".github/workflows/pr-checks.yml",
+    b".github/workflows/wasm-build-comparison.yml",
 })
 
 

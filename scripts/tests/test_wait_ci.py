@@ -244,14 +244,13 @@ class WaitCiTest(unittest.TestCase):
             if "/1/attempts/1/jobs?" in endpoint or "/21/attempts/1/jobs?" in endpoint:
                 return [{"jobs": [{"steps": [{"name": f"{ci.MERGE_LABEL} [sha={MERGE}]",
                                               "conclusion": "success"}]}]}]
-            labels = list(ci.METADATA.values())
-            i = 0 if "/2/attempts/1/jobs?" in endpoint else 1
-            if i == 1:
-                self.assertIn("/3/attempts/1/jobs?", endpoint)
-            field, label = labels[i]
-            value = getattr(pr, field) if field != stale else "old text"
-            name = f"{label} [sha256={hashlib.sha256(value.encode()).hexdigest()}]"
-            return [{"jobs": [{"steps": [{"name": name, "conclusion": "success"}]}]}]
+            self.assertIn("/2/attempts/1/jobs?", endpoint)
+            steps = []
+            for field, label in ci.METADATA[".github/workflows/pr-checks.yml"]:
+                value = getattr(pr, field) if field != stale else "old text"
+                name = f"{label} [sha256={hashlib.sha256(value.encode()).hexdigest()}]"
+                steps.append({"name": name, "conclusion": "success"})
+            return [{"jobs": [{"steps": steps}]}]
 
         for stale, expected in (("", 0), ("title", 2), ("body", 2)):
             with self.subTest(stale=stale), patch.object(ci, "get_pr", return_value=pr), \
@@ -444,7 +443,7 @@ class WaitCiTest(unittest.TestCase):
         opts = SimpleNamespace(pr=27, timeout=5400, interval=30, require_workflow=[],
                                no_fail_fast=False, once=False, summary_only=True)
         with patch.object(ci, "get_pr", return_value=PR), \
-             patch.object(ci, "gh", return_value=[pages(*live_green(), run(2, id=22, conclusion="failure"))]), \
+             patch.object(ci, "gh", return_value=[pages(*live_green(), run(1, id=22, conclusion="failure"))]), \
              patch.object(ci, "attested_merge_sha", return_value=MERGE), \
              patch.object(ci, "metadata_is_current", side_effect=lambda repo, run, *args:
                           None if run["id"] == 22 else True), \
@@ -455,10 +454,10 @@ class WaitCiTest(unittest.TestCase):
             sleep.assert_not_called()
 
     def test_early_metadata_attestation_survives_a_checkout_failure(self):
-        path = ROOT / ".github/workflows/pr-body.yml"
+        path = ROOT / ".github/workflows/pr-checks.yml"
         workflow = path.read_text()
         self.assertLess(workflow.index("Check PR body [sha256="), workflow.index("uses: actions/checkout"))
-        body_run = run(2, id=22, conclusion="failure")
+        body_run = run(1, id=22, conclusion="failure")
         label = "Check PR body"
         steps = {f"{label} [sha256={hashlib.sha256(PR.body.encode()).hexdigest()}]"}
         with patch.object(ci, "executed_steps", return_value=steps):
