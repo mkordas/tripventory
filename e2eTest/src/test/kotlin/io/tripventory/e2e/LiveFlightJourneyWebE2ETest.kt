@@ -69,6 +69,19 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         assertTrue(JsonParser.parseString(response.text()).asJsonObject.get("archiveState").asString == "EXPIRED")
         page.locator("#journey-message-expired").waitFor()
         captureEvidence("flight-journey-archive-unavailable-wide")
+        // Desktop mouse must also dismiss the real modal.
+        page.locator("#journey-message-close").clickComposeAndDismiss()
+        assertTrue(page.locator("#flight-journey-map").isVisible)
+    }
+
+    // The test uses a real touch context. Compose renders dialog semantics over
+    // the canvas, so deliver a real tap at the settled bounds and require dismissal.
+    private fun tapAndDismissJourneyAction(selector: String) {
+        val action = page.locator(selector)
+        assertTrue(action.isEnabled, "Journey dialog action must be enabled: $selector")
+        action.tapCompose(bottomInset = 10.0)
+        action.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
+            com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
     }
 
     @Test
@@ -82,18 +95,18 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         val id = seedFlightId("LO3004", "KRK", "CDG", dep, arr, status = "PLANNED")
         page.navigate("$webBaseUrl/#/flights/$id/journey")
         page.locator("#flight-journey-map").waitFor()
-        page.locator("#journey-download").clickCompose()
+        page.locator("#journey-download").tapCompose(bottomInset = 10.0)
         // The confirmation appears only after the account-scoped offline storage has persisted the itinerary.
         page.locator("#journey-message-pack_ready, #journey-message-route_only").waitFor()
-        page.locator("#journey-message-close").clickComposeAndDismiss()
+        tapAndDismissJourneyAction("#journey-message-close")
         // A stored itinerary exposes management; remove it only on an explicit second action.
-        page.locator("#journey-manage-pack").clickCompose()
-        page.locator("#journey-remove-pack").clickComposeAndDismiss()
+        page.locator("#journey-manage-pack").tapCompose(bottomInset = 10.0)
+        tapAndDismissJourneyAction("#journey-remove-pack")
         page.locator("#journey-message-removed").waitFor()
-        page.locator("#journey-message-close").clickComposeAndDismiss()
-        page.locator("#journey-download").clickCompose()
+        tapAndDismissJourneyAction("#journey-message-close")
+        page.locator("#journey-download").tapCompose(bottomInset = 10.0)
         page.locator("#journey-message-pack_ready, #journey-message-route_only").waitFor()
-        page.locator("#journey-message-close").clickComposeAndDismiss()
+        tapAndDismissJourneyAction("#journey-message-close")
 
         val endpoint = "**/api/v1/flights/$id/journey"
         var outages = 0
