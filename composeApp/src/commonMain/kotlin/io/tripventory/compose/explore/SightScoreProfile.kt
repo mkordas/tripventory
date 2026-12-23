@@ -91,7 +91,7 @@ internal fun SightScoreProfile(
         if (showSummary) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(heading ?: strings.text(UiTextWorld.SIGHT_SCORE_TITLE), modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium)
-            SightScoreBadge(score)
+            Box(Modifier.testTag("sight-score-ranked-total")) { SightScoreBadge(score) }
         }
         if (explanation) {
             Text(strings.text(UiTextWorld.SIGHT_SCORE_EXACT_NOTE), style = MaterialTheme.typography.bodySmall)
