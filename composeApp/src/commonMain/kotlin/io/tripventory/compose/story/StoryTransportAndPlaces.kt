@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TravelModeBadge
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.TripventorySemanticColors
@@ -353,7 +354,7 @@ internal fun ReviewPlacesGrid(
                                             color = if (visit.included) scheme.onSurface else scheme.onSurfaceVariant,
                                         )
                                     }
-                                    Text(visit.flagEmoji ?: "·", style = MaterialTheme.typography.titleMedium)
+                                    visit.flagEmoji?.let { TripFlagRow(listOf(it), preferStableCountryCodes = true) }
                                 }
 
                                 if (cols > 1) Text(
@@ -570,7 +571,7 @@ internal fun SavedPlacesGrid(
                                             color = scheme.onSurface,
                                         )
                                     }
-                                    Text(member.flagEmoji ?: "·", style = MaterialTheme.typography.titleMedium)
+                                    member.flagEmoji?.let { TripFlagRow(listOf(it), preferStableCountryCodes = true) }
                                 }
 
                                 if (cols > 1) Text(

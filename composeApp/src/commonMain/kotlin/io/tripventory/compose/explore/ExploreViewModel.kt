@@ -708,14 +708,14 @@ internal class ExploreViewModel(val accountNamespace: String) {
     }
 
     /** Loads only visible curated cities (capitals and Top Cities 250), independently of the attraction index. */
-    suspend fun loadCityLayer(placeCatalogue: PlaceOfflineCatalogue?) {
+    suspend fun loadCityLayer(placeCatalogue: PlaceOfflineCatalogue?, forWindow: Boolean = false) {
         val current = _uiState.value
         val version = current.catalogue?.version ?: return
-        if (!current.cityLayerVisible || current.cityLayerVersion == version) return
+        if ((!current.cityLayerVisible && !forWindow) || current.cityLayerVersion == version) return
         val rows = cancellableRunCatching { placeCatalogue?.curatedCities(version) }.getOrNull() ?: return
         val cities = rows.mapNotNull(::cityPoint).sortedWith(compareBy({ it.name }, { it.id }))
         val latest = _uiState.value
-        if (latest.catalogue?.version == version && latest.cityLayerVisible) {
+        if (latest.catalogue?.version == version && (latest.cityLayerVisible || forWindow)) {
             _uiState.value = latest.copy(cityLayerPoints = cities, cityLayerVersion = version)
         }
     }

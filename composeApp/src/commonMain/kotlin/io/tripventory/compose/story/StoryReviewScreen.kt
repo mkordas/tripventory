@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.art.InkState
@@ -501,7 +502,8 @@ internal fun StoryReviewScreen(
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("candidate-${cand.geoEntityId}")
                         ) {
-                            Text(listOfNotNull(cand.flagEmoji, cand.displayName, cand.countryName).joinToString(" · "))
+                            cand.flagEmoji?.let { TripFlagRow(listOf(it), preferStableCountryCodes = true) }
+                            Text(listOfNotNull(cand.displayName, cand.countryName).joinToString(" · "))
                         }
                     }
                 }
@@ -619,7 +621,7 @@ private fun JourneyOverviewTile(
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
     val lead = journey.visits.firstOrNull()
-    val flags = journey.visits.mapNotNull { it.flagEmoji }.distinct().joinToString(" ")
+    val flags = journey.visits.mapNotNull { it.flagEmoji }.distinct()
     Surface(
         onClick = onSelect,
         shape = RoundedCornerShape(18.dp),
@@ -653,8 +655,8 @@ private fun JourneyOverviewTile(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (flags.isNotEmpty()) TripFlagRow(flags, preferStableCountryCodes = true)
                 val meta = listOfNotNull(
-                    flags.ifBlank { null },
                     formatStoryPeriod(journey.time, strings).ifBlank { null },
                     strings.text(UiTextStory.HERO_PLACES_COUNT, journey.visits.count { it.included })
                 ).joinToString(" · ")

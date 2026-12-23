@@ -4616,6 +4616,8 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **DEFERRED** · High · L · P2 · Depends: TV-1052 · Lanes: backend-aviation/live-companion
 - **Deferred:** Needs TV-720 provider configuration (AeroDataBox) and a cost decision; polling only inside the active flight window.
 
+- **Owner follow-up (PR #802):** Defer private, expiring flight invitations and following a friend's flight until the web recipient flow is ready. Keep observations separate from personal history and statistics. No public flight lookup. Revisit opt-in GPS recording separately after evaluating battery use and gaps. Flight mode currently uses transient foreground fixes only.
+
 ### TV-1059 - Suggest realistic connection options during delays
 **DEFERRED** · High · L · P2 · Depends: TV-1058 · Lanes: backend-aviation/connections
 - **Deferred:** Placeholder for the Smart Connection Assistant; no route planning or booking (AGENTS.md invariant) without an owner decision.

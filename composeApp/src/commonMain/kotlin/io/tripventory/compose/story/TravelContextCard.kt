@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.explore.earlierDecades
 import io.tripventory.shared.api.DismissInferredBaseRequestDto
@@ -145,11 +146,10 @@ internal fun TravelContextCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(
-                                text = listOfNotNull(base.flagEmoji, base.label).joinToString(" "),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                base.flagEmoji?.let { TripFlagRow(listOf(it), preferStableCountryCodes = true) }
+                                Text(base.label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            }
                             val period = listOfNotNull(base.startsOn?.take(4), base.endsOn?.take(4)).joinToString("–")
                             if (base.isCurrent || period.isNotBlank()) {
                                 Text(
@@ -185,12 +185,11 @@ internal fun TravelContextCard(
                     modifier = Modifier.fillMaxWidth().testTag("suggested-base-${sug.geoEntityId}")
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = "${sug.flagEmoji.orEmpty()} ${sug.label}".trim(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = TripventorySemanticColors.onWarningContainer
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            sug.flagEmoji?.let { TripFlagRow(listOf(it), preferStableCountryCodes = true) }
+                            Text(sug.label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                                color = TripventorySemanticColors.onWarningContainer)
+                        }
                         Text(sug.reason, style = MaterialTheme.typography.bodySmall, color = TripventorySemanticColors.warning)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(

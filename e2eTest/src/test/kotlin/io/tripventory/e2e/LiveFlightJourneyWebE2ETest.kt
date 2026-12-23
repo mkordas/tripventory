@@ -1,0 +1,277 @@
+package io.tripventory.e2e
+
+import com.google.gson.JsonParser
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
+    private val localFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
+
+    private fun seedFlightId(
+        number: String, origin: String, destination: String, departure: String, arrival: String, status: String = "COMPLETED"
+    ): String = JsonParser.parseString(
+        seedManualFlight(number, origin, destination, departure, arrival, status = status)
+    ).asJsonObject.get("id").asString
+
+    @Test
+    @Tag("smoke")
+    fun `desktop opens Live Flight Journey from flight detail with replay controls`() = withFailureArtifact {
+        val flightId = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
+        page.navigate("$webBaseUrl/#/flights/$flightId")
+        val openBtn = page.locator("#flight-detail-open-journey")
+        openBtn.waitFor()
+        openBtn.clickCompose()
+        page.waitForCondition { page.url().contains("/journey") }
+
+        page.locator("#flight-journey-map").waitFor()
+        page.locator("#flight-journey-top-bar").waitFor()
+        page.locator("#flight-journey-panel").waitFor()
+        page.locator("#flight-journey-replay-controls").waitFor()
+        // Wait for Compose map rings + track to settle before capturing.
+        page.waitForTimeout(800.0)
+        val arrival = page.locator("#flight-journey-arrival-value")
+        arrival.waitFor()
+        assertTrue(arrival.getAttribute("aria-label")?.let { label -> label.startsWith("Actual ") && Regex("\\d{2}:\\d{2}").containsMatchIn(label) } == true,
+            "The complete actual arrival clock must remain accessible.")
+        val itinerary = page.locator("#flight-journey-details-card")
+        val planOrigin = page.locator("#flight-journey-plan-origin")
+        val planDestination = page.locator("#flight-journey-plan-destination")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(itinerary).containsText("Flight plan")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(planOrigin).containsText("KRK")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(planDestination).containsText("CDG")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(planOrigin).containsText("Scheduled")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(planDestination).containsText("Scheduled")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-journey-plan-distance")).containsText("Direct distance")
+        page.waitForCondition {
+            val first = planOrigin.boundingBox()
+            val last = planDestination.boundingBox()
+            first != null && last != null && first.y + first.height <= last.y
+        }
+        captureEvidence("flight-journey-wide-dark")
+
+        // Exercise replay speed cycle and play/pause so aircraft sits mid-route with live telemetry.
+        page.locator("#journey-replay-speed").clickCompose()
+        page.locator("#journey-replay-play-pause").clickCompose()
+        page.waitForTimeout(2200.0)
+        page.locator("#journey-replay-play-pause").clickCompose()
+        captureEvidence("flight-journey-replay-wide-dark")
+
+        // Verify map controls toggle cleanly.
+        page.locator("#journey-control-day-night").clickCompose()
+        page.locator("#journey-control-fit-route").clickCompose()
+
+        // Back returns cleanly to Flight Detail.
+        page.locator("#flight-journey-back").clickCompose()
+        page.waitForCondition { page.url().contains("#/flights/$flightId") && !page.url().contains("/journey") }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `personal archive rejects synthetic points without claiming a successful save`() = withFailureArtifact {
+        val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
+        page.navigate("$webBaseUrl/#/flights/$id/journey")
+        page.locator("#flight-journey-map").waitFor()
+        val response = page.waitForResponse({ it.request().method() == "POST" &&
+            it.url().endsWith("/api/v1/flights/$id/journey/archive") }) {
+            page.locator("#journey-download").clickCompose()
+        }
+        assertTrue(response.status() == 200)
+        assertTrue(JsonParser.parseString(response.text()).asJsonObject.get("archiveState").asString == "EXPIRED")
+        page.locator("#journey-message-expired").waitFor()
+        captureEvidence("flight-journey-archive-unavailable-wide")
+        // Desktop mouse must also dismiss the real modal.
+        page.locator("#journey-message-close").clickComposeAndDismiss()
+        assertTrue(page.locator("#flight-journey-map").isVisible)
+    }
+
+    // The test uses a real touch context. Compose renders dialog semantics over
+    // the canvas, so deliver a real tap at the settled bounds and require dismissal.
+    private fun tapAndDismissJourneyAction(selector: String) {
+        val action = page.locator(selector)
+        assertTrue(action.isEnabled, "Journey dialog action must be enabled: $selector")
+        action.tapCompose(bottomInset = 10.0)
+        action.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
+            com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `prepared route survives reload offline and disappears after authoritative flight deletion`() = withFailureArtifact {
+        val now = Instant.now()
+        val dep = now.minusSeconds(1800).atZone(ZoneId.of("Europe/Warsaw")).format(localFmt)
+        val arr = now.plusSeconds(5400).atZone(ZoneId.of("Europe/Paris")).format(localFmt)
+        val id = seedFlightId("LO3004", "KRK", "CDG", dep, arr, status = "PLANNED")
+        page.navigate("$webBaseUrl/#/flights/$id/journey")
+        page.locator("#flight-journey-map").waitFor()
+        page.locator("#journey-download").tapCompose(bottomInset = 10.0)
+        // The confirmation appears only after the account-scoped offline storage has persisted the itinerary.
+        page.locator("#journey-message-pack_ready, #journey-message-route_only").waitFor()
+        tapAndDismissJourneyAction("#journey-message-close")
+        // A stored itinerary exposes management; remove it only on an explicit second action.
+        page.locator("#journey-manage-pack").tapCompose(bottomInset = 10.0)
+        tapAndDismissJourneyAction("#journey-remove-pack")
+        page.locator("#journey-message-removed").waitFor()
+        tapAndDismissJourneyAction("#journey-message-close")
+        page.locator("#journey-download").tapCompose(bottomInset = 10.0)
+        page.locator("#journey-message-pack_ready, #journey-message-route_only").waitFor()
+        tapAndDismissJourneyAction("#journey-message-close")
+
+        val endpoint = "**/api/v1/flights/$id/journey"
+        var outages = 0
+        allowedConsoleErrorFragments += "net::ERR_INTERNET_DISCONNECTED"
+        page.route(endpoint) { route ->
+            outages++
+            route.abort("internetdisconnected")
+        }
+        page.reload()
+        page.locator("#flight-journey-map").waitFor()
+        page.locator("#flight-journey-retry").waitFor()
+        page.locator("#journey-manage-pack").waitFor()
+        assertTrue(outages > 0, "Journey API must really be unavailable after reload")
+        captureEvidence("flight-journey-offline-phone-dark")
+        page.unroute(endpoint)
+        failedApiRequests.removeAll { it.endsWith("/api/v1/flights/$id/journey: net::ERR_INTERNET_DISCONNECTED") }
+
+        val deletion = httpClient.send(backendRequest("/api/v1/flights/$id").DELETE().build(),
+            java.net.http.HttpResponse.BodyHandlers.discarding())
+        assertTrue(deletion.statusCode() == 204)
+        val deletedJourneyUrl = backendRequest("/api/v1/flights/$id/journey").build().uri().toString()
+        expectedNotFoundResourceUrls += deletedJourneyUrl
+        val missing = page.waitForResponse(
+            { response -> response.request().method() == "GET" && response.url() == deletedJourneyUrl },
+            { page.reload() },
+        )
+        assertTrue(missing.status() == 404, "The removed flight must return an authoritative 404")
+        page.locator("#flight-journey-not-found").waitFor()
+        assertTrue(!page.locator("#flight-journey-map").isVisible, "A removed flight cannot remain visible from a saved plan")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `Flight Mode opens from the map and returns to the compact Explore toolbar`() = withFailureArtifact {
+        val chromium = sessionBrowser.browserType().name() == "chromium"
+        if (chromium) {
+            // Fixed near the Taj Mahal, independent of the test runner's location.
+            context.setGeolocation(com.microsoft.playwright.options.Geolocation(27.2251, 78.0421))
+            context.grantPermissions(listOf("geolocation"))
+        }
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#explore-sight-map").waitFor()
+        val entry = page.locator("#explore-flight-mode")
+        entry.clickCompose()
+        val panel = page.locator("#flight-window-panel")
+        panel.waitFor()
+        if (chromium) {
+            panel.locator("#flight-window-sight").waitFor()
+            panel.locator("#explore-solar-events").waitFor()
+            val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            val bounds = checkNotNull(panel.boundingBox())
+            assertTrue(bounds.y >= list.y - 1 && bounds.y + bounds.height <= list.y + list.height + 1,
+                "Flight mode controls, nearby sight and solar times must fit above navigation")
+            for (id in listOf("flight-window-close", "flight-window-follow", "flight-window-side-both",
+                "flight-window-side-left", "flight-window-side-right")) {
+                val control = checkNotNull(panel.locator("#$id").boundingBox())
+                assertTrue(control.x >= bounds.x - 1 && control.x + control.width <= bounds.x + bounds.width + 1,
+                    "$id must be fully visible inside the window controls")
+            }
+            val follow = panel.locator("#flight-window-follow")
+            follow.clickComposeInMainList()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(follow).containsText("Follow me")
+            follow.clickComposeInMainList()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(follow).containsText("Explore freely")
+            page.locator("#flight-window-regional-map").waitFor()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-window-regional-map")).isVisible()
+            captureEvidence("flight-journey-window-phone-dark")
+        }
+        panel.getByText("Close", com.microsoft.playwright.Locator.GetByTextOptions().setExact(true)).clickCompose()
+        panel.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#explore-omni-search").waitFor()
+        entry.waitFor()
+    }
+
+    @Test
+    fun `active journey retains its map and resumes polling after connectivity returns`() = withFailureArtifact {
+        val now = Instant.now()
+        val dep = now.minusSeconds(3600).atZone(ZoneId.of("Europe/Warsaw")).format(localFmt)
+        val arr = now.plusSeconds(4500).atZone(ZoneId.of("Europe/Paris")).format(localFmt)
+        val id = seedFlightId("LO3004", "KRK", "CDG", dep, arr, status = "PLANNED")
+        var requests = 0
+        var offline = false
+        allowedConsoleErrorFragments += "net::ERR_INTERNET_DISCONNECTED"
+        page.clock().install()
+        page.route("**/api/v1/flights/$id/journey") { route ->
+            requests++
+            if (offline) {
+                route.abort("internetdisconnected")
+            } else {
+                val response = route.fetch()
+                val body = JsonParser.parseString(response.text()).asJsonObject
+                body.addProperty("pollAfterSeconds", 30)
+                route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setResponse(response).setBody(body.toString()))
+            }
+        }
+        page.navigate("$webBaseUrl/#/flights/$id/journey")
+        val map = page.locator("#flight-journey-map")
+        map.waitFor()
+        offline = true
+        page.clock().fastForward(31_000)
+        val retry = page.locator("#flight-journey-retry")
+        retry.waitFor()
+        assertTrue(map.isVisible)
+        offline = false
+        val injected = failedApiRequests.filter { it.startsWith("GET ") &&
+            it.endsWith("/api/v1/flights/$id/journey: net::ERR_INTERNET_DISCONNECTED") }
+        assertTrue(injected.isNotEmpty(), "The deliberate journey outage must reach the client")
+        failedApiRequests.removeAll(injected.toSet())
+        page.clock().fastForward(65_000)
+        page.waitForCondition { requests >= 3 && !retry.isVisible }
+        assertTrue(map.isVisible)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `phone displays map-first Live Flight Journey without bottom bar clipping`() = withFailureArtifact {
+        val now = Instant.now()
+        val dep = now.minusSeconds(3600).atZone(ZoneId.of("Europe/Warsaw")).format(localFmt)
+        val arr = now.plusSeconds(4500).atZone(ZoneId.of("Europe/Paris")).format(localFmt)
+        val flightId = seedFlightId("LO3004", "KRK", "CDG", dep, arr, status = "PLANNED")
+
+        page.navigate("$webBaseUrl/#/flights/$flightId/journey")
+        page.locator("#flight-journey-map").waitFor()
+        page.locator("#flight-journey-top-bar").waitFor()
+        page.locator("#flight-journey-panel").waitFor()
+        page.locator("#journey-control-day-night").waitFor()
+        page.waitForTimeout(900.0)
+
+        val panelBox = page.locator("#flight-journey-panel").boundingBox()
+        val viewport = requireNotNull(page.viewportSize())
+        assertTrue(panelBox != null && panelBox.y + panelBox.height <= viewport.height + 2.0, "Panel must fit inside phone viewport: box=$panelBox vp=$viewport")
+        captureEvidence("flight-journey-phone-dark")
+
+        // Verify narrow 360px layout as well.
+        page.setViewportSize(360, 800)
+        page.waitForTimeout(600.0)
+        val narrowBox = page.locator("#flight-journey-panel").boundingBox()
+        assertTrue(narrowBox != null && narrowBox.y + narrowBox.height <= 802.0, "Panel must fit inside 360x800 viewport: box=$narrowBox")
+        val arrival = page.locator("#flight-journey-arrival-value")
+        val arrivalBox = checkNotNull(arrival.boundingBox())
+        assertTrue(arrivalBox.x >= 0.0 && arrivalBox.x + arrivalBox.width <= 360.0 &&
+            arrivalBox.y + arrivalBox.height <= 800.0, "Arrival value must remain inside the narrow viewport.")
+        val header = checkNotNull(page.locator("#flight-journey-top-bar").boundingBox())
+        val download = checkNotNull(page.locator("#journey-download").boundingBox())
+        val controls = checkNotNull(page.locator("#journey-control-follow").boundingBox())
+        assertTrue(download.width >= 48 && download.x + download.width <= 360.0,
+            "The download action must be fully usable on a compact phone")
+        assertTrue(header.y + header.height <= controls.y, "Follow must not overlap the header")
+        captureEvidence("flight-journey-phone-360-dark")
+    }
+}
