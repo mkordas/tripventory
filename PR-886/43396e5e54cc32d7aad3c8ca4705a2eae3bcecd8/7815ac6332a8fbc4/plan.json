@@ -1,0 +1,14 @@
+{
+  "pr": 886,
+  "head": "43396e5e54cc32d7aad3c8ca4705a2eae3bcecd8",
+  "revision": "43396e5e54cc32d7aad3c8ca4705a2eae3bcecd8",
+  "spec": "airport-card-phone",
+  "views": [
+    "airport-card-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-card-phone": "mobile"
+  },
+  "key": "7815ac6332a8fbc4"
+}
