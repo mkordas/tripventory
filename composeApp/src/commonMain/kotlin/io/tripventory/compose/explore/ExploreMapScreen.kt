@@ -170,8 +170,12 @@ internal fun ExploreMapScreen(
         }
     }
 
-    LaunchedEffect(placeCatalogue, active, uiState.cityLayerVisible, uiState.catalogue?.version) {
-        if (active && uiState.cityLayerVisible) viewModel.loadCityLayer(placeCatalogue)
+    var flightWindow by remember(accountNamespace) { mutableStateOf<WindowSession?>(null) }
+    val inFlightWindow = flightWindow != null
+    LaunchedEffect(placeCatalogue, active, uiState.cityLayerVisible, inFlightWindow, uiState.catalogue?.version) {
+        if (active && (uiState.cityLayerVisible || inFlightWindow)) {
+            viewModel.loadCityLayer(placeCatalogue, forWindow = inFlightWindow)
+        }
     }
 
     LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version) {
@@ -378,10 +382,6 @@ internal fun ExploreMapScreen(
         )
     }
 
-    var flightWindow by remember(accountNamespace) { mutableStateOf<WindowSession?>(null) }
-    LaunchedEffect(placeCatalogue, active, flightWindow != null, uiState.catalogue?.version) {
-        if (active && flightWindow != null) viewModel.loadCityLayer(placeCatalogue, forWindow = true)
-    }
     val openFlightMode: () -> Unit = {
         aroundMeSession = null
         focusManager.clearFocus(force = true)
