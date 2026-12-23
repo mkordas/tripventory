@@ -109,7 +109,7 @@ docker run --rm -d --name "$container" \
 
 ready=false
 for _ in {1..60}; do
-  if docker exec "$container" pg_isready -U postgres -d postgres >/dev/null 2>&1; then
+  if docker exec "$container" pg_isready -h 127.0.0.1 -p 5432 -U postgres -d postgres >/dev/null 2>&1; then
     ready=true
     break
   fi
@@ -156,7 +156,10 @@ if duration < 0:
     raise SystemExit("FAIL: measured restore duration is negative")
 
 with Path(dump_path).open("rb") as dump:
-    dump_sha256 = hashlib.sha256(dump.read()).hexdigest()
+    dump_sha256 = hashlib.sha256()
+    for chunk in iter(lambda: dump.read(1024 * 1024), b""):
+        dump_sha256.update(chunk)
+    dump_sha256 = dump_sha256.hexdigest()
 
 record = {
     "schemaVersion": 1,

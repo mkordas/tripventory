@@ -54,7 +54,7 @@ jobs:
             postgis/postgis:16-3.4 >/dev/null
           ready=false
           for _ in {1..60}; do
-            if docker exec "$SOURCE_CONTAINER" pg_isready -U postgres -d postgres >/dev/null 2>&1; then
+            if docker exec "$SOURCE_CONTAINER" pg_isready -h 127.0.0.1 -p 5432 -U postgres -d postgres >/dev/null 2>&1; then
               ready=true
               break
             fi
