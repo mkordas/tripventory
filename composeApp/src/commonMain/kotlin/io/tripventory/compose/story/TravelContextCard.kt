@@ -200,7 +200,7 @@ internal fun TravelContextCard(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    base.flagEmoji?.takeIf { it.isNotBlank() }?.let { TripFlagRow(listOf(it), emojiSize = 15.sp) }
+                                    base.flagEmoji?.takeIf { it.isNotBlank() }?.let { TripFlagRow(listOf(it), preferStableCountryCodes = true, emojiSize = 15.sp) }
                                     Text(
                                         text = base.label,
                                         style = MaterialTheme.typography.bodyMedium,
@@ -262,7 +262,7 @@ internal fun TravelContextCard(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            sug.flagEmoji?.takeIf { it.isNotBlank() }?.let { TripFlagRow(listOf(it), emojiSize = 15.sp) }
+                            sug.flagEmoji?.takeIf { it.isNotBlank() }?.let { TripFlagRow(listOf(it), preferStableCountryCodes = true, emojiSize = 15.sp) }
                             Text(
                                 text = sug.label,
                                 style = MaterialTheme.typography.bodyMedium,

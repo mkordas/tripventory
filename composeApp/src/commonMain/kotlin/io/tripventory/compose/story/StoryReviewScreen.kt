@@ -581,7 +581,7 @@ internal fun StoryReviewScreen(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                cand.flagEmoji?.takeIf { it.isNotBlank() }?.let { TripFlagRow(listOf(it), emojiSize = 15.sp) }
+                                cand.flagEmoji?.takeIf { it.isNotBlank() }?.let { TripFlagRow(listOf(it), preferStableCountryCodes = true, emojiSize = 15.sp) }
                                 Text(listOfNotNull(cand.displayName, cand.countryName).joinToString(" · "))
                             }
                         }
@@ -746,6 +746,7 @@ private fun JourneyOverviewTile(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (flags.isNotEmpty()) TripFlagRow(flags, preferStableCountryCodes = true)
                 val meta = listOfNotNull(
                     formatStoryPeriod(journey.time, strings).ifBlank { null },
                     strings.text(UiTextStory.HERO_PLACES_COUNT, journey.visits.count { it.included })

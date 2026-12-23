@@ -122,6 +122,17 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
                 kotlin.math.abs(first.width - second.width) < 1.0 && second.y >= first.y + first.height - 1.0
         }
         assertClearAboveBottomEdge(page.locator("#story-journey-map-unordered"), "Unordered journey map")
+        val italyFlag = review.locator("#story-hero-flags #trip-flag-ITA").first()
+        assertThat(italyFlag).isVisible()
+        val paintedFlag = javax.imageio.ImageIO.read(italyFlag.screenshot().inputStream())
+        val middleY = paintedFlag.height / 2
+        fun colorAt(x: Int) = java.awt.Color(paintedFlag.getRGB(x, middleY))
+        val green = colorAt(paintedFlag.width / 6)
+        val white = colorAt(paintedFlag.width / 2)
+        val red = colorAt(paintedFlag.width * 5 / 6)
+        check(green.green > green.red + 40 && green.green > green.blue + 30 &&
+            white.red > 220 && white.green > 220 && white.blue > 220 &&
+            red.red > red.green + 60 && red.red > red.blue + 60) { "Expected the painted Italian tricolour, not an unavailable glyph" }
         captureEvidence("travel-story-review-phone", stable = true)
 
         // 3. Answer birth year 1984 using the tap-only picker -> REAL POST /api/v1/stories/recompute!
@@ -250,6 +261,8 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         detail.waitFor()
         assertThat(page.locator("#story-partial-order-diagram")).isVisible()
         assertThat(page.locator("#story-journey-map-partial")).isVisible()
+        assertThat(detail.locator("#story-hero-flags #trip-flag-ITA").first()).isVisible()
+        assertThat(detail.locator("#story-hero-flags #trip-flag-AUT").first()).isVisible()
         captureEvidence("travel-story-journey-multimodal-phone")
     }
 
