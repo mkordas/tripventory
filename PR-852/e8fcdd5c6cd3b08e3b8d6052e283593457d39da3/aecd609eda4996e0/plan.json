@@ -1,7 +1,7 @@
 {
   "pr": 852,
-  "head": "0069e296b6f1b821941f03d519e64a8d4d6ef15c",
-  "revision": "0069e296b6f1b821941f03d519e64a8d4d6ef15c",
+  "head": "e8fcdd5c6cd3b08e3b8d6052e283593457d39da3",
+  "revision": "e8fcdd5c6cd3b08e3b8d6052e283593457d39da3",
   "spec": "explore-hunt-lens-phone",
   "views": [
     "explore-hunt-lens-phone"
@@ -10,5 +10,5 @@
   "viewports": {
     "explore-hunt-lens-phone": "mobile"
   },
-  "key": "6ce182c2991f7fd4"
+  "key": "aecd609eda4996e0"
 }
