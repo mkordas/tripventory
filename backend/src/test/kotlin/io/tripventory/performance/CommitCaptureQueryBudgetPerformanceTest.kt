@@ -176,6 +176,10 @@ class CommitCaptureQueryBudgetPerformanceTest {
             tierKeys("flight_timeline", if (rowCount == 100) 3 else 6)
             tierKeys("flight_calendar", if (rowCount == 100) 1 else 6)
             tierKeys("flight_years", if (rowCount == 100) if (manyAirports) 0 else 1 else 3)
+            // KRK–FRA is approximately 801 km: 99–100 measured segments cross 25,000 km,
+            // 4,999–5,000 cross 1,609,344 km. The synthetic Zxx airports have no coordinates.
+            // Thus neither the single unknown route nor the all-synthetic case earns guessed distance.
+            if (!manyAirports) tierKeys("flight_distance", if (rowCount == 100) 1 else 6)
             if (manyAirports) {
                 tierKeys("airport_atlas", 3)
                 tierKeys("route_odyssey", 3)

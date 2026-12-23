@@ -1104,7 +1104,7 @@
     <path fill="#FFF4D6" d="M71 5l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
   </g>
   <g id="britain_ireland" transform="translate(506 614)" clip-path="url(#frame)">
-    <title>Brytania i Irlandia</title>
+    <title>Brytyjsko-irlandzki duet</title>
     <path fill="#87E9EA" d="M0 0H80V64H0Z"/>
     <path fill="#FFCC63" d="M50 15a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
     <path fill="#227BA1" d="M0 27Q20 18 43 29T80 24V64H0Z"/>
@@ -1139,7 +1139,7 @@
     <path fill="#87E9EA" d="M24 59h23v2H24ZM2 55h14v1H2ZM65 36h12v1H65Z"/>
   </g>
   <g id="eastern_africa_states" transform="translate(2 682)" clip-path="url(#frame)">
-    <title>Afryka Wschodnia</title>
+    <title>Osiemnastka Afryki Wschodniej</title>
     <path fill="#66C6ED" d="M0 0H80V64H0Z"/>
     <path fill="#FFCC63" d="M42 18a15 15 0 1 0 30 0a15 15 0 1 0 -30 0Z"/>
     <path fill="#3575BE" d="M0 37L21 26 33 32 49 9 75 37V64H0Z"/>

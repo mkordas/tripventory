@@ -1,7 +1,7 @@
 {
   "status": "OWNER_APPROVED_EXPANDED_2026-12-12_NOT_YET_RUNTIME",
   "edition": "2026-12-11",
-  "membershipPolicy": "Frozen ISO-249 catalogue keys; owner decision 2026-12-11: publish resolved groups, points by member-count tier. Pre-publication corrections reviewed 2026-12-12; no sovereignty or visit-rule changes. Owner-requested pre-publication expansion on 2026-12-12 adds 12 resolved country groups; unchanged scoring. Owner-requested Language Worlds expansion adds 16 national-language groups, plus existing Lusophone World as an alias in the language chapter; no duplicate grant. Owner-requested inhabited ISO-territory language expansion: 6 extended seals, 4 additional language seals, unchanged fixed ISO-249 baseline. Non-ISO regional visit criteria remain separate non-publishing candidates. Owner-approved 2026-12-23 pre-publication additions: Balkan Ten, Britain & Ireland, Caribbean Atlas and Eastern Africa. Explicit editorial or frozen M49 scopes; no duplicate award.",
+  "membershipPolicy": "Frozen ISO-249 catalogue keys; owner decision 2026-12-11: publish resolved groups, points by member-count tier. Pre-publication corrections reviewed 2026-12-12; no sovereignty or visit-rule changes. Owner-requested pre-publication expansion on 2026-12-12 adds 12 resolved country groups; unchanged scoring. Owner-requested Language Worlds expansion adds 16 national-language groups, plus existing Lusophone World as an alias in the language chapter; no duplicate grant. Owner-requested inhabited ISO-territory language expansion: 6 extended seals, 4 additional language seals, unchanged fixed ISO-249 baseline. Non-ISO regional visit criteria remain separate non-publishing candidates. Owner-approved 2026-12-23 pre-publication additions: Balkan Ten, UK–Ireland Duo, Caribbean Atlas and Eastern Africa Eighteen. Explicit editorial or frozen M49 scopes; no duplicate award.",
   "sources": {
     "S0": {
       "description": "UN M49 geographical reference; editorial subsets explicitly defined in this proposal, not official M49 memberships unless labelled",
@@ -1873,8 +1873,8 @@
     {
       "id": "britain_ireland",
       "region": "Europe",
-      "en": "Britain & Ireland",
-      "pl": "Brytania i Irlandia",
+      "en": "UK–Ireland Duo",
+      "pl": "Brytyjsko-irlandzki duet",
       "members": [
         "GBR",
         "IRL"
@@ -1927,8 +1927,8 @@
     {
       "id": "eastern_africa_states",
       "region": "Africa",
-      "en": "Eastern Africa",
-      "pl": "Afryka Wschodnia",
+      "en": "Eastern Africa Eighteen",
+      "pl": "Osiemnastka Afryki Wschodniej",
       "members": [
         "BDI",
         "COM",
