@@ -138,7 +138,14 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         }
 
         page.navigate("$webBaseUrl/#/overview")
+        // The global capture dock can appear before the real Overview has settled.
+        // Wait for the loaded screen before delivering one actual canvas click.
+        if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
+            page.locator("#dev-build-badge").waitFor()
+        }
+        assertThat(page.locator("#overview-stats")).isVisible()
         page.locator("#global-quick-capture").clickCompose()
+        assertThat(page.locator("#quick-capture-sheet")).isVisible()
         page.locator("#quick-capture-paste-text").clickCompose()
         val matched = page.locator("#travel-proposal-passenger-match")
         val other = page.locator("#travel-proposal-passenger-other")
