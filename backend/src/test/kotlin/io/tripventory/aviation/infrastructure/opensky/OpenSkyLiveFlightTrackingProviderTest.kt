@@ -114,6 +114,15 @@ class OpenSkyLiveFlightTrackingProviderTest {
 
     @Test
     fun `fetches completed flight departure record and historical track with null ground speed`() {
+        verifyHistoricalTrack("COMPLETED")
+    }
+
+    @Test
+    fun `landed diversion uses historical search with the actual airport`() {
+        verifyHistoricalTrack("DIVERTED")
+    }
+
+    private fun verifyHistoricalTrack(status: String) {
         val dep = Instant.parse("2026-12-20T10:00:00Z")
         val arr = Instant.parse("2026-12-20T14:00:00Z")
         val firstSeen = dep.plusSeconds(480).epochSecond
@@ -166,7 +175,8 @@ class OpenSkyLiveFlightTrackingProviderTest {
             key = base.key.copy(scheduledDepartureAt = dep),
             scheduledDepartureAt = dep,
             scheduledArrivalAt = arr,
-            flightStatus = "COMPLETED"
+            flightStatus = status,
+            historical = status == "DIVERTED"
         )
         val observation = assertNotNull(provider.fetch(completedContext))
         assertEquals("OPENSKY", observation.providerCode)

@@ -98,10 +98,12 @@ internal fun LiveFlightJourneyScreen(
     LaunchedEffect(flightId, api, reloadNonce) {
         if (journey == null) loading = true
         loadError = null
+        var retryMs = 2_000L
         while (true) {
             try {
                 val fetched = api.flightJourney(flightId)
                 currentCoroutineContext().ensureActive()
+                retryMs = 2_000L
                 ageSinceFetchSeconds = 0L
                 liveRefreshFailed = false
                 journey = fetched
@@ -117,14 +119,17 @@ internal fun LiveFlightJourneyScreen(
                     break
                 }
                 liveRefreshFailed = true
-                break
+                delay(retryMs)
+                retryMs = (retryMs * 2).coerceAtMost(60_000L)
             }
         }
     }
 
     LaunchedEffect(journey) {
-        val initialAge = journey?.currentPosition?.freshnessSeconds ?: return@LaunchedEffect
-        if (initialAge < 0L) return@LaunchedEffect
+        val snapshot = journey ?: return@LaunchedEffect
+        if (snapshot.currentPosition?.freshnessSeconds == null &&
+            snapshot.positionSource != PositionSource.ESTIMATED.name
+        ) return@LaunchedEffect
         val received = TimeSource.Monotonic.markNow()
         while (true) {
             ageSinceFetchSeconds = received.elapsedNow().inWholeSeconds
@@ -153,7 +158,9 @@ internal fun LiveFlightJourneyScreen(
         }
     }
 
-    val currentJourney = journey
+    val currentJourney = remember(journey, ageSinceFetchSeconds) {
+        journey?.advanceEstimate(ageSinceFetchSeconds)
+    }
     if (loading && currentJourney == null) {
         Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -229,12 +236,14 @@ internal fun LiveFlightJourneyScreen(
     val aircraftPosition = replayFrame?.position ?: currentJourney.currentPosition?.let {
         GeoCoordinate.fromNullable(it.latitude, it.longitude)
     }
-    val aircraftHeading = replayFrame?.headingDegrees ?: currentJourney.currentPosition?.headingDegrees
+    val aircraftHeading = if (isReplaying) replayFrame?.headingDegrees else currentJourney.currentPosition?.headingDegrees
     val showTelemetryPill = isReplaying ||
         (phase != io.tripventory.shared.flight.journey.FlightJourneyPhase.LANDED &&
             (source == PositionSource.LIVE_OBSERVED || (isSynthetic && !liveRefreshFailed)))
-    val displayedSpeed = if (showTelemetryPill) (replayFrame?.groundSpeedKmh ?: currentJourney.currentPosition?.groundSpeedKmh) else null
-    val displayedAlt = if (showTelemetryPill) (replayFrame?.altitudeMeters ?: currentJourney.currentPosition?.altitudeMeters) else null
+    val displayedSpeed = if (isReplaying) replayFrame?.groundSpeedKmh
+        else currentJourney.currentPosition?.groundSpeedKmh?.takeIf { showTelemetryPill }
+    val displayedAlt = if (isReplaying) replayFrame?.altitudeMeters
+        else currentJourney.currentPosition?.altitudeMeters?.takeIf { showTelemetryPill }
     val displayedProgress = replayFrame?.progressFraction ?: currentJourney.progress.progressFraction
     val displayedTraveledKm = replayFrame?.distanceTraveledKm ?: currentJourney.progress.distanceTraveledKm
     val displayedRemainingKm = replayFrame?.distanceRemainingKm ?: currentJourney.progress.distanceRemainingKm
@@ -440,7 +449,36 @@ internal fun LiveFlightJourneyScreen(
                 )
             }
         }
+        if (liveRefreshFailed) {
+            androidx.compose.material3.Button(
+                onClick = { reloadNonce++ },
+                modifier = Modifier.align(Alignment.CenterStart).padding(12.dp).testTag("flight-journey-retry")
+            ) { Text(strings.text(UiTextFlightJourney.RETRY)) }
+        }
     }
+}
+
+internal fun FlightJourneyDto.advanceEstimate(elapsedSeconds: Long): FlightJourneyDto {
+    if (elapsedSeconds <= 0 || isSynthetic || positionSource != PositionSource.ESTIMATED.name) return this
+    val start = origin?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) } ?: return this
+    val end = effectiveDestination(this)?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) } ?: return this
+    fun millis(value: String?) = value?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() }
+    val dep = millis(actualDepartureUtc ?: revisedDepartureUtc ?: scheduledDepartureUtc) ?: return this
+    val arr = millis(revisedArrivalUtc ?: scheduledArrivalUtc) ?: return this
+    val now = (millis(evaluatedAtUtc) ?: return this) + elapsedSeconds * 1000L
+    if (arr <= dep || now < dep) return this
+    val estimate = FlightJourneyEngine.estimateFromSchedule(start, end, dep, arr, now)
+    return copy(
+        phase = if (now >= arr) "UNKNOWN" else estimate.phase.name,
+        currentPosition = currentPosition?.copy(
+            latitude = estimate.position.latitude, longitude = estimate.position.longitude,
+            headingDegrees = estimate.headingDegrees
+        ),
+        progress = progress.copy(
+            progressFraction = estimate.progressFraction, distanceTraveledKm = estimate.distanceTraveledKm,
+            distanceRemainingKm = estimate.distanceRemainingKm, totalDistanceKm = estimate.totalDistanceKm
+        )
+    )
 }
 
 /** Minimal entry action button embedded inside FlightDetailPage. */

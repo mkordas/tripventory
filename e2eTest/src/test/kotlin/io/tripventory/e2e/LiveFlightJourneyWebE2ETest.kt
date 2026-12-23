@@ -56,6 +56,40 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    fun `active journey retains its map and resumes polling after connectivity returns`() = withFailureArtifact {
+        val now = Instant.now()
+        val dep = now.minusSeconds(3600).atZone(ZoneId.of("Europe/Warsaw")).format(localFmt)
+        val arr = now.plusSeconds(4500).atZone(ZoneId.of("Europe/Paris")).format(localFmt)
+        val id = seedFlightId("LO3004", "KRK", "CDG", dep, arr, status = "PLANNED")
+        var requests = 0
+        var offline = false
+        page.clock().install()
+        page.route("**/api/v1/flights/$id/journey") { route ->
+            requests++
+            if (offline) {
+                route.abort("internetdisconnected")
+            } else {
+                val response = route.fetch()
+                val body = JsonParser.parseString(response.text()).asJsonObject
+                body.addProperty("pollAfterSeconds", 30)
+                route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setResponse(response).setBody(body.toString()))
+            }
+        }
+        page.navigate("$webBaseUrl/#/flights/$id/journey")
+        val map = page.locator("#flight-journey-map")
+        map.waitFor()
+        offline = true
+        page.clock().fastForward(31_000)
+        val retry = page.locator("#flight-journey-retry")
+        retry.waitFor()
+        assertTrue(map.isVisible)
+        offline = false
+        page.clock().fastForward(65_000)
+        page.waitForCondition { requests >= 3 && !retry.isVisible }
+        assertTrue(map.isVisible)
+    }
+
+    @Test
     @Tag("smoke")
     @Tag("mobile")
     @Tag("touch")

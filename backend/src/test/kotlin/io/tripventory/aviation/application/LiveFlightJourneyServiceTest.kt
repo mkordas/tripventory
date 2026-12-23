@@ -97,6 +97,34 @@ class LiveFlightJourneyServiceTest {
     }
 
     @Test
+    fun `cold outage and delayed history both reserve a retry window`() {
+        val owner = UUID.randomUUID()
+        for (history in listOf(false, true)) {
+            val item = flight(owner, if (history) FlightStatus.COMPLETED else FlightStatus.PLANNED)
+            val now = Instant.parse(if (history) "2026-12-22T15:00:00Z" else "2026-12-22T12:00:00Z")
+            val store = FakeTrackStore()
+            var attempts = 0
+            val provider = object : LiveFlightTrackingProvider {
+                override val providerCode = "TEST_LIVE"
+                override val enabled = true
+                override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation? {
+                    attempts++
+                    if (!history) throw ServiceUnavailableException("Outage")
+                    return null
+                }
+            }
+            fun read(at: Instant) = LiveFlightJourneyService(
+                FakeFlightRepo(listOf(item)), catalog, store, provider, SimpleMeterRegistry(), Clock.fixed(at, ZoneOffset.UTC)
+            ).getJourney(owner, item.id)
+            read(now)
+            read(now.plusSeconds(60))
+            assertEquals(1, attempts)
+            read(now.plusSeconds(1801))
+            assertEquals(2, attempts)
+        }
+    }
+
+    @Test
     fun `two users viewing same flight share cache and coalesce concurrent upstream calls`() {
         val now = Instant.parse("2026-12-22T12:00:00Z")
         val u1 = UUID.randomUUID()

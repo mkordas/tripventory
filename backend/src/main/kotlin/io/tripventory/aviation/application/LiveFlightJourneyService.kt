@@ -435,38 +435,38 @@ class LiveFlightJourneyService(
             }
 
             metrics.counter("tripventory.flight.journey.upstream_polls", "provider", provider.providerCode).increment()
+            var failed = false
             val observation = try {
                 provider.fetch(
                     LiveFlightLookupContext(
                         key = key,
                         origin = origin,
-                        destination = destination,
+                        destination = if (isHistorical && flight.actualDestinationIata != null) {
+                            flight.actualDestinationIata?.let(::lookupAirport)
+                        } else destination,
                         scheduledDepartureAt = flight.candidate.scheduledDeparture.instant,
                         scheduledArrivalAt = flight.candidate.scheduledArrival.instant,
                         flightStatus = flight.status.name,
-                        departureLocalDate = flight.candidate.localDepartureDate()
+                        departureLocalDate = flight.candidate.localDepartureDate(),
+                        historical = isHistorical
                     )
                 )
             } catch (_: ServiceUnavailableException) {
                 metrics.counter("tripventory.flight.journey.degraded", "reason", "provider_unavailable").increment()
-                val backoff = now.plusSeconds(onDemandPollInterval(POLL_BACKOFF_SECONDS).toLong())
-                if (cached != null) {
-                    return trackStore.deferPoll(cached, backoff, cached.trackingStopped)
-                }
-                return null
+                failed = true
+                null
             } catch (_: Exception) {
                 metrics.counter("tripventory.flight.journey.degraded", "reason", "provider_error").increment()
-                val backoff = now.plusSeconds(onDemandPollInterval(POLL_BACKOFF_SECONDS).toLong())
-                if (cached != null) {
-                    return trackStore.deferPoll(cached, backoff, cached.trackingStopped)
-                }
-                return null
+                failed = true
+                null
             }
 
             if (observation == null || observation.providerCode != provider.providerCode) {
                 if (isDemoProvider) return null
-                val stopNow = isHistorical
-                val nextPoll = if (stopNow) null else now.plusSeconds(onDemandPollInterval(POLL_BACKOFF_SECONDS).toLong())
+                // Historical feeds can lag landing. Retry only on demand within a bounded window.
+                val stopNow = isHistorical && !failed && !now.isBefore(arr.plus(Duration.ofHours(48)))
+                val interval = if (isHistorical) 1800 else onDemandPollInterval(POLL_BACKOFF_SECONDS)
+                val nextPoll = if (stopNow) null else now.plusSeconds(interval.toLong())
                 if (cached != null) return trackStore.deferPoll(cached, nextPoll, stopNow)
                 val stub = StoredLiveFlightTrack(
                     id = UUID.randomUUID(),

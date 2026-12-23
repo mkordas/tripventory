@@ -37,7 +37,7 @@ class OpenSkyLiveFlightTrackingProvider(
         val now = clock.instant()
         if (candidates.isEmpty()) return null
         return when {
-            context.flightStatus == "COMPLETED" -> fetchHistorical(context, candidates, now)
+            context.historical || context.flightStatus == "COMPLETED" -> fetchHistorical(context, candidates, now)
             context.flightStatus == "CANCELLED" ||
                 now.isBefore(context.scheduledDepartureAt.minus(LIVE_PRE_DEPARTURE)) ||
                 now.isAfter(context.scheduledArrivalAt.plus(LIVE_POST_ARRIVAL)) -> null

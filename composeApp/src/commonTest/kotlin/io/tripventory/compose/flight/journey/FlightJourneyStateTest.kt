@@ -4,12 +4,34 @@ import androidx.compose.ui.graphics.Color
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.shared.flight.journey.PositionSource
 import io.tripventory.shared.marginalia.DistanceUnit
+import io.tripventory.shared.api.FlightJourneyDto
+import io.tripventory.shared.api.FlightJourneyAirportDto
+import io.tripventory.shared.api.FlightJourneyPositionDto
+import io.tripventory.shared.api.FlightJourneyProgressDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class FlightJourneyStateTest {
+    @Test
+    fun `offline estimate advances without claiming landing or moving observed data`() {
+        val snapshot = FlightJourneyDto(
+            flightId = "test", status = "PLANNED", positionSource = "ESTIMATED", phase = "SCHEDULED",
+            origin = FlightJourneyAirportDto("AAA", "Start", latitude = 0.0, longitude = 0.0),
+            destination = FlightJourneyAirportDto("BBB", "End", latitude = 0.0, longitude = 20.0),
+            scheduledDepartureUtc = "2026-12-22T10:00:00Z", scheduledArrivalUtc = "2026-12-22T12:00:00Z",
+            evaluatedAtUtc = "2026-12-22T10:00:00Z", currentPosition = FlightJourneyPositionDto(0.0, 0.0),
+            progress = FlightJourneyProgressDto(distanceBasis = "SCHEDULE_ESTIMATE")
+        )
+        val halfway = snapshot.advanceEstimate(3600)
+        assertEquals(0.5, halfway.progress.progressFraction)
+        assertEquals(10.0, checkNotNull(halfway.currentPosition).longitude, 0.001)
+        assertEquals("UNKNOWN", snapshot.advanceEstimate(7200).phase)
+        val observed = snapshot.copy(positionSource = "LIVE_OBSERVED")
+        assertEquals(observed, observed.advanceEstimate(3600))
+    }
+
     @Test
     fun `live position expires on the clock or a failed refresh without changing replay provenance`() {
         assertEquals(PositionSource.LIVE_OBSERVED, presentedPositionSource(PositionSource.LIVE_OBSERVED, 300, false))
