@@ -65,29 +65,31 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
 
         // 3. Answer birth year 1984 using the tap-only picker -> REAL POST /api/v1/stories/recompute!
         val birthDecade = page.locator("#birth-decade-1980")
-        if (birthDecade.count() > 0) {
-            birthDecade.first().clickCompose()
-            page.locator("#birth-year-1984").clickCompose()
-        }
+        birthDecade.first().waitFor()
+        assertThat(birthDecade.first()).isVisible()
+        birthDecade.first().clickCompose()
+        val birthYear1984 = page.locator("#birth-year-1984")
+        birthYear1984.waitFor()
+        birthYear1984.clickCompose()
 
-        // 4. Open Signature Places sheet (if catalogue rules returned suggestions) and inspect it.
+        // 4. Open Signature Places sheet and verify catalogue-backed suggestions render & can close cleanly.
         val suggestionsBanner = page.locator("#story-suggestions-banner")
-        if (suggestionsBanner.count() > 0) {
-            suggestionsBanner.clickCompose()
-            val sheet = page.locator("#signature-places-sheet")
-            sheet.waitFor()
-            assertThat(sheet).isVisible()
-            captureEvidence("travel-story-suggestions-phone")
-            page.locator("#signature-done").clickCompose()
-        }
+        suggestionsBanner.waitFor()
+        assertThat(suggestionsBanner).isVisible()
+        suggestionsBanner.clickCompose()
+        val sheet = page.locator("#signature-places-sheet")
+        sheet.waitFor()
+        assertThat(sheet).isVisible()
+        captureEvidence("travel-story-suggestions-phone")
+        page.locator("#signature-done").clickCompose()
 
         // 5. Toggle OD-64 "Just the town" on Siena (journey-1-v-1) -> REAL recompute!
         val justTown = page.locator("#story-just-town-journey-1-v-1")
-        if (justTown.count() > 0) {
-            justTown.clickCompose()
-            // Flip back to attraction so real PostGIS save links Siena -> Historic Centre of Siena.
-            justTown.clickCompose()
-        }
+        justTown.waitFor()
+        assertThat(justTown).isVisible()
+        justTown.clickCompose()
+        // Flip back to attraction so real PostGIS save links Siena -> Historic Centre of Siena.
+        justTown.clickCompose()
 
         // 6. Trigger real backend HTTP 503 on first save -> verify error shown & edits preserved.
         configureStoryStub(failNextCommitOnce = true)
@@ -114,6 +116,19 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         detail.waitFor()
         assertThat(page.locator("#story-journey-map-unordered")).isVisible()
         captureEvidence("travel-story-journey-unordered-phone")
+
+        // 8b. Post-save edit persisted to PostGIS and survives reload!
+        val editBtn = page.locator("#journey-edit-btn")
+        editBtn.waitFor()
+        editBtn.clickCompose()
+        val titleField = page.locator("#story-editor-title")
+        titleField.waitFor()
+        page.fillCompose("Title", "Tuscany 1994 Edited", testTagOverride = "story-editor-title")
+        page.locator("#story-editor-apply").clickCompose()
+        assertThat(detail).containsText("Tuscany 1994 Edited")
+        page.reload()
+        detail.waitFor()
+        assertThat(detail).containsText("Tuscany 1994 Edited")
 
         // 9. Navigate to Road Trips / Journeys list and open the second saved journey (multimodal PARTIAL order).
         page.navigate("$webBaseUrl/#/trips")

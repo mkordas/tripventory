@@ -123,4 +123,27 @@ class GeminiStoryParserAdapterTest {
         }
         server.verify()
     }
+
+    @Test
+    fun setsTruncatedFlagWhenFinishReasonIsMaxTokens() {
+        val (adapter, server) = adapter()
+        val innerJson = """{"journeys":[{"title":"Partial Italy","visits":[{"rawMention":"Siena","country":"ITA"}]}]}"""
+        val envelope = mapper.writeValueAsString(
+            mapOf(
+                "candidates" to listOf(
+                    mapOf(
+                        "finishReason" to "MAX_TOKENS",
+                        "content" to mapOf("parts" to listOf(mapOf("text" to innerJson)))
+                    )
+                )
+            )
+        )
+        server.expect(requestTo("https://gemini.example/v1beta/models/gemini-2.5-flash:generateContent"))
+            .andRespond(withSuccess(envelope, MediaType.APPLICATION_JSON))
+
+        val result = adapter.extractStory("Very long story", booking = false, todayIso = "2026-12-22")
+        server.verify()
+        assertTrue(result.truncated)
+        assertEquals(1, result.journeys.size)
+    }
 }

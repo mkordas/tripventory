@@ -369,6 +369,88 @@ class TravelStoryDomainIntegrationTest {
         }
     }
 
+    @Test
+    fun `journey update persists legs, ORDERED ranks, explicit clears, stale geo ID clearing, and rowVersion conflict`() {
+        val committed = commits.commit(
+            userId,
+            StoryCommitRequestDto(
+                operationId = UUID.randomUUID().toString(),
+                journeys = listOf(
+                    StoryJourneyDraftDto(
+                        clientKey = "j-edit",
+                        title = "Initial title",
+                        orderMode = "UNORDERED",
+                        originGeoEntityId = polandId.toString(),
+                        originLabel = "Poland",
+                        originSource = "EXPLICIT",
+                        returnGeoEntityId = polandId.toString(),
+                        returnLabel = "Poland",
+                        returnSource = "EXPLICIT",
+                        notes = "Original note",
+                        visits = listOf(
+                            StoryVisitDraftDto(clientKey = "a", rawMention = "Siena", geoEntityId = sienaId.toString()),
+                            StoryVisitDraftDto(clientKey = "b", rawMention = "Assisi", geoEntityId = assisiId.toString())
+                        ),
+                        legs = listOf(StoryLegDraftDto(clientKey = "l1", travelMode = "TRAIN", direction = "OUTBOUND"))
+                    )
+                )
+            )
+        )
+        val journeyId = UUID.fromString(committed.createdJourneyIds.single())
+        val initial = journeys.get(userId, journeyId)
+        val m1 = initial.members[0].memberId
+        val m2 = initial.members[1].memberId
+
+        // Reorder to ORDERED [m2, m1], change leg mode to BICYCLE, clear notes & return, change origin label to unmatched text (clears stale ID).
+        val updated = journeys.update(
+            userId,
+            journeyId,
+            UpdateJourneyRequestDto(
+                rowVersion = initial.rowVersion,
+                title = "Edited Journey",
+                orderMode = "ORDERED",
+                originLabel = "Nowhere Mystery Town",
+                clearReturn = true,
+                clearNotes = true,
+                legs = listOf(StoryLegDraftDto(clientKey = "l1", travelMode = "BICYCLE", direction = "OUTBOUND")),
+                orderedMemberIds = listOf(m2, m1)
+            )
+        )
+        assertEquals("Edited Journey", updated.title)
+        assertEquals("ORDERED", updated.orderMode)
+        assertNull(updated.returnLabel)
+        assertNull(updated.returnGeoEntityId)
+        assertNull(updated.notes)
+        assertNull(updated.originGeoEntityId, "Changing originLabel must never keep a stale originGeoEntityId")
+        assertEquals("BICYCLE", updated.legs.single().travelMode)
+        assertEquals(1, updated.members.first { it.memberId == m2 }.orderRank)
+        assertEquals(2, updated.members.first { it.memberId == m1 }.orderRank)
+
+        // Switching back to UNORDERED clears order_rank values.
+        val unordered = journeys.update(
+            userId,
+            journeyId,
+            UpdateJourneyRequestDto(rowVersion = updated.rowVersion, orderMode = "UNORDERED", clearOrigin = true)
+        )
+        assertEquals("UNORDERED", unordered.orderMode)
+        assertNull(unordered.originLabel)
+        assertTrue(unordered.members.all { it.orderRank == null })
+
+        // Stale rowVersion is rejected with 409 ConflictException.
+        assertFailsWith<ConflictException> {
+            journeys.update(userId, journeyId, UpdateJourneyRequestDto(rowVersion = initial.rowVersion, title = "Stale"))
+        }
+
+        // Removing a journey-created visit member removes it cleanly from the journey.
+        val afterRemove = journeys.update(
+            userId,
+            journeyId,
+            UpdateJourneyRequestDto(rowVersion = unordered.rowVersion, removeMemberIds = listOf(m1))
+        )
+        assertEquals(1, afterRemove.members.size)
+        assertEquals(m2, afterRemove.members.single().memberId)
+    }
+
     private fun insertEntity(id: UUID, type: String, name: String) {
         jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, ?, ?, 'ACTIVE')", id, type, name)
     }

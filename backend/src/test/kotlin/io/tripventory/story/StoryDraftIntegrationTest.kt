@@ -358,6 +358,78 @@ class StoryDraftIntegrationTest {
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM story_draft WHERE id = ?", Int::class.java, draftId))
     }
 
+    @Test
+    fun `content sha256 mismatch on same idempotency key throws 409 conflict`() {
+        val draft = drafts.create(userId, CreateStoryDraftRequestDto(optedIn = true))
+        val draftId = UUID.fromString(draft.id)
+        val firstAudio = Base64.getEncoder().encodeToString("AUDIO_ONE".toByteArray())
+        val differentAudio = Base64.getEncoder().encodeToString("AUDIO_TWO".toByteArray())
+
+        drafts.uploadChunk(
+            userId, draftId,
+            UploadStoryAudioChunkRequestDto(
+                chunkIndex = 0, idempotencyKey = "idem-sha", mimeType = "audio/webm",
+                audioBase64 = firstAudio, durationSeconds = 10
+            )
+        )
+        assertFailsWith<io.tripventory.common.ConflictException> {
+            drafts.uploadChunk(
+                userId, draftId,
+                UploadStoryAudioChunkRequestDto(
+                    chunkIndex = 0, idempotencyKey = "idem-sha", mimeType = "audio/webm",
+                    audioBase64 = differentAudio, durationSeconds = 10
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `expectedRowVersion enforces optimistic concurrency and allows intentional clear to empty string`() {
+        val draft = drafts.create(userId, CreateStoryDraftRequestDto(transcript = "Initial story", optedIn = true))
+        val draftId = UUID.fromString(draft.id)
+
+        val cleared = drafts.updateTranscript(userId, draftId, transcript = "", expectedRowVersion = draft.rowVersion)
+        assertEquals("", cleared.transcript)
+        assertEquals(draft.rowVersion + 1, cleared.rowVersion)
+
+        assertFailsWith<io.tripventory.common.ConflictException> {
+            drafts.updateTranscript(userId, draftId, transcript = "stale overwrite", expectedRowVersion = draft.rowVersion)
+        }
+    }
+
+    @Test
+    fun `stale pending chunk is flagged and blocks parse unless allowPartial is explicitly true`() {
+        val draft = drafts.create(userId, CreateStoryDraftRequestDto(optedIn = true))
+        val draftId = UUID.fromString(draft.id)
+        drafts.uploadChunk(
+            userId, draftId,
+            UploadStoryAudioChunkRequestDto(
+                chunkIndex = 0, idempotencyKey = "ok-0", mimeType = "audio/webm",
+                audioBase64 = Base64.getEncoder().encodeToString("First chunk".toByteArray()),
+                durationSeconds = 10
+            )
+        )
+        // Simulate an orphaned PENDING chunk older than 5 minutes.
+        val staleTs = Timestamp.from(Instant.now().minusSeconds(600))
+        jdbc.update(
+            """INSERT INTO story_draft_chunk(id, draft_id, user_id, chunk_index, idempotency_key, mime_type, duration_seconds, status, created_at, updated_at)
+               VALUES (?, ?, ?, 1, 'stale-pending-1', 'audio/webm', 10, 'PENDING', ?, ?)""".trimIndent(),
+            UUID.randomUUID(), draftId, userId, staleTs, staleTs
+        )
+
+        val snapshot = drafts.get(userId, draftId)
+        assertEquals(1, snapshot.stalePendingChunksCount)
+
+        assertFailsWith<io.tripventory.common.ConflictException> {
+            drafts.assertReadyForParse(userId, draftId, allowPartial = false)
+        }
+        val warnings = drafts.assertReadyForParse(userId, draftId, allowPartial = true)
+        assertTrue(warnings.isNotEmpty())
+
+        val partialFinalized = drafts.finalize(userId, draftId, allowPartial = true)
+        assertEquals("EDITING", partialFinalized.status)
+    }
+
     companion object {
         @JvmStatic
         @DynamicPropertySource
