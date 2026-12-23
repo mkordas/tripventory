@@ -473,8 +473,11 @@ data class ExperienceCoverageDto(
     val attractionsWithFreshGuide: Int,
     val attractionsWithKnownSeason: Int,
     val freshFactorCoverage: Map<String, Int>,
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     val byContinent: Map<String, ExperienceCoverageGroupDto> = emptyMap(),
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     val byCategory: Map<String, ExperienceCoverageGroupDto> = emptyMap(),
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     val top1000: ExperienceCoverageGroupDto = ExperienceCoverageGroupDto(0, 0, 0),
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     val unmatchedBoundIds: List<String> = emptyList(),

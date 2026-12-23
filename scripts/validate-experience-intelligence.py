@@ -481,10 +481,11 @@ def build_research_plan(
     country_fresh: dict[str, int] = {}
     for key, place in population.items():
         category_totals[place.category] = category_totals.get(place.category, 0) + 1
-        country_totals.update({country: country_totals.get(country, 0) + 1 for country in place.countries})
+        for country in set(place.countries):
+            country_totals[country] = country_totals.get(country, 0) + 1
         if key in fresh_places:
             category_fresh[place.category] = category_fresh.get(place.category, 0) + 1
-            for country in place.countries:
+            for country in set(place.countries):
                 country_fresh[country] = country_fresh.get(country, 0) + 1
 
     missing = sorted((
@@ -512,8 +513,6 @@ def build_research_plan(
             size = (remaining + 1) // 2
         else:
             size = 20
-            if remaining - size < 15:
-                size = remaining
         batch_keys.append([place.key for place in missing[index:index + size]])
         index += size
 
@@ -587,13 +586,8 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
             raise ExperienceError(f"experience-identities.tsv: invalid canonical UUID '{uid}'")
         if key in bindings or uid in seen_uuids:
             raise ExperienceError(f"experience-identities.tsv: duplicate key or UUID ({key}, {uid})")
-        namespace, slug = key.split(":", 1)
         # Match the two existing catalogue loaders, including Java nameUUIDFromBytes version bits.
-        unesco = namespace == "unesco"
-        seed = f"UNESCO_WHC:SITE:{slug}" if unesco else f"TRIPVENTORY_SIGHT:{slug}"
-        digest = hashlib.md5(seed.encode("utf-8"), usedforsecurity=False).digest()
-        expected = uuid.UUID(bytes=digest, version=3) if unesco else uuid.UUID(bytes=digest)
-        if str(expected) != uid:
+        if canonical_uuid(key) != uid:
             raise ExperienceError(f"experience-identities.tsv: canonical identity mismatch for {key}")
         bindings[key] = uid
         seen_uuids.add(uid)
