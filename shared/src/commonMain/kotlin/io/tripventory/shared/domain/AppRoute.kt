@@ -7,6 +7,7 @@ sealed interface AppRoute {
     /** CSV flight import screen (`#/flights/import`, moved from `#/places/import` in TV-234). */
     data object FlightImport : AppRoute
     data class FlightDetail(val flightId: String) : AppRoute
+    data class FlightJourney(val flightId: String) : AppRoute
     data object RoadTrips : AppRoute
     data class RoadTripDetail(val tripId: String) : AppRoute
     /** Life Logbook: flights, trips and visits in one stream (`#/trips?view=logbook`). */
@@ -44,6 +45,7 @@ object AppRoutes {
         AppRoute.Flights -> "#/flights"
         AppRoute.FlightImport -> "#/flights/import"
         is AppRoute.FlightDetail -> "#/flights/${route.flightId}"
+        is AppRoute.FlightJourney -> "#/flights/${route.flightId}/journey"
         AppRoute.RoadTrips -> "#/trips"
         is AppRoute.RoadTripDetail -> "#/trips/${route.tripId}"
         AppRoute.Logbook -> "#/trips?view=logbook"
@@ -74,7 +76,15 @@ object AppRoutes {
             "flights" -> when (val second = segments.getOrNull(1)) {
                 null -> AppRoute.Flights
                 else -> if (second.equals("import", ignoreCase = true)) AppRoute.FlightImport
-                else second.takeIf(::isSafeId)?.let(AppRoute::FlightDetail) ?: AppRoute.Flights
+                else {
+                    val id = second.takeIf(::isSafeId)
+                    val third = segments.getOrNull(2)
+                    when {
+                        id == null -> AppRoute.Flights
+                        third != null && third.equals("journey", ignoreCase = true) -> AppRoute.FlightJourney(id)
+                        else -> AppRoute.FlightDetail(id)
+                    }
+                }
             }
             "trips" -> if (segments.size == 1 && "view=logbook" in query.split('&')) AppRoute.Logbook else segments.getOrNull(1)?.takeIf(::isSafeId)?.let(AppRoute::RoadTripDetail) ?: AppRoute.RoadTrips
             "explore" -> segments.getOrNull(1).let { second ->
