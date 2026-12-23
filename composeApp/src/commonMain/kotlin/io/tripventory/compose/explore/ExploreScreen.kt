@@ -108,6 +108,12 @@ internal fun ExploreScreen(
             if (routedSection == ExploreSection.MAP) emptySet() else setOf(routedSection)
         )
     }
+    // A normal tab tap opens the hub at its top, not its legacy deep-link anchor.
+    // External links to collections/countries keep their original anchor behavior.
+    var collectionsEnteredByTab by remember(accountNamespace) { mutableStateOf(false) }
+    LaunchedEffect(section) {
+        if (section != ExploreSection.COLLECTIONS.routeSegment) collectionsEnteredByTab = false
+    }
     LaunchedEffect(routedSection) {
         if (selectedSection != routedSection) {
             focusManager.clearFocus(force = true)
@@ -138,6 +144,7 @@ internal fun ExploreScreen(
     val showQuickCheckIn = selectedSection == ExploreSection.MAP && (quickCheckInOpen || quickCapture)
 
     fun selectSection(target: ExploreSection) {
+        collectionsEnteredByTab = target == ExploreSection.COLLECTIONS
         focusManager.clearFocus(force = true)
         quickCheckInOpen = false
         candidatePreviewOpen = false
@@ -320,7 +327,9 @@ internal fun ExploreScreen(
                                     accountNamespace = accountNamespace,
                                     countryPrefsVersion = countryPrefsVersion,
                                     active = tab == selectedSection,
-                                    focusSegment = section,
+                                    focusSegment = section.takeUnless {
+                                        it == ExploreSection.COLLECTIONS.routeSegment && collectionsEnteredByTab
+                                    },
                                     onOpenVisits = { selectSection(ExploreSection.VISITS) },
                                     onOpenRoadTrips = onOpenRoadTrips,
                                     onOpenFlights = onOpenFlights,
@@ -334,6 +343,10 @@ internal fun ExploreScreen(
                                     canBrowseSystemSet = exploreViewModel::supportsSystemSetScope,
                                     onBrowseSystemSet = { code, members ->
                                         if (exploreViewModel.applySystemSetScope(code, members)) selectSection(ExploreSection.MAP)
+                                    },
+                                    onShowHuntOnMap = { ids ->
+                                        exploreViewModel.openHuntLens(ids)
+                                        selectSection(ExploreSection.MAP)
                                     },
                                     refreshOfflineQueue = refreshOfflineQueue,
                                 )

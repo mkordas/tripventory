@@ -111,6 +111,7 @@ internal data class ExploreUiState(
             catalogue?.version?.let { it == stateSnapshot.catalogueEdition } == true
     val statusFilterPending: Boolean get() = query.filter.status != ExploreStatusFilter.ALL && !stateKnown
     val activeUnmappedIds: List<String> get() = viewportResult.unmappedIds
+    val huntLensActive: Boolean get() = query.filter.ids.isNotEmpty()
     val hasActiveFilters: Boolean
         get() = query.filter.status != ExploreStatusFilter.ALL ||
             query.filter.unescoKinds.isNotEmpty() ||
@@ -121,6 +122,7 @@ internal data class ExploreUiState(
             query.filter.continentCodes.isNotEmpty() ||
             query.filter.minimumScoreHundredths != null ||
             query.filter.topScoreCount != null ||
+            query.filter.ids.isNotEmpty() ||
             !query.filter.queryText.isNullOrBlank()
 }
 
@@ -158,9 +160,26 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val preFilterCamera: CameraBookmark?,
         val preSearchCamera: CameraBookmark?,
         val pendingFilterFit: Boolean,
+        val huntReturn: HuntLensReturn?,
+    )
+
+    private data class HuntLensReturn(
+        val filter: ExploreFilter,
+        val sheetStop: ExploreSheetStop,
+        val camera: CameraBookmark,
+        val mapHidden: Boolean,
+        val showUnmapped: Boolean,
+        val systemSetScope: String?,
+        val systemSetMemberFilter: SetMemberFilter,
+        val unescoBarVisible: Boolean,
+        val dreamMapPreviousStatus: ExploreStatusFilter?,
+        val preFilterCamera: CameraBookmark?,
+        val preSearchCamera: CameraBookmark?,
+        val pendingFilterFit: Boolean,
     )
 
     private var clearedFilters: ClearedFilters? = null
+    private var huntLensReturn: HuntLensReturn? = null
     private var preFilterCamera: CameraBookmark? = null
     private var preSearchCamera: CameraBookmark? = null
     private var pendingFilterFit: Boolean = false
@@ -433,12 +452,17 @@ internal class ExploreViewModel(val accountNamespace: String) {
     /** Recomputes synchronized list + map nodes when the map settles on a new viewport/zoom. */
     fun onMapSettled(bounds: GeoBounds, zoom: Int) {
         hasUserCameraPosition = true
-        if (!_uiState.value.statusFilterPending) pendingFilterFit = false
+        if (!_uiState.value.statusFilterPending && !_uiState.value.huntLensActive) pendingFilterFit = false
         updateState {
             copy(
                 query = query.copy(bounds = bounds),
                 zoom = zoom,
             )
+        }
+        // A newly re-mounted hunt map can settle at its old overview before the
+        // deferred camera fit; its global result list is not viewport evidence.
+        if (_uiState.value.huntLensActive && pendingFilterFit) {
+            _uiState.value.catalogue?.let { applyInitialFilterFramingIfNeeded(it) }
         }
     }
 
@@ -578,6 +602,57 @@ internal class ExploreViewModel(val accountNamespace: String) {
         return true
     }
 
+    /** Opens the exact client-held hunt IDs without putting private IDs in the route or URL. */
+    fun openHuntLens(ids: Set<String>) {
+        val exactIds = ids.mapNotNull { id -> id.trim().takeIf(String::isNotEmpty) }.toSet()
+        if (exactIds.isEmpty()) return
+        val current = _uiState.value
+        if (!current.huntLensActive || huntLensReturn == null) huntLensReturn = HuntLensReturn(
+            filter = current.query.filter,
+            sheetStop = current.sheetStop,
+            camera = cameraBookmark(),
+            mapHidden = current.mapHidden,
+            showUnmapped = current.showUnmapped,
+            systemSetScope = current.systemSetScope,
+            systemSetMemberFilter = current.systemSetMemberFilter,
+            unescoBarVisible = current.unescoBarVisible,
+            dreamMapPreviousStatus = current.dreamMapPreviousStatus,
+            preFilterCamera = preFilterCamera,
+            preSearchCamera = preSearchCamera,
+            pendingFilterFit = pendingFilterFit,
+        )
+        applyFilter({ ExploreFilter(ids = exactIds) }, reframeText = true) {
+            copy(mapHidden = false, sheetStop = ExploreSheetStop.HALF, showUnmapped = false)
+        }
+    }
+
+    /** Restores the exact filter, list mode and camera that preceded the hunt lens. */
+    fun closeHuntLens(): String? {
+        val previous = huntLensReturn ?: return null
+        if (!_uiState.value.huntLensActive) return null
+        huntLensReturn = null
+        clearedFilters = null
+        preFilterCamera = previous.preFilterCamera
+        preSearchCamera = previous.preSearchCamera
+        pendingFilterFit = previous.pendingFilterFit
+        restoreCamera(previous.camera)
+        updateState {
+            copy(
+                query = query.copy(filter = previous.filter, bounds = camera.visibleBounds),
+                mapHidden = previous.mapHidden,
+                sheetStop = previous.sheetStop,
+                canUndoFilterClear = false,
+                showUnmapped = previous.showUnmapped,
+                systemSetScope = previous.systemSetScope,
+                systemSetMemberFilter = previous.systemSetMemberFilter,
+                unescoBarVisible = previous.unescoBarVisible,
+                dreamMapPreviousStatus = previous.dreamMapPreviousStatus,
+                overlapCluster = null,
+            )
+        }
+        return previous.filter.queryText.orEmpty()
+    }
+
     /** Clears active filters and remembers one previous filter state for an explicit undo. */
     fun clearFilters() {
         val current = _uiState.value
@@ -586,7 +661,9 @@ internal class ExploreViewModel(val accountNamespace: String) {
             current.query.filter, current.systemSetScope, current.unescoBarVisible,
             current.dreamMapPreviousStatus, current.showUnmapped, cameraBookmark(),
             preFilterCamera, preSearchCamera, pendingFilterFit,
+            huntLensReturn.takeIf { current.huntLensActive },
         )
+        huntLensReturn = null
         applyFilter({ ExploreFilter() }) {
             copy(systemSetScope = null, systemSetMemberFilter = SetMemberFilter.ALL, unescoBarVisible = false, canUndoFilterClear = true)
         }
@@ -597,6 +674,9 @@ internal class ExploreViewModel(val accountNamespace: String) {
     fun undoFilterClear(): String? {
         val cleared = clearedFilters ?: return null
         clearedFilters = null
+        // Undo reinstates the original hunt's Back destination along with its exact IDs.
+        // A subsequent new filter invalidates ClearedFilters and cannot resurrect this state.
+        huntLensReturn = cleared.huntReturn
         preFilterCamera = cleared.preFilterCamera
         preSearchCamera = cleared.preSearchCamera
         pendingFilterFit = cleared.pendingFilterFit
@@ -957,7 +1037,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val current = _uiState.value
         if (!pendingFilterFit || current.mapHidden || current.statusFilterPending || camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return
         val filter = current.query.filter
-        if (current.dreamMapActive || !filter.queryText.isNullOrBlank()) {
+        if (current.huntLensActive || current.dreamMapActive || !filter.queryText.isNullOrBlank()) {
             fitCameraToMatchingPlaces(catalogue.index, filter, current.effectiveExploreState)
         } else if (current.hasActiveFilters && current.viewportResult.mappedIds.isEmpty()) {
             fitCameraToMatchingPlaces(catalogue.index, filter, current.effectiveExploreState)
@@ -972,7 +1052,13 @@ internal class ExploreViewModel(val accountNamespace: String) {
         if (anchors.isEmpty()) return false
         if (camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return false
         hasUserCameraPosition = true
-        fitSightSearch(camera, anchors)
+        if (_uiState.value.huntLensActive && anchors.size == 1) {
+            // The offline map has national contours, not detailed local streets.
+            // For a single target keep its surrounding geography visible.
+            camera.moveTo(anchors.single(), 3.0)
+        } else {
+            fitSightSearch(camera, anchors)
+        }
         syncBoundsFromCamera()
         return true
     }
@@ -1010,13 +1096,14 @@ internal class ExploreViewModel(val accountNamespace: String) {
             historicalProjection = historical,
         )
         val exploreState = historical?.state ?: base.stateSnapshot.state
-        val scopeBounds = if (base.isGlobalListScope) null else base.query.bounds
+        // A hunt is an exact set rather than a viewport search; map nodes remain viewport-scoped.
+        val scopeBounds = if (base.isGlobalListScope || base.huntLensActive) null else base.query.bounds
         val scopedQuery = base.query.copy(bounds = scopeBounds)
         val viewportResult = index.query(scopedQuery, exploreState)
-        val displayedIds = if (base.showUnmapped && !base.isGlobalListScope) {
-            viewportResult.unmappedIds
-        } else {
-            viewportResult.ids
+        val displayedIds = when {
+            base.huntLensActive && !base.isGlobalListScope -> viewportResult.mappedIds
+            base.showUnmapped && !base.isGlobalListScope -> viewportResult.unmappedIds
+            else -> viewportResult.ids
         }
         val nodes = if (!base.mapHidden) {
             index.nodes(base.query.copy(bounds = base.query.bounds), exploreState, base.zoom)

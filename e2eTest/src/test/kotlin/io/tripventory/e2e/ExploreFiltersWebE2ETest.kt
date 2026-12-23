@@ -2,9 +2,13 @@ package io.tripventory.e2e
 
 import com.google.gson.JsonParser
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
 
 /** Atlas filters on a fresh phone viewport and the canonical collection handoff. */
 class ExploreFiltersWebE2ETest : WebE2ESupport() {
@@ -65,6 +69,87 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         openEmptyCountrySearch()
         captureEvidence("explore-country-search-empty-wide")
         clearEmptyCountrySearch()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `One Away handoff shows the held places and back restores the map`() = withFailureArtifact {
+        val heldId = seedOneAwayNationalPark()
+        openMissingWorldIconsOnMap()
+        val response = page.waitForResponse({ it.url().endsWith("/api/v1/collections/last-members") }) {
+            page.navigate("$webBaseUrl/#/explore/collections")
+        }
+        assertTrue(response.ok(), "Last-member shelf request failed: HTTP ${response.status()}")
+        val rows = JsonParser.parseString(response.text()).asJsonArray
+        val showOnMap = page.locator("#explore-last-members-show-map")
+        val heldIds = rows.map { it.asJsonObject.get("geoEntityId").asString }.toSet()
+        assertTrue(heldId in heldIds, "The real last-member response must contain the held Yellowstone visit")
+        assertThat(showOnMap).isVisible()
+        page.locator("#explore-world-collections-title").waitFor()
+        page.locator("#explore-sets-loading").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+
+        // Collection rows can change the scroll geometry while the shelf settles.
+        // Match the actual viewport continuously before issuing one pointer click.
+        val nav = checkNotNull(page.locator("#navigation-explore").boundingBox())
+        val bottomInset = requireNotNull(page.viewportSize()).height - nav.y + 8.0
+        showOnMap.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/explore") }
+        assertTrue(heldIds.none { page.url().contains(it) }, "Private hunt IDs must not enter the route")
+        val back = page.locator("#explore-hunt-back")
+        assertThat(back).isVisible()
+        val results = page.locator("#explore-place-list [id^='explore-result-']")
+        page.waitForCondition { results.count() == heldIds.size }
+        heldIds.forEach { id ->
+            assertThat(page.locator("#explore-place-list [id^='explore-result-$id']")).hasCount(1)
+        }
+        // The handoff can retain collection scroll offset. Frame the actual
+        // return control, not a crop that leaves its label outside the viewport.
+        back.scrollComposeInMainList()
+        val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        val backBounds = checkNotNull(back.boundingBox())
+        assertTrue(backBounds.y >= list.y - 1.0 && backBounds.y + backBounds.height <= list.y + list.height + 1.0,
+            "The complete hunt return control must be inside the actual main viewport")
+        assertThat(page.locator("#explore-sight-map")).isVisible()
+        captureEvidence("explore-hunt-lens-phone")
+
+        back.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        assertThat(back).hasCount(0)
+        val summary = page.locator("#explore-compact-filter-summary")
+        assertThat(summary).containsText("World Icons")
+        assertThat(summary).containsText("Not been")
+    }
+
+    /** Use the published collection and normal visit API, never a fabricated shelf or catalogue. */
+    private fun seedOneAwayNationalPark(): String {
+        val collectionId = "d706dc96-765b-55ce-9e37-f07e7747af39"
+        val response = httpClient.send(
+            backendRequest("/api/v1/collections/$collectionId/members")
+                .header("Accept-Language", "en")
+                .timeout(Duration.ofSeconds(15)).GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, response.statusCode(), "National Parks fixture list must load")
+        val members = JsonParser.parseString(response.body()).asJsonArray.map { it.asJsonObject }
+        assertTrue(members.size >= 2 && members.all { it.get("entityType").asString == "ATTRACTION" },
+            "Expected a real, nontrivial attraction collection")
+        val held = members.single { it.get("name").asString.contains("Yellowstone", ignoreCase = true) }
+        val heldId = held.get("geoEntityId").asString
+        assertTrue(!held.get("visited").asBoolean, "Fixture reset must leave Yellowstone unvisited")
+        members.filter { it.get("geoEntityId").asString != heldId && !it.get("visited").asBoolean }.forEach { member ->
+            val id = member.get("geoEntityId").asString
+            val visit = httpClient.send(
+                backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(
+                        """{"geoEntityId":"$id","precision":"UNKNOWN","firstVisitOnly":true}"""
+                    )).build(),
+                HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(201, visit.statusCode(), "Could not seed real park visit $id: ${visit.body()}")
+        }
+        return heldId
     }
 
     private fun openEmptyCountrySearch() {

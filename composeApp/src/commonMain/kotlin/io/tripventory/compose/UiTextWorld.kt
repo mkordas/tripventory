@@ -654,6 +654,8 @@ object UiTextWorld {
     const val EXPLORE_DREAM_MAP_FULFILLED_FEW = "explore.dream_map_fulfilled_few"
     const val EXPLORE_DREAM_MAP_FULFILLED_MANY = "explore.dream_map_fulfilled_many"
     const val EXPLORE_DREAM_MAP_FULFILLED_NO_DURATION = "explore.dream_map_fulfilled_no_duration"
+    const val EXPLORE_HUNT_SHOW_ON_MAP = "explore.hunt_show_on_map"
+    const val EXPLORE_HUNT_BACK = "explore.hunt_back"
     const val EXPLORE_TAB_LEDGER = "explore.tab_ledger"
     const val EXPLORE_LEDGER_TITLE = "explore.ledger_title"
     const val EXPLORE_LEDGER_EDITION = "explore.ledger_edition"

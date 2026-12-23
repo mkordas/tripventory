@@ -68,12 +68,27 @@ internal fun WrappedValue.format(strings: UiStrings): String = when (this) {
     is WrappedValue.Month -> strings.monthName(month) + (year?.let { " $it" } ?: "")
     is WrappedValue.Text -> value
     is WrappedValue.TextKey -> strings.text(key)
-    is WrappedValue.Counted -> strings.text(unitKey, strings.integer(value))
+    is WrappedValue.Counted -> countedLabel(strings, unitKey, value)
     is WrappedValue.Progress -> strings.text(UiTextWrapped.PROGRESS, strings.integer(collected.toLong()), strings.integer(total.toLong()))
 }
 
+private fun flightCountForm(strings: UiStrings, count: Long): String = when {
+    count == 1L -> ".one"
+    strings.language.code == "pl" && count % 10 in 2L..4L && count % 100 !in 12L..14L -> ".few"
+    strings.language.code == "pl" -> ".many"
+    else -> ""
+}
+
+private fun countedLabel(strings: UiStrings, key: String, count: Long): String =
+    strings.text(if (key == "wrapped.note.flights") key + flightCountForm(strings, count) else key, strings.integer(count))
+
+private fun WrappedLine.displayLabel(strings: UiStrings): String {
+    val count = value as? WrappedValue.Count
+    return strings.text(if (labelKey == "wrapped.line.flights" && count != null) labelKey + flightCountForm(strings, count.value) else labelKey)
+}
+
 private fun WrappedLine.tile(strings: UiStrings) = WrappedTile(
-    label = strings.text(labelKey), value = value.format(strings), detail = detail,
+    label = displayLabel(strings), value = value.format(strings), detail = detail,
     notes = notes.map { it.value.format(strings) },
     wide = value is WrappedValue.Text || value is WrappedValue.TextKey
 )
@@ -101,7 +116,7 @@ internal fun WrappedSlide.toRenderModel(strings: UiStrings, displayName: String?
             val progress = (hero?.value as? WrappedValue.Progress)?.let { if (it.total > 0) it.collected.toFloat() / it.total else null }
             WrappedRenderModel(
                 kicker = strings.text(kind.titleKey()), title = subjectText, titleDetail = null,
-                heroValue = hero?.value?.format(strings), heroLabel = hero?.let { strings.text(it.labelKey) },
+                heroValue = hero?.value?.format(strings), heroLabel = hero?.displayLabel(strings),
                 tiles = lines.drop(1).map { it.tile(strings) }, progress = progress, palette = palette, badge = badge, brand = brand
             )
         }
@@ -117,9 +132,9 @@ internal fun WrappedSlide.toRenderModel(strings: UiStrings, displayName: String?
             val heroProgress = (hero?.value as? WrappedValue.Progress)?.let { if (it.total > 0) it.collected.toFloat() / it.total else null }
             WrappedRenderModel(
                 kicker = kicker, title = null, titleDetail = null,
-                heroValue = hero?.value?.format(strings), heroLabel = hero?.let { strings.text(it.labelKey) },
+                heroValue = hero?.value?.format(strings), heroLabel = hero?.displayLabel(strings),
                 tiles = body.drop(1).map { it.tile(strings) },
-                rank = ranking.mapIndexed { i, r -> RankRow(i + 1, r.nameKey?.let(strings::text) ?: r.name, r.detail, strings.text(r.unitKey, strings.integer(r.count)), r.fraction ?: (r.count.toFloat() / topCount)) },
+                rank = ranking.mapIndexed { i, r -> RankRow(i + 1, r.nameKey?.let(strings::text) ?: r.name, r.detail, countedLabel(strings, r.unitKey, r.count), r.fraction ?: (r.count.toFloat() / topCount)) },
                 bars = chart.map { BarRow(it.label?.format(strings)?.let { l -> if (it.label is WrappedValue.Month) strings.shortMonthName((it.label as WrappedValue.Month).month) else l }, it.value) },
                 progress = heroProgress, palette = palette, badge = badge, brand = brand
             )

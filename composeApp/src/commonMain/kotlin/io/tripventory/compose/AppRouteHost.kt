@@ -66,6 +66,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.ui.platform.UriHandler
 import io.tripventory.compose.explore.ExploreStateStore
 import io.tripventory.compose.explore.SetBrowseMemory
+import io.tripventory.compose.settings.SettingsGroup
 import io.tripventory.compose.settings.SettingsHost
 import io.tripventory.compose.timeline.LogbookApi
 import io.tripventory.compose.timeline.LogbookMemoryNavigation
@@ -120,6 +121,7 @@ internal fun AppRouteHost(
     weatherSource: AirportWeatherSource,
     navigate: (AppRoute) -> Unit,
     navigateTo: (AppDestination) -> Unit,
+    onLeaveSettings: () -> Unit,
     openCapture: (QuickCaptureTarget) -> Unit,
     reloadsAfterFlightChange: () -> List<AppLoad>,
     captureCheckInSearch: Boolean,
@@ -139,7 +141,6 @@ internal fun AppRouteHost(
     showConflictDrawerState: MutableState<Boolean>,
     showFlightEditorState: MutableState<Boolean>,
     showFlightToolsState: MutableState<Boolean>,
-    showOptionsDialogState: MutableState<Boolean>,
     showQuickCaptureState: MutableState<Boolean>,
     wrappedStudioOpenState: MutableState<Boolean>
 ) {
@@ -169,10 +170,10 @@ internal fun AppRouteHost(
                 ?.let { mainListState.scrollToItem(it.index) }
         }
     }
-    var showOptionsDialog by showOptionsDialogState
     var showQuickCapture by showQuickCaptureState
     var wrappedStudioOpen by wrappedStudioOpenState
     val selectedDestination = route.destination()
+    val isSettings = route is AppRoute.Settings
     val uiStrings = strings
 
     CompositionLocalProvider(LocalUiStrings provides uiStrings, LocalOfflineCopyStatus provides offlineCopyStatus) {
@@ -199,7 +200,7 @@ internal fun AppRouteHost(
                 // Detail, logbook and Explore use header capture; other narrow screens use a dedicated dock.
                 val captureInHeader = isLogbook || inFlightJourney || route == AppRoute.Flights || route is AppRoute.FlightDetail || selectedDestination == AppDestination.EXPLORE
                 val inWrappedStudio = selectedDestination == AppDestination.ACHIEVEMENTS && wrappedStudioOpen
-                val dockCapture = hasSyncConflicts || (!inWrappedStudio && !inFlightJourney && !captureInHeader && bodyWidth < mainContentMaxWidth + 128.dp)
+                val dockCapture = !isSettings && (hasSyncConflicts || (!inWrappedStudio && !inFlightJourney && !captureInHeader && bodyWidth < mainContentMaxWidth + 128.dp))
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
@@ -217,7 +218,7 @@ internal fun AppRouteHost(
                         ) {
                             AppDestination.entries.forEach { destination ->
                                 NavigationRailItem(
-                                    selected = selectedDestination == destination,
+                                    selected = !isSettings && selectedDestination == destination,
                                     onClick = { navigateTo(destination) },
                                     icon = { AppDestinationIcon(destination) },
                                     // One line, smaller type and an ellipsis: long names ("Achievements", "Osiągnięcia") must not spill out of the rail.
@@ -228,8 +229,8 @@ internal fun AppRouteHost(
                             }
                             Spacer(Modifier.weight(1f))
                             NavigationRailItem(
-                                selected = showOptionsDialog,
-                                onClick = { showOptionsDialog = true },
+                                selected = isSettings,
+                                onClick = { if (!isSettings) navigate(AppRoute.Settings()) },
                                 icon = { Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE)) },
                                 label = { Text(strings.text(UiText.SETTINGS_TITLE)) },
                                 alwaysShowLabel = true,
@@ -247,12 +248,61 @@ internal fun AppRouteHost(
                             io.tripventory.compose.timeline.LogbookHeader(
                                 onBack = { navigate(AppRoute.RoadTrips) },
                                 onCapture = { showQuickCapture = true },
-                                onSettings = if (expandedLayout) null else ({ showOptionsDialog = true }),
+                                onSettings = if (expandedLayout) null else ({ navigate(AppRoute.Settings()) }),
                                 modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = mainContentMaxWidth)
                             )
                         }
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            if (inFlightJourney) {
+            val settingsRoute = route as? AppRoute.Settings
+            if (settingsRoute != null) {
+                SettingsHost(
+                    selectedGroup = SettingsGroup.fromSlug(settingsRoute.group),
+                    expandedLayout = expandedLayout,
+                    selectedCode = preferredLanguage,
+                    displayLanguage = displayLanguage,
+                    strings = strings,
+                    api = activeTravelDataApi,
+                    offlineOutbox = offlineOutbox,
+                    accountNamespace = accountNamespace,
+                    countryPrefsVersion = countryPrefsVersion,
+                    googleAccount = googleAccount,
+                    onSignOut = if (googleAuthProvider != null && googleAccount != null) {
+                        {
+                            googleAuthProvider.signOut()
+                            googleAccount = null
+                        }
+                    } else null,
+                    refreshOfflineQueue = { controller.refreshPendingMutations() },
+                    onBack = {
+                        if (!expandedLayout && settingsRoute.group != null) {
+                            navigate(AppRoute.Settings())
+                        } else {
+                            onLeaveSettings()
+                        }
+                    },
+                    onSelectGroup = { group -> navigate(AppRoute.Settings(group.slug)) },
+                    onOpenTrash = { navigate(AppRoute.Trash) },
+                    onLanguageSelected = { code ->
+                        preferences.putString("tripventory.ui.language", code)
+                        preferredLanguage = code
+                        controller.dismissMessages()
+                    },
+                    onCountryPreferencesChanged = { countryPrefsVersion++ },
+                    onAccountErased = {
+                        readCache.clearAll()
+                        for (mutation in offlineOutbox.pending()) {
+                            offlineOutbox.remove(mutation.clientMutationId)
+                        }
+                        navigate(AppRoute.Overview)
+                        if (googleAuthProvider != null) {
+                            googleAuthProvider.signOut()
+                            googleAccount = null
+                        } else {
+                            controller.start()
+                        }
+                    }
+                )
+            } else if (inFlightJourney) {
                 val journeyRoute = route as AppRoute.FlightJourney
                 io.tripventory.compose.flight.journey.LiveFlightJourneyScreen(
                     flightId = journeyRoute.flightId,
@@ -314,7 +364,7 @@ internal fun AppRouteHost(
                                 }
                                 if (!expandedLayout) {
                                     IconButton(
-                                        onClick = { showOptionsDialog = true },
+                                        onClick = { navigate(AppRoute.Settings()) },
                                         modifier = Modifier.testTag("navigation-options")
                                     ) {
                                         Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
@@ -374,7 +424,7 @@ internal fun AppRouteHost(
                             accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
                             airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                             onYearSelected = controller::selectRecapYear,
-                            onOpenSettings = { showOptionsDialog = true },
+                            onOpenSettings = { navigate(AppRoute.Settings()) },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
                             refreshKey = overviewRefreshKey,
@@ -430,7 +480,7 @@ internal fun AppRouteHost(
                             onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
                             airportCounters = airportCounters,
                             onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
-                            onOpenOptions = if (expandedLayout) null else ({ showOptionsDialog = true }),
+                            onOpenOptions = if (expandedLayout) null else ({ navigate(AppRoute.Settings()) }),
                             onQuickCapture = { showQuickCapture = true },
                             travelApi = activeTravelDataApi,
                             onVisitsChanged = {
@@ -522,12 +572,20 @@ internal fun AppRouteHost(
                         item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                     }
                     if (showFlightTools) {
+                        // A record is a directly actionable destination, not a control buried after the
+                        // long offline entry form and the combined airport-insights lazy item.
+                        if (selectedAirport == null) item(key = "flight-tools-personal-records") {
+                            PersonalRecordsCard(
+                                airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi,
+                                strings, pendingMutations, activeTravelDataApi, activeRoadTripApi,
+                                onOpenEntity = navigate
+                            )
+                        }
                         if (selectedAirport == null) item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                         if (selectedAirport == null) item(key = "flight-tools-airport-insights") {
                             AirportInsights(
                                 airportCatalogue, readCache, offlineOutbox, strings, pendingMutations,
-                                activeAircraftTypeApi, activeTravelDataApi, activeRoadTripApi,
-                                onOpenRecordSource = navigate
+                                activeAircraftTypeApi
                             )
                         }
                         item(key = "flight-tools-airport-explorer") {
@@ -630,6 +688,7 @@ internal fun AppRouteHost(
                             )
                         } else io.tripventory.compose.explore.EntityDetailPage(
                             api = entityDetailApi, entityId = card.entityId,
+                            focusBackOnArrival = card.fromFlightRecords && expandedLayout,
                             exploreStore = exploreStore,
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
                             placeCatalogue = placeCatalogue,
@@ -657,6 +716,11 @@ internal fun AppRouteHost(
                                     setBrowseMemory.openMember(card.entityId, id)
                                     navigate(card.copy(entityId = id))
                                 }
+                            },
+                            onShowHuntOnMap = { ids ->
+                                io.tripventory.compose.explore.ExploreViewModelStore.getOrCreate(accountNamespace)
+                                    .openHuntLens(ids)
+                                navigate(AppRoute.Explore())
                             },
                             onChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
                         )
@@ -704,10 +768,10 @@ internal fun AppRouteHost(
                             },
                             quickCapture = captureFocus == QuickCaptureTarget.CHECK_IN,
                             onQuickCaptureHandled = { captureFocus = null },
-                            searchEditorObscured = showQuickCapture || showOptionsDialog || showConflictDrawer,
+                            searchEditorObscured = showQuickCapture || isSettings || showConflictDrawer,
                             placeCatalogue = placeCatalogue,
                             onQuickCapture = if (isExploreMapPhone) ({ showQuickCapture = true }) else null,
-                            onOpenSettings = if (isExploreMapPhone) ({ showOptionsDialog = true }) else null,
+                            onOpenSettings = if (isExploreMapPhone) ({ navigate(AppRoute.Settings()) }) else null,
                         ) { controller.refreshPendingMutations() }
                     }
                 }
@@ -738,7 +802,7 @@ internal fun AppRouteHost(
                                 onConflicts = { showConflictDrawer = true }
                             )
                         }
-                        if (!expandedLayout && !inFlightJourney) {
+                        if (!expandedLayout && !isSettings && !inFlightJourney) {
                             io.tripventory.compose.explore.InkInNavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                                 AppDestination.entries.forEach { destination ->
                                     NavigationBarItem(
@@ -791,38 +855,6 @@ internal fun AppRouteHost(
                     onImport = { openCapture(QuickCaptureTarget.IMPORT) },
                     api = activeFlightApi,
                     onPasted = { controller.launchLoads(reloadsAfterFlightChange()) }
-                )
-            }
-            if (showOptionsDialog) {
-                SettingsHost(
-                    selectedCode = preferredLanguage,
-                    displayLanguage = displayLanguage,
-                    strings = strings,
-                    api = activeTravelDataApi,
-                    offlineOutbox = offlineOutbox,
-                    accountNamespace = accountNamespace,
-                    refreshOfflineQueue = { controller.refreshPendingMutations() },
-                    onDismiss = { showOptionsDialog = false },
-                    onOpenTrash = { showOptionsDialog = false; navigate(AppRoute.Trash) },
-                    onLanguageSelected = { code ->
-                        preferences.putString("tripventory.ui.language", code)
-                        preferredLanguage = code
-                        controller.dismissMessages()
-                    },
-                    onCountryPreferencesChanged = { countryPrefsVersion++ },
-                    onAccountErased = {
-                        readCache.clearAll()
-                        for (mutation in offlineOutbox.pending()) {
-                            offlineOutbox.remove(mutation.clientMutationId)
-                        }
-                        showOptionsDialog = false
-                        if (googleAuthProvider != null) {
-                            googleAuthProvider.signOut()
-                            googleAccount = null
-                        } else {
-                            controller.start()
-                        }
-                    }
                 )
             }
         }

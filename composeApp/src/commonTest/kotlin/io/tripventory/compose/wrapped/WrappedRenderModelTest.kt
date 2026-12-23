@@ -78,6 +78,24 @@ class WrappedRenderModelTest {
     }
 
     @Test
+    fun `flight count hero and notes use grammatical singular and Polish plural forms`() {
+        val singular = mapOf("en" to "Flight", "pl" to "Lot", "de" to "Flug", "es" to "Vuelo",
+            "fr" to "Vol", "it" to "Volo", "pt" to "Voo")
+        fun model(count: Long, strings: UiStrings) = WrappedSlide(WrappedSlideKind.LIFETIME_PASSPORT, lines = listOf(
+            WrappedLine("wrapped.line.flights", WrappedValue.Count(count), WrappedLineKind.FIGURE)
+        )).toRenderModel(strings)
+        UiLanguages.supported.forEach { lang ->
+            assertEquals(singular[lang.code], model(1, UiStrings(lang)).heroLabel, lang.code)
+        }
+        val pl = UiStrings(UiLanguages.fromTag("pl"))
+        mapOf(1L to "Lot", 2L to "Loty", 5L to "Lotów", 12L to "Lotów", 22L to "Loty").forEach { (count, label) ->
+            assertEquals(label, model(count, pl).heroLabel)
+            assertEquals("$count ${label.lowercase()}", WrappedValue.Counted(count, "wrapped.note.flights").format(pl))
+        }
+        assertEquals("1 flight", WrappedValue.Counted(1, "wrapped.note.flights").format(en))
+    }
+
+    @Test
     fun `every label key the builder can emit exists in every locale`() {
         val keys = listOf(
             "wrapped.line.year", "wrapped.line.flights", "wrapped.line.distance", "wrapped.line.earth_laps", "wrapped.line.airports",

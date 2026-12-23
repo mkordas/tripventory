@@ -1,6 +1,7 @@
 package io.tripventory.shared.explore
 
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.experience.isPeakIn
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
@@ -730,6 +731,11 @@ class ExploreIndex(
         val minimumScore = filter.minimumScoreHundredths
         val minimumScoreDimension = filter.minimumScoreDimension
         val topScoreCount = filter.topScoreCount
+        val ids = filter.ids
+        val bestInMonth = filter.bestInMonth
+        val detourLevels = filter.detourLevels
+        val stepFreeOnly = filter.stepFreeOnly
+        val excludeHighCrowdRisk = filter.excludeHighCrowdRisk
         val queryTokens = filter.queryText?.let { ExploreText.tokenize(ExploreText.fold(it)) }?.takeIf { it.isNotEmpty() }
 
         val hasStaticConstraints: Boolean =
@@ -742,11 +748,17 @@ class ExploreIndex(
                 autoVisitModes.isNotEmpty() ||
                 minimumScore != null ||
                 topScoreCount != null ||
+                ids.isNotEmpty() ||
+                bestInMonth != null ||
+                detourLevels.isNotEmpty() ||
+                stepFreeOnly ||
+                excludeHighCrowdRisk ||
                 queryTokens != null
 
         fun matchesStatic(entry: Entry): Boolean {
             if (!hasStaticConstraints) return true
             val p = entry.place
+            if (ids.isNotEmpty() && p.id !in ids) return false
             if (unescoKinds.isNotEmpty() && (p.unescoKind == null || p.unescoKind !in unescoKinds)) return false
             if (categories.isNotEmpty() && (p.categoryCode == null || p.categoryCode.trim().uppercase() !in categories)) return false
             if (rarities.isNotEmpty() && (p.rarity == null || p.rarity !in rarities)) return false
@@ -760,6 +772,10 @@ class ExploreIndex(
                 val score = p.publishedScore ?: return false
                 if (!score.officialRank || score.rankedCount < topScoreCount || score.ordinal > topScoreCount) return false
             }
+            if (bestInMonth != null && p.experience?.isPeakIn(bestInMonth) != true) return false
+            if (detourLevels.isNotEmpty() && p.experience?.detourWorthiness?.let { it in detourLevels } != true) return false
+            if (stepFreeOnly && p.experience?.stepFreeAccessible != true) return false
+            if (excludeHighCrowdRisk && p.experience?.highCrowdRisk == true) return false
             if (queryTokens != null && !matchesText(entry, queryTokens)) return false
             return true
         }

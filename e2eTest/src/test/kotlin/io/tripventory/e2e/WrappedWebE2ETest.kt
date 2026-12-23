@@ -132,7 +132,18 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.onRequest { request ->
             if (request.url().endsWith("/api/v1/privacy/snapshots/wrapped-studio") && request.method() == "POST") snapshotRequests++
         }
-        page.locator("#wrapped-prepare-link").clickComposeInMainList()
+        openWrappedShareLinkPanel()
+        assertEquals(0, snapshotRequests, "Opening the consent panel must not create a link")
+        val close = page.locator("#wrapped-share-close")
+        close.clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#wrapped-share-group").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertEquals(0, snapshotRequests, "Dismissing the consent panel must not create a link")
+        openWrappedShareLinkPanel()
+        page.keyboard().press("Escape")
+        page.locator("#wrapped-share-group").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertEquals(0, snapshotRequests, "Escape must dismiss without creating a link")
+        openWrappedShareLinkPanel()
+        page.locator("#wrapped-prepare-link").clickComposeInMainList(minimumStableMillis = 350L)
         page.getByText("Wrapped is Only me.", Page.GetByTextOptions().setExact(false)).waitFor()
         assertEquals(0, snapshotRequests, "ONLY_ME must never create a snapshot link")
         page.waitForCondition {
@@ -239,6 +250,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         try {
             page.navigate("$webBaseUrl/#/achievements")
             page.locator("#wrapped-open").clickCompose()
+            openWrappedShareLinkPanel()
             page.locator("#wrapped-share-disclosure").waitFor()
             page.getByText("Anyone with the link can view it.", Page.GetByTextOptions().setExact(false)).waitFor()
             // Observe the actual native write without either granting permission or reading back the bearer token.
@@ -351,7 +363,10 @@ class WrappedWebE2ETest : WebE2ESupport() {
                 }
             }
             val prepare = page.locator("#wrapped-prepare-link")
-            prepare.clickComposeInMainList()
+            openWrappedShareLinkPanel()
+            assertEquals(0, snapshotRequests, "Opening the consent panel is not authorization")
+            assertEquals(null, pendingPrivacy, "Opening the panel must not start a privacy request")
+            prepare.clickComposeInMainList(minimumStableMillis = 350L)
             page.waitForCondition { pendingPrivacy != null }
 
             lifetime.clickComposeInMainList()
@@ -361,6 +376,10 @@ class WrappedWebE2ETest : WebE2ESupport() {
             checkNotNull(pendingPrivacy).resume()
             page.unroute(privacyPath)
 
+            // Switching periods closes the explicit disclosure, even when the
+            // user returns to the same year. Reopen it without authorizing a request.
+            page.locator("#wrapped-share-group").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+            openWrappedShareLinkPanel()
             page.waitForCondition { prepare.count() == 1 && prepare.isEnabled }
             assertEquals(0, snapshotRequests, "An abandoned selection must not create a public link")
             prepare.clickComposeInMainList()
@@ -486,6 +505,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/achievements")
         page.locator("#wrapped-open").clickComposeInMainList()
         page.locator("#wrapped-preview").waitFor()
+        assertThat(page.locator("#wrapped-share")).isVisible()
+        assertEquals(0, page.locator("#wrapped-save, #wrapped-save-all, #wrapped-share-group, #wrapped-share-by-link").count())
         assertThat(page.locator("#wrapped-cards-keyboard-tip")).hasCount(0)
         if (evidenceRequested("wrapped-studio-cards-phone")) {
             // The desktop-only hint sits between the slide counter and the preview. Frame both,
@@ -530,8 +551,20 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-tab-cards").clickComposeInMainList(browserBottomInset = 112.0)
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
         page.locator("#motion-studio").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        page.locator("#wrapped-save").scrollComposeIntoView(bottomInset = 112.0)
+        // Use the actual navigation boundary, not a stale 112 dp estimate. The
+        // new compact action row is fully visible at the end of the Compose list.
+        val options = page.locator("#wrapped-share-options")
+        val navTop = requireNotNull(page.locator("#navigation-achievements").boundingBox()).y
+        val bottomInset = requireNotNull(page.viewportSize()).height - navTop
+        options.scrollComposeIntoView(bottomInset = bottomInset)
+        val optionsBounds = requireNotNull(options.boundingBox())
+        assertTrue(optionsBounds.width >= 47.0 && optionsBounds.height >= 47.0, "More options needs a 48 dp target")
+        assertTrue(optionsBounds.y + optionsBounds.height <= navTop + 1.0, "More options must fit above navigation")
+        options.clickComposeInMainList(browserBottomInset = bottomInset)
         page.locator("#wrapped-save").waitFor()
+        page.locator("#wrapped-save-all").waitFor()
+        page.keyboard().press("Escape")
+        page.locator("#wrapped-save").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#wrapped-back").clickComposeInMainList()
         page.getByText("Trophy Cabinet").waitFor()
         page.locator("#global-quick-capture").waitFor()
@@ -556,8 +589,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-tab-cards").clickComposeInMainList()
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
         page.locator("#motion-studio").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        page.locator("#wrapped-save").scrollComposeIntoView()
-        page.locator("#wrapped-save").waitFor()
+        page.locator("#wrapped-share-options").scrollComposeIntoView()
+        page.locator("#wrapped-share-options").waitFor()
     }
 
     @Test
@@ -633,6 +666,19 @@ class WrappedWebE2ETest : WebE2ESupport() {
             }
             stable.isNotEmpty() && now - since >= 180_000_000L
         }
+    }
+
+    private fun selectWrappedOverflowAction(tag: String) {
+        page.locator("#wrapped-share-options").clickComposeInMainList()
+        val action = page.locator("#$tag")
+        action.waitFor()
+        action.clickComposeInMainList()
+        action.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+    }
+
+    private fun openWrappedShareLinkPanel() {
+        selectWrappedOverflowAction("wrapped-share-by-link")
+        page.locator("#wrapped-prepare-link").waitFor()
     }
 
     private fun enterVideoFromCards() {
@@ -749,7 +795,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-tab-cards").clickComposeInMainList()
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
         page.locator("#motion-studio").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        page.locator("#wrapped-save").waitFor()
+        page.locator("#wrapped-share-options").waitFor()
         // Mobile screenshots and tab navigation have their own fresh browser context below.
 
         // Card navigation via the buttons is independent from the keyboard regression below.
@@ -766,7 +812,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-period-2020[aria-selected=true]").waitFor()
         page.locator("#wrapped-counter").filter(Locator.FilterOptions().setHasText("1 of ")).waitFor()
 
-        val story = page.waitForDownload { page.getByText("Save image", Page.GetByTextOptions().setExact(true)).clickCompose() }
+        val story = page.waitForDownload { selectWrappedOverflowAction("wrapped-save") }
         assertTrue(story.suggestedFilename().endsWith("1080x1920.png"), story.suggestedFilename())
         assertTrue(Files.size(story.path()) > 5_000, "the png has content")
 
@@ -775,10 +821,10 @@ class WrappedWebE2ETest : WebE2ESupport() {
         // Changing the format clears the "Saved ..." line: proof the chip registered and the layout settled before the next click.
         page.getByText("Saved tripventory-wrapped", Page.GetByTextOptions().setExact(false))
             .waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        val portrait = page.waitForDownload { page.getByText("Save image", Page.GetByTextOptions().setExact(true)).clickCompose() }
+        val portrait = page.waitForDownload { selectWrappedOverflowAction("wrapped-save") }
         assertTrue(portrait.suggestedFilename().endsWith("1080x1350.png"), portrait.suggestedFilename())
 
-        val all = page.waitForDownload { page.getByText("Save all slides", Page.GetByTextOptions().setExact(true)).clickCompose() }
+        val all = page.waitForDownload { selectWrappedOverflowAction("wrapped-save-all") }
         assertTrue(all.suggestedFilename().endsWith("1080x1350.zip"), all.suggestedFilename())
         assertTrue(Files.size(all.path()) > 5_000, "the zip has content")
         page.getByText("slides", Page.GetByTextOptions().setExact(false)).filter(Locator.FilterOptions().setHasText("Saved")).first().waitFor()

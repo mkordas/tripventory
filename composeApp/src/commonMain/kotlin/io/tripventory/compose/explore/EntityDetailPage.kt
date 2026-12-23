@@ -47,6 +47,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -101,6 +103,7 @@ internal fun EntityDetailPage(
     entityId: String,
     onBack: () -> Unit,
     onOpenEntity: (String) -> Unit,
+    onShowHuntOnMap: (Set<String>) -> Unit,
     onChanged: () -> Unit = {},
     setBrowseMemory: SetBrowseMemory = remember { SetBrowseMemory() },
     backLabel: String? = null,
@@ -109,6 +112,7 @@ internal fun EntityDetailPage(
     exploreStore: ExploreStateStore? = null,
     refreshOfflineQueue: suspend () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    focusBackOnArrival: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val inkInMoment = LocalInkInMoment.current
@@ -175,10 +179,19 @@ internal fun EntityDetailPage(
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         var backFocused by remember { mutableStateOf(false) }
+        val backRequester = remember { FocusRequester() }
+        LaunchedEffect(entityId, focusBackOnArrival) {
+            // Records is a keyboard entry point. Give the newly opened destination a stable
+            // back target rather than resuming traversal among hundreds of detail controls.
+            if (focusBackOnArrival) {
+                androidx.compose.runtime.withFrameNanos { }
+                backRequester.requestFocus()
+            }
+        }
         Box(Modifier.testTag("entity-back")) {
             // Keep the stable container ID separate from the actual focused button.
             val back = if (backFocused) Modifier.testTag("entity-back-focused") else Modifier
-            TextButton(onClick = { focus.clearFocus(force = true); onBack() }, modifier = back.onFocusChanged { backFocused = it.isFocused }) {
+            TextButton(onClick = { focus.clearFocus(force = true); onBack() }, modifier = back.focusRequester(backRequester).onFocusChanged { backFocused = it.isFocused }) {
                 Text(backLabel ?: strings.text(UiTextEntity.BACK))
             }
         }
@@ -536,7 +549,11 @@ internal fun EntityDetailPage(
                 card.visitGuide(experienceGuide)?.let { guide ->
                     PlaceExperienceCard(guide, score = card.publishedScore?.score, currentMonth = today.monthNumber, exploreStore = exploreStore)
                 }
-                if (card.memoryHunt) MemoryHuntSection(api, card.id, card.name, today, setBrowseMemory, onOpenEntity) { reload++; onChanged() }
+                if (card.memoryHunt) MemoryHuntSection(
+                    api, card.id, card.name, today, setBrowseMemory, onOpenEntity,
+                    onChanged = { reload++; onChanged() },
+                    onShowOnMap = onShowHuntOnMap,
+                )
                 val parents = (card.sightParents + card.ancestors).distinctBy { it.id }
                 val children = card.children.filterNot { child -> card.sightParts.any { it.id == child.id } }.distinctBy { it.id }
                 val relations = listOf(
@@ -567,7 +584,7 @@ internal fun EntityDetailPage(
                     }
                 }
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
-                    EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity)
+                    EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity, onShowHuntOnMap)
                 }
                 card.publishedScore?.let { published ->
                     val unrankedTotal: (@Composable () -> Unit)? = if (published.officialRank) null else {

@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "format": "tripventory-google-cloud-monitoring-policy-source",
+  "provisioned": false,
+  "policies": [
+    {
+      "id": "uptime-health-endpoint",
+      "displayName": "Tripventory health endpoint is unavailable",
+      "severity": "page",
+      "condition": {
+        "type": "uptime",
+        "path": "/actuator/health",
+        "successStatus": 200,
+        "period": "60s"
+      },
+      "action": {
+        "runbookAnchor": "uptime-health-endpoint",
+        "summary": "Treat the service as down, route traffic away if needed, and begin incident response."
+      }
+    },
+    {
+      "id": "http-5xx-rate",
+      "displayName": "Tripventory HTTP 5xx rate exceeds 2%",
+      "severity": "page",
+      "condition": {
+        "type": "request-error-rate",
+        "metric": "run.googleapis.com/request_count",
+        "resourceType": "cloud_run_revision",
+        "serviceLabel": "tripventory-backend",
+        "numeratorStatusClass": "5xx",
+        "threshold": 0.02,
+        "window": "300s",
+        "alignmentPeriod": "60s",
+        "alignment": "ALIGN_RATE"
+      },
+      "action": {
+        "runbookAnchor": "http-5xx-rate",
+        "summary": "Identify the failing revision and roll back or stop the rollout."
+      }
+    },
+    {
+      "id": "p95-request-latency",
+      "displayName": "Tripventory p95 latency exceeds 1.5 seconds",
+      "severity": "page",
+      "condition": {
+        "type": "latency-percentile",
+        "metric": "run.googleapis.com/request_latencies",
+        "resourceType": "cloud_run_revision",
+        "serviceLabel": "tripventory-backend",
+        "percentile": 95,
+        "threshold": "1.5s",
+        "window": "300s",
+        "alignmentPeriod": "60s",
+        "alignment": "ALIGN_PERCENTILE_95"
+      },
+      "action": {
+        "runbookAnchor": "p95-latency",
+        "summary": "Check revision health, database pressure, and recent deploys before deciding to roll back."
+      }
+    },
+    {
+      "id": "cloud-sql-cpu-80",
+      "displayName": "Tripventory Cloud SQL CPU exceeds 80%",
+      "severity": "page",
+      "condition": {
+        "type": "database-utilization",
+        "metric": "cloudsql.googleapis.com/database/cpu/utilization",
+        "resourceType": "cloudsql_database",
+        "databaseLabel": "tripventory-postgres",
+        "threshold": 0.8,
+        "window": "300s",
+        "alignmentPeriod": "60s",
+        "alignment": "ALIGN_MEAN"
+      },
+      "action": {
+        "runbookAnchor": "cloud-sql-cpu",
+        "summary": "Inspect query load, block risky imports, and scale only after the owner approves cost."
+      }
+    },
+    {
+      "id": "cloud-sql-storage-80",
+      "displayName": "Tripventory Cloud SQL storage exceeds 80%",
+      "severity": "page",
+      "condition": {
+        "type": "database-utilization",
+        "metric": "cloudsql.googleapis.com/database/disk/utilization",
+        "resourceType": "cloudsql_database",
+        "databaseLabel": "tripventory-postgres",
+        "threshold": 0.8,
+        "window": "300s",
+        "alignmentPeriod": "60s",
+        "alignment": "ALIGN_MEAN"
+      },
+      "action": {
+        "runbookAnchor": "cloud-sql-storage",
+        "summary": "Inspect growth, exports, and logs; arrange approved storage capacity before saturation."
+      }
+    },
+    {
+      "id": "budget-50-percent",
+      "displayName": "Tripventory reached 50% of the approved budget",
+      "severity": "ticket",
+      "condition": {
+        "type": "budget",
+        "thresholdPercent": 50,
+        "spendBasis": "CURRENT_SPEND"
+      },
+      "action": {
+        "runbookAnchor": "budget-50",
+        "summary": "Open a cost ticket, identify the change, and require an owner decision before further spending."
+      }
+    },
+    {
+      "id": "budget-90-percent",
+      "displayName": "Tripventory reached 90% of the approved budget",
+      "severity": "page",
+      "condition": {
+        "type": "budget",
+        "thresholdPercent": 90,
+        "spendBasis": "CURRENT_SPEND"
+      },
+      "action": {
+        "runbookAnchor": "budget-90",
+        "summary": "Freeze nonessential work and request an explicit owner budget or shutdown decision."
+      }
+    },
+    {
+      "id": "budget-100-percent",
+      "displayName": "Tripventory reached 100% of the approved budget",
+      "severity": "page",
+      "condition": {
+        "type": "budget",
+        "thresholdPercent": 100,
+        "spendBasis": "CURRENT_SPEND"
+      },
+      "action": {
+        "runbookAnchor": "budget-100",
+        "summary": "Stop billable resources unless the owner explicitly approves continued spending."
+      }
+    }
+  ]
+}
