@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.material3.HorizontalDivider
 import io.tripventory.shared.api.CountryItemDto
@@ -641,7 +642,7 @@ internal fun AirportDisclosure(
     }
     Row(
         Modifier.fillMaxWidth()
-            .let { if (shape != androidx.compose.ui.graphics.RectangleShape) it.then(Modifier.background(androidx.compose.ui.graphics.Color.Transparent, shape)) else it }
+            .let { if (shape != androidx.compose.ui.graphics.RectangleShape) it.clip(shape) else it }
             .testTag(tag)
             .clickable(role = Role.Button, onClick = ::toggle)
             .semantics {

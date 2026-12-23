@@ -338,6 +338,7 @@ internal fun AirportPassportKnowledge(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .padding(top = 6.dp)
                                         .testTag("airport-knowledge-sources-${group.group.key}"),
                                     verticalArrangement = Arrangement.spacedBy(2.dp),
                                 ) {
