@@ -417,27 +417,31 @@ def load_catalogue_population(catalogue_root: Path) -> tuple[dict[str, Catalogue
                     if key not in places:
                         places[key] = CataloguePlace(key, 1_000_000, "LANDMARK", countries, False)
 
-    top1000_priority: list[str] = []
-    seeds_path = catalogue_root / "approved-sight-score-seeds.tsv"
-    if seeds_path.is_file():
+    # Static planning counterpart of the runtime current_sight_score view. The authored
+    # score files cannot establish database lifecycle; do not pretend unrated rows are ranked.
+    ranked: dict[str, int] = {}
+    seeds_paths = [catalogue_root / "approved-sight-score-seeds.tsv",
+                   *sorted((catalogue_root / "sight-score-seeds").glob("*.tsv")),
+                   catalogue_root / "standalone-score-anchors.tsv"]
+    for seeds_path in seeds_paths:
+        if not seeds_path.is_file():
+            continue
         lines = [ln for ln in seeds_path.read_text(encoding="utf-8-sig").splitlines() if ln and not ln.startswith("#")]
-        if lines:
-            reader = csv.DictReader(lines, delimiter="\t")
-            if reader.fieldnames and "place_key" in reader.fieldnames:
-                for row in reader:
-                    key = row.get("place_key") or ""
-                    namespace, slug = key.split(":", 1) if ":" in key else ("", "")
-                    if namespace == "sight" and slug in standalone_slugs:
-                        key = f"curated:{slug}"
-                    elif namespace == "unesco" and slug in curated_by_ref:
-                        key = curated_by_ref[slug]
-                    if key in places and key not in top1000_priority:
-                        top1000_priority.append(key)
-
-    ordered_population = sorted(places, key=lambda key: (canonical_uuid(key), key))
-    top1000_keys = (
-        top1000_priority + [key for key in ordered_population if key not in top1000_priority]
-    )[:1000]
+        reader = csv.DictReader(lines, delimiter="\t")
+        dimensions = ("wow", "uniqueness", "significance", "atmosphere", "experience")
+        if not reader.fieldnames or not {"place_key", *dimensions}.issubset(reader.fieldnames):
+            raise ExperienceError(f"{seeds_path.name}: missing reviewed score columns")
+        for row in reader:
+            key = row.get("place_key") or ""
+            namespace, slug = key.split(":", 1) if ":" in key else ("", "")
+            if namespace in {"candidate", "sight"} and slug in standalone_slugs:
+                key = f"curated:{slug}"
+            elif namespace == "unesco" and slug in curated_by_ref:
+                key = curated_by_ref[slug]
+            if key in places:
+                ranked[key] = sum(int(row[dimension]) * weight
+                                  for dimension, weight in zip(dimensions, (30, 25, 20, 15, 10)))
+    top1000_keys = set(sorted(ranked, key=lambda key: (-ranked[key], canonical_uuid(key)))[:1000])
 
     population = {
         key: CataloguePlace(place.key, place.rank, place.category, place.countries, key in top1000_keys)
@@ -761,7 +765,7 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
         fresh = key in fresh_places
         continents = {
             continents_by_code[country] for country in place.countries if country in continents_by_code
-        }
+        } or {"UNKNOWN"}
         for continent in continents:
             coverage_by_continent.setdefault(continent, {"total": 0, "fresh": 0})
             coverage_by_continent[continent]["total"] += 1

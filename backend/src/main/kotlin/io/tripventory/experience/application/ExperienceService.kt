@@ -1,9 +1,7 @@
 package io.tripventory.experience.application
 
 import io.tripventory.explore.application.ExploreIdentity
-import io.tripventory.explore.application.ApprovedSightScoreSeeds
 import io.tripventory.geography.application.ContinentCatalogLoader
-import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.ExperienceCalendarEntryDto
@@ -74,13 +72,6 @@ class ExperienceCatalogueSource {
     }
 
     internal val boundEntityIds: Set<UUID> get() = keyByEntityId.keys
-    private val reviewedTop1000PriorityEntityIds: List<UUID> by lazy {
-        ApprovedSightScoreSeeds.publicationTargets(UnescoCatalogLoader().curatedLinks)
-            .take(1000)
-            .flatMap { target -> listOfNotNull(target.binding.expectedId, target.reconciledId).distinct() }
-            .distinct()
-    }
-    internal val top1000PriorityEntityIds: List<UUID> get() = reviewedTop1000PriorityEntityIds
 
     private val cache = ShippedExperienceCache { today ->
         ExperienceCatalogue.loadShipped(
@@ -267,9 +258,11 @@ class ExperienceService(
             (ids intersect knownSeasonIds).size,
         )
         val eligibleIds = rows.map { it.id }.toSet()
-        val top1000Ids = (
-            source.top1000PriorityEntityIds.filter { it in eligibleIds } + rows.map { it.id }.sorted()
-            ).distinct().take(1000).toSet()
+        // Use the same reviewed canonical ordering as Explore. Never fill missing ratings with arbitrary UUIDs.
+        val top1000Ids = jdbc.query(
+            "SELECT geo_entity_id FROM current_sight_score ORDER BY score_ordinal",
+            { rs, _ -> rs.getObject("geo_entity_id", UUID::class.java) },
+        ).filter { it in eligibleIds }.take(1000).toSet()
 
         return ExperienceCoverageDto(
             rows.size.toLong(),
@@ -284,7 +277,7 @@ class ExperienceService(
             rows.groupBy { it.category }.mapValues { (_, categoryRows) ->
                 group(categoryRows.map { it.id }.toSet())
             }.toSortedMap(),
-            group(activeIds intersect top1000Ids),
+            group(top1000Ids),
             (source.boundEntityIds - activeIds).sorted().map { it.toString() },
         )
     }

@@ -154,7 +154,12 @@ class PlaceExperienceIntegrationTest {
         val expectedKnownSeasons = expectedGuides.count {
             !it.stale && it.bestMonths.isNotEmpty() || it.variants.any { variant -> variant.bestMonths.isNotEmpty() }
         }
-        val expectedTop1000 = minOf(1000L, expectedActive).toInt()
+        val expectedTop1000Ids = jdbc.query(
+            "SELECT s.geo_entity_id FROM current_sight_score s JOIN geo_entity e ON e.id = s.geo_entity_id " +
+                "WHERE ${ExploreIdentity.PUBLISHED} ORDER BY s.score_ordinal LIMIT 1000",
+            { rs, _ -> rs.getObject("geo_entity_id", UUID::class.java) },
+        ).toSet()
+        val expectedTop1000Guides = expectedGuides.count { UUID.fromString(it.attractionId) in expectedTop1000Ids }
         mockMvc.perform(get("/api/v1/places/experience-calendar"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$[?(@.attractionId=='$colosseumId')]").isNotEmpty)
@@ -166,7 +171,8 @@ class PlaceExperienceIntegrationTest {
             .andExpect(jsonPath("$.freshFactorCoverage.TIME_LIMIT_INSIDE").isNumber)
             .andExpect(jsonPath("$.byContinent.EU.activeAttractions").value(greaterThan(0)))
             .andExpect(jsonPath("$.byCategory.LANDMARK.activeAttractions").value(greaterThan(0)))
-            .andExpect(jsonPath("$.top1000.activeAttractions").value(expectedTop1000))
+            .andExpect(jsonPath("$.top1000.activeAttractions").value(expectedTop1000Ids.size))
+            .andExpect(jsonPath("$.top1000.attractionsWithFreshGuide").value(expectedTop1000Guides))
             .andExpect(jsonPath("$.unmatchedBoundIds").isEmpty())
     }
 

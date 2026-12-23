@@ -86,6 +86,29 @@ class ExperienceValidatorTest(unittest.TestCase):
         self.assertIn("Fresh coverage of eligible canonical catalogue places: 1/1 (100.0%); target=95.0%", output.getvalue())
         self.assertNotIn("unmatched IDs", output.getvalue())
 
+    def test_top1000_uses_reviewed_score_not_file_order_or_unrated_fill(self):
+        root = self._make_fixture()
+        (root / "sets").mkdir()
+        (root / "sets/top-sights.tsv").write_text(
+            "slug\trank\tcategory\tcountries\n" +
+            "".join(f"place-{i}\t{i + 1}\tLANDMARK\tPOL\n" for i in range(1003)),
+            encoding="utf-8",
+        )
+        header = "place_key\twow\tuniqueness\tsignificance\tatmosphere\texperience\n"
+        seed = root / "approved-sight-score-seeds.tsv"
+        seed.write_text(header + "curated:place-0\t100\t100\t100\t100\t100\n", encoding="utf-8")
+        population, _ = mod.load_catalogue_population(root)
+        self.assertEqual(["curated:place-0"], [key for key, place in population.items() if place.top1000])
+        (root / "sight-score-seeds").mkdir()
+        (root / "sight-score-seeds/extra.tsv").write_text(
+            header + "".join(f"curated:place-{i}\t900\t900\t900\t900\t900\n" for i in range(1, 1002)),
+            encoding="utf-8",
+        )
+        population, _ = mod.load_catalogue_population(root)
+        self.assertEqual(1000, sum(place.top1000 for place in population.values()))
+        self.assertFalse(population["curated:place-0"].top1000)
+        self.assertFalse(population["curated:place-1002"].top1000)
+
     def test_research_plan_batches_are_deterministic_and_disjoint(self):
         population = {
             f"curated:place-{index:02d}": mod.CataloguePlace(
