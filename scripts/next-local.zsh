@@ -91,6 +91,8 @@ esac
 # Apply the model's research and vision ceiling before selection and claim.
 if [[ -n "$tier" && "$(model_for "$tier")" == glm-5.3 ]]; then
   typeset -a usable_caps=()
+  # The owner has verified known-URL fetching on this route. Explicit none opts out.
+  [[ "${TRIPVENTORY_CAPS:l}" == none ]] || usable_caps+=(web)
   for capability in "${(@s:,:)TRIPVENTORY_CAPS}"; do
     compact_capability="${capability//[[:space:]]/}"
     case "${compact_capability:l}" in web|vision|web-research) continue ;; esac

@@ -372,7 +372,7 @@ esac
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("provenance codex:glm-5.3:low:medium:unset", self.events())
         self.assertEqual("packet --next low", self.events()[0])
-        self.assertEqual(["run-model TV-27 models=glm-5.3 caps=render"] * 2, self.run_events())
+        self.assertEqual(["run-model TV-27 models=glm-5.3 caps=web,render"] * 2, self.run_events())
         worktree, = self.root.iterdir()
         self.assertTrue(worktree.name.startswith("low-"))
         self.assertIn("--profile go --model glm-5.3", self.events()[-1])
@@ -475,21 +475,29 @@ esac
         med = self.launch("/next", "med", **env)
         self.assertEqual(0, med.returncode, med.stderr)
         cap_events = [line for line in self.events() if " caps " in line]
-        self.assertEqual(["plan caps render", "claim caps render"], cap_events)
-        self.assertEqual(["run-model TV-27 models=glm-5.3 caps=render"] * 2, self.run_events())
+        self.assertEqual(["plan caps web,render", "claim caps web,render"], cap_events)
+        self.assertEqual(["run-model TV-27 models=glm-5.3 caps=web,render"] * 2, self.run_events())
 
         self.assertIn("network = {enabled = true}", self.events()[-1])
         self.assertIn("you may fetch exact public URLs", self.events()[-1])
         self.assertIn("Do not perform independent source discovery", self.events()[-1])
 
-    def test_old_web_required_resume_keeps_one_attempt_unused(self):
+    def test_known_web_required_resume_can_claim_without_vision_or_research(self):
+        worktree, _, attempt = self.new_claim_worktree()
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                              TRIPVENTORY_CAPS="web,vision,web-research", PINNED_NEEDS_WEB="1")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertIn("claimable TV-27 caps=web", self.events())
+        self.assertTrue(attempt.exists())
+        self.assertIn("claim TV-27", self.events())
+
+    def test_explicit_none_keeps_web_required_resume_unclaimed(self):
         worktree, _, attempt = self.new_claim_worktree()
         denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
-                             TRIPVENTORY_CAPS="web,vision", PINNED_NEEDS_WEB="1")
+                             TRIPVENTORY_CAPS="none", PINNED_NEEDS_WEB="1")
         self.assertEqual(1, denied.returncode, denied.stderr)
-        self.assertIn("claimable TV-27 caps=", self.events())
+        self.assertIn("claimable TV-27 caps=none", self.events())
         self.assertFalse(attempt.exists())
-        self.assertFalse(any(line.startswith("claim ") or "already claimed" in line for line in self.events()))
 
     def test_high_retains_vision_capability(self):
         declared = "web,vision,render"
