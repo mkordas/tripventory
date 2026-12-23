@@ -348,7 +348,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("[id^='flight-detail-corrected-']").count(), "Audit timestamp is contextual too")
         assertEquals(0, page.locator("#flight-weather-privacy-note").count(), "Privacy note must be contextual rather than permanent")
         captureEvidence("flight-detail-wide-dark")
-        provenanceInfo.clickCompose()
+        provenanceInfo.clickComposeInMainList()
         val provenanceDialog = page.locator("#flight-detail-source-dialog")
         provenanceDialog.waitFor()
         assertEquals(2, provenanceDialog.getByText("Manually updated", Locator.GetByTextOptions().setExact(true)).count())

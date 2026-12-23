@@ -251,7 +251,7 @@ internal fun LiveFlightJourneyScreen(
         currentJourney.flownTrack.mapNotNull { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
     }
     val gaps = remember(currentJourney.flownTrack, currentJourney.archiveState) {
-        if (currentJourney.archiveState == "SAVED") FlightJourneyEngine.gapIndices(currentJourney.flownTrack) else emptySet()
+        if (currentJourney.archiveState in setOf("SAVED", "SESSION")) FlightJourneyEngine.gapIndices(currentJourney.flownTrack) else emptySet()
     }
     val replay = remember(currentJourney.flownTrack, fallbackGreatCircle, gaps) {
         FlightJourneyEngine.prepareReplay(currentJourney.flownTrack, fallbackGreatCircle, gaps)

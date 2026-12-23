@@ -123,23 +123,11 @@ tripventory:
       journey-daily-requests: ${TRIPVENTORY_AERODATABOX_JOURNEY_DAILY_REQUESTS:2}
       journey-window-requests: ${TRIPVENTORY_AERODATABOX_JOURNEY_WINDOW_REQUESTS:50}
       journey-automatic-refresh: ${TRIPVENTORY_AERODATABOX_JOURNEY_AUTOMATIC_REFRESH:false}
-    opensky:
-      enabled: ${TRIPVENTORY_OPENSKY_ENABLED:false}
-      written-agreement-confirmed: ${TRIPVENTORY_OPENSKY_WRITTEN_AGREEMENT_CONFIRMED:false}
-      permanent-archive-confirmed: ${TRIPVENTORY_OPENSKY_PERMANENT_ARCHIVE_CONFIRMED:false}
-      archive-attempts-per-day: ${TRIPVENTORY_OPENSKY_ARCHIVE_ATTEMPTS_PER_DAY:0}
-      base-url: ${TRIPVENTORY_OPENSKY_BASE_URL:https://opensky-network.org/api}
-      token-url: ${TRIPVENTORY_OPENSKY_TOKEN_URL:https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token}
-      client-id: ${TRIPVENTORY_OPENSKY_CLIENT_ID:}
-      client-secret: ${TRIPVENTORY_OPENSKY_CLIENT_SECRET:}
-      allow-anonymous: ${TRIPVENTORY_OPENSKY_ALLOW_ANONYMOUS:false}
-      connect-timeout: ${TRIPVENTORY_OPENSKY_CONNECT_TIMEOUT:3s}
-      read-timeout: ${TRIPVENTORY_OPENSKY_READ_TIMEOUT:8s}
-      error-backoff: ${TRIPVENTORY_OPENSKY_ERROR_BACKOFF:2s}
-      auth-backoff: ${TRIPVENTORY_OPENSKY_AUTH_BACKOFF:5m}
-      circuit-failure-threshold: ${TRIPVENTORY_OPENSKY_CIRCUIT_FAILURE_THRESHOLD:5}
-      circuit-open-duration: ${TRIPVENTORY_OPENSKY_CIRCUIT_OPEN_DURATION:60s}
-      max-in-flight: ${TRIPVENTORY_OPENSKY_MAX_IN_FLIGHT:4}
+    fr24:
+      enabled: ${TRIPVENTORY_FR24_ENABLED:false}
+      token: ${TRIPVENTORY_FR24_TOKEN:}
+      permanent-archive-confirmed: ${TRIPVENTORY_FR24_PERMANENT_ARCHIVE_CONFIRMED:false}
+      archive-attempts-per-day: ${TRIPVENTORY_FR24_ARCHIVE_ATTEMPTS_PER_DAY:10}
 
 ---
 spring:

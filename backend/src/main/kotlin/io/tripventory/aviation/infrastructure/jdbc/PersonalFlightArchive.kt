@@ -17,19 +17,19 @@ class PersonalFlightArchive(
     private val jdbc: JdbcTemplate,
     private val transactions: TransactionTemplate,
     private val json: ObjectMapper,
-    @Value("\${tripventory.flight.opensky.permanent-archive-confirmed:false}") val permitted: Boolean,
-    @Value("\${tripventory.flight.opensky.archive-attempts-per-day:0}") private val dailyLimit: Int
+    @Value("\${tripventory.flight.fr24.permanent-archive-confirmed:false}") val permitted: Boolean,
+    @Value("\${tripventory.flight.fr24.archive-attempts-per-day:0}") private val dailyLimit: Int
 ) {
     fun read(id: UUID, owner: UUID, leg: String): List<FlightTrackPointDto>? =
         jdbc.query(
-            "SELECT observations FROM flight_personal_track WHERE flight_id=? AND owner_id=? AND leg=?",
+            "SELECT observations FROM flight_personal_track WHERE source='FR24' AND flight_id=? AND owner_id=? AND leg=?",
             { rs, _ -> json.readValue(rs.getString(1), Array<FlightTrackPointDto>::class.java).toList() },
             id, owner, leg
         ).singleOrNull()
 
     // Commit admission before network I/O. A failed or interrupted request still consumes its slot.
     fun reserve(id: UUID, leg: String): Boolean {
-        if (!permitted || dailyLimit <= 0) return false
+        if (dailyLimit <= 0) return false
         // The global operational budget cannot be erased by deleting a private flight.
         // Store only a one-way leg key, with no account or flight-row identifier.
         val legKey = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(leg.toByteArray(Charsets.UTF_8)))
@@ -51,7 +51,7 @@ class PersonalFlightArchive(
         require(permitted && points.size >= 2)
         jdbc.update(
             """INSERT INTO flight_personal_track(flight_id, owner_id, leg, source, observations)
-               VALUES (?, ?, ?, 'OPENSKY', CAST(? AS jsonb))
+               VALUES (?, ?, ?, 'FR24', CAST(? AS jsonb))
                ON CONFLICT(flight_id) DO UPDATE SET leg=excluded.leg, observations=excluded.observations,
                acquired_at=now() WHERE flight_personal_track.owner_id=excluded.owner_id
                AND flight_personal_track.leg<>excluded.leg""",

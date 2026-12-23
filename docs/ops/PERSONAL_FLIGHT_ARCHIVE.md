@@ -2,7 +2,7 @@
 
 ## Traveller workflow
 
-Before departure open a timed flight, then Flight journey → ⋮ → Download for flight.
+Before departure open a timed flight, then Flight journey → Download for flight.
 The pack uses the account's chunked offline store, the bundled atlas and the existing
 Explore snapshot. The route can be ready even if the places download fails. The
 confirmation distinguishes those cases. The map is a world overview. No raster
@@ -16,9 +16,9 @@ course and position do not confirm takeoff or landing. Select Retry for a new fi
 Solar times refer to the current coordinate and height held fixed, in UTC.
 Window suggestions express possibilities under unknown visibility and weather.
 
-After landing, confirm completion in the logbook and use Flight journey → ⋮ →
+After landing, confirm completion in the logbook and use Flight journey →
 Download flight track while online. The server verifies ownership and flight identity.
-Opening a completed journey never initiates a historical lookup with OpenSky or AeroDataBox.
+Opening a completed journey never initiates a historical lookup with Flightradar24 or AeroDataBox.
 No scheduler scans the user's history. An empty result requires a later manual action.
 A downloaded record can have incomplete coverage. Gaps over ten minutes break
 the displayed path and are excluded from measured distance. Removing the offline
@@ -29,33 +29,24 @@ copy keeps the account record. Physical deletion of the flight cascades to its r
 Start with synthetic demo data and no vendor credentials. Use the existing
 local demo script for simulated flights. Never add keys to screenshots or CI.
 
-Historical downloads require all of the following on a trusted backend.
+The bundled world atlas works on first launch. Explore refreshes its catalogue in
+the background after sign-in. Download for flight also verifies persistence before
+travel. A catalogue refresh cannot prepare an individual itinerary.
 
-- Enable the existing OpenSky provider and its operational agreement flag. Configure its existing credentials.
-- Set `TRIPVENTORY_OPENSKY_PERMANENT_ARCHIVE_CONFIRMED=true` only with written permission
-  covering permanent account storage and a private offline copy on the user's device.
-- Set `TRIPVENTORY_OPENSKY_ARCHIVE_ATTEMPTS_PER_DAY` to an approved positive number.
-  Its default is zero. This cap counts admitted acquisition attempts across the database over
-  24 hours. An attempt can require a departure lookup and a track lookup, plus authentication.
-  This is separate from live polling, OAuth requests and provider credit limits.
-- A 15 minute cooldown per leg also applies after failure. The 24-hour attempt ledger records only a hashed leg key, not the user or flight row, so deleting a flight does not refund an attempt. The archive is private to each owner.
-  Another account cannot access a previous owner's saved track.
-- Recheck agreement and source availability before deployment. No pricing, redistribution,
-  export or permanent archival rights are implied by an API key.
+## Flightradar24
 
-| Source | Historical action | Storage |
-| --- | --- | --- |
-| OpenSky | Match the airport pair, operating callsign and times, then fetch the aircraft track | Explicit agreement gate, user and leg scoped |
-| AeroDataBox | Current flight observations only in this integration | Existing 167 hour purge remains in force |
-| Phone location | Foreground Explore display | No trajectory recording |
-| Schedule | Local estimate | Downloaded itinerary only |
-| Synthetic demo | Preview only | No provider archive |
+Enable TRIPVENTORY_FR24_ENABLED and inject TRIPVENTORY_FR24_TOKEN from the backend
+secret store only after confirming application display rights. This selects history
+instead of the live provider. No paid calls occur on opening a flight.
+The default TRIPVENTORY_FR24_ARCHIVE_ATTEMPTS_PER_DAY is 10 globally per rolling
+24 hours with a 15 minute cooldown per leg. Zero blocks new requests.
+The summary lookup is capped at ten rows. Only an unambiguous landed flight with
+matching number, airports and times triggers a track lookup.
 
-The [OpenSky REST documentation](https://openskynetwork.github.io/opensky-api/rest.html)
-describes an experimental endpoint and a 30-day history limit. Results can arrive after
-batch processing. A missing record is not proof that the flight did not operate.
-Review the [OpenSky terms](https://opensky-network.org/about/terms-of-use) and the
-specific written licence before enabling the integration.
+The default response lasts only for the open view, with no durable observations.
+Only enable TRIPVENTORY_FR24_PERMANENT_ARCHIVE_CONFIRMED with separate written
+rights to indefinite storage and offline distribution. Explorer alone is insufficient.
+See https://fr24api.flightradar24.com/docs and the subscription terms before rollout.
 
 ## Capacity planning
 
@@ -70,7 +61,7 @@ overhead and backups. No per-user charge is implemented.
 
 ## Verification
 
-Run the journey service, OpenSky provider, WindowDiscovery, FlightJourneyEngine and
+Run the journey service, Flightradar24 provider, WindowDiscovery, FlightJourneyEngine and
 FlightJourneyState tests. The PostGIS integration test checks ownership, a 901-point
 record, simulated long retention and cascade deletion. Verify the archive refusal in the
 synthetic browser fixture. On hardware prepare a flight, restart offline, deny location,

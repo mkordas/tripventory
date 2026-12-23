@@ -39,10 +39,11 @@ fun ExploreIndex.windowViews(
         val closest = if (eta != null && eta in 1..600) abs(sin(angle)) * hit.distanceMeters else hit.distanceMeters
         val natural = place.unescoKind == UnescoKind.NATURAL || place.unescoKind == UnescoKind.MIXED
         if (closest > min(horizon, if (natural) 90_000.0 else 30_000.0)) return@mapNotNull null
-        WindowView(place, hit, windowSide(heading, hit.initialBearingDegrees, hit.distanceMeters), eta, closest)
+        val side = windowSide(heading, hit.initialBearingDegrees, hit.distanceMeters)
+        if (preferred != null && side != preferred) return@mapNotNull null
+        WindowView(place, hit, side, eta?.takeIf { it in 1..600 }, closest)
     }.sortedWith(compareBy<WindowView> {
-        (if (preferred != null && it.side != preferred) 25_000 else 0) +
-            (if (it.side == WindowSide.BEHIND) 50_000 else 0) +
+        (if (it.side == WindowSide.BEHIND) 50_000 else 0) +
             (if (it.place.unescoKind == UnescoKind.NATURAL) -12_000 else 0) +
             it.closestMeters + it.hit.distanceMeters * 0.2
     }.thenBy { it.place.prominence }.thenBy { it.place.id })

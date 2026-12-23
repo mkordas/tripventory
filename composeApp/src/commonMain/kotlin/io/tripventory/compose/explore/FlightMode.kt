@@ -7,6 +7,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -123,7 +125,7 @@ internal fun WindowPanel(
     }
     val point = session.position
     val choices = remember(index, point, session.course, session.speed, preferred, session.height) {
-        if (point == null) emptyList() else index?.windowViews(point, session.course, session.speed, session.height, preferred).orEmpty()
+        if (point == null) emptyList() else index?.windowViews(point, session.course, session.speed, session.height, preferred.takeIf { session.course != null }).orEmpty()
     }
     var page by remember(preferred) { mutableIntStateOf(0) }
     val choice = choices.getOrNull(page) ?: choices.firstOrNull()
@@ -136,7 +138,7 @@ internal fun WindowPanel(
                     TextButton(onClick = { retry++ }) { Text(label("retry")) }
                 } else if (point != null) {
                     listOf(null, WindowSide.LEFT, WindowSide.RIGHT).forEach { side ->
-                        FilterChip(selected = preferred == side, onClick = { preferred = side },
+                        FilterChip(enabled = side == null || session.course != null, selected = preferred.takeIf { session.course != null } == side, onClick = { preferred = side },
                             label = { Text(label(side?.name?.lowercase() ?: "both")) })
                     }
                     TextButton(onClick = { session.following = !session.following; if (session.following) move(point) }) {
@@ -153,11 +155,17 @@ internal fun WindowPanel(
                         TextButton(onClick = { open(choice.place.id) }, modifier = Modifier.weight(1f)) {
                             val minutes = choice.secondsToClosest?.takeIf { it in 60..600 }?.div(60)
                             val eta = minutes?.let { " · ≈" + it + " min" }.orEmpty()
-                            Text(choice.place.name + " · " + label(choice.side.name.lowercase()) +
-                                " · " + strings.decimal(choice.hit.distanceMeters / 1000, 0) + " km" + eta)
+                            Column(Modifier.fillMaxWidth()) {
+                                Text(choice.place.name, style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                Text(label(choice.side.name.lowercase()) + " · " +
+                                    strings.decimal(choice.hit.distanceMeters / 1000, 0) + " km" + eta,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                         if (choices.size > 1) TextButton(onClick = { page = (page + 1) % choices.size }) {
-                            Text(label("next"))
+                            Text("${choices.indexOf(choice) + 1}/${choices.size}  " + label("next"))
                         }
                     }
                     Text(label("visibility"), style = MaterialTheme.typography.labelSmall)
@@ -205,7 +213,21 @@ internal fun WindowMarker(
             drawCircle(accent, 6.dp.toPx(), there)
         }
         drawCircle(accent.copy(alpha = 0.2f), 18.dp.toPx(), here)
-        drawCircle(outline, 10.dp.toPx(), here)
-        drawCircle(accent, 7.dp.toPx(), here)
+        val course = session.course
+        if (course == null) {
+            drawCircle(outline, 10.dp.toPx(), here)
+            drawCircle(accent, 7.dp.toPx(), here)
+        } else rotate(course.toFloat(), here) {
+            val r = 14.dp.toPx()
+            val arrow = Path().apply {
+                moveTo(here.x, here.y - r)
+                lineTo(here.x + r * 0.72f, here.y + r * 0.8f)
+                lineTo(here.x, here.y + r * 0.48f)
+                lineTo(here.x - r * 0.72f, here.y + r * 0.8f)
+                close()
+            }
+            drawPath(arrow, outline, style = androidx.compose.ui.graphics.drawscope.Stroke(4.dp.toPx()))
+            drawPath(arrow, accent)
+        }
     }
 }

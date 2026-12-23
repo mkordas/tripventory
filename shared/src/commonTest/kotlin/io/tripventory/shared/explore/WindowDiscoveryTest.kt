@@ -9,6 +9,19 @@ import kotlin.time.Instant
 
 class WindowDiscoveryTest {
     @Test
+    fun windowFilterAcrossDateLine() {
+        val place = syntheticCatalogue(42, 1).first()
+        val index = ExploreIndex(listOf(
+            place.copy(id = "west", lat = 0.0, lon = 179.85),
+            place.copy(id = "east", lat = 0.0, lon = -179.95)
+        ))
+        fun sights(side: WindowSide?) = index.windowViews(GeoPoint(0.0, 179.95), 0.0, 220.0, 10000.0, side)
+        assertEquals(2, sights(null).size)
+        assertEquals("west", sights(WindowSide.LEFT).single().place.id)
+        assertEquals("east", sights(WindowSide.RIGHT).single().place.id)
+    }
+
+    @Test
     fun directionWrapAndUncertainFlight() {
         assertEquals(WindowSide.LEFT, windowSide(5.0, 275.0, 8000.0))
         assertEquals(WindowSide.RIGHT, windowSide(350.0, 80.0, 8000.0))

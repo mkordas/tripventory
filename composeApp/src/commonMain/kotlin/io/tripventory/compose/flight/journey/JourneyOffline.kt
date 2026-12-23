@@ -49,7 +49,7 @@ internal suspend fun OfflineReadCache.writeJourney(id: String, snapshot: FlightJ
 
 // Store only the user's itinerary for estimates. Live telemetry has its own lifecycle.
 internal fun FlightJourneyDto.offlineSnapshot(): FlightJourneyDto? {
-    if (archiveState == "SAVED" && providerCode == "OPENSKY" && !isSynthetic && flownTrack.size >= 2) return this
+    if (archiveState == "SAVED" && providerCode == "FR24" && !isSynthetic && flownTrack.size >= 2) return this
     val start = origin ?: return null
     if (destination == null || scheduledDepartureUtc == null || scheduledArrivalUtc == null ||
         status == "CANCELLED" || replayAvailable || phase == "CANCELLED") return null
@@ -96,6 +96,10 @@ internal fun JourneyOfflineActions(
                 }
                 val pack = result?.takeIf { it.flightId == id }?.offlineSnapshot()
                 message = when {
+                    result?.archiveState == "SESSION" && result.flightId == id -> {
+                        onSaved(result)
+                        "session"
+                    }
                     !remove && (pack == null || (historical && pack.archiveState != "SAVED")) -> when (result?.archiveState) {
                         "RESTRICTED" -> "archive_restricted"
                         "LIMIT" -> "archive_limit"
