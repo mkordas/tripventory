@@ -1,0 +1,35 @@
+{
+  "checkpoints": [
+    [
+      "flight-historical-list-phone",
+      "mobile"
+    ],
+    [
+      "flight-historical-list-wide",
+      "desktop"
+    ],
+    [
+      "flight-historical-year-phone",
+      "mobile"
+    ],
+    [
+      "flight-historical-month-wide",
+      "desktop"
+    ],
+    [
+      "flight-historical-picker-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 135,
+      "order": 0,
+      "patterns": [
+        "*historicalflighteditor*",
+        "*stepdatefields*"
+      ]
+    }
+  ]
+}

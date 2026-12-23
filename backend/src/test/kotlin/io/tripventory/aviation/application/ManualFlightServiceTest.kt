@@ -244,6 +244,89 @@ class ManualFlightServiceTest {
         assertFailsWith<IllegalArgumentException> { f.service.create(userId, dateOnly(number = "XX")) }
     }
 
+    @Test
+    fun `month and year historical flights persist closed spans without fake dates and reject planned or future uses`() {
+        val f = fixture()
+        val monthId = UUID.randomUUID()
+        val monthResult = f.service.create(
+            userId,
+            ManualFlightCommand(
+                clientMutationId = monthId,
+                flightNumber = null,
+                originIata = "KRK",
+                destinationIata = "FRA",
+                departure = null,
+                arrival = null,
+                status = FlightStatus.COMPLETED,
+                timePrecision = io.tripventory.aviation.domain.FlightTimePrecision.MONTH,
+                departureSpanStart = "2024-03-01",
+                departureSpanEnd = "2024-03-31",
+            )
+        )
+        assertTrue(monthResult.created)
+        assertEquals(io.tripventory.aviation.domain.FlightTimePrecision.MONTH, monthResult.dateOnly!!.timePrecision)
+        assertEquals(null, monthResult.dateOnly!!.departureDate)
+        assertEquals(java.time.LocalDate.parse("2024-03-01"), monthResult.dateOnly!!.departureSpanStart)
+        assertEquals(java.time.LocalDate.parse("2024-03-31"), monthResult.dateOnly!!.departureSpanEnd)
+
+        // Idempotent replay succeeds; different span under same mutation ID conflicts.
+        assertFalse(f.service.create(userId, ManualFlightCommand(
+            monthId, null, "KRK", "FRA", null, null, FlightStatus.COMPLETED,
+            io.tripventory.aviation.domain.FlightTimePrecision.MONTH, departureSpanStart = "2024-03-01", departureSpanEnd = "2024-03-31"
+        )).created)
+        assertFailsWith<ConflictException> {
+            f.service.create(userId, ManualFlightCommand(
+                monthId, null, "KRK", "FRA", null, null, FlightStatus.COMPLETED,
+                io.tripventory.aviation.domain.FlightTimePrecision.MONTH, departureSpanStart = "2024-04-01", departureSpanEnd = "2024-04-30"
+            ))
+        }
+
+        val yearResult = f.service.create(
+            userId,
+            ManualFlightCommand(
+                clientMutationId = UUID.randomUUID(),
+                flightNumber = "LO3912",
+                originIata = "KRK",
+                destinationIata = "FRA",
+                departure = null,
+                arrival = null,
+                status = FlightStatus.COMPLETED,
+                timePrecision = io.tripventory.aviation.domain.FlightTimePrecision.YEAR,
+                carrierCode = "LO",
+                departureSpanStart = "2024-01-01",
+                departureSpanEnd = "2024-12-31",
+            )
+        )
+        assertTrue(yearResult.created)
+        assertEquals(io.tripventory.aviation.domain.FlightTimePrecision.YEAR, yearResult.dateOnly!!.timePrecision)
+
+        // Planned, future, non-closed span, and legacy date payloads are rejected.
+        assertFailsWith<IllegalArgumentException> {
+            f.service.create(userId, ManualFlightCommand(
+                UUID.randomUUID(), null, "KRK", "FRA", null, null, FlightStatus.PLANNED,
+                io.tripventory.aviation.domain.FlightTimePrecision.MONTH, departureSpanStart = "2024-03-01", departureSpanEnd = "2024-03-31"
+            ))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            f.service.create(userId, ManualFlightCommand(
+                UUID.randomUUID(), null, "KRK", "FRA", null, null, FlightStatus.COMPLETED,
+                io.tripventory.aviation.domain.FlightTimePrecision.MONTH, departureSpanStart = "2024-03-01", departureSpanEnd = "2024-03-15"
+            ))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            f.service.create(userId, ManualFlightCommand(
+                UUID.randomUUID(), null, "KRK", "FRA", null, null, FlightStatus.COMPLETED,
+                io.tripventory.aviation.domain.FlightTimePrecision.YEAR, departureSpanStart = "2028-01-01", departureSpanEnd = "2028-12-31"
+            ))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            f.service.create(userId, ManualFlightCommand(
+                UUID.randomUUID(), null, "KRK", "FRA", ManualFlightMoment("2024-03-01"), ManualFlightMoment("2024-03-01"), FlightStatus.COMPLETED,
+                io.tripventory.aviation.domain.FlightTimePrecision.MONTH, departureSpanStart = "2024-03-01", departureSpanEnd = "2024-03-31"
+            ))
+        }
+    }
+
     private class FakeRepository(private val intervals: List<ActivityInterval>) : FlightActivityRepository {
         val saved = mutableListOf<FlightActivity>()
         val dateOnly = mutableListOf<io.tripventory.aviation.domain.DateOnlyFlight>()

@@ -109,7 +109,7 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
         return CardRarity(result.tier, because)
     }
 
-    /** Both false means the city stays internal (OD-11). Top Cities retain name matching until TV-1016. */
+    /** Both false means the city stays internal (OD-11). Resolved Top Cities use their pinned GeoNames identity. */
     private fun curation(id: UUID, name: String, countryIds: List<UUID>): Pair<Boolean, Boolean> {
         val iso3 = jdbc.query(
             "SELECT iso_3166_1_alpha3 FROM territorial_unit_detail WHERE geo_entity_id = ANY(?) AND iso_3166_1_alpha3 IS NOT NULL",
@@ -121,7 +121,7 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
             String::class.java, id
         ).mapNotNull { it?.toLongOrNull() }.toSet()
         return catalog.isNationalCapital(iso3, geoNamesIds) to
-            catalog.topCities.any { it.iso3 in iso3 && it.name.equals(name, ignoreCase = true) }
+            catalog.isTopCity(iso3, geoNamesIds, setOf(name))
     }
 
     /** True for a national capital or a World Top Cities 250 city: the only cities with visible progress (OD-11). */

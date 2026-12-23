@@ -62,7 +62,7 @@ fun importOutcomeOf(rows: List<CsvImportRowDto>): ImportOutcome {
     var duplicates = 0
     var excluded = 0
     for (row in rows) {
-        val dateOnly = row.timePrecision == CsvImportTimePrecision.DATE_ONLY
+        val dateOnly = row.timePrecision != CsvImportTimePrecision.EXACT_INSTANT
         when (row.state) {
             // Only a committed DATE_ONLY row is a completed fact; a committed timed row still awaits confirmation.
             "COMMITTED" -> if (dateOnly) completed++ else awaiting++

@@ -38,8 +38,30 @@ import kotlin.time.Instant
 
 private val WEEKDAYS = listOf(UiTextWorld.WEEKDAY_MON, UiTextWorld.WEEKDAY_TUE, UiTextWorld.WEEKDAY_WED, UiTextWorld.WEEKDAY_THU, UiTextWorld.WEEKDAY_FRI, UiTextWorld.WEEKDAY_SAT, UiTextWorld.WEEKDAY_SUN)
 
-/** `Mon, Nov 30, 2026` in the reader's language, from the flight's local departure date. */
-internal fun flightDateHeader(strings: UiStrings, localDateTime: String?): String {
+/**
+ * Formats the flight's departure header at its recorded precision:
+ * - `EXACT_INSTANT` / `DATE_ONLY`: `Mon, Nov 30, 2026`
+ * - `MONTH`: `March 2024` (never a fabricated day or weekday)
+ * - `YEAR`: `2024` (never a fabricated month, day or weekday)
+ */
+internal fun flightDateHeader(
+    strings: UiStrings,
+    localDateTime: String?,
+    timePrecision: String = "EXACT_INSTANT",
+    departureSpanStart: String? = null,
+): String {
+    when (timePrecision) {
+        "MONTH" -> {
+            val raw = departureSpanStart ?: localDateTime ?: return ""
+            val month = raw.drop(5).take(2).toIntOrNull()?.takeIf { it in 1..12 } ?: return ""
+            val year = raw.take(4)
+            return "${strings.monthName(month)} $year"
+        }
+        "YEAR" -> {
+            val raw = departureSpanStart ?: localDateTime ?: return ""
+            return raw.take(4)
+        }
+    }
     if (localDateTime.isNullOrBlank()) return ""
     val date = strings.date(localDateTime.substringBefore('T'))
     val weekday = isoDayOfWeek(localDateTime)?.let { strings.text(WEEKDAYS[it - 1]) }
@@ -93,7 +115,7 @@ internal fun FlightListItem(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen).testTag("flight-item-${flight.id}")
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(flightDateHeader(strings, departure), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(flightDateHeader(strings, departure, flight.timePrecision, flight.departureSpanStart), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     flight.flightNumber.ifBlank { strings.text(UiTextAviation.FLIGHTD_NUMBER_UNKNOWN) },
@@ -103,7 +125,12 @@ internal fun FlightListItem(
             }
             FlightFirstTimeMarks(flight, strings)
             if (flight.dateOnly) {
-                Text(strings.text(UiTextAviation.FLIGHTD_DATE_ONLY_BADGE), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-date-only-${flight.id}"))
+                val precisionBadgeKey = when (flight.timePrecision) {
+                    "MONTH" -> UiTextAviation.FLIGHTD_MONTH_ONLY_BADGE
+                    "YEAR" -> UiTextAviation.FLIGHTD_YEAR_ONLY_BADGE
+                    else -> UiTextAviation.FLIGHTD_DATE_ONLY_BADGE
+                }
+                Text(strings.text(precisionBadgeKey), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-date-only-${flight.id}"))
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(origin, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)

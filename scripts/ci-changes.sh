@@ -52,6 +52,7 @@ while IFS= read -r f; do
     scripts/test-check-help.sh|scripts/test-run-local-demo-options.sh) jvm=true ;;
     scripts/i18n/catalogue_i18n.py|scripts/i18n/google_catalogue.py) jvm=true ;; # catalogue translator; verify-jvm exercises the Python suite and catalogue checks
     scripts/import-geonames.sh|scripts/tests/test_import_geonames_cli.py) jvm=true ;; # standalone PostGIS importer, not a platform build input
+    scripts/tests/test_privacy_scan.py) ;; # mandatory Agent context digest already runs this exact suite
     scripts/tests/test_preflight.py) ;; # mandatory Agent context digest already runs this exact suite
     scripts/preflight.sh|scripts/preflight.py) jvm=true ;;
     scripts/owner-decision-doctor.py) ;; # Backlog Doctor runs this exact checker for every PR
@@ -82,6 +83,7 @@ while IFS= read -r f; do
         esac
       done
       ;;
+    backend/build.gradle.kts) jvm=true; web=true ;; # backend module build/test configuration; no native dependency
     *.gradle.kts|gradle/*|gradle.properties|.github/workflows/*|scripts/*) all ;; # build and CI plumbing
     # Owner decision 2026-12-14: PRs run iOS only on iOS-specific or build/workflow changes; common KMP changes are verified on iOS nightly.
     shared/src/commonTest/*|shared/src/jvmTest/*) jvm=true ;;

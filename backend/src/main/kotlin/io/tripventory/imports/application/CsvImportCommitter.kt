@@ -52,12 +52,16 @@ class CsvImportCommitter(
         val refPrefix = if (isIcs) "ics" else "csv"
         val rows = jdbc.query(
             "SELECT * FROM csv_import_row WHERE batch_id = ? AND row_state = 'READY' ORDER BY row_number FOR UPDATE",
-            { rs, _ -> ImportRow(
-                rs.getInt("row_number"), rs.getString("flight_number"), requireNotNull(rs.getString("origin_iata")).trim(), requireNotNull(rs.getString("destination_iata")).trim(),
-                rs.getObject("departure_local", LocalDateTime::class.java), rs.getString("departure_zone"), rs.getString("departure_offset"), rs.getTimestamp("departure_at")?.toInstant(),
-                rs.getObject("arrival_local", LocalDateTime::class.java), rs.getString("arrival_zone"), rs.getString("arrival_offset"), rs.getTimestamp("arrival_at")?.toInstant(),
-                rs.getString("time_precision") == "DATE_ONLY", rs.getObject("departure_date", LocalDate::class.java), rs.getObject("arrival_date", LocalDate::class.java)
-            ) }, batchId
+            { rs, _ ->
+                val precision = rs.getString("time_precision") ?: "EXACT_INSTANT"
+                ImportRow(
+                    rs.getInt("row_number"), rs.getString("flight_number"), requireNotNull(rs.getString("origin_iata")).trim(), requireNotNull(rs.getString("destination_iata")).trim(),
+                    rs.getObject("departure_local", LocalDateTime::class.java), rs.getString("departure_zone"), rs.getString("departure_offset"), rs.getTimestamp("departure_at")?.toInstant(),
+                    rs.getObject("arrival_local", LocalDateTime::class.java), rs.getString("arrival_zone"), rs.getString("arrival_offset"), rs.getTimestamp("arrival_at")?.toInstant(),
+                    precision != "EXACT_INSTANT", rs.getObject("departure_date", LocalDate::class.java), rs.getObject("arrival_date", LocalDate::class.java),
+                    precision, rs.getObject("departure_span_start", LocalDate::class.java), rs.getObject("departure_span_end", LocalDate::class.java),
+                )
+            }, batchId
         )
         if (rows.isEmpty()) return ConfirmedChangeDto()
         val baseline = if (captureResult && rows.any { it.dateOnly }) confirmedChangeCapture.loadBaseline(userId) else null
@@ -138,9 +142,19 @@ class CsvImportCommitter(
         provider: String,
         refPrefix: String
     ): FlightSegmentFact {
-        val departureDate = requireNotNull(row.departureDate); val arrivalDate = requireNotNull(row.arrivalDate)
+        val precision = io.tripventory.aviation.domain.FlightTimePrecision.valueOf(row.timePrecision)
+        val resolveDep = if (precision == io.tripventory.aviation.domain.FlightTimePrecision.DATE_ONLY) requireNotNull(row.departureDate) else requireNotNull(row.departureSpanStart)
+        val resolveArr = if (precision == io.tripventory.aviation.domain.FlightTimePrecision.DATE_ONLY) requireNotNull(row.arrivalDate) else requireNotNull(row.departureSpanEnd)
         val route = try {
-            resolveOrThrow(cache, row.originIata, departureDate, "Origin") to resolveOrThrow(cache, row.destinationIata, arrivalDate, "Destination")
+            if (precision.isHistoricalCoarse) {
+                fun resolveSpan(code: String, label: String): ResolvedAirport =
+                    cache.getOrPut("$code|$resolveDep|$resolveArr|$label") {
+                        airports.resolveCoarse(code, resolveDep, resolveArr, label)
+                    } ?: error("unreachable")
+                resolveSpan(row.originIata, "Origin") to resolveSpan(row.destinationIata, "Destination")
+            } else {
+                resolveOrThrow(cache, row.originIata, resolveDep, "Origin") to resolveOrThrow(cache, row.destinationIata, resolveArr, "Destination")
+            }
         } catch (error: IllegalArgumentException) {
             throw ConflictException("Row ${row.rowNumber}: ${error.message?.trimEnd('.')}. Nothing was imported; review the preview again.")
         }
@@ -149,15 +163,34 @@ class CsvImportCommitter(
         if (originId == destinationId) {
             throw ConflictException("Row ${row.rowNumber}: origin and destination must be different physical airports. Nothing was imported; review the preview again.")
         }
-        val flight = DateOnlyFlight(UUID.randomUUID(), userId, "$refPrefix:$batchId:${row.rowNumber}", row.flightNumber, null, route.first.iata, route.second.iata, departureDate, arrivalDate, java.time.Instant.now())
+        val flight = DateOnlyFlight(
+            id = UUID.randomUUID(),
+            userId = userId,
+            candidateId = "$refPrefix:$batchId:${row.rowNumber}",
+            flightNumber = row.flightNumber,
+            carrierCode = null,
+            originIata = route.first.iata,
+            destinationIata = route.second.iata,
+            departureDate = row.departureDate.takeIf { precision == io.tripventory.aviation.domain.FlightTimePrecision.DATE_ONLY },
+            arrivalDate = row.arrivalDate.takeIf { precision == io.tripventory.aviation.domain.FlightTimePrecision.DATE_ONLY },
+            createdAt = java.time.Instant.now(),
+            timePrecision = precision,
+            departureSpanStart = row.departureSpanStart.takeIf { precision.isHistoricalCoarse },
+            departureSpanEnd = row.departureSpanEnd.takeIf { precision.isHistoricalCoarse },
+        )
         val saved = flightRepository.saveDateOnly(flight, originId, destinationId, provider, "USER_IMPORTED_UNCONFIRMED")
+        val factPrecision = when (precision) {
+            io.tripventory.aviation.domain.FlightTimePrecision.MONTH -> FlightPrecision.MONTH
+            io.tripventory.aviation.domain.FlightTimePrecision.YEAR -> FlightPrecision.YEAR
+            else -> FlightPrecision.DATE_ONLY
+        }
         return FlightSegmentFact(
             id = saved.id.toString(),
             departureAirportId = originId.toString(),
             arrivalAirportId = destinationId.toString(),
-            precision = FlightPrecision.DATE_ONLY,
-            departLocalDate = kotlinx.datetime.LocalDate(departureDate.year, departureDate.monthValue, departureDate.dayOfMonth),
-            arriveLocalDate = kotlinx.datetime.LocalDate(arrivalDate.year, arrivalDate.monthValue, arrivalDate.dayOfMonth),
+            precision = factPrecision,
+            departLocalDate = kotlinx.datetime.LocalDate(resolveDep.year, resolveDep.monthValue, resolveDep.dayOfMonth),
+            arriveLocalDate = kotlinx.datetime.LocalDate(resolveArr.year, resolveArr.monthValue, resolveArr.dayOfMonth),
         )
     }
 
@@ -190,5 +223,7 @@ class CsvImportCommitter(
     private data class ImportRow(val rowNumber: Int, val flightNumber: String?, val originIata: String, val destinationIata: String,
         val departureLocal: LocalDateTime?, val departureZone: String?, val departureOffset: String?, val departureInstant: java.time.Instant?,
         val arrivalLocal: LocalDateTime?, val arrivalZone: String?, val arrivalOffset: String?, val arrivalInstant: java.time.Instant?,
-        val dateOnly: Boolean = false, val departureDate: LocalDate? = null, val arrivalDate: LocalDate? = null)
+        val dateOnly: Boolean = false, val departureDate: LocalDate? = null, val arrivalDate: LocalDate? = null,
+        val timePrecision: String = if (dateOnly) "DATE_ONLY" else "EXACT_INSTANT",
+        val departureSpanStart: LocalDate? = null, val departureSpanEnd: LocalDate? = null)
 }

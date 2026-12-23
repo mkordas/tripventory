@@ -473,6 +473,10 @@ internal fun AppRouteHost(
                             onAddAirportTrip = { stops ->
                                 roadTripPrefill = stops
                                 navigateTo(AppDestination.ROAD_TRIPS)
+                            },
+                            onHistoricalUpdated = {
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
                             }
                         )
                     }

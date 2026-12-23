@@ -26,8 +26,10 @@ internal fun offlineAnniversaries(cache: OfflineReadCache, today: String): OnThi
             val destination = flight.actualDestinationIata?.takeIf { flight.status == "DIVERTED" } ?: flight.flight.destinationIata
             add(OnThisDayEntryDto(flight.id, "FLIGHT", dep, 0, "${flight.flight.originIata} → $destination", flight.flight.flightNumber, targetId = flight.id))
         }
-        for (flight in dateOnly.orEmpty().filter { historical(it.status) }) {
-            add(OnThisDayEntryDto(flight.id, "FLIGHT", flight.departureDate, 0, "${flight.originIata} → ${flight.destinationIata}", flight.flightNumber, targetId = flight.id))
+        for (flight in dateOnly.orEmpty().filter { historical(it.status) && it.timePrecision == "DATE_ONLY" }) {
+            val depDate = flight.departureDate ?: continue
+            val dest = flight.actualDestinationIata?.takeIf { flight.status == "DIVERTED" } ?: flight.destinationIata
+            add(OnThisDayEntryDto(flight.id, "FLIGHT", depDate, 0, "${flight.originIata} → $dest", flight.flightNumber, targetId = flight.id))
         }
         for (trip in trips.orEmpty().filter { historical(it.status) }) {
             val date = trip.startsOn ?: continue

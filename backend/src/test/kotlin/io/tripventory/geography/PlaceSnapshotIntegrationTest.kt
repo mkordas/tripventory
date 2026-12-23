@@ -363,16 +363,17 @@ class PlaceSnapshotIntegrationTest {
             // Seeded curated sights (World Icons / Nature sets) are present
             assertTrue(entries.any { it["entityType"].asString() == "ATTRACTION" && it["worldSetCodes"].toString().contains("WORLD_ICONS_250") })
 
-            // The local Paris fixture has no pinned external identity; it is only a World Top City.
+            // A local reference fixture with no pinned external identity is search-only (OD-11).
             val paris = byId.getValue(parisId.toString())
             val parisSets = (0 until paris["worldSetCodes"].size()).map { paris["worldSetCodes"][it].asString() }
-            assertEquals(listOf("WORLD_TOP_CITIES_250"), parisSets)
-            assertFalse(paris.path("rarityTier").isMissingNode || paris.path("rarityTier").isNull)
+            assertTrue(parisSets.isEmpty(), "A homonym without the pinned GeoNames ID is not a curated city")
+            assertTrue(paris.path("rarityTier").isMissingNode || paris.path("rarityTier").isNull)
 
-            // Kraków matches World Top Cities 250 despite Polish diacritics
+            // An unpinned reference Kraków is likewise not promoted by its name.
             val krakow = byId.getValue("20000000-0000-4000-8000-000000000001")
             val krakowSets = (0 until krakow["worldSetCodes"].size()).map { krakow["worldSetCodes"][it].asString() }
-            assertEquals(listOf("WORLD_TOP_CITIES_250"), krakowSets)
+            assertTrue(krakowSets.isEmpty(), "Accents or name equality cannot substitute for the pinned identity")
+            assertTrue(krakow.path("rarityTier").isMissingNode || krakow.path("rarityTier").isNull)
 
             // Non-curated city Łódź is present for search/pick only: no rarityTier, no worldSetCodes (OD-11)
             val lodz = byId.getValue(lodzId.toString())

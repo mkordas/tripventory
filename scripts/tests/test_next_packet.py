@@ -253,15 +253,15 @@ class ClaudeRuntimeTest(unittest.TestCase):
         ).stdout
 
     def test_native_hooks_report_only_exact_known_model(self):
-        for event, field, model in (
-            ("SessionStart", "model", "claude-haiku-5-5"),
-            ("PostModelSwitch", "to_model", "claude-sonnet-5-5"),
+        for event, field, model, claim_id in (
+            ("SessionStart", "model", "claude-haiku-5-5", "claude-haiku-5-5"),
+            ("PostModelSwitch", "to_model", "claude-sonnet-9-9", "claude-sonnet"),
         ):
             with self.subTest(event=event):
                 output = self.invoke_hook({"hook_event_name": event, field: model,
                                            "session_id": "PRIVATE-ID",
                                            "transcript_path": "/private/secret"})
-                self.assertIn("configured model " + model, output)
+                self.assertIn(f"configured model {claim_id}.", output)
                 self.assertNotIn("PRIVATE-ID", output)
                 self.assertNotIn("/private/secret", output)
                 self.assertIn("not a capability or permission grant", output)

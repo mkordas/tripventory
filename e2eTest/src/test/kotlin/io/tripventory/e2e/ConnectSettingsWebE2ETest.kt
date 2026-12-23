@@ -23,6 +23,13 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
 
     private fun prepareConnectOff() {
         page.navigate("$webBaseUrl/#/overview")
+        // The local backend's DEV status arrives asynchronously and inserts a
+        // header row above the phone gear. Wait for the real local chrome and
+        // loaded Overview before measuring the canvas coordinate, not a delay.
+        if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
+            page.locator("#dev-build-badge").waitFor()
+        }
+        assertThat(page.locator("#overview-stats")).isVisible()
         page.locator("#navigation-options").clickCompose()
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/connect/assistants") },
