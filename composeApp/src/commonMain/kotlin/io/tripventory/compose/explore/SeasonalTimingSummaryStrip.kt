@@ -1,14 +1,18 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -21,6 +25,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -71,11 +79,12 @@ internal fun SeasonalTimingSummaryStrip(
 
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
+    val surfaceColor = scheme.surfaceContainer
 
     Surface(
         modifier = modifier.fillMaxWidth().testTag("$tagPrefix-timing-strip"),
         shape = RoundedCornerShape(12.dp),
-        color = scheme.surfaceContainer,
+        color = surfaceColor,
         border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.55f)),
     ) {
         Column(
@@ -122,19 +131,48 @@ internal fun SeasonalTimingSummaryStrip(
                     )
                 }
                 val monthPills: @Composable (Modifier) -> Unit = { rowModifier ->
-                    LazyRow(
-                        state = monthListState,
-                        modifier = rowModifier.testTag("$tagPrefix-timing-months"),
-                        contentPadding = PaddingValues(horizontal = 2.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    Box(
+                        modifier = rowModifier.drawWithContent {
+                            drawContent()
+                            val fadeWidth = 14.dp.toPx().coerceAtMost(size.width / 2f)
+                            if (monthListState.canScrollBackward && fadeWidth > 0f) {
+                                drawRect(
+                                    brush = Brush.horizontalGradient(
+                                        colors = listOf(surfaceColor, Color.Transparent),
+                                        startX = 0f,
+                                        endX = fadeWidth,
+                                    ),
+                                    topLeft = Offset.Zero,
+                                    size = Size(fadeWidth, size.height),
+                                )
+                            }
+                            if (monthListState.canScrollForward && fadeWidth > 0f) {
+                                drawRect(
+                                    brush = Brush.horizontalGradient(
+                                        colors = listOf(Color.Transparent, surfaceColor),
+                                        startX = size.width - fadeWidth,
+                                        endX = size.width,
+                                    ),
+                                    topLeft = Offset(size.width - fadeWidth, 0f),
+                                    size = Size(fadeWidth, size.height),
+                                )
+                            }
+                        },
                     ) {
-                        items((1..12).toList()) { month ->
-                            ChoicePill(
-                                label = strings.shortMonthName(month),
-                                chosen = selectedMonth == month,
-                                tag = "$tagPrefix-timing-month-$month",
-                                onPick = { onSelectMonth(month) },
-                            )
+                        LazyRow(
+                            state = monthListState,
+                            modifier = Modifier.fillMaxWidth().testTag("$tagPrefix-timing-months"),
+                            contentPadding = PaddingValues(horizontal = 2.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            items((1..12).toList()) { month ->
+                                ChoicePill(
+                                    label = strings.shortMonthName(month),
+                                    chosen = selectedMonth == month,
+                                    tag = "$tagPrefix-timing-month-$month",
+                                    onPick = { onSelectMonth(month) },
+                                )
+                            }
                         }
                     }
                 }
@@ -152,6 +190,12 @@ internal fun SeasonalTimingSummaryStrip(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             allMonths()
+                            Box(
+                                Modifier
+                                    .width(1.dp)
+                                    .height(20.dp)
+                                    .background(scheme.outlineVariant.copy(alpha = 0.45f)),
+                            )
                             monthPills(Modifier.weight(1f))
                         }
                     }

@@ -2,15 +2,20 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -50,62 +55,76 @@ internal fun ChoicePill(
 ) {
     val scheme = MaterialTheme.colorScheme
     val compactText = LocalDensity.current.fontScale <= 1.3f
-    Surface(
-        selected = chosen, enabled = enabled, onClick = onPick,
-        modifier = modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).testTag(tag)
-            .semantics { accessibilityLabel?.let { contentDescription = it } },
-        color = Color.Transparent, shape = RoundedCornerShape(50),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = when {
-                    !enabled -> scheme.surfaceContainerLow.copy(alpha = 0.45f)
-                    chosen && segmented -> scheme.primaryContainer
-                    chosen -> scheme.primary.copy(alpha = 0.22f)
-                    segmented -> Color.Transparent
-                    else -> scheme.surfaceContainerLow
+    val interactionSource = remember { MutableInteractionSource() }
+    val focus = LocalFocusManager.current
+    Box(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .widthIn(min = 48.dp)
+            .testTag(tag)
+            .semantics(mergeDescendants = true) { accessibilityLabel?.let { contentDescription = it } }
+            .selectable(
+                selected = chosen,
+                enabled = enabled,
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = {
+                    focus.clearFocus(force = true)
+                    onPick()
                 },
-                border = if (segmented && !chosen) null else androidx.compose.foundation.BorderStroke(
-                    1.dp, when {
-                        !enabled -> scheme.outlineVariant.copy(alpha = 0.22f)
-                        chosen -> scheme.primary.copy(alpha = 0.72f)
-                        else -> scheme.outlineVariant.copy(alpha = 0.45f)
-                    }),
-                modifier = if (segmented || fill) Modifier.fillMaxWidth() else Modifier,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = when {
+                !enabled -> scheme.surfaceContainerLow.copy(alpha = 0.45f)
+                chosen && segmented -> scheme.primaryContainer
+                chosen -> scheme.primary.copy(alpha = 0.22f)
+                segmented -> Color.Transparent
+                else -> scheme.surfaceContainerLow
+            },
+            border = if (segmented && !chosen) null else androidx.compose.foundation.BorderStroke(
+                1.dp, when {
+                    !enabled -> scheme.outlineVariant.copy(alpha = 0.22f)
+                    chosen -> scheme.primary.copy(alpha = 0.72f)
+                    else -> scheme.outlineVariant.copy(alpha = 0.45f)
+                }),
+            modifier = (if (segmented || fill) Modifier.fillMaxWidth() else Modifier)
+                .clip(RoundedCornerShape(50))
+                .indication(interactionSource, LocalIndication.current),
+        ) {
+            Row(
+                Modifier.padding(horizontal = if (segmented) 8.dp else 10.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    Modifier.padding(horizontal = if (segmented) 8.dp else 10.dp, vertical = 7.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (!segmented && (chosen || icon != null)) {
-                        Icon(
-                            if (chosen) StatIcons.Check else requireNotNull(icon),
-                            null,
-                            Modifier.size(14.dp),
-                            tint = when {
-                                !enabled -> scheme.onSurfaceVariant.copy(alpha = 0.42f)
-                                chosen -> scheme.primary
-                                else -> scheme.onSurfaceVariant
-                            },
-                        )
-                        Spacer(Modifier.width(5.dp))
-                    }
-                    Text(
-                        label,
-                        style = MaterialTheme.typography.labelMedium,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium,
-                        color = when {
+                if (!segmented && (chosen || icon != null)) {
+                    Icon(
+                        if (chosen) StatIcons.Check else requireNotNull(icon),
+                        null,
+                        Modifier.size(14.dp),
+                        tint = when {
                             !enabled -> scheme.onSurfaceVariant.copy(alpha = 0.42f)
-                            chosen -> scheme.onSurface
+                            chosen -> scheme.primary
                             else -> scheme.onSurfaceVariant
                         },
-                        maxLines = if (compactText) 1 else Int.MAX_VALUE,
-                        overflow = TextOverflow.Ellipsis,
                     )
+                    Spacer(Modifier.width(5.dp))
                 }
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelMedium,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium,
+                    color = when {
+                        !enabled -> scheme.onSurfaceVariant.copy(alpha = 0.42f)
+                        chosen -> scheme.onSurface
+                        else -> scheme.onSurfaceVariant
+                    },
+                    maxLines = if (compactText) 1 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
