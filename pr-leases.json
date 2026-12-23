@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:742": {
+      "owner": "dot-A-0200-art742",
+      "key": "pr:742",
+      "operation": "Fix exact milestone-art key failure from job 158186757294; transferred existing illustration and added six validated native vectors",
+      "expectedHead": "9063ea5325d6404c2a05cd109bcb885f524855b1",
+      "baseHead": "dc335f989276d5288c394f75972b4c75a9f03318",
+      "acquiredAt": "2026-12-23T01:02:51.453Z",
+      "leaseUntil": "2026-12-23T01:22:51.453Z"
+    }
+  }
 }
