@@ -615,6 +615,22 @@ internal object JourneyIcons {
         }.build()
     }
 
+    val Download: ImageVector by lazy {
+        ImageVector.Builder("JourneyDownload", 24.dp, 24.dp, 24f, 24f).path(fill = SolidColor(Color.White)) {
+            moveTo(11f, 3f); lineTo(13f, 3f); lineTo(13f, 12f); lineTo(17f, 8f); lineTo(18.5f, 9.5f)
+            lineTo(12f, 16f); lineTo(5.5f, 9.5f); lineTo(7f, 8f); lineTo(11f, 12f); close()
+            moveTo(4f, 19f); lineTo(20f, 19f); lineTo(20f, 21f); lineTo(4f, 21f); close()
+        }.build()
+    }
+
+    val Downloaded: ImageVector by lazy {
+        ImageVector.Builder("JourneyDownloaded", 24.dp, 24.dp, 24f, 24f).path(fill = SolidColor(Color.White)) {
+            moveTo(9f, 14f); lineTo(5f, 10f); lineTo(3.6f, 11.4f); lineTo(9f, 17f)
+            lineTo(20.4f, 5.6f); lineTo(19f, 4.2f); close()
+            moveTo(4f, 19f); lineTo(20f, 19f); lineTo(20f, 21f); lineTo(4f, 21f); close()
+        }.build()
+    }
+
     val Pause: ImageVector by lazy {
         ImageVector.Builder("JourneyPause", 24.dp, 24.dp, 24f, 24f).path(fill = SolidColor(Color.White)) {
             moveTo(6f, 5f); lineTo(10f, 5f); lineTo(10f, 19f); lineTo(6f, 19f); close()

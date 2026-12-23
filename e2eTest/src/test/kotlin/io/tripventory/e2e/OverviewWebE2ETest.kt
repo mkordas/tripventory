@@ -1564,7 +1564,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         map.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
         val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
-        row.clickCompose()
+        row.clickComposeInMainList()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         val id = page.url().substringAfterLast("/")
         val want = page.locator("#explore-want-$id")

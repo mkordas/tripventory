@@ -1,7 +1,5 @@
 package io.tripventory.compose.flight.journey
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -81,7 +79,6 @@ internal fun JourneyOfflineActions(
     download: suspend () -> FlightJourneyDto?,
     onSaved: (FlightJourneyDto) -> Unit
 ) {
-    var expanded by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var stored by remember(cache, flight.flightId) { mutableStateOf(cache.preparedJourney(flight.flightId)) }
@@ -90,7 +87,6 @@ internal fun JourneyOfflineActions(
     val id = flight.flightId
     fun perform(remove: Boolean) {
         busy = true
-        expanded = false
         scope.launch {
             try {
                 val result = when {
@@ -128,19 +124,35 @@ internal fun JourneyOfflineActions(
         }
     }
     fun label(key: String) = strings.text("flight_journey." + key)
-    androidx.compose.foundation.layout.Box {
-        IconButton(onClick = { expanded = true }, enabled = !busy, modifier = Modifier.testTag("journey-offline-menu")) {
-            if (busy) CircularProgressIndicator() else Icon(Icons.Filled.MoreVert, label("offline_menu"))
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(label(if (historical) "archive_download" else "prepare")) },
-                enabled = historical || flight.offlineSnapshot() != null,
-                modifier = Modifier.testTag("journey-download"),
-                onClick = { perform(false) }
-            )
-            if (stored != null) DropdownMenuItem(text = { Text(label("remove_pack")) }, onClick = { perform(true) })
-        }
+    val downloadLabel = label(if (historical) "archive_download" else "prepare")
+    // The primary action should be directly discoverable, not hidden behind a transient popup.
+    // A previous download can be removed with an explicit confirmation; no second API call.
+    var managePack by remember { mutableStateOf(false) }
+    IconButton(
+        onClick = { if (stored != null) managePack = true else perform(false) },
+        enabled = !busy && (stored != null || historical || flight.offlineSnapshot() != null),
+        modifier = Modifier.testTag("journey-download")
+    ) {
+        if (busy) CircularProgressIndicator()
+        else if (stored != null)
+            Icon(JourneyIcons.Downloaded, label("offline_menu"))
+        else Icon(JourneyIcons.Download, downloadLabel)
+    }
+    if (managePack) {
+        AlertDialog(
+            onDismissRequest = { managePack = false },
+            title = { Text(label("offline_menu")) },
+            text = {
+                // An itinerary downloaded before departure can later gain a real historical track.
+                if (historical && stored?.archiveState != "SAVED") {
+                    TextButton(onClick = { managePack = false; perform(false) }, modifier = Modifier.testTag("journey-download-track")) { Text(downloadLabel) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { managePack = false; perform(true) }, modifier = Modifier.testTag("journey-remove-pack")) { Text(label("remove_pack")) }
+            },
+            dismissButton = { TextButton(onClick = { managePack = false }) { Text(label("close")) } },
+        )
     }
     message?.let { key ->
         AlertDialog(onDismissRequest = { message = null }, text = { Text(label(key), modifier = Modifier.testTag("journey-message-$key")) },

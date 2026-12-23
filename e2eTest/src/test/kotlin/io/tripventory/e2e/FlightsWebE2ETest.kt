@@ -473,7 +473,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-detail-phone-dark")
         revealBelow(provenanceInfo)
         assertEquals(0, page.getByText("Manually updated", Page.GetByTextOptions().setExact(true)).count())
-        provenanceInfo.clickCompose()
+        provenanceInfo.clickComposeInMainList()
         provenanceDialog.waitFor()
         assertEquals(2, provenanceDialog.getByText("Manually updated", Locator.GetByTextOptions().setExact(true)).count())
         captureEvidence("flight-detail-source-phone-dark")

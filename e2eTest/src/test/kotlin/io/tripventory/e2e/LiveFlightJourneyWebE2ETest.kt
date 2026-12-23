@@ -60,7 +60,7 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
     fun `personal archive rejects synthetic points without claiming a successful save`() = withFailureArtifact {
         val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
         page.navigate("$webBaseUrl/#/flights/$id/journey")
-        page.locator("#journey-offline-menu").clickCompose()
+        page.locator("#flight-journey-map").waitFor()
         val response = page.waitForResponse({ it.request().method() == "POST" &&
             it.url().endsWith("/api/v1/flights/$id/journey/archive") }) {
             page.locator("#journey-download").clickCompose()
@@ -82,9 +82,16 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         val id = seedFlightId("LO3004", "KRK", "CDG", dep, arr, status = "PLANNED")
         page.navigate("$webBaseUrl/#/flights/$id/journey")
         page.locator("#flight-journey-map").waitFor()
-        page.locator("#journey-offline-menu").clickCompose()
         page.locator("#journey-download").clickCompose()
         // The confirmation appears only after the account-scoped offline storage has persisted the itinerary.
+        page.locator("#journey-message-pack_ready, #journey-message-route_only").waitFor()
+        page.getByText("Close", com.microsoft.playwright.Page.GetByTextOptions().setExact(true)).last().clickCompose()
+        // A stored itinerary exposes management; remove it only on an explicit second action.
+        page.locator("#journey-download").clickCompose()
+        page.locator("#journey-remove-pack").clickCompose()
+        page.locator("#journey-message-removed").waitFor()
+        page.getByText("Close", com.microsoft.playwright.Page.GetByTextOptions().setExact(true)).last().clickCompose()
+        page.locator("#journey-download").clickCompose()
         page.locator("#journey-message-pack_ready, #journey-message-route_only").waitFor()
         page.getByText("Close", com.microsoft.playwright.Page.GetByTextOptions().setExact(true)).last().clickCompose()
 
@@ -110,6 +117,22 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         page.reload()
         page.locator("#flight-journey-not-found").waitFor()
         assertTrue(!page.locator("#flight-journey-map").isVisible, "A removed flight cannot remain visible from a saved plan")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `Flight Mode opens from the map and returns to the compact Explore toolbar`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#explore-sight-map").waitFor()
+        val entry = page.locator("#explore-flight-mode")
+        entry.clickCompose()
+        val panel = page.locator("#flight-window-panel")
+        panel.waitFor()
+        panel.getByText("Close", com.microsoft.playwright.Locator.GetByTextOptions().setExact(true)).clickCompose()
+        panel.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#explore-omni-search").waitFor()
+        entry.waitFor()
     }
 
     @Test

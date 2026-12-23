@@ -387,6 +387,16 @@ internal fun ExploreMapScreen(
     }
 
     var flightWindow by remember(accountNamespace) { mutableStateOf<WindowSession?>(null) }
+    val openFlightMode: () -> Unit = {
+        aroundMeSession = null
+        focusManager.clearFocus(force = true)
+        viewModel.setMapHidden(false)
+        viewModel.setSheetStop(ExploreSheetStop.PEEK)
+        if (uiState.timeMachineActive) viewModel.setTimeMachineActive(false)
+        if (uiState.dreamMapActive) viewModel.toggleDreamMapLens()
+        filterBarVisible = false
+        flightWindow = WindowSession()
+    }
     val toolbarChips: @Composable (Boolean) -> Unit = { compact ->
         ExploreSortMenu(
             selected = uiState.query.sort,
@@ -448,17 +458,6 @@ internal fun ExploreMapScreen(
             },
             modifier = Modifier.heightIn(min = 48.dp).testTag("explore-unesco-filter-toggle"),
         )
-        FilterChip(selected = flightWindow != null, onClick = {
-            aroundMeSession = null
-            focusManager.clearFocus(force = true)
-            viewModel.setMapHidden(false)
-            viewModel.setSheetStop(ExploreSheetStop.PEEK)
-            if (uiState.timeMachineActive) viewModel.setTimeMachineActive(false)
-            if (uiState.dreamMapActive) viewModel.toggleDreamMapLens()
-            filterBarVisible = false
-            flightWindow = WindowSession()
-        }, label = { Text(strings.text("flight_journey.flight_mode")) },
-            modifier = Modifier.testTag("explore-flight-mode"))
         ExploreLayers(
             cityCount = uiState.cityLayerPoints.size.takeIf { uiState.cityLayerVersion == uiState.catalogue?.version && uiState.cityLayerVersion != null },
             cityLayerVisible = uiState.cityLayerVisible,
@@ -702,6 +701,7 @@ internal fun ExploreMapScreen(
                                 active = active,
                                 onOpenEntity = openEntity,
                                 aroundMeSession = aroundMeSession,
+                                onOpenFlightMode = openFlightMode,
                                 dockSerialPreview = (uiState.selectedPlaceId?.let { id ->
                                     uiState.catalogue?.index?.findById(id)?.componentCount
                                 } ?: 0) > 1,
@@ -768,6 +768,7 @@ internal fun ExploreMapScreen(
                     filterBarVisible = filterBarVisible,
                     aroundMeSession = aroundMeSession,
                     onAroundMeRadiusChange = { setAroundMeRadius(it) },
+                    onOpenFlightMode = openFlightMode,
                 )
             }
         }
@@ -819,6 +820,7 @@ private fun PhoneExploreSheetLayout(
     filterBarVisible: Boolean,
     aroundMeSession: AroundMeSession?,
     onAroundMeRadiusChange: (Int) -> Unit,
+    onOpenFlightMode: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -850,6 +852,7 @@ private fun PhoneExploreSheetLayout(
                 active = active,
                 onOpenEntity = onOpenEntity,
                 aroundMeSession = aroundMeSession,
+                onOpenFlightMode = onOpenFlightMode,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(mapHeight),
@@ -1018,6 +1021,7 @@ private fun ExploreInteractiveMapPane(
     active: Boolean,
     onOpenEntity: (String) -> Unit,
     aroundMeSession: AroundMeSession?,
+    onOpenFlightMode: () -> Unit,
     modifier: Modifier = Modifier,
     dockSerialPreview: Boolean = false,
 ) {
@@ -1243,6 +1247,16 @@ private fun ExploreInteractiveMapPane(
                     }
                 }
                 val controls: @Composable () -> Unit = {
+                    // Keep the compact Explore toolbar at its established height. A selected
+                    // preview reserves its narrow trailing gutter for the existing map controls.
+                    if (windowMode == null && (!compactControls || selectedPlace == null)) {
+                        IconButton(
+                            onClick = onOpenFlightMode,
+                            modifier = Modifier.size(48.dp)
+                                .semantics { contentDescription = strings.text("flight_journey.flight_mode") }
+                                .testTag("explore-flight-mode"),
+                        ) { controlFace(TripventoryIcons.Flight, true) }
+                    }
                     IconButton(
                         onClick = viewModel::zoomIn,
                         enabled = viewModel.camera.zoom < MapCameraState.MAX_ZOOM,
