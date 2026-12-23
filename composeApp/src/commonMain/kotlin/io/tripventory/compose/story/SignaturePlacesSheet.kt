@@ -13,9 +13,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -33,9 +37,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripFlagRow
 import io.tripventory.shared.api.SignaturePlaceSuggestionDto
 import kotlinx.coroutines.launch
 
@@ -91,7 +99,8 @@ internal fun SignaturePlacesSheet(
                     text = strings.text(UiTextStory.SUGGESTIONS_TITLE),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = scheme.onBackground
+                    color = scheme.onBackground,
+                    modifier = Modifier.semantics { heading() }
                 )
                 Text(
                     text = strings.text(UiTextStory.SUGGESTIONS_SUBTITLE),
@@ -134,28 +143,19 @@ internal fun SignaturePlacesSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             // Canonical PlaceArt (honest heritage/landmark emblem fallback when dedicated SVG vector is absent).
-                            Box(modifier = Modifier.size(48.dp)) {
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = scheme.surfaceContainerHigh,
-                                    modifier = Modifier.size(48.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        io.tripventory.compose.art.PlaceArt(
-                                            artKey = item.artSlug,
-                                            category = fallbackCategory,
-                                            state = if (selected) io.tripventory.compose.art.InkState.WANT else io.tripventory.compose.art.InkState.GHOST,
-                                            size = 38.dp,
-                                            darkTheme = true,
-                                            plateBackground = false
-                                        )
-                                    }
-                                }
-                                item.destinationFlagEmoji?.let { flag ->
-                                    Text(
-                                        text = flag,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        modifier = Modifier.align(Alignment.BottomEnd)
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = scheme.surfaceContainerHigh,
+                                modifier = Modifier.size(48.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    io.tripventory.compose.art.PlaceArt(
+                                        artKey = item.artSlug,
+                                        category = fallbackCategory,
+                                        state = if (selected) io.tripventory.compose.art.InkState.WANT else io.tripventory.compose.art.InkState.GHOST,
+                                        size = 38.dp,
+                                        darkTheme = true,
+                                        plateBackground = false
                                     )
                                 }
                             }
@@ -166,21 +166,40 @@ internal fun SignaturePlacesSheet(
                                     fontWeight = FontWeight.SemiBold,
                                     color = scheme.onSurface
                                 )
-                                Text(
-                                    text = "${item.destinationName} · ${item.rationale}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = scheme.onSurfaceVariant
-                                )
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    item.destinationFlagEmoji?.takeIf { it.isNotBlank() }?.let { flag ->
+                                        TripFlagRow(listOf(flag), emojiSize = 14.sp)
+                                    }
+                                    Text(
+                                        text = "${item.destinationName} · ${item.rationale}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = scheme.onSurfaceVariant
+                                    )
+                                }
                             }
-                            TextButton(
-                                onClick = { focus.clearFocus(force = true); onToggle(item.suggestionKey) },
-                                enabled = !closing,
-                                modifier = Modifier.heightIn(min = 48.dp).testTag("signature-toggle-${item.suggestionKey}")
-                            ) {
-                                Text(
-                                    text = actionLabel,
-                                    color = if (selected) scheme.primary else scheme.onSurfaceVariant
-                                )
+                            if (!selected && !item.rejected) {
+                                FilledTonalButton(
+                                    onClick = { focus.clearFocus(force = true); onToggle(item.suggestionKey) },
+                                    enabled = !closing,
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("signature-toggle-${item.suggestionKey}")
+                                ) {
+                                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Text(text = actionLabel, modifier = Modifier.padding(start = 4.dp))
+                                }
+                            } else {
+                                TextButton(
+                                    onClick = { focus.clearFocus(force = true); onToggle(item.suggestionKey) },
+                                    enabled = !closing,
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("signature-toggle-${item.suggestionKey}")
+                                ) {
+                                    Text(
+                                        text = actionLabel,
+                                        color = if (selected) scheme.primary else scheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }

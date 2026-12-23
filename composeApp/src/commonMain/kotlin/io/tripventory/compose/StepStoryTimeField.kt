@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,7 +50,8 @@ private enum class StoryTimeMode {
  * - Always clears focus before collapsing or changing active chip trees (Compose Web safety).
  * - Preserves `WINDOW` ("sometime within") vs `DURATION` ("stayed the whole time") honesty.
  * - Supports exact day, month, year, date range, month range, year range, decade, season
- *   (hemisphere-aware), approximate flag, open-ended bounds, and unknown.
+ *   (Northern meteorological convention: Mar–May, Jun–Aug, Sep–Nov, Dec–Feb), approximate flag,
+ *   open-ended bounds, and unknown.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -123,13 +126,13 @@ internal fun StepStoryTimeField(
                 FilterChip(
                     selected = mode == StoryTimeMode.SEASON,
                     onClick = { focus.clearFocus(force = true); mode = StoryTimeMode.SEASON },
-                    label = { Text(strings.text(UiTextStory.SEASON_SUMMER)) },
+                    label = { Text(strings.text(UiTextStory.TIME_MODE_SEASON)) },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-mode-season")
                 )
                 FilterChip(
                     selected = mode == StoryTimeMode.OPEN_ENDED,
                     onClick = { focus.clearFocus(force = true); mode = StoryTimeMode.OPEN_ENDED },
-                    label = { Text(strings.text(UiTextStory.TIME_BEFORE_YEAR, "…")) },
+                    label = { Text(strings.text(UiTextStory.TIME_MODE_OPEN_ENDED)) },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-mode-open")
                 )
             }
@@ -152,17 +155,22 @@ internal fun StepStoryTimeField(
                 }
                 StoryTimeMode.MONTH_RANGE -> {
                     val year = value.startsOn?.take(4)?.toIntOrNull() ?: today.year
-                    val startMonth = value.startsOn?.drop(5)?.take(2)?.toIntOrNull() ?: 1
+                    val startMonth = value.startsOn?.drop(5)?.take(2)?.toIntOrNull()
                     val endMonth = value.endsOn?.drop(5)?.take(2)?.toIntOrNull() ?: startMonth
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         (1..12).forEach { m ->
-                            val selected = m in startMonth..endMonth && value.precision == "MONTH_RANGE"
+                            val selected = value.precision == "MONTH_RANGE" && startMonth != null && endMonth != null && m in startMonth..endMonth
                             FilterChip(
                                 selected = selected,
                                 onClick = {
                                     focus.clearFocus(force = true)
-                                    val nextStart = minOf(startMonth, m)
-                                    val nextEnd = if (value.precision != "MONTH_RANGE") m else maxOf(startMonth, m)
+                                    val isActiveRange = value.precision == "MONTH_RANGE" && startMonth != null && endMonth != null
+                                    // Restart a fresh single-month anchor if a multi-month range is already complete.
+                                    val (nextStart, nextEnd) = if (!isActiveRange || startMonth != endMonth) {
+                                        m to m
+                                    } else {
+                                        minOf(startMonth, m) to maxOf(startMonth, m)
+                                    }
                                     val startIso = LocalDate(year, nextStart, 1).toString()
                                     val endDay = io.tripventory.compose.explore.daysInMonth(year, nextEnd)
                                     val endIso = LocalDate(year, nextEnd, endDay).toString()
@@ -182,26 +190,29 @@ internal fun StepStoryTimeField(
                     }
                 }
                 StoryTimeMode.YEAR_RANGE, StoryTimeMode.OPEN_ENDED -> {
-                    val anchorYear = value.startsOn?.take(4)?.toIntOrNull() ?: value.endsOn?.take(4)?.toIntOrNull()
+                    val startYear = value.startsOn?.take(4)?.toIntOrNull()
+                    val endYear = value.endsOn?.take(4)?.toIntOrNull()
+                    val anchorYear = startYear ?: endYear
                     if (mode == StoryTimeMode.OPEN_ENDED) {
+                        val displayYear = anchorYear?.toString() ?: "…"
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf("BEFORE" to UiTextStory.TIME_BEFORE_YEAR, "AFTER" to UiTextStory.TIME_AFTER_YEAR).forEach { (dir, key) ->
                                 FilterChip(
                                     selected = value.openEndDirection == dir,
                                     onClick = {
-                                        val y = anchorYear ?: today.year
+                                        focus.clearFocus(force = true)
                                         onValueChange(
                                             StoryTimeDto(
                                                 precision = "OPEN_ENDED",
                                                 semantics = "WINDOW",
-                                                startsOn = if (dir == "AFTER") "$y-01-01" else null,
-                                                endsOn = if (dir == "BEFORE") "$y-12-31" else null,
+                                                startsOn = if (dir == "AFTER" && anchorYear != null) "$anchorYear-01-01" else null,
+                                                endsOn = if (dir == "BEFORE" && anchorYear != null) "$anchorYear-12-31" else null,
                                                 openEndDirection = dir,
                                                 approximate = value.approximate
                                             )
                                         )
                                     },
-                                    label = { Text(strings.text(key, (anchorYear ?: today.year).toString())) },
+                                    label = { Text(strings.text(key, displayYear)) },
                                     modifier = Modifier.heightIn(min = 48.dp)
                                 )
                             }
@@ -222,8 +233,13 @@ internal fun StepStoryTimeField(
                                 )
                             )
                         } else {
-                            val startY = anchorYear?.let { minOf(it, y) } ?: y
-                            val endY = anchorYear?.let { maxOf(it, y) } ?: y
+                            // Restart fresh when a multi-year range is already selected.
+                            val hasCompleteRange = value.precision == "YEAR_RANGE" && startYear != null && endYear != null && startYear != endYear
+                            val (startY, endY) = if (hasCompleteRange || anchorYear == null) {
+                                y to y
+                            } else {
+                                minOf(anchorYear, y) to maxOf(anchorYear, y)
+                            }
                             onValueChange(
                                 StoryTimeDto(
                                     precision = if (startY == endY) "YEAR" else "YEAR_RANGE",
@@ -254,7 +270,7 @@ internal fun StepStoryTimeField(
                                         )
                                     )
                                 },
-                                label = { Text("${dec}s") },
+                                label = { Text(strings.text(UiTextStory.TIME_DECADE_LABEL, dec)) },
                                 modifier = Modifier.heightIn(min = 48.dp)
                             )
                         }
@@ -273,20 +289,15 @@ internal fun StepStoryTimeField(
                                 selected = value.season == code,
                                 onClick = {
                                     focus.clearFocus(force = true)
-                                    val (sm, em) = when (code) {
-                                        "SPRING" -> 3 to 5
-                                        "SUMMER" -> 6 to 8
-                                        "AUTUMN" -> 9 to 11
-                                        else -> 12 to 12
-                                    }
+                                    val (startIso, endIso) = seasonDateBounds(y, code)
                                     onValueChange(
                                         StoryTimeDto(
                                             precision = "SEASON",
                                             semantics = "WINDOW",
-                                            startsOn = LocalDate(y, sm, 1).toString(),
-                                            endsOn = LocalDate(y, em, io.tripventory.compose.explore.daysInMonth(y, em)).toString(),
+                                            startsOn = startIso,
+                                            endsOn = endIso,
                                             season = code,
-                                            hemisphere = value.hemisphere ?: "NORTHERN",
+                                            hemisphere = "NORTHERN",
                                             approximate = value.approximate
                                         )
                                     )
@@ -297,19 +308,16 @@ internal fun StepStoryTimeField(
                         }
                     }
                     DecadeAndYearRow(today = today, selectedYear = y, onSelectYear = { pickedY ->
+                        focus.clearFocus(force = true)
                         val s = value.season ?: "SUMMER"
-                        val (sm, em) = when (s) {
-                            "SPRING" -> 3 to 5
-                            "SUMMER" -> 6 to 8
-                            "AUTUMN" -> 9 to 11
-                            else -> 12 to 12
-                        }
+                        val (startIso, endIso) = seasonDateBounds(pickedY, s)
                         onValueChange(
                             value.copy(
                                 precision = "SEASON",
                                 season = s,
-                                startsOn = LocalDate(pickedY, sm, 1).toString(),
-                                endsOn = LocalDate(pickedY, em, io.tripventory.compose.explore.daysInMonth(pickedY, em)).toString()
+                                hemisphere = "NORTHERN",
+                                startsOn = startIso,
+                                endsOn = endIso
                             )
                         )
                     })
@@ -320,20 +328,20 @@ internal fun StepStoryTimeField(
             if (value.precision != "UNKNOWN") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     FilterChip(
-                        selected = value.semantics != "DURATION",
-                        onClick = { onValueChange(value.copy(semantics = "WINDOW")) },
+                        selected = value.semantics == "WINDOW",
+                        onClick = { focus.clearFocus(force = true); onValueChange(value.copy(semantics = "WINDOW")) },
                         label = { Text(strings.text(UiTextStory.TIME_WINDOW)) },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-sem-window")
                     )
                     FilterChip(
                         selected = value.semantics == "DURATION",
-                        onClick = { onValueChange(value.copy(semantics = "DURATION")) },
+                        onClick = { focus.clearFocus(force = true); onValueChange(value.copy(semantics = "DURATION")) },
                         label = { Text(strings.text(UiTextStory.TIME_DURATION)) },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-sem-duration")
                     )
                     FilterChip(
                         selected = value.approximate,
-                        onClick = { onValueChange(value.copy(approximate = !value.approximate)) },
+                        onClick = { focus.clearFocus(force = true); onValueChange(value.copy(approximate = !value.approximate)) },
                         label = { Text(strings.text(UiTextStory.TIME_APPROXIMATE)) },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-approx")
                     )
@@ -350,31 +358,93 @@ internal fun StepStoryTimeField(
     }
 }
 
+/** Northern meteorological season bounds; WINTER spans Dec 1 of [year] through the last day of Feb [year]+1. */
+private fun seasonDateBounds(year: Int, seasonCode: String): Pair<String, String> = when (seasonCode.uppercase()) {
+    "SPRING" -> LocalDate(year, 3, 1).toString() to LocalDate(year, 5, 31).toString()
+    "SUMMER" -> LocalDate(year, 6, 1).toString() to LocalDate(year, 8, 31).toString()
+    "AUTUMN" -> LocalDate(year, 9, 1).toString() to LocalDate(year, 11, 30).toString()
+    else -> {
+        val nextYear = year + 1
+        LocalDate(year, 12, 1).toString() to
+            LocalDate(nextYear, 2, io.tripventory.compose.explore.daysInMonth(nextYear, 2)).toString()
+    }
+}
+
+/**
+ * Shared tap-only decade → year selector reaching back to 1900 (zero typing or popups).
+ * Reused by both [StepStoryTimeField] and `TapOnlyBirthYearPicker`.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DecadeAndYearRow(today: LocalDate, selectedYear: Int?, onSelectYear: (Int) -> Unit) {
-    var activeDecade by remember(selectedYear) { mutableStateOf(selectedYear?.let { it / 10 * 10 }) }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            earlierDecades(today).reversed().forEach { dec ->
-                FilterChip(
-                    selected = activeDecade == dec,
-                    onClick = { activeDecade = if (activeDecade == dec) null else dec },
-                    label = { Text("${dec}s") },
-                    modifier = Modifier.heightIn(min = 48.dp)
-                )
+internal fun DecadeAndYearRow(
+    today: LocalDate,
+    selectedYear: Int?,
+    onSelectYear: (Int) -> Unit,
+    decadeChipMode: Boolean = true,
+    activeDecadeOverride: Int? = null,
+    onActiveDecadeChange: ((Int?) -> Unit)? = null,
+    decadeTagPrefix: String? = null,
+    yearTagPrefix: String? = null,
+    onSelectDecadeBack: (() -> Unit)? = null
+) {
+    val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
+    var localDecade by remember(selectedYear) { mutableStateOf(selectedYear?.let { it / 10 * 10 }) }
+    val activeDecade = if (onActiveDecadeChange != null) activeDecadeOverride else localDecade
+    val setDecade: (Int?) -> Unit = { next ->
+        focus.clearFocus(force = true)
+        if (onActiveDecadeChange != null) onActiveDecadeChange(next) else localDecade = next
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+        if (decadeChipMode || activeDecade == null) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                earlierDecades(today).reversed().forEach { dec ->
+                    val label = strings.text(UiTextStory.TIME_DECADE_LABEL, dec)
+                    val mod = Modifier.heightIn(min = 48.dp)
+                        .then(if (decadeTagPrefix != null) Modifier.testTag("$decadeTagPrefix$dec") else Modifier)
+                    if (decadeChipMode) {
+                        FilterChip(
+                            selected = activeDecade == dec,
+                            onClick = { setDecade(if (activeDecade == dec) null else dec) },
+                            label = { Text(label) },
+                            modifier = mod
+                        )
+                    } else {
+                        OutlinedButton(onClick = { setDecade(dec) }, modifier = mod) { Text(label) }
+                    }
+                }
             }
         }
         activeDecade?.let { dec ->
             val maxY = (dec + 9).coerceAtMost(today.year)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                (dec..maxY).forEach { y ->
-                    FilterChip(
-                        selected = selectedYear == y,
-                        onClick = { onSelectYear(y) },
-                        label = { Text("$y") },
+                if (onSelectDecadeBack != null) {
+                    TextButton(
+                        onClick = { focus.clearFocus(force = true); onSelectDecadeBack() },
                         modifier = Modifier.heightIn(min = 48.dp)
-                    )
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = strings.text(UiTextStory.CONTEXT_DECADE_PREV)
+                        )
+                    }
+                }
+                (dec..maxY).forEach { y ->
+                    val mod = Modifier.heightIn(min = 48.dp)
+                        .then(if (yearTagPrefix != null) Modifier.testTag("$yearTagPrefix$y") else Modifier)
+                    if (decadeChipMode) {
+                        FilterChip(
+                            selected = selectedYear == y,
+                            onClick = { focus.clearFocus(force = true); onSelectYear(y) },
+                            label = { Text("$y") },
+                            modifier = mod
+                        )
+                    } else {
+                        OutlinedButton(
+                            onClick = { focus.clearFocus(force = true); onSelectYear(y) },
+                            modifier = mod
+                        ) { Text("$y") }
+                    }
                 }
             }
         }

@@ -81,8 +81,8 @@ internal fun InteractiveWorldMapBox(
     minUserZoom: Float = 0.6f,
     maxUserZoom: Float = 24f,
     cornerRadius: Dp = 16.dp,
-    oceanColor: Color = Color(0xFF091524),
-    landColor: Color = Color(0xFF2B3A4F),
+    oceanColor: Color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    landColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     controlsAlignment: Alignment = Alignment.BottomEnd,
     controlsTestTagPrefix: String = mapTestTag,
     zoomStepFactor: Float = 1.4f,
@@ -94,7 +94,17 @@ internal fun InteractiveWorldMapBox(
     drawOverlay: DrawScope.(WorldMapCamera) -> Unit
 ) {
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
-    LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = WorldMapData.ensureLoaded() }
+    LaunchedEffect(Unit) {
+        if (allRings.isEmpty()) {
+            allRings = try {
+                WorldMapData.ensureLoaded()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                emptyList()
+            }
+        }
+    }
     val strings = LocalUiStrings.current
 
     androidx.compose.foundation.text.selection.DisableSelection {

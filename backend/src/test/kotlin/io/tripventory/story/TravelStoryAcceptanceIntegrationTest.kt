@@ -439,9 +439,9 @@ class TravelStoryAcceptanceIntegrationTest {
         val parsed = reconstruction.parse(userId, StoryParseRequestDto(text = longStory, optedIn = true))
         assertTrue(parsed.journeys.isNotEmpty())
         assertEquals(
-            1,
+            segments.size,
             jdbc.queryForObject("SELECT call_count FROM ai_parse_user_daily WHERE user_id = ?", Int::class.java, userId),
-            "Multi-segment story must count as 1 AI parse quota usage"
+            "Each segment of a long story reserves 1 AI parse quota call to prevent amplification"
         )
     }
 

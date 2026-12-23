@@ -5,12 +5,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -41,11 +48,16 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.QuickCaptureIcons
 import io.tripventory.compose.TripventorySemanticColors
+import io.tripventory.compose.UiTextQuickCapture
 
 /**
  * Editorial Travel Story workspace (§5):
@@ -81,21 +93,35 @@ internal fun TravelStoryScreen(
 
     Column(
         modifier = modifier
-            .fillMaxWidth()
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
+            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp)
             .testTag("travel-story-screen"),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            IconButton(
+                onClick = { focus.clearFocus(force = true); onBack() },
+                modifier = Modifier.size(48.dp).testTag("story-back-button")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = strings.text(UiTextQuickCapture.BACK),
+                    tint = scheme.onBackground
+                )
+            }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = strings.text(UiTextStory.INPUT_TITLE),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = scheme.onBackground
+                    color = scheme.onBackground,
+                    modifier = Modifier.semantics { heading() }
                 )
                 Text(
                     text = strings.text(UiTextStory.ENTRY_SUBTITLE),
@@ -147,12 +173,12 @@ internal fun TravelStoryScreen(
                 shape = RoundedCornerShape(16.dp),
                 color = TripventorySemanticColors.warningContainer,
                 border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
-                modifier = Modifier.fillMaxWidth().testTag("story-ai-unavailable")
+                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("story-ai-unavailable")
             ) {
                 Text(
                     text = strings.text(UiTextStory.INPUT_AI_UNAVAILABLE),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TripventorySemanticColors.warning,
+                    color = TripventorySemanticColors.onWarningContainer,
                     modifier = Modifier.padding(14.dp)
                 )
             }
@@ -223,7 +249,7 @@ internal fun TravelStoryScreen(
                 shape = RoundedCornerShape(16.dp),
                 color = scheme.surface,
                 border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.5f)),
-                modifier = Modifier.fillMaxWidth().testTag("story-processing-card")
+                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("story-processing-card")
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -254,7 +280,7 @@ internal fun TravelStoryScreen(
                 shape = RoundedCornerShape(16.dp),
                 color = TripventorySemanticColors.warningContainer,
                 border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
-                modifier = Modifier.fillMaxWidth().testTag("story-error-banner")
+                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.testTag("story-error-banner")
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -264,7 +290,7 @@ internal fun TravelStoryScreen(
                     Text(
                         text = errorMessage,
                         style = MaterialTheme.typography.bodySmall,
-                        color = TripventorySemanticColors.warning,
+                        color = TripventorySemanticColors.onWarningContainer,
                         modifier = Modifier.weight(1f)
                     )
                     if (transcript.isNotBlank() && aiAvailable) {
@@ -302,8 +328,9 @@ internal fun TravelStoryScreen(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("story-start-voice-btn")
                 ) {
                     Icon(QuickCaptureIcons.Mic, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "  ${strings.text(UiTextStory.ENTRY_START_VOICE)}",
+                        text = strings.text(UiTextStory.ENTRY_START_VOICE),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = if (canReconstruct) FontWeight.Medium else FontWeight.SemiBold
                     )

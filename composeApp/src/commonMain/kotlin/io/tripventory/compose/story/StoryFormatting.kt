@@ -38,7 +38,7 @@ internal fun formatStoryPeriod(time: StoryTimeDto, strings: UiStrings): String {
             }
             listOfNotNull(seasonLabel, start?.take(4)).joinToString(" ").ifBlank { raw ?: "" }
         }
-        "DECADE" -> time.decade?.let { "${it}s" } ?: raw ?: ""
+        "DECADE" -> time.decade?.let { strings.text(UiTextStory.TIME_DECADE_LABEL, it) } ?: raw ?: ""
         "DATE_RANGE" -> {
             val s = start?.let { runCatching { strings.date(it) }.getOrDefault(it) }
             val e = end?.let { runCatching { strings.date(it) }.getOrDefault(it) }
@@ -54,7 +54,7 @@ internal fun formatStoryPeriod(time: StoryTimeDto, strings: UiStrings): String {
         }
         "APPROXIMATE" -> {
             val anchor = start?.take(4)
-            if (anchor != null) "~$anchor" else raw ?: ""
+            if (anchor != null) strings.text(UiTextStory.TIME_APPROX, anchor) else raw ?: ""
         }
         else -> raw ?: ""
     }

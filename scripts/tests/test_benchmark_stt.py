@@ -83,5 +83,55 @@ class BenchmarkSttTest(unittest.TestCase):
             self.assertAlmostEqual(0.006, res["estimatedCostPerMinuteUsd"], places=5)
 
 
+    def test_entity_recall_rejects_partial_word_matches(self) -> None:
+        hyp = "We enjoyed the panorama from the terrace in Milan."
+        self.assertEqual(0.0, bench.entity_recall(["roma"], hyp))
+        self.assertEqual(0.5, bench.entity_recall(["roma", "Milan"], hyp))
+        self.assertEqual(1.0, bench.entity_recall(["Rome"], "Visited Rome, Italy!"))
+        self.assertEqual(0.0, bench.entity_recall([""], "non empty"))
+
+    def test_year_accuracy_uses_multiset_matching(self) -> None:
+        self.assertEqual(0.6667, bench.year_accuracy("1994 and 1994 and 2002", "1994 and 2002"))
+        self.assertEqual(1.0, bench.year_accuracy("1994 and 1994 and 2002", "1994, 2002, and again in 1994"))
+
+    def test_multipart_boundary_is_randomized(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            audio = pathlib.Path(tmp) / "clip.webm"
+            audio.write_bytes(b"RIFF")
+            fix = bench.Fixture("f1", audio, "audio/webm", 1.0, "en", "hi", ())
+            _, ct1 = bench._multipart_openai(fix, "whisper-1")
+            _, ct2 = bench._multipart_openai(fix, "whisper-1")
+            self.assertNotEqual(ct1, ct2)
+
+    def test_pricing_override_in_run_benchmark(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = pathlib.Path(tmp)
+            audio = tmp_path / "sample.webm"
+            audio.write_bytes(b"fake")
+            manifest = tmp_path / "manifest.json"
+            manifest.write_text(json.dumps({
+                "fixtures": [{
+                    "id": "en-price-1",
+                    "audio": "sample.webm",
+                    "mimeType": "audio/webm",
+                    "durationSeconds": 60,
+                    "language": "en",
+                    "reference": "Visited Siena in 1994.",
+                    "expectedEntities": ["Siena"],
+                }]
+            }), encoding="utf-8")
+            pricing_file = tmp_path / "pricing.json"
+            pricing_file.write_text(json.dumps({"openai:gpt-4o-transcribe": 0.012}), encoding="utf-8")
+            rates = bench.load_pricing(pricing_file)
+            report, code = bench.run_benchmark(
+                manifest,
+                ["openai:gpt-4o-transcribe"],
+                transcriber=lambda p, m, f: "Visited Siena in 1994.",
+                pricing=rates,
+            )
+            self.assertEqual(0, code)
+            self.assertAlmostEqual(0.012, report["results"][0]["estimatedCostPerMinuteUsd"], places=5)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -28,26 +27,34 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.tripventory.compose.DecadeAndYearRow
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TripventorySemanticColors
-import io.tripventory.compose.explore.earlierDecades
 import io.tripventory.shared.api.DismissInferredBaseRequestDto
 import io.tripventory.shared.api.TravelBaseDto
 import io.tripventory.shared.api.TravelContextDto
 import io.tripventory.shared.api.UpdateTravelContextRequestDto
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
  * Private Travel Context section inside Settings (OD-60, §5, §9).
- * Uses tap-only decade/year pickers reaching back to 1900 (no typed dates, no Material DatePicker dialogs).
+ * Uses shared tap-only [DecadeAndYearRow] reaching back to 1900 (no typed dates, no Material DatePicker dialogs).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TravelContextCard(
     api: StoryApi,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAddBase: (() -> Unit)? = null
 ) {
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
@@ -59,9 +66,14 @@ internal fun TravelContextCard(
     var errorText by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(api) {
-        runCatching { api.getTravelContext() }
-            .onSuccess { context = it }
-            .onFailure { errorText = it.message }
+        try {
+            context = api.getTravelContext()
+            errorText = null
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (err: Exception) {
+            errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BASE_ERROR)
+        }
     }
 
     Column(
@@ -72,7 +84,8 @@ internal fun TravelContextCard(
             text = strings.text(UiTextStory.CONTEXT_TITLE),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            color = scheme.onSurface
+            color = scheme.onSurface,
+            modifier = Modifier.semantics { heading() }
         )
         Text(
             text = strings.text(UiTextStory.CONTEXT_BODY),
@@ -89,7 +102,7 @@ internal fun TravelContextCard(
             Column(Modifier.weight(1f)) {
                 Text(strings.text(UiTextStory.CONTEXT_BIRTH_YEAR), style = MaterialTheme.typography.labelLarge)
                 Text(
-                    text = ctx?.birthDate ?: ctx?.birthYear?.toString() ?: "—",
+                    text = ctx?.birthDate ?: ctx?.birthYear?.toString() ?: strings.text(UiTextStory.CONTEXT_NOT_SET),
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurfaceVariant,
                     modifier = Modifier.testTag("travel-context-birth-value")
@@ -97,7 +110,7 @@ internal fun TravelContextCard(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(
-                    onClick = { editingYear = !editingYear; selectedDecade = null },
+                    onClick = { focus.clearFocus(force = true); editingYear = !editingYear; selectedDecade = null },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("travel-context-edit-birth")
                 ) { Text(strings.text(UiTextStory.REVIEW_EDIT)) }
                 if (ctx?.birthYear != null || ctx?.birthDate != null) {
@@ -105,8 +118,15 @@ internal fun TravelContextCard(
                         onClick = {
                             focus.clearFocus(force = true)
                             scope.launch {
-                                runCatching { api.updateBirth(UpdateTravelContextRequestDto(clearBirth = true)) }
-                                    .onSuccess { context = it; editingYear = false }
+                                try {
+                                    context = api.updateBirth(UpdateTravelContextRequestDto(clearBirth = true))
+                                    editingYear = false
+                                    errorText = null
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (err: Exception) {
+                                    errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BIRTH_ERROR)
+                                }
                             }
                         },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("travel-context-clear-birth")
@@ -122,53 +142,101 @@ internal fun TravelContextCard(
                 onSelectYear = { year ->
                     focus.clearFocus(force = true)
                     scope.launch {
-                        runCatching { api.updateBirth(UpdateTravelContextRequestDto(birthYear = year)) }
-                            .onSuccess { context = it; editingYear = false; selectedDecade = null }
-                            .onFailure { errorText = it.message }
+                        try {
+                            context = api.updateBirth(UpdateTravelContextRequestDto(birthYear = year))
+                            editingYear = false
+                            selectedDecade = null
+                            errorText = null
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (err: Exception) {
+                            errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BIRTH_ERROR)
+                        }
                     }
                 }
             )
         }
 
-        if (ctx != null && ctx.bases.isNotEmpty()) {
-            Text(strings.text(UiTextStory.CONTEXT_BASES), style = MaterialTheme.typography.labelLarge)
-            ctx.bases.forEach { base ->
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = scheme.surface,
-                    border = BorderStroke(1.dp, scheme.outlineVariant),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+        if (ctx != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    strings.text(UiTextStory.CONTEXT_BASES),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.semantics { heading() }
+                )
+                if (onAddBase != null) {
+                    TextButton(
+                        onClick = { focus.clearFocus(force = true); onAddBase() },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("travel-context-add-base")
+                    ) { Text(strings.text(UiTextStory.REVIEW_CHOOSE_BASE)) }
+                }
+            }
+            if (ctx.bases.isEmpty()) {
+                Text(
+                    text = strings.text(UiTextStory.CONTEXT_BASES_EMPTY),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("travel-context-bases-empty")
+                )
+            } else {
+                ctx.bases.forEach { base ->
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = scheme.surface,
+                        border = BorderStroke(1.dp, scheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = listOfNotNull(base.flagEmoji, base.label).joinToString(" "),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium
-                            )
-                            val period = listOfNotNull(base.startsOn?.take(4), base.endsOn?.take(4)).joinToString("–")
-                            if (base.isCurrent || period.isNotBlank()) {
-                                Text(
-                                    text = listOfNotNull(if (base.isCurrent) strings.text(UiTextStory.CONTEXT_CURRENT_BASE) else null, period.ifBlank { null }).joinToString(" · "),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = scheme.onSurfaceVariant
-                                )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    base.flagEmoji?.takeIf { it.isNotBlank() }?.let { TripFlagRow(listOf(it), emojiSize = 15.sp) }
+                                    Text(
+                                        text = base.label,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                                val period = listOfNotNull(base.startsOn?.take(4), base.endsOn?.take(4)).joinToString("–")
+                                if (base.isCurrent || period.isNotBlank()) {
+                                    Text(
+                                        text = listOfNotNull(
+                                            if (base.isCurrent) strings.text(UiTextStory.CONTEXT_CURRENT_BASE) else null,
+                                            period.ifBlank { null }
+                                        ).joinToString(" · "),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = scheme.onSurfaceVariant
+                                    )
+                                }
                             }
-                        }
-                        base.id?.let { baseId ->
-                            TextButton(
-                                onClick = {
-                                    focus.clearFocus(force = true)
-                                    scope.launch {
-                                        runCatching { api.deleteBase(baseId) }.onSuccess { context = it }
-                                    }
-                                },
-                                modifier = Modifier.heightIn(min = 48.dp)
-                            ) { Text(strings.text(UiTextStory.REVIEW_REMOVE)) }
+                            base.id?.let { baseId ->
+                                TextButton(
+                                    onClick = {
+                                        focus.clearFocus(force = true)
+                                        scope.launch {
+                                            try {
+                                                context = api.deleteBase(baseId)
+                                                errorText = null
+                                            } catch (cancelled: CancellationException) {
+                                                throw cancelled
+                                            } catch (err: Exception) {
+                                                errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BASE_ERROR)
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier.heightIn(min = 48.dp)
+                                ) { Text(strings.text(UiTextStory.REVIEW_REMOVE)) }
+                            }
                         }
                     }
                 }
@@ -176,7 +244,12 @@ internal fun TravelContextCard(
         }
 
         if (ctx != null && ctx.suggestedBases.isNotEmpty()) {
-            Text(strings.text(UiTextStory.CONTEXT_SUGGESTED_BASE), style = MaterialTheme.typography.labelLarge, color = TripventorySemanticColors.warning)
+            Text(
+                strings.text(UiTextStory.CONTEXT_SUGGESTED_BASE),
+                style = MaterialTheme.typography.labelLarge,
+                color = TripventorySemanticColors.warning,
+                modifier = Modifier.semantics { heading() }
+            )
             ctx.suggestedBases.forEach { sug ->
                 Surface(
                     shape = RoundedCornerShape(14.dp),
@@ -185,20 +258,26 @@ internal fun TravelContextCard(
                     modifier = Modifier.fillMaxWidth().testTag("suggested-base-${sug.geoEntityId}")
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = "${sug.flagEmoji.orEmpty()} ${sug.label}".trim(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = TripventorySemanticColors.onWarningContainer
-                        )
-                        Text(sug.reason, style = MaterialTheme.typography.bodySmall, color = TripventorySemanticColors.warning)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            sug.flagEmoji?.takeIf { it.isNotBlank() }?.let { TripFlagRow(listOf(it), emojiSize = 15.sp) }
+                            Text(
+                                text = sug.label,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = TripventorySemanticColors.onWarningContainer
+                            )
+                        }
+                        Text(sug.reason, style = MaterialTheme.typography.bodySmall, color = TripventorySemanticColors.onWarningContainer)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
                                 onClick = {
                                     focus.clearFocus(force = true)
                                     scope.launch {
-                                        runCatching {
-                                            api.saveBase(
+                                        try {
+                                            context = api.saveBase(
                                                 TravelBaseDto(
                                                     geoEntityId = sug.geoEntityId,
                                                     label = sug.label,
@@ -212,7 +291,12 @@ internal fun TravelContextCard(
                                                     endPrecision = if (sug.periodEndYear != null) "YEAR" else "UNKNOWN"
                                                 )
                                             )
-                                        }.onSuccess { context = it }
+                                            errorText = null
+                                        } catch (cancelled: CancellationException) {
+                                            throw cancelled
+                                        } catch (err: Exception) {
+                                            errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BASE_ERROR)
+                                        }
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
@@ -222,8 +306,8 @@ internal fun TravelContextCard(
                                 onClick = {
                                     focus.clearFocus(force = true)
                                     scope.launch {
-                                        runCatching {
-                                            api.dismissSuggestedBase(
+                                        try {
+                                            context = api.dismissSuggestedBase(
                                                 DismissInferredBaseRequestDto(
                                                     geoEntityId = sug.geoEntityId,
                                                     periodStartYear = sug.periodStartYear,
@@ -231,7 +315,12 @@ internal fun TravelContextCard(
                                                     tripCount = sug.tripCount
                                                 )
                                             )
-                                        }.onSuccess { context = it }
+                                            errorText = null
+                                        } catch (cancelled: CancellationException) {
+                                            throw cancelled
+                                        } catch (err: Exception) {
+                                            errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BASE_ERROR)
+                                        }
                                     }
                                 },
                                 modifier = Modifier.heightIn(min = 48.dp)
@@ -243,13 +332,17 @@ internal fun TravelContextCard(
         }
 
         errorText?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = TripventorySemanticColors.warning)
+            Text(
+                it,
+                style = MaterialTheme.typography.bodySmall,
+                color = TripventorySemanticColors.warning,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive }
+            )
         }
     }
 }
 
-/** Tap-only decade → year picker reaching back to 1900 (zero typing or popups). */
-@OptIn(ExperimentalLayoutApi::class)
+/** Tap-only decade → year picker reaching back to 1900; delegates to shared [DecadeAndYearRow]. */
 @Composable
 internal fun TapOnlyBirthYearPicker(
     selectedDecade: Int?,
@@ -260,35 +353,15 @@ internal fun TapOnlyBirthYearPicker(
         val now = kotlin.time.Clock.System.now()
         kotlinx.datetime.LocalDate.fromEpochDays((now.epochSeconds / 86_400L).toInt())
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        if (selectedDecade == null) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                earlierDecades(today).reversed().forEach { decade ->
-                    OutlinedButton(
-                        onClick = { onSelectDecade(decade) },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("birth-decade-$decade")
-                    ) { Text("${decade}s") }
-                }
-            }
-        } else {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                TextButton(
-                    onClick = { onSelectDecade(null) },
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) { Text("←") }
-                (selectedDecade..minOf(selectedDecade + 9, today.year)).forEach { year ->
-                    OutlinedButton(
-                        onClick = { onSelectYear(year) },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("birth-year-$year")
-                    ) { Text(year.toString()) }
-                }
-            }
-        }
-    }
+    DecadeAndYearRow(
+        today = today,
+        selectedYear = null,
+        onSelectYear = onSelectYear,
+        decadeChipMode = false,
+        activeDecadeOverride = selectedDecade,
+        onActiveDecadeChange = onSelectDecade,
+        decadeTagPrefix = "birth-decade-",
+        yearTagPrefix = "birth-year-",
+        onSelectDecadeBack = { onSelectDecade(null) }
+    )
 }

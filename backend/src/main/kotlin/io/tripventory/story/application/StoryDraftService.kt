@@ -1,5 +1,7 @@
 package io.tripventory.story.application
 
+import io.tripventory.backend.abuse.TokenBucketIpLimiter
+import io.tripventory.backend.abuse.TooManyRequestsException
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.common.ServiceUnavailableException
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionTemplate
+import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.sql.Timestamp
 import java.time.Clock
@@ -59,11 +62,12 @@ class StoryDraftService(
         val id = UUID.randomUUID()
         val now = clock.instant()
         val expiresAt = now.plus(MAX_TTL)
-        val encTranscript = if (request.transcript.isEmpty()) null else cipher.encryptText(request.transcript)
+        val encTranscript = if (request.transcript.isEmpty()) null else cipher.encryptText(request.transcript, draftTranscriptAad(userId, id))
+        val encTextBase = if (request.transcript.isEmpty()) null else cipher.encryptText(request.transcript, draftTextBaseAad(userId, id))
         jdbc.update(
             """INSERT INTO story_draft(id, user_id, status, encrypted_transcript, encrypted_text_base, total_duration_seconds, next_chunk_index, row_version, created_at, updated_at, expires_at)
                VALUES (?, ?, 'RECORDING', ?, ?, 0, 0, 0, ?, ?, ?)""".trimIndent(),
-            id, userId, encTranscript, encTranscript, Timestamp.from(now), Timestamp.from(now), Timestamp.from(expiresAt)
+            id, userId, encTranscript, encTextBase, Timestamp.from(now), Timestamp.from(now), Timestamp.from(expiresAt)
         )
         return get(userId, id)
     }
@@ -91,7 +95,7 @@ class StoryDraftService(
                 DraftHeader(
                     id = rs.getObject("id", UUID::class.java),
                     status = rs.getString("status"),
-                    transcript = cipher.decryptText(rs.getBytes("encrypted_transcript")),
+                    transcript = cipher.decryptText(rs.getBytes("encrypted_transcript"), draftTranscriptAad(userId, draftId)),
                     totalDurationSeconds = rs.getInt("total_duration_seconds"),
                     nextChunkIndex = rs.getInt("next_chunk_index"),
                     rowVersion = rs.getLong("row_version"),
@@ -144,13 +148,14 @@ class StoryDraftService(
             throw ConflictException("Resolve unsynced audio segments before editing the transcript.")
         }
         // The user's text is authoritative (including intentional clearing to empty string).
-        val encrypted = if (transcript.isEmpty()) null else cipher.encryptText(transcript)
+        val encrypted = if (transcript.isEmpty()) null else cipher.encryptText(transcript, draftTranscriptAad(userId, draftId))
+        val encryptedBase = if (transcript.isEmpty()) null else cipher.encryptText(transcript, draftTextBaseAad(userId, draftId))
         jdbc.update(
             """UPDATE story_draft
                   SET encrypted_transcript = ?, encrypted_text_base = ?, text_base_next_chunk_index = ?,
                       status = 'EDITING', row_version = row_version + 1, updated_at = ?
                 WHERE user_id = ? AND id = ?""".trimIndent(),
-            encrypted, encrypted, nextIndex, now, userId, draftId
+            encrypted, encryptedBase, nextIndex, now, userId, draftId
         )
         return get(userId, draftId)
     }
@@ -185,7 +190,7 @@ class StoryDraftService(
      */
     fun uploadChunk(userId: UUID, draftId: UUID, request: UploadStoryAudioChunkRequestDto): UploadStoryAudioChunkResponseDto {
         require(request.chunkIndex >= 0) { "Chunk index must be non-negative" }
-        require(request.durationSeconds in 0..MAX_CHUNK_SECONDS) { "Keep each audio chunk under ${MAX_CHUNK_SECONDS}s" }
+        require(request.durationSeconds in 1..MAX_CHUNK_SECONDS) { "Audio chunk duration must be between 1 and ${MAX_CHUNK_SECONDS}s" }
         require(request.idempotencyKey.isNotBlank() && request.idempotencyKey.length <= 128) { "Invalid chunk idempotency key" }
         val mime = request.mimeType.substringBefore(';').trim().lowercase()
         require(mime in SUPPORTED_MIME_TYPES) { "Unsupported audio format" }
@@ -242,7 +247,9 @@ class StoryDraftService(
                     existing.overlapMs != request.overlapMs.coerceAtLeast(0) ||
                     existing.languageHint != request.languageHint?.take(32)
                 ) throw ConflictException("Audio segment identity or metadata differs from the original upload")
-                val retainedAudio = existing.encryptedAudio?.let(cipher::decryptBytes)
+                val retainedAudio = existing.encryptedAudio?.let {
+                    cipher.decryptBytes(it, chunkAudioAad(userId, draftId, existing.chunkIndex))
+                }
                 if ((existing.contentSha256 != null && existing.contentSha256 != contentHash) ||
                     (retainedAudio != null && !retainedAudio.contentEquals(audioBytes))
                 ) {
@@ -257,8 +264,8 @@ class StoryDraftService(
                             UploadStoryAudioChunkResponseDto(
                                 draftId = draftId.toString(),
                                 chunkIndex = existing.chunkIndex,
-                                segmentTranscript = cipher.decryptText(existing.segmentTranscript),
-                                fullTranscript = cipher.decryptText(draftRow.first),
+                                segmentTranscript = cipher.decryptText(existing.segmentTranscript, chunkTranscriptAad(userId, draftId, existing.chunkIndex)),
+                                fullTranscript = cipher.decryptText(draftRow.first, draftTranscriptAad(userId, draftId)),
                                 totalDurationSeconds = draftRow.second,
                                 audioDeleted = true,
                                 replayed = true,
@@ -274,10 +281,12 @@ class StoryDraftService(
                         throw ConflictException("Audio segment ${existing.chunkIndex + 1} is still transcribing")
                     }
                     else -> {
+                        assertRetryAllowed(existing.retryCount, existing.chunkIndex)
                         val transcriber = transcriberProvider.getIfAvailable()
                             ?: throw ServiceUnavailableException("Voice transcription is not enabled right now. Your draft is safe; you can paste or type instead.")
                         val originalAudio = retainedAudio
                             ?: throw ConflictException("Audio segment is no longer available for retry")
+                        quota.reserveSeconds(userId, existing.durationSeconds)
                         jdbc.update(
                             """UPDATE story_draft_chunk
                                   SET status = 'PENDING', encrypted_audio = ?, content_sha256 = COALESCE(content_sha256, ?),
@@ -306,7 +315,8 @@ class StoryDraftService(
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?, ?, ?)""".trimIndent(),
                 chunkId, draftId, userId, request.chunkIndex, request.idempotencyKey, mime,
                 request.durationSeconds, request.overlapMs.coerceAtLeast(0), contentHash,
-                cipher.encryptBytes(audioBytes), request.languageHint?.take(32), now, now
+                cipher.encryptBytes(audioBytes, chunkAudioAad(userId, draftId, request.chunkIndex)),
+                request.languageHint?.take(32), now, now
             )
             jdbc.update(
                 "UPDATE story_draft SET next_chunk_index = GREATEST(next_chunk_index, ?), updated_at = ? WHERE id = ? AND user_id = ?",
@@ -335,7 +345,7 @@ class StoryDraftService(
             check(exists == 1)
 
             val row = jdbc.query(
-                """SELECT id, mime_type, status, updated_at, encrypted_audio, encrypted_segment_transcript, language_hint, retry_count
+                """SELECT id, mime_type, duration_seconds, status, updated_at, encrypted_audio, encrypted_segment_transcript, language_hint, retry_count
                      FROM story_draft_chunk
                     WHERE draft_id = ? AND user_id = ? AND chunk_index = ?
                     LIMIT 1""".trimIndent(),
@@ -343,6 +353,7 @@ class StoryDraftService(
                     RetryRow(
                         id = rs.getObject("id", UUID::class.java),
                         mimeType = rs.getString("mime_type"),
+                        durationSeconds = rs.getInt("duration_seconds"),
                         status = rs.getString("status"),
                         updatedAt = rs.getTimestamp("updated_at")?.toInstant(),
                         encryptedAudio = rs.getBytes("encrypted_audio"),
@@ -361,7 +372,7 @@ class StoryDraftService(
                         UploadStoryAudioChunkResponseDto(
                             draftId = draftId.toString(),
                             chunkIndex = chunkIndex,
-                            segmentTranscript = cipher.decryptText(row.segmentTranscript),
+                            segmentTranscript = cipher.decryptText(row.segmentTranscript, chunkTranscriptAad(userId, draftId, chunkIndex)),
                             fullTranscript = draft.transcript,
                             totalDurationSeconds = draft.totalDurationSeconds,
                             audioDeleted = true,
@@ -380,11 +391,13 @@ class StoryDraftService(
                 else -> Unit
             }
 
+            assertRetryAllowed(row.retryCount, chunkIndex)
             val encryptedAudio = row.encryptedAudio
                 ?: throw ConflictException("Audio segment ${chunkIndex + 1} is no longer available for retry")
-            val audioBytes = cipher.decryptBytes(encryptedAudio)
+            val audioBytes = cipher.decryptBytes(encryptedAudio, chunkAudioAad(userId, draftId, chunkIndex))
             val transcriber = transcriberProvider.getIfAvailable()
                 ?: throw ServiceUnavailableException("Voice transcription is not enabled right now. Your audio segment is saved to retry later.")
+            quota.reserveSeconds(userId, row.durationSeconds)
             jdbc.update(
                 "UPDATE story_draft_chunk SET status = 'PENDING', last_error = NULL, retry_count = retry_count + 1, updated_at = ? WHERE id = ? AND user_id = ?",
                 now, row.id, userId
@@ -427,7 +440,7 @@ class StoryDraftService(
                       SET encrypted_transcript = ?, total_duration_seconds = ?, status = 'EDITING',
                           row_version = row_version + 1, updated_at = ?
                     WHERE id = ? AND user_id = ?""".trimIndent(),
-                if (stitched.isEmpty()) null else cipher.encryptText(stitched),
+                if (stitched.isEmpty()) null else cipher.encryptText(stitched, draftTranscriptAad(userId, draftId)),
                 totalSecs, now, draftId, userId
             )
         } else {
@@ -520,7 +533,8 @@ class StoryDraftService(
                           last_error = NULL,
                           updated_at = ?
                     WHERE id = ? AND user_id = ? AND status = 'PENDING' AND retry_count = ?""".trimIndent(),
-                cipher.encryptText(result.transcript), completedAt, completedAt, run.chunkId, userId, run.attempt
+                cipher.encryptText(result.transcript, chunkTranscriptAad(userId, draftId, run.chunkIndex)),
+                completedAt, completedAt, run.chunkId, userId, run.attempt
             )
             if (completed != 1) throw ConflictException("Audio segment attempt was superseded; retry to load the latest result")
             val (stitched, totalDuration) = rebuildOrderedTranscript(userId, draftId)
@@ -529,7 +543,7 @@ class StoryDraftService(
                 """UPDATE story_draft
                       SET encrypted_transcript = ?, total_duration_seconds = ?, row_version = row_version + 1, updated_at = ?
                     WHERE id = ? AND user_id = ?""".trimIndent(),
-                if (stitched.isEmpty()) null else cipher.encryptText(stitched),
+                if (stitched.isEmpty()) null else cipher.encryptText(stitched, draftTranscriptAad(userId, draftId)),
                 totalDuration, completedAt, draftId, userId
             )
             UploadStoryAudioChunkResponseDto(
@@ -552,7 +566,7 @@ class StoryDraftService(
     private fun rebuildOrderedTranscript(userId: UUID, draftId: UUID): Pair<String, Int> {
         val (textBase, baseNextIndex) = jdbc.query(
             "SELECT encrypted_text_base, text_base_next_chunk_index FROM story_draft WHERE id = ? AND user_id = ?",
-            { rs, _ -> cipher.decryptText(rs.getBytes(1)) to rs.getInt(2) }, draftId, userId
+            { rs, _ -> cipher.decryptText(rs.getBytes(1), draftTextBaseAad(userId, draftId)) to rs.getInt(2) }, draftId, userId
         ).firstOrNull() ?: throw NotFoundException("Story draft was not found")
         val rows = jdbc.query(
             """SELECT chunk_index, duration_seconds, encrypted_segment_transcript
@@ -560,7 +574,8 @@ class StoryDraftService(
                 WHERE draft_id = ? AND user_id = ? AND status = 'COMPLETED'
                 ORDER BY chunk_index ASC""".trimIndent(),
             { rs, _ ->
-                Triple(rs.getInt("chunk_index"), rs.getInt("duration_seconds"), cipher.decryptText(rs.getBytes("encrypted_segment_transcript")))
+                val idx = rs.getInt("chunk_index")
+                Triple(idx, rs.getInt("duration_seconds"), cipher.decryptText(rs.getBytes("encrypted_segment_transcript"), chunkTranscriptAad(userId, draftId, idx)))
             },
             draftId, userId
         )
@@ -574,6 +589,27 @@ class StoryDraftService(
         }
         return stitched to totalDuration
     }
+
+    private fun assertRetryAllowed(retryCount: Int, chunkIndex: Int) {
+        if (retryCount >= MAX_CHUNK_RETRIES) {
+            throw TooManyRequestsException(
+                TokenBucketIpLimiter.retryAfterUntilUtcMidnight(clock.millis() * 1_000_000L),
+                "Maximum retry attempts ($MAX_CHUNK_RETRIES) reached for audio segment ${chunkIndex + 1}. Record it again or type your story instead."
+            )
+        }
+    }
+
+    private fun draftTranscriptAad(userId: UUID, draftId: UUID): ByteArray =
+        "$userId|$draftId|transcript".toByteArray(StandardCharsets.UTF_8)
+
+    private fun draftTextBaseAad(userId: UUID, draftId: UUID): ByteArray =
+        "$userId|$draftId|text_base".toByteArray(StandardCharsets.UTF_8)
+
+    private fun chunkAudioAad(userId: UUID, draftId: UUID, chunkIndex: Int): ByteArray =
+        "$userId|$draftId|$chunkIndex|audio".toByteArray(StandardCharsets.UTF_8)
+
+    private fun chunkTranscriptAad(userId: UUID, draftId: UUID, chunkIndex: Int): ByteArray =
+        "$userId|$draftId|$chunkIndex|segment_transcript".toByteArray(StandardCharsets.UTF_8)
 
     private fun loadChunkStats(userId: UUID, draftId: UUID): ChunkStats {
         val staleCutoff = clock.instant().minus(STALE_PENDING_THRESHOLD)
@@ -623,6 +659,7 @@ class StoryDraftService(
     private data class RetryRow(
         val id: UUID,
         val mimeType: String,
+        val durationSeconds: Int,
         val status: String,
         val updatedAt: java.time.Instant?,
         val encryptedAudio: ByteArray?,
@@ -658,6 +695,7 @@ class StoryDraftService(
         val STALE_PENDING_THRESHOLD: Duration = Duration.ofMinutes(5)
         const val MAX_TRANSCRIPT_CHARS = 100_000
         const val MAX_CHUNK_SECONDS = 120
+        const val MAX_CHUNK_RETRIES = 3
         const val MAX_CHUNK_BYTES = 5 * 1024 * 1024
         const val MAX_ENCODED_BASE64_LEN = ((MAX_CHUNK_BYTES + 2) / 3) * 4
         val SUPPORTED_MIME_TYPES = setOf(

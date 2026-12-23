@@ -5,19 +5,28 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -30,25 +39,36 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TripventorySemanticColors
+import io.tripventory.compose.UiText
+import io.tripventory.compose.UiTextQuickCapture
 import io.tripventory.compose.platform.StoryRecorderError
 import io.tripventory.compose.platform.StoryRecordingState
 
 /**
  * Focused long-session voice recording screen (§5, §6, §7).
- * - Waveform bars are driven strictly by **real microphone amplitude** (`amplitude` 0f..1f).
+ * - Waveform bars are driven strictly by **real microphone amplitude** (`amplitude` 0f..1f) and
+ *   calmly collapse to a static level meter when system reduced motion is enabled.
  * - Uses shared `MaterialTheme.colorScheme` and `TripventorySemanticColors` exclusively.
  * - Supports pause, resume, finish, discard with confirmation, retry failed segments,
  *   and an explicit opt-in path to proceed with completed segments when recovery fails.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun StoryRecordingScreen(
     recordingState: StoryRecordingState,
@@ -76,14 +96,20 @@ internal fun StoryRecordingScreen(
     val scheme = MaterialTheme.colorScheme
     val focus = LocalFocusManager.current
     var showDiscardDialog by remember { mutableStateOf(false) }
+    var systemReduced by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val scale = coroutineContext[MotionDurationScale] ?: return@LaunchedEffect
+        snapshotFlow { scale.scaleFactor }.collect { systemReduced = it == 0f }
+    }
     val hasRecoverableIssues = failedChunkIndices.isNotEmpty() || stalePendingChunksCount > 0
+    val pasteEnabled = !finalizing && pendingUploadsCount == 0 && !hasRecoverableIssues
     val failedBeforeRecording = recorderError != null && recordingState == StoryRecordingState.IDLE &&
         completedChunksCount == 0 && pendingUploadsCount == 0 && transcriptPreview.isBlank() && !hasRecoverableIssues
 
     // Rolling real-amplitude waveform history (28 bars, initialized to 0f).
     val bars = remember { mutableStateListOf<Float>().apply { repeat(28) { add(0f) } } }
-    LaunchedEffect(amplitude, recordingState) {
-        if (recordingState == StoryRecordingState.RECORDING) {
+    LaunchedEffect(amplitude, recordingState, systemReduced) {
+        if (!systemReduced && recordingState == StoryRecordingState.RECORDING) {
             if (bars.size >= 28) bars.removeAt(0)
             bars.add(amplitude.coerceIn(0f, 1f))
         }
@@ -91,18 +117,41 @@ internal fun StoryRecordingScreen(
 
     Column(
         modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp)
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
+            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp)
             .testTag("story-recording-screen"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = strings.text(if (failedBeforeRecording) UiTextStory.RECORD_START_FAILED else UiTextStory.RECORD_TITLE),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = scheme.onBackground
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            IconButton(
+                onClick = {
+                    focus.clearFocus(force = true)
+                    if (failedBeforeRecording) onPasteInstead() else showDiscardDialog = true
+                },
+                enabled = !finalizing,
+                modifier = Modifier.size(48.dp).testTag("story-record-back")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = strings.text(UiTextQuickCapture.BACK),
+                    tint = scheme.onBackground
+                )
+            }
+            Text(
+                text = strings.text(if (failedBeforeRecording) UiTextStory.RECORD_START_FAILED else UiTextStory.RECORD_TITLE),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = scheme.onBackground,
+                modifier = Modifier.weight(1f).semantics { heading() }
+            )
+        }
 
         if (!failedBeforeRecording) {
             // Tabular elapsed clock
@@ -111,49 +160,67 @@ internal fun StoryRecordingScreen(
                 style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
                 fontWeight = FontWeight.Light,
                 color = if (recordingState == StoryRecordingState.RECORDING) scheme.primary else scheme.onSurfaceVariant,
-                modifier = Modifier.testTag("story-record-clock")
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("story-record-clock")
             )
 
-            // Real-amplitude waveform visualizer
+            // Real-amplitude waveform visualizer (static calm indicator under reduced motion)
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = scheme.surface,
                 border = BorderStroke(1.dp, scheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth().height(76.dp).testTag("story-record-waveform")
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    bars.forEach { level ->
-                        val heightDp = (6f + level * 46f).dp
+                if (systemReduced) {
+                    Box(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        val level = amplitude.coerceIn(0.05f, 1f)
                         Box(
                             modifier = Modifier
-                                .width(4.dp)
-                                .height(heightDp)
+                                .fillMaxWidth(level)
+                                .height(6.dp)
                                 .clip(CircleShape)
                                 .background(
-                                    if (recordingState == StoryRecordingState.RECORDING && level > 0.02f) scheme.primary
+                                    if (recordingState == StoryRecordingState.RECORDING) scheme.primary
                                     else scheme.outlineVariant
                                 )
                         )
                     }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        bars.forEach { level ->
+                            val heightDp = (6f + level * 46f).dp
+                            Box(
+                                modifier = Modifier
+                                    .width(4.dp)
+                                    .height(heightDp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (recordingState == StoryRecordingState.RECORDING && level > 0.02f) scheme.primary
+                                        else scheme.outlineVariant
+                                    )
+                            )
+                        }
+                    }
                 }
             }
-
         }
 
         if (backgroundNotice != null) {
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = TripventorySemanticColors.warningContainer,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }
             ) {
                 Text(
                     text = backgroundNotice,
                     style = MaterialTheme.typography.bodySmall,
-                    color = TripventorySemanticColors.warning,
+                    color = TripventorySemanticColors.onWarningContainer,
                     modifier = Modifier.padding(12.dp)
                 )
             }
@@ -164,26 +231,36 @@ internal fun StoryRecordingScreen(
                 shape = RoundedCornerShape(16.dp),
                 color = TripventorySemanticColors.warningContainer,
                 border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
-                modifier = Modifier.fillMaxWidth().testTag("story-record-error")
+                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.testTag("story-record-error")
             ) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val messageKey = when (recorderError) {
                         StoryRecorderError.PERMISSION_DENIED -> UiTextStory.RECORD_PERMISSION_DENIED
                         StoryRecorderError.UNSUPPORTED_CODEC -> UiTextStory.RECORD_CODEC_ERROR
-                        else -> UiTextStory.RECORD_UNAVAILABLE
+                        StoryRecorderError.INTERRUPTED -> UiTextStory.RECORD_INTERRUPTED
+                        StoryRecorderError.BACKGROUND_LIMIT -> UiTextStory.RECORD_BACKGROUND_LIMIT
+                        StoryRecorderError.STORAGE_LIMIT -> UiTextStory.RECORD_STORAGE_LIMIT
+                        StoryRecorderError.UNAVAILABLE -> UiTextStory.RECORD_UNAVAILABLE
                     }
                     Text(
                         text = strings.text(messageKey),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TripventorySemanticColors.warning
+                        color = TripventorySemanticColors.onWarningContainer
                     )
                     Button(
                         onClick = { focus.clearFocus(force = true); onPasteInstead() },
-                        enabled = !finalizing && pendingUploadsCount == 0 && !hasRecoverableIssues,
+                        enabled = pasteEnabled,
                         colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("story-record-paste-instead")
                     ) {
                         Text(strings.text(UiTextStory.RECORD_PASTE_INSTEAD))
+                    }
+                    if (!pasteEnabled) {
+                        Text(
+                            text = strings.text(UiTextStory.RECORD_PASTE_DISABLED_HINT),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TripventorySemanticColors.onWarningContainer
+                        )
                     }
                 }
             }
@@ -193,7 +270,7 @@ internal fun StoryRecordingScreen(
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = scheme.surfaceContainerHigh,
-                modifier = Modifier.testTag("story-record-sync-status")
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("story-record-sync-status")
             ) {
                 val statusLabel = when {
                     finalizing -> strings.text(UiTextStory.RECORD_SYNCING)
@@ -214,7 +291,7 @@ internal fun StoryRecordingScreen(
                 text = syncError,
                 color = TripventorySemanticColors.warning,
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.fillMaxWidth().testTag("story-record-sync-error")
+                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.testTag("story-record-sync-error")
             )
         }
 
@@ -235,12 +312,15 @@ internal fun StoryRecordingScreen(
                         Text(
                             text = strings.text(UiTextStory.RECORD_STALE_PENDING, stalePendingChunksCount),
                             style = MaterialTheme.typography.labelSmall,
-                            color = TripventorySemanticColors.warning,
+                            color = TripventorySemanticColors.onWarningContainer,
                             modifier = Modifier.testTag("story-record-stale-pending")
                         )
                     }
                     if (failedChunkIndices.isNotEmpty()) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             failedChunkIndices.forEach { idx ->
                                 OutlinedButton(
                                     onClick = { focus.clearFocus(force = true); onRetryFailedChunk(idx) },
@@ -301,26 +381,36 @@ internal fun StoryRecordingScreen(
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-finish")
                 ) { Text(if (finalizing) strings.text(UiTextStory.RECORD_SYNCING) else strings.text(UiTextStory.RECORD_FINISH)) }
             }
-
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = if (recorderError == null) Arrangement.SpaceBetween else Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextButton(
-                onClick = { focus.clearFocus(force = true); showDiscardDialog = true },
-                enabled = !finalizing,
-                modifier = Modifier.heightIn(min = 48.dp).testTag("story-record-discard")
-            ) { Text(strings.text(UiTextStory.RECORD_DISCARD), color = scheme.onSurfaceVariant) }
-
-            if (recorderError == null) {
+        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = if (recorderError == null) Arrangement.SpaceBetween else Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 TextButton(
-                    onClick = { focus.clearFocus(force = true); onPasteInstead() },
-                    enabled = !finalizing && pendingUploadsCount == 0 && !hasRecoverableIssues,
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) { Text(strings.text(UiTextStory.RECORD_PASTE_INSTEAD), color = scheme.primary) }
+                    onClick = { focus.clearFocus(force = true); showDiscardDialog = true },
+                    enabled = !finalizing,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("story-record-discard")
+                ) { Text(strings.text(UiTextStory.RECORD_DISCARD), color = scheme.onSurfaceVariant) }
+
+                if (recorderError == null) {
+                    TextButton(
+                        onClick = { focus.clearFocus(force = true); onPasteInstead() },
+                        enabled = pasteEnabled,
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) { Text(strings.text(UiTextStory.RECORD_PASTE_INSTEAD), color = if (pasteEnabled) scheme.primary else scheme.onSurfaceVariant) }
+                }
+            }
+            if (recorderError == null && !pasteEnabled) {
+                Text(
+                    text = strings.text(UiTextStory.RECORD_PASTE_DISABLED_HINT),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = scheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().testTag("story-record-paste-disabled-hint")
+                )
             }
         }
     }
@@ -341,7 +431,7 @@ internal fun StoryRecordingScreen(
                 ) { Text(strings.text(UiTextStory.RECORD_DISCARD)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDiscardDialog = false }) { Text(strings.text(UiTextStory.INPUT_CANCEL)) }
+                TextButton(onClick = { showDiscardDialog = false }) { Text(strings.text(UiText.COMMON_CANCEL)) }
             }
         )
     }

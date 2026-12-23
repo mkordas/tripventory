@@ -2,6 +2,7 @@ package io.tripventory.compose.imports
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -21,13 +22,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.RarityBadge
+import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextAchievements
 import io.tripventory.compose.UiTextImportCleanup
@@ -54,7 +60,9 @@ fun WorldRevealModal(
     onDismiss: () -> Unit,
     repeatVisitsNote: Int? = null,
     onExploreMap: (() -> Unit)? = null,
-    onTellAnotherStory: (() -> Unit)? = null
+    onTellAnotherStory: (() -> Unit)? = null,
+    subtitleOverride: String? = null,
+    emptyOverride: String? = null
 ) {
     val strings = LocalUiStrings.current
 
@@ -76,7 +84,7 @@ fun WorldRevealModal(
                 modifier = Modifier.padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                RevealHeader(reveal = reveal, strings = strings)
+                RevealHeader(reveal = reveal, strings = strings, subtitleOverride = subtitleOverride)
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
@@ -88,7 +96,7 @@ fun WorldRevealModal(
                 ) {
                     if (!reveal.hasAnyHighlights && (repeatVisitsNote == null || repeatVisitsNote <= 0)) {
                         Text(
-                            text = strings.text(UiTextImportCleanup.WORLD_REVEAL_EMPTY),
+                            text = emptyOverride ?: strings.text(UiTextImportCleanup.WORLD_REVEAL_EMPTY),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.testTag("world-reveal-empty")
@@ -145,28 +153,52 @@ fun WorldRevealModal(
                 }
 
                 if (onExploreMap != null || onTellAnotherStory != null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        if (onExploreMap != null) {
-                            androidx.compose.material3.OutlinedButton(
-                                onClick = onExploreMap,
-                                modifier = Modifier.weight(1f).testTag("world-reveal-explore-map")
-                            ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_EXPLORE_MAP)) }
-                        }
-                        if (onTellAnotherStory != null) {
-                            androidx.compose.material3.OutlinedButton(
-                                onClick = onTellAnotherStory,
-                                modifier = Modifier.weight(1f).testTag("world-reveal-tell-another")
-                            ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_TELL_ANOTHER)) }
+                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                        val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+                        val stackButtons = effectiveWidth < 380f
+                        if (stackButtons) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                if (onExploreMap != null) {
+                                    androidx.compose.material3.OutlinedButton(
+                                        onClick = onExploreMap,
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("world-reveal-explore-map")
+                                    ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_EXPLORE_MAP)) }
+                                }
+                                if (onTellAnotherStory != null) {
+                                    androidx.compose.material3.OutlinedButton(
+                                        onClick = onTellAnotherStory,
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("world-reveal-tell-another")
+                                    ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_TELL_ANOTHER)) }
+                                }
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                if (onExploreMap != null) {
+                                    androidx.compose.material3.OutlinedButton(
+                                        onClick = onExploreMap,
+                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("world-reveal-explore-map")
+                                    ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_EXPLORE_MAP)) }
+                                }
+                                if (onTellAnotherStory != null) {
+                                    androidx.compose.material3.OutlinedButton(
+                                        onClick = onTellAnotherStory,
+                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("world-reveal-tell-another")
+                                    ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_TELL_ANOTHER)) }
+                                }
+                            }
                         }
                     }
                 }
 
                 Button(
                     onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth().testTag("world-reveal-close")
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("world-reveal-close")
                 ) {
                     Text(strings.text(UiTextImportCleanup.WORLD_REVEAL_CLOSE))
                 }
@@ -177,7 +209,7 @@ fun WorldRevealModal(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RevealHeader(reveal: ImportRevealDto, strings: UiStrings) {
+private fun RevealHeader(reveal: ImportRevealDto, strings: UiStrings, subtitleOverride: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -189,10 +221,10 @@ private fun RevealHeader(reveal: ImportRevealDto, strings: UiStrings) {
                     text = strings.text(UiTextImportCleanup.WORLD_REVEAL_TITLE),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.testTag("world-reveal-title")
+                    modifier = Modifier.semantics { heading() }.testTag("world-reveal-title")
                 )
                 Text(
-                    text = strings.text(UiTextImportCleanup.WORLD_REVEAL_SUBTITLE, reveal.importedFlightsCount),
+                    text = subtitleOverride ?: strings.text(UiTextImportCleanup.WORLD_REVEAL_SUBTITLE, reveal.importedFlightsCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -264,7 +296,7 @@ private fun CountriesRevealSection(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            country.flagEmoji?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                            country.flagEmoji?.let { TripFlagRow(listOf(it), emojiSize = 16.sp) }
                             Text(country.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             tier?.let { RarityBadge(it) }
                         }

@@ -276,6 +276,98 @@ class TravelStoryConsolidationIntegrationTest {
         assertFalse(result.truncated, "Successful split retry must clear truncated flag")
     }
 
+    @Test
+    fun `journey list batch-loads sorted countryFlags, mappedFromCityId, and real flight and road-trip metadata`() {
+        val austriaId = ensureCountry("AUT", "AT", "Austria")
+        val mariazellId = ensureCity(austriaId, "Mariazell")
+
+        val res = commits.commit(
+            storyUser,
+            StoryCommitRequestDto(
+                operationId = UUID.randomUUID().toString(),
+                journeys = listOf(
+                    StoryJourneyDraftDto(
+                        clientKey = "j-flags",
+                        title = "Italy then Austria",
+                        visits = listOf(
+                            StoryVisitDraftDto(
+                                clientKey = "v-it",
+                                rawMention = "Siena",
+                                geoEntityId = sienaCentreId.toString(),
+                                entityType = "ATTRACTION",
+                                mappedFromCityId = sienaId.toString(),
+                                mappedFromCityName = "Siena"
+                            ),
+                            StoryVisitDraftDto(
+                                clientKey = "v-at",
+                                rawMention = "Mariazell",
+                                geoEntityId = mariazellId.toString(),
+                                entityType = "CITY"
+                            )
+                        )
+                    )
+                )
+            )
+        )
+        val journeyId = UUID.fromString(res.createdJourneyIds.single())
+
+        val roadTripActivityId = UUID.randomUUID()
+        val roadTripId = UUID.randomUUID()
+        jdbc.update("INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, 'CAR_TRIP', 'COMPLETED')", roadTripActivityId, storyUser)
+        jdbc.update(
+            """INSERT INTO road_trip_entry(id, user_id, activity_id, title, capture_mode, status, starts_on, ends_on, date_precision, date_semantics, journey_id)
+               VALUES (?, ?, ?, 'Alpine Pass Drive', 'HISTORICAL_CITIES', 'COMPLETED', '2018-08-01', '2018-08-04', 'DATE_RANGE', 'DURATION', ?)""".trimIndent(),
+            roadTripId, storyUser, roadTripActivityId, journeyId
+        )
+        jdbc.update(
+            """INSERT INTO travel_journey_member(id, journey_id, user_id, activity_id, member_kind, created_by_journey)
+               VALUES (?, ?, ?, ?, 'ROAD_TRIP', FALSE)""".trimIndent(),
+            UUID.randomUUID(), journeyId, storyUser, roadTripActivityId
+        )
+
+        val listed = journeys.list(storyUser)
+        val loaded = listed.first { it.id == journeyId.toString() }
+        assertEquals(listOf("Austria", "Italy"), loaded.countryNames)
+        assertEquals(listOf("🇦🇹", "🇮🇹"), loaded.countryFlags)
+        val sienaMember = loaded.members.first { it.geoEntityId == sienaCentreId.toString() }
+        assertEquals(sienaId.toString(), sienaMember.mappedFromCityId)
+        val tripMember = loaded.members.first { it.memberKind == "ROAD_TRIP" }
+        assertEquals("Alpine Pass Drive", tripMember.displayName)
+        assertEquals("2018-08-01", tripMember.time.startsOn)
+        assertEquals("2018-08-04", tripMember.time.endsOn)
+    }
+
+    @Test
+    fun `city origins propagate CITY entityType and parent country in recompute base inference`() {
+        val recomputed = reconstruction.recompute(
+            storyUser,
+            io.tripventory.shared.api.StoryRecomputeRequestDto(
+                journeys = listOf(
+                    StoryJourneyDraftDto(
+                        clientKey = "j-1",
+                        title = "Trip 1",
+                        time = StoryTimeDto(precision = "YEAR", semantics = "WINDOW", startsOn = "2019-01-01", endsOn = "2019-12-31"),
+                        originGeoEntityId = sienaId.toString(),
+                        originLabel = "Siena",
+                        originSource = "EXPLICIT"
+                    ),
+                    StoryJourneyDraftDto(
+                        clientKey = "j-2",
+                        title = "Trip 2",
+                        time = StoryTimeDto(precision = "YEAR", semantics = "WINDOW", startsOn = "2020-01-01", endsOn = "2020-12-31"),
+                        originGeoEntityId = sienaId.toString(),
+                        originLabel = "Siena",
+                        originSource = "EXPLICIT"
+                    )
+                )
+            )
+        )
+        val suggestion = recomputed.inferredBaseSuggestion
+        assertNotNull(suggestion)
+        assertEquals("CITY", suggestion.entityType)
+        assertEquals("IT", suggestion.countryCode)
+    }
+
     private fun ensureCountry(alpha3: String, alpha2: String, name: String): UUID {
         jdbc.query(
             "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha3 = ? LIMIT 1",

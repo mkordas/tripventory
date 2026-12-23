@@ -32,7 +32,7 @@ class StoryDraftCipher(
             require(decoded.size == 32) { "Draft encryption key must decode to exactly 32 bytes (AES-256)" }
             decoded
         } else {
-            val isProd = environment.activeProfiles.any { it.equals("prod", ignoreCase = true) }
+            val isProd = environment.activeProfiles.any { it.contains("prod", ignoreCase = true) }
             if (isProd) {
                 error("TRIPVENTORY_STORY_DRAFT_KEY_BASE64 must be set in production to encrypt story drafts")
             }
@@ -41,31 +41,35 @@ class StoryDraftCipher(
         keySpec = SecretKeySpec(keyBytes, "AES")
     }
 
-    fun encryptBytes(plain: ByteArray): ByteArray {
+    fun encryptBytes(plain: ByteArray, aad: ByteArray? = null): ByteArray {
         val iv = ByteArray(IV_BYTES).also(random::nextBytes)
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, keySpec, GCMParameterSpec(TAG_BITS, iv))
+        if (aad != null && aad.isNotEmpty()) cipher.updateAAD(aad)
         val encrypted = cipher.doFinal(plain)
         return ByteBuffer.allocate(IV_BYTES + encrypted.size).put(iv).put(encrypted).array()
     }
 
-    fun decryptBytes(blob: ByteArray): ByteArray {
-        require(blob.size > IV_BYTES) { "Encrypted draft payload is corrupted" }
+    fun decryptBytes(blob: ByteArray, aad: ByteArray? = null): ByteArray {
+        require(blob.size >= IV_BYTES + TAG_BYTES) { "Encrypted draft payload is corrupted" }
         val iv = blob.copyOfRange(0, IV_BYTES)
         val cipherText = blob.copyOfRange(IV_BYTES, blob.size)
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.DECRYPT_MODE, keySpec, GCMParameterSpec(TAG_BITS, iv))
+        if (aad != null && aad.isNotEmpty()) cipher.updateAAD(aad)
         return cipher.doFinal(cipherText)
     }
 
-    fun encryptText(text: String): ByteArray = encryptBytes(text.toByteArray(StandardCharsets.UTF_8))
+    fun encryptText(text: String, aad: ByteArray? = null): ByteArray =
+        encryptBytes(text.toByteArray(StandardCharsets.UTF_8), aad)
 
-    fun decryptText(blob: ByteArray?): String =
-        if (blob == null || blob.isEmpty()) "" else String(decryptBytes(blob), StandardCharsets.UTF_8)
+    fun decryptText(blob: ByteArray?, aad: ByteArray? = null): String =
+        if (blob == null || blob.isEmpty()) "" else String(decryptBytes(blob, aad), StandardCharsets.UTF_8)
 
     companion object {
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val IV_BYTES = 12
         private const val TAG_BITS = 128
+        private const val TAG_BYTES = TAG_BITS / 8
     }
 }

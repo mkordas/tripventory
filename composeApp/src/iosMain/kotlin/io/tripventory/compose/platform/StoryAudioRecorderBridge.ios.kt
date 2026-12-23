@@ -29,7 +29,9 @@ import platform.Foundation.NSURL
 import platform.Foundation.NSUUID
 import platform.Foundation.base64EncodedStringWithOptions
 import platform.Foundation.dataWithContentsOfURL
+import platform.darwin.DISPATCH_QUEUE_PRIORITY_DEFAULT
 import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_global_queue
 import platform.darwin.dispatch_get_main_queue
 import kotlin.math.pow
 
@@ -54,6 +56,8 @@ internal class IosStoryAudioSession : StoryAudioSession {
     override val error: StateFlow<StoryRecorderError?> = _error
     private val _notice = MutableStateFlow<String?>(null)
     override val backgroundNotice: StateFlow<String?> = _notice
+    private val _noticeCode = MutableStateFlow<StoryRecorderNotice?>(null)
+    override val noticeCode: StateFlow<StoryRecorderNotice?> = _noticeCode
 
     private var recorder: AVAudioRecorder? = null
     private var file: NSURL? = null
@@ -62,29 +66,43 @@ internal class IosStoryAudioSession : StoryAudioSession {
     private var chunkIndex = 0
     private var chunkStartedElapsed = 0
     private var chunkCallback: ((StoryAudioChunk) -> Unit)? = null
+    private var sessionToken = 0
+    private var pendingIoCount = 0
+    private var finishWaiter: (() -> Unit)? = null
 
     private var interruptionObserver: Any? = null
 
     override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit, initialChunkIndex: Int) {
+        val token = ++sessionToken
+        stopTimers()
+        removeInterruptionObserver()
+        recorder?.stop()
+        recorder = null
+        file?.path?.let { NSFileManager.defaultManager.removeItemAtPath(it, error = null) }
+        file = null
+        pendingIoCount = 0
+        finishWaiter = null
         chunkCallback = onChunk
         chunkIndex = initialChunkIndex.coerceAtLeast(0)
         _elapsed.value = 0
         chunkStartedElapsed = 0
         _error.value = null
         _notice.value = null
+        _noticeCode.value = null
         val session = AVAudioSession.sharedInstance()
         session.requestRecordPermission { granted ->
             dispatch_async(dispatch_get_main_queue()) {
+                if (token != sessionToken) return@dispatch_async
                 if (!granted) {
                     _error.value = StoryRecorderError.PERMISSION_DENIED
                     onStarted(false)
                     return@dispatch_async
                 }
-                installInterruptionObserver()
+                installInterruptionObserver(token)
                 val ok = startSegment(session)
                 if (ok) {
                     _state.value = StoryRecordingState.RECORDING
-                    startTimers()
+                    startTimers(token)
                 } else {
                     removeInterruptionObserver()
                     _error.value = StoryRecorderError.UNAVAILABLE
@@ -104,26 +122,35 @@ internal class IosStoryAudioSession : StoryAudioSession {
 
     override fun resume() {
         if (_state.value != StoryRecordingState.PAUSED) return
-        val ok = recorder?.record() ?: startSegment(AVAudioSession.sharedInstance())
+        val session = AVAudioSession.sharedInstance()
+        val activeOk = memScoped {
+            session.setActive(true, error = alloc<ObjCObjectVar<NSError?>>().ptr)
+        }
+        val ok = activeOk && (recorder?.record() ?: startSegment(session))
         if (ok) {
             _state.value = StoryRecordingState.RECORDING
-            startTimers()
+            startTimers(sessionToken)
         } else {
             _error.value = StoryRecorderError.INTERRUPTED
         }
     }
 
     override fun finish(onComplete: () -> Unit) {
+        val token = sessionToken
         stopTimers()
         removeInterruptionObserver()
         _amplitude.value = 0f
-        rotateChunk(restart = false)
-        deactivate()
-        _state.value = StoryRecordingState.STOPPED
-        onComplete()
+        rotateChunk(restart = false) {
+            if (token == sessionToken) {
+                deactivate()
+                _state.value = StoryRecordingState.STOPPED
+            }
+            onComplete()
+        }
     }
 
     override fun discard() {
+        sessionToken++
         stopTimers()
         removeInterruptionObserver()
         recorder?.stop()
@@ -131,28 +158,33 @@ internal class IosStoryAudioSession : StoryAudioSession {
         file?.path?.let { NSFileManager.defaultManager.removeItemAtPath(it, error = null) }
         file = null
         chunkCallback = null
+        pendingIoCount = 0
+        finishWaiter = null
         deactivate()
         _amplitude.value = 0f
         _elapsed.value = 0
         _state.value = StoryRecordingState.IDLE
         _error.value = null
+        _notice.value = null
+        _noticeCode.value = null
     }
 
     override fun clearForAccountSwitch() = discard()
 
-    private fun installInterruptionObserver() {
+    private fun installInterruptionObserver(token: Int) {
         removeInterruptionObserver()
         interruptionObserver = platform.Foundation.NSNotificationCenter.defaultCenter.addObserverForName(
             name = platform.AVFAudio.AVAudioSessionInterruptionNotification,
             `object` = AVAudioSession.sharedInstance(),
             queue = platform.Foundation.NSOperationQueue.mainQueue
         ) { notification ->
+            if (token != sessionToken) return@addObserverForName
             val typeNumber = notification?.userInfo?.get(platform.AVFAudio.AVAudioSessionInterruptionTypeKey) as? NSNumber
             if (typeNumber?.unsignedLongLongValue == platform.AVFAudio.AVAudioSessionInterruptionTypeBegan) {
                 if (_state.value == StoryRecordingState.RECORDING) {
                     pause()
                     _error.value = StoryRecorderError.INTERRUPTED
-                    _notice.value = "Recording paused due to an audio interruption; your draft is safe."
+                    _noticeCode.value = StoryRecorderNotice.PAUSED_BACKGROUND
                 }
             }
         }
@@ -188,7 +220,8 @@ internal class IosStoryAudioSession : StoryAudioSession {
         true
     }
 
-    private fun rotateChunk(restart: Boolean) {
+    private fun rotateChunk(restart: Boolean, onDone: (() -> Unit)? = null) {
+        val token = sessionToken
         val active = recorder
         val url = file
         val duration = (_elapsed.value - chunkStartedElapsed).coerceAtLeast(1)
@@ -198,23 +231,55 @@ internal class IosStoryAudioSession : StoryAudioSession {
         active?.stop()
         if (restart) {
             if (!startSegment(AVAudioSession.sharedInstance())) {
+                stopTimers()
+                _amplitude.value = 0f
                 _error.value = StoryRecorderError.INTERRUPTED
                 _state.value = StoryRecordingState.PAUSED
             }
         }
-        if (url != null) {
-            val data = NSData.dataWithContentsOfURL(url)
-            url.path?.let { NSFileManager.defaultManager.removeItemAtPath(it, error = null) }
-            val cb = chunkCallback
-            if (data != null && data.length.toLong() > 0L && cb != null) {
-                cb(StoryAudioChunk(idx, "audio/mp4", data.base64EncodedStringWithOptions(0u), duration))
+        val cb = chunkCallback
+        if (url != null && cb != null) {
+            pendingIoCount += 1
+            dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0u)) {
+                val data = NSData.dataWithContentsOfURL(url)
+                url.path?.let { NSFileManager.defaultManager.removeItemAtPath(it, error = null) }
+                val base64 = if (data != null && data.length.toLong() > 0L) {
+                    data.base64EncodedStringWithOptions(0u)
+                } else null
+                dispatch_async(dispatch_get_main_queue()) {
+                    if (token == sessionToken) {
+                        if (base64 != null) {
+                            cb(StoryAudioChunk(idx, "audio/mp4", base64, duration))
+                        }
+                        pendingIoCount = (pendingIoCount - 1).coerceAtLeast(0)
+                        if (pendingIoCount == 0) {
+                            val waiter = finishWaiter
+                            finishWaiter = null
+                            waiter?.invoke()
+                        }
+                    }
+                }
+            }
+        } else {
+            url?.path?.let { NSFileManager.defaultManager.removeItemAtPath(it, error = null) }
+        }
+        if (onDone != null) {
+            if (pendingIoCount == 0) {
+                onDone()
+            } else {
+                val previous = finishWaiter
+                finishWaiter = {
+                    previous?.invoke()
+                    onDone()
+                }
             }
         }
     }
 
-    private fun startTimers() {
+    private fun startTimers(token: Int) {
         stopTimers()
         meterTimer = NSTimer.scheduledTimerWithTimeInterval(0.1, true) { _ ->
+            if (token != sessionToken) { stopTimers(); return@scheduledTimerWithTimeInterval }
             val rec = recorder ?: return@scheduledTimerWithTimeInterval
             rec.updateMeters()
             val db = rec.averagePowerForChannel(0u).toDouble()
@@ -223,13 +288,20 @@ internal class IosStoryAudioSession : StoryAudioSession {
             _amplitude.value = linear.toFloat().coerceIn(0f, 1f)
         }
         clockTimer = NSTimer.scheduledTimerWithTimeInterval(1.0, true) { _ ->
+            if (token != sessionToken) { stopTimers(); return@scheduledTimerWithTimeInterval }
             val next = _elapsed.value + 1
             _elapsed.value = next
+            if (next >= 30 * 60) {
+                _noticeCode.value = StoryRecorderNotice.LIMIT_REACHED
+                finish {
+                    if (token == sessionToken) {
+                        _state.value = StoryRecordingState.STOPPED
+                    }
+                }
+                return@scheduledTimerWithTimeInterval
+            }
             if (next - chunkStartedElapsed >= 30) {
                 rotateChunk(restart = true)
-            }
-            if (next >= 30 * 60) {
-                finish {}
             }
         }
     }

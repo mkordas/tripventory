@@ -42,7 +42,7 @@ internal fun HumanCheckInSheet(
     onConfirm: (dates: CheckInDates, countryIds: List<String>) -> Unit,
     modifier: Modifier = Modifier,
     cityEquivalent: io.tripventory.shared.api.CityEquivalentDto? = null,
-    onUseEquivalent: ((attractionId: String) -> Unit)? = null
+    onUseEquivalent: ((attractionId: String, dates: CheckInDates, countryIds: List<String>) -> Unit)? = null
 ) {
     val strings = LocalUiStrings.current
     var pick by remember { mutableStateOf(WhenPick()) }
@@ -58,10 +58,11 @@ internal fun HumanCheckInSheet(
         val resolved = CheckInDates.resolve(pick.toCheckInWhen(), today)
         if (resolved == null || (needsSide && sides.isEmpty())) { invalid = resolved == null; return }
         invalid = false
+        val selectedCountryIds = entity.countrySides.map { it.id }.filter { it in sides }
         if (cityEquivalent != null && !keepPlainTown && onUseEquivalent != null) {
-            onUseEquivalent(cityEquivalent.attractionGeoEntityId)
+            onUseEquivalent(cityEquivalent.attractionGeoEntityId, resolved, selectedCountryIds)
         } else {
-            onConfirm(resolved, entity.countrySides.map { it.id }.filter { it in sides })
+            onConfirm(resolved, selectedCountryIds)
         }
     }
 

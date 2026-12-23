@@ -22,12 +22,21 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+
+internal inline fun <T> runCatchingCancellable(block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (err: Exception) {
+    Result.failure(err)
+}
 
 internal enum class StoryStage { WRITE, RECORD, REVIEW }
 
@@ -97,11 +106,11 @@ internal class StorySessionController(
     val state: StateFlow<StorySessionUiState> = _state.asStateFlow()
 
     private var draftGeneration = 0
-    private val inFlightChunkJobs = mutableListOf<Job>()
+    private val inFlightChunkJobs = MutableStateFlow<List<Job>>(emptyList())
     // Keep only unacknowledged audio in memory, scoped to this draft/session. The
     // server cannot retry a chunk that never reached it; resend the exact request.
-    private val failedUploads = mutableMapOf<Int, UploadStoryAudioChunkRequestDto>()
-    private val retryingChunks = mutableSetOf<Int>()
+    private val failedUploads = MutableStateFlow<Map<Int, UploadStoryAudioChunkRequestDto>>(emptyMap())
+    private val retryingChunks = MutableStateFlow<Set<Int>>(emptySet())
     private var debounceSaveJob: Job? = null
     private var transcriptDirty = false
     private var parseJob: Job? = null
@@ -111,14 +120,14 @@ internal class StorySessionController(
     fun initialize(startVoice: Boolean) {
         val gen = draftGeneration
         scope.launch {
-            runCatching { api.status() }.onSuccess { status ->
+            runCatchingCancellable { api.status() }.onSuccess { status ->
                 if (gen == draftGeneration) _state.update { it.copy(aiAvailable = status.available) }
             }
             val currentDraftId = _state.value.activeDraftId
             val existing = if (currentDraftId != null) {
-                runCatching { api.getDraft(currentDraftId) }.getOrNull()
+                runCatchingCancellable { api.getDraft(currentDraftId) }.getOrNull()
             } else {
-                runCatching { api.getActiveDraft() }.getOrNull()
+                runCatchingCancellable { api.getActiveDraft() }.getOrNull()
             }
             if (existing != null && gen == draftGeneration && _state.value.stage == StoryStage.WRITE && !_state.value.finalizing) {
                 applyDraftSnapshot(existing, fillTranscriptIfBlank = false)
@@ -177,7 +186,7 @@ internal class StorySessionController(
             } catch (err: ApiCallException) {
                 if (err.statusCode == 409 && gen == draftGeneration && _state.value.activeDraftId == dId) {
                     // Reload authoritative draft on cross-device conflict instead of silently clobbering edits.
-                    runCatching { api.getDraft(dId) }.onSuccess { latest ->
+                    runCatchingCancellable { api.getDraft(dId) }.onSuccess { latest ->
                         if (gen == draftGeneration && _state.value.activeDraftId == dId) {
                             applyDraftSnapshot(latest, fillTranscriptIfBlank = true, overwriteTranscript = true)
                             transcriptDirty = false
@@ -223,7 +232,7 @@ internal class StorySessionController(
     }
 
     fun startRecording(unavailableFallbackMessage: String = "") {
-        if (_state.value.finalizing || failedUploads.isNotEmpty()) return
+        if (_state.value.finalizing || failedUploads.value.isNotEmpty()) return
         val gen = draftGeneration
         _state.update { it.copy(stage = StoryStage.RECORD, finalizing = true, errorMsg = null) }
         scope.launch {
@@ -277,7 +286,7 @@ internal class StorySessionController(
                                         draftRowVersion = maxOf(it.draftRowVersion, res.rowVersion ?: it.draftRowVersion),
                                         nextChunkIndex = maxOf(it.nextChunkIndex, res.nextChunkIndex),
                                         failedChunkIndices = it.failedChunkIndices - chunk.chunkIndex,
-                                        completedChunksCount = it.completedChunksCount + 1
+                                        completedChunksCount = it.completedChunksCount + if (res.replayed) 0 else 1
                                     )
                                 }
                             }
@@ -285,7 +294,7 @@ internal class StorySessionController(
                             throw cancelled
                         } catch (err: Exception) {
                             if (gen == draftGeneration && draftId == _state.value.activeDraftId) {
-                                failedUploads[chunk.chunkIndex] = request
+                                failedUploads.update { it + (chunk.chunkIndex to request) }
                                 // Prevent an unattended outage from accumulating a recording in memory.
                                 audioSession.pause()
                                 _state.update {
@@ -300,8 +309,8 @@ internal class StorySessionController(
                             }
                         }
                     }
-                    inFlightChunkJobs.add(job)
-                    job.invokeOnCompletion { inFlightChunkJobs.remove(job) }
+                    inFlightChunkJobs.update { it + job }
+                    job.invokeOnCompletion { inFlightChunkJobs.update { list -> list - job } }
                 },
                 onStarted = { }
             )
@@ -310,20 +319,26 @@ internal class StorySessionController(
 
     fun pauseRecording() = audioSession.pause()
     fun resumeRecording() {
-        if (failedUploads.isEmpty()) audioSession.resume()
+        if (failedUploads.value.isEmpty()) audioSession.resume()
     }
 
     fun retryFailedChunk(chunkIndex: Int) {
         val dId = _state.value.activeDraftId ?: return
         val gen = draftGeneration
-        if (chunkIndex !in _state.value.failedChunkIndices || !retryingChunks.add(chunkIndex)) return
-        val retained = failedUploads[chunkIndex]
+        if (chunkIndex !in _state.value.failedChunkIndices) return
+        var acquired = false
+        retryingChunks.update { cur ->
+            acquired = chunkIndex !in cur
+            if (acquired) cur + chunkIndex else cur
+        }
+        if (!acquired) return
+        val retained = failedUploads.value[chunkIndex]
         _state.update { it.copy(pendingUploadsCount = it.pendingUploadsCount + 1) }
         val job = scope.launch {
             try {
                 val res = if (retained != null) api.uploadChunk(dId, retained) else api.retryChunk(dId, chunkIndex)
                 if (gen == draftGeneration && dId == _state.value.activeDraftId) {
-                    failedUploads.remove(chunkIndex)
+                    failedUploads.update { it - chunkIndex }
                     _state.update {
                         val nextFailed = it.failedChunkIndices - chunkIndex
                         it.copy(
@@ -345,13 +360,13 @@ internal class StorySessionController(
                 }
             } finally {
                 if (gen == draftGeneration) {
-                    retryingChunks.remove(chunkIndex)
+                    retryingChunks.update { it - chunkIndex }
                     _state.update { it.copy(pendingUploadsCount = (it.pendingUploadsCount - 1).coerceAtLeast(0)) }
                 }
             }
         }
-        inFlightChunkJobs.add(job)
-        job.invokeOnCompletion { inFlightChunkJobs.remove(job) }
+        inFlightChunkJobs.update { it + job }
+        job.invokeOnCompletion { inFlightChunkJobs.update { list -> list - job } }
     }
 
     fun finishRecording(allowPartial: Boolean = false) {
@@ -361,7 +376,7 @@ internal class StorySessionController(
         audioSession.finish {
             scope.launch {
                 // Always await ALL in-flight chunk uploads before finalizing or leaving RECORD.
-                inFlightChunkJobs.toList().joinAll()
+                inFlightChunkJobs.value.joinAll()
                 if (gen != draftGeneration) {
                     return@launch
                 }
@@ -379,7 +394,7 @@ internal class StorySessionController(
                     val finalized = api.finalizeDraft(dId, allowPartial = allowPartial)
                     if (gen == draftGeneration && dId == _state.value.activeDraftId) {
                         // Explicit partial acceptance is the only path that drops unsent audio.
-                        if (allowPartial) failedUploads.clear()
+                        if (allowPartial) failedUploads.value = emptyMap()
                         applyDraftSnapshot(finalized, fillTranscriptIfBlank = true, overwriteTranscript = true)
                         _state.update {
                             it.copy(
@@ -407,23 +422,10 @@ internal class StorySessionController(
     }
 
     fun discardRecording() {
-        draftGeneration++
-        transcriptDirty = false
-        debounceSaveJob?.cancel()
-        inFlightChunkJobs.forEach { it.cancel() }
-        inFlightChunkJobs.clear()
-        failedUploads.clear()
-        retryingChunks.clear()
         val id = _state.value.activeDraftId
         audioSession.discard()
-        _state.update {
-            StorySessionUiState(
-                stage = StoryStage.WRITE,
-                aiAvailable = it.aiAvailable,
-                commitOpId = Uuid.random().toString()
-            )
-        }
-        if (id != null) scope.launch { runCatching { api.deleteDraft(id) } }
+        resetSessionState()
+        if (id != null) scope.launch { runCatchingCancellable { api.deleteDraft(id) } }
     }
 
     fun pasteInstead() {
@@ -439,7 +441,7 @@ internal class StorySessionController(
         val id = _state.value.activeDraftId ?: return
         val gen = draftGeneration
         scope.launch {
-            runCatching { api.getDraft(id) }.onSuccess { draft ->
+            runCatchingCancellable { api.getDraft(id) }.onSuccess { draft ->
                 if (gen == draftGeneration) {
                     applyDraftSnapshot(draft, fillTranscriptIfBlank = true, overwriteTranscript = true)
                     transcriptDirty = false
@@ -449,22 +451,9 @@ internal class StorySessionController(
     }
 
     fun discardDraft() {
-        draftGeneration++
-        transcriptDirty = false
-        debounceSaveJob?.cancel()
-        inFlightChunkJobs.forEach { it.cancel() }
-        inFlightChunkJobs.clear()
-        failedUploads.clear()
-        retryingChunks.clear()
-        val id = _state.value.activeDraftId ?: return
-        _state.update {
-            StorySessionUiState(
-                stage = StoryStage.WRITE,
-                aiAvailable = it.aiAvailable,
-                commitOpId = Uuid.random().toString()
-            )
-        }
-        scope.launch { runCatching { api.deleteDraft(id) } }
+        val id = _state.value.activeDraftId
+        resetSessionState()
+        if (id != null) scope.launch { runCatchingCancellable { api.deleteDraft(id) } }
     }
 
     fun reconstruct() {
@@ -541,6 +530,7 @@ internal class StorySessionController(
     // ---- Authoritative Review Edits ----
 
     fun toggleJourneyIncluded(jKey: String) {
+        if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
         val wasIncluded = current.journeys.firstOrNull { it.clientKey == jKey }?.included == true
         val updated = current.copy(
@@ -552,6 +542,7 @@ internal class StorySessionController(
     }
 
     fun toggleVisitIncluded(jKey: String, vKey: String) {
+        if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
         val updatedJourneys = current.journeys.map { j ->
             if (j.clientKey == jKey) j.copy(visits = j.visits.map { if (it.clientKey == vKey) it.copy(included = !it.included) else it })
@@ -568,6 +559,7 @@ internal class StorySessionController(
     }
 
     fun toggleJustTheTown(jKey: String, vKey: String) {
+        if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
         val next = if (vKey in _state.value.justTheTownKeys) _state.value.justTheTownKeys - vKey else _state.value.justTheTownKeys + vKey
         val updated = current.copy(journeys = current.journeys.map { j ->
@@ -579,6 +571,7 @@ internal class StorySessionController(
     }
 
     fun pickCandidate(jKey: String, vKey: String, cand: StoryCandidatePlaceDto) {
+        if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
         val updated = current.copy(journeys = current.journeys.map { j ->
             if (j.clientKey == jKey) j.copy(visits = j.visits.map { v ->
@@ -604,6 +597,7 @@ internal class StorySessionController(
     }
 
     fun updateJourney(jKey: String, payload: JourneyEditPayload) {
+        if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
         val nextCleared = if (payload.clearOrigin) _state.value.clearedOriginKeys + jKey else _state.value.clearedOriginKeys - jKey
         val updated = current.copy(journeys = current.journeys.map { j ->
@@ -657,6 +651,7 @@ internal class StorySessionController(
     }
 
     fun updateVisit(jKey: String, updatedVisit: StoryVisitDraftDto) {
+        if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
         val updated = current.copy(journeys = current.journeys.map { j ->
             if (j.clientKey == jKey) j.copy(visits = j.visits.map { if (it.clientKey == updatedVisit.clientKey) updatedVisit else it })
@@ -826,33 +821,42 @@ internal class StorySessionController(
     }
 
     fun dismissRevealForNextStory() {
-        transcriptDirty = false
-        reviewRevision.invalidate()
-        _state.update {
-            StorySessionUiState(
-                stage = StoryStage.WRITE,
-                aiAvailable = it.aiAvailable,
-                commitOpId = Uuid.random().toString()
-            )
-        }
+        resetSessionState()
     }
 
     fun clearReveal() {
         _state.update { it.copy(commitReveal = null) }
     }
 
+    fun clearForAccountSwitch() {
+        audioSession.clearForAccountSwitch()
+        resetSessionState()
+    }
+
     fun dispose() {
+        resetSessionState(resetUi = false)
+        audioSession.clearForAccountSwitch()
+    }
+
+    private fun resetSessionState(resetUi: Boolean = true) {
         draftGeneration++
         transcriptDirty = false
         debounceSaveJob?.cancel()
-        inFlightChunkJobs.forEach { it.cancel() }
-        inFlightChunkJobs.clear()
-        failedUploads.clear()
-        retryingChunks.clear()
+        parseJob?.cancel()
         recomputeJob?.cancel()
         reviewRevision.invalidate()
-        parseJob?.cancel()
-        audioSession.clearForAccountSwitch()
+        inFlightChunkJobs.getAndUpdate { emptyList() }.forEach { it.cancel() }
+        failedUploads.value = emptyMap()
+        retryingChunks.value = emptySet()
+        if (resetUi) {
+            _state.update {
+                StorySessionUiState(
+                    stage = StoryStage.WRITE,
+                    aiAvailable = it.aiAvailable,
+                    commitOpId = Uuid.random().toString()
+                )
+            }
+        }
     }
 
     private fun recompute(
@@ -865,6 +869,8 @@ internal class StorySessionController(
         nextClearedOrigins: Set<String> = _state.value.clearedOriginKeys
     ) {
         recomputeJob?.cancel()
+        val gen = draftGeneration
+        val fallbackDraftId = current.draftId ?: _state.value.activeDraftId
         val token = reviewRevision.begin()
         _state.update { it.copy(recomputing = reviewRevision.pending, recomputeError = reviewRevision.error) }
         recomputeJob = scope.launch {
@@ -880,14 +886,14 @@ internal class StorySessionController(
                         rejectedSuggestionKeys = nextRejected.toList(),
                         justTheTownKeys = nextTownKeys.toList(),
                         clearedOriginJourneyKeys = nextClearedOrigins.toList(),
-                        draftId = current.draftId,
+                        draftId = fallbackDraftId,
                         standaloneVisits = current.standaloneVisits,
                         standaloneFlights = current.standaloneFlights,
                         suppressedMentions = current.suppressedMentions,
                         unresolvedMentions = current.unresolvedMentions
                     )
                 )
-                if (reviewRevision.succeed(token)) {
+                if (gen == draftGeneration && reviewRevision.succeed(token)) {
                     _state.update {
                         it.copy(
                             reconstruction = updated,
@@ -899,7 +905,7 @@ internal class StorySessionController(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (err: Exception) {
-                if (reviewRevision.fail(token, err.message.orEmpty())) {
+                if (gen == draftGeneration && reviewRevision.fail(token, err.message.orEmpty())) {
                     _state.update {
                         it.copy(
                             recomputing = reviewRevision.pending,
@@ -923,7 +929,7 @@ internal class StorySessionController(
                 nextChunkIndex = maxOf(it.nextChunkIndex, draft.nextChunkIndex),
                 completedChunksCount = draft.completedChunksCount,
                 stalePendingChunksCount = draft.stalePendingChunksCount,
-                failedChunkIndices = (draft.failedChunkIndices + failedUploads.keys).distinct().sorted(),
+                failedChunkIndices = (draft.failedChunkIndices + failedUploads.value.keys).distinct().sorted(),
                 transcript = when {
                     overwriteTranscript -> draft.transcript
                     fillTranscriptIfBlank && it.transcript.isBlank() -> draft.transcript

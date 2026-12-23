@@ -33,14 +33,54 @@ class StoryDraftCipherTest {
     }
 
     @Test
-    fun failsClosedInProdWhenKeyMissing() {
-        val env = MockEnvironment().apply { setActiveProfiles("prod") }
-        assertThrows(IllegalStateException::class.java) { StoryDraftCipher("", env) }
+    fun rejectsWrongKeyTruncatedBlobTamperedIvAndMiddleByte() {
+        val cipher = StoryDraftCipher(keyBase64(), MockEnvironment())
+        val wrongKey = Base64.getEncoder().encodeToString(ByteArray(32) { (it + 99).toByte() })
+        val otherCipher = StoryDraftCipher(wrongKey, MockEnvironment())
+        val encrypted = cipher.encryptBytes("Synthetic audio payload 12345".toByteArray(Charsets.UTF_8))
+
+        assertThrows(AEADBadTagException::class.java) { otherCipher.decryptBytes(encrypted) }
+        for (len in listOf(0, 1, 12, 27)) {
+            assertThrows(IllegalArgumentException::class.java) { cipher.decryptBytes(ByteArray(len)) }
+        }
+
+        val badIv = encrypted.copyOf()
+        badIv[0] = (badIv[0].toInt() xor 0x01).toByte()
+        assertThrows(AEADBadTagException::class.java) { cipher.decryptBytes(badIv) }
+
+        val badMiddle = encrypted.copyOf()
+        val mid = badMiddle.size / 2
+        badMiddle[mid] = (badMiddle[mid].toInt() xor 0x40).toByte()
+        assertThrows(AEADBadTagException::class.java) { cipher.decryptBytes(badMiddle) }
     }
 
     @Test
-    fun rejectsInvalidKeyLength() {
+    fun bindsAadAndHandlesUnicodeSeparatorsAndCasing() {
+        val cipher = StoryDraftCipher(keyBase64(), MockEnvironment())
+        val aadA = "user-1|draft-A|0|audio".toByteArray(Charsets.UTF_8)
+        val aadB = "user-1|draft-B|0|audio".toByteArray(Charsets.UTF_8)
+        val aadCase = "USER-1|draft-A|0|AUDIO".toByteArray(Charsets.UTF_8)
+        val payload = "SYNTH|Łódź/東京/✈️\u0000Café: e\u0301; ABC-123"
+
+        val blob = cipher.encryptText(payload, aadA)
+        assertEquals(payload, cipher.decryptText(blob, aadA))
+        assertThrows(AEADBadTagException::class.java) { cipher.decryptText(blob, aadB) }
+        assertThrows(AEADBadTagException::class.java) { cipher.decryptText(blob, aadCase) }
+        assertThrows(AEADBadTagException::class.java) { cipher.decryptText(blob, null) }
+    }
+
+    @Test
+    fun failsClosedInProdWhenKeyMissing() {
+        for (profile in listOf("prod", "production", "prod-eu")) {
+            val env = MockEnvironment().apply { setActiveProfiles(profile) }
+            assertThrows(IllegalStateException::class.java) { StoryDraftCipher("", env) }
+        }
+    }
+
+    @Test
+    fun rejectsInvalidKeyLengthAndInvalidBase64() {
         val shortKey = Base64.getEncoder().encodeToString(ByteArray(16))
         assertThrows(IllegalArgumentException::class.java) { StoryDraftCipher(shortKey, MockEnvironment()) }
+        assertThrows(IllegalArgumentException::class.java) { StoryDraftCipher("not-valid-base64!!!", MockEnvironment()) }
     }
 }

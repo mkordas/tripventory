@@ -1,5 +1,6 @@
 package io.tripventory.story.application
 
+import io.tripventory.common.NotFoundException
 import io.tripventory.common.regionalFlagEmoji
 import io.tripventory.shared.api.DismissInferredBaseRequestDto
 import io.tripventory.shared.api.InferredBaseDto
@@ -17,6 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.UUID
 
 /**
@@ -49,7 +51,7 @@ class TravelContextService(private val jdbc: JdbcTemplate) : StoryTravelContextP
         }
         val birthDate = request.birthDate?.takeIf { it.isNotBlank() }?.let(LocalDate::parse)
         val birthYear = birthDate?.year ?: request.birthYear
-        require(birthYear == null || birthYear in 1900..LocalDate.now().year) { "Choose a realistic birth year" }
+        require(birthYear == null || birthYear in 1900..LocalDate.now(ZoneOffset.UTC).year) { "Choose a realistic birth year" }
         jdbc.update(
             """INSERT INTO user_travel_context(user_id, birth_year, birth_date, updated_at)
                VALUES (?, ?, ?, now())
@@ -68,7 +70,8 @@ class TravelContextService(private val jdbc: JdbcTemplate) : StoryTravelContextP
                       (SELECT t.iso_3166_1_alpha2 FROM territorial_unit_detail t WHERE t.geo_entity_id = e.id) AS own_code,
                       (SELECT t.iso_3166_1_alpha2 FROM geo_entity_relationship r
                          JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
-                        WHERE r.child_geo_entity_id = e.id AND t.iso_3166_1_alpha2 IS NOT NULL LIMIT 1) AS parent_code
+                        WHERE r.child_geo_entity_id = e.id AND t.iso_3166_1_alpha2 IS NOT NULL
+                        ORDER BY r.parent_geo_entity_id LIMIT 1) AS parent_code
                  FROM geo_entity e
                 WHERE e.id = ? AND e.entity_type IN ('CITY','TERRITORIAL_UNIT') AND e.canonical_entity_id IS NULL""".trimIndent(),
             { rs, _ ->
@@ -79,11 +82,21 @@ class TravelContextService(private val jdbc: JdbcTemplate) : StoryTravelContextP
         val startsOn = dto.startsOn?.takeIf { it.isNotBlank() }?.let(LocalDate::parse)
         val endsOn = dto.endsOn?.takeIf { it.isNotBlank() }?.let(LocalDate::parse)
         require(startsOn == null || endsOn == null || !startsOn.isAfter(endsOn)) { "Base start date must not be after end date" }
-        val baseId = dto.id?.let(UUID::fromString) ?: UUID.randomUUID()
+        val suppliedId = dto.id?.takeIf { it.isNotBlank() }?.let(UUID::fromString)
+        if (suppliedId != null) {
+            val existingOwner = jdbc.query(
+                "SELECT user_id FROM user_travel_base WHERE id = ?",
+                { rs, _ -> rs.getObject(1, UUID::class.java) }, suppliedId
+            ).firstOrNull()
+            if (existingOwner != null && existingOwner != userId) {
+                throw NotFoundException("Travel base was not found")
+            }
+        }
+        val baseId = suppliedId ?: UUID.randomUUID()
         if (dto.isCurrent) {
             jdbc.update("UPDATE user_travel_base SET is_current = FALSE, updated_at = now() WHERE user_id = ? AND id <> ?", userId, baseId)
         }
-        jdbc.update(
+        val updated = jdbc.update(
             """INSERT INTO user_travel_base(
                  id, user_id, geo_entity_id, label, entity_type, country_code, is_current,
                  starts_on, ends_on, start_precision, end_precision, updated_at)
@@ -100,6 +113,9 @@ class TravelContextService(private val jdbc: JdbcTemplate) : StoryTravelContextP
             dto.startPrecision.uppercase().takeIf { it in VALID_BASE_PRECISIONS } ?: "UNKNOWN",
             dto.endPrecision.uppercase().takeIf { it in VALID_BASE_PRECISIONS } ?: "UNKNOWN"
         )
+        if (updated == 0) {
+            throw NotFoundException("Travel base was not found")
+        }
         return get(userId)
     }
 
@@ -173,19 +189,22 @@ class TravelContextService(private val jdbc: JdbcTemplate) : StoryTravelContextP
                     (SELECT t.iso_3166_1_alpha2 FROM territorial_unit_detail t WHERE t.geo_entity_id = g.id),
                     (SELECT t.iso_3166_1_alpha2 FROM geo_entity_relationship r
                        JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
-                      WHERE r.child_geo_entity_id = g.id AND t.iso_3166_1_alpha2 IS NOT NULL LIMIT 1)
+                      WHERE r.child_geo_entity_id = g.id AND t.iso_3166_1_alpha2 IS NOT NULL
+                      ORDER BY r.parent_geo_entity_id LIMIT 1)
                   ) AS country_code,
                   COALESCE(
                     CASE WHEN g.entity_type = 'TERRITORIAL_UNIT' THEN g.id END,
                     (SELECT p.id FROM geo_entity_relationship r
                        JOIN geo_entity p ON p.id = r.parent_geo_entity_id
-                      WHERE r.child_geo_entity_id = g.id AND p.entity_type = 'TERRITORIAL_UNIT' LIMIT 1)
+                      WHERE r.child_geo_entity_id = g.id AND p.entity_type = 'TERRITORIAL_UNIT'
+                      ORDER BY r.parent_geo_entity_id LIMIT 1)
                   ) AS country_id,
                   COALESCE(
                     CASE WHEN g.entity_type = 'TERRITORIAL_UNIT' THEN g.canonical_name END,
                     (SELECT p.canonical_name FROM geo_entity_relationship r
                        JOIN geo_entity p ON p.id = r.parent_geo_entity_id
-                      WHERE r.child_geo_entity_id = g.id AND p.entity_type = 'TERRITORIAL_UNIT' LIMIT 1)
+                      WHERE r.child_geo_entity_id = g.id AND p.entity_type = 'TERRITORIAL_UNIT'
+                      ORDER BY r.parent_geo_entity_id LIMIT 1)
                   ) AS country_name
              FROM travel_journey j
              JOIN activity a ON a.id = j.activity_id AND a.user_id = j.user_id

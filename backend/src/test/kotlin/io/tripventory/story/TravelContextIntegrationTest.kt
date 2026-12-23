@@ -140,18 +140,48 @@ class TravelContextIntegrationTest {
                     id, polandId, 3
                 )
             }
-            val stub = LocalStoryStubState().apply { aiAvailable.set(false); failNextCommitOnce.set(true) }
+            val stub = LocalStoryStubState().apply {
+                setAiAvailable(userId, false)
+                setFailNextCommitOnce(userId, true)
+                setAiAvailable(other, false)
+                setFailNextCommitOnce(other, true)
+            }
             val reset = LocalE2eSupportController(jdbc, object : CurrentUserProvider {
                 override fun requireUserId(): UUID = userId
             }, stub)
+            val exported = archive.exportArchive(userId).travelContext
+            assertEquals(1984, exported?.birthYear)
+            assertEquals(1, exported?.rejectedInferences?.size)
             reset.resetCurrentUserTravelData()
             reset.resetCurrentUserTravelData()
             for (table in listOf("user_rejected_base_inference", "user_travel_context")) {
                 assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM $table WHERE user_id = ?", Int::class.java, userId))
                 assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM $table WHERE user_id = ?", Int::class.java, other))
             }
-            assertTrue(stub.aiAvailable.get())
-            assertTrue(!stub.failNextCommitOnce.get())
+            assertTrue(stub.isAiAvailable(userId))
+            assertTrue(!stub.isFailNextCommitOnce(userId))
+            assertTrue(!stub.isAiAvailable(other))
+            assertTrue(stub.isFailNextCommitOnce(other))
+        } finally {
+            archive.eraseAccount(other)
+        }
+    }
+
+    @Test
+    fun `rejects updating another user's travel base id with NotFoundException`() {
+        val other = UUID.randomUUID()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", other)
+        try {
+            val otherBaseId = context.upsertBase(
+                other,
+                TravelBaseDto(geoEntityId = polandId.toString(), label = "Poland", isCurrent = true)
+            ).bases.single().id!!
+            kotlin.test.assertFailsWith<io.tripventory.common.NotFoundException> {
+                context.upsertBase(
+                    userId,
+                    TravelBaseDto(id = otherBaseId, geoEntityId = warsawId.toString(), label = "Warsaw", isCurrent = true)
+                )
+            }
         } finally {
             archive.eraseAccount(other)
         }

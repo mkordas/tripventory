@@ -12,8 +12,10 @@ import io.tripventory.story.application.SpeechTranscriber
 import io.tripventory.story.application.TranscriptionRequest
 import io.tripventory.story.application.TranscriptionResult
 import io.tripventory.common.ServiceUnavailableException
+import io.tripventory.identity.CurrentUserProvider
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
@@ -21,23 +23,57 @@ import org.springframework.stereotype.Component
 import org.springframework.web.servlet.HandlerInterceptor
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Mutable control state for local/E2E Travel Story testing ONLY (`@Profile("local")`).
- * Reset automatically by `POST /__test/reset`.
+ * Mutable per-user control state for local/E2E Travel Story testing ONLY (`@Profile("local")`).
+ * Reset per account by `POST /__test/reset` so parallel E2E workers never interfere with each other.
  */
 @Component
 @Profile("local")
 class LocalStoryStubState {
-    val aiAvailable = AtomicBoolean(true)
-    val failNextCommitOnce = AtomicBoolean(false)
+    private val aiAvailableByUser = ConcurrentHashMap<UUID, AtomicBoolean>()
+    private val failNextCommitOnceByUser = ConcurrentHashMap<UUID, AtomicBoolean>()
+    private val defaultAiAvailable = AtomicBoolean(true)
+    private val defaultFailNextCommitOnce = AtomicBoolean(false)
+
+    fun isAiAvailable(userId: UUID?): Boolean =
+        if (userId != null) aiAvailableByUser[userId]?.get() ?: true else defaultAiAvailable.get()
+
+    fun setAiAvailable(userId: UUID?, available: Boolean) {
+        if (userId != null) aiAvailableByUser.computeIfAbsent(userId) { AtomicBoolean(true) }.set(available)
+        else defaultAiAvailable.set(available)
+    }
+
+    fun isFailNextCommitOnce(userId: UUID?): Boolean =
+        if (userId != null) failNextCommitOnceByUser[userId]?.get() ?: false else defaultFailNextCommitOnce.get()
+
+    fun setFailNextCommitOnce(userId: UUID?, fail: Boolean) {
+        if (userId != null) failNextCommitOnceByUser.computeIfAbsent(userId) { AtomicBoolean(false) }.set(fail)
+        else defaultFailNextCommitOnce.set(fail)
+    }
+
+    fun consumeFailNextCommitOnce(userId: UUID?): Boolean =
+        if (userId != null) failNextCommitOnceByUser[userId]?.compareAndSet(true, false) ?: false
+        else defaultFailNextCommitOnce.compareAndSet(true, false)
+
+    fun reset(userId: UUID) {
+        aiAvailableByUser.remove(userId)
+        failNextCommitOnceByUser.remove(userId)
+    }
 
     fun reset() {
-        aiAvailable.set(true)
-        failNextCommitOnce.set(false)
+        aiAvailableByUser.clear()
+        failNextCommitOnceByUser.clear()
+        defaultAiAvailable.set(true)
+        defaultFailNextCommitOnce.set(false)
     }
 }
+
+private fun currentUserIdOrNull(provider: ObjectProvider<CurrentUserProvider>?): UUID? =
+    provider?.getIfAvailable()?.let { runCatching { it.requireUserId() }.getOrNull() }
 
 /**
  * Deterministic `StoryExtractor` registered ONLY in an explicitly enabled local E2E fixture.
@@ -49,12 +85,13 @@ class LocalStoryStubState {
 @Profile("local")
 @ConditionalOnProperty("tripventory.local.story-fixture", havingValue = "true")
 class LocalDeterministicStoryExtractor(
-    private val state: LocalStoryStubState
+    private val state: LocalStoryStubState,
+    private val currentUser: ObjectProvider<CurrentUserProvider>
 ) : StoryExtractor {
-    override fun isAvailable(): Boolean = state.aiAvailable.get()
+    override fun isAvailable(): Boolean = state.isAiAvailable(currentUserIdOrNull(currentUser))
 
     override fun extractStory(text: String, booking: Boolean, todayIso: String): ExtractedStory {
-        if (!state.aiAvailable.get()) {
+        if (!state.isAiAvailable(currentUserIdOrNull(currentUser))) {
             throw TravelTextExtractionException("AI parser is temporarily unavailable")
         }
         val lower = text.lowercase()
@@ -170,16 +207,18 @@ class LocalDeterministicSpeechTranscriber : SpeechTranscriber {
 @Profile("local")
 @ConditionalOnProperty("tripventory.local.story-fixture", havingValue = "true")
 class LocalStoryCommitFaultConfiguration(
-    private val state: LocalStoryStubState
+    private val state: LocalStoryStubState,
+    private val currentUser: ObjectProvider<CurrentUserProvider>
 ) : WebMvcConfigurer {
     override fun addInterceptors(registry: InterceptorRegistry) {
-        registry.addInterceptor(LocalStoryCommitFaultInterceptor(state))
+        registry.addInterceptor(LocalStoryCommitFaultInterceptor(state, currentUser))
             .addPathPatterns("/api/v1/stories/commit")
     }
 }
 
 class LocalStoryCommitFaultInterceptor(
-    private val state: LocalStoryStubState
+    private val state: LocalStoryStubState,
+    private val currentUser: ObjectProvider<CurrentUserProvider>? = null
 ) : HandlerInterceptor {
     override fun preHandle(
         request: HttpServletRequest,
@@ -188,7 +227,7 @@ class LocalStoryCommitFaultInterceptor(
     ): Boolean {
         if (request.method == "POST" &&
             request.requestURI == "/api/v1/stories/commit" &&
-            state.failNextCommitOnce.compareAndSet(true, false)
+            state.consumeFailNextCommitOnce(currentUserIdOrNull(currentUser))
         ) {
             throw ServiceUnavailableException("Could not save your story. Your edits are still here — try again.")
         }

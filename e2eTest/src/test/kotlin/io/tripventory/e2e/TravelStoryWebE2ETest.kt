@@ -33,6 +33,24 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         check(resp.statusCode() in 200..299) { "Failed to configure local story stub: HTTP ${resp.statusCode()}" }
     }
 
+    private fun assertClearAboveBottomEdge(target: com.microsoft.playwright.Locator, label: String) {
+        val box = requireNotNull(target.boundingBox()) { "$label bounds unavailable" }
+        val viewportHeight = requireNotNull(page.viewportSize()) { "Viewport size unavailable" }.height.toDouble()
+        val bottomEdge = box.y + box.height
+        check(bottomEdge <= viewportHeight - 4.0) {
+            "$label clipped below viewport: bottom=$bottomEdge, viewportHeight=$viewportHeight"
+        }
+        val nav = page.locator("#navigation-overview")
+        if (nav.count() > 0 && nav.isVisible()) {
+            val navBox = nav.boundingBox()
+            if (navBox != null && navBox.height > 0.0) {
+                check(bottomEdge <= navBox.y - 2.0) {
+                    "$label clipped behind bottom nav bar: bottom=$bottomEdge, navTop=${navBox.y}"
+                }
+            }
+        }
+    }
+
     @Test
     @Tag("smoke")
     @Tag("mobile")
@@ -65,10 +83,6 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `full-stack synthetic story parses, edits review, retries real 503, commits to PostGIS, reveals world, and survives reload`() = withFailureArtifact {
-        // Real deliberate 503 save-retry check uses the backend fault filter (zero page.route mocking).
-        allowedServerErrorFragments.add("503")
-        allowedConsoleErrorFragments.add("503")
-
         // 1. Navigate to /#/story and enter the synthetic shifted §14 story.
         page.navigate("$webBaseUrl/#/story")
         val input = page.locator("#story-transcript-input")
@@ -90,6 +104,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
                 primary != null && secondary != null && primary.y + primary.height <= secondary.y
             }
         }
+        assertClearAboveBottomEdge(reconstruct, "Reconstruct journeys button")
         captureEvidence("travel-story-transcript-phone", stable = true)
         reconstruct.clickComposeInMainList(minimumStableMillis = 350L)
 
@@ -106,6 +121,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
             first != null && second != null && kotlin.math.abs(first.x - second.x) < 1.0 &&
                 kotlin.math.abs(first.width - second.width) < 1.0 && second.y >= first.y + first.height - 1.0
         }
+        assertClearAboveBottomEdge(page.locator("#story-journey-map-unordered"), "Unordered journey map")
         captureEvidence("travel-story-review-phone", stable = true)
 
         // 3. Answer birth year 1984 using the tap-only picker -> REAL POST /api/v1/stories/recompute!
@@ -124,17 +140,31 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         val save = page.locator("#story-save-btn")
         assertThat(save).isEnabled()
 
-        // 4. Open Signature Places sheet and verify catalogue-backed suggestions render & can close cleanly.
+        // 4. Open Signature Places sheet and verify §4.6 conflated landmarks are NOT preselected.
         val suggestionsBanner = page.locator("#story-suggestions-banner")
         suggestionsBanner.waitFor()
         assertThat(suggestionsBanner).isVisible()
+        assertThat(suggestionsBanner).containsText("0 included in save")
         suggestionsBanner.clickComposeInMainList()
         val sheet = page.locator("#signature-places-sheet")
         sheet.waitFor()
         assertThat(sheet).isVisible()
-        assertThat(sheet).not().containsText("EXCLUDED from preselection")
+        val toggles = sheet.locator("[id^='signature-toggle-']")
+        toggles.first().waitFor()
+        val conflatedRefs = listOf(":91" to "Colosseum", ":395" to "Leaning Tower of Pisa", ":174" to "Florence Cathedral")
+        var checkedConflated = 0
+        for ((suffix, _) in conflatedRefs) {
+            val toggle = sheet.locator("[id^='signature-toggle-'][id$='$suffix']")
+            if (toggle.count() > 0) {
+                checkedConflated++
+                assertThat(toggle).hasText("Add")
+                assertThat(toggle).not().containsText("Remove")
+            }
+        }
+        check(checkedConflated > 0) { "Expected at least one §4.6 conflated landmark (91/395/174) in suggestions sheet" }
         captureEvidence("travel-story-suggestions-phone")
-        page.locator("#signature-done").clickCompose()
+        val doneBtn = page.locator("#signature-done")
+        doneBtn.clickCompose()
         assertThat(sheet).isHidden()
 
         // 5. Toggle OD-64 "Just the town" on Siena (journey-1-v-1) -> REAL recompute!
@@ -160,9 +190,17 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         }) { save.clickComposeInMainList() }
         assertThat(save).isEnabled()
         check(failedCommit.status() == 503) { "Expected the real one-shot 503, got ${failedCommit.status()}" }
+        val expectedCommitFailure = "503 POST ${failedCommit.url()}"
+        page.waitForCondition { expectedCommitFailure in serverErrorResponses }
+        check(serverErrorResponses.remove(expectedCommitFailure)) {
+            "Expected exact one-shot commit failure '$expectedCommitFailure', got $serverErrorResponses"
+        }
+        consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")
         val saveErr = page.locator("#story-save-error")
         saveErr.waitFor()
         assertThat(saveErr).isVisible()
+        assertClearAboveBottomEdge(saveErr, "Save error banner")
+        assertClearAboveBottomEdge(save, "Save retry button")
         captureEvidence("travel-story-save-retry-phone")
 
         // 7. Retry save -> REAL atomic PostGIS commit + REAL World Reveal diff!
@@ -278,6 +316,9 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
             }
             page.waitForCondition { page.evaluate("() => window.__tvStoryRec?.rec?.state") == "recording" }
             assertThat(page.locator("#story-record-waveform")).isVisible()
+            assertClearAboveBottomEdge(pause, "Recording Pause button")
+            assertClearAboveBottomEdge(page.locator("#story-record-finish"), "Recording Finish button")
+            assertClearAboveBottomEdge(page.locator("#story-record-discard"), "Recording Discard button")
             captureEvidence("travel-story-recording-phone")
             pause.clickComposeInMainList(minimumStableMillis = 350L)
             assertThat(page.locator("#story-record-resume")).isVisible()
@@ -358,16 +399,14 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         assertThat(recScreen).isVisible()
         page.locator("#story-record-error").waitFor()
         assertThat(recScreen).containsText("Couldn’t start recording")
-        assertThat(page.locator("#story-record-paste-instead")).isVisible()
+        val pasteInstead = page.locator("#story-record-paste-instead")
+        assertThat(pasteInstead).isVisible()
         assertThat(page.locator("#story-record-clock, #story-record-resume, #story-record-finish")).hasCount(0)
         val discard = page.locator("#story-record-discard")
         discard.waitFor()
         assertThat(discard).isVisible()
-        val discardBox = requireNotNull(discard.boundingBox()) { "Discard bounds unavailable" }
-        val navBox = requireNotNull(page.locator("#navigation-overview").boundingBox()) { "Bottom nav bounds unavailable" }
-        check(discardBox.y + discardBox.height <= navBox.y - 2.0) {
-            "Recording Discard button clipped behind bottom nav bar: discardBottom=${discardBox.y + discardBox.height}, navTop=${navBox.y}"
-        }
+        assertClearAboveBottomEdge(pasteInstead, "Paste text instead button")
+        assertClearAboveBottomEdge(discard, "Recording Discard button")
         captureEvidence("travel-story-recording-unavailable-phone")
 
         // 4. Real server AI-unavailable status (GET /api/v1/stories/status -> available: false).
@@ -377,6 +416,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         banner.waitFor()
         assertThat(banner).isVisible()
         assertThat(page.locator("#story-transcript-input")).isVisible()
+        assertClearAboveBottomEdge(banner, "AI unavailable banner")
         captureEvidence("travel-story-ai-unavailable-phone")
     }
 }

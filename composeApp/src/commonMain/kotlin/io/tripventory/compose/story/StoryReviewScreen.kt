@@ -8,14 +8,23 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -31,14 +40,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.UiTextQuickCapture
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
@@ -54,10 +71,9 @@ import kotlinx.coroutines.delay
 
 /**
  * Editorial Story Review screen (§5, §6, §9–§11, PRODUCT_PRINCIPLES §5).
- * - Uses shared `MaterialTheme.colorScheme` and `TripventorySemanticColors` exclusively.
+ * - Focused full-screen layout with single top back bar and sticky bottom Save CTA bar.
  * - Uses canonical DTO coordinates from `geo_entity_geometry` (zero hardcoded country centers).
  * - Disables Save while an async recomputation is in flight so stale results are never committed.
- * - Surfaces `REVIEW_TRUNCATED_WARNING` honestly when long input hit model output truncation.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -109,30 +125,51 @@ internal fun StoryReviewScreen(
         reconstruction.standaloneFlights.any { it.included && it.needsPassengerConfirmation }
     val canSave = !saving && !recomputing && recomputeError == null && totalToSave > 0 && (!needsPassenger || passengerNameMatches == true)
 
-    Column(
-        modifier = modifier.fillMaxWidth().padding(bottom = 28.dp).testTag("story-review-screen"),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Editorial header + compact stat strip
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = strings.text(UiTextStory.REVIEW_TITLE),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = scheme.onBackground
-            )
-            Text(
-                text = strings.text(
-                    UiTextStory.REVIEW_SUMMARY,
-                    includedJourneys.size,
-                    includedVisitsCount,
-                    includedFlightsCount
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = scheme.onSurfaceVariant,
-                modifier = Modifier.testTag("story-review-summary")
-            )
-        }
+    Column(modifier = modifier.fillMaxSize().testTag("story-review-screen")) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            // Single compact top bar + editorial stat strip (global header/nav hidden on focused task routes).
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                IconButton(
+                    onClick = { focus.clearFocus(force = true); onEditTranscript() },
+                    modifier = Modifier.size(48.dp).testTag("story-review-back")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = strings.text(UiTextQuickCapture.BACK),
+                        tint = scheme.onBackground
+                    )
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = strings.text(UiTextStory.REVIEW_TITLE),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = scheme.onBackground,
+                        modifier = Modifier.semantics { heading() }
+                    )
+                    Text(
+                        text = strings.text(
+                            UiTextStory.REVIEW_SUMMARY,
+                            includedJourneys.size,
+                            includedVisitsCount,
+                            includedFlightsCount
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("story-review-summary")
+                    )
+                }
+            }
 
         // Honest truncation warning if a very long story hit model output limits even after auto-splitting
         if (reconstruction.truncated) {
@@ -151,81 +188,106 @@ internal fun StoryReviewScreen(
             }
         }
 
-        // Listen first, ask later — skippable inline follow-up (e.g. birth year)
+        // Listen first, ask later — slim collapsible banner for birth year, standard card for travel base.
         reconstruction.followUpQuestions.forEach { q ->
             val birthQuestion = q.kind == "BIRTH_YEAR"
             val baseQuestion = q.kind == "TRAVEL_BASE"
             var expanded by remember(q.questionKey) { mutableStateOf(false) }
             var birthDecade by remember(q.questionKey) { mutableStateOf<Int?>(null) }
+            val titleText = when {
+                birthQuestion -> strings.text(UiTextStory.REVIEW_ASK_BIRTH_TITLE)
+                baseQuestion -> strings.text(UiTextStory.REVIEW_ASK_BASE_TITLE)
+                else -> q.prompt.ifBlank { strings.text(UiTextStory.REVIEW_UNRESOLVED) }
+            }
+            val reasonText = when {
+                birthQuestion -> strings.text(UiTextStory.REVIEW_ASK_BIRTH_REASON)
+                baseQuestion -> strings.text(UiTextStory.REVIEW_ASK_BASE_REASON)
+                else -> q.reason
+            }
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(14.dp),
                 color = scheme.surfaceContainerHigh,
                 border = BorderStroke(1.dp, scheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth().testTag("story-followup-${q.questionKey}")
             ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = when {
-                            birthQuestion -> strings.text(UiTextStory.REVIEW_ASK_BIRTH_TITLE)
-                            baseQuestion -> strings.text(UiTextStory.REVIEW_ASK_BASE_TITLE)
-                            else -> q.prompt.ifBlank { strings.text(UiTextStory.REVIEW_UNRESOLVED) }
-                        },
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = scheme.onSurface
-                    )
-                    Text(
-                        text = when {
-                            birthQuestion -> strings.text(UiTextStory.REVIEW_ASK_BIRTH_REASON)
-                            baseQuestion -> strings.text(UiTextStory.REVIEW_ASK_BASE_REASON)
-                            else -> q.reason
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = scheme.onSurfaceVariant
-                    )
-                    if (birthQuestion && expanded) {
-                        TapOnlyBirthYearPicker(
-                            selectedDecade = birthDecade,
-                            onSelectDecade = { birthDecade = it },
-                            onSelectYear = { year ->
-                                focus.clearFocus(force = true)
-                                birthDecade = null
-                                onAcceptBirthYear(year)
-                            }
+                if (birthQuestion && !expanded) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = titleText,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium,
+                            color = scheme.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
                         )
-                    }
-                    if (baseQuestion && expanded) {
-                        StoryTravelBasePicker(
-                            api = travelDataApi,
+                        TextButton(
+                            onClick = { expanded = true },
                             enabled = !recomputing && !saving,
-                            onChoose = { place ->
-                                focus.clearFocus(force = true)
-                                expanded = false
-                                onAcceptTravelBase(place)
-                            }
-                        )
-                    }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (baseQuestion && !expanded) {
-                            Button(
-                                onClick = { expanded = true },
-                                enabled = !recomputing && !saving,
-                                modifier = Modifier.heightIn(min = 48.dp).testTag("story-followup-open-base")
-                            ) { Text(strings.text(UiTextStory.REVIEW_CHOOSE_BASE)) }
-                        }
-                        if (birthQuestion && !expanded) {
-                            Button(
-                                onClick = { expanded = true },
-                                enabled = !recomputing && !saving,
-                                modifier = Modifier.heightIn(min = 48.dp).testTag("story-followup-open-birth")
-                            ) { Text(strings.text(UiTextStory.REVIEW_CHOOSE_BIRTH_YEAR)) }
-                        }
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("story-followup-open-birth")
+                        ) { Text(strings.text(UiTextStory.REVIEW_CHOOSE_BIRTH_YEAR), color = scheme.primary) }
                         if (q.skippable) {
                             TextButton(
                                 onClick = { focus.clearFocus(force = true); onSkipQuestion(q.questionKey) },
                                 enabled = !recomputing && !saving,
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("story-followup-skip-${q.questionKey}")
-                            ) { Text(strings.text(UiTextStory.REVIEW_SKIP)) }
+                            ) { Text(strings.text(UiTextStory.REVIEW_SKIP), color = scheme.onSurfaceVariant) }
+                        }
+                    }
+                } else {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = titleText,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = scheme.onSurface
+                        )
+                        Text(
+                            text = reasonText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant
+                        )
+                        if (birthQuestion && expanded) {
+                            TapOnlyBirthYearPicker(
+                                selectedDecade = birthDecade,
+                                onSelectDecade = { birthDecade = it },
+                                onSelectYear = { year ->
+                                    focus.clearFocus(force = true)
+                                    birthDecade = null
+                                    onAcceptBirthYear(year)
+                                }
+                            )
+                        }
+                        if (baseQuestion && expanded) {
+                            StoryTravelBasePicker(
+                                api = travelDataApi,
+                                enabled = !recomputing && !saving,
+                                onChoose = { place ->
+                                    focus.clearFocus(force = true)
+                                    expanded = false
+                                    onAcceptTravelBase(place)
+                                }
+                            )
+                        }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (baseQuestion && !expanded) {
+                                Button(
+                                    onClick = { expanded = true },
+                                    enabled = !recomputing && !saving,
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("story-followup-open-base")
+                                ) { Text(strings.text(UiTextStory.REVIEW_CHOOSE_BASE)) }
+                            }
+                            if (q.skippable) {
+                                TextButton(
+                                    onClick = { focus.clearFocus(force = true); onSkipQuestion(q.questionKey) },
+                                    enabled = !recomputing && !saving,
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("story-followup-skip-${q.questionKey}")
+                                ) { Text(strings.text(UiTextStory.REVIEW_SKIP)) }
+                            }
                         }
                     }
                 }
@@ -296,7 +358,8 @@ internal fun StoryReviewScreen(
 
         // Responsive editorial journey showcase
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val wide = maxWidth >= 840.dp
+            val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val wide = effectiveWidth >= 840f
             if (wide && reconstruction.journeys.size > 1) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -427,13 +490,13 @@ internal fun StoryReviewScreen(
                 shape = RoundedCornerShape(16.dp),
                 color = TripventorySemanticColors.warningContainer,
                 border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.45f)),
-                modifier = Modifier.fillMaxWidth().testTag("story-recompute-error")
+                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.testTag("story-recompute-error")
             ) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = recomputeError.ifBlank { strings.text(UiTextStory.REVIEW_SAVE_ERROR) },
                         modifier = Modifier.weight(1f),
-                        color = TripventorySemanticColors.warning,
+                        color = TripventorySemanticColors.onWarningContainer,
                         style = MaterialTheme.typography.bodySmall
                     )
                     TextButton(onClick = onRetryRecompute, modifier = Modifier.heightIn(min = 48.dp).testTag("story-recompute-retry")) {
@@ -448,42 +511,55 @@ internal fun StoryReviewScreen(
                 shape = RoundedCornerShape(16.dp),
                 color = TripventorySemanticColors.warningContainer,
                 border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.45f)),
-                modifier = Modifier.fillMaxWidth().testTag("story-save-error")
+                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.testTag("story-save-error")
             ) {
                 Text(
                     text = saveError.ifBlank { strings.text(UiTextStory.REVIEW_SAVE_ERROR) },
                     style = MaterialTheme.typography.bodySmall,
-                    color = TripventorySemanticColors.warning,
+                    color = TripventorySemanticColors.onWarningContainer,
                     modifier = Modifier.padding(14.dp)
                 )
             }
-        }
-
-        // Primary Save CTA (brand blue before confirmation, exact write count, blocked during recompute)
-        Button(
-            onClick = { focus.clearFocus(force = true); onSave() },
-            enabled = canSave,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = scheme.primary,
-                contentColor = scheme.onPrimary
-            ),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("story-save-btn")
-        ) {
-            Text(
-                text = when {
-                    saving -> strings.text(UiTextStory.REVIEW_SAVING)
-                    recomputing -> strings.text(UiTextStory.REVIEW_RECOMPUTING)
-                    else -> strings.text(UiTextStory.REVIEW_SAVE, totalToSave)
-                },
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
         }
 
         OutlinedButton(
             onClick = { focus.clearFocus(force = true); onEditTranscript() },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) { Text(strings.text(UiTextStory.REVIEW_EDIT), color = scheme.onSurfaceVariant) }
+        }
+
+        // Sticky bottom action bar so primary Save CTA is always reachable without scrolling.
+        HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.6f))
+        Surface(
+            color = scheme.background,
+            tonalElevation = 2.dp,
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding()
+        ) {
+            Button(
+                onClick = { focus.clearFocus(force = true); onSave() },
+                enabled = canSave,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = scheme.primary,
+                    contentColor = scheme.onPrimary
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+                    .heightIn(min = 52.dp)
+                    .testTag("story-save-btn")
+            ) {
+                Text(
+                    text = when {
+                        saving -> strings.text(UiTextStory.REVIEW_SAVING)
+                        recomputing -> strings.text(UiTextStory.REVIEW_RECOMPUTING)
+                        totalToSave == 1 -> strings.text(UiTextStory.REVIEW_SAVE_ONE)
+                        else -> strings.text(UiTextStory.REVIEW_SAVE, totalToSave)
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
     }
 
     candidatePickerTarget?.let { (jKey, vKey, candidates) ->
@@ -501,7 +577,13 @@ internal fun StoryReviewScreen(
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("candidate-${cand.geoEntityId}")
                         ) {
-                            Text(listOfNotNull(cand.flagEmoji, cand.displayName, cand.countryName).joinToString(" · "))
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                cand.flagEmoji?.takeIf { it.isNotBlank() }?.let { TripFlagRow(listOf(it), emojiSize = 15.sp) }
+                                Text(listOfNotNull(cand.displayName, cand.countryName).joinToString(" · "))
+                            }
                         }
                     }
                 }
@@ -597,7 +679,11 @@ private fun AssumptionStrip(assumption: StoryAssumptionDto, chosenForStory: Bool
                     fontWeight = FontWeight.Medium,
                     color = TripventorySemanticColors.onWarningContainer
                 )
-                Text(if (chosenForStory) strings.text(UiTextStory.REVIEW_BASE_CHOSEN) else assumption.reason, style = MaterialTheme.typography.bodySmall, color = TripventorySemanticColors.warning)
+                Text(
+                    if (chosenForStory) strings.text(UiTextStory.REVIEW_BASE_CHOSEN) else assumption.reason,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TripventorySemanticColors.onWarningContainer
+                )
             }
             TextButton(
                 onClick = onRemove,
@@ -609,6 +695,13 @@ private fun AssumptionStrip(assumption: StoryAssumptionDto, chosenForStory: Bool
     }
 }
 
+private fun sortedStoryFlags(journey: StoryJourneyDraftDto): List<String> =
+    journey.visits
+        .filter { !it.flagEmoji.isNullOrBlank() }
+        .sortedBy { (it.countryName ?: it.flagEmoji).orEmpty().lowercase() }
+        .mapNotNull { it.flagEmoji }
+        .distinct()
+
 @Composable
 private fun JourneyOverviewTile(
     journey: StoryJourneyDraftDto,
@@ -619,7 +712,7 @@ private fun JourneyOverviewTile(
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
     val lead = journey.visits.firstOrNull()
-    val flags = journey.visits.mapNotNull { it.flagEmoji }.distinct().joinToString(" ")
+    val flags = sortedStoryFlags(journey)
     Surface(
         onClick = onSelect,
         shape = RoundedCornerShape(18.dp),
@@ -654,11 +747,16 @@ private fun JourneyOverviewTile(
                     overflow = TextOverflow.Ellipsis
                 )
                 val meta = listOfNotNull(
-                    flags.ifBlank { null },
                     formatStoryPeriod(journey.time, strings).ifBlank { null },
                     strings.text(UiTextStory.HERO_PLACES_COUNT, journey.visits.count { it.included })
                 ).joinToString(" · ")
-                Text(meta, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (flags.isNotEmpty()) TripFlagRow(flags, emojiSize = 14.sp)
+                    Text(meta, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
             TextButton(onClick = onToggleIncluded, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(
@@ -691,7 +789,7 @@ private fun StoryJourneyShowcase(
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
     val lead = journey.visits.firstOrNull { it.included } ?: journey.visits.firstOrNull()
-    val flags = journey.visits.mapNotNull { it.flagEmoji }.distinct()
+    val flags = sortedStoryFlags(journey)
     val pins = journey.visits.filter { it.included && it.latitude != null && it.longitude != null }.map {
         StoryMapPin(it.clientKey, it.displayName ?: it.rawMention, it.latitude!!, it.longitude!!, it.orderRank, it.isRepeatInStory)
     }
@@ -770,7 +868,9 @@ private fun StoryJourneyShowcase(
             PartialOrderDiagram(
                 legs = journey.legs,
                 stopNames = journey.visits.filter { it.included }.map { it.displayName ?: it.rawMention },
-                hasAdditionalStops = journey.hasAdditionalUnlistedStops
+                hasAdditionalStops = journey.hasAdditionalUnlistedStops,
+                originLabel = journey.originLabel,
+                returnLabel = journey.returnLabel
             )
         }
 

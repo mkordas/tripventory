@@ -30,7 +30,8 @@ internal fun StoryRouteEntry(
     storyApi: StoryApi,
     travelDataApi: TravelDataApi,
     onNavigate: (AppRoute) -> Unit,
-    onSavedRefresh: () -> Unit
+    onSavedRefresh: () -> Unit,
+    accountNamespace: String = ""
 ) {
     when (route) {
         is AppRoute.TravelStory -> TravelStoryFlow(
@@ -38,6 +39,7 @@ internal fun StoryRouteEntry(
             startVoice = route.startVoice,
             api = storyApi,
             travelDataApi = travelDataApi,
+            accountNamespace = accountNamespace,
             onNavigate = onNavigate,
             onSavedRefresh = onSavedRefresh
         )
@@ -61,14 +63,15 @@ private fun TravelStoryFlow(
     startVoice: Boolean,
     api: StoryApi,
     travelDataApi: TravelDataApi,
+    accountNamespace: String,
     onNavigate: (AppRoute) -> Unit,
     onSavedRefresh: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
     val strings = LocalUiStrings.current
-    val audioSession = remember { createPlatformStoryAudioSession() }
+    val audioSession = remember(api, accountNamespace, initialDraftId, startVoice) { createPlatformStoryAudioSession() }
     val audioSupported = remember { platformStoryAudioSupported() }
-    val controller = remember(api) {
+    val controller = remember(api, accountNamespace, initialDraftId, startVoice) {
         StorySessionController(
             scope = scope,
             api = api,
@@ -86,6 +89,14 @@ private fun TravelStoryFlow(
     val amplitude by audioSession.amplitude.collectAsState()
     val recError by audioSession.error.collectAsState()
     val bgNotice by audioSession.backgroundNotice.collectAsState()
+    val noticeCode by audioSession.noticeCode.collectAsState()
+    val resolvedNotice = when (noticeCode) {
+        io.tripventory.compose.platform.StoryRecorderNotice.PAUSED_BACKGROUND ->
+            strings.text(UiTextStory.RECORD_NOTICE_PAUSED_BACKGROUND)
+        io.tripventory.compose.platform.StoryRecorderNotice.LIMIT_REACHED ->
+            strings.text(UiTextStory.RECORD_NOTICE_LIMIT_REACHED)
+        null -> bgNotice
+    }
 
     DisposableEffect(controller) {
         onDispose { controller.dispose() }
@@ -102,7 +113,7 @@ private fun TravelStoryFlow(
             amplitude = amplitude,
             transcriptPreview = uiState.transcript,
             recorderError = recError,
-            backgroundNotice = bgNotice,
+            backgroundNotice = resolvedNotice,
             pendingUploadsCount = uiState.pendingUploadsCount,
             stalePendingChunksCount = uiState.stalePendingChunksCount,
             completedChunksCount = uiState.completedChunksCount,
@@ -184,6 +195,13 @@ private fun TravelStoryFlow(
                 WorldRevealModal(
                     reveal = revealDto,
                     repeatVisitsNote = if (saved.repeatVisitsAdded > 0) saved.repeatVisitsAdded else null,
+                    subtitleOverride = strings.text(
+                        UiTextStory.REVEAL_SUBTITLE,
+                        saved.journeysAdded,
+                        saved.totalVisitsAdded,
+                        saved.flightsAdded
+                    ),
+                    emptyOverride = strings.text(UiTextStory.REVEAL_EMPTY),
                     onExploreMap = {
                         controller.clearReveal()
                         onNavigate(AppRoute.Explore())
@@ -198,6 +216,13 @@ private fun TravelStoryFlow(
                         else onNavigate(AppRoute.Overview)
                     }
                 )
+            }
+        } else {
+            LaunchedEffect(saved) {
+                controller.clearReveal()
+                val firstJourney = saved.createdJourneyIds.firstOrNull()
+                if (firstJourney != null) onNavigate(AppRoute.JourneyDetail(firstJourney))
+                else onNavigate(AppRoute.Overview)
             }
         }
     }
@@ -216,7 +241,7 @@ private fun SavedJourneyFlow(
     var errorMsg by remember(journeyId) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(journeyId, api) {
-        runCatching { api.getJourney(journeyId) }
+        runCatchingCancellable { api.getJourney(journeyId) }
             .onSuccess { journey = it }
             .onFailure { errorMsg = it.message }
     }
@@ -228,7 +253,7 @@ private fun SavedJourneyFlow(
         onOpenEntity = onOpenEntity,
         onUpdateJourney = { id, version, payload ->
             scope.launch {
-                runCatching {
+                runCatchingCancellable {
                     api.updateJourney(
                         id,
                         UpdateJourneyRequestDto(
@@ -258,12 +283,16 @@ private fun SavedJourneyFlow(
         },
         onDeleteGroupOnly = { id ->
             scope.launch {
-                runCatching { api.deleteJourney(id, deleteCreatedActivities = false) }.onSuccess { onDeleted() }
+                runCatchingCancellable { api.deleteJourney(id, deleteCreatedActivities = false) }
+                    .onSuccess { onDeleted() }
+                    .onFailure { err -> errorMsg = err.message }
             }
         },
         onDeleteWithCreated = { id ->
             scope.launch {
-                runCatching { api.deleteJourney(id, deleteCreatedActivities = true) }.onSuccess { onDeleted() }
+                runCatchingCancellable { api.deleteJourney(id, deleteCreatedActivities = true) }
+                    .onSuccess { onDeleted() }
+                    .onFailure { err -> errorMsg = err.message }
             }
         }
     )

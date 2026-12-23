@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
-/** Public read-only catalogue endpoint for OD-64 city-becomes-attraction substitution across every trip form. */
+/** Authenticated read-only catalogue endpoint for OD-64 city-becomes-attraction substitution across every trip form. */
 @RestController
 @RequestMapping("/api/v1/places")
 class SignaturePlacesController(

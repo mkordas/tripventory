@@ -318,7 +318,8 @@ data class SavedJourneyMemberDto(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val isVisibleCity: Boolean = false,
-    val artSlug: String? = null
+    val artSlug: String? = null,
+    val mappedFromCityId: String? = null
 )
 
 @Serializable

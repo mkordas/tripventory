@@ -153,6 +153,7 @@ fun App(
     val activeStoryApi = remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         io.tripventory.compose.story.KtorStoryApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
+    DisposableEffect(activeStoryApi) { onDispose { activeStoryApi.close() } }
     val activeTravelDataApi = travelDataApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorTravelDataApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }

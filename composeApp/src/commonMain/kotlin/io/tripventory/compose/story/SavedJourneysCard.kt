@@ -19,9 +19,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.shared.api.SavedJourneyDto
 
@@ -53,7 +57,8 @@ internal fun SavedJourneysCard(
             text = strings.text(UiTextStory.JOURNEY_TITLE),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            color = scheme.onBackground
+            color = scheme.onBackground,
+            modifier = Modifier.semantics { heading() }
         )
         journeys.forEach { journey ->
             Surface(
@@ -68,7 +73,7 @@ internal fun SavedJourneysCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = journey.title,
                             style = MaterialTheme.typography.titleSmall,
@@ -76,10 +81,17 @@ internal fun SavedJourneysCard(
                             color = scheme.onSurface
                         )
                         val period = formatStoryPeriod(journey.time, strings)
-                        val flags = journey.countryFlags.joinToString(" ")
-                        val meta = listOfNotNull(flags.ifBlank { null }, period.ifBlank { null }).joinToString(" · ")
-                        if (meta.isNotBlank()) {
-                            Text(meta, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                        val sortedFlags = journey.countryFlags.filter { it.isNotBlank() }.distinct().sorted()
+                        if (sortedFlags.isNotEmpty() || period.isNotBlank()) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (sortedFlags.isNotEmpty()) TripFlagRow(sortedFlags, emojiSize = 15.sp)
+                                if (period.isNotBlank()) {
+                                    Text(period, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                                }
+                            }
                         }
                         if (journey.orderMode == "UNORDERED" && journey.members.size > 1) {
                             Text(

@@ -200,42 +200,28 @@ internal fun InlineJourneyEditor(
             )
 
             // Origin edit / explicit clear
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = originLabel,
-                    onValueChange = { originLabel = it; clearOrigin = it.isBlank() },
-                    label = { Text(strings.text(UiTextStory.EDITOR_ORIGIN_LABEL)) },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f).testTag("story-editor-origin")
-                )
-                TextButton(
-                    onClick = { focus.clearFocus(force = true); originLabel = ""; clearOrigin = true },
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("story-editor-clear-origin")
-                ) { Text(strings.text(UiTextStory.EDITOR_CLEAR)) }
-            }
+            ClearableFieldRow(
+                value = originLabel,
+                onValueChange = { originLabel = it; clearOrigin = it.isBlank() },
+                label = strings.text(UiTextStory.EDITOR_ORIGIN_LABEL),
+                clearLabel = strings.text(UiTextStory.EDITOR_CLEAR),
+                fieldTag = "story-editor-origin",
+                clearTag = "story-editor-clear-origin",
+                showClear = true,
+                onClear = { focus.clearFocus(force = true); originLabel = ""; clearOrigin = true }
+            )
 
             // Return edit / explicit clear
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = returnLabel,
-                    onValueChange = { returnLabel = it; clearReturn = it.isBlank() },
-                    label = { Text(strings.text(UiTextStory.EDITOR_RETURN_LABEL)) },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f).testTag("story-editor-return")
-                )
-                TextButton(
-                    onClick = { focus.clearFocus(force = true); returnLabel = ""; clearReturn = true },
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("story-editor-clear-return")
-                ) { Text(strings.text(UiTextStory.EDITOR_CLEAR)) }
-            }
+            ClearableFieldRow(
+                value = returnLabel,
+                onValueChange = { returnLabel = it; clearReturn = it.isBlank() },
+                label = strings.text(UiTextStory.EDITOR_RETURN_LABEL),
+                clearLabel = strings.text(UiTextStory.EDITOR_CLEAR),
+                fieldTag = "story-editor-return",
+                clearTag = "story-editor-clear-return",
+                showClear = true,
+                onClear = { focus.clearFocus(force = true); returnLabel = ""; clearReturn = true }
+            )
 
             // Multimodal transport legs mode pickers
             if (legs.isNotEmpty()) {
@@ -260,26 +246,19 @@ internal fun InlineJourneyEditor(
             }
 
             // Notes edit / explicit clear
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = notes,
-                    onValueChange = { notes = it; clearNotes = it.isBlank() },
-                    label = { Text(strings.text(UiTextStory.EDITOR_NOTES_LABEL)) },
-                    minLines = 2,
-                    maxLines = 4,
-                    modifier = Modifier.weight(1f).testTag("story-editor-notes")
-                )
-                if (notes.isNotBlank() || !initialNotes.isNullOrBlank()) {
-                    TextButton(
-                        onClick = { focus.clearFocus(force = true); notes = ""; clearNotes = true },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("story-editor-clear-notes")
-                    ) { Text(strings.text(UiTextStory.EDITOR_CLEAR)) }
-                }
-            }
+            ClearableFieldRow(
+                value = notes,
+                onValueChange = { notes = it; clearNotes = it.isBlank() },
+                label = strings.text(UiTextStory.EDITOR_NOTES_LABEL),
+                clearLabel = strings.text(UiTextStory.EDITOR_CLEAR),
+                fieldTag = "story-editor-notes",
+                clearTag = "story-editor-clear-notes",
+                singleLine = false,
+                minLines = 2,
+                maxLines = 4,
+                showClear = notes.isNotBlank() || !initialNotes.isNullOrBlank(),
+                onClear = { focus.clearFocus(force = true); notes = ""; clearNotes = true }
+            )
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(
@@ -386,6 +365,66 @@ internal fun InlineVisitEditor(
                     colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) { Text(strings.text(UiTextStory.REVIEW_APPLY)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ClearableFieldRow(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    clearLabel: String,
+    fieldTag: String,
+    clearTag: String,
+    showClear: Boolean,
+    onClear: () -> Unit,
+    singleLine: Boolean = true,
+    minLines: Int = 1,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE
+) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val effectiveWidth = maxWidth.value / androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+        if (effectiveWidth < 360f) {
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    label = { Text(label) },
+                    singleLine = singleLine,
+                    minLines = minLines,
+                    maxLines = maxLines,
+                    modifier = Modifier.fillMaxWidth().testTag(fieldTag)
+                )
+                if (showClear) {
+                    TextButton(
+                        onClick = onClear,
+                        modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp).testTag(clearTag)
+                    ) { Text(clearLabel) }
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    label = { Text(label) },
+                    singleLine = singleLine,
+                    minLines = minLines,
+                    maxLines = maxLines,
+                    modifier = Modifier.weight(1f).testTag(fieldTag)
+                )
+                if (showClear) {
+                    TextButton(
+                        onClick = onClear,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag(clearTag)
+                    ) { Text(clearLabel) }
+                }
             }
         }
     }

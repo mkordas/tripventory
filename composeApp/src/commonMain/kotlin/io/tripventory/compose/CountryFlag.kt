@@ -37,6 +37,7 @@ internal fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier, em
             text = item.flagEmoji ?: "🌍",
             modifier = modifier.semantics { contentDescription = flagDescription },
             fontSize = emojiSize,
+            fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
             maxLines = 1
         )
     }
@@ -368,17 +369,38 @@ private fun DrawScope.drawStar(center: Offset, radius: Float, color: Color) {
 /**
  * The flags of a trip's countries in one row. A token is an emoji, or "asset:KEY" for a territory without an emoji
  * (Transnistria, Kosovo...), which is drawn with the same vector flags as the country list.
+ * Explicitly uses [androidx.compose.ui.text.font.FontFamily.Default] so Skiko/WasmJS delegates regional-indicator
+ * glyphs to the platform emoji font fallback (note: headless Chromium may race on first-frame emoji load).
  */
 @Composable
-internal fun TripFlagRow(flags: List<String>, modifier: Modifier = Modifier) {
-    androidx.compose.foundation.layout.Row(modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        flags.forEach { token ->
+internal fun TripFlagRow(flags: List<String>, modifier: Modifier = Modifier, emojiSize: TextUnit = 20.sp) {
+    androidx.compose.foundation.layout.Row(
+        modifier,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+    ) {
+        flags.filter { it.isNotBlank() }.forEach { token ->
             val key = token.removePrefix("asset:")
             when {
-                token.startsWith("asset:") && key in CUSTOM_FLAGS ->
-                    Canvas(Modifier.size(width = 24.dp, height = 16.dp).clip(RoundedCornerShape(3.dp)).background(Color.White)) { drawCustomFlag(key) }
-                token.startsWith("asset:") -> Text("🌍", fontSize = 18.sp, maxLines = 1)
-                else -> Text(token, fontSize = 20.sp, maxLines = 1)
+                token.startsWith("asset:") && key in CUSTOM_FLAGS -> {
+                    val hDp = (emojiSize.value * 0.8f).coerceAtLeast(10f).dp
+                    val wDp = (hDp.value * 1.5f).dp
+                    Canvas(Modifier.size(width = wDp, height = hDp).clip(RoundedCornerShape(3.dp)).background(Color.White)) {
+                        drawCustomFlag(key)
+                    }
+                }
+                token.startsWith("asset:") -> Text(
+                    "🌍",
+                    fontSize = emojiSize,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
+                    maxLines = 1
+                )
+                else -> Text(
+                    token,
+                    fontSize = emojiSize,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
+                    maxLines = 1
+                )
             }
         }
     }

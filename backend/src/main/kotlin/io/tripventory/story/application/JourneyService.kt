@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import tools.jackson.databind.ObjectMapper
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.UUID
 
 /**
@@ -45,20 +46,37 @@ class JourneyService(
 ) {
     @Transactional(readOnly = true)
     fun list(userId: UUID): List<SavedJourneyDto> {
-        val ids = jdbc.query(
-            """SELECT j.id FROM travel_journey j
-                 JOIN activity a ON a.id = j.activity_id AND a.user_id = j.user_id
-                WHERE j.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
-                ORDER BY j.starts_on DESC NULLS LAST, j.created_at DESC""".trimIndent(),
-            { rs, _ -> rs.getObject(1, UUID::class.java) }, userId
-        )
-        return ids.map { get(userId, it) }
+        val headers = loadHeaders(userId, journeyIds = null)
+        if (headers.isEmpty()) return emptyList()
+        val ids = headers.map { UUID.fromString(it.id) }
+        val membersByJourney = loadMembersByJourney(userId, ids)
+        val legsByJourney = loadLegsByJourney(userId, ids)
+        val edgesByJourney = loadEdgesByJourney(userId, ids)
+        return headers.map { header ->
+            val id = UUID.fromString(header.id)
+            assembleJourney(
+                header,
+                membersByJourney[id].orEmpty(),
+                legsByJourney[id].orEmpty(),
+                edgesByJourney[id].orEmpty()
+            )
+        }
     }
 
     @Transactional(readOnly = true)
     fun get(userId: UUID, journeyId: UUID): SavedJourneyDto {
-        val header = jdbc.query(
-            """SELECT j.id, j.activity_id, j.title, j.title_is_custom, j.date_precision, j.date_semantics,
+        val header = loadHeaders(userId, listOf(journeyId)).firstOrNull()
+            ?: throw NotFoundException("Journey was not found")
+        val ids = listOf(journeyId)
+        val members = loadMembersByJourney(userId, ids)[journeyId].orEmpty()
+        val legs = loadLegsByJourney(userId, ids)[journeyId].orEmpty()
+        val edges = loadEdgesByJourney(userId, ids)[journeyId].orEmpty()
+        return assembleJourney(header, members, legs, edges)
+    }
+
+    private fun loadHeaders(userId: UUID, journeyIds: List<UUID>?): List<SavedJourneyDto> {
+        val filterClause = if (journeyIds != null) "AND j.id = ANY(?::uuid[])" else ""
+        val sql = """SELECT j.id, j.activity_id, j.title, j.title_is_custom, j.date_precision, j.date_semantics,
                       j.starts_on, j.ends_on, j.time_meta::text AS time_meta, j.order_mode,
                       j.origin_geo_entity_id, j.origin_raw_label, j.origin_source, j.origin_reason,
                       (SELECT ST_Y(ST_PointOnSurface(gg.geom)) FROM geo_entity_geometry gg WHERE gg.geo_entity_id = j.origin_geo_entity_id AND gg.geometry_role = 'PRIMARY' LIMIT 1) AS origin_lat,
@@ -69,90 +87,104 @@ class JourneyService(
                       j.notes, j.source, j.row_version
                  FROM travel_journey j
                  JOIN activity a ON a.id = j.activity_id AND a.user_id = j.user_id
-                WHERE j.user_id = ? AND j.id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'""".trimIndent(),
-            { rs, _ ->
-                val meta = rs.getString("time_meta")?.let { runCatching { objectMapper.readTree(it) }.getOrNull() }
-                SavedJourneyDto(
-                    id = rs.getObject("id", UUID::class.java).toString(),
-                    activityId = rs.getObject("activity_id", UUID::class.java).toString(),
-                    title = rs.getString("title"),
-                    titleIsCustom = rs.getBoolean("title_is_custom"),
-                    time = StoryTimeDto(
-                        precision = rs.getString("date_precision"),
-                        semantics = rs.getString("date_semantics"),
-                        startsOn = rs.getDate("starts_on")?.toLocalDate()?.toString(),
-                        endsOn = rs.getDate("ends_on")?.toLocalDate()?.toString(),
-                        season = meta?.path("season")?.takeIf { it.isString }?.asString(),
-                        hemisphere = meta?.path("hemisphere")?.takeIf { it.isString }?.asString(),
-                        decade = meta?.path("decade")?.takeIf { it.isNumber }?.asInt(),
-                        ageYears = meta?.path("ageYears")?.takeIf { it.isNumber }?.asInt(),
-                        openEndDirection = meta?.path("openEndDirection")?.takeIf { it.isString }?.asString(),
-                        rawExpression = meta?.path("rawExpression")?.takeIf { it.isString }?.asString(),
-                        resolutionNote = meta?.path("resolutionNote")?.takeIf { it.isString }?.asString(),
-                        approximate = meta?.path("approximate")?.asBoolean(false) ?: false
-                    ),
-                    orderMode = rs.getString("order_mode"),
-                    originGeoEntityId = rs.getObject("origin_geo_entity_id", UUID::class.java)?.toString(),
-                    originLabel = rs.getString("origin_raw_label"),
-                    originSource = rs.getString("origin_source"),
-                    originReason = rs.getString("origin_reason"),
-                    originLatitude = rs.getObject("origin_lat")?.let { (it as Number).toDouble() },
-                    originLongitude = rs.getObject("origin_lon")?.let { (it as Number).toDouble() },
-                    returnGeoEntityId = rs.getObject("return_geo_entity_id", UUID::class.java)?.toString(),
-                    returnLabel = rs.getString("return_raw_label"),
-                    returnSource = rs.getString("return_source"),
-                    returnLatitude = rs.getObject("return_lat")?.let { (it as Number).toDouble() },
-                    returnLongitude = rs.getObject("return_lon")?.let { (it as Number).toDouble() },
-                    notes = rs.getString("notes"),
-                    source = rs.getString("source"),
-                    rowVersion = rs.getLong("row_version")
-                )
-            }, userId, journeyId
-        ).firstOrNull() ?: throw NotFoundException("Journey was not found")
+                WHERE j.user_id = ? $filterClause AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
+                ORDER BY j.starts_on DESC NULLS LAST, j.created_at DESC""".trimIndent()
+        val params = if (journeyIds != null) arrayOf<Any>(userId, journeyIds.toTypedArray()) else arrayOf<Any>(userId)
+        return jdbc.query(sql, { rs, _ ->
+            val meta = rs.getString("time_meta")?.let { runCatching { objectMapper.readTree(it) }.getOrNull() }
+            SavedJourneyDto(
+                id = rs.getObject("id", UUID::class.java).toString(),
+                activityId = rs.getObject("activity_id", UUID::class.java).toString(),
+                title = rs.getString("title"),
+                titleIsCustom = rs.getBoolean("title_is_custom"),
+                time = StoryTimeDto(
+                    precision = rs.getString("date_precision"),
+                    semantics = rs.getString("date_semantics"),
+                    startsOn = rs.getDate("starts_on")?.toLocalDate()?.toString(),
+                    endsOn = rs.getDate("ends_on")?.toLocalDate()?.toString(),
+                    season = meta?.path("season")?.takeIf { it.isString }?.asString(),
+                    hemisphere = meta?.path("hemisphere")?.takeIf { it.isString }?.asString(),
+                    decade = meta?.path("decade")?.takeIf { it.isNumber }?.asInt(),
+                    ageYears = meta?.path("ageYears")?.takeIf { it.isNumber }?.asInt(),
+                    openEndDirection = meta?.path("openEndDirection")?.takeIf { it.isString }?.asString(),
+                    rawExpression = meta?.path("rawExpression")?.takeIf { it.isString }?.asString(),
+                    resolutionNote = meta?.path("resolutionNote")?.takeIf { it.isString }?.asString(),
+                    approximate = meta?.path("approximate")?.asBoolean(false) ?: false
+                ),
+                orderMode = rs.getString("order_mode"),
+                originGeoEntityId = rs.getObject("origin_geo_entity_id", UUID::class.java)?.toString(),
+                originLabel = rs.getString("origin_raw_label"),
+                originSource = rs.getString("origin_source"),
+                originReason = rs.getString("origin_reason"),
+                originLatitude = rs.getObject("origin_lat")?.let { (it as Number).toDouble() },
+                originLongitude = rs.getObject("origin_lon")?.let { (it as Number).toDouble() },
+                returnGeoEntityId = rs.getObject("return_geo_entity_id", UUID::class.java)?.toString(),
+                returnLabel = rs.getString("return_raw_label"),
+                returnSource = rs.getString("return_source"),
+                returnLatitude = rs.getObject("return_lat")?.let { (it as Number).toDouble() },
+                returnLongitude = rs.getObject("return_lon")?.let { (it as Number).toDouble() },
+                notes = rs.getString("notes"),
+                source = rs.getString("source"),
+                rowVersion = rs.getLong("row_version")
+            )
+        }, *params)
+    }
 
+    private fun loadMembersByJourney(userId: UUID, journeyIds: List<UUID>): Map<UUID, List<SavedJourneyMemberDto>> {
+        if (journeyIds.isEmpty()) return emptyMap()
         val artSql = placeArtKeySql("g.id", "pd.unesco_ref")
-        val members = jdbc.query(
-            """SELECT m.id AS member_id, m.activity_id, m.member_kind, m.group_label, m.order_rank, m.created_by_journey,
+        val rows = jdbc.query(
+            """SELECT m.journey_id, m.id AS member_id, m.activity_id, m.member_kind, m.group_label, m.order_rank, m.created_by_journey,
                       v.geo_entity_id, v.date_precision, v.date_semantics, v.starts_on, v.ends_on,
                       v.time_meta::text AS time_meta, v.notes, v.provenance_detail::text AS prov,
                       g.canonical_name, g.entity_type,
+                      f.flight_number, f.time_precision AS flight_precision,
+                      f.scheduled_departure_date AS flight_dep_date, f.scheduled_arrival_date AS flight_arr_date,
+                      f.departure_span_start AS flight_span_start, f.departure_span_end AS flight_span_end,
+                      f.scheduled_departure_at AS flight_dep_at,
+                      orig_ap.current_iata_code AS flight_origin_iata, dest_ap.current_iata_code AS flight_dest_iata,
+                      rt.title AS road_trip_title, rt.date_precision AS road_trip_precision,
+                      rt.date_semantics AS road_trip_semantics, rt.starts_on AS road_trip_starts_on,
+                      rt.ends_on AS road_trip_ends_on, rt.notes AS road_trip_notes,
                       (SELECT ST_Y(ST_PointOnSurface(gg.geom)) FROM geo_entity_geometry gg WHERE gg.geo_entity_id = g.id AND gg.geometry_role = 'PRIMARY' LIMIT 1) AS lat,
                       (SELECT ST_X(ST_PointOnSurface(gg.geom)) FROM geo_entity_geometry gg WHERE gg.geo_entity_id = g.id AND gg.geometry_role = 'PRIMARY' LIMIT 1) AS lon,
                       (SELECT t.iso_3166_1_alpha2 FROM geo_entity_relationship r
                          JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
-                        WHERE r.child_geo_entity_id = g.id AND t.iso_3166_1_alpha2 IS NOT NULL LIMIT 1) AS country_code,
+                        WHERE r.child_geo_entity_id = g.id AND t.iso_3166_1_alpha2 IS NOT NULL
+                        ORDER BY r.parent_geo_entity_id LIMIT 1) AS country_code,
                       (SELECT p.canonical_name FROM geo_entity_relationship r
                          JOIN geo_entity p ON p.id = r.parent_geo_entity_id
-                        WHERE r.child_geo_entity_id = g.id AND p.entity_type = 'TERRITORIAL_UNIT' LIMIT 1) AS country_name,
+                        WHERE r.child_geo_entity_id = g.id AND p.entity_type = 'TERRITORIAL_UNIT'
+                        ORDER BY r.parent_geo_entity_id LIMIT 1) AS country_name,
                       ($artSql) AS art_slug
                  FROM travel_journey_member m
                  JOIN activity a ON a.id = m.activity_id AND a.user_id = m.user_id
                  LEFT JOIN visit_episode v ON v.activity_id = m.activity_id AND v.user_id = m.user_id
                  LEFT JOIN geo_entity g ON g.id = v.geo_entity_id
                  LEFT JOIN place_detail pd ON pd.geo_entity_id = g.id
-                WHERE m.user_id = ? AND m.journey_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
-                ORDER BY m.order_rank NULLS LAST, m.created_at, m.id""".trimIndent(),
+                 LEFT JOIN flight_activity f ON f.activity_id = m.activity_id AND f.user_id = m.user_id
+                 LEFT JOIN airport_detail orig_ap ON orig_ap.geo_entity_id = f.origin_airport_id
+                 LEFT JOIN airport_detail dest_ap ON dest_ap.geo_entity_id = f.destination_airport_id
+                 LEFT JOIN road_trip_entry rt ON rt.activity_id = m.activity_id AND rt.user_id = m.user_id
+                WHERE m.user_id = ? AND m.journey_id = ANY(?::uuid[]) AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
+                ORDER BY m.journey_id, m.order_rank NULLS LAST, m.created_at, m.id""".trimIndent(),
             { rs, _ ->
+                val jId = rs.getObject("journey_id", UUID::class.java)
                 val kind = rs.getString("member_kind")
                 val code = rs.getString("country_code")
                 val prov = rs.getString("prov")?.let { runCatching { objectMapper.readTree(it) }.getOrNull() }
                 val meta = rs.getString("time_meta")?.let { runCatching { objectMapper.readTree(it) }.getOrNull() }
                 val displayName = rs.getString("canonical_name") ?: when (kind) {
-                    "FLIGHT" -> "Flight"
-                    "ROAD_TRIP" -> "Trip"
+                    "FLIGHT" -> formatFlightTitle(
+                        rs.getString("flight_number"),
+                        rs.getString("flight_origin_iata"),
+                        rs.getString("flight_dest_iata")
+                    )
+                    "ROAD_TRIP" -> rs.getString("road_trip_title")?.takeIf { it.isNotBlank() } ?: "Trip"
                     else -> "Place"
                 }
-                SavedJourneyMemberDto(
-                    memberId = rs.getObject("member_id", UUID::class.java).toString(),
-                    activityId = rs.getObject("activity_id", UUID::class.java).toString(),
-                    memberKind = kind,
-                    geoEntityId = rs.getObject("geo_entity_id", UUID::class.java)?.toString(),
-                    displayName = displayName,
-                    entityType = rs.getString("entity_type"),
-                    countryName = rs.getString("country_name"),
-                    countryCode = code,
-                    flagEmoji = regionalFlagEmoji(code),
-                    time = StoryTimeDto(
+                val memberTime = when {
+                    rs.getString("date_precision") != null -> StoryTimeDto(
                         precision = rs.getString("date_precision") ?: "UNKNOWN",
                         semantics = rs.getString("date_semantics") ?: "UNSPECIFIED",
                         startsOn = rs.getDate("starts_on")?.toLocalDate()?.toString(),
@@ -162,28 +194,78 @@ class JourneyService(
                         ageYears = meta?.path("ageYears")?.takeIf { it.isNumber }?.asInt(),
                         approximate = meta?.path("approximate")?.asBoolean(false) ?: false,
                         inheritedFromJourney = meta?.path("inheritedFromJourney")?.asBoolean(false) ?: false
-                    ),
+                    )
+                    kind == "FLIGHT" -> {
+                        val fp = rs.getString("flight_precision")
+                        val depDate = rs.getDate("flight_dep_date")?.toLocalDate()
+                            ?: rs.getDate("flight_span_start")?.toLocalDate()
+                            ?: rs.getTimestamp("flight_dep_at")?.toInstant()?.atZone(ZoneOffset.UTC)?.toLocalDate()
+                        val arrDate = rs.getDate("flight_arr_date")?.toLocalDate()
+                            ?: rs.getDate("flight_span_end")?.toLocalDate()
+                            ?: depDate
+                        val precision = when (fp) {
+                            "MONTH" -> "MONTH"
+                            "YEAR" -> "YEAR"
+                            "DATE_ONLY", "EXACT_INSTANT" -> "EXACT_DAY"
+                            else -> if (depDate != null) "EXACT_DAY" else "UNKNOWN"
+                        }
+                        val semantics = when (precision) {
+                            "MONTH", "YEAR" -> "WINDOW"
+                            "EXACT_DAY" -> "POINT"
+                            else -> "UNSPECIFIED"
+                        }
+                        StoryTimeDto(
+                            precision = precision,
+                            semantics = semantics,
+                            startsOn = depDate?.toString(),
+                            endsOn = arrDate?.toString()
+                        )
+                    }
+                    kind == "ROAD_TRIP" -> StoryTimeDto(
+                        precision = rs.getString("road_trip_precision") ?: "UNKNOWN",
+                        semantics = rs.getString("road_trip_semantics") ?: "UNSPECIFIED",
+                        startsOn = rs.getDate("road_trip_starts_on")?.toLocalDate()?.toString(),
+                        endsOn = rs.getDate("road_trip_ends_on")?.toLocalDate()?.toString()
+                    )
+                    else -> StoryTimeDto()
+                }
+                jId to SavedJourneyMemberDto(
+                    memberId = rs.getObject("member_id", UUID::class.java).toString(),
+                    activityId = rs.getObject("activity_id", UUID::class.java).toString(),
+                    memberKind = kind,
+                    geoEntityId = rs.getObject("geo_entity_id", UUID::class.java)?.toString(),
+                    displayName = displayName,
+                    entityType = rs.getString("entity_type"),
+                    countryName = rs.getString("country_name"),
+                    countryCode = code,
+                    flagEmoji = regionalFlagEmoji(code),
+                    time = memberTime,
                     orderRank = rs.getObject("order_rank")?.let { (it as Number).toInt() },
                     groupLabel = rs.getString("group_label"),
                     createdByJourney = rs.getBoolean("created_by_journey"),
                     rawMention = prov?.path("rawMention")?.takeIf { it.isString }?.asString(),
-                    notes = rs.getString("notes"),
+                    notes = rs.getString("notes") ?: rs.getString("road_trip_notes"),
                     latitude = rs.getObject("lat")?.let { (it as Number).toDouble() },
                     longitude = rs.getObject("lon")?.let { (it as Number).toDouble() },
-                    artSlug = rs.getString("art_slug")
+                    artSlug = rs.getString("art_slug"),
+                    mappedFromCityId = prov?.path("mappedFromCityId")?.takeIf { it.isString }?.asString()
                 )
-            }, userId, journeyId
+            }, userId, journeyIds.toTypedArray()
         )
+        return rows.groupBy({ it.first }, { it.second })
+    }
 
-        val legs = jdbc.query(
-            """SELECT id, travel_mode, direction, origin_geo_entity_id, origin_raw_label, origin_inferred,
+    private fun loadLegsByJourney(userId: UUID, journeyIds: List<UUID>): Map<UUID, List<StoryLegDraftDto>> {
+        if (journeyIds.isEmpty()) return emptyMap()
+        val rows = jdbc.query(
+            """SELECT journey_id, id, travel_mode, direction, origin_geo_entity_id, origin_raw_label, origin_inferred,
                       origin_source, origin_reason, destination_geo_entity_id, destination_raw_label,
                       destination_inferred, destination_source, after_member_group, before_member_group,
                       order_rank, notes
-                 FROM travel_journey_leg WHERE user_id = ? AND journey_id = ?
-                ORDER BY order_rank NULLS LAST, created_at, id""".trimIndent(),
+                 FROM travel_journey_leg WHERE user_id = ? AND journey_id = ANY(?::uuid[])
+                ORDER BY journey_id, order_rank NULLS LAST, created_at, id""".trimIndent(),
             { rs, _ ->
-                StoryLegDraftDto(
+                rs.getObject("journey_id", UUID::class.java) to StoryLegDraftDto(
                     clientKey = rs.getObject("id", UUID::class.java).toString(),
                     travelMode = rs.getString("travel_mode"),
                     direction = rs.getString("direction"),
@@ -201,26 +283,59 @@ class JourneyService(
                     orderRank = rs.getObject("order_rank")?.let { (it as Number).toInt() },
                     notes = rs.getString("notes")
                 )
-            }, userId, journeyId
+            }, userId, journeyIds.toTypedArray()
         )
+        return rows.groupBy({ it.first }, { it.second })
+    }
 
-        val edges = jdbc.query(
-            "SELECT before_node_id, after_node_id FROM travel_journey_order_edge WHERE user_id = ? AND journey_id = ?",
+    private fun loadEdgesByJourney(userId: UUID, journeyIds: List<UUID>): Map<UUID, List<StoryOrderEdgeDto>> {
+        if (journeyIds.isEmpty()) return emptyMap()
+        val rows = jdbc.query(
+            "SELECT journey_id, before_node_id, after_node_id FROM travel_journey_order_edge WHERE user_id = ? AND journey_id = ANY(?::uuid[])",
             { rs, _ ->
-                StoryOrderEdgeDto(
+                rs.getObject("journey_id", UUID::class.java) to StoryOrderEdgeDto(
                     beforeKey = rs.getObject("before_node_id", UUID::class.java).toString(),
                     afterKey = rs.getObject("after_node_id", UUID::class.java).toString()
                 )
-            }, userId, journeyId
+            }, userId, journeyIds.toTypedArray()
         )
+        return rows.groupBy({ it.first }, { it.second })
+    }
 
+    private fun assembleJourney(
+        header: SavedJourneyDto,
+        members: List<SavedJourneyMemberDto>,
+        legs: List<StoryLegDraftDto>,
+        edges: List<StoryOrderEdgeDto>
+    ): SavedJourneyDto {
+        val sortedFlags = members
+            .mapNotNull { m ->
+                val flag = m.flagEmoji ?: return@mapNotNull null
+                Triple(m.countryName ?: "", m.countryCode ?: "", flag)
+            }
+            .distinctBy { it.third }
+            .sortedWith(compareBy({ it.first }, { it.second }, { it.third }))
+            .map { it.third }
         return header.copy(
             members = members,
             legs = legs,
             orderEdges = edges,
-            countryFlags = members.mapNotNull { it.flagEmoji }.distinct(),
+            countryFlags = sortedFlags,
             countryNames = members.mapNotNull { it.countryName }.distinct().sorted()
         )
+    }
+
+    private fun formatFlightTitle(flightNumber: String?, originIata: String?, destIata: String?): String {
+        val cleanNumber = flightNumber?.trim()?.takeIf {
+            it.isNotEmpty() && !it.equals("UNSPECIFIED", ignoreCase = true) && !it.equals("UNKNOWN", ignoreCase = true)
+        }
+        val route = if (!originIata.isNullOrBlank() && !destIata.isNullOrBlank()) "$originIata → $destIata" else null
+        return when {
+            cleanNumber != null && route != null -> "$cleanNumber $route"
+            route != null -> route
+            cleanNumber != null -> cleanNumber
+            else -> "Flight"
+        }
     }
 
     @Transactional
@@ -312,11 +427,20 @@ class JourneyService(
             require(it in setOf("ORDERED", "PARTIAL", "UNORDERED")) { "Invalid order mode" }
         } ?: current.orderMode
 
-        // Update persisted transport legs when provided.
+        // Update persisted transport legs when provided; never reuse arbitrary client-supplied UUIDs across users.
+        val existingLegIds = current.legs.mapNotNull { runCatching { UUID.fromString(it.clientKey) }.getOrNull() }.toSet()
+        val legKeyToId = mutableMapOf<String, UUID>()
+        val usedLegIds = mutableSetOf<UUID>()
         val activeLegIds = if (request.legs != null) {
             jdbc.update("DELETE FROM travel_journey_leg WHERE user_id = ? AND journey_id = ?", userId, journeyId)
             request.legs!!.map { leg ->
-                val legId = runCatching { UUID.fromString(leg.clientKey) }.getOrElse { UUID.randomUUID() }
+                val candidateId = runCatching { UUID.fromString(leg.clientKey) }.getOrNull()
+                val legId = if (candidateId != null && candidateId in existingLegIds && usedLegIds.add(candidateId)) {
+                    candidateId
+                } else {
+                    UUID.randomUUID().also(usedLegIds::add)
+                }
+                legKeyToId[leg.clientKey] = legId
                 val mode = TravelMode.fromStoryApi(leg.travelMode)
                 val dir = leg.direction.uppercase().takeIf { it in VALID_DIRECTIONS } ?: "UNSPECIFIED"
                 val clearLegOrigin = request.clearOrigin && dir == "OUTBOUND" &&
@@ -366,11 +490,13 @@ class JourneyService(
             { rs, _ -> rs.getObject(1, UUID::class.java).toString() }, userId, journeyId
         )
         val allNodes = (remainingMemberIds + activeLegIds).toSet()
-        if (request.orderEdges.isNotEmpty()) {
-            val validation = OrderGraph.validate(
-                allNodes,
-                request.orderEdges.map { OrderEdge(it.beforeKey, it.afterKey) }
-            )
+        val resolvedEdges = request.orderEdges.map { edge ->
+            val before = legKeyToId[edge.beforeKey]?.toString() ?: edge.beforeKey
+            val after = legKeyToId[edge.afterKey]?.toString() ?: edge.afterKey
+            OrderEdge(before, after)
+        }
+        if (resolvedEdges.isNotEmpty()) {
+            val validation = OrderGraph.validate(allNodes, resolvedEdges)
             if (validation is OrderValidationResult.CycleDetected) {
                 throw IllegalArgumentException("The requested order contains a contradiction (cycle). Remove the conflicting link and try again.")
             }
@@ -401,12 +527,12 @@ class JourneyService(
             returnId?.let(UUID::fromString), returnLabel?.take(200), returnSource,
             journeyId, userId
         )
-        if (request.orderEdges.isNotEmpty() || nextOrderMode == "UNORDERED") {
+        if (resolvedEdges.isNotEmpty() || nextOrderMode == "UNORDERED") {
             jdbc.update("DELETE FROM travel_journey_order_edge WHERE user_id = ? AND journey_id = ?", userId, journeyId)
-            request.orderEdges.forEach { edge ->
-                val b = UUID.fromString(edge.beforeKey)
-                val a = UUID.fromString(edge.afterKey)
-                if (edge.beforeKey in allNodes && edge.afterKey in allNodes && b != a) {
+            resolvedEdges.forEach { edge ->
+                val b = UUID.fromString(edge.beforeId)
+                val a = UUID.fromString(edge.afterId)
+                if (edge.beforeId in allNodes && edge.afterId in allNodes && b != a) {
                     jdbc.update(
                         """INSERT INTO travel_journey_order_edge(id, journey_id, user_id, before_node_id, after_node_id)
                            VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING""".trimIndent(),

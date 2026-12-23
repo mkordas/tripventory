@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,11 +33,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelModeBadge
+import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.accent
@@ -53,11 +60,13 @@ import io.tripventory.shared.domain.TravelMode
 internal fun storyArtCategoryFor(entityType: String?, mappedFromCityId: String?, displayName: String?): CollectibleCategory {
     val name = displayName?.lowercase().orEmpty()
     return when {
-        mappedFromCityId != null -> CollectibleCategory.UNESCO
-        entityType == "TERRITORIAL_UNIT" -> CollectibleCategory.CAPITAL
         "basilica" in name || "cathedral" in name || "duomo" in name || "church" in name -> CollectibleCategory.SACRED
         "castle" in name || "palace" in name || "fort" in name -> CollectibleCategory.CASTLE
+        "tower" in name -> CollectibleCategory.MONUMENT
+        "colosseum" in name || "amphitheatre" in name -> CollectibleCategory.RUINS
         "historic centre" in name || "old town" in name || "old city" in name || "medina" in name -> CollectibleCategory.OLD_TOWN
+        mappedFromCityId != null -> CollectibleCategory.UNESCO
+        entityType == "TERRITORIAL_UNIT" -> CollectibleCategory.CAPITAL
         entityType == "ATTRACTION" -> CollectibleCategory.UNESCO
         else -> CollectibleCategory.OLD_TOWN
     }
@@ -85,7 +94,8 @@ internal fun MultimodalTransportStages(
             text = strings.text(UiTextStory.JOURNEY_TRANSPORT),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = scheme.onBackground
+            color = scheme.onBackground,
+            modifier = Modifier.semantics { heading() }
         )
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -95,6 +105,7 @@ internal fun MultimodalTransportStages(
             legs.forEachIndexed { idx, leg ->
                 val mode = TravelMode.fromStoryApi(leg.travelMode)
                 val (badgeBg, badgeFg) = mode.accent()
+                val brightAccent = if (mode == TravelMode.UNKNOWN) badgeFg else badgeBg
                 val dirLabel = when (leg.direction.uppercase()) {
                     "OUTBOUND" -> strings.text(UiTextStory.LEG_OUTBOUND)
                     "RETURN" -> strings.text(UiTextStory.LEG_RETURN)
@@ -120,11 +131,11 @@ internal fun MultimodalTransportStages(
                     border = BorderStroke(
                         1.dp,
                         if (isAssumed) TripventorySemanticColors.warning.copy(alpha = 0.45f)
-                        else badgeFg.copy(alpha = 0.25f)
+                        else brightAccent.copy(alpha = 0.35f)
                     ),
                     modifier = Modifier
                         .testTag("story-leg-stage-${leg.direction.lowercase()}-${leg.travelMode.lowercase()}-$idx")
-                        .then(if (onEditLeg != null) Modifier.clickable { onEditLeg(leg) } else Modifier)
+                        .then(if (onEditLeg != null) Modifier.clickable(role = Role.Button) { onEditLeg(leg) } else Modifier)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -170,12 +181,18 @@ internal fun PartialOrderDiagram(
     legs: List<StoryLegDraftDto>,
     stopNames: List<String>,
     hasAdditionalStops: Boolean,
+    originLabel: String? = null,
+    returnLabel: String? = null,
     modifier: Modifier = Modifier
 ) {
     val outbound = legs.firstOrNull { it.direction == "OUTBOUND" }
     val ret = legs.firstOrNull { it.direction == "RETURN" }
+    val showCluster = stopNames.isNotEmpty() || hasAdditionalStops
+    if (outbound == null && ret == null && !showCluster) return
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
+    val outOrigin = outbound?.originLabel?.takeIf { it.isNotBlank() } ?: originLabel?.takeIf { it.isNotBlank() }
+    val retDest = ret?.destinationLabel?.takeIf { it.isNotBlank() } ?: returnLabel?.takeIf { it.isNotBlank() }
 
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -188,64 +205,113 @@ internal fun PartialOrderDiagram(
                 text = strings.text(UiTextStory.PARTIAL_KNOWN_SEQUENCE),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = TripventorySemanticColors.warning
+                color = TripventorySemanticColors.warning,
+                modifier = Modifier.semantics { heading() }
             )
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 itemVerticalAlignment = Alignment.CenterVertically
             ) {
                 if (outbound != null) {
                     val m = TravelMode.fromStoryApi(outbound.travelMode)
-                    Surface(shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainerHigh) {
-                        Row(
-                            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            TravelModeBadge(m, size = 24)
-                            Text(localizedTravelMode(strings, m), style = MaterialTheme.typography.labelMedium)
+                    // Bind outbound pill + arrow atomically so arrows never orphan at line end.
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainerHigh) {
+                            Row(
+                                Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TravelModeBadge(m, size = 24)
+                                Column {
+                                    Text(localizedTravelMode(strings, m), style = MaterialTheme.typography.labelMedium)
+                                    if (outOrigin != null) {
+                                        Text(
+                                            text = strings.text(UiTextStory.HERO_FROM, outOrigin),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = scheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (showCluster || ret != null) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = null,
+                                tint = scheme.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp)
+                            )
                         }
                     }
-                    Text("→", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
                 }
 
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = TripventorySemanticColors.warningContainer.copy(alpha = 0.65f),
-                    border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f))
-                ) {
-                    Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
-                        Text(
-                            text = stopNames.joinToString(" · ") + if (hasAdditionalStops) " · +" else "",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = scheme.onSurface
-                        )
-                        Text(
-                            text = strings.text(
-                                if (hasAdditionalStops) UiTextStory.PARTIAL_UNORDERED_EXTRA
-                                else UiTextStory.PARTIAL_UNORDERED_EXACT
-                            ),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = TripventorySemanticColors.warning
-                        )
+                if (showCluster) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = TripventorySemanticColors.warningContainer.copy(alpha = 0.78f),
+                        border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f))
+                    ) {
+                        Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                            if (stopNames.isNotEmpty()) {
+                                Text(
+                                    text = stopNames.joinToString(" · ") + if (hasAdditionalStops) " · +" else "",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = scheme.onSurface
+                                )
+                            }
+                            Text(
+                                text = strings.text(
+                                    if (hasAdditionalStops) UiTextStory.PARTIAL_UNORDERED_EXTRA
+                                    else UiTextStory.PARTIAL_UNORDERED_EXACT
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = TripventorySemanticColors.onWarningContainer
+                            )
+                        }
                     }
                 }
 
                 if (ret != null) {
-                    Text("→", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
                     val m = TravelMode.fromStoryApi(ret.travelMode)
-                    Surface(shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainerHigh) {
-                        Row(
-                            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            TravelModeBadge(m, size = 24)
-                            Text(
-                                text = localizedTravelMode(strings, m) + if (ret.originEditableGuess) " (?)" else "",
-                                style = MaterialTheme.typography.labelMedium
+                    // Bind arrow + return pill atomically so arrows never orphan at line start/end.
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (showCluster) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = null,
+                                tint = scheme.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp)
                             )
+                        }
+                        Surface(shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainerHigh) {
+                            Row(
+                                Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TravelModeBadge(m, size = 24)
+                                Column {
+                                    Text(
+                                        text = localizedTravelMode(strings, m) + if (ret.originEditableGuess) " (?)" else "",
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                    if (retDest != null) {
+                                        Text(
+                                            text = strings.text(UiTextStory.HERO_BACK_TO, retDest),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = scheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -353,7 +419,7 @@ internal fun ReviewPlacesGrid(
                                             color = if (visit.included) scheme.onSurface else scheme.onSurfaceVariant,
                                         )
                                     }
-                                    Text(visit.flagEmoji ?: "·", style = MaterialTheme.typography.titleMedium)
+                                    visit.flagEmoji?.takeIf { it.isNotBlank() }?.let { TripFlagRow(listOf(it), emojiSize = 16.sp) }
                                 }
 
                                 if (cols > 1) Text(
@@ -504,7 +570,7 @@ internal fun SavedPlacesGrid(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     rowItems.forEach { member ->
-                        val cat = storyArtCategoryFor(member.entityType, null, member.displayName)
+                        val cat = storyArtCategoryFor(member.entityType, member.mappedFromCityId, member.displayName)
                         Surface(
                             shape = RoundedCornerShape(16.dp),
                             color = scheme.surface,
@@ -514,7 +580,7 @@ internal fun SavedPlacesGrid(
                                 .fillMaxHeight()
                                 .testTag("journey-member-${member.memberId}")
                                 .then(
-                                    if (member.geoEntityId != null) Modifier.clickable { onOpenPlace(member.geoEntityId!!) }
+                                    if (member.geoEntityId != null) Modifier.clickable(role = Role.Button) { onOpenPlace(member.geoEntityId!!) }
                                     else Modifier
                                 )
                         ) {
@@ -570,7 +636,7 @@ internal fun SavedPlacesGrid(
                                             color = scheme.onSurface,
                                         )
                                     }
-                                    Text(member.flagEmoji ?: "·", style = MaterialTheme.typography.titleMedium)
+                                    member.flagEmoji?.takeIf { it.isNotBlank() }?.let { TripFlagRow(listOf(it), emojiSize = 16.sp) }
                                 }
 
                                 if (cols > 1) Text(
@@ -655,12 +721,31 @@ internal fun StoryFlightCard(
                 )
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = "${flight.originIata ?: flight.originLabel ?: "?"}  →  ${flight.destinationIata ?: flight.destinationLabel ?: "?"}",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = scheme.onSurface
-                )
+                val fromLabel = flight.originIata ?: flight.originLabel ?: strings.text(UiTextStory.EDITOR_UNKNOWN)
+                val toLabel = flight.destinationIata ?: flight.destinationLabel ?: strings.text(UiTextStory.EDITOR_UNKNOWN)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = fromLabel,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = scheme.onSurface
+                    )
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = scheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = toLabel,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = scheme.onSurface
+                    )
+                }
                 val details = listOfNotNull(
                     flight.flightNumber,
                     flight.departureDate ?: flight.knownYear?.toString() ?: strings.text(UiTextStory.EDITOR_UNKNOWN),

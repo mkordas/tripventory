@@ -18,6 +18,8 @@ internal class JvmNoOpStoryAudioSession : StoryAudioSession {
     override val error: StateFlow<StoryRecorderError?> = _error
     private val _notice = MutableStateFlow<String?>(null)
     override val backgroundNotice: StateFlow<String?> = _notice
+    private val _noticeCode = MutableStateFlow<StoryRecorderNotice?>(null)
+    override val noticeCode: StateFlow<StoryRecorderNotice?> = _noticeCode
 
     override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit, initialChunkIndex: Int) {
         _error.value = StoryRecorderError.UNAVAILABLE
@@ -36,6 +38,8 @@ internal class JvmNoOpStoryAudioSession : StoryAudioSession {
         _elapsed.value = 0
         _amplitude.value = 0f
         _error.value = null
+        _notice.value = null
+        _noticeCode.value = null
     }
 
     override fun clearForAccountSwitch() = discard()

@@ -151,12 +151,17 @@ class SignaturePlacesIntegrationTest {
                 )
             )
         )
-        val romeSuggestions = engine.suggestForJourneys(listOf(journeyWithAlpha2), emptySet(), emptySet(), emptySet())
-        // §4.6 conflated ref 91 must be returned unselected only (never preselected) if seeded.
+        // §4.6 conflated ref 91 must be returned unselected only (never preselected).
         val ref91Exists = jdbc.queryForObject("SELECT count(*) FROM place_detail WHERE unesco_ref = '91'", Int::class.java) ?: 0
-        if (ref91Exists > 0) {
-            assertTrue(romeSuggestions.any { it.targetUnescoRef == "91" && !it.preselected && !it.selected })
+        if (ref91Exists == 0) {
+            val colosseumId = UUID.randomUUID()
+            ownedIds += colosseumId
+            jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'ATTRACTION', 'Historic Centre of Rome', 'ACTIVE')", colosseumId)
+            jdbc.update("INSERT INTO place_detail(geo_entity_id, entity_type, category_code, unesco_ref) VALUES (?, 'ATTRACTION', 'LANDMARK', '91')", colosseumId)
+            jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'LOCATED_IN', 'TEST')", UUID.randomUUID(), italyId, colosseumId)
         }
+        val romeSuggestions = engine.suggestForJourneys(listOf(journeyWithAlpha2), emptySet(), emptySet(), emptySet())
+        assertTrue(romeSuggestions.any { it.targetUnescoRef == "91" && !it.preselected && !it.selected })
 
         // Transit suppresses substitution
         val transit = engine.enrichVisitsWithCityEquivalents(listOf(baseVisit), setOf("TRANSIT_ONLY"), 1994, emptySet()).single()

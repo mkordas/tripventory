@@ -188,9 +188,41 @@ class StoryDraftIntegrationTest {
         assertEquals(1, drafts.deleteAllForUser(userId))
         assertNull(drafts.getActive(userId))
 
-        drafts.create(userId, CreateStoryDraftRequestDto(transcript = "erased", optedIn = true))
+        val erasedDraft = drafts.create(userId, CreateStoryDraftRequestDto(transcript = "erased", optedIn = true))
+        val erasedDraftId = UUID.fromString(erasedDraft.id)
+        drafts.uploadChunk(
+            userId, erasedDraftId,
+            UploadStoryAudioChunkRequestDto(
+                chunkIndex = 0, idempotencyKey = "erase-0", mimeType = "audio/webm",
+                audioBase64 = Base64.getEncoder().encodeToString("ERASE_AUDIO_MARKER".toByteArray()),
+                durationSeconds = 15
+            )
+        )
+        jdbc.update(
+            "INSERT INTO story_commit_operation(user_id, operation_id, request_hash, result_payload) VALUES (?, ?, 'hash', '{}'::jsonb)",
+            userId, UUID.randomUUID()
+        )
+        val journeyActivityId = UUID.randomUUID()
+        val journeyId = UUID.randomUUID()
+        jdbc.update("INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, 'UNKNOWN_TRANSPORT', 'COMPLETED')", journeyActivityId, userId)
+        jdbc.update(
+            """INSERT INTO travel_journey(id, user_id, activity_id, title, date_precision, date_semantics, order_mode, source)
+               VALUES (?, ?, ?, 'Erased Journey', 'UNKNOWN', 'UNSPECIFIED', 'UNORDERED', 'TRAVEL_STORY')""".trimIndent(),
+            journeyId, userId, journeyActivityId
+        )
+        jdbc.update(
+            "INSERT INTO travel_journey_leg(id, journey_id, user_id, travel_mode, direction) VALUES (?, ?, ?, 'CAR', 'OUTBOUND')",
+            UUID.randomUUID(), journeyId, userId
+        )
         archive.eraseAccount(userId)
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM story_draft_chunk WHERE user_id = ?", Int::class.java, userId))
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM story_draft WHERE user_id = ?", Int::class.java, userId))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM story_audio_quota_user_daily WHERE user_id = ?", Int::class.java, userId))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM story_commit_operation WHERE user_id = ?", Int::class.java, userId))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM travel_journey_leg WHERE user_id = ?", Int::class.java, userId))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM travel_journey_member WHERE user_id = ?", Int::class.java, userId))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM travel_journey_order_edge WHERE user_id = ?", Int::class.java, userId))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM travel_journey WHERE user_id = ?", Int::class.java, userId))
     }
 
     @Test
@@ -261,7 +293,7 @@ class StoryDraftIntegrationTest {
     }
 
     @Test
-    fun `preserves encrypted audio on STT failure and retries cleanly without double-charging quota`() {
+    fun `preserves encrypted audio on STT failure and retries cleanly while reserving quota`() {
         val draft = drafts.create(userId, CreateStoryDraftRequestDto(optedIn = true))
         val draftId = UUID.fromString(draft.id)
         val failMarker = "FAIL_ONCE_MARKER:SYNTH_RETRY_AUDIO_OK"
@@ -293,12 +325,12 @@ class StoryDraftIntegrationTest {
         val quotaBeforeRetry = jdbc.queryForObject(
             "SELECT used_seconds FROM story_audio_quota_user_daily WHERE user_id = ?",
             Int::class.java, userId
-        )
+        ) ?: 0
 
         assertFailsWith<io.tripventory.common.ConflictException> { drafts.finalize(userId, draftId) }
         assertFailsWith<io.tripventory.common.ConflictException> { drafts.parseDraft(userId, draftId) }
 
-        // Retry succeeds, NULLs encrypted audio, does NOT double-charge quota.
+        // Retry succeeds, NULLs encrypted audio, and reserves audio quota seconds for the retry STT call.
         val retried = drafts.retryChunk(userId, draftId, 0)
         assertEquals("COMPLETED", retried.status)
         assertTrue(retried.audioDeleted)
@@ -312,7 +344,55 @@ class StoryDraftIntegrationTest {
             "SELECT used_seconds FROM story_audio_quota_user_daily WHERE user_id = ?",
             Int::class.java, userId
         )
-        assertEquals(quotaBeforeRetry, quotaAfterRetry)
+        assertEquals(quotaBeforeRetry + 45, quotaAfterRetry)
+    }
+
+    @Test
+    fun `rejects non-positive durationSeconds, caps retries at MAX_CHUNK_RETRIES, and enables scheduling`() {
+        assertTrue(
+            TripventoryApplication::class.java.isAnnotationPresent(org.springframework.scheduling.annotation.EnableScheduling::class.java),
+            "TripventoryApplication must declare @EnableScheduling so purgeExpired runs"
+        )
+        val purgeMethod = StoryDraftService::class.java.getMethod("purgeExpired")
+        assertTrue(
+            purgeMethod.isAnnotationPresent(org.springframework.scheduling.annotation.Scheduled::class.java),
+            "StoryDraftService.purgeExpired must declare @Scheduled"
+        )
+
+        val draft = drafts.create(userId, CreateStoryDraftRequestDto(optedIn = true))
+        val draftId = UUID.fromString(draft.id)
+        for (badDuration in listOf(0, -10)) {
+            assertFailsWith<IllegalArgumentException> {
+                drafts.uploadChunk(
+                    userId, draftId,
+                    UploadStoryAudioChunkRequestDto(
+                        chunkIndex = 0, idempotencyKey = "zero-$badDuration", mimeType = "audio/webm",
+                        audioBase64 = Base64.getEncoder().encodeToString("ZERO_SEC".toByteArray()),
+                        durationSeconds = badDuration
+                    )
+                )
+            }
+        }
+
+        // Seed a FAILED chunk already at MAX_CHUNK_RETRIES and verify further retries are rejected with 429.
+        val req = UploadStoryAudioChunkRequestDto(
+            chunkIndex = 0, idempotencyKey = "cap-0", mimeType = "audio/webm",
+            audioBase64 = Base64.getEncoder().encodeToString("FAIL_ONCE_MARKER:CAP_TEST".toByteArray()),
+            durationSeconds = 10
+        )
+        assertFailsWith<io.tripventory.common.ServiceUnavailableException> {
+            drafts.uploadChunk(userId, draftId, req)
+        }
+        jdbc.update(
+            "UPDATE story_draft_chunk SET retry_count = ? WHERE draft_id = ? AND chunk_index = 0",
+            StoryDraftService.MAX_CHUNK_RETRIES, draftId
+        )
+        assertFailsWith<io.tripventory.backend.abuse.TooManyRequestsException> {
+            drafts.retryChunk(userId, draftId, 0)
+        }
+        assertFailsWith<io.tripventory.backend.abuse.TooManyRequestsException> {
+            drafts.uploadChunk(userId, draftId, req)
+        }
     }
 
     @Test

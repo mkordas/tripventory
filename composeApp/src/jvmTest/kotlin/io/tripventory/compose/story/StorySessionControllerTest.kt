@@ -1,14 +1,17 @@
 package io.tripventory.compose.story
 
+import kotlinx.coroutines.test.runCurrent
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.platform.StoryAudioChunk
 import io.tripventory.compose.platform.StoryAudioSession
 import io.tripventory.compose.platform.StoryRecorderError
+import io.tripventory.compose.platform.StoryRecorderNotice
 import io.tripventory.compose.platform.StoryRecordingState
 import io.tripventory.shared.api.CityEquivalentDto
 import io.tripventory.shared.api.CreateStoryDraftRequestDto
 import io.tripventory.shared.api.DismissInferredBaseRequestDto
 import io.tripventory.shared.api.SavedJourneyDto
+import io.tripventory.shared.api.StoryCandidatePlaceDto
 import io.tripventory.shared.api.StoryCommitRequestDto
 import io.tripventory.shared.api.StoryCommitResponseDto
 import io.tripventory.shared.api.StoryDraftDto
@@ -63,10 +66,13 @@ class StorySessionControllerTest {
         override val error: StateFlow<StoryRecorderError?> = _error
         private val _bgNotice = MutableStateFlow<String?>(null)
         override val backgroundNotice: StateFlow<String?> = _bgNotice
+        private val _noticeCode = MutableStateFlow<StoryRecorderNotice?>(null)
+        override val noticeCode: StateFlow<StoryRecorderNotice?> = _noticeCode
 
         var lastInitialChunkIndex: Int? = null
         var onChunkCallback: ((StoryAudioChunk) -> Unit)? = null
         var discarded: Boolean = false
+        var clearedForAccountSwitch: Boolean = false
 
         override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit, initialChunkIndex: Int) {
             lastInitialChunkIndex = initialChunkIndex
@@ -83,9 +89,14 @@ class StorySessionControllerTest {
         }
         override fun discard() {
             discarded = true
+            _noticeCode.value = null
             _state.value = StoryRecordingState.IDLE
         }
-        override fun clearForAccountSwitch() { _state.value = StoryRecordingState.IDLE }
+        override fun clearForAccountSwitch() {
+            clearedForAccountSwitch = true
+            _noticeCode.value = null
+            _state.value = StoryRecordingState.IDLE
+        }
     }
 
     private class FakeStoryApi : StoryApi {
@@ -592,6 +603,233 @@ class StorySessionControllerTest {
         advanceUntilIdle()
         assertEquals(StoryStage.WRITE, controller.state.value.stage)
         assertFalse(controller.state.value.aiAvailable)
+        controller.dispose()
+    }
+
+    @Test
+    fun `saving blocks all review mutations`() = runTest {
+        val api = FakeStoryApi()
+        val commitGate = CompletableDeferred<StoryCommitResponseDto>()
+        api.commitHandler = { commitGate.await() }
+        var recomputeCalls = 0
+        api.recomputeHandler = { req ->
+            recomputeCalls++
+            StoryReconstructionDto(draftId = req.draftId, journeys = req.journeys, suggestions = req.suggestions)
+        }
+        api.parseHandler = { req ->
+            StoryReconstructionDto(
+                draftId = req.draftId,
+                journeys = listOf(
+                    StoryJourneyDraftDto(
+                        clientKey = "j1",
+                        title = "Italy 1994",
+                        visits = listOf(StoryVisitDraftDto(clientKey = "v1", rawMention = "Rome", displayName = "Rome"))
+                    )
+                )
+            )
+        }
+        val controller = StorySessionController(this, api, FakeAudioSession(), audioSupported = false, debounceMs = 10L)
+        controller.onTranscriptChanged("Italy 1994")
+        controller.reconstruct()
+        advanceUntilIdle()
+
+        val snapshot = controller.state.value.reconstruction
+        controller.commit()
+        runCurrent()
+        assertTrue(controller.state.value.saving)
+
+        controller.toggleJourneyIncluded("j1")
+        controller.toggleVisitIncluded("j1", "v1")
+        controller.toggleJustTheTown("j1", "v1")
+        controller.pickCandidate(
+            "j1",
+            "v1",
+            StoryCandidatePlaceDto(
+                geoEntityId = "other-id",
+                canonicalName = "Rome",
+                displayName = "Rome",
+                entityType = "CITY"
+            )
+        )
+        controller.updateJourney(
+            "j1",
+            JourneyEditPayload(
+                title = "CHANGED",
+                orderMode = "UNORDERED",
+                time = StoryTimeDto(),
+                originLabel = null,
+                clearOrigin = false,
+                returnLabel = null,
+                clearReturn = false,
+                notes = null,
+                clearNotes = false,
+                legs = emptyList(),
+                orderedVisitIds = emptyList()
+            )
+        )
+        controller.updateVisit("j1", StoryVisitDraftDto(clientKey = "v1", rawMention = "Rome", displayName = "Rome"))
+        runCurrent()
+
+        assertEquals(snapshot, controller.state.value.reconstruction)
+        assertEquals(0, recomputeCalls)
+        commitGate.complete(StoryCommitResponseDto(operationId = controller.state.value.commitOpId))
+        advanceUntilIdle()
+        assertFalse(controller.state.value.saving)
+        controller.dispose()
+    }
+
+    @Test
+    fun `discardDraft with null activeDraftId clears local state`() = runTest {
+        val api = FakeStoryApi()
+        val controller = StorySessionController(this, api, FakeAudioSession(), audioSupported = false, initialDraftId = null, debounceMs = 5000L)
+        controller.onTranscriptChanged("unsaved local draft text")
+        assertNull(controller.state.value.activeDraftId)
+        assertEquals("unsaved local draft text", controller.state.value.transcript)
+
+        controller.discardDraft()
+        advanceUntilIdle()
+
+        assertEquals("", controller.state.value.transcript)
+        assertEquals(StoryStage.WRITE, controller.state.value.stage)
+        assertNull(controller.state.value.activeDraftId)
+        assertNull(controller.state.value.reconstruction)
+        controller.dispose()
+    }
+
+    @Test
+    fun `dismissRevealForNextStory cancels stale recompute and parse responses`() = runTest {
+        val api = FakeStoryApi()
+        val recomputeGate = CompletableDeferred<StoryReconstructionDto>()
+        val parseGate = CompletableDeferred<StoryReconstructionDto>()
+        var parseCount = 0
+        api.parseHandler = { req ->
+            parseCount++
+            if (parseCount == 1) {
+                StoryReconstructionDto(
+                    draftId = req.draftId,
+                    journeys = listOf(StoryJourneyDraftDto(clientKey = "j1", title = "First"))
+                )
+            } else {
+                parseGate.await()
+            }
+        }
+        api.recomputeHandler = { recomputeGate.await() }
+
+        val controller = StorySessionController(this, api, FakeAudioSession(), audioSupported = false, debounceMs = 10L)
+        controller.onTranscriptChanged("First story")
+        controller.reconstruct()
+        advanceUntilIdle()
+        controller.toggleJourneyIncluded("j1")
+        // Trigger a second in-flight parse while recompute is still pending.
+        controller.reconstruct()
+        controller.dismissRevealForNextStory()
+
+        recomputeGate.complete(
+            StoryReconstructionDto(journeys = listOf(StoryJourneyDraftDto(clientKey = "j1", title = "STALE_RECOMPUTE")))
+        )
+        parseGate.complete(
+            StoryReconstructionDto(journeys = listOf(StoryJourneyDraftDto(clientKey = "j1", title = "STALE_PARSE")))
+        )
+        advanceUntilIdle()
+
+        assertEquals(StoryStage.WRITE, controller.state.value.stage)
+        assertNull(controller.state.value.reconstruction)
+        assertEquals("", controller.state.value.transcript)
+        assertFalse(controller.state.value.recomputing)
+        controller.dispose()
+    }
+
+    @Test
+    fun `replayed chunk upload does not double-increment completedChunksCount`() = runTest {
+        val api = FakeStoryApi()
+        api.uploadHandler = { dId, req ->
+            UploadStoryAudioChunkResponseDto(
+                draftId = dId,
+                chunkIndex = req.chunkIndex,
+                segmentTranscript = "dup",
+                fullTranscript = "hello dup",
+                totalDurationSeconds = 30,
+                nextChunkIndex = req.chunkIndex + 1,
+                replayed = true,
+                rowVersion = 2L
+            )
+        }
+        val audio = FakeAudioSession()
+        val controller = StorySessionController(this, api, audio, audioSupported = true, initialDraftId = "draft-1", debounceMs = 10L)
+        controller.startRecording()
+        advanceUntilIdle()
+        val before = controller.state.value.completedChunksCount
+
+        audio.onChunkCallback!!.invoke(StoryAudioChunk(chunkIndex = 2, mimeType = "audio/webm", base64Data = "AAAA", durationSeconds = 15))
+        advanceUntilIdle()
+
+        assertEquals(before, controller.state.value.completedChunksCount)
+        assertEquals("hello dup", controller.state.value.transcript)
+        controller.dispose()
+    }
+
+    @Test
+    fun `clearForAccountSwitch resets session state and notifies audio session`() = runTest {
+        val api = FakeStoryApi()
+        api.parseHandler = { req ->
+            StoryReconstructionDto(
+                draftId = req.draftId,
+                journeys = listOf(StoryJourneyDraftDto(clientKey = "j1", title = "Account A"))
+            )
+        }
+        val audio = FakeAudioSession()
+        val controller = StorySessionController(this, api, audio, audioSupported = true, initialDraftId = "draft-1", debounceMs = 10L)
+        controller.initialize(startVoice = false)
+        advanceUntilIdle()
+        controller.onTranscriptChanged("Account A secret text")
+        controller.reconstruct()
+        advanceUntilIdle()
+        assertEquals(StoryStage.REVIEW, controller.state.value.stage)
+
+        controller.clearForAccountSwitch()
+        advanceUntilIdle()
+
+        assertTrue(audio.clearedForAccountSwitch)
+        assertEquals(StoryStage.WRITE, controller.state.value.stage)
+        assertEquals("", controller.state.value.transcript)
+        assertNull(controller.state.value.activeDraftId)
+        assertNull(controller.state.value.reconstruction)
+        controller.dispose()
+    }
+
+    @Test
+    fun `recompute falls back to activeDraftId and ignores completion after discardDraft`() = runTest {
+        val api = FakeStoryApi()
+        val capturedDraftIds = mutableListOf<String?>()
+        val gate = CompletableDeferred<StoryReconstructionDto>()
+        api.parseHandler = { _ ->
+            // Return reconstruction with null draftId to verify fallback to activeDraftId.
+            StoryReconstructionDto(
+                draftId = null,
+                journeys = listOf(StoryJourneyDraftDto(clientKey = "j1", title = "Italy 1994"))
+            )
+        }
+        api.recomputeHandler = { req ->
+            capturedDraftIds += req.draftId
+            gate.await()
+        }
+        val controller = StorySessionController(this, api, FakeAudioSession(), audioSupported = false, initialDraftId = "draft-1", debounceMs = 10L)
+        controller.initialize(startVoice = false)
+        advanceUntilIdle()
+        controller.onTranscriptChanged("Italy 1994")
+        controller.reconstruct()
+        advanceUntilIdle()
+
+        controller.toggleJourneyIncluded("j1")
+        advanceUntilIdle()
+        assertEquals(listOf<String?>("draft-1"), capturedDraftIds)
+
+        controller.discardDraft()
+        gate.complete(StoryReconstructionDto(journeys = listOf(StoryJourneyDraftDto(clientKey = "j1", title = "STALE"))))
+        advanceUntilIdle()
+
+        assertNull(controller.state.value.reconstruction)
+        assertFalse(controller.state.value.recomputing)
         controller.dispose()
     }
 }

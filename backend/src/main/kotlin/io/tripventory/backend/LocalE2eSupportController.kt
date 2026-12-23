@@ -29,7 +29,7 @@ class LocalE2eSupportController(
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun resetCurrentUserTravelData() {
         val userId = currentUser.requireUserId()
-        storyStub.reset()
+        storyStub.reset(userId)
         jdbc.update("DELETE FROM travel_journey_order_edge WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM travel_journey_leg WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM travel_journey_member WHERE user_id = ?", userId)
@@ -66,8 +66,9 @@ class LocalE2eSupportController(
         @org.springframework.web.bind.annotation.RequestParam(required = false) aiAvailable: Boolean?,
         @org.springframework.web.bind.annotation.RequestParam(required = false) failNextCommitOnce: Boolean?
     ) {
-        if (aiAvailable != null) storyStub.aiAvailable.set(aiAvailable)
-        if (failNextCommitOnce != null) storyStub.failNextCommitOnce.set(failNextCommitOnce)
+        val userId = currentUser.requireUserId()
+        if (aiAvailable != null) storyStub.setAiAvailable(userId, aiAvailable)
+        if (failNextCommitOnce != null) storyStub.setFailNextCommitOnce(userId, failNextCommitOnce)
     }
 
     /** Test shortcut for the profile setting that lets a country be marked on the map without a flight or trip. */

@@ -5,6 +5,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -30,6 +31,9 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -128,95 +132,112 @@ internal fun StoryDestinationHero(
                 )
             }
 
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Row(
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(18.dp)) {
+                val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val stackTrailing = trailingAction != null && effectiveWidth < 360f
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Surface(
-                        shape = MaterialTheme.shapes.medium,
-                        color = scheme.surface.copy(alpha = 0.85f),
-                        border = BorderStroke(1.dp, scheme.outlineVariant),
-                        modifier = Modifier.size(72.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            PlaceArt(
-                                artKey = leadArtKey,
-                                category = leadCategory,
-                                state = if (confirmed) InkState.INKED else InkState.WANT,
-                                size = 60.dp,
-                                darkTheme = true,
-                                plateBackground = false,
-                                contentDescription = title
-                            )
-                        }
-                    }
-
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (flags.isNotEmpty()) {
-                            TripFlagRow(flags)
-                        }
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = scheme.onBackground,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        val metaLine = buildList {
-                            if (periodText.isNotBlank()) add(periodText)
-                            if (stopsCount > 0) add(strings.text(UiTextStory.HERO_PLACES_COUNT, stopsCount))
-                            if (flightsCount > 0) add(strings.text(UiTextStory.HERO_FLIGHTS_COUNT, flightsCount))
-                        }.joinToString(" · ")
-                        if (metaLine.isNotBlank()) {
-                            Text(metaLine, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-                        }
-                    }
-
-                    trailingAction?.invoke()
-                }
-
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (!originLabel.isNullOrBlank() || !returnLabel.isNullOrBlank()) {
-                        val isAssumed = originSource in setOf("INFERRED_BASE", "SAVED_BASE")
-                        val routeText = buildString {
-                            if (!originLabel.isNullOrBlank()) append(strings.text(UiTextStory.HERO_FROM, originLabel))
-                            if (!originLabel.isNullOrBlank() && !returnLabel.isNullOrBlank()) append(" · ")
-                            if (!returnLabel.isNullOrBlank()) append(strings.text(UiTextStory.HERO_BACK_TO, returnLabel))
-                        }
                         Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = if (isAssumed) TripventorySemanticColors.warningContainer else scheme.surfaceContainerHighest.copy(alpha = 0.85f),
-                            border = BorderStroke(
-                                1.dp,
-                                if (isAssumed) TripventorySemanticColors.warning.copy(alpha = 0.45f) else scheme.outlineVariant
-                            )
+                            shape = MaterialTheme.shapes.medium,
+                            color = scheme.surface.copy(alpha = 0.85f),
+                            border = BorderStroke(1.dp, scheme.outlineVariant),
+                            modifier = Modifier.size(72.dp)
                         ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                PlaceArt(
+                                    artKey = leadArtKey,
+                                    category = leadCategory,
+                                    state = if (confirmed) InkState.INKED else InkState.WANT,
+                                    size = 60.dp,
+                                    darkTheme = true,
+                                    plateBackground = false,
+                                    contentDescription = title
+                                )
+                            }
+                        }
+
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (flags.isNotEmpty()) {
+                                TripFlagRow(flags)
+                            }
                             Text(
-                                text = if (isAssumed && !originReason.isNullOrBlank()) "$routeText ${strings.text(UiTextStory.HERO_ASSUMED)}" else routeText,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (isAssumed) TripventorySemanticColors.warning else scheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                text = title,
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = scheme.onBackground,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.semantics { heading() }
                             )
+                            val metaLine = buildList {
+                                if (periodText.isNotBlank()) add(periodText)
+                                if (stopsCount > 0) add(strings.text(UiTextStory.HERO_PLACES_COUNT, stopsCount))
+                                if (flightsCount > 0) add(strings.text(UiTextStory.HERO_FLIGHTS_COUNT, flightsCount))
+                            }.joinToString(" · ")
+                            if (metaLine.isNotBlank()) {
+                                Text(metaLine, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                            }
+                        }
+
+                        if (!stackTrailing) {
+                            trailingAction?.invoke()
                         }
                     }
 
-                    if (semanticsHint != null) {
-                        val warn = orderMode != "ORDERED" || time.needsBirthYear
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = if (warn) TripventorySemanticColors.warningContainer else scheme.surfaceContainerHighest.copy(alpha = 0.85f)
+                    if (stackTrailing) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = semanticsHint,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (warn) TripventorySemanticColors.warning else scheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                            )
+                            trailingAction?.invoke()
+                        }
+                    }
+
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (!originLabel.isNullOrBlank() || !returnLabel.isNullOrBlank()) {
+                            val isAssumed = originSource in setOf("INFERRED_BASE", "SAVED_BASE")
+                            val routeText = buildString {
+                                if (!originLabel.isNullOrBlank()) append(strings.text(UiTextStory.HERO_FROM, originLabel))
+                                if (!originLabel.isNullOrBlank() && !returnLabel.isNullOrBlank()) append(" · ")
+                                if (!returnLabel.isNullOrBlank()) append(strings.text(UiTextStory.HERO_BACK_TO, returnLabel))
+                            }
+                            Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = if (isAssumed) TripventorySemanticColors.warningContainer else scheme.surfaceContainerHighest.copy(alpha = 0.85f),
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (isAssumed) TripventorySemanticColors.warning.copy(alpha = 0.45f) else scheme.outlineVariant
+                                )
+                            ) {
+                                Text(
+                                    text = if (isAssumed && !originReason.isNullOrBlank()) "$routeText ${strings.text(UiTextStory.HERO_ASSUMED)}" else routeText,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isAssumed) TripventorySemanticColors.onWarningContainer else scheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                )
+                            }
+                        }
+
+                        if (semanticsHint != null) {
+                            val warn = orderMode != "ORDERED" || time.needsBirthYear
+                            Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = if (warn) TripventorySemanticColors.warningContainer else scheme.surfaceContainerHighest.copy(alpha = 0.85f)
+                            ) {
+                                Text(
+                                    text = semanticsHint,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (warn) TripventorySemanticColors.onWarningContainer else scheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -320,15 +341,19 @@ internal fun StoryJourneyMap(
                     val returnMode = legs.firstOrNull { it.direction == "RETURN" }?.travelMode
                     if (unwrappedOrigin != null && outboundMode != null) {
                         val start = camera.screenOffset(unwrappedOrigin)
-                        val (_, modeTint) = TravelMode.fromStoryApi(outboundMode).accent()
-                        drawArcLine(start, center, bend = -28.dp.toPx(), color = modeTint.copy(alpha = 0.9f), dashed = true)
-                        drawCircle(modeTint, 4.dp.toPx(), start)
+                        val mode = TravelMode.fromStoryApi(outboundMode)
+                        val (badgeBg, badgeFg) = mode.accent()
+                        val routeColor = if (mode == TravelMode.UNKNOWN) badgeFg else badgeBg
+                        drawArcLine(start, center, bend = -28.dp.toPx(), color = routeColor.copy(alpha = 0.92f), dashed = true)
+                        drawCircle(routeColor, 4.dp.toPx(), start)
                     }
                     if (unwrappedReturn != null && returnMode != null) {
                         val end = camera.screenOffset(unwrappedReturn)
-                        val (_, modeTint) = TravelMode.fromStoryApi(returnMode).accent()
-                        drawArcLine(center, end, bend = 28.dp.toPx(), color = modeTint.copy(alpha = 0.9f), dashed = true)
-                        drawCircle(modeTint, 4.dp.toPx(), end)
+                        val mode = TravelMode.fromStoryApi(returnMode)
+                        val (badgeBg, badgeFg) = mode.accent()
+                        val routeColor = if (mode == TravelMode.UNKNOWN) badgeFg else badgeBg
+                        drawArcLine(center, end, bend = 28.dp.toPx(), color = routeColor.copy(alpha = 0.92f), dashed = true)
+                        drawCircle(routeColor, 4.dp.toPx(), end)
                     }
                 }
 
@@ -375,7 +400,8 @@ internal fun StoryJourneyMap(
                     val padY = 2.dp.toPx()
                     val gap = 10.dp.toPx()
                     val legendReserve = 34.dp.toPx()
-                    val rightControlsReserve = 52.dp.toPx()
+                    val rightControlsReserve = 64.dp.toPx()
+                    val controlsHeightReserve = 176.dp.toPx()
                     pinOffsets.forEachIndexed { idx, pt ->
                         val raw = pins[idx].label
                         if (raw.isBlank()) return@forEachIndexed
@@ -388,16 +414,18 @@ internal fun StoryJourneyMap(
                         val h = layout.size.height + padY * 2f
                         val maxX = (size.width - w - 6f).coerceAtLeast(6f)
                         val maxY = (size.height - h - legendReserve).coerceAtLeast(4f)
+                        val safeLeftMaxX = (size.width - rightControlsReserve - w - 4f).coerceAtLeast(6f)
                         val candidates = listOf(
                             Offset((pt.x - w / 2f).coerceIn(6f, maxX), (pt.y - gap - h).coerceIn(4f, maxY)),
                             Offset((pt.x - w / 2f).coerceIn(6f, maxX), (pt.y + gap).coerceIn(4f, maxY)),
                             Offset((pt.x - gap - w).coerceIn(6f, maxX), (pt.y - h / 2f).coerceIn(4f, maxY)),
                             Offset((pt.x + gap).coerceIn(6f, maxX), (pt.y - h / 2f).coerceIn(4f, maxY)),
                             Offset((pt.x - w / 2f).coerceIn(6f, maxX), (pt.y - gap - h * 2.2f).coerceIn(4f, maxY)),
-                            Offset((pt.x - w / 2f).coerceIn(6f, maxX), (pt.y + gap + h * 1.2f).coerceIn(4f, maxY))
+                            Offset((pt.x - w / 2f).coerceIn(6f, maxX), (pt.y + gap + h * 1.2f).coerceIn(4f, maxY)),
+                            Offset((pt.x - gap - w).coerceIn(6f, safeLeftMaxX), pt.y.coerceIn(4f, maxY))
                         )
                         fun hitsControls(cand: Offset) =
-                            cand.x + w > size.width - rightControlsReserve && cand.y < 140.dp.toPx()
+                            cand.x + w > size.width - rightControlsReserve && cand.y < controlsHeightReserve
                         val chosen = candidates.firstOrNull { cand ->
                             val rect = androidx.compose.ui.geometry.Rect(cand.x, cand.y, cand.x + w, cand.y + h)
                             !hitsControls(cand) &&
@@ -406,7 +434,7 @@ internal fun StoryJourneyMap(
                         } ?: candidates.firstOrNull { cand ->
                             val rect = androidx.compose.ui.geometry.Rect(cand.x, cand.y, cand.x + w, cand.y + h)
                             !hitsControls(cand) && placedBoxes.none { it.overlaps(rect) }
-                        } ?: candidates.first()
+                        } ?: candidates.firstOrNull { !hitsControls(it) } ?: candidates.last()
                         placedBoxes += androidx.compose.ui.geometry.Rect(chosen.x, chosen.y, chosen.x + w, chosen.y + h)
                         drawRoundRect(
                             color = labelBg,

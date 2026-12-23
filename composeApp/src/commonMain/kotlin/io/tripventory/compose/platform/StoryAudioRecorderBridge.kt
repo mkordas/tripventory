@@ -12,6 +12,12 @@ enum class StoryRecorderError {
     UNAVAILABLE
 }
 
+/** Typed localizable notices surfaced by platform audio sessions without hardcoded prose. */
+enum class StoryRecorderNotice {
+    PAUSED_BACKGROUND,
+    LIMIT_REACHED
+}
+
 enum class StoryRecordingState {
     IDLE,
     RECORDING,
@@ -24,7 +30,7 @@ data class StoryAudioChunk(
     val mimeType: String,
     val base64Data: String,
     val durationSeconds: Int,
-    val overlapMs: Int = 1500
+    val overlapMs: Int = 0
 )
 
 /**
@@ -40,7 +46,9 @@ interface StoryAudioSession {
     /** Real-time normalized microphone amplitude in 0f..1f. */
     val amplitude: StateFlow<Float>
     val error: StateFlow<StoryRecorderError?>
+    /** Deprecated raw notice string kept for source compatibility; bridges emit [noticeCode] instead. */
     val backgroundNotice: StateFlow<String?>
+    val noticeCode: StateFlow<StoryRecorderNotice?>
 
     fun start(
         onChunk: (StoryAudioChunk) -> Unit,

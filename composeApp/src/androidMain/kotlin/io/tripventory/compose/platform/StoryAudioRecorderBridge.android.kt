@@ -15,6 +15,7 @@ import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.File
+import java.util.concurrent.Executors
 import kotlin.math.min
 
 /**
@@ -26,17 +27,22 @@ object AndroidStoryAudioHost {
     private var activity: ComponentActivity? = null
     private var permissionLauncher: ActivityResultLauncher<String>? = null
     private var pendingPermission: ((Boolean) -> Unit)? = null
+    private var pendingPermissionOwner: Any? = null
     private var activeSession: AndroidStoryAudioSession? = null
 
     fun install(host: ComponentActivity) {
         activity = host
         host.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStop(owner: LifecycleOwner) {
-                activeSession?.onBackgrounded()
+                if (!host.isChangingConfigurations) {
+                    activeSession?.onBackgrounded()
+                }
             }
 
             override fun onDestroy(owner: LifecycleOwner) {
-                activeSession?.discard()
+                if (!host.isChangingConfigurations) {
+                    activeSession?.discard()
+                }
                 if (activity === host) {
                     activity = null
                     permissionLauncher = null
@@ -44,15 +50,17 @@ object AndroidStoryAudioHost {
             }
         })
         permissionLauncher = host.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            pendingPermission?.invoke(granted)
+            val cb = pendingPermission
             pendingPermission = null
+            pendingPermissionOwner = null
+            cb?.invoke(granted)
         }
     }
 
     internal fun supported(): Boolean =
         activity?.packageManager?.hasSystemFeature(PackageManager.FEATURE_MICROPHONE) == true
 
-    internal fun requestPermission(callback: (Boolean) -> Unit) {
+    internal fun requestPermission(owner: Any, callback: (Boolean) -> Unit) {
         val host = activity
         val launcher = permissionLauncher
         if (host == null || launcher == null) {
@@ -62,8 +70,21 @@ object AndroidStoryAudioHost {
         if (host.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             callback(true)
         } else {
+            // Do not silently overwrite an existing in-flight permission request.
+            if (pendingPermission != null) {
+                callback(false)
+                return
+            }
+            pendingPermissionOwner = owner
             pendingPermission = callback
             launcher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    internal fun cancelPendingPermission(owner: Any) {
+        if (pendingPermissionOwner === owner) {
+            pendingPermissionOwner = null
+            pendingPermission = null
         }
     }
 
@@ -89,12 +110,15 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
     override val error: StateFlow<StoryRecorderError?> = _error
     private val _notice = MutableStateFlow<String?>(null)
     override val backgroundNotice: StateFlow<String?> = _notice
+    private val _noticeCode = MutableStateFlow<StoryRecorderNotice?>(null)
+    override val noticeCode: StateFlow<StoryRecorderNotice?> = _noticeCode
 
     private var recorder: MediaRecorder? = null
     private var chunkFile: File? = null
     private var chunkIndex = 0
     private var chunkStartedElapsed = 0
     private var chunkCallback: ((StoryAudioChunk) -> Unit)? = null
+    private var sessionToken = 0
     private var maxSessionSeconds = 30 * 60
 
     private val meterRunnable = object : Runnable {
@@ -112,26 +136,38 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
             if (_state.value != StoryRecordingState.RECORDING) return
             val next = _elapsed.value + 1
             _elapsed.value = next
+            if (next >= maxSessionSeconds) {
+                val token = sessionToken
+                _noticeCode.value = StoryRecorderNotice.LIMIT_REACHED
+                finish {
+                    if (token == sessionToken) {
+                        _state.value = StoryRecordingState.STOPPED
+                    }
+                }
+                return
+            }
             if (next - chunkStartedElapsed >= CHUNK_SECONDS) {
                 rotateChunk(restart = true)
-            }
-            if (next >= maxSessionSeconds) {
-                finish {}
-                return
             }
             mainHandler.postDelayed(this, 1000L)
         }
     }
 
     override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit, initialChunkIndex: Int) {
+        val token = ++sessionToken
+        mainHandler.removeCallbacks(meterRunnable)
+        mainHandler.removeCallbacks(clockRunnable)
+        releaseActiveRecorder(deleteFile = true)
         chunkCallback = onChunk
         chunkIndex = initialChunkIndex.coerceAtLeast(0)
         _elapsed.value = 0
         chunkStartedElapsed = 0
         _error.value = null
         _notice.value = null
+        _noticeCode.value = null
         AndroidStoryAudioHost.registerSession(this)
-        AndroidStoryAudioHost.requestPermission { granted ->
+        AndroidStoryAudioHost.requestPermission(this) { granted ->
+            if (token != sessionToken) return@requestPermission
             if (!granted) {
                 _error.value = StoryRecorderError.PERMISSION_DENIED
                 onStarted(false)
@@ -179,30 +215,32 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
     }
 
     override fun finish(onComplete: () -> Unit) {
+        val token = sessionToken
         mainHandler.removeCallbacks(meterRunnable)
         mainHandler.removeCallbacks(clockRunnable)
         _amplitude.value = 0f
-        if (recorder != null || chunkFile != null) {
-            rotateChunk(restart = false)
+        rotateChunk(restart = false) {
+            if (token == sessionToken) {
+                _state.value = StoryRecordingState.STOPPED
+                AndroidStoryAudioHost.registerSession(null)
+            }
+            onComplete()
         }
-        _state.value = StoryRecordingState.STOPPED
-        AndroidStoryAudioHost.registerSession(null)
-        onComplete()
     }
 
     override fun discard() {
+        sessionToken++
+        AndroidStoryAudioHost.cancelPendingPermission(this)
         mainHandler.removeCallbacks(meterRunnable)
         mainHandler.removeCallbacks(clockRunnable)
-        runCatching { recorder?.stop() }
-        runCatching { recorder?.release() }
-        recorder = null
-        chunkFile?.delete()
-        chunkFile = null
+        releaseActiveRecorder(deleteFile = true)
         chunkCallback = null
         _amplitude.value = 0f
         _elapsed.value = 0
         _state.value = StoryRecordingState.IDLE
         _error.value = null
+        _notice.value = null
+        _noticeCode.value = null
         AndroidStoryAudioHost.registerSession(null)
     }
 
@@ -211,8 +249,25 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
     internal fun onBackgrounded() {
         if (_state.value == StoryRecordingState.RECORDING) {
             pause()
-            _notice.value = "Recording paused when leaving the app; your draft is safe."
+            _noticeCode.value = StoryRecorderNotice.PAUSED_BACKGROUND
         }
+    }
+
+    private fun releaseActiveRecorder(deleteFile: Boolean) {
+        val active = recorder
+        val activeFile = chunkFile
+        recorder = null
+        chunkFile = null
+        if (active != null) {
+            try {
+                active.stop()
+            } catch (_: RuntimeException) {
+                // Short (< 1s) or already-stopped recorder throws RuntimeException on stop().
+            } finally {
+                runCatching { active.release() }
+            }
+        }
+        if (deleteFile) activeFile?.delete()
     }
 
     private fun startSegment(): Boolean {
@@ -240,32 +295,67 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
         }
     }
 
-    private fun rotateChunk(restart: Boolean) {
+    private fun rotateChunk(restart: Boolean, onDone: (() -> Unit)? = null) {
+        val token = sessionToken
         val finishedRecorder = recorder
         val finishedFile = chunkFile
         val duration = (_elapsed.value - chunkStartedElapsed).coerceAtLeast(1)
         val idx = chunkIndex++
         recorder = null
         chunkFile = null
-        runCatching { finishedRecorder?.stop() }
-        runCatching { finishedRecorder?.release() }
+        var stopOk = true
+        if (finishedRecorder != null) {
+            try {
+                finishedRecorder.stop()
+            } catch (_: RuntimeException) {
+                // Clips shorter than ~1s can throw on stop(); drop corrupt temp bytes.
+                stopOk = false
+                finishedFile?.delete()
+            } finally {
+                runCatching { finishedRecorder.release() }
+            }
+        }
         if (restart) {
             if (!startSegment()) {
+                mainHandler.removeCallbacks(meterRunnable)
+                mainHandler.removeCallbacks(clockRunnable)
+                _amplitude.value = 0f
                 _error.value = StoryRecorderError.INTERRUPTED
                 _state.value = StoryRecordingState.PAUSED
             }
         }
         val cb = chunkCallback
-        if (finishedFile != null && finishedFile.exists() && cb != null) {
-            val bytes = runCatching { finishedFile.readBytes() }.getOrNull()
-            finishedFile.delete()
-            if (bytes != null && bytes.isNotEmpty()) {
-                cb(StoryAudioChunk(idx, "audio/mp4", Base64.encodeToString(bytes, Base64.NO_WRAP), duration))
+        val fileToEncode = if (stopOk && finishedFile != null && finishedFile.exists() && cb != null) finishedFile else null
+        if (fileToEncode == null) {
+            finishedFile?.delete()
+            if (onDone != null) {
+                // Preserve FIFO ordering after any prior chunk read still running on ioExecutor.
+                ioExecutor.execute { mainHandler.post(onDone) }
+            }
+            return
+        }
+        ioExecutor.execute {
+            val encoded = try {
+                val bytes = fileToEncode.readBytes()
+                if (bytes.isNotEmpty()) Base64.encodeToString(bytes, Base64.NO_WRAP) else null
+            } catch (_: Exception) {
+                null
+            } finally {
+                fileToEncode.delete()
+            }
+            mainHandler.post {
+                if (token == sessionToken && encoded != null) {
+                    cb?.invoke(StoryAudioChunk(idx, "audio/mp4", encoded, duration))
+                }
+                onDone?.invoke()
             }
         }
     }
 
     companion object {
         private const val CHUNK_SECONDS = 30
+        private val ioExecutor = Executors.newSingleThreadExecutor { r ->
+            Thread(r, "story-audio-io").apply { isDaemon = true }
+        }
     }
 }

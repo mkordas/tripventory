@@ -74,6 +74,8 @@ interface StoryApi {
     suspend fun dismissSuggestedBase(request: DismissInferredBaseRequestDto): TravelContextDto
 
     suspend fun lookupCityEquivalents(cityIds: List<String>): List<CityEquivalentDto>
+
+    fun close() {}
 }
 
 class KtorStoryApi(
@@ -82,6 +84,10 @@ class KtorStoryApi(
     private val accessTokens: AccessTokenProvider? = null,
     private val languageTag: String = "en"
 ) : StoryApi {
+
+    override fun close() {
+        http.close()
+    }
 
     override suspend fun status(): TravelParserStatusDto = call { token ->
         http.get("$baseUrl/api/v1/stories/status") { auth(token) }.body()
@@ -238,6 +244,8 @@ class KtorStoryApi(
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
     } catch (error: ServerResponseException) {
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
+    } catch (error: Error) {
+        throw error
     } catch (error: Throwable) {
         // Wrap platform transport errors (e.g., WasmJS JsException on CORS/network failures)
         // so callers' Exception catches release loading state instead of crashing the scope.

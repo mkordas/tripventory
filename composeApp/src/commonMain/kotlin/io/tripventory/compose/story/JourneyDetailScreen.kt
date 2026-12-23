@@ -3,11 +3,21 @@ package io.tripventory.compose.story
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -18,13 +28,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TripventorySemanticColors
+import io.tripventory.compose.UiText
+import io.tripventory.compose.UiTextQuickCapture
 import io.tripventory.shared.api.SavedJourneyDto
 import io.tripventory.shared.domain.GeoCoordinate
 
@@ -55,19 +72,44 @@ internal fun JourneyDetailScreen(
     var editing by remember(journey?.id) { mutableStateOf(false) }
 
     Column(
-        modifier = modifier.fillMaxWidth().padding(bottom = 28.dp).testTag("journey-detail-screen"),
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
+            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 28.dp)
+            .testTag("journey-detail-screen"),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        TextButton(
-            onClick = { focus.clearFocus(force = true); onBack() },
-            modifier = Modifier.heightIn(min = 48.dp)
-        ) { Text("← ${strings.text(UiTextStory.JOURNEY_TITLE)}") }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            IconButton(
+                onClick = { focus.clearFocus(force = true); onBack() },
+                modifier = Modifier.size(48.dp).testTag("journey-back-button")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = strings.text(UiTextQuickCapture.BACK),
+                    tint = scheme.onBackground
+                )
+            }
+            Text(
+                text = strings.text(UiTextStory.JOURNEY_TITLE),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = scheme.onBackground,
+                modifier = Modifier.weight(1f).semantics { heading() }
+            )
+        }
 
         if (journey == null) {
             Text(
                 text = errorMessage ?: strings.text(UiTextStory.JOURNEY_NOT_FOUND),
                 style = MaterialTheme.typography.bodyMedium,
-                color = scheme.onSurfaceVariant
+                color = scheme.onSurfaceVariant,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
             return@Column
         }
@@ -89,7 +131,7 @@ internal fun JourneyDetailScreen(
             title = journey.title,
             time = journey.time,
             orderMode = journey.orderMode,
-            flags = journey.countryFlags,
+            flags = journey.countryFlags.filter { it.isNotBlank() }.distinct().sorted(),
             originLabel = journey.originLabel,
             originSource = journey.originSource,
             originReason = journey.originReason,
@@ -142,7 +184,7 @@ internal fun JourneyDetailScreen(
                     text = if (journey.orderMode == "UNORDERED") strings.text(UiTextStory.REVIEW_UNORDERED_NOTE)
                     else strings.text(UiTextStory.REVIEW_PARTIAL_NOTE),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TripventorySemanticColors.warning,
+                    color = TripventorySemanticColors.onWarningContainer,
                     modifier = Modifier.padding(14.dp)
                 )
             }
@@ -164,7 +206,9 @@ internal fun JourneyDetailScreen(
             PartialOrderDiagram(
                 legs = journey.legs,
                 stopNames = visitMembers.map { it.displayName },
-                hasAdditionalStops = false
+                hasAdditionalStops = false,
+                originLabel = journey.originLabel,
+                returnLabel = journey.returnLabel
             )
         }
 
@@ -179,7 +223,8 @@ internal fun JourneyDetailScreen(
                 strings.text(UiTextStory.JOURNEY_PLACES),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = scheme.onBackground
+                color = scheme.onBackground,
+                modifier = Modifier.semantics { heading() }
             )
             SavedPlacesGrid(
                 members = visitMembers,
@@ -193,7 +238,8 @@ internal fun JourneyDetailScreen(
                 strings.text(UiTextStory.JOURNEY_FLIGHTS),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = scheme.onBackground
+                color = scheme.onBackground,
+                modifier = Modifier.semantics { heading() }
             )
             flightMembers.forEach { f ->
                 Surface(shape = RoundedCornerShape(16.dp), color = scheme.surface, modifier = Modifier.fillMaxWidth()) {
@@ -218,7 +264,12 @@ internal fun JourneyDetailScreen(
         }
 
         if (errorMessage != null) {
-            Text(errorMessage, style = MaterialTheme.typography.bodySmall, color = TripventorySemanticColors.warning)
+            Text(
+                errorMessage,
+                style = MaterialTheme.typography.bodySmall,
+                color = TripventorySemanticColors.warning,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive }
+            )
         }
 
         OutlinedButton(
@@ -252,7 +303,7 @@ internal fun JourneyDetailScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text(strings.text(UiTextStory.INPUT_CANCEL)) }
+                TextButton(onClick = { showDeleteDialog = false }) { Text(strings.text(UiText.COMMON_CANCEL)) }
             }
         )
     }

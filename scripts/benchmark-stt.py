@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+from collections import Counter
 import dataclasses
 import json
 import os
@@ -26,6 +27,7 @@ import time
 import unicodedata
 import urllib.error
 import urllib.request
+import uuid
 from typing import Callable, Iterable, Sequence
 
 # Public list prices per audio minute (USD) as reference baselines; override via --pricing-json.
@@ -71,26 +73,37 @@ def word_error_rate(reference: str, hypothesis: str) -> float:
 
 
 def entity_recall(expected_entities: Sequence[str], hypothesis: str) -> float:
-    """Fraction of expected place names/terms present (normalized substring match)."""
+    """Fraction of expected place names/terms present (normalized token-boundary match)."""
     if not expected_entities:
         return 1.0
     hyp_norm = f" {normalize_text(hypothesis)} "
     found = 0
     for ent in expected_entities:
-        ent_norm = normalize_text(ent)
-        if ent_norm and ent_norm in hyp_norm:
+        cleaned = normalize_text(ent)
+        if cleaned and f" {cleaned} " in hyp_norm:
             found += 1
     return round(found / len(expected_entities), 4)
 
 
 def year_accuracy(reference: str, hypothesis: str) -> float:
-    """Recall of 4-digit years (1900-2099) appearing in the reference transcript."""
+    """Multiset recall of 4-digit years (1900-2099) appearing in the reference transcript."""
     ref_years = _YEAR_RE.findall(reference)
     if not ref_years:
         return 1.0
-    hyp_years = set(_YEAR_RE.findall(hypothesis))
-    matched = sum(1 for y in ref_years if y in hyp_years)
+    ref_counts = Counter(ref_years)
+    hyp_counts = Counter(_YEAR_RE.findall(hypothesis))
+    matched = sum((ref_counts & hyp_counts).values())
     return round(matched / len(ref_years), 4)
+
+
+def load_pricing(pricing_path: pathlib.Path | None) -> dict[str, float]:
+    rates = dict(DEFAULT_COST_PER_MINUTE_USD)
+    if pricing_path is None:
+        return rates
+    overrides = json.loads(pricing_path.read_text(encoding="utf-8"))
+    for key, value in overrides.items():
+        rates[str(key)] = float(value)
+    return rates
 
 
 def estimate_cost_usd(provider_model: str, total_duration_seconds: float, pricing: dict[str, float] | None = None) -> float | None:
@@ -133,7 +146,13 @@ def load_manifest(manifest_path: pathlib.Path) -> list[Fixture]:
     return fixtures
 
 
-def score_hypothesis(fixture: Fixture, hypothesis: str, latency_ms: int, provider_model: str) -> dict:
+def score_hypothesis(
+    fixture: Fixture,
+    hypothesis: str,
+    latency_ms: int,
+    provider_model: str,
+    pricing: dict[str, float] | None = None,
+) -> dict:
     boundary_retained = None
     if fixture.boundary_phrase:
         boundary_retained = normalize_text(fixture.boundary_phrase) in normalize_text(hypothesis)
@@ -146,7 +165,7 @@ def score_hypothesis(fixture: Fixture, hypothesis: str, latency_ms: int, provide
         "entityRecall": entity_recall(fixture.expected_entities, hypothesis),
         "yearAccuracy": year_accuracy(fixture.reference, hypothesis),
         "boundaryRetained": boundary_retained,
-        "estimatedCostUsd": estimate_cost_usd(provider_model, fixture.duration_seconds),
+        "estimatedCostUsd": estimate_cost_usd(provider_model, fixture.duration_seconds, pricing=pricing),
     }
 
 
@@ -199,7 +218,7 @@ def _call_gemini(fixture: Fixture, model: str, api_key: str) -> str:
 
 
 def _multipart_openai(fixture: Fixture, model: str) -> tuple[bytes, str]:
-    boundary = "----TripventorySttBenchBoundary"
+    boundary = f"----TripventorySttBench{uuid.uuid4().hex}"
     lines: list[bytes] = []
     def field(name: str, value: str) -> None:
         lines.extend([
@@ -240,6 +259,7 @@ def run_benchmark(
     providers: Sequence[str],
     env: dict[str, str] | None = None,
     transcriber: Callable[[str, str, Fixture], str] | None = None,
+    pricing: dict[str, float] | None = None,
 ) -> tuple[dict, int]:
     environ = env if env is not None else dict(os.environ)
     if manifest_path is None or not manifest_path.exists():
@@ -295,7 +315,7 @@ def run_benchmark(
                 else:
                     hyp = _call_openai(fix, model, environ["OPENAI_API_KEY"])
                 latency_ms = int((time.monotonic() - start) * 1000)
-                rows.append(score_hypothesis(fix, hyp, latency_ms, spec))
+                rows.append(score_hypothesis(fix, hyp, latency_ms, spec, pricing=pricing))
             except (urllib.error.URLError, TimeoutError, OSError) as exc:
                 rows.append({"fixtureId": fix.fixture_id, "error": type(exc).__name__, "wer": 1.0, "entityRecall": 0.0, "yearAccuracy": 0.0, "durationSeconds": fix.duration_seconds, "latencyMs": int((time.monotonic() - start) * 1000), "estimatedCostUsd": None, "boundaryRetained": False if fix.boundary_phrase else None})
         summaries.append(summarize_results(spec, rows))
@@ -312,12 +332,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         default="gemini:gemini-2.5-flash,openai:gpt-4o-transcribe,openai:whisper-1",
         help="Comma-separated provider:model list.",
     )
+    parser.add_argument(
+        "--pricing-json",
+        type=pathlib.Path,
+        help="Optional JSON file mapping provider:model to USD per audio minute.",
+    )
     parser.add_argument("--output", type=pathlib.Path, help="Optional JSON report path.")
     parser.add_argument("--allow-pending", action="store_true", help="Exit 0 even when report status is PENDING.")
     args = parser.parse_args(argv)
 
     providers = [p.strip() for p in args.providers.split(",") if p.strip()]
-    report, code = run_benchmark(args.manifest, providers)
+    pricing = load_pricing(args.pricing_json)
+    report, code = run_benchmark(args.manifest, providers, pricing=pricing)
     rendered = json.dumps(report, indent=2, ensure_ascii=False)
     if args.output:
         args.output.write_text(rendered + "\n", encoding="utf-8")

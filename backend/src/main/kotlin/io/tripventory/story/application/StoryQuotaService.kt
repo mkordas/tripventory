@@ -2,7 +2,6 @@ package io.tripventory.story.application
 
 import io.tripventory.backend.abuse.TokenBucketIpLimiter
 import io.tripventory.backend.abuse.TooManyRequestsException
-import io.tripventory.common.ServiceUnavailableException
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
@@ -11,6 +10,12 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.UUID
+
+/** Global Travel Story audio quota exhausted for the UTC day; carries `Retry-After` seconds. */
+class StoryAudioGlobalLimitException(
+    val retryAfterSeconds: Long,
+    message: String? = null
+) : RuntimeException(message)
 
 /**
  * Dedicated daily audio-second quotas for Travel Story chunked recording (OD-61, §7).
@@ -30,25 +35,30 @@ class StoryQuotaService(
         if (globalDailySeconds > 0) {
             val globalUpdated = jdbc.query(
                 """INSERT INTO story_audio_quota_global_daily(usage_day, used_seconds)
-                   VALUES (?, ?)
+                   SELECT CAST(? AS DATE), CAST(? AS INTEGER)
+                   WHERE ? <= ?
                    ON CONFLICT (usage_day) DO UPDATE
                      SET used_seconds = story_audio_quota_global_daily.used_seconds + EXCLUDED.used_seconds
                    WHERE story_audio_quota_global_daily.used_seconds + EXCLUDED.used_seconds <= ?
                    RETURNING used_seconds""".trimIndent(),
-                { rs, _ -> rs.getInt(1) }, day, requested, globalDailySeconds
+                { rs, _ -> rs.getInt(1) }, day, requested, requested, globalDailySeconds, globalDailySeconds
             ).firstOrNull()
             if (globalUpdated == null) {
-                throw ServiceUnavailableException("Voice transcription daily capacity has been reached. Your draft is saved; you can continue later or paste text instead.")
+                throw StoryAudioGlobalLimitException(
+                    TokenBucketIpLimiter.retryAfterUntilUtcMidnight(clock.millis() * 1_000_000L),
+                    "Voice transcription daily capacity has been reached. Your draft is saved; you can continue later or paste text instead."
+                )
             }
         }
         val userUpdated = jdbc.query(
             """INSERT INTO story_audio_quota_user_daily(user_id, usage_day, used_seconds)
-               VALUES (?, ?, ?)
+               SELECT CAST(? AS UUID), CAST(? AS DATE), CAST(? AS INTEGER)
+               WHERE ? <= ?
                ON CONFLICT (user_id, usage_day) DO UPDATE
                  SET used_seconds = story_audio_quota_user_daily.used_seconds + EXCLUDED.used_seconds
                WHERE story_audio_quota_user_daily.used_seconds + EXCLUDED.used_seconds <= ?
                RETURNING used_seconds""".trimIndent(),
-            { rs, _ -> rs.getInt(1) }, userId, day, requested, perUserDailySeconds
+            { rs, _ -> rs.getInt(1) }, userId, day, requested, requested, perUserDailySeconds, perUserDailySeconds
         ).firstOrNull()
         if (userUpdated == null) {
             if (globalDailySeconds > 0) {

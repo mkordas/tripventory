@@ -54,5 +54,39 @@ class KtorStoryApiTest {
         val eqs = api.lookupCityEquivalents(listOf("c1"))
         assertEquals(1, eqs.size)
         assertEquals("717", eqs.single().unescoRef)
+        api.close()
+    }
+
+    @Test
+    fun rethrowsCancellationAndErrorInsteadOfWrapping() = runBlocking {
+        val cancelEngine = MockEngine { _ -> throw kotlinx.coroutines.CancellationException("cancelled") }
+        val cancelClient = HttpClient(cancelEngine) {
+            expectSuccess = true
+            install(ContentNegotiation) { json(json) }
+        }
+        val cancelApi = KtorStoryApi(cancelClient, "https://example.test")
+        var sawCancel = false
+        try {
+            cancelApi.getActiveDraft()
+        } catch (_: kotlinx.coroutines.CancellationException) {
+            sawCancel = true
+        }
+        assertTrue(sawCancel)
+        cancelApi.close()
+
+        val errorEngine = MockEngine { _ -> throw AssertionError("boom") }
+        val errorClient = HttpClient(errorEngine) {
+            expectSuccess = true
+            install(ContentNegotiation) { json(json) }
+        }
+        val errorApi = KtorStoryApi(errorClient, "https://example.test")
+        var sawError = false
+        try {
+            errorApi.getActiveDraft()
+        } catch (_: AssertionError) {
+            sawError = true
+        }
+        assertTrue(sawError)
+        errorApi.close()
     }
 }

@@ -23,6 +23,7 @@ import io.tripventory.shared.domain.footprint.FootprintPolicy
 import io.tripventory.shared.domain.story.OrderEdge
 import io.tripventory.shared.domain.story.OrderGraph
 import io.tripventory.shared.domain.story.OrderValidationResult
+import io.tripventory.story.signature.SignaturePlaceCatalogLoader
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.visits.domain.VisitDatePrecision
@@ -59,7 +60,8 @@ class StoryCommitService(
     private val revealEvaluator: TravelRevealEvaluator,
     private val objectMapper: ObjectMapper,
     private val draftCleanup: ObjectProvider<StoryDraftCleanupPort>,
-    private val baseAcceptance: ObjectProvider<StoryBaseAcceptancePort>
+    private val baseAcceptance: ObjectProvider<StoryBaseAcceptancePort>,
+    private val signatureCatalog: ObjectProvider<SignaturePlaceCatalogLoader>
 ) {
     @Transactional
     fun commit(userId: UUID, request: StoryCommitRequestDto, languageTag: String = "en"): StoryCommitResponseDto {
@@ -169,7 +171,9 @@ class StoryCommitService(
         }
 
         fun createFlight(flight: StoryFlightDraftDto, journeyId: UUID?, keyToNodeId: MutableMap<String, UUID>): String {
-            if (flight.needsPassengerConfirmation && request.passengerNameMatches != true) {
+            val verdictRequiresConfirmation = flight.passengerNameVerdict != null &&
+                !flight.passengerNameVerdict.equals("MATCH", ignoreCase = true)
+            if ((flight.needsPassengerConfirmation || verdictRequiresConfirmation) && request.passengerNameMatches != true) {
                 throw ConflictException("Confirm that the passenger name matches yours before saving booking flights")
             }
             val originId = flight.originAirportId?.let(UUID::fromString)
@@ -276,6 +280,7 @@ class StoryCommitService(
             // orphaned, excluded, suppressed, duplicate, unlinked, or stale-destination suggestions are NEVER written.
             acceptedByJourney[journey.clientKey].orEmpty().forEach { sug ->
                 val parentVisit = includedVisitsByKey[sug.visitClientKey] ?: return@forEach
+                if (parentVisit.justTheTown) return@forEach
                 val parentCtx = parentVisit.sightingContext?.trim()?.uppercase()
                 if (parentCtx != null && parentCtx in SUPPRESSING_CONTEXTS) return@forEach
                 if (parentVisit.suppressedReasons.any { it.trim().uppercase() in SUPPRESSING_CONTEXTS }) return@forEach
@@ -442,30 +447,57 @@ class StoryCommitService(
         return response
     }
 
-    /** Server-side verification that an accepted suggestion is an active attraction linked to its parent destination. */
+    /** Server-side verification that an accepted suggestion is a non-conflated active attraction backed by a boundary link or reviewed rule. */
     private fun isValidSuggestionTarget(targetEntityId: UUID, destinationEntityId: UUID): Boolean {
-        val activeAttraction = jdbc.queryForObject(
-            """SELECT count(*) FROM geo_entity
-                WHERE id = ? AND entity_type = 'ATTRACTION' AND lifecycle_status = 'ACTIVE'""".trimIndent(),
-            Int::class.java, targetEntityId
-        ) ?: 0
-        if (activeAttraction == 0) return false
-        val linked = jdbc.queryForObject(
+        val target = jdbc.query(
+            """SELECT pd.unesco_ref,
+                      (SELECT e.external_id FROM geo_entity_external_id e
+                        WHERE e.geo_entity_id = g.id AND e.source_code = 'TRIPVENTORY_CURATED_SIGHT'
+                        ORDER BY e.external_id LIMIT 1) AS curated_slug
+                 FROM geo_entity g
+                 LEFT JOIN place_detail pd ON pd.geo_entity_id = g.id
+                WHERE g.id = ? AND g.entity_type = 'ATTRACTION' AND g.lifecycle_status = 'ACTIVE'""".trimIndent(),
+            { rs, _ -> rs.getString("unesco_ref") to rs.getString("curated_slug") },
+            targetEntityId
+        ).firstOrNull() ?: return false
+        val (targetUnescoRef, targetCuratedSlug) = target
+        if (targetUnescoRef != null && targetUnescoRef in SignaturePlaceCatalogLoader.EXCLUDED_CONFLATED_UNESCO_REFS) {
+            return false
+        }
+        val withinBoundary = jdbc.queryForObject(
             """SELECT count(*) FROM geo_entity_relationship
                 WHERE child_geo_entity_id = ? AND parent_geo_entity_id = ?
-                  AND relationship_type IN ('WITHIN_CITY_BOUNDARY','LOCATED_IN','PART_OF','CONTAINS')""".trimIndent(),
+                  AND relationship_type = 'WITHIN_CITY_BOUNDARY'""".trimIndent(),
             Int::class.java, targetEntityId, destinationEntityId
         ) ?: 0
-        if (linked > 0) return true
-        // Allow same-country curated UNESCO/attraction suggestions where explicit city edge may not exist yet.
-        val sameCountry = jdbc.queryForObject(
-            """SELECT count(*) FROM geo_entity_relationship a
-                 JOIN geo_entity_relationship b ON a.parent_geo_entity_id = b.parent_geo_entity_id
-                 JOIN geo_entity c ON c.id = a.parent_geo_entity_id AND c.entity_type = 'TERRITORIAL_UNIT'
-                WHERE a.child_geo_entity_id = ? AND b.child_geo_entity_id = ?""".trimIndent(),
-            Int::class.java, targetEntityId, destinationEntityId
-        ) ?: 0
-        return sameCountry > 0
+        if (withinBoundary > 0) return true
+
+        val rules = signatureCatalog.getIfAvailable()?.signatureRules ?: return false
+        val dest = jdbc.query(
+            """SELECT g.canonical_name, t.geo_entity_id AS country_id, upper(t.iso_3166_1_alpha3) AS iso3
+                 FROM geo_entity g
+                 JOIN geo_entity_relationship r ON r.child_geo_entity_id = g.id
+                 JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
+                WHERE g.id = ? AND g.lifecycle_status = 'ACTIVE' AND t.iso_3166_1_alpha3 IS NOT NULL
+                ORDER BY r.parent_geo_entity_id LIMIT 1""".trimIndent(),
+            { rs, _ -> Triple(rs.getString("canonical_name"), rs.getObject("country_id", UUID::class.java), rs.getString("iso3")) },
+            destinationEntityId
+        ).firstOrNull() ?: return false
+        val (destName, destCountryId, destIso3) = dest
+        val sameCountry = (jdbc.queryForObject(
+            """SELECT count(*) FROM geo_entity_relationship
+                WHERE child_geo_entity_id = ? AND parent_geo_entity_id = ?""".trimIndent(),
+            Int::class.java, targetEntityId, destCountryId
+        ) ?: 0) > 0
+        if (!sameCountry) return false
+        return rules.any { rule ->
+            rule.reviewStatus == "REVIEWED" &&
+                rule.associationClass != "NONE" &&
+                rule.cityCountryIso3 == destIso3 &&
+                rule.cityName.equals(destName, ignoreCase = true) &&
+                ((targetUnescoRef != null && rule.attractionUnescoRef == targetUnescoRef) ||
+                    (targetCuratedSlug != null && rule.curatedSlug == targetCuratedSlug))
+        }
     }
 
     /** Draft year/month fields describe a closed period, not an observed calendar day. */

@@ -27,12 +27,31 @@ data class PersonalArchiveDto(
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val wantEpisodes: List<WantEpisodeDto> = emptyList(),
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val journeys: List<SavedJourneyDto> = emptyList()
+    val journeys: List<SavedJourneyDto> = emptyList(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val travelContext: PersonalArchiveTravelContextDto? = null
 ) {
     companion object {
         const val CURRENT_SCHEMA_VERSION: Int = 1
     }
 }
+
+@Serializable
+data class PersonalArchiveTravelContextDto(
+    val birthYear: Int? = null,
+    val birthDate: String? = null,
+    val bases: List<TravelBaseDto> = emptyList(),
+    val rejectedInferences: List<ArchiveRejectedBaseInferenceDto> = emptyList()
+)
+
+@Serializable
+data class ArchiveRejectedBaseInferenceDto(
+    val geoEntityId: String,
+    val periodStartYear: Int? = null,
+    val periodEndYear: Int? = null,
+    val tripCountAtRejection: Int = 0,
+    val dismissedAt: String? = null
+)
 
 @Serializable
 data class ArchiveAccountSummaryDto(
