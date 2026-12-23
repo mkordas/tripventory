@@ -2,6 +2,7 @@ package io.tripventory.testing
 
 import org.testcontainers.postgresql.PostgreSQLContainer
 import org.testcontainers.utility.DockerImageName
+import java.lang.ProcessHandle
 import java.sql.DriverManager
 
 /**
@@ -11,6 +12,7 @@ import java.sql.DriverManager
  */
 object SharedPostgisContainer {
     private const val TEMPLATE_NAME = "tripventory_postgis_template"
+    private val forkDatabasePrefix = "f${ProcessHandle.current().pid()}_"
     // PostgreSQL folds overlength identifiers to 63 bytes. These names are ASCII.
     private val databaseNamePattern = Regex("[a-z][a-z0-9_]{0,62}")
     private val container: PostgreSQLContainer by lazy {
@@ -50,21 +52,28 @@ object SharedPostgisContainer {
     private val initializedDatabases = mutableSetOf("tripventory_test")
 
     @Synchronized
-    fun jdbcUrlFor(databaseName: String): String {
-        require(databaseName != TEMPLATE_NAME && databaseNamePattern.matches(databaseName)) {
+    internal fun forkedDatabaseNameFor(databaseName: String): String {
+        val forkedDatabaseName = forkDatabasePrefix + databaseName
+        require(databaseName != TEMPLATE_NAME && databaseNamePattern.matches(forkedDatabaseName)) {
             "Unsupported test database name: $databaseName"
         }
+        return forkedDatabaseName
+    }
+
+    @Synchronized
+    fun jdbcUrlFor(databaseName: String): String {
+        val forkedDatabaseName = forkedDatabaseNameFor(databaseName)
         val started = container
-        if (databaseName !in initializedDatabases) {
+        if (forkedDatabaseName !in initializedDatabases) {
             val template = postgisTemplate
             DriverManager.getConnection(started.jdbcUrl, started.username, started.password).use { conn ->
                 conn.createStatement().use { st ->
-                    st.execute("CREATE DATABASE $databaseName TEMPLATE $template")
+                    st.execute("CREATE DATABASE $forkedDatabaseName TEMPLATE $template")
                 }
             }
-            initializedDatabases.add(databaseName)
+            initializedDatabases.add(forkedDatabaseName)
         }
-        return replaceDatabaseName(started.jdbcUrl, databaseName)
+        return replaceDatabaseName(started.jdbcUrl, forkedDatabaseName)
     }
 
     val username: String

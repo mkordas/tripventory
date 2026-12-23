@@ -67,6 +67,14 @@ val excludePerfTests = providers.gradleProperty("tripventory.excludePerfTests")
     .map(String::toBoolean)
     .getOrElse(false)
 
+val backendMaxParallelForks = providers.gradleProperty("tripventory.backendMaxParallelForks")
+    .map(String::toInt)
+    .getOrElse(2)
+
+require(backendMaxParallelForks > 0) {
+    "tripventory.backendMaxParallelForks must be greater than zero"
+}
+
 tasks.withType<Test>().configureEach {
     useJUnitPlatform {
         if (excludePerfTests) {
@@ -76,6 +84,33 @@ tasks.withType<Test>().configureEach {
     systemProperty("junit.jupiter.execution.parallel.enabled", "false")
     // Each cached integration context retains a pool against the same PostGIS container.
     systemProperty("spring.test.context.cache.maxSize", "8")
+    maxParallelForks = backendMaxParallelForks
+}
+
+val perfTest = tasks.register<Test>("perfTest") {
+    description = "Run perf-tagged backend suites serially in an isolated test JVM."
+    group = "verification"
+    dependsOn(tasks.named("testClasses"))
+    mustRunAfter(":shared:jvmTest", ":composeApp:jvmTest")
+    maxParallelForks = 1
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    })
+    filter {
+        includeTags("perf")
+        isFailOnNoMatchingTests = false
+    }
+}
+
+tasks.named<Test>("test") {
+    filter {
+        excludeTags("perf")
+    }
+    if (!excludePerfTests) {
+        finalizedBy(perfTest)
+    }
 }
 
 // CI-only opt-in. Both workers keep JUnit execution sequential and each runner has
@@ -123,20 +158,10 @@ if (backendCiShard != null) {
     if (backendCiShard == "profiled") {
         // Keep the latency gate on the same runner, but outside the worker that has
         // accumulated Spring contexts, heap pressure and test instrumentation.
-        val queryBudgetClass = "io.tripventory.performance.QueryBudgetPerformanceTest"
-        val queryBudgetTest = tasks.register<Test>("queryBudgetTest") {
-            description = "Verify strict query latency budgets in an isolated test JVM."
-            group = "verification"
-            dependsOn(tasks.named("testClasses"))
-            mustRunAfter(":shared:jvmTest", ":composeApp:jvmTest")
-            testClassesDirs = sourceSets["test"].output.classesDirs
-            classpath = sourceSets["test"].runtimeClasspath
-            javaLauncher.set(javaToolchains.launcherFor {
-                languageVersion.set(JavaLanguageVersion.of(21))
-            })
+        tasks.named<Test>("perfTest") {
             // Store pause diagnostics alongside the uploaded reports, but outside
             // the Test task's own results directories so it cannot clear them.
-            val gcLog = layout.buildDirectory.file("reports/tests/queryBudgetTest-gc/gc.log").get().asFile
+            val gcLog = layout.buildDirectory.file("reports/tests/perfTest-gc/gc.log").get().asFile
             outputs.file(gcLog)
             doFirst {
                 check(gcLog.parentFile.isDirectory || gcLog.parentFile.mkdirs()) {
@@ -144,15 +169,6 @@ if (backendCiShard != null) {
                 }
             }
             jvmArgs("-Xlog:gc,safepoint:file=${gcLog.absolutePath}:uptime,level,tags")
-            filter {
-                includeTestsMatching(queryBudgetClass)
-                isFailOnNoMatchingTests = true
-            }
-        }
-        tasks.named<Test>("test") {
-            // A finalizer runs even on a failed suite and propagates its own failure.
-            finalizedBy(queryBudgetTest)
-            filter { excludeTestsMatching(queryBudgetClass) }
         }
     }
 }

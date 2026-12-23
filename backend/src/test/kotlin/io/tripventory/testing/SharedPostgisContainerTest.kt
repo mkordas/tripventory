@@ -7,6 +7,7 @@ import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @Testcontainers(disabledWithoutDocker = true)
 class SharedPostgisContainerTest {
@@ -61,6 +62,16 @@ class SharedPostgisContainerTest {
         for (tooLong in listOf(fullName + "_a", fullName + "_b")) {
             assertFailsWith<IllegalArgumentException> { SharedPostgisContainer.jdbcUrlFor(tooLong) }
         }
+    }
+
+    @Test
+    fun `each test fork gets a stable unique database namespace`() {
+        val databaseName = "fork_fixture_suite"
+        val forkedName = SharedPostgisContainer.forkedDatabaseNameFor(databaseName)
+
+        assertTrue(forkedName != databaseName)
+        assertTrue(forkedName.endsWith("_$databaseName"))
+        assertEquals(forkedName, SharedPostgisContainer.forkedDatabaseNameFor(databaseName))
     }
 
     private fun connect(url: String) = DriverManager.getConnection(
