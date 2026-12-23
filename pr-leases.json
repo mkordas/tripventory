@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:742": {
+      "owner": "dot-D-0213-calendar742",
+      "key": "pr:742",
+      "operation": "Fix real #742 phone calendar canvas click after animated wheel; measured stable bounds and wait for catalogue state; exact test no weak assertions",
+      "expectedHead": "fb3235f8c89d8b49920ca99ec14f737dff5155f6",
+      "baseHead": "dc335f989276d5288c394f75972b4c75a9f03318",
+      "acquiredAt": "2026-12-23T01:16:04.564Z",
+      "leaseUntil": "2026-12-23T01:36:04.564Z"
+    }
+  }
 }
