@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:sprint-priority": {
+      "owner": "dot-C-67263878019a",
+      "expectedHead": "c00d8465716ee6865a4ae75848b1fa077e9712fb",
+      "baseHead": "c00d8465716ee6865a4ae75848b1fa077e9712fb",
+      "leaseUntil": "2026-12-23T11:18:59.778582Z"
+    }
+  }
 }
