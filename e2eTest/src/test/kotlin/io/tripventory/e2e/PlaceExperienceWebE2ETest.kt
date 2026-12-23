@@ -447,7 +447,11 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/d6347f0c-a9dc-8e1b-dc49-837ce4a3035e")
         val checklist = page.locator("#sightach-checklist")
         checklist.waitFor()
+        // The negative fixture must have a loaded checklist, not a particular editorial milestone slug.
+        val progress = page.locator("#sightach-progress")
+        progress.waitFor()
+        frameEvidence(progress, phone)
+        assertThat(page.locator("#sightach-load-failed")).hasCount(0)
         assertThat(page.locator("#sightach-prep-hint")).hasCount(0)
-        frameEvidence(page.locator("#sightach-5-seenweg"), phone)
     }
 }
