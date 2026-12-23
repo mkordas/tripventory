@@ -33,6 +33,7 @@ import java.util.UUID
 @Service
 class CsvImportStaging(
     private val jdbc: JdbcTemplate,
+    private val batchStore: ImportBatchStore,
     private val airports: HistoricalAirportResolver,
     private val flightRepository: FlightActivityRepository,
     private val objectMapper: ObjectMapper,
@@ -44,13 +45,7 @@ class CsvImportStaging(
         // same file from creating two batches before the digest check completes.
         flightRepository.lockUserTimeline(userId)
         val digest = MessageDigest.getInstance("SHA-256").digest(csvText.toByteArray()).joinToString("") { "%02x".format(it) }
-        val existingBatch = jdbc.query(
-            "SELECT id, status FROM csv_import_batch WHERE user_id = ? AND content_sha256 = ? ORDER BY created_at DESC LIMIT 1",
-            { rs, _ -> rs.getObject("id", UUID::class.java) to rs.getString("status") }, userId, digest
-        ).firstOrNull()
-        // Continue an unfinished review of the identical file; a committed batch starts a fresh preview so rows
-        // are re-checked against the travel log (flagged as already imported, or importable again after a delete).
-        if (existingBatch != null && existingBatch.second != "COMMITTED") return StagedBatch(existingBatch.first, reused = true)
+        batchStore.findReusableCsvBatch(userId, digest)?.let { return it }
 
         val records = Rfc4180Parser.parseFlightLog(csvText)
         require(records.size >= 2) { "CSV must contain a header and at least one data row" }
@@ -64,11 +59,7 @@ class CsvImportStaging(
             )
         val adapter = CsvSchemaDetector.adapterFor(schema)
         val positions = headers.withIndex().associate { it.value to it.index }
-        val batchId = UUID.randomUUID()
-        jdbc.update(
-            "INSERT INTO csv_import_batch(id, user_id, original_csv, content_sha256, status, source_schema) VALUES (?, ?, ?, ?, 'PREVIEWED', ?)",
-            batchId, userId, csvText, digest, schema.name
-        )
+        val batchId = batchStore.insertCsvPreview(userId, csvText, digest, schema.name)
 
         val existingExactByKey = mutableMapOf<String, UUID>()
         val existingSameDayByKey = mutableMapOf<String, UUID>()
