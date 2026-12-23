@@ -33,6 +33,10 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         page.locator("#flight-journey-replay-controls").waitFor()
         // Wait for Compose map rings + track to settle before capturing.
         page.waitForTimeout(800.0)
+        val arrival = page.locator("#flight-journey-arrival-value")
+        arrival.waitFor()
+        assertTrue(arrival.getAttribute("aria-label")?.let { label -> label.startsWith("Actual ") && Regex("\\d{2}:\\d{2}").containsMatchIn(label) } == true,
+            "The complete actual arrival clock must remain accessible.")
         captureEvidence("flight-journey-wide-dark")
 
         // Exercise replay speed cycle and play/pause so aircraft sits mid-route with live telemetry.
@@ -78,6 +82,10 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         page.waitForTimeout(600.0)
         val narrowBox = page.locator("#flight-journey-panel").boundingBox()
         assertTrue(narrowBox != null && narrowBox.y + narrowBox.height <= 802.0, "Panel must fit inside 360x800 viewport: box=$narrowBox")
+        val arrival = page.locator("#flight-journey-arrival-value")
+        val arrivalBox = checkNotNull(arrival.boundingBox())
+        assertTrue(arrivalBox.x >= 0.0 && arrivalBox.x + arrivalBox.width <= 360.0 &&
+            arrivalBox.y + arrivalBox.height <= 800.0, "Arrival value must remain inside the narrow viewport.")
         captureEvidence("flight-journey-phone-360-dark")
     }
 }

@@ -370,8 +370,14 @@ internal fun FlightJourneyPanel(
                 )
                 MetricCell(
                     label = strings.text(UiTextFlightJourney.ETA),
-                    value = arrClock?.let { strings.text(arrLabel, it) } ?: strings.text(phaseLabelKey(phase)),
-                    modifier = Modifier.weight(1f)
+                    // The destination header already labels the hour as actual, estimated
+                    // or scheduled. Keep the compact metric focused on the complete clock.
+                    value = arrClock ?: strings.text(phaseLabelKey(phase)),
+                    modifier = Modifier.weight(1f),
+                    valueModifier = Modifier.testTag("flight-journey-arrival-value").semantics {
+                        contentDescription = arrClock?.let { strings.text(arrLabel, it) }
+                            ?: strings.text(phaseLabelKey(phase))
+                    }
                 )
             }
 
@@ -549,16 +555,15 @@ private fun ReplayScrubberBar(
 }
 
 @Composable
-private fun MetricCell(label: String, value: String, modifier: Modifier = Modifier) {
+private fun MetricCell(label: String, value: String, modifier: Modifier = Modifier, valueModifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             value,
             style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            modifier = valueModifier
         )
     }
 }
