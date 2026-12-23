@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -13,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -278,35 +278,38 @@ internal fun TravelStoryScreen(
         }
 
         if (!busy) {
+            val canReconstruct = transcript.isNotBlank() && aiAvailable
+            val reconstructAction: @Composable () -> Unit = {
+                StoryInputAction(
+                    primary = canReconstruct,
+                    onClick = { focus.clearFocus(force = true); onReconstruct() },
+                    enabled = canReconstruct,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("story-reconstruct-btn")
+                ) {
+                    Text(
+                        text = strings.text(UiTextStory.INPUT_RECONSTRUCT),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = if (canReconstruct) FontWeight.SemiBold else FontWeight.Medium
+                    )
+                }
+            }
+            // Once notes are ready, reconstruction is the next step, not recording again.
+            if (canReconstruct) reconstructAction()
             if (voiceSupported) {
-                Button(
+                StoryInputAction(
+                    primary = !canReconstruct,
                     onClick = { focus.clearFocus(force = true); onStartVoice() },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = scheme.primary,
-                        contentColor = scheme.onPrimary
-                    ),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("story-start-voice-btn")
                 ) {
                     Icon(QuickCaptureIcons.Mic, contentDescription = null, modifier = Modifier.size(20.dp))
                     Text(
                         text = "  ${strings.text(UiTextStory.ENTRY_START_VOICE)}",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = if (canReconstruct) FontWeight.Medium else FontWeight.SemiBold
                     )
                 }
             }
-
-            OutlinedButton(
-                onClick = { focus.clearFocus(force = true); onReconstruct() },
-                enabled = transcript.isNotBlank() && aiAvailable,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("story-reconstruct-btn")
-            ) {
-                Text(
-                    text = strings.text(UiTextStory.INPUT_RECONSTRUCT),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium
-                )
-            }
+            if (!canReconstruct) reconstructAction()
         }
 
         Row(
@@ -336,5 +339,21 @@ internal fun TravelStoryScreen(
                 TextButton(onClick = { showInfo = false }) { Text(strings.text(UiTextStory.SUGGESTIONS_DONE)) }
             }
         )
+    }
+}
+
+
+@Composable
+private fun StoryInputAction(
+    primary: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    if (primary) {
+        Button(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+    } else {
+        OutlinedButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
     }
 }

@@ -52,8 +52,18 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
                 "When I was 18 I cycled via Mariacel, Venice, Assisi again and Rome, returning by coach to Poland.",
             testTagOverride = "story-transcript-input"
         )
+        val reconstruct = page.locator("#story-reconstruct-btn")
+        assertThat(reconstruct).isEnabled()
+        val voice = page.locator("#story-start-voice-btn")
+        if (voice.count() > 0) {
+            page.waitForCondition {
+                val primary = reconstruct.boundingBox()
+                val secondary = voice.boundingBox()
+                primary != null && secondary != null && primary.y + primary.height <= secondary.y
+            }
+        }
         captureEvidence("travel-story-transcript-phone", stable = true)
-        page.locator("#story-reconstruct-btn").clickCompose()
+        reconstruct.clickComposeInMainList(minimumStableMillis = 350L)
 
         // 2. REAL POST /api/v1/stories/parse -> Story Review with 2 journeys, 8 visits, real OD-64 links.
         val review = page.locator("#story-review-screen")

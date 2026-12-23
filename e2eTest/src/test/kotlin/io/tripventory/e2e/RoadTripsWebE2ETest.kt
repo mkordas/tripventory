@@ -271,7 +271,12 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `a saved city trip retains localized route labels after refresh`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.locator("#navigation-road_trips").clickCompose()
+        page.locator("#first-atlas-entry").waitFor()
+        if (URI.create(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
+            page.locator("#dev-build-badge").waitFor()
+        }
+        page.locator("#navigation-road_trips").clickCompose(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/trips") }
         val editor = page.locator("#road-trip-editor")
         editor.waitFor()
         editor.clickComposeInMainList()
