@@ -370,7 +370,7 @@ private fun InterestFilterChip(
                         fontSize = 11.sp,
                         fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (chosen) scheme.onSurface else scheme.onSurfaceVariant,
-                        maxLines = if (compactText) 1 else Int.MAX_VALUE,
+                        maxLines = if (compactText) 2 else Int.MAX_VALUE,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (chosen) {

@@ -115,7 +115,7 @@ internal fun SightScoreProfile(
         }
         if (showFitDialog && onTogglePersonalInterest != null) {
             PersonalFitDetailDialog(
-                title = heading,
+                title = strings.text(io.tripventory.compose.UiTextExperience.PERSONAL_FIT),
                 score = score,
                 personalInterests = personalInterests,
                 preferredCurrency = preferredCurrency,
