@@ -168,7 +168,7 @@ internal fun AtlasLedger(
         modifier = Modifier.fillMaxWidth().testTag("explore-ledger-screen"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (uiState.stateSnapshot.isStale) {
+        if (uiState.stateSnapshot.isStale && (uiState.stateSnapshot.serverRevision != null || uiState.stateSnapshot.lastError != null)) {
             val offline = uiState.stateSnapshot.freshness == ExploreFreshness.STALE_OFFLINE
             OfflineOrStaleNotice(
                 offline = offline,

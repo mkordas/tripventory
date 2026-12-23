@@ -15,6 +15,20 @@ class FlightDetailTest {
     )
 
     @Test
+    fun `scheduled and actual local times retain distinct offsets at a clock change`() {
+        val flight = planned.copy(
+            status = "ARRIVED",
+            scheduledDepartureLocal = "2027-10-31T02:15:00", scheduledDepartureOffset = "+02:00",
+            actualDepartureLocal = "2027-10-31T02:15:00", actualDepartureOffset = "+01:00",
+            scheduledArrivalLocal = "2027-10-31T03:00:00", scheduledArrivalOffset = "+01:00",
+        )
+        val rows = flightDetailRows(flight).associateBy { it.field }
+        assertEquals("+02:00", rows.getValue(FlightDetailField.DEPARTURE).scheduledMoment?.utcOffset)
+        assertEquals("+01:00", rows.getValue(FlightDetailField.DEPARTURE).actualMoment?.utcOffset)
+        assertEquals("+01:00", rows.getValue(FlightDetailField.ARRIVAL).scheduledMoment?.utcOffset)
+    }
+
+    @Test
     fun `planned flight shows scheduled values only and never invents actuals`() {
         val rows = flightDetailRows(planned).associateBy { it.field }
 

@@ -71,6 +71,11 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/DevLiveReloadBar.kt"]), (names, []))
         self.assertEqual(screens.select("auto", ["e2eTest/src/test/kotlin/io/tripventory/e2e/PreviewControlsWebE2ETest.kt"]), (names, []))
 
+    def test_first_load_airport_collections_is_an_explicit_preview_checkpoint(self):
+        names = ["preview-airport-collections-phone"]
+        self.assertEqual(screens.select("preview-airport-collections-phone", []), (names, []))
+        self.assertEqual(screens.select("preview-airport-collections mobile", []), (names, []))
+
     def test_airline_wordmark_hidpi_requires_physical_pixels(self):
         names = [name for name, _ in screens.VIEWS["airline-brand"]]
         self.assertEqual(screens.select("airline-brand", [])[0], names)

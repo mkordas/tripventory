@@ -46,8 +46,8 @@ else:
         self.run = {"id": RUN, "run_attempt": 2, "path": ".github/workflows/ci.yml",
                     "name": "Tripventory CI", "head_sha": HEAD, "event": "pull_request",
                     "status": "completed", "conclusion": "failure", "created_at": STARTED,
-                    "pull_requests": [{"number": PR, "head": {"sha": HEAD}, "base": {"sha": BASE}}]}
-        self.pr = {"number": PR, "head": {"sha": HEAD}, "base": {"sha": BASE}, "merge_commit_sha": MERGE,
+                    "pull_requests": [{"number": PR, "head": {"sha": HEAD}, "base": {"sha": BASE, "ref": "main"}}]}
+        self.pr = {"number": PR, "head": {"sha": HEAD}, "base": {"sha": BASE, "ref": "main"}, "merge_commit_sha": MERGE,
                    "draft": True, "state": "open", "title": "Title", "body": ""}
         self.jobs = [{"id": 400, "name": "Select jobs for this change", "status": "completed",
                       "conclusion": "success", "steps": [{"name": f"Tested PR merge [sha={MERGE}]",
@@ -86,15 +86,49 @@ else:
         self.assertIn("CANCELLED Cancelled after start", result.stdout)
         self.assertFalse(any("artifacts" in call or "check-runs/404" in call for call in calls))
 
-    def test_no_diagnosis_without_exact_pr_and_merge(self):
-        self.jobs[0]["steps"][0]["name"] = f"Tested PR merge [sha={'d' * 40}]"
+    def test_diagnose_failed_run_after_base_advances_on_same_target(self):
+        self.pr["base"]["sha"] = "d" * 40
+        self.pr["merge_commit_sha"] = "e" * 40
+        self.jobs.append({"id": 401, "name": "Validate scripts", "status": "completed",
+                          "conclusion": "failure", "steps": [{"name": "Run checks", "conclusion": "failure"}]})
+        result, calls = self.invoke(PR, "--expect-head", HEAD)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"Tested merge={MERGE}", result.stdout)
+        self.assertIn("FAILURE Validate scripts: Run checks", result.stdout)
+        self.assertNotIn(self.pr["merge_commit_sha"], result.stdout)
+        self.assertIn(f"actions/runs/{RUN}/attempts/2/jobs?per_page=100", calls)
+
+    def test_no_diagnosis_without_successful_unique_merge_attestation(self):
+        marker = self.jobs[0]["steps"][0]
+        for steps in ([], [{**marker, "conclusion": "failure"}],
+                      [marker, {"name": f"Tested PR merge [sha={'d' * 40}]", "conclusion": "success"}],
+                      [marker, {"name": f"Tested PR merge [sha={'d' * 40}]", "conclusion": "failure"}]):
+            with self.subTest(steps=steps):
+                self.jobs[0]["steps"] = steps
+                result, calls = self.invoke(PR, "--expect-head", HEAD)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("no CI diagnosis", result.stdout)
+                self.assertFalse(any("annotations" in call or "artifacts" in call for call in calls))
+
+    def test_no_diagnosis_after_retarget(self):
+        self.pr["base"]["ref"] = "release"
         result, calls = self.invoke(PR, "--expect-head", HEAD)
         self.assertEqual(result.returncode, 2)
-        self.assertIn("no CI diagnosis", result.stdout)
-        self.assertFalse(any("annotations" in call or "artifacts" in call for call in calls))
-        result, _ = self.invoke(PR, "--expect-head", BASE)
+        self.assertIn("current PR HEAD and target branch", result.stdout)
+        self.assertFalse(any("/jobs?" in call for call in calls))
+
+    def test_no_diagnosis_without_target_branch_metadata(self):
+        del self.pr["base"]["ref"]
+        result, calls = self.invoke(PR, "--expect-head", HEAD)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("CI evidence unavailable", result.stderr)
+        self.assertFalse(any("/jobs?" in call for call in calls))
+
+    def test_no_diagnosis_for_other_head(self):
+        result, calls = self.invoke(PR, "--expect-head", BASE)
         self.assertEqual(result.returncode, 2)
         self.assertIn("PR HEAD differs", result.stdout)
+        self.assertFalse(any("/jobs?" in call for call in calls))
 
     def test_only_current_relevant_artifact_and_explicit_run_mode(self):
         self.jobs.append({"id": 405, "name": "Web E2E (chromium)", "status": "completed", "conclusion": "failure",

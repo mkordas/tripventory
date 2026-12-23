@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,11 +19,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.progressSemantics
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -45,7 +53,7 @@ private fun OverviewSection.icon(): ImageVector = when (this) {
     OverviewSection.ACTIVE_WORLD_SETS -> StatIcons.Public
     OverviewSection.RARITY_VAULT_PREVIEW -> TripventoryIcons.Trophy
     OverviewSection.MONTHLY_CHART -> StatIcons.CalendarMonth
-    OverviewSection.MARGIN_NOTE -> StatIcons.CalendarMonth
+    OverviewSection.MARGIN_NOTE -> StatIcons.Timeline
 }
 
 private fun AirportWorldSet.overviewTitleKey(): String = when (this) {
@@ -62,108 +70,50 @@ private fun AirportWorldSet.overviewAccent(): Color = when (this) {
     AirportWorldSet.VAULTED_LEGENDS -> RarityTier.MYTHIC.accent()
 }
 
-/** Compact toolbar with pill-shaped switches to show or hide secondary Overview bands (TV-245). */
-@OptIn(ExperimentalLayoutApi::class)
+/** Secondary sections stay configurable even when the collections band is hidden. */
 @Composable
-internal fun OverviewSectionSwitches(
-    prefs: OverviewSectionPrefs,
-    onToggle: (OverviewSection) -> Unit,
-    modifier: Modifier = Modifier
-) {
+private fun OverviewSectionMenu(prefs: OverviewSectionPrefs, onToggle: (OverviewSection) -> Unit) {
     val strings = LocalUiStrings.current
-    val primary = MaterialTheme.colorScheme.primary
-    val visibleCount = OverviewSection.entries.count { prefs.isVisible(it) }
-    val totalCount = OverviewSection.entries.size
-
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = modifier.fillMaxWidth().testTag("overview-section-switches")
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = strings.text(UiTextWorld.OVERVIEW_SECTIONS_LABEL),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = if (visibleCount > 0) primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }, modifier = Modifier.size(48.dp).testTag("overview-section-switches")) {
+            Icon(Icons.Filled.MoreVert, contentDescription = strings.text(UiTextWorld.OVERVIEW_SECTIONS_LABEL),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+        }
+        DropdownMenu(modifier = Modifier.widthIn(min = 224.dp), expanded = expanded, onDismissRequest = { expanded = false }) {
+            OverviewSection.entries.forEach { section ->
+                val selected = prefs.isVisible(section)
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(section.toggleTestTag)
+                        .toggleable(value = selected, role = Role.Checkbox, onValueChange = {
+                            expanded = false
+                            onToggle(section)
+                        }).padding(horizontal = 16.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text(
-                        text = "$visibleCount/$totalCount",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (visibleCount > 0) primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                    )
-                }
-            }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                OverviewSection.entries.forEach { section ->
-                    val selected = prefs.isVisible(section)
-                    FilterChip(
-                        selected = selected,
-                        onClick = { onToggle(section) },
-                        shape = RoundedCornerShape(50),
-                        leadingIcon = {
-                            Icon(
-                                imageVector = section.icon(),
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        },
-                        trailingIcon = if (selected) {
-                            {
-                                Icon(
-                                    imageVector = Icons.Filled.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                            }
-                        } else null,
-                        label = {
-                            Text(
-                                text = strings.text(section.labelKey),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            selectedContainerColor = primary.copy(alpha = 0.14f),
-                            selectedLabelColor = primary,
-                            selectedLeadingIconColor = primary,
-                            selectedTrailingIconColor = primary
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = selected,
-                            borderColor = MaterialTheme.colorScheme.outlineVariant,
-                            selectedBorderColor = primary.copy(alpha = 0.45f),
-                            borderWidth = 1.dp,
-                            selectedBorderWidth = 1.dp
-                        ),
-                        modifier = Modifier.testTag(section.toggleTestTag)
-                    )
+                    Icon(section.icon(), contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(strings.text(section.labelKey), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Checkbox(checked = selected, onCheckedChange = null)
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun RestoreAirportCollections(prefs: OverviewSectionPrefs, onToggle: (OverviewSection) -> Unit) {
+    val section = OverviewSection.ACTIVE_WORLD_SETS
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.TextButton(
+            onClick = { onToggle(section) },
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("overview-restore-world-sets"),
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(LocalUiStrings.current.text(section.labelKey), style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(start = 6.dp))
+        }
+        OverviewSectionMenu(prefs, onToggle)
     }
 }
 
@@ -180,7 +130,9 @@ internal fun overviewWorldSetsEmptyKey(projectionReady: Boolean, refreshPending:
 internal fun OverviewActiveWorldSetsBand(
     sets: List<AirportSetProgress>,
     emptyCopyKey: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    prefs: OverviewSectionPrefs = OverviewSectionPrefs(),
+    onToggle: ((OverviewSection) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val accent = MaterialTheme.colorScheme.secondary
@@ -192,13 +144,15 @@ internal fun OverviewActiveWorldSetsBand(
         modifier = modifier.fillMaxWidth().testTag(OverviewSection.ACTIVE_WORLD_SETS.bandTestTag)
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 10.dp, top = 6.dp, bottom = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             BandHeader(
                 icon = StatIcons.Public,
                 iconTint = accent,
-                title = strings.text(UiTextWorld.OVERVIEW_SECTION_WORLD_SETS)
+                title = strings.text(UiTextWorld.OVERVIEW_SECTION_WORLD_SETS),
+                prefs = prefs,
+                onToggle = onToggle,
             )
             if (sets.isEmpty()) {
                 BandCallout(strings.text(emptyCopyKey))
@@ -227,13 +181,12 @@ internal fun OverviewActiveWorldSetsBand(
 @Composable
 private fun WorldSetMiniCard(set: AirportSetProgress, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
-    val accent = set.set.overviewAccent()
+    val accent = if (set.done == 0) MaterialTheme.colorScheme.onSurfaceVariant else set.set.overviewAccent()
     val ratio = if (set.total <= 0) 0f else (set.done.toFloat() / set.total.toFloat()).coerceIn(0f, 1f)
 
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.24f)),
         modifier = modifier.testTag("overview-world-set-${set.set.name.lowercase()}")
     ) {
         Column(
@@ -249,8 +202,6 @@ private fun WorldSetMiniCard(set: AirportSetProgress, modifier: Modifier = Modif
                     text = strings.text(set.set.overviewTitleKey()),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
                 Surface(
@@ -266,12 +217,13 @@ private fun WorldSetMiniCard(set: AirportSetProgress, modifier: Modifier = Modif
                     )
                 }
             }
-            LinearProgressIndicator(
-                progress = { ratio },
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
-                color = accent,
-                trackColor = accent.copy(alpha = 0.14f)
-            )
+            val track = RoundedCornerShape(50)
+            Box(
+                Modifier.fillMaxWidth().height(5.dp).clip(track)
+                    .background(MaterialTheme.colorScheme.outlineVariant).progressSemantics(ratio)
+            ) {
+                if (ratio > 0f) Box(Modifier.fillMaxWidth(ratio).fillMaxHeight().background(accent, track))
+            }
             if (set.visited.isNotEmpty()) {
                 val preview = set.visited.take(6).joinToString(" · ") { it.iataCode }
                 val suffix = if (set.visited.size > 6) " +${set.visited.size - 6}" else ""
@@ -288,7 +240,10 @@ private fun WorldSetMiniCard(set: AirportSetProgress, modifier: Modifier = Modif
 }
 
 @Composable
-private fun BandHeader(icon: ImageVector, iconTint: Color, title: String) {
+private fun BandHeader(
+    icon: ImageVector, iconTint: Color, title: String,
+    prefs: OverviewSectionPrefs, onToggle: ((OverviewSection) -> Unit)?,
+) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -306,9 +261,22 @@ private fun BandHeader(icon: ImageVector, iconTint: Color, title: String) {
         }
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.weight(1f),
             fontWeight = FontWeight.SemiBold
         )
+        if (onToggle != null) {
+            Row {
+                IconButton(
+                    onClick = { onToggle(OverviewSection.ACTIVE_WORLD_SETS) },
+                    modifier = Modifier.size(48.dp).testTag("overview-hide-world-sets"),
+                ) {
+                    Icon(TripventoryIcons.Remove, contentDescription = LocalUiStrings.current.text(UiTextWorld.EXPLORE_LEDGER_SHOW_LESS),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                }
+                OverviewSectionMenu(prefs, onToggle)
+            }
+        }
     }
 }
 

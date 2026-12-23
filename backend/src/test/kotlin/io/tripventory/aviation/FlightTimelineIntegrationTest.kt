@@ -69,6 +69,7 @@ class FlightTimelineIntegrationTest {
         val krk = airportId("KRK")
         val fra = airportId("FRA")
         val cdg = airportId("CDG")
+        val fmn = airportId("FMN")
 
         // Flight 1: 2026-12-31T23:30-05:00 in America/New_York -> 2027-01-01T04:30:00Z in UTC
         val nycBoundaryId = UUID.fromString("aaaaaaaa-0000-4000-8000-000000000001")
@@ -108,7 +109,7 @@ class FlightTimelineIntegrationTest {
             operatingCarrier = "LH",
             originId = krk,
             destinationId = fra,
-            actualDestinationId = cdg,
+            actualDestinationId = fmn,
             status = "DIVERTED",
             providerCode = "DEMO",
             depLocal = LocalDateTime.of(2026, 6, 15, 8, 0),
@@ -128,7 +129,7 @@ class FlightTimelineIntegrationTest {
             userId = localUserId,
             flightNumber = "LO381",
             marketingCarrier = "LO",
-            operatingCarrier = "LO",
+            operatingCarrier = "LX",
             originId = krk,
             destinationId = fra,
             actualDestinationId = null,
@@ -159,15 +160,15 @@ class FlightTimelineIntegrationTest {
             actualDestinationId = null,
             status = "COMPLETED",
             providerCode = "DEMO",
-            depLocal = LocalDateTime.of(2026, 8, 1, 10, 0),
+            depLocal = LocalDateTime.of(2025, 8, 1, 10, 0),
             depZone = "Europe/Warsaw",
             depOffset = "+02:00",
-            depUtc = Instant.parse("2026-08-01T08:00:00Z"),
-            arrLocal = LocalDateTime.of(2026, 8, 1, 12, 0),
+            depUtc = Instant.parse("2025-08-01T08:00:00Z"),
+            arrLocal = LocalDateTime.of(2025, 8, 1, 12, 0),
             arrZone = "Europe/Berlin",
             arrOffset = "+02:00",
-            arrUtc = Instant.parse("2026-08-01T10:00:00Z"),
-            createdAt = Instant.parse("2026-08-01T07:00:00Z")
+            arrUtc = Instant.parse("2025-08-01T10:00:00Z"),
+            createdAt = Instant.parse("2025-08-01T07:00:00Z")
         )
 
         // 1. Pagination with size=2: page 0 -> [nycBoundaryId, tieHighId], page 1 -> [tieLowId]
@@ -180,7 +181,14 @@ class FlightTimelineIntegrationTest {
             listOf(nycBoundaryId.toString(), tieHighId.toString()),
             (0 until page0["items"].size()).map { page0["items"][it]["id"].asString() }
         )
-        assertFalse((0 until page0["availableAirlines"].size()).map { page0["availableAirlines"][it].asString() }.contains("AF"))
+        assertEquals(
+            listOf("LH", "LO", "LX"),
+            (0 until page0["availableAirlines"].size()).map { page0["availableAirlines"][it].asString() }
+        )
+        assertEquals(
+            listOf("CDG", "FMN", "FRA", "KRK"),
+            (0 until page0["availableAirports"].size()).map { page0["availableAirports"][it].asString() }
+        )
 
         val page1Resp = get("/api/v1/flights/timeline?page=1&size=2")
         assertEquals(200, page1Resp.statusCode())
@@ -193,17 +201,25 @@ class FlightTimelineIntegrationTest {
         //    whereas year=2026 in America/New_York includes nycBoundaryId (2026-12-31T23:30-05:00).
         val utc2026 = mapper.readTree(get("/api/v1/flights/timeline?year=2026&timeZone=UTC").body())
         assertEquals(2L, utc2026["totalCount"].asLong())
+        assertEquals(
+            listOf(2027, 2026),
+            (0 until utc2026["availableYears"].size()).map { utc2026["availableYears"][it].asInt() }
+        )
 
         val nyc2026 = mapper.readTree(get("/api/v1/flights/timeline?year=2026&timeZone=America/New_York").body())
         assertEquals(3L, nyc2026["totalCount"].asLong())
-
-        // 3. Airport filter matches diverted actual destination (CDG) and scheduled origin (CDG)
-        val cdgResp = mapper.readTree(get("/api/v1/flights/timeline?airport=cdg").body())
-        assertEquals(2L, cdgResp["totalCount"].asLong())
         assertEquals(
-            listOf(nycBoundaryId.toString(), tieLowId.toString()),
-            (0 until cdgResp["items"].size()).map { cdgResp["items"][it]["id"].asString() }
+            listOf(2026),
+            (0 until nyc2026["availableYears"].size()).map { nyc2026["availableYears"][it].asInt() }
         )
+
+        // 3. CDG occurs only as a scheduled origin; FMN occurs only as a diverted destination.
+        val cdgResp = mapper.readTree(get("/api/v1/flights/timeline?airport=cdg").body())
+        assertEquals(1L, cdgResp["totalCount"].asLong())
+        assertEquals(nycBoundaryId.toString(), cdgResp["items"][0]["id"].asString())
+        val fmnResp = mapper.readTree(get("/api/v1/flights/timeline?airport=fmn").body())
+        assertEquals(1L, fmnResp["totalCount"].asLong())
+        assertEquals(tieLowId.toString(), fmnResp["items"][0]["id"].asString())
 
         // 4. Airline + status filter
         val loCompleted = mapper.readTree(get("/api/v1/flights/timeline?airline=lo&status=COMPLETED").body())

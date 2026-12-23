@@ -27,6 +27,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.isMetaPressed
@@ -182,11 +183,11 @@ fun ExploreMap(
                 }
                 true
             }
-            // Scroll wheel zoom around pointer
+            // Claim accepted wheel zoom before the enclosing lazy list can scroll.
             .pointerInput(camera) {
                 awaitPointerEventScope {
                     while (true) {
-                        val event = awaitPointerEvent()
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
                         if (event.type != PointerEventType.Scroll) continue
                         // Embedded maps must not trap ordinary page scrolling.
                         // Ctrl/Cmd + wheel zooms the map; buttons and pinch also work.
@@ -194,7 +195,8 @@ fun ExploreMap(
                             !event.keyboardModifiers.isCtrlPressed && !event.keyboardModifiers.isMetaPressed) continue
                         val change = event.changes.firstOrNull() ?: continue
                         val dy = change.scrollDelta.y
-                        if (dy == 0f) continue
+                        if (dy == 0f || change.isConsumed) continue
+                        change.consume()
                         cancelActiveMotion()
                         if (camera.applyWheelScroll(dy, change.position)) {
                             emitInteractionFrame()
@@ -204,7 +206,6 @@ fun ExploreMap(
                                 emitSettleNow()
                             }
                         }
-                        change.consume()
                     }
                 }
             }

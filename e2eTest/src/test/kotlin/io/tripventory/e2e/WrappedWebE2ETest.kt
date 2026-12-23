@@ -427,18 +427,24 @@ class WrappedWebE2ETest : WebE2ESupport() {
         assertThat(page.getByLabel("France, France flag, Visited")).isVisible()
         page.locator("#navigation-achievements").clickCompose()
         page.waitForCondition { page.url().endsWith("#/achievements") }
-        page.getByText("Create Travel Wrapped").clickComposeInMainList()
+        page.locator("#wrapped-open").clickComposeInMainList()
         enterVideoFromCards()
         page.locator("#motion-preview").waitFor()
         page.locator("#motion-settings-toggle").clickComposeInMainList()
         page.locator("#motion-geography").clickComposeInMainList()
         page.locator("#motion-geography[aria-selected=true]").waitFor()
         page.locator("#motion-preview").waitFor()
+        assertEquals(0, page.locator("#motion-scene-details").count())
         page.locator("#motion-expand").clickComposeInMainList()
         page.locator("#motion-details-toggle").clickComposeInMainList()
         page.locator("#motion-scene-details").waitFor()
+        fun advanceScene() {
+            page.locator("#motion-keyboard").clickComposeInMainList()
+            page.evaluate("() => document.querySelector('canvas')?.focus()")
+            page.keyboard().press("PageDown")
+        }
         // The only recorded travel fact in this fixture is a country; other catalogue progress may follow.
-        page.locator("#motion-scene-next").clickComposeInMainList()
+        advanceScene()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("Countries shown on map")).waitFor()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor()
         // Frame only requested screenshots; the real pointer controls settle themselves.
@@ -451,7 +457,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         }
         // Details are scoped to one story, not one scene. Ordinary smoke runs can
         // read the next scene without closing and reopening the same panel.
-        page.locator("#motion-scene-next").clickComposeInMainList()
+        advanceScene()
         if (frameMapEvidence) page.locator("#motion-details-toggle").clickComposeInMainList()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("Selected countries")).waitFor()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor()
@@ -465,7 +471,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-geography[aria-selected=true]").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#motion-preview").waitFor()
-        page.locator("#motion-scene-next").clickComposeInMainList()
+        advanceScene()
         page.locator("#motion-details-toggle").clickComposeInMainList()
         page.locator("#motion-scene-details").waitFor()
         page.locator("#motion-scene-details").filter(Locator.FilterOptions().setHasText("France")).waitFor(
@@ -478,7 +484,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
     fun `mobile wrapped has unobstructed player and returns to cards`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
-        page.getByText("Create Travel Wrapped").clickComposeInMainList()
+        page.locator("#wrapped-open").clickComposeInMainList()
         page.locator("#wrapped-preview").waitFor()
         assertThat(page.locator("#wrapped-cards-keyboard-tip")).hasCount(0)
         if (evidenceRequested("wrapped-studio-cards-phone")) {
@@ -506,11 +512,13 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-player").scrollComposeIntoView(bottomInset = 112.0)
         val phonePreview = requireNotNull(page.locator("#motion-preview").boundingBox())
         val phoneScrub = requireNotNull(page.locator("#motion-scrub").boundingBox())
-        val phoneNext = requireNotNull(page.locator("#motion-scene-next").boundingBox())
+        val player = requireNotNull(page.locator("#motion-player").boundingBox())
+        assertTrue(phonePreview.width >= player.width * 0.75, "use the available phone width for the film")
+        assertEquals(player.x + player.width / 2, phonePreview.x + phonePreview.width / 2, 1.0)
+        assertEquals(0, page.locator("#motion-scene-previous, #motion-scene-next").count())
         val bottomNav = requireNotNull(page.locator("#navigation-achievements").boundingBox())
         assertTrue(phonePreview.y >= -1.0, "the whole film must be visible alongside transport")
         assertTrue(phoneScrub.y + phoneScrub.height <= bottomNav.y, "phone scrubber must be above the bottom navigation")
-        assertTrue(phoneNext.y + phoneNext.height <= bottomNav.y, "scene controls must be above the bottom navigation")
         captureEvidence("wrapped-studio-video-phone")
         page.locator("#motion-play").clickComposeInMainList()
         page.locator("#motion-pause").waitFor()
@@ -534,7 +542,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
     fun `responsive wrapped preserves mode while resizing and returns to cards`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
-        page.getByText("Create Travel Wrapped").clickComposeInMainList()
+        page.locator("#wrapped-open").clickComposeInMainList()
         enterVideoFromCards()
         page.locator("#motion-preview").waitFor()
         page.setViewportSize(390, 844)
@@ -557,7 +565,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
     fun `keyboard browses cards after video and playback stops at the last frame`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
-        page.getByText("Create Travel Wrapped").clickComposeInMainList()
+        page.locator("#wrapped-open").clickComposeInMainList()
         page.locator("#wrapped-next").waitFor()
         assertTrue(page.locator("#wrapped-next").isEnabled(), "fixture must have more than one card")
         enterVideoFromCards()
@@ -583,6 +591,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:15 / 0:15"))
             .waitFor(Locator.WaitForOptions().setTimeout(25000.0))
         page.locator("#motion-play").waitFor()
+        assertEquals(0, page.locator("#motion-replay").count())
+        page.locator("#motion-settings-toggle").clickComposeInMainList()
         page.locator("#motion-replay").clickComposeInMainList()
         page.locator("#motion-pause").waitFor()
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[0-2] / 0:15"))).waitFor()
@@ -668,7 +678,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
     fun `travel wrapped saves a png in both formats and offers the privacy chips`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/achievements")
-        page.getByText("Create Travel Wrapped").clickCompose()
+        page.locator("#wrapped-open").clickCompose()
         page.getByText("Your travel cards are private by default.", Page.GetByTextOptions().setExact(false)).waitFor()
         page.locator("#global-quick-capture").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.getByText("No dates", Page.GetByTextOptions().setExact(true)).waitFor()
@@ -689,17 +699,24 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-tab-video").clickCompose()
         page.locator("#motion-studio").waitFor()
         page.getByText("Play", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("Saving a video file is not available yet", Page.GetByTextOptions().setExact(false)).waitFor()
+        assertEquals(0, page.locator("#motion-no-export").count())
+        assertEquals(0, page.locator("#motion-replay").count())
+        assertEquals(0, page.locator("#motion-expand").count())
+        assertEquals(0, page.locator("#motion-scene-details").count())
         assertEquals(0, page.getByText("Save video", Page.GetByTextOptions().setExact(false)).count())
         page.locator("#motion-play").clickCompose()
         page.locator("#motion-pause").waitFor()
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[1-9] / 0:15"))).waitFor()
         page.locator("#motion-pause").clickCompose()
         page.locator("#motion-play").waitFor()
-        page.locator("#motion-replay").clickCompose()
+        page.locator("#motion-settings-toggle").clickComposeInMainList()
+        page.locator("#motion-no-export").waitFor()
+        page.locator("#motion-replay").clickComposeInMainList()
         page.locator("#motion-pause").waitFor()
         page.locator("#motion-pause").clickCompose()
         page.locator("#motion-play").waitFor()
+        page.locator("#motion-settings-toggle").clickComposeInMainList()
+        page.locator("#wrapped-controls").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         if (evidenceRequested("wrapped-studio-video-wide")) {
             page.locator("#motion-preview").scrollComposeIntoView()
             captureEvidence("wrapped-studio-video-wide")

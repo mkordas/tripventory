@@ -188,3 +188,9 @@ actual fun rememberOpenMapPoint(): (Double, Double, String) -> Boolean {
 
 @androidx.compose.runtime.Composable
 internal actual fun rememberSensitiveBookingClipboard(): ((String) -> Boolean)? = null
+
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("""() => !window.matchMedia("(pointer: coarse)").matches""")
+private external fun browserSupportsMouseTextSelection(): Boolean
+
+internal actual fun platformSupportsMouseTextSelection(): Boolean = browserSupportsMouseTextSelection()

@@ -339,14 +339,14 @@ class RoadTripService(
         val trackStats = repository.findTrackStats(userId, tripId)
         val count = trackStats.first
         val countries = stops.flatMap { it.countryNames }.distinct().sorted()
-        val gpsDistanceKm = repository.findGpsDistanceKm(userId, tripId)
+        val gpsDistanceKm = if (trip.captureMode == "GPS_RECORDING" && count >= 2) repository.findGpsDistanceKm(userId, tripId) else null
         val cityDistance = if (trip.captureMode == "HISTORICAL_CITIES") calculateHistoricalDistance(userId, tripId, stops) else null
         val points = if (!includePoints) emptyList() else repository.findTrackPoints(userId, tripId)
         return RoadTripDetails(
             trip.id, trip.activityId, trip.title, trip.captureMode, trip.travelMode, trip.status, trip.startsOn, trip.endsOn,
             trip.startedAt, trip.endedAt, trip.notes, trip.rowVersion, trip.createdAt, stops, count, trackStats.second, points,
             countries,
-            if (trip.captureMode == "GPS_RECORDING") gpsDistanceKm.takeIf { count >= 2 } else cityDistance?.totalKm,
+            if (trip.captureMode == "GPS_RECORDING") gpsDistanceKm else cityDistance?.totalKm,
             methodologyFor(trip.captureMode, cityDistance),
             cityDistance?.measuredLegs ?: 0,
             cityDistance?.missingLegs ?: 0,

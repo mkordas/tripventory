@@ -96,6 +96,7 @@ internal data class ExploreUiState(
     val systemSetMemberFilter: SetMemberFilter = SetMemberFilter.ALL,
     val stateSnapshot: ExploreStoreSnapshot = ExploreStoreSnapshot(accountNamespace = "local"),
     val visitedCountryKeys: Set<String> = emptySet(),
+    val countryNamesByIso3: Map<String, String> = emptyMap(),
     val territoryOptions: AtlasTerritoryOptions = AtlasTerritoryOptions(),
     val timeMachineActive: Boolean = false,
     val timeMachineYear: Int? = null,
@@ -390,6 +391,9 @@ internal class ExploreViewModel(val accountNamespace: String) {
         )
         _uiState.value = _uiState.value.copy(
             visitedCountryKeys = visited,
+            countryNamesByIso3 = progress.countries.mapNotNull { country ->
+                country.isoAlpha3?.let { it.uppercase() to country.name }
+            }.toMap(),
             territoryOptions = options,
         )
     }

@@ -9,7 +9,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
@@ -51,10 +52,18 @@ class AddFlightScreenSmokeTest {
         composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasText("Trips"))
         composeRule.onAllNodesWithText("Trips").get(0).assertIsDisplayed()
         composeRule.onNodeWithTag("road-trip-record-button").fetchSemanticsNode()
+        // Compact windows start with a single action. Wide windows already show the fields.
+        val editor = composeRule.onNodeWithTag("road-trip-editor")
+        if (hasClickAction().matches(editor.fetchSemanticsNode())) {
+            composeRule.onNodeWithTag("road-trip-city-search").assertDoesNotExist()
+            composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasTestTag("road-trip-editor"))
+            editor.assertIsDisplayed().performClick()
+        }
         composeRule.onNodeWithTag("road-trip-city-search").fetchSemanticsNode()
         composeRule.onNodeWithTag("road-trip-dates").fetchSemanticsNode()
         // The mode is a compact drop-down: open it, see another option, pick one, and the field shows the choice.
-        composeRule.onNodeWithTag("trip-mode").performClick()
+        composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasTestTag("trip-mode"))
+        composeRule.onNodeWithTag("trip-mode").assertIsDisplayed().performClick()
         composeRule.onNodeWithTag("trip-mode-HIKING").assertIsDisplayed()
         composeRule.onNodeWithTag("trip-mode-FERRY").performClick()
         composeRule.onNodeWithTag("trip-mode").assertTextContains("Ferry")

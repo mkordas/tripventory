@@ -8,6 +8,7 @@ import com.microsoft.playwright.BrowserContext
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Route
+import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -490,7 +491,7 @@ abstract class WebE2ESupport {
      * `<tag>-year-N`, `<tag>-month-N`, `<tag>-day-N` and `<tag>-end-<iso>`. Years outside the recent chips go through *Earlier* and their decade.
      * Assumes the field does not already hold a date in the same year (tapping a chosen value clears it).
      */
-    protected fun Page.selectDate(tag: String, isoDate: String, until: String? = null) {
+    protected fun Page.selectDate(tag: String, isoDate: String, until: String? = null, closesOnEndSelection: Boolean = false) {
         val (year, month, day) = isoDate.split("-").map { it.toInt() }
         locator("#$tag").clickCompose()
         locator("#$tag-step-year").clickCompose()
@@ -505,7 +506,14 @@ abstract class WebE2ESupport {
         locator("#$tag-day-$day").clickCompose()
         if (until != null) locator("#$tag-end-$until").clickCompose()
         val done = locator("#$tag-done")
-        if (done.count() > 0) done.clickCompose()
+        if (closesOnEndSelection) {
+            require(until != null)
+            // StepDateRangeField closes itself when its final day is selected.
+            // A stale Done semantic node may still be mounted above the bottom navigation.
+            done.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        } else if (done.count() > 0) {
+            done.clickCompose()
+        }
     }
 
     /** Changes only the day of a field that already holds a date (it opens on its day grid). */

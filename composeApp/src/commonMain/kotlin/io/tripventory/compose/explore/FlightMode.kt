@@ -8,6 +8,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.DeviceLocationSample
 import io.tripventory.compose.LocalUiStrings
@@ -36,6 +38,18 @@ internal class WindowSession {
 }
 
 internal val LocalWindow = compositionLocalOf<WindowSession?> { null }
+
+/** A map action, not an extra toolbar row; preserves compact search and result height. */
+@Composable
+internal fun FlightModeEntry(open: () -> Unit, content: @Composable () -> Unit) {
+    val label = LocalUiStrings.current.text("flight_journey.flight_mode")
+    IconButton(
+        onClick = open,
+        modifier = Modifier.size(48.dp).semantics { contentDescription = label }.testTag("explore-flight-mode"),
+        content = content,
+    )
+}
+
 
 private fun DeviceLocationSample.timeMs() = runCatching { Instant.parse(recordedAt).toEpochMilliseconds() }.getOrNull()
 

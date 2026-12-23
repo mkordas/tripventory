@@ -93,7 +93,7 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
             "attribution must stay in the map card",
         )
         assertTrue(
-            box.y + box.height <= map.y + 1,
+            box.y >= map.y + map.height - 1,
             "attribution must not cover the projected viewport or any marker hit target",
         )
         for (id in listOf("explore-map-zoom-in", "explore-map-zoom-out")) {
@@ -119,19 +119,32 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
-    fun `synthetic tiles are drawn on zoom, stay clear of controls and pan loads new tiles`() = withFailureArtifact {
+    fun `ordinary wheel zooms Explore and pan loads fresh tiles`() = withFailureArtifact {
         serveSyntheticTiles()
         openExploreWithKey()
         // Below the fade start the offline atlas is alone: no tile request yet.
         assertEquals(0, requests.size)
-        zoomUntil { magentaFraction() > 0.2 }
+        val map = page.locator("#explore-sight-map")
+        val before = checkNotNull(map.boundingBox())
+        page.mouse().move(before.x + before.width / 2, before.y + before.height / 2)
+        // No modifier or button click. A wheel must move the camera far enough for the
+        // synthetic basemap to appear, rather than scrolling the surrounding page.
+        repeat(8) { page.mouse().wheel(0.0, -120.0) }
+        // Locator.screenshot scrolls the target into view. Verify the surrounding
+        // geometry using only the actual wheel and its resulting tile requests first.
+        page.waitForCondition { requests.isNotEmpty() }
+        page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+        val afterWheel = checkNotNull(map.boundingBox())
+        assertTrue(kotlin.math.abs(afterWheel.x - before.x) <= 2 && kotlin.math.abs(afterWheel.y - before.y) <= 2,
+            "The map must stay in place while the wheel zooms its camera: " +
+                "before=(${before.x}, ${before.y}) after=(${afterWheel.x}, ${afterWheel.y})")
+        page.waitForCondition { magentaFraction() > 0.2 }
         assertAttributionSeparateFromMapContent()
         assertTileRequestsAreMinimal()
         captureEvidence("explore-basemap-synthetic-wide")
 
-        val map = page.locator("#explore-sight-map")
-        val box = checkNotNull(map.boundingBox())
         val seen = synchronized(requests) { requests.map { it.url() }.toSet().size }
+        val box = checkNotNull(map.boundingBox())
         val y = box.y + box.height / 2
         page.mouse().move(box.x + box.width * 0.8, y)
         page.mouse().down()
