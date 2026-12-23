@@ -67,6 +67,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.FlightZoomedRouteMap
@@ -126,20 +127,27 @@ internal fun FlightDetailPage(
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = onBack, modifier = Modifier.weight(1f, fill = false).testTag("flight-detail-back"),
+            TextButton(onClick = onBack, modifier = Modifier.weight(1f, fill = false).heightIn(min = 48.dp).testTag("flight-detail-back"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(backLabel ?: strings.text(UiTextAviation.FLIGHTD_BACK), modifier = Modifier.padding(start = 8.dp))
+                Text(
+                    backLabel ?: strings.text(UiTextAviation.FLIGHTD_BACK),
+                    modifier = Modifier.padding(start = 8.dp),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                onQuickCapture?.let {
-                    IconButton(onClick = it, modifier = Modifier.testTag("global-quick-capture")) {
-                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+            if (onQuickCapture != null || onOpenOptions != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    onQuickCapture?.let {
+                        IconButton(onClick = it, modifier = Modifier.testTag("global-quick-capture")) {
+                            Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                        }
                     }
-                }
-                onOpenOptions?.let {
-                    IconButton(onClick = it, modifier = Modifier.testTag("navigation-options")) {
-                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                    onOpenOptions?.let {
+                        IconButton(onClick = it, modifier = Modifier.testTag("navigation-options")) {
+                            Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                        }
                     }
                 }
             }

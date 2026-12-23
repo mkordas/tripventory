@@ -41,7 +41,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
@@ -179,8 +181,18 @@ internal fun EntityDetailPage(
         Box(Modifier.testTag("entity-back")) {
             // Keep the stable container ID separate from the actual focused button.
             val back = if (backFocused) Modifier.testTag("entity-back-focused") else Modifier
-            TextButton(onClick = { focus.clearFocus(force = true); onBack() }, modifier = back.onFocusChanged { backFocused = it.isFocused }) {
-                Text(backLabel ?: strings.text(UiTextEntity.BACK))
+            TextButton(
+                onClick = { focus.clearFocus(force = true); onBack() },
+                modifier = back.heightIn(min = 48.dp).onFocusChanged { backFocused = it.isFocused },
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+            ) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(
+                    backLabel ?: strings.text(UiTextEntity.BACK),
+                    modifier = Modifier.padding(start = 8.dp),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
         val card = entity
