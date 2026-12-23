@@ -2,6 +2,7 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -150,47 +151,50 @@ internal fun ExploreScreen(
     val compactHeader = onQuickCapture != null || onOpenSettings != null
     Column(verticalArrangement = Arrangement.spacedBy(if (compactHeader) 6.dp else 10.dp)) {
         val tabsRow: @Composable (Modifier) -> Unit = { tabModifier ->
-            PrimaryScrollableTabRow(
-                selectedTabIndex = selectedSection.ordinal,
-                containerColor = MaterialTheme.colorScheme.background,
-                edgePadding = 0.dp,
-                minTabWidth = if (compactHeader) 48.dp else 90.dp,
-                modifier = tabModifier,
-            ) {
-                ExploreSection.entries.forEach { tab ->
-                    val label = when (tab) {
-                        ExploreSection.MAP -> strings.text(UiTextWorld.EXPLORE_TAB_MAP)
-                        ExploreSection.LEDGER -> strings.text(UiTextWorld.EXPLORE_TAB_LEDGER)
-                        ExploreSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
-                        ExploreSection.VISITS -> strings.text(UiTextWorld.VISIT_HISTORY)
-                    }
-                    val tag = Modifier.testTag("explore-tab-${tab.name.lowercase()}")
-                    if (compactHeader) {
-                        // Let the label set its intrinsic width instead of reserving 90 dp
-                        // for every tab. Keep the Material tab semantics and 48 dp target.
-                        // Larger text and translations can still scroll horizontally.
-                        Tab(
-                            selected = selectedSection == tab,
-                            onClick = { selectSection(tab) },
-                            modifier = tag.heightIn(min = 48.dp),
-                        ) {
-                            Text(
-                                label,
-                                // Keep the entire last 48 dp target inside the 360 dp
-                                // compact row, not just its visible label.
-                                modifier = Modifier.padding(horizontal = 3.dp),
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1,
-                                softWrap = false,
+            BoxWithConstraints(modifier = tabModifier) {
+                val compactTabs = compactHeader || maxWidth < 400.dp
+                PrimaryScrollableTabRow(
+                    selectedTabIndex = selectedSection.ordinal,
+                    containerColor = MaterialTheme.colorScheme.background,
+                    edgePadding = 0.dp,
+                    minTabWidth = if (compactTabs) 48.dp else 90.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    ExploreSection.entries.forEach { tab ->
+                        val label = when (tab) {
+                            ExploreSection.MAP -> strings.text(UiTextWorld.EXPLORE_TAB_MAP)
+                            ExploreSection.LEDGER -> strings.text(UiTextWorld.EXPLORE_TAB_LEDGER)
+                            ExploreSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
+                            ExploreSection.VISITS -> strings.text(UiTextWorld.VISIT_HISTORY)
+                        }
+                        val tag = Modifier.testTag("explore-tab-${tab.name.lowercase()}")
+                        if (compactTabs) {
+                            // Let the label set its intrinsic width instead of reserving 90 dp
+                            // for every tab. Keep the Material tab semantics and 48 dp target.
+                            // Larger text and translations can still scroll horizontally.
+                            Tab(
+                                selected = selectedSection == tab,
+                                onClick = { selectSection(tab) },
+                                modifier = tag.heightIn(min = 48.dp),
+                            ) {
+                                Text(
+                                    label,
+                                    // Keep the entire last 48 dp target inside the 360 dp
+                                    // compact row, not just its visible label.
+                                    modifier = Modifier.padding(horizontal = 3.dp),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            }
+                        } else {
+                            Tab(
+                                selected = selectedSection == tab,
+                                onClick = { selectSection(tab) },
+                                modifier = tag,
+                                text = { Text(label, maxLines = 1) },
                             )
                         }
-                    } else {
-                        Tab(
-                            selected = selectedSection == tab,
-                            onClick = { selectSection(tab) },
-                            modifier = tag,
-                            text = { Text(label, maxLines = 1) },
-                        )
                     }
                 }
             }
