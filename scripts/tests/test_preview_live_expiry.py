@@ -36,9 +36,17 @@ class LivePreviewExpiryTest(unittest.TestCase):
                    "GITHUB_EVENT_NAME": "workflow_run", "GITHUB_REF": "refs/heads/main",
                    "GITHUB_REF_PROTECTED": "true", "GITHUB_EVENT_PATH": str(event), "GITHUB_OUTPUT": str(out)}
             ref = {"object": {"sha": "b" * 40}}
+            unrelated = {"run_id": "122", "reserved_at": 1000, "expires_at": 1900, "calls": 1}
             for ledger, expected_failure in (({"schema": 1, "reservations": []}, False),
+                    ({"schema": 1, "reservations": [unrelated]}, False),
                     ({"schema": 1, "reservations": [{"run_id": "123"}]}, True),
-                    ({"schema": 2, "reservations": []}, True)):
+                    ({"schema": 1, "reservations": [dict(unrelated, run_id=123)]}, True),
+                    ({"schema": 1, "reservations": [dict(unrelated, run_id="0123")]}, True),
+                    ({"schema": 1, "reservations": [dict(unrelated, calls=2)]}, True),
+                    ({"schema": 1, "reservations": [unrelated, unrelated]}, True),
+                    ({"schema": 1, "reservations": [dict(unrelated, run_id="123")]}, True),
+                    ({"schema": 2, "reservations": []}, True),
+                    ([], True)):
                 with self.subTest(ledger=ledger), patch.dict(EXPIRY.os.environ, env, clear=True), \
                         patch.object(EXPIRY, "gh", side_effect=[run, ref, {}]) as gh, \
                         patch.object(EXPIRY.subprocess, "check_output", return_value=json.dumps(ledger).encode()):
