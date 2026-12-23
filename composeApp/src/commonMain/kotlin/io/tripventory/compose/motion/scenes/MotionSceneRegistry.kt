@@ -26,6 +26,7 @@ internal class MotionSceneEnvironment(
     val density: Density,
     val fonts: FontFamily?,
     val direction: LayoutDirection = LayoutDirection.Ltr,
+    val studioLayout: Boolean = false,
 )
 
 /** Reasons a scene cannot be rendered by the basic scenes; stable codes for the preflight and tests. */

@@ -5,6 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ButtonDefaults
@@ -43,9 +50,10 @@ internal fun FlightActualEditor(
     var arrivalOffset by remember(flight.id) { mutableStateOf(flight.actualArrivalOffset.orEmpty()) }
     var aircraft by remember(flight.id) { mutableStateOf(flight.actualAircraftRegistration.orEmpty()) }
     var divertedTo by remember(flight.id, flight.rowVersion) { mutableStateOf(flight.actualDestinationIata.orEmpty().takeIf { canEditDiversion }.orEmpty()) }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (editing) 12.dp else 2.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            FilledTonalButton(onClick = { editing = !editing }, modifier = (if (compact) Modifier else Modifier.fillMaxWidth()).testTag("flight-actual-toggle")) {
+            FilledTonalButton(onClick = { editing = !editing }, modifier = (if (compact) Modifier else Modifier.fillMaxWidth()).heightIn(min = 48.dp).testTag("flight-actual-toggle")) {
+                if (!compact && !editing) Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
                 Text(strings.text(when {
                     editing -> UiTextAviation.ACTUAL_DETAILS_CLOSE
                     hasActualDetails -> UiTextAviation.ACTUAL_DETAILS_EDIT
@@ -70,6 +78,12 @@ internal fun FlightActualEditor(
                 modifier = Modifier.fillMaxWidth().testTag("flight-actual-save")
             ) { Text(if (divertedTo.isBlank()) strings.text(UiText.SAVE_COMPLETED) else strings.text(UiText.SAVE_DIVERTED)) }
         }
-        if (!compact && canChangeStatus) TextButton(onClick = { onCancel(flight) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(strings.text(UiText.MARK_CANCELLED)) }
+        if (!compact && canChangeStatus) {
+            TextButton(
+                onClick = { onCancel(flight) },
+                modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            ) { Text(strings.text(UiText.MARK_CANCELLED), style = MaterialTheme.typography.labelMedium) }
+        }
     }
 }

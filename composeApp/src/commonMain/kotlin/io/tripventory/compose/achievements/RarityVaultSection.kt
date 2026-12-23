@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.RarityBadge
@@ -22,10 +21,6 @@ import io.tripventory.compose.UiTextAchievements
 internal fun RarityVaultSection(vault: Map<VaultDomain, List<VaultEntry>>, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
     Column(modifier.fillMaxWidth().testTag("rarity-vault"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(strings.text(UiTextAchievements.VAULT_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        if (vault.isEmpty()) {
-            Text(strings.text(UiTextAchievements.VAULT_EMPTY), modifier = Modifier.testTag("rarity-vault-empty"))
-        }
         VaultDomain.entries.forEach { domain ->
             val entries = vault[domain].orEmpty()
             if (entries.isEmpty()) return@forEach

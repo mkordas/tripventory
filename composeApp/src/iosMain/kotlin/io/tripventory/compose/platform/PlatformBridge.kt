@@ -214,3 +214,5 @@ actual fun platformWebBaseUrl(): String? = configuredWebBaseUrl
 
 @androidx.compose.runtime.Composable
 internal actual fun rememberSensitiveBookingClipboard(): ((String) -> Boolean)? = null
+
+internal actual fun platformSupportsMouseTextSelection(): Boolean = false

@@ -163,4 +163,31 @@ class RoadTripNamesTest {
         val trip = trip(stops = listOf(stop("Rome", 0), stop("Vatican", 1))).copy(countriesVisited = listOf("Italy", "Vatican City"), firstTimeCountries = listOf("Vatican City"))
         assertEquals(listOf("Italy" to false, "Vatican City" to true), tripCountryEntries(trip))
     }
+
+    @Test
+    fun `country display follows the route once without marking transit as a first visit`() {
+        val route = listOf(
+            stopIn("Basel", "Switzerland", 0), stopIn("Freiburg", "Germany", 1).copy(transit = true),
+            stopIn("Strasbourg", "France", 2), stopIn("Zurich", "Switzerland", 3)
+        )
+        val trip = trip(stops = route).copy(
+            countriesVisited = listOf("France", "Germany", "Switzerland", "France"),
+            firstTimeCountries = listOf("France", "Germany")
+        )
+        assertEquals(listOf("Switzerland" to false, "Germany" to false, "France" to true), tripCountryEntries(trip))
+        val realVisit = trip.copy(cityStops = route + stopIn("Munich", "Germany", 4))
+        assertEquals(listOf("Switzerland" to false, "Germany" to true, "France" to true), tripCountryEntries(realVisit))
+    }
+
+    @Test
+    fun `missing distances do not turn into zero and measured portions stay qualified`() {
+        val missing = trip()
+        val full = missing.copy(distanceKm = 0.0, distanceMethodology = io.tripventory.shared.api.RoadTripDistanceMethodology.HAVERSINE)
+        val partial = missing.copy(distanceKm = 12.0, distanceMethodology = io.tripventory.shared.api.RoadTripDistanceMethodology.PARTIAL_HAVERSINE)
+        assertEquals(null, listOf(missing).measuredTripDistanceKm())
+        assertEquals(0.0, listOf(full).measuredTripDistanceKm())
+        assertEquals(12.0, listOf(missing, full, partial).measuredTripDistanceKm())
+        assertTrue(listOf(full, partial).any { it.hasIncompleteDistance() })
+        assertEquals("12 km (measured portion)", roadTripDistanceLabel(12.0, partial.hasPartialDistance(), en, decimals = 0))
+    }
 }

@@ -113,10 +113,15 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         page.clock().fastForward(9_000L)
         page.waitForCondition { airportSnapshots == 1 }
         val airportSets = page.locator("#overview-band-world-sets")
-        airportSets.locator("#overview-world-set-mega_hubs")
-            .waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+        val megaHubs = airportSets.locator("#overview-world-set-mega_hubs")
+        megaHubs.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
         assertEquals(1, airportSnapshots)
         assertEquals(0, placeSnapshots, "Airport Sets must not eagerly refresh the place catalogue")
+        if (evidenceRequested("preview-airport-collections-phone")) {
+            megaHubs.scrollComposeInMainList(verticalInset = 104.0)
+            megaHubs.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE))
+            captureEvidence("preview-airport-collections-phone", stable = true)
+        }
         page.locator("#manage-preview").clickCompose()
         page.waitForCondition { manageRequests == 1 }
     }

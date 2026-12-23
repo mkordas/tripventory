@@ -91,6 +91,23 @@ class LocalReferenceDataSeeder(
                 "INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'CONTAINS', 'LOCAL_FIXTURE') ON CONFLICT DO NOTHING",
                 UUID.nameUUIDFromBytes("LOCAL_FIXTURE:$countryId:$cityId".toByteArray()), countryIds.getValue(countryId), UUID.fromString(cityId)
             )
+            if (code == "FR") {
+                val referenceCityId = UUID.fromString(cityId)
+                jdbc.update(
+                    """INSERT INTO geo_entity_name(id, geo_entity_id, name, language_tag, name_type, source_code)
+                       SELECT ?, e.id, 'Paryż', 'pl', 'ALIAS', 'LOCAL_FIXTURE'
+                       FROM geo_entity e
+                       WHERE e.id = ? AND e.entity_type = 'CITY' AND e.canonical_name = 'Paris'
+                         AND EXISTS (SELECT 1 FROM geo_entity_relationship r
+                             WHERE r.child_geo_entity_id = e.id AND r.parent_geo_entity_id = ?
+                               AND r.relationship_type = 'CONTAINS' AND r.source_code = 'LOCAL_FIXTURE')
+                         AND NOT EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = e.id
+                             AND (lower(n.language_tag) = 'pl' OR lower(n.language_tag) LIKE 'pl-%'))
+                       ON CONFLICT DO NOTHING""".trimIndent(),
+                    UUID.nameUUIDFromBytes("LOCAL_FIXTURE:CITY_NAME:$cityId:pl".toByteArray()),
+                    referenceCityId, countryIds.getValue(countryId),
+                )
+            }
         }
         val airports = listOf(
             AirportSeed("30000000-0000-4000-8000-000000000001", "KRK", "EPKK", "Kraków John Paul II International Airport", "20000000-0000-4000-8000-000000000001", "10000000-0000-4000-8000-000000000001", 50.0777, 19.7848, "Europe/Warsaw"),

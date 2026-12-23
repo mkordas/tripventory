@@ -1,6 +1,7 @@
 package io.tripventory.roadtrips
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.backend.seedPolishDemoCityNames
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.roadtrips.application.HistoricalCityStopInput
 import io.tripventory.roadtrips.application.RoadTripService
@@ -18,6 +19,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import org.springframework.transaction.annotation.Transactional
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.time.LocalDate
 import java.util.UUID
@@ -60,6 +62,10 @@ class RoadTripAirportStopIntegrationTest {
         val stops = roadTrips.get(userId, trip.id).cityStops.associateBy { it.geoEntityId }
         assertEquals(emptyList<String>(), stops.getValue(krakow).countryNames, "the airport stop shows no country on the trip")
         assertEquals(listOf("France"), stops.getValue(paris).countryNames)
+        assertEquals("Paris", stops.getValue(paris).cityName)
+        val polish = roadTrips.get(userId, trip.id, languageTag = "pl-PL")
+        assertEquals(listOf(krakow, paris), polish.cityStops.map { it.geoEntityId })
+        assertEquals("Paryż", polish.cityStops.single { it.geoEntityId == paris }.cityName)
     }
 
     @Test
@@ -71,6 +77,50 @@ class RoadTripAirportStopIntegrationTest {
                 listOf(HistoricalCityStopInput(country)), null, TravelMode.CAR
             )
         }
+    }
+
+    @Test
+    @Transactional
+    fun `demo trip stop names localize without rewriting trip data`() {
+        val demos = listOf("SK" to "Bratislava", "CZ" to "Prague", "HU" to "Budapest")
+        val cityIds = demos.map { (iso, canonical) ->
+            val city = UUID.nameUUIDFromBytes("LOCAL_DEMO:CITY:$iso:$canonical".toByteArray())
+            val country = geoId("SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = '$iso'")
+            jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'CITY', ?) ON CONFLICT (id) DO NOTHING", city, canonical)
+            jdbc.update("INSERT INTO city_detail(geo_entity_id, settlement_kind) VALUES (?, 'CITY') ON CONFLICT (geo_entity_id) DO NOTHING", city)
+            jdbc.update(
+                """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
+                   VALUES (?, ?, ?, 'CONTAINS', 'LOCAL_DEMO') ON CONFLICT DO NOTHING""".trimIndent(),
+                UUID.randomUUID(), country, city,
+            )
+            city
+        }
+        val trip = roadTrips.createHistorical(
+            userId, "My own title", LocalDate.of(2021, 3, 1), LocalDate.of(2021, 3, 2),
+            cityIds.map { HistoricalCityStopInput(it) }, "My own notes", TravelMode.TRAIN,
+        )
+        // Also exercise upgrade: the trip exists before the Polish aliases are seeded.
+        repeat(2) { seedPolishDemoCityNames(jdbc) }
+        val polish = roadTrips.get(userId, trip.id, languageTag = "pl-PL")
+        assertEquals(listOf("Bratysława", "Praga", "Budapeszt"), polish.cityStops.map { it.cityName })
+        assertEquals(demos.map { it.second }, roadTrips.get(userId, trip.id, languageTag = "en").cityStops.map { it.cityName })
+        assertEquals(cityIds, polish.cityStops.map { it.geoEntityId })
+        assertEquals("My own title", polish.title)
+        assertEquals("My own notes", polish.notes)
+        assertEquals(1, jdbc.queryForObject(
+            "SELECT count(*) FROM geo_entity_name WHERE geo_entity_id = ? AND language_tag = 'pl' AND source_code = 'LOCAL_DEMO'",
+            Int::class.java, cityIds.first(),
+        ))
+
+        jdbc.update("DELETE FROM geo_entity_name WHERE geo_entity_id = ? AND language_tag = 'pl' AND source_code = 'LOCAL_DEMO'", cityIds.first())
+        jdbc.update("INSERT INTO geo_entity_name(id, geo_entity_id, name, language_tag, source_code) VALUES (?, ?, ?, 'pl', 'REFERENCE')",
+            UUID.randomUUID(), cityIds.first(), "Bratysława z katalogu")
+        seedPolishDemoCityNames(jdbc)
+        assertEquals("Bratysława z katalogu", roadTrips.get(userId, trip.id, languageTag = "pl").cityStops.first().cityName)
+        assertEquals(0, jdbc.queryForObject(
+            "SELECT count(*) FROM geo_entity_name WHERE geo_entity_id = ? AND language_tag = 'pl' AND source_code = 'LOCAL_DEMO'",
+            Int::class.java, cityIds.first(),
+        ))
     }
 
     companion object {

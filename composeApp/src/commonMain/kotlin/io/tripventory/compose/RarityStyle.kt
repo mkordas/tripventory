@@ -1,16 +1,20 @@
 package io.tripventory.compose
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.OverviewStatsCountryDto
@@ -114,23 +118,37 @@ internal fun OverviewStatsCountryDto.toCountryItem(): CountryItemDto = CountryIt
     categoryCodes = categoryCodes
 )
 
-/** A small pill naming the rarity tier, tinted in the tier colour. */
+/** A faceted stone, never a progress meter. Each tier has a different silhouette. */
 @Composable
-internal fun RarityBadge(rarity: RarityTier, modifier: Modifier = Modifier) {
-    val strings = LocalUiStrings.current
-    val accent = rarity.accent()
-    Surface(
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
-        color = accent.copy(alpha = 0.16f),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.7f)),
-        modifier = modifier.testTag("rarity-badge-${rarity.name.lowercase()}")
+internal fun RarityBadge(rarity: RarityTier, modifier: Modifier = Modifier, muted: Boolean = false) {
+    val label = LocalUiStrings.current.text(rarity.labelKey())
+    val accent = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else rarity.accent()
+    val sides = 3 + rarity.ordinal
+    Canvas(
+        modifier.size(18.dp).testTag("rarity-badge-${rarity.name.lowercase()}")
+            .semantics { contentDescription = label }
     ) {
-        Text(
-            text = strings.text(rarity.labelKey()),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = lerp(accent, MaterialTheme.colorScheme.onSurface, 0.35f),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-        )
+        val radius = size.minDimension * 0.44f
+        fun vertex(index: Int): Offset {
+            val angle = 2.0 * PI * index / sides - PI / 2.0
+            return center + Offset(cos(angle).toFloat(), sin(angle).toFloat()) * radius
+        }
+        val outline = Path()
+        val focus = center + Offset(-radius * 0.18f, -radius * 0.22f)
+        repeat(sides) { i ->
+            val a = vertex(i)
+            val b = vertex(i + 1)
+            if (i == 0) outline.moveTo(a.x, a.y)
+            outline.lineTo(b.x, b.y)
+            val face = Path().apply {
+                moveTo(focus.x, focus.y)
+                lineTo(a.x, a.y)
+                lineTo(b.x, b.y)
+                close()
+            }
+            drawPath(face, accent.copy(alpha = if (muted) 0.12f else if (i % 2 == 0) 0.86f else 0.42f))
+        }
+        outline.close()
+        drawPath(outline, accent, style = Stroke(1.25.dp.toPx()))
     }
 }
