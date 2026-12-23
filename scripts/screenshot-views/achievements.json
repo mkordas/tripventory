@@ -39,6 +39,14 @@
     [
       "achievements-cabin-5-wide",
       "desktop"
+    ],
+    [
+      "achievements-cabin-detail-50-phone",
+      "mobile"
+    ],
+    [
+      "achievements-cabin-detail-50-wide",
+      "desktop"
     ]
   ],
   "paths": [],

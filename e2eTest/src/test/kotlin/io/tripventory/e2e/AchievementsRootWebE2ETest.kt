@@ -20,7 +20,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         captureEvidence("achievements-airlines-phone", stable = true)
         verifyTravelPatternCabinet(touch = true)
         captureEvidence("achievements-patterns-phone", stable = true)
-        verifyAircraftCabinet(touch = true, capture50 = { captureEvidence("achievements-cabin-50-phone", stable = true) }, capture5 = { captureEvidence("achievements-cabin-5-phone", stable = true) })
+        verifyAircraftCabinet(touch = true, capture50 = { captureEvidence("achievements-cabin-50-phone", stable = true) }, capture5 = { captureEvidence("achievements-cabin-5-phone", stable = true) }, captureDetail50 = { captureEvidence("achievements-cabin-detail-50-phone", stable = true) })
     }
 
     @Test
@@ -32,7 +32,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         captureEvidence("achievements-airlines-wide", stable = true)
         verifyTravelPatternCabinet(touch = false)
         captureEvidence("achievements-patterns-wide", stable = true)
-        verifyAircraftCabinet(touch = false, capture50 = { captureEvidence("achievements-cabin-50-wide", stable = true) }, capture5 = { captureEvidence("achievements-cabin-5-wide", stable = true) })
+        verifyAircraftCabinet(touch = false, capture50 = { captureEvidence("achievements-cabin-50-wide", stable = true) }, capture5 = { captureEvidence("achievements-cabin-5-wide", stable = true) }, captureDetail50 = { captureEvidence("achievements-cabin-detail-50-wide", stable = true) })
     }
 
     private fun verifyTravelPatternCabinet(touch: Boolean) {
@@ -59,7 +59,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         }
     }
 
-    private fun verifyAircraftCabinet(touch: Boolean, capture50: () -> Unit, capture5: () -> Unit) {
+    private fun verifyAircraftCabinet(touch: Boolean, capture50: () -> Unit, capture5: () -> Unit, captureDetail50: () -> Unit) {
         val cabinet = page.locator("#trophy-cabinet")
         val aircraft = cabinet.locator("#cabinet-domain-aircraft")
         cabinet.locator("#cabinet-filter-all").scrollComposeInMainList()
@@ -87,6 +87,22 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
                 check(bounds.y >= list.y && bounds.y + bounds.height <= minOf(list.y + list.height, nav?.y ?: Double.MAX_VALUE))
                 if (seats == 50) capture50() else capture5()
             }
+            if (touch) card.tapComposeInMainList() else card.clickComposeInMainList(minimumStableMillis = 350L)
+            val dialog = page.locator("#trophy-detail-dialog")
+            assertThat(dialog).isVisible()
+            assertThat(dialog.locator("#trophy-detail-title")).containsText(title)
+            val how = dialog.locator("#trophy-detail-how")
+            assertThat(how).containsText("fewer than $seats passenger seats")
+            assertThat(how).isVisible()
+            if (seats == 50) {
+                val howBounds = checkNotNull(how.boundingBox())
+                val dialogBounds = checkNotNull(dialog.boundingBox())
+                check(howBounds.y >= dialogBounds.y && howBounds.y + howBounds.height <= dialogBounds.y + dialogBounds.height)
+                captureDetail50()
+            }
+            val close = dialog.locator("#trophy-detail-close")
+            if (touch) close.tap() else close.click()
+            assertThat(dialog).hasCount(0)
         }
     }
 
