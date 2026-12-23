@@ -26,7 +26,7 @@ import tools.jackson.databind.ObjectMapper
 @Profile("!geonames-import")
 class GeminiStoryParserConfiguration {
     @Bean
-    @ConditionalOnExpression("\${tripventory.intelligence.gemini.enabled:false} and !'\${tripventory.intelligence.gemini.api-key:}'.isBlank()")
+    @ConditionalOnExpression("\${tripventory.intelligence.gemini.enabled:false} and !'\${tripventory.intelligence.gemini.api-key:}'.isBlank() and !\${tripventory.local.story-fixture:false}")
     fun geminiStoryExtractor(properties: GeminiTravelParserProperties, objectMapper: ObjectMapper): StoryExtractor =
         GeminiStoryParserAdapter(GeminiJsonClient.buildRestClient(properties), properties.model, objectMapper)
 }

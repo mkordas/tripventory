@@ -14,7 +14,7 @@ import io.tripventory.story.application.TranscriptionResult
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Profile
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
@@ -38,14 +38,14 @@ class LocalStoryStubState {
 }
 
 /**
- * Deterministic `StoryExtractor` registered ONLY in the `local` profile when no live provider bean exists.
+ * Deterministic `StoryExtractor` registered ONLY in an explicitly enabled local E2E fixture.
  * Returns the synthetic shifted §14 scenario (`1994`, age 18 = `2002–2003` for birth year `1984`) so
  * full-stack Web E2E exercises the real Spring Boot API, real PostGIS resolution, OD-64 links,
  * real commit, real footprint/TP reveal, and real page reload without live AI credentials.
  */
 @Component
 @Profile("local")
-@ConditionalOnMissingBean(StoryExtractor::class)
+@ConditionalOnProperty("tripventory.local.story-fixture", havingValue = "true")
 class LocalDeterministicStoryExtractor(
     private val state: LocalStoryStubState
 ) : StoryExtractor {
@@ -129,10 +129,10 @@ class LocalDeterministicStoryExtractor(
     }
 }
 
-/** Deterministic local STT stub when no live STT credentials are configured. */
+/** Deterministic STT only for the explicit local E2E fixture; never a regular local fallback. */
 @Component
 @Profile("local")
-@ConditionalOnMissingBean(SpeechTranscriber::class)
+@ConditionalOnProperty("tripventory.local.story-fixture", havingValue = "true")
 class LocalDeterministicSpeechTranscriber : SpeechTranscriber {
     override val providerName = "local-stub"
     override val modelName = "deterministic-1"
@@ -148,6 +148,7 @@ class LocalDeterministicSpeechTranscriber : SpeechTranscriber {
 /** One-shot HTTP 503 fault injector for real full-stack Web E2E retry verification (`@Profile("local")` only). */
 @Component
 @Profile("local")
+@ConditionalOnProperty("tripventory.local.story-fixture", havingValue = "true")
 class LocalStoryCommitFaultFilter(
     private val state: LocalStoryStubState
 ) : OncePerRequestFilter() {

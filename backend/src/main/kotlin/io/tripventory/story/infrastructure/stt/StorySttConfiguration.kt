@@ -31,7 +31,8 @@ class StorySttConfiguration {
     @Bean
     @ConditionalOnExpression(
         "'\${tripventory.intelligence.stt.provider:gemini}'.trim().equalsIgnoreCase('openai') " +
-            "and '\${tripventory.intelligence.stt.open-ai-api-key:}'.trim().length() > 0"
+            "and '\${tripventory.intelligence.stt.open-ai-api-key:}'.trim().length() > 0 " +
+            "and !\${tripventory.local.story-fixture:false}"
     )
     fun openAiSpeechTranscriber(
         stt: StorySttProperties,
@@ -53,7 +54,8 @@ class StorySttConfiguration {
     @ConditionalOnExpression(
         "'\${tripventory.intelligence.stt.provider:gemini}'.trim().equalsIgnoreCase('gemini') " +
             "and \${tripventory.intelligence.gemini.enabled:false} " +
-            "and '\${tripventory.intelligence.gemini.api-key:}'.trim().length() > 0"
+            "and '\${tripventory.intelligence.gemini.api-key:}'.trim().length() > 0 " +
+            "and !\${tripventory.local.story-fixture:false}"
     )
     fun geminiSpeechTranscriber(
         stt: StorySttProperties,
