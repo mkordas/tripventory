@@ -141,5 +141,5 @@ class ApprovedAirportScoreSeedRunner(private val jdbc: JdbcTemplate) : Applicati
         }
     }
 
-    data class Target(val entry: ApprovedAirportScoreSeeds.Entry, val geoEntityId: UUID)
+    private data class Target(val entry: ApprovedAirportScoreSeeds.Entry, val geoEntityId: UUID)
 }
