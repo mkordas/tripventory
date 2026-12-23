@@ -83,6 +83,36 @@ class ReuseTest(unittest.TestCase):
         payload["total_count"] += 1
         self.assertEqual({}, find([run(1)], {1: payload}))
 
+    def test_ambiguous_or_adverse_newer_result_cannot_reuse_older_green(self):
+        older = jobs(lanes(android="success"))
+        for conclusion in ("action_required", "startup_failure", "stale", None):
+            newer = jobs(lanes(android=conclusion))
+            self.assertEqual({}, find([run(1), run(2)], {1: older, 2: newer}), conclusion)
+        newer = jobs(lanes(android="success"))
+        newer["jobs"].append(dict(newer["jobs"][1], conclusion="failure"))
+        newer["total_count"] += 1
+        self.assertEqual({}, find([run(1), run(2)], {1: older, 2: newer}))
+
+    def test_ambiguous_test_step_or_failed_selector_cannot_reuse_older_green(self):
+        older = jobs(lanes(android="success"))
+        for mutate in ("duplicate", "selector", "marker", "duplicate-marker", "cancelled-failure"):
+            newer = jobs(lanes(android="success"))
+            if mutate == "duplicate":
+                newer["jobs"][1]["steps"].append(
+                    dict(newer["jobs"][1]["steps"][1], conclusion="failure"))
+            elif mutate == "selector":
+                newer["jobs"][0]["conclusion"] = "failure"
+            elif mutate == "marker":
+                marker = newer["jobs"][0]["steps"].pop()
+                newer["jobs"][1]["steps"].append(marker)
+            elif mutate == "duplicate-marker":
+                newer["jobs"][0]["steps"].append(
+                    dict(newer["jobs"][0]["steps"][0], conclusion="failure"))
+            else:
+                newer["jobs"][1]["conclusion"] = "cancelled"
+                newer["jobs"][1]["steps"][-1]["conclusion"] = "failure"
+            self.assertEqual({}, find([run(1), run(2)], {1: older, 2: newer}), mutate)
+
     def test_job_and_step_names_match_the_workflow(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         for required in ci_reuse.LANES.values():
