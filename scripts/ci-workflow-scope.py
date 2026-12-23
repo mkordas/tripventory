@@ -44,8 +44,8 @@ EXPECTED_NEEDS = {
 EXPECTED_IF = {
     "changes": None,
     "digest": None,
-    "verify-jvm-profiled": "needs.changes.outputs.jvm == 'true'",
-    "verify-jvm-backend-remaining": "needs.changes.outputs.jvm == 'true'",
+    "verify-jvm-profiled": "needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'",
+    "verify-jvm-backend-remaining": "needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'",
     "verify-jvm": "!cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.jvm == 'true')",
     "validate-place-art": "needs.changes.outputs.art_shards != ''",
     "compare-fixture-art": (
@@ -53,11 +53,11 @@ EXPECTED_IF = {
         "(needs.validate-place-art.result == 'failure' || needs.changes.outputs.fixture_proof_changed == 'true') "
         "&& contains(needs.changes.outputs.art_shards, 'fixtures/01')"
     ),
-    "verify-android": "needs.changes.outputs.android == 'true'",
-    "verify-ios": ("needs.changes.outputs.ios == 'true' && "
+    "verify-android": "needs.changes.outputs.android == 'true' && needs.changes.outputs.reuse_android != 'true'",
+    "verify-ios": ("needs.changes.outputs.ios == 'true' && needs.changes.outputs.reuse_ios != 'true' && "
                    "!(github.event_name == 'pull_request' && github.event.pull_request.draft)"),
-    "build-web-e2e": "needs.changes.outputs.web == 'true'",
-    "verify-browser": "needs.changes.outputs.web == 'true'",
+    "build-web-e2e": "needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true'",
+    "verify-browser": "needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true'",
     "verify-browser-gate": "always() && needs.changes.outputs.web == 'true'",
 }
 

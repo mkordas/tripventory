@@ -22,6 +22,7 @@ run_case "catalogue translator does not exempt unknown adjacent tooling" "true t
 run_case "Wasm cache helper only" "false true false false false" $'scripts/ci-wasm-cache-key.py'
 run_case "Wasm cache helper mixed with Android" "true true true false false" $'scripts/ci-wasm-cache-key.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "Wasm cache helper mixed with iOS" "true true false true false" $'scripts/ci-wasm-cache-key.py\niosApp/App.swift'
+run_case "CI evidence reuse helper only" "false false false false false" $'scripts/ci-reuse.py\nscripts/tests/test_ci_reuse.py'
 run_case "queue diagnostic only" "false false false false false" $'scripts/ci-queue-report.py\nscripts/tests/test_ci_queue_report.py'
 run_case "queue diagnostic with Android" "true false true false false" $'scripts/ci-queue-report.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "screenshot canceller only" "false true false false true" "scripts/cancel-superseded-screenshot.sh"
