@@ -220,7 +220,7 @@ class GetAirportProfileTool(
         val profile = airportIntelligence.profile(code, locale)
         val knowledge = profile.airport.iataCode?.takeIf { profile.airport.lifecycleStatus == "ACTIVE" }?.let { iata ->
             runCatching { airportKnowledge.knowledge(iata, LocalDate.now(clock), locale) }.getOrNull()
-                ?.takeIf { it.airportId == profile.airport.geoEntityId }
+                ?.takeIf { it.airportId == profile.airport.geoEntityId.toString() }
         }
         val iata = profile.airport.iataCode ?: code
         val payload = mapOf(

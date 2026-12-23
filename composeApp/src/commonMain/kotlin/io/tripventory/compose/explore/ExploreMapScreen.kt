@@ -333,6 +333,10 @@ internal fun ExploreMapScreen(
         uiState.query.filter.topScoreCount != null,
         uiState.query.filter.ids.isNotEmpty(),
         !uiState.query.filter.queryText.isNullOrBlank(),
+        uiState.query.filter.bestInMonth != null,
+        uiState.query.filter.detourLevels.isNotEmpty(),
+        uiState.query.filter.stepFreeOnly,
+        uiState.query.filter.excludeHighCrowdRisk,
     ).count { it }
     val phoneBadgeCount = explorePhoneControlBadgeCount(
         activeFilterCount = activeFilterCount,
@@ -617,6 +621,13 @@ internal fun ExploreMapScreen(
                                     filterBarVisible = false
                                 }
                             } else null,
+                        )
+                        ExploreExperienceFilterStrip(
+                            filter = uiState.query.filter,
+                            onBestInMonth = viewModel::setBestInMonth,
+                            onToggleDetour = viewModel::toggleTopDetourWorthiness,
+                            onToggleStepFree = viewModel::toggleStepFreeOnly,
+                            onToggleExcludeHighCrowdRisk = viewModel::toggleExcludeHighCrowdRisk,
                         )
                         if (uiState.stateKnown) {
                             TextButton(

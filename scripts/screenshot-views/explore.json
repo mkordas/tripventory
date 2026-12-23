@@ -87,6 +87,10 @@
     [
       "explore-colosseum-search-wide",
       "desktop"
+    ],
+    [
+      "explore-experience-filters",
+      "mobile"
     ]
   ],
   "paths": [],
