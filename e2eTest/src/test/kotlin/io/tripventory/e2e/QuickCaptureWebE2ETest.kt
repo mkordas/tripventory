@@ -244,8 +244,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `quick check in selects a place and opens the confirmation without an extra tap`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/overview")
-        capture("check-in")
+        openOverviewCapture()
+        page.locator("#quick-capture-check-in").clickCompose(minimumStableMillis = 350L)
         typeQuickCheckIn("Colosseum")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
@@ -260,8 +260,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `quick check in finds a city and opens its check in confirmation`() = withFailureArtifact {
         resetDemoTravelData()
-        page.navigate("$webBaseUrl/#/overview")
-        capture("check-in")
+        openOverviewCapture()
+        page.locator("#quick-capture-check-in").clickCompose(minimumStableMillis = 350L)
         typeQuickCheckIn("Paris")
         page.locator("[id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText("Paris"))

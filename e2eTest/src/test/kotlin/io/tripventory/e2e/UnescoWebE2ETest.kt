@@ -200,7 +200,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
             val second = iconRows.nth(1).boundingBox()
             first != null && second != null && kotlin.math.abs(first.x - second.x) < 1.0 && second.y > first.y
         })
-        heritageTrigger.clickCompose(bottomInset = 112.0)
+        heritageTrigger.clickComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
+        assertThat(page).hasURL("$webBaseUrl/#/explore/collections")
         val phoneTrigger = requireNotNull(heritageTrigger.boundingBox())
         assertTrue(phoneTrigger.height >= 48.0 && phoneTrigger.width >= 48.0)
         assertThat(heritageDetails).containsText("Iguaçu National Park · Brazil")

@@ -71,8 +71,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         framePersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
         assertThat(page.locator("#record-observed-highest-focused")).isVisible()
         captureEvidence("personal-records-elevation-wide")
-        page.keyboard().press("Enter")
-        assertRecordSource(sight)
+        openRecordSource(sight) { page.keyboard().press("Enter") }
         // The Records destination restores keyboard focus to its back action after navigation.
         assertThat(page.locator("#entity-back-focused")).isVisible()
         page.keyboard().press("Enter")
@@ -86,8 +85,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `phone Records shows signed personal elevation extremes above navigation`() = withFailureArtifact {
         val sight = openPersonalElevationRecords(bottomInset = 88.0)
         captureEvidence("personal-records-elevation-phone")
-        page.locator("#record-observed-lowest").tapCompose(bottomInset = 88.0)
-        assertRecordSource(sight)
+        openRecordSource(sight) { page.locator("#record-observed-lowest").tapCompose(bottomInset = 88.0) }
         page.locator("#entity-back").tapCompose(bottomInset = 88.0)
         assertReturnedToFlights()
     }
@@ -116,6 +114,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val targetMounted = page.locator("#$tag").count() > 0
         error("Tab did not reach $tag on ${page.url()}; flightEditorOpen=$flightEditorOpen, " +
             "offlineOriginMounted=$offlineOriginMounted, recordsMounted=$recordsMounted, targetMounted=$targetMounted")
+    }
+
+    private fun openRecordSource(sight: String, open: () -> Unit) {
+        val progress = page.waitForResponse({
+            it.request().method() == "POST" && it.url().endsWith("/api/v1/collections/progress")
+        }) {
+            open()
+            assertRecordSource(sight)
+        }
+        assertTrue(progress.ok(), "The real collections progress read must finish before leaving the entity")
     }
 
     private fun assertRecordSource(sight: String) {
