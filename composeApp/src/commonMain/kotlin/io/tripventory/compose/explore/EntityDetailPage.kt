@@ -149,6 +149,7 @@ internal fun EntityDetailPage(
     val today: LocalDate = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
     LaunchedEffect(exploreStore, entityId) {
         val store = exploreStore ?: return@LaunchedEffect
+        store.refreshPersonalPreferences()
         if (store.snapshot.value.serverRevision == null) store.loadCached()
         store.refresh()
     }
@@ -594,18 +595,8 @@ internal fun EntityDetailPage(
                     }
                     EntitySection(strings.text(UiTextWorld.SIGHT_SCORE_TITLE), trailing = unrankedTotal) {
                         val fitFocus = androidx.compose.ui.platform.LocalFocusManager.current
-                        var detailInterests by remember(card.id, exploreStore) {
-                            mutableStateOf(exploreStore?.experienceInterests().orEmpty())
-                        }
-                        var detailCurrency by remember(card.id, exploreStore) {
-                            mutableStateOf(exploreStore?.experienceFitConstraints()?.admissionCurrency)
-                        }
-                        LaunchedEffect(card.id, exploreStore) {
-                            if (exploreStore != null) {
-                                detailInterests = exploreStore.experienceInterests()
-                                detailCurrency = exploreStore.experienceFitConstraints().admissionCurrency
-                            }
-                        }
+                        val detailInterests = exploreStore?.personalInterests?.collectAsState()?.value.orEmpty()
+                        val detailCurrency = exploreStore?.personalConstraints?.collectAsState()?.value?.admissionCurrency
                         SightScoreProfile(
                             score = published.score,
                             showSummary = published.officialRank,
@@ -617,7 +608,7 @@ internal fun EntityDetailPage(
                             personalInterests = detailInterests,
                             preferredCurrency = detailCurrency,
                             onTogglePersonalInterest = if (exploreStore != null) { preset ->
-                                detailInterests = toggleExperienceInterest(detailInterests, preset, fitFocus, exploreStore)
+                                toggleExperienceInterest(exploreStore.personalInterests.value, preset, fitFocus, exploreStore)
                             } else null,
                         )
                         if (card.entityType == "ATTRACTION") SightScoreShareCard(card.name, card.artKey, published)

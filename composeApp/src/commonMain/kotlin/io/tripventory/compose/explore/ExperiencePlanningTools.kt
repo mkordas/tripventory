@@ -186,10 +186,10 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
     var selectedMonth by remember(guide.attractionId, currentMonth) { mutableStateOf(currentMonth) }
     var selectedVariant by remember(guide.attractionId) { mutableStateOf<String?>(null) }
     var fitting by remember(guide.attractionId) { mutableStateOf(false) }
-    var interests by remember(guide.attractionId, exploreStore) { mutableStateOf(exploreStore?.experienceInterests().orEmpty()) }
-    var constraints by remember(guide.attractionId, exploreStore) {
-        mutableStateOf(exploreStore?.experienceFitConstraints() ?: ExperienceFitConstraints())
-    }
+    var localInterests by remember(guide.attractionId, exploreStore) { mutableStateOf(emptySet<TravelerInterestPreset>()) }
+    var localConstraints by remember(guide.attractionId, exploreStore) { mutableStateOf(ExperienceFitConstraints()) }
+    val interests = exploreStore?.personalInterests?.collectAsState()?.value ?: localInterests
+    val constraints = exploreStore?.personalConstraints?.collectAsState()?.value ?: localConstraints
 
     val variant = guide.variants.find { it.variantId == selectedVariant }
     val scoped = if (variant == null) guide else guide.copy(
@@ -275,7 +275,8 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
             val fit = if (interests.isEmpty()) null else ExperienceFitEvaluator.evaluateCombined(interests, score, scoped)
             Column(Modifier.fillMaxWidth().testTag("experience-fit-summary"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ExperienceInterestGrid(interests) { preset ->
-                    interests = toggleExperienceInterest(interests, preset, focus, exploreStore)
+                    val updated = toggleExperienceInterest(exploreStore?.personalInterests?.value ?: localInterests, preset, focus, exploreStore)
+                    if (exploreStore == null) localInterests = updated
                 }
                 fit?.personalScoreTenths?.let {
                     val rawWeights = (0..4).map { index ->
@@ -287,8 +288,8 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
             }
             fit?.advisories?.forEach { ConditionLine(it) }
             ExperienceFitConstraintsSection(scoped, constraints) { updated ->
-                constraints = updated
-                exploreStore?.saveExperienceFitConstraints(updated)
+                if (exploreStore == null) localConstraints = updated
+                else exploreStore.saveExperienceFitConstraints(updated)
             }
         }
     }

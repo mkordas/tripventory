@@ -135,10 +135,18 @@ class ExploreStateStoreTest {
             OfflineReadCache(storage, account), OfflineOutbox(settings, account))
         val selected = setOf(io.tripventory.shared.experience.TravelerInterestPreset.SPECTACLE_FIRST,
             io.tripventory.shared.experience.TravelerInterestPreset.CALM_ATMOSPHERE)
-        store("a").saveExperienceInterests(selected)
+        val observed = store("a")
+        assertTrue(observed.personalInterests.value.isEmpty())
+        observed.saveExperienceInterests(selected)
+        assertEquals(selected, observed.personalInterests.value)
         assertEquals(selected, store("a").experienceInterests())
         assertTrue(store("b").experienceInterests().isEmpty())
         store("a").clearPrivateState()
+        observed.refreshPersonalPreferences()
+        assertTrue(observed.personalInterests.value.isEmpty())
+        observed.saveExperienceInterests(selected)
+        observed.clearPrivateState()
+        assertTrue(observed.personalInterests.value.isEmpty())
         assertTrue(store("a").experienceInterests().isEmpty())
     }
 

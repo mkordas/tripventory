@@ -95,15 +95,22 @@ internal fun SightScoreProfile(
         if (showSummary) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(heading ?: strings.text(UiTextWorld.SIGHT_SCORE_TITLE), modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium)
-            if (onTogglePersonalInterest != null) {
-                PersonalScorePill(
-                    score = score,
-                    personalInterests = personalInterests,
-                    tag = "sight-score-ranked-total",
-                    onClick = { showFitDialog = true },
-                )
-            } else {
-                Box(Modifier.testTag("sight-score-ranked-total")) { SightScoreBadge(score) }
+            Box(Modifier.testTag("sight-score-ranked-total")) { SightScoreBadge(score) }
+        }
+        if (onTogglePersonalInterest != null) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(strings.text(io.tripventory.compose.UiTextExperience.PERSONAL_FIT),
+                    modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+                if (personalInterests.isEmpty()) {
+                    PersonalFitAdjustEmblem(0, "sight-score-personal-fit", onClick = { showFitDialog = true })
+                } else {
+                    PersonalScorePill(score, personalInterests, "sight-score-personal-fit",
+                        onClick = { showFitDialog = true })
+                }
             }
         }
         if (showFitDialog && onTogglePersonalInterest != null) {
