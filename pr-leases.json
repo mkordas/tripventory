@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:755": {
-      "owner": "dot-E-0018-755-evidence",
-      "key": "pr:755",
-      "operation": "Select actual repaired trophy screenshot within existing 12-view cap",
-      "expectedHead": "225ace386b9a00349f6259a558ab998ec1f8e331",
-      "baseHead": "3ed875c201e5c2339c565a9a90c887015b98c62f",
-      "acquiredAt": "2026-12-23T00:21:46.091Z",
-      "leaseUntil": "2026-12-23T00:41:46.091Z"
-    }
-  }
+  "leases": {}
 }
