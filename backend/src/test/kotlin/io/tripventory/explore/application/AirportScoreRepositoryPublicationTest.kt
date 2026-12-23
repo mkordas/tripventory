@@ -169,6 +169,35 @@ class AirportScoreRepositoryPublicationTest {
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM current_airport_score", Int::class.java))
     }
 
+    @Test
+    @Transactional
+    fun `a guarded write that fails to publish the requested seed cannot delete stale scores`() {
+        val stale = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM airport_detail WHERE current_iata_code = 'FRA'", UUID::class.java,
+        )!!
+        jdbc.update(
+            """INSERT INTO airport_score(geo_entity_id, wow, uniqueness, significance, atmosphere, experience,
+                                         rationale, source, reviewed_on, review_reference, repository_managed)
+               VALUES (?, 500, 500, 500, 500, 500, 'Stale repository anchor', 'catalogue:stale-airport',
+                       '2026-01-01', 'SYNTH/EXAMPLE/TEST stale airport score', TRUE)""",
+            stale,
+        )
+        val anchor = ApprovedAirportScoreSeeds.entries.single()
+        // The trigger models a write skipped after preflight, without sleeps or a second transaction.
+        jdbc.execute("""CREATE FUNCTION test_skip_airport_score_update() RETURNS trigger
+            LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END; $$""")
+        jdbc.execute("""CREATE TRIGGER test_skip_airport_score_update BEFORE UPDATE ON airport_score
+            FOR EACH ROW EXECUTE FUNCTION test_skip_airport_score_update()""")
+        val changed = anchor.copy(score = anchor.score.copy(wow = anchor.score.wow - 1))
+        val error = assertThrows<IllegalStateException> {
+            scoreSeeder.publish(listOf(changed), reconcileSnapshot = true)
+        }
+        assertTrue(error.message!!.contains("publication incomplete"))
+        assertEquals(1, jdbc.queryForObject(
+            "SELECT count(*) FROM airport_score WHERE geo_entity_id = ?", Int::class.java, stale,
+        ))
+    }
+
     private fun changiId(): UUID = requireNotNull(jdbc.query(
         """SELECT a.geo_entity_id FROM airport_detail a
            WHERE upper(btrim(a.current_iata_code)) = 'SIN' LIMIT 1""",

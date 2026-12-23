@@ -73,6 +73,7 @@ class ApprovedAirportScoreSeedRunner(private val jdbc: JdbcTemplate) : Applicati
                 },
             )
         }
+        ensurePublishedSeeds(targets)
         if (reconcileSnapshot) {
             jdbc.update(
                 """
@@ -131,6 +132,44 @@ class ApprovedAirportScoreSeedRunner(private val jdbc: JdbcTemplate) : Applicati
             ORDER BY target.iata
             """.trimIndent(),
             { rs, _ -> rs.getString("iata") },
+            *seedParameters(targets),
+        )
+        if (blocked.isNotEmpty()) {
+            error("Seed airport scores blocked by stored operator or legacy rows: ${blocked.joinToString(", ")}")
+        }
+    }
+
+    /** Never treat a guarded upsert that was concurrently blocked or skipped as publication. */
+    private fun ensurePublishedSeeds(targets: List<Target>) {
+        if (targets.isEmpty()) return
+        val missing = jdbc.query(
+            """
+            SELECT target.iata
+            FROM unnest(?::text[], ?::uuid[], ?::int[], ?::int[], ?::int[], ?::int[], ?::int[],
+                        ?::text[], ?::text[], ?::date[], ?::text[])
+                AS target(iata, geo_entity_id, wow, uniqueness, significance, atmosphere, experience,
+                          rationale, source, reviewed_on, review_reference)
+            LEFT JOIN airport_score s ON s.geo_entity_id = target.geo_entity_id
+            LEFT JOIN airport_detail a ON a.geo_entity_id = target.geo_entity_id
+            LEFT JOIN geo_entity e ON e.id = target.geo_entity_id
+            WHERE s.repository_managed IS DISTINCT FROM TRUE
+               OR upper(btrim(a.current_iata_code)) IS DISTINCT FROM target.iata
+               OR e.entity_type IS DISTINCT FROM 'AIRPORT'
+               OR e.lifecycle_status IS DISTINCT FROM 'ACTIVE'
+               OR (s.wow, s.uniqueness, s.significance, s.atmosphere, s.experience,
+                   s.rationale, s.source, s.reviewed_on, s.review_reference)
+                  IS DISTINCT FROM
+                  (target.wow, target.uniqueness, target.significance, target.atmosphere, target.experience,
+                   target.rationale, target.source, target.reviewed_on, target.review_reference)
+            ORDER BY target.iata
+            """.trimIndent(),
+            { rs, _ -> rs.getString("iata") },
+            *seedParameters(targets),
+        )
+        check(missing.isEmpty()) { "Airport score seed publication incomplete: ${missing.joinToString(", ")}" }
+    }
+
+    private fun seedParameters(targets: List<Target>): Array<Any> = arrayOf(
             targets.map { it.entry.iata }.toTypedArray(),
             targets.map { it.geoEntityId }.toTypedArray(),
             targets.map { it.entry.score.wow }.toTypedArray(),
@@ -141,12 +180,8 @@ class ApprovedAirportScoreSeedRunner(private val jdbc: JdbcTemplate) : Applicati
             targets.map { it.entry.score.rationale }.toTypedArray(),
             targets.map { it.entry.score.source }.toTypedArray(),
             targets.map { Date.valueOf(it.entry.reviewedOn) }.toTypedArray(),
-            targets.map { it.entry.reviewReference }.toTypedArray(),
-        )
-        if (blocked.isNotEmpty()) {
-            error("Seed airport scores blocked by stored operator or legacy rows: ${blocked.joinToString(", ")}")
-        }
-    }
+            targets.map { it.entry.reviewReference }.toTypedArray()
+    )
 
     private data class Target(val entry: ApprovedAirportScoreSeeds.Entry, val geoEntityId: UUID)
 }
