@@ -47,7 +47,7 @@ class ExperienceValidatorTest(unittest.TestCase):
         return root
 
     def test_shipped_catalogue_validates_with_coverage_report(self):
-        report = mod.validate(mod.CAT, today=datetime.date.today())
+        report = mod.validate(mod.CAT, today=datetime.datetime.now(datetime.timezone.utc).date())
         self.assertGreaterEqual(report["attractions_total"], 12)
         self.assertGreaterEqual(report["profiles_total"], 14)
         self.assertGreaterEqual(report["variant_profiles"], 4)
@@ -86,6 +86,77 @@ class ExperienceValidatorTest(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertIn("Fresh coverage of eligible canonical catalogue places: 1/1 (100.0%); target=95.0%", output.getvalue())
         self.assertNotIn("unmatched IDs", output.getvalue())
+
+    def test_coverage_cli_below_target_exits_zero_and_lists_unmatched_ids(self):
+        root = self._make_fixture()
+        (root / "sets").mkdir()
+        (root / "sets/top-sights.tsv").write_text(
+            "slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key\n"
+            "beta\t1\tLANDMARK\tPOL\t1\t2\t\t\n"
+            "gamma\t2\tLANDMARK\tPOL\t1\t2\t\t\n",
+            encoding="utf-8",
+        )
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            status = mod.main(["--catalogue-root", str(root), "--today", "2026-12-21", "--coverage-target"])
+        self.assertEqual(status, 0)
+        text = output.getvalue()
+        self.assertIn("Fresh coverage of eligible canonical catalogue places: 0/2 (0.0%); target=95.0%", text)
+        self.assertIn("unmatched IDs: curated:alpha", text)
+
+    def test_structured_only_shard_cli_validation(self):
+        root = self._make_fixture()
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            status = mod.main([
+                "--catalogue-root", str(root), "--today", "2026-12-21", "--structured-only-shard", "sample",
+            ])
+        self.assertEqual(status, 1)
+        self.assertIn("sample is missing or contains local copy", stderr.getvalue())
+
+        stderr_missing = io.StringIO()
+        with contextlib.redirect_stderr(stderr_missing):
+            status_missing = mod.main([
+                "--catalogue-root", str(root), "--today", "2026-12-21", "--structured-only-shard", "missing",
+            ])
+        self.assertEqual(status_missing, 1)
+        self.assertIn("missing is missing or contains local copy", stderr_missing.getvalue())
+
+        shutil.rmtree(root / "experience-i18n/sample")
+        profile = root / "experience/sample.tsv"
+        profile.write_text(profile.read_text(encoding="utf-8").replace("sig.a", ""), encoding="utf-8")
+        factor = root / "experience-factors/sample.tsv"
+        factor.write_text(
+            "\t".join(mod.EXTENDED_FACTOR_HEADER) + "\n"
+            "curated:alpha\tGUIDE_REQUIRED\tCONDITION\tHIGH\t\thttps://example.org/a\t2026-12-01\tPRESENT\t\n",
+            encoding="utf-8",
+        )
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            status_ok = mod.main([
+                "--catalogue-root", str(root), "--today", "2026-12-21", "--structured-only-shard", "sample",
+            ])
+        self.assertEqual(status_ok, 0)
+
+    def test_main_exits_one_on_schema_parity_and_future_date_errors(self):
+        root_schema = self._make_fixture()
+        (root_schema / "experience/sample.tsv").write_text("bad\theader\n", encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(mod.main(["--catalogue-root", str(root_schema), "--today", "2026-12-21"]), 1)
+
+        root_parity = self._make_fixture()
+        (root_parity / "experience-i18n/sample/pl.properties").write_text("sig.a=Tylko podpis\n", encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(mod.main(["--catalogue-root", str(root_parity), "--today", "2026-12-21"]), 1)
+
+        root_future = self._make_fixture()
+        (root_future / "experience-factors/sample.tsv").write_text(
+            "\t".join(mod.FACTOR_HEADER) + "\n"
+            "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\tfac.a\thttps://example.org/a\t2027-01-01\n",
+            encoding="utf-8",
+        )
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(mod.main(["--catalogue-root", str(root_future), "--today", "2026-12-21"]), 1)
 
     def test_top1000_uses_reviewed_score_not_file_order_or_unrated_fill(self):
         root = self._make_fixture()
