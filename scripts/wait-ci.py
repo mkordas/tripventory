@@ -166,10 +166,8 @@ def metadata_is_current(repo, run, field, label, pr, cache):
     return None  # The job ended before recording any verifiable input.
 
 
-def attested_merge_sha(repo, run, cache):
-    # The run is already bound to this PR, HEAD and target branch. Retain the
-    # actual tested revision without requiring today's synthetic merge SHA.
-    steps = executed_steps(repo, run, cache)
+def merge_sha_from_steps(steps):
+    """Return the unique tested merge marker, or None/False for missing/ambiguous evidence."""
     markers = {step for step in steps
                if re.fullmatch(re.escape(MERGE_LABEL) + r" \[sha=[a-f0-9]{40}\]", step)}
     if not markers:
@@ -177,6 +175,12 @@ def attested_merge_sha(repo, run, cache):
     if len(markers) != 1:
         return False
     return next(iter(markers)).split("sha=", 1)[1][:-1]
+
+
+def attested_merge_sha(repo, run, cache):
+    # The run is already bound to this PR, HEAD and target branch. Retain the
+    # actual tested revision without requiring today's synthetic merge SHA.
+    return merge_sha_from_steps(executed_steps(repo, run, cache))
 
 
 def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=None,
