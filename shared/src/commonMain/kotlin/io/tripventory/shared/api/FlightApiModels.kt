@@ -924,7 +924,9 @@ data class FlightPotentialCountryDto(
 data class FlightPotentialAirportDto(
     val airportId: String,
     val beforeStates: List<String> = emptyList(),
-    val afterStates: List<String> = emptyList()
+    val afterStates: List<String> = emptyList(),
+    val iataCode: String? = null,
+    val name: String? = null
 )
 
 @Serializable
