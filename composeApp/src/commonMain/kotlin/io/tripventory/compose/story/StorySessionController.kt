@@ -17,6 +17,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -94,6 +95,7 @@ internal class StorySessionController(
     private var draftGeneration = 0
     private val inFlightChunkJobs = mutableListOf<Job>()
     private var debounceSaveJob: Job? = null
+    private var transcriptDirty = false
     private var parseJob: Job? = null
     private var recomputeJob: Job? = null
     private val reviewRevision = StoryReviewRevision()
@@ -120,6 +122,7 @@ internal class StorySessionController(
     }
 
     fun onTranscriptChanged(next: String) {
+        transcriptDirty = true
         _state.update { it.copy(transcript = next) }
         debounceSaveJob?.cancel()
         val gen = draftGeneration
@@ -139,6 +142,7 @@ internal class StorySessionController(
                                 nextChunkIndex = maxOf(it.nextChunkIndex, created.nextChunkIndex)
                             )
                         }
+                        if (_state.value.transcript == next) transcriptDirty = false
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -156,6 +160,7 @@ internal class StorySessionController(
                 )
                 if (gen == draftGeneration && _state.value.activeDraftId == dId) {
                     _state.update { it.copy(draftRowVersion = saved.rowVersion) }
+                    if (_state.value.transcript == next) transcriptDirty = false
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -165,6 +170,7 @@ internal class StorySessionController(
                     runCatching { api.getDraft(dId) }.onSuccess { latest ->
                         if (gen == draftGeneration && _state.value.activeDraftId == dId) {
                             applyDraftSnapshot(latest, fillTranscriptIfBlank = true, overwriteTranscript = true)
+                            transcriptDirty = false
                             _state.update { it.copy(errorMsg = err.message.ifBlank { null }) }
                         }
                     }
@@ -173,6 +179,33 @@ internal class StorySessionController(
                 // Best-effort auto-save; explicit actions surface errors.
             }
         }
+    }
+
+    // Explicit transitions flush the latest typed text before recording or parsing;
+    // a pending debounce must not disappear when WRITE changes to RECORD/REVIEW.
+    private suspend fun confirmedDraft(generation: Int): StoryDraftDto {
+        debounceSaveJob?.cancelAndJoin()
+        if (generation != draftGeneration) throw CancellationException("Draft changed")
+        val current = _state.value
+        val existing = current.activeDraftId?.let { api.getDraft(it) }
+            ?: if (!transcriptDirty && current.transcript.isBlank()) api.getActiveDraft() else null
+        if (generation != draftGeneration) throw CancellationException("Draft changed")
+        if (existing == null) {
+            return api.createDraft(CreateStoryDraftRequestDto(transcript = current.transcript, optedIn = true))
+                .also { if (generation == draftGeneration) transcriptDirty = false }
+        }
+        if (!transcriptDirty || existing.transcript == current.transcript) {
+            transcriptDirty = false
+            return existing
+        }
+        // Never silently overwrite a different revision from another session.
+        if (existing.id != current.activeDraftId || existing.rowVersion != current.draftRowVersion) {
+            applyDraftSnapshot(existing, fillTranscriptIfBlank = false)
+            throw ApiCallException(409, "This draft changed before your edits were saved. Review your text and retry.")
+        }
+        return api.updateDraft(existing.id, UpdateStoryDraftRequestDto(
+            transcript = current.transcript, expectedRowVersion = current.draftRowVersion
+        )).also { if (generation == draftGeneration) transcriptDirty = false }
     }
 
     fun onBookingChanged(booking: Boolean) {
@@ -186,10 +219,7 @@ internal class StorySessionController(
         scope.launch {
             // Do not open the microphone until the server confirms draft identity.
             val draft = try {
-                val id = _state.value.activeDraftId
-                if (id != null) api.getDraft(id)
-                else (if (_state.value.transcript.isBlank()) api.getActiveDraft() else null)
-                    ?: api.createDraft(CreateStoryDraftRequestDto(transcript = _state.value.transcript, optedIn = true))
+                confirmedDraft(gen)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (err: Exception) {
@@ -205,7 +235,7 @@ internal class StorySessionController(
                 return@launch
             }
             if (gen != draftGeneration) return@launch
-            applyDraftSnapshot(draft, fillTranscriptIfBlank = true)
+            applyDraftSnapshot(draft, fillTranscriptIfBlank = true, overwriteTranscript = true)
             val draftId = draft.id
             val startIndex = draft.nextChunkIndex
             _state.update { it.copy(finalizing = false) }
@@ -235,7 +265,8 @@ internal class StorySessionController(
                             if (gen == draftGeneration && draftId == _state.value.activeDraftId) {
                                 _state.update {
                                     it.copy(
-                                        transcript = res.fullTranscript,
+                                        transcript = if ((res.rowVersion ?: Long.MAX_VALUE) >= it.draftRowVersion) res.fullTranscript else it.transcript,
+                                        draftRowVersion = maxOf(it.draftRowVersion, res.rowVersion ?: it.draftRowVersion),
                                         nextChunkIndex = maxOf(it.nextChunkIndex, res.nextChunkIndex),
                                         failedChunkIndices = it.failedChunkIndices - chunk.chunkIndex,
                                         completedChunksCount = it.completedChunksCount + 1
@@ -280,7 +311,8 @@ internal class StorySessionController(
                     _state.update {
                         val nextFailed = it.failedChunkIndices - chunkIndex
                         it.copy(
-                            transcript = res.fullTranscript,
+                            transcript = if ((res.rowVersion ?: Long.MAX_VALUE) >= it.draftRowVersion) res.fullTranscript else it.transcript,
+                            draftRowVersion = maxOf(it.draftRowVersion, res.rowVersion ?: it.draftRowVersion),
                             nextChunkIndex = maxOf(it.nextChunkIndex, res.nextChunkIndex),
                             failedChunkIndices = nextFailed,
                             completedChunksCount = it.completedChunksCount + 1,
@@ -357,6 +389,7 @@ internal class StorySessionController(
 
     fun discardRecording() {
         draftGeneration++
+        transcriptDirty = false
         debounceSaveJob?.cancel()
         inFlightChunkJobs.forEach { it.cancel() }
         inFlightChunkJobs.clear()
@@ -388,6 +421,7 @@ internal class StorySessionController(
             runCatching { api.getDraft(id) }.onSuccess { draft ->
                 if (gen == draftGeneration) {
                     applyDraftSnapshot(draft, fillTranscriptIfBlank = true, overwriteTranscript = true)
+                    transcriptDirty = false
                 }
             }
         }
@@ -395,6 +429,7 @@ internal class StorySessionController(
 
     fun discardDraft() {
         draftGeneration++
+        transcriptDirty = false
         debounceSaveJob?.cancel()
         inFlightChunkJobs.forEach { it.cancel() }
         inFlightChunkJobs.clear()
@@ -417,12 +452,20 @@ internal class StorySessionController(
         _state.update { it.copy(errorMsg = null, processingKey = UiTextStory.STAGE_READING) }
         parseJob = scope.launch {
             try {
+                val draft = if (transcriptDirty || current.activeDraftId == null) confirmedDraft(gen)
+                    else api.getDraft(current.activeDraftId)
+                if (gen != draftGeneration) return@launch
+                applyDraftSnapshot(draft, fillTranscriptIfBlank = false)
+                if (draft.transcript != current.transcript) {
+                    transcriptDirty = true
+                    throw ApiCallException(409, "This draft changed before reconstruction. Review your text and retry.")
+                }
                 val res = api.parse(
                     StoryParseRequestDto(
                         text = current.transcript,
                         optedIn = true,
                         booking = current.booking,
-                        draftId = current.activeDraftId,
+                        draftId = draft.id,
                         allowPartialDraft = current.allowPartialDraft
                     )
                 )
@@ -723,7 +766,7 @@ internal class StorySessionController(
                 val res = api.commit(
                     StoryCommitRequestDto(
                         operationId = snapshot.commitOpId,
-                        draftId = snapshot.activeDraftId,
+                        draftId = current.draftId ?: snapshot.activeDraftId,
                         journeys = current.journeys,
                         standaloneVisits = current.standaloneVisits,
                         standaloneFlights = current.standaloneFlights,
@@ -746,6 +789,7 @@ internal class StorySessionController(
     }
 
     fun dismissRevealForNextStory() {
+        transcriptDirty = false
         reviewRevision.invalidate()
         _state.update {
             StorySessionUiState(
@@ -762,6 +806,7 @@ internal class StorySessionController(
 
     fun dispose() {
         draftGeneration++
+        transcriptDirty = false
         debounceSaveJob?.cancel()
         inFlightChunkJobs.forEach { it.cancel() }
         inFlightChunkJobs.clear()

@@ -211,7 +211,8 @@ class StoryDraftService(
             ).firstOrNull() ?: throw NotFoundException("Story draft was not found")
 
             val existing = jdbc.query(
-                """SELECT id, chunk_index, status, content_sha256, updated_at, encrypted_segment_transcript, encrypted_audio, retry_count
+                """SELECT id, chunk_index, idempotency_key, mime_type, duration_seconds, overlap_ms, language_hint,
+                            status, content_sha256, updated_at, encrypted_segment_transcript, encrypted_audio, retry_count
                      FROM story_draft_chunk
                     WHERE draft_id = ? AND user_id = ? AND (idempotency_key = ? OR chunk_index = ?)
                     LIMIT 1""".trimIndent(),
@@ -219,6 +220,11 @@ class StoryDraftService(
                     ExistingChunk(
                         id = rs.getObject("id", UUID::class.java),
                         chunkIndex = rs.getInt("chunk_index"),
+                        idempotencyKey = rs.getString("idempotency_key"),
+                        mimeType = rs.getString("mime_type"),
+                        durationSeconds = rs.getInt("duration_seconds"),
+                        overlapMs = rs.getInt("overlap_ms"),
+                        languageHint = rs.getString("language_hint"),
                         status = rs.getString("status"),
                         contentSha256 = rs.getString("content_sha256"),
                         updatedAt = rs.getTimestamp("updated_at")?.toInstant(),
@@ -231,7 +237,15 @@ class StoryDraftService(
             ).firstOrNull()
 
             if (existing != null) {
-                if (existing.contentSha256 != null && existing.contentSha256 != contentHash) {
+                if (existing.chunkIndex != request.chunkIndex || existing.idempotencyKey != request.idempotencyKey ||
+                    existing.mimeType != mime || existing.durationSeconds != request.durationSeconds ||
+                    existing.overlapMs != request.overlapMs.coerceAtLeast(0) ||
+                    existing.languageHint != request.languageHint?.take(32)
+                ) throw ConflictException("Audio segment identity or metadata differs from the original upload")
+                val retainedAudio = existing.encryptedAudio?.let(cipher::decryptBytes)
+                if ((existing.contentSha256 != null && existing.contentSha256 != contentHash) ||
+                    (retainedAudio != null && !retainedAudio.contentEquals(audioBytes))
+                ) {
                     throw ConflictException("Audio segment ${existing.chunkIndex + 1} was already uploaded with different content")
                 }
                 val isStalePending = existing.status == "PENDING" &&
@@ -251,7 +265,8 @@ class StoryDraftService(
                                 status = "COMPLETED",
                                 nextChunkIndex = maxOf(draftRow.third, stats.nextIndex),
                                 pendingChunksCount = stats.pending,
-                                failedChunksCount = stats.failedIndices.size
+                                failedChunksCount = stats.failedIndices.size,
+                                rowVersion = get(userId, draftId).rowVersion
                             )
                         )
                     }
@@ -261,20 +276,20 @@ class StoryDraftService(
                     else -> {
                         val transcriber = transcriberProvider.getIfAvailable()
                             ?: throw ServiceUnavailableException("Voice transcription is not enabled right now. Your draft is safe; you can paste or type instead.")
-                        val encAudio = existing.encryptedAudio ?: cipher.encryptBytes(audioBytes)
+                        val originalAudio = retainedAudio
+                            ?: throw ConflictException("Audio segment is no longer available for retry")
                         jdbc.update(
                             """UPDATE story_draft_chunk
                                   SET status = 'PENDING', encrypted_audio = ?, content_sha256 = COALESCE(content_sha256, ?),
-                                      last_error = NULL, retry_count = retry_count + 1, updated_at = ?,
-                                      language_hint = COALESCE(?, language_hint)
+                                      last_error = NULL, retry_count = retry_count + 1, updated_at = ?
                                 WHERE id = ? AND user_id = ?""".trimIndent(),
-                            encAudio, contentHash, now, request.languageHint?.take(32), existing.id, userId
+                            existing.encryptedAudio, contentHash, now, existing.id, userId
                         )
                         jdbc.update(
                             "UPDATE story_draft SET next_chunk_index = GREATEST(next_chunk_index, ?), updated_at = ? WHERE id = ? AND user_id = ?",
                             request.chunkIndex + 1, now, draftId, userId
                         )
-                        return@execute ChunkPrep.Run(existing.id, request.chunkIndex, mime, audioBytes, request.languageHint, transcriber)
+                        return@execute ChunkPrep.Run(existing.id, existing.chunkIndex, existing.mimeType, originalAudio, existing.languageHint, transcriber, existing.retryCount + 1)
                     }
                 }
             }
@@ -297,7 +312,7 @@ class StoryDraftService(
                 "UPDATE story_draft SET next_chunk_index = GREATEST(next_chunk_index, ?), updated_at = ? WHERE id = ? AND user_id = ?",
                 request.chunkIndex + 1, now, draftId, userId
             )
-            ChunkPrep.Run(chunkId, request.chunkIndex, mime, audioBytes, request.languageHint, transcriber)
+            ChunkPrep.Run(chunkId, request.chunkIndex, mime, audioBytes, request.languageHint?.take(32), transcriber, 0)
         })
 
         return when (prep) {
@@ -320,7 +335,7 @@ class StoryDraftService(
             check(exists == 1)
 
             val row = jdbc.query(
-                """SELECT id, mime_type, status, updated_at, encrypted_audio, encrypted_segment_transcript, language_hint
+                """SELECT id, mime_type, status, updated_at, encrypted_audio, encrypted_segment_transcript, language_hint, retry_count
                      FROM story_draft_chunk
                     WHERE draft_id = ? AND user_id = ? AND chunk_index = ?
                     LIMIT 1""".trimIndent(),
@@ -332,7 +347,8 @@ class StoryDraftService(
                         updatedAt = rs.getTimestamp("updated_at")?.toInstant(),
                         encryptedAudio = rs.getBytes("encrypted_audio"),
                         segmentTranscript = rs.getBytes("encrypted_segment_transcript"),
-                        languageHint = rs.getString("language_hint")
+                        languageHint = rs.getString("language_hint"),
+                        retryCount = rs.getInt("retry_count")
                     )
                 }, draftId, userId, chunkIndex
             ).firstOrNull() ?: throw NotFoundException("Audio segment was not found")
@@ -353,7 +369,8 @@ class StoryDraftService(
                             status = "COMPLETED",
                             nextChunkIndex = draft.nextChunkIndex,
                             pendingChunksCount = draft.pendingChunksCount,
-                            failedChunksCount = draft.failedChunksCount
+                            failedChunksCount = draft.failedChunksCount,
+                            rowVersion = draft.rowVersion
                         )
                     )
                 }
@@ -372,7 +389,7 @@ class StoryDraftService(
                 "UPDATE story_draft_chunk SET status = 'PENDING', last_error = NULL, retry_count = retry_count + 1, updated_at = ? WHERE id = ? AND user_id = ?",
                 now, row.id, userId
             )
-            ChunkPrep.Run(row.id, chunkIndex, row.mimeType, audioBytes, row.languageHint, transcriber)
+            ChunkPrep.Run(row.id, chunkIndex, row.mimeType, audioBytes, row.languageHint, transcriber, row.retryCount + 1)
         })
 
         return when (prep) {
@@ -479,8 +496,8 @@ class StoryDraftService(
             }
             tx.executeWithoutResult {
                 jdbc.update(
-                    "UPDATE story_draft_chunk SET status = 'FAILED', last_error = ?, updated_at = ? WHERE id = ? AND user_id = ?",
-                    safeError, Timestamp.from(clock.instant()), run.chunkId, userId
+                    "UPDATE story_draft_chunk SET status = 'FAILED', last_error = ?, updated_at = ? WHERE id = ? AND user_id = ? AND status = 'PENDING' AND retry_count = ?",
+                    safeError, Timestamp.from(clock.instant()), run.chunkId, userId, run.attempt
                 )
             }
             if (error is SpeechTranscriptionException) throw ServiceUnavailableException(safeError)
@@ -494,7 +511,7 @@ class StoryDraftService(
             ).firstOrNull() ?: throw NotFoundException("Story draft was not found")
 
             val completedAt = Timestamp.from(clock.instant())
-            jdbc.update(
+            val completed = jdbc.update(
                 """UPDATE story_draft_chunk
                       SET status = 'COMPLETED',
                           encrypted_audio = NULL,
@@ -502,9 +519,10 @@ class StoryDraftService(
                           audio_deleted_at = ?,
                           last_error = NULL,
                           updated_at = ?
-                    WHERE id = ? AND user_id = ?""".trimIndent(),
-                cipher.encryptText(result.transcript), completedAt, completedAt, run.chunkId, userId
+                    WHERE id = ? AND user_id = ? AND status = 'PENDING' AND retry_count = ?""".trimIndent(),
+                cipher.encryptText(result.transcript), completedAt, completedAt, run.chunkId, userId, run.attempt
             )
+            if (completed != 1) throw ConflictException("Audio segment attempt was superseded; retry to load the latest result")
             val (stitched, totalDuration) = rebuildOrderedTranscript(userId, draftId)
             val stats = loadChunkStats(userId, draftId)
             jdbc.update(
@@ -525,7 +543,8 @@ class StoryDraftService(
                 status = "COMPLETED",
                 nextChunkIndex = maxOf(draftExists, stats.nextIndex),
                 pendingChunksCount = stats.pending,
-                failedChunksCount = stats.failedIndices.size
+                failedChunksCount = stats.failedIndices.size,
+                rowVersion = get(userId, draftId).rowVersion
             )
         })
     }
@@ -588,6 +607,11 @@ class StoryDraftService(
     private data class ExistingChunk(
         val id: UUID,
         val chunkIndex: Int,
+        val idempotencyKey: String,
+        val mimeType: String,
+        val durationSeconds: Int,
+        val overlapMs: Int,
+        val languageHint: String?,
         val status: String,
         val contentSha256: String?,
         val updatedAt: java.time.Instant?,
@@ -603,7 +627,8 @@ class StoryDraftService(
         val updatedAt: java.time.Instant?,
         val encryptedAudio: ByteArray?,
         val segmentTranscript: ByteArray?,
-        val languageHint: String?
+        val languageHint: String?,
+        val retryCount: Int
     )
 
     private data class ChunkStats(
@@ -623,7 +648,8 @@ class StoryDraftService(
             val mimeType: String,
             val audioBytes: ByteArray,
             val languageHint: String?,
-            val transcriber: SpeechTranscriber
+            val transcriber: SpeechTranscriber,
+            val attempt: Int
         ) : ChunkPrep
     }
 

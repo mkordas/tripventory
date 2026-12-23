@@ -338,6 +338,61 @@ class StorySessionControllerTest {
     }
 
     @Test
+    fun `recording flushes a typed edit before opening the microphone`() = runTest {
+        val api = FakeStoryApi()
+        val audio = FakeAudioSession()
+        val controller = StorySessionController(this, api, audio, audioSupported = true, initialDraftId = "draft-1", debounceMs = 1200L)
+        controller.initialize(startVoice = false)
+        advanceUntilIdle()
+        controller.onTranscriptChanged("Typed just before recording")
+        controller.startRecording()
+        advanceUntilIdle()
+        assertEquals("Typed just before recording", api.draft.transcript)
+        assertEquals("Typed just before recording", api.updateDraftCalls.single().transcript)
+        assertEquals(2, audio.lastInitialChunkIndex)
+        controller.dispose()
+    }
+
+    @Test
+    fun `immediate reconstruction persists text and uses the confirmed draft identity`() = runTest {
+        val api = FakeStoryApi()
+        val audio = FakeAudioSession()
+        var parsed: StoryParseRequestDto? = null
+        api.parseHandler = { req -> parsed = req; StoryReconstructionDto(draftId = req.draftId) }
+        val controller = StorySessionController(this, api, audio, audioSupported = true, debounceMs = 1200L)
+        controller.onTranscriptChanged("New text")
+        controller.reconstruct()
+        advanceUntilIdle()
+        assertEquals("created-text-draft", parsed?.draftId)
+        assertEquals("New text", api.draft.transcript)
+        assertEquals("New text", parsed?.text)
+        assertEquals(StoryStage.REVIEW, controller.state.value.stage)
+        controller.dispose()
+    }
+
+    @Test
+    fun `late audio acknowledgement cannot overwrite newer transcript revision`() = runTest {
+        val api = FakeStoryApi()
+        val audio = FakeAudioSession()
+        val first = CompletableDeferred<UploadStoryAudioChunkResponseDto>()
+        val second = CompletableDeferred<UploadStoryAudioChunkResponseDto>()
+        api.uploadHandler = { _, request -> if (request.chunkIndex == 2) first.await() else second.await() }
+        val controller = StorySessionController(this, api, audio, audioSupported = true, initialDraftId = "draft-1")
+        controller.startRecording()
+        advanceUntilIdle()
+        audio.onChunkCallback!!.invoke(StoryAudioChunk(chunkIndex = 2, mimeType = "audio/webm", base64Data = "AAAA", durationSeconds = 15))
+        audio.onChunkCallback!!.invoke(StoryAudioChunk(chunkIndex = 3, mimeType = "audio/webm", base64Data = "AAAA", durationSeconds = 15))
+        advanceUntilIdle()
+        second.complete(UploadStoryAudioChunkResponseDto("draft-1", 3, "second", "hello first second", 60, nextChunkIndex = 4, rowVersion = 3))
+        advanceUntilIdle()
+        first.complete(UploadStoryAudioChunkResponseDto("draft-1", 2, "first", "hello first", 45, nextChunkIndex = 3, rowVersion = 2))
+        advanceUntilIdle()
+        assertEquals("hello first second", controller.state.value.transcript)
+        assertEquals(3L, controller.state.value.draftRowVersion)
+        controller.dispose()
+    }
+
+    @Test
     fun `recomputing blocks commit and ignores stale out-of-order recompute responses`() = runTest {
         val api = FakeStoryApi()
         val audio = FakeAudioSession()
@@ -350,6 +405,8 @@ class StorySessionControllerTest {
         }
 
         val controller = StorySessionController(this, api, audio, audioSupported = true, initialDraftId = "draft-1", debounceMs = 10L)
+        controller.initialize(startVoice = false)
+        advanceUntilIdle()
         controller.onTranscriptChanged("Italy 1994")
         controller.reconstruct()
         advanceUntilIdle()

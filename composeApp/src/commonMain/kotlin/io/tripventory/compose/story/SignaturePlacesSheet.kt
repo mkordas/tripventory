@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -42,9 +43,9 @@ import kotlinx.coroutines.launch
  * Memory-recovery sheet for Signature Places (OD-62, §5, §10).
  * - Uses brand blue before confirmation (never green) and supports one-tap Add/Remove/Restore
  *   plus bulk Select all / Clear all.
- * - Matches `QuickCaptureSheet`'s Compose Web-safe dismissal: reads `LocalFocusManager.current`
- *   INSIDE `ModalBottomSheet` so focus clears in the popup's own layout hierarchy, and awaits
- *   `sheetState.hide()` before calling `onDismiss()`.
+ * - Wrapped in [DisableSelection] so Compose Web never registers popup controls with the outer
+ *   selection root (`layouts are not part of the same hierarchy`), reads `LocalFocusManager.current`
+ *   INSIDE `ModalBottomSheet`, and awaits `sheetState.hide()` before calling `onDismiss()`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,136 +62,138 @@ internal fun SignaturePlacesSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var closing by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = scheme.background,
-        modifier = Modifier.testTag("signature-places-sheet")
-    ) {
-        val focus = LocalFocusManager.current
-        fun leave() {
-            if (closing) return
-            closing = true
-            focus.clearFocus(force = true)
-            scope.launch {
-                sheetState.hide()
-                if (!sheetState.isVisible) onDismiss() else closing = false
-            }
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+    DisableSelection {
+        ModalBottomSheet(
+            onDismissRequest = onDismiss,
+            sheetState = sheetState,
+            containerColor = scheme.background,
+            modifier = Modifier.testTag("signature-places-sheet")
         ) {
-            Text(
-                text = strings.text(UiTextStory.SUGGESTIONS_TITLE),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = scheme.onBackground
-            )
-            Text(
-                text = strings.text(UiTextStory.SUGGESTIONS_SUBTITLE),
-                style = MaterialTheme.typography.bodyMedium,
-                color = scheme.onSurfaceVariant
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(
-                    onClick = { focus.clearFocus(force = true); onAcceptAll() },
-                    enabled = !closing,
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("signature-accept-all")
-                ) { Text(strings.text(UiTextStory.SUGGESTIONS_ACCEPT_ALL)) }
-                TextButton(
-                    onClick = { focus.clearFocus(force = true); onClearAll() },
-                    enabled = !closing,
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("signature-clear-all")
-                ) { Text(strings.text(UiTextStory.SUGGESTIONS_CLEAR_ALL)) }
+            val focus = LocalFocusManager.current
+            fun leave() {
+                if (closing) return
+                closing = true
+                focus.clearFocus(force = true)
+                scope.launch {
+                    sheetState.hide()
+                    if (!sheetState.isVisible) onDismiss() else closing = false
+                }
             }
 
-            suggestions.forEach { item ->
-                val selected = item.selected && !item.rejected
-                val fallbackCategory = storyArtCategoryFor("ATTRACTION", null, item.targetName)
-                val actionLabel = when {
-                    selected -> strings.text(UiTextStory.REVIEW_REMOVE)
-                    item.rejected -> strings.text(UiTextStory.REVIEW_RESTORE)
-                    else -> strings.text(UiTextStory.SUGGESTIONS_ADD)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = strings.text(UiTextStory.SUGGESTIONS_TITLE),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onBackground
+                )
+                Text(
+                    text = strings.text(UiTextStory.SUGGESTIONS_SUBTITLE),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.onSurfaceVariant
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(
+                        onClick = { focus.clearFocus(force = true); onAcceptAll() },
+                        enabled = !closing,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("signature-accept-all")
+                    ) { Text(strings.text(UiTextStory.SUGGESTIONS_ACCEPT_ALL)) }
+                    TextButton(
+                        onClick = { focus.clearFocus(force = true); onClearAll() },
+                        enabled = !closing,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("signature-clear-all")
+                    ) { Text(strings.text(UiTextStory.SUGGESTIONS_CLEAR_ALL)) }
                 }
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = if (selected) scheme.primaryContainer else scheme.surface,
-                    border = BorderStroke(
-                        1.dp,
-                        if (selected) scheme.primary else scheme.outlineVariant
-                    ),
-                    modifier = Modifier.fillMaxWidth().testTag("signature-item-${item.suggestionKey}")
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+
+                suggestions.forEach { item ->
+                    val selected = item.selected && !item.rejected
+                    val fallbackCategory = storyArtCategoryFor("ATTRACTION", null, item.targetName)
+                    val actionLabel = when {
+                        selected -> strings.text(UiTextStory.REVIEW_REMOVE)
+                        item.rejected -> strings.text(UiTextStory.REVIEW_RESTORE)
+                        else -> strings.text(UiTextStory.SUGGESTIONS_ADD)
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = if (selected) scheme.primaryContainer else scheme.surface,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) scheme.primary else scheme.outlineVariant
+                        ),
+                        modifier = Modifier.fillMaxWidth().testTag("signature-item-${item.suggestionKey}")
                     ) {
-                        // Canonical PlaceArt (honest heritage/landmark emblem fallback when dedicated SVG vector is absent).
-                        Box(modifier = Modifier.size(48.dp)) {
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = scheme.surfaceContainerHigh,
-                                modifier = Modifier.size(48.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    io.tripventory.compose.art.PlaceArt(
-                                        artKey = item.artSlug,
-                                        category = fallbackCategory,
-                                        state = if (selected) io.tripventory.compose.art.InkState.WANT else io.tripventory.compose.art.InkState.GHOST,
-                                        size = 38.dp,
-                                        darkTheme = true,
-                                        plateBackground = false
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // Canonical PlaceArt (honest heritage/landmark emblem fallback when dedicated SVG vector is absent).
+                            Box(modifier = Modifier.size(48.dp)) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = scheme.surfaceContainerHigh,
+                                    modifier = Modifier.size(48.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        io.tripventory.compose.art.PlaceArt(
+                                            artKey = item.artSlug,
+                                            category = fallbackCategory,
+                                            state = if (selected) io.tripventory.compose.art.InkState.WANT else io.tripventory.compose.art.InkState.GHOST,
+                                            size = 38.dp,
+                                            darkTheme = true,
+                                            plateBackground = false
+                                        )
+                                    }
+                                }
+                                item.destinationFlagEmoji?.let { flag ->
+                                    Text(
+                                        text = flag,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.align(Alignment.BottomEnd)
                                     )
                                 }
                             }
-                            item.destinationFlagEmoji?.let { flag ->
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
-                                    text = flag,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    modifier = Modifier.align(Alignment.BottomEnd)
+                                    text = item.targetName,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = scheme.onSurface
+                                )
+                                Text(
+                                    text = "${item.destinationName} · ${item.rationale}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = scheme.onSurfaceVariant
+                                )
+                            }
+                            TextButton(
+                                onClick = { focus.clearFocus(force = true); onToggle(item.suggestionKey) },
+                                enabled = !closing,
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("signature-toggle-${item.suggestionKey}")
+                            ) {
+                                Text(
+                                    text = actionLabel,
+                                    color = if (selected) scheme.primary else scheme.onSurfaceVariant
                                 )
                             }
                         }
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = item.targetName,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = scheme.onSurface
-                            )
-                            Text(
-                                text = "${item.destinationName} · ${item.rationale}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = scheme.onSurfaceVariant
-                            )
-                        }
-                        TextButton(
-                            onClick = { focus.clearFocus(force = true); onToggle(item.suggestionKey) },
-                            enabled = !closing,
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("signature-toggle-${item.suggestionKey}")
-                        ) {
-                            Text(
-                                text = actionLabel,
-                                color = if (selected) scheme.primary else scheme.onSurfaceVariant
-                            )
-                        }
                     }
                 }
-            }
 
-            Button(
-                onClick = ::leave,
-                enabled = !closing,
-                colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 20.dp).heightIn(min = 48.dp).testTag("signature-done")
-            ) {
-                Text(strings.text(UiTextStory.SUGGESTIONS_DONE))
+                Button(
+                    onClick = ::leave,
+                    enabled = !closing,
+                    colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 20.dp).heightIn(min = 48.dp).testTag("signature-done")
+                ) {
+                    Text(strings.text(UiTextStory.SUGGESTIONS_DONE))
+                }
             }
         }
     }
