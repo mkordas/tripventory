@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:822": {
+      "owner": "dot-user-0144-retry822",
+      "key": "pr:822",
+      "operation": "One targeted retry of cancelled before hosted runner acquisition job 158111929765 for current #822. Owner requested fix all failing builds.",
+      "expectedHead": "a9846509afe89c01ea79aef7377c4223c580cb14",
+      "baseHead": "3ed875c201e5c2339c565a9a90c887015b98c62f",
+      "acquiredAt": "2026-12-23T00:45:17.533Z",
+      "leaseUntil": "2026-12-23T01:05:17.533Z"
+    }
+  }
 }
