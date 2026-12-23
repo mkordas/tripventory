@@ -1985,7 +1985,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
             captureEvidence("airport-weather-phone", stable = true)
         }
         revealBelow(detailsToggle, frame = false)
-        detailsToggle.clickComposeInMainList()
+        // The mobile canvas can still be settling after the detail rows mount.
+        // Require stable visible geometry before the one real collapse click.
+        detailsToggle.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy).hasCount(0)
         assertEquals(0, page.locator("#airport-passenger-statistics").count())
 
