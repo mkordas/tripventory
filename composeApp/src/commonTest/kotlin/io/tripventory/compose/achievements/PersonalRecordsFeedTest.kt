@@ -116,6 +116,13 @@ class PersonalRecordsFeedTest {
         assertEquals("Places · Northernmost, Highest", holderTile.label)
         assertEquals("Matterhorn", holderTile.value)
         assertEquals("4478 m · place height from the catalogue", holderTile.note)
+        assertEquals("Places", holderTile.groupedHeading)
+        assertEquals(listOf("Northernmost", "Highest"), holderTile.groupedExtremes)
+        assertTrue(!holderTile.wide)
+        val wideHolder = holderTile.copy(groupedExtremes = listOf("Northernmost", "Southernmost", "Highest"))
+        val simple = RecordTileData("other", "Other", "FRA")
+        assertEquals(listOf(listOf(simple), listOf(wideHolder), listOf(holderTile, simple)),
+            recordTileRows(listOf(simple, wideHolder, holderTile, simple)))
 
         val rarest = tiles.single { it.tag == "rarest-country" }
         assertEquals("Rarest country", rarest.label)

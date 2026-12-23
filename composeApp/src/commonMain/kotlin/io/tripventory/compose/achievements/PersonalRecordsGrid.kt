@@ -274,16 +274,37 @@ private fun String?.toRarityTier(): RarityTier? =
 internal fun PersonalRecordsGrid(records: PersonalRecords, strings: UiStrings, onOpenEntity: ((AppRoute.EntityCard) -> Unit)? = null) {
     val tiles = recordTiles(records, strings)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        tiles.chunked(2).forEach { pair ->
+        recordTileRows(tiles).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { RecordTile(it, Modifier.weight(1f), onOpenEntity) }
-                if (pair.size == 1) Column(Modifier.weight(1f)) {}
+                if (pair.size == 1 && !pair.single().wide) Column(Modifier.weight(1f)) {}
             }
         }
     }
 }
 
-internal data class RecordTileData(val tag: String, val label: String, val value: String, val note: String? = null, val sourceId: String? = null)
+internal data class RecordTileData(
+    val tag: String, val label: String, val value: String, val note: String? = null,
+    val sourceId: String? = null, val groupedHeading: String? = null, val groupedExtremes: List<String> = emptyList(),
+) {
+    val wide: Boolean get() = groupedExtremes.size >= 3
+}
+
+internal fun recordTileRows(tiles: List<RecordTileData>): List<List<RecordTileData>> = buildList {
+    var pending: RecordTileData? = null
+    for (tile in tiles) {
+        if (tile.wide) {
+            pending?.let { add(listOf(it)) }
+            pending = null
+            add(listOf(tile))
+        } else {
+            val previous = pending
+            if (previous == null) pending = tile
+            else { add(listOf(previous, tile)); pending = null }
+        }
+    }
+    pending?.let { add(listOf(it)) }
+}
 
 @Composable
 private fun RecordTile(tile: RecordTileData, modifier: Modifier, onOpenEntity: ((AppRoute.EntityCard) -> Unit)?) {
@@ -308,9 +329,12 @@ private fun RecordTile(tile: RecordTileData, modifier: Modifier, onOpenEntity: (
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    tile.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    tile.groupedHeading ?: tile.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(tile.value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                if (tile.groupedExtremes.isNotEmpty()) {
+                    Text(tile.groupedExtremes.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 tile.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             if (open != null) Icon(
@@ -354,7 +378,11 @@ internal fun recordTiles(r: PersonalRecords, s: UiStrings): List<RecordTileData>
             val (firstExtreme, _, firstEntry) = heldExtremes.first()
             val extremeLabels = heldExtremes.joinToString(", ") { (_, key, _) -> s.text(key) }
             val note = heldExtremes.mapNotNull { (ex, _, e) -> noteFor(ex, e) }.joinToString(" · ").ifBlank { null }
-            add(RecordTileData("$prefix-${firstExtreme.name.lowercase()}", "$heading · $extremeLabels", firstEntry.label, note, firstEntry.sourceId))
+            add(RecordTileData(
+                "$prefix-${firstExtreme.name.lowercase()}", "$heading · $extremeLabels", firstEntry.label, note, firstEntry.sourceId,
+                groupedHeading = heading.takeIf { heldExtremes.size > 1 },
+                groupedExtremes = heldExtremes.map { (_, key, _) -> s.text(key) }.takeIf { it.size > 1 }.orEmpty(),
+            ))
         }
     }
     fun observed() {
