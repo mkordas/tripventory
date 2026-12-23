@@ -34,8 +34,21 @@ class AircraftSeatMembershipTest {
     }
 
     @Test
+    fun `reference configurations and non-passenger types never unlock awards`() {
+        val text = "icao\tseats\tbasis\tsource\n" +
+            "EXAMPLE\t4\tREFERENCE_LAYOUT\thttps://example.com\n" +
+            "CARGO\t\tNON_PASSENGER\thttps://example.com\n" +
+            "UNKNOWN\t\tUNKNOWN\thttps://example.com"
+        val bounds = AircraftSeatMembership.parse(text, setOf("EXAMPLE", "CARGO", "UNKNOWN"))
+        assertTrue(bounds.isEmpty())
+        assertThrows(IllegalArgumentException::class.java) {
+            AircraftSeatMembership.parse(text, setOf("EXAMPLE", "CARGO", "UNKNOWN", "MISSING"))
+        }
+    }
+
+    @Test
     fun `table rejects unverified or malformed rows`() {
-        val header = "icao\tupper_seats\tbasis\tsource\n"
+        val header = "icao\tseats\tbasis\tsource\n"
         val valid = "TINY\t4\tMAX_OCCUPANTS\thttps://example.com"
         assertEquals(mapOf("TINY" to 4), AircraftSeatMembership.parse(header + valid, setOf("TINY")))
         for (row in listOf(valid.replace("\t4\t", "\t0\t"), valid.replace("https://", "http://"),

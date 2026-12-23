@@ -273,13 +273,13 @@
       "description": "Largest distinct foreign ISO territory connection roster at one actual flown airport, inbound or outbound"
     },
     {
-      "id": "FLOWN_AIRCRAFT_SEATS_LT_500",
-      "description": "Completed flight on a reviewed aircraft type whose maximum passenger seat bound is strictly below 500",
+      "id": "FLOWN_AIRCRAFT_SEATS_LT_100",
+      "description": "Completed flight on a reviewed aircraft type whose maximum passenger seat bound is strictly below 100",
       "total": 1
     },
     {
-      "id": "FLOWN_AIRCRAFT_SEATS_LT_100",
-      "description": "Completed flight on a reviewed aircraft type whose maximum passenger seat bound is strictly below 100",
+      "id": "FLOWN_AIRCRAFT_SEATS_LT_50",
+      "description": "Completed flight on a reviewed aircraft type whose maximum passenger seat bound is strictly below 50",
       "total": 1
     },
     {
@@ -1923,18 +1923,6 @@
       ]
     },
     {
-      "id": "cabin_under_500",
-      "titleKey": "achievement.family.cabin_under_500.title",
-      "setId": "FLOWN_AIRCRAFT_SEATS_LT_500",
-      "tiers": [
-        {
-          "tier": "COMMON",
-          "threshold": 1
-        }
-      ],
-      "oneShot": true
-    },
-    {
       "id": "cabin_under_100",
       "titleKey": "achievement.family.cabin_under_100.title",
       "setId": "FLOWN_AIRCRAFT_SEATS_LT_100",
@@ -1947,12 +1935,24 @@
       "oneShot": true
     },
     {
+      "id": "cabin_under_50",
+      "titleKey": "achievement.family.cabin_under_50.title",
+      "setId": "FLOWN_AIRCRAFT_SEATS_LT_50",
+      "tiers": [
+        {
+          "tier": "RARE",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
       "id": "cabin_under_25",
       "titleKey": "achievement.family.cabin_under_25.title",
       "setId": "FLOWN_AIRCRAFT_SEATS_LT_25",
       "tiers": [
         {
-          "tier": "RARE",
+          "tier": "EPIC",
           "threshold": 1
         }
       ],
@@ -1964,7 +1964,7 @@
       "setId": "FLOWN_AIRCRAFT_SEATS_LT_15",
       "tiers": [
         {
-          "tier": "EPIC",
+          "tier": "LEGENDARY",
           "threshold": 1
         }
       ],

@@ -71,7 +71,8 @@ internal fun TrophyCard(trophy: Trophy, modifier: Modifier = Modifier) {
                 val title = strings.text(trophy.family.titleKey) +
                     (trophy.family.periodYear?.let { " · $it" } ?: "")
                 Text(
-                    if (showProgress) title else strings.text("achievements.trophy_title_threshold", title, tier.threshold),
+                    if (showProgress || trophy.family.familyId.startsWith("cabin_under_")) title
+                    else strings.text("achievements.trophy_title_threshold", title, tier.threshold),
                     fontWeight = FontWeight.SemiBold
                 )
                 FlowRow(

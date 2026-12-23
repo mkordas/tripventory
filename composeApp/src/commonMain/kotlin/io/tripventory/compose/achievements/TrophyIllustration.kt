@@ -73,7 +73,7 @@ import io.tripventory.compose.resources.trophy_sky_secrets
 import io.tripventory.compose.resources.trophy_waymarked_world
 import io.tripventory.compose.resources.trophy_roads_with_a_name
 import io.tripventory.compose.resources.trophy_gateway_constellation
-import io.tripventory.compose.resources.trophy_cabin_under_500
+import io.tripventory.compose.resources.trophy_cabin_under_50
 import io.tripventory.compose.resources.trophy_cabin_under_100
 import io.tripventory.compose.resources.trophy_cabin_under_25
 import io.tripventory.compose.resources.trophy_cabin_under_15
@@ -148,7 +148,7 @@ internal fun TrophyIllustration(familyId: String) {
         "waymarked_world" -> Res.drawable.trophy_waymarked_world
         "roads_with_a_name" -> Res.drawable.trophy_roads_with_a_name
         "gateway_constellation" -> Res.drawable.trophy_gateway_constellation
-        "cabin_under_500" -> Res.drawable.trophy_cabin_under_500
+        "cabin_under_50" -> Res.drawable.trophy_cabin_under_50
         "cabin_under_100" -> Res.drawable.trophy_cabin_under_100
         "cabin_under_25" -> Res.drawable.trophy_cabin_under_25
         "cabin_under_15" -> Res.drawable.trophy_cabin_under_15

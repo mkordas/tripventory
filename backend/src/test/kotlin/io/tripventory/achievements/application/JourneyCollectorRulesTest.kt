@@ -101,7 +101,24 @@ class JourneyCollectorRulesTest {
             roster.groupingBy { it.setId }.eachCount())
         assertEquals(4, JourneyCollectorMembership.parseFerryPairs(resource("journey-ferry-ports.tsv"),
             sights.catalog("WORLD_ISLANDS").entries.associate { it.slug to it.geoEntityId.toString() }).size)
-        assertEquals(31, AircraftSeatMembership.parse(resource("aircraft-seat-bounds.tsv"),
-            AircraftTypeService().catalogueEntries().mapTo(hashSetOf()) { it.icao }).size)
+        val types = AircraftTypeService().catalogueEntries().mapTo(hashSetOf()) { it.icao }
+        val table = resource("aircraft-seat-bounds.tsv")
+        val evidence = AircraftSeatMembership.parseCatalogue(table, types)
+        assertEquals(types, evidence.keys)
+        val bounds = AircraftSeatMembership.parse(table, types)
+        assertEquals(9, bounds["BN2P"])
+        assertEquals(20, bounds["DHC6"])
+        assertEquals(4, bounds["C172"])
+        assertEquals(5, bounds["TBM9"])
+        assertEquals(16, bounds["DHC3"])
+        assertEquals(50, bounds["E145"])
+        assertEquals(21, bounds["JS31"])
+        assertEquals(53, bounds.values.count { it < 100 })
+        assertEquals(30, bounds.values.count { it < 50 })
+        assertEquals(19, bounds.values.count { it < 25 })
+        assertEquals(10, bounds.values.count { it < 15 })
+        assertEquals(setOf("C172"), bounds.filterValues { it < 5 }.keys)
+        assertTrue("A225" !in bounds)
+        assertTrue("A388" in bounds)
     }
 }

@@ -106,7 +106,7 @@ class AchievementArtTest(unittest.TestCase):
         groups = {g.attrib["id"]: g for g in root.findall(svg + "g")}
         expected = {"many_doors", "islands_by_sea", "sky_secrets", "waymarked_world",
                     "roads_with_a_name", "gateway_constellation",
-                    *{f"cabin_under_{n}" for n in (500, 100, 25, 15, 5)}}
+                    *{f"cabin_under_{n}" for n in (100, 50, 25, 15, 5)}}
         self.assertEqual(expected, set(groups))
         for name, group in groups.items():
             preview = [(p.get("fill"), p.get("d")) for p in group.findall(".//" + svg + "path")]

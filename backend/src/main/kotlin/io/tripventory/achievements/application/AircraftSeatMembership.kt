@@ -16,7 +16,7 @@ internal class AircraftSeatMembership(private val seatBounds: Map<String, Int>) 
     }
 
     companion object {
-        val LIMITS = listOf(500, 100, 25, 15, 5)
+        val LIMITS = listOf(100, 50, 25, 15, 5)
         fun setId(limit: Int) = "FLOWN_AIRCRAFT_SEATS_LT_$limit"
         val SET_IDS = LIMITS.mapTo(linkedSetOf(), ::setId)
 
@@ -26,19 +26,43 @@ internal class AircraftSeatMembership(private val seatBounds: Map<String, Int>) 
             return AircraftSeatMembership(parse(text, knownTypes))
         }
 
-        internal fun parse(text: String, knownTypes: Set<String>): Map<String, Int> {
+        internal enum class Basis {
+            MAX_PASSENGERS, MAX_OCCUPANTS, TYPE_FAMILY_UPPER_BOUND, REFERENCE_LAYOUT, NON_PASSENGER, UNKNOWN,
+        }
+
+        internal data class CapacityEvidence(val seats: Int?, val basis: Basis, val source: String) {
+            val upperBound: Int?
+                get() = when (basis) {
+                    Basis.MAX_PASSENGERS, Basis.MAX_OCCUPANTS, Basis.TYPE_FAMILY_UPPER_BOUND -> seats
+                    Basis.REFERENCE_LAYOUT, Basis.NON_PASSENGER, Basis.UNKNOWN -> null
+                }
+        }
+
+        internal fun parse(text: String, knownTypes: Set<String>): Map<String, Int> =
+            parseCatalogue(text, knownTypes).mapNotNull { (code, evidence) ->
+                evidence.upperBound?.let { code to it }
+            }.toMap()
+
+        internal fun parseCatalogue(text: String, knownTypes: Set<String>): Map<String, CapacityEvidence> {
             val lines = text.lineSequence().filter { it.isNotBlank() && !it.startsWith("#") }.toList()
-            require(lines.first() == "icao\tupper_seats\tbasis\tsource")
+            require(lines.first() == "icao\tseats\tbasis\tsource")
             return buildMap {
                 for (line in lines.drop(1)) {
                     val fields = line.split('\t')
                     require(fields.size == 4)
-                    val (code, raw, basis, source) = fields
-                    require(code in knownTypes && basis in setOf("MAX_PASSENGERS", "MAX_OCCUPANTS", "TYPE_FAMILY_UPPER_BOUND"))
+                    val (code, raw, basisName, source) = fields
+                    require(code in knownTypes) { "Unknown aircraft type: $code" }
+                    val basis = Basis.valueOf(basisName)
                     require(source.startsWith("https://"))
-                    val value = requireNotNull(raw.toIntOrNull()?.takeIf { it in 1..1000 }) { "Invalid seat bound: $code" }
-                    require(put(code, value) == null) { "Duplicate seat bound: $code" }
+                    val value = if (basis == Basis.NON_PASSENGER || basis == Basis.UNKNOWN) {
+                        require(raw.isEmpty()) { "Unexpected passenger count: $code" }
+                        null
+                    } else {
+                        requireNotNull(raw.toIntOrNull()?.takeIf { it in 1..1000 }) { "Invalid seat evidence: $code" }
+                    }
+                    require(put(code, CapacityEvidence(value, basis, source)) == null) { "Duplicate seat evidence: $code" }
                 }
+                require(keys == knownTypes) { "Missing seat evidence: ${knownTypes - keys}" }
             }
         }
     }

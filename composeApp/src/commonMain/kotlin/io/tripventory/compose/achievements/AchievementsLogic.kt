@@ -87,7 +87,7 @@ internal object AchievementsLogic {
         "waymarked_world" to VaultDomain.LANDMARKS,
         "roads_with_a_name" to VaultDomain.LANDMARKS,
         "gateway_constellation" to VaultDomain.AIRPORTS,
-        "cabin_under_500" to VaultDomain.AIRCRAFT,
+        "cabin_under_50" to VaultDomain.AIRCRAFT,
         "cabin_under_100" to VaultDomain.AIRCRAFT,
         "cabin_under_25" to VaultDomain.AIRCRAFT,
         "cabin_under_15" to VaultDomain.AIRCRAFT,
