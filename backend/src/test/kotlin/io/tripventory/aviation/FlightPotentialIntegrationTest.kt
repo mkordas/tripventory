@@ -120,23 +120,25 @@ class FlightPotentialIntegrationTest {
         return requireNotNull(flights.create(owner, command).activity).id
     }
 
-    private fun rowVersion(flightId: UUID): Long = jdbc.queryForObject(
-        "SELECT a.row_version FROM activity a WHERE a.id = ?",
-        Long::class.java,
-        flightId,
+    private fun rowVersion(flightId: UUID): Long = requireNotNull(
+        jdbc.queryForObject(
+            "SELECT a.row_version FROM activity a WHERE a.id = ?",
+            Long::class.java,
+            flightId,
+        )
     )
 
     private fun count(table: String, owner: UUID): Long = jdbc.queryForObject(
         "SELECT count(*) FROM $table WHERE user_id = ?",
         Long::class.java,
         owner,
-    )
+    ) ?: 0L
 
     private fun activeFlightIds(): List<UUID> = jdbc.queryForList(
         "SELECT f.activity_id FROM flight_activity f JOIN activity a ON a.id = f.activity_id WHERE f.user_id = ? AND a.deleted_at IS NULL",
         UUID::class.java,
         userId,
-    )
+    ).filterNotNull()
 
     companion object {
         @JvmStatic

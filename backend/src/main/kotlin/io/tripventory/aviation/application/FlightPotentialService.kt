@@ -138,7 +138,7 @@ class FlightPotentialService(
                 beforeFootprint,
                 afterFootprint,
                 actualAircraftTypeIds,
-                actualAircraftTypeIds + selectedAircraftTypeId,
+                if (selectedAircraftTypeId != null) actualAircraftTypeIds + selectedAircraftTypeId else actualAircraftTypeIds,
             )
             val truncated = countries.size > MAX_CHANGES || airports.size > MAX_CHANGES ||
                 sets.size > MAX_CHANGES || trophies.size > MAX_CHANGES
@@ -172,13 +172,15 @@ class FlightPotentialService(
     }
 
     private fun isLandingKnown(selected: FlightSegmentFact, candidates: List<FlightSegmentFact>): Boolean {
-        if (selected.precision != FlightPrecision.TIMED || selected.arriveUtcMs == null) return false
+        val selectedArriveUtcMs = selected.arriveUtcMs
+        if (selected.precision != FlightPrecision.TIMED || selectedArriveUtcMs == null) return false
         val onward = candidates
             .filter { candidate ->
+                val departUtcMs = candidate.departUtcMs
                 candidate.id != selected.id && !candidate.cancelled &&
                     (candidate.precision == FlightPrecision.TIMED || candidate.precision == FlightPrecision.DATE_ONLY) &&
                     candidate.departLocalDate >= selected.arriveLocalDate &&
-                    (candidate.departUtcMs == null || candidate.departUtcMs >= selected.arriveUtcMs)
+                    (departUtcMs == null || departUtcMs >= selectedArriveUtcMs)
             }
             .minWithOrNull(compareBy({ it.departLocalDate }, { it.departUtcMs ?: Long.MAX_VALUE }, { it.id }))
             ?: return true
@@ -212,9 +214,10 @@ class FlightPotentialService(
     ): List<FlightPotentialSetProgress> {
         val beforeVisited = visitedIds(beforeFootprint)
         val afterVisited = visitedIds(afterFootprint)
-        if (beforeVisited == afterVisited || beforeVisited.isEmpty() && afterVisited.isEmpty()) return emptyList()
+        val changedVisited = (beforeVisited - afterVisited) + (afterVisited - beforeVisited)
+        if (changedVisited.isEmpty()) return emptyList()
 
-        val affectedSets = collectionProgress.progress(beforeVisited + afterVisited, collectionIds = null)
+        val affectedSets = collectionProgress.progress(changedVisited, collectionIds = null)
         if (affectedSets.isEmpty()) return emptyList()
         val collectionIds = affectedSets.map { it.collectionId }
         val before = collectionProgress.progress(beforeVisited, collectionIds).associateBy { it.collectionId }

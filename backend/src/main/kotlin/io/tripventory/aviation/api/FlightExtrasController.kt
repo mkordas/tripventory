@@ -5,7 +5,11 @@ import io.tripventory.aviation.application.FlightCountryImpact
 import io.tripventory.aviation.application.FlightCountryImpactService
 import io.tripventory.aviation.application.FlightExtrasService
 import io.tripventory.aviation.application.FlightPotential
+import io.tripventory.aviation.application.FlightPotentialAirport
+import io.tripventory.aviation.application.FlightPotentialCountry
 import io.tripventory.aviation.application.FlightPotentialService
+import io.tripventory.aviation.application.FlightPotentialSetProgress
+import io.tripventory.aviation.application.FlightPotentialTrophyTier
 import io.tripventory.common.NotFoundException
 import io.tripventory.countries.application.FlightLanding
 import io.tripventory.identity.CurrentUserProvider

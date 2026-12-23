@@ -4,6 +4,7 @@ import io.tripventory.achievements.application.AchievementInputs
 import io.tripventory.achievements.application.AchievementMembershipSource
 import io.tripventory.achievements.application.FlightAchievementFacts
 import io.tripventory.achievements.application.ResolvedMembership
+import io.tripventory.shared.domain.achievements.CanonicalTpEntity
 import io.tripventory.collections.application.CollectionProgressReader
 import io.tripventory.collections.application.SetProgress
 import io.tripventory.collections.application.SetState
@@ -45,10 +46,12 @@ class FlightPotentialServiceTest {
     private val collectionId = UUID.randomUUID()
 
     private val nodes = mapOf(
-        tpe to airport(taiwan),
-        ror to airport(france),
-        cdg to airport(france),
-        origin to airport(france),
+        tpe to airport(tpe, taiwan),
+        ror to airport(ror, france),
+        cdg to airport(cdg, france),
+        origin to airport(origin, france),
+        taiwan to country(taiwan),
+        france to country(france),
     )
 
     @Test
@@ -84,6 +87,7 @@ class FlightPotentialServiceTest {
     fun `mixed date-only and timed onward context yields distinct transit and stay assumptions`() {
         val selected = plannedFlight(
             "plan", tpe, ror,
+            arrivalUtcMs = null,
             precision = FlightPrecision.DATE_ONLY,
         )
         val onward = plannedFlight(
@@ -106,8 +110,9 @@ class FlightPotentialServiceTest {
     @Test
     fun `a ground-only airport upgrades without duplicating an independently visited country`() {
         val selected = plannedFlight("plan", tpe, ror, arrivalUtcMs = 10 * HOUR)
-        val visit = DirectVisitFact("visit", ror)
-        val facts = facts(listOf(selected), visits = listOf(visit))
+        val airportVisit = DirectVisitFact("airport-visit", ror)
+        val countryVisit = DirectVisitFact("country-visit", france)
+        val facts = facts(listOf(selected), visits = listOf(airportVisit, countryVisit))
         val result = service(facts).evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
 
         val variant = result.variants.single()
@@ -121,15 +126,15 @@ class FlightPotentialServiceTest {
     @Test
     fun `an earlier landing can be lost while an equal net count changes canonical country ids`() {
         val earlier = flight("earlier", origin, ror, arrivalUtcMs = 9 * HOUR)
-        val selected = plannedFlight("plan", ror, tpe, departUtcMs = 10 * HOUR, arrivalUtcMs = 11 * HOUR)
+        val selected = plannedFlight("plan", ror, tpe, departUtcMs = 10 * HOUR, arrivalUtcMs = 11 * HOUR, cancelled = true)
         val facts = facts(listOf(earlier, selected))
         val result = service(facts).evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
 
         val variant = result.variants.single()
         assertEquals(
             listOf(
-                FlightPotentialCountry(france, beforeCounted = true, afterCounted = false),
                 FlightPotentialCountry(taiwan, beforeCounted = false, afterCounted = true),
+                FlightPotentialCountry(france, beforeCounted = true, afterCounted = false),
             ),
             variant.countries,
         )
@@ -152,17 +157,18 @@ class FlightPotentialServiceTest {
         val reader = mock(CollectionProgressReader::class.java)
         `when`(reader.progress(anySet<UUID>(), any())).thenAnswer { invocation ->
             val collected = invocation.getArgument<Set<UUID>>(0)
-            SetProgress(collectionId, "TEST_SET", 1, 2, if (ror in collected) 1 else 0, SetState.AVAILABLE)
+            listOf(SetProgress(collectionId, "TEST_SET", 1, 2, if (UUID.fromString(ror) in collected) 1 else 0, SetState.AVAILABLE))
         }
         val membership = object : AchievementMembershipSource {
             override fun collectedBySet(userId: UUID) = emptyMap<String, Set<String>>()
-            override fun tpEntities(userId: UUID) = emptyList()
+            override fun tpEntities(userId: UUID): List<CanonicalTpEntity> = emptyList()
             override fun resolve(inputs: AchievementInputs) = ResolvedMembership(
                 collected = if (UUID.fromString(france) in inputs.countryIds) {
                     mapOf("TEST_SET" to setOf(ror))
                 } else {
                     emptyMap()
                 },
+                tpEntities = emptyList(),
             )
             override fun resolvedSets() = setOf("TEST_SET")
         }
@@ -187,7 +193,7 @@ class FlightPotentialServiceTest {
 
         service.evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
 
-        assertEquals(1, footprint.loadFactsCalls)
+        assertEquals(0, footprint.loadFactsCalls)
         assertEquals(1, footprint.loadNodesCalls)
     }
 
@@ -198,7 +204,7 @@ class FlightPotentialServiceTest {
         val diverted = flight("diverted", origin, divertedArrival, arrivalUtcMs = 8 * HOUR)
         val selected = plannedFlight("plan", tpe, ror, arrivalUtcMs = 20 * HOUR)
         val facts = facts(listOf(diverted, selected))
-        val fullNodes = nodes + (divertedArrival to airport(divertedCountry))
+        val fullNodes = nodes + (divertedArrival to airport(divertedArrival, divertedCountry)) + (divertedCountry to country(divertedCountry))
         val service = service(facts, nodes = fullNodes)
 
         val result = service.evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
@@ -215,9 +221,9 @@ class FlightPotentialServiceTest {
         },
         membership: AchievementMembershipSource = object : AchievementMembershipSource {
             override fun collectedBySet(userId: UUID) = emptyMap<String, Set<String>>()
-            override fun tpEntities(userId: UUID) = emptyList()
-            override fun resolve(inputs: AchievementInputs) = ResolvedMembership(emptyMap())
-            override fun resolvedSets() = emptySet()
+            override fun tpEntities(userId: UUID): List<CanonicalTpEntity> = emptyList()
+            override fun resolve(inputs: AchievementInputs) = ResolvedMembership(emptyMap(), emptyList())
+            override fun resolvedSets(): Set<String> = emptySet()
         },
     ) = FlightPotentialService(
         flights = FakeFlightRepository(),
@@ -269,6 +275,7 @@ class FlightPotentialServiceTest {
         arrivalUtcMs: Long?,
         precision: FlightPrecision = FlightPrecision.TIMED,
         landingOverride: LandingOverride? = null,
+        cancelled: Boolean = false,
     ) = FlightSegmentFact(
         id = id,
         departureAirportId = departureAirportId,
@@ -279,13 +286,19 @@ class FlightPotentialServiceTest {
         departUtcMs = departUtcMs,
         arriveUtcMs = arrivalUtcMs,
         landingOverride = landingOverride,
+        cancelled = cancelled,
         contextOnly = true,
     )
 
-    private fun airport(countryId: String) = GeoNode(
-        id = countryId,
+    private fun airport(airportId: String, countryId: String) = GeoNode(
+        id = airportId,
         type = GeoType.AIRPORT,
         territorialUnitIds = listOf(countryId),
+    )
+
+    private fun country(countryId: String) = GeoNode(
+        id = countryId,
+        type = GeoType.TERRITORIAL_UNIT,
         countsAsCountry = true,
     )
 
@@ -318,7 +331,9 @@ class FlightPotentialServiceTest {
 
         override fun loadNodes(userId: UUID, entityIds: Set<String>): Map<String, GeoNode> {
             loadNodesCalls++
-            return nodes.filterKeys { it in entityIds }
+            val direct = nodes.filterKeys { it in entityIds }
+            val ancestorIds = direct.values.flatMapTo(mutableSetOf()) { it.territorialUnitIds }
+            return direct + nodes.filterKeys { it in ancestorIds }
         }
 
         override fun describeSources(userId: UUID, factIds: Set<String>) = emptyMap<String, SourceLabel>()
