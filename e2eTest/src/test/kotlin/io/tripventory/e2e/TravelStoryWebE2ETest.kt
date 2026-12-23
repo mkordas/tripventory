@@ -190,6 +190,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     @Tag("mobile")
     fun `captures empty entry, recording fallback, travel context, and real AI unavailable state on phone`() = withFailureArtifact {
         // 1. Empty account first-atlas Entry screen.
