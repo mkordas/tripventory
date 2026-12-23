@@ -1,7 +1,7 @@
 {
   "pr": 861,
-  "head": "6e6559bee24b76a711ccb967839399c9ef12c9d5",
-  "revision": "6e6559bee24b76a711ccb967839399c9ef12c9d5",
+  "head": "4bf37bd2773452aa2400340cd118c4aec1e03e8f",
+  "revision": "4bf37bd2773452aa2400340cd118c4aec1e03e8f",
   "spec": "personal-records-elevation-phone, wrapped-studio-cards-phone",
   "views": [
     "personal-records-elevation-phone",
@@ -12,5 +12,5 @@
     "personal-records-elevation-phone": "mobile",
     "wrapped-studio-cards-phone": "mobile"
   },
-  "key": "bbfe00575094b850"
+  "key": "1c8bca9c1621746d"
 }
