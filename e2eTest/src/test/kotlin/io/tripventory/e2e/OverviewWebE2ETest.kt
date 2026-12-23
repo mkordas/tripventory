@@ -335,16 +335,33 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
-        revealShelf()
-        // The desktop floating capture node can retain stale bounds during resize.
-        // Wait for the actual narrow-layout dock outside the scroll viewport.
+        // Do not scroll the desktop list's retained accessibility coordinates during resize.
+        // Wait for the actual narrow-layout dock outside the scroll viewport first.
         val capture = page.locator("#global-action-dock #global-quick-capture")
         page.waitForCondition {
             val viewport = list.boundingBox() ?: return@waitForCondition false
             val fab = capture.boundingBox() ?: return@waitForCondition false
             viewport.width in 1.0..390.0 && viewport.y + viewport.height <= fab.y - 7.0
         }
-        rows.last().scrollComposeInMainList()
+        revealShelf()
+        // A partially clipped Compose semantics node can report only its visible rectangle.
+        // The artwork is 64 dp with 12 dp padding on each side, so a phone trophy
+        // cannot genuinely be fully visible with a height below 88 px in this fixture.
+        // Send a real canvas wheel gesture after the responsive layout is confirmed.
+        val phoneViewport = checkNotNull(list.boundingBox())
+        page.mouse().move(phoneViewport.x + 8.0, phoneViewport.y + phoneViewport.height / 2.0)
+        page.mouse().wheel(0.0, phoneViewport.height * 0.6)
+        fun lastTrophyEntirelyVisible(): Boolean {
+            val viewport = list.boundingBox() ?: return false
+            val fab = capture.boundingBox() ?: return false
+            val last = rows.last().boundingBox() ?: return false
+            return last.height >= 87.0 && last.y >= viewport.y &&
+                last.y + last.height <= minOf(viewport.y + viewport.height, fab.y - 8.0)
+        }
+        rows.last().scrollComposeInMainList(verticalInset = 12.0)
+        page.waitForCondition { lastTrophyEntirelyVisible() }
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        assertTrue(lastTrophyEntirelyVisible(), "The whole last trophy must settle above the mobile dock")
         val phoneCards = (0 until rows.count()).map { checkNotNull(rows.nth(it).boundingBox()) }
         assertEquals(3, phoneCards.size)
         assertTrue(phoneCards.all { kotlin.math.abs(it.x - phoneCards.first().x) <= 1.0 && it.width >= 300.0 }, "Phone trophies must occupy a full-width column")
