@@ -448,7 +448,8 @@ jobs:
   verify-android:
     name: Android build and instrumentation
     needs: [changes]
-    if: needs.changes.outputs.android == 'true' && needs.changes.outputs.reuse_android != 'true'
+    # Owner decision 2026-12-23: Android and Web E2E run after Ready, like iOS. Drafts keep JVM and the web build.
+    if: needs.changes.outputs.android == 'true' && needs.changes.outputs.reuse_android != 'true' && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -769,7 +770,7 @@ jobs:
   verify-browser:
     name: Web E2E (${{ matrix.label }})
     needs: [changes, build-web-e2e]
-    if: needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true'
+    if: needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true' && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:

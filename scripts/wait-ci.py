@@ -184,6 +184,9 @@ def attested_merge_sha(repo, run, cache):
 def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=None,
              require_performance=False, ready_in_same_second=None, merge_proof=None):
     runs = latest_runs(pages, pr, ready_since)
+    # Drafts skip the benchmark job. A skipped run is neither a pass nor a failure.
+    runs = [run for run in runs
+            if not (workflow_path(run) == PERFORMANCE_PATH and run.get("conclusion") == "skipped")]
     if ready_in_same_second and ready_since:
         # GHA timestamps are only second-resolution. In a tie, don't accept a
         # detached draft run that skipped native jobs as evidence for Ready.
@@ -389,9 +392,10 @@ def wait(repo, opts):
                 ready = ready_event(repo, opts.pr)
                 code, lines, failed = verdict()
             if code in (0, 1):
-                # Every PR runs the performance workflow. Its exact-tree scope step owns
+                # Every Ready PR runs the performance workflow. Its exact-tree scope step owns
                 # applicability (including explicit N/A); no REST file-list approximation.
-                code, lines, failed = verdict(True, verify_metadata=True)
+                code, lines, failed = verdict(not pr.draft or PERFORMANCE in opts.require_workflow,
+                                              verify_metadata=True)
             if code == 0 and pr.mergeable is not True:
                 code = 2
                 lines.append("Awaiting a current mergeable PR revision.")

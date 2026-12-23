@@ -45,11 +45,13 @@ EXPECTED_IF = {
         "(needs.validate-place-art.result == 'failure' || needs.changes.outputs.fixture_proof_changed == 'true') "
         "&& contains(needs.changes.outputs.art_shards, 'fixtures/01')"
     ),
-    "verify-android": "needs.changes.outputs.android == 'true' && needs.changes.outputs.reuse_android != 'true'",
+    "verify-android": ("needs.changes.outputs.android == 'true' && needs.changes.outputs.reuse_android != 'true' && "
+                       "!(github.event_name == 'pull_request' && github.event.pull_request.draft)"),
     "verify-ios": ("needs.changes.outputs.ios == 'true' && needs.changes.outputs.reuse_ios != 'true' && "
                    "!(github.event_name == 'pull_request' && github.event.pull_request.draft)"),
     "build-web-e2e": "needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true'",
-    "verify-browser": "needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true'",
+    "verify-browser": ("needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true' && "
+                       "!(github.event_name == 'pull_request' && github.event.pull_request.draft)"),
 }
 
 

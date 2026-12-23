@@ -140,7 +140,8 @@ class WaitCiTest(unittest.TestCase):
     def test_missing_performance_job_blocks_every_live_pass(self):
         opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],
                                no_fail_fast=False, once=True, summary_only=True)
-        with patch.object(ci, "get_pr", return_value=PR), \
+        with patch.object(ci, "get_pr", return_value=replace(PR, draft=False)), \
+             patch.object(ci, "ready_event", return_value=("", 0)), \
              patch.object(ci, "gh", return_value=[pages(*green())]), \
              patch.object(ci, "attested_merge_sha", return_value=MERGE), \
              patch.object(ci, "metadata_is_current", return_value=True), \
@@ -306,9 +307,10 @@ class WaitCiTest(unittest.TestCase):
         opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],
                                no_fail_fast=False, once=True, summary_only=True)
         for runs, expected in ((green(), 2), (live_green(), 0),
-                               (green() + [performance_run(conclusion="skipped")], 1),
+                               (green() + [performance_run(conclusion="skipped")], 2),
                                (green() + [performance_run(conclusion="failure")], 1)):
-            with self.subTest(expected=expected), patch.object(ci, "get_pr", return_value=PR), \
+            with self.subTest(expected=expected), patch.object(ci, "get_pr", return_value=replace(PR, draft=False)), \
+             patch.object(ci, "ready_event", return_value=("", 0)), \
                  patch.object(ci, "gh", return_value=[pages(*runs)]) as gh, \
                  patch.object(ci, "attested_merge_sha", return_value=MERGE), \
                  patch.object(ci, "metadata_is_current", return_value=True), patch.object(ci, "show"):
@@ -466,6 +468,20 @@ class WaitCiTest(unittest.TestCase):
         code, _, failed = ci.evaluate(pages(*green(), body_run), pr=PR,
                                       metadata=lambda r, *args: proof if r["id"] == 22 else True)
         self.assertEqual((1, [22]), (code, failed))
+
+    def test_draft_needs_no_benchmark_and_ready_does_not_accept_the_skipped_one(self):
+        skipped = performance_run(conclusion="skipped")
+        opts = SimpleNamespace(pr=27, timeout=1, interval=30, require_workflow=[],
+                               no_fail_fast=False, once=True, summary_only=True)
+        for draft, expected in ((True, 0), (False, 2)):
+            with self.subTest(draft=draft), \
+                 patch.object(ci, "get_pr", return_value=replace(PR, draft=draft)), \
+                 patch.object(ci, "gh", return_value=[pages(*green(), skipped)]), \
+                 patch.object(ci, "ready_event", return_value=("", 0)), \
+                 patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+                 patch.object(ci, "metadata_is_current", return_value=True), \
+                 patch.object(ci.time, "sleep"), patch.object(ci, "show"):
+                self.assertEqual(expected, ci.wait("mkordas/tripventory", opts))
 
     def test_explicit_performance_requirement_cannot_pass_without_evidence(self):
         opts = SimpleNamespace(pr=27, timeout=1, interval=30, require_workflow=[ci.PERFORMANCE],
