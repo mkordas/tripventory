@@ -126,7 +126,7 @@ internal fun SettingsHost(
     val readCache = rememberOfflineReadCache(accountNamespace)
     var countryUniverseCount by remember(accountNamespace) {
         val cached = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
-        mutableStateOf(cached?.countingUniverseCount() ?: 193)
+        mutableStateOf(cached?.countingUniverseCount())
     }
 
     LaunchedEffect(api, accountNamespace, countryPrefsVersion) {
@@ -146,7 +146,9 @@ internal fun SettingsHost(
     } else {
         displayLanguage.nativeName
     }
-    val universeSummary = strings.text(UiTextSettings.TRAVEL_COUNTING_UNIVERSE_VALUE, countryUniverseCount.toString())
+    val universeSummary = countryUniverseCount?.let {
+        strings.text(UiTextSettings.TRAVEL_COUNTING_UNIVERSE_VALUE, it.toString())
+    }.orEmpty()
 
     val activeWideGroup = selectedGroup ?: SettingsGroup.ACCOUNT
     val backFocusRequester = remember { FocusRequester() }
@@ -530,12 +532,14 @@ private fun SettingsGroupRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = purposeColor
                 )
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = valueColor,
-                    modifier = Modifier.testTag("settings-group-${group.slug}-value")
-                )
+                if (value.isNotEmpty()) {
+                    Text(
+                        text = value,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = valueColor,
+                        modifier = Modifier.testTag("settings-group-${group.slug}-value")
+                    )
+                }
             }
             if (showChevron) {
                 Icon(
