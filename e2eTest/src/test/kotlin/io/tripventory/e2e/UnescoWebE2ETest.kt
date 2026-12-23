@@ -162,6 +162,45 @@ class UnescoWebE2ETest : WebE2ESupport() {
             iconRows.filter(Locator.FilterOptions().setHasText("Eiffel Tower")).first().scrollComposeIntoView()
             captureEvidence("collections-world-icons-wide")
         }
+        val personalFitLens = page.locator("#world-set-personal-fit-unesco-sights")
+        assertThat(personalFitLens).isVisible()
+        val firstIconIdBefore = requireNotNull(iconRows.first().getAttribute("id"))
+        val ratedIcon = iconRows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
+        val scorePill = ratedIcon.locator("[id^=world-set-member-personal-fit-]")
+        // The curated roster can arrive before its independently verified score snapshot.
+        // Wait for this exact ranked member to hydrate; do not infer missing scores.
+        ratedIcon.scrollComposeInMainList()
+        assertThat(scorePill).containsText(
+            Pattern.compile("[0-9]+(?:\\.[0-9]+)?"),
+            com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(15000.0),
+        )
+        // Row shows only the compact emblem + numeric score (no verbose text labels).
+        assertThat(ratedIcon).not().containsText("Personal travel fit")
+        assertThat(ratedIcon).not().containsText("Tripventory Score")
+        personalFitLens.clickComposeInMainList()
+        val fitDialog = page.locator("#personal-fit-detail-dialog")
+        assertThat(fitDialog).isVisible()
+        val spectacleChip = page.locator("#experience-interest-spectacle_first")
+        val rareChip = page.locator("#experience-interest-rare_and_unique")
+        spectacleChip.clickCompose(requireWholeBounds = true)
+        assertThat(spectacleChip).hasAttribute("aria-selected", "true")
+        rareChip.clickCompose(requireWholeBounds = true)
+        assertThat(rareChip).hasAttribute("aria-selected", "true")
+        page.locator("#personal-fit-dialog-done").clickCompose(requireWholeBounds = true)
+        assertThat(personalFitLens).containsText("2")
+        assertThat(iconRows.first()).hasAttribute("id", firstIconIdBefore)
+        captureResponsiveEvidence("collections-personal-fit-lens-wide", "collections-personal-fit-lens-phone", personalFitLens, phoneBottomInset = 112.0)
+        captureResponsiveEvidence("collections-personal-fit-rank-wide", "collections-personal-fit-rank-phone", ratedIcon, phoneBottomInset = 112.0)
+        // Clicking the compact score emblem opens details with universal score & quick adjustments.
+        scorePill.clickComposeInMainList()
+        assertThat(fitDialog).isVisible()
+        assertThat(page.locator("#personal-fit-universal-score")).containsText("Universal score")
+        spectacleChip.clickCompose(requireWholeBounds = true)
+        assertThat(spectacleChip).not().hasAttribute("aria-selected", "true")
+        rareChip.clickCompose(requireWholeBounds = true)
+        assertThat(rareChip).not().hasAttribute("aria-selected", "true")
+        page.locator("#personal-fit-dialog-done").clickCompose(requireWholeBounds = true)
+        assertThat(personalFitLens).not().containsText("2")
         val heritageTrigger = page.locator("[id^=related-unesco-303-355-world-unesco-sights-]")
         val heritageDetails = page.locator("[id^=related-unesco-details-world-unesco-sights-]")
         val fallsRow = iconRows.filter(Locator.FilterOptions().setHasText("Iguazú Falls"))
@@ -203,6 +242,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         heritageTrigger.clickCompose(bottomInset = 112.0)
         val phoneTrigger = requireNotNull(heritageTrigger.boundingBox())
         assertTrue(phoneTrigger.height >= 48.0 && phoneTrigger.width >= 48.0)
+        val phoneMemberBounds = requireNotNull(fallsRow.boundingBox())
+        assertTrue(phoneMemberBounds.y + phoneMemberBounds.height <= phoneTrigger.y + 1.0,
+            "The narrow UNESCO disclosure must be a separate target beneath its member")
         assertThat(heritageDetails).containsText("Iguaçu National Park · Brazil")
         if (evidenceRequested("collections-related-unesco-phone")) {
             heritageDetails.scrollComposeIntoView(bottomInset = 112.0)

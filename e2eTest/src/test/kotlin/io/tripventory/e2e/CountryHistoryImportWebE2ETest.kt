@@ -189,13 +189,18 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         page.fillCompose("Country memories", "Japan", testTagOverride = "country-history-input")
         page.locator("#country-history-when-today").clickComposeInMainList()
         page.locator("#country-history-when-done").clickComposeInMainList()
+        assertThat(page.locator("#country-history-when-done")).hasCount(0)
         assertThat(page.locator("#country-history-result-1")).containsText("2. Congo")
         // The ambiguous suggestion is not a staged proposal until its real action is used.
         assertThat(page.locator("#country-history-proposal-p2")).hasCount(0)
         // Wait for the refreshed proposal list, not just the candidate POST.
         val refreshed = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { page.locator("#country-history-candidate-c3").clickComposeInMainList() },
+            {
+                // Wheel scrolling can keep animating after three apparently stable DOM frames.
+                // Keep the candidate settled through the animation before the single real click.
+                page.locator("#country-history-candidate-c3").clickComposeInMainList(minimumStableMillis = 350L)
+            },
         )
         assertTrue(refreshed.ok(), "Choosing the ambiguous country must refresh the proposals")
         page.waitForCondition { selectedCandidateRequest != null }

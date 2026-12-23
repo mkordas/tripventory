@@ -3,6 +3,7 @@ package io.tripventory.compose.explore
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,8 +29,11 @@ import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextExperience
 import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.shared.api.SightScore
+import io.tripventory.shared.experience.ConstraintFit
 import io.tripventory.shared.experience.ExperienceFitEvaluator
 import io.tripventory.shared.experience.TravelerInterestPreset
+import io.tripventory.shared.experience.admissionFit
+import io.tripventory.shared.experience.durationFit
 import io.tripventory.shared.experience.evaluateCombined
 import io.tripventory.shared.experience.optimizeVisit
 import io.tripventory.shared.experience.SeasonTimingVerdict
@@ -42,12 +46,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 internal fun ChoicePill(
     label: String, chosen: Boolean, tag: String, modifier: Modifier = Modifier,
     segmented: Boolean = false, fill: Boolean = false, accessibilityLabel: String? = null,
-    icon: ImageVector? = null, onPick: () -> Unit,
+    icon: ImageVector? = null, enabled: Boolean = true, onPick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val compactText = LocalDensity.current.fontScale <= 1.3f
     Surface(
-        selected = chosen, onClick = onPick,
+        selected = chosen, enabled = enabled, onClick = onPick,
         modifier = modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).testTag(tag)
             .semantics { accessibilityLabel?.let { contentDescription = it } },
         color = Color.Transparent, shape = RoundedCornerShape(50),
@@ -56,13 +60,18 @@ internal fun ChoicePill(
             Surface(
                 shape = RoundedCornerShape(50),
                 color = when {
+                    !enabled -> scheme.surfaceContainerLow.copy(alpha = 0.45f)
                     chosen && segmented -> scheme.primaryContainer
                     chosen -> scheme.primary.copy(alpha = 0.22f)
                     segmented -> Color.Transparent
                     else -> scheme.surfaceContainerLow
                 },
                 border = if (segmented && !chosen) null else androidx.compose.foundation.BorderStroke(
-                    1.dp, if (chosen) scheme.primary.copy(alpha = 0.72f) else scheme.outlineVariant.copy(alpha = 0.45f)),
+                    1.dp, when {
+                        !enabled -> scheme.outlineVariant.copy(alpha = 0.22f)
+                        chosen -> scheme.primary.copy(alpha = 0.72f)
+                        else -> scheme.outlineVariant.copy(alpha = 0.45f)
+                    }),
                 modifier = if (segmented || fill) Modifier.fillMaxWidth() else Modifier,
             ) {
                 Row(
@@ -75,7 +84,11 @@ internal fun ChoicePill(
                             if (chosen) StatIcons.Check else requireNotNull(icon),
                             null,
                             Modifier.size(14.dp),
-                            tint = if (chosen) scheme.primary else scheme.onSurfaceVariant,
+                            tint = when {
+                                !enabled -> scheme.onSurfaceVariant.copy(alpha = 0.42f)
+                                chosen -> scheme.primary
+                                else -> scheme.onSurfaceVariant
+                            },
                         )
                         Spacer(Modifier.width(5.dp))
                     }
@@ -84,7 +97,11 @@ internal fun ChoicePill(
                         style = MaterialTheme.typography.labelMedium,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium,
-                        color = if (chosen) scheme.onSurface else scheme.onSurfaceVariant,
+                        color = when {
+                            !enabled -> scheme.onSurfaceVariant.copy(alpha = 0.42f)
+                            chosen -> scheme.onSurface
+                            else -> scheme.onSurfaceVariant
+                        },
                         maxLines = if (compactText) 1 else Int.MAX_VALUE,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -95,9 +112,10 @@ internal fun ChoicePill(
 }
 
 @Composable
-private fun Segments(
+internal fun Segments(
     options: List<Pair<String, String>>, selected: String?, prefix: String,
-    minimum: Int = 64, choose: (String) -> Unit,
+    minimum: Int = 64, enabled: Boolean = true,
+    accessibilityLabel: ((String, String) -> String?)? = null, choose: (String) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -105,10 +123,21 @@ private fun Segments(
         val columns = if (capacity == 2 && options.size == 3) 1 else capacity
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             options.chunked(columns).forEach { line ->
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (enabled) 1f else 0.45f),
+                ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
                         line.forEach { (id, label) ->
-                            ChoicePill(label, selected == id, "$prefix-$id", Modifier.weight(1f), segmented = true) { choose(id) }
+                            ChoicePill(
+                                label = label,
+                                chosen = selected == id,
+                                tag = "$prefix-$id",
+                                modifier = Modifier.weight(1f),
+                                segmented = true,
+                                enabled = enabled,
+                                accessibilityLabel = accessibilityLabel?.invoke(id, label),
+                            ) { choose(id) }
                         }
                     }
                 }
@@ -157,7 +186,10 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
     var selectedMonth by remember(guide.attractionId, currentMonth) { mutableStateOf(currentMonth) }
     var selectedVariant by remember(guide.attractionId) { mutableStateOf<String?>(null) }
     var fitting by remember(guide.attractionId) { mutableStateOf(false) }
-    var interests by remember(guide.attractionId, exploreStore) { mutableStateOf(exploreStore?.experienceInterests().orEmpty()) }
+    var localInterests by remember(guide.attractionId, exploreStore) { mutableStateOf(emptySet<TravelerInterestPreset>()) }
+    var localConstraints by remember(guide.attractionId, exploreStore) { mutableStateOf(ExperienceFitConstraints()) }
+    val interests = exploreStore?.personalInterests?.collectAsState()?.value ?: localInterests
+    val constraints = exploreStore?.personalConstraints?.collectAsState()?.value ?: localConstraints
 
     val variant = guide.variants.find { it.variantId == selectedVariant }
     val scoped = if (variant == null) guide else guide.copy(
@@ -224,8 +256,11 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
         }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    val activeFitCount = interests.size +
+        (if (constraints.maxMinutes != null) 1 else 0) +
+        (if (constraints.admissionBudgetMajor != null && constraints.admissionCurrency != null) 1 else 0)
     ExperienceDisclosure(strings.text(UiTextExperience.PERSONAL_FIT), StatIcons.Favorite, fitting,
-        "experience-fit-toggle", interests.size.takeIf { it > 0 }?.toString()) {
+        "experience-fit-toggle", activeFitCount.takeIf { it > 0 }?.toString()) {
         if (fitting) focus.clearFocus(force = true)
         fitting = !fitting
     }
@@ -240,8 +275,8 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
             val fit = if (interests.isEmpty()) null else ExperienceFitEvaluator.evaluateCombined(interests, score, scoped)
             Column(Modifier.fillMaxWidth().testTag("experience-fit-summary"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ExperienceInterestGrid(interests) { preset ->
-                    interests = if (preset in interests) interests - preset else interests + preset
-                    exploreStore?.saveExperienceInterests(interests)
+                    val updated = toggleExperienceInterest(exploreStore?.personalInterests?.value ?: localInterests, preset, focus, exploreStore)
+                    if (exploreStore == null) localInterests = updated
                 }
                 fit?.personalScoreTenths?.let {
                     val rawWeights = (0..4).map { index ->
@@ -252,6 +287,10 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
                 }
             }
             fit?.advisories?.forEach { ConditionLine(it) }
+            ExperienceFitConstraintsSection(scoped, constraints) { updated ->
+                if (exploreStore == null) localConstraints = updated
+                else exploreStore.saveExperienceFitConstraints(updated)
+            }
         }
     }
 }
@@ -331,7 +370,7 @@ private fun InterestFilterChip(
                         fontSize = 11.sp,
                         fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (chosen) scheme.onSurface else scheme.onSurfaceVariant,
-                        maxLines = if (compactText) 1 else Int.MAX_VALUE,
+                        maxLines = if (compactText) 2 else Int.MAX_VALUE,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (chosen) {
@@ -344,7 +383,7 @@ private fun InterestFilterChip(
 }
 
 @Composable
-private fun ExperienceInterestGrid(
+internal fun ExperienceInterestGrid(
     interests: Set<TravelerInterestPreset>,
     onToggle: (TravelerInterestPreset) -> Unit,
 ) {
@@ -367,6 +406,197 @@ private fun ExperienceInterestGrid(
                     }
                     repeat(columns - presets.size) { Spacer(Modifier.weight(1f)) }
                 }
+            }
+        }
+    }
+}
+
+internal fun toggleExperienceInterest(
+    current: Set<TravelerInterestPreset>,
+    preset: TravelerInterestPreset,
+    focus: androidx.compose.ui.focus.FocusManager?,
+    exploreStore: ExploreStateStore?,
+): Set<TravelerInterestPreset> {
+    if (preset in current) focus?.clearFocus(force = true)
+    val updated = if (preset in current) current - preset else current + preset
+    exploreStore?.saveExperienceInterests(updated)
+    return updated
+}
+
+internal fun formatBudgetAmount(amount: Long, currency: String?): String = when (currency) {
+    "USD" -> "$$amount"
+    "EUR" -> "€$amount"
+    "GBP" -> "£$amount"
+    else -> amount.toString()
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExperienceFitConstraintsSection(
+    guide: ExperienceGuideDto,
+    constraints: ExperienceFitConstraints,
+    onUpdate: (ExperienceFitConstraints) -> Unit,
+) {
+    val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
+    val timeOptions = listOf(60, 120, 240, 480)
+    val budgetOptions = listOf(0L, 15L, 30L, 60L)
+    val activeCurrency = constraints.admissionCurrency
+    val budget = constraints.admissionBudgetMajor?.takeIf { activeCurrency != null }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth().testTag("experience-fit-constraints"),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            VisitColumns(
+                first = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(StatIcons.Timer, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            strings.text(UiTextExperience.AVAILABLE_TIME),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Segments(
+                        options = timeOptions.map { it.toString() to strings.text(UiTextExperience.DURATION_HOURS, it / 60) },
+                        selected = constraints.maxMinutes?.toString(),
+                        prefix = "experience-fit-time",
+                        minimum = 56,
+                    ) { raw ->
+                        val minutes = raw.toInt()
+                        val selected = constraints.maxMinutes == minutes
+                        if (selected) focus.clearFocus(force = true)
+                        onUpdate(constraints.copy(maxMinutes = if (selected) null else minutes))
+                    }
+                    constraints.maxMinutes?.let { maxMinutes ->
+                        ConstraintFitStatusLine(
+                            label = strings.text(UiTextExperience.DURATION_HOURS, maxMinutes / 60),
+                            fit = guide.durationFit(maxMinutes),
+                            tag = "experience-fit-time-status",
+                        )
+                    }
+                },
+                second = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            strings.text(UiTextExperience.ADMISSION_BUDGET),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (activeCurrency != null) {
+                            Text(
+                                activeCurrency,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                    Segments(
+                        options = budgetOptions.map { it.toString() to formatBudgetAmount(it, activeCurrency) },
+                        selected = if (activeCurrency != null) budget?.toString() else null,
+                        prefix = "experience-fit-budget",
+                        minimum = 56,
+                        enabled = activeCurrency != null,
+                        accessibilityLabel = { id, label -> activeCurrency?.let { "$id $it" } ?: label },
+                    ) { raw ->
+                        val amount = raw.toLong()
+                        val selected = activeCurrency != null && budget == amount
+                        if (selected) {
+                            focus.clearFocus(force = true)
+                            onUpdate(constraints.copy(admissionBudgetMajor = null))
+                        } else {
+                            onUpdate(constraints.copy(admissionBudgetMajor = amount))
+                        }
+                    }
+                    if (activeCurrency == null) {
+                        val openSettings = LocalOpenPersonalFitSettings.current
+                        Text(
+                            strings.text(UiTextExperience.CURRENCY_IN_SETTINGS),
+                            modifier = Modifier
+                                .let {
+                                    if (openSettings != null) it.clickable(role = Role.Button) {
+                                        focus.clearFocus(force = true)
+                                        openSettings()
+                                    } else it
+                                }
+                                .testTag("experience-fit-currency-hint"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (openSettings != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else if (budget != null) {
+                        ConstraintFitStatusLine(
+                            label = formatBudgetAmount(budget, activeCurrency),
+                            fit = guide.admissionFit(budget, activeCurrency),
+                            tag = "experience-fit-budget-status",
+                        )
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ConstraintFitStatusLine(
+    label: String,
+    fit: ConstraintFit,
+    tag: String,
+) {
+    val strings = LocalUiStrings.current
+    val accent = when (fit) {
+        ConstraintFit.WITHIN -> TripventorySemanticColors.success
+        ConstraintFit.MAY_EXCEED -> TripventorySemanticColors.warning
+        ConstraintFit.EXCEEDS -> MaterialTheme.colorScheme.error
+        ConstraintFit.UNKNOWN -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val statusIcon = when (fit) {
+        ConstraintFit.WITHIN -> StatIcons.CheckCircle
+        ConstraintFit.MAY_EXCEED -> StatIcons.Timer
+        ConstraintFit.EXCEEDS -> StatIcons.Close
+        ConstraintFit.UNKNOWN -> StatIcons.Info
+    }
+    Row(
+        Modifier.fillMaxWidth().testTag(tag),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = accent.copy(alpha = 0.14f),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
+        ) {
+            Row(
+                Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(statusIcon, null, Modifier.size(13.dp), tint = accent)
+                Text(
+                    strings.text(UiTextExperience.constraintKey(fit)),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = accent,
+                )
             }
         }
     }
