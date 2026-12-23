@@ -1,5 +1,6 @@
 package io.tripventory.explore.application
 
+import org.slf4j.LoggerFactory
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
 import org.springframework.core.annotation.Order
@@ -13,30 +14,33 @@ import java.util.UUID
 @Service
 @Order(27)
 class ApprovedAirportScoreSeedRunner(private val jdbc: JdbcTemplate) : ApplicationRunner {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     @Transactional
     override fun run(args: ApplicationArguments) {
+        reconcileAvailable()
+    }
+
+    /** Airport import is optional at startup; reconcile again when actual catalogue rows arrive. */
+    @Transactional
+    fun reconcileAvailable() {
         publish(ApprovedAirportScoreSeeds.entries, reconcileSnapshot = true)
     }
 
     @Transactional
     internal fun publish(entries: List<ApprovedAirportScoreSeeds.Entry>, reconcileSnapshot: Boolean = false) {
-        val targets = resolveTargets(entries)
+        val targets = resolveTargets(entries, allowMissing = reconcileSnapshot)
         ensureNoBlockedSeeds(targets)
         if (targets.isNotEmpty()) {
             jdbc.batchUpdate(
                 """
                 INSERT INTO airport_score(geo_entity_id, wow, uniqueness, significance, atmosphere, experience,
                                           rationale, source, reviewed_on, review_reference, repository_managed)
-                SELECT e.id, target.wow, target.uniqueness, target.significance, target.atmosphere,
-                       target.experience, target.rationale, target.source, target.reviewed_on,
-                       target.review_reference, TRUE
-                FROM unnest(?::text[], ?::int[], ?::int[], ?::int[], ?::int[], ?::int[], ?::text[],
-                            ?::text[], ?::date[], ?::text[])
-                    AS target(iata, wow, uniqueness, significance, atmosphere, experience, rationale,
-                             source, reviewed_on, review_reference)
-                JOIN airport_detail a ON upper(btrim(a.current_iata_code)) = target.iata
-                JOIN geo_entity e ON e.id = a.geo_entity_id
-                WHERE e.entity_type = 'AIRPORT' AND e.lifecycle_status = 'ACTIVE'
+                SELECT e.id, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE
+                FROM geo_entity e
+                JOIN airport_detail a ON a.geo_entity_id = e.id
+                WHERE e.id = ? AND upper(btrim(a.current_iata_code)) = ?
+                  AND e.entity_type = 'AIRPORT' AND e.lifecycle_status = 'ACTIVE'
                 ON CONFLICT (geo_entity_id) DO UPDATE SET
                     wow = EXCLUDED.wow, uniqueness = EXCLUDED.uniqueness, significance = EXCLUDED.significance,
                     atmosphere = EXCLUDED.atmosphere, experience = EXCLUDED.experience,
@@ -47,30 +51,29 @@ class ApprovedAirportScoreSeedRunner(private val jdbc: JdbcTemplate) : Applicati
                         airport_score.atmosphere, airport_score.experience, airport_score.rationale,
                         airport_score.source, airport_score.reviewed_on, airport_score.review_reference)
                        IS DISTINCT FROM
-                       (target.wow, target.uniqueness, target.significance, target.atmosphere,
-                        target.experience, target.rationale, target.source, target.reviewed_on,
-                        target.review_reference))
+                       (EXCLUDED.wow, EXCLUDED.uniqueness, EXCLUDED.significance, EXCLUDED.atmosphere,
+                        EXCLUDED.experience, EXCLUDED.rationale, EXCLUDED.source, EXCLUDED.reviewed_on,
+                        EXCLUDED.review_reference))
                    OR (airport_score.repository_managed IS NULL AND
                        (airport_score.wow, airport_score.uniqueness, airport_score.significance,
                         airport_score.atmosphere, airport_score.experience, airport_score.rationale,
                         airport_score.source, airport_score.reviewed_on, airport_score.review_reference)
                        IS NOT DISTINCT FROM
-                       (target.wow, target.uniqueness, target.significance, target.atmosphere,
-                        target.experience, target.rationale, target.source, target.reviewed_on,
-                        target.review_reference))
+                       (EXCLUDED.wow, EXCLUDED.uniqueness, EXCLUDED.significance, EXCLUDED.atmosphere,
+                        EXCLUDED.experience, EXCLUDED.rationale, EXCLUDED.source, EXCLUDED.reviewed_on,
+                        EXCLUDED.review_reference))
                 """.trimIndent(),
                 targets.map { target ->
                     val score = target.entry.score
                     arrayOf<Any>(
-                        target.entry.iata,
                         score.wow, score.uniqueness, score.significance, score.atmosphere, score.experience,
                         score.rationale, score.source, Date.valueOf(target.entry.reviewedOn),
-                        target.entry.reviewReference,
+                        target.entry.reviewReference, target.geoEntityId, target.entry.iata,
                     )
                 },
             )
         }
-        val removed = if (reconcileSnapshot) {
+        if (reconcileSnapshot) {
             jdbc.update(
                 """
                 DELETE FROM airport_score
@@ -79,10 +82,10 @@ class ApprovedAirportScoreSeedRunner(private val jdbc: JdbcTemplate) : Applicati
                 """.trimIndent(),
                 targets.map { it.geoEntityId }.toTypedArray(),
             )
-        } else 0
+        }
     }
 
-    private fun resolveTargets(entries: List<ApprovedAirportScoreSeeds.Entry>): List<ApprovedAirportScoreSeedRunner.Target> {
+    private fun resolveTargets(entries: List<ApprovedAirportScoreSeeds.Entry>, allowMissing: Boolean): List<Target> {
         if (entries.isEmpty()) return emptyList()
         val rows = jdbc.query(
             """
@@ -95,13 +98,17 @@ class ApprovedAirportScoreSeedRunner(private val jdbc: JdbcTemplate) : Applicati
             { rs, _ -> rs.getString("iata") to rs.getObject("geo_entity_id", UUID::class.java) },
             entries.map { it.iata }.toTypedArray(),
         )
-        val ids = rows.associate { it.first to it.second }
-        entries.forEach { entry ->
-            requireNotNull(ids[entry.iata]) {
-                "Airport score seed target is not an ACTIVE AIRPORT: airport:${entry.iata}"
-            }
+        val byIata = rows.groupBy({ it.first }, { it.second })
+        return entries.mapNotNull { entry ->
+            val candidates = byIata[entry.iata].orEmpty()
+            require(candidates.size <= 1) { "Ambiguous ACTIVE AIRPORT: airport:${entry.iata}" }
+            val id = candidates.singleOrNull()
+            if (id == null) {
+                require(allowMissing) { "Airport score seed target is not an ACTIVE AIRPORT: airport:${entry.iata}" }
+                log.info("Airport score seed airport:{} awaits catalogue import", entry.iata)
+                null
+            } else Target(entry, id)
         }
-        return entries.map { entry -> Target(entry, requireNotNull(ids[entry.iata])) }
     }
 
     private fun ensureNoBlockedSeeds(targets: List<Target>) {

@@ -19,7 +19,8 @@ class OurAirportsImportService(
     private val jdbc: JdbcTemplate,
     private val passengers: io.tripventory.geography.infrastructure.jdbc.AirportPassengerReconciler,
     private val constituentLinks: io.tripventory.countries.application.ConstituentAirportLinker,
-    private val facets: io.tripventory.geography.infrastructure.jdbc.AirportFacetReconciler
+    private val facets: io.tripventory.geography.infrastructure.jdbc.AirportFacetReconciler,
+    private val airportScores: io.tripventory.explore.application.ApprovedAirportScoreSeedRunner,
 ) {
     @Transactional
     fun import(csv: String): AirportImportSummary {
@@ -167,6 +168,7 @@ class OurAirportsImportService(
         passengers.reconcile() // airports added now get their curated passenger figure without a restart
         constituentLinks.reconcile() // and their constituent unit (England, Saba, ...) when the ISO country is split
         facets.reconcile() // hub proximity, special approaches and the closed-airport Vault
+        airportScores.reconcileAvailable() // scores follow the actual imported airport catalogue
         return AirportImportSummary(dataRows.size, imported, skipped, duplicateIata)
     }
 

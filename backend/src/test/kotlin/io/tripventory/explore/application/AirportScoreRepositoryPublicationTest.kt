@@ -140,8 +140,19 @@ class AirportScoreRepositoryPublicationTest {
 
     @Test
     @Transactional
+    fun `startup tolerates not yet imported airports and publishes the known anchor`() {
+        val known = ApprovedAirportScoreSeeds.entries.single()
+        scoreSeeder.publish(listOf(known, known.copy(iata = "ZZZ")), reconcileSnapshot = true)
+        assertEquals(setOf(changiId()), JdbcPublishedAirportScores(jdbc).forEntities(listOf(changiId())).keys)
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM current_airport_score", Int::class.java))
+    }
+
+    @Test
+    @Transactional
     fun `a complete seed snapshot removes repository rows absent from the file`() {
-        val stale = UUID.nameUUIDFromBytes("OURAIRPORTS:EDDF".toByteArray(Charsets.UTF_8))
+        val stale = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM airport_detail WHERE current_iata_code = 'FRA'", UUID::class.java,
+        )!!
         jdbc.update(
             """INSERT INTO airport_score(geo_entity_id, wow, uniqueness, significance, atmosphere, experience,
                                          rationale, source, reviewed_on, review_reference, repository_managed)
@@ -192,7 +203,7 @@ class AirportScoreRepositoryPublicationTest {
         @JvmStatic
         @DynamicPropertySource
         fun jdbc(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_test") }
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("airport_score_publication_test") }
             registry.add("spring.datasource.username") { SharedPostgisContainer.username }
             registry.add("spring.datasource.password") { SharedPostgisContainer.password }
         }
