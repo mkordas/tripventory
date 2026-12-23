@@ -12,6 +12,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    @Tag("touch")
     fun `achievements root shows its page on a phone`() = withFailureArtifact {
         openLoadedAchievements()
         captureEvidence("achievements-phone")
