@@ -9,8 +9,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -269,7 +274,7 @@ internal fun ReviewPlacesGrid(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             rows.forEach { rowItems ->
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     rowItems.forEach { visit ->
@@ -288,10 +293,11 @@ internal fun ReviewPlacesGrid(
                             ),
                             modifier = Modifier
                                 .weight(1f)
+                                .fillMaxHeight()
                                 .testTag("story-visit-row-${visit.clientKey}")
                         ) {
                             Column(
-                                modifier = Modifier.padding(10.dp),
+                                modifier = Modifier.fillMaxSize().padding(10.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Row(
@@ -414,6 +420,8 @@ internal fun ReviewPlacesGrid(
                                     }
                                 }
 
+                                Spacer(Modifier.weight(1f))
+
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
@@ -471,7 +479,10 @@ internal fun SavedPlacesGrid(
         val rows = members.chunked(cols)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             rows.forEach { rowItems ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     rowItems.forEach { member ->
                         val cat = storyArtCategoryFor(member.entityType, null, member.displayName)
                         Surface(
@@ -480,6 +491,7 @@ internal fun SavedPlacesGrid(
                             border = BorderStroke(1.dp, TripventorySemanticColors.success.copy(alpha = 0.25f)),
                             modifier = Modifier
                                 .weight(1f)
+                                .fillMaxHeight()
                                 .testTag("journey-member-${member.memberId}")
                                 .then(
                                     if (member.geoEntityId != null) Modifier.clickable { onOpenPlace(member.geoEntityId!!) }
@@ -487,7 +499,7 @@ internal fun SavedPlacesGrid(
                                 )
                         ) {
                             Column(
-                                modifier = Modifier.padding(12.dp),
+                                modifier = Modifier.fillMaxSize().padding(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Row(

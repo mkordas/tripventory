@@ -230,10 +230,18 @@ class KtorStoryApi(
 
     private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
         withAccessTokenRetry(accessTokens, block)
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
+    } catch (error: io.tripventory.compose.ApiCallException) {
+        throw error
     } catch (error: ClientRequestException) {
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
     } catch (error: ServerResponseException) {
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
+    } catch (error: Throwable) {
+        // Wrap platform transport errors (e.g., WasmJS JsException on CORS/network failures)
+        // so callers' Exception catches release loading state instead of crashing the scope.
+        throw io.tripventory.compose.ApiCallException(0, error.message ?: "")
     }
 
     companion object {

@@ -11,14 +11,16 @@ import io.tripventory.intelligence.application.TravelTextExtractionException
 import io.tripventory.story.application.SpeechTranscriber
 import io.tripventory.story.application.TranscriptionRequest
 import io.tripventory.story.application.TranscriptionResult
-import jakarta.servlet.FilterChain
+import io.tripventory.common.ServiceUnavailableException
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
+import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
-import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
-import org.springframework.web.filter.OncePerRequestFilter
+import org.springframework.web.servlet.HandlerInterceptor
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -145,31 +147,38 @@ class LocalDeterministicSpeechTranscriber : SpeechTranscriber {
         )
 }
 
-/** One-shot HTTP 503 fault injector for real full-stack Web E2E retry verification (`@Profile("local")` only). */
-@Component
+/**
+ * One-shot HTTP 503 fault injector for real full-stack Web E2E retry verification (`@Profile("local")` only).
+ * Registered as a Spring MVC [HandlerInterceptor] (not a servlet filter) so `CorsInterceptor` applies
+ * `Access-Control-Allow-Origin` and [io.tripventory.common.ApiExceptionHandler] returns standard
+ * `application/problem+json` with `X-Request-Id`.
+ */
+@Configuration
 @Profile("local")
 @ConditionalOnProperty("tripventory.local.story-fixture", havingValue = "true")
-class LocalStoryCommitFaultFilter(
+class LocalStoryCommitFaultConfiguration(
     private val state: LocalStoryStubState
-) : OncePerRequestFilter() {
-    override fun doFilterInternal(
+) : WebMvcConfigurer {
+    override fun addInterceptors(registry: InterceptorRegistry) {
+        registry.addInterceptor(LocalStoryCommitFaultInterceptor(state))
+            .addPathPatterns("/api/v1/stories/commit")
+    }
+}
+
+class LocalStoryCommitFaultInterceptor(
+    private val state: LocalStoryStubState
+) : HandlerInterceptor {
+    override fun preHandle(
         request: HttpServletRequest,
         response: HttpServletResponse,
-        filterChain: FilterChain
-    ) {
+        handler: Any
+    ): Boolean {
         if (request.method == "POST" &&
             request.requestURI == "/api/v1/stories/commit" &&
             state.failNextCommitOnce.compareAndSet(true, false)
         ) {
-            val body = """{"title":"Temporarily unavailable","status":503,"detail":"Could not save your story. Your edits are still here — try again."}"""
-                .toByteArray(Charsets.UTF_8)
-            response.status = HttpServletResponse.SC_SERVICE_UNAVAILABLE
-            response.contentType = MediaType.APPLICATION_PROBLEM_JSON_VALUE
-            response.setContentLength(body.size)
-            response.outputStream.write(body)
-            response.flushBuffer()
-            return
+            throw ServiceUnavailableException("Could not save your story. Your edits are still here — try again.")
         }
-        filterChain.doFilter(request, response)
+        return true
     }
 }

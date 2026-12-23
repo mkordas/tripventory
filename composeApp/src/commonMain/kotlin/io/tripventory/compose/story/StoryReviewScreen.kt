@@ -425,9 +425,9 @@ internal fun StoryReviewScreen(
             )
         }
 
-        TextButton(
+        OutlinedButton(
             onClick = { focus.clearFocus(force = true); onEditTranscript() },
-            modifier = Modifier.heightIn(min = 48.dp)
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) { Text(strings.text(UiTextStory.REVIEW_EDIT), color = scheme.onSurfaceVariant) }
     }
 

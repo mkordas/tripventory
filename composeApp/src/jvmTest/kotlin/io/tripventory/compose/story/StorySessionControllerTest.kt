@@ -458,6 +458,35 @@ class StorySessionControllerTest {
     }
 
     @Test
+    fun `transport failure on commit releases Saving, preserves edits, and retries same operation`() = runTest {
+        val api = FakeStoryApi()
+        val audio = FakeAudioSession()
+        val operations = mutableListOf<String>()
+        api.commitHandler = { req ->
+            operations += req.operationId
+            if (operations.size == 1) throw ApiCallException(0, "Network error")
+            StoryCommitResponseDto(operationId = req.operationId)
+        }
+        val controller = StorySessionController(this, api, audio, audioSupported = true)
+        controller.onTranscriptChanged("New text")
+        controller.reconstruct()
+        advanceUntilIdle()
+        val before = controller.state.value.reconstruction
+        controller.commit()
+        advanceUntilIdle()
+        assertFalse(controller.state.value.saving)
+        assertEquals("Network error", controller.state.value.saveError)
+        assertEquals(before, controller.state.value.reconstruction)
+        controller.commit()
+        advanceUntilIdle()
+        assertEquals(2, operations.size)
+        assertEquals(operations.first(), operations.last())
+        assertFalse(controller.state.value.saving)
+        assertTrue(controller.state.value.commitReveal != null)
+        controller.dispose()
+    }
+
+    @Test
     fun `recomputing blocks commit and ignores stale out-of-order recompute responses`() = runTest {
         val api = FakeStoryApi()
         val audio = FakeAudioSession()
