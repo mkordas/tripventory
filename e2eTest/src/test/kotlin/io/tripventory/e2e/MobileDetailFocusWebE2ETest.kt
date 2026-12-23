@@ -11,7 +11,8 @@ class MobileDetailFocusWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `phone flight and place detail reclaim global chrome and restore root navigation on back`() = withFailureArtifact {
-        val flightId = seedManualFlight("LO381", "WAW", "KRK", "2024-06-10T09:00", "2024-06-10T09:55")
+        val seededJson = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val flightId = page.evaluate("raw => JSON.parse(raw).id", seededJson) as String
 
         // 1. Root Flights -> FlightDetail -> Back to Flights at 390 px.
         page.navigate("$webBaseUrl/#/flights")
@@ -58,11 +59,19 @@ class MobileDetailFocusWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore") }
         assertThat(page.locator("#main-bottom-navigation")).isVisible()
 
-        // 3. Direct link to Flight detail + browser back/exit.
+        // 3. Direct link to Flight detail + local back and browser back/exit.
         page.navigate("$webBaseUrl/#/flights/$flightId")
         page.locator("#flight-detail-header").waitFor()
         assertEquals(0, page.locator("#main-bottom-navigation").count())
         page.locator("#flight-detail-back").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/flights") }
+        assertThat(page.locator("#main-bottom-navigation")).isVisible()
+
+        // Browser back from direct-linked detail restores root navigation.
+        page.navigate("$webBaseUrl/#/flights/$flightId")
+        page.locator("#flight-detail-header").waitFor()
+        assertEquals(0, page.locator("#main-bottom-navigation").count())
+        page.goBack()
         page.waitForCondition { page.url().endsWith("#/flights") }
         assertThat(page.locator("#main-bottom-navigation")).isVisible()
     }

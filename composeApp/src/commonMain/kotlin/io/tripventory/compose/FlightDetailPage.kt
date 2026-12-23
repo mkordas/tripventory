@@ -365,7 +365,7 @@ private fun FlightHeaderRoute(
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-        if (maxWidth < 232.dp * scale) {
+        if (maxWidth < 244.dp * scale) {
             Column(Modifier.fillMaxWidth().testTag("flight-detail-route-stacked"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 AirportColumn(origin, airports, counters[airports[origin]?.geoEntityId], departure, Modifier.fillMaxWidth(), onOpenPlace)
                 FlightDetailConnector(Modifier.fillMaxWidth(), duration, strings, stacked = true)

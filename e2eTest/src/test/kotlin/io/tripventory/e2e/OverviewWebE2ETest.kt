@@ -945,16 +945,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         page.setViewportSize(390, 844)
         val bottomNavigation = page.locator("#main-bottom-navigation")
-        assertThat(bottomNavigation).isVisible()
+        assertThat(bottomNavigation).hasCount(0)
         page.waitForCondition {
             val viewport = requireNotNull(page.viewportSize())
             val card = moment.boundingBox()
             val action = continueButton.boundingBox()
-            val navigation = bottomNavigation.boundingBox()
-            card != null && action != null && navigation != null && card.x >= 0 && card.y >= 0 &&
+            card != null && action != null && card.x >= 0 && card.y >= 0 &&
                 card.x + card.width <= viewport.width + 1 &&
-                card.y + card.height <= navigation.y + 1 &&
-                action.y + action.height <= navigation.y + 1 && continueButton.isEnabled() && artworkCentered()
+                card.y + card.height <= viewport.height + 1 &&
+                action.y + action.height <= viewport.height + 1 && continueButton.isEnabled() && artworkCentered()
         }
         assertThat(actualArtwork).isVisible()
         assertThat(moment.locator("#ink-in-postcard")).hasCount(0)
@@ -1330,10 +1329,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val destination = page.locator("#entity-name")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(destination).hasText("Matterhorn")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#main-bottom-navigation")).hasCount(0)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-back")).isVisible()
         page.waitForCondition {
             val title = destination.boundingBox() ?: return@waitForCondition false
-            val bottomNavigation = nav.boundingBox() ?: return@waitForCondition false
-            title.height > 0 && title.y >= 0 && title.y + title.height <= bottomNavigation.y + 1
+            val viewportHeight = requireNotNull(page.viewportSize()).height.toDouble()
+            title.height > 0 && title.y >= 0 && title.y + title.height <= viewportHeight + 1
         }
         captureEvidence("explore-expanded-result-detail-phone-dark")
     }
