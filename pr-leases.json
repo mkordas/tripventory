@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:postgis-migrated-template-pilot": {
-      "owner": "E:2026-12-23T23:48:00Z",
-      "expectedHead": "6172f1011695797cb7d759b87fe73df5995f58f0",
-      "baseHead": "6172f1011695797cb7d759b87fe73df5995f58f0",
-      "leaseUntil": "2026-12-23T23:52:51.105Z"
-    }
-  }
+  "leases": {}
 }
