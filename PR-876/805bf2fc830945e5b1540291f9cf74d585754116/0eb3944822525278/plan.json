@@ -1,0 +1,41 @@
+{
+  "pr": 876,
+  "head": "805bf2fc830945e5b1540291f9cf74d585754116",
+  "revision": "805bf2fc830945e5b1540291f9cf74d585754116",
+  "spec": "auto",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "flight-check-in-copy-phone",
+    "flight-check-in-copy-wide",
+    "flight-history-unavailable-wide",
+    "flight-history-partial-phone",
+    "flight-csv-retry-wide",
+    "flight-ics-retry-phone",
+    "flight-stay-retry-phone",
+    "flight-detail-wide-dark",
+    "flight-detail-wide-dark-sections"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightApi.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightPotentialCard.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextAviation.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "flight-check-in-copy-phone": "mobile",
+    "flight-check-in-copy-wide": "desktop",
+    "flight-detail-wide-dark": "desktop",
+    "flight-detail-wide-dark-sections": "desktop",
+    "flight-history-unavailable-wide": "desktop",
+    "flight-history-partial-phone": "mobile",
+    "flight-csv-retry-wide": "desktop",
+    "flight-ics-retry-phone": "mobile",
+    "flight-stay-retry-phone": "mobile"
+  },
+  "key": "0eb3944822525278"
+}
