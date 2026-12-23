@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:849": {
-      "owner": "dot-C-0308-849-retry",
-      "key": "pr:849",
-      "operation": "Recover audio whose original request never reached backend; exact regression",
-      "expectedHead": "aef2fef12dc66be783a6d37ec79c4221088e5e9f",
-      "baseHead": "85e1eacba2e40d8156fec0c8a92977bacbc49df4",
-      "acquiredAt": "2026-12-23T02:11:36.373514+00:00",
-      "leaseUntil": "2026-12-23T02:21:36.373514+00:00"
-    }
-  }
+  "leases": {}
 }
