@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:local-empty-caps": {
+      "owner": "dot-direct-0329-empty-caps",
+      "key": "new:local-empty-caps",
+      "operation": "Fix empty capabilities regression from merged #858",
+      "expectedHead": "ba7804be5b9f6760f299273371e064d18e552d5a",
+      "baseHead": "ba7804be5b9f6760f299273371e064d18e552d5a",
+      "acquiredAt": "2026-12-23T02:31:32.085708+00:00",
+      "leaseUntil": "2026-12-23T02:41:32.085708+00:00"
+    }
+  }
 }
