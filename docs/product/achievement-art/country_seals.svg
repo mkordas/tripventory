@@ -1089,33 +1089,71 @@
   </g>
   <g id="balkans" transform="translate(422 614)" clip-path="url(#frame)">
     <title>Bałkańska dziesiątka</title>
-    <path fill="#93C9D2" d="M0 0h80v64H0Z"/>
-    <path fill="#486B83" d="M0 37L15 10 29 30 47 8 80 46V64H0Z"/>
-    <path fill="#B5D2C2" d="M0 50L26 35 48 42 80 31V64H0Z"/>
-    <path fill="#E9C597" d="M14 48a26 18 0 0 1 52 0h-9a17 10 0 0 0-34 0Z"/>
-    <path fill="#E9C597" d="M14 48h9v12h-9ZM57 48h9v12h-9Z"/>
+    <path fill="#66C6ED" d="M0 0H80V64H0Z"/>
+    <path fill="#FFCC63" d="M48 17a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z"/>
+    <path fill="#3575BE" d="M0 38L15 13 30 30 45 9 64 31 80 24V64H0Z"/>
+    <path fill="#FFF4D6" d="M15 13L7 26l9-6 6 6ZM45 9L34 25l12-8 10 11Z"/>
+    <path fill="#125761" d="M0 43L18 37 36 45 61 34 80 42V64H0Z"/>
+    <path fill="#227BA1" d="M0 52L80 45V64H0Z"/>
+    <path fill="#10213B" d="M7 45Q40 12 73 45v10H61v-7Q40 28 19 48v7H7Z"/>
+    <path fill="#FFF4D6" d="M7 43Q40 10 73 43v11H62v-9Q40 25 18 45v9H7Z"/>
+    <path fill="#E89358" d="M7 43Q40 10 73 43v4Q40 15 7 47Z"/>
+    <path fill="#E89358" d="M17 34l3 2-4 5-3-2ZM29 25l2 3-6 4-2-3ZM43 23l1 4-6-1v-3ZM55 30l-2 3-6-4 2-3ZM65 37l-3 3-4-4 2-3Z"/>
+    <path fill="#FF755D" d="M3 56h12v3H3ZM65 56h15v3H65Z"/>
+    <path fill="#87E9EA" d="M0 61h27v2H0ZM43 58h19v2H43Z"/>
+    <path fill="#FFF4D6" d="M71 5l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
   </g>
   <g id="britain_ireland" transform="translate(506 614)" clip-path="url(#frame)">
     <title>Brytania i Irlandia</title>
-    <path fill="#90C2D6" d="M0 0h80v64H0Z"/>
-    <path fill="#4F8F8B" d="M29 5L39 13 32 21 41 34 31 44 12 41 13 25 21 20Z"/>
-    <path fill="#6BAE86" d="M54 12L65 23 62 37 51 49 43 40 45 26Z"/>
-    <path fill="#D0E6D0" d="M4 54h72v3H4Z"/>
-    <path fill="#E8BB64" d="M25 51h30v3H25Z"/>
+    <path fill="#87E9EA" d="M0 0H80V64H0Z"/>
+    <path fill="#FFCC63" d="M50 15a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
+    <path fill="#227BA1" d="M0 27Q20 18 43 29T80 24V64H0Z"/>
+    <path fill="#183E75" d="M20 19L27 16 31 20 34 24 31 29 33 34 27 39 28 43 21 46 15 44 12 38 15 33 13 27 17 24Z"/>
+    <path fill="#3BC69E" d="M20 17L27 14 31 18 34 22 31 27 33 32 27 37 28 41 21 44 15 42 12 36 15 31 13 25 17 22Z"/>
+    <path fill="#183E75" d="M52 5L59 9 55 13 60 17 54 21 57 29 65 34 62 41 66 45 60 50 49 50 43 45 39 46 42 39 46 37 45 31 41 30 44 24 49 21 46 14Z"/>
+    <path fill="#7AC88B" d="M52 3L59 7 55 11 60 15 54 19 57 27 65 32 62 39 66 43 60 48 49 48 43 43 39 44 42 37 46 35 45 29 41 28 44 22 49 19 46 12Z"/>
+    <path fill="#125761" d="M20 32l4-8 5 4-4 10-6 2ZM50 12l4 4-4 7-4-1ZM50 29l7 6-6 9-5-3Z"/>
+    <path fill="#FFF4D6" d="M2 53Q25 47 40 55T80 51v2Q60 59 40 57T2 55Z"/>
+    <path fill="#183E75" d="M2 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z"/>
+    <path fill="#FFCC63" d="M9 5l2 5 4 1-4 1-2 5-2-5-4-1 4-1Z"/>
+    <path fill="#FFCC63" d="M21 30a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
+    <path fill="#FFCC63" d="M52 39a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
+    <path fill="#87E9EA" d="M12 60h16v2H12ZM58 58h17v2H58Z"/>
   </g>
   <g id="caribbean_complete" transform="translate(590 614)" clip-path="url(#frame)">
     <title>Atlas Karaibów</title>
-    <path fill="#76D3CF" d="M0 0h80v64H0Z"/>
-    <path fill="#45A7B7" d="M0 45h80v19H0Z"/>
-    <path fill="#E8C388" d="M7 36l19-9 10 5-15 9ZM37 20l22 4 7 11-22-3ZM52 46l18-6 10 6-14 8Z"/>
-    <path fill="#39796E" d="M20 33l-4-10 4-6 5 4-2 12ZM57 29l-4-12 5-6 6 6-4 12Z"/>
+    <path fill="#40AFDC" d="M0 0H80V64H0Z"/>
+    <path fill="#FFCC63" d="M53 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path fill="#FFF4D6" d="M4 10q2 -4 5 -2q3 -6 7 -2q4 -1 6 4Z"/>
+    <path fill="#227BA1" d="M0 26H80V64H0Z"/>
+    <path fill="#87E9EA" d="M0 31Q20 24 40 31T80 31v2Q60 26 40 33T0 33Z"/>
+    <path fill="#3BC69E" d="M0 37Q8 25 20 29l11 6-8 8-12-2L0 44Z"/>
+    <path fill="#FFCC63" d="M0 41l12-4 11 2 7-4 1 2-8 7-12-1L0 46Z"/>
+    <path fill="#3BC69E" d="M35 23l13-7 9 2 6 6-7 6-14-1Z"/>
+    <path fill="#FFCC63" d="M35 26l7 3 14-1 6-5 1 2-7 7-15-1Z"/>
+    <path fill="#3BC69E" d="M48 49l13-7 10 1 9 6v9l-15 2-9-5Z"/>
+    <path fill="#FFCC63" d="M48 50l9 3 8 4 15-3v4l-15 4-10-5Z"/>
+    <path fill="#125761" d="M10 37q4-8 5-17h2q0 8-3 17ZM16 22q-9-6-12 0 5-1 10 2-5 2-5 7 4-4 7-6 5 0 8 4-1-7-7-7 6-4 12-2-5-6-13 2Z"/>
+    <path fill="#FFF4D6" d="M35 50V35l11 15ZM33 38v12h-7Z"/>
+    <path fill="#E89358" d="M24 52h25l-5 5H30Z"/>
+    <path fill="#87E9EA" d="M24 59h23v2H24ZM2 55h14v1H2ZM65 36h12v1H65Z"/>
   </g>
   <g id="eastern_africa_states" transform="translate(2 682)" clip-path="url(#frame)">
     <title>Afryka Wschodnia</title>
-    <path fill="#F1C48B" d="M0 0h80v64H0Z"/>
-    <path fill="#EC9961" d="M54 18a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
-    <path fill="#626D86" d="M0 30L15 13 32 30 47 17 80 37V64H0Z"/>
-    <path fill="#8AAF91" d="M0 45L27 36 42 46 61 34 80 42V64H0Z"/>
-    <path fill="#406B82" d="M32 64L43 44 50 44 63 64Z"/>
+    <path fill="#66C6ED" d="M0 0H80V64H0Z"/>
+    <path fill="#FFCC63" d="M42 18a15 15 0 1 0 30 0a15 15 0 1 0 -30 0Z"/>
+    <path fill="#3575BE" d="M0 37L21 26 33 32 49 9 75 37V64H0Z"/>
+    <path fill="#FFF4D6" d="M49 9L36 26l14-6 9 5Z"/>
+    <path fill="#227BA1" d="M0 42L19 33 40 45 61 34 80 43V64H0Z"/>
+    <path fill="#125761" d="M0 48Q40 38 80 50V64H0Z"/>
+    <path fill="#227BA1" d="M0 55L26 49 50 52 69 47 80 52V64H0Z"/>
+    <path fill="#87E9EA" d="M0 58h28l-11 2H0ZM40 55h18v2H40ZM36 62h35v2H36Z"/>
+    <path fill="#10213B" d="M4 39q6-13 19-10 9-7 20 0 6 0 8 6H4Z"/>
+    <path fill="#10213B" d="M24 35h4v18h-4ZM26 39l-10-9 2-2 9 7 10-7 2 2-12 11Z"/>
+    <path fill="#FFCC63" d="M50 49l2-8h9l5-21h5l-1 5-3 20-1 4v13h-4v-12h-5v12h-4V50Z"/>
+    <path fill="#E89358" d="M66 20l-3-5 2-1 3 5 5-5 2 1-4 7Z"/>
+    <path fill="#A84F45" d="M54 43h4v3h-4ZM61 46h4v3h-4ZM65 31h3v4h-3ZM67 25h3v3h-3Z"/>
+    <path fill="#10213B" d="M70 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z"/>
+    <path fill="#FFF4D6" d="M72 5l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
   </g>
 </svg>

@@ -10,7 +10,7 @@ Each SVG group has a stable local ID and an 80 × 64 drawing. Use the paths insi
 
 | Preview | Source | Status |
 | --- | --- | --- |
-| [77 country seals](country_seals.svg) | [TV-348 catalogue](../country-seals-proposal.json) | Prepared for TV-349 |
+| [81 country seals](country_seals.svg) | [TV-348 catalogue](../country-seals-proposal.json) | Prepared for TV-349 |
 | [65 Curiosities](curiosities.svg) | [Curiosities v1](../curiosities.json) | Future unlocks |
 | [17 extra seal candidates](candidate_seals.svg) | [Atlas B](../NEXT_HORIZON_ATLAS_EXPANSION.md) | Proposal |
 | [11 divided islands](divided_isles.svg) | Atlas C | Candidate sides only |

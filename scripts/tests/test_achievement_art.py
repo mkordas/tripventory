@@ -57,10 +57,31 @@ class AchievementArtTest(unittest.TestCase):
     def test_family_art(self):
         families = json.loads((CAT / "achievements.json").read_text())["families"]
         mapping = (COMMON / "kotlin/io/tripventory/compose/achievements/TrophyIllustration.kt").read_text()
+        # All platforms render the same authored, fill-only 80 × 64 paths.
+        android = "{http://schemas.android.com/apk/res/android}"
+        drawings = set()
         for family in families:
             key = family["id"]
             self.assertIn(f'"{key}" -> Res.drawable.trophy_{key}', mapping)
-            ET.parse(COMMON / f"composeResources/drawable/trophy_{key}.xml")
+            root = ET.parse(COMMON / f"composeResources/drawable/trophy_{key}.xml").getroot()
+            self.assertEqual(root.tag, "vector", key)
+            self.assertEqual(
+                tuple(root.get(android + attr) for attr in ("width", "height", "viewportWidth", "viewportHeight")),
+                ("80dp", "64dp", "80", "64"),
+                key,
+            )
+            layers = []
+            for layer in root:
+                self.assertEqual(layer.tag, "path", key)
+                self.assertEqual(set(layer.attrib), {android + "fillColor", android + "pathData"}, key)
+                color = layer.get(android + "fillColor")
+                path = layer.get(android + "pathData")
+                self.assertRegex(color, r"^#[A-Fa-f0-9]{6}$")
+                self.assertRegex(path, r"^M[0-9 .a-zA-Z,-]+$")
+                layers.append((color, path))
+            self.assertTrue(layers, key)
+            self.assertNotIn(tuple(layers), drawings, f"Duplicate family illustration: {key}")
+            drawings.add(tuple(layers))
 
     def test_future_collections(self):
         atlas = (PRODUCT / "NEXT_HORIZON_ATLAS_EXPANSION.md").read_text()
