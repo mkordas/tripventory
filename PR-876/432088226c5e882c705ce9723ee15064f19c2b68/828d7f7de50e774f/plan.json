@@ -1,7 +1,7 @@
 {
   "pr": 876,
-  "head": "54ef072f2641c773d43722801bc09e1edd1154e3",
-  "revision": "54ef072f2641c773d43722801bc09e1edd1154e3",
+  "head": "432088226c5e882c705ce9723ee15064f19c2b68",
+  "revision": "432088226c5e882c705ce9723ee15064f19c2b68",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
@@ -9,17 +9,17 @@
     "airport-verified-phone",
     "flight-check-in-copy-phone",
     "flight-check-in-copy-wide",
+    "flight-potential-wide",
+    "flight-potential-phone",
     "flight-history-unavailable-wide",
     "flight-history-partial-phone",
     "flight-csv-retry-wide",
     "flight-ics-retry-phone",
-    "flight-stay-retry-phone",
-    "flight-detail-wide-dark",
-    "flight-detail-wide-dark-sections"
+    "flight-stay-retry-phone"
   ],
   "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightApi.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightPotentialCard.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextAviation.kt",
     "Automatic selection exceeds image budget; specify affected views."
   ],
@@ -29,13 +29,13 @@
     "airport-verified-phone": "mobile",
     "flight-check-in-copy-phone": "mobile",
     "flight-check-in-copy-wide": "desktop",
-    "flight-detail-wide-dark": "desktop",
-    "flight-detail-wide-dark-sections": "desktop",
+    "flight-potential-wide": "desktop",
+    "flight-potential-phone": "mobile",
     "flight-history-unavailable-wide": "desktop",
     "flight-history-partial-phone": "mobile",
     "flight-csv-retry-wide": "desktop",
     "flight-ics-retry-phone": "mobile",
     "flight-stay-retry-phone": "mobile"
   },
-  "key": "007763c2bb89c50c"
+  "key": "828d7f7de50e774f"
 }
