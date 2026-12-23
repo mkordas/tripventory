@@ -1,0 +1,18 @@
+{
+  "pr": 875,
+  "head": "bd12966d3d1cce758dc06a9bcd72dd3e1b82ae52",
+  "revision": "bd12966d3d1cce758dc06a9bcd72dd3e1b82ae52",
+  "spec": "explore-experience-filters, explore-phone, explore-wide",
+  "views": [
+    "explore-experience-filters",
+    "explore-phone",
+    "explore-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-wide": "desktop",
+    "explore-phone": "mobile",
+    "explore-experience-filters": "mobile"
+  },
+  "key": "c879d4b9325d066a"
+}
