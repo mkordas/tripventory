@@ -53,7 +53,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -617,8 +616,7 @@ internal fun HoldFlightCode(
     content: @Composable (Modifier) -> Unit,
 ) {
     val action = strings.text(actionKey)
-    var focused by remember { mutableStateOf(false) }
-    HoldToCopyCode(value, action, tag, sensitive) { gesture, result ->
+    HoldToCopyCode(value, action, tag, sensitive, reportFocusInTag = true) { gesture, result ->
         val feedback = result?.let {
             strings.text(when (it) {
                 HoldCopyFeedback.HoldHint -> HOLD_TO_COPY_HINT
@@ -628,12 +626,10 @@ internal fun HoldFlightCode(
         }
         // Keep feedback below the value so the neighboring booking editor does not move sideways.
         Column(if (sensitive) Modifier.width(92.dp) else Modifier) {
-            val accessibility = Modifier.onFocusChanged { focused = it.isFocused }
-                .then(if (focused) Modifier.testTag("$tag-focused") else Modifier)
-                .semantics {
-                    contentDescription = feedback?.let { "$action. $it" } ?: action
-                    liveRegion = LiveRegionMode.Polite
-                }
+            val accessibility = Modifier.semantics {
+                contentDescription = feedback?.let { "$action. $it" } ?: action
+                liveRegion = LiveRegionMode.Polite
+            }
             DisableSelection {
                 content(accessibility.then(gesture).heightIn(min = 44.dp).wrapContentHeight())
             }

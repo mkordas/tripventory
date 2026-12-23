@@ -98,16 +98,20 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     private fun tabTo(tag: String) {
-        // Compose owns focus on the canvas. Wait for its semantics after each real Tab.
+        // Compose owns focus on the canvas and publishes its accessibility tree asynchronously.
+        // Settle each real Tab before inspecting the tag; a transient semantic node is
+        // not proof that Enter will still target it on the next browser frame.
         val focused = page.locator("#$tag-focused")
         repeat(48) {
             page.keyboard().press("Tab")
+            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
             try {
-                focused.waitFor(Locator.WaitForOptions().setTimeout(250.0))
+                focused.waitFor(Locator.WaitForOptions().setTimeout(500.0))
             } catch (_: TimeoutError) {
                 return@repeat
             }
-            return
+            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+            if (focused.isVisible) return
         }
         // Airport Tools intentionally includes the offline form. It is not the separate flight editor.
         val flightEditorOpen = page.locator("#close-flight-editor, #origin-airport-field").count() > 0
@@ -635,6 +639,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             assertEquals("Q7X5Z9", page.evaluate("() => navigator.clipboard.readText()"))
             tabAndEnter("flight-detail-copy-number")
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "LH1363" }
+            assertThat(copyNumber).hasAccessibleName("Copy flight number. Copied")
             captureEvidence("flight-check-in-copy-wide")
 
             // A denied booking-code copy must never replace what is already in the clipboard.
