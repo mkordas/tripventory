@@ -281,8 +281,14 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             Triple("Paris", "Paryż", "20000000-0000-4000-8000-000000000003"),
             Triple("Frankfurt", "Frankfurt", "20000000-0000-4000-8000-000000000002"),
         )
+        val expectedStops = cities.map { (_, localized, cityId) -> cityId to localized }
+        fun orderedStops(trip: com.google.gson.JsonObject) = trip.getAsJsonArray("cityStops").map { stop ->
+            val savedStop = stop.asJsonObject
+            savedStop.get("geoEntityId").asString to savedStop.get("cityName").asString
+        }
         var tripId: String? = null
-        for ((query, localized, cityId) in cities) {
+        for ((index, city) in cities.withIndex()) {
+            val (query, localized, cityId) = city
             val results = page.waitForResponse({ response ->
                 val uri = URI.create(response.url())
                 val parameters = uri.query.orEmpty().split('&')
@@ -302,15 +308,25 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(option)
                 .hasAccessibleName(Pattern.compile("^\\+ $localized(?:\\s|$)"))
             val alreadySaved = tripId
-            val save = page.waitForResponse({ response ->
-                val expectedPath = if (alreadySaved == null) "/api/v1/road-trips/historical"
-                    else "/api/v1/road-trips/$alreadySaved/historical"
-                val expectedMethod = if (alreadySaved == null) "POST" else "PUT"
-                response.request().method() == expectedMethod && URI.create(response.url()).path == expectedPath
-            }, { option.clickComposeAndDismiss() })
-            assertTrue(save.ok(), "Autosave after adding $localized failed: HTTP ${save.status()}")
-            val savedId = com.google.gson.JsonParser.parseString(save.text()).asJsonObject.get("id").asString
-            if (alreadySaved == null) tripId = savedId else assertEquals(alreadySaved, savedId)
+            // The autosave response triggers a second list refresh that can shift the
+            // editor. Observe both responses before using the next canvas position.
+            val refreshed = page.waitForResponse({ response ->
+                response.request().method() == "GET" && URI.create(response.url()).path == "/api/v1/road-trips"
+            }, {
+                val save = page.waitForResponse({ response ->
+                    val expectedPath = if (alreadySaved == null) "/api/v1/road-trips/historical"
+                        else "/api/v1/road-trips/$alreadySaved/historical"
+                    val expectedMethod = if (alreadySaved == null) "POST" else "PUT"
+                    response.request().method() == expectedMethod && URI.create(response.url()).path == expectedPath
+                }, { option.clickComposeAndDismiss() })
+                assertTrue(save.ok(), "Autosave after adding $localized failed: HTTP ${save.status()}")
+                val savedId = com.google.gson.JsonParser.parseString(save.text()).asJsonObject.get("id").asString
+                if (alreadySaved == null) tripId = savedId else assertEquals(alreadySaved, savedId)
+            })
+            assertTrue(refreshed.ok(), "Autosave list refresh failed: HTTP ${refreshed.status()}")
+            val refreshedTrip = com.google.gson.JsonParser.parseString(refreshed.text()).asJsonArray
+                .map { it.asJsonObject }.single { it.get("id").asString == tripId }
+            assertEquals(expectedStops.take(index + 1), orderedStops(refreshedTrip))
         }
         page.getByText("Zapisano odbytą podróż").waitFor()
         val savedId = checkNotNull(tripId)
@@ -319,16 +335,11 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         val finished = page.waitForResponse({ response ->
             response.request().method() == "PUT" &&
                 URI.create(response.url()).path == "/api/v1/road-trips/$savedId/historical"
-        }, { done.clickComposeInMainList() })
+        }, { done.clickComposeInMainList(minimumStableMillis = 350L) })
         assertTrue(finished.ok(), "Finishing the saved trip failed: HTTP ${finished.status()}")
         done.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
             com.microsoft.playwright.options.WaitForSelectorState.HIDDEN
         ))
-        val expectedStops = cities.map { (_, localized, cityId) -> cityId to localized }
-        fun orderedStops(trip: com.google.gson.JsonObject) = trip.getAsJsonArray("cityStops").map { stop ->
-            val savedStop = stop.asJsonObject
-            savedStop.get("geoEntityId").asString to savedStop.get("cityName").asString
-        }
         val finishedTrip = com.google.gson.JsonParser.parseString(finished.text()).asJsonObject
         assertEquals(savedId, finishedTrip.get("id").asString)
         assertEquals(expectedStops, orderedStops(finishedTrip), "Final save persisted the localized ordered city identities")
