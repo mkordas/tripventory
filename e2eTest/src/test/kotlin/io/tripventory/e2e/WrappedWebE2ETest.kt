@@ -133,6 +133,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
             if (request.url().endsWith("/api/v1/privacy/snapshots/wrapped-studio") && request.method() == "POST") snapshotRequests++
         }
         openWrappedShareLinkPanel()
+        assertEquals(0, snapshotRequests, "Opening the consent panel must not create a link")
+        page.locator("#wrapped-prepare-link").clickComposeInMainList(minimumStableMillis = 350L)
         page.getByText("Wrapped is Only me.", Page.GetByTextOptions().setExact(false)).waitFor()
         assertEquals(0, snapshotRequests, "ONLY_ME must never create a snapshot link")
         page.waitForCondition {
@@ -353,6 +355,9 @@ class WrappedWebE2ETest : WebE2ESupport() {
             }
             val prepare = page.locator("#wrapped-prepare-link")
             openWrappedShareLinkPanel()
+            assertEquals(0, snapshotRequests, "Opening the consent panel is not authorization")
+            assertEquals(null, pendingPrivacy, "Opening the panel must not start a privacy request")
+            prepare.clickComposeInMainList(minimumStableMillis = 350L)
             page.waitForCondition { pendingPrivacy != null }
 
             lifetime.clickComposeInMainList()
@@ -362,6 +367,10 @@ class WrappedWebE2ETest : WebE2ESupport() {
             checkNotNull(pendingPrivacy).resume()
             page.unroute(privacyPath)
 
+            // Switching periods closes the explicit disclosure, even when the
+            // user returns to the same year. Reopen it without authorizing a request.
+            page.locator("#wrapped-share-group").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+            openWrappedShareLinkPanel()
             page.waitForCondition { prepare.count() == 1 && prepare.isEnabled }
             assertEquals(0, snapshotRequests, "An abandoned selection must not create a public link")
             prepare.clickComposeInMainList()
