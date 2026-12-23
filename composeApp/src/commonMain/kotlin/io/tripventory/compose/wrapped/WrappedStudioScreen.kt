@@ -2,7 +2,6 @@ package io.tripventory.compose.wrapped
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -18,6 +17,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -67,6 +67,7 @@ import io.tripventory.compose.StatIcons
 import io.tripventory.compose.StepDateRangeField
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.UiTextPrivacy
@@ -224,8 +225,9 @@ internal fun WrappedStudioScreen(
         Modifier.fillMaxWidth().testTag("wrapped-studio")
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                if (event.key == Key.Escape && sharingMenuExpanded) {
+                if (event.key == Key.Escape && (sharingMenuExpanded || shareLinkPanelVisible)) {
                     sharingMenuExpanded = false
+                    shareLinkPanelVisible = false
                     return@onKeyEvent true
                 }
                 if (typing) return@onKeyEvent false
@@ -389,7 +391,10 @@ internal fun WrappedStudioScreen(
                     ) {
                         Button(onClick = { save(true) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
                         IconButton(
-                            onClick = { sharingMenuExpanded = !sharingMenuExpanded },
+                            onClick = {
+                                shareLinkPanelVisible = false
+                                sharingMenuExpanded = !sharingMenuExpanded
+                            },
                             modifier = Modifier.size(48.dp).testTag("wrapped-share-options"),
                         ) {
                             Icon(Icons.Filled.MoreVert, contentDescription = strings.text(UiTextWrapped.MORE_SHARING_OPTIONS))
@@ -453,8 +458,14 @@ internal fun WrappedStudioScreen(
                                         strings.text(UiTextPrivacy.WRAPPED_LINK_TITLE),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.testTag("wrapped-share-title"),
+                                        modifier = Modifier.weight(1f).testTag("wrapped-share-title"),
                                     )
+                                    IconButton(
+                                        onClick = { shareLinkPanelVisible = false },
+                                        modifier = Modifier.size(48.dp).testTag("wrapped-share-close"),
+                                    ) {
+                                        Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.DISMISS))
+                                    }
                                 }
                                 Text(
                                     strings.text(UiTextPrivacy.WRAPPED_LINK_DISCLOSURE),
