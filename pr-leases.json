@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-ready-product-evidence": {
-      "owner": "dot-E-1798046551635",
-      "expectedHead": "208603fc06dfd8dccb0c827f0fa5d9c0383563f8",
-      "baseHead": "208603fc06dfd8dccb0c827f0fa5d9c0383563f8",
-      "leaseUntil": "2026-12-23T17:30:31.635Z"
-    }
-  }
+  "leases": {}
 }
