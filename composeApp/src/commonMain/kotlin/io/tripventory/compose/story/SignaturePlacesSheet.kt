@@ -23,6 +23,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -31,11 +36,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.shared.api.SignaturePlaceSuggestionDto
+import kotlinx.coroutines.launch
 
 /**
  * Memory-recovery sheet for Signature Places (OD-62, §5, §10).
- * Uses brand blue (`#879CF3`) before confirmation — never green — and supports one-tap remove/restore
- * plus bulk Accept all / Clear all.
+ * - Uses brand blue before confirmation (never green) and supports one-tap Add/Remove/Restore
+ *   plus bulk Select all / Clear all.
+ * - Matches `QuickCaptureSheet`'s Compose Web-safe dismissal: reads `LocalFocusManager.current`
+ *   INSIDE `ModalBottomSheet` so focus clears in the popup's own layout hierarchy, and awaits
+ *   `sheetState.hide()` before calling `onDismiss()`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,8 +57,9 @@ internal fun SignaturePlacesSheet(
 ) {
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
-    val focus = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var closing by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -57,6 +67,17 @@ internal fun SignaturePlacesSheet(
         containerColor = scheme.background,
         modifier = Modifier.testTag("signature-places-sheet")
     ) {
+        val focus = LocalFocusManager.current
+        fun leave() {
+            if (closing) return
+            closing = true
+            focus.clearFocus(force = true)
+            scope.launch {
+                sheetState.hide()
+                if (!sheetState.isVisible) onDismiss() else closing = false
+            }
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -78,16 +99,24 @@ internal fun SignaturePlacesSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(
                     onClick = { focus.clearFocus(force = true); onAcceptAll() },
+                    enabled = !closing,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("signature-accept-all")
                 ) { Text(strings.text(UiTextStory.SUGGESTIONS_ACCEPT_ALL)) }
                 TextButton(
                     onClick = { focus.clearFocus(force = true); onClearAll() },
+                    enabled = !closing,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("signature-clear-all")
                 ) { Text(strings.text(UiTextStory.SUGGESTIONS_CLEAR_ALL)) }
             }
 
             suggestions.forEach { item ->
                 val selected = item.selected && !item.rejected
+                val fallbackCategory = storyArtCategoryFor("ATTRACTION", null, item.targetName)
+                val actionLabel = when {
+                    selected -> strings.text(UiTextStory.REVIEW_REMOVE)
+                    item.rejected -> strings.text(UiTextStory.REVIEW_RESTORE)
+                    else -> strings.text(UiTextStory.SUGGESTIONS_ADD)
+                }
                 Surface(
                     shape = RoundedCornerShape(18.dp),
                     color = if (selected) scheme.primaryContainer else scheme.surface,
@@ -102,7 +131,7 @@ internal fun SignaturePlacesSheet(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Canonical PlaceArt (honest category fallback when dedicated SVG vector is absent).
+                        // Canonical PlaceArt (honest heritage/landmark emblem fallback when dedicated SVG vector is absent).
                         Box(modifier = Modifier.size(48.dp)) {
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
@@ -112,8 +141,7 @@ internal fun SignaturePlacesSheet(
                                 Box(contentAlignment = Alignment.Center) {
                                     io.tripventory.compose.art.PlaceArt(
                                         artKey = item.artSlug,
-                                        category = io.tripventory.compose.icons.CollectibleCategory.fromPlaceCode(item.categoryCode)
-                                            ?: io.tripventory.compose.icons.CollectibleCategory.UNESCO,
+                                        category = fallbackCategory,
                                         state = if (selected) io.tripventory.compose.art.InkState.WANT else io.tripventory.compose.art.InkState.GHOST,
                                         size = 38.dp,
                                         darkTheme = true,
@@ -144,10 +172,11 @@ internal fun SignaturePlacesSheet(
                         }
                         TextButton(
                             onClick = { focus.clearFocus(force = true); onToggle(item.suggestionKey) },
+                            enabled = !closing,
                             modifier = Modifier.heightIn(min = 48.dp).testTag("signature-toggle-${item.suggestionKey}")
                         ) {
                             Text(
-                                text = if (selected) strings.text(UiTextStory.REVIEW_REMOVE) else strings.text(UiTextStory.REVIEW_RESTORE),
+                                text = actionLabel,
                                 color = if (selected) scheme.primary else scheme.onSurfaceVariant
                             )
                         }
@@ -156,7 +185,8 @@ internal fun SignaturePlacesSheet(
             }
 
             Button(
-                onClick = { focus.clearFocus(force = true); onDismiss() },
+                onClick = ::leave,
+                enabled = !closing,
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 20.dp).heightIn(min = 48.dp).testTag("signature-done")
             ) {

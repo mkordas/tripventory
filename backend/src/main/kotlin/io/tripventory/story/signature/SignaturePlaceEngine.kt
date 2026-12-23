@@ -172,7 +172,7 @@ class SignaturePlaceEngine(
                         selected = preselected,
                         rejected = rejected,
                         rationale = rule.rationale,
-                        artSlug = rule.curatedSlug,
+                        artSlug = loadCuratedArtSlug(target.first) ?: rule.curatedSlug?.let { "sight-$it" },
                         categoryCode = "LANDMARK",
                         isInWorldSet = true,
                         alreadyInHistory = target.first in visitedInHistory

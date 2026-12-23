@@ -71,6 +71,7 @@ internal object UiTextStory {
     const val SUGGESTIONS_ACCEPT_ALL = "story.suggestions.accept_all"
     const val SUGGESTIONS_CLEAR_ALL = "story.suggestions.clear_all"
     const val SUGGESTIONS_DONE = "story.suggestions.done"
+    const val SUGGESTIONS_ADD = "story.suggestions.add"
 
     const val JOURNEY_TITLE = "story.journey.title"
     const val JOURNEY_ADD_DATES = "story.journey.add_dates"
