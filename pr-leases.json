@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-balanced-smoke-validator": {
+      "owner": "E:2026-12-23T23:18:00Z",
+      "expectedHead": "37ec103bf81b13ec9b6b73156a1fd0073a9d1c2a",
+      "baseHead": "37ec103bf81b13ec9b6b73156a1fd0073a9d1c2a",
+      "leaseUntil": "2026-12-23T23:23:49.655Z"
+    }
+  }
 }
