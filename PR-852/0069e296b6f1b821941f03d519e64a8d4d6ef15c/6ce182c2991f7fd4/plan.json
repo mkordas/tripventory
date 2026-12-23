@@ -1,0 +1,14 @@
+{
+  "pr": 852,
+  "head": "0069e296b6f1b821941f03d519e64a8d4d6ef15c",
+  "revision": "0069e296b6f1b821941f03d519e64a8d4d6ef15c",
+  "spec": "explore-hunt-lens-phone",
+  "views": [
+    "explore-hunt-lens-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-hunt-lens-phone": "mobile"
+  },
+  "key": "6ce182c2991f7fd4"
+}
