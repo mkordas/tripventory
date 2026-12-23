@@ -1,7 +1,7 @@
 {
   "pr": 874,
-  "head": "6da6b4705dbb4a2860910d8ef0e0d6328686e206",
-  "revision": "6da6b4705dbb4a2860910d8ef0e0d6328686e206",
+  "head": "16d84104318e43135caef4ac35be518c22eb9e2f",
+  "revision": "16d84104318e43135caef4ac35be518c22eb9e2f",
   "spec": "flight-detail-phone-dark, flight-detail-wide-dark, explore-place-phone, place-experience-guide-phone, place-experience-guide-wide, dark-only-overview-phone, dark-only-overview-wide",
   "views": [
     "flight-detail-phone-dark",
@@ -22,5 +22,5 @@
     "place-experience-guide-phone": "mobile",
     "place-experience-guide-wide": "desktop"
   },
-  "key": "897b0a07a8a1e068"
+  "key": "fd1a10ab8fc36156"
 }
