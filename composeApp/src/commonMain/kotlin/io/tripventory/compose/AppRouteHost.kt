@@ -643,6 +643,11 @@ internal fun AppRouteHost(
                                     navigate(card.copy(entityId = id))
                                 }
                             },
+                            onShowHuntOnMap = { ids ->
+                                io.tripventory.compose.explore.ExploreViewModelStore.getOrCreate(accountNamespace)
+                                    .openHuntLens(ids)
+                                navigate(AppRoute.Explore())
+                            },
                             onChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
                         )
                     }
