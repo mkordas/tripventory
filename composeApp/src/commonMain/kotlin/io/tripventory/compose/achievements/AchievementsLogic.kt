@@ -80,7 +80,18 @@ internal object AchievementsLogic {
         "country_portrait" to VaultDomain.COUNTRIES,
         "beyond_the_capital" to VaultDomain.COUNTRIES,
         "four_chapters" to VaultDomain.LANDMARKS,
-        "local_lens" to VaultDomain.LANDMARKS
+        "local_lens" to VaultDomain.LANDMARKS,
+        "many_doors" to VaultDomain.COUNTRIES,
+        "islands_by_sea" to VaultDomain.LANDMARKS,
+        "sky_secrets" to VaultDomain.LANDMARKS,
+        "waymarked_world" to VaultDomain.LANDMARKS,
+        "roads_with_a_name" to VaultDomain.LANDMARKS,
+        "gateway_constellation" to VaultDomain.AIRPORTS,
+        "cabin_under_500" to VaultDomain.AIRCRAFT,
+        "cabin_under_100" to VaultDomain.AIRCRAFT,
+        "cabin_under_25" to VaultDomain.AIRCRAFT,
+        "cabin_under_15" to VaultDomain.AIRCRAFT,
+        "cabin_under_5" to VaultDomain.AIRCRAFT,
     )
 
     fun unlockKey(familyId: String, tier: RarityTier): String = "$familyId:${tier.name}"

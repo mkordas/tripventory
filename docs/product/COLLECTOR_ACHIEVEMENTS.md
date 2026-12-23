@@ -35,3 +35,7 @@ Review the visible award titles in the supplied competitor collection screenshot
 ### Travel-pattern owner extension
 
 See [Travel Pattern Trophies](TRAVEL_PATTERN_TROPHIES.md) for the nine additional live families and fifteen art-backed staged concepts, exact overlap analysis, and their existing backlog consumers. No guessed classifications or duplicate award / TP.
+
+### Journey collector owner extension
+
+See [Journey Collector Trophies](JOURNEY_COLLECTOR_TROPHIES.md) for eleven additional families, 31 tiers, reviewed physical/experience rosters, explicit transport evidence and strictly conservative aircraft cabin capacity bounds. Existing checklist confirmations and transport logs remain the source of truth.

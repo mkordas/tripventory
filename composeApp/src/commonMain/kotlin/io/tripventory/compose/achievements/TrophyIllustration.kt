@@ -67,6 +67,17 @@ import io.tripventory.compose.resources.trophy_continent_eu
 import io.tripventory.compose.resources.trophy_continent_na
 import io.tripventory.compose.resources.trophy_continent_sa
 import io.tripventory.compose.resources.trophy_continent_oc
+import io.tripventory.compose.resources.trophy_many_doors
+import io.tripventory.compose.resources.trophy_islands_by_sea
+import io.tripventory.compose.resources.trophy_sky_secrets
+import io.tripventory.compose.resources.trophy_waymarked_world
+import io.tripventory.compose.resources.trophy_roads_with_a_name
+import io.tripventory.compose.resources.trophy_gateway_constellation
+import io.tripventory.compose.resources.trophy_cabin_under_500
+import io.tripventory.compose.resources.trophy_cabin_under_100
+import io.tripventory.compose.resources.trophy_cabin_under_25
+import io.tripventory.compose.resources.trophy_cabin_under_15
+import io.tripventory.compose.resources.trophy_cabin_under_5
 import org.jetbrains.compose.resources.painterResource
 
 /** Family artwork is decorative and independent of the places actually collected. */
@@ -131,6 +142,17 @@ internal fun TrophyIllustration(familyId: String) {
         "continent_na" -> Res.drawable.trophy_continent_na
         "continent_sa" -> Res.drawable.trophy_continent_sa
         "continent_oc" -> Res.drawable.trophy_continent_oc
+        "many_doors" -> Res.drawable.trophy_many_doors
+        "islands_by_sea" -> Res.drawable.trophy_islands_by_sea
+        "sky_secrets" -> Res.drawable.trophy_sky_secrets
+        "waymarked_world" -> Res.drawable.trophy_waymarked_world
+        "roads_with_a_name" -> Res.drawable.trophy_roads_with_a_name
+        "gateway_constellation" -> Res.drawable.trophy_gateway_constellation
+        "cabin_under_500" -> Res.drawable.trophy_cabin_under_500
+        "cabin_under_100" -> Res.drawable.trophy_cabin_under_100
+        "cabin_under_25" -> Res.drawable.trophy_cabin_under_25
+        "cabin_under_15" -> Res.drawable.trophy_cabin_under_15
+        "cabin_under_5" -> Res.drawable.trophy_cabin_under_5
         else -> Res.drawable.trophy_extended_atlas
     }
     Image(

@@ -30,7 +30,7 @@ internal class AviationCollectorMembership(
 
         // ID-only consumers cannot manufacture event counts. Real history and event-aware reveals pass the same facts.
         val events = inputs.completedFlightFacts ?: return@buildMap
-        val uniqueEvents = uniqueCompletedEvents(events)
+        val uniqueEvents = uniqueFlightEvents(events)
         put("COMPLETED_FLIGHTS", uniqueEvents.mapNotNullTo(linkedSetOf()) { it.segmentId })
         val distanceWitnesses = measuredFlights(events)
         if (events.isEmpty() || distanceWitnesses.isNotEmpty()) {
@@ -72,16 +72,12 @@ internal class AviationCollectorMembership(
         return mapOf(DISTANCE_SET to kilometres.coerceAtMost(Int.MAX_VALUE.toDouble()).toInt())
     }
 
-    private fun measuredFlights(events: List<CompletedFlightFact>) = uniqueCompletedEvents(events).filter { fact ->
+    private fun measuredFlights(events: List<CompletedFlightFact>) = uniqueFlightEvents(events).filter { fact ->
         fact.actualEndpointKnown && fact.distanceKm?.let { it.isFinite() && it >= 0.0 } == true
     }
 
     companion object {
         const val DISTANCE_SET = "FLOWN_DISTANCE_KM"
-
-        private fun uniqueCompletedEvents(events: List<CompletedFlightFact>) =
-            events.filter { it.segmentId != null }.groupBy { it.segmentId }
-                .values.mapNotNull { rows -> rows.distinct().singleOrNull() }
 
         val SET_IDS = setOf(
             "KNOWN_AIRCRAFT_TYPES", "AIRCRAFT_FAMILIES", "AIRCRAFT_MANUFACTURERS", "PROPELLER_FAMILIES",

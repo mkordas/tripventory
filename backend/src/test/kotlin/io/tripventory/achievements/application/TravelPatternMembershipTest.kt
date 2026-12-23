@@ -34,6 +34,23 @@ class TravelPatternMembershipTest {
     }
 
     @Test
+    fun `gateway constellation finds best individual physical gateway and deduplicates reverse foreign countries`() {
+        fun event(n: Long, a: Long, b: Long, from: Long, to: Long, isoA: String, isoB: String) =
+            CompletedFlightFact(id(a), id(b), null, segmentId = n.toString(),
+                originTerritoryId = id(from), destinationTerritoryId = id(to),
+                originTerritoryIso3 = isoA, destinationTerritoryIso3 = isoB)
+        val first = event(1, 1, 3, 100, 101, "POL", "JPN")
+        val inbound = event(2, 4, 1, 102, 100, "DEU", "POL")
+        val reverse = event(3, 3, 1, 101, 100, "JPN", "POL")
+        val otherAirport = event(4, 2, 5, 100, 103, "POL", "USA")
+        val unknown = event(5, 1, 6, 100, 104, "POL", "FRA").copy(actualEndpointKnown = false)
+        val domestic = event(6, 1, 7, 100, 100, "POL", "POL")
+        assertEquals(setOf(id(101).toString(), id(102).toString()),
+            TravelPatternMembership.resolve(listOf(first, inbound, reverse, otherAirport, unknown, domestic))
+                .getValue(TravelPatternMembership.GATEWAY_COUNTRIES))
+    }
+
+    @Test
     fun `discovery streak uses first dates not repeat years and excludes uncertain firsts while decade includes known revisits`() {
         val members = (1L..7L).map { CountryMemberFact(id(it), listOf("UN_MEMBER_STATE"), null) }
         val years = mapOf(id(1) to setOf(1999, 2021), id(2) to setOf(2010), id(3) to setOf(2020),

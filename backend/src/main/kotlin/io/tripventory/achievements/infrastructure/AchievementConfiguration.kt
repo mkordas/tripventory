@@ -2,6 +2,8 @@ package io.tripventory.achievements.infrastructure
 
 import io.tripventory.achievements.application.ContinentalAchievementMembership
 import io.tripventory.achievements.application.AchievementInputs
+import io.tripventory.achievements.application.CompletedFlightFact
+import io.tripventory.achievements.application.JourneyCollectorRules
 import io.tripventory.achievements.application.AchievementMembershipSource
 import io.tripventory.achievements.application.FlightAchievementMembership
 import io.tripventory.achievements.application.ResolvedMembership
@@ -50,14 +52,25 @@ class CountryAchievementMembership(
 
     fun resolve(countryIds: Set<UUID>, presenceYears: Map<UUID, Set<Int?>>? = null,
                 footprint: io.tripventory.shared.domain.footprint.FootprintResult? = null,
-                sightSets: Map<String, Set<String>> = emptyMap()): ResolvedMembership {
-        val members = countries.countryMembers(countryIds) // one lookup per request
+                sightSets: Map<String, Set<String>> = emptyMap(),
+                completedFlights: List<CompletedFlightFact>? = null): ResolvedMembership {
+        // Many Doors is a fixed ISO edition, independent of the user's chosen country lens.
+        // Reuse the same catalogue query, while preserving all legacy sets' original membership.
+        val journeyCountries = if (completedFlights != null && footprint?.transportArrivals?.isNotEmpty() == true) {
+            footprint.territorialUnits.keys.mapTo(hashSetOf(), UUID::fromString)
+        } else emptySet()
+        val allMembers = countries.countryMembers(countryIds + journeyCountries)
+        val members = allMembers.filter { it.geoEntityId in countryIds }
+        val modeSets = if (footprint != null && completedFlights != null) {
+            val iso = allMembers.filter { "ISO_3166_1_ENTITY" in it.categoryCodes }.mapTo(hashSetOf()) { it.geoEntityId.toString() }
+            mapOf(JourneyCollectorRules.MANY_DOORS to JourneyCollectorRules.manyDoors(footprint, completedFlights, iso))
+        } else emptyMap()
         val bestYear = AnnualDiscoveryMembership.bestYear(members, presenceYears)
         fun ids(category: String) = members.filter { category in it.categoryCodes }.mapTo(linkedSetOf()) { it.geoEntityId.toString() }
         return ResolvedMembership(
             collected = mapOf(UN_SET to ids("UN_MEMBER_STATE"), ISO_SET to ids("ISO_3166_1_ENTITY")) + continents.resolve(members) +
                 bestYear?.let { mapOf(AnnualDiscoveryMembership.SET_ID to it.countryIds) }.orEmpty() +
-                AnnualDiscoveryMembership.patterns(members, presenceYears) + depth.resolve(members, footprint, sightSets),
+                AnnualDiscoveryMembership.patterns(members, presenceYears) + depth.resolve(members, footprint, sightSets) + modeSets,
             periodYears = bestYear?.year?.let { mapOf(AnnualDiscoveryMembership.SET_ID to it) }.orEmpty(),
             tpEntities = members.filter { "ISO_3166_1_ENTITY" in it.categoryCodes }.mapNotNull { item ->
                 CountryRarity.of(item.annualVisitors)?.let { CanonicalTpEntity(item.geoEntityId.toString(), it.tier) }
@@ -132,6 +145,7 @@ class CompositeAchievementMembership(
     private val flights: FlightAchievementMembership,
     private val sights: SightAchievementMembership,
     private val footprint: UserFootprintService,
+    private val journeys: JourneyCollectorMembership,
 ) : AchievementMembershipSource {
     override fun load(userId: UUID): AchievementInputs {
         val flightInputs = flights.load(userId)
@@ -144,9 +158,9 @@ class CompositeAchievementMembership(
 
     override fun resolve(inputs: AchievementInputs): ResolvedMembership {
         val sightSets = sights.collectedBySet(inputs.placeIds)
-        val c = countries.resolve(inputs.countryIds, inputs.countryPresenceYears, inputs.footprint, sightSets)
+        val c = countries.resolve(inputs.countryIds, inputs.countryPresenceYears, inputs.footprint, sightSets, inputs.completedFlightFacts)
         val f = flights.resolve(inputs)
-        val collected = c.collected + f.collected + sightSets
+        val collected = c.collected + f.collected + sightSets + journeys.resolve(inputs)
         return ResolvedMembership(collected, c.tpEntities + f.tpEntities, collected.keys, f.measuredCounts, c.periodYears)
     }
 
@@ -154,5 +168,5 @@ class CompositeAchievementMembership(
 
     override fun tpEntities(userId: UUID): List<CanonicalTpEntity> = resolve(userId).tpEntities
 
-    override fun resolvedSets(): Set<String> = countries.resolvedSets() + flights.resolvedSets() + sights.resolvedSets()
+    override fun resolvedSets(): Set<String> = countries.resolvedSets() + flights.resolvedSets() + sights.resolvedSets() + io.tripventory.achievements.application.JourneyCollectorRules.SET_IDS
 }

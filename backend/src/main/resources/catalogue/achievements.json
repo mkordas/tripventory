@@ -243,6 +243,59 @@
     {
       "id": "TEN_CURATED_POINTS_IN_FIFTY_KM",
       "description": "Ten distinct visited curated attractions with unique primary point geometries within 50 km of one of them; no serial components or city/airport presence"
+    },
+    {
+      "id": "ISO_TERRITORIES_ENTERED_THREE_MODES",
+      "description": "Distinct ISO territories entered on completed international air stays or explicit completed cross-border city-to-city journeys by at least three transport mode families"
+    },
+    {
+      "id": "ISLANDS_ARRIVED_BY_SEA",
+      "description": "Reviewed islands reached by confirmed sea arrival from outside the island",
+      "total": 10
+    },
+    {
+      "id": "CONFIRMED_NATURAL_PHENOMENA",
+      "description": "Distinct personally confirmed natural phenomena in the reviewed edition",
+      "total": 4
+    },
+    {
+      "id": "CONFIRMED_NAMED_TRAILS",
+      "description": "Distinct reviewed named trails completed by explicit whole-route or all-stage confirmation",
+      "total": 8
+    },
+    {
+      "id": "CONFIRMED_NAMED_ROADS",
+      "description": "Distinct reviewed named scenic roads traversed in full and explicitly confirmed",
+      "total": 4
+    },
+    {
+      "id": "BEST_GATEWAY_FOREIGN_TERRITORIES",
+      "description": "Largest distinct foreign ISO territory connection roster at one actual flown airport, inbound or outbound"
+    },
+    {
+      "id": "FLOWN_AIRCRAFT_SEATS_LT_500",
+      "description": "Completed flight on a reviewed aircraft type whose maximum passenger seat bound is strictly below 500",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_AIRCRAFT_SEATS_LT_100",
+      "description": "Completed flight on a reviewed aircraft type whose maximum passenger seat bound is strictly below 100",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_AIRCRAFT_SEATS_LT_25",
+      "description": "Completed flight on a reviewed aircraft type whose maximum passenger seat bound is strictly below 25",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_AIRCRAFT_SEATS_LT_15",
+      "description": "Completed flight on a reviewed aircraft type whose maximum passenger seat bound is strictly below 15",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_AIRCRAFT_SEATS_LT_5",
+      "description": "Completed flight on a reviewed aircraft type whose maximum passenger seat bound is strictly below 5",
+      "total": 1
     }
   ],
   "families": [
@@ -1717,6 +1770,214 @@
         {
           "tier": "RARE",
           "threshold": 10
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "many_doors",
+      "titleKey": "achievement.family.many_doors.title",
+      "setId": "ISO_TERRITORIES_ENTERED_THREE_MODES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "RARE",
+          "threshold": 3
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 5
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 10
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 20
+        }
+      ]
+    },
+    {
+      "id": "islands_by_sea",
+      "titleKey": "achievement.family.islands_by_sea.title",
+      "setId": "ISLANDS_ARRIVED_BY_SEA",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 4
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 6
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 8
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 10
+        }
+      ]
+    },
+    {
+      "id": "sky_secrets",
+      "titleKey": "achievement.family.sky_secrets.title",
+      "setId": "CONFIRMED_NATURAL_PHENOMENA",
+      "tiers": [
+        {
+          "tier": "EPIC",
+          "threshold": 3
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "waymarked_world",
+      "titleKey": "achievement.family.waymarked_world.title",
+      "setId": "CONFIRMED_NAMED_TRAILS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 4
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 5
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 6
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 8
+        }
+      ]
+    },
+    {
+      "id": "roads_with_a_name",
+      "titleKey": "achievement.family.roads_with_a_name.title",
+      "setId": "CONFIRMED_NAMED_ROADS",
+      "tiers": [
+        {
+          "tier": "EPIC",
+          "threshold": 3
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "gateway_constellation",
+      "titleKey": "achievement.family.gateway_constellation.title",
+      "setId": "BEST_GATEWAY_FOREIGN_TERRITORIES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "RARE",
+          "threshold": 10
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 20
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 30
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 40
+        }
+      ]
+    },
+    {
+      "id": "cabin_under_500",
+      "titleKey": "achievement.family.cabin_under_500.title",
+      "setId": "FLOWN_AIRCRAFT_SEATS_LT_500",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "cabin_under_100",
+      "titleKey": "achievement.family.cabin_under_100.title",
+      "setId": "FLOWN_AIRCRAFT_SEATS_LT_100",
+      "tiers": [
+        {
+          "tier": "UNCOMMON",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "cabin_under_25",
+      "titleKey": "achievement.family.cabin_under_25.title",
+      "setId": "FLOWN_AIRCRAFT_SEATS_LT_25",
+      "tiers": [
+        {
+          "tier": "RARE",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "cabin_under_15",
+      "titleKey": "achievement.family.cabin_under_15.title",
+      "setId": "FLOWN_AIRCRAFT_SEATS_LT_15",
+      "tiers": [
+        {
+          "tier": "EPIC",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "cabin_under_5",
+      "titleKey": "achievement.family.cabin_under_5.title",
+      "setId": "FLOWN_AIRCRAFT_SEATS_LT_5",
+      "tiers": [
+        {
+          "tier": "MYTHIC",
+          "threshold": 1
         }
       ],
       "oneShot": true

@@ -119,6 +119,16 @@ object FootprintPolicy {
         val counted = units.keys.filter { id ->
             nodes[id]?.let { it.countsAsCountry && it.replacedBy.isEmpty() } == true
         }.toSet()
-        return FootprintResult(airports, landings, cities, units, counted, unresolved, places)
+        val stopsById = stops.groupBy { it.id }.mapNotNull { (id, rows) ->
+            rows.distinct().singleOrNull()?.let { id to it }
+        }.toMap()
+        val arrivals = stopsById.values.mapNotNull { stop ->
+            val previous = stop.previousStopId?.let(stopsById::get) ?: return@mapNotNull null
+            val mode = stop.travelMode ?: return@mapNotNull null
+            if (previous.travelMode != mode || previous.entityId == stop.entityId ||
+                nodes[previous.entityId]?.type != GeoType.CITY || nodes[stop.entityId]?.type != GeoType.CITY) return@mapNotNull null
+            TransportArrivalFact(previous.id, stop.id, previous.entityId, stop.entityId, mode)
+        }
+        return FootprintResult(airports, landings, cities, units, counted, unresolved, places, arrivals, achievements)
     }
 }
