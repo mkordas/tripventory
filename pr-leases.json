@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:743": {
-      "owner": "dot-F-0259-743-superseded",
-      "key": "pr:743",
-      "operation": "Close redundant #743 after #742 merged and independently verified catalogue/identity residual",
-      "expectedHead": "5b9e3f1cf985710da197b1749cd42a728b8718f8",
-      "baseHead": "f5deb0d6bf34c001fb411d2de17ffa4d69f838ac",
-      "acquiredAt": "2026-12-23T01:59:40.922Z",
-      "leaseUntil": "2026-12-23T02:19:40.922Z"
-    }
-  }
+  "leases": {}
 }
