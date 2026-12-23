@@ -558,12 +558,20 @@ internal fun AppRouteHost(
                         item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                     }
                     if (showFlightTools) {
+                        // A record is a directly actionable destination, not a control buried after the
+                        // long offline entry form and the combined airport-insights lazy item.
+                        if (selectedAirport == null) item(key = "flight-tools-personal-records") {
+                            PersonalRecordsCard(
+                                airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi,
+                                strings, pendingMutations, activeTravelDataApi, activeRoadTripApi,
+                                onOpenEntity = navigate
+                            )
+                        }
                         if (selectedAirport == null) item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                         if (selectedAirport == null) item(key = "flight-tools-airport-insights") {
                             AirportInsights(
                                 airportCatalogue, readCache, offlineOutbox, strings, pendingMutations,
-                                activeAircraftTypeApi, activeTravelDataApi, activeRoadTripApi,
-                                onOpenRecordSource = navigate
+                                activeAircraftTypeApi
                             )
                         }
                         item(key = "flight-tools-airport-explorer") {
