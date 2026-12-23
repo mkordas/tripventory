@@ -11,9 +11,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -185,143 +188,149 @@ internal fun AppRouteHost(
 
     CompositionLocalProvider(LocalUiStrings provides uiStrings, LocalOfflineCopyStatus provides offlineCopyStatus) {
     TripventoryTheme {
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-    io.tripventory.compose.explore.InkInMomentHost(accountNamespace, route, activeTravelDataApi, exploreStore) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-    val expandedLayout = maxWidth >= 840.dp
-    val railWidth = if (expandedLayout) 96.dp else 0.dp
-    val isLogbook = route == AppRoute.Logbook
-    val inFlightJourney = route is AppRoute.FlightJourney
-    val isExploreMapPhone = !expandedLayout &&
-      selectedDestination == AppDestination.EXPLORE &&
-      (route as? AppRoute.Explore)?.let {
-        it.section == null || it.section.equals("map", ignoreCase = true)
-      } == true
-    val mainContentMaxWidth = when {
-      isLogbook -> 760.dp
-      route is AppRoute.FlightDetail -> 1280.dp
-      else -> 1040.dp
-    }
-    val bodyWidth = maxWidth - railWidth
-    val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
-    // Detail, logbook and Explore use header capture; other narrow screens use a dedicated dock.
-    val isStoryTaskRoute = route is AppRoute.TravelStory || route is AppRoute.JourneyDetail
-    val captureInHeader = isLogbook || inFlightJourney || isStoryTaskRoute || route == AppRoute.Flights || route is AppRoute.FlightDetail || selectedDestination == AppDestination.EXPLORE
-    val inWrappedStudio = selectedDestination == AppDestination.ACHIEVEMENTS && wrappedStudioOpen
-    val dockCapture = !isSettings && (hasSyncConflicts || (!inWrappedStudio && !inFlightJourney && !isStoryTaskRoute && !captureInHeader && bodyWidth < mainContentMaxWidth + 128.dp))
-    Row(modifier = Modifier.fillMaxSize()) {
-      if (expandedLayout) {
-        NavigationRail(
-          modifier = Modifier.width(railWidth),
-          containerColor = MaterialTheme.colorScheme.surface,
-          header = {
-            Text(
-              "T",
-              modifier = Modifier.padding(vertical = 18.dp),
-              color = MaterialTheme.colorScheme.primary,
-              style = MaterialTheme.typography.headlineMedium,
-              fontWeight = FontWeight.Black
-            )
-          }
-        ) {
-          AppDestination.entries.forEach { destination ->
-            NavigationRailItem(
-              selected = !isSettings && selectedDestination == destination,
-              onClick = { navigateTo(destination) },
-              icon = { AppDestinationIcon(destination) },
-              // One line, smaller type and an ellipsis: long names ("Achievements", "Osiągnięcia") must not spill out of the rail.
-              label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
-              alwaysShowLabel = true,
-              modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
-            )
-          }
-          Spacer(Modifier.weight(1f))
-          NavigationRailItem(
-            selected = isSettings,
-            onClick = { if (!isSettings) navigate(AppRoute.Settings()) },
-            icon = { Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE)) },
-            label = { Text(strings.text(UiText.SETTINGS_TITLE)) },
-            alwaysShowLabel = true,
-            modifier = Modifier.testTag("navigation-options")
-          )
-        }
-      }
-      Column(modifier = Modifier.weight(1f).fillMaxSize()) {
-        DevBuildBadge(
-          enabled = showDeveloperBadge,
-          modifier = Modifier.align(Alignment.End).padding(horizontal = 20.dp, vertical = 4.dp)
-        )
-        OfflineCopyNotice(offlineCopyStatus, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
-        if (isLogbook) {
-          io.tripventory.compose.timeline.LogbookHeader(
-            onBack = { navigate(AppRoute.RoadTrips) },
-            onCapture = { showQuickCapture = true },
-            onSettings = if (expandedLayout) null else ({ navigate(AppRoute.Settings()) }),
-            modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = mainContentMaxWidth)
-          )
-        }
-        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-    val settingsRoute = route as? AppRoute.Settings
-    if (settingsRoute != null) {
-      SettingsHost(
-        selectedGroup = SettingsGroup.fromSlug(settingsRoute.group),
-        expandedLayout = expandedLayout,
-        selectedCode = preferredLanguage,
-        displayLanguage = displayLanguage,
-        strings = strings,
-        api = activeTravelDataApi,
-        offlineOutbox = offlineOutbox,
-        accountNamespace = accountNamespace,
-        countryPrefsVersion = countryPrefsVersion,
-        googleAccount = googleAccount,
-        onSignOut = if (googleAuthProvider != null && googleAccount != null) {
-          {
-            googleAuthProvider.signOut()
-            googleAccount = null
-          }
-        } else null,
-        refreshOfflineQueue = { controller.refreshPendingMutations() },
-        onBack = {
-          if (!expandedLayout && settingsRoute.group != null) {
-            navigate(AppRoute.Settings())
-          } else {
-            onLeaveSettings()
-          }
-        },
-        onSelectGroup = { group -> navigate(AppRoute.Settings(group.slug)) },
-        onOpenTrash = { navigate(AppRoute.Trash) },
-        onLanguageSelected = { code ->
-          preferences.putString("tripventory.ui.language", code)
-          preferredLanguage = code
-          controller.dismissMessages()
-        },
-        onCountryPreferencesChanged = { countryPrefsVersion++ },
-        onAccountErased = {
-          readCache.clearAll()
-          for (mutation in offlineOutbox.pending()) {
-            offlineOutbox.remove(mutation.clientMutationId)
-          }
-          navigate(AppRoute.Overview)
-          if (googleAuthProvider != null) {
-            googleAuthProvider.signOut()
-            googleAccount = null
-          } else {
-            controller.start()
-          }
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            io.tripventory.compose.explore.InkInMomentHost(accountNamespace, route, activeTravelDataApi, exploreStore) {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val expandedLayout = maxWidth >= 840.dp
+                val railWidth = if (expandedLayout) 96.dp else 0.dp
+                val isLogbook = route == AppRoute.Logbook
+                val inFlightJourney = route is AppRoute.FlightJourney
+                val isStoryTaskRoute = route is AppRoute.TravelStory || route is AppRoute.JourneyDetail
+                val isExploreMapPhone = !expandedLayout &&
+                    selectedDestination == AppDestination.EXPLORE &&
+                    (route as? AppRoute.Explore)?.let {
+                        it.section == null || it.section.equals("map", ignoreCase = true)
+                    } == true
+                val mainContentMaxWidth = when {
+                    isLogbook -> 760.dp
+                    route is AppRoute.FlightDetail -> 1280.dp
+                    else -> 1040.dp
+                }
+                val bodyWidth = maxWidth - railWidth
+                val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
+                val inWrappedStudio = selectedDestination == AppDestination.ACHIEVEMENTS && wrappedStudioOpen
+                val chrome = resolveAppChromeLayout(
+                    route = route,
+                    expandedLayout = expandedLayout,
+                    hasSyncConflicts = hasSyncConflicts,
+                    inWrappedStudio = inWrappedStudio,
+                    bodyWidthDp = bodyWidth.value,
+                    mainContentMaxWidthDp = mainContentMaxWidth.value,
+                )
+                val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
+                Row(modifier = Modifier.fillMaxSize()) {
+                    if (expandedLayout) {
+                        NavigationRail(
+                            modifier = Modifier.width(railWidth),
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            header = {
+                                Text(
+                                    "T",
+                                    modifier = Modifier.padding(vertical = 18.dp),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Black
+                                )
+                            }
+                        ) {
+                            AppDestination.entries.forEach { destination ->
+                                NavigationRailItem(
+                                    selected = !isSettings && selectedDestination == destination,
+                                    onClick = { navigateTo(destination) },
+                                    icon = { AppDestinationIcon(destination) },
+                                    // One line, smaller type and an ellipsis: long names ("Achievements", "Osiągnięcia") must not spill out of the rail.
+                                    label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
+                                    alwaysShowLabel = true,
+                                    modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
+                                )
+                            }
+                            Spacer(Modifier.weight(1f))
+                            NavigationRailItem(
+                                selected = isSettings,
+                                onClick = { if (!isSettings) navigate(AppRoute.Settings()) },
+                                icon = { Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE)) },
+                                label = { Text(strings.text(UiText.SETTINGS_TITLE)) },
+                                alwaysShowLabel = true,
+                                modifier = Modifier.testTag("navigation-options")
+                            )
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f).fillMaxSize()) {
+                        DevBuildBadge(
+                            enabled = showDeveloperBadge,
+                            modifier = Modifier.align(Alignment.End).padding(horizontal = 20.dp, vertical = 4.dp)
+                        )
+                        OfflineCopyNotice(offlineCopyStatus, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                        if (isLogbook) {
+                            io.tripventory.compose.timeline.LogbookHeader(
+                                onBack = { navigate(AppRoute.RoadTrips) },
+                                onCapture = { showQuickCapture = true },
+                                onSettings = if (expandedLayout) null else ({ navigate(AppRoute.Settings()) }),
+                                modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = mainContentMaxWidth)
+                            )
+                        }
+                        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            val settingsRoute = route as? AppRoute.Settings
+            if (settingsRoute != null) {
+                SettingsHost(
+                    selectedGroup = SettingsGroup.fromSlug(settingsRoute.group),
+                    expandedLayout = expandedLayout,
+                    selectedCode = preferredLanguage,
+                    displayLanguage = displayLanguage,
+                    strings = strings,
+                    api = activeTravelDataApi,
+                    offlineOutbox = offlineOutbox,
+                    accountNamespace = accountNamespace,
+                    countryPrefsVersion = countryPrefsVersion,
+                    googleAccount = googleAccount,
+                    onSignOut = if (googleAuthProvider != null && googleAccount != null) {
+                        {
+                            googleAuthProvider.signOut()
+                            googleAccount = null
+                        }
+                    } else null,
+                    refreshOfflineQueue = { controller.refreshPendingMutations() },
+                    onBack = {
+                        if (!expandedLayout && settingsRoute.group != null) {
+                            navigate(AppRoute.Settings())
+                        } else {
+                            onLeaveSettings()
+                        }
+                    },
+                    onSelectGroup = { group -> navigate(AppRoute.Settings(group.slug)) },
+                    onOpenTrash = { navigate(AppRoute.Trash) },
+                    onLanguageSelected = { code ->
+                        preferences.putString("tripventory.ui.language", code)
+                        preferredLanguage = code
+                        controller.dismissMessages()
+                    },
+                    onCountryPreferencesChanged = { countryPrefsVersion++ },
+                    onAccountErased = {
+                        readCache.clearAll()
+                        for (mutation in offlineOutbox.pending()) {
+                            offlineOutbox.remove(mutation.clientMutationId)
+                        }
+                        navigate(AppRoute.Overview)
+                        if (googleAuthProvider != null) {
+                            googleAuthProvider.signOut()
+                            googleAccount = null
+                        } else {
+                            controller.start()
+                        }
         },
         storyApi = activeStoryApi
-      )
-    } else if (inFlightJourney) {
-      val journeyRoute = route as AppRoute.FlightJourney
-      io.tripventory.compose.flight.journey.LiveFlightJourneyScreen(
-        flightId = journeyRoute.flightId,
-        readCache = readCache,
-        placeCatalogue = placeCatalogue,
-        api = activeFlightApi,
-        strings = strings,
-        onBack = { navigate(AppRoute.FlightDetail(journeyRoute.flightId)) },
-        modifier = Modifier.fillMaxSize()
-      )
+                )
+            } else if (inFlightJourney) {
+                val journeyRoute = route as AppRoute.FlightJourney
+                io.tripventory.compose.flight.journey.LiveFlightJourneyScreen(
+                    flightId = journeyRoute.flightId,
+                    readCache = readCache,
+                    placeCatalogue = placeCatalogue,
+                    api = activeFlightApi,
+                    strings = strings,
+                    onBack = { navigate(AppRoute.FlightDetail(journeyRoute.flightId)) },
+                    modifier = Modifier.fillMaxSize()
+                )
     } else if (isStoryTaskRoute) {
       androidx.compose.foundation.text.selection.SelectionContainer {
         io.tripventory.compose.story.StoryFocusedHost(
@@ -338,110 +347,115 @@ internal fun AppRouteHost(
           }
         )
       }
-    } else {
-    val historyFlights = state.savedFlights
-    val historyFilter = flightFilter
-    val flightHistory = if (route == AppRoute.Flights) {
-      rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
-    } else null
-    androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
-      state = mainListState,
-      modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
-      contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = if (isLogbook || route == AppRoute.Flights || isExploreMapPhone) 8.dp else 20.dp, end = 20.dp, bottom = 20.dp),
-      verticalArrangement = Arrangement.spacedBy(if (route == AppRoute.Flights || isExploreMapPhone) 8.dp else 16.dp)
-    ) {
-      if (!isLogbook && route !is AppRoute.FlightDetail && !isExploreMapPhone) item {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-          ) {
-            if (selectedDestination == AppDestination.OVERVIEW) {
-              Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
             } else {
-              Text(strings.text(if (route == AppRoute.Flights) UiText.MY_FLIGHTS else selectedDestination.labelKey),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-              if (selectedDestination == AppDestination.EXPLORE) {
-                FilledTonalButton(
-                  onClick = { showQuickCapture = true },
-                  modifier = Modifier.heightIn(min = 48.dp)
-                    .testTag("global-quick-capture"),
-                  contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                ) {
-                  Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
-                  Spacer(Modifier.width(6.dp))
-                  Text(strings.text(UiTextQuickCapture.ACTION),
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                }
-              }
-              if (route == AppRoute.Flights) {
-                IconButton(
-                  onClick = { showQuickCapture = true },
-                  modifier = Modifier.testTag("global-quick-capture")
-                ) {
-                  Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
-                }
-              }
-              if (!expandedLayout) {
-                IconButton(
-                  onClick = { navigate(AppRoute.Settings()) },
-                  modifier = Modifier.testTag("navigation-options")
-                ) {
-                  Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
-                }
-              }
-            }
-          }
-          if (selectedDestination == AppDestination.OVERVIEW && route !is AppRoute.TravelStory) {
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(12.dp)
+            val historyFlights = state.savedFlights
+            val historyFilter = flightFilter
+            val flightHistory = if (route == AppRoute.Flights) {
+                rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
+            } else null
+            val horizontalPadding = if (chrome.focusedNarrowDetail) 16.dp else 20.dp
+            val topPadding = (if (chrome.compactTopPadding) 8.dp else 20.dp) +
+                if (chrome.focusedNarrowDetail) safeInsets.calculateTopPadding() else 0.dp
+            val bottomPadding = 20.dp +
+                if (chrome.focusedNarrowDetail && !chrome.showCaptureDock) safeInsets.calculateBottomPadding() else 0.dp
+            androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
+                state = mainListState,
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = horizontalPadding, top = topPadding, end = horizontalPadding, bottom = bottomPadding),
+                verticalArrangement = Arrangement.spacedBy(if (route == AppRoute.Flights || isExploreMapPhone || chrome.focusedNarrowDetail) 8.dp else 16.dp)
             ) {
-              Text(
-                strings.text(UiText.APP_TAGLINE),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold
-              )
-              if (route != AppRoute.Trash) {
-                io.tripventory.compose.wrapped.OverviewWorldmark(
-                  api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
-                  aircraftTypeApi = activeAircraftTypeApi, refreshKey = listOf(state.savedFlights, dashboardState.summary, pendingMutations),
-                  localRevision = offlineCopyStatus.worldmarkRevision,
-                  showLabel = expandedLayout,
-                  onOpen = { navigate(AppRoute.WrappedWorldmark) }
-                )
-              }
-            }
-            if (googleAuthProvider != null && googleAccount != null) {
-              Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = {
-                  scope.launch {
-                    googleAuthProvider.signOut()
-                    googleAccount = null
-                  }
-                }) { Text(strings.text(UiText.AUTH_SIGN_OUT)) }
-              }
-            }
-          }
-        }
-      }
-      if (route == AppRoute.Trash) {
-        item {
-          ActivityTrashPage(
-            api = activeTravelDataApi, strings = strings,
-            onBack = { navigate(AppRoute.Overview) },
-            onRestored = { readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY); controller.launchLoads(listOf(AppLoad.DASHBOARD)) }
-          )
-        }
-      }
+                if (chrome.showGlobalHeader) item {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (selectedDestination == AppDestination.OVERVIEW) {
+                                Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                            } else {
+                                Text(strings.text(if (route == AppRoute.Flights) UiText.MY_FLIGHTS else selectedDestination.labelKey),
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (selectedDestination == AppDestination.EXPLORE) {
+                                    FilledTonalButton(
+                                        onClick = { showQuickCapture = true },
+                                        modifier = Modifier.heightIn(min = 48.dp)
+                                            .testTag("global-quick-capture"),
+                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                                    ) {
+                                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(strings.text(UiTextQuickCapture.ACTION),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                    }
+                                }
+                                if (route == AppRoute.Flights) {
+                                    IconButton(
+                                        onClick = { showQuickCapture = true },
+                                        modifier = Modifier.testTag("global-quick-capture")
+                                    ) {
+                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                                    }
+                                }
+                                if (!expandedLayout) {
+                                    IconButton(
+                                        onClick = { navigate(AppRoute.Settings()) },
+                                        modifier = Modifier.testTag("navigation-options")
+                                    ) {
+                                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                                    }
+                                }
+                            }
+                        }
+          if (selectedDestination == AppDestination.OVERVIEW && route !is AppRoute.TravelStory) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Text(
+                                    strings.text(UiText.APP_TAGLINE),
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                if (route != AppRoute.Trash) {
+                                    io.tripventory.compose.wrapped.OverviewWorldmark(
+                                        api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
+                                        aircraftTypeApi = activeAircraftTypeApi, refreshKey = listOf(state.savedFlights, dashboardState.summary, pendingMutations),
+                                        localRevision = offlineCopyStatus.worldmarkRevision,
+                                        showLabel = expandedLayout,
+                                        onOpen = { navigate(AppRoute.WrappedWorldmark) }
+                                    )
+                                }
+                            }
+                            if (googleAuthProvider != null && googleAccount != null) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
+                                    TextButton(onClick = {
+                                        scope.launch {
+                                            googleAuthProvider.signOut()
+                                            googleAccount = null
+                                        }
+                                    }) { Text(strings.text(UiText.AUTH_SIGN_OUT)) }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (route == AppRoute.Trash) {
+                    item {
+                        ActivityTrashPage(
+                            api = activeTravelDataApi, strings = strings,
+                            onBack = { navigate(AppRoute.Overview) },
+                            onRestored = { readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY); controller.launchLoads(listOf(AppLoad.DASHBOARD)) }
+                        )
+                    }
+                }
       if (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
           val showFirstAtlasFirst = io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
           val emitDashboardPanel: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
@@ -464,441 +478,447 @@ internal fun AppRouteHost(
             }
           }
           if (showFirstAtlasFirst) emitDashboardPanel()
-          item {
-            OverviewTravelCard(
-              api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
-              accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
-              airportCatalogueRefreshPending = airportCatalogueRefreshPending,
-              onYearSelected = controller::selectRecapYear,
-              onOpenSettings = { navigate(AppRoute.Settings()) },
-              onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
-              onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
-              refreshKey = overviewRefreshKey,
-              countryPrefsVersion = countryPrefsVersion,
-              onCountryPreferencesChanged = { countryPrefsVersion++ },
-              logbook = activeLogbookApi,
-              sectionPrefs = overviewPrefs,
-              onVisitsChanged = { overviewVisitRevision++ },
-              onToggleSection = { section ->
-                overviewPrefs = overviewPrefs.toggled(section)
-                overviewPrefsStore.save(accountNamespace, overviewPrefs)
-              },
-              placeCatalogue = placeCatalogue,
-              onOpenMarginNoteRoute = { navigate(it) }
-            )
-          }
+                    item {
+                        OverviewTravelCard(
+                            api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
+                            accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
+                            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
+                            onYearSelected = controller::selectRecapYear,
+                            onOpenSettings = { navigate(AppRoute.Settings()) },
+                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+                            onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
+                            refreshKey = overviewRefreshKey,
+                            countryPrefsVersion = countryPrefsVersion,
+                            onCountryPreferencesChanged = { countryPrefsVersion++ },
+                            logbook = activeLogbookApi,
+                            sectionPrefs = overviewPrefs,
+                            onVisitsChanged = { overviewVisitRevision++ },
+                            onToggleSection = { section ->
+                                overviewPrefs = overviewPrefs.toggled(section)
+                                overviewPrefsStore.save(accountNamespace, overviewPrefs)
+                            },
+                            placeCatalogue = placeCatalogue,
+                            onOpenMarginNoteRoute = { navigate(it) }
+                        )
+                    }
           if (!showFirstAtlasFirst) emitDashboardPanel()
-          if (overviewPrefs.showRarityVaultPreview) {
-            item {
-              OverviewRarestFindsBand(
-                state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
-                onRetry = { overviewFindReload++ },
-                onOpen = { id -> navigate(AppRoute.EntityCard(id, overviewRoot = id)) }
-              )
-            }
-          }
-        }
-        (route as? AppRoute.FlightDetail)?.let { detail ->
-          item {
-            FlightDetailPage(
-              flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
-              potentialHistoryAvailability = flightHistoryAvailability,
-              airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
-              onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.Flights)) },
-              backLabel = logbookMemory.backLabel(detail, strings),
-              onComplete = controller::saveFlightCorrection, onCancel = controller::cancelFlight,
-              onRemoved = {
-                io.tripventory.compose.flight.journey.removePreparedJourney(readCache, detail.flightId)
-                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                navigate(logbookMemory.backFrom(detail, AppRoute.Flights))
-                controller.launchLoads(reloadsAfterFlightChange())
-              },
-              onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
-              airportCounters = airportCounters,
-              onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
-              onOpenOptions = if (expandedLayout) null else ({ navigate(AppRoute.Settings()) }),
-              onQuickCapture = { showQuickCapture = true },
-              travelApi = activeTravelDataApi,
-              onVisitsChanged = {
-                overviewVisitRevision++
-                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                controller.launchLoads(reloadsAfterFlightChange())
-              },
-              onAddAirportTrip = { stops ->
-                roadTripPrefill = stops
-                navigateTo(AppDestination.ROAD_TRIPS)
-              },
-              onHistoricalUpdated = {
-                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                controller.launchLoads(reloadsAfterFlightChange())
-              },
-              onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) }
-            )
-          }
-        }
-        if (route == AppRoute.FlightImport) {
-          item {
-            TextButton(
-              onClick = { navigate(AppRoute.Flights) },
-              modifier = Modifier.testTag("flight-import-back")
-            ) { Text(strings.text(UiTextWorld.EXPLORE_BACK_TO_FLIGHTS)) }
-          }
-          item {
-            io.tripventory.compose.imports.FlightImportHubScreen(
-              api = activeTravelDataApi,
-              accountNamespace = accountNamespace,
-              flightApi = activeFlightApi,
-              airports = airportsByIata,
-              onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
-              onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
-              onCountryChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS)) },
-              discoveryNavigation = DiscoveryNavigation(
-                addFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
-                addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
-                addAirportTrip = { stops -> roadTripPrefill = stops; navigateTo(AppDestination.ROAD_TRIPS) },
-                openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
-              )
-            )
-          }
-        }
-        if (flightHistory != null) {
-          item("flight-history-header") {
-            val focus = androidx.compose.ui.platform.LocalFocusManager.current
-            FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
-              onRetry = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
-              onAddOrClose = {
-                focus.clearFocus(force = true)
-                if (showFlightEditor) {
-                  showFlightEditor = false
-                  captureFocus = null
-                } else openCapture(QuickCaptureTarget.FLIGHT)
-              },
-              onImport = { focus.clearFocus(force = true); navigate(AppRoute.FlightImport) },
-              onTools = {
-                // Keep focus on the disclosure that stays mounted for keyboard users.
-                if (showFlightEditor) focus.clearFocus(force = true)
-                showFlightEditor = false
-                captureFocus = null
-                showFlightTools = !showFlightTools
-              })
-          }
-          if (showFlightEditor) {
-            item("flight-capture-form") {
-              FlightCaptureForm(state, controller, expandedLayout, strings,
-                requestFocus = captureFocus == QuickCaptureTarget.FLIGHT,
-                onFocusHandled = { captureFocus = null })
-            }
-          }
-          state.errorMessage?.let { message ->
-            item { ErrorBanner(UserFacingError(message, state.errorSupportCode)) { controller.dispatch(DismissMessage) } }
-          }
-          state.noticeMessage?.let { message ->
-            item { MessageCard(message, strings, isError = false) { controller.dispatch(DismissMessage) } }
-          }
-          if (showFlightEditor) {
-            if (state.phase == FlightSearchPhase.EMPTY) {
-              item { Text(strings.text(UiText.NO_FLIGHTS), style = MaterialTheme.typography.bodyMedium) }
-            }
-            if (state.candidates.isNotEmpty()) {
-              item { Text(strings.text(UiText.MATCHING_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) }
-              items(state.candidates, key = { it.candidateId }) { option ->
-                FlightCandidateCard(option, state.phase == FlightSearchPhase.SELECTING, strings) { controller.addFlight(option) }
-              }
-            }
-            item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
-          }
-          if (showFlightTools) {
-            // A record is a directly actionable destination, not a control buried after the
-            // long offline entry form and the combined airport-insights lazy item.
-            if (selectedAirport == null) item(key = "flight-tools-personal-records") {
-              PersonalRecordsCard(
-                airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi,
-                strings, pendingMutations, activeTravelDataApi, activeRoadTripApi,
-                onOpenEntity = navigate
-              )
-            }
-            if (selectedAirport == null) item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
-            if (selectedAirport == null) item(key = "flight-tools-airport-insights") {
-              AirportInsights(
-                airportCatalogue, readCache, offlineOutbox, strings, pendingMutations,
-                activeAircraftTypeApi
-              )
-            }
-            item(key = "flight-tools-airport-explorer") {
-              AirportExplorerPanel(
-                activeAirportDirectoryApi,
-                selected = selectedAirport,
-                onSelectionChanged = { selectedAirport = it },
-                accountNamespace = accountNamespace,
-                collector = rememberAirportCollectorSources(
-                  airportCatalogue,
-                  readCache,
-                  offlineOutbox,
-                  state.savedFlights,
-                  flightHistoryAvailability.hasKnownTotal
-                ),
-                onOpenFlight = { navigate(AppRoute.FlightDetail(it)) },
-                onOpenFlights = { flightFilter = it; navigate(AppRoute.Flights) }
-              )
-            }
-          }
-          flightHistoryItems(
-            historyFlights, flightHistoryAvailability, airportsByIata, historyFilter,
-            flightHistory, strings,
-            onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) },
-          )
-        }
-        (route as? AppRoute.RoadTripDetail)?.let { detail ->
-          item {
-            RoadTripDetailPage(
-              activeRoadTripApi, detail.tripId, accountNamespace, strings,
-              onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.RoadTrips)) },
-              backLabel = logbookMemory.backLabel(detail, strings),
-              onEdit = { roadTripToEdit = detail.tripId; navigate(AppRoute.RoadTrips) },
-              onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
-              flightApi = activeFlightApi,
-              airports = airportsByIata,
-              travelApi = activeTravelDataApi,
-              onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
-              onVisitsChanged = {
-                overviewVisitRevision++
-                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                controller.launchLoads(reloadsAfterFlightChange())
-              }
-            )
-          }
-        }
-        if (route == AppRoute.Logbook) {
-          item {
-            io.tripventory.compose.timeline.LogbookRoutePanel(activeLogbookApi, readCache, logbookMemory, navigate)
-          }
-        }
+                    if (overviewPrefs.showRarityVaultPreview) {
+                        item {
+                            OverviewRarestFindsBand(
+                                state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
+                                onRetry = { overviewFindReload++ },
+                                onOpen = { id -> navigate(AppRoute.EntityCard(id, overviewRoot = id)) }
+                            )
+                        }
+                    }
+                }
+                (route as? AppRoute.FlightDetail)?.let { detail ->
+                    item {
+                        FlightDetailPage(
+                            compactDetail = chrome.focusedNarrowDetail,
+                            flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
+                            potentialHistoryAvailability = flightHistoryAvailability,
+                            airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
+                            onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.Flights)) },
+                            backLabel = logbookMemory.backLabel(detail, strings),
+                            onComplete = controller::saveFlightCorrection, onCancel = controller::cancelFlight,
+                            onRemoved = {
+                                io.tripventory.compose.flight.journey.removePreparedJourney(readCache, detail.flightId)
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                navigate(logbookMemory.backFrom(detail, AppRoute.Flights))
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            },
+                            onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
+                            airportCounters = airportCounters,
+                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
+                            onOpenOptions = if (chrome.showFlightDetailHeaderOptions) ({ navigate(AppRoute.Settings()) }) else null,
+                            onQuickCapture = if (chrome.showFlightDetailHeaderCapture) ({ showQuickCapture = true }) else null,
+                            travelApi = activeTravelDataApi,
+                            onVisitsChanged = {
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            },
+                            onAddAirportTrip = { stops ->
+                                roadTripPrefill = stops
+                                navigateTo(AppDestination.ROAD_TRIPS)
+                            },
+                            onHistoricalUpdated = {
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            },
+                            onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) }
+                        )
+                    }
+                }
+                if (route == AppRoute.FlightImport) {
+                    item {
+                        TextButton(
+                            onClick = { navigate(AppRoute.Flights) },
+                            modifier = Modifier.testTag("flight-import-back")
+                        ) { Text(strings.text(UiTextWorld.EXPLORE_BACK_TO_FLIGHTS)) }
+                    }
+                    item {
+                        io.tripventory.compose.imports.FlightImportHubScreen(
+                            api = activeTravelDataApi,
+                            accountNamespace = accountNamespace,
+                            flightApi = activeFlightApi,
+                            airports = airportsByIata,
+                            onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
+                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            onCountryChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS)) },
+                            discoveryNavigation = DiscoveryNavigation(
+                                addFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
+                                addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
+                                addAirportTrip = { stops -> roadTripPrefill = stops; navigateTo(AppDestination.ROAD_TRIPS) },
+                                openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
+                            )
+                        )
+                    }
+                }
+                if (flightHistory != null) {
+                    item("flight-history-header") {
+                        val focus = androidx.compose.ui.platform.LocalFocusManager.current
+                        FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
+                            onRetry = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
+                            onAddOrClose = {
+                                focus.clearFocus(force = true)
+                                if (showFlightEditor) {
+                                    showFlightEditor = false
+                                    captureFocus = null
+                                } else openCapture(QuickCaptureTarget.FLIGHT)
+                            },
+                            onImport = { focus.clearFocus(force = true); navigate(AppRoute.FlightImport) },
+                            onTools = {
+                                // Keep focus on the disclosure that stays mounted for keyboard users.
+                                if (showFlightEditor) focus.clearFocus(force = true)
+                                showFlightEditor = false
+                                captureFocus = null
+                                showFlightTools = !showFlightTools
+                            })
+                    }
+                    if (showFlightEditor) {
+                        item("flight-capture-form") {
+                            FlightCaptureForm(state, controller, expandedLayout, strings,
+                                requestFocus = captureFocus == QuickCaptureTarget.FLIGHT,
+                                onFocusHandled = { captureFocus = null })
+                        }
+                    }
+                    state.errorMessage?.let { message ->
+                        item { ErrorBanner(UserFacingError(message, state.errorSupportCode)) { controller.dispatch(DismissMessage) } }
+                    }
+                    state.noticeMessage?.let { message ->
+                        item { MessageCard(message, strings, isError = false) { controller.dispatch(DismissMessage) } }
+                    }
+                    if (showFlightEditor) {
+                        if (state.phase == FlightSearchPhase.EMPTY) {
+                            item { Text(strings.text(UiText.NO_FLIGHTS), style = MaterialTheme.typography.bodyMedium) }
+                        }
+                        if (state.candidates.isNotEmpty()) {
+                            item { Text(strings.text(UiText.MATCHING_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) }
+                            items(state.candidates, key = { it.candidateId }) { option ->
+                                FlightCandidateCard(option, state.phase == FlightSearchPhase.SELECTING, strings) { controller.addFlight(option) }
+                            }
+                        }
+                        item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
+                    }
+                    if (showFlightTools) {
+                        // A record is a directly actionable destination, not a control buried after the
+                        // long offline entry form and the combined airport-insights lazy item.
+                        if (selectedAirport == null) item(key = "flight-tools-personal-records") {
+                            PersonalRecordsCard(
+                                airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi,
+                                strings, pendingMutations, activeTravelDataApi, activeRoadTripApi,
+                                onOpenEntity = navigate
+                            )
+                        }
+                        if (selectedAirport == null) item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
+                        if (selectedAirport == null) item(key = "flight-tools-airport-insights") {
+                            AirportInsights(
+                                airportCatalogue, readCache, offlineOutbox, strings, pendingMutations,
+                                activeAircraftTypeApi
+                            )
+                        }
+                        item(key = "flight-tools-airport-explorer") {
+                            AirportExplorerPanel(
+                                activeAirportDirectoryApi,
+                                selected = selectedAirport,
+                                onSelectionChanged = { selectedAirport = it },
+                                accountNamespace = accountNamespace,
+                                collector = rememberAirportCollectorSources(
+                                    airportCatalogue,
+                                    readCache,
+                                    offlineOutbox,
+                                    state.savedFlights,
+                                    flightHistoryAvailability.hasKnownTotal
+                                ),
+                                onOpenFlight = { navigate(AppRoute.FlightDetail(it)) },
+                                onOpenFlights = { flightFilter = it; navigate(AppRoute.Flights) }
+                            )
+                        }
+                    }
+                    flightHistoryItems(
+                        historyFlights, flightHistoryAvailability, airportsByIata, historyFilter,
+                        flightHistory, strings,
+                        onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) },
+                    )
+                }
+                (route as? AppRoute.RoadTripDetail)?.let { detail ->
+                    item {
+                        RoadTripDetailPage(
+                            activeRoadTripApi, detail.tripId, accountNamespace, strings,
+                            onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.RoadTrips)) },
+                            backLabel = logbookMemory.backLabel(detail, strings),
+                            onEdit = { roadTripToEdit = detail.tripId; navigate(AppRoute.RoadTrips) },
+                            onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
+                            flightApi = activeFlightApi,
+                            airports = airportsByIata,
+                            travelApi = activeTravelDataApi,
+                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            onVisitsChanged = {
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            }
+                        )
+                    }
+                }
+                if (route == AppRoute.Logbook) {
+                    item {
+                        io.tripventory.compose.timeline.LogbookRoutePanel(activeLogbookApi, readCache, logbookMemory, navigate)
+                    }
+                }
         if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail && route !is AppRoute.JourneyDetail && route != AppRoute.Logbook) {
           item {
             io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { navigate(AppRoute.JourneyDetail(it)) })
           }
-          item {
-            RoadTripPanel(
-              activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
-              onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null },
-              prefillStops = roadTripPrefill, onPrefillHandled = { roadTripPrefill = null },
-              placeCatalogue = placeCatalogue,
-              quickCapture = captureFocus == QuickCaptureTarget.TRIP,
-              onQuickCaptureHandled = { captureFocus = null }
-            ) { controller.performOfflineSync() }
-          }
-          item {
-            RoadTripGpxImportPanel(
-              api = activeRoadTripApi,
-              travelDataApi = activeTravelDataApi,
-              strings = strings,
-              onCreated = { navigate(AppRoute.RoadTripDetail(it)) },
-              onLandmarksSaved = {
-                overviewVisitRevision++
-                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                controller.launchLoads(reloadsAfterFlightChange())
-              },
-              flightApi = activeFlightApi,
-              airports = airportsByIata,
-              onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
-              gpsAvailable = locationRecorder != null
-            )
-          }
-          item {
-            androidx.compose.material3.TextButton(
-              onClick = { navigate(AppRoute.Logbook) },
-              modifier = Modifier.testTag("open-logbook")
-            ) { androidx.compose.material3.Text(strings.text(UiTextWorld.LOGBOOK_OPEN)) }
-          }
-        }
-        (route as? AppRoute.EntityCard)?.let { card ->
-          item {
-            val mapModel = remember(accountNamespace) {
-              io.tripventory.compose.explore.ExploreViewModelStore.getOrCreate(accountNamespace)
-            }
-            val editorial by mapModel.editorial.collectAsState()
-            LaunchedEffect(mapModel, activeTravelDataApi) { mapModel.loadEditorialSights(activeTravelDataApi) }
-            if (AppRoutes.isEditorialSubject(card.entityId)) {
-              io.tripventory.compose.explore.EditorialSightDetail(
-                subjectId = card.entityId,
-                state = editorial,
-                onRetry = { scope.launch { mapModel.loadEditorialSights(activeTravelDataApi, forceRefresh = true) } },
-                onBack = { navigate(AppRoute.Explore()) },
-              )
-            } else io.tripventory.compose.explore.EntityDetailPage(
-              api = entityDetailApi, entityId = card.entityId,
-              focusBackOnArrival = card.fromFlightRecords && expandedLayout,
-              exploreStore = exploreStore,
-              refreshOfflineQueue = { controller.refreshPendingMutations() },
-              placeCatalogue = placeCatalogue,
-              setBrowseMemory = setBrowseMemory,
-              openCheckIn = captureCheckInEntity == card.entityId,
-              onCheckInOpened = { captureCheckInEntity = null },
-              backLabel = when {
-                card.overviewRoot != null -> strings.text(UiText.NAV_OVERVIEW)
-                card.fromFlightRecords -> strings.text(UiText.NAV_FLIGHTS)
-                else -> logbookMemory.backLabel(card, strings)
-              },
-              onBack = {
-                val parent = setBrowseMemory.backFrom(card.entityId)
-                val root = card.overviewRoot
-                navigate(parent?.let { card.copy(entityId = it) }
-                  ?: root?.takeIf { it != card.entityId }?.let { AppRoute.EntityCard(it, root) }
-                  ?: when {
-                    root != null -> AppRoute.Overview
-                    card.fromFlightRecords -> AppRoute.Flights
-                    else -> logbookMemory.backFrom(card, AppRoute.Explore())
-                  })
-              },
-              onOpenEntity = { id ->
-                if (id != card.entityId) {
-                  setBrowseMemory.openMember(card.entityId, id)
-                  navigate(card.copy(entityId = id))
+                    item {
+                        RoadTripPanel(
+                            activeRoadTripApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
+                            onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null },
+                            prefillStops = roadTripPrefill, onPrefillHandled = { roadTripPrefill = null },
+                            placeCatalogue = placeCatalogue,
+                            quickCapture = captureFocus == QuickCaptureTarget.TRIP,
+                            onQuickCaptureHandled = { captureFocus = null }
+                        ) { controller.performOfflineSync() }
+                    }
+                    item {
+                        RoadTripGpxImportPanel(
+                            api = activeRoadTripApi,
+                            travelDataApi = activeTravelDataApi,
+                            strings = strings,
+                            onCreated = { navigate(AppRoute.RoadTripDetail(it)) },
+                            onLandmarksSaved = {
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            },
+                            flightApi = activeFlightApi,
+                            airports = airportsByIata,
+                            onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
+                            gpsAvailable = locationRecorder != null
+                        )
+                    }
+                    item {
+                        androidx.compose.material3.TextButton(
+                            onClick = { navigate(AppRoute.Logbook) },
+                            modifier = Modifier.testTag("open-logbook")
+                        ) { androidx.compose.material3.Text(strings.text(UiTextWorld.LOGBOOK_OPEN)) }
+                    }
                 }
-              },
-              onShowHuntOnMap = { ids ->
-                io.tripventory.compose.explore.ExploreViewModelStore.getOrCreate(accountNamespace)
-                  .openHuntLens(ids)
-                navigate(AppRoute.Explore())
-              },
-              onChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
-            )
-          }
-        }
-        if (selectedDestination == AppDestination.ACHIEVEMENTS) {
-          item {
-            io.tripventory.compose.achievements.AchievementsScreen(
-              api = activeTravelDataApi,
-              readCache = readCache,
-              accountNamespace = accountNamespace,
-              airportCatalogue = airportCatalogue,
-              aircraftTypeApi = activeAircraftTypeApi,
-              journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
-              worldmark = route == AppRoute.WrappedWorldmark,
-              placeCatalogue = placeCatalogue,
-              onWrappedVisibilityChanged = { wrappedStudioOpen = it }
-            )
-          }
-        }
-        if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
-          item {
-            io.tripventory.compose.explore.ExploreScreen(
-              api = activeTravelDataApi,
-              airportCatalogue = airportCatalogue,
-              readCache = readCache,
-              offlineOutbox = offlineOutbox,
-              accountNamespace = accountNamespace,
-              countryPrefsVersion = countryPrefsVersion,
-              onOpenRoadTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
-              onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
-              onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
-              section = (route as? AppRoute.Explore)?.section,
-              onSectionChanged = { navigate(AppRoute.Explore(it)) },
-              onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
-              exploreStore = exploreStore,
-              onCheckInPlace = { id ->
-                navigate(AppRoute.EntityCard(id))
-                captureCheckInEntity = id
-              },
-              onSearchEntity = { id ->
-                val checkIn = captureCheckInSearch
-                navigate(AppRoute.EntityCard(id))
-                if (checkIn) captureCheckInEntity = id
-              },
-              quickCapture = captureFocus == QuickCaptureTarget.CHECK_IN,
-              onQuickCaptureHandled = { captureFocus = null },
-              searchEditorObscured = showQuickCapture || isSettings || showConflictDrawer,
-              placeCatalogue = placeCatalogue,
-              onQuickCapture = if (isExploreMapPhone) ({ showQuickCapture = true }) else null,
-              onOpenSettings = if (isExploreMapPhone) ({ navigate(AppRoute.Settings()) }) else null,
-            ) { controller.refreshPendingMutations() }
-          }
-        }
-        if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
-          item {
-            Spacer(Modifier.height(8.dp))
-            TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {
-              Text(strings.text(UiText.GEO_CREDIT), style = MaterialTheme.typography.labelSmall)
-            }
-          }
-        }
-      }}
-              if (!dockCapture && !captureInHeader && !inWrappedStudio && !isStoryTaskRoute) {
-                FloatingActionButton(
-                  onClick = { showQuickCapture = true },
-                  modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).testTag("global-quick-capture")
-                ) {
-                  Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                (route as? AppRoute.EntityCard)?.let { card ->
+                    item {
+                        val mapModel = remember(accountNamespace) {
+                            io.tripventory.compose.explore.ExploreViewModelStore.getOrCreate(accountNamespace)
+                        }
+                        val editorial by mapModel.editorial.collectAsState()
+                        LaunchedEffect(mapModel, activeTravelDataApi) { mapModel.loadEditorialSights(activeTravelDataApi) }
+                        if (AppRoutes.isEditorialSubject(card.entityId)) {
+                            io.tripventory.compose.explore.EditorialSightDetail(
+                                subjectId = card.entityId,
+                                state = editorial,
+                                onRetry = { scope.launch { mapModel.loadEditorialSights(activeTravelDataApi, forceRefresh = true) } },
+                                onBack = { navigate(AppRoute.Explore()) },
+                            )
+                        } else io.tripventory.compose.explore.EntityDetailPage(
+                            compactDetail = chrome.focusedNarrowDetail,
+                            api = entityDetailApi, entityId = card.entityId,
+                            focusBackOnArrival = card.fromFlightRecords && expandedLayout,
+                            exploreStore = exploreStore,
+                            refreshOfflineQueue = { controller.refreshPendingMutations() },
+                            placeCatalogue = placeCatalogue,
+                            setBrowseMemory = setBrowseMemory,
+                            openCheckIn = captureCheckInEntity == card.entityId,
+                            onCheckInOpened = { captureCheckInEntity = null },
+                            backLabel = when {
+                                card.overviewRoot != null -> strings.text(UiText.NAV_OVERVIEW)
+                                card.fromFlightRecords -> strings.text(UiText.NAV_FLIGHTS)
+                                else -> logbookMemory.backLabel(card, strings)
+                            },
+                            onBack = {
+                                val parent = setBrowseMemory.backFrom(card.entityId)
+                                val root = card.overviewRoot
+                                navigate(parent?.let { card.copy(entityId = it) }
+                                    ?: root?.takeIf { it != card.entityId }?.let { AppRoute.EntityCard(it, root) }
+                                    ?: when {
+                                        root != null -> AppRoute.Overview
+                                        card.fromFlightRecords -> AppRoute.Flights
+                                        else -> logbookMemory.backFrom(card, AppRoute.Explore())
+                                    })
+                            },
+                            onOpenEntity = { id ->
+                                if (id != card.entityId) {
+                                    setBrowseMemory.openMember(card.entityId, id)
+                                    navigate(card.copy(entityId = id))
+                                }
+                            },
+                            onShowHuntOnMap = { ids ->
+                                io.tripventory.compose.explore.ExploreViewModelStore.getOrCreate(accountNamespace)
+                                    .openHuntLens(ids)
+                                navigate(AppRoute.Explore())
+                            },
+                            onChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
+                        )
+                    }
                 }
-              }
-      }
+                if (selectedDestination == AppDestination.ACHIEVEMENTS) {
+                    item {
+                        io.tripventory.compose.achievements.AchievementsScreen(
+                            api = activeTravelDataApi,
+                            readCache = readCache,
+                            accountNamespace = accountNamespace,
+                            airportCatalogue = airportCatalogue,
+                            aircraftTypeApi = activeAircraftTypeApi,
+                            journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
+                            worldmark = route == AppRoute.WrappedWorldmark,
+                            placeCatalogue = placeCatalogue,
+                            onWrappedVisibilityChanged = { wrappedStudioOpen = it }
+                        )
+                    }
+                }
+                if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
+                    item {
+                        io.tripventory.compose.explore.ExploreScreen(
+                            api = activeTravelDataApi,
+                            airportCatalogue = airportCatalogue,
+                            readCache = readCache,
+                            offlineOutbox = offlineOutbox,
+                            accountNamespace = accountNamespace,
+                            countryPrefsVersion = countryPrefsVersion,
+                            onOpenRoadTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
+                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+                            onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
+                            section = (route as? AppRoute.Explore)?.section,
+                            onSectionChanged = { navigate(AppRoute.Explore(it)) },
+                            onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
+                            exploreStore = exploreStore,
+                            onCheckInPlace = { id ->
+                                navigate(AppRoute.EntityCard(id))
+                                captureCheckInEntity = id
+                            },
+                            onSearchEntity = { id ->
+                                val checkIn = captureCheckInSearch
+                                navigate(AppRoute.EntityCard(id))
+                                if (checkIn) captureCheckInEntity = id
+                            },
+                            quickCapture = captureFocus == QuickCaptureTarget.CHECK_IN,
+                            onQuickCaptureHandled = { captureFocus = null },
+                            searchEditorObscured = showQuickCapture || isSettings || showConflictDrawer,
+                            placeCatalogue = placeCatalogue,
+                            onQuickCapture = if (isExploreMapPhone) ({ showQuickCapture = true }) else null,
+                            onOpenSettings = if (isExploreMapPhone) ({ navigate(AppRoute.Settings()) }) else null,
+                        ) { controller.refreshPendingMutations() }
+                    }
+                }
+                if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
+                    item {
+                        Spacer(Modifier.height(8.dp))
+                        TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {
+                            Text(strings.text(UiText.GEO_CREDIT), style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }}
+                            if (chrome.showFloatingCapture) {
+                                FloatingActionButton(
+                                    onClick = { showQuickCapture = true },
+                                    modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).testTag("global-quick-capture")
+                                ) {
+                                    Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                                }
+                            }
             }
-            if (dockCapture) {
-              GlobalCaptureDock(
-                showCapture = !captureInHeader && !inWrappedStudio && !isStoryTaskRoute,
-                syncConflictCount = pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT },
-                onCapture = { showQuickCapture = true },
-                onConflicts = { showConflictDrawer = true }
-              )
-      }
-            if (!expandedLayout && !isSettings && !inFlightJourney && !isStoryTaskRoute) {
-              io.tripventory.compose.explore.InkInNavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                AppDestination.entries.forEach { destination ->
-                  NavigationBarItem(
-                    selected = selectedDestination == destination,
-                    onClick = { navigateTo(destination) },
-                    icon = { AppDestinationIcon(destination) },
-                    label = {
-                      val labelKey = if (destination == AppDestination.ACHIEVEMENTS) UiText.NAV_ACHIEVEMENTS_COMPACT else destination.labelKey
-                      Text(strings.text(labelKey), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                        if (chrome.showCaptureDock) {
+                            GlobalCaptureDock(
+                                showCapture = chrome.showCaptureInDock,
+                                syncConflictCount = pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT },
+                                onCapture = { showQuickCapture = true },
+                                onConflicts = { showConflictDrawer = true },
+                                applyBottomSafeArea = !chrome.showBottomNavigation,
+                            )
+                        }
+                        if (chrome.showBottomNavigation) {
+                            io.tripventory.compose.explore.InkInNavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                                AppDestination.entries.forEach { destination ->
+                                    NavigationBarItem(
+                                        selected = selectedDestination == destination,
+                                        onClick = { navigateTo(destination) },
+                                        icon = { AppDestinationIcon(destination) },
+                                        label = {
+                                            val labelKey = if (destination == AppDestination.ACHIEVEMENTS) UiText.NAV_ACHIEVEMENTS_COMPACT else destination.labelKey
+                                            Text(strings.text(labelKey), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        },
+                                        alwaysShowLabel = true,
+                                        modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            }  // closes the SelectionContainer around the app content
+            if (showConflictDrawer) {
+                io.tripventory.compose.offline.SyncConflictDrawer(
+                    queue = pendingMutations,
+                    onDismiss = { showConflictDrawer = false },
+                    onSaveTimes = { mutation, payload ->
+                        scope.launch {
+                            bestEffort { offlineOutbox.resolveConflict(mutation.clientMutationId, payload, mutation.baseVersion) }
+                            controller.refreshPendingMutations()
+                            controller.performOfflineSync()
+                        }
                     },
-                    alwaysShowLabel = true,
-                    modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
-                  )
-                }
-              }
+                    onChoice = { mutation, choice ->
+                        scope.launch {
+                            bestEffort {
+                                // Edit Times is handled by the drawer's own editor (onSaveTimes); only Save Date-Only / Discard arrive here.
+                                if (choice != io.tripventory.shared.offline.ConflictChoice.EDIT_TIMES) io.tripventory.shared.offline.ConflictResolution.apply(offlineOutbox, mutation, choice)
+                            }
+                            controller.refreshPendingMutations()
+                            controller.performOfflineSync()
+                        }
+                    }
+                )
             }
-          }
+            if (showQuickCapture) {
+                QuickCaptureSheet(
+                    onDismiss = { showQuickCapture = false },
+                    onAddFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
+                    onAddTrip = { openCapture(QuickCaptureTarget.TRIP) },
+                    onCheckIn = { openCapture(QuickCaptureTarget.CHECK_IN) },
+                    onImport = { openCapture(QuickCaptureTarget.IMPORT) },
+                    api = activeFlightApi,
+                    onPasted = { controller.launchLoads(reloadsAfterFlightChange()) },
+                    onOpenTravelStory = { draftId ->
+                        showQuickCapture = false
+                        navigate(AppRoute.TravelStory(draftId = draftId))
+                    },
+                    activeDraftId = activeStoryDraftId
+                )
+            }
         }
-      }
-      }  // closes the SelectionContainer around the app content
-      if (showConflictDrawer) {
-        io.tripventory.compose.offline.SyncConflictDrawer(
-          queue = pendingMutations,
-          onDismiss = { showConflictDrawer = false },
-          onSaveTimes = { mutation, payload ->
-            scope.launch {
-              bestEffort { offlineOutbox.resolveConflict(mutation.clientMutationId, payload, mutation.baseVersion) }
-              controller.refreshPendingMutations()
-              controller.performOfflineSync()
-            }
-          },
-          onChoice = { mutation, choice ->
-            scope.launch {
-              bestEffort {
-                // Edit Times is handled by the drawer's own editor (onSaveTimes); only Save Date-Only / Discard arrive here.
-                if (choice != io.tripventory.shared.offline.ConflictChoice.EDIT_TIMES) io.tripventory.shared.offline.ConflictResolution.apply(offlineOutbox, mutation, choice)
-              }
-              controller.refreshPendingMutations()
-              controller.performOfflineSync()
-            }
-          }
-        )
-      }
-      if (showQuickCapture) {
-        QuickCaptureSheet(
-          onDismiss = { showQuickCapture = false },
-          onAddFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
-          onAddTrip = { openCapture(QuickCaptureTarget.TRIP) },
-          onCheckIn = { openCapture(QuickCaptureTarget.CHECK_IN) },
-          onImport = { openCapture(QuickCaptureTarget.IMPORT) },
-          api = activeFlightApi,
-          onPasted = { controller.launchLoads(reloadsAfterFlightChange()) },
-          onOpenTravelStory = { draftId -> navigate(AppRoute.TravelStory(draftId = draftId)) },
-          activeDraftId = activeStoryDraftId
-        )
-      }
-    }
     }
     }
 }

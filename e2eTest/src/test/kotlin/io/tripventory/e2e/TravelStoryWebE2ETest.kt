@@ -473,6 +473,21 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         assertThat(entry).isVisible()
         captureEvidence("travel-story-entry-phone")
 
+        // Opening Story must unmount the capture sheet, so returning can open a fresh sheet.
+        val capture = page.locator("#global-quick-capture")
+        val captureSheet = page.locator("#quick-capture-sheet")
+        capture.clickFocusedStoryControl()
+        assertThat(captureSheet).isVisible()
+        captureSheet.locator("#quick-capture-travel-story").clickFocusedStoryControl()
+        assertThat(page.locator("#travel-story-screen")).isVisible()
+        assertThat(captureSheet).hasCount(0)
+        page.locator("#story-back-button").clickFocusedStoryControl()
+        page.waitForCondition { page.url().endsWith("#/overview") }
+        capture.clickFocusedStoryControl()
+        assertThat(captureSheet.locator("#quick-capture-travel-story")).isVisible()
+        captureSheet.locator("#quick-capture-close").clickFocusedStoryControl()
+        assertThat(captureSheet).hasCount(0)
+
         // 2. Settings -> Travel Context card (real GET /api/v1/account/travel-context).
         page.locator("#navigation-options").clickComposeInMainList(minimumStableMillis = 250L)
         page.waitForCondition { page.url().endsWith("#/settings") }

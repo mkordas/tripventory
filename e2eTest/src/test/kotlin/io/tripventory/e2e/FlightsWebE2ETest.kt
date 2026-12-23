@@ -310,8 +310,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-booking-edit").waitFor()
         page.locator("#airport-card-KRK").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
-        assertEquals(1, page.locator("#flight-detail-navigation #global-quick-capture").count())
+        assertEquals(0, page.locator("#flight-detail-navigation #global-quick-capture").count())
         assertEquals(0, page.locator("#global-action-dock").count())
+        assertEquals(0, page.locator("#main-bottom-navigation").count())
+        assertEquals(0, page.locator("#navigation-options").count())
+        val polishBack = checkNotNull(page.locator("#flight-detail-back").boundingBox())
+        assertTrue(polishBack.height >= 47.5, "Polish flight detail back target must be at least 48 dp: $polishBack")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
         captureEvidence("flight-detail-polish-phone")
     }
@@ -361,7 +365,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-map-label-FRA").waitFor()
         val mapBounds = map.boundingBox()!!
         assertTrue(headerBounds.width >= 1100, "Wide flight detail should use the available desktop canvas")
-        assertTrue(headerBounds.height <= 300, "Combined route and map must fit a compact hero: ${headerBounds.height}")
+        // Preserve the original content-height budget. The surface includes explicit 20 dp
+        // top and bottom padding on wide screens; measure both, not the inner tag alone.
+        val headerContent = checkNotNull(page.locator("#flight-detail-header-content").boundingBox())
+        assertTrue(headerContent.height <= 300, "Combined route and map content must fit 300 dp: ${headerContent.height}")
+        assertTrue(headerBounds.height <= 340, "Whole wide hero including 40 dp outer padding must fit 340 dp: ${headerBounds.height}")
+        assertTrue(headerContent.y >= headerBounds.y && headerContent.y + headerContent.height <= headerBounds.y + headerBounds.height + 1,
+            "The padded route and map content must remain inside the actual card surface")
         assertTrue(routeBounds.x + routeBounds.width <= mapBounds.x, "Map belongs beside the route")
         assertTrue(mapBounds.width >= 400 && mapBounds.height <= 260, "Map must use a meaningful horizontal area")
         assertTrue(bookingBounds.x + bookingBounds.width <= mapBounds.x, "Booking remains a secondary action within the route region")
@@ -488,9 +498,18 @@ class FlightsWebE2ETest : WebE2ESupport() {
             "Mobile route endpoints must share a row: origin=$originBounds destination=$destinationBounds")
         page.locator("#flight-header-compact").waitFor()
         val phoneHeader = page.locator("#flight-detail-header").boundingBox()!!
-        page.locator("#navigation-options").waitFor()
-        assertEquals(1, page.locator("#flight-detail-navigation #global-quick-capture").count(), "Phone capture belongs in navigation")
-        assertTrue(phoneHeader.height <= 300, "Compact mobile header must leave room for details: ${phoneHeader.height}")
+        assertEquals(0, page.locator("#navigation-options").count(), "Phone detail suppresses global Settings chrome")
+        assertEquals(0, page.locator("#flight-detail-navigation #global-quick-capture").count(), "Phone detail suppresses global Quick Capture")
+        assertEquals(0, page.locator("#main-bottom-navigation").count(), "Phone detail reclaims bottom navigation space")
+        assertEquals(0, page.locator("#global-action-dock").count(), "Phone detail leaves no empty FAB clearance")
+        val phoneBack = checkNotNull(page.locator("#flight-detail-back").boundingBox())
+        assertTrue(phoneBack.height >= 47.5, "Phone flight detail back target must be at least 48 dp: $phoneBack")
+        val phoneHeaderContent = checkNotNull(page.locator("#flight-detail-header-content").boundingBox())
+        assertTrue(phoneHeaderContent.height <= 300, "Compact mobile route content must fit 300 dp: ${phoneHeaderContent.height}")
+        assertTrue(phoneHeader.height <= 300, "Whole compact mobile hero must leave room for details: ${phoneHeader.height}")
+        assertTrue(phoneHeaderContent.y >= phoneHeader.y &&
+            phoneHeaderContent.y + phoneHeaderContent.height <= phoneHeader.y + phoneHeader.height + 1,
+            "Compact route content must remain inside the actual card surface")
         assertTrue(originBounds.x - phoneHeader.x >= 0 && destinationBounds.x + destinationBounds.width <= phoneHeader.x + phoneHeader.width + 1, "Route stays inside the padded header")
         val mobileMap = page.locator("#flight-detail-map")
         mobileMap.waitFor()

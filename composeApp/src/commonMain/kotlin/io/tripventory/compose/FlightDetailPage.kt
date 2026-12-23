@@ -66,6 +66,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.FlightZoomedRouteMap
@@ -122,25 +123,36 @@ internal fun FlightDetailPage(
     onVisitsChanged: () -> Unit = {},
     onAddAirportTrip: ((List<PlaceDto>) -> Unit)? = null,
     onHistoricalUpdated: () -> Unit = {},
+    compactDetail: Boolean = false,
     potentialHistoryAvailability: FlightHistoryAvailability,
     onOpenJourney: ((String) -> Unit)? = null,
 ) {
-    Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = onBack, modifier = Modifier.weight(1f, fill = false).testTag("flight-detail-back"),
+            TextButton(onClick = onBack, modifier = Modifier.weight(1f, fill = false).heightIn(min = 48.dp).testTag("flight-detail-back"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(backLabel ?: strings.text(UiTextAviation.FLIGHTD_BACK), modifier = Modifier.padding(start = 8.dp))
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                onQuickCapture?.let {
-                    IconButton(onClick = it, modifier = Modifier.testTag("global-quick-capture")) {
-                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
-                    }
+                // Size the actual clickable surface, not only Material minimum outer spacing.
+                Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(
+                        backLabel ?: strings.text(UiTextAviation.FLIGHTD_BACK),
+                        modifier = Modifier.padding(start = 8.dp),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                onOpenOptions?.let {
-                    IconButton(onClick = it, modifier = Modifier.testTag("navigation-options")) {
-                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+            }
+            if (onQuickCapture != null || onOpenOptions != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    onQuickCapture?.let {
+                        IconButton(onClick = it, modifier = Modifier.testTag("global-quick-capture")) {
+                            Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                        }
+                    }
+                    onOpenOptions?.let {
+                        IconButton(onClick = it, modifier = Modifier.testTag("navigation-options")) {
+                            Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                        }
                     }
                 }
             }
@@ -252,9 +264,11 @@ private fun FlightHeaderCard(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().testTag("flight-detail-header")
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = if (heroWide) 20.dp else 16.dp, top = if (heroWide) 20.dp else 16.dp, end = if (heroWide) 20.dp else 16.dp, bottom = if (heroWide) 20.dp else 10.dp).testTag("flight-detail-header")) {
+        // The hero tag measures the visible card surface, not its padded inner content.
+        // On phone, remove redundant outer vertical clearance; booking controls keep their own touch target.
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = if (heroWide) 20.dp else 16.dp, top = if (heroWide) 20.dp else 12.dp, end = if (heroWide) 20.dp else 16.dp, bottom = if (heroWide) 20.dp else 4.dp).testTag("flight-detail-header-content")) {
             val infoWidth = if (heroWide) (maxWidth - 21.dp) * 0.56f else maxWidth
             val mapWidth = maxWidth - infoWidth - 21.dp
             // Explicit region widths keep the nested responsive route free of intrinsic measurement.
@@ -362,7 +376,7 @@ private fun FlightHeaderRoute(
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-        if (maxWidth < 232.dp * scale) {
+        if (maxWidth < 244.dp * scale) {
             Column(Modifier.fillMaxWidth().testTag("flight-detail-route-stacked"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 AirportColumn(origin, airports, counters[airports[origin]?.geoEntityId], departure, Modifier.fillMaxWidth(), onOpenPlace)
                 FlightDetailConnector(Modifier.fillMaxWidth(), duration, strings, stacked = true)

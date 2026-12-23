@@ -73,8 +73,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val target = page.locator("#experience-month-4")
         target.scrollComposeInMainList()
         val bounds = checkNotNull(target.boundingBox())
-        val nav = checkNotNull(page.locator("#navigation-explore").boundingBox())
-        assertTrue(bounds.width >= 47.5 && bounds.height >= 47.5 && bounds.y + bounds.height <= nav.y)
+        val usableBottom = phoneUsableBottom()
+        assertTrue(bounds.width >= 47.5 && bounds.height >= 47.5 && bounds.y + bounds.height <= usableBottom)
         target.clickComposeInMainList()
         assertThat(target).hasAttribute("aria-selected", "true")
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
@@ -85,17 +85,24 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val interest = page.locator("#experience-interest-spectacle_first")
         interest.scrollComposeInMainList()
         val box = checkNotNull(interest.boundingBox())
-        assertTrue(box.width >= 47.5 && box.height >= 47.5 && box.x + box.width <= 361.0 && box.y + box.height <= nav.y)
+        assertTrue(box.width >= 47.5 && box.height >= 47.5 && box.x + box.width <= 361.0 && box.y + box.height <= phoneUsableBottom())
         interest.clickComposeInMainList()
         assertThat(interest).hasAttribute("aria-selected", "true")
+    }
+
+    private fun phoneUsableBottom(): Double {
+        val nav = page.locator("#navigation-explore")
+        if (nav.count() > 0) nav.boundingBox()?.let { return it.y }
+        val list = page.locator("#main-scroll-list").boundingBox()
+        val viewportHeight = requireNotNull(page.viewportSize()).height.toDouble()
+        return list?.let { minOf(viewportHeight, it.y + it.height) } ?: viewportHeight
     }
 
     private fun frameEvidence(target: Locator, phone: Boolean) {
         target.scrollComposeInMainList()
         if (phone) page.waitForCondition {
             val box = target.boundingBox()
-            val nav = page.locator("#navigation-explore").boundingBox()
-            box != null && nav != null && box.y + box.height <= nav.y - 4.0
+            box != null && box.y + box.height <= phoneUsableBottom() - 4.0
         }
     }
 
@@ -434,17 +441,22 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
     private fun clickPrepHintAndVerifyScroll(phone: Boolean) {
         val hint = page.locator("#sightach-prep-hint")
         val bottomInset = if (phone) {
-            val navigation = page.locator("#navigation-explore")
-            assertThat(navigation).isVisible()
-            val navBounds = checkNotNull(navigation.boundingBox())
-            requireNotNull(page.viewportSize()).height - navBounds.y + 8.0
+            assertThat(page.locator("#navigation-explore")).hasCount(0)
+            assertThat(page.locator("#main-bottom-navigation")).hasCount(0)
+            val viewportHeight = requireNotNull(page.viewportSize()).height.toDouble()
+            val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            assertTrue(list.y + list.height >= viewportHeight - 8.0, "Phone detail must reclaim navigation space: $list")
+            viewportHeight - phoneUsableBottom() + 8.0
         } else 0.0
         hint.clickComposeInMainList(browserBottomInset = bottomInset)
         val card = page.locator("#place-experience-card")
         page.waitForCondition {
             val box = card.boundingBox()
             val viewport = page.viewportSize()
-            box != null && viewport != null && box.y < viewport.height && box.y + box.height > 0.0
+            val list = page.locator("#main-scroll-list").boundingBox()
+            box != null && viewport != null && list != null &&
+                box.y < minOf(viewport.height.toDouble(), list.y + list.height) &&
+                box.y + box.height > maxOf(0.0, list.y)
         }
     }
 
