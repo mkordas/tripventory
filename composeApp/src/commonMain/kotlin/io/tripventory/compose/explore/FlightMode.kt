@@ -56,7 +56,9 @@ internal fun io.tripventory.compose.explore.map.MapCameraState.frameWindow(point
         moveTo(point, 7.0)
     } else {
         fit(GeoBounds.fromPoints(listOf(point, sight)), padding = 72.dp)
-        if (zoom > 8.0) moveTo(point, 8.0)
+        // Preserve the fitted midpoint and allow nearby sights to separate from the
+        // location marker. At zoom 8 a 5 km baseline collapses into overlapping dots.
+        if (zoom > 11.0) moveTo(center, 11.0)
     }
 }
 
