@@ -68,7 +68,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // Reach the record by real keyboard traversal before moving the viewport for evidence.
         // Scrolling a giant lazy item while the disclosure holds focus can discard that focus.
         tabTo("record-observed-highest")
-        framePersonalElevationRecords(bottomInset = 24.0)
+        framePersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
         assertThat(page.locator("#record-observed-highest-focused")).isVisible()
         captureEvidence("personal-records-elevation-wide")
         page.keyboard().press("Enter")
@@ -185,7 +185,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         return sight
     }
 
-    private fun framePersonalElevationRecords(bottomInset: Double) {
+    private fun framePersonalElevationRecords(bottomInset: Double, keyboardTools: Boolean = false) {
         val records = page.locator("#personal-records")
         val highest = records.locator("#record-observed-highest")
         val lowest = records.locator("#record-observed-lowest")
