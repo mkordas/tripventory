@@ -275,9 +275,9 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val opened = page.locator("#experience-unvisited")
         assertThat(opened).hasCount(0)
         val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
-            // A prior scroll can still be animated after three consecutive frames on a phone.
+            // Compose scroll can remain animated after three consecutive frames on either viewport.
             // Wait for continuous geometric stability, then deliver exactly one real click.
-            toggle.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = if (phone) 350L else 0L)
+            toggle.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
             assertThat(opened).isVisible()
         }
         assertTrue(response.ok(), "Calendar request failed with HTTP ${response.status()}")
