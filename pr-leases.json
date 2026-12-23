@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:main-ci-retry": {
+      "owner": "dot-B-0533-main-p95",
+      "key": "new:main-ci-retry",
+      "operation": "One targeted retry of exact failed JVM lane: broad runner slowdown, no source path change to Overview",
+      "expectedHead": "fb7088d103c78f7e1679fa5a0f141e724259cd1d",
+      "baseHead": "fb7088d103c78f7e1679fa5a0f141e724259cd1d",
+      "acquiredAt": "2026-12-23T04:32:08.763407+00:00",
+      "leaseUntil": "2026-12-23T04:37:08.763407+00:00"
+    }
+  }
 }
