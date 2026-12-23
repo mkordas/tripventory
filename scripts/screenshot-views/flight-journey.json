@@ -1,9 +1,29 @@
 {
   "checkpoints": [
-    ["flight-journey-wide-dark", "desktop"],
-    ["flight-journey-replay-wide-dark", "desktop"],
-    ["flight-journey-phone-dark", "mobile"],
-    ["flight-journey-phone-360-dark", "mobile-compact"]
+    [
+      "flight-journey-wide-dark",
+      "desktop"
+    ],
+    [
+      "flight-journey-replay-wide-dark",
+      "desktop"
+    ],
+    [
+      "flight-journey-phone-dark",
+      "mobile"
+    ],
+    [
+      "flight-journey-phone-360-dark",
+      "mobile-compact"
+    ],
+    [
+      "flight-journey-offline-phone-dark",
+      "mobile"
+    ],
+    [
+      "flight-journey-archive-unavailable-wide",
+      "desktop"
+    ]
   ],
   "paths": [],
   "rules": [

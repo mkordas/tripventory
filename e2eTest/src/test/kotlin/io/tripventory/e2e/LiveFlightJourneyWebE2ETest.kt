@@ -56,6 +56,7 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     fun `personal archive rejects synthetic points without claiming a successful save`() = withFailureArtifact {
         val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
         page.navigate("$webBaseUrl/#/flights/$id/journey")
@@ -67,6 +68,48 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         assertTrue(response.status() == 200)
         assertTrue(JsonParser.parseString(response.text()).asJsonObject.get("archiveState").asString == "EXPIRED")
         page.locator("#journey-message-expired").waitFor()
+        captureEvidence("flight-journey-archive-unavailable-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `prepared route survives reload offline and disappears after authoritative flight deletion`() = withFailureArtifact {
+        val now = Instant.now()
+        val dep = now.minusSeconds(1800).atZone(ZoneId.of("Europe/Warsaw")).format(localFmt)
+        val arr = now.plusSeconds(5400).atZone(ZoneId.of("Europe/Paris")).format(localFmt)
+        val id = seedFlightId("LO3004", "KRK", "CDG", dep, arr, status = "PLANNED")
+        page.navigate("$webBaseUrl/#/flights/$id/journey")
+        page.locator("#flight-journey-map").waitFor()
+        page.locator("#journey-offline-menu").clickCompose()
+        page.locator("#journey-download").clickCompose()
+        // The confirmation appears only after the account-scoped offline storage has persisted the itinerary.
+        page.locator("#journey-message-pack_ready, #journey-message-route_only").waitFor()
+        page.getByText("Close", com.microsoft.playwright.Page.GetByTextOptions().setExact(true)).last().clickCompose()
+
+        val endpoint = "**/api/v1/flights/$id/journey"
+        var outages = 0
+        allowedConsoleErrorFragments += "net::ERR_INTERNET_DISCONNECTED"
+        page.route(endpoint) { route ->
+            outages++
+            route.abort("internetdisconnected")
+        }
+        page.reload()
+        page.locator("#flight-journey-map").waitFor()
+        page.locator("#flight-journey-retry").waitFor()
+        assertTrue(outages > 0, "Journey API must really be unavailable after reload")
+        captureEvidence("flight-journey-offline-phone-dark")
+        page.unroute(endpoint)
+        failedApiRequests.removeAll { it.endsWith("/api/v1/flights/$id/journey: net::ERR_INTERNET_DISCONNECTED") }
+
+        val deletion = httpClient.send(backendRequest("/api/v1/flights/$id").DELETE().build(),
+            java.net.http.HttpResponse.BodyHandlers.discarding())
+        assertTrue(deletion.statusCode() == 204)
+        allowedConsoleErrorFragments += "404 (Not Found)"
+        page.reload()
+        page.locator("#flight-journey-not-found").waitFor()
+        assertTrue(!page.locator("#flight-journey-map").isVisible, "A removed flight cannot remain visible from a saved plan")
     }
 
     @Test

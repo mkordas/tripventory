@@ -115,7 +115,9 @@ internal fun LiveFlightJourneyScreen(
                         previous.scheduledDepartureUtc != fetched.scheduledDepartureUtc ||
                         previous.origin?.iataCode != fetched.origin?.iataCode ||
                         previous.destination?.iataCode != fetched.destination?.iataCode ||
-                        previous.flightNumber != fetched.flightNumber)) {
+                        previous.flightNumber != fetched.flightNumber ||
+                        (previous.archiveState == "SAVED" && (fetched.archiveState != "SAVED" ||
+                            previous.actualDestination?.iataCode != fetched.actualDestination?.iataCode)))) {
                     removePreparedJourney(readCache, flightId)
                 }
                 journey = fetched
@@ -126,12 +128,21 @@ internal fun LiveFlightJourneyScreen(
             } catch (error: Exception) {
                 currentCoroutineContext().ensureActive()
                 loading = false
+                val retryable = io.tripventory.compose.isRetryableForOffline(error)
+                if (!retryable) {
+                    // A permission denial is not an offline outage. Do not display a stale private track.
+                    if ((error as? io.tripventory.compose.ApiCallException)?.statusCode == 403) {
+                        removePreparedJourney(readCache, flightId)
+                    }
+                    journey = null
+                    liveRefreshFailed = false
+                }
                 if (journey == null) {
                     loadError = io.tripventory.compose.common.userFacingError(error, strings.text(UiTextFlightJourney.ERROR_LOAD))
                     break
                 }
                 liveRefreshFailed = true
-                if (!io.tripventory.compose.isRetryableForOffline(error) || journey?.archiveState == "SAVED") break
+                if (journey?.archiveState == "SAVED") break
                 delay(retryMs)
                 retryMs = (retryMs * 2).coerceAtMost(60_000L)
             }
