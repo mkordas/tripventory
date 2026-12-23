@@ -1,8 +1,11 @@
 package io.tripventory.sets
 
 import io.tripventory.sets.application.MicrostateKind
+import io.tripventory.sets.application.WorldSetEntry
 import io.tripventory.sets.application.WorldSetCatalogLoader
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -93,10 +96,29 @@ class WorldSetCatalogTest {
     }
 
     @Test
-    fun `tsv parser rejects rows without exactly two columns`() {
+    fun `top cities parser rejects rows without exactly three columns`() {
         assertThrows<IllegalArgumentException> {
-            WorldSetCatalogLoader.parseTsv("iso3\tcapital\nAND\n")
+            WorldSetCatalogLoader.parseTopCitiesTsv("iso3\tcity\tgeoname_id\nAND\n")
         }
+    }
+
+    @Test
+    fun `top cities parser allows pending ids`() {
+        val rows = WorldSetCatalogLoader.parseTopCitiesTsv(
+            "iso3\tcity\tgeoname_id\r\nPOL\tKraków\t756135\r\nPOL\tGdańsk\tPENDING"
+        )
+        assertEquals(756135L, rows[0].geonameId)
+        assertNull(rows[1].geonameId)
+        assertThrows<IllegalArgumentException> {
+            WorldSetCatalogLoader.parseTopCitiesTsv("iso3\tcity\tgeoname_id\nPOL\tWarsaw\t0756135")
+        }
+    }
+
+    @Test
+    fun `pending top cities retain folded-name fallback`() {
+        val pending = catalog.copy(topCities = listOf(WorldSetEntry("POL", "Kraków")))
+        assertTrue(pending.isTopCity(setOf("POL"), emptySet(), setOf("Krakow")))
+        assertFalse(pending.isTopCity(setOf("FRA"), emptySet(), setOf("Krakow")))
     }
 
     @Test

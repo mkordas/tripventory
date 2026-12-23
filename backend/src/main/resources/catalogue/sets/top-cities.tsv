@@ -5,255 +5,256 @@
 # 78 entries intentionally overlap World Capitals; combined with the 195-capital set this yields 367 unique city-country entries.
 # Names are English/GeoNames-style place names. TV-234 must resolve each row to exactly one GeoNames populated-place record within its ISO territory.
 # Do not use fuzzy name-only merging as canonical identity; persist/verify the resolved GeoNames geonameid.
-# Columns: ISO 3166-1 alpha-3 territorial code, then populated-place name. Tab-separated UTF-8.
-iso3	city
-GBR	London
-GBR	Edinburgh
-FRA	Paris
-FRA	Nice
-FRA	Lyon
-FRA	Marseille
-FRA	Bordeaux
-FRA	Strasbourg
-ITA	Rome
-ITA	Florence
-ITA	Venice
-ITA	Naples
-ITA	Milan
-ITA	Bologna
-ITA	Verona
-ITA	Palermo
-ESP	Barcelona
-ESP	Madrid
-ESP	Seville
-ESP	Valencia
-ESP	Granada
-ESP	Bilbao
-ESP	San Sebastian
-PRT	Lisbon
-PRT	Porto
-NLD	Amsterdam
-NLD	Rotterdam
-BEL	Brussels
-BEL	Bruges
-BEL	Ghent
-DEU	Berlin
-DEU	Munich
-DEU	Hamburg
-DEU	Cologne
-DEU	Dresden
-AUT	Vienna
-AUT	Salzburg
-AUT	Innsbruck
-CHE	Zurich
-CHE	Geneva
-CHE	Lucerne
-CZE	Prague
-CZE	Cesky Krumlov
-POL	Krakow
-POL	Gdansk
-POL	Warsaw
-HUN	Budapest
-GRC	Athens
-GRC	Thessaloniki
-HRV	Dubrovnik
-HRV	Split
-SVN	Ljubljana
-TUR	Istanbul
-RUS	Saint Petersburg
-DNK	Copenhagen
-SWE	Stockholm
-SWE	Gothenburg
-NOR	Bergen
-NOR	Oslo
-NOR	Tromso
-FIN	Helsinki
-ISL	Reykjavik
-IRL	Dublin
-MLT	Valletta
-MNE	Kotor
-BIH	Sarajevo
-MAR	Marrakesh
-MAR	Fez
-MAR	Casablanca
-MAR	Essaouira
-EGY	Cairo
-EGY	Alexandria
-EGY	Luxor
-EGY	Aswan
-TUN	Tunis
-DZA	Algiers
-SEN	Dakar
-GHA	Accra
-NGA	Lagos
-CIV	Abidjan
-KEN	Nairobi
-KEN	Mombasa
-TZA	Dar es Salaam
-TZA	Arusha
-TZA	Zanzibar City
-ETH	Addis Ababa
-UGA	Kampala
-RWA	Kigali
-ZAF	Cape Town
-ZAF	Johannesburg
-ZAF	Durban
-ZAF	Pretoria
-NAM	Windhoek
-NAM	Swakopmund
-BWA	Gaborone
-BWA	Maun
-ZWE	Harare
-ZWE	Bulawayo
-ZWE	Victoria Falls
-ZMB	Livingstone
-MUS	Port Louis
-SYC	Victoria
-MDG	Antananarivo
-MOZ	Maputo
-AGO	Luanda
-CPV	Mindelo
-JPN	Tokyo
-JPN	Kyoto
-JPN	Osaka
-JPN	Hiroshima
-JPN	Kanazawa
-KOR	Seoul
-KOR	Busan
-CHN	Beijing
-CHN	Shanghai
-CHN	Xi'an
-CHN	Chengdu
-CHN	Guilin
-HKG	Hong Kong
-MAC	Macau
-TWN	Taipei
-THA	Bangkok
-THA	Chiang Mai
-THA	Phuket
-THA	Ayutthaya
-VNM	Hanoi
-VNM	Ho Chi Minh City
-VNM	Hoi An
-VNM	Hue
-VNM	Da Nang
-KHM	Siem Reap
-KHM	Phnom Penh
-LAO	Luang Prabang
-MMR	Yangon
-MMR	Mandalay
-MYS	Kuala Lumpur
-MYS	George Town
-MYS	Melaka
-SGP	Singapore
-IDN	Jakarta
-IDN	Yogyakarta
-IDN	Denpasar
-PHL	Manila
-PHL	Cebu City
-PHL	Vigan
-NPL	Kathmandu
-NPL	Pokhara
-NPL	Bhaktapur
-LKA	Colombo
-LKA	Kandy
-LKA	Galle
-IND	New Delhi
-IND	Mumbai
-IND	Jaipur
-IND	Agra
-IND	Varanasi
-IND	Kolkata
-IND	Kochi
-IND	Udaipur
-IND	Chennai
-IND	Hyderabad
-IND	Bengaluru
-UZB	Samarkand
-UZB	Bukhara
-GEO	Tbilisi
-ARM	Yerevan
-AZE	Baku
-IRN	Isfahan
-IRN	Shiraz
-IRQ	Erbil
-ISR	Jerusalem
-ISR	Tel Aviv
-LBN	Beirut
-ARE	Dubai
-USA	New York City
-USA	Los Angeles
-USA	San Francisco
-USA	Chicago
-USA	Las Vegas
-USA	Miami
-USA	New Orleans
-USA	Seattle
-USA	Honolulu
-USA	Washington, D.C.
-USA	Boston
-USA	Philadelphia
-CAN	Toronto
-CAN	Vancouver
-CAN	Montreal
-CAN	Quebec City
-MEX	Mexico City
-MEX	Oaxaca
-MEX	Guadalajara
-MEX	Merida
-MEX	Cancun
-GTM	Antigua Guatemala
-PAN	Panama City
-CRI	San Jose
-CUB	Havana
-CUB	Santiago de Cuba
-JAM	Kingston
-DOM	Santo Domingo
-PRI	San Juan
-BHS	Nassau
-BRB	Bridgetown
-ATG	Saint John's
-TTO	Port of Spain
-CUW	Willemstad
-ABW	Oranjestad
-COL	Bogota
-COL	Cartagena
-COL	Medellin
-ECU	Quito
-ECU	Cuenca
-PER	Lima
-PER	Cusco
-PER	Arequipa
-BOL	La Paz
-CHL	Santiago
-CHL	Valparaiso
-ARG	Buenos Aires
-ARG	Mendoza
-URY	Montevideo
-BRA	Rio de Janeiro
-BRA	Sao Paulo
-BRA	Salvador
-AUS	Sydney
-AUS	Melbourne
-AUS	Brisbane
-AUS	Perth
-AUS	Adelaide
-AUS	Hobart
-AUS	Darwin
-AUS	Cairns
-NZL	Auckland
-NZL	Wellington
-NZL	Christchurch
-NZL	Queenstown
-NZL	Dunedin
-NZL	Rotorua
-FJI	Suva
-FJI	Nadi
-PNG	Port Moresby
-VUT	Port Vila
-WSM	Apia
-TON	Nuku'alofa
-SLB	Honiara
-NCL	Noumea
-PYF	Papeete
-COK	Avarua
+# Columns: ISO 3166-1 alpha-3 territorial code, populated-place name, then pinned GeoNames id.
+# Rows 1-125 (TV-1016) are resolved or explicitly reviewed; PENDING rows 126-250 await TV-1017.
+iso3	city	geoname_id
+GBR	London	2643743
+GBR	Edinburgh	2650225
+FRA	Paris	2988507
+FRA	Nice	2990440
+FRA	Lyon	2996944
+FRA	Marseille	2995469
+FRA	Bordeaux	3031582
+FRA	Strasbourg	2973783
+ITA	Rome	3169070
+ITA	Florence	3176959
+ITA	Venice	3164603
+ITA	Naples	3172394
+ITA	Milan	3173435
+ITA	Bologna	3181928
+ITA	Verona	3164527
+ITA	Palermo	2523920
+ESP	Barcelona	3128760
+ESP	Madrid	3117735
+ESP	Seville	2510911
+ESP	Valencia	2509954
+ESP	Granada	2517117
+ESP	Bilbao	3128026
+ESP	San Sebastian	PENDING
+PRT	Lisbon	2267057
+PRT	Porto	2735943
+NLD	Amsterdam	2759794
+NLD	Rotterdam	2747891
+BEL	Brussels	2800866
+BEL	Bruges	2800931
+BEL	Ghent	2797656
+DEU	Berlin	2950159
+DEU	Munich	2867714
+DEU	Hamburg	2911298
+DEU	Cologne	2886242
+DEU	Dresden	2935022
+AUT	Vienna	2761369
+AUT	Salzburg	2766824
+AUT	Innsbruck	2775220
+CHE	Zurich	2657896
+CHE	Geneva	2660646
+CHE	Lucerne	2659811
+CZE	Prague	3067696
+CZE	Cesky Krumlov	3077889
+POL	Krakow	3094802
+POL	Gdansk	3099434
+POL	Warsaw	756135
+HUN	Budapest	3054643
+GRC	Athens	264371
+GRC	Thessaloniki	734077
+HRV	Dubrovnik	3201047
+HRV	Split	3190261
+SVN	Ljubljana	3196359
+TUR	Istanbul	745044
+RUS	Saint Petersburg	498817
+DNK	Copenhagen	2618425
+SWE	Stockholm	2673730
+SWE	Gothenburg	2711537
+NOR	Bergen	3161732
+NOR	Oslo	3143244
+NOR	Tromso	3133895
+FIN	Helsinki	658225
+ISL	Reykjavik	3413829
+IRL	Dublin	2964574
+MLT	Valletta	2562305
+MNE	Kotor	3197538
+BIH	Sarajevo	3191281
+MAR	Marrakesh	2542997
+MAR	Fez	2548885
+MAR	Casablanca	2553604
+MAR	Essaouira	2549263
+EGY	Cairo	360630
+EGY	Alexandria	361058
+EGY	Luxor	360502
+EGY	Aswan	359792
+TUN	Tunis	2464470
+DZA	Algiers	2507480
+SEN	Dakar	2253354
+GHA	Accra	2306104
+NGA	Lagos	2332459
+CIV	Abidjan	2293538
+KEN	Nairobi	184745
+KEN	Mombasa	186301
+TZA	Dar es Salaam	160263
+TZA	Arusha	161325
+TZA	Zanzibar City	148730
+ETH	Addis Ababa	344979
+UGA	Kampala	232422
+RWA	Kigali	202061
+ZAF	Cape Town	3369157
+ZAF	Johannesburg	993800
+ZAF	Durban	1007311
+ZAF	Pretoria	964137
+NAM	Windhoek	3352136
+NAM	Swakopmund	3352844
+BWA	Gaborone	933773
+BWA	Maun	933366
+ZWE	Harare	890299
+ZWE	Bulawayo	894701
+ZWE	Victoria Falls	879431
+ZMB	Livingstone	910111
+MUS	Port Louis	934154
+SYC	Victoria	241131
+MDG	Antananarivo	1070940
+MOZ	Maputo	1040652
+AGO	Luanda	2240449
+CPV	Mindelo	3374462
+JPN	Tokyo	1850147
+JPN	Kyoto	1857910
+JPN	Osaka	1853909
+JPN	Hiroshima	1862415
+JPN	Kanazawa	1860243
+KOR	Seoul	1835848
+KOR	Busan	1838524
+CHN	Beijing	1816670
+CHN	Shanghai	1796236
+CHN	Xi'an	PENDING
+CHN	Chengdu	1815286
+CHN	Guilin	PENDING
+HKG	Hong Kong	1819729
+MAC	Macau	1821274
+TWN	Taipei	1668341
+THA	Bangkok	1609350
+THA	Chiang Mai	1153671
+THA	Phuket	1151254
+THA	Ayutthaya	1607532
+VNM	Hanoi	PENDING
+VNM	Ho Chi Minh City	PENDING
+VNM	Hoi An	PENDING
+VNM	Hue	PENDING
+VNM	Da Nang	PENDING
+KHM	Siem Reap	PENDING
+KHM	Phnom Penh	PENDING
+LAO	Luang Prabang	PENDING
+MMR	Yangon	PENDING
+MMR	Mandalay	PENDING
+MYS	Kuala Lumpur	PENDING
+MYS	George Town	PENDING
+MYS	Melaka	PENDING
+SGP	Singapore	PENDING
+IDN	Jakarta	PENDING
+IDN	Yogyakarta	PENDING
+IDN	Denpasar	PENDING
+PHL	Manila	PENDING
+PHL	Cebu City	PENDING
+PHL	Vigan	PENDING
+NPL	Kathmandu	PENDING
+NPL	Pokhara	PENDING
+NPL	Bhaktapur	PENDING
+LKA	Colombo	PENDING
+LKA	Kandy	PENDING
+LKA	Galle	PENDING
+IND	New Delhi	PENDING
+IND	Mumbai	PENDING
+IND	Jaipur	PENDING
+IND	Agra	PENDING
+IND	Varanasi	PENDING
+IND	Kolkata	PENDING
+IND	Kochi	PENDING
+IND	Udaipur	PENDING
+IND	Chennai	PENDING
+IND	Hyderabad	PENDING
+IND	Bengaluru	PENDING
+UZB	Samarkand	PENDING
+UZB	Bukhara	PENDING
+GEO	Tbilisi	PENDING
+ARM	Yerevan	PENDING
+AZE	Baku	PENDING
+IRN	Isfahan	PENDING
+IRN	Shiraz	PENDING
+IRQ	Erbil	PENDING
+ISR	Jerusalem	PENDING
+ISR	Tel Aviv	PENDING
+LBN	Beirut	PENDING
+ARE	Dubai	PENDING
+USA	New York City	PENDING
+USA	Los Angeles	PENDING
+USA	San Francisco	PENDING
+USA	Chicago	PENDING
+USA	Las Vegas	PENDING
+USA	Miami	PENDING
+USA	New Orleans	PENDING
+USA	Seattle	PENDING
+USA	Honolulu	PENDING
+USA	Washington, D.C.	PENDING
+USA	Boston	PENDING
+USA	Philadelphia	PENDING
+CAN	Toronto	PENDING
+CAN	Vancouver	PENDING
+CAN	Montreal	PENDING
+CAN	Quebec City	PENDING
+MEX	Mexico City	PENDING
+MEX	Oaxaca	PENDING
+MEX	Guadalajara	PENDING
+MEX	Merida	PENDING
+MEX	Cancun	PENDING
+GTM	Antigua Guatemala	PENDING
+PAN	Panama City	PENDING
+CRI	San Jose	PENDING
+CUB	Havana	PENDING
+CUB	Santiago de Cuba	PENDING
+JAM	Kingston	PENDING
+DOM	Santo Domingo	PENDING
+PRI	San Juan	PENDING
+BHS	Nassau	PENDING
+BRB	Bridgetown	PENDING
+ATG	Saint John's	PENDING
+TTO	Port of Spain	PENDING
+CUW	Willemstad	PENDING
+ABW	Oranjestad	PENDING
+COL	Bogota	PENDING
+COL	Cartagena	PENDING
+COL	Medellin	PENDING
+ECU	Quito	PENDING
+ECU	Cuenca	PENDING
+PER	Lima	PENDING
+PER	Cusco	PENDING
+PER	Arequipa	PENDING
+BOL	La Paz	PENDING
+CHL	Santiago	PENDING
+CHL	Valparaiso	PENDING
+ARG	Buenos Aires	PENDING
+ARG	Mendoza	PENDING
+URY	Montevideo	PENDING
+BRA	Rio de Janeiro	PENDING
+BRA	Sao Paulo	PENDING
+BRA	Salvador	PENDING
+AUS	Sydney	PENDING
+AUS	Melbourne	PENDING
+AUS	Brisbane	PENDING
+AUS	Perth	PENDING
+AUS	Adelaide	PENDING
+AUS	Hobart	PENDING
+AUS	Darwin	PENDING
+AUS	Cairns	PENDING
+NZL	Auckland	PENDING
+NZL	Wellington	PENDING
+NZL	Christchurch	PENDING
+NZL	Queenstown	PENDING
+NZL	Dunedin	PENDING
+NZL	Rotorua	PENDING
+FJI	Suva	PENDING
+FJI	Nadi	PENDING
+PNG	Port Moresby	PENDING
+VUT	Port Vila	PENDING
+WSM	Apia	PENDING
+TON	Nuku'alofa	PENDING
+SLB	Honiara	PENDING
+NCL	Noumea	PENDING
+PYF	Papeete	PENDING
+COK	Avarua	PENDING

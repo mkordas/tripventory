@@ -1,5 +1,6 @@
 package io.tripventory.sets.application
 
+import io.tripventory.shared.offline.places.PlaceSearchIndex
 import io.tripventory.shared.resources.Utf8Properties
 import org.springframework.core.io.ClassPathResource
 import org.springframework.stereotype.Component
@@ -21,10 +22,23 @@ data class WorldSetCatalog(
     val labelsByLanguage: Map<String, Map<String, String>>
 ) {
     private val capitalIdsByCountry = capitals.mapNotNull { entry -> entry.geonameId?.let { entry.iso3 to it } }.toMap()
+    private val topCityIdsByCountry = topCities
+        .groupBy({ it.iso3 }, { it.geonameId })
+        .mapValues { (_, ids) -> ids.filterNotNull().toSet() }
+    private val pendingTopCityNamesByCountry = topCities
+        .filter { it.geonameId == null }
+        .groupBy({ it.iso3 }, { PlaceSearchIndex.fold(it.name) })
 
     /** Capital membership is a country-and-source identity match, independent of display names. */
     fun isNationalCapital(countryIso3s: Collection<String>, geoNamesIds: Set<Long>): Boolean =
         countryIso3s.any { iso3 -> capitalIdsByCountry[iso3]?.let(geoNamesIds::contains) == true }
+
+    /** Resolved Top Cities use country-and-source identity; pending shards retain the name fallback. */
+    fun isTopCity(countryIso3s: Collection<String>, geoNamesIds: Set<Long>, names: Set<String>): Boolean =
+        countryIso3s.any { iso3 ->
+            topCityIdsByCountry[iso3].orEmpty().any(geoNamesIds::contains) ||
+                names.any { name -> PlaceSearchIndex.fold(name) in pendingTopCityNamesByCountry[iso3].orEmpty() }
+        }
 
     /** Every referential-integrity problem found; empty when the catalogue is consistent. */
     fun integrityErrors(territoryIso3: Set<String>): List<String> {
@@ -45,6 +59,10 @@ data class WorldSetCatalog(
         topCities.groupBy { it.iso3 to it.name }.filterValues { it.size > 1 }.keys.forEach {
             errors += "Duplicate top city ${it.second} in ${it.first}"
         }
+        topCities.filter { it.geonameId != null }.groupBy { it.geonameId }
+            .filterValues { it.size > 1 }.forEach { (id, entries) ->
+                errors += "Duplicate GeoNames top-city id $id: ${entries.map { it.iso3 }.sorted().joinToString()}"
+            }
         capitals.forEach { entry ->
             if (entry.iso3 !in territoryIso3) errors += "Unknown country ${entry.iso3} for '${entry.name}'"
             if (entry.name.isBlank()) errors += "Blank name for ${entry.iso3}"
@@ -124,16 +142,27 @@ class WorldSetCatalogLoader {
                 .toList()
         }
 
-        /** Parses a `iso3<TAB>name` table; `#` comments, blank lines and the `iso3` header are skipped. */
-        fun parseTsv(text: String): List<WorldSetEntry> =
+        /** Parses `iso3<TAB>city<TAB>geoname_id`; unresolved rows use the `PENDING` sentinel. */
+        fun parseTopCitiesTsv(text: String): List<WorldSetEntry> =
             text.lineSequence()
                 .map { it.trimEnd('\r') }
                 .filter { it.isNotBlank() && !it.startsWith("#") }
-                .drop(1) // header row: iso3 <TAB> name
+                .iterator()
+                .let { lines ->
+                    require(lines.hasNext() && lines.next() == "iso3\tcity\tgeoname_id") {
+                        "Expected top cities TSV header: iso3, city, geoname_id"
+                    }
+                    lines.asSequence()
+                }
                 .map { line ->
                     val parts = line.split('\t')
-                    require(parts.size == 2) { "Expected 2 tab-separated columns: '$line'" }
-                    WorldSetEntry(iso3 = parts[0].trim(), name = parts[1].trim())
+                    require(parts.size == 3) { "Expected 3 tab-separated columns: '$line'" }
+                    val rawId = parts[2].trim()
+                    val geonameId = if (rawId == "PENDING") null else rawId.toLongOrNull()
+                    require(rawId == "PENDING" || (geonameId != null && geonameId > 0 && geonameId.toString() == rawId)) {
+                        "Invalid GeoNames id on '$line'"
+                    }
+                    WorldSetEntry(iso3 = parts[0].trim(), name = parts[1].trim(), geonameId = geonameId)
                 }
                 .toList()
 
@@ -163,7 +192,7 @@ class WorldSetCatalogLoader {
     fun load(): WorldSetCatalog {
         val built = WorldSetCatalog(
             capitals = parseCapitalsTsv(readResource(CapitalsResource)),
-            topCities = parseTsv(readResource(TopCitiesResource)),
+            topCities = parseTopCitiesTsv(readResource(TopCitiesResource)),
             microstates = parseMicrostates(readResource(MicrostatesResource)),
             labelsByLanguage = SUPPORTED_LOCALES.associateWith { lang ->
                 Utf8Properties.parseStrict(readResource("catalogue/sets-i18n/$lang.properties"))

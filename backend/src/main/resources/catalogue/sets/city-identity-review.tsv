@@ -1,4 +1,7 @@
-# Rows that needed disambiguation or manual confirmation (TV-1015). Tab-separated UTF-8.
+# Rows that needed disambiguation or manual confirmation (TV-1015+). Tab-separated UTF-8.
 iso3	capital	status	chosen_geoname_id	candidate_geoname_ids	rule	snapshot
 CRI	San José	pinned_candidate	3621849	3621841|3621849	committed_pin_present_in_candidate_set	geonamescache cities500.json, snapshot 2020-02-02 (CC BY 4.0 GeoNames)
 VNM	Hanoi	pinned_candidate	1581130	1581130|8554466	committed_pin_present_in_candidate_set	geonamescache cities500.json, snapshot 2020-02-02 (CC BY 4.0 GeoNames)
+ESP	San Sebastian	ambiguous		2511230|3110044	no_deterministic_choice	geonamescache cities500.json, snapshot 2020-02-02 (CC BY 4.0 GeoNames)
+CHN	Xi'an	ambiguous		1790630|1790631|1790633|2053185|8527333	no_deterministic_choice	geonamescache cities500.json, snapshot 2020-02-02 (CC BY 4.0 GeoNames)
+CHN	Guilin	ambiguous		1809496|1809498	no_deterministic_choice	geonamescache cities500.json, snapshot 2020-02-02 (CC BY 4.0 GeoNames)

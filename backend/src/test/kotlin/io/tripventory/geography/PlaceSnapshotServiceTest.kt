@@ -332,4 +332,24 @@ class PlaceSnapshotServiceTest {
         assertFalse("NATIONAL_CAPITALS" in byId.getValue(wrongCountry).worldSetCodes)
     }
 
+    @Test
+    fun `resolved top city classification uses the pinned identity in the correct country`() {
+        val krakowId = requireNotNull(worldSets.catalog.topCities.single { it.iso3 == "POL" && it.name == "Krakow" }.geonameId)
+        val pinned = UUID.randomUUID()
+        val homonym = UUID.randomUUID()
+        val wrongCountry = UUID.randomUUID()
+        val repo = FakeRepository(
+            cities = listOf(
+                CitySnapshotRow(pinned, "Renamed canonical city", "Kraków", "ACTIVE", 50.06, 19.94, 779_000, setOf(krakowId), listOf(poland)),
+                CitySnapshotRow(homonym, "Krakow", "Krakow", "ACTIVE", 50.06, 19.94, 300, setOf(1L), listOf(poland)),
+                CitySnapshotRow(wrongCountry, "Kraków", "Kraków", "ACTIVE", 48.8, 2.3, 300, setOf(krakowId), listOf(france))
+            )
+        )
+        val byId = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0, maxCities = 3, visitProfiles = VisitProfileCatalogLoader(), transactionManager = snapshotTestTransactionManager())
+            .snapshot().places.associateBy { it.geoEntityId }
+        assertTrue("WORLD_TOP_CITIES_250" in byId.getValue(pinned).worldSetCodes)
+        assertFalse("WORLD_TOP_CITIES_250" in byId.getValue(homonym).worldSetCodes)
+        assertFalse("WORLD_TOP_CITIES_250" in byId.getValue(wrongCountry).worldSetCodes)
+    }
+
 }

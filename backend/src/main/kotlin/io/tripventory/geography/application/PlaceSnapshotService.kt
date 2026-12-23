@@ -148,14 +148,13 @@ class PlaceSnapshotService(
 
     private fun buildSnapshot(): PlaceSnapshot {
         val catalog = worldSets.catalog
-        val topCityKeys = catalog.topCities.mapTo(HashSet()) { it.iso3 to PlaceSearchIndex.fold(it.name) }
         val curatedIso3 = catalog.topCities.mapTo(HashSet()) { it.iso3 }
         val curatedLowerNames = catalog.topCities.mapTo(HashSet()) { it.name.lowercase() }
-        val curatedGeoNamesIds = catalog.capitals.mapNotNullTo(HashSet()) { it.geonameId }
+        val curatedGeoNamesIds = (catalog.capitals + catalog.topCities).mapNotNullTo(HashSet()) { it.geonameId }
 
         val attractions = repository.loadWorldSetAttractions().map(::toAttractionRecord)
         val rawCities = repository.loadCuratedAndTopCities(curatedIso3, curatedLowerNames, curatedGeoNamesIds, maxCities)
-        val cities = buildCityRecords(deduplicateShadowedCities(rawCities), catalog, topCityKeys)
+        val cities = buildCityRecords(deduplicateShadowedCities(rawCities), catalog)
 
         val places = (attractions + cities).sortedWith(
             compareBy<PlaceSnapshotRecord>({ it.entityType }, { it.name.lowercase() }, { it.geoEntityId })
@@ -242,8 +241,7 @@ class PlaceSnapshotService(
 
     private fun buildCityRecords(
         cities: List<CitySnapshotRow>,
-        catalog: WorldSetCatalog,
-        topCityKeys: Set<Pair<String, String>>
+        catalog: WorldSetCatalog
     ): List<PlaceSnapshotRecord> {
         val curated = mutableListOf<PlaceSnapshotRecord>()
         val nonCurated = mutableListOf<PlaceSnapshotRecord>()
@@ -254,7 +252,7 @@ class PlaceSnapshotService(
             val iso3s = countries.mapNotNull { it.iso3 }
             val foldedNames = setOf(PlaceSearchIndex.fold(city.canonicalName), PlaceSearchIndex.fold(city.displayName))
             val isCapital = catalog.isNationalCapital(iso3s, city.geoNamesIds)
-            val isTopCity = iso3s.any { iso3 -> foldedNames.any { name -> (iso3 to name) in topCityKeys } }
+            val isTopCity = catalog.isTopCity(iso3s, city.geoNamesIds, foldedNames)
 
             val worldSetCodes = buildList {
                 if (isCapital) add(NATIONAL_CAPITALS_SET_CODE)
