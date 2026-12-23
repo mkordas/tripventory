@@ -1,7 +1,6 @@
 package io.tripventory.explore.application
 
 import io.tripventory.shared.api.CandidatePreviewPlaceDto
-import org.springframework.core.io.ClassPathResource
 
 /** Exact, independently researched visitor locations not supplied by the general research catalogue. */
 internal object OfficialSightPoints {
@@ -11,8 +10,11 @@ internal object OfficialSightPoints {
     private val categories = setOf("LANDMARK", "NATURAL_SITE", "MIXED_SITE", "CAVE", "CANYON", "WATERFALL", "PEAK")
 
     val bySubjectId: Map<String, CandidatePreviewPlaceDto> by lazy {
-        val rows = ClassPathResource("catalogue/official-sight-points.tsv").inputStream
-            .bufferedReader(Charsets.UTF_8).use { parse(it.readLines()) }
+        val rows = parse(
+            CatalogueShards.readTable(
+                "catalogue/official-sight-points.tsv", "catalogue/sight-points", HEADER,
+            ) { it.substringBefore('\t') },
+        )
         val scoredSubjects = ApprovedSightScoreSeeds.entries.mapTo(hashSetOf()) { it.subjectId }
         require(rows.keys.all { it in scoredSubjects }) { "Official visitor point has no corresponding editorial score" }
         rows
