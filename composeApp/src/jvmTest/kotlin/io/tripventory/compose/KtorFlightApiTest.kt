@@ -434,6 +434,59 @@ class KtorFlightApiTest {
         }
     }
 
+    @Test
+    fun `flightJourney decodes 200 payload and maps 404 to null`() = runBlocking {
+        var path = ""
+        val okClient = testClient(MockEngine { request ->
+            path = request.url.encodedPath
+            respond(
+                content = """{"flightId":"f-1","status":"PLANNED","positionSource":"ESTIMATED","phase":"CRUISING","evaluatedAtUtc":"2026-12-22T12:00:00Z","progress":{"distanceBasis":"SCHEDULE_ESTIMATE"}}""",
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        })
+        val missingClient = testClient(MockEngine { respond("", HttpStatusCode.NotFound) })
+        try {
+            val dto = KtorFlightApi(okClient, "https://api.tripventory.test").flightJourney("f-1")
+            assertEquals("/api/v1/flights/f-1/journey", path)
+            assertEquals("f-1", dto?.flightId)
+            assertEquals("ESTIMATED", dto?.positionSource)
+            assertEquals(null, KtorFlightApi(missingClient, "https://api.tripventory.test").flightJourney("f-missing"))
+        } finally {
+            okClient.close()
+            missingClient.close()
+        }
+    }
+
+    @Test
+    fun `downloadFlightTrack and identifyFlightAircraft POST to exact paths and throw ApiCallException on 404`() = runBlocking {
+        val methods = mutableListOf<Pair<HttpMethod, String>>()
+        val okClient = testClient(MockEngine { request ->
+            methods += request.method to request.url.encodedPath
+            respond(
+                content = """{"flightId":"f-2","status":"COMPLETED","positionSource":"UNAVAILABLE","phase":"LANDED","archiveState":"RESTRICTED","evaluatedAtUtc":"2026-12-22T12:00:00Z","progress":{"distanceBasis":"UNAVAILABLE"}}""",
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        })
+        val notFoundClient = testClient(MockEngine { respond("{}", HttpStatusCode.NotFound, headersOf(HttpHeaders.ContentType, "application/json")) })
+        try {
+            val api = KtorFlightApi(okClient, "https://api.tripventory.test")
+            assertEquals("RESTRICTED", api.downloadFlightTrack("f-2").archiveState)
+            assertEquals("RESTRICTED", api.identifyFlightAircraft("f-2").archiveState)
+            assertEquals(
+                listOf(HttpMethod.Post to "/api/v1/flights/f-2/journey/archive", HttpMethod.Post to "/api/v1/flights/f-2/journey/identify"),
+                methods
+            )
+            val errApi = KtorFlightApi(notFoundClient, "https://api.tripventory.test")
+            assertEquals(404, assertFailsWith<ApiCallException> { errApi.downloadFlightTrack("f-2") }.statusCode)
+            assertEquals(404, assertFailsWith<ApiCallException> { errApi.identifyFlightAircraft("f-2") }.statusCode)
+        } finally {
+            okClient.close()
+            notFoundClient.close()
+        }
+    }
+
     private fun testClient(engine: MockEngine) = HttpClient(engine) {
         expectSuccess = true
         install(ContentNegotiation) {

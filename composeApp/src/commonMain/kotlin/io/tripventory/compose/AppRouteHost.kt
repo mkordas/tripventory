@@ -310,6 +310,7 @@ internal fun AppRouteHost(
                     placeCatalogue = placeCatalogue,
                     api = activeFlightApi,
                     strings = strings,
+                    airportsByIata = airportsByIata,
                     onBack = { navigate(AppRoute.FlightDetail(journeyRoute.flightId)) },
                     modifier = Modifier.fillMaxSize()
                 )

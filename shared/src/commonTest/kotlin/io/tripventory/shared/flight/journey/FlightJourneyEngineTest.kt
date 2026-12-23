@@ -66,7 +66,7 @@ class FlightJourneyEngineTest {
     }
 
     @Test
-    fun `computeProgressFromObserved uses recorded track length and handles diversions`() {
+    fun `computeProgressFromObserved credits origin leg when track starts offshore and skips gaps`() {
         val altDest = GeoCoordinate(51.1481, -0.1903) // LGW diversion
         val track = listOf(
             FlightTrackPointDto("2026-12-22T10:00:00Z", 50.0, -30.0, 10800, 860, 85.0),
@@ -76,8 +76,12 @@ class FlightJourneyEngineTest {
         val observed = GeoCoordinate(51.1, -4.0)
         val result = FlightJourneyEngine.computeProgressFromObserved(jfk, altDest, observed, track)
         assertEquals(DistanceBasis.RECORDED_TRACK, result.distanceBasis)
-        assertTrue(result.progressFraction in 0.5..0.98)
+        assertTrue(result.distanceTraveledKm > 4_800.0, "Origin leg (>3,000 km) must not be dropped, got ${result.distanceTraveledKm}")
+        assertTrue(result.progressFraction in 0.85..0.98)
         assertTrue(result.distanceRemainingKm < 350.0)
+
+        val gapped = FlightJourneyEngine.computeProgressFromObserved(jfk, altDest, observed, track, gaps = setOf(1))
+        assertTrue(gapped.distanceTraveledKm < result.distanceTraveledKm - 500.0, "Gap segment must be excluded from traveled distance")
     }
 
     @Test
@@ -133,6 +137,52 @@ class FlightJourneyEngineTest {
         assertEquals(-180.0, curve.first().longitude, 1e-6)
         assertEquals(180.0, curve.last().longitude, 1e-6)
         assertTrue(curve.all { it.latitude in -85.0..85.0 && it.latitude.isFinite() })
+    }
+
+    @Test
+    fun `interpolateGreatCircle handles antipodal and polar arcs without NaN`() {
+        val a = GeoCoordinate(0.0, 0.0)
+        val antipode = GeoCoordinate(0.0, 180.0)
+        val (mid, heading) = FlightJourneyEngine.interpolateGreatCircle(a, antipode, 0.5)
+        assertTrue(mid.latitude.isFinite() && mid.longitude.isFinite() && heading.isFinite())
+        assertEquals(0.0, FlightJourneyEngine.interpolateGreatCircle(a, antipode, 0.0).first.longitude, 1e-6)
+        assertEquals(180.0, FlightJourneyEngine.interpolateGreatCircle(a, antipode, 1.0).first.longitude, 1e-6)
+
+        val (polarMid, _) = FlightJourneyEngine.interpolateGreatCircle(GeoCoordinate(60.0, -10.0), GeoCoordinate(60.0, 170.0), 0.5)
+        assertTrue(polarMid.latitude > 80.0, "Cross-polar arc must pass near the North Pole, got ${polarMid.latitude}")
+    }
+
+    @Test
+    fun `prepareReplay aligns gap indices when track contains invalid coordinates`() {
+        val track = listOf(
+            FlightTrackPointDto("2026-12-22T10:00:00Z", 50.0, 0.0),
+            FlightTrackPointDto("2026-12-22T10:05:00Z", 999.0, 0.0), // invalid dropped
+            FlightTrackPointDto("2026-12-22T10:30:00Z", 50.0, 5.0), // gap after dropped point
+            FlightTrackPointDto("2026-12-22T10:35:00Z", 50.0, 6.0)
+        )
+        val rawGaps = setOf(2)
+        val replay = FlightJourneyEngine.prepareReplay(track, emptyList(), rawGaps)
+        val inFirstSeg = replay(0.25)
+        assertNotNull(inFirstSeg)
+        assertTrue(inFirstSeg.inGap, "Remapped gap must apply to valid segment (0 -> 1)")
+        val inLastSeg = replay(0.95)
+        assertNotNull(inLastSeg)
+        assertFalse(inLastSeg.inGap)
+    }
+
+    @Test
+    fun `solarTerminatorCurve keeps daytime hemisphere consistent across equinox`() {
+        // March 20 2026 ~14:46 UTC (vernal equinox, declination crosses 0)
+        val equinoxMs = kotlin.time.Instant.parse("2026-03-20T14:46:00Z").toEpochMilliseconds()
+        val sun = FlightJourneyEngine.subsolarPoint(equinoxMs)
+        val curve = FlightJourneyEngine.solarTerminatorCurve(equinoxMs, stepDegrees = 10)
+        assertTrue(curve.all { it.latitude in -85.0..85.0 && it.latitude.isFinite() })
+        val noonPt = curve.minBy { abs(it.longitude - sun.longitude) }
+        if (sun.latitude >= 0.0) {
+            assertTrue(noonPt.latitude < 0.0, "When sun is north (nightIsNorth=false), noon longitude terminator edge must lie south, got ${noonPt.latitude}")
+        } else {
+            assertTrue(noonPt.latitude > 0.0, "When sun is south (nightIsNorth=true), noon longitude terminator edge must lie north, got ${noonPt.latitude}")
+        }
     }
 
     @Test

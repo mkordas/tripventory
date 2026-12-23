@@ -286,6 +286,38 @@ class AeroDataBoxClientTest {
         }
     }
 
+    @Test
+    fun `journeyOnly denied persistent budget does not drain in-memory quota or pacing`() {
+        var allowBudget = false
+        val journeyMetrics = SimpleMeterRegistry()
+        val journeyClient = AeroDataBoxClient(
+            builder.build(),
+            AeroDataBoxProperties().apply {
+                quotaRequests = 1
+                quotaWindow = Duration.ofMinutes(1)
+                minRequestInterval = Duration.ofSeconds(10)
+                boardReserveRequests = 0
+                journeyOnly = true
+            },
+            journeyMetrics,
+            clock,
+            reserveJourneyBudget = { allowBudget }
+        )
+        server.expect(requestTo("$base/live")).andRespond(withNoContent())
+        assertFailsWith<ServiceUnavailableException> {
+            journeyClient.get(operation = AeroDataBoxClient.Operation.LIVE_TRACKING, journeyLegKey = "LEG-1") {
+                it.path("/live").build()
+            }
+        }
+        assertEquals(1.0, journeyMetrics.counter("tripventory.flight.provider.errors", "provider", "AERODATABOX", "kind", "journey_budget").count())
+        // Now permit the persistent budget without advancing clock: in-memory quota & pacing must still be intact.
+        allowBudget = true
+        assertNull(journeyClient.get(operation = AeroDataBoxClient.Operation.LIVE_TRACKING, journeyLegKey = "LEG-1") {
+            it.path("/live").build()
+        })
+        server.verify()
+    }
+
     private fun request(path: String) = client.get { it.path(path).build() }
 
     private fun errors(kind: String) =

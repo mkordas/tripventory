@@ -85,6 +85,15 @@ class AeroDataBoxClient(
         uri: (UriBuilder) -> URI
     ): JsonNode? {
         if (journeyOnly && operation != Operation.LIVE_TRACKING) unavailable("journey_only")
+        if (journeyOnly) {
+            previewAdmission(operation)?.let { unavailable(it) }
+            val reserved = try {
+                journeyLegKey != null && reserveJourneyBudget?.invoke(journeyLegKey) == true
+            } catch (_: org.springframework.dao.DataAccessException) {
+                unavailable("journey_budget_unavailable")
+            }
+            if (!reserved) unavailable("journey_budget")
+        }
         val start = System.nanoTime()
         var admission = reserveAttempt(operation)
         while (admission.reason == "local_rate_limit" &&
@@ -102,14 +111,6 @@ class AeroDataBoxClient(
         }
         val attempt = admission.attempt ?: unavailable(checkNotNull(admission.reason))
         return try {
-            if (journeyOnly) {
-                val reserved = try {
-                    journeyLegKey != null && reserveJourneyBudget?.invoke(journeyLegKey) == true
-                } catch (_: org.springframework.dao.DataAccessException) {
-                    unavailable("journey_budget_unavailable")
-                }
-                if (!reserved) unavailable("journey_budget")
-            }
             metrics.counter("tripventory.flight.provider.attempts", "provider", "AERODATABOX").increment()
             metrics.counter("tripventory.flight.provider.operations", "provider", "AERODATABOX", "operation", operation.name).increment()
             val response = client.get().uri(uri).retrieve().toEntity(JsonNode::class.java)
@@ -146,6 +147,22 @@ class AeroDataBoxClient(
         } finally {
             release(attempt)
         }
+    }
+
+    @Synchronized
+    private fun previewAdmission(operation: Operation): String? {
+        val now = clock.instant()
+        if (now < backoffUntil || probeInFlight) return "backoff"
+        prune(now)
+        if (attempts.size >= quotaRequests) return "quota"
+        if ((operation == Operation.BOARD || operation == Operation.LIVE_TRACKING) &&
+            attempts.size >= quotaRequests - boardReserve
+        ) {
+            return if (operation == Operation.BOARD) "board_reserve" else "live_tracking_reserve"
+        }
+        if (inFlight >= maxInFlight) return "bulkhead"
+        if (now < nextRequestAt) return "local_rate_limit"
+        return null
     }
 
     @Synchronized

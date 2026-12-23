@@ -406,6 +406,76 @@ class LiveFlightJourneyIntegrationTest {
         }
     }
 
+    @Test
+    fun `identify endpoint enforces owner isolation via HTTP 404`() {
+        val otherUser = UUID.randomUUID()
+        val flightId = UUID.randomUUID()
+        val dep = Instant.parse("2026-06-12T08:00:00Z")
+        val arr = Instant.parse("2026-06-12T10:00:00Z")
+        val origin = checkNotNull(airportCatalog.findByIataCode("KRK"))
+        val dest = checkNotNull(airportCatalog.findByIataCode("FRA"))
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", otherUser)
+        insertFlight(flightId, otherUser, origin.geoEntityId, dest.geoEntityId, "TV9803", dep, arr, "PLANNED")
+        try {
+            val response = HttpClient.newHttpClient().send(
+                HttpRequest.newBuilder(URI("http://127.0.0.1:$port/api/v1/flights/$flightId/journey/identify"))
+                    .POST(HttpRequest.BodyPublishers.noBody()).build(),
+                HttpResponse.BodyHandlers.ofString()
+            )
+            assertEquals(404, response.statusCode())
+        } finally {
+            jdbc.update("DELETE FROM flight_activity WHERE activity_id=?", flightId)
+            jdbc.update("DELETE FROM activity WHERE id=?", flightId)
+            jdbc.update("DELETE FROM app_user WHERE id=?", otherUser)
+        }
+    }
+
+    @Test
+    fun `upsert preserves fresher coordinates against concurrent stub writes and backfills earlier track points`() {
+        val key = LiveFlightKey("TV9804", LocalDate.parse("2026-12-22"), "KRK", "FRA", Instant.parse("2026-12-22T10:00:00Z"))
+        val tLive = Instant.parse("2026-12-22T11:00:00Z")
+        val tEarlier = Instant.parse("2026-12-22T10:20:00Z")
+        val trackId = UUID.randomUUID()
+        try {
+            val initial = StoredLiveFlightTrack(
+                id = trackId, key = key, providerCode = "TEST_MONO", operationalStatus = "ENROUTE", phase = "CRUISING",
+                latitude = 50.1, longitude = 14.2, altitudeMeters = 10500, groundSpeedKmh = 820, headingDegrees = 270.0,
+                verticalSpeedMps = 0.0, observedAt = tLive, revisedDepartureAt = null, revisedArrivalAt = null,
+                runwayDepartureAt = null, runwayArrivalAt = null, actualDestinationIata = null, aircraftRegistration = null,
+                lastPolledAt = tLive, nextPollAfter = tLive.plusSeconds(60), trackingStopped = false
+            )
+            tracks.upsert(initial, listOf(TrackPointSnapshot(tLive, 50.1, 14.2, 10500, 820, 270.0)))
+
+            // Stub write with null telemetry must NOT wipe live coordinates or observed_at.
+            val stub = initial.copy(
+                id = UUID.randomUUID(), operationalStatus = null, latitude = null, longitude = null,
+                altitudeMeters = null, groundSpeedKmh = null, headingDegrees = null, observedAt = null,
+                lastPolledAt = tLive.plusSeconds(10)
+            )
+            val afterStub = tracks.upsert(stub, listOf(TrackPointSnapshot(tEarlier, 50.08, 18.0, 6000, 650, 270.0)))
+            assertEquals(50.1, afterStub.latitude)
+            assertEquals(14.2, afterStub.longitude)
+            assertEquals(tLive, afterStub.observedAt)
+            assertEquals(listOf(tEarlier, tLive), afterStub.points.map { it.recordedAt })
+        } finally {
+            jdbc.update("DELETE FROM flight_live_track WHERE provider_code = 'TEST_MONO'")
+        }
+    }
+
+    @Test
+    fun `flight_personal_track source constraint is validated and owner_id index exists`() {
+        val validated = jdbc.queryForObject(
+            "SELECT convalidated FROM pg_constraint WHERE conname = 'flight_personal_track_source_check'",
+            Boolean::class.java
+        )
+        assertEquals(true, validated, "V1201 must validate flight_personal_track_source_check")
+        val hasOwnerIndex = jdbc.queryForObject(
+            "SELECT EXISTS(SELECT 1 FROM pg_indexes WHERE tablename = 'flight_personal_track' AND indexname = 'idx_flight_personal_track_owner_id')",
+            Boolean::class.java
+        )
+        assertEquals(true, hasOwnerIndex, "V1201 must create idx_flight_personal_track_owner_id")
+    }
+
     private fun insertFlight(
         id: UUID, userId: UUID, originId: UUID, destId: UUID, number: String, dep: Instant, arr: Instant, status: String
     ) {

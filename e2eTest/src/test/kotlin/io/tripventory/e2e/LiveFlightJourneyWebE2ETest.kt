@@ -31,8 +31,12 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         page.locator("#flight-journey-top-bar").waitFor()
         page.locator("#flight-journey-panel").waitFor()
         page.locator("#flight-journey-replay-controls").waitFor()
-        // Wait for Compose map rings + track to settle before capturing.
-        page.waitForTimeout(800.0)
+        // Wait for Compose layout geometry to settle instead of fixed sleep.
+        page.waitForCondition {
+            val mapBox = page.locator("#flight-journey-map").boundingBox()
+            val topBox = page.locator("#flight-journey-top-bar").boundingBox()
+            mapBox != null && mapBox.width > 100 && topBox != null && topBox.width > 100
+        }
         val arrival = page.locator("#flight-journey-arrival-value")
         arrival.waitFor()
         assertTrue(arrival.getAttribute("aria-label")?.let { label -> label.startsWith("Actual ") && Regex("\\d{2}:\\d{2}").containsMatchIn(label) } == true,
@@ -53,16 +57,30 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         }
         captureEvidence("flight-journey-wide-dark")
 
-        // Exercise replay speed cycle and play/pause so aircraft sits mid-route with live telemetry.
-        page.locator("#journey-replay-speed").clickCompose()
-        page.locator("#journey-replay-play-pause").clickCompose()
-        page.waitForTimeout(2200.0)
-        page.locator("#journey-replay-play-pause").clickCompose()
+        // Exercise replay speed cycle and play/pause and verify real UI state transitions.
+        val speedBtn = page.locator("#journey-replay-speed")
+        val initialSpeed = speedBtn.textContent().orEmpty()
+        speedBtn.clickCompose()
+        page.waitForCondition { speedBtn.textContent().orEmpty() != initialSpeed }
+        val playPause = page.locator("#journey-replay-play-pause")
+        val slider = page.locator("#journey-replay-slider")
+        val beforeValue = slider.getAttribute("aria-valuenow")?.toDoubleOrNull() ?: 1.0
+        playPause.clickCompose()
+        page.waitForCondition {
+            val current = slider.getAttribute("aria-valuenow")?.toDoubleOrNull() ?: beforeValue
+            current < beforeValue || current > 0.05
+        }
+        playPause.clickCompose()
         captureEvidence("flight-journey-replay-wide-dark")
 
-        // Verify map controls toggle cleanly.
-        page.locator("#journey-control-day-night").clickCompose()
-        page.locator("#journey-control-fit-route").clickCompose()
+        // Verify map controls toggle explicit selected semantics.
+        val dayNight = page.locator("#journey-control-day-night")
+        val initialDayNight = dayNight.getAttribute("aria-selected")
+        dayNight.clickCompose()
+        page.waitForCondition { dayNight.getAttribute("aria-selected") != initialDayNight }
+        val fitRoute = page.locator("#journey-control-fit-route")
+        fitRoute.clickCompose()
+        assertTrue(fitRoute.getAttribute("aria-selected") == "true", "Fit route must report selected state")
 
         // Back returns cleanly to Flight Detail.
         page.locator("#flight-journey-back").clickCompose()
@@ -80,19 +98,19 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
             page.locator("#journey-download").clickCompose()
         }
         assertTrue(response.status() == 200)
-        assertTrue(JsonParser.parseString(response.text()).asJsonObject.get("archiveState").asString == "EXPIRED")
-        page.locator("#journey-message-expired").waitFor()
+        assertTrue(JsonParser.parseString(response.text()).asJsonObject.get("archiveState").asString == "RESTRICTED")
+        page.locator("#journey-message-archive_restricted").waitFor()
         captureEvidence("flight-journey-archive-unavailable-wide")
-        // Desktop mouse must also dismiss the real modal.
+        // Desktop mouse must also dismiss the inline notice card.
         page.locator("#journey-message-close").clickComposeAndDismiss()
         assertTrue(page.locator("#flight-journey-map").isVisible)
     }
 
-    // The test uses a real touch context. Compose renders dialog semantics over
+    // The test uses a real touch context. Compose renders inline overlay semantics over
     // the canvas, so deliver a real tap at the settled bounds and require dismissal.
     private fun tapAndDismissJourneyAction(selector: String) {
         val action = page.locator(selector)
-        assertTrue(action.isEnabled, "Journey dialog action must be enabled: $selector")
+        assertTrue(action.isEnabled, "Journey overlay action must be enabled: $selector")
         action.tapCompose(bottomInset = 10.0)
         action.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
             com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
@@ -168,17 +186,22 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         entry.clickCompose()
         val panel = page.locator("#flight-window-panel")
         panel.waitFor()
+        val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        val bounds = checkNotNull(panel.boundingBox())
+        assertTrue(bounds.y >= list.y - 1 && bounds.y + bounds.height <= list.y + list.height + 1,
+            "Flight mode panel must fit above navigation")
+        val closeBtn = panel.locator("#flight-window-close")
+        closeBtn.waitFor()
         if (chromium) {
             panel.locator("#flight-window-sight").waitFor()
             panel.locator("#explore-solar-events").waitFor()
-            val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
-            val bounds = checkNotNull(panel.boundingBox())
-            assertTrue(bounds.y >= list.y - 1 && bounds.y + bounds.height <= list.y + list.height + 1,
+            val settledBounds = checkNotNull(panel.boundingBox())
+            assertTrue(settledBounds.y >= list.y - 1 && settledBounds.y + settledBounds.height <= list.y + list.height + 1,
                 "Flight mode controls, nearby sight and solar times must fit above navigation")
             for (id in listOf("flight-window-close", "flight-window-follow", "flight-window-side-both",
                 "flight-window-side-left", "flight-window-side-right")) {
                 val control = checkNotNull(panel.locator("#$id").boundingBox())
-                assertTrue(control.x >= bounds.x - 1 && control.x + control.width <= bounds.x + bounds.width + 1,
+                assertTrue(control.x >= settledBounds.x - 1 && control.x + control.width <= settledBounds.x + settledBounds.width + 1,
                     "$id must be fully visible inside the window controls")
             }
             val follow = panel.locator("#flight-window-follow")
@@ -190,13 +213,14 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-window-regional-map")).isVisible()
             captureEvidence("flight-journey-window-phone-dark")
         }
-        panel.getByText("Close", com.microsoft.playwright.Locator.GetByTextOptions().setExact(true)).clickCompose()
+        closeBtn.clickCompose()
         panel.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#explore-omni-search").waitFor()
         entry.waitFor()
     }
 
     @Test
+    @Tag("smoke")
     fun `active journey retains its map and resumes polling after connectivity returns`() = withFailureArtifact {
         val now = Instant.now()
         val dep = now.minusSeconds(3600).atZone(ZoneId.of("Europe/Warsaw")).format(localFmt)
@@ -250,16 +274,25 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         page.locator("#flight-journey-top-bar").waitFor()
         page.locator("#flight-journey-panel").waitFor()
         page.locator("#journey-control-day-night").waitFor()
-        page.waitForTimeout(900.0)
+        val viewport = requireNotNull(page.viewportSize())
+        page.waitForCondition {
+            val box = page.locator("#flight-journey-panel").boundingBox()
+            box != null && box.y + box.height <= viewport.height + 2.0
+        }
+        assertTrue(page.locator("#navigation-flights").count() == 0, "Bottom navigation must stay hidden on journey route")
 
         val panelBox = page.locator("#flight-journey-panel").boundingBox()
-        val viewport = requireNotNull(page.viewportSize())
         assertTrue(panelBox != null && panelBox.y + panelBox.height <= viewport.height + 2.0, "Panel must fit inside phone viewport: box=$panelBox vp=$viewport")
         captureEvidence("flight-journey-phone-dark")
 
-        // Verify narrow 360px layout as well.
+        // Verify narrow 360px layout as well without fixed sleeps.
         page.setViewportSize(360, 800)
-        page.waitForTimeout(600.0)
+        page.waitForCondition {
+            val box = page.locator("#flight-journey-panel").boundingBox()
+            val arrivalBox = page.locator("#flight-journey-arrival-value").boundingBox()
+            box != null && box.width <= 361.0 && box.y + box.height <= 802.0 &&
+                arrivalBox != null && arrivalBox.x >= 0.0 && arrivalBox.x + arrivalBox.width <= 360.0
+        }
         val narrowBox = page.locator("#flight-journey-panel").boundingBox()
         assertTrue(narrowBox != null && narrowBox.y + narrowBox.height <= 802.0, "Panel must fit inside 360x800 viewport: box=$narrowBox")
         val arrival = page.locator("#flight-journey-arrival-value")

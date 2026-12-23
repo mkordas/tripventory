@@ -141,22 +141,22 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
                    last_polled_at, next_poll_after, tracking_stopped, updated_at)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
                ON CONFLICT (flight_number, departure_date_utc, origin_iata, destination_iata, scheduled_departure_at, provider_code) DO UPDATE SET
-                   operational_status = EXCLUDED.operational_status,
-                   phase = EXCLUDED.phase,
-                   latitude = EXCLUDED.latitude,
-                   longitude = EXCLUDED.longitude,
-                   altitude_meters = EXCLUDED.altitude_meters,
-                   ground_speed_kmh = EXCLUDED.ground_speed_kmh,
-                   heading_degrees = EXCLUDED.heading_degrees,
-                   vertical_speed_mps = EXCLUDED.vertical_speed_mps,
-                   observed_at = EXCLUDED.observed_at,
+                   operational_status = COALESCE(EXCLUDED.operational_status, flight_live_track.operational_status),
+                   phase = CASE WHEN EXCLUDED.observed_at IS NOT NULL OR flight_live_track.observed_at IS NULL THEN EXCLUDED.phase ELSE flight_live_track.phase END,
+                   latitude = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.latitude ELSE flight_live_track.latitude END,
+                   longitude = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.longitude ELSE flight_live_track.longitude END,
+                   altitude_meters = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.altitude_meters ELSE flight_live_track.altitude_meters END,
+                   ground_speed_kmh = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.ground_speed_kmh ELSE flight_live_track.ground_speed_kmh END,
+                   heading_degrees = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.heading_degrees ELSE flight_live_track.heading_degrees END,
+                   vertical_speed_mps = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.vertical_speed_mps ELSE flight_live_track.vertical_speed_mps END,
+                   observed_at = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.observed_at ELSE flight_live_track.observed_at END,
                    revised_departure_at = COALESCE(EXCLUDED.revised_departure_at, flight_live_track.revised_departure_at),
                    revised_arrival_at = COALESCE(EXCLUDED.revised_arrival_at, flight_live_track.revised_arrival_at),
                    runway_departure_at = COALESCE(EXCLUDED.runway_departure_at, flight_live_track.runway_departure_at),
                    runway_arrival_at = COALESCE(EXCLUDED.runway_arrival_at, flight_live_track.runway_arrival_at),
                    actual_destination_iata = COALESCE(EXCLUDED.actual_destination_iata, flight_live_track.actual_destination_iata),
                    aircraft_registration = COALESCE(EXCLUDED.aircraft_registration, flight_live_track.aircraft_registration),
-                   last_polled_at = EXCLUDED.last_polled_at,
+                   last_polled_at = GREATEST(EXCLUDED.last_polled_at, flight_live_track.last_polled_at),
                    next_poll_after = EXCLUDED.next_poll_after,
                    tracking_stopped = EXCLUDED.tracking_stopped,
                    updated_at = now()
@@ -185,14 +185,24 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
             var existingCount = if (replacePoints) 0 else {
                 jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, id) ?: 0
             }
+            val earliestExisting = if (replacePoints) null else jdbc.query(
+                "SELECT recorded_at FROM flight_track_point WHERE track_id = ? ORDER BY recorded_at ASC LIMIT 1",
+                { rs, _ -> rs.getTimestamp(1).toInstant() }, id
+            ).firstOrNull()
             var lastPoint = if (replacePoints) null else jdbc.query(
                 """SELECT recorded_at, latitude, longitude, altitude_meters, ground_speed_kmh, heading_degrees, vertical_speed_mps
                      FROM flight_track_point WHERE track_id = ? ORDER BY recorded_at DESC LIMIT 1""",
                 { rs, _ -> mapPoint(rs) }, id
             ).firstOrNull()
+            var prevBackfill: TrackPointSnapshot? = null
             for (pt in newPoints.sortedBy { it.recordedAt }) {
-                val prev = lastPoint
-                if (prev != null && !shouldKeepPoint(prev, pt)) continue
+                val isBackfill = earliestExisting != null && pt.recordedAt.isBefore(earliestExisting)
+                if (isBackfill) {
+                    if (prevBackfill != null && !shouldKeepPoint(prevBackfill, pt)) continue
+                } else {
+                    val prev = lastPoint
+                    if (prev != null && !shouldKeepPoint(prev, pt)) continue
+                }
                 if (existingCount >= MAX_POINTS_PER_FLIGHT) {
                     // Thin out every other older cruise point so takeoff, recent cruise, and landing are always preserved.
                     val deleted = jdbc.update(
@@ -219,7 +229,7 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
                     pt.altitudeMeters, pt.groundSpeedKmh, pt.headingDegrees, pt.verticalSpeedMps
                 )
                 if (inserted > 0) {
-                    lastPoint = pt
+                    if (isBackfill) prevBackfill = pt else lastPoint = pt
                     existingCount++
                 }
             }

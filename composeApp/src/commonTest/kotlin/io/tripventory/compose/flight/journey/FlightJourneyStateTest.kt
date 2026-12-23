@@ -125,10 +125,18 @@ class FlightJourneyStateTest {
     }
 
     @Test
-    fun `camera mode switches from follow to free explore on user gesture only`() {
+    fun `camera mode switches from follow or fit route to free explore on user gesture`() {
         assertEquals(JourneyCameraMode.FREE_EXPLORE, cameraModeAfterUserGesture(JourneyCameraMode.FOLLOW_AIRCRAFT))
         assertEquals(JourneyCameraMode.FREE_EXPLORE, cameraModeAfterUserGesture(JourneyCameraMode.FREE_EXPLORE))
-        assertEquals(JourneyCameraMode.FIT_ROUTE, cameraModeAfterUserGesture(JourneyCameraMode.FIT_ROUTE))
+        assertEquals(JourneyCameraMode.FREE_EXPLORE, cameraModeAfterUserGesture(JourneyCameraMode.FIT_ROUTE))
+    }
+
+    @Test
+    fun `reconciledJourneyDistances guarantees Flown plus Remaining equals Total`() {
+        val (flown, rem) = reconciledJourneyDistances(554.4, 692.4, 1247.0, DistanceUnit.KILOMETERS)
+        assertEquals(554.0, checkNotNull(flown), 1e-6)
+        assertEquals(693.0, checkNotNull(rem), 1e-6)
+        assertEquals(1247.0, flown + rem, 1e-6)
     }
 
     @Test
@@ -168,6 +176,38 @@ class FlightJourneyStateTest {
         assertEquals("08:00", formatJourneyClockTime("2025-06-15T06:00:00Z", "Europe/Warsaw"))
         assertEquals("10:30", formatJourneyClockTime("2025-06-15T08:30:00Z", "Europe/Paris"))
         assertEquals("06:00 UTC", formatJourneyClockTime("2025-06-15T06:00:00Z", null))
+    }
+
+    @Test
+    fun `offlineSnapshot preserves revised and actual departure times for delayed flights`() {
+        val delayed = FlightJourneyDto(
+            flightId = "d1", status = "PLANNED", positionSource = "ESTIMATED", phase = "DELAYED",
+            origin = FlightJourneyAirportDto("KRK", "Krakow", latitude = 50.07, longitude = 19.78),
+            destination = FlightJourneyAirportDto("CDG", "Paris", latitude = 49.00, longitude = 2.55),
+            scheduledDepartureUtc = "2026-12-22T10:00:00Z", scheduledArrivalUtc = "2026-12-22T12:00:00Z",
+            revisedDepartureUtc = "2026-12-22T11:00:00Z", revisedArrivalUtc = "2026-12-22T13:00:00Z",
+            actualDepartureUtc = "2026-12-22T11:05:00Z",
+            evaluatedAtUtc = "2026-12-22T11:10:00Z",
+            progress = FlightJourneyProgressDto(distanceBasis = "SCHEDULE_ESTIMATE")
+        )
+        val snap = checkNotNull(delayed.offlineSnapshot())
+        assertEquals("2026-12-22T11:00:00Z", snap.revisedDepartureUtc)
+        assertEquals("2026-12-22T13:00:00Z", snap.revisedArrivalUtc)
+        assertEquals("2026-12-22T11:05:00Z", snap.actualDepartureUtc)
+    }
+
+    @Test
+    fun `advanceEstimate creates position when initial ESTIMATED DTO has null currentPosition`() {
+        val noPos = FlightJourneyDto(
+            flightId = "p1", status = "PLANNED", positionSource = "ESTIMATED", phase = "SCHEDULED",
+            origin = FlightJourneyAirportDto("AAA", "Start", latitude = 0.0, longitude = 0.0),
+            destination = FlightJourneyAirportDto("BBB", "End", latitude = 0.0, longitude = 20.0),
+            scheduledDepartureUtc = "2026-12-22T10:00:00Z", scheduledArrivalUtc = "2026-12-22T12:00:00Z",
+            evaluatedAtUtc = "2026-12-22T10:00:00Z", currentPosition = null,
+            progress = FlightJourneyProgressDto(distanceBasis = "SCHEDULE_ESTIMATE")
+        )
+        val advanced = noPos.advanceEstimate(3600)
+        assertEquals(10.0, checkNotNull(advanced.currentPosition).longitude, 0.01)
     }
 
     @Test

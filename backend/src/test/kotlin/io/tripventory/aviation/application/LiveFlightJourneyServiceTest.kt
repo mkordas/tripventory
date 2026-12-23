@@ -69,7 +69,10 @@ class LiveFlightJourneyServiceTest {
         )
     }
 
-    private class FakeFlightRepo(items: List<FlightActivity>) : FlightActivityRepository {
+    private class FakeFlightRepo(
+        items: List<FlightActivity>,
+        private val dateOnlyItems: List<io.tripventory.aviation.domain.DateOnlyFlight> = emptyList()
+    ) : FlightActivityRepository {
         private val byId = items.associateBy { it.userId to it.id }.toMutableMap()
         override fun lockUserTimeline(userId: UUID) {}
         override fun findByProviderCandidate(userId: UUID, providerCode: String, candidateId: String): FlightActivity? = null
@@ -78,6 +81,8 @@ class LiveFlightJourneyServiceTest {
         override fun save(activity: FlightActivity): FlightActivity = activity.also { byId[activity.userId to activity.id] = it }
         override fun findAllForUser(userId: UUID): List<FlightActivity> = byId.values.filter { it.userId == userId }
         override fun findByIdForUser(userId: UUID, flightId: UUID): FlightActivity? = byId[userId to flightId]
+        override fun findDateOnlyForUser(userId: UUID): List<io.tripventory.aviation.domain.DateOnlyFlight> =
+            dateOnlyItems.filter { it.userId == userId }
     }
 
     private class FakeTrackStore : LiveFlightTrackStore {
@@ -154,12 +159,15 @@ class LiveFlightJourneyServiceTest {
         val f1 = flight(u1)
         val f2 = flight(u2)
         val pollCount = AtomicInteger(0)
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
         val provider = object : LiveFlightTrackingProvider {
             override val providerCode = "TEST_LIVE"
             override val enabled = true
             override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation {
                 pollCount.incrementAndGet()
-                Thread.sleep(50)
+                entered.countDown()
+                check(release.await(5, TimeUnit.SECONDS))
                 return LiveFlightObservation(
                     providerCode = providerCode,
                     operationalStatus = "ENROUTE",
@@ -174,14 +182,20 @@ class LiveFlightJourneyServiceTest {
             FakeFlightRepo(listOf(f1, f2)), catalog, FakeTrackStore(), provider, metrics, Clock.fixed(now, ZoneOffset.UTC)
         )
 
-        val latch = CountDownLatch(1)
-        val pool = Executors.newFixedThreadPool(2)
-        val future1 = pool.submit<String> { latch.await(); service.getJourney(u1, f1.id).positionSource }
-        val future2 = pool.submit<String> { latch.await(); service.getJourney(u2, f2.id).positionSource }
-        latch.countDown()
-        assertEquals(PositionSource.LIVE_OBSERVED.name, future1.get(5, TimeUnit.SECONDS))
-        assertEquals(PositionSource.LIVE_OBSERVED.name, future2.get(5, TimeUnit.SECONDS))
-        pool.shutdown()
+        var res1: String? = null
+        var res2: String? = null
+        val t1 = Thread { res1 = service.getJourney(u1, f1.id).positionSource }
+        val t2 = Thread { res2 = service.getJourney(u2, f2.id).positionSource }
+        t1.start()
+        check(entered.await(5, TimeUnit.SECONDS))
+        t2.start()
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+        while (t2.state != Thread.State.BLOCKED && System.nanoTime() < deadline) Thread.onSpinWait()
+        release.countDown()
+        t1.join(5000)
+        t2.join(5000)
+        assertEquals(PositionSource.LIVE_OBSERVED.name, res1)
+        assertEquals(PositionSource.LIVE_OBSERVED.name, res2)
 
         assertEquals(1, pollCount.get(), "Concurrent requests for the same leg must coalesce to one upstream poll")
         assertEquals(1.0, metrics.counter("tripventory.flight.journey.cache_hits").count())
@@ -472,5 +486,52 @@ class LiveFlightJourneyServiceTest {
         assertEquals(PositionSource.LIVE_OBSERVED.name, dto.positionSource)
         assertNotNull(dto.pollAfterSeconds, "Airborne diverted flight must keep polling until landing")
         assertTrue((dto.progress.distanceRemainingKm ?: 0.0) > 0.0)
+    }
+
+    @Test
+    fun `date-only COMPLETED and DIVERTED flights report honest phases and replay eligibility`() {
+        val now = Instant.parse("2026-12-22T12:00:00Z")
+        val u = UUID.randomUUID()
+        val completed = io.tripventory.aviation.domain.DateOnlyFlight(
+            id = UUID.randomUUID(), userId = u, candidateId = "c1", flightNumber = "AY1", carrierCode = "AY",
+            originIata = "BCN", destinationIata = "HEL",
+            departureDate = java.time.LocalDate.of(2025, 6, 1), arrivalDate = java.time.LocalDate.of(2025, 6, 1),
+            createdAt = now, status = FlightStatus.COMPLETED
+        )
+        val diverted = completed.copy(id = UUID.randomUUID(), candidateId = "c2", status = FlightStatus.DIVERTED, actualDestinationIata = "BCN")
+        val service = LiveFlightJourneyService(
+            FakeFlightRepo(emptyList(), listOf(completed, diverted)), catalog, FakeTrackStore(),
+            NoOpLiveFlightTrackingProvider(), SimpleMeterRegistry(), Clock.fixed(now, ZoneOffset.UTC)
+        )
+        val completedDto = service.getJourney(u, completed.id)
+        assertEquals("LANDED", completedDto.phase)
+        assertEquals(PositionSource.ESTIMATED_HISTORICAL_ROUTE.name, completedDto.positionSource)
+        assertEquals(true, completedDto.replayAvailable)
+
+        val divertedDto = service.getJourney(u, diverted.id)
+        assertEquals("DIVERTED", divertedDto.phase)
+    }
+
+    @Test
+    fun `pre-departure flight outside 3h window skips upstream poll and CANCELLED timed flight never polls`() {
+        val now = Instant.parse("2026-12-22T06:00:00Z")
+        val u = UUID.randomUUID()
+        val farFuture = flight(u, depUtc = now.plusSeconds(4 * 3600L), arrUtc = now.plusSeconds(6 * 3600L))
+        val cancelled = flight(u, status = FlightStatus.CANCELLED, depUtc = now, arrUtc = now.plusSeconds(3600L))
+        val calls = AtomicInteger(0)
+        val provider = object : LiveFlightTrackingProvider {
+            override val providerCode = "TEST_LIVE"
+            override val enabled = true
+            override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation? {
+                calls.incrementAndGet()
+                return null
+            }
+        }
+        val service = LiveFlightJourneyService(
+            FakeFlightRepo(listOf(farFuture, cancelled)), catalog, FakeTrackStore(), provider, SimpleMeterRegistry(), Clock.fixed(now, ZoneOffset.UTC)
+        )
+        assertEquals(PositionSource.ESTIMATED.name, service.getJourney(u, farFuture.id).positionSource)
+        assertEquals("CANCELLED", service.getJourney(u, cancelled.id).phase)
+        assertEquals(0, calls.get())
     }
 }
