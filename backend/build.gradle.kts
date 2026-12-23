@@ -98,14 +98,16 @@ val perfTest = tasks.register<Test>("perfTest") {
     javaLauncher.set(javaToolchains.launcherFor {
         languageVersion.set(JavaLanguageVersion.of(21))
     })
-    filter {
+    useJUnitPlatform {
         includeTags("perf")
+    }
+    filter {
         isFailOnNoMatchingTests = false
     }
 }
 
 tasks.named<Test>("test") {
-    filter {
+    useJUnitPlatform {
         excludeTags("perf")
     }
     if (!excludePerfTests) {
