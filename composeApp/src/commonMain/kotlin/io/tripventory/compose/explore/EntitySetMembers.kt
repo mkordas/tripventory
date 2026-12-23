@@ -196,15 +196,10 @@ private fun SetMembersPanel(
                 TextButton(onClick = onClose, modifier = Modifier.testTag("entity-set-close")) { Text(strings.text(UiTextEntity.SET_CLOSE)) }
             }
             if (state.members.isNotEmpty()) {
-                TextButton(
-                    onClick = {
-                        focus.clearFocus(force = true)
-                        onShowOnMap(state.members.map { it.geoEntityId }.toSet())
-                    },
-                    modifier = Modifier.testTag("entity-set-show-map")
-                ) {
-                    Text(strings.text(UiTextWorld.EXPLORE_HUNT_SHOW_ON_MAP))
-                }
+                io.tripventory.compose.explore.lens.HuntShowOnMapButton(
+                    onClick = { onShowOnMap(state.members.map { it.geoEntityId }.toSet()) },
+                    tag = "entity-set-show-map",
+                )
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SetMemberFilter.entries.forEach { f ->

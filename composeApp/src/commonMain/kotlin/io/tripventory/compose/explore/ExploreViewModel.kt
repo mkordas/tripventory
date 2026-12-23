@@ -656,6 +656,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
     fun clearFilters() {
         val current = _uiState.value
         if (!current.hasActiveFilters) return
+        huntLensReturn = null
         val cleared = ClearedFilters(
             current.query.filter, current.systemSetScope, current.unescoBarVisible,
             current.dreamMapPreviousStatus, current.showUnmapped, cameraBookmark(),

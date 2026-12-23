@@ -137,15 +137,10 @@ internal fun MemoryHuntSection(
         notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("memory-hunt-notice")) }
         val shown = state.visible
         if (shown.isNotEmpty()) {
-            TextButton(
-                onClick = {
-                    focus.clearFocus(force = true)
-                    onShowOnMap(shown.map { it.geoEntityId }.toSet())
-                },
-                modifier = Modifier.testTag("memory-hunt-show-map")
-            ) {
-                Text(strings.text(UiTextWorld.EXPLORE_HUNT_SHOW_ON_MAP))
-            }
+            io.tripventory.compose.explore.lens.HuntShowOnMapButton(
+                onClick = { onShowOnMap(shown.map { it.geoEntityId }.toSet()) },
+                tag = "memory-hunt-show-map",
+            )
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("memory-hunt-list")) {
             shown.forEachIndexed { index, item -> key(item.geoEntityId) {

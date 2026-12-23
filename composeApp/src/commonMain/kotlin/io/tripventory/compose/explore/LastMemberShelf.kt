@@ -61,20 +61,23 @@ internal fun LastMemberShelf(
     val focus = LocalFocusManager.current
     var expanded by remember(rows.map { it.geoEntityId }) { mutableStateOf(false) }
     Column(modifier = modifier.fillMaxWidth().testTag("explore-last-members"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(strings.text(UiTextWorld.EXPLORE_LAST_MEMBER_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(
-            strings.text(UiTextWorld.EXPLORE_LAST_MEMBER_SUBTITLE),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        if (onShowOnMap != null) {
-            TextButton(
-                onClick = {
-                    focus.clearFocus(force = true)
-                    onShowOnMap(rows.map { it.geoEntityId }.toSet())
-                },
-                modifier = Modifier.testTag("explore-last-members-show-map")
-            ) {
-                Text(strings.text(UiTextWorld.EXPLORE_HUNT_SHOW_ON_MAP))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(strings.text(UiTextWorld.EXPLORE_LAST_MEMBER_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    strings.text(UiTextWorld.EXPLORE_LAST_MEMBER_SUBTITLE),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (onShowOnMap != null) {
+                io.tripventory.compose.explore.lens.HuntShowOnMapButton(
+                    onClick = { onShowOnMap(rows.map { it.geoEntityId }.toSet()) },
+                    tag = "explore-last-members-show-map",
+                )
             }
         }
         oneAwayVisibleRows(rows, expanded).forEach { row ->

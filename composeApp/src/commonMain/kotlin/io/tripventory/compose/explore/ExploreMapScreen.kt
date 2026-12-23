@@ -512,12 +512,15 @@ internal fun ExploreMapScreen(
         }
 
         if (uiState.query.filter.ids.isNotEmpty()) {
-            HuntLensBackLink(onBack = {
-                focusManager.clearFocus(force = true)
-                viewModel.closeHuntLens()?.let { restored ->
-                    queryState.edit { replace(0, length, restored) }
-                }
-            })
+            HuntLensBackLink(
+                count = huntLensCounts(uiState.viewportResult).total,
+                onBack = {
+                    focusManager.clearFocus(force = true)
+                    viewModel.closeHuntLens()?.let { restored ->
+                        queryState.edit { replace(0, length, restored) }
+                    }
+                },
+            )
         }
 
         if (uiState.timeMachineActive) {
