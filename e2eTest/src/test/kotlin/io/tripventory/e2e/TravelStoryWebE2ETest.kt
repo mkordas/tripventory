@@ -91,7 +91,10 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
             page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             runCatching { page.waitForCondition({ framed() }, com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(1000.0)) }
         }
-        check(framed()) { "World Reveal target is clipped instead of fully visible above Done: $target" }
+        check(framed()) {
+            "World Reveal target is clipped instead of fully visible above Done: $target, " +
+                "targetBox=${target.boundingBox()}, scrollBox=${content.boundingBox()}, doneBox=${done.boundingBox()}"
+        }
     }
 
     @Test

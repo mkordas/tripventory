@@ -157,7 +157,9 @@ fun WorldRevealModal(
                     // Secondary destinations belong after all highlights, not in a fixed footer
                     // that can consume most of a compact or large-text viewport.
                     if (hasSecondaryActions) {
-                        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                        // Keep the final controls inside the scroll viewport even at maximum
+                        // scroll, with breathing room before the sticky Done action.
+                        BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                             val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
                             val stackButtons = effectiveWidth < 300f
                             if (stackButtons) {
