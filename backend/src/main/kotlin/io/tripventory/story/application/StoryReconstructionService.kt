@@ -90,7 +90,8 @@ class StoryReconstructionService(
     private val aiParseQuota: AiParseQuotaService,
     private val jdbc: JdbcTemplate,
     private val travelContext: ObjectProvider<StoryTravelContextPort>,
-    private val signaturePlaces: ObjectProvider<StorySignaturePlacesPort>
+    private val signaturePlaces: ObjectProvider<StorySignaturePlacesPort>,
+    private val draftValidation: ObjectProvider<StoryDraftValidationPort>
 ) {
     fun isAvailable(): Boolean {
         val parser = extractor.getIfAvailable() ?: return false
@@ -101,6 +102,11 @@ class StoryReconstructionService(
         require(request.optedIn) { "Parsing your travel story needs your explicit opt-in" }
         require(request.text.isNotBlank()) { "Write or record a travel story first" }
         require(request.text.length <= MAX_TEXT) { "Travel story is too long; keep it under $MAX_TEXT characters" }
+        // Prevent direct POST /api/v1/stories/parse from bypassing incomplete/failed audio chunk checks.
+        val partialDraftWarnings = request.draftId
+            ?.let { raw -> runCatching { UUID.fromString(raw) }.getOrNull() }
+            ?.let { dId -> draftValidation.getIfAvailable()?.assertReadyForParse(userId, dId, request.allowPartialDraft) }
+            .orEmpty()
         val parser = extractor.getIfAvailable()
             ?: throw ServiceUnavailableException("The travel story parser is not enabled right now")
         if (!parser.isAvailable()) {
@@ -111,7 +117,7 @@ class StoryReconstructionService(
         val today = LocalDate.now(ZoneOffset.UTC)
         val segments = StoryTextSegmenter.segment(request.text)
         val extracted = try {
-            StoryTextSegmenter.merge(segments.map { seg -> parser.extractStory(seg, request.booking, today.toString()) })
+            StoryTextSegmenter.merge(segments.map { seg -> extractWithTruncationSplit(parser, seg, request.booking, today.toString(), depth = 0) })
         } catch (error: TravelTextExtractionException) {
             throw ServiceUnavailableException(error.message ?: "The travel story parser is unavailable right now")
         }
@@ -229,7 +235,11 @@ class StoryReconstructionService(
                 orderEdges = orderEdges,
                 uncertainties = uncertainties,
                 notes = ej.notes,
-                hasAdditionalUnlistedStops = ej.hasAdditionalUnlistedStops
+                hasAdditionalUnlistedStops = ej.hasAdditionalUnlistedStops,
+                originLatitude = originPlace?.latitude,
+                originLongitude = originPlace?.longitude,
+                returnLatitude = returnPlace?.latitude,
+                returnLongitude = returnPlace?.longitude
             )
         }
 
@@ -251,7 +261,8 @@ class StoryReconstructionService(
 
         val existingVisited = loadExistingVisitedEntities(userId, rawJourneys, standaloneVisits)
         val (appliedJourneys, assumptions) = applyOrigins(rawJourneys, effectiveSavedBases, inferredBases)
-        val annotatedJourneys = markExistingHistory(appliedJourneys, existingVisited)
+        val hydratedJourneys = hydrateEndpointCoordinates(appliedJourneys)
+        val annotatedJourneys = markExistingHistory(hydratedJourneys, existingVisited)
         val suggestions = sigPort?.suggestForJourneys(
             annotatedJourneys,
             existingVisited,
@@ -273,14 +284,15 @@ class StoryReconstructionService(
             followUpQuestions = questions,
             assumptions = assumptions,
             suppressedMentions = suppressed,
-            unresolvedMentions = unresolved.distinct(),
+            unresolvedMentions = (unresolved + partialDraftWarnings).distinct(),
             newDestinationsCount = newDestinations,
             totalVisitOccurrences = allVisits.size,
             totalFlightsCount = annotatedJourneys.sumOf { it.flights.size } + standaloneFlights.size,
             preselectedSuggestionsCount = suggestions.count { it.preselected && it.selected && !it.rejected },
             alreadyInHistoryCount = allVisits.count { it.alreadyInHistory },
             inferredBaseSuggestion = inferredBases.firstOrNull()?.toDto(),
-            aiAvailable = true
+            aiAvailable = true,
+            truncated = extracted.truncated
         )
     }
 
@@ -356,6 +368,8 @@ class StoryReconstructionService(
                 originLabel = if (originCleared) null else journey.originLabel,
                 originSource = if (originCleared) "UNKNOWN" else journey.originSource,
                 originReason = if (originCleared) null else journey.originReason,
+                originLatitude = if (originCleared) null else journey.originLatitude,
+                originLongitude = if (originCleared) null else journey.originLongitude,
                 originClearedByUser = originCleared,
                 uncertainties = clearedUncertainties
             )
@@ -364,9 +378,10 @@ class StoryReconstructionService(
         val storyObs = buildObservations(reTimed)
         val inferredBases = ctxPort?.inferBases(userId, storyObs) ?: BaseInferencePolicy.inferBases(storyObs)
         val (appliedJourneys, assumptions) = applyOrigins(reTimed, savedBases, inferredBases)
+        val hydratedJourneys = hydrateEndpointCoordinates(appliedJourneys)
         val reTimedStandalone = request.standaloneVisits.map { v -> v.copy(time = reResolveAge(v.time, birthContext)) }
-        val existingVisited = loadExistingVisitedEntities(userId, appliedJourneys, reTimedStandalone)
-        val annotatedJourneys = markExistingHistory(appliedJourneys, existingVisited)
+        val existingVisited = loadExistingVisitedEntities(userId, hydratedJourneys, reTimedStandalone)
+        val annotatedJourneys = markExistingHistory(hydratedJourneys, existingVisited)
 
         // Authoritatively recompute Signature Places suggestions against updated journeys/visits/places.
         val previousByKey = request.suggestions.associateBy { it.suggestionKey }
@@ -798,6 +813,56 @@ class StoryReconstructionService(
         tripCount = tripCount,
         reason = reason
     )
+
+    private fun extractWithTruncationSplit(
+        parser: StoryExtractor,
+        text: String,
+        booking: Boolean,
+        todayIso: String,
+        depth: Int
+    ): io.tripventory.intelligence.application.ExtractedStory {
+        val result = parser.extractStory(text, booking, todayIso)
+        if (!result.truncated || depth >= 2 || text.length < 1_000) return result
+        val halfLimit = (text.length / 2).coerceAtLeast(500)
+        val halves = StoryTextSegmenter.segment(text, maxChars = halfLimit, overlapChars = 250)
+        if (halves.size <= 1) return result
+        return StoryTextSegmenter.merge(halves.map { extractWithTruncationSplit(parser, it, booking, todayIso, depth + 1) })
+    }
+
+    private fun hydrateEndpointCoordinates(journeys: List<StoryJourneyDraftDto>): List<StoryJourneyDraftDto> {
+        val missingIds = buildSet {
+            journeys.forEach { j ->
+                if (j.originGeoEntityId != null && (j.originLatitude == null || j.originLongitude == null)) {
+                    runCatching { UUID.fromString(j.originGeoEntityId) }.getOrNull()?.let(::add)
+                }
+                if (j.returnGeoEntityId != null && (j.returnLatitude == null || j.returnLongitude == null)) {
+                    runCatching { UUID.fromString(j.returnGeoEntityId) }.getOrNull()?.let(::add)
+                }
+            }
+        }
+        if (missingIds.isEmpty()) return journeys
+        val coordsById = jdbc.query(
+            """SELECT g.geo_entity_id,
+                      ST_Y(ST_PointOnSurface(g.geom)) AS lat,
+                      ST_X(ST_PointOnSurface(g.geom)) AS lon
+                 FROM geo_entity_geometry g
+                WHERE g.geo_entity_id = ANY(?::uuid[]) AND g.geometry_role = 'PRIMARY'""".trimIndent(),
+            { rs, _ ->
+                rs.getObject(1, UUID::class.java).toString() to (rs.getDouble("lat") to rs.getDouble("lon"))
+            },
+            missingIds.toTypedArray()
+        ).toMap()
+        return journeys.map { j ->
+            val o = j.originGeoEntityId?.let { coordsById[it] }
+            val r = j.returnGeoEntityId?.let { coordsById[it] }
+            j.copy(
+                originLatitude = j.originLatitude ?: o?.first,
+                originLongitude = j.originLongitude ?: o?.second,
+                returnLatitude = j.returnLatitude ?: r?.first,
+                returnLongitude = j.returnLongitude ?: r?.second
+            )
+        }
+    }
 
     companion object {
         const val MAX_TEXT = 100_000

@@ -54,7 +54,7 @@ class StoryDraftController(
         @RequestBody request: UpdateStoryDraftRequestDto
     ): ResponseEntity<StoryDraftDto> =
         ResponseEntity.ok().cacheControl(CacheControl.noStore())
-            .body(drafts.updateTranscript(currentUser.requireUserId(), id, request.transcript))
+            .body(drafts.updateTranscript(currentUser.requireUserId(), id, request.transcript, request.expectedRowVersion))
 
     @PostMapping("/{id}/chunks")
     fun uploadChunk(
@@ -73,17 +73,21 @@ class StoryDraftController(
             .body(drafts.retryChunk(currentUser.requireUserId(), id, chunkIndex))
 
     @PostMapping("/{id}/finalize")
-    fun finalizeDraft(@PathVariable id: UUID): ResponseEntity<StoryDraftDto> =
+    fun finalizeDraft(
+        @PathVariable id: UUID,
+        @RequestBody(required = false) request: io.tripventory.shared.api.FinalizeStoryDraftRequestDto?
+    ): ResponseEntity<StoryDraftDto> =
         ResponseEntity.ok().cacheControl(CacheControl.noStore())
-            .body(drafts.finalize(currentUser.requireUserId(), id))
+            .body(drafts.finalize(currentUser.requireUserId(), id, allowPartial = request?.allowPartial ?: false))
 
     @PostMapping("/{id}/parse")
     fun parseDraft(
         @PathVariable id: UUID,
-        @RequestParam(required = false) hemisphereHint: String?
+        @RequestParam(required = false) hemisphereHint: String?,
+        @RequestParam(defaultValue = "false") allowPartial: Boolean
     ): ResponseEntity<StoryReconstructionDto> =
         ResponseEntity.ok().cacheControl(CacheControl.noStore())
-            .body(drafts.parseDraft(currentUser.requireUserId(), id, hemisphereHint))
+            .body(drafts.parseDraft(currentUser.requireUserId(), id, hemisphereHint, allowPartial = allowPartial))
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

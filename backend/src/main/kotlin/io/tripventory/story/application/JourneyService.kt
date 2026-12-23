@@ -4,15 +4,22 @@ import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.common.UserTimelineLock
 import io.tripventory.common.regionalFlagEmoji
+import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
 import io.tripventory.shared.api.SavedJourneyDto
 import io.tripventory.shared.api.SavedJourneyMemberDto
 import io.tripventory.shared.api.StoryLegDraftDto
 import io.tripventory.shared.api.StoryOrderEdgeDto
 import io.tripventory.shared.api.StoryTimeDto
 import io.tripventory.shared.api.UpdateJourneyRequestDto
+import io.tripventory.shared.domain.TravelMode
 import io.tripventory.shared.domain.story.OrderEdge
 import io.tripventory.shared.domain.story.OrderGraph
 import io.tripventory.shared.domain.story.OrderValidationResult
+import io.tripventory.visits.application.CreateVisitCommand
+import io.tripventory.visits.application.VisitEpisodeService
+import io.tripventory.visits.domain.VisitDatePrecision
+import io.tripventory.visits.domain.VisitDateSemantics
+import io.tripventory.visits.domain.VisitSource
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -21,17 +28,20 @@ import java.time.LocalDate
 import java.util.UUID
 
 /**
- * First-class optional journey grouping (OD-63):
+ * First-class optional journey grouping (OD-63, §10):
  * - No mandatory parent for existing activities.
- * - Soft-delete distinguishes removing only the journey grouping vs. also deleting activities created by the journey;
- *   pre-existing linked activities (`created_by_journey = false`) are NEVER deleted with the journey.
- * - Supports partial ordering validation via [OrderGraph] (cycles rejected gracefully).
+ * - Reuses canonical [placeArtKeySql] and `geo_entity_geometry` coordinates for map anchors.
+ * - Supports full post-save editing: explicit field clearing, label-change re-resolution (zero stale IDs),
+ *   persisted transport leg edits, `ORDERED` member `order_rank` updates, adding visits, removing members
+ *   without deleting pre-existing activities, optimistic `rowVersion` locking, and soft-delete/restore.
  */
 @Service
 class JourneyService(
     private val jdbc: JdbcTemplate,
     private val timelineLock: UserTimelineLock,
-    private val objectMapper: ObjectMapper
+    private val objectMapper: ObjectMapper,
+    private val resolver: JdbcPlaceCandidateResolver,
+    private val visits: VisitEpisodeService
 ) {
     @Transactional(readOnly = true)
     fun list(userId: UUID): List<SavedJourneyDto> {
@@ -51,7 +61,11 @@ class JourneyService(
             """SELECT j.id, j.activity_id, j.title, j.title_is_custom, j.date_precision, j.date_semantics,
                       j.starts_on, j.ends_on, j.time_meta::text AS time_meta, j.order_mode,
                       j.origin_geo_entity_id, j.origin_raw_label, j.origin_source, j.origin_reason,
+                      (SELECT ST_Y(ST_PointOnSurface(gg.geom)) FROM geo_entity_geometry gg WHERE gg.geo_entity_id = j.origin_geo_entity_id AND gg.geometry_role = 'PRIMARY' LIMIT 1) AS origin_lat,
+                      (SELECT ST_X(ST_PointOnSurface(gg.geom)) FROM geo_entity_geometry gg WHERE gg.geo_entity_id = j.origin_geo_entity_id AND gg.geometry_role = 'PRIMARY' LIMIT 1) AS origin_lon,
                       j.return_geo_entity_id, j.return_raw_label, j.return_source,
+                      (SELECT ST_Y(ST_PointOnSurface(gg.geom)) FROM geo_entity_geometry gg WHERE gg.geo_entity_id = j.return_geo_entity_id AND gg.geometry_role = 'PRIMARY' LIMIT 1) AS return_lat,
+                      (SELECT ST_X(ST_PointOnSurface(gg.geom)) FROM geo_entity_geometry gg WHERE gg.geo_entity_id = j.return_geo_entity_id AND gg.geometry_role = 'PRIMARY' LIMIT 1) AS return_lon,
                       j.notes, j.source, j.row_version
                  FROM travel_journey j
                  JOIN activity a ON a.id = j.activity_id AND a.user_id = j.user_id
@@ -82,9 +96,13 @@ class JourneyService(
                     originLabel = rs.getString("origin_raw_label"),
                     originSource = rs.getString("origin_source"),
                     originReason = rs.getString("origin_reason"),
+                    originLatitude = rs.getObject("origin_lat")?.let { (it as Number).toDouble() },
+                    originLongitude = rs.getObject("origin_lon")?.let { (it as Number).toDouble() },
                     returnGeoEntityId = rs.getObject("return_geo_entity_id", UUID::class.java)?.toString(),
                     returnLabel = rs.getString("return_raw_label"),
                     returnSource = rs.getString("return_source"),
+                    returnLatitude = rs.getObject("return_lat")?.let { (it as Number).toDouble() },
+                    returnLongitude = rs.getObject("return_lon")?.let { (it as Number).toDouble() },
                     notes = rs.getString("notes"),
                     source = rs.getString("source"),
                     rowVersion = rs.getLong("row_version")
@@ -92,6 +110,7 @@ class JourneyService(
             }, userId, journeyId
         ).firstOrNull() ?: throw NotFoundException("Journey was not found")
 
+        val artSql = placeArtKeySql("g.id", "pd.unesco_ref")
         val members = jdbc.query(
             """SELECT m.id AS member_id, m.activity_id, m.member_kind, m.group_label, m.order_rank, m.created_by_journey,
                       v.geo_entity_id, v.date_precision, v.date_semantics, v.starts_on, v.ends_on,
@@ -105,12 +124,12 @@ class JourneyService(
                       (SELECT p.canonical_name FROM geo_entity_relationship r
                          JOIN geo_entity p ON p.id = r.parent_geo_entity_id
                         WHERE r.child_geo_entity_id = g.id AND p.entity_type = 'TERRITORIAL_UNIT' LIMIT 1) AS country_name,
-                      (SELECT e.external_id FROM geo_entity_external_id e
-                        WHERE e.geo_entity_id = g.id AND e.source_code = 'TRIPVENTORY_CURATED_SIGHT' LIMIT 1) AS art_slug
+                      ($artSql) AS art_slug
                  FROM travel_journey_member m
                  JOIN activity a ON a.id = m.activity_id AND a.user_id = m.user_id
                  LEFT JOIN visit_episode v ON v.activity_id = m.activity_id AND v.user_id = m.user_id
                  LEFT JOIN geo_entity g ON g.id = v.geo_entity_id
+                 LEFT JOIN place_detail pd ON pd.geo_entity_id = g.id
                 WHERE m.user_id = ? AND m.journey_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
                 ORDER BY m.order_rank NULLS LAST, m.created_at, m.id""".trimIndent(),
             { rs, _ ->
@@ -195,14 +214,12 @@ class JourneyService(
             }, userId, journeyId
         )
 
-        val flags = members.mapNotNull { it.flagEmoji }.distinct()
-        val countries = members.mapNotNull { it.countryName }.distinct().sorted()
         return header.copy(
             members = members,
             legs = legs,
             orderEdges = edges,
-            countryFlags = flags,
-            countryNames = countries
+            countryFlags = members.mapNotNull { it.flagEmoji }.distinct(),
+            countryNames = members.mapNotNull { it.countryName }.distinct().sorted()
         )
     }
 
@@ -213,9 +230,142 @@ class JourneyService(
         if (current.rowVersion != request.rowVersion) {
             throw ConflictException("This journey was changed elsewhere. Reload it and try again.")
         }
-        val memberIds = current.members.map { it.memberId }
-        val legIds = current.legs.map { it.clientKey }
-        val allNodes = (memberIds + legIds).toSet()
+
+        // Remove requested members first (soft-deleting only created_by_journey activities).
+        if (request.removeMemberIds.isNotEmpty()) {
+            val existingById = current.members.associateBy { it.memberId }
+            request.removeMemberIds.distinct().forEach { midStr ->
+                val member = existingById[midStr] ?: return@forEach
+                val mid = UUID.fromString(midStr)
+                jdbc.update("DELETE FROM travel_journey_order_edge WHERE user_id = ? AND journey_id = ? AND (before_node_id = ? OR after_node_id = ?)", userId, journeyId, mid, mid)
+                jdbc.update("DELETE FROM travel_journey_member WHERE user_id = ? AND journey_id = ? AND id = ?", userId, journeyId, mid)
+                if (member.createdByJourney) {
+                    jdbc.update(
+                        """UPDATE activity SET status_before_delete = status, status = 'SOFT_DELETED', deleted_at = now(),
+                                  updated_at = now(), row_version = row_version + 1
+                            WHERE id = ? AND user_id = ? AND deleted_at IS NULL""".trimIndent(),
+                        UUID.fromString(member.activityId), userId
+                    )
+                }
+            }
+        }
+
+        // Add any new visits as canonical VisitEpisodes linked to this journey.
+        val nextTime = request.time ?: current.time
+        val startsOn = if (nextTime.precision == "UNKNOWN") null else nextTime.startsOn?.let(LocalDate::parse)
+        val endsOn = if (nextTime.precision == "UNKNOWN") null else nextTime.endsOn?.let(LocalDate::parse)
+        require(startsOn == null || endsOn == null || !startsOn.isAfter(endsOn)) { "Journey start date must not be after end date" }
+        val visitPrecision = runCatching { VisitDatePrecision.valueOf(nextTime.precision.uppercase()) }.getOrElse { VisitDatePrecision.UNKNOWN }
+        val visitSemantics = if (visitPrecision == VisitDatePrecision.UNKNOWN) VisitDateSemantics.UNSPECIFIED else VisitDateSemantics.WINDOW
+        request.addVisitGeoEntityIds.distinct().forEach { entityIdStr ->
+            val entityId = UUID.fromString(entityIdStr)
+            val created = visits.create(
+                userId,
+                CreateVisitCommand(
+                    geoEntityId = entityId,
+                    precision = visitPrecision,
+                    startsOn = startsOn,
+                    endsOn = endsOn,
+                    source = VisitSource.TRAVEL_STORY,
+                    allowRepeat = true,
+                    dateSemantics = visitSemantics,
+                    journeyId = journeyId
+                )
+            )
+            jdbc.update(
+                """INSERT INTO travel_journey_member(id, journey_id, user_id, activity_id, member_kind, created_by_journey)
+                   VALUES (?, ?, ?, ?, 'VISIT', TRUE)""".trimIndent(),
+                UUID.randomUUID(), journeyId, userId, created.activityId
+            )
+        }
+
+        // Resolve origin/return explicitly: honor clear flags, and NEVER keep a stale geo ID after a textual label edit.
+        val (originId, originLabel, originSource, originReason) = resolveEndpointUpdate(
+            clear = request.clearOrigin,
+            newGeoId = request.originGeoEntityId,
+            newLabel = request.originLabel,
+            newSource = request.originSource,
+            currentGeoId = current.originGeoEntityId,
+            currentLabel = current.originLabel,
+            currentSource = current.originSource,
+            currentReason = current.originReason
+        )
+        val (returnId, returnLabel, returnSource, _) = resolveEndpointUpdate(
+            clear = request.clearReturn,
+            newGeoId = request.returnGeoEntityId,
+            newLabel = request.returnLabel,
+            newSource = request.returnSource,
+            currentGeoId = current.returnGeoEntityId,
+            currentLabel = current.returnLabel,
+            currentSource = current.returnSource,
+            currentReason = null
+        )
+
+        val nextNotes = when {
+            request.clearNotes -> null
+            request.notes != null -> request.notes!!.trim().takeIf { it.isNotEmpty() }?.take(4000)
+            else -> current.notes
+        }
+        val nextTitle = request.title?.trim()?.takeIf { it.isNotEmpty() }?.take(160) ?: current.title
+        val nextCustom = if (request.title != null) !request.title.isNullOrBlank() else current.titleIsCustom
+        val nextOrderMode = request.orderMode?.uppercase()?.also {
+            require(it in setOf("ORDERED", "PARTIAL", "UNORDERED")) { "Invalid order mode" }
+        } ?: current.orderMode
+
+        // Update persisted transport legs when provided.
+        val activeLegIds = if (request.legs != null) {
+            jdbc.update("DELETE FROM travel_journey_leg WHERE user_id = ? AND journey_id = ?", userId, journeyId)
+            request.legs!!.map { leg ->
+                val legId = runCatching { UUID.fromString(leg.clientKey) }.getOrElse { UUID.randomUUID() }
+                val mode = TravelMode.fromStoryApi(leg.travelMode)
+                val dir = leg.direction.uppercase().takeIf { it in VALID_DIRECTIONS } ?: "UNSPECIFIED"
+                val clearLegOrigin = request.clearOrigin && dir == "OUTBOUND" &&
+                    (leg.originInferred || leg.originSource in setOf("INFERRED_BASE", "SAVED_BASE"))
+                jdbc.update(
+                    """INSERT INTO travel_journey_leg(
+                         id, journey_id, user_id, travel_mode, direction,
+                         origin_geo_entity_id, origin_raw_label, origin_inferred, origin_source, origin_reason,
+                         destination_geo_entity_id, destination_raw_label, destination_inferred, destination_source,
+                         after_member_group, before_member_group, order_rank, notes)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
+                    legId, journeyId, userId, mode.name, dir,
+                    if (clearLegOrigin) null else leg.originGeoEntityId?.let(UUID::fromString),
+                    if (clearLegOrigin) null else leg.originLabel?.take(200),
+                    if (clearLegOrigin) false else leg.originInferred,
+                    if (clearLegOrigin) "UNKNOWN" else leg.originSource.uppercase().takeIf { it in VALID_ORIGIN_SOURCES } ?: "UNKNOWN",
+                    if (clearLegOrigin) null else leg.originReason?.take(240),
+                    leg.destinationGeoEntityId?.let(UUID::fromString),
+                    leg.destinationLabel?.take(200),
+                    leg.destinationInferred,
+                    leg.destinationSource.uppercase().takeIf { it in VALID_ORIGIN_SOURCES } ?: "UNKNOWN",
+                    leg.afterMemberGroup?.take(80),
+                    leg.beforeMemberGroup?.take(80),
+                    leg.orderRank,
+                    leg.notes?.take(1000)
+                )
+                legId.toString()
+            }
+        } else current.legs.map { it.clientKey }
+
+        // Persist explicit member order ranks for ORDERED journeys; clear ranks when switching back to UNORDERED.
+        if (nextOrderMode == "UNORDERED") {
+            jdbc.update("UPDATE travel_journey_member SET order_rank = NULL WHERE user_id = ? AND journey_id = ?", userId, journeyId)
+        } else if (nextOrderMode == "ORDERED" && request.orderedMemberIds != null) {
+            request.orderedMemberIds!!.forEachIndexed { idx, memberIdStr ->
+                runCatching { UUID.fromString(memberIdStr) }.getOrNull()?.let { mid ->
+                    jdbc.update(
+                        "UPDATE travel_journey_member SET order_rank = ? WHERE user_id = ? AND journey_id = ? AND id = ?",
+                        idx + 1, userId, journeyId, mid
+                    )
+                }
+            }
+        }
+
+        val remainingMemberIds = jdbc.query(
+            "SELECT id FROM travel_journey_member WHERE user_id = ? AND journey_id = ?",
+            { rs, _ -> rs.getObject(1, UUID::class.java).toString() }, userId, journeyId
+        )
+        val allNodes = (remainingMemberIds + activeLegIds).toSet()
         if (request.orderEdges.isNotEmpty()) {
             val validation = OrderGraph.validate(
                 allNodes,
@@ -225,16 +375,7 @@ class JourneyService(
                 throw IllegalArgumentException("The requested order contains a contradiction (cycle). Remove the conflicting link and try again.")
             }
         }
-        val nextTitle = request.title?.trim()?.takeIf { it.isNotEmpty() }?.take(160) ?: current.title
-        val nextCustom = if (request.title != null) !request.title.isNullOrBlank() else current.titleIsCustom
-        val nextTime = request.time ?: current.time
-        val nextOrderMode = request.orderMode?.uppercase()?.also {
-            require(it in setOf("ORDERED", "PARTIAL", "UNORDERED")) { "Invalid order mode" }
-        } ?: current.orderMode
-        val nextNotes = request.notes?.take(4000) ?: current.notes
-        val startsOn = nextTime.startsOn?.let(LocalDate::parse)
-        val endsOn = nextTime.endsOn?.let(LocalDate::parse)
-        require(startsOn == null || endsOn == null || !startsOn.isAfter(endsOn)) { "Journey start date must not be after end date" }
+
         val metaJson = objectMapper.writeValueAsString(
             mapOf(
                 "season" to nextTime.season,
@@ -250,21 +391,17 @@ class JourneyService(
         jdbc.update(
             """UPDATE travel_journey SET title = ?, title_is_custom = ?, date_precision = ?, date_semantics = ?,
                       starts_on = ?, ends_on = ?, time_meta = ?::jsonb, order_mode = ?, notes = ?,
-                      origin_geo_entity_id = ?, origin_raw_label = ?, origin_source = ?,
+                      origin_geo_entity_id = ?, origin_raw_label = ?, origin_source = ?, origin_reason = ?,
                       return_geo_entity_id = ?, return_raw_label = ?, return_source = ?,
                       row_version = row_version + 1, updated_at = now()
                 WHERE id = ? AND user_id = ?""".trimIndent(),
             nextTitle, nextCustom, nextTime.precision, nextTime.semantics,
             startsOn, endsOn, metaJson, nextOrderMode, nextNotes,
-            (request.originGeoEntityId ?: current.originGeoEntityId)?.let(UUID::fromString),
-            request.originLabel ?: current.originLabel,
-            request.originSource ?: current.originSource,
-            (request.returnGeoEntityId ?: current.returnGeoEntityId)?.let(UUID::fromString),
-            request.returnLabel ?: current.returnLabel,
-            request.returnSource ?: current.returnSource,
+            originId?.let(UUID::fromString), originLabel?.take(200), originSource, originReason,
+            returnId?.let(UUID::fromString), returnLabel?.take(200), returnSource,
             journeyId, userId
         )
-        if (request.orderEdges.isNotEmpty() || request.orderMode == "UNORDERED") {
+        if (request.orderEdges.isNotEmpty() || nextOrderMode == "UNORDERED") {
             jdbc.update("DELETE FROM travel_journey_order_edge WHERE user_id = ? AND journey_id = ?", userId, journeyId)
             request.orderEdges.forEach { edge ->
                 val b = UUID.fromString(edge.beforeKey)
@@ -279,6 +416,53 @@ class JourneyService(
             }
         }
         return get(userId, journeyId)
+    }
+
+    private data class EndpointUpdate(
+        val geoEntityId: String?,
+        val label: String?,
+        val source: String,
+        val reason: String?
+    )
+
+    private fun resolveEndpointUpdate(
+        clear: Boolean,
+        newGeoId: String?,
+        newLabel: String?,
+        newSource: String?,
+        currentGeoId: String?,
+        currentLabel: String?,
+        currentSource: String,
+        currentReason: String?
+    ): EndpointUpdate {
+        if (clear) return EndpointUpdate(null, null, "UNKNOWN", null)
+        if (newLabel == null && newGeoId == null) {
+            return EndpointUpdate(currentGeoId, currentLabel, currentSource, currentReason)
+        }
+        val trimmedLabel = newLabel?.trim()?.takeIf { it.isNotEmpty() }
+        if (trimmedLabel == null && newGeoId == null) {
+            return EndpointUpdate(null, null, "UNKNOWN", null)
+        }
+        if (newGeoId != null) {
+            return EndpointUpdate(
+                newGeoId,
+                trimmedLabel ?: currentLabel,
+                newSource?.uppercase()?.takeIf { it in VALID_ORIGIN_SOURCES } ?: "EXPLICIT",
+                null
+            )
+        }
+        val labelChanged = !trimmedLabel.equals(currentLabel?.trim(), ignoreCase = true)
+        if (!labelChanged) {
+            return EndpointUpdate(currentGeoId, trimmedLabel, newSource ?: currentSource, currentReason)
+        }
+        // Label changed without explicit geo ID: re-resolve canonically or clear the ID (never keep a stale ID!).
+        val resolved = trimmedLabel?.let { resolver.resolveTerritoryOrCity(it) }
+        return EndpointUpdate(
+            geoEntityId = resolved?.geoEntityId,
+            label = resolved?.displayName ?: trimmedLabel,
+            source = "EXPLICIT",
+            reason = null
+        )
     }
 
     /**
@@ -344,5 +528,10 @@ class JourneyService(
             )
         }
         return get(userId, journeyId)
+    }
+
+    companion object {
+        private val VALID_ORIGIN_SOURCES = setOf("EXPLICIT", "NARRATIVE", "SAVED_BASE", "INFERRED_BASE", "UNKNOWN")
+        private val VALID_DIRECTIONS = setOf("OUTBOUND", "RETURN", "INTERNAL", "UNSPECIFIED")
     }
 }

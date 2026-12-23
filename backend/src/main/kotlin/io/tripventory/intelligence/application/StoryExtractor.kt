@@ -12,7 +12,8 @@ data class ExtractedStory(
     val contextCues: List<ExtractedContextCue> = emptyList(),
     val suppressed: List<ExtractedSuppressed> = emptyList(),
     val unresolvedMentions: List<String> = emptyList(),
-    val transcript: String? = null
+    val transcript: String? = null,
+    val truncated: Boolean = false
 )
 
 data class ExtractedJourney(

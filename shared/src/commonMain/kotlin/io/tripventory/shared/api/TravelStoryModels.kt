@@ -178,7 +178,11 @@ data class StoryJourneyDraftDto(
     val included: Boolean = true,
     val omittedContextNote: String? = null,
     val hasAdditionalUnlistedStops: Boolean = false,
-    val originClearedByUser: Boolean = false
+    val originClearedByUser: Boolean = false,
+    val originLatitude: Double? = null,
+    val originLongitude: Double? = null,
+    val returnLatitude: Double? = null,
+    val returnLongitude: Double? = null
 )
 
 @Serializable
@@ -223,7 +227,8 @@ data class StoryParseRequestDto(
     val booking: Boolean = false,
     val draftId: String? = null,
     val languageTag: String? = null,
-    val hemisphereHint: String? = null
+    val hemisphereHint: String? = null,
+    val allowPartialDraft: Boolean = false
 )
 
 @Serializable
@@ -263,7 +268,8 @@ data class StoryReconstructionDto(
     val alreadyInHistoryCount: Int = 0,
     val inferredBaseSuggestion: InferredBaseDto? = null,
     val aiAvailable: Boolean = true,
-    val transcript: String? = null
+    val transcript: String? = null,
+    val truncated: Boolean = false
 )
 
 @Serializable
@@ -327,9 +333,13 @@ data class SavedJourneyDto(
     val originLabel: String? = null,
     val originSource: String = "UNKNOWN",
     val originReason: String? = null,
+    val originLatitude: Double? = null,
+    val originLongitude: Double? = null,
     val returnGeoEntityId: String? = null,
     val returnLabel: String? = null,
     val returnSource: String = "UNKNOWN",
+    val returnLatitude: Double? = null,
+    val returnLongitude: Double? = null,
     val notes: String? = null,
     val source: String = "TRAVEL_STORY",
     val rowVersion: Long = 0,
@@ -347,13 +357,20 @@ data class UpdateJourneyRequestDto(
     val time: StoryTimeDto? = null,
     val orderMode: String? = null,
     val notes: String? = null,
+    val clearNotes: Boolean = false,
     val originGeoEntityId: String? = null,
     val originLabel: String? = null,
     val originSource: String? = null,
+    val clearOrigin: Boolean = false,
     val returnGeoEntityId: String? = null,
     val returnLabel: String? = null,
     val returnSource: String? = null,
-    val orderEdges: List<StoryOrderEdgeDto> = emptyList()
+    val clearReturn: Boolean = false,
+    val orderEdges: List<StoryOrderEdgeDto> = emptyList(),
+    val legs: List<StoryLegDraftDto>? = null,
+    val orderedMemberIds: List<String>? = null,
+    val removeMemberIds: List<String> = emptyList(),
+    val addVisitGeoEntityIds: List<String> = emptyList()
 )
 
 // Travel Context (OD-60)
@@ -418,9 +435,11 @@ data class StoryDraftDto(
     val chunkCount: Int = 0,
     val nextChunkIndex: Int = 0,
     val pendingChunksCount: Int = 0,
+    val stalePendingChunksCount: Int = 0,
     val completedChunksCount: Int = 0,
     val failedChunksCount: Int = 0,
     val failedChunkIndices: List<Int> = emptyList(),
+    val rowVersion: Long = 0,
     val createdAt: String,
     val expiresAt: String,
     val updatedAt: String
@@ -434,7 +453,13 @@ data class CreateStoryDraftRequestDto(
 
 @Serializable
 data class UpdateStoryDraftRequestDto(
-    val transcript: String
+    val transcript: String,
+    val expectedRowVersion: Long? = null
+)
+
+@Serializable
+data class FinalizeStoryDraftRequestDto(
+    val allowPartial: Boolean = false
 )
 
 @Serializable

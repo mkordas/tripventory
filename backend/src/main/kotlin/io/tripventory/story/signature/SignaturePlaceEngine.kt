@@ -223,12 +223,17 @@ class SignaturePlaceEngine(
         { rs, _ -> rs.getObject(1, UUID::class.java).toString() }, entityId
     )
 
-    private fun loadCuratedArtSlug(entityId: UUID): String? = jdbc.query(
-        """SELECT external_id FROM geo_entity_external_id
-            WHERE geo_entity_id = ? AND source_code = 'TRIPVENTORY_CURATED_SIGHT'
-            LIMIT 1""".trimIndent(),
-        { rs, _ -> rs.getString(1) }, entityId
-    ).firstOrNull()
+    private fun loadCuratedArtSlug(entityId: UUID): String? {
+        val artSql = io.tripventory.geography.infrastructure.jdbc.placeArtKeySql("g.id", "pd.unesco_ref")
+        return jdbc.query(
+            """SELECT ($artSql) AS art_key
+                 FROM geo_entity g
+                 LEFT JOIN place_detail pd ON pd.geo_entity_id = g.id
+                WHERE g.id = ?
+                LIMIT 1""".trimIndent(),
+            { rs, _ -> rs.getString("art_key") }, entityId
+        ).firstOrNull()
+    }
 
     companion object {
         private val SUPPRESSING_CONTEXTS = setOf(

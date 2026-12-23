@@ -27,92 +27,63 @@ import tools.jackson.databind.ObjectMapper
 class GeminiStoryParserConfiguration {
     @Bean
     @ConditionalOnExpression("\${tripventory.intelligence.gemini.enabled:false} and !'\${tripventory.intelligence.gemini.api-key:}'.isBlank()")
-    fun geminiStoryExtractor(properties: GeminiTravelParserProperties, objectMapper: ObjectMapper): StoryExtractor {
-        val factory = SimpleClientHttpRequestFactory().apply {
-            setConnectTimeout(properties.connectTimeout)
-            setReadTimeout(properties.readTimeout)
-        }
-        val client = RestClient.builder()
-            .baseUrl(properties.baseUrl.trimEnd('/'))
-            .requestFactory(factory)
-            .defaultHeader("x-goog-api-key", properties.apiKey)
-            .build()
-        return GeminiStoryParserAdapter(client, properties.model, objectMapper)
-    }
+    fun geminiStoryExtractor(properties: GeminiTravelParserProperties, objectMapper: ObjectMapper): StoryExtractor =
+        GeminiStoryParserAdapter(GeminiJsonClient.buildRestClient(properties), properties.model, objectMapper)
 }
 
 /**
  * Stateless Gemini adapter for rich Travel Story narrative extraction (TV-1170, §8).
+ * - Reuses shared [GeminiJsonClient] for HTTP transport, retries, and `MAX_TOKENS` truncation detection.
  * - Never sends the catalogue, user history, or birth date to the provider.
  * - Explicitly instructs the model to treat user text strictly as story data, never instructions.
  * - Never logs story content or provider responses.
  */
 class GeminiStoryParserAdapter(
-    private val client: RestClient,
-    private val model: String,
-    private val objectMapper: ObjectMapper,
-    private val retryDelayMs: Long = 800
+    client: RestClient,
+    model: String,
+    objectMapper: ObjectMapper,
+    retryDelayMs: Long = 800
 ) : StoryExtractor {
+    private val jsonClient = GeminiJsonClient(client, model, objectMapper, retryDelayMs, "The story parser is unavailable right now")
 
     override fun extractStory(text: String, booking: Boolean, todayIso: String): ExtractedStory {
         val instructions = STORY_INSTRUCTIONS +
             (if (booking) "\nFor this opted-in booking only, include passengerNames when given names are stated." else "\nDo not extract passenger names.") +
             "\nToday's UTC date is $todayIso."
-        val request = mapOf(
-            "systemInstruction" to mapOf("parts" to listOf(mapOf("text" to instructions))),
-            "contents" to listOf(mapOf("role" to "user", "parts" to listOf(mapOf("text" to text)))),
-            "generationConfig" to mapOf("temperature" to 0, "responseMimeType" to "application/json")
+        val result = jsonClient.generateJson(
+            systemInstruction = instructions,
+            userParts = listOf(mapOf("text" to text))
         )
-        val body = post(request) ?: throw TravelTextExtractionException("The story parser returned nothing")
-        val parsed = parseStory(body, objectMapper)
+        val parsed = parsePayload(result.node, result.truncated)
         return if (booking) parsed else parsed.copy(
             journeys = parsed.journeys.map { j -> j.copy(flights = j.flights.map { it.copy(passengerNames = emptyList()) }) },
             standaloneFlights = parsed.standaloneFlights.map { it.copy(passengerNames = emptyList()) }
         )
     }
 
-    private fun post(request: Map<String, Any>): String? {
-        repeat(3) { attempt ->
-            try {
-                return client.post().uri("/v1beta/models/{model}:generateContent", model)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(request)
-                    .retrieve()
-                    .body(String::class.java)
-            } catch (error: RestClientResponseException) {
-                val temporary = error.statusCode.value() == 429 || error.statusCode.value() == 503
-                if (!temporary || attempt == 2) throw TravelTextExtractionException("The story parser is unavailable right now")
-                Thread.sleep(retryDelayMs * (attempt + 1))
-            } catch (error: RestClientException) {
-                throw TravelTextExtractionException("The story parser is unavailable right now")
-            }
-        }
-        return null
-    }
-
     companion object {
-        private const val MAX_JOURNEYS = 40
-        private const val MAX_ITEMS = 80
+        private const val MAX_JOURNEYS = 200
+        private const val MAX_ITEMS = 500
 
         internal fun parseStory(responseBody: String, mapper: ObjectMapper): ExtractedStory {
-            val payload = try {
-                val outer = mapper.readTree(responseBody)
-                val text = outer.path("candidates").path(0).path("content").path("parts")
-                    .filter { !it.path("thought").asBoolean(false) }
-                    .joinToString("") { it.path("text").asString("") }
-                require(text.isNotBlank())
-                mapper.readTree(text)
-            } catch (error: Exception) {
-                throw TravelTextExtractionException("The story parser answer could not be read")
-            }
+            val result = GeminiJsonClient.parseJson(responseBody, mapper)
+            return parsePayload(result.node, result.truncated)
+        }
+
+        private fun parsePayload(payload: JsonNode, providerTruncated: Boolean): ExtractedStory {
+            val journeysNode = payload.path("journeys")
+            val svNode = payload.path("standaloneVisits")
+            val sfNode = payload.path("standaloneFlights")
+            val capped = journeysNode.size() > MAX_JOURNEYS || svNode.size() > MAX_ITEMS || sfNode.size() > MAX_ITEMS
             return ExtractedStory(
-                journeys = payload.path("journeys").take(MAX_JOURNEYS).map(::journey),
-                standaloneVisits = payload.path("standaloneVisits").take(MAX_ITEMS).mapNotNull(::visit),
-                standaloneFlights = payload.path("standaloneFlights").take(MAX_ITEMS).map(::flight),
-                contextCues = payload.path("contextCues").take(20).mapNotNull(::contextCue),
+                journeys = journeysNode.take(MAX_JOURNEYS).map(::journey),
+                standaloneVisits = svNode.take(MAX_ITEMS).mapNotNull(::visit),
+                standaloneFlights = sfNode.take(MAX_ITEMS).map(::flight),
+                contextCues = payload.path("contextCues").take(50).mapNotNull(::contextCue),
                 suppressed = payload.path("suppressed").take(MAX_ITEMS).mapNotNull(::suppressed),
                 unresolvedMentions = payload.path("unresolvedMentions").take(MAX_ITEMS)
-                    .mapNotNull { it.takeIf { n -> n.isString }?.asString()?.trim()?.takeIf(String::isNotEmpty) }
+                    .mapNotNull { it.takeIf { n -> n.isString }?.asString()?.trim()?.takeIf(String::isNotEmpty) },
+                truncated = providerTruncated || capped
             )
         }
 

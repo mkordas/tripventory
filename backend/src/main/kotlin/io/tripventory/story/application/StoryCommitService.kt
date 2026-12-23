@@ -1,8 +1,5 @@
 package io.tripventory.story.application
 
-import io.tripventory.achievements.application.AchievementInputs
-import io.tripventory.achievements.application.AchievementMembershipSource
-import io.tripventory.aviation.application.AircraftTypeService
 import io.tripventory.aviation.application.ManualFlightCommand
 import io.tripventory.aviation.application.ManualFlightMoment
 import io.tripventory.aviation.application.ManualFlightService
@@ -10,34 +7,21 @@ import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.common.ConflictException
 import io.tripventory.common.UserTimelineLock
-import io.tripventory.countries.application.TouristArrivals
 import io.tripventory.footprint.application.UserFootprintRepository
-import io.tripventory.imports.application.ImportRevealRepository
-import io.tripventory.imports.application.SystemSetLabel
-import io.tripventory.shared.api.ImportRevealDto
-import io.tripventory.shared.api.RevealCountryDto
-import io.tripventory.shared.api.RevealTrophyDto
-import io.tripventory.shared.api.RevealWorldSetDto
+import io.tripventory.imports.application.BatchFlightFact
+import io.tripventory.imports.application.TravelRevealEvaluator
 import io.tripventory.shared.api.StoryCommitRequestDto
 import io.tripventory.shared.api.StoryCommitResponseDto
 import io.tripventory.shared.api.StoryFlightDraftDto
 import io.tripventory.shared.api.StoryJourneyDraftDto
 import io.tripventory.shared.api.StoryTimeDto
 import io.tripventory.shared.api.StoryVisitDraftDto
-import io.tripventory.shared.domain.CountryRarity
-import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.TravelMode
-import io.tripventory.shared.domain.achievements.AchievementEvaluator
-import io.tripventory.shared.domain.achievements.AchievementManifest
-import io.tripventory.shared.domain.achievements.TpScoreCalculator
+import io.tripventory.shared.domain.footprint.FlightSegmentFact
 import io.tripventory.shared.domain.footprint.FootprintPolicy
-import io.tripventory.shared.domain.footprint.FootprintResult
 import io.tripventory.shared.domain.story.OrderEdge
 import io.tripventory.shared.domain.story.OrderGraph
 import io.tripventory.shared.domain.story.OrderValidationResult
-import io.tripventory.shared.flight.AircraftTypeInfo
-import io.tripventory.shared.flight.FleetEntry
-import io.tripventory.shared.flight.PersonalFleet
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.visits.domain.VisitDatePrecision
@@ -60,9 +44,8 @@ import java.util.UUID
  * - Executes inside ONE `@Transactional` boundary under [UserTimelineLock].
  * - Enforces operation-ID idempotency via `story_commit_operation` (same payload hash returns the stored response;
  *   conflicting payload hash throws 409).
- * - Uses canonical [UserFootprintRepository], [FootprintPolicy], [ImportRevealRepository], [AchievementManifest],
- *   [AchievementMembershipSource], [AchievementEvaluator], and [TpScoreCalculator] for the authoritative
- *   before/after reveal diff — zero shadow predicates, zero extra TP for repeat visits.
+ * - Delegates the authoritative before/after World Reveal diff to the canonical [TravelRevealEvaluator]
+ *   shared with `ImportRevealService` — zero shadow evaluators, zero extra TP for repeat visits.
  */
 @Service
 class StoryCommitService(
@@ -71,10 +54,7 @@ class StoryCommitService(
     private val visits: VisitEpisodeService,
     private val flights: ManualFlightService,
     private val footprintRepository: UserFootprintRepository,
-    private val revealRepository: ImportRevealRepository,
-    private val manifest: AchievementManifest,
-    private val membership: AchievementMembershipSource,
-    private val aircraftTypeService: AircraftTypeService,
+    private val revealEvaluator: TravelRevealEvaluator,
     private val objectMapper: ObjectMapper,
     private val draftCleanup: ObjectProvider<StoryDraftCleanupPort>,
     private val baseAcceptance: ObjectProvider<StoryBaseAcceptancePort>
@@ -105,7 +85,7 @@ class StoryCommitService(
 
         // Snapshot authoritative BEFORE state once (O(U)).
         val preFacts = footprintRepository.loadFacts(userId)
-        val preTouched = touchedIds(preFacts)
+        val preTouched = TravelRevealEvaluator.touchedIds(preFacts)
         val preNodes = if (preTouched.isEmpty()) emptyMap() else footprintRepository.loadNodes(userId, preTouched)
         val preFootprint = FootprintPolicy.evaluate(
             preFacts.flights, preFacts.stops, preFacts.visits, preNodes, preFacts.transitThresholdMinutes, preFacts.achievements
@@ -115,6 +95,7 @@ class StoryCommitService(
         val createdJourneyIds = mutableListOf<String>()
         val createdVisitIds = mutableListOf<String>()
         val createdFlightIds = mutableListOf<String>()
+        val addedFlightIds = mutableSetOf<String>()
         var repeatVisitsAdded = 0
         val seenInThisCommit = preVisitedEntities.toMutableSet()
 
@@ -214,6 +195,7 @@ class StoryCommitService(
                 )
             )
             createdFlightIds += created.id.toString()
+            addedFlightIds += created.id.toString()
             if (journeyId != null) {
                 val memberId = UUID.randomUUID()
                 jdbc.update(
@@ -277,7 +259,7 @@ class StoryCommitService(
             }
 
             // Accepted Signature Places for this journey — server-side re-validation guarantees
-            // orphaned, excluded, suppressed, duplicate, or stale-destination suggestions are NEVER written.
+            // orphaned, excluded, suppressed, duplicate, unlinked, or stale-destination suggestions are NEVER written.
             acceptedByJourney[journey.clientKey].orEmpty().forEach { sug ->
                 val parentVisit = includedVisitsByKey[sug.visitClientKey] ?: return@forEach
                 val parentCtx = parentVisit.sightingContext?.trim()?.uppercase()
@@ -288,7 +270,19 @@ class StoryCommitService(
                 if (!destMatches) return@forEach
                 if (sug.targetGeoEntityId == parentVisit.geoEntityId) return@forEach
 
-                val sugEntityId = UUID.fromString(sug.targetGeoEntityId)
+                val sugEntityId = runCatching { UUID.fromString(sug.targetGeoEntityId) }.getOrNull() ?: return@forEach
+                val destEntityId = runCatching { UUID.fromString(sug.destinationGeoEntityId) }.getOrNull() ?: return@forEach
+                if (!isValidSuggestionTarget(sugEntityId, destEntityId)) return@forEach
+
+                // Inherit the parent visit's temporal context first; fall back to journey window only if parent is UNKNOWN.
+                val effectiveTime = if (parentVisit.time.precision != "UNKNOWN") parentVisit.time
+                else journey.time.copy(semantics = "WINDOW", inheritedFromJourney = true)
+                val sugPrecision = effectiveTime.precision.uppercase().takeIf { it in VALID_PRECISIONS } ?: "UNKNOWN"
+                val sugStartsOn = if (sugPrecision == "UNKNOWN") null else effectiveTime.startsOn?.let(LocalDate::parse)
+                val sugEndsOn = if (sugPrecision == "UNKNOWN") null else effectiveTime.endsOn?.let(LocalDate::parse)
+                val sugSemantics = runCatching { VisitDateSemantics.valueOf(effectiveTime.semantics.uppercase()) }
+                    .getOrElse { VisitDateSemantics.WINDOW }
+
                 val provDetail = objectMapper.writeValueAsString(
                     mapOf(
                         "signatureSuggestionKey" to sug.suggestionKey,
@@ -302,13 +296,13 @@ class StoryCommitService(
                     userId,
                     CreateVisitCommand(
                         geoEntityId = sugEntityId,
-                        precision = runCatching { VisitDatePrecision.valueOf(precision) }.getOrElse { VisitDatePrecision.UNKNOWN },
-                        startsOn = if (precision == "UNKNOWN") null else startsOn,
-                        endsOn = if (precision == "UNKNOWN") null else endsOn,
+                        precision = runCatching { VisitDatePrecision.valueOf(sugPrecision) }.getOrElse { VisitDatePrecision.UNKNOWN },
+                        startsOn = sugStartsOn,
+                        endsOn = sugEndsOn,
                         source = VisitSource.TRAVEL_STORY,
                         allowRepeat = true,
-                        dateSemantics = VisitDateSemantics.WINDOW,
-                        timeMetaJson = serializeTimeMeta(journey.time.copy(semantics = "WINDOW", inheritedFromJourney = true)),
+                        dateSemantics = sugSemantics,
+                        timeMetaJson = serializeTimeMeta(effectiveTime),
                         provenanceKind = "SIGNATURE_PLACE",
                         provenanceDetailJson = provDetail,
                         journeyId = journeyId
@@ -392,14 +386,27 @@ class StoryCommitService(
             draftCleanup.getIfAvailable()?.deleteForUser(userId, draftId)
         }
 
-        // 5. Authoritative AFTER snapshot & reveal diff (repeat visits add history, ZERO extra TP!).
+        // 5. Authoritative AFTER snapshot & canonical reveal diff (repeat visits add history, ZERO extra TP!).
         val postFacts = footprintRepository.loadFacts(userId)
-        val postTouched = touchedIds(postFacts)
+        val postTouched = TravelRevealEvaluator.touchedIds(postFacts)
         val postNodes = if (postTouched.isEmpty()) emptyMap() else footprintRepository.loadNodes(userId, postTouched)
         val postFootprint = FootprintPolicy.evaluate(
             postFacts.flights, postFacts.stops, postFacts.visits, postNodes, postFacts.transitThresholdMinutes, postFacts.achievements
         )
-        val reveal = buildReveal(userId, operationId, createdFlightIds.size, preFootprint, postFootprint, preFacts.transitThresholdMinutes, languageTag)
+        val addedBatchFlights = postFacts.flights
+            .filter { it.id in addedFlightIds }
+            .map { BatchFlightFact(segment = it) }
+        val preAircraft = revealEvaluator.loadPreExistingAircraft(userId, addedFlightIds)
+        val reveal = revealEvaluator.evaluate(
+            userId = userId,
+            operationId = operationId,
+            preFootprint = preFootprint,
+            postFootprint = postFootprint,
+            preAircraft = preAircraft,
+            addedFlights = addedBatchFlights,
+            transitThresholdMinutes = preFacts.transitThresholdMinutes,
+            languageTag = languageTag
+        )
 
         val response = StoryCommitResponseDto(
             operationId = operationId.toString(),
@@ -421,76 +428,30 @@ class StoryCommitService(
         return response
     }
 
-    private fun buildReveal(
-        userId: UUID,
-        operationId: UUID,
-        flightsCount: Int,
-        pre: FootprintResult,
-        post: FootprintResult,
-        thresholdMinutes: Int,
-        languageTag: String
-    ): ImportRevealDto {
-        val newCountryIds = post.countedCountries - pre.countedCountries
-        val countryMeta = if (newCountryIds.isEmpty()) emptyMap() else revealRepository.loadCountryMeta(newCountryIds, languageTag)
-        val newlyUnlockedCountries = newCountryIds.mapNotNull { id ->
-            val meta = countryMeta[id] ?: return@mapNotNull null
-            val tier = CountryRarity.of(TouristArrivals.of(meta.isoAlpha2, meta.mapKey))?.tier
-            RevealCountryDto(id, meta.name, meta.isoAlpha2, meta.isoAlpha3, meta.flagEmoji, meta.flagAssetKey, tier?.name) to tier
-        }.sortedWith(compareByDescending<Pair<RevealCountryDto, RarityTier?>> { it.second?.ordinal ?: -1 }.thenBy { it.first.name })
-            .map { it.first }
-
-        val newAirportIds = post.airports.keys - pre.airports.keys
-        val preVisitedIds = visitedIds(pre)
-        val postVisitedIds = visitedIds(post)
-        val postSets = revealRepository.loadSetProgress(postVisitedIds, null)
-        val preSets = if (postSets.isEmpty()) emptyList()
-        else revealRepository.loadSetProgress(preVisitedIds, postSets.map { it.collectionId })
-        val preSetsById = preSets.associateBy { it.collectionId }
-        val grownSets = postSets.filter { (it.collected ?: 0) > (preSetsById[it.collectionId]?.collected ?: 0) }
-        val setLabels = if (grownSets.isEmpty()) emptyMap()
-        else revealRepository.loadSystemSetLabels(grownSets.mapTo(linkedSetOf()) { it.collectionId })
-        val populatedSets = grownSets.map { set ->
-            val label = setLabels[set.collectionId] ?: SystemSetLabel(set.collectionId, set.systemCode, set.systemCode ?: set.collectionId.toString(), null)
-            val before = preSetsById[set.collectionId]?.collected ?: 0
-            val after = set.collected ?: 0
-            RevealWorldSetDto(set.collectionId.toString(), label.systemCode, label.name, label.nameKey, before, after, after - before, set.total ?: 0)
-        }.sortedWith(compareByDescending<RevealWorldSetDto> { it.delta }.thenBy { it.name })
-
-        val aircraftCatalogue = aircraftTypeService.all().associate {
-            it.icao.uppercase() to AircraftTypeInfo(it.icao.uppercase(), it.label, it.produced, it.classic)
-        }
-        val fleet = PersonalFleet.build(revealRepository.loadPreExistingAircraft(userId, emptySet()), aircraftCatalogue)
-
-        val preMembership = membership.resolve(achievementInputs(pre, fleet))
-        val postMembership = membership.resolve(achievementInputs(post, fleet))
-        val preProgress = AchievementEvaluator.evaluate(manifest, preMembership.collected)
-        val postProgress = AchievementEvaluator.evaluate(manifest, postMembership.collected)
-        val preUnlocked = preProgress.associate { it.familyId to it.unlocked.toSet() }
-        val familiesById = manifest.families.associateBy { it.id }
-        val unlockedTrophies = postProgress.flatMap { p ->
-            val before = preUnlocked[p.familyId].orEmpty()
-            val family = familiesById.getValue(p.familyId)
-            val thresholds = family.tiers.associate { it.tier to it.threshold }
-            p.unlocked.filter { it !in before }.map { tier ->
-                RevealTrophyDto(p.familyId, family.titleKey, p.setId, tier.name, thresholds.getValue(tier), p.collected, tier.trophyBonusTp)
-            }
-        }
-        val preTp = TpScoreCalculator.score(preMembership.tpEntities, preProgress)
-        val postTp = TpScoreCalculator.score(postMembership.tpEntities, postProgress)
-        return ImportRevealDto(
-            batchId = operationId.toString(),
-            importedFlightsCount = flightsCount,
-            transitThresholdMinutes = thresholdMinutes,
-            newlyUnlockedCountries = newlyUnlockedCountries,
-            newlyUnlockedAirportsCount = newAirportIds.size,
-            populatedWorldSets = populatedSets,
-            unlockedTrophies = unlockedTrophies,
-            tpBefore = preTp.total,
-            tpAfter = postTp.total,
-            tpDelta = (postTp.total - preTp.total).coerceAtLeast(0),
-            entityTpDelta = (postTp.entityTp - preTp.entityTp).coerceAtLeast(0),
-            trophyTpDelta = (postTp.trophyTp - preTp.trophyTp).coerceAtLeast(0)
-        )
+    /** Server-side verification that an accepted suggestion is an active attraction linked to its parent destination. */
+    private fun isValidSuggestionTarget(targetEntityId: UUID, destinationEntityId: UUID): Boolean {
+        val activeAttraction = jdbc.queryForObject(
+            """SELECT count(*) FROM geo_entity
+                WHERE id = ? AND entity_type = 'ATTRACTION' AND lifecycle_status = 'ACTIVE'""".trimIndent(),
+            Int::class.java, targetEntityId
+        ) ?: 0
+        if (activeAttraction == 0) return false
+        val linked = jdbc.queryForObject(
+            """SELECT count(*) FROM geo_entity_relationship
+                WHERE child_geo_entity_id = ? AND parent_geo_entity_id = ?
+                  AND relationship_type IN ('WITHIN_CITY_BOUNDARY','LOCATED_IN','PART_OF','CONTAINS')""".trimIndent(),
+            Int::class.java, targetEntityId, destinationEntityId
+        ) ?: 0
+        if (linked > 0) return true
+        // Allow same-country curated UNESCO/attraction suggestions where explicit city edge may not exist yet.
+        val sameCountry = jdbc.queryForObject(
+            """SELECT count(*) FROM geo_entity_relationship a
+                 JOIN geo_entity_relationship b ON a.parent_geo_entity_id = b.parent_geo_entity_id
+                 JOIN geo_entity c ON c.id = a.parent_geo_entity_id AND c.entity_type = 'TERRITORIAL_UNIT'
+                WHERE a.child_geo_entity_id = ? AND b.child_geo_entity_id = ?""".trimIndent(),
+            Int::class.java, targetEntityId, destinationEntityId
+        ) ?: 0
+        return sameCountry > 0
     }
 
     private fun buildFlightMoments(flight: StoryFlightDraftDto, precision: FlightTimePrecision): Pair<ManualFlightMoment, ManualFlightMoment> {
@@ -516,24 +477,6 @@ class StoryCommitService(
             }
         }
     }
-
-    private fun touchedIds(facts: io.tripventory.footprint.application.UserFootprintFacts): Set<String> = buildSet {
-        facts.flights.forEach { add(it.departureAirportId); add(it.arrivalAirportId) }
-        facts.stops.forEach { add(it.entityId); it.selectedTerritorialUnitId?.let(::add) }
-        facts.visits.forEach { add(it.entityId); addAll(it.allSelectedTerritorialUnitIds) }
-    }
-
-    private fun visitedIds(footprint: FootprintResult): Set<UUID> =
-        (footprint.cities.keys + footprint.territorialUnits.keys + footprint.places.keys +
-            footprint.airports.filterValues { it.states.isNotEmpty() }.keys).mapTo(linkedSetOf(), UUID::fromString)
-
-    private fun achievementInputs(footprint: FootprintResult, fleet: List<FleetEntry>) = AchievementInputs(
-        countryIds = footprint.countedCountries.mapTo(linkedSetOf(), UUID::fromString),
-        airportIds = footprint.airports.filterValues { it.flownTakeoffs + it.qualifyingStayLandings + it.transitLandings > 0 }
-            .keys.mapTo(linkedSetOf(), UUID::fromString),
-        aircraftTypeIds = fleet.mapTo(linkedSetOf()) { it.typeCode.uppercase() },
-        placeIds = footprint.places.keys.mapTo(linkedSetOf(), UUID::fromString)
-    )
 
     private fun airportCode(geoEntityId: UUID): String? = jdbc.query(
         "SELECT COALESCE(NULLIF(trim(current_iata_code), ''), source_ident) FROM airport_detail WHERE geo_entity_id = ?",

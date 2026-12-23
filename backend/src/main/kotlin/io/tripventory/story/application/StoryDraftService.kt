@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionTemplate
+import java.security.MessageDigest
 import java.sql.Timestamp
 import java.time.Clock
 import java.time.Duration
@@ -25,16 +26,16 @@ import java.util.Base64
 import java.util.UUID
 
 /**
- * Temporary encrypted Travel Story drafts (OD-61, §7, §12).
+ * Temporary encrypted Travel Story drafts (OD-61, §5, §7, §12).
  *
  * - Strictly account-scoped (cross-account access returns 404).
  * - Audio bytes and transcripts are encrypted at rest via AES-256-GCM ([StoryDraftCipher]).
+ * - Content-verified chunk idempotency via `content_sha256` (reusing a key/index with different bytes throws 409).
+ * - Orphaned `PENDING` chunks older than [STALE_PENDING_THRESHOLD] are flagged and recoverable on retry/re-upload.
+ * - `row_version` optimistic concurrency prevents silent overwrites across tabs/devices and permits intentional clearing.
+ * - `finalize` and `parse` fail closed unless all chunks are complete, OR the user explicitly passes `allowPartial = true`.
  * - Audio bytes are **NULLed immediately** once the segment transcript is safely stored, and
  *   **preserved encrypted** when transcription fails so the user can retry without losing speech.
- * - Transcripts are rebuilt deterministically by stitching `COMPLETED` chunks ordered by
- *   `chunk_index ASC` so out-of-order STT completion never scrambles narrative order.
- * - `next_chunk_index` is persisted so resumed recording sessions never reset sequence numbers.
- * - Maximum 7-day TTL enforced by DB constraint AND scheduled cleanup job.
  * - Deleted immediately on confirm ([deleteForUser]), discard, sign-out ([deleteAllForUser]), or account erasure.
  * - Zero audio, transcript, or personal content is ever logged.
  */
@@ -47,7 +48,7 @@ class StoryDraftService(
     private val reconstruction: StoryReconstructionService,
     private val txManager: PlatformTransactionManager,
     private val clock: Clock = Clock.systemUTC()
-) : StoryDraftCleanupPort {
+) : StoryDraftCleanupPort, StoryDraftValidationPort {
 
     private val log = LoggerFactory.getLogger(StoryDraftService::class.java)
 
@@ -60,8 +61,8 @@ class StoryDraftService(
         val expiresAt = now.plus(MAX_TTL)
         val encTranscript = if (request.transcript.isEmpty()) null else cipher.encryptText(request.transcript)
         jdbc.update(
-            """INSERT INTO story_draft(id, user_id, status, encrypted_transcript, encrypted_text_base, total_duration_seconds, next_chunk_index, created_at, updated_at, expires_at)
-               VALUES (?, ?, 'RECORDING', ?, ?, 0, 0, ?, ?, ?)""".trimIndent(),
+            """INSERT INTO story_draft(id, user_id, status, encrypted_transcript, encrypted_text_base, total_duration_seconds, next_chunk_index, row_version, created_at, updated_at, expires_at)
+               VALUES (?, ?, 'RECORDING', ?, ?, 0, 0, 0, ?, ?, ?)""".trimIndent(),
             id, userId, encTranscript, encTranscript, Timestamp.from(now), Timestamp.from(now), Timestamp.from(expiresAt)
         )
         return get(userId, id)
@@ -83,7 +84,7 @@ class StoryDraftService(
         val now = Timestamp.from(clock.instant())
         val base = jdbc.query(
             """SELECT d.id, d.status, d.encrypted_transcript, d.total_duration_seconds, d.next_chunk_index,
-                      d.created_at, d.updated_at, d.expires_at
+                      d.row_version, d.created_at, d.updated_at, d.expires_at
                  FROM story_draft d
                 WHERE d.user_id = ? AND d.id = ? AND d.expires_at > ?""".trimIndent(),
             { rs, _ ->
@@ -93,6 +94,7 @@ class StoryDraftService(
                     transcript = cipher.decryptText(rs.getBytes("encrypted_transcript")),
                     totalDurationSeconds = rs.getInt("total_duration_seconds"),
                     nextChunkIndex = rs.getInt("next_chunk_index"),
+                    rowVersion = rs.getLong("row_version"),
                     createdAt = rs.getTimestamp("created_at").toInstant().toString(),
                     expiresAt = rs.getTimestamp("expires_at").toInstant().toString(),
                     updatedAt = rs.getTimestamp("updated_at").toInstant().toString()
@@ -109,9 +111,11 @@ class StoryDraftService(
             chunkCount = counts.total,
             nextChunkIndex = maxOf(base.nextChunkIndex, counts.nextIndex),
             pendingChunksCount = counts.pending,
+            stalePendingChunksCount = counts.stalePending,
             completedChunksCount = counts.completed,
             failedChunksCount = counts.failedIndices.size,
             failedChunkIndices = counts.failedIndices,
+            rowVersion = base.rowVersion,
             createdAt = base.createdAt,
             expiresAt = base.expiresAt,
             updatedAt = base.updatedAt
@@ -119,37 +123,65 @@ class StoryDraftService(
     }
 
     @Transactional
-    fun updateTranscript(userId: UUID, draftId: UUID, transcript: String): StoryDraftDto {
+    fun updateTranscript(
+        userId: UUID,
+        draftId: UUID,
+        transcript: String,
+        expectedRowVersion: Long? = null
+    ): StoryDraftDto {
         require(transcript.length <= MAX_TRANSCRIPT_CHARS) { "Draft transcript is too long" }
         val now = Timestamp.from(clock.instant())
-        val nextIndex = jdbc.query(
-            "SELECT next_chunk_index FROM story_draft WHERE user_id = ? AND id = ? AND expires_at > ? FOR UPDATE",
-            { rs, _ -> rs.getInt(1) }, userId, draftId, now
+        val locked = jdbc.query(
+            "SELECT next_chunk_index, row_version FROM story_draft WHERE user_id = ? AND id = ? AND expires_at > ? FOR UPDATE",
+            { rs, _ -> rs.getInt(1) to rs.getLong(2) }, userId, draftId, now
         ).firstOrNull() ?: throw NotFoundException("Story draft was not found")
+        val (nextIndex, currentVersion) = locked
+        if (expectedRowVersion != null && expectedRowVersion != currentVersion) {
+            throw ConflictException("This draft was updated elsewhere. Reload it before saving your edits.")
+        }
         val stats = loadChunkStats(userId, draftId)
         if (stats.pending > 0 || stats.failedIndices.isNotEmpty() || stats.completed != nextIndex) {
             throw ConflictException("Resolve unsynced audio segments before editing the transcript.")
         }
-        // The user's text is authoritative. Earlier chunks remain available for idempotent
-        // replay and duration accounting, but must never regenerate text the user removed.
+        // The user's text is authoritative (including intentional clearing to empty string).
         val encrypted = if (transcript.isEmpty()) null else cipher.encryptText(transcript)
         jdbc.update(
             """UPDATE story_draft
                   SET encrypted_transcript = ?, encrypted_text_base = ?, text_base_next_chunk_index = ?,
-                      status = 'EDITING', updated_at = ?
+                      status = 'EDITING', row_version = row_version + 1, updated_at = ?
                 WHERE user_id = ? AND id = ?""".trimIndent(),
             encrypted, encrypted, nextIndex, now, userId, draftId
         )
         return get(userId, draftId)
     }
 
+    /** Validates draft completeness before reconstruction so direct `/stories/parse` cannot bypass checks. */
+    override fun assertReadyForParse(userId: UUID, draftId: UUID, allowPartial: Boolean): List<String> {
+        val draft = get(userId, draftId)
+        val hasUnsynced = draft.pendingChunksCount > 0 ||
+            draft.failedChunksCount > 0 ||
+            draft.completedChunksCount != draft.nextChunkIndex
+        if (!hasUnsynced) return emptyList()
+        if (!allowPartial) {
+            if (draft.pendingChunksCount > 0) {
+                throw ConflictException("Still transcribing ${draft.pendingChunksCount} audio segment(s). Wait before reconstructing.")
+            }
+            throw ConflictException("Resolve unsynced audio segments before reconstructing.")
+        }
+        return buildList {
+            if (draft.pendingChunksCount > 0) add("${draft.pendingChunksCount} unfinished audio segment(s) omitted")
+            if (draft.failedChunksCount > 0) add("${draft.failedChunksCount} failed audio segment(s) omitted")
+            val missing = (draft.nextChunkIndex - draft.completedChunksCount - draft.pendingChunksCount - draft.failedChunksCount).coerceAtLeast(0)
+            if (missing > 0) add("$missing missing audio segment(s) omitted")
+        }
+    }
+
     /**
-     * Uploads one audio chunk idempotently:
-     * 1. TX 1 stores encrypted audio with `status = 'PENDING'` and advances `next_chunk_index`.
+     * Uploads one audio chunk idempotently with SHA-256 content verification:
+     * 1. TX 1 stores encrypted audio + `content_sha256` with `status = 'PENDING'`.
      * 2. External STT runs outside any DB transaction or lock.
-     * 3. On failure (including unexpected runtime error), marks `status = 'FAILED'` and **keeps `encrypted_audio`** for retry.
-     * 4. On success, marks `status = 'COMPLETED'`, **NULLs `encrypted_audio`**, and deterministically rebuilds
-     *    the draft transcript by stitching all `COMPLETED` chunks ordered by `chunk_index ASC`.
+     * 3. On failure, marks `status = 'FAILED'` and **keeps `encrypted_audio`** for retry.
+     * 4. On success, marks `status = 'COMPLETED'`, **NULLs `encrypted_audio`**, and rebuilds transcript in `chunk_index ASC`.
      */
     fun uploadChunk(userId: UUID, draftId: UUID, request: UploadStoryAudioChunkRequestDto): UploadStoryAudioChunkResponseDto {
         require(request.chunkIndex >= 0) { "Chunk index must be non-negative" }
@@ -165,10 +197,13 @@ class StoryDraftService(
             throw IllegalArgumentException("Audio chunk data is invalid")
         }
         require(audioBytes.isNotEmpty() && audioBytes.size <= MAX_CHUNK_BYTES) { "Audio chunk is empty or too large" }
+        val contentHash = sha256(audioBytes)
 
         val tx = TransactionTemplate(txManager)
-        val prep = tx.execute {
-            val now = Timestamp.from(clock.instant())
+        val prep: ChunkPrep = checkNotNull(tx.execute {
+            val nowInstant = clock.instant()
+            val now = Timestamp.from(nowInstant)
+            val staleCutoff = nowInstant.minus(STALE_PENDING_THRESHOLD)
             val draftRow = jdbc.query(
                 "SELECT encrypted_transcript, total_duration_seconds, next_chunk_index FROM story_draft WHERE user_id = ? AND id = ? AND expires_at > ? FOR UPDATE",
                 { rs, _ -> Triple(rs.getBytes(1), rs.getInt(2), rs.getInt(3)) },
@@ -176,7 +211,7 @@ class StoryDraftService(
             ).firstOrNull() ?: throw NotFoundException("Story draft was not found")
 
             val existing = jdbc.query(
-                """SELECT id, chunk_index, status, encrypted_segment_transcript, encrypted_audio, retry_count
+                """SELECT id, chunk_index, status, content_sha256, updated_at, encrypted_segment_transcript, encrypted_audio, retry_count
                      FROM story_draft_chunk
                     WHERE draft_id = ? AND user_id = ? AND (idempotency_key = ? OR chunk_index = ?)
                     LIMIT 1""".trimIndent(),
@@ -185,6 +220,8 @@ class StoryDraftService(
                         id = rs.getObject("id", UUID::class.java),
                         chunkIndex = rs.getInt("chunk_index"),
                         status = rs.getString("status"),
+                        contentSha256 = rs.getString("content_sha256"),
+                        updatedAt = rs.getTimestamp("updated_at")?.toInstant(),
                         segmentTranscript = rs.getBytes("encrypted_segment_transcript"),
                         encryptedAudio = rs.getBytes("encrypted_audio"),
                         retryCount = rs.getInt("retry_count")
@@ -194,8 +231,13 @@ class StoryDraftService(
             ).firstOrNull()
 
             if (existing != null) {
-                when (existing.status) {
-                    "COMPLETED" -> {
+                if (existing.contentSha256 != null && existing.contentSha256 != contentHash) {
+                    throw ConflictException("Audio segment ${existing.chunkIndex + 1} was already uploaded with different content")
+                }
+                val isStalePending = existing.status == "PENDING" &&
+                    existing.updatedAt != null && existing.updatedAt.isBefore(staleCutoff)
+                when {
+                    existing.status == "COMPLETED" -> {
                         val stats = loadChunkStats(userId, draftId)
                         return@execute ChunkPrep.Replay(
                             UploadStoryAudioChunkResponseDto(
@@ -213,17 +255,20 @@ class StoryDraftService(
                             )
                         )
                     }
-                    "PENDING" -> throw ConflictException("Audio segment ${existing.chunkIndex + 1} is still transcribing")
-                    "FAILED" -> {
+                    existing.status == "PENDING" && !isStalePending -> {
+                        throw ConflictException("Audio segment ${existing.chunkIndex + 1} is still transcribing")
+                    }
+                    else -> {
                         val transcriber = transcriberProvider.getIfAvailable()
                             ?: throw ServiceUnavailableException("Voice transcription is not enabled right now. Your draft is safe; you can paste or type instead.")
                         val encAudio = existing.encryptedAudio ?: cipher.encryptBytes(audioBytes)
                         jdbc.update(
                             """UPDATE story_draft_chunk
-                                  SET status = 'PENDING', encrypted_audio = ?, last_error = NULL,
-                                      retry_count = retry_count + 1, language_hint = COALESCE(?, language_hint)
+                                  SET status = 'PENDING', encrypted_audio = ?, content_sha256 = COALESCE(content_sha256, ?),
+                                      last_error = NULL, retry_count = retry_count + 1, updated_at = ?,
+                                      language_hint = COALESCE(?, language_hint)
                                 WHERE id = ? AND user_id = ?""".trimIndent(),
-                            encAudio, request.languageHint?.take(32), existing.id, userId
+                            encAudio, contentHash, now, request.languageHint?.take(32), existing.id, userId
                         )
                         jdbc.update(
                             "UPDATE story_draft SET next_chunk_index = GREATEST(next_chunk_index, ?), updated_at = ? WHERE id = ? AND user_id = ?",
@@ -242,18 +287,18 @@ class StoryDraftService(
             jdbc.update(
                 """INSERT INTO story_draft_chunk(
                      id, draft_id, user_id, chunk_index, idempotency_key, mime_type, duration_seconds,
-                     overlap_ms, status, encrypted_audio, language_hint, created_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?)""".trimIndent(),
+                     overlap_ms, status, content_sha256, encrypted_audio, language_hint, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?, ?, ?)""".trimIndent(),
                 chunkId, draftId, userId, request.chunkIndex, request.idempotencyKey, mime,
-                request.durationSeconds, request.overlapMs.coerceAtLeast(0), cipher.encryptBytes(audioBytes),
-                request.languageHint?.take(32), now
+                request.durationSeconds, request.overlapMs.coerceAtLeast(0), contentHash,
+                cipher.encryptBytes(audioBytes), request.languageHint?.take(32), now, now
             )
             jdbc.update(
                 "UPDATE story_draft SET next_chunk_index = GREATEST(next_chunk_index, ?), updated_at = ? WHERE id = ? AND user_id = ?",
                 request.chunkIndex + 1, now, draftId, userId
             )
             ChunkPrep.Run(chunkId, request.chunkIndex, mime, audioBytes, request.languageHint, transcriber)
-        } ?: error("Unexpected transaction failure")
+        })
 
         return when (prep) {
             is ChunkPrep.Replay -> prep.response
@@ -261,11 +306,13 @@ class StoryDraftService(
         }
     }
 
-    /** Retries transcription of a `FAILED` chunk using its preserved encrypted audio bytes (no extra quota charge). */
+    /** Retries a `FAILED` chunk or recovers an orphaned `PENDING` chunk older than [STALE_PENDING_THRESHOLD]. */
     fun retryChunk(userId: UUID, draftId: UUID, chunkIndex: Int): UploadStoryAudioChunkResponseDto {
         val tx = TransactionTemplate(txManager)
-        val prep = tx.execute {
-            val now = Timestamp.from(clock.instant())
+        val prep: ChunkPrep = checkNotNull(tx.execute {
+            val nowInstant = clock.instant()
+            val now = Timestamp.from(nowInstant)
+            val staleCutoff = nowInstant.minus(STALE_PENDING_THRESHOLD)
             val exists = jdbc.query(
                 "SELECT 1 FROM story_draft WHERE user_id = ? AND id = ? AND expires_at > ? FOR UPDATE",
                 { rs, _ -> rs.getInt(1) }, userId, draftId, now
@@ -273,7 +320,7 @@ class StoryDraftService(
             check(exists == 1)
 
             val row = jdbc.query(
-                """SELECT id, mime_type, status, encrypted_audio, encrypted_segment_transcript, language_hint
+                """SELECT id, mime_type, status, updated_at, encrypted_audio, encrypted_segment_transcript, language_hint
                      FROM story_draft_chunk
                     WHERE draft_id = ? AND user_id = ? AND chunk_index = ?
                     LIMIT 1""".trimIndent(),
@@ -282,6 +329,7 @@ class StoryDraftService(
                         id = rs.getObject("id", UUID::class.java),
                         mimeType = rs.getString("mime_type"),
                         status = rs.getString("status"),
+                        updatedAt = rs.getTimestamp("updated_at")?.toInstant(),
                         encryptedAudio = rs.getBytes("encrypted_audio"),
                         segmentTranscript = rs.getBytes("encrypted_segment_transcript"),
                         languageHint = rs.getString("language_hint")
@@ -289,8 +337,9 @@ class StoryDraftService(
                 }, draftId, userId, chunkIndex
             ).firstOrNull() ?: throw NotFoundException("Audio segment was not found")
 
-            when (row.status) {
-                "COMPLETED" -> {
+            val isStalePending = row.status == "PENDING" && row.updatedAt != null && row.updatedAt.isBefore(staleCutoff)
+            when {
+                row.status == "COMPLETED" -> {
                     val draft = get(userId, draftId)
                     return@execute ChunkPrep.Replay(
                         UploadStoryAudioChunkResponseDto(
@@ -308,7 +357,9 @@ class StoryDraftService(
                         )
                     )
                 }
-                "PENDING" -> throw ConflictException("Audio segment ${chunkIndex + 1} is already transcribing")
+                row.status == "PENDING" && !isStalePending -> {
+                    throw ConflictException("Audio segment ${chunkIndex + 1} is already transcribing")
+                }
                 else -> Unit
             }
 
@@ -318,11 +369,11 @@ class StoryDraftService(
             val transcriber = transcriberProvider.getIfAvailable()
                 ?: throw ServiceUnavailableException("Voice transcription is not enabled right now. Your audio segment is saved to retry later.")
             jdbc.update(
-                "UPDATE story_draft_chunk SET status = 'PENDING', last_error = NULL, retry_count = retry_count + 1 WHERE id = ? AND user_id = ?",
-                row.id, userId
+                "UPDATE story_draft_chunk SET status = 'PENDING', last_error = NULL, retry_count = retry_count + 1, updated_at = ? WHERE id = ? AND user_id = ?",
+                now, row.id, userId
             )
             ChunkPrep.Run(row.id, chunkIndex, row.mimeType, audioBytes, row.languageHint, transcriber)
-        } ?: error("Unexpected transaction failure")
+        })
 
         return when (prep) {
             is ChunkPrep.Replay -> prep.response
@@ -331,11 +382,11 @@ class StoryDraftService(
     }
 
     /**
-     * Marks a recording session ready to edit/reconstruct only when every known chunk is complete.
-     * Deterministically rebuilds the transcript in `chunk_index ASC` order when chunks exist.
+     * Marks a recording session ready to edit/reconstruct.
+     * Fails closed unless every known chunk is `COMPLETED`, OR [allowPartial] is explicitly true.
      */
     @Transactional
-    fun finalize(userId: UUID, draftId: UUID): StoryDraftDto {
+    fun finalize(userId: UUID, draftId: UUID, allowPartial: Boolean = false): StoryDraftDto {
         val now = Timestamp.from(clock.instant())
         val exists = jdbc.query(
             "SELECT 1 FROM story_draft WHERE user_id = ? AND id = ? AND expires_at > ? FOR UPDATE",
@@ -344,38 +395,36 @@ class StoryDraftService(
         check(exists == 1)
 
         val stats = loadChunkStats(userId, draftId)
-        if (stats.pending > 0) {
-            throw ConflictException("Still transcribing ${stats.pending} audio segment(s). Wait a moment before finishing.")
-        }
-        if (stats.failedIndices.isNotEmpty() || stats.completed != stats.nextIndex) {
-            throw ConflictException("Resolve unsynced audio segments before finishing.")
+        if (!allowPartial) {
+            if (stats.pending > 0) {
+                throw ConflictException("Still transcribing ${stats.pending} audio segment(s). Wait a moment before finishing.")
+            }
+            if (stats.failedIndices.isNotEmpty() || stats.completed != stats.nextIndex) {
+                throw ConflictException("Resolve unsynced audio segments before finishing.")
+            }
         }
         if (stats.completed > 0) {
             val (stitched, totalSecs) = rebuildOrderedTranscript(userId, draftId)
             jdbc.update(
                 """UPDATE story_draft
-                      SET encrypted_transcript = ?, total_duration_seconds = ?, status = 'EDITING', updated_at = ?
+                      SET encrypted_transcript = ?, total_duration_seconds = ?, status = 'EDITING',
+                          row_version = row_version + 1, updated_at = ?
                     WHERE id = ? AND user_id = ?""".trimIndent(),
                 if (stitched.isEmpty()) null else cipher.encryptText(stitched),
                 totalSecs, now, draftId, userId
             )
         } else {
             jdbc.update(
-                "UPDATE story_draft SET status = 'EDITING', updated_at = ? WHERE id = ? AND user_id = ?",
+                "UPDATE story_draft SET status = 'EDITING', row_version = row_version + 1, updated_at = ? WHERE id = ? AND user_id = ?",
                 now, draftId, userId
             )
         }
         return get(userId, draftId)
     }
 
-    fun parseDraft(userId: UUID, draftId: UUID, hemisphereHint: String? = null): StoryReconstructionDto {
+    fun parseDraft(userId: UUID, draftId: UUID, hemisphereHint: String? = null, allowPartial: Boolean = false): StoryReconstructionDto {
+        val warnings = assertReadyForParse(userId, draftId, allowPartial)
         val draft = get(userId, draftId)
-        if (draft.pendingChunksCount > 0) {
-            throw ConflictException("Still transcribing ${draft.pendingChunksCount} audio segment(s). Wait before reconstructing.")
-        }
-        if (draft.failedChunksCount > 0 || draft.completedChunksCount != draft.nextChunkIndex) {
-            throw ConflictException("Resolve unsynced audio segments before reconstructing.")
-        }
         require(draft.transcript.isNotBlank()) { "Record or write your story before reconstructing" }
         val result = reconstruction.parse(
             userId,
@@ -383,14 +432,17 @@ class StoryDraftService(
                 text = draft.transcript,
                 optedIn = true,
                 draftId = draftId.toString(),
-                hemisphereHint = hemisphereHint
+                hemisphereHint = hemisphereHint,
+                allowPartialDraft = allowPartial
             )
         )
         jdbc.update(
-            "UPDATE story_draft SET status = 'PARSED', updated_at = ? WHERE user_id = ? AND id = ?",
+            "UPDATE story_draft SET status = 'PARSED', row_version = row_version + 1, updated_at = ? WHERE user_id = ? AND id = ?",
             Timestamp.from(clock.instant()), userId, draftId
         )
-        return result
+        return if (warnings.isEmpty()) result else result.copy(
+            unresolvedMentions = (result.unresolvedMentions + warnings).distinct()
+        )
     }
 
     @Transactional
@@ -418,7 +470,6 @@ class StoryDraftService(
         draftId: UUID,
         run: ChunkPrep.Run
     ): UploadStoryAudioChunkResponseDto {
-        // External HTTP STT call intentionally runs OUTSIDE any DB transaction or row lock.
         val result = try {
             run.transcriber.transcribe(TranscriptionRequest(run.mimeType, run.audioBytes, run.languageHint))
         } catch (error: Exception) {
@@ -426,23 +477,17 @@ class StoryDraftService(
                 is SpeechTranscriptionException -> (error.message ?: "Transcription unavailable").take(240)
                 else -> "Transcription failed temporarily; tap retry"
             }
-            // Preserve encrypted_audio in DB on failure so retry never loses speech!
-            // If the draft was already discarded while STT was running, update touches 0 rows safely.
             tx.executeWithoutResult {
                 jdbc.update(
-                    "UPDATE story_draft_chunk SET status = 'FAILED', last_error = ? WHERE id = ? AND user_id = ?",
-                    safeError, run.chunkId, userId
+                    "UPDATE story_draft_chunk SET status = 'FAILED', last_error = ?, updated_at = ? WHERE id = ? AND user_id = ?",
+                    safeError, Timestamp.from(clock.instant()), run.chunkId, userId
                 )
             }
-            if (error is SpeechTranscriptionException) {
-                throw ServiceUnavailableException(safeError)
-            }
+            if (error is SpeechTranscriptionException) throw ServiceUnavailableException(safeError)
             throw ServiceUnavailableException("Speech transcription failed temporarily. Your audio segment is saved to retry.")
         }
 
-        // TX 2 (short): lock draft (404 if discarded), mark COMPLETED, NULL encrypted_audio (OD-61),
-        // and deterministically rebuild transcript in chunk_index ASC order.
-        return tx.execute {
+        return checkNotNull(tx.execute {
             val draftExists = jdbc.query(
                 "SELECT next_chunk_index FROM story_draft WHERE user_id = ? AND id = ? AND expires_at > ? FOR UPDATE",
                 { rs, _ -> rs.getInt(1) }, userId, draftId, Timestamp.from(clock.instant())
@@ -455,15 +500,16 @@ class StoryDraftService(
                           encrypted_audio = NULL,
                           encrypted_segment_transcript = ?,
                           audio_deleted_at = ?,
-                          last_error = NULL
+                          last_error = NULL,
+                          updated_at = ?
                     WHERE id = ? AND user_id = ?""".trimIndent(),
-                cipher.encryptText(result.transcript), completedAt, run.chunkId, userId
+                cipher.encryptText(result.transcript), completedAt, completedAt, run.chunkId, userId
             )
             val (stitched, totalDuration) = rebuildOrderedTranscript(userId, draftId)
             val stats = loadChunkStats(userId, draftId)
             jdbc.update(
                 """UPDATE story_draft
-                      SET encrypted_transcript = ?, total_duration_seconds = ?, updated_at = ?
+                      SET encrypted_transcript = ?, total_duration_seconds = ?, row_version = row_version + 1, updated_at = ?
                     WHERE id = ? AND user_id = ?""".trimIndent(),
                 if (stitched.isEmpty()) null else cipher.encryptText(stitched),
                 totalDuration, completedAt, draftId, userId
@@ -481,7 +527,7 @@ class StoryDraftService(
                 pendingChunksCount = stats.pending,
                 failedChunksCount = stats.failedIndices.size
             )
-        } ?: error("Unexpected transaction failure")
+        })
     }
 
     private fun rebuildOrderedTranscript(userId: UUID, draftId: UUID): Pair<String, Int> {
@@ -502,7 +548,6 @@ class StoryDraftService(
         val totalDuration = rows.sumOf { it.second }
         val newSpeech = rows.filter { it.first >= baseNextIndex }
             .fold("") { acc, (_, _, segment) -> TranscriptStitcher.stitch(acc, segment) }
-        // A newly recorded passage does not overlap a manually edited text base.
         val stitched = when {
             newSpeech.isBlank() -> textBase
             textBase.isBlank() -> newSpeech
@@ -512,16 +557,21 @@ class StoryDraftService(
     }
 
     private fun loadChunkStats(userId: UUID, draftId: UUID): ChunkStats {
+        val staleCutoff = clock.instant().minus(STALE_PENDING_THRESHOLD)
         val rows = jdbc.query(
-            "SELECT chunk_index, status FROM story_draft_chunk WHERE draft_id = ? AND user_id = ? ORDER BY chunk_index ASC",
-            { rs, _ -> rs.getInt(1) to rs.getString(2) }, draftId, userId
+            "SELECT chunk_index, status, updated_at FROM story_draft_chunk WHERE draft_id = ? AND user_id = ? ORDER BY chunk_index ASC",
+            { rs, _ -> Triple(rs.getInt(1), rs.getString(2), rs.getTimestamp(3)?.toInstant()) }, draftId, userId
         )
         val pending = rows.count { it.second == "PENDING" }
+        val stalePending = rows.count { it.second == "PENDING" && it.third != null && it.third!!.isBefore(staleCutoff) }
         val completed = rows.count { it.second == "COMPLETED" }
         val failed = rows.filter { it.second == "FAILED" }.map { it.first }
         val nextIndex = (rows.maxOfOrNull { it.first } ?: -1) + 1
-        return ChunkStats(rows.size, pending, completed, failed, nextIndex)
+        return ChunkStats(rows.size, pending, stalePending, completed, failed, nextIndex)
     }
+
+    private fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     private data class DraftHeader(
         val id: UUID,
@@ -529,6 +579,7 @@ class StoryDraftService(
         val transcript: String,
         val totalDurationSeconds: Int,
         val nextChunkIndex: Int,
+        val rowVersion: Long,
         val createdAt: String,
         val expiresAt: String,
         val updatedAt: String
@@ -538,6 +589,8 @@ class StoryDraftService(
         val id: UUID,
         val chunkIndex: Int,
         val status: String,
+        val contentSha256: String?,
+        val updatedAt: java.time.Instant?,
         val segmentTranscript: ByteArray?,
         val encryptedAudio: ByteArray?,
         val retryCount: Int
@@ -547,6 +600,7 @@ class StoryDraftService(
         val id: UUID,
         val mimeType: String,
         val status: String,
+        val updatedAt: java.time.Instant?,
         val encryptedAudio: ByteArray?,
         val segmentTranscript: ByteArray?,
         val languageHint: String?
@@ -555,6 +609,7 @@ class StoryDraftService(
     private data class ChunkStats(
         val total: Int,
         val pending: Int,
+        val stalePending: Int,
         val completed: Int,
         val failedIndices: List<Int>,
         val nextIndex: Int
@@ -574,6 +629,7 @@ class StoryDraftService(
 
     companion object {
         val MAX_TTL: Duration = Duration.ofDays(7)
+        val STALE_PENDING_THRESHOLD: Duration = Duration.ofMinutes(5)
         const val MAX_TRANSCRIPT_CHARS = 100_000
         const val MAX_CHUNK_SECONDS = 120
         const val MAX_CHUNK_BYTES = 5 * 1024 * 1024

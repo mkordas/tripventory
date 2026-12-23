@@ -11,3 +11,9 @@ interface StoryDraftCleanupPort {
 interface StoryBaseAcceptancePort {
     fun acceptInferredBase(userId: UUID, geoEntityId: UUID, periodStartYear: Int?, periodEndYear: Int?)
 }
+
+/** Optional port implemented by StoryDraftService so direct `/stories/parse` cannot bypass unfinished audio validation. */
+interface StoryDraftValidationPort {
+    /** Throws ConflictException when unsynced/failed chunks exist and [allowPartial] is false. Returns omission notices when partial is opted in. */
+    fun assertReadyForParse(userId: UUID, draftId: UUID, allowPartial: Boolean): List<String>
+}

@@ -1,18 +1,22 @@
 package io.tripventory.story.application
 
 import io.tripventory.common.regionalFlagEmoji
+import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
 import io.tripventory.shared.api.StoryCandidatePlaceDto
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
 /**
- * Bounded indexed candidate resolver (TV-1170, §4.8, §8).
+ * Bounded indexed candidate resolver (TV-1170, §3.4, §8).
  *
- * 1. Exact case-insensitive match on `geo_entity.canonical_name` or `geo_entity_name.name` (scoped by country hint when present).
- * 2. Bounded `pg_trgm` similarity fallback (`LIMIT 8`, uses `V37` GIN indexes) to recover Polish inflection, exonyms,
- *    and speech errors (e.g., "Mariacel" -> `Mariazell, Austria`).
- * Never loads the full `geo_entity` graph; never forces a wrong ambiguous match (returns candidates for picker).
+ * - Reuses canonical [placeArtKeySql] instead of duplicating curated-sight SQL.
+ * - Resolves replacement links (`canonical_entity_id`) and excludes unlinked duplicate city twins
+ *   matching `JdbcPlaceSearchRepository`.
+ * - Pushes `countryHint` priority INTO SQL `ORDER BY` **before** `LIMIT` so a smaller city in the
+ *   hinted country is never truncated behind a more populous homonym elsewhere.
+ * - Never silently picks an ambiguous city purely by population (`needsUserPicker = true` whenever
+ *   multiple distinct candidates remain without a disambiguating hint).
  */
 @Repository
 class JdbcPlaceCandidateResolver(private val jdbc: JdbcTemplate) {
@@ -28,26 +32,25 @@ class JdbcPlaceCandidateResolver(private val jdbc: JdbcTemplate) {
             .filter { it.isNotEmpty() && it.length <= 120 }
             .distinctBy { it.lowercase() }
         if (queries.isEmpty()) return Resolution(null, emptyList(), false)
+        val normalizedHint = countryHint?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
 
-        // Stage 1: Exact name lookup
+        // Stage 1: Exact name lookup (canonical name, multilingual exonyms, historical names/aliases).
         for (q in queries) {
-            val exact = findExact(q, countryHint, limit)
+            val exact = findExact(q, normalizedHint, limit)
             if (exact.isNotEmpty()) {
-                val filtered = filterByCountry(exact, countryHint)
+                val filtered = if (normalizedHint != null) filterByCountry(exact, normalizedHint) else emptyList()
                 val pool = filtered.ifEmpty { exact }
-                // Single unique match (or a country sharing name with a sight) resolves cleanly.
                 pool.singleOrNull()?.let { return Resolution(it, pool, needsUserPicker = false) }
                 pool.filter { it.entityType == "TERRITORIAL_UNIT" }.singleOrNull()?.let {
                     return Resolution(it, pool, needsUserPicker = false)
                 }
-                // Multiple candidates in the same pool -> return picker so user never gets a silently wrong city.
+                // Multiple distinct matches remain -> always let the user confirm via picker.
                 return Resolution(pool.first(), pool, needsUserPicker = true)
             }
         }
 
-        // Stage 2: Bounded pg_trgm similarity lookup for typos/inflection/speech errors (e.g. "Mariacel" -> "Mariazell")
-        val primary = queries.first()
-        val fuzzy = findFuzzy(primary, countryHint, limit)
+        // Stage 2: Bounded pg_trgm similarity lookup for typos/inflection/speech errors (e.g. "Mariacel" -> "Mariazell").
+        val fuzzy = findFuzzy(queries.first(), normalizedHint, limit)
         if (fuzzy.isNotEmpty()) {
             val top = fuzzy.first()
             val runnerUpSim = fuzzy.getOrNull(1)?.similarity ?: 0.0
@@ -62,79 +65,125 @@ class JdbcPlaceCandidateResolver(private val jdbc: JdbcTemplate) {
     fun resolveTerritoryOrCity(name: String, countryHint: String? = null): StoryCandidatePlaceDto? =
         resolve(name, name, countryHint).bestMatch
 
-    private fun findExact(name: String, countryHint: String?, limit: Int): List<StoryCandidatePlaceDto> = jdbc.query(
-        """SELECT e.id, e.canonical_name, e.entity_type,
-                  coalesce(c.population, 0) AS pop,
-                  (SELECT ST_Y(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS lat,
-                  (SELECT ST_X(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS lon,
-                  (SELECT p.canonical_name FROM geo_entity_relationship r JOIN geo_entity p ON p.id = r.parent_geo_entity_id
-                    WHERE r.child_geo_entity_id = e.id AND p.entity_type = 'TERRITORIAL_UNIT' LIMIT 1) AS country_name,
-                  (SELECT t.iso_3166_1_alpha2 FROM geo_entity_relationship r JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
-                    WHERE r.child_geo_entity_id = e.id AND t.iso_3166_1_alpha2 IS NOT NULL LIMIT 1) AS country_code,
-                  (SELECT e2.external_id FROM geo_entity_external_id e2
-                    WHERE e2.geo_entity_id = e.id AND e2.source_code = 'TRIPVENTORY_CURATED_SIGHT' LIMIT 1) AS art_slug,
-                  EXISTS(SELECT 1 FROM collection_member cm JOIN collection col ON col.id = cm.collection_id
-                          WHERE cm.geo_entity_id = e.id AND col.system_code IN ('WORLD_CAPITALS','TOP_CITIES_250')) AS is_visible_city
-             FROM geo_entity e
-             LEFT JOIN city_detail c ON c.geo_entity_id = e.id
-            WHERE e.entity_type IN ('CITY','ATTRACTION','TERRITORIAL_UNIT')
-              AND e.canonical_entity_id IS NULL
-              AND e.lifecycle_status = 'ACTIVE'
-              AND e.id IN (
-                  SELECT id FROM geo_entity WHERE lower(canonical_name) = lower(?)
-                  UNION
-                  SELECT geo_entity_id FROM geo_entity_name WHERE lower(name) = lower(?)
-              )
-            ORDER BY (e.entity_type = 'TERRITORIAL_UNIT') DESC, coalesce(c.population, 0) DESC, e.canonical_name
-            LIMIT ?""".trimIndent(),
-        { rs, _ -> mapCandidate(rs, similarity = 1.0) },
-        name, name, limit
-    ).let { rows ->
-        if (countryHint.isNullOrBlank()) rows
-        else filterByCountry(rows, countryHint).ifEmpty { rows }
+    private fun findExact(name: String, countryHintLower: String?, limit: Int): List<StoryCandidatePlaceDto> {
+        val artSql = placeArtKeySql("e.id", "pd.unesco_ref")
+        val hintClause = countryHintMatchSql()
+        val sql = """
+            WITH matched AS (
+                SELECT DISTINCT COALESCE(raw_e.canonical_entity_id, raw_e.id) AS target_id
+                  FROM geo_entity raw_e
+                 WHERE raw_e.entity_type IN ('CITY','ATTRACTION','TERRITORIAL_UNIT')
+                   AND raw_e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
+                   AND raw_e.id IN (
+                       SELECT id FROM geo_entity WHERE lower(canonical_name) = lower(?)
+                       UNION
+                       SELECT geo_entity_id FROM geo_entity_name WHERE lower(name) = lower(?)
+                   )
+            )
+            SELECT e.id, e.canonical_name, e.entity_type,
+                   COALESCE(c.population, 0) AS pop,
+                   ($hintClause) AS country_hint_match,
+                   (SELECT ST_Y(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS lat,
+                   (SELECT ST_X(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS lon,
+                   (SELECT p.canonical_name FROM geo_entity_relationship r JOIN geo_entity p ON p.id = r.parent_geo_entity_id
+                     WHERE r.child_geo_entity_id = e.id AND p.entity_type = 'TERRITORIAL_UNIT' LIMIT 1) AS country_name,
+                   (SELECT t.iso_3166_1_alpha2 FROM geo_entity_relationship r JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
+                     WHERE r.child_geo_entity_id = e.id AND t.iso_3166_1_alpha2 IS NOT NULL LIMIT 1) AS country_code,
+                   (SELECT t.iso_3166_1_alpha3 FROM geo_entity_relationship r JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
+                     WHERE r.child_geo_entity_id = e.id AND t.iso_3166_1_alpha3 IS NOT NULL LIMIT 1) AS country_code3,
+                   ($artSql) AS art_slug,
+                   EXISTS(SELECT 1 FROM collection_member cm JOIN collection col ON col.id = cm.collection_id
+                           WHERE cm.geo_entity_id = e.id AND col.system_code IN ('WORLD_CAPITALS','TOP_CITIES_250')) AS is_visible_city,
+                   $SHADOWED_CITY_SQL AS shadowed
+              FROM matched m
+              JOIN geo_entity e ON e.id = m.target_id
+              LEFT JOIN city_detail c ON c.geo_entity_id = e.id
+              LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
+             WHERE e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
+               AND e.canonical_entity_id IS NULL
+             ORDER BY country_hint_match DESC,
+                      (e.entity_type = 'TERRITORIAL_UNIT') DESC,
+                      (e.lifecycle_status = 'ACTIVE') DESC,
+                      COALESCE(c.population, 0) DESC,
+                      e.canonical_name
+             LIMIT ?
+        """.trimIndent()
+        return jdbc.query(
+            sql,
+            { rs, _ -> if (rs.getBoolean("shadowed")) null else mapCandidate(rs, similarity = 1.0) },
+            name, name, countryHintLower, countryHintLower, countryHintLower, countryHintLower, (limit * 2).coerceAtLeast(16)
+        ).filterNotNull().take(limit)
     }
 
-    private fun findFuzzy(name: String, countryHint: String?, limit: Int): List<StoryCandidatePlaceDto> = jdbc.query(
-        """WITH matches AS (
-               SELECT e.id, GREATEST(similarity(lower(e.canonical_name), lower(?)), coalesce(max(similarity(lower(n.name), lower(?))), 0)) AS sim
-                 FROM geo_entity e
-                 LEFT JOIN geo_entity_name n ON n.geo_entity_id = e.id
-                WHERE e.entity_type IN ('CITY','ATTRACTION','TERRITORIAL_UNIT')
-                  AND e.canonical_entity_id IS NULL
-                  AND e.lifecycle_status = 'ACTIVE'
-                  AND (lower(e.canonical_name) % lower(?) OR lower(n.name) % lower(?))
-                GROUP BY e.id, e.canonical_name
-                ORDER BY sim DESC
-                LIMIT 24
-           )
-           SELECT e.id, e.canonical_name, e.entity_type, m.sim,
-                  (SELECT ST_Y(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS lat,
-                  (SELECT ST_X(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS lon,
-                  (SELECT p.canonical_name FROM geo_entity_relationship r JOIN geo_entity p ON p.id = r.parent_geo_entity_id
-                    WHERE r.child_geo_entity_id = e.id AND p.entity_type = 'TERRITORIAL_UNIT' LIMIT 1) AS country_name,
-                  (SELECT t.iso_3166_1_alpha2 FROM geo_entity_relationship r JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
-                    WHERE r.child_geo_entity_id = e.id AND t.iso_3166_1_alpha2 IS NOT NULL LIMIT 1) AS country_code,
-                  (SELECT e2.external_id FROM geo_entity_external_id e2
-                    WHERE e2.geo_entity_id = e.id AND e2.source_code = 'TRIPVENTORY_CURATED_SIGHT' LIMIT 1) AS art_slug,
-                  EXISTS(SELECT 1 FROM collection_member cm JOIN collection col ON col.id = cm.collection_id
-                          WHERE cm.geo_entity_id = e.id AND col.system_code IN ('WORLD_CAPITALS','TOP_CITIES_250')) AS is_visible_city
-             FROM matches m
-             JOIN geo_entity e ON e.id = m.id
-             LEFT JOIN city_detail c ON c.geo_entity_id = e.id
-            WHERE m.sim >= 0.35
-            ORDER BY m.sim DESC, coalesce(c.population, 0) DESC, e.canonical_name
-            LIMIT ?""".trimIndent(),
-        { rs, _ -> mapCandidate(rs, similarity = rs.getDouble("sim")) },
-        name, name, name, name, limit
-    ).let { rows ->
-        if (countryHint.isNullOrBlank()) rows
-        else filterByCountry(rows, countryHint).ifEmpty { rows }
+    private fun findFuzzy(name: String, countryHintLower: String?, limit: Int): List<StoryCandidatePlaceDto> {
+        val artSql = placeArtKeySql("e.id", "pd.unesco_ref")
+        val hintClause = countryHintMatchSql()
+        val sql = """
+            WITH matches AS (
+                SELECT COALESCE(raw_e.canonical_entity_id, raw_e.id) AS target_id,
+                       MAX(GREATEST(similarity(lower(raw_e.canonical_name), lower(?)), COALESCE(n_sim.sim, 0))) AS sim
+                  FROM geo_entity raw_e
+                  LEFT JOIN LATERAL (
+                      SELECT MAX(similarity(lower(n.name), lower(?))) AS sim
+                        FROM geo_entity_name n
+                       WHERE n.geo_entity_id = raw_e.id AND lower(n.name) % lower(?)
+                  ) n_sim ON TRUE
+                 WHERE raw_e.entity_type IN ('CITY','ATTRACTION','TERRITORIAL_UNIT')
+                   AND raw_e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
+                   AND (lower(raw_e.canonical_name) % lower(?) OR n_sim.sim IS NOT NULL)
+                 GROUP BY COALESCE(raw_e.canonical_entity_id, raw_e.id)
+                 ORDER BY sim DESC
+                 LIMIT 48
+            )
+            SELECT e.id, e.canonical_name, e.entity_type, m.sim,
+                   ($hintClause) AS country_hint_match,
+                   (SELECT ST_Y(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS lat,
+                   (SELECT ST_X(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS lon,
+                   (SELECT p.canonical_name FROM geo_entity_relationship r JOIN geo_entity p ON p.id = r.parent_geo_entity_id
+                     WHERE r.child_geo_entity_id = e.id AND p.entity_type = 'TERRITORIAL_UNIT' LIMIT 1) AS country_name,
+                   (SELECT t.iso_3166_1_alpha2 FROM geo_entity_relationship r JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
+                     WHERE r.child_geo_entity_id = e.id AND t.iso_3166_1_alpha2 IS NOT NULL LIMIT 1) AS country_code,
+                   (SELECT t.iso_3166_1_alpha3 FROM geo_entity_relationship r JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
+                     WHERE r.child_geo_entity_id = e.id AND t.iso_3166_1_alpha3 IS NOT NULL LIMIT 1) AS country_code3,
+                   ($artSql) AS art_slug,
+                   EXISTS(SELECT 1 FROM collection_member cm JOIN collection col ON col.id = cm.collection_id
+                           WHERE cm.geo_entity_id = e.id AND col.system_code IN ('WORLD_CAPITALS','TOP_CITIES_250')) AS is_visible_city,
+                   $SHADOWED_CITY_SQL AS shadowed
+              FROM matches m
+              JOIN geo_entity e ON e.id = m.target_id
+              LEFT JOIN city_detail c ON c.geo_entity_id = e.id
+              LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
+             WHERE m.sim >= 0.35 AND e.canonical_entity_id IS NULL
+             ORDER BY country_hint_match DESC,
+                      m.sim DESC,
+                      (e.lifecycle_status = 'ACTIVE') DESC,
+                      COALESCE(c.population, 0) DESC,
+                      e.canonical_name
+             LIMIT ?
+        """.trimIndent()
+        return jdbc.query(
+            sql,
+            { rs, _ -> if (rs.getBoolean("shadowed")) null else mapCandidate(rs, similarity = rs.getDouble("sim")) },
+            name, name, name, name, countryHintLower, countryHintLower, countryHintLower, countryHintLower, (limit * 2).coerceAtLeast(16)
+        ).filterNotNull().take(limit)
     }
 
-    private fun filterByCountry(candidates: List<StoryCandidatePlaceDto>, countryHint: String?): List<StoryCandidatePlaceDto> {
-        val wanted = countryHint?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return candidates
-        return candidates.filter { it.countryName?.lowercase() == wanted || it.countryCode?.lowercase() == wanted }
-    }
+    private fun countryHintMatchSql(): String = """
+        CASE WHEN CAST(? AS TEXT) IS NOT NULL AND EXISTS (
+            SELECT 1 FROM geo_entity_relationship r
+              JOIN geo_entity p ON p.id = r.parent_geo_entity_id
+              LEFT JOIN territorial_unit_detail t ON t.geo_entity_id = p.id
+             WHERE r.child_geo_entity_id = e.id
+               AND p.entity_type = 'TERRITORIAL_UNIT'
+               AND (lower(p.canonical_name) = ? OR lower(t.iso_3166_1_alpha2) = ? OR lower(t.iso_3166_1_alpha3) = ?)
+        ) THEN 1 ELSE 0 END
+    """.trimIndent()
+
+    private fun filterByCountry(candidates: List<StoryCandidatePlaceDto>, countryHintLower: String): List<StoryCandidatePlaceDto> =
+        candidates.filter {
+            it.countryName?.lowercase() == countryHintLower ||
+                it.countryCode?.lowercase() == countryHintLower
+        }
 
     private fun mapCandidate(rs: java.sql.ResultSet, similarity: Double): StoryCandidatePlaceDto {
         val code = rs.getString("country_code")
@@ -152,5 +201,21 @@ class JdbcPlaceCandidateResolver(private val jdbc: JdbcTemplate) {
             longitude = rs.getObject("lon")?.let { (it as Number).toDouble() },
             artSlug = rs.getString("art_slug")
         )
+    }
+
+    companion object {
+        /** Same unlinked-twin filter used by `JdbcPlaceSearchRepository` so duplicate city rows never appear twice. */
+        private val SHADOWED_CITY_SQL = """
+            (e.entity_type = 'CITY'
+             AND NOT EXISTS (SELECT 1 FROM geo_entity_external_id own WHERE own.geo_entity_id = e.id AND own.source_code = 'GEONAMES')
+             AND EXISTS (SELECT 1
+                           FROM geo_entity_relationship own_rel
+                           JOIN geo_entity_relationship twin_rel ON twin_rel.parent_geo_entity_id = own_rel.parent_geo_entity_id
+                                                                AND twin_rel.relationship_type = own_rel.relationship_type
+                           JOIN geo_entity twin ON twin.id = twin_rel.child_geo_entity_id
+                           JOIN geo_entity_external_id twin_id ON twin_id.geo_entity_id = twin.id AND twin_id.source_code = 'GEONAMES'
+                          WHERE own_rel.child_geo_entity_id = e.id AND twin.entity_type = 'CITY' AND twin.id <> e.id
+                            AND lower(twin.canonical_name) = lower(e.canonical_name)))
+        """.trimIndent()
     }
 }

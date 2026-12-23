@@ -88,7 +88,8 @@ object StoryTextSegmenter {
             },
             contextCues = contextCues.distinct(),
             suppressed = suppressed.distinctBy { it.rawMention.lowercase() to it.reason },
-            unresolvedMentions = unresolved.distinct()
+            unresolvedMentions = unresolved.distinct(),
+            truncated = parts.any { it.truncated }
         )
     }
 
