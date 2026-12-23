@@ -1,4 +1,89 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:802": {
+      "owner": "dot-traveller-benefit-1798039090607",
+      "expectedHead": "1078a1ba852dd218bd68a5d7b04349a516560f81",
+      "baseHead": "43085d9d677685f7d04ba1c812fd2697895cbf62",
+      "leaseUntil": "2026-12-23T15:23:12.964Z"
+    },
+    "pr:849": {
+      "owner": "dot-traveller-benefit-1798039090607",
+      "expectedHead": "39314ca6e8baf2e9c12069964b5940bb06fdc7b4",
+      "baseHead": "43085d9d677685f7d04ba1c812fd2697895cbf62",
+      "leaseUntil": "2026-12-23T15:23:12.964Z"
+    },
+    "pr:866": {
+      "owner": "dot-traveller-benefit-1798039090607",
+      "expectedHead": "bfff725a7ab3534c7fa75f0cfe2499b0411521af",
+      "baseHead": "43085d9d677685f7d04ba1c812fd2697895cbf62",
+      "leaseUntil": "2026-12-23T15:23:12.964Z"
+    },
+    "pr:874": {
+      "owner": "dot-traveller-benefit-1798039090607",
+      "expectedHead": "bd559d7b2bea03344af15997de5296ee69f59e4a",
+      "baseHead": "43085d9d677685f7d04ba1c812fd2697895cbf62",
+      "leaseUntil": "2026-12-23T15:23:12.964Z"
+    },
+    "pr:875": {
+      "owner": "dot-traveller-benefit-1798039090607",
+      "expectedHead": "a0fde302f830a53342bc5d817b17ef2b479ba49f",
+      "baseHead": "43085d9d677685f7d04ba1c812fd2697895cbf62",
+      "leaseUntil": "2026-12-23T15:23:12.964Z"
+    },
+    "pr:876": {
+      "owner": "dot-traveller-benefit-1798039090607",
+      "expectedHead": "4b5661d28ffb3750821d9790245ed26d18349ef9",
+      "baseHead": "43085d9d677685f7d04ba1c812fd2697895cbf62",
+      "leaseUntil": "2026-12-23T15:23:12.964Z"
+    },
+    "pr:879": {
+      "owner": "dot-traveller-benefit-1798039090607",
+      "expectedHead": "ff0b701432b6bf03e52f7523846f06068cf1cd18",
+      "baseHead": "43085d9d677685f7d04ba1c812fd2697895cbf62",
+      "leaseUntil": "2026-12-23T15:23:12.964Z"
+    },
+    "pr:880": {
+      "owner": "dot-traveller-benefit-1798039090607",
+      "expectedHead": "a0fec436d33ba5dda7a354b69febf5ed010f3d3e",
+      "baseHead": "43085d9d677685f7d04ba1c812fd2697895cbf62",
+      "leaseUntil": "2026-12-23T15:23:12.964Z"
+    },
+    "pr:881": {
+      "owner": "dot-traveller-benefit-1798039090607",
+      "expectedHead": "6ba5a059e2a5e4ac2503a1219f6643194df62110",
+      "baseHead": "43085d9d677685f7d04ba1c812fd2697895cbf62",
+      "leaseUntil": "2026-12-23T15:23:12.964Z"
+    },
+    "pr:882": {
+      "owner": "dot-traveller-benefit-1798039090607",
+      "expectedHead": "651691cb1a3ca60ee6f5ba1e9f877317d8ef2a72",
+      "baseHead": "43085d9d677685f7d04ba1c812fd2697895cbf62",
+      "leaseUntil": "2026-12-23T15:23:12.964Z"
+    },
+    "pr:883": {
+      "owner": "dot-traveller-benefit-1798039090607",
+      "expectedHead": "354f914dcc49e0de4bcd9f06858d62ff9cd23614",
+      "baseHead": "43085d9d677685f7d04ba1c812fd2697895cbf62",
+      "leaseUntil": "2026-12-23T15:23:12.964Z"
+    },
+    "pr:884": {
+      "owner": "dot-traveller-benefit-1798039090607",
+      "expectedHead": "83e54ebf848cbaacd615f16852d71b638444bf0c",
+      "baseHead": "43085d9d677685f7d04ba1c812fd2697895cbf62",
+      "leaseUntil": "2026-12-23T15:23:12.964Z"
+    },
+    "pr:885": {
+      "owner": "dot-traveller-benefit-1798039090607",
+      "expectedHead": "a9a45814ae16d98abc148fabced2452ab83b5406",
+      "baseHead": "43085d9d677685f7d04ba1c812fd2697895cbf62",
+      "leaseUntil": "2026-12-23T15:23:12.964Z"
+    },
+    "pr:886": {
+      "owner": "dot-traveller-benefit-1798039090607",
+      "expectedHead": "43396e5e54cc32d7aad3c8ca4705a2eae3bcecd8",
+      "baseHead": "43085d9d677685f7d04ba1c812fd2697895cbf62",
+      "leaseUntil": "2026-12-23T15:23:12.964Z"
+    }
+  }
 }
