@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:827": {
+      "owner": "dot-E-0218-batched827",
+      "key": "pr:827",
+      "operation": "Batch deterministic cache hash verification, prevent expensive process per resource, exact 5 tests pass",
+      "expectedHead": "bebf6d6bbc963960f1d8ece9a3dc624a29e9a96e",
+      "baseHead": "dc335f989276d5288c394f75972b4c75a9f03318",
+      "acquiredAt": "2026-12-23T01:19:44.873Z",
+      "leaseUntil": "2026-12-23T01:39:44.873Z"
+    }
+  }
 }
