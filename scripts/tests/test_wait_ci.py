@@ -483,6 +483,36 @@ class WaitCiTest(unittest.TestCase):
                  patch.object(ci.time, "sleep"), patch.object(ci, "show"):
                 self.assertEqual(expected, ci.wait("mkordas/tripventory", opts))
 
+    def test_draft_success_run_with_proven_skipped_benchmark_requires_no_merge_marker(self):
+        benchmark = performance_run()
+        job = dict(name="Paired JVM / PostGIS benchmarks", run_id=benchmark["id"],
+                   run_attempt=benchmark["run_attempt"], status="completed",
+                   conclusion="skipped", steps=[])
+        cases = [
+            ("draft proven", PR, False, [job], 0),
+            ("ready proven", replace(PR, draft=False), True, [job], 3),
+            ("draft explicitly required", PR, True, [job], 3),
+            ("no jobs", PR, False, [], 3),
+            ("wrong attempt", PR, False, [dict(job, run_attempt=99)], 3),
+            ("wrong job", PR, False, [dict(job, name="Unrelated")], 3),
+            ("success without proof", PR, False, [dict(job, conclusion="success")], 3),
+            ("executed step", PR, False, [dict(job, steps=[dict(name="Checkout", conclusion="success")])], 3),
+            ("multiple jobs", PR, False, [job, job], 3),
+            ("malformed steps", PR, False, [dict(job, steps={})], 3),
+            ("optional explicit name", PR, True, [job], 3),
+        ]
+        for label, pr, required, jobs, expected in cases:
+            with self.subTest(label=label), patch.object(ci, "gh", return_value=[{"jobs": jobs}]) as gh:
+                cache = {}
+                code, lines, _ = ci.evaluate(pages(*green(), benchmark), pr=pr,
+                    require_performance=required,
+                    merge_proof=lambda r: None if r["id"] == benchmark["id"] else MERGE,
+                    skipped_benchmark=lambda r: ci.draft_benchmark_skipped("mkordas/tripventory", r, cache))
+                self.assertEqual(expected, code)
+                if expected == 0:
+                    self.assertIn("draft only", " ".join(lines))
+                    gh.assert_called_once_with("repos/mkordas/tripventory/actions/runs/21/attempts/1/jobs?per_page=100", paginate=True)
+
     def test_explicit_performance_requirement_cannot_pass_without_evidence(self):
         opts = SimpleNamespace(pr=27, timeout=1, interval=30, require_workflow=[ci.PERFORMANCE],
                                no_fail_fast=False, once=True, summary_only=True)
