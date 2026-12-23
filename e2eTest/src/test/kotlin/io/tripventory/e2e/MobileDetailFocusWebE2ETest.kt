@@ -35,7 +35,8 @@ class MobileDetailFocusWebE2ETest : WebE2ESupport() {
             "Flight hero y=${flightHero.y}, back bottom=${flightBack.y + flightBack.height}; expected 96 dp top budget and 8 dp gap (one pixel rounding tolerance)")
         assertTrue(flightList.y + flightList.height >= 836.0, "Flight detail scroll list must reclaim bottom navigation height: $flightList")
 
-        page.locator("#flight-detail-back").clickCompose()
+        // Exercise the real edge of the 48 dp target, not only its center.
+        page.mouse().click(flightBack.x + flightBack.width / 2.0, flightBack.y + flightBack.height - 3.0)
         page.waitForCondition { page.url().endsWith("#/flights") }
         assertThat(page.locator("#main-bottom-navigation")).isVisible()
 
@@ -59,7 +60,7 @@ class MobileDetailFocusWebE2ETest : WebE2ESupport() {
         assertTrue(placeList.y + placeList.height >= 732.0, "Place detail scroll list must reclaim bottom navigation height: $placeList")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 360)
 
-        page.locator("#entity-back").clickCompose()
+        page.mouse().click(placeBack.x + placeBack.width / 2.0, placeBack.y + placeBack.height - 3.0)
         page.waitForCondition { page.url().endsWith("#/explore") }
         assertThat(page.locator("#main-bottom-navigation")).isVisible()
 
@@ -82,15 +83,19 @@ class MobileDetailFocusWebE2ETest : WebE2ESupport() {
     private fun awaitCompactHero(backTag: String, heroTag: String) {
         // Compose route and font/layout settle asynchronously. The real rendered
         // geometry must satisfy both top budget and adjacent touch-target gap.
+        var lastGeometry = "not yet measured"
         try {
             page.waitForCondition {
                 val back = page.locator("#$backTag").boundingBox()
                 val hero = page.locator("#$heroTag").boundingBox()
+                fun bounds(b: com.microsoft.playwright.options.BoundingBox?) =
+                    b?.let { "(x=${it.x}, y=${it.y}, width=${it.width}, height=${it.height})" } ?: "missing"
+                lastGeometry = "back=${bounds(back)}, hero=${bounds(hero)}"
                 back != null && hero != null && back.height >= 47.5 &&
                     hero.y <= 97.0 && hero.y - (back.y + back.height) in -1.0..9.0
             }
         } catch (timeout: com.microsoft.playwright.TimeoutError) {
-            throw AssertionError("Compact hero geometry: back=${page.locator("#$backTag").boundingBox()}, hero=${page.locator("#$heroTag").boundingBox()}", timeout)
+            throw AssertionError("Compact hero geometry: $lastGeometry", timeout)
         }
     }
 }

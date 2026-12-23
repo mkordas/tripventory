@@ -124,6 +124,35 @@ class AppChromeLayoutTest {
     }
 
     @Test
+    fun fullScreenFlightJourneyPreservesOnlyConflictDockOnPhoneAndDesktop() {
+        for (expandedLayout in listOf(false, true)) {
+            for (hasSyncConflicts in listOf(false, true)) {
+                val route = AppRoute.FlightJourney("flight-1")
+                val layout = resolveAppChromeLayout(
+                    route = route,
+                    expandedLayout = expandedLayout,
+                    hasSyncConflicts = hasSyncConflicts,
+                    inWrappedStudio = false,
+                    bodyWidthDp = if (expandedLayout) 1500f else 390f,
+                    mainContentMaxWidthDp = 1040f,
+                )
+                assertFalse(layout.focusedNarrowDetail, "Journey has its own full-screen layout")
+                assertFalse(layout.showGlobalHeader)
+                assertFalse(layout.showBottomNavigation)
+                assertFalse(layout.showFloatingCapture)
+                assertFalse(layout.showCaptureInDock)
+                assertFalse(layout.showFlightDetailHeaderCapture)
+                assertFalse(layout.showFlightDetailHeaderOptions)
+                if (hasSyncConflicts) {
+                    assertTrue(layout.showCaptureDock, "Sync conflicts must remain actionable in Journey")
+                } else {
+                    assertFalse(layout.showCaptureDock, "No empty capture dock on Journey")
+                }
+            }
+        }
+    }
+
+    @Test
     fun wideDesktopDetailRoutesPreserveExistingDesktopChrome() {
         val flightDetail = resolveAppChromeLayout(
             route = AppRoute.FlightDetail("flight-1"),

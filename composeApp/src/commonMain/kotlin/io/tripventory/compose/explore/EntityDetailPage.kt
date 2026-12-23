@@ -336,7 +336,7 @@ internal fun EntityDetailPage(
                     }
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Card(
-                            Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("entity-card"),
+                            Modifier.fillMaxWidth().padding(vertical = if (compactDetail) 0.dp else 4.dp).testTag("entity-card"),
                             shape = RoundedCornerShape(20.dp),
                             border = BorderStroke(1.dp, (tier?.accent() ?: MaterialTheme.colorScheme.outlineVariant).copy(alpha = 0.38f)),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),

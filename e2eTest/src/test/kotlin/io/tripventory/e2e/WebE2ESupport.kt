@@ -27,6 +27,13 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.regex.Pattern
 
+/** A batched collection progress POST is a read-only query, not a mutation. */
+internal fun isSupersededApiRead(method: String, url: String, failure: String?): Boolean {
+    val cancelled = failure == "net::ERR_ABORTED" || failure == "Load request cancelled"
+    if (!cancelled) return false
+    return method == "GET" || (method == "POST" && URI.create(url).path == "/api/v1/collections/progress")
+}
+
 /**
  * Browser E2E for the actual Compose Multiplatform Wasm UI. Android and iOS reuse this same App()
  * composable and shared reducer/API client; this suite verifies the shared UI flow through a real browser.
@@ -111,6 +118,7 @@ abstract class WebE2ESupport {
 
     /** Console fragments a test deliberately provokes (e.g. a blocked third-party host); API failures stay fatal. */
     protected val allowedConsoleErrorFragments = mutableSetOf<String>()
+    protected val expectedNotFoundResourceUrls = mutableSetOf<String>()
 
     @BeforeEach
     fun openBrowserContext(testInfo: TestInfo) {
@@ -128,6 +136,7 @@ abstract class WebE2ESupport {
         apiConflicts.clear()
         allowExpectedConflictConsoleError = false
         allowedConsoleErrorFragments.clear()
+        expectedNotFoundResourceUrls.clear()
         val hiDpi = "hidpi" in testInfo.tags
         val narrowMobile = "narrow-mobile" in testInfo.tags
         val mobile = hiDpi || narrowMobile || "mobile" in testInfo.tags
@@ -650,14 +659,19 @@ abstract class WebE2ESupport {
         }
         targetPage.onConsoleMessage { message ->
             if (message.type() == "error") {
-                consoleErrors += message.text()
+                // Chromium can omit the HTTP reason phrase ("404 ()"). Accept only a
+                // deliberately requested resource at its exact observed URL, not arbitrary 404s.
+                val sourceUrl = message.location().replace(Regex(":\\d+:\\d+$"), "")
+                val expectedNotFound = sourceUrl in expectedNotFoundResourceUrls &&
+                    message.text().startsWith("Failed to load resource: the server responded with a status of 404 ")
+                if (!expectedNotFound) consoleErrors += message.text()
                 Files.writeString(artifacts.resolve("console-errors.log"), message.text() + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
             }
         }
         targetPage.onRequestFailed { request ->
-            // Superseded in-flight GETs are cancelled by the app on purpose (coroutine cancellation); they are not failures.
+            // Superseded read queries are cancelled by the app on purpose; actual mutation failures stay red.
             val cancelled = request.failure() == "net::ERR_ABORTED" || request.failure() == "Load request cancelled"
-            val supersededRead = request.method() == "GET" && cancelled
+            val supersededRead = isSupersededApiRead(request.method(), request.url(), request.failure())
             val cancelledByClose = closingContext && (cancelled || request.failure() == "NS_BINDING_ABORTED")
             // Closing a context intentionally cancels outstanding requests; other errors and all 5xx still fail.
             if (request.url().contains("/api/") && !supersededRead && !cancelledByClose) {

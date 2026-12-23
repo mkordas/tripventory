@@ -46,7 +46,7 @@ internal fun AppDestination.route(): AppRoute = when (this) {
 
 internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.Overview -> AppDestination.OVERVIEW
-    AppRoute.Flights, AppRoute.FlightImport, is AppRoute.FlightDetail -> AppDestination.FLIGHTS
+    AppRoute.Flights, AppRoute.FlightImport, is AppRoute.FlightDetail, is AppRoute.FlightJourney -> AppDestination.FLIGHTS
     AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail -> AppDestination.ROAD_TRIPS
     is AppRoute.Explore, is AppRoute.EntityCard -> AppDestination.EXPLORE
     AppRoute.Achievements, is AppRoute.WrappedJourney, AppRoute.WrappedWorldmark -> AppDestination.ACHIEVEMENTS
@@ -82,6 +82,7 @@ internal fun resolveAppChromeLayout(
 ): AppChromeLayout {
     val isSettings = route is AppRoute.Settings
     val isLogbook = route == AppRoute.Logbook
+    val inFlightJourney = route is AppRoute.FlightJourney
     val selectedDestination = route.destination()
     val isExploreMapPhone = !expandedLayout &&
         selectedDestination == AppDestination.EXPLORE &&
@@ -89,11 +90,11 @@ internal fun resolveAppChromeLayout(
             it.section == null || it.section.equals("map", ignoreCase = true)
         } == true
     val focusedNarrowDetail = !expandedLayout && (route is AppRoute.FlightDetail || route is AppRoute.EntityCard)
-    val captureInHeader = isLogbook ||
+    val captureInHeader = isLogbook || inFlightJourney ||
         route == AppRoute.Flights ||
         route is AppRoute.FlightDetail ||
         selectedDestination == AppDestination.EXPLORE
-    val suppressCapture = inWrappedStudio || focusedNarrowDetail
+    val suppressCapture = inWrappedStudio || focusedNarrowDetail || inFlightJourney
     val showCaptureDock = !isSettings && (
         hasSyncConflicts || (!suppressCapture && !captureInHeader && bodyWidthDp < mainContentMaxWidthDp + 128f)
     )
@@ -101,8 +102,8 @@ internal fun resolveAppChromeLayout(
     val showFloatingCapture = !isSettings && !showCaptureDock && !captureInHeader && !suppressCapture
     return AppChromeLayout(
         focusedNarrowDetail = focusedNarrowDetail,
-        showGlobalHeader = !isLogbook && route !is AppRoute.FlightDetail && !isExploreMapPhone && !focusedNarrowDetail,
-        showBottomNavigation = !expandedLayout && !isSettings && !focusedNarrowDetail,
+        showGlobalHeader = !isLogbook && !inFlightJourney && route !is AppRoute.FlightDetail && !isExploreMapPhone && !focusedNarrowDetail,
+        showBottomNavigation = !expandedLayout && !isSettings && !focusedNarrowDetail && !inFlightJourney,
         showFloatingCapture = showFloatingCapture,
         showCaptureDock = showCaptureDock,
         showCaptureInDock = showCaptureInDock,
