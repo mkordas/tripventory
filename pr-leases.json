@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:849": {
-      "owner": "dot-F-0023-849-review-revision",
-      "key": "pr:849",
-      "operation": "Guard Travel Story review against stale recalculation and premature commit",
-      "expectedHead": "a425d295012c1f2508d656cee97374c77ae9be4d",
-      "baseHead": "3ed875c201e5c2339c565a9a90c887015b98c62f",
-      "acquiredAt": "2026-12-23T00:26:18.412Z",
-      "leaseUntil": "2026-12-23T00:46:18.412Z"
-    }
-  }
+  "leases": {}
 }
