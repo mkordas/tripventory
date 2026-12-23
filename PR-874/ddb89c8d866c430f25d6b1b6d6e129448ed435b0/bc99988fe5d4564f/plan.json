@@ -1,0 +1,26 @@
+{
+  "pr": 874,
+  "head": "ddb89c8d866c430f25d6b1b6d6e129448ed435b0",
+  "revision": "ddb89c8d866c430f25d6b1b6d6e129448ed435b0",
+  "spec": "flight-detail-phone-dark, flight-detail-wide-dark, explore-place-phone, place-experience-guide-phone, place-experience-guide-wide, dark-only-overview-phone, dark-only-overview-wide",
+  "views": [
+    "flight-detail-phone-dark",
+    "flight-detail-wide-dark",
+    "explore-place-phone",
+    "place-experience-guide-phone",
+    "place-experience-guide-wide",
+    "dark-only-overview-phone",
+    "dark-only-overview-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-place-phone": "mobile",
+    "flight-detail-wide-dark": "desktop",
+    "flight-detail-phone-dark": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "place-experience-guide-phone": "mobile",
+    "place-experience-guide-wide": "desktop"
+  },
+  "key": "bc99988fe5d4564f"
+}
