@@ -56,11 +56,10 @@ class TripTimingAdvisorTest {
         assertEquals(listOf("Kyoto", "Reykjavik"), mayAdvice.neutralPlaces.map { it.name })
         assertEquals(SeasonTimingVerdict.UNKNOWN, mayAdvice.assessments.last().verdict)
 
-        // Multi-month span May–June (5..6): Kyoto has neither May nor June? Wait: Kyoto best=3-4,11 avoid=6-8 -> June is AVOID.
-        // April–June (4..6): Kyoto hits best (4) and avoid (6) -> MIXED_CAUTION!
+        // April and June: Kyoto hits both windows; Colosseum and Reykjavik each hit a peak month.
         val springEarlySummer = TripTimingAdvisor.assess(places, setOf(4, 6))
         assertEquals(listOf("Kyoto"), springEarlySummer.mixedCautionPlaces.map { it.name })
-        assertEquals(listOf("Colosseum"), springEarlySummer.peakPlaces.map { it.name })
+        assertEquals(listOf("Colosseum", "Reykjavik"), springEarlySummer.peakPlaces.map { it.name })
         assertEquals(listOf("Death Valley"), springEarlySummer.avoidPlaces.map { it.name })
     }
 

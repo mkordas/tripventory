@@ -120,7 +120,7 @@ internal fun RoadTripDetailPage(
                 stopSummaries = emptyMap()
             } else {
                 val entries = runCatching { catalogue.findByIds(trip.cityStops.map { it.geoEntityId }.toSet()) }.getOrDefault(emptyList())
-                stopSummaries = entries.associate { it.geoEntityId to it.experience }
+                stopSummaries = entries.associate { it.geoEntityId to it.explore?.experience }
             }
         }
         SelectionContainer {

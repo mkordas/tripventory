@@ -262,7 +262,7 @@ internal fun CollectionsCard(
             memberSummaries = emptyMap()
         } else {
             val entries = runCatching { catalogue.findByIds(members.map { it.geoEntityId }.toSet()) }.getOrDefault(emptyList())
-            memberSummaries = entries.associate { it.geoEntityId to it.experience }
+            memberSummaries = entries.associate { it.geoEntityId to it.explore?.experience }
         }
     }
     LaunchedEffect(api, active, selected?.id, memberFilter, memberPageCursors, memberReload, strings.language.code) {
