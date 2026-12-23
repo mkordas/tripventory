@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:802": {
+      "owner": "dot-F-0258-802-conflicts",
+      "key": "pr:802",
+      "operation": "User requested conflict repair; preserve Wingbits and Experience seven locales",
+      "expectedHead": "9e4770257b40dea59927fce861a1a36cd50c9e1c",
+      "baseHead": "f5deb0d6bf34c001fb411d2de17ffa4d69f838ac",
+      "acquiredAt": "2026-12-23T01:58:50.635Z",
+      "leaseUntil": "2026-12-23T02:18:50.635Z"
+    }
+  }
 }
