@@ -170,6 +170,27 @@ class AppSessionControllerTest {
     }
 
     @Test
+    fun `unchanged field callbacks preserve pending and completed airport searches`() = runTest {
+        val s = setup()
+        s.controller.onOriginChanged("KRK")
+        s.controller.onDestinationChanged("FRA")
+        advanceTimeBy(221); runCurrent()
+        s.controller.onOriginChanged("KRK")
+        s.controller.onDestinationChanged("FRA")
+        advanceTimeBy(221); runCurrent()
+        assertEquals(listOf("searchAirports:KRK", "searchAirports:FRA"), s.api.calls)
+        s.api.airportGate("KRK").complete(listOf(airport("KRK")))
+        s.api.airportGate("FRA").complete(listOf(airport("FRA")))
+        advanceUntilIdle()
+        s.controller.onOriginChanged("KRK")
+        s.controller.onDestinationChanged("FRA")
+        advanceUntilIdle()
+        assertEquals(listOf("KRK"), s.controller.state.value.originOptions.map { it.iataCode })
+        assertEquals(listOf("FRA"), s.controller.state.value.destinationOptions.map { it.iataCode })
+        assertEquals(2, s.api.calls.size)
+    }
+
+    @Test
     fun `typing faster than the debounce sends only the last query`() = runTest {
         val s = setup()
         s.controller.onOriginChanged("pa")
