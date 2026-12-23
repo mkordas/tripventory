@@ -154,6 +154,7 @@ internal fun EntityDetailPage(
     val today: LocalDate = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
     LaunchedEffect(exploreStore, entityId) {
         val store = exploreStore ?: return@LaunchedEffect
+        store.refreshPersonalPreferences()
         if (store.snapshot.value.serverRevision == null) store.loadCached()
         store.refresh()
     }
@@ -618,6 +619,8 @@ internal fun EntityDetailPage(
                         }
                     }
                     EntitySection(strings.text(UiTextWorld.SIGHT_SCORE_TITLE), trailing = unrankedTotal) {
+                        val detailInterests = exploreStore?.personalInterests?.collectAsState()?.value.orEmpty()
+                        val detailCurrency = exploreStore?.personalConstraints?.collectAsState()?.value?.admissionCurrency
                         SightScoreProfile(
                             score = published.score,
                             showSummary = published.officialRank,
@@ -626,6 +629,11 @@ internal fun EntityDetailPage(
                                 strings.integer(published.rank.toLong()),
                                 strings.integer(published.rankedCount.toLong()),
                             ) else null,
+                            personalInterests = detailInterests,
+                            preferredCurrency = detailCurrency,
+                            onTogglePersonalInterest = if (exploreStore != null) { preset ->
+                                toggleExperienceInterest(exploreStore.personalInterests.value, preset, null, exploreStore)
+                            } else null,
                         )
                         if (card.entityType == "ATTRACTION") SightScoreShareCard(card.name, card.artKey, published)
                     }

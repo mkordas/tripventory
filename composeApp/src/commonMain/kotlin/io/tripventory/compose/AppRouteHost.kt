@@ -179,7 +179,13 @@ internal fun AppRouteHost(
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
 
-    CompositionLocalProvider(LocalUiStrings provides uiStrings, LocalOfflineCopyStatus provides offlineCopyStatus) {
+    CompositionLocalProvider(
+        LocalUiStrings provides uiStrings,
+        LocalOfflineCopyStatus provides offlineCopyStatus,
+        io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
+            navigate(AppRoute.Settings(SettingsGroup.PERSONAL_FIT.slug))
+        },
+    ) {
     TripventoryTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             io.tripventory.compose.explore.InkInMomentHost(accountNamespace, route, activeTravelDataApi, exploreStore) {

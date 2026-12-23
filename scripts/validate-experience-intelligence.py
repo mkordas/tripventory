@@ -9,10 +9,12 @@ import argparse
 import csv
 import datetime
 import hashlib
+import math
 import uuid
 import json
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -222,6 +224,22 @@ class ExperienceError(ValueError):
     pass
 
 
+@dataclass(frozen=True)
+class CataloguePlace:
+    key: str
+    rank: int
+    category: str
+    countries: tuple[str, ...]
+    top1000: bool
+
+
+def canonical_uuid(key: str) -> str:
+    namespace, slug = key.split(":", 1)
+    seed = f"UNESCO_WHC:SITE:{slug}" if namespace == "unesco" else f"TRIPVENTORY_SIGHT:{slug}"
+    digest = hashlib.md5(seed.encode("utf-8"), usedforsecurity=False).digest()
+    return str(uuid.UUID(bytes=digest, version=3) if namespace == "unesco" else uuid.UUID(bytes=digest))
+
+
 def parse_properties(path: Path) -> dict[str, str]:
     out: dict[str, str] = {}
     for lineno, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
@@ -314,8 +332,8 @@ def _m49_continent(region: str, subregion: str) -> str | None:
     return None
 
 
-def load_continent_index(catalogue_root: Path) -> tuple[dict[str, set[str]], dict[str, str]]:
-    """Map place_key -> continents and category using curated sets and UNESCO metadata."""
+def load_catalogue_population(catalogue_root: Path) -> tuple[dict[str, CataloguePlace], dict[str, str]]:
+    """Load reviewed canonical attractions and the country-to-continent index."""
     continents_by_code: dict[str, str] = {}
     iso_path = catalogue_root / "iso-territories.json"
     m49_path = catalogue_root / "continents-m49.json"
@@ -335,44 +353,179 @@ def load_continent_index(catalogue_root: Path) -> tuple[dict[str, set[str]], dic
             cont = alpha3_to_cont.get(a3)
             if a2 and cont:
                 continents_by_code[a2] = cont
-    place_continents: dict[str, set[str]] = {}
-    place_categories: dict[str, str] = {}
+    places: dict[str, CataloguePlace] = {}
     sets_dir = catalogue_root / "sets"
+    curated_by_ref: dict[str, str] = {}
     if sets_dir.is_dir():
-        for tsv in sorted(sets_dir.glob("*.tsv")):
-            if tsv.name.startswith("unesco-") or tsv.name in {"top-cities.tsv", "world-capitals.tsv"}:
+        map_path = sets_dir / "unesco-curated-map.tsv"
+        map_lines = [
+            ln for ln in map_path.read_text(encoding="utf-8-sig").splitlines()
+            if ln and not ln.startswith("#")
+        ] if map_path.is_file() else []
+        if map_lines:
+            reader = csv.DictReader(map_lines, delimiter="\t")
+            if reader.fieldnames == ["slug", "unesco_ref", "note"]:
+                for row in reader:
+                    ref = row.get("unesco_ref") or ""
+                    slug = row.get("slug") or ""
+                    if ref.isdigit() and slug:
+                        curated_by_ref[ref] = f"curated:{slug}"
+
+    sight_headers = {"slug", "rank", "category", "countries"}
+    for tsv in sorted(sets_dir.glob("*.tsv")) if sets_dir.is_dir() else []:
+        if tsv.name.startswith("unesco-") or tsv.name in {"top-cities.tsv", "world-capitals.tsv"}:
+            continue
+        lines = [ln for ln in tsv.read_text(encoding="utf-8-sig").splitlines() if ln and not ln.startswith("#")]
+        if not lines:
+            continue
+        reader = csv.DictReader(lines, delimiter="\t")
+        if not reader.fieldnames or not sight_headers.issubset(reader.fieldnames):
+            continue
+        for row in reader:
+            slug = row.get("slug") or ""
+            if not slug:
                 continue
-            lines = [ln for ln in tsv.read_text(encoding="utf-8-sig").splitlines() if ln and not ln.startswith("#")]
-            if not lines:
-                continue
+            rank = int(row["rank"]) if (row.get("rank") or "").isdigit() else 1_000_000
+            key = f"curated:{slug}"
+            countries = tuple(cc.strip().upper() for cc in re.split(r"[|,]", row.get("countries") or "") if cc.strip())
+            if key not in places:
+                places[key] = CataloguePlace(
+                    key, rank, row.get("category") or "UNKNOWN", countries, False,
+                )
+
+    standalone_path = catalogue_root / "standalone-sights.tsv"
+    standalone_slugs: set[str] = set()
+    if standalone_path.is_file():
+        lines = [ln for ln in standalone_path.read_text(encoding="utf-8-sig").splitlines() if ln and not ln.startswith("#")]
+        if lines:
             reader = csv.DictReader(lines, delimiter="\t")
-            if not reader.fieldnames or "slug" not in reader.fieldnames or "countries" not in reader.fieldnames:
-                continue
-            for row in reader:
-                key = f"curated:{row['slug']}"
-                if row.get("category"):
-                    place_categories[key] = row["category"]
-                raw_cc = row.get("countries") or ""
-                for cc in re.split(r"[|,]", raw_cc):
-                    cont = continents_by_code.get(cc.strip().upper())
-                    if cont:
-                        place_continents.setdefault(key, set()).add(cont)
-        unesco_path = sets_dir / "unesco-sites.tsv"
-        if unesco_path.is_file():
-            lines = [ln for ln in unesco_path.read_text(encoding="utf-8-sig").splitlines() if ln and not ln.startswith("#")]
-            if lines:
-                reader = csv.DictReader(lines, delimiter="\t")
+            if reader.fieldnames and sight_headers.issubset(reader.fieldnames):
+                for row in reader:
+                    slug = row.get("slug") or ""
+                    if not slug:
+                        continue
+                    standalone_slugs.add(slug)
+                    rank = int(row["rank"]) if (row.get("rank") or "").isdigit() else 1_000_000
+                    key = f"curated:{slug}"
+                    countries = tuple(
+                        cc.strip().upper() for cc in re.split(r"[|,]", row.get("countries") or "") if cc.strip()
+                    )
+                    if key not in places:
+                        places[key] = CataloguePlace(
+                            key, rank, row.get("category") or "UNKNOWN", countries, False,
+                        )
+
+    unesco_path = sets_dir / "unesco-sites.tsv" if sets_dir.is_dir() else None
+    if unesco_path and unesco_path.is_file():
+        lines = [ln for ln in unesco_path.read_text(encoding="utf-8-sig").splitlines() if ln and not ln.startswith("#")]
+        if lines:
+            reader = csv.DictReader(lines, delimiter="\t")
+            if reader.fieldnames and {"unesco_ref", "country_codes"}.issubset(reader.fieldnames):
                 for row in reader:
                     ref = row.get("unesco_ref") or row.get("ref") or ""
-                    if ref:
-                        key = f"unesco:{ref}"
-                        place_categories.setdefault(key, "UNESCO")
-                        raw_cc = row.get("country_codes") or row.get("countries") or ""
-                        for cc in re.split(r"[|,]", raw_cc):
-                            cont = continents_by_code.get(cc.strip().upper())
-                            if cont:
-                                place_continents.setdefault(key, set()).add(cont)
-    return place_continents, place_categories
+                    if not ref:
+                        continue
+                    key = curated_by_ref.get(ref, f"unesco:{ref}")
+                    countries = tuple(
+                        cc.strip().upper() for cc in re.split(r"[|,]", row.get("country_codes") or "") if cc.strip()
+                    )
+                    if key not in places:
+                        places[key] = CataloguePlace(key, 1_000_000, "LANDMARK", countries, False)
+
+    # Static planning counterpart of the runtime current_sight_score view. The authored
+    # score files cannot establish database lifecycle; do not pretend unrated rows are ranked.
+    ranked: dict[str, int] = {}
+    seeds_paths = [catalogue_root / "approved-sight-score-seeds.tsv",
+                   *sorted((catalogue_root / "sight-score-seeds").glob("*.tsv")),
+                   catalogue_root / "standalone-score-anchors.tsv"]
+    for seeds_path in seeds_paths:
+        if not seeds_path.is_file():
+            continue
+        lines = [ln for ln in seeds_path.read_text(encoding="utf-8-sig").splitlines() if ln and not ln.startswith("#")]
+        reader = csv.DictReader(lines, delimiter="\t")
+        dimensions = ("wow", "uniqueness", "significance", "atmosphere", "experience")
+        if not reader.fieldnames or not {"place_key", *dimensions}.issubset(reader.fieldnames):
+            raise ExperienceError(f"{seeds_path.name}: missing reviewed score columns")
+        for row in reader:
+            key = row.get("place_key") or ""
+            namespace, slug = key.split(":", 1) if ":" in key else ("", "")
+            if namespace in {"candidate", "sight"} and slug in standalone_slugs:
+                key = f"curated:{slug}"
+            elif namespace == "unesco" and slug in curated_by_ref:
+                key = curated_by_ref[slug]
+            if key in places:
+                ranked[key] = sum(int(row[dimension]) * weight
+                                  for dimension, weight in zip(dimensions, (30, 25, 20, 15, 10)))
+    top1000_keys = set(sorted(ranked, key=lambda key: (-ranked[key], canonical_uuid(key)))[:1000])
+
+    population = {
+        key: CataloguePlace(place.key, place.rank, place.category, place.countries, key in top1000_keys)
+        for key, place in places.items()
+    }
+    return population, continents_by_code
+
+
+def build_research_plan(
+    population: dict[str, CataloguePlace],
+    fresh_places: set[str],
+) -> dict[str, object]:
+    """Build deterministic, disjoint batches toward 95% fresh canonical coverage."""
+    total = len(population)
+    covered = len(population.keys() & fresh_places)
+    target = math.ceil(total * 0.95)
+    remaining_to_target = max(0, target - covered)
+
+    category_totals: dict[str, int] = {}
+    category_fresh: dict[str, int] = {}
+    country_totals: dict[str, int] = {}
+    country_fresh: dict[str, int] = {}
+    for key, place in population.items():
+        category_totals[place.category] = category_totals.get(place.category, 0) + 1
+        country_totals.update({country: country_totals.get(country, 0) + 1 for country in place.countries})
+        if key in fresh_places:
+            category_fresh[place.category] = category_fresh.get(place.category, 0) + 1
+            for country in place.countries:
+                country_fresh[country] = country_fresh.get(country, 0) + 1
+
+    missing = sorted((
+        place for key, place in population.items()
+        if key not in fresh_places
+    ), key=lambda place: (
+        0 if place.top1000 else 1,
+        category_fresh.get(place.category, 0) / category_totals[place.category],
+        min((country_fresh.get(country, 0) / country_totals[country] for country in place.countries), default=1.0),
+        place.rank,
+        place.key,
+    ))[:remaining_to_target]
+
+    batch_keys: list[list[str]] = []
+    index = 0
+    while index < len(missing):
+        remaining = len(missing) - index
+        if remaining < 15:
+            break
+        if remaining <= 25:
+            size = remaining
+        elif remaining < 30:
+            size = 25
+        elif remaining <= 50:
+            size = (remaining + 1) // 2
+        else:
+            size = 20
+            if remaining - size < 15:
+                size = remaining
+        batch_keys.append([place.key for place in missing[index:index + size]])
+        index += size
+
+    return {
+        "target_place_count": target,
+        "planned_place_count": sum(len(batch) for batch in batch_keys),
+        "deferred_place_count": len(missing) - sum(len(batch) for batch in batch_keys),
+        "batches": [
+            {"batch": f"experience-low-{index:03d}", "place_keys": keys, "structured_only": True}
+            for index, keys in enumerate(batch_keys, start=1)
+        ],
+    }
 
 
 def subtract_months(today: datetime.date, months: int) -> datetime.date:
@@ -458,6 +611,7 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
     seen_factors: set[tuple[str, str]] = set()
     variant_profiles: set[str] = set()
     variant_factors: set[str] = set()
+    place_shards: dict[str, set[str]] = {}
     factor_counts: dict[str, int] = {}
     fresh_places: set[str] = set()
     local_copy_places: set[str] = set()
@@ -514,6 +668,7 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                 if storage_key in seen_profiles:
                     raise ExperienceError(f"{where}: duplicate profile '{storage_key}'")
                 seen_profiles.add(storage_key)
+                place_shards.setdefault(pk, set()).add(shard)
                 best_m = month_mask(best, where)
                 avoid_m = month_mask(avoid, where)
                 if best_m & avoid_m:
@@ -587,6 +742,7 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                 if (storage_key, code) in seen_factors:
                     raise ExperienceError(f"{where}: duplicate factor ({pk}, {code})")
                 seen_factors.add((storage_key, code))
+                place_shards.setdefault(pk, set()).add(shard)
                 check_sources(src, where)
                 verified = check_date(ver, today, where)
                 total_factors += 1
@@ -636,25 +792,68 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
     if missing:
         raise ExperienceError(f"Unreferenced bindings in experience-identities.tsv: {', '.join(missing)}")
 
-    place_continents, place_categories = load_continent_index(catalogue_root)
+    population, continents_by_code = load_catalogue_population(catalogue_root)
+    place_categories = {key: place.category for key, place in population.items()}
     by_continent: dict[str, int] = {}
     by_category: dict[str, int] = {}
     for pk in sorted(recorded):
-        for cont in sorted(place_continents.get(pk, {"UNKNOWN"})):
+        countries = population[pk].countries if pk in population else ()
+        continents = {continents_by_code[cc] for cc in countries if cc in continents_by_code} or {"UNKNOWN"}
+        for cont in sorted(continents):
             by_continent[cont] = by_continent.get(cont, 0) + 1
         cat = place_categories.get(pk, "UNKNOWN")
         by_category[cat] = by_category.get(cat, 0) + 1
 
+    coverage_by_continent: dict[str, dict[str, int]] = {}
+    coverage_by_category: dict[str, dict[str, int]] = {}
+    top1000_total = 0
+    top1000_fresh = 0
+    for key, place in population.items():
+        fresh = key in fresh_places
+        continents = {
+            continents_by_code[country] for country in place.countries if country in continents_by_code
+        } or {"UNKNOWN"}
+        for continent in continents:
+            coverage_by_continent.setdefault(continent, {"total": 0, "fresh": 0})
+            coverage_by_continent[continent]["total"] += 1
+            if fresh:
+                coverage_by_continent[continent]["fresh"] += 1
+        coverage_by_category.setdefault(place.category, {"total": 0, "fresh": 0})
+        coverage_by_category[place.category]["total"] += 1
+        if fresh:
+            coverage_by_category[place.category]["fresh"] += 1
+        if place.top1000:
+            top1000_total += 1
+            if fresh:
+                top1000_fresh += 1
+
+    unmatched_catalogue_keys = sorted(set(bindings) - set(population))
+    missing_research_assignments = sorted(set(population) - set(place_shards))
+    duplicate_shard_assignments = sorted(
+        key for key, shards in place_shards.items() if len(shards) > 1
+    )
+    research_plan = build_research_plan(population, fresh_places)
+
     return {
         "shards": shard_names,
         "structured_only_shards": structured_only_shards,
+        "structured_only_shard_count": len(structured_only_shards),
+        "structured_only_place_ratio": len(recorded - local_copy_places) / len(recorded) if recorded else 0.0,
         "places_without_local_copy": len(recorded - local_copy_places),
         "places_with_local_copy": len(local_copy_places),
+        "places_with_exceptional_localized_copy": len(local_copy_places),
         "factor_taxonomy_size": len(FACTOR_FRESHNESS),
         "attractions_total": len(recorded),
         "attractions_fresh": len(fresh_places),
-        "known_catalogue_key_count": len(set(place_categories) | set(place_continents)),
-        "fresh_known_catalogue_keys": len(fresh_places & (set(place_categories) | set(place_continents))),
+        "known_catalogue_key_count": len(population),
+        "fresh_known_catalogue_keys": len(population.keys() & fresh_places),
+        "unmatched_catalogue_keys": unmatched_catalogue_keys,
+        "missing_research_assignments": missing_research_assignments,
+        "duplicate_shard_assignments": duplicate_shard_assignments,
+        "coverage_by_continent": coverage_by_continent,
+        "coverage_by_category": coverage_by_category,
+        "top1000": {"total": top1000_total, "fresh": top1000_fresh},
+        "research_plan": research_plan,
         "profiles_total": len(seen_profiles),
         "variant_profiles": len(variant_profiles),
         "profiles_fresh": fresh_profiles,
@@ -700,7 +899,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.coverage_target:
         total = report['known_catalogue_key_count']
         covered = report['fresh_known_catalogue_keys']
-        print(f"Fresh coverage of indexed catalogue keys (not worldwide canonical entity coverage): {covered}/{total} ({covered / total:.1%})" if total else "Coverage denominator unavailable")
+        if total:
+            print(f"Fresh coverage of eligible canonical catalogue places: {covered}/{total} ({covered / total:.1%}); target=95.0%")
+        else:
+            print("Coverage denominator unavailable")
+        if report['unmatched_catalogue_keys']:
+            print("  unmatched IDs: " + ", ".join(report['unmatched_catalogue_keys']))
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
     elif args.summary:
@@ -711,6 +915,15 @@ def main(argv: list[str] | None = None) -> int:
             f"factors={report['factors_fresh']}/{report['factors_total']} fresh"
         )
         print(f"  taxonomy: {report['factor_taxonomy_size']} reusable codes; places without local copy: {report['places_without_local_copy']}/{report['attractions_total']}")
+        print(
+            f"  structured-only shards: {report['structured_only_shard_count']}; "
+            f"exceptional localized copy: {report['places_with_exceptional_localized_copy']}"
+        )
+        print(f"  structured-only place ratio: {report['structured_only_place_ratio']:.1%}")
+        print(
+            f"  fresh canonical coverage: {report['fresh_known_catalogue_keys']}/{report['known_catalogue_key_count']}; "
+            f"research batches: {len(report['research_plan']['batches'])}"
+        )
         print("  categories:", ", ".join(f"{k}={v}" for k, v in sorted(report["by_category"].items())))
         print("  continents:", ", ".join(f"{k}={v}" for k, v in sorted(report["by_continent"].items())))
     else:

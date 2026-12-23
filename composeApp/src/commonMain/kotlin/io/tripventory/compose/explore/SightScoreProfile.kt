@@ -84,14 +84,44 @@ internal fun SightScoreProfile(
     modifier: Modifier = Modifier,
     heading: String? = null,
     showSummary: Boolean = true,
+    personalInterests: Set<io.tripventory.shared.experience.TravelerInterestPreset> = emptySet(),
+    preferredCurrency: String? = null,
+    onTogglePersonalInterest: ((io.tripventory.shared.experience.TravelerInterestPreset) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     var explanation by remember(score) { mutableStateOf(false) }
+    var showFitDialog by remember(score) { mutableStateOf(false) }
     Column(modifier.fillMaxWidth().testTag("sight-score-profile"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (showSummary) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(heading ?: strings.text(UiTextWorld.SIGHT_SCORE_TITLE), modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium)
-            SightScoreBadge(score)
+            Box(Modifier.testTag("sight-score-ranked-total")) { SightScoreBadge(score) }
+        }
+        if (onTogglePersonalInterest != null) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(strings.text(io.tripventory.compose.UiTextExperience.PERSONAL_FIT),
+                    modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+                if (personalInterests.isEmpty()) {
+                    PersonalFitAdjustEmblem(0, "sight-score-personal-fit", onClick = { showFitDialog = true })
+                } else {
+                    PersonalScorePill(score, personalInterests, "sight-score-personal-fit",
+                        onClick = { showFitDialog = true })
+                }
+            }
+        }
+        if (showFitDialog && onTogglePersonalInterest != null) {
+            PersonalFitDetailDialog(
+                title = strings.text(io.tripventory.compose.UiTextExperience.PERSONAL_FIT),
+                score = score,
+                personalInterests = personalInterests,
+                preferredCurrency = preferredCurrency,
+                onToggleInterest = onTogglePersonalInterest,
+                onDismiss = { showFitDialog = false },
+            )
         }
         if (explanation) {
             Text(strings.text(UiTextWorld.SIGHT_SCORE_EXACT_NOTE), style = MaterialTheme.typography.bodySmall)

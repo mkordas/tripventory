@@ -12,6 +12,7 @@ class AppRoutesSettingsTest {
         val expectedGroups = listOf(
             "account",
             "travel-counting",
+            "personal-fit",
             "privacy",
             "language",
             "data",
