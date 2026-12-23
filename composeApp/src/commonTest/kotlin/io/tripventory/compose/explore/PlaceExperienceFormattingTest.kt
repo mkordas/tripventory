@@ -119,6 +119,9 @@ class PlaceExperienceFormattingTest {
             add(UiTextExperience.SOURCES_SHOW)
             add(UiTextExperience.SOURCES_HIDE)
             add(UiTextExperience.VERIFIED_ON)
+            add(UiTextExperience.PREVIEW_BOOK_AHEAD)
+            add(UiTextExperience.PREVIEW_CROWDED_PEAK)
+            add(UiTextExperience.PREVIEW_BEST_NOW)
             VisitTimeOfDay.entries.forEach { add(UiTextExperience.timeOfDayKey(it)) }
             ExperienceReliability.entries.forEach { add(UiTextExperience.reliabilityKey(it)) }
             DetourWorthiness.entries.forEach { add(UiTextExperience.detourKey(it)) }

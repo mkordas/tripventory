@@ -24,9 +24,11 @@ class AeroDataBoxClient(
     private val client: RestClient,
     properties: AeroDataBoxProperties,
     private val metrics: MeterRegistry,
-    private val clock: Clock = Clock.systemUTC()
+    private val clock: Clock = Clock.systemUTC(),
+    private val reserveJourneyBudget: ((String) -> Boolean)? = null
 ) {
     private val logger = LoggerFactory.getLogger(AeroDataBoxClient::class.java)
+    private val journeyOnly = properties.journeyOnly
     private val quotaRequests = properties.quotaRequests
     private val quotaWindow = properties.quotaWindow
     private val minRequestInterval = properties.minRequestInterval
@@ -34,7 +36,7 @@ class AeroDataBoxClient(
     private val circuitFailureThreshold = properties.circuitFailureThreshold
     private val circuitOpenDuration = properties.circuitOpenDuration
 
-    enum class Operation { SEARCH, NUMBER, SELECTION, BOARD, BATCH }
+    enum class Operation { SEARCH, NUMBER, SELECTION, BOARD, BATCH, LIVE_TRACKING }
     private data class Attempt(val generation: Long, val probe: Boolean)
     private data class Admission(val attempt: Attempt? = null, val reason: String? = null, val wait: Duration = Duration.ZERO)
     private val maxInFlight = properties.maxInFlight
@@ -79,8 +81,10 @@ class AeroDataBoxClient(
         operation: Operation = Operation.SEARCH,
         validate: (JsonNode?) -> Boolean = { true },
         waitForPacing: Boolean = operation == Operation.BATCH || operation == Operation.SELECTION,
+        journeyLegKey: String? = null,
         uri: (UriBuilder) -> URI
     ): JsonNode? {
+        if (journeyOnly && operation != Operation.LIVE_TRACKING) unavailable("journey_only")
         val start = System.nanoTime()
         var admission = reserveAttempt(operation)
         while (admission.reason == "local_rate_limit" &&
@@ -97,9 +101,17 @@ class AeroDataBoxClient(
             admission = reserveAttempt(operation)
         }
         val attempt = admission.attempt ?: unavailable(checkNotNull(admission.reason))
-        metrics.counter("tripventory.flight.provider.attempts", "provider", "AERODATABOX").increment()
-        metrics.counter("tripventory.flight.provider.operations", "provider", "AERODATABOX", "operation", operation.name).increment()
         return try {
+            if (journeyOnly) {
+                val reserved = try {
+                    journeyLegKey != null && reserveJourneyBudget?.invoke(journeyLegKey) == true
+                } catch (_: org.springframework.dao.DataAccessException) {
+                    unavailable("journey_budget_unavailable")
+                }
+                if (!reserved) unavailable("journey_budget")
+            }
+            metrics.counter("tripventory.flight.provider.attempts", "provider", "AERODATABOX").increment()
+            metrics.counter("tripventory.flight.provider.operations", "provider", "AERODATABOX", "operation", operation.name).increment()
             val response = client.get().uri(uri).retrieve().toEntity(JsonNode::class.java)
             val result = response.body
             if ((result == null && response.statusCode.value() != 204) || !validate(result)) {
@@ -142,8 +154,10 @@ class AeroDataBoxClient(
         if (now < backoffUntil || probeInFlight) return Admission(reason = "backoff")
         prune(now)
         if (attempts.size >= quotaRequests) return Admission(reason = "quota")
-        if (operation == Operation.BOARD && attempts.size >= quotaRequests - boardReserve) {
-            return Admission(reason = "board_reserve")
+        if ((operation == Operation.BOARD || operation == Operation.LIVE_TRACKING) &&
+            attempts.size >= quotaRequests - boardReserve
+        ) {
+            return Admission(reason = if (operation == Operation.BOARD) "board_reserve" else "live_tracking_reserve")
         }
         if (inFlight >= maxInFlight) return Admission(reason = "bulkhead")
         if (now < nextRequestAt) return Admission(reason = "local_rate_limit", wait = Duration.between(now, nextRequestAt))

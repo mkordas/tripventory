@@ -2,7 +2,8 @@ package io.tripventory.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import kotlin.time.Clock
+import kotlin.time.Instant
+import platform.Foundation.timeIntervalSince1970
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
 import platform.CoreLocation.CLLocation
@@ -70,11 +71,12 @@ private class OneShotLocationDelegate(
             OneShotLocationResult(
                 sample = DeviceLocationSample(
                     clientSampleId = NSUUID().UUIDString,
-                    recordedAt = Clock.System.now().toString(),
+                    recordedAt = Instant.fromEpochMilliseconds((location.timestamp.timeIntervalSince1970 * 1000).toLong()).toString(),
                     latitude = coordinate.first,
                     longitude = coordinate.second,
                     accuracyMeters = location.horizontalAccuracy,
-                    altitudeMeters = location.altitude,
+                    altitudeMeters = location.altitude.takeIf { location.verticalAccuracy >= 0.0 },
+                    speedMetersPerSecond = location.speed.takeIf { it >= 0.0 },
                     headingDegrees = location.course.takeIf { it >= 0.0 }?.rem(360.0),
                 )
             )
