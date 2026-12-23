@@ -26,6 +26,8 @@ internal object UiTextStory {
     const val INPUT_DISCARD_DRAFT = "story.input.discard_draft"
 
     const val RECORD_TITLE = "story.record.title"
+    const val RECORD_START_FAILED = "story.record.start_failed"
+    const val RECORD_UNAVAILABLE = "story.record.unavailable"
     const val RECORD_PAUSE = "story.record.pause"
     const val RECORD_RESUME = "story.record.resume"
     const val RECORD_FINISH = "story.record.finish"

@@ -77,6 +77,8 @@ internal fun StoryRecordingScreen(
     val focus = LocalFocusManager.current
     var showDiscardDialog by remember { mutableStateOf(false) }
     val hasRecoverableIssues = failedChunkIndices.isNotEmpty() || stalePendingChunksCount > 0
+    val failedBeforeRecording = recorderError != null && recordingState == StoryRecordingState.IDLE &&
+        completedChunksCount == 0 && pendingUploadsCount == 0 && transcriptPreview.isBlank() && !hasRecoverableIssues
 
     // Rolling real-amplitude waveform history (28 bars, initialized to 0f).
     val bars = remember { mutableStateListOf<Float>().apply { repeat(28) { add(0f) } } }
@@ -96,47 +98,50 @@ internal fun StoryRecordingScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = strings.text(UiTextStory.RECORD_TITLE),
+            text = strings.text(if (failedBeforeRecording) UiTextStory.RECORD_START_FAILED else UiTextStory.RECORD_TITLE),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold,
             color = scheme.onBackground
         )
 
-        // Tabular elapsed clock
-        Text(
-            text = formatElapsedClock(elapsedSeconds),
-            style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
-            fontWeight = FontWeight.Light,
-            color = if (recordingState == StoryRecordingState.RECORDING) scheme.primary else scheme.onSurfaceVariant,
-            modifier = Modifier.testTag("story-record-clock")
-        )
+        if (!failedBeforeRecording) {
+            // Tabular elapsed clock
+            Text(
+                text = formatElapsedClock(elapsedSeconds),
+                style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
+                fontWeight = FontWeight.Light,
+                color = if (recordingState == StoryRecordingState.RECORDING) scheme.primary else scheme.onSurfaceVariant,
+                modifier = Modifier.testTag("story-record-clock")
+            )
 
-        // Real-amplitude waveform visualizer
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = scheme.surface,
-            border = BorderStroke(1.dp, scheme.outlineVariant),
-            modifier = Modifier.fillMaxWidth().height(76.dp).testTag("story-record-waveform")
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically
+            // Real-amplitude waveform visualizer
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = scheme.surface,
+                border = BorderStroke(1.dp, scheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth().height(76.dp).testTag("story-record-waveform")
             ) {
-                bars.forEach { level ->
-                    val heightDp = (6f + level * 46f).dp
-                    Box(
-                        modifier = Modifier
-                            .width(4.dp)
-                            .height(heightDp)
-                            .clip(CircleShape)
-                            .background(
-                                if (recordingState == StoryRecordingState.RECORDING && level > 0.02f) scheme.primary
-                                else scheme.outlineVariant
-                            )
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    bars.forEach { level ->
+                        val heightDp = (6f + level * 46f).dp
+                        Box(
+                            modifier = Modifier
+                                .width(4.dp)
+                                .height(heightDp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (recordingState == StoryRecordingState.RECORDING && level > 0.02f) scheme.primary
+                                    else scheme.outlineVariant
+                                )
+                        )
+                    }
                 }
             }
+
         }
 
         if (backgroundNotice != null) {
@@ -165,7 +170,7 @@ internal fun StoryRecordingScreen(
                     val messageKey = when (recorderError) {
                         StoryRecorderError.PERMISSION_DENIED -> UiTextStory.RECORD_PERMISSION_DENIED
                         StoryRecorderError.UNSUPPORTED_CODEC -> UiTextStory.RECORD_CODEC_ERROR
-                        else -> UiTextStory.INPUT_AI_UNAVAILABLE
+                        else -> UiTextStory.RECORD_UNAVAILABLE
                     }
                     Text(
                         text = strings.text(messageKey),
@@ -256,44 +261,47 @@ internal fun StoryRecordingScreen(
             }
         }
 
-        // Transcript preview (honest fallback when live chunks have not arrived yet)
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = scheme.surface,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp)
-        ) {
-            Text(
-                text = transcriptPreview.ifBlank { strings.text(UiTextStory.RECORD_TRANSCRIPT_LATER) },
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (transcriptPreview.isBlank()) scheme.onSurfaceVariant else scheme.onSurface,
-                modifier = Modifier.padding(12.dp).testTag("story-record-transcript")
-            )
-        }
-
-        // Primary controls (48 dp touch targets)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            if (recordingState == StoryRecordingState.RECORDING) {
-                OutlinedButton(
-                    onClick = { focus.clearFocus(force = true); onPause() },
-                    enabled = !finalizing,
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-pause")
-                ) { Text(strings.text(UiTextStory.RECORD_PAUSE)) }
-            } else {
-                OutlinedButton(
-                    onClick = { focus.clearFocus(force = true); onResume() },
-                    enabled = !finalizing && !hasRecoverableIssues,
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-resume")
-                ) { Text(strings.text(UiTextStory.RECORD_RESUME)) }
+        if (!failedBeforeRecording) {
+            // Transcript preview (honest fallback when live chunks have not arrived yet)
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = scheme.surface,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp)
+            ) {
+                Text(
+                    text = transcriptPreview.ifBlank { strings.text(UiTextStory.RECORD_TRANSCRIPT_LATER) },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (transcriptPreview.isBlank()) scheme.onSurfaceVariant else scheme.onSurface,
+                    modifier = Modifier.padding(12.dp).testTag("story-record-transcript")
+                )
             }
-            Button(
-                onClick = { focus.clearFocus(force = true); onFinish() },
-                enabled = !finalizing,
-                colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-finish")
-            ) { Text(if (finalizing) strings.text(UiTextStory.RECORD_SYNCING) else strings.text(UiTextStory.RECORD_FINISH)) }
+
+            // Primary controls (48 dp touch targets)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (recordingState == StoryRecordingState.RECORDING) {
+                    OutlinedButton(
+                        onClick = { focus.clearFocus(force = true); onPause() },
+                        enabled = !finalizing,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-pause")
+                    ) { Text(strings.text(UiTextStory.RECORD_PAUSE)) }
+                } else if (recordingState == StoryRecordingState.PAUSED) {
+                    OutlinedButton(
+                        onClick = { focus.clearFocus(force = true); onResume() },
+                        enabled = !finalizing && !hasRecoverableIssues,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-resume")
+                    ) { Text(strings.text(UiTextStory.RECORD_RESUME)) }
+                }
+                Button(
+                    onClick = { focus.clearFocus(force = true); onFinish() },
+                    enabled = !finalizing,
+                    colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-finish")
+                ) { Text(if (finalizing) strings.text(UiTextStory.RECORD_SYNCING) else strings.text(UiTextStory.RECORD_FINISH)) }
+            }
+
         }
 
         Row(
