@@ -287,16 +287,29 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#personal-fit-universal-score")).containsText(universalScoreBefore)
         captureDialog()
         val changedPreset = dialog.locator("#experience-interest-rare_and_unique")
-        val wasSelected = changedPreset.getAttribute("aria-selected")
+        val wasSelected = requireNotNull(changedPreset.getAttribute("aria-selected"))
+        assertTrue(wasSelected == "true" || wasSelected == "false")
         changedPreset.clickCompose(requireWholeBounds = true)
         assertThat(changedPreset).hasAttribute("aria-selected", if (wasSelected == "true") "false" else "true")
         page.locator("#personal-fit-dialog-done").clickCompose(requireWholeBounds = true)
-        assertThat(updatedToggle).containsText(if (wasSelected == "true") "3" else "5")
+        assertThat(dialog).hasCount(0)
+        // The numeric disclosure badge is intentionally shown only when collapsed.
+        // Confirm both the count and the live, shared preference after reopening.
+        fun verifyCountAndReopen(expected: String) {
+            val fitContent = page.locator("#experience-fit-content")
+            updatedToggle.clickComposeInMainList()
+            assertThat(fitContent).hasCount(0)
+            assertThat(updatedToggle).containsText(expected)
+            updatedToggle.clickComposeInMainList()
+            assertThat(fitContent).isVisible()
+        }
+        verifyCountAndReopen(if (wasSelected == "true") "3" else "5")
         val planningPreset = grid.locator("#experience-interest-rare_and_unique")
         assertThat(planningPreset).hasAttribute("aria-selected", if (wasSelected == "true") "false" else "true")
         planningPreset.scrollComposeInMainList()
         planningPreset.clickComposeInMainList()
-        assertThat(updatedToggle).containsText("4")
+        assertThat(planningPreset).hasAttribute("aria-selected", wasSelected)
+        verifyCountAndReopen("4")
         assertThat(universalBadge).hasText(universalScoreBefore)
         grid.scrollComposeInMainList()
         if (phone) {
