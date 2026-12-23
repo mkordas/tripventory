@@ -1,7 +1,7 @@
 {
   "pr": 883,
-  "head": "5541ed57f77c6007bffb3249cd5e12e53d63fb77",
-  "revision": "5541ed57f77c6007bffb3249cd5e12e53d63fb77",
+  "head": "354f914dcc49e0de4bcd9f06858d62ff9cd23614",
+  "revision": "354f914dcc49e0de4bcd9f06858d62ff9cd23614",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
@@ -36,5 +36,5 @@
     "trips-wide": "desktop",
     "trips-phone": "mobile"
   },
-  "key": "e69a936cc8ac2dd4"
+  "key": "fed82ba906929e99"
 }
