@@ -23,7 +23,7 @@ cat >"$tmp/backlog.md" <<'EOF'
 
 ### TV-100 - Base shared ticket
 **PLANNED** · Low · XS · Depends: none
-- **Run:** code · Why: fixture.
+- **Run:** code-low · Why: fixture.
 - **Touch:** New `shared/src/commonMain/Base.kt`.
 
 ### TV-101 - Dependent footprint ticket
@@ -211,7 +211,7 @@ cat >>"$tmp/backlog.md" <<'EOF'
 
 ### TV-114 - Small footprint view
 **PLANNED** · Low · XS · Depends: TV-100 · Lanes: backend-footprint/detail
-- **Run:** code · Why: fixture.
+- **Run:** code-low · Why: fixture.
 EOF
 run_bl '' --next low | grep -q '^### TV-114 '
 run_bl '' --wave low | grep -q '^TV-114 '
@@ -622,6 +622,10 @@ if TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CLAIM_MODEL=gpt-6-luna dispatch --clai
 fi
 grep -Fq 'TRIPVENTORY_CLAIM_MODEL is not one of TRIPVENTORY_MODELS' "$tmp/err"
 TRIPVENTORY_MODELS=glm-5.3 dispatch --doctor | grep -Fq 'models glm-5.3 are not recommended for: TV-981'
+# A planned LOW ticket must not advertise GLM High as its only GLM slot.
+{ cat "$tmp/tickets.md"; printf '\n### TV-983 - Wrong effort\n**PLANNED** · Low · XS · P0 · Depends: none\n- **Run:** code · Why: fixture.\n'; } >"$BACKLOG_FILE"
+if dispatch --doctor >"$tmp/err" 2>&1; then echo 'LOW high GLM floor accepted'; exit 1; else [[ "$?" == 2 ]]; fi
+grep -Fq 'TV-983: LOW cannot require GLM above medium' "$tmp/err"
 # Profile requirements become ticket needs: a vision profile is hidden from an agent without vision.
 { cat "$tmp/tickets.md"; printf '\n### TV-984 - Screen\n**PLANNED** · Low · XS · P0 · Depends: none · Lanes: ui/d\n- **Run:** ui · Why: screenshot judgement.\n'; } >"$BACKLOG_FILE"
 [[ "$(dispatch --ready low)" == *'TV-984 - Screen [low · XS · lane:ui/d · run:ui(vision)]'* ]]
@@ -734,7 +738,7 @@ mkdir -p "$rules/status"
 cat >"$rules/backlog.md" <<'EOF2'
 ### TV-200 - Rules fixture
 **PLANNED** · Low · XS · Depends: none · Lanes: rules-fixture
-- **Run:** code · Why: fixture.
+- **Run:** code-low · Why: fixture.
 EOF2
 doctor_rules() { BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" bash "$root/scripts/backlog-item.sh" --doctor; }
 expect_rules() {

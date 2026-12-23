@@ -883,6 +883,11 @@ def doctor():
                 errors.append(f'{it["id"]}: missing reference {d}')
         for problem in it["run_errors"]:
             errors.append(f'{it["id"]}: {problem}')
+        if it["status"] == "PLANNED" and it["tier"] == "low":
+            glm_efforts = [effort for role, model, effort in model_slots(it)
+                           if role != "fallback" and model["id"] == "glm-5.3"]
+            if glm_efforts and all(EFFORT_RANK.get(effort, 99) > EFFORT_RANK["medium"] for effort in glm_efforts):
+                errors.append(f'{it["id"]}: LOW cannot require GLM above medium; use a bounded profile or MED tier')
     if profiles is None and any(it["run_lines"] for it in items):
         errors.append("Run: profiles need the table in docs/agent/MODEL_GUIDE.md (MODEL_GUIDE_FILE)")
     errors.extend(guide_errors)
