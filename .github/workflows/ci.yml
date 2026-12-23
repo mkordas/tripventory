@@ -17,7 +17,8 @@ permissions:
   pull-requests: read
 concurrency:
   group: tripventory-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A Ready run can reuse completed draft evidence; do not cancel the draft merely on promotion.
+  cancel-in-progress: ${{ github.event.action != 'ready_for_review' }}
 env:
   JAVA_VERSION: "21"
 jobs:
@@ -39,6 +40,9 @@ jobs:
       art_shards: ${{ steps.art.outputs.shards }}
       fixture_proof_changed: ${{ steps.art.outputs.fixture_proof_changed }}
       airline_visual: ${{ steps.airline-visual.outputs.enabled }}
+      reuse_jvm: ${{ steps.ready-reuse.outputs.jvm }}
+      reuse_android: ${{ steps.ready-reuse.outputs.android }}
+      reuse_web: ${{ steps.ready-reuse.outputs.web }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -123,7 +127,7 @@ jobs:
           python3 - <<'PY'
           import unittest
 
-          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py", "test_ci_queue_report.py"):
+          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py", "test_ci_queue_report.py", "test_ci_ready_reuse.py"):
               suite = unittest.TestLoader().discover("scripts/tests", pattern=pattern)
               if not suite.countTestCases():
                   raise SystemExit(f"Required tests not discovered: {pattern}")
@@ -169,6 +173,16 @@ jobs:
             # schedule and workflow_dispatch keep the full matrix.
             *) printf 'jvm=true\nweb=true\nandroid=true\nios=true\nui=false\n' ;;
           esac | tee -a "$GITHUB_OUTPUT"
+
+      - name: Verify completed product lanes on the exact same tested merge
+        id: ready-reuse
+        if: github.event.action == 'ready_for_review'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 scripts/ci-ready-reuse.py --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --merge "$GITHUB_SHA" --run "$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
 
       - name: Compute changed place-art shards
         id: art
@@ -225,7 +239,7 @@ jobs:
   verify-jvm-profiled:
     name: JVM, shared, Compose and profiled backend packages
     needs: [changes]
-    if: needs.changes.outputs.jvm == 'true'
+    if: needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -267,7 +281,7 @@ jobs:
   verify-jvm-backend-remaining:
     name: JVM backend tests (remaining packages)
     needs: [changes]
-    if: needs.changes.outputs.jvm == 'true'
+    if: needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -308,7 +322,12 @@ jobs:
           SELECTOR_RESULT: ${{ needs.changes.result }}
           PROFILED_RESULT: ${{ needs.verify-jvm-profiled.result }}
           REMAINING_RESULT: ${{ needs.verify-jvm-backend-remaining.result }}
+          EXACT_REUSE: ${{ needs.changes.outputs.reuse_jvm }}
         run: |
+          if [[ "$SELECTOR_RESULT" == success && "$EXACT_REUSE" == true && "$PROFILED_RESULT" == skipped && "$REMAINING_RESULT" == skipped ]]; then
+            echo "Required JVM lanes passed on the exact tested merge in the prior run."
+            exit 0
+          fi
           for result in "$SELECTOR_RESULT" "$PROFILED_RESULT" "$REMAINING_RESULT"; do
             if [[ "$result" != success ]]; then
               echo "::error::JVM verification requires successful selection and both test lanes."
@@ -451,32 +470,44 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      - name: Use verified exact prior Android device evidence
+        if: needs.changes.outputs.reuse_android == 'true'
+        run: echo "Android build and instrumentation passed on the exact tested merge in the prior run."
       - uses: actions/checkout@v5
+        if: needs.changes.outputs.reuse_android != 'true'
       - uses: actions/setup-java@v5
+        if: needs.changes.outputs.reuse_android != 'true'
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
       - name: Cache pinned Gradle distribution
+        if: needs.changes.outputs.reuse_android != 'true'
         uses: actions/cache@v5
         with:
           path: ~/.gradle/tripventory-distributions
           key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
       - uses: gradle/actions/setup-gradle@v4
+        if: needs.changes.outputs.reuse_android != 'true'
       - uses: android-actions/setup-android@v4
+        if: needs.changes.outputs.reuse_android != 'true'
         name: Set up Android SDK
         with:
           # The instrumentation action installs the emulator before starting the AVD.
           packages: "platform-tools"
       - name: Install Android SDK platform and build tools
+        if: needs.changes.outputs.reuse_android != 'true'
         run: sdkmanager --channel=3 "platforms;android-37.2" "build-tools;37.0.0"
       - name: Build Android debug and instrumentation APKs
+        if: needs.changes.outputs.reuse_android != 'true'
         run: ./gradlew --stacktrace verifyAndroidBuild :androidApp:assembleDebugAndroidTest -Ptripventory.androidOnly=true
       - name: Enable KVM for the Android emulator
+        if: needs.changes.outputs.reuse_android != 'true'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
+        if: needs.changes.outputs.reuse_android != 'true'
         name: Run Android instrumentation tests
         with:
           api-level: 36
@@ -486,7 +517,7 @@ jobs:
           disable-animations: true
           script: ./gradlew --stacktrace verifyAndroidDevice -Ptripventory.androidOnly=true
       - uses: actions/upload-artifact@v5
-        if: always()
+        if: always() && needs.changes.outputs.reuse_android != 'true'
         with:
           name: android-build-and-test
           overwrite: true
@@ -623,7 +654,7 @@ jobs:
   build-web-e2e:
     name: Build web E2E bundle
     needs: [changes]
-    if: needs.changes.outputs.web == 'true'
+    if: needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -768,7 +799,7 @@ jobs:
   verify-browser:
     name: Web E2E (${{ matrix.label }})
     needs: [changes, build-web-e2e]
-    if: needs.changes.outputs.web == 'true'
+    if: needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -903,7 +934,7 @@ jobs:
     # Preserve the existing required Chromium check name. It is green only
     # after every selected matrix entry has succeeded, never after one shard.
     name: Web E2E (chromium)
-    needs: [changes, verify-browser]
+    needs: [changes, build-web-e2e, verify-browser]
     if: always() && needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -911,4 +942,12 @@ jobs:
       - name: Require every browser shard to pass
         env:
           MATRIX_RESULT: ${{ needs.verify-browser.result }}
-        run: test "$MATRIX_RESULT" = success
+          BUILD_RESULT: ${{ needs.build-web-e2e.result }}
+          SELECTOR_RESULT: ${{ needs.changes.result }}
+          EXACT_REUSE: ${{ needs.changes.outputs.reuse_web }}
+        run: |
+          if [[ "$SELECTOR_RESULT" == success && "$EXACT_REUSE" == true && "$BUILD_RESULT" == skipped && "$MATRIX_RESULT" == skipped ]]; then
+            echo "Required Web bundle and all Chromium shards passed on the exact tested merge in the prior run."
+            exit 0
+          fi
+          test "$SELECTOR_RESULT" = success && test "$BUILD_RESULT" = success && test "$MATRIX_RESULT" = success

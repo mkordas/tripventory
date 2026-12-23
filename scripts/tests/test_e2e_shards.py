@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 import re
+import subprocess
+import textwrap
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -52,8 +54,23 @@ class E2EShardsTest(unittest.TestCase):
         self.assertTrue(all(row["shard"] == "all" and row["workers"] == "1" for row in full))
         gate = workflow.split("  verify-browser-gate:\n", 1)[1]
         self.assertIn("name: Web E2E (chromium)", gate)
-        self.assertIn("needs: [changes, verify-browser]", gate)
-        self.assertIn('run: test "$MATRIX_RESULT" = success', gate)
+        self.assertIn("needs: [changes, build-web-e2e, verify-browser]", gate)
+        self.assertIn('test "$SELECTOR_RESULT" = success && test "$BUILD_RESULT" = success && test "$MATRIX_RESULT" = success', gate)
+        self.assertIn("needs.changes.outputs.reuse_web", gate)
+        # Execute the actual gate, not a second implementation of its rules.
+        script = textwrap.dedent(gate.split("        run: |\n", 1)[1])
+        def accepted(selector, build, matrix, reuse):
+            env = dict(__import__("os").environ, SELECTOR_RESULT=selector, BUILD_RESULT=build,
+                       MATRIX_RESULT=matrix, EXACT_REUSE=reuse)
+            return subprocess.run(["bash", "-c", script], env=env, capture_output=True).returncode == 0
+        self.assertTrue(accepted("success", "success", "success", "false"))
+        self.assertTrue(accepted("success", "skipped", "skipped", "true"))
+        for selector, build, matrix, reuse in (
+            ("failure", "skipped", "skipped", "true"), ("success", "skipped", "skipped", "false"),
+            ("success", "success", "failure", "true"), ("success", "failure", "skipped", "true"),
+            ("success", "success", "cancelled", "false"),
+        ):
+            self.assertFalse(accepted(selector, build, matrix, reuse))
 
     def test_artifacts_are_downloaded_together_but_verified_before_execution(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
