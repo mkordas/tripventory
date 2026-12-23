@@ -18,7 +18,7 @@ Window suggestions express possibilities under unknown visibility and weather.
 
 After landing, confirm completion in the logbook and use Flight journey →
 Download flight track while online. The server verifies ownership and flight identity.
-Opening a completed journey never initiates a historical lookup with Flightradar24 or AeroDataBox.
+Opening a completed journey never initiates a historical lookup with Wingbits or AeroDataBox.
 No scheduler scans the user's history. An empty result requires a later manual action.
 A downloaded record can have incomplete coverage. Gaps over ten minutes break
 the displayed path and are excluded from measured distance. Removing the offline
@@ -33,20 +33,37 @@ The bundled world atlas works on first launch. Explore refreshes its catalogue i
 the background after sign-in. Download for flight also verifies persistence before
 travel. A catalogue refresh cannot prepare an individual itinerary.
 
-## Flightradar24
+## Wingbits
 
-Enable TRIPVENTORY_FR24_ENABLED and inject TRIPVENTORY_FR24_TOKEN from the backend
-secret store only after confirming application display rights. This selects history
-instead of the live provider. No paid calls occur on opening a flight.
-The default TRIPVENTORY_FR24_ARCHIVE_ATTEMPTS_PER_DAY is 10 globally per rolling
-24 hours with a 15 minute cooldown per leg. Zero blocks new requests.
-The summary lookup is capped at ten rows. Only an unambiguous landed flight with
-matching number, airports and times triggers a track lookup.
+Set TRIPVENTORY_WINGBITS_ENABLED=true and inject TRIPVENTORY_WINGBITS_TOKEN
+as a server secret only after verifying product display rights and the contract
+checks below. This selects Wingbits instead of the live tracking provider.
+TRIPVENTORY_WINGBITS_ARCHIVE_ATTEMPTS_PER_DAY defaults to 10 attempts per
+rolling 24 hours across all users. Zero prevents vendor calls. Each phase has
+its own 15-minute leg cooldown. A lookup and its later download count separately.
 
-The default response lasts only for the open view, with no durable observations.
-Only enable TRIPVENTORY_FR24_PERMANENT_ARCHIVE_CONFIRMED with separate written
-rights to indefinite storage and offline distribution. Explorer alone is insufficient.
-See https://fr24api.flightradar24.com/docs and the subscription terms before rollout.
+The public [Customer API](https://customer-api.wingbits.com/openapi.json) searches
+visible flights only. Prepare the itinerary, then explicitly request a Wingbits
+lookup from the confirmation or downloaded flight controls. The backend makes
+one attempt at scheduled midpoint, even when the phone is offline. The request
+is consumed before dispatch and revalidated against the owner, current leg,
+status and time. A missed attempt can be retried manually during the flight.
+Only the flight number is sent to search. The binding is private and deleted
+with the flight. No background track downloads or GPS recordings.
+
+After landing, confirm completion and download promptly. Without a binding the
+server tries live search once. The recent path may have expired or be incomplete.
+A track must match the bound aircraft, flight interval and both airport areas.
+Before rollout test with an authorized known flight that the search h field is
+accepted as the path ID and echoed by flight.id. The schema does not explicitly
+guarantee that mapping or the retention period. Check epoch units. Altitude is
+omitted because the path schema does not specify its unit.
+
+By default playback is session-only. Enable TRIPVENTORY_WINGBITS_PERMANENT_ARCHIVE_CONFIRMED
+only when the customer order covers archiving, display and offline delivery in
+Tripventory. See [B2B terms](https://wingbits.com/terms-and-conditions/b2b).
+Validate with an authorized flight on staging, then reopen offline and delete
+the flight to check cascade cleanup. Never use live credentials in CI.
 
 ## Capacity planning
 
@@ -61,7 +78,7 @@ overhead and backups. No per-user charge is implemented.
 
 ## Verification
 
-Run the journey service, Flightradar24 provider, WindowDiscovery, FlightJourneyEngine and
+Run the journey service, Wingbits provider, WindowDiscovery, FlightJourneyEngine and
 FlightJourneyState tests. The PostGIS integration test checks ownership, a 901-point
 record, simulated long retention and cascade deletion. Verify the archive refusal in the
 synthetic browser fixture. On hardware prepare a flight, restart offline, deny location,

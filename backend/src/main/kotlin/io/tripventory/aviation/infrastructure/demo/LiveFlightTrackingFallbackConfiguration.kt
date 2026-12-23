@@ -13,14 +13,14 @@ import java.time.Clock
 class LiveFlightTrackingFallbackConfiguration {
     @Bean
     @ConditionalOnProperty(prefix = "tripventory.flight.aerodatabox", name = ["enabled"], havingValue = "false", matchIfMissing = true)
-    @ConditionalOnProperty(prefix = "tripventory.flight.fr24", name = ["enabled"], havingValue = "false", matchIfMissing = true)
+    @ConditionalOnProperty(prefix = "tripventory.flight.wingbits", name = ["enabled"], havingValue = "false", matchIfMissing = true)
     @ConditionalOnProperty(prefix = "tripventory.local.demo-data", name = ["enabled"], havingValue = "true")
     fun demoLiveFlightTrackingProvider(clock: Clock): LiveFlightTrackingProvider =
         DemoLiveFlightTrackingProvider(clock)
 
     @Bean
     @ConditionalOnProperty(prefix = "tripventory.flight.aerodatabox", name = ["enabled"], havingValue = "false", matchIfMissing = true)
-    @ConditionalOnProperty(prefix = "tripventory.flight.fr24", name = ["enabled"], havingValue = "false", matchIfMissing = true)
+    @ConditionalOnProperty(prefix = "tripventory.flight.wingbits", name = ["enabled"], havingValue = "false", matchIfMissing = true)
     @ConditionalOnProperty(prefix = "tripventory.local.demo-data", name = ["enabled"], havingValue = "false", matchIfMissing = true)
     fun noOpLiveFlightTrackingProvider(): LiveFlightTrackingProvider =
         NoOpLiveFlightTrackingProvider()

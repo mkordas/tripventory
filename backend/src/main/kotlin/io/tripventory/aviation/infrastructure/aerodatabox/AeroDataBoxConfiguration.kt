@@ -112,7 +112,7 @@ class AeroDataBoxConfiguration {
         AeroDataBoxAirportFlightBoardProvider(client)
 
     @Bean
-    @ConditionalOnProperty(prefix = "tripventory.flight.fr24", name = ["enabled"], havingValue = "false", matchIfMissing = true)
+    @ConditionalOnProperty(prefix = "tripventory.flight.wingbits", name = ["enabled"], havingValue = "false", matchIfMissing = true)
     fun aeroDataBoxLiveFlightTrackingProvider(
         client: AeroDataBoxClient,
         properties: AeroDataBoxProperties

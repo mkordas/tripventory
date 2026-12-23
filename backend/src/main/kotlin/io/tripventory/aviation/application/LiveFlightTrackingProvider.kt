@@ -57,7 +57,8 @@ data class LiveFlightLookupContext(
     val departureLocalDate: LocalDate,
     val historical: Boolean = false,
     val actualDepartureAt: Instant? = null,
-    val actualArrivalAt: Instant? = null
+    val actualArrivalAt: Instant? = null,
+    val boundAircraft: String? = null
 )
 
 /** Port for real-time and historical flight telemetry providers. */
@@ -65,6 +66,7 @@ interface LiveFlightTrackingProvider {
     val providerCode: String
     val enabled: Boolean
     val automaticRefresh: Boolean get() = true
+    fun resolveAircraft(key: LiveFlightKey): String? = null
     fun fetch(context: LiveFlightLookupContext): LiveFlightObservation?
 }
 

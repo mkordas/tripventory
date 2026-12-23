@@ -123,11 +123,11 @@ tripventory:
       journey-daily-requests: ${TRIPVENTORY_AERODATABOX_JOURNEY_DAILY_REQUESTS:2}
       journey-window-requests: ${TRIPVENTORY_AERODATABOX_JOURNEY_WINDOW_REQUESTS:50}
       journey-automatic-refresh: ${TRIPVENTORY_AERODATABOX_JOURNEY_AUTOMATIC_REFRESH:false}
-    fr24:
-      enabled: ${TRIPVENTORY_FR24_ENABLED:false}
-      token: ${TRIPVENTORY_FR24_TOKEN:}
-      permanent-archive-confirmed: ${TRIPVENTORY_FR24_PERMANENT_ARCHIVE_CONFIRMED:false}
-      archive-attempts-per-day: ${TRIPVENTORY_FR24_ARCHIVE_ATTEMPTS_PER_DAY:10}
+    wingbits:
+      enabled: ${TRIPVENTORY_WINGBITS_ENABLED:false}
+      token: ${TRIPVENTORY_WINGBITS_TOKEN:}
+      permanent-archive-confirmed: ${TRIPVENTORY_WINGBITS_PERMANENT_ARCHIVE_CONFIRMED:false}
+      archive-attempts-per-day: ${TRIPVENTORY_WINGBITS_ARCHIVE_ATTEMPTS_PER_DAY:10}
 
 ---
 spring:

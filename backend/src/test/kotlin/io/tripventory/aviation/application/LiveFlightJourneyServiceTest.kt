@@ -97,13 +97,13 @@ class LiveFlightJourneyServiceTest {
     }
 
     @Test
-    fun `completed Flightradar24 flight never fetches history on read or without archival rights`() {
+    fun `completed Wingbits flight never fetches history on read or without archival rights`() {
         val owner = UUID.randomUUID()
         val completed = flight(owner, FlightStatus.COMPLETED)
         var requests = 0
         val provider = object : LiveFlightTrackingProvider {
             override val enabled = true
-            override val providerCode = "FR24"
+            override val providerCode = "WINGBITS"
             override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation? {
                 requests++
                 return null

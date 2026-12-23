@@ -73,13 +73,13 @@ class LiveFlightJourneyService(
 
     private val lockStripes = Array(LOCK_STRIPES) { Any() }
 
-    fun getJourney(userId: UUID, flightId: UUID, download: Boolean = false): FlightJourneyDto {
+    fun getJourney(userId: UUID, flightId: UUID, download: Boolean = false, identify: Boolean = false): FlightJourneyDto {
         val now = clock.instant()
         metrics.counter("tripventory.flight.journey.requests").increment()
 
         val timed = flightRepository.findByIdForUser(userId, flightId)
         if (timed != null) {
-            return buildTimedJourney(timed, now, download)
+            return buildTimedJourney(timed, now, download, identify)
         }
         val dateOnly = flightRepository.findDateOnlyForUser(userId).firstOrNull { it.id == flightId }
             ?: throw NotFoundException("Flight was not found")
@@ -138,7 +138,36 @@ class LiveFlightJourneyService(
         )
     }
 
-    private fun buildTimedJourney(flight: FlightActivity, now: Instant, download: Boolean): FlightJourneyDto {
+    private fun legKey(flight: FlightActivity): LiveFlightKey {
+        val candidate = flight.candidate
+        return LiveFlightKey(
+            flightNumber = candidate.flightNumber.trim().uppercase(),
+            departureDateUtc = candidate.scheduledDeparture.instant.atZone(ZoneOffset.UTC).toLocalDate(),
+            originIata = candidate.originIata.uppercase(),
+            destinationIata = candidate.destinationIata.uppercase(),
+            scheduledDepartureAt = candidate.scheduledDeparture.instant
+        )
+    }
+
+    // Only explicit requests are eligible. Never call the historical endpoint from this worker.
+    @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 30_000L)
+    fun resolveRequestedAircraft() {
+        if (!provider.enabled || provider.providerCode != "WINGBITS") return
+        val store = archive ?: return
+        val request = store.claimDue() ?: return
+        val flight = flightRepository.findByIdForUser(request.owner, request.id) ?: return
+        val key = legKey(flight)
+        val now = clock.instant()
+        if (key.cacheKey() != request.leg || flight.status in setOf(FlightStatus.CANCELLED, FlightStatus.COMPLETED) ||
+            flight.actualArrival != null || now < (flight.actualDeparture ?: flight.candidate.scheduledDeparture).instant ||
+            now >= flight.candidate.scheduledArrival.instant) return
+        if (store.boundAircraft(request.id, request.owner, request.leg) != null ||
+            !store.reserve(request.id, "bind|${request.leg}")) return
+        val hex = provider.resolveAircraft(key) ?: return
+        store.bind(request.id, request.owner, request.leg, hex)
+    }
+
+    private fun buildTimedJourney(flight: FlightActivity, now: Instant, download: Boolean, identify: Boolean): FlightJourneyDto {
         val candidate = flight.candidate
         val origin = lookupAirport(candidate.originIata)
         val scheduledDest = lookupAirport(candidate.destinationIata)
@@ -146,21 +175,36 @@ class LiveFlightJourneyService(
         val effectiveArr = flight.actualArrival?.instant ?: candidate.scheduledArrival.instant
         val trackableNumber = candidate.flightNumber.isNotBlank() &&
             !candidate.flightNumber.equals("UNKNOWN", ignoreCase = true)
-        val canTrack = provider.providerCode != "FR24" && provider.enabled && flight.status != FlightStatus.CANCELLED && trackableNumber
+        val canTrack = provider.providerCode != "WINGBITS" && provider.enabled && flight.status != FlightStatus.CANCELLED && trackableNumber
 
-        val key = LiveFlightKey(
-            flightNumber = candidate.flightNumber.trim().uppercase(),
-            departureDateUtc = candidate.scheduledDeparture.instant.atZone(ZoneOffset.UTC).toLocalDate(),
-            originIata = candidate.originIata.uppercase(),
-            destinationIata = candidate.destinationIata.uppercase(),
-            scheduledDepartureAt = candidate.scheduledDeparture.instant
-        )
+        val key = legKey(flight)
 
         val finished = flight.status != FlightStatus.CANCELLED &&
             (flight.status == FlightStatus.COMPLETED || flight.actualArrival?.instant?.let { !it.isAfter(now) } == true)
         val leg = key.cacheKey() + "|" + flight.actualDestinationIata.orEmpty()
         var saved = if (finished) archive?.read(flight.id, flight.userId, leg) else null
         var state = "NONE"
+        val wingbits = provider.enabled && provider.providerCode == "WINGBITS"
+        val bindingKey = key.cacheKey()
+        if (wingbits && archive != null && !finished && trackableNumber && flight.status != FlightStatus.CANCELLED &&
+            now < effectiveArr && effectiveDep < effectiveArr) {
+            state = when {
+                archive.boundAircraft(flight.id, flight.userId, bindingKey) != null -> "LINKED"
+                archive.scheduled(flight.id, flight.userId, bindingKey) -> "QUEUED"
+                now < effectiveDep && !identify -> "CAN_QUEUE"
+                now < effectiveDep -> {
+                    val due = effectiveDep.plus(Duration.between(effectiveDep, effectiveArr).dividedBy(2))
+                    archive.schedule(flight.id, flight.userId, bindingKey, due)
+                    "QUEUED"
+                }
+                !identify -> "LINK_AVAILABLE"
+                !archive.reserve(flight.id, "bind|$bindingKey") -> "LIMIT"
+                else -> provider.resolveAircraft(key)?.let { hex ->
+                    archive.bind(flight.id, flight.userId, bindingKey, hex)
+                    "LINKED"
+                } ?: "UNAVAILABLE"
+            }
+        }
         if (download && finished && saved == null) {
             val store = archive
             val target = flight.actualDestinationIata?.let(::lookupAirport) ?: scheduledDest
@@ -169,21 +213,22 @@ class LiveFlightJourneyService(
                     (flight.status == FlightStatus.DIVERTED && flight.actualDestinationIata == null) ||
                     (flight.actualDestinationIata != null && target.iataCode != flight.actualDestinationIata) ||
                     effectiveArr.isAfter(now) || !effectiveArr.isAfter(effectiveDep) -> "UNAVAILABLE"
-                effectiveDep.isBefore(now.minus(Duration.ofDays(30))) -> "EXPIRED"
-                !provider.enabled || provider.providerCode != "FR24" || store == null -> "RESTRICTED"
+                !wingbits && effectiveArr.isBefore(now.minus(Duration.ofDays(30))) -> "EXPIRED"
+                !wingbits || store == null -> "RESTRICTED"
                 !store.reserve(flight.id, leg) -> "LIMIT"
                 else -> {
                     val context = LiveFlightLookupContext(
                         key, origin, target, candidate.scheduledDeparture.instant, candidate.scheduledArrival.instant,
                         flight.status.name, candidate.localDepartureDate(), historical = true,
-                        actualDepartureAt = flight.actualDeparture?.instant, actualArrivalAt = flight.actualArrival?.instant
+                        actualDepartureAt = flight.actualDeparture?.instant, actualArrivalAt = flight.actualArrival?.instant,
+                        boundAircraft = store.boundAircraft(flight.id, flight.userId, bindingKey)
                     )
                     val result = try {
                         provider.fetch(context)
                     } catch (_: ServiceUnavailableException) {
                         null
                     }
-                    val observations = result?.takeIf { it.providerCode == "FR24" }?.historicalTrack.orEmpty()
+                    val observations = result?.takeIf { it.providerCode == "WINGBITS" }?.historicalTrack.orEmpty()
                         .filter { it.recordedAt <= now && it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 }
                         .distinctBy { it.recordedAt }.sortedBy { it.recordedAt }
                         .map { FlightTrackPointDto(it.recordedAt.toString(), it.latitude, it.longitude,
@@ -202,8 +247,8 @@ class LiveFlightJourneyService(
         if (saved != null && state != "SESSION") state = "SAVED"
 
         // Reading a completed flight must not consume an operational historical request.
-        val manualOnly = finished && provider.providerCode in setOf("FR24", "AERODATABOX")
-        val sharedTrack = if (saved != null || download) null else if (canTrack && !manualOnly) {
+        val manualOnly = finished && provider.providerCode in setOf("WINGBITS", "AERODATABOX")
+        val sharedTrack = if (saved != null || download || identify) null else if (canTrack && !manualOnly) {
             fetchOrUseCache(key, flight, origin, scheduledDest, effectiveDep, effectiveArr, now)
         } else if (manualOnly) {
             trackStore.findProviderByKey(key, provider.providerCode, includePoints = true)
@@ -435,7 +480,7 @@ class LiveFlightJourneyService(
             positionSource = positionSource.name,
             phase = phase.name,
             archiveState = state,
-            providerCode = if (saved != null) "FR24" else sharedTrack?.providerCode,
+            providerCode = if (saved != null) "WINGBITS" else sharedTrack?.providerCode,
             origin = origin?.toDto(),
             destination = scheduledDest?.toDto(),
             actualDestination = actualDest?.toDto(),

@@ -313,7 +313,7 @@ internal fun LiveFlightJourneyScreen(
                 placeCatalogue.ensureAvailable()
                 placeCatalogue.exploreCatalogue(strings.language.code) != null
             }.getOrDefault(false)
-        }, { api.downloadFlightTrack(flightId) }) {
+        }, { api.downloadFlightTrack(flightId) }, { api.identifyFlightAircraft(flightId) }) {
             isReplaying = false
             replayPlaying = false
             journey = it

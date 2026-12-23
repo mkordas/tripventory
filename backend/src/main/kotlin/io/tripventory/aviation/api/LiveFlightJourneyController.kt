@@ -16,6 +16,10 @@ class LiveFlightJourneyController(
     private val journeys: LiveFlightJourneyService,
     private val currentUser: CurrentUserProvider
 ) {
+    @PostMapping("/{flightId}/journey/identify")
+    fun identify(@PathVariable flightId: UUID): FlightJourneyDto =
+        journeys.getJourney(currentUser.requireUserId(), flightId, identify = true)
+
     @PostMapping("/{flightId}/journey/archive")
     fun archive(@PathVariable flightId: UUID): FlightJourneyDto =
         journeys.getJourney(currentUser.requireUserId(), flightId, download = true)

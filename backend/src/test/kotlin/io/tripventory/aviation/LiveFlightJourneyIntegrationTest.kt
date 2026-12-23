@@ -1,5 +1,10 @@
 package io.tripventory.aviation
 
+import io.tripventory.aviation.application.FlightActivityRepository
+import io.tripventory.aviation.application.LiveFlightJourneyService
+import io.tripventory.aviation.application.LiveFlightLookupContext
+import io.tripventory.aviation.application.LiveFlightObservation
+import io.tripventory.aviation.application.LiveFlightTrackingProvider
 import io.tripventory.aviation.application.LiveFlightKey
 import io.tripventory.aviation.application.TrackPointSnapshot
 import io.tripventory.aviation.infrastructure.aerodatabox.AeroDataBoxTrackingRetention
@@ -127,6 +132,13 @@ class LiveFlightJourneyIntegrationTest {
             val full = (0..900).map {
                 io.tripventory.shared.api.FlightTrackPointDto(dep.plusSeconds(it.toLong()).toString(), 52.0, 10.0 + it / 1000.0)
             }
+            archive.schedule(flightId, localUserId, archiveLeg, java.time.Instant.EPOCH)
+            assertTrue(archive.scheduled(flightId, localUserId, archiveLeg))
+            assertEquals(archiveLeg, archive.claimDue()?.leg)
+            assertNull(archive.claimDue())
+            archive.bind(flightId, localUserId, archiveLeg, "abc123")
+            assertEquals("abc123", archive.boundAircraft(flightId, localUserId, archiveLeg))
+            assertNull(archive.boundAircraft(flightId, localUserId, "different"))
             archive.save(flightId, localUserId, archiveLeg, full)
             jdbc.update("UPDATE flight_personal_track SET acquired_at=now()-interval '10 years' WHERE flight_id=?", flightId)
             assertEquals(full, archive.read(flightId, localUserId, archiveLeg))
@@ -135,6 +147,7 @@ class LiveFlightJourneyIntegrationTest {
             assertTrue(!archive.reserve(otherFlightId, archiveLeg))
             jdbc.update("DELETE FROM flight_activity WHERE activity_id=?", flightId)
             assertNull(archive.read(flightId, localUserId, archiveLeg))
+            assertNull(archive.boundAircraft(flightId, localUserId, archiveLeg))
             // Erasing a flight must not refund the global 24-hour provider budget or leg cooldown.
             assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_archive_attempt WHERE leg_key=?", Int::class.java, legKey))
             assertTrue(!archive.reserve(otherFlightId, archiveLeg))
@@ -328,6 +341,68 @@ class LiveFlightJourneyIntegrationTest {
             assertEquals(listOf(49.0), tracks.findProviderByKey(key, "OTHER_REAL", true)?.points?.map { it.latitude })
         } finally {
             jdbc.update("DELETE FROM flight_live_track WHERE flight_number = ? AND departure_date_utc = ?", flight, day)
+        }
+    }
+
+    @Autowired
+    private lateinit var flights: FlightActivityRepository
+
+    @Test
+    fun `requested identification runs once and only an explicit download archives the path`() {
+        val id = UUID.randomUUID()
+        val dep = Instant.parse("2026-06-10T08:00:00Z")
+        val arr = Instant.parse("2026-06-10T09:50:00Z")
+        val code = "TV9802"
+        val origin = checkNotNull(airportCatalog.findByIataCode("KRK"))
+        val dest = checkNotNull(airportCatalog.findByIataCode("FRA"))
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", localUserId)
+        insertFlight(id, localUserId, origin.geoEntityId, dest.geoEntityId, code, dep, arr, "PLANNED")
+        val store = io.tripventory.aviation.infrastructure.jdbc.PersonalFlightArchive(jdbc, transactions, mapper, true, 1000)
+        var searches = 0
+        var downloads = 0
+        val provider = object : LiveFlightTrackingProvider {
+            override val enabled = true
+            override val providerCode = "WINGBITS"
+            override fun resolveAircraft(key: LiveFlightKey): String {
+                searches++
+                return "abc123"
+            }
+            override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation {
+                downloads++
+                assertEquals("abc123", context.boundAircraft)
+                return LiveFlightObservation(providerCode, historicalTrack = listOf(
+                    TrackPointSnapshot(dep, 50.07, 19.78), TrackPointSnapshot(arr, 50.03, 8.57)
+                ))
+            }
+        }
+        fun at(now: Instant) = LiveFlightJourneyService(
+            flights, airportCatalog, tracks, provider, io.micrometer.core.instrument.simple.SimpleMeterRegistry(),
+            java.time.Clock.fixed(now, java.time.ZoneOffset.UTC), store
+        )
+        try {
+            val before = at(dep.minusSeconds(300))
+            assertEquals("CAN_QUEUE", before.getJourney(localUserId, id).archiveState)
+            assertEquals("QUEUED", before.getJourney(localUserId, id, identify = true).archiveState)
+            assertEquals(0, searches)
+            jdbc.update("UPDATE flight_wingbits_request SET due_at=now() WHERE flight_id=?", id)
+            val airborne = at(dep.plusSeconds(3500))
+            repeat(2) { airborne.resolveRequestedAircraft() }
+            assertEquals(1, searches)
+            assertEquals("LINKED", airborne.getJourney(localUserId, id).archiveState)
+            jdbc.update("UPDATE flight_activity SET flight_status='COMPLETED' WHERE activity_id=?", id)
+            val landed = at(arr.plusSeconds(300))
+            landed.getJourney(localUserId, id)
+            assertEquals(0, downloads)
+            repeat(2) { assertEquals("SAVED", landed.getJourney(localUserId, id, download = true).archiveState) }
+            assertEquals(1, downloads)
+        } finally {
+            jdbc.update("DELETE FROM flight_activity WHERE activity_id=?", id)
+            jdbc.update("DELETE FROM activity WHERE id=?", id)
+            val key = LiveFlightKey(code, LocalDate.parse("2026-06-10"), "KRK", "FRA", dep).cacheKey()
+            for (leg in listOf("bind|$key", "$key|")) {
+                val hash = java.security.MessageDigest.getInstance("SHA-256").digest(leg.toByteArray())
+                jdbc.update("DELETE FROM flight_archive_attempt WHERE leg_key=?", java.util.HexFormat.of().formatHex(hash))
+            }
         }
     }
 

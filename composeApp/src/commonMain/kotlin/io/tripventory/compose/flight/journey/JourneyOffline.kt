@@ -49,7 +49,7 @@ internal suspend fun OfflineReadCache.writeJourney(id: String, snapshot: FlightJ
 
 // Store only the user's itinerary for estimates. Live telemetry has its own lifecycle.
 internal fun FlightJourneyDto.offlineSnapshot(): FlightJourneyDto? {
-    if (archiveState == "SAVED" && providerCode == "FR24" && !isSynthetic && flownTrack.size >= 2) return this
+    if (archiveState == "SAVED" && providerCode == "WINGBITS" && !isSynthetic && flownTrack.size >= 2) return this
     val start = origin ?: return null
     if (destination == null || scheduledDepartureUtc == null || scheduledArrivalUtc == null ||
         status == "CANCELLED" || replayAvailable || phase == "CANCELLED") return null
@@ -77,6 +77,7 @@ internal fun JourneyOfflineActions(
     strings: UiStrings,
     preparePlaces: suspend () -> Boolean,
     download: suspend () -> FlightJourneyDto?,
+    identify: suspend () -> FlightJourneyDto?,
     onSaved: (FlightJourneyDto) -> Unit
 ) {
     var busy by remember { mutableStateOf(false) }
@@ -85,17 +86,23 @@ internal fun JourneyOfflineActions(
     val scope = rememberCoroutineScope()
     val historical = flight.replayAvailable
     val id = flight.flightId
-    fun perform(remove: Boolean) {
+    fun perform(remove: Boolean, link: Boolean = false) {
         busy = true
         scope.launch {
             try {
                 val result = when {
                     remove -> null
+                    link -> identify()
                     historical && flight.archiveState != "SAVED" -> download()
                     else -> flight
                 }
                 val pack = result?.takeIf { it.flightId == id }?.offlineSnapshot()
                 message = when {
+                    link && result?.flightId == id && result.archiveState in setOf("LINKED", "QUEUED") -> {
+                        onSaved(result)
+                        result.archiveState.lowercase()
+                    }
+                    link -> if (result?.archiveState == "LIMIT") "archive_limit" else "link_missing"
                     result?.archiveState == "SESSION" && result.flightId == id -> {
                         onSaved(result)
                         "session"
@@ -142,11 +149,21 @@ internal fun JourneyOfflineActions(
             Icon(JourneyIcons.Downloaded, label("offline_menu"))
         else Icon(JourneyIcons.Download, downloadLabel)
     }
+    val linkAction: @Composable () -> Unit = {
+        if (flight.archiveState in setOf("LINK_AVAILABLE", "CAN_QUEUE")) {
+            TextButton(
+                enabled = !busy,
+                onClick = { managePack = false; message = null; perform(false, link = true) },
+                modifier = Modifier.testTag("journey-link-wingbits")
+            ) { Text(label(if (flight.archiveState == "CAN_QUEUE") "queue" else "link")) }
+        } else if (flight.archiveState in setOf("LINKED", "QUEUED")) Text(label(flight.archiveState.lowercase()))
+    }
     if (managePack) {
         AlertDialog(
             onDismissRequest = { managePack = false },
             title = { Text(label("offline_menu")) },
             text = {
+                linkAction()
                 // An itinerary downloaded before departure can later gain a real historical track.
                 if (historical && stored?.archiveState != "SAVED") {
                     TextButton(onClick = { managePack = false; perform(false) }, modifier = Modifier.testTag("journey-download-track")) { Text(downloadLabel) }
@@ -159,7 +176,12 @@ internal fun JourneyOfflineActions(
         )
     }
     message?.let { key ->
-        AlertDialog(onDismissRequest = { message = null }, text = { Text(label(key), modifier = Modifier.testTag("journey-message-$key")) },
+        AlertDialog(onDismissRequest = { message = null }, text = {
+            androidx.compose.foundation.layout.Column {
+                Text(label(key), modifier = Modifier.testTag("journey-message-$key"))
+                if (key == "pack_ready" || key == "route_only") linkAction()
+            }
+        },
             confirmButton = { TextButton(onClick = { message = null }) { Text(label("close")) } })
     }
 }
