@@ -65,6 +65,30 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    fun `phone Explore tabs fit compact widths and navigate all four destinations`() = withFailureArtifact {
+        for (width in listOf(390, 360)) {
+            page.setViewportSize(width, 844)
+            page.navigate("$webBaseUrl/#/explore/map")
+            page.locator("#explore-phone-header").waitFor()
+            page.locator("[id^='explore-result-']").first().waitFor()
+            val capture = checkNotNull(page.locator("#global-quick-capture").boundingBox())
+            for ((tab, route) in listOf("ledger" to "ledger", "collections" to "collections",
+                "visits" to "visits", "map" to "")) {
+                val control = page.locator("#explore-tab-$tab")
+                assertThat(control).isVisible()
+                val box = checkNotNull(control.boundingBox())
+                assertTrue(box.width >= 47.0 && box.height >= 47.0, "$tab must keep a 48 dp target")
+                assertTrue(box.x >= 0.0 && box.x + box.width <= capture.x + 1.0,
+                    "$tab must be visible before the action buttons at $width dp")
+                control.clickCompose()
+                page.waitForCondition { page.url().endsWith(if (route.isEmpty()) "#/explore" else "#/explore/$route") }
+            }
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `filter with no matching places offers clear filters`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("[id^='explore-result-']").first().waitFor()

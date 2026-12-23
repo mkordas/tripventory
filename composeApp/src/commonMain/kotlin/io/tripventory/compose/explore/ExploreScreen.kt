@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -152,25 +154,42 @@ internal fun ExploreScreen(
                 selectedTabIndex = selectedSection.ordinal,
                 containerColor = MaterialTheme.colorScheme.background,
                 edgePadding = 0.dp,
+                minTabWidth = if (compactHeader) 48.dp else 90.dp,
                 modifier = tabModifier,
             ) {
                 ExploreSection.entries.forEach { tab ->
-                    Tab(
-                        selected = selectedSection == tab,
-                        onClick = { selectSection(tab) },
-                        modifier = Modifier.testTag("explore-tab-${tab.name.lowercase()}"),
-                        text = {
+                    val label = when (tab) {
+                        ExploreSection.MAP -> strings.text(UiTextWorld.EXPLORE_TAB_MAP)
+                        ExploreSection.LEDGER -> strings.text(UiTextWorld.EXPLORE_TAB_LEDGER)
+                        ExploreSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
+                        ExploreSection.VISITS -> strings.text(UiTextWorld.VISIT_HISTORY)
+                    }
+                    val tag = Modifier.testTag("explore-tab-${tab.name.lowercase()}")
+                    if (compactHeader) {
+                        // Let the label set its intrinsic width instead of reserving 90 dp
+                        // for every tab. Keep the Material tab semantics and 48 dp target.
+                        // Larger text and translations can still scroll horizontally.
+                        Tab(
+                            selected = selectedSection == tab,
+                            onClick = { selectSection(tab) },
+                            modifier = tag.heightIn(min = 48.dp),
+                        ) {
                             Text(
-                                when (tab) {
-                                    ExploreSection.MAP -> strings.text(UiTextWorld.EXPLORE_TAB_MAP)
-                                    ExploreSection.LEDGER -> strings.text(UiTextWorld.EXPLORE_TAB_LEDGER)
-                                    ExploreSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
-                                    ExploreSection.VISITS -> strings.text(UiTextWorld.VISIT_HISTORY)
-                                },
+                                label,
+                                modifier = Modifier.padding(horizontal = 6.dp),
+                                style = MaterialTheme.typography.labelMedium,
                                 maxLines = 1,
+                                softWrap = false,
                             )
-                        },
-                    )
+                        }
+                    } else {
+                        Tab(
+                            selected = selectedSection == tab,
+                            onClick = { selectSection(tab) },
+                            modifier = tag,
+                            text = { Text(label, maxLines = 1) },
+                        )
+                    }
                 }
             }
         }
