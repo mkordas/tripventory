@@ -190,25 +190,32 @@ class LiveFlightJourneyIntegrationTest {
             revisedArrivalAt = null, runwayDepartureAt = null, runwayArrivalAt = null, actualDestinationIata = null,
             aircraftRegistration = null, lastPolledAt = k.scheduledDepartureAt, nextPollAfter = null, trackingStopped = false
         )
-        try {
-            addPrior(legacyId, "REAL_TEST", null, 47.0)
-            assertNull(tracks.findByKey(key, true), "A legacy null-departure row cannot satisfy an exact key")
-            addPrior(demoId, "DEMO_SYNTHETIC", key.scheduledDepartureAt, 48.0)
-            val first = tracks.upsert(header(key), emptyList(), false)
-            assertTrue(first.id != demoId)
-            assertTrue(first.points.isEmpty())
-            assertNull(first.aircraftRegistration)
-            assertNull(first.actualDestinationIata)
-            val firstMove = TrackPointSnapshot(key.scheduledDepartureAt, 49.0, 17.0, null, null, null)
-            val laterMove = TrackPointSnapshot(later.scheduledDepartureAt, 50.0, 17.0, null, null, null)
-            assertEquals(first.id, tracks.upsert(header(key), listOf(firstMove), false).id)
-            assertTrue(tracks.upsert(header(later), listOf(laterMove), false).id != first.id)
-            assertEquals(listOf(49.0), tracks.findByKey(key, true)?.points?.map { it.latitude })
-            assertEquals(listOf(50.0), tracks.findByKey(later, true)?.points?.map { it.latitude })
-            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, legacyId))
-            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, demoId))
-        } finally {
-            jdbc.update("DELETE FROM flight_live_track WHERE flight_number = ? AND departure_date_utc = ?", key.flightNumber, day)
+        transactions.executeWithoutResult { tx ->
+            // Recreate a pre-V1201 legacy row in this test's isolated database
+            // transaction, then restore the actual NOT VALID constraint before
+            // exercising the real repository. Rollback restores schema and data.
+            try {
+                jdbc.execute("ALTER TABLE flight_live_track DROP CONSTRAINT ck_flight_live_track_proven_departure")
+                addPrior(legacyId, "REAL_TEST", null, 47.0)
+                jdbc.execute("ALTER TABLE flight_live_track ADD CONSTRAINT ck_flight_live_track_proven_departure CHECK (scheduled_departure_at IS NOT NULL) NOT VALID")
+                assertNull(tracks.findByKey(key, true), "A legacy null-departure row cannot satisfy an exact key")
+                addPrior(demoId, "DEMO_SYNTHETIC", key.scheduledDepartureAt, 48.0)
+                val first = tracks.upsert(header(key), emptyList(), false)
+                assertTrue(first.id != demoId)
+                assertTrue(first.points.isEmpty())
+                assertNull(first.aircraftRegistration)
+                assertNull(first.actualDestinationIata)
+                val firstMove = TrackPointSnapshot(key.scheduledDepartureAt, 49.0, 17.0, null, null, null)
+                val laterMove = TrackPointSnapshot(later.scheduledDepartureAt, 50.0, 17.0, null, null, null)
+                assertEquals(first.id, tracks.upsert(header(key), listOf(firstMove), false).id)
+                assertTrue(tracks.upsert(header(later), listOf(laterMove), false).id != first.id)
+                assertEquals(listOf(49.0), tracks.findByKey(key, true)?.points?.map { it.latitude })
+                assertEquals(listOf(50.0), tracks.findByKey(later, true)?.points?.map { it.latitude })
+                assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, legacyId))
+                assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, demoId))
+            } finally {
+                tx.setRollbackOnly()
+            }
         }
     }
 
