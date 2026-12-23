@@ -1531,8 +1531,22 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // Prove the controls can receive actual pointer/keyboard input inside the
         // Compose scroll pane, not just report visible semantics nodes.
         page.locator("#origin-airport-field").clickComposeInMainList()
-        page.keyboard().insertText("KRK")
+        // Observe the real debounce-driven request so an absent suggestion tells
+        // us whether input failed to dispatch, the backend omitted KRK or the
+        // Compose projection failed to render a successful answer.
+        val airportSearch = page.waitForResponse(
+            { response ->
+                response.request().method() == "GET" &&
+                    response.url().substringBefore('?').endsWith("/api/v1/airports") &&
+                    java.net.URI.create(response.url()).query.orEmpty().split('&').contains("query=KRK")
+            },
+            { page.keyboard().insertText("KRK") },
+        )
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(origin).hasText("KRK")
+        assertTrue(airportSearch.ok(), "Airport search failed for KRK: HTTP ${airportSearch.status()}")
+        val airports = JsonParser.parseString(airportSearch.text()).asJsonArray
+        assertTrue(airports.any { it.asJsonObject.get("iataCode")?.asString == "KRK" },
+            "Real airport search response must include KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
         departureDate.clickComposeInMainList()
         page.locator("#departure-date-field-step-year").waitFor()
