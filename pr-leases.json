@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:macos-demo-empty-preview-args": {
-      "owner": "dot-C-50fc29967d2f",
-      "expectedHead": "ef91c7cb538724cb990743262bdda150010e7bd0",
-      "baseHead": "ef91c7cb538724cb990743262bdda150010e7bd0",
-      "leaseUntil": "2026-12-23T11:47:13.043431Z"
-    }
-  }
+  "leases": {}
 }
