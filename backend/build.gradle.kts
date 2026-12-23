@@ -78,6 +78,8 @@ val backendMaxParallelForks = providers.gradleProperty("tripventory.backendMaxPa
     .map(String::toInt)
     .getOrElse(2)
 
+val backendCiShard = providers.gradleProperty("tripventory.backendCiShard").orNull
+
 require(backendMaxParallelForks > 0) {
     "tripventory.backendMaxParallelForks must be greater than zero"
 }
@@ -121,14 +123,13 @@ tasks.named<Test>("test") {
             excludeTags("perf")
         }
     }
-    if (!excludePerfTests && !pairedBackendBenchmark) {
+    if (!excludePerfTests && !pairedBackendBenchmark && backendCiShard != "remaining") {
         finalizedBy(perfTest)
     }
 }
 
 // CI-only opt-in. Both workers keep JUnit execution sequential and each runner has
 // its own PostGIS container. The same package patterns define both complements.
-val backendCiShard = providers.gradleProperty("tripventory.backendCiShard").orNull
 if (backendCiShard != null) {
     require(backendCiShard == "profiled" || backendCiShard == "remaining") {
         "tripventory.backendCiShard must be profiled or remaining"
