@@ -1,0 +1,22 @@
+{
+  "pr": 856,
+  "head": "2019476a1856d96cd551a45fd8fdfbaedd29ece2",
+  "revision": "2019476a1856d96cd551a45fd8fdfbaedd29ece2",
+  "spec": "flight-historical-list-phone, flight-historical-list-wide, flight-historical-year-phone, flight-historical-month-wide, flight-historical-picker-phone",
+  "views": [
+    "flight-historical-list-phone",
+    "flight-historical-list-wide",
+    "flight-historical-year-phone",
+    "flight-historical-month-wide",
+    "flight-historical-picker-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-historical-list-phone": "mobile",
+    "flight-historical-list-wide": "desktop",
+    "flight-historical-year-phone": "mobile",
+    "flight-historical-month-wide": "desktop",
+    "flight-historical-picker-phone": "mobile"
+  },
+  "key": "690c81be77dfe47a"
+}
