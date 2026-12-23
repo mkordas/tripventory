@@ -48,6 +48,8 @@ fi
 python3 "$root/scripts/check-flyway-versions.py" "$root/backend/src/main/resources/db/migration"
 python3 -m unittest discover -s "$root/scripts/tests" -p test_flyway_versions.py
 
+python3 -m unittest discover -s "$root/scripts/tests" -p test_web_e2e_apt_cache.py
+
 # Exercise the real launcher environment; the self-test must isolate its fixtures.
 TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS= bash "$root/scripts/test-backlog-item.sh"
 bash "$root/scripts/test-check-changed.sh"
@@ -57,9 +59,14 @@ python3 -m unittest discover -s "$root/scripts/tests" -p test_golden_art_packet.
 python3 -m unittest discover -s "$root/scripts/tests" -p test_ci_failures.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_next_local.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_preflight.py
+python3 -m unittest discover -s "$root/scripts/tests" -p test_android_ci_scope.py
 # Every mandatory release item stays under TV-1070, and nothing optional slips into it.
 python3 -m unittest discover -s "$root/scripts/tests" -p test_release_graph.py
 # The model outcome report parses claim metadata and the guide's price table without the network.
 python3 -m unittest discover -s "$root/scripts/tests" -p test_model_outcomes.py
 
 python3 -m unittest discover -s "$root/scripts/tests" -p test_privacy_scan.py
+
+# Verify private preview admission and lifecycle with synthetic data only.
+python3 -m unittest discover -s "$root/scripts/tests" -p test_preview_live_lifecycle.py
+python3 -m unittest discover -s "$root/scripts/tests" -p test_preview_live_smoke_provenance.py

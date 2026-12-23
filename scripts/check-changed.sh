@@ -85,10 +85,16 @@ need_owner_decision=false
 need_art_registry=false
 need_approved_art=false
 need_catalogue_i18n=false
+need_experience_validator=false
 
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   case "$f" in
+    backend/src/main/resources/catalogue/experience*|scripts/validate-experience-intelligence.py|scripts/tests/test_validate_experience_intelligence.py)
+      need_experience_validator=true
+      need_backend=true
+      if [[ "$f" == *experience-i18n/* ]]; then need_catalogue_i18n=true; fi
+      ;;
     docs/*|*.md|.github/*TEMPLATE*)
       need_digest=true
       ;;
@@ -228,6 +234,10 @@ if [ "$gradle_modules" -ge 2 ]; then
 fi
 
 steps=()
+if $need_experience_validator; then
+  steps+=("python3 -m unittest discover -s scripts/tests -p test_validate_experience_intelligence.py")
+  steps+=("python3 scripts/validate-experience-intelligence.py --summary")
+fi
 if $need_owner_decision; then
   steps+=("python3 scripts/owner-decision-doctor.py --self-test")
 fi

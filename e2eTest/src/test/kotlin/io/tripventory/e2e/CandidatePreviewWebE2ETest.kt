@@ -435,6 +435,8 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             assertThat(profile.getByText("9.9", Locator.GetByTextOptions().setExact(true))).hasCount(1) // WOW 9.91.
             val explanation = profile.locator("#sight-score-explanation")
             assertThat(profile.getByText("Synthetic fixture.")).hasCount(0)
+            val radar = profile.locator("#sight-score-radar")
+            assertThat(radar).isVisible()
             if (phone) {
                 val viewportHeight = checkNotNull(page.viewportSize()).height
                 val nav = page.locator("#navigation-explore")
@@ -456,6 +458,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             } else {
                 explanation.clickComposeInMainList()
             }
+            if (phone) assertThat(radar).hasCount(0)
             assertThat(profile).containsText("WOW · 30%")
             assertThat(profile).containsText("Unique · 25%")
             assertThat(profile).containsText("Story · 20%")

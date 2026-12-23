@@ -42,6 +42,10 @@ data class EntityDetailDto(
     val artKey: String? = null,
     val shortDescription: String? = null,
     val publishedScore: PublishedSightScore? = null,
+    /** Navigation only. These references never form visit or footprint edges. */
+    val sightParents: List<EntityRefDto> = emptyList(),
+    val sightParts: List<EntityRefDto> = emptyList(),
+    val relatedSights: List<EntityRefDto> = emptyList(),
 )
 
 @Serializable
@@ -61,7 +65,13 @@ data class EntityGeometryDto(
 }
 
 @Serializable
-data class EntityRefDto(val id: String, val entityType: String, val name: String)
+data class EntityRefDto(
+    val id: String,
+    val entityType: String,
+    val name: String,
+    /** Optional primary point for a linked sight's map label. Never visit evidence. */
+    val mapPoint: GeoPointDto? = null,
+)
 
 @Serializable
 data class EntitySetDto(val collectionCode: String, val rank: Int? = null, val collectionId: String? = null)
@@ -106,3 +116,9 @@ data class SetMemberDto(val geoEntityId: String, val entityType: String, val nam
 /** One parent a check-in would also collect. [alreadyCollected] parents are not announced as new. */
 @Serializable
 data class EntityCascadeDto(val id: String, val entityType: String, val name: String, val alreadyCollected: Boolean)
+
+/** The card owns check-in and publishedScore. Neither a link nor a variant can retarget them. */
+fun EntityDetailDto.visitGuide(candidate: ExperienceGuideDto?): ExperienceGuideDto? =
+    candidate?.takeIf {
+        it.attractionId == id && entityType == "ATTRACTION" && lifecycleStatus == "ACTIVE" && it.hasFreshContent
+    }

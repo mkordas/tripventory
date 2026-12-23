@@ -39,7 +39,6 @@ k2	summit	MYTHIC	35.8825	76.5133	5	5	5	1
 annapurna	base-camp	EPIC	28.5303	83.8781	3	3	3	1
 mount-kenya	point-lenana	EPIC	-0.1553	37.3073	3	3	3	2
 mount-cook	hooker-valley	COMMON	-43.6000	170.1000	1	0	1	1
-jungfrau	jungfraujoch	COMMON	46.5475	7.9853	1	0	1	1
 jungfrau	summit	EPIC	46.5369	7.9625	2	4	3	1
 mount-sinai	summit	UNCOMMON	28.5392	33.9753	1	2	1	1
 mount-roraima	summit	LEGENDARY	5.1433	-60.7617	4	3	3	2
@@ -365,3 +364,10 @@ tenorio-volcano-national-park	rio-celeste-waterfall	UNCOMMON	10.703577	-84.99077
 crater-lake	watchman-overlook	UNCOMMON	42.94579	-122.16871	1	1	0	2
 haleakala-national-park	kalahaku-overlook	UNCOMMON	20.7369	-156.23393	2	0	1	2
 sequoia-national-park	general-sherman-tree	COMMON	36.58165	-118.75144	1	0	1	1
+jungfraujoch	station	COMMON	46.5475	7.9853	1	0	1	1
+jungfraujoch	sphinx-terrace	COMMON			1	0	1	1
+jungfraujoch	ice-palace	UNCOMMON			1	1	1	1
+jungfraujoch	glacier-plateau	COMMON			1	0	1	1
+four-corners-monument	marker	COMMON	36.99898	-109.04517	1	0	1	1
+upper-antelope-canyon	guided-passage	UNCOMMON			1	1	2	1
+lower-antelope-canyon	guided-passage	UNCOMMON			1	1	2	1

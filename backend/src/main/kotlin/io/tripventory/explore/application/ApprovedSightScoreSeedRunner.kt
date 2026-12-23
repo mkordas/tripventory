@@ -39,7 +39,7 @@ class ApprovedSightScoreSeedRunner(
             val score = item.score
             arrayOf<Any>(
                 score.wow, score.uniqueness, score.significance, score.atmosphere, score.experience, score.rationale,
-                score.source, Date.valueOf(ApprovedSightScoreSeeds.REVIEWED_ON), ApprovedSightScoreSeeds.REVIEW_REFERENCE,
+                score.source, Date.valueOf(item.reviewedOn), item.reviewReference,
                 binding.sourceCode, binding.externalId, binding.expectedId, reconciledId ?: binding.expectedId,
             )
         }
@@ -146,8 +146,8 @@ class ApprovedSightScoreSeedRunner(
             targets.map { it.entry.score.experience }.toTypedArray(),
             targets.map { it.entry.score.rationale }.toTypedArray(),
             targets.map { it.entry.score.source }.toTypedArray(),
-            targets.map { Date.valueOf(ApprovedSightScoreSeeds.REVIEWED_ON) }.toTypedArray(),
-            targets.map { ApprovedSightScoreSeeds.REVIEW_REFERENCE }.toTypedArray(),
+            targets.map { Date.valueOf(it.entry.reviewedOn) }.toTypedArray(),
+            targets.map { it.entry.reviewReference }.toTypedArray(),
         )
         if (blocked.isNotEmpty()) {
             error("Seed sight scores blocked by stored operator or legacy rows: ${blocked.joinToString(", ")}")

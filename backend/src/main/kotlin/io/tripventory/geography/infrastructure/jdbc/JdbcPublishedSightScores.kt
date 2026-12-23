@@ -1,5 +1,6 @@
 package io.tripventory.geography.infrastructure.jdbc
 
+import io.tripventory.explore.application.ExploreIdentity
 import io.tripventory.explore.application.EditorialCandidateScores
 import io.tripventory.shared.api.PublishedSightScore
 import io.tripventory.shared.api.SightScore
@@ -18,7 +19,8 @@ internal class JdbcPublishedSightScores(
         val remaining = ids.filterNot { it in official || editorial.isRetiredCanonical(it) }
         if (remaining.isEmpty()) return official
         return official + jdbc.query(
-            """SELECT s.* FROM current_sight_score s WHERE s.geo_entity_id = ANY(?)""".trimIndent(),
+            """SELECT s.* FROM current_sight_score s JOIN geo_entity e ON e.id = s.geo_entity_id
+               WHERE s.geo_entity_id = ANY(?) AND ${ExploreIdentity.PUBLISHED}""".trimIndent(),
             { rs, _ ->
                 rs.getObject("geo_entity_id", UUID::class.java) to PublishedSightScore(
                     score = SightScore(

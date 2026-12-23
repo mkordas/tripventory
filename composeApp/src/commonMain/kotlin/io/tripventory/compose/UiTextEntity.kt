@@ -18,6 +18,7 @@ object UiTextEntity {
     const val BECAUSE = "entity.because"
     const val RARITY_DETAILS = "entity.rarity_details"
     const val NO_RARITY = "entity.no_rarity"
+    const val RELATED_SIGHTS = "entity.related_sights"
     const val PART_OF = "entity.part_of"
     const val INSIDE = "entity.inside"
     const val INSIDE_COUNTRY = "entity.inside_country"

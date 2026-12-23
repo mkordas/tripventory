@@ -126,7 +126,7 @@ anse-lazio	Anse Lazio	SYC	NATURAL_SITE	-4.29361110	55.70166940
 anse-noire	Anse Noire	MTQ	NATURAL_SITE	14.52771085	-61.08902795		
 anse-source-d-argent	Anse Source d'Argent	SYC	NATURAL_SITE	-4.36670000	55.83330000		
 anta-grande-do-zambujeiro	Anta Grande do Zambujeiro	PRT	LANDMARK	38.53916700	-8.01416700		
-antelope-canyon	Antelope Canyon	USA	CANYON	36.85777800	-111.37222200		
+antelope-canyon	Antelope Canyon	USA	CANYON	36.85777800	-111.37222200	curated:antelope-canyon	
 antigua-guatemala	Antigua Guatemala	GTM	LANDMARK	14.54051000	-90.74195000	unesco:65	
 antwerp-central-station	Antwerp Central Station	BEL	LANDMARK	51.21722000	4.42111000		
 anuradhapura	Anuradhapura	LKA	LANDMARK	8.33333000	80.38333000		
@@ -1221,7 +1221,7 @@ jostedalsbreen	Jostedalsbreen	NOR	NATURAL_SITE	61.71055556	6.92416667	curated:jo
 juan-fernandez-robinson-crusoe-island	Juan Fernández Robinson Crusoe Island	CHL	NATURAL_SITE	-33.64138900	-78.84111100		
 juche-tower	Juche Tower	PRK	LANDMARK	39.01760000	125.76370000		
 jungfrau	Jungfrau	CHE	PEAK	46.53690000	7.96250000	curated:jungfrau	
-jungfraujoch	Jungfraujoch	CHE	LANDMARK	46.54750000	7.98530000		Top of Europe
+jungfraujoch	Jungfraujoch	CHE	LANDMARK	46.54750000	7.98530000	curated:jungfraujoch	Top of Europe
 jurassic-museum-of-asturias	Jurassic Museum of Asturias	ESP	LANDMARK	43.50106000	-5.27407000		MUJA
 jvari-monastery	Jvari Monastery	GEO	LANDMARK	41.83865000	44.73377000		
 k2	K2	CHN|PAK	PEAK	35.88250000	76.51330000	curated:k2	

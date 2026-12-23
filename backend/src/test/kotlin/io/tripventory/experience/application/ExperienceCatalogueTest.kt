@@ -1,0 +1,255 @@
+package io.tripventory.experience.application
+
+import io.tripventory.shared.api.ExperienceFactorCode
+import io.tripventory.shared.api.ExperienceVariantLabel
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import java.time.LocalDate
+import java.util.UUID
+
+class ExperienceCatalogueTest {
+    private val today = LocalDate.of(2026, 12, 22)
+    private val locales = ExperienceCatalogue.SHIPPED_LOCALES.associateWith { loc ->
+        mapOf("sig.a" to "Signature $loc", "fac.a" to "Factor $loc")
+    }
+
+    private fun shard(
+        name: String = "anchors",
+        profiles: String = "${ExperienceCatalogue.PROFILE_HEADER}\n" +
+            "curated:alpha\t4-5,9-10\t7-8\tOPENING\t60-90\tCONSISTENT\tWORLD_JOURNEY\tsig.a\t\t\thttps://example.org/a\t2026-12-01\n",
+        factors: String = "${ExperienceCatalogue.FACTOR_HEADER}\n" +
+            "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\tfac.a\thttps://example.org/a\t2026-12-01\n",
+        localePacks: Map<String, Map<String, String>> = locales,
+    ) = ExperienceShardInput(name, profiles, factors, localePacks)
+
+    @Test
+    fun `shipped anchors shard loads cleanly and serves localized EN and PL guides`() {
+        val source = ExperienceCatalogueSource()
+        val colosseum = UUID.fromString("a1a0a188-efdc-6a1d-2abe-b9980c45fb1c")
+        val en = requireNotNull(source.buildGuide(colosseum, "en", today))
+        assertTrue(en.hasFreshContent)
+        assertEquals(75, en.typicalDuration?.minMinutes)
+        assertTrue(en.factors.any { it.code == ExperienceFactorCode.TIME_LIMIT_INSIDE })
+        assertEquals(2, en.variants.size)
+        assertEquals(ExperienceVariantLabel.ARENA_ACCESS, en.variants.single { it.variantId == "arena" }.label)
+        assertEquals(ExperienceVariantLabel.AMPHITHEATRE_ENTRY, en.variants.single { it.variantId == "standard" }.label)
+        assertEquals(90L, en.variants.single { it.variantId == "arena" }.factors.single { it.code == ExperienceFactorCode.TIME_LIMIT_INSIDE }.measurement?.maximum)
+        val pl = requireNotNull(source.buildGuide(colosseum, "pl", today))
+        assertTrue(pl.proTip!!.contains("75 minut"))
+        assertNull(source.buildGuide(UUID.randomUUID(), "en", today))
+    }
+
+    @Test
+    fun `reusable variant label requires a variant identity and can be its only profile field`() {
+        val fields = listOf("curated:alpha") + List(9) { "" } + listOf(
+            "https://example.org/a", "2026-12-01", "arena", "SPECIAL_ACCESS", "ARENA_ACCESS",
+        )
+        val profiles = "${ExperienceCatalogue.LABELED_PROFILE_HEADER}\n" + fields.joinToString("\t") + "\n"
+        val catalogue = ExperienceCatalogue.parse(
+            listOf(shard(profiles = profiles, factors = ExperienceCatalogue.FACTOR_HEADER + "\n", localePacks = emptyMap())),
+            { it == "curated:alpha" },
+            today,
+        )
+        assertEquals(ExperienceVariantLabel.ARENA_ACCESS, catalogue.variantsOf("curated:alpha").single().variantLabel)
+        val invalid = profiles.replace("\tarena\tSPECIAL_ACCESS\t", "\t\t\t")
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(
+                listOf(shard(profiles = invalid, factors = ExperienceCatalogue.FACTOR_HEADER + "\n", localePacks = emptyMap())),
+                { it == "curated:alpha" },
+                today,
+            )
+        }
+    }
+
+    @Test
+    fun `stale renovation factor drops detail while fresh profile remains`() {
+        val source = ExperienceCatalogueSource()
+        val acropolis = UUID.fromString("405c2e5e-5f5b-6fda-8945-b7ce9916b96f")
+        // Closure detail expires sooner than the profile.
+        val future = LocalDate.of(2027, 5, 1)
+        val guide = requireNotNull(source.buildGuide(acropolis, "en", future))
+        assertFalse(guide.stale)
+        val reno = guide.factors.first { it.code == ExperienceFactorCode.SCAFFOLDING }
+        assertTrue(reno.stale)
+        assertNull(reno.detail)
+        // The profile itself is stale and 60m altitude factor on Matterhorn stays fresh.
+        val matterhorn = UUID.fromString("d6347f0c-a9dc-8e1b-dc49-837ce4a3035e")
+        val later = LocalDate.of(2030, 2, 1)
+        val matGuide = requireNotNull(source.buildGuide(matterhorn, "en", later))
+        assertTrue(matGuide.stale)
+        assertTrue(matGuide.bestMonths.isEmpty())
+        assertTrue(matGuide.freshFactors().any { it.code == ExperienceFactorCode.ALTITUDE_EXPOSURE })
+    }
+
+    @Test
+    fun `parser rejects overlapping months, bad duration, duplicate factor, missing key, and oversized shard`() {
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(
+                listOf(shard(profiles = "${ExperienceCatalogue.PROFILE_HEADER}\ncurated:alpha\t4-6\t6-8\tOPENING\t60-90\tCONSISTENT\tWORLD_JOURNEY\tsig.a\t\t\thttps://example.org/a\t2026-12-01\n")),
+                isKnownPlaceKey = { it == "curated:alpha" },
+                today = today,
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(
+                listOf(shard(profiles = "${ExperienceCatalogue.PROFILE_HEADER}\ncurated:alpha\t4-5\t\tOPENING\t120-60\tCONSISTENT\tWORLD_JOURNEY\tsig.a\t\t\thttps://example.org/a\t2026-12-01\n")),
+                isKnownPlaceKey = { it == "curated:alpha" },
+                today = today,
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(
+                listOf(
+                    shard(
+                        factors = "${ExperienceCatalogue.FACTOR_HEADER}\n" +
+                            "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\tfac.a\thttps://example.org/a\t2026-12-01\n" +
+                            "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\n",
+                    ),
+                ),
+                isKnownPlaceKey = { it == "curated:alpha" },
+                today = today,
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(
+                listOf(shard(localePacks = locales + ("pl" to mapOf("sig.a" to "Brak fac.a")))),
+                isKnownPlaceKey = { it == "curated:alpha" },
+                today = today,
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(
+                listOf(shard(profiles = "${ExperienceCatalogue.PROFILE_HEADER}\n" + "x".repeat(ExperienceCatalogue.MAX_SHARD_BYTES + 10))),
+                isKnownPlaceKey = { true },
+                today = today,
+            )
+        }
+    }
+
+    @Test
+    fun `structured-only shard needs no locale packs and rejects prose keys`() {
+        val raw = shard(
+            profiles = ExperienceCatalogue.PROFILE_HEADER + "\ncurated:alpha\t4-5\t7-8\tOPENING\t60-90\tCONSISTENT\tWORLD_JOURNEY\t\t\t\thttps://example.org/a\t2026-12-01\n",
+            factors = ExperienceCatalogue.EXTENDED_FACTOR_HEADER + "\ncurated:alpha\tGUIDE_REQUIRED\tCONDITION\tHIGH\t\thttps://example.org/a\t2026-12-01\tPRESENT\t\n",
+            localePacks = emptyMap(),
+        )
+        val catalogue = ExperienceCatalogue.parse(listOf(raw), { it == "curated:alpha" }, today)
+        assertEquals(ExperienceFactorCode.GUIDE_REQUIRED, catalogue.factorsOf("curated:alpha").single().code)
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(listOf(shard(localePacks = emptyMap())), { it == "curated:alpha" }, today)
+        }
+    }
+
+    @Test
+    fun `extended factor schema parses explicit state and amount`() {
+        val catalogue = ExperienceCatalogue.parse(listOf(shard(factors =
+            ExperienceCatalogue.EXTENDED_FACTOR_HEADER + "\ncurated:alpha\tADMISSION_PRICE\tCONDITION\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\tPRESENT\tCURRENCY_MINOR:200:300:USD:2\n"
+        )), { it == "curated:alpha" }, today)
+        assertEquals(200L, catalogue.factorsOf("curated:alpha").single().measurement?.minimum)
+    }
+
+    @Test
+    fun `reject measurement unit incompatible with factor code`() {
+        val row = "curated:alpha\tADMISSION_PRICE\tCONDITION\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\tPRESENT\tMETRES:10:20\n"
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(listOf(shard(factors = ExperienceCatalogue.EXTENDED_FACTOR_HEADER + "\n" + row)),
+                { it == "curated:alpha" }, today)
+        }
+    }
+
+    @Test
+    fun `reject non-USD admission price`() {
+        val row = "curated:alpha\tADMISSION_PRICE\tCONDITION\tLOW\tfac.a\thttps://example.org/a\t2026-12-01\tPRESENT\tCURRENCY_MINOR:1800:1800:EUR:2\n"
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(listOf(shard(factors = ExperienceCatalogue.EXTENDED_FACTOR_HEADER + "\n" + row)),
+                { it == "curated:alpha" }, today)
+        }
+    }
+
+    @Test
+    fun `day-bound cache retries content error next day and never caches runtime error`() {
+        var calls = 0
+        val cache = ShippedExperienceCache { date ->
+            calls++
+            when (calls) {
+                1 -> throw ExperienceContentException("future verified_on on $date")
+                2 -> throw RuntimeException("transient db failure")
+                else -> ExperienceCatalogue.parse(listOf(shard()), { it == "curated:alpha" }, date)
+            }
+        }
+        assertThrows(ExperienceContentException::class.java) { cache.get(today) }
+        assertThrows(ExperienceContentException::class.java) { cache.get(today) }
+        assertEquals(1, calls)
+        assertThrows(RuntimeException::class.java) { cache.get(today.plusDays(1)) }
+        assertEquals(2, calls)
+        assertNotNull(cache.get(today.plusDays(1)))
+        assertEquals(3, calls)
+    }
+
+    @Test
+    fun `parseBindings rejects uppercase UUIDs and duplicates`() {
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parseBindings(
+                "${ExperienceCatalogue.IDENTITIES_HEADER}\ncurated:alpha\tA1A0A188-EFDC-6A1D-2ABE-B9980C45FB1C\n",
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parseBindings(
+                "${ExperienceCatalogue.IDENTITIES_HEADER}\n" +
+                    "curated:alpha\ta1a0a188-efdc-6a1d-2abe-b9980c45fb1c\n" +
+                    "curated:beta\ta1a0a188-efdc-6a1d-2abe-b9980c45fb1c\n",
+            )
+        }
+    }
+
+    @Test
+    fun `loadShipped accepts profile-only extra shard alongside anchors and rejects missing anchors`() {
+        val resources = mutableMapOf(
+            "catalogue/experience/anchors.tsv" to "${ExperienceCatalogue.PROFILE_HEADER}\n" +
+                "curated:alpha\t4-5\t\tOPENING\t60-90\tCONSISTENT\tWORLD_JOURNEY\tsig.a\t\t\thttps://example.org/a\t2026-12-01\n",
+            "catalogue/experience-factors/anchors.tsv" to "${ExperienceCatalogue.FACTOR_HEADER}\n" +
+                "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\tfac.a\thttps://example.org/a\t2026-12-01\n",
+            "catalogue/experience/extra.tsv" to "${ExperienceCatalogue.PROFILE_HEADER}\n" +
+                "curated:beta\t6-8\t\tMORNING\t30-60\tSEASONAL\tWORTH_A_STOP\t\t\t\thttps://example.org/b\t2026-12-01\n",
+        )
+        ExperienceCatalogue.SHIPPED_LOCALES.forEach { loc ->
+            resources["catalogue/experience-i18n/anchors/$loc.properties"] = "sig.a=Sig $loc\nfac.a=Fac $loc\n"
+        }
+
+        val loaded = ExperienceCatalogue.loadShipped(
+            read = resources::get,
+            isKnownPlaceKey = { it == "curated:alpha" || it == "curated:beta" },
+            today = today,
+            shards = listOf("extra", "anchors"),
+        )
+        assertEquals(setOf("curated:alpha", "curated:beta"), loaded.recordedPlaceKeys)
+        assertNotNull(loaded.profileOf("curated:beta"))
+        assertTrue(loaded.factorsOf("curated:beta").isEmpty())
+
+        assertThrows(ExperienceContentException::class.java) {
+            ExperienceCatalogue.loadShipped(
+                read = resources::get,
+                isKnownPlaceKey = { true },
+                today = today,
+                shards = listOf("extra"),
+            )
+        }
+    }
+
+    @Test
+    fun `parser rejects orphan locale keys not referenced by shard rows`() {
+        val withOrphan = locales.mapValues { (loc, map) -> map + ("unused.key" to "Orphan $loc") }
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(
+                listOf(shard(localePacks = withOrphan)),
+                isKnownPlaceKey = { it == "curated:alpha" },
+                today = today,
+            )
+        }
+    }
+}
