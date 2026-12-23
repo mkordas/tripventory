@@ -78,6 +78,10 @@ internal fun flightPotentialRows(variant: FlightPotentialVariantDto): List<Fligh
     }
 }
 
+/** A cached planned row can already be completed on the server. Wait for the authoritative history. */
+internal fun shouldLoadFlightPotential(status: String, availability: FlightHistoryAvailability): Boolean =
+    status == "PLANNED" && availability == FlightHistoryAvailability.READY
+
 internal fun isCurrentFlightPotential(
     response: FlightPotentialDto,
     flightId: String,

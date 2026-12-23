@@ -65,10 +65,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `desktop Records shows signed personal elevation extremes`() = withFailureArtifact {
         val sight = openPersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
+        // Reach the record by real keyboard traversal before moving the viewport for evidence.
+        // Scrolling a giant lazy item while the disclosure holds focus can discard that focus.
+        tabTo("record-observed-highest")
+        framePersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
+        assertThat(page.locator("#record-observed-highest-focused")).isVisible()
         captureEvidence("personal-records-elevation-wide")
-        tabAndEnter("record-observed-highest")
+        page.keyboard().press("Enter")
         assertRecordSource(sight)
-        tabAndEnter("entity-back")
+        // The Records destination restores keyboard focus to its back action after navigation.
+        assertThat(page.locator("#entity-back-focused")).isVisible()
+        page.keyboard().press("Enter")
         assertReturnedToFlights()
     }
 
@@ -86,6 +93,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     private fun tabAndEnter(tag: String) {
+        tabTo(tag)
+        page.keyboard().press("Enter")
+    }
+
+    private fun tabTo(tag: String) {
         // Compose owns focus on the canvas. Wait for its semantics after each real Tab.
         val focused = page.locator("#$tag-focused")
         repeat(48) {
@@ -95,7 +107,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
             } catch (_: TimeoutError) {
                 return@repeat
             }
-            page.keyboard().press("Enter")
             return
         }
         // Airport Tools intentionally includes the offline form. It is not the separate flight editor.
@@ -164,11 +175,22 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val records = page.locator("#personal-records")
         val highest = records.locator("#record-observed-highest")
         val lowest = records.locator("#record-observed-lowest")
-        revealBelow(records)
+        if (keyboardTools) {
+            // Records now has its own lazy item directly after the disclosure.
+            records.waitFor()
+        } else revealBelow(records)
         assertThat(highest).containsText("Highest you recorded")
         assertThat(highest).containsText("0 m · recorded by you")
         assertThat(lowest).containsText("Lowest you recorded")
         assertThat(lowest).containsText("-430 m · recorded by you")
+        if (!keyboardTools) framePersonalElevationRecords(bottomInset)
+        return sight
+    }
+
+    private fun framePersonalElevationRecords(bottomInset: Double, keyboardTools: Boolean = false) {
+        val records = page.locator("#personal-records")
+        val highest = records.locator("#record-observed-highest")
+        val lowest = records.locator("#record-observed-lowest")
         lowest.scrollComposeIntoView(bottomInset = bottomInset)
         if (keyboardTools) {
             // Grouped Personal Records are ~360 dp shorter than before TV-1025; frame the
@@ -179,7 +201,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val viewport = requireNotNull(page.viewportSize())
         assertTrue(frames.all { it.y >= 0.0 && it.y + it.height <= viewport.height - bottomInset },
             "Both personal elevation tiles must be visible above navigation: $frames")
-        return sight
     }
 
     @Test
@@ -650,6 +671,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
         departure.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
         assertThat(page.locator("#flight-detail-copy-aircraft-registration")).hasCount(0)
+        val potential = page.locator("#flight-potential")
+        potential.waitFor()
+        assertThat(page.locator("#flight-potential-loading")).hasCount(0)
+        assertThat(page.locator("#flight-potential-unavailable")).hasCount(0)
+        assertThat(page.locator("#flight-potential-stale")).hasCount(0)
+        captureResponsiveEvidence("flight-potential-wide", "flight-potential-phone", potential, phoneBottomInset = 104.0)
+        if (evidenceRequested("flight-potential-wide") || evidenceRequested("flight-potential-phone")) {
+            page.locator("#flight-detail-header").scrollComposeIntoView()
+        }
 
         page.setViewportSize(800, 900)
         page.locator("#flight-header-compact").waitFor()
@@ -703,6 +733,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             { save.clickCompose() }
         )
         assertTrue(correction.ok(), "Flight correction must be accepted by the real API: ${correction.status()} ${correction.text()}")
+        // A reloaded cached planned row must never issue a live potential request for this completed flight.
+        var potentialRequestsAfterCorrection = 0
+        page.onRequest { request ->
+            if (request.method() == "GET" && request.url().substringBefore('?').endsWith("/potential")) {
+                potentialRequestsAfterCorrection++
+            }
+        }
         // Reload only after persistence, not while the correction is in flight.
         page.reload()
         page.locator("#flight-detail-number").waitFor()
@@ -759,6 +796,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val left = origin.boundingBox()!!
         val right = destination.boundingBox()!!
         assertTrue(left.x + left.width <= right.x && right.x + right.width <= 390, "Localized route stays within the phone viewport")
+        assertThat(page.locator("#flight-potential")).hasCount(0)
+        assertEquals(0, potentialRequestsAfterCorrection, "Completed flight reload must not request planned-flight potential")
     }
 
     @Test

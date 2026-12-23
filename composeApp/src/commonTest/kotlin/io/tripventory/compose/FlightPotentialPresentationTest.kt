@@ -80,6 +80,16 @@ class FlightPotentialPresentationTest {
     }
 
     @Test
+    fun `potential requests wait for authoritative planned history`() {
+        for (availability in FlightHistoryAvailability.entries) {
+            assertEquals(availability == FlightHistoryAvailability.READY, shouldLoadFlightPotential("PLANNED", availability))
+            for (status in listOf("COMPLETED", "DIVERTED", "CANCELLED")) {
+                assertFalse(shouldLoadFlightPotential(status, availability))
+            }
+        }
+    }
+
+    @Test
     fun `stale flight or row version replies are discarded`() {
         val response = FlightPotentialDto(flightId = "flight", version = 2, variants = emptyList())
 

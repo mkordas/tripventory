@@ -123,6 +123,7 @@ internal fun FlightDetailPage(
     onVisitsChanged: () -> Unit = {},
     onAddAirportTrip: ((List<PlaceDto>) -> Unit)? = null,
     onHistoricalUpdated: () -> Unit = {},
+    potentialHistoryAvailability: FlightHistoryAvailability,
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -208,7 +209,9 @@ internal fun FlightDetailPage(
                         if (wide) FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                     }
                     Column(Modifier.width(secondaryWidth).testTag("flight-detail-secondary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        if (flight.status == "PLANNED") FlightPotentialCard(flight, api, strings)
+                        if (shouldLoadFlightPotential(flight.status, potentialHistoryAvailability)) {
+                            FlightPotentialCard(flight, api, strings)
+                        }
                         FlightCountryStayCard(flight, api, strings, stayRevision, onStayChanged, compactDesktop = heroWide)
                         FlightTimeZoneCard(flight, strings)
                         if (flight.dateOnly && (!flight.aircraftTypeCode.isNullOrBlank() || !flight.actualAircraftRegistration.isNullOrBlank())) {

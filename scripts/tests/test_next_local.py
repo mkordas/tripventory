@@ -198,7 +198,7 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
 case "$1" in
   auth) [[ ${ULTRA_OFFLINE:-} != 1 ]] || exit 1; echo 'Google AI Ultra plan';;
   models) printf 'google-ai-plan/gemini-4-hydrogen\\ngoogle-ai-plan/gemini-4-neon\\ngoogle-ai-plan/gemini-4-carbon\\n';;
-  run) printf 'visual %s %s %s %s %s %s %s caps=%s models=%s route=%s\\n' "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$TRIPVENTORY_CAPS" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_ROUTE_BASE_MODEL-unset}" >> "$EVENTS";;
+  run) printf 'visual %s %s %s %s %s %s %s caps=%s models=%s route=%s\\n' "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$TRIPVENTORY_CAPS" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_ROUTE_BASE_MODEL-unset}" >> "$EVENTS"; printf '%s\\n' "$8" > "$EVENTS.prompt";;
   *) exit 99;;
 esac
 """)
@@ -303,6 +303,8 @@ esac
         self.assertIn('model_reasoning_effort="high"', model)
         self.assertIn("Execute only TV-27", model)
         self.assertIn("already claimed", model)
+        self.assertIn("Text-only visual handoff", model)
+        self.assertNotIn("--require-workflow", model)
         self.assertIn("never select or claim again", model)
         self.assertIn("preflight.sh --summary-only --ci-only", model)
         self.assertIn("git push origin HEAD:refs/heads/tv-27-example", model)
@@ -347,6 +349,9 @@ esac
         self.assertEqual(0, high.returncode, high.stderr)
         self.assertIn("--model gpt-6.2-sol", self.events()[-1])
         self.assertIn('model_provider="openai"', self.events()[-1])
+        self.assertIn('Visual completion gate', self.events()[-1])
+        self.assertIn('--require-workflow "PR screenshot requests"', self.events()[-1])
+        self.assertIn('premium 10/10', self.events()[-1])
 
     def test_dumb_terminal_uses_noninteractive_exec_and_resumes_once(self):
         started = self.launch("/next", "med", TERM="dumb", RUN_MODEL="glm-5.3 high")
@@ -408,6 +413,12 @@ esac
                 self.assertIn(f"provenance opencode:{model}:{tier}:{effort}:unset", self.events())
                 self.assertIn(f"--agent tripventory-visual --model google-ai-plan/{model}#{effort}", self.events()[-1])
                 self.assertIn(f"caps=vision,render,web models={model} route=unset", self.events()[-1])
+                prompt = self.log.with_name(self.log.name + ".prompt").read_text()
+                self.assertIn('Visual completion gate', prompt)
+                self.assertIn('--require-workflow "PR screenshot requests"', prompt)
+                self.assertIn('premium 10/10', prompt)
+                self.assertIn('even beyond the narrow ticket', prompt)
+                self.assertIn('scripts/screenshots.sh', prompt)
                 probes = self.log.with_name(self.log.name + ".probe").read_text()
                 self.assertNotIn(str(self.home / ".config/opencode"), probes)
                 self.assertIn(str(self.home / ".cache/opencode"), probes)
@@ -415,6 +426,7 @@ esac
                 resumed = self.launch("/resume", tier, str(worktree), TRIPVENTORY_VERIFY_MODE="local")
                 self.assertEqual(0, resumed.returncode, resumed.stderr)
                 self.assertIn(f"--model google-ai-plan/{model}#{effort}", self.events()[-1])
+                self.assertIn('Visual completion gate', self.log.with_name(self.log.name + ".prompt").read_text())
                 self.assertEqual(["claim TV-27"], [line for line in self.events() if line.startswith("claim ")])
                 self.git("worktree", "remove", str(worktree))
                 self.git("branch", "-D", "tv-27-example")
