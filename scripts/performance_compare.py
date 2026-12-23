@@ -65,6 +65,9 @@ NON_BENCHMARK_FILES = frozenset({
     "scripts/next-workflow.sh",
     "scripts/preflight.py",
     "scripts/tests/test_preflight.py",
+    "scripts/tests/test_privacy_scan.py",
+    "scripts/test-claim-integration.sh",
+    "scripts/tests/test_next_packet.py",
     "scripts/tests/test_next_local.py",
     # The browser launcher and its stubbed tests are not used by paired Gradle benchmarks.
     "scripts/run-web-e2e.sh",
