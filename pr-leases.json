@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:866": {
-      "owner": "dot-engineering-20261223-0618",
-      "expectedHead": "ab25800775677f8ca8a682176f12b9a7b374dec4",
-      "baseHead": "7d942402273016711cba2640eb96b97f9d532fe6",
-      "leaseUntil": "2026-12-23T06:25:31.565370Z"
-    }
-  }
+  "leases": {}
 }
