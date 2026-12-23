@@ -1,11 +1,25 @@
 {
   "checkpoints": [
-    ["airport-knowledge-lounges-wide", "desktop"],
-    ["airport-knowledge-lounges-phone", "mobile"],
-    ["airport-knowledge-rail-wide", "desktop"],
-    ["airport-knowledge-rail-phone", "mobile"]
+    [
+      "airport-knowledge-lounges-wide",
+      "desktop"
+    ],
+    [
+      "airport-knowledge-lounges-phone",
+      "mobile"
+    ],
+    [
+      "airport-knowledge-rail-wide",
+      "desktop"
+    ],
+    [
+      "airport-knowledge-rail-phone",
+      "mobile"
+    ]
   ],
   "paths": [
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AirportKnowledgeSection.kt"
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AirportKnowledgeSection.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AirportPassport.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AirportExplorerPanel.kt"
   ]
 }
