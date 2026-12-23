@@ -45,7 +45,7 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(planDestination).containsText("CDG")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(planOrigin).containsText("Scheduled")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(planDestination).containsText("Scheduled")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-journey-plan-distance")).isVisible()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-journey-plan-distance")).containsText("Direct distance")
         page.waitForCondition {
             val first = planOrigin.boundingBox()
             val last = planDestination.boundingBox()

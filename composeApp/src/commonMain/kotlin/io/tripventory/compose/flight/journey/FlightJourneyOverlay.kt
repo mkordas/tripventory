@@ -479,7 +479,7 @@ internal fun FlightJourneyPanel(
     // Desktop route plan: a compact itinerary, not an unlabeled metadata dump.
     // The destination here is intentionally the scheduled airport, even after a diversion.
     if (!compact) {
-        val totalKm = journey.progress.totalDistanceKm
+        val totalKm = plannedJourneyDistanceKm(journey)
         val schedDep = formatJourneyClockTime(journey.scheduledDepartureUtc, origin?.timeZoneId)
         val plannedDestination = journey.destination
         val schedArr = formatJourneyClockTime(journey.scheduledArrivalUtc, plannedDestination?.timeZoneId)
@@ -519,7 +519,7 @@ internal fun FlightJourneyPanel(
                             ) {
                                 Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
                                     horizontalAlignment = Alignment.End) {
-                                    Text(strings.text("overview.stats_distance"), style = MaterialTheme.typography.labelSmall,
+                                    Text(strings.text(UiTextFlightJourney.DIRECT_DISTANCE), style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text(formatJourneyDistance(distance, unit),
                                         style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),

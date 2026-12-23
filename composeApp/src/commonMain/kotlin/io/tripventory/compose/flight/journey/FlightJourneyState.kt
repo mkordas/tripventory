@@ -5,12 +5,19 @@ import androidx.compose.ui.graphics.Color
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
 import io.tripventory.shared.api.FlightJourneyDto
+import io.tripventory.shared.domain.FlightDistanceCalculator
 import io.tripventory.shared.flight.journey.FlightJourneyPhase
 import io.tripventory.shared.flight.journey.PositionSource
 import io.tripventory.shared.marginalia.DistanceUnit
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.abs
 import kotlin.math.roundToInt
+
+/** Direct estimate for the scheduled itinerary; never use flown-track or diversion distance here. */
+internal fun plannedJourneyDistanceKm(journey: FlightJourneyDto): Double? = FlightDistanceCalculator.tryGreatCircleKm(
+    journey.origin?.latitude, journey.origin?.longitude,
+    journey.destination?.latitude, journey.destination?.longitude,
+)
 
 /** Camera behavior on the Live Flight Journey map. */
 enum class JourneyCameraMode {

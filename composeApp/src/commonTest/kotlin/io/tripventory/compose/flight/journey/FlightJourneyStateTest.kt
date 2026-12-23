@@ -19,6 +19,23 @@ import kotlin.test.assertTrue
 
 class FlightJourneyStateTest {
     @Test
+    fun `scheduled direct distance never uses the diverted destination or recorded track length`() {
+        val journey = FlightJourneyDto(
+            flightId = "test", status = "DIVERTED", positionSource = "RECORDED_TRAJECTORY", phase = "DIVERTED",
+            origin = FlightJourneyAirportDto("AAA", "Start", latitude = 0.0, longitude = 0.0),
+            destination = FlightJourneyAirportDto("BBB", "Scheduled", latitude = 0.0, longitude = 10.0),
+            actualDestination = FlightJourneyAirportDto("CCC", "Diverted", latitude = 0.0, longitude = 20.0),
+            evaluatedAtUtc = "2026-12-22T12:00:00Z",
+            progress = FlightJourneyProgressDto(totalDistanceKm = 2500.0, distanceBasis = "RECORDED_TRACK"),
+        )
+        assertEquals(1111.95, checkNotNull(plannedJourneyDistanceKm(journey)), 0.02)
+        assertEquals(2500.0, journey.progress.totalDistanceKm)
+        assertEquals(null, plannedJourneyDistanceKm(journey.copy(destination = null)))
+        assertEquals(null, plannedJourneyDistanceKm(journey.copy(origin = null)))
+        assertEquals(null, plannedJourneyDistanceKm(journey.copy(destination = journey.destination?.copy(latitude = 91.0))))
+    }
+
+    @Test
     fun `fit includes northern arc and recorded detour across the date line`() {
         val planned = listOf(GeoCoordinate(45.0, 170.0), GeoCoordinate(56.0, -180.0), GeoCoordinate(45.0, -165.0))
         val bounds = checkNotNull(journeyBounds(planned, listOf(GeoCoordinate(42.0, 160.0))))
