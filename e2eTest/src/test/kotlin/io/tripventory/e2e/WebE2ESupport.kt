@@ -111,6 +111,7 @@ abstract class WebE2ESupport {
 
     /** Console fragments a test deliberately provokes (e.g. a blocked third-party host); API failures stay fatal. */
     protected val allowedConsoleErrorFragments = mutableSetOf<String>()
+    protected val expectedNotFoundResourceUrls = mutableSetOf<String>()
 
     @BeforeEach
     fun openBrowserContext(testInfo: TestInfo) {
@@ -128,6 +129,7 @@ abstract class WebE2ESupport {
         apiConflicts.clear()
         allowExpectedConflictConsoleError = false
         allowedConsoleErrorFragments.clear()
+        expectedNotFoundResourceUrls.clear()
         val hiDpi = "hidpi" in testInfo.tags
         val narrowMobile = "narrow-mobile" in testInfo.tags
         val mobile = hiDpi || narrowMobile || "mobile" in testInfo.tags
@@ -645,7 +647,12 @@ abstract class WebE2ESupport {
         }
         targetPage.onConsoleMessage { message ->
             if (message.type() == "error") {
-                consoleErrors += message.text()
+                // Chromium can omit the HTTP reason phrase ("404 ()"). Accept only a
+                // deliberately requested resource at its exact observed URL, not arbitrary 404s.
+                val sourceUrl = message.location().replace(Regex(":\\d+:\\d+$"), "")
+                val expectedNotFound = sourceUrl in expectedNotFoundResourceUrls &&
+                    message.text().startsWith("Failed to load resource: the server responded with a status of 404 ")
+                if (!expectedNotFound) consoleErrors += message.text()
                 Files.writeString(artifacts.resolve("console-errors.log"), message.text() + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
             }
         }

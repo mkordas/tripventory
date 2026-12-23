@@ -127,8 +127,13 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         val deletion = httpClient.send(backendRequest("/api/v1/flights/$id").DELETE().build(),
             java.net.http.HttpResponse.BodyHandlers.discarding())
         assertTrue(deletion.statusCode() == 204)
-        allowedConsoleErrorFragments += "404 (Not Found)"
-        page.reload()
+        val deletedJourneyUrl = "$webBaseUrl/api/v1/flights/$id/journey"
+        expectedNotFoundResourceUrls += deletedJourneyUrl
+        val missing = page.waitForResponse(
+            { response -> response.request().method() == "GET" && response.url() == deletedJourneyUrl },
+            { page.reload() },
+        )
+        assertTrue(missing.status() == 404, "The removed flight must return an authoritative 404")
         page.locator("#flight-journey-not-found").waitFor()
         assertTrue(!page.locator("#flight-journey-map").isVisible, "A removed flight cannot remain visible from a saved plan")
     }
