@@ -750,13 +750,13 @@ private fun JourneyOverviewTile(
                     formatStoryPeriod(journey.time, strings).ifBlank { null },
                     strings.text(UiTextStory.HERO_PLACES_COUNT, journey.visits.count { it.included })
                 ).joinToString(" · ")
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (flags.isNotEmpty()) TripFlagRow(flags, emojiSize = 14.sp)
-                    Text(meta, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                Text(
+                    meta,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             TextButton(onClick = onToggleIncluded, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(

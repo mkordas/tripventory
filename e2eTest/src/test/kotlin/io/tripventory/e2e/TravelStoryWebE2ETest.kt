@@ -372,6 +372,11 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         review.waitFor()
         assertThat(page.locator("#story-review-summary")).containsText("2")
         assertThat(page.locator("#story-journey-map-unordered")).isVisible()
+        val journeyTiles = review.locator("[id^=story-journey-tile-]")
+        assertThat(journeyTiles).hasCount(2)
+        assertThat(journeyTiles.nth(0).locator("#trip-flag-ITA")).hasCount(1)
+        assertThat(journeyTiles.nth(1).locator("#trip-flag-ITA")).hasCount(1)
+        assertThat(journeyTiles.nth(1).locator("#trip-flag-AUT")).hasCount(1)
         captureEvidence("travel-story-review-wide")
     }
 
