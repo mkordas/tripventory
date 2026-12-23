@@ -219,7 +219,6 @@ fun PlaceArt(
             postmark = postmark,
             progress = effectiveProgress,
             plateBackground = plateBackground,
-            artKey = artKey,
         )
     }
 }
@@ -237,7 +236,6 @@ internal fun DrawScope.drawPlaceArt(
     postmark: Postmark? = null,
     progress: Float = 1f,
     plateBackground: Boolean = true,
-    artKey: String? = null,
 ) {
     val clampedProgress = progress.coerceIn(0f, 1f)
     val palette = PlaceArtPalette.forTheme(
@@ -287,8 +285,7 @@ internal fun DrawScope.drawPlaceArt(
             rarity = rarity,
             originX = originX + inset,
             originY = originY + inset,
-            artSide = artSide,
-            artKey = artKey
+            artSide = artSide
         )
     }
 
@@ -421,8 +418,7 @@ private fun DrawScope.drawMissingArtPlaceholder(
     rarity: RarityTier?,
     originX: Float,
     originY: Float,
-    artSide: Float,
-    artKey: String? = null
+    artSide: Float
 ) {
     val corner = artSide * 0.20f
     drawRoundRect(
@@ -441,7 +437,7 @@ private fun DrawScope.drawMissingArtPlaceholder(
         )
     }
 
-    val vector: ImageVector = CollectibleEmblems.collectionPictogram(artKey) ?: CollectibleEmblems.of(category)
+    val vector: ImageVector = CollectibleEmblems.of(category)
     val emblemSide = artSide * if (lod == ArtLod.GLYPH) 0.76f else 0.68f
     val emblemOffset = (artSide - emblemSide) / 2f
     val tint = when (state) {

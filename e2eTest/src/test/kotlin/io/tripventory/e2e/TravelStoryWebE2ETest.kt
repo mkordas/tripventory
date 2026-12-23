@@ -33,6 +33,54 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         check(resp.statusCode() in 200..299) { "Failed to configure local story stub: HTTP ${resp.statusCode()}" }
     }
 
+    /** Scroll & click inside focused Story routes rendered outside `#main-scroll-list`. */
+    private fun com.microsoft.playwright.Locator.clickStoryTarget(
+        minimumStableMillis: Long = 0L,
+        topInset: Double = 72.0,
+        bottomInset: Double = 96.0,
+    ) {
+        waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        val vp = requireNotNull(page.viewportSize()) { "Viewport size unavailable" }
+        val deadline = System.nanoTime() + java.time.Duration.ofSeconds(15).toNanos()
+        var previous: com.microsoft.playwright.options.BoundingBox? = null
+        var stableFrames = 0
+        var stableSinceNs = 0L
+        while (System.nanoTime() < deadline) {
+            val box = boundingBox()
+            if (box != null && box.width > 0.0 && box.height > 0.0) {
+                val fits = box.y >= 8.0 && box.y + box.height <= vp.height - 8.0 && box.x >= 0.0 && box.x + box.width <= vp.width
+                if (fits) {
+                    val unchanged = previous != null &&
+                        kotlin.math.abs(previous.x - box.x) < 1.0 &&
+                        kotlin.math.abs(previous.y - box.y) < 1.0 &&
+                        kotlin.math.abs(previous.width - box.width) < 1.0 &&
+                        kotlin.math.abs(previous.height - box.height) < 1.0
+                    stableFrames = if (unchanged) stableFrames + 1 else {
+                        stableSinceNs = System.nanoTime()
+                        0
+                    }
+                    if (stableFrames >= 3 && System.nanoTime() - stableSinceNs >= minimumStableMillis * 1_000_000L) {
+                        check(isEnabled()) { "Story target is disabled: $this" }
+                        page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+                        return
+                    }
+                    previous = box
+                } else {
+                    previous = null
+                    stableFrames = 0
+                    val safeTop = topInset.coerceAtMost(vp.height * 0.25)
+                    val safeBottom = (vp.height - bottomInset).coerceAtLeast(vp.height * 0.75)
+                    val center = (safeTop + safeBottom) / 2.0
+                    val delta = (box.y + box.height / 2.0 - center).coerceIn(-vp.height * 0.55, vp.height * 0.55)
+                    page.mouse().move(vp.width / 2.0, vp.height / 2.0)
+                    page.mouse().wheel(0.0, delta)
+                }
+            }
+            page.waitForTimeout(80.0)
+        }
+        error("Timed out settling story target: $this")
+    }
+
     private fun assertClearAboveBottomEdge(target: com.microsoft.playwright.Locator, label: String) {
         val box = requireNotNull(target.boundingBox()) { "$label bounds unavailable" }
         val viewportHeight = requireNotNull(page.viewportSize()) { "Viewport size unavailable" }.height.toDouble()
@@ -62,19 +110,19 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
             "I visited Siena without specifying a departure.",
             testTagOverride = "story-transcript-input"
         )
-        page.locator("#story-reconstruct-btn").clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#story-reconstruct-btn").clickStoryTarget(minimumStableMillis = 350L)
         val question = page.locator("#story-followup-ask-travel-base")
         assertThat(question).isVisible()
         assertThat(page.locator("#story-base-query")).hasCount(0)
-        page.locator("#story-followup-open-base").clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#story-followup-open-base").clickStoryTarget(minimumStableMillis = 350L)
         page.fillCompose("Search city or country", "Mariazell", testTagOverride = "story-base-query")
         val match = page.locator("[id^='story-base-result-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Mariazell"))
         assertThat(match).hasCount(1)
-        match.clickComposeInMainList(minimumStableMillis = 350L)
+        match.clickStoryTarget(minimumStableMillis = 350L)
         assertThat(question).isHidden()
         val assumption = page.locator("[id^='story-assumption-origin:']")
         assertThat(assumption).containsText("Mariazell")
-        page.locator("[id^='story-assumption-remove-origin:']").clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("[id^='story-assumption-remove-origin:']").clickStoryTarget(minimumStableMillis = 350L)
         assertThat(assumption).isHidden()
         assertThat(question).isHidden()
     }
@@ -106,7 +154,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         }
         assertClearAboveBottomEdge(reconstruct, "Reconstruct journeys button")
         captureEvidence("travel-story-transcript-phone", stable = true)
-        reconstruct.clickComposeInMainList(minimumStableMillis = 350L)
+        reconstruct.clickStoryTarget(minimumStableMillis = 350L)
 
         // 2. REAL POST /api/v1/stories/parse -> Story Review with 2 journeys, 8 visits, real OD-64 links.
         val review = page.locator("#story-review-screen")
@@ -121,7 +169,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
             first != null && second != null && kotlin.math.abs(first.x - second.x) < 1.0 &&
                 kotlin.math.abs(first.width - second.width) < 1.0 && second.y >= first.y + first.height - 1.0
         }
-        assertClearAboveBottomEdge(page.locator("#story-journey-map-unordered"), "Unordered journey map")
+        assertClearAboveBottomEdge(page.locator("#story-save-btn"), "Sticky Save button")
         val italyFlag = review.locator("#story-hero-flags #trip-flag-ITA").first()
         assertThat(italyFlag).isVisible()
         val paintedFlag = javax.imageio.ImageIO.read(italyFlag.screenshot().inputStream())
@@ -138,7 +186,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         // 3. Answer birth year 1984 using the tap-only picker -> REAL POST /api/v1/stories/recompute!
         val birthDecade = page.locator("#birth-decade-1980")
         assertThat(birthDecade).hasCount(0)
-        page.locator("#story-followup-open-birth").clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#story-followup-open-birth").clickStoryTarget(minimumStableMillis = 350L)
         birthDecade.first().waitFor()
         assertThat(birthDecade.first()).isVisible()
         birthDecade.first().clickCompose()
@@ -156,7 +204,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         suggestionsBanner.waitFor()
         assertThat(suggestionsBanner).isVisible()
         assertThat(suggestionsBanner).containsText("0 included in save")
-        suggestionsBanner.clickComposeInMainList()
+        suggestionsBanner.clickStoryTarget()
         val sheet = page.locator("#signature-places-sheet")
         sheet.waitFor()
         assertThat(sheet).isVisible()
@@ -183,11 +231,11 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         justTown.waitFor()
         assertThat(justTown).isVisible()
         assertThat(justTown).containsText("Just the town")
-        justTown.clickComposeInMainList()
+        justTown.clickStoryTarget()
         assertThat(justTown).containsText("Show attraction")
         assertThat(save).isEnabled()
         // Flip back to attraction so real PostGIS save links Siena -> Historic Centre of Siena.
-        justTown.clickComposeInMainList()
+        justTown.clickStoryTarget()
         assertThat(justTown).containsText("Just the town")
         assertThat(save).isEnabled()
 
@@ -198,7 +246,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         assertThat(save).isEnabled()
         val failedCommit = page.waitForResponse({ response ->
             response.request().method() == "POST" && response.url().endsWith("/api/v1/stories/commit")
-        }) { save.clickComposeInMainList() }
+        }) { save.clickStoryTarget() }
         assertThat(save).isEnabled()
         check(failedCommit.status() == 503) { "Expected the real one-shot 503, got ${failedCommit.status()}" }
         val expectedCommitFailure = "503 POST ${failedCommit.url()}"
@@ -218,7 +266,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         assertThat(save).isEnabled()
         val committed = page.waitForResponse({ response ->
             response.request().method() == "POST" && response.url().endsWith("/api/v1/stories/commit")
-        }) { save.clickComposeInMainList() }
+        }) { save.clickStoryTarget() }
         check(committed.status() in 200..299) { "Retry must persist the actual commit" }
         val reveal = page.locator("#world-reveal-modal")
         reveal.waitFor()
@@ -245,7 +293,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         page.fillCompose("Title", "Tuscany 1994 Edited", testTagOverride = "story-editor-title")
         val updatedResp = page.waitForResponse({ response ->
             response.request().method() == "PUT" && response.url().contains("/api/v1/journeys/")
-        }) { page.locator("#story-editor-apply").clickComposeInMainList() }
+        }) { page.locator("#story-editor-apply").clickStoryTarget() }
         check(updatedResp.status() in 200..299) { "Journey edit PUT failed: HTTP ${updatedResp.status()}" }
         assertThat(page.locator("#story-inline-journey-editor")).isHidden()
         assertThat(detail).containsText("Tuscany 1994 Edited")
@@ -257,7 +305,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/trips")
         val cyclingTile = page.locator("text=Cycling to Italy").first()
         cyclingTile.waitFor()
-        cyclingTile.clickComposeInMainList()
+        cyclingTile.clickStoryTarget()
         detail.waitFor()
         assertThat(page.locator("#story-partial-order-diagram")).isVisible()
         assertThat(page.locator("#story-journey-map-partial")).isVisible()
@@ -318,7 +366,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         )
         try {
             page.navigate("$webBaseUrl/#/story")
-            page.locator("#story-start-voice-btn").clickComposeInMainList(minimumStableMillis = 350L)
+            page.locator("#story-start-voice-btn").clickStoryTarget(minimumStableMillis = 350L)
             val pause = page.locator("#story-record-pause")
             assertThat(pause).isVisible()
             assertThat(page.locator("#story-record-error")).hasCount(0)
@@ -333,10 +381,10 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
             assertClearAboveBottomEdge(page.locator("#story-record-finish"), "Recording Finish button")
             assertClearAboveBottomEdge(page.locator("#story-record-discard"), "Recording Discard button")
             captureEvidence("travel-story-recording-phone")
-            pause.clickComposeInMainList(minimumStableMillis = 350L)
+            pause.clickStoryTarget(minimumStableMillis = 350L)
             assertThat(page.locator("#story-record-resume")).isVisible()
             page.waitForCondition { page.evaluate("() => window.__tvStoryRec?.rec?.state") == "paused" }
-            page.locator("#story-record-resume").clickComposeInMainList(minimumStableMillis = 350L)
+            page.locator("#story-record-resume").clickStoryTarget(minimumStableMillis = 350L)
             page.waitForCondition { page.evaluate("() => window.__tvStoryRec?.rec?.state") == "recording" }
             lateinit var upload: com.microsoft.playwright.Response
             val finalized = page.waitForResponse(
@@ -344,7 +392,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
                 {
                     upload = page.waitForResponse(
                         { it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/chunks") },
-                        { page.locator("#story-record-finish").clickComposeInMainList(minimumStableMillis = 350L) },
+                        { page.locator("#story-record-finish").clickStoryTarget(minimumStableMillis = 350L) },
                     )
                 },
             )
