@@ -172,6 +172,8 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(follow).containsText("Follow me")
             follow.clickComposeInMainList()
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(follow).containsText("Explore freely")
+            page.locator("#flight-window-regional-map").waitFor()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-window-regional-map")).isVisible()
             captureEvidence("flight-journey-window-phone-dark")
         }
         panel.getByText("Close", com.microsoft.playwright.Locator.GetByTextOptions().setExact(true)).clickCompose()

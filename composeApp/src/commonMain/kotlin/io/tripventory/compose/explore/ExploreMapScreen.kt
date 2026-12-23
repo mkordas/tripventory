@@ -1179,7 +1179,13 @@ private fun ExploreInteractiveMapPane(
                 modifier = Modifier.fillMaxSize().testTag("explore-sight-map"),
             )
 
-            if (windowMode != null) WindowMarker(windowMode, viewModel.camera, Modifier.matchParentSize())
+            if (windowMode != null) {
+                WindowMarker(windowMode, viewModel.camera, Modifier.matchParentSize())
+                if (windowMode.following && maxHeight >= 260.dp) {
+                    WindowLocatorInset(windowMode, uiState.territoryOptions, uiState.countryNamesByIso3,
+                        Modifier.align(Alignment.TopStart).padding(8.dp))
+                }
+            }
             aroundMeSession?.let { session ->
                 AroundMeRing(
                     origin = session.origin,

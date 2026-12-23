@@ -2,9 +2,13 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.testTag
@@ -13,6 +17,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.DeviceLocationSample
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.explore.map.AtlasBasemap
+import io.tripventory.compose.explore.map.AtlasTerritoryOptions
+import io.tripventory.compose.explore.map.rememberMapCameraState
 import io.tripventory.compose.flight.journey.currentPreparedFlight
 import io.tripventory.compose.flight.journey.restoreEstimate
 import io.tripventory.shared.offline.OfflineReadCache
@@ -230,6 +237,45 @@ internal fun SolarStrip(point: GeoPoint, height: Double? = null) {
         modifier = Modifier.testTag("explore-solar-events"))
 }
 
+/** Independent, zero-network locator: local detail stays at the fitted scale while
+ * the bundled regional outline explains where the observer is in the world. */
+@Composable
+internal fun WindowLocatorInset(
+    session: WindowSession,
+    territoryOptions: AtlasTerritoryOptions,
+    countryNamesByIso3: Map<String, String>,
+    modifier: Modifier = Modifier,
+) {
+    val position = session.position ?: return
+    val camera = rememberMapCameraState(position, 3.0)
+    val density = LocalDensity.current.density
+    val strings = LocalUiStrings.current
+    val accent = MaterialTheme.colorScheme.primary
+    val outline = MaterialTheme.colorScheme.surface
+    val country = session.selected?.place?.countryIso3.orEmpty().mapNotNull { countryNamesByIso3[it] }.joinToString(" · ")
+    LaunchedEffect(position) { camera.moveTo(position, 3.0) }
+    Surface(
+        modifier = modifier.widthIn(max = 146.dp).testTag("flight-window-regional-map"),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(12.dp),
+    ) {
+        Column(Modifier.padding(6.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Box(Modifier.width(130.dp).height(78.dp).clip(RoundedCornerShape(8.dp))
+                .onSizeChanged { camera.updateViewport(it, density) }) {
+                AtlasBasemap(camera, territoryOptions = territoryOptions, modifier = Modifier.fillMaxSize())
+                Canvas(Modifier.matchParentSize()) {
+                    val projected = camera.project(position)
+                    drawCircle(outline, 5.dp.toPx(), projected)
+                    drawCircle(accent, 3.dp.toPx(), projected)
+                }
+            }
+            Text(strings.text("flight_journey.window_regional_map"), style = MaterialTheme.typography.labelSmall)
+            if (country.isNotBlank()) Text(country, style = MaterialTheme.typography.labelMedium,
+                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+    }
+}
+
 @Composable
 internal fun WindowMarker(
     session: WindowSession, camera: io.tripventory.compose.explore.map.MapCameraState, modifier: Modifier
@@ -237,6 +283,7 @@ internal fun WindowMarker(
     val point = session.position ?: return
     val accent = MaterialTheme.colorScheme.primary
     val outline = MaterialTheme.colorScheme.surface
+    val attraction = MaterialTheme.colorScheme.tertiary
     Canvas(modifier) {
         val project = camera.projector()
         val here = project(point)
@@ -244,7 +291,7 @@ internal fun WindowMarker(
             val there = project(it.hit.matchedPoint)
             drawLine(accent, here, there, 2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 6f)))
             drawCircle(outline, 8.dp.toPx(), there)
-            drawCircle(accent, 6.dp.toPx(), there)
+            drawCircle(attraction, 6.dp.toPx(), there)
         }
         drawCircle(accent.copy(alpha = 0.2f), 18.dp.toPx(), here)
         val course = session.course
