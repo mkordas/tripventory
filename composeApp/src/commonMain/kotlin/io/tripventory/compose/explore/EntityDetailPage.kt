@@ -42,7 +42,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
@@ -113,6 +115,7 @@ internal fun EntityDetailPage(
     exploreStore: ExploreStateStore? = null,
     refreshOfflineQueue: suspend () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    compactDetail: Boolean = false,
     focusBackOnArrival: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
@@ -179,7 +182,7 @@ internal fun EntityDetailPage(
         }
     }
 
-    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 14.dp)) {
         var backFocused by remember { mutableStateOf(false) }
         val backRequester = remember { FocusRequester() }
         LaunchedEffect(entityId, focusBackOnArrival) {
@@ -193,8 +196,20 @@ internal fun EntityDetailPage(
         Box(Modifier.testTag("entity-back")) {
             // Keep the stable container ID separate from the actual focused button.
             val back = if (backFocused) Modifier.testTag("entity-back-focused") else Modifier
-            TextButton(onClick = { focus.clearFocus(force = true); onBack() }, modifier = back.focusRequester(backRequester).onFocusChanged { backFocused = it.isFocused }) {
-                Text(backLabel ?: strings.text(UiTextEntity.BACK))
+            TextButton(
+                onClick = { focus.clearFocus(force = true); onBack() },
+                modifier = back.heightIn(min = 48.dp).focusRequester(backRequester).onFocusChanged { backFocused = it.isFocused },
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+            ) {
+                Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(
+                        backLabel ?: strings.text(UiTextEntity.BACK),
+                        modifier = Modifier.padding(start = 8.dp),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
         val card = entity
@@ -325,7 +340,7 @@ internal fun EntityDetailPage(
                     }
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Card(
-                            Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("entity-card"),
+                            Modifier.fillMaxWidth().padding(vertical = if (compactDetail) 0.dp else 4.dp).testTag("entity-card"),
                             shape = RoundedCornerShape(20.dp),
                             border = BorderStroke(1.dp, (tier?.accent() ?: MaterialTheme.colorScheme.outlineVariant).copy(alpha = 0.38f)),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
