@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:849": {
+      "owner": "dot-F-0223-story-recompute",
+      "key": "pr:849",
+      "operation": "Fix real Story screenshot interaction after birth-year recompute",
+      "expectedHead": "c60e16282c63bc9e54ae3ed1bf58a50d541bb2da",
+      "baseHead": "dc335f989276d5288c394f75972b4c75a9f03318",
+      "acquiredAt": "2026-12-23T01:24:52.768Z",
+      "leaseUntil": "2026-12-23T01:44:52.768Z"
+    }
+  }
 }
