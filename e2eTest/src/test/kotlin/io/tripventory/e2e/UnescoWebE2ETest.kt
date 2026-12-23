@@ -167,6 +167,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val firstIconIdBefore = requireNotNull(iconRows.first().getAttribute("id"))
         val ratedIcon = iconRows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         val universalText = Regex("Tripventory Score\\s*·\\s*[0-9]+(?:\\.[0-9]+)?")
+        // The curated roster can arrive before its independently verified score snapshot.
+        // Wait for this exact ranked member to hydrate; do not infer missing scores.
+        ratedIcon.scrollComposeInMainList()
+        assertThat(ratedIcon).containsText(
+            Pattern.compile(universalText.pattern),
+            com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(15000.0),
+        )
         val initialScore = requireNotNull(universalText.find(requireNotNull(ratedIcon.textContent()))).value
         val spectacleChip = personalFitLens.locator("#experience-interest-spectacle_first")
         spectacleChip.clickComposeInMainList()

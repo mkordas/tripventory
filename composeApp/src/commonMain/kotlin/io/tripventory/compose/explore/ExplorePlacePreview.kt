@@ -105,6 +105,7 @@ internal fun ExplorePlacePreview(
 ) {
     val strings = LocalUiStrings.current
     val session = LocalExploreActions.current
+    val utcMonth = remember { currentUtcMonth() }
     val stateKnown = snapshot.serverRevision != null
     val inkState = snapshot.state.inkStateOf(place.id)
     val actionModel = remember(snapshot, place.id, place.canRecordVisit, session) {
@@ -275,6 +276,12 @@ internal fun ExplorePlacePreview(
                         }
                     }
                 }
+                ExploreExperiencePillRow(
+                    experience = place.experience,
+                    currentUtcMonth = utcMonth,
+                    tagPrefix = "explore-preview-experience-${place.id}",
+                    modifier = Modifier.padding(top = 2.dp).testTag("explore-preview-experience-pills-${place.id}"),
+                )
                 if (onRetryDetail != null) {
                     Text(
                         text = strings.text(UiTextEntity.LOAD_FAILED),

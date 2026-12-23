@@ -4155,12 +4155,12 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1179 - Link Attraction Achievement items to high-severity visit conditions
 **PLANNED** · Low · S · P2 · Depends: TV-1038 · Lanes: compose-ui/explore/achievement-experience-hint
-- **Run:** code-low · Why: wires already-loaded `experienceGuide` fresh factors into one quiet hint line on `AttractionAchievementChecklist` without duplicating data or predicates.
+- **Run:** ui-lite · Why: a new visible, clickable hint in the existing checklist needs actual visual and interaction evidence; its data and predicates are pinned.
 - **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
 - **Spec:** Pass optional `experienceGuide: ExperienceGuideDto?` from `EntityDetailPage` to `AttractionAchievementChecklist`. When any fresh factor in `{RESERVATION_DEMAND, TIME_LIMIT_INSIDE, PHYSICAL_DEMAND, ALTITUDE_EXPOSURE, GUIDE_POLICY, RENOVATION_CLOSURE}` has severity `HIGH` or `CRITICAL` (and polarity != `ENHANCES`), display one compact clickable prep line reusing `UiTextExperience.factorKey` that scrolls to or points at *Plan your visit*. Never alter achievement eligibility, confirmation rules, or TP.
 - **Edge cases:** Null or all-stale guides render zero extra chrome; `ENHANCES` factors never trigger a warning hint.
 - **Accept:** Unit test verifies exact filtering rule; Colosseum / Skocjan fixtures trigger appropriate prep line; unseeded attractions are unchanged.
-- **Verify:** `scripts/check.sh composeApp '*Achievement*' && scripts/check.sh composeApp '*PlaceExperience*'`.
+- **Verify:** `scripts/check.sh composeApp '*Achievement*' && scripts/check.sh composeApp '*PlaceExperience*'`. Inspect the actual phone/wide checklist with the hint present and absent; exercise the link into Plan your visit.
 
 ### TV-1180 - Complete canonical coverage reporting and verify validator CI wiring
 **PLANNED** · Med · S · P1 · Depends: TV-1035 · Lanes: scripts/experience-validator, ops/experience-ci
@@ -4266,7 +4266,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1049 - Show airport knowledge facts on the Airport Passport
 **PLANNED** · Low · S · P2 · Depends: TV-1040, TV-1043 · Lanes: compose-ui/airport-passport/knowledge, file/travel-data-api
-- **Run:** code-low · Why: fill an existing Passport slot from a pinned DTO with ordered groups and hidden states.
+- **Run:** ui-lite · Why: fill the pinned Passport slot with ordered groups and hidden states, verified in the required phone screenshot.
 - **Contract:** [Airport Passport](../product/TRAVEL_INTELLIGENCE.md#airport-passport) slot 5; [TV-1040 API](../product/TRAVEL_INTELLIGENCE.md#storage-and-api-contract-tv-1040).
 - **Catalogue copy:** Reuse attributed airport fact text from the catalogue. Keep codes, quantities, freshness and headings local. No on-device translation or second cache.
 - **Spec:** Add `suspend fun airportKnowledge(iata: String): AirportKnowledgeDto?` to `TravelDataApi` beside `entityDetail` (interface default `null`, `204` → `null` defensively). TV-1040 returns `200 {"facts":[]}` when an airport has no published facts; an empty payload or failed call hides slot 5. The Airport Passport (TV-1043) calls the endpoint after its entity detail load; there is no new cache. Render slot 5 as the six groups of the knowledge table, in that order, skipping empty groups. `YES` and `NO` show as "Yes" and "No", and numbers carry their unit. A `stale = true` fact is not shown. "Checked <month year>" and the source links sit in one collapsed disclosure per group.
@@ -4958,7 +4958,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1163 - Show attributed catalogue translations offline
 **PLANNED** · Med · M · P1 · Depends: TV-1079 · Lanes: shared-domain/catalogue-attribution, compose-ui/catalogue-attribution
-- **Run:** code · Why: existing catalogue lookup and common Compose rendering with a fixed provenance contract. Independent visual review required.
+- **Run:** ui · Why: existing lookup and shared renderer have a fixed provenance contract, but acceptance explicitly requires phone/wide visual attribution evidence.
 - **Contract:** [Google output and publication](../i18n/CATALOGUE_TRANSLATION.md). Reuse the seven locales and existing offline resources.
 - **Spec:** Carry actual locale and GOOGLE state per key through catalogue lookups, snapshots and ETags. Share a Compose renderer for automatic text with the official unaltered Google Translate badge adjacent, accessible attribution and web link. Apply Google markup on indexable HTML. Include disclosure and links in app description and help. For unsupported surfaces or missing attribution use the authored source. Never attribute human copy to Google.
 - **Accept:** Show a fixture with mixed human, automatic and fallback text offline on phone and wide. Verify locale changes, text scaling, a11y, stale snapshots and no provider requests. Only enable attribution_ready per unit once every consumer is verified.

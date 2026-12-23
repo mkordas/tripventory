@@ -65,6 +65,7 @@ import io.tripventory.shared.offline.airports.AirportWorldSet
 import io.tripventory.shared.offline.airports.AirportWorldSets
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.ListSerializer
 import kotlin.time.Clock
 
@@ -315,6 +316,14 @@ internal fun ExploreCollectionsHub(
     val countriesByName = remember(countryProgress) { collectionCountriesByName(countryProgress?.countries.orEmpty()) }
     var collectionScores by remember(accountNamespace, placeCatalogue) {
         mutableStateOf<Map<String, io.tripventory.shared.api.SightScore>>(emptyMap())
+    }
+    // Collection scores must also hydrate after direct navigation to a cold catalogue.
+    // The existing serialized on-demand loader reuses an available snapshot and
+    // publishes only verified replacements, without depending on the Map tab.
+    LaunchedEffect(accountNamespace, placeCatalogue, active) {
+        if (active && placeCatalogue != null) {
+            withTimeoutOrNull(8_000L) { placeCatalogue.ensureAvailable() }
+        }
     }
     val scoreSnapshotUpdates = placeCatalogue?.snapshotUpdates?.collectAsState()?.value
     LaunchedEffect(accountNamespace, placeCatalogue, active, scoreSnapshotUpdates) {
