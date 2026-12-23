@@ -43,7 +43,17 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         val passport = cabinet.locator("#trophy-airline_passport-common")
         passport.scrollComposeInMainList()
         assertThat(passport).isVisible()
+        val disclosure = cabinet.locator("#trophy-family-milestones-airline_passport")
+        val laterTier = cabinet.locator("#trophy-airline_passport-uncommon")
+        assertThat(laterTier).hasCount(0)
+        if (touch) disclosure.tapComposeInMainList() else disclosure.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(laterTier).isVisible()
+        if (touch) disclosure.tapComposeInMainList() else disclosure.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(laterTier).hasCount(0)
         assertThat(cabinet.locator("#trophy-flight_timeline-common")).hasCount(0)
+        // Show actual chosen filter and the compact grouped cabinet, not its tail.
+        airlineDomain.scrollComposeInMainList()
+        assertThat(airlineDomain).hasAttribute("aria-selected", "true")
     }
 
     /** The domain chips form a horizontal Compose scroller, not the vertical main list. */

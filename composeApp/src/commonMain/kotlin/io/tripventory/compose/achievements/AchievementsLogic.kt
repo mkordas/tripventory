@@ -22,6 +22,8 @@ internal data class Trophy(val family: AchievementFamilyDto, val tier: Achieveme
 }
 
 /** A Vault highlight: the best unlocked tier of a family, or a family holding the `VAULTED` mark. */
+internal data class TrophyFamilyGroup(val primary: Trophy, val others: List<Trophy>)
+
 internal data class VaultEntry(val family: AchievementFamilyDto, val tier: RarityTier, val vaulted: Boolean)
 
 internal enum class CabinetProgress(val labelKey: String) {
@@ -94,6 +96,15 @@ internal object AchievementsLogic {
                 }
             }
             .sortedWith(compareByDescending<Trophy> { it.tier.unlocked }.thenByDescending { it.tier.tier.ordinal })
+
+    /** Keep every filtered tier reachable; display the highest earned tier or the next unearned milestone first. */
+    fun cabinetGroups(trophies: List<Trophy>): List<TrophyFamilyGroup> = trophies
+        .groupBy { it.family.familyId }
+        .values.map { tiers ->
+            val primary = tiers.filter { it.tier.unlocked }.maxByOrNull { it.tier.tier.ordinal }
+                ?: tiers.minWithOrNull(compareBy<Trophy> { it.tier.threshold }.thenBy { it.tier.tier.ordinal })!!
+            TrophyFamilyGroup(primary, tiers.filterNot { it.key == primary.key }.sortedBy { it.tier.tier.ordinal })
+        }
 
     fun untrackedCount(families: List<AchievementFamilyDto>): Int = families.count { !it.resolved }
 

@@ -230,9 +230,11 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (
     var progress by remember { mutableStateOf(CabinetProgress.ALL) }
     var domain by remember { mutableStateOf<VaultDomain?>(null) }
     var visibleCount by remember(domain, filter, progress) { mutableStateOf(24) }
-    val trophies = remember(dto.families, filter, progress, domain) {
-        AchievementsLogic.cabinet(dto.families, filter, progress)
-            .filter { domain == null || AchievementsLogic.domainOf(it.family.familyId) == domain }
+    val groups = remember(dto.families, filter, progress, domain) {
+        AchievementsLogic.cabinetGroups(
+            AchievementsLogic.cabinet(dto.families, filter, progress)
+                .filter { domain == null || AchievementsLogic.domainOf(it.family.familyId) == domain }
+        )
     }
     Column(Modifier.fillMaxWidth().testTag("trophy-cabinet"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(strings.text(UiTextAchievements.CABINET_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -274,8 +276,8 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (
                 }
             }
         }
-        if (trophies.isEmpty()) Text(strings.text("achievements.filter_empty"), style = MaterialTheme.typography.bodySmall)
-        if (trophies.isNotEmpty()) {
+        if (groups.isEmpty()) Text(strings.text("achievements.filter_empty"), style = MaterialTheme.typography.bodySmall)
+        if (groups.isNotEmpty()) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val twoColumns = maxWidth >= 720.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
                 val width = if (twoColumns) (maxWidth - 12.dp) / 2f else maxWidth
@@ -285,15 +287,31 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     maxItemsInEachRow = if (twoColumns) 2 else 1,
                 ) {
-                    trophies.take(visibleCount).forEach { trophy ->
-                        key(trophy.key) { TrophyCard(trophy, Modifier.width(width)) }
+                    groups.take(visibleCount).forEach { group ->
+                        val familyId = group.primary.family.familyId
+                        key(familyId) {
+                            Column(Modifier.width(width).testTag("trophy-family-$familyId"),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                TrophyCard(group.primary, Modifier.fillMaxWidth())
+                                if (group.others.isNotEmpty()) {
+                                    CardDetailsDisclosure(
+                                        "$familyId:$progress:$filter", "trophy-family-milestones-$familyId",
+                                        strings.text("achievements.other_milestones", group.others.size),
+                                    ) {
+                                        group.others.forEach { trophy ->
+                                            key(trophy.key) { TrophyCard(trophy) }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
-        if (trophies.size > visibleCount) {
+        if (groups.size > visibleCount) {
             TextButton(onClick = { visibleCount += 24 }, modifier = Modifier.testTag("cabinet-more")) {
-                Text(strings.text("explore.set_show_more", trophies.size - visibleCount))
+                Text(strings.text("explore.set_show_more", groups.size - visibleCount))
             }
         }
         val untracked = AchievementsLogic.untrackedCount(dto.families)

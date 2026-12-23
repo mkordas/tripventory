@@ -60,6 +60,22 @@ class AchievementsLogicTest {
     }
 
     @Test
+    fun `family grouping keeps all filtered milestone keys and highlights earned or next`() {
+        val families = listOf(family("un193", RarityTier.UNCOMMON), family("airline_passport", null),
+            family("unesco", null, resolved = false))
+        val all = AchievementsLogic.cabinet(families, null)
+        val groups = AchievementsLogic.cabinetGroups(all)
+        assertEquals(2, groups.size)
+        assertEquals(RarityTier.UNCOMMON, groups.single { it.primary.family.familyId == "un193" }.primary.tier.tier)
+        assertEquals(RarityTier.COMMON, groups.single { it.primary.family.familyId == "airline_passport" }.primary.tier.tier)
+        val flattened = groups.flatMap { listOf(it.primary) + it.others }
+        assertEquals(all.size, flattened.size)
+        assertEquals(all.map { it.key }.toSet(), flattened.map { it.key }.toSet())
+        val filtered = AchievementsLogic.cabinetGroups(AchievementsLogic.cabinet(families, RarityTier.RARE))
+        assertTrue(filtered.all { it.others.isEmpty() })
+    }
+
+    @Test
     fun `toast announces only new epic or better unlocks and never on the first load`() {
         val families = listOf(family("un193", RarityTier.LEGENDARY))
         assertTrue(AchievementsLogic.newHighUnlocks(null, families).isEmpty())
