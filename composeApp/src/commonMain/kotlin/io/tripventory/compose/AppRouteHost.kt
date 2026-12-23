@@ -185,8 +185,9 @@ internal fun AppRouteHost(
                 val isLogbook = route == AppRoute.Logbook
                 val isExploreMapPhone = !expandedLayout &&
                     selectedDestination == AppDestination.EXPLORE &&
-                    route is AppRoute.Explore &&
-                    (route.section == null || route.section.equals("map", ignoreCase = true))
+                    (route as? AppRoute.Explore)?.let {
+                        it.section == null || it.section.equals("map", ignoreCase = true)
+                    } == true
                 val mainContentMaxWidth = when {
                     isLogbook -> 760.dp
                     route is AppRoute.FlightDetail -> 1280.dp
