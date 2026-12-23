@@ -332,7 +332,8 @@ abstract class WebE2ESupport {
 
     /** A timed, real input gesture. Do not retry or replace the touch with a DOM click. */
     protected fun holdCopyCode(code: Locator, touch: Boolean = false, bottomInset: Double = 8.0) {
-        val box = code.settleInMainList(verticalInset = bottomInset)
+        // The browser dock reduces bottom clearance, not the top of the list.
+        val box = code.settleInMainList(browserBottomInset = bottomInset)
         val x = box.x + box.width / 2
         val y = box.y + box.height / 2
         val holdMs = 800L
