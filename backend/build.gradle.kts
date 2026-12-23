@@ -70,6 +70,10 @@ val excludePerfTests = providers.gradleProperty("tripventory.excludePerfTests")
 val pairedBackendBenchmark = providers.environmentVariable("TRIPVENTORY_PAIRED_BENCHMARK")
     .getOrElse("false") == "true"
 
+val backendOnly = providers.gradleProperty("tripventory.backendOnly")
+    .map(String::toBoolean)
+    .getOrElse(false)
+
 val backendMaxParallelForks = providers.gradleProperty("tripventory.backendMaxParallelForks")
     .map(String::toInt)
     .getOrElse(2)
@@ -94,7 +98,9 @@ val perfTest = tasks.register<Test>("perfTest") {
     description = "Run perf-tagged backend suites serially in an isolated test JVM."
     group = "verification"
     dependsOn(tasks.named("testClasses"))
-    mustRunAfter(":shared:jvmTest", ":composeApp:jvmTest")
+    if (!backendOnly) {
+        mustRunAfter(":shared:jvmTest", ":composeApp:jvmTest")
+    }
     maxParallelForks = 1
     testClassesDirs = sourceSets["test"].output.classesDirs
     classpath = sourceSets["test"].runtimeClasspath
