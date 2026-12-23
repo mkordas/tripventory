@@ -1,6 +1,7 @@
 package io.tripventory.compose.explore
 
 import io.tripventory.compose.AirportEstimateLabel
+import io.tripventory.compose.AttributedCatalogueTextView
 import io.tripventory.compose.UiTextWorld
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +42,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
@@ -112,6 +115,7 @@ internal fun EntityDetailPage(
     exploreStore: ExploreStateStore? = null,
     refreshOfflineQueue: suspend () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    compactDetail: Boolean = false,
     focusBackOnArrival: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
@@ -140,6 +144,7 @@ internal fun EntityDetailPage(
     var reload by remember { mutableStateOf(0) }
     var sheetOpen by remember(entityId) { mutableStateOf(openCheckIn) }
     val checkInPosition = remember { BringIntoViewRequester() }
+    val experiencePosition = remember(entityId) { BringIntoViewRequester() }
     LaunchedEffect(openCheckIn) { if (openCheckIn) sheetOpen = true }
     var saving by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf<String?>(null) }
@@ -177,7 +182,7 @@ internal fun EntityDetailPage(
         }
     }
 
-    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 14.dp)) {
         var backFocused by remember { mutableStateOf(false) }
         val backRequester = remember { FocusRequester() }
         LaunchedEffect(entityId, focusBackOnArrival) {
@@ -191,8 +196,20 @@ internal fun EntityDetailPage(
         Box(Modifier.testTag("entity-back")) {
             // Keep the stable container ID separate from the actual focused button.
             val back = if (backFocused) Modifier.testTag("entity-back-focused") else Modifier
-            TextButton(onClick = { focus.clearFocus(force = true); onBack() }, modifier = back.focusRequester(backRequester).onFocusChanged { backFocused = it.isFocused }) {
-                Text(backLabel ?: strings.text(UiTextEntity.BACK))
+            TextButton(
+                onClick = { focus.clearFocus(force = true); onBack() },
+                modifier = back.heightIn(min = 48.dp).focusRequester(backRequester).onFocusChanged { backFocused = it.isFocused },
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+            ) {
+                Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(
+                        backLabel ?: strings.text(UiTextEntity.BACK),
+                        modifier = Modifier.padding(start = 8.dp),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
         val card = entity
@@ -202,14 +219,16 @@ internal fun EntityDetailPage(
                 // Static catalogue copy only: do not infer personal visit state offline.
                 cachedPlace?.let { cached ->
                     val meta = cached.explore
-                    val description = meta?.localizedDescriptions?.let { descriptions ->
-                        descriptions[strings.language.code] ?: descriptions["en"]
-                    }
-                    if (!description.isNullOrBlank()) {
+                    val description = meta?.resolveDescription(strings.language.code, supportsAttribution = true)
+                    if (description != null && description.text.isNotBlank()) {
                         Text(meta?.localizedNames?.get(strings.language.code) ?: cached.name,
                             style = MaterialTheme.typography.titleLarge)
-                        Text(description, style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.testTag("entity-cached-description"))
+                        AttributedCatalogueTextView(
+                            content = description,
+                            textStyle = MaterialTheme.typography.bodyMedium,
+                            tagPrefix = "entity-cached-description",
+                            authoredSourceFallback = meta?.localizedDescriptions?.get("en")
+                        )
                     }
                 }
                 RetryState(error = UserFacingError(strings.text(UiTextEntity.LOAD_FAILED)), onRetry = { reload++ })
@@ -321,7 +340,7 @@ internal fun EntityDetailPage(
                     }
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Card(
-                            Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("entity-card"),
+                            Modifier.fillMaxWidth().padding(vertical = if (compactDetail) 0.dp else 4.dp).testTag("entity-card"),
                             shape = RoundedCornerShape(20.dp),
                             border = BorderStroke(1.dp, (tier?.accent() ?: MaterialTheme.colorScheme.outlineVariant).copy(alpha = 0.38f)),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -547,7 +566,13 @@ internal fun EntityDetailPage(
                     }
                 }
                 card.visitGuide(experienceGuide)?.let { guide ->
-                    PlaceExperienceCard(guide, score = card.publishedScore?.score, currentMonth = today.monthNumber, exploreStore = exploreStore)
+                    PlaceExperienceCard(
+                        guide,
+                        modifier = Modifier.bringIntoViewRequester(experiencePosition),
+                        score = card.publishedScore?.score,
+                        currentMonth = today.monthNumber,
+                        exploreStore = exploreStore,
+                    )
                 }
                 if (card.memoryHunt) MemoryHuntSection(
                     api, card.id, card.name, today, setBrowseMemory, onOpenEntity,
@@ -608,7 +633,15 @@ internal fun EntityDetailPage(
                 if (card.entityType == "ATTRACTION") {
                     // Achievements are tracked apart from visits (TV-238); observation territories are the card's own country sides and parents.
                     val territories = (card.countrySides + card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }).distinctBy { it.id }
-                    AttractionAchievementChecklist(api, card.id, territories, today, onChanged = { reload++; onChanged() })
+                    AttractionAchievementChecklist(
+                        api,
+                        card.id,
+                        territories,
+                        today,
+                        experienceGuide = card.visitGuide(experienceGuide),
+                        onOpenExperienceGuide = { scope.launch { experiencePosition.bringIntoView() } },
+                        onChanged = { reload++; onChanged() },
+                    )
                 }
                 val usesExploreActions = exploreStore != null && card.lifecycleStatus == "ACTIVE" &&
                     (card.entityType == "ATTRACTION" || card.sets.isNotEmpty())

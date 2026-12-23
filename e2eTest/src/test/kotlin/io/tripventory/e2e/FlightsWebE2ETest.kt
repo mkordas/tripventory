@@ -98,16 +98,20 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     private fun tabTo(tag: String) {
-        // Compose owns focus on the canvas. Wait for its semantics after each real Tab.
+        // Compose owns focus on the canvas and publishes its accessibility tree asynchronously.
+        // Settle each real Tab before inspecting the tag; a transient semantic node is
+        // not proof that Enter will still target it on the next browser frame.
         val focused = page.locator("#$tag-focused")
         repeat(48) {
             page.keyboard().press("Tab")
+            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
             try {
-                focused.waitFor(Locator.WaitForOptions().setTimeout(250.0))
+                focused.waitFor(Locator.WaitForOptions().setTimeout(500.0))
             } catch (_: TimeoutError) {
                 return@repeat
             }
-            return
+            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+            if (focused.isVisible) return
         }
         // Airport Tools intentionally includes the offline form. It is not the separate flight editor.
         val flightEditorOpen = page.locator("#close-flight-editor, #origin-airport-field").count() > 0
@@ -298,8 +302,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-booking-edit").waitFor()
         page.locator("#airport-card-KRK").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
-        assertEquals(1, page.locator("#flight-detail-navigation #global-quick-capture").count())
+        assertEquals(0, page.locator("#flight-detail-navigation #global-quick-capture").count())
         assertEquals(0, page.locator("#global-action-dock").count())
+        assertEquals(0, page.locator("#main-bottom-navigation").count())
+        assertEquals(0, page.locator("#navigation-options").count())
+        val polishBack = checkNotNull(page.locator("#flight-detail-back").boundingBox())
+        assertTrue(polishBack.height >= 47.5, "Polish flight detail back target must be at least 48 dp: $polishBack")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
         captureEvidence("flight-detail-polish-phone")
     }
@@ -349,7 +357,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-map-label-FRA").waitFor()
         val mapBounds = map.boundingBox()!!
         assertTrue(headerBounds.width >= 1100, "Wide flight detail should use the available desktop canvas")
-        assertTrue(headerBounds.height <= 300, "Combined route and map must fit a compact hero: ${headerBounds.height}")
+        // Preserve the original content-height budget. The surface includes explicit 20 dp
+        // top and bottom padding on wide screens; measure both, not the inner tag alone.
+        val headerContent = checkNotNull(page.locator("#flight-detail-header-content").boundingBox())
+        assertTrue(headerContent.height <= 300, "Combined route and map content must fit 300 dp: ${headerContent.height}")
+        assertTrue(headerBounds.height <= 340, "Whole wide hero including 40 dp outer padding must fit 340 dp: ${headerBounds.height}")
+        assertTrue(headerContent.y >= headerBounds.y && headerContent.y + headerContent.height <= headerBounds.y + headerBounds.height + 1,
+            "The padded route and map content must remain inside the actual card surface")
         assertTrue(routeBounds.x + routeBounds.width <= mapBounds.x, "Map belongs beside the route")
         assertTrue(mapBounds.width >= 400 && mapBounds.height <= 260, "Map must use a meaningful horizontal area")
         assertTrue(bookingBounds.x + bookingBounds.width <= mapBounds.x, "Booking remains a secondary action within the route region")
@@ -476,9 +490,18 @@ class FlightsWebE2ETest : WebE2ESupport() {
             "Mobile route endpoints must share a row: origin=$originBounds destination=$destinationBounds")
         page.locator("#flight-header-compact").waitFor()
         val phoneHeader = page.locator("#flight-detail-header").boundingBox()!!
-        page.locator("#navigation-options").waitFor()
-        assertEquals(1, page.locator("#flight-detail-navigation #global-quick-capture").count(), "Phone capture belongs in navigation")
-        assertTrue(phoneHeader.height <= 300, "Compact mobile header must leave room for details: ${phoneHeader.height}")
+        assertEquals(0, page.locator("#navigation-options").count(), "Phone detail suppresses global Settings chrome")
+        assertEquals(0, page.locator("#flight-detail-navigation #global-quick-capture").count(), "Phone detail suppresses global Quick Capture")
+        assertEquals(0, page.locator("#main-bottom-navigation").count(), "Phone detail reclaims bottom navigation space")
+        assertEquals(0, page.locator("#global-action-dock").count(), "Phone detail leaves no empty FAB clearance")
+        val phoneBack = checkNotNull(page.locator("#flight-detail-back").boundingBox())
+        assertTrue(phoneBack.height >= 47.5, "Phone flight detail back target must be at least 48 dp: $phoneBack")
+        val phoneHeaderContent = checkNotNull(page.locator("#flight-detail-header-content").boundingBox())
+        assertTrue(phoneHeaderContent.height <= 300, "Compact mobile route content must fit 300 dp: ${phoneHeaderContent.height}")
+        assertTrue(phoneHeader.height <= 300, "Whole compact mobile hero must leave room for details: ${phoneHeader.height}")
+        assertTrue(phoneHeaderContent.y >= phoneHeader.y &&
+            phoneHeaderContent.y + phoneHeaderContent.height <= phoneHeader.y + phoneHeader.height + 1,
+            "Compact route content must remain inside the actual card surface")
         assertTrue(originBounds.x - phoneHeader.x >= 0 && destinationBounds.x + destinationBounds.width <= phoneHeader.x + phoneHeader.width + 1, "Route stays inside the padded header")
         val mobileMap = page.locator("#flight-detail-map")
         mobileMap.waitFor()
@@ -635,6 +658,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             assertEquals("Q7X5Z9", page.evaluate("() => navigator.clipboard.readText()"))
             tabAndEnter("flight-detail-copy-number")
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "LH1363" }
+            assertThat(copyNumber).hasAccessibleName("Copy flight number. Copied")
             captureEvidence("flight-check-in-copy-wide")
 
             // A denied booking-code copy must never replace what is already in the clipboard.
@@ -671,6 +695,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
         departure.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
         assertThat(page.locator("#flight-detail-copy-aircraft-registration")).hasCount(0)
+        val potential = page.locator("#flight-potential")
+        potential.waitFor()
+        assertThat(page.locator("#flight-potential-loading")).hasCount(0)
+        assertThat(page.locator("#flight-potential-unavailable")).hasCount(0)
+        assertThat(page.locator("#flight-potential-stale")).hasCount(0)
+        val upgrades = page.locator("#flight-potential-row-airport")
+        assertThat(upgrades.first()).containsText("KRK")
+        assertThat(upgrades.first()).containsText("FRA")
+        assertThat(upgrades.first()).containsText("Not recorded")
+        assertThat(upgrades.first()).containsText("Transit only")
+        assertThat(upgrades.first()).containsText("Visited by air")
+        captureResponsiveEvidence("flight-potential-wide", "flight-potential-phone", potential, phoneBottomInset = 104.0)
+        if (evidenceRequested("flight-potential-wide") || evidenceRequested("flight-potential-phone")) {
+            page.locator("#flight-detail-header").scrollComposeIntoView()
+        }
 
         page.setViewportSize(800, 900)
         page.locator("#flight-header-compact").waitFor()
@@ -724,6 +763,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             { save.clickCompose() }
         )
         assertTrue(correction.ok(), "Flight correction must be accepted by the real API: ${correction.status()} ${correction.text()}")
+        // A reloaded cached planned row must never issue a live potential request for this completed flight.
+        var potentialRequestsAfterCorrection = 0
+        page.onRequest { request ->
+            if (request.method() == "GET" && request.url().substringBefore('?').endsWith("/potential")) {
+                potentialRequestsAfterCorrection++
+            }
+        }
         // Reload only after persistence, not while the correction is in flight.
         page.reload()
         page.locator("#flight-detail-number").waitFor()
@@ -780,6 +826,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val left = origin.boundingBox()!!
         val right = destination.boundingBox()!!
         assertTrue(left.x + left.width <= right.x && right.x + right.width <= 390, "Localized route stays within the phone viewport")
+        assertThat(page.locator("#flight-potential")).hasCount(0)
+        assertEquals(0, potentialRequestsAfterCorrection, "Completed flight reload must not request planned-flight potential")
     }
 
     @Test
@@ -2046,7 +2094,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
             captureEvidence("airport-weather-phone", stable = true)
         }
         revealBelow(detailsToggle, frame = false)
-        detailsToggle.clickComposeInMainList()
+        // The mobile canvas can still be settling after the detail rows mount.
+        // Require stable visible geometry before the one real collapse click.
+        detailsToggle.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy).hasCount(0)
         assertEquals(0, page.locator("#airport-passenger-statistics").count())
 
