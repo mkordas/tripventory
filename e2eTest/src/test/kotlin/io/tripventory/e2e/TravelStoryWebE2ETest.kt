@@ -232,7 +232,10 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
             assertThat(pause).isVisible()
             assertThat(page.locator("#story-record-error")).hasCount(0)
             val clock = page.locator("#story-record-clock")
-            page.waitForCondition { clock.textContent().trim() != "00:00" }
+            page.waitForCondition {
+                val elapsed = clock.textContent()?.trim().orEmpty()
+                elapsed.matches(Regex("[0-9]{2,}:[0-5][0-9]")) && elapsed != "00:00"
+            }
             page.waitForCondition { page.evaluate("() => window.__tvStoryRec?.rec?.state") == "recording" }
             assertThat(page.locator("#story-record-waveform")).isVisible()
             captureEvidence("travel-story-recording-phone")

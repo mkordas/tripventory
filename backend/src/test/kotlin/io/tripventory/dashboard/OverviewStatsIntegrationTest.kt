@@ -172,6 +172,14 @@ class OverviewStatsIntegrationTest {
         assertEquals(1, stats.stats(userId, "UTC", 2021, "en").countries.first { it.geoEntityId == germany }.visits)
         assertEquals(1, stats.stats(userId, "UTC", null, "en", through = 2021).countries.first { it.geoEntityId == germany }.visits)
 
+        // A later city visit must not leak into the earlier Era's country date.
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.EXACT_DAY, LocalDate.of(2023, 5, 5),
+            LocalDate.of(2023, 5, 5), UUID.randomUUID()))
+        val earlierEra = stats.stats(userId, "UTC", null, "en", through = 2021)
+        assertEquals("2021-02-03", earlierEra.countries.first { it.geoEntityId == germany }.lastVisitedOn)
+        assertEquals("2023-05-05", stats.stats(userId, "UTC", null, "en").countries.first { it.geoEntityId == germany }.lastVisitedOn)
+        assertEquals(through2021.totalCountries, earlierEra.totalCountries)
+
         assertFailsWith<IllegalArgumentException> { stats.stats(userId, "UTC", 2020, "en", through = 2020) }
     }
 
@@ -194,6 +202,34 @@ class OverviewStatsIntegrationTest {
         val disabled = stats.stats(userId, "UTC", null, "en")
         assertEquals(0, disabled.totalCountries)
         assertTrue(disabled.countries.isEmpty())
+    }
+
+    @Test
+    fun `Overview keeps the country denominator with no visible visits`() {
+        val empty = stats.stats(userId, "UTC", null, "en")
+        assertTrue(empty.totalCountries > 0)
+        assertEquals(0, empty.visitedCountries)
+        assertTrue(empty.countries.isEmpty())
+        assertEquals(0.0, empty.worldPercent)
+
+        val untouchedYear = stats.stats(userId, "UTC", 2018, "en")
+        assertEquals(empty.totalCountries, untouchedYear.totalCountries)
+        assertTrue(untouchedYear.countries.isEmpty())
+
+        fly("KRK", "CDG", "2019-05-01T08:00", "2019-05-01T10:30", "LO331")
+        assertTrue(stats.stats(userId, "UTC", 2019, "en").countries.any { it.isoAlpha2 == "FR" })
+
+        val categories = setOf("UK_CONSTITUENT_COUNTRY")
+        val catalogue = countryCatalog.updateIncludedCategories(userId, categories, null, "en")
+        val eligible = catalogue.countries.filter { it.counts(categories) }
+        assertTrue(eligible.any { it.mapKey == "ENGLAND" })
+        assertTrue(eligible.none { it.isoAlpha2 == "FR" })
+
+        val excludedCountry = stats.stats(userId, "UTC", 2019, "en")
+        assertEquals(1, excludedCountry.flights)
+        assertEquals(eligible.size, excludedCountry.totalCountries)
+        assertEquals(0, excludedCountry.visitedCountries)
+        assertTrue(excludedCountry.countries.isEmpty())
     }
 
     companion object {
