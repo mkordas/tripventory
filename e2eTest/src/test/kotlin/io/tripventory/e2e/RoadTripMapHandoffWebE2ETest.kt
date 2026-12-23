@@ -21,7 +21,12 @@ class RoadTripMapHandoffWebE2ETest : WebE2ESupport() {
         // Test the map handoff without first loading the unrelated Overview dashboard.
         page.navigate("$webBaseUrl/#/trips")
         page.locator("#road-trip-city-search").waitFor()
-        page.selectDate("road-trip-dates", "2000-07-01")
+        // Deep-linking bypasses the settling time of a navigation click. Wait for
+        // startup to finish, then open the real date field once in the main list.
+        page.locator("#tripventory-startup").waitFor(
+            Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
+        )
+        page.selectDate("road-trip-dates", "2000-07-01", openFromMainList = true)
         for ((query, label) in listOf("Paris" to "+ Paris · France", "Frankfurt" to "+ Frankfurt · Germany")) {
             page.fillCompose("Search a place you visited", query)
             page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName(label)).clickComposeAndDismiss()

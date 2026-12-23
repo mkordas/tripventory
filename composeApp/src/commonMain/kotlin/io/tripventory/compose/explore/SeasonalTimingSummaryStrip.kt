@@ -76,7 +76,7 @@ internal fun SeasonalTimingSummaryStrip(
             if (onSelectMonth != null) {
                 val monthOptions: List<Int?> = listOf(null) + (1..12).toList()
                 LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag("$tagPrefix-timing-months"),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     items(monthOptions) { month ->

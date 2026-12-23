@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -114,12 +115,14 @@ internal fun RoadTripDetailPage(
             }
             return@Column
         }
-        LaunchedEffect(trip.id, trip.cityStops, placeCatalogue) {
+        val timingSnapshotRevision = placeCatalogue?.snapshotUpdates?.collectAsState()?.value
+        LaunchedEffect(trip.id, trip.cityStops, placeCatalogue, timingSnapshotRevision) {
             val catalogue = placeCatalogue
             if (catalogue == null || trip.cityStops.isEmpty()) {
                 stopSummaries = emptyMap()
             } else {
-                val entries = runCatching { catalogue.findByIds(trip.cityStops.map { it.geoEntityId }.toSet()) }.getOrDefault(emptyList())
+                val entries = cancellableRunCatching { catalogue.findByIds(trip.cityStops.map { it.geoEntityId }.toSet()) }
+                    .getOrDefault(emptyList())
                 stopSummaries = entries.associate { it.geoEntityId to it.explore?.experience }
             }
         }

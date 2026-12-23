@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "collection-seasonal-timing-wide",
+      "desktop"
+    ],
+    [
+      "collection-seasonal-timing-phone",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

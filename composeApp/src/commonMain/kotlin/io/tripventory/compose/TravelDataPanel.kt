@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -256,12 +257,14 @@ internal fun CollectionsCard(
     }
 
     LaunchedEffect(api, active) { if (active) refreshCollections() }
-    LaunchedEffect(members, placeCatalogue) {
+    val timingSnapshotRevision = placeCatalogue?.snapshotUpdates?.collectAsState()?.value
+    LaunchedEffect(members, placeCatalogue, timingSnapshotRevision) {
         val catalogue = placeCatalogue
         if (catalogue == null || members.isEmpty()) {
             memberSummaries = emptyMap()
         } else {
-            val entries = runCatching { catalogue.findByIds(members.map { it.geoEntityId }.toSet()) }.getOrDefault(emptyList())
+            val entries = cancellableRunCatching { catalogue.findByIds(members.map { it.geoEntityId }.toSet()) }
+                .getOrDefault(emptyList())
             memberSummaries = entries.associate { it.geoEntityId to it.explore?.experience }
         }
     }
