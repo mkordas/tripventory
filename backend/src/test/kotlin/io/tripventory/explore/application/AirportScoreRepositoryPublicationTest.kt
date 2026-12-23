@@ -4,7 +4,7 @@ import io.tripventory.backend.TripventoryApplication
 import io.tripventory.geography.infrastructure.jdbc.JdbcPublishedAirportScores
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
