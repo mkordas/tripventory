@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:802": {
+      "owner": "dot-B-0233-802-actions",
+      "key": "pr:802",
+      "operation": "Fix actual red journey menu and Explore layout regression; seven integrated blobs verified",
+      "expectedHead": "029d21c8a3ebf72cf9e584f595e2936e8e777e8b",
+      "baseHead": "dc335f989276d5288c394f75972b4c75a9f03318",
+      "acquiredAt": "2026-12-23T01:35:35.096Z",
+      "leaseUntil": "2026-12-23T01:55:35.096Z"
+    }
+  }
 }
