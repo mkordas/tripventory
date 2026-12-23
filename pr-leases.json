@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:802": {
-      "owner": "dot-C-20261223-0138-delayedhistory",
-      "key": "pr:802",
-      "operation": "Fix historical OpenSky matching of delayed flights using known actual timestamps, no provider calls",
-      "expectedHead": "f8d660608b2a8515b67f5480f61e510fd7d93814",
-      "baseHead": "3ed875c201e5c2339c565a9a90c887015b98c62f",
-      "acquiredAt": "2026-12-23T00:40:45.233Z",
-      "leaseUntil": "2026-12-23T01:00:45.233Z"
-    }
-  }
+  "leases": {}
 }
