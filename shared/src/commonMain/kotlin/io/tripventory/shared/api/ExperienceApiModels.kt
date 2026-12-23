@@ -1,5 +1,7 @@
 package io.tripventory.shared.api
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 /** Optimal time of day for experiencing an attraction at its best. */
@@ -435,6 +437,7 @@ data class ExperienceCoverageGroupDto(
     val attractionsWithKnownSeason: Int,
 )
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class ExperienceCoverageDto(
     val activeAttractions: Long,
@@ -444,5 +447,6 @@ data class ExperienceCoverageDto(
     val byContinent: Map<String, ExperienceCoverageGroupDto> = emptyMap(),
     val byCategory: Map<String, ExperienceCoverageGroupDto> = emptyMap(),
     val top1000: ExperienceCoverageGroupDto = ExperienceCoverageGroupDto(0, 0, 0),
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     val unmatchedBoundIds: List<String> = emptyList(),
 )
