@@ -1,7 +1,7 @@
 {
   "pr": 855,
-  "head": "7f1ee4bbdc5fb3a55e9bc902150200059b58e23c",
-  "revision": "7f1ee4bbdc5fb3a55e9bc902150200059b58e23c",
+  "head": "25a29df68242bd6d09e601acd13c89ca49f70bb3",
+  "revision": "25a29df68242bd6d09e601acd13c89ca49f70bb3",
   "spec": "explore-phone, explore-filter-no-match-phone, explore-place-phone, explore-go-again-phone",
   "views": [
     "explore-phone",
@@ -16,5 +16,5 @@
     "explore-go-again-phone": "mobile",
     "explore-filter-no-match-phone": "mobile"
   },
-  "key": "a81c0d639fa6b615"
+  "key": "449aa088c82a481d"
 }
