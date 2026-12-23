@@ -396,8 +396,33 @@ def audit(root, as_of):
            "National capitals must not reuse a GeoNames id")
     metrics["capitals_with_geoname_id"] = len(capitals) - len(invalid)
     metrics["capital_identity_review_rows"] = len(review_rows)
+    top_city_rows = top_cities[:125]
+    top_city_ids = [row.get("geoname_id", "").strip() for row in top_city_rows]
+    top_city_ids = ["" if geoname_id == "PENDING" else geoname_id for geoname_id in top_city_ids]
+    review_keys = {
+        (row["iso3"], row["capital"]) for row in review_rows
+        if row["status"] in {"ambiguous", "unmatched"} and not row["chosen_geoname_id"].strip()
+    }
+    invalid_top_city_ids = [
+        (row["iso3"], row["city"])
+        for row, geoname_id in zip(top_cities[:125], top_city_ids)
+        if geoname_id and not re.fullmatch(r"[1-9][0-9]*", geoname_id)
+    ]
+    unreviewed_missing = [
+        (row["iso3"], row["city"])
+        for row, geoname_id in zip(top_cities[:125], top_city_ids)
+        if not geoname_id and (row["iso3"], row["city"]) not in review_keys
+    ]
+    resolved_top_city_ids = [geoname_id for geoname_id in top_city_ids if re.fullmatch(r"[1-9][0-9]*", geoname_id)]
+    reviewed_count = len(top_city_rows) - len(resolved_top_city_ids)
+    record("TOP_CITY_GEONAMES_ID_001_125", not invalid_top_city_ids and not unreviewed_missing,
+           ("Missing GeoNames id or review entry: " + ", ".join(f"{iso3} {city}" for iso3, city in unreviewed_missing))
+           if unreviewed_missing else f"{len(resolved_top_city_ids)}/125 top-city rows resolved; {reviewed_count} reviewed")
+    record("TOP_CITY_GEONAMES_ID_UNIQUE", len(set(resolved_top_city_ids)) == len(resolved_top_city_ids),
+           "Top Cities must not reuse a GeoNames id")
+    metrics["top_cities_001_125_with_geoname_id"] = len(resolved_top_city_ids)
     record("CITY_IDENTITY", False,
-           "Resolve remaining 250 top-city rows against the pinned GeoNames snapshot; names are not identities", review=True)
+           "Resolve remaining 125 top-city rows against the pinned GeoNames snapshot; names are not identities", review=True)
 
     manifest = document(cat / "sets/manifest.json")["sets"]
     unique(manifest, lambda r: r["code"], "SET_CODE")
