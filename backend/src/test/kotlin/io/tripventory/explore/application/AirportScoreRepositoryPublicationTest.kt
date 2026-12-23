@@ -49,13 +49,13 @@ class AirportScoreRepositoryPublicationTest {
         assertEquals(750, published.getValue(changi).score.significance)
         assertEquals(760, published.getValue(changi).score.atmosphere)
         assertEquals(820, published.getValue(changi).score.experience)
-        assertEquals(824, published.getValue(changi).score.totalTenThousandths / 100)
+        assertEquals(82400, published.getValue(changi).score.totalTenThousandths)
         assertEquals(1, published.getValue(changi).rank)
         assertEquals("AIRPORT", row["entity_type"])
-        assertEquals(824, row["weighted_total"])
-        assertEquals(1, row["score_rank"])
-        assertEquals(1, row["score_ordinal"])
-        assertEquals(1, row["ranked_count"])
+        assertEquals(82400, row["weighted_total"])
+        assertEquals(1L, row["score_rank"])
+        assertEquals(1L, row["score_ordinal"])
+        assertEquals(1L, row["ranked_count"])
     }
 
     @Test
