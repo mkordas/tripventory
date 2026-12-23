@@ -63,17 +63,21 @@ def main():
         run = gh(f"repos/{repo}/actions/runs/{int(run_id)}")
         if not origin(run, repo, owner, run_id):
             raise ValueError("Could not verify completed owner live preview workflow.")
+        branch = gh(f"repos/{repo}/git/ref/heads/automation/pr-coordination")["object"]["sha"]
+        args = ["gh", "api", "-H", "Accept: application/vnd.github.raw+json",
+                f"repos/{repo}/contents/preview-live-reservations.json?ref={branch}"]
+        ledger = json.loads(subprocess.check_output(args))
+        if (type(ledger.get("schema")) is not int or ledger["schema"] != 1
+                or not isinstance(ledger.get("reservations"), list)
+                or any(not isinstance(row, dict) for row in ledger["reservations"])):
+            raise ValueError("Invalid trusted preview cleanup inputs.")
+        if not any(row.get("run_id") == str(run_id) for row in ledger["reservations"]):
+            return  # No target, no ruleset/artifact inspection and no lifecycle PAT.
         rule = gh(f"repos/{repo}/rulesets/30244559")
         if (rule["enforcement"] != "active" or rule["target"] != "branch"
                 or rule["bypass_actors"] != [] or rule["conditions"]["ref_name"] != {"include":[CONTROL],"exclude":[]}
                 or sorted(x["type"] for x in rule["rules"]) != ["deletion", "non_fast_forward"]):
             raise ValueError("Could not verify active no-bypass ledger branch rules.")
-        branch = gh(f"repos/{repo}/git/ref/heads/automation/pr-coordination")["object"]["sha"]
-        args = ["gh", "api", "-H", "Accept: application/vnd.github.raw+json",
-                f"repos/{repo}/contents/preview-live-reservations.json?ref={branch}"]
-        ledger = json.loads(subprocess.check_output(args))
-        if not any(row.get("run_id") == str(run_id) for row in ledger["reservations"]):
-            return  # Do not inspect artifact names or consume the lifecycle PAT.
         pages = gh(f"repos/{repo}/actions/runs/{run_id}/artifacts?per_page=100", paginate=True)
         target = cleanup_target(run_id, ledger, [row for page in pages for row in page["artifacts"]], int(time.time()))
         if target is not None:
