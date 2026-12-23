@@ -21,7 +21,9 @@ class ExperienceValidatorTest(unittest.TestCase):
         (root / "experience-factors").mkdir()
         (root / "experience-i18n/sample").mkdir(parents=True)
         (root / "experience-identities.tsv").write_text(
-            "place_key\tgeo_entity_id\ncurated:alpha\tfbe5a584-a7a9-588d-a1c2-5680fb690f2f\n",
+            "place_key\tgeo_entity_id\n"
+            "curated:alpha\tfbe5a584-a7a9-588d-a1c2-5680fb690f2f\n"
+            "curated:beta\t2961ce22-cab2-cd1a-d086-3ae7d5ad3b60\n",
             encoding="utf-8",
         )
         (root / "experience/sample.tsv").write_text(
@@ -96,14 +98,14 @@ class ExperienceValidatorTest(unittest.TestCase):
         root = self._make_fixture()
         (root / "experience-alternatives").mkdir()
         path = root / "experience-alternatives/sample.tsv"
-        row = "curated:alpha\tcurated:eiffel-tower\tEASIER_BOOKING\tfac.a\thttps://example.org/alt\t2026-12-01\n"
+        row = "curated:alpha\tcurated:beta\tEASIER_BOOKING\tfac.a\thttps://example.org/alt\t2026-12-01\n"
         path.write_text("\t".join(mod.ALTERNATIVE_HEADER) + "\n" + row, encoding="utf-8")
         report = mod.validate(root, today=datetime.date(2026, 12, 21))
         self.assertEqual(report["alternatives_total"], 1)
         self.assertEqual(report["attractions_total"], 2)
 
         invalid_rows = (
-            row.replace("curated:eiffel-tower", "curated:alpha"),
+            row.replace("curated:beta", "curated:alpha"),
             row + row,
             row.replace("\tfac.a\t", "\t\t"),
             row.replace("https://", "http://"),
