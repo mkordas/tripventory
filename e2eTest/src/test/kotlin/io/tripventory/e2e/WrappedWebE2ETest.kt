@@ -533,8 +533,20 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-tab-cards").clickComposeInMainList(browserBottomInset = 112.0)
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
         page.locator("#motion-studio").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        page.locator("#wrapped-share-options").scrollComposeIntoView(bottomInset = 112.0)
-        page.locator("#wrapped-share-options").waitFor()
+        // Use the actual navigation boundary, not a stale 112 dp estimate. The
+        // new compact action row is fully visible at the end of the Compose list.
+        val options = page.locator("#wrapped-share-options")
+        val navTop = requireNotNull(page.locator("#navigation-achievements").boundingBox()).y
+        val bottomInset = requireNotNull(page.viewportSize()).height - navTop
+        options.scrollComposeIntoView(bottomInset = bottomInset)
+        val optionsBounds = requireNotNull(options.boundingBox())
+        assertTrue(optionsBounds.width >= 47.0 && optionsBounds.height >= 47.0, "More options needs a 48 dp target")
+        assertTrue(optionsBounds.y + optionsBounds.height <= navTop + 1.0, "More options must fit above navigation")
+        options.clickComposeInMainList(browserBottomInset = bottomInset)
+        page.locator("#wrapped-save").waitFor()
+        page.locator("#wrapped-save-all").waitFor()
+        page.keyboard().press("Escape")
+        page.locator("#wrapped-save").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#wrapped-back").clickComposeInMainList()
         page.getByText("Trophy Cabinet").waitFor()
         page.locator("#global-quick-capture").waitFor()

@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -377,12 +379,16 @@ internal fun WrappedStudioScreen(
             @Composable
             fun CardActions(modifier: Modifier = Modifier) {
                 Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { save(true) }, modifier = Modifier.weight(1f).testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
+                    Row(
+                        modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Button(onClick = { save(true) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
                         Box {
                             IconButton(
                                 onClick = { sharingMenuExpanded = true },
-                                modifier = Modifier.testTag("wrapped-share-options"),
+                                modifier = Modifier.size(48.dp).testTag("wrapped-share-options"),
                             ) {
                                 Icon(Icons.Filled.MoreVert, contentDescription = strings.text(UiTextWrapped.MORE_SHARING_OPTIONS))
                             }
