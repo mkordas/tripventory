@@ -1,5 +1,8 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -12,7 +15,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
     fun `achievements root shows its page on a phone`() = withFailureArtifact {
         openLoadedAchievements()
         captureEvidence("achievements-phone")
-        verifyAirlineCabinet()
+        verifyAirlineCabinet(touch = true)
     }
 
     @Test
@@ -20,18 +23,65 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
     fun `achievements root shows its page on a wide screen`() = withFailureArtifact {
         openLoadedAchievements()
         captureEvidence("achievements-wide")
-        verifyAirlineCabinet()
+        verifyAirlineCabinet(touch = false)
     }
 
-    private fun verifyAirlineCabinet() {
+    private fun verifyAirlineCabinet(touch: Boolean) {
         val cabinet = page.locator("#trophy-cabinet")
         val airlineDomain = cabinet.locator("#cabinet-domain-airlines")
-        airlineDomain.clickComposeInMainList()
+        cabinet.locator("#cabinet-domain-all").scrollComposeInMainList()
+        if (touch) {
+            revealDomainOnPhone(airlineDomain)
+            airlineDomain.tapComposeInMainList()
+        } else {
+            airlineDomain.clickComposeInMainList()
+        }
         assertThat(airlineDomain).hasAttribute("aria-selected", "true")
         val passport = cabinet.locator("#trophy-airline_passport-common")
         passport.scrollComposeInMainList()
         assertThat(passport).isVisible()
         assertThat(cabinet.locator("#trophy-flight_timeline-common")).hasCount(0)
+    }
+
+    /** The domain chips form a horizontal Compose scroller, not the vertical main list. */
+    private fun revealDomainOnPhone(target: Locator) {
+        val width = requireNotNull(page.viewportSize()).width.toDouble()
+        val devtools = context.newCDPSession(page)
+        try {
+            repeat(4) {
+                val box = requireNotNull(target.boundingBox())
+                if (box.x >= 0.0 && box.x + box.width <= width) return
+                val y = box.y + box.height / 2.0
+                val from = if (box.x < 0.0) width * 0.15 else width * 0.85
+                val to = width - from
+                fun dispatch(type: String, x: Double? = null) {
+                    devtools.send("Input.dispatchTouchEvent", JsonObject().apply {
+                        addProperty("type", type)
+                        add("touchPoints", JsonArray().apply {
+                            if (x != null) add(JsonObject().apply {
+                                addProperty("x", x)
+                                addProperty("y", y)
+                            })
+                        })
+                    })
+                }
+                dispatch("touchStart", from)
+                try {
+                    for (step in 1..8) {
+                        dispatch("touchMove", from + (to - from) * step / 8.0)
+                        page.evaluate("() => new Promise(requestAnimationFrame)")
+                    }
+                } finally {
+                    dispatch("touchEnd")
+                }
+                page.waitForCondition { target.boundingBox()?.let { kotlin.math.abs(it.x - box.x) > 1.0 } == true }
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            }
+            val box = requireNotNull(target.boundingBox())
+            check(box.x >= 0.0 && box.x + box.width <= width) { "Airline domain was never revealed by the horizontal touch gesture" }
+        } finally {
+            devtools.detach()
+        }
     }
 
     private fun openLoadedAchievements() {
