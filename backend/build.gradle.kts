@@ -67,6 +67,9 @@ val excludePerfTests = providers.gradleProperty("tripventory.excludePerfTests")
     .map(String::toBoolean)
     .getOrElse(false)
 
+val pairedBackendBenchmark = providers.environmentVariable("TRIPVENTORY_PAIRED_BENCHMARK")
+    .getOrElse("false") == "true"
+
 val backendMaxParallelForks = providers.gradleProperty("tripventory.backendMaxParallelForks")
     .map(String::toInt)
     .getOrElse(2)
@@ -108,9 +111,11 @@ val perfTest = tasks.register<Test>("perfTest") {
 
 tasks.named<Test>("test") {
     useJUnitPlatform {
-        excludeTags("perf")
+        if (!pairedBackendBenchmark) {
+            excludeTags("perf")
+        }
     }
-    if (!excludePerfTests) {
+    if (!excludePerfTests && !pairedBackendBenchmark) {
         finalizedBy(perfTest)
     }
 }
