@@ -250,6 +250,7 @@ internal fun TrophyDetailDialog(
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(12.dp))
                                         .background(rowBackground)
+                                        .testTag("trophy-detail-milestone-${t.tier.name.lowercase()}-${if (t.unlocked) "earned" else "locked"}")
                                         .padding(horizontal = 12.dp, vertical = 9.dp),
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     verticalAlignment = Alignment.CenterVertically,

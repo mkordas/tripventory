@@ -331,11 +331,13 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (
                                 pair.forEach { group ->
                                     val familyId = group.primary.family.familyId
                                     key(familyId) {
-                                        TrophyCard(
-                                            trophy = group.primary,
-                                            modifier = Modifier.weight(1f).testTag("trophy-family-$familyId"),
-                                            onClick = { selectedFamilyId = familyId },
-                                        )
+                                        Column(Modifier.weight(1f).testTag("trophy-family-$familyId")) {
+                                            TrophyCard(
+                                                trophy = group.primary,
+                                                modifier = Modifier.fillMaxWidth(),
+                                                onClick = { selectedFamilyId = familyId },
+                                            )
+                                        }
                                     }
                                 }
                                 if (pair.size == 1) {
@@ -347,11 +349,13 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (
                         shown.forEach { group ->
                             val familyId = group.primary.family.familyId
                             key(familyId) {
-                                TrophyCard(
-                                    trophy = group.primary,
-                                    modifier = Modifier.fillMaxWidth().testTag("trophy-family-$familyId"),
-                                    onClick = { selectedFamilyId = familyId },
-                                )
+                                Column(Modifier.fillMaxWidth().testTag("trophy-family-$familyId")) {
+                                    TrophyCard(
+                                        trophy = group.primary,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        onClick = { selectedFamilyId = familyId },
+                                    )
+                                }
                             }
                         }
                     }
