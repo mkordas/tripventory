@@ -199,6 +199,74 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    fun `real MediaRecorder records synthetic audio pauses resumes and uploads a finalized draft`() = withFailureArtifact {
+        // A test-only source; no microphone, credentials or provider quota. The app still uses
+        // actual MediaRecorder, AudioContext, dataavailable, upload, local STT and PostGIS.
+        check(URI(webBaseUrl).host in setOf("127.0.0.1", "localhost"))
+        configureStoryStub(aiAvailable = true)
+        page.addInitScript(
+            """(() => {
+                if (!navigator.mediaDevices) throw new Error('MediaDevices unavailable');
+                Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+                    configurable: true,
+                    value: async (constraints) => {
+                        if (!constraints.audio) throw new Error('Test permits synthetic audio only');
+                        const audio = new AudioContext();
+                        const source = audio.createOscillator();
+                        const gain = audio.createGain();
+                        gain.gain.value = 0.12;
+                        source.frequency.value = 440;
+                        const destination = audio.createMediaStreamDestination();
+                        source.connect(gain); gain.connect(destination);
+                        source.start(); await audio.resume();
+                        window.__tvSyntheticAudio = {audio, source, stream: destination.stream};
+                        return destination.stream;
+                    }
+                });
+            })()"""
+        )
+        try {
+            page.navigate("$webBaseUrl/#/story")
+            page.locator("#story-start-voice-btn").clickComposeInMainList(minimumStableMillis = 350L)
+            val pause = page.locator("#story-record-pause")
+            assertThat(pause).isVisible()
+            assertThat(page.locator("#story-record-error")).hasCount(0)
+            val clock = page.locator("#story-record-clock")
+            page.waitForCondition { clock.textContent().trim() != "00:00" }
+            page.waitForCondition { page.evaluate("() => window.__tvStoryRec?.rec?.state") == "recording" }
+            assertThat(page.locator("#story-record-waveform")).isVisible()
+            captureEvidence("travel-story-recording-phone")
+            pause.clickComposeInMainList(minimumStableMillis = 350L)
+            assertThat(page.locator("#story-record-resume")).isVisible()
+            page.waitForCondition { page.evaluate("() => window.__tvStoryRec?.rec?.state") == "paused" }
+            page.locator("#story-record-resume").clickComposeInMainList(minimumStableMillis = 350L)
+            page.waitForCondition { page.evaluate("() => window.__tvStoryRec?.rec?.state") == "recording" }
+            val upload = page.waitForResponse(
+                { it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/chunks") },
+                { page.locator("#story-record-finish").clickComposeInMainList(minimumStableMillis = 350L) },
+            )
+            check(upload.ok()) { "Synthetic audio upload HTTP ${upload.status()}" }
+            val request = com.google.gson.JsonParser.parseString(upload.request().postData()).asJsonObject
+            check(java.util.Base64.getDecoder().decode(request.get("audioBase64").asString).isNotEmpty())
+            check(request.get("durationSeconds").asInt > 0)
+            val receipt = com.google.gson.JsonParser.parseString(upload.text()).asJsonObject
+            check(receipt.get("status").asString == "COMPLETED" && receipt.get("audioDeleted").asBoolean)
+            check(receipt.get("fullTranscript").asString.contains("Siena"))
+            val editor = page.locator("#story-transcript-input")
+            assertThat(editor).isVisible()
+            assertThat(editor).containsText("Siena")
+            assertThat(page.locator("#story-recording-screen")).isHidden()
+        } finally {
+            page.evaluate("""() => {
+                const f = window.__tvSyntheticAudio;
+                if (f) { try { f.source.stop(); } catch (_) {} f.stream.getTracks().forEach(t => t.stop()); f.audio.close(); }
+            }""")
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `captures empty entry, recording fallback, travel context, and real AI unavailable state on phone`() = withFailureArtifact {
         // 1. Empty account first-atlas Entry screen.
         page.navigate("$webBaseUrl/#/overview")
@@ -234,7 +302,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         check(discardBox.y + discardBox.height <= navBox.y - 2.0) {
             "Recording Discard button clipped behind bottom nav bar: discardBottom=${discardBox.y + discardBox.height}, navTop=${navBox.y}"
         }
-        captureEvidence("travel-story-recording-phone")
+        captureEvidence("travel-story-recording-unavailable-phone")
 
         // 4. Real server AI-unavailable status (GET /api/v1/stories/status -> available: false).
         configureStoryStub(aiAvailable = false)

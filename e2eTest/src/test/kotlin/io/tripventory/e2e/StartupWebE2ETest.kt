@@ -30,7 +30,11 @@ class StartupWebE2ETest : WebE2ESupport() {
         page.unroute("**/composeApp.js")
         shell.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
         page.getByText("Your travel in numbers").waitFor()
-        page.locator("#navigation-flights").clickCompose()
+        if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
+            page.locator("#dev-build-badge").waitFor()
+        }
+        page.locator("#overview-stats").waitFor()
+        page.locator("#navigation-flights").clickCompose(minimumStableMillis = 350L)
         page.locator("#flight-history-header").waitFor()
         page.openFlightEditor()
     }

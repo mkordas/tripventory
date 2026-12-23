@@ -7,6 +7,16 @@ import org.junit.jupiter.api.Test
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 
 class QuickCaptureWebE2ETest : WebE2ESupport() {
+    private fun openOverviewCapture() {
+        page.navigate("$webBaseUrl/#/overview")
+        if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
+            page.locator("#dev-build-badge").waitFor()
+        }
+        assertThat(page.locator("#overview-stats")).isVisible()
+        page.locator("#global-quick-capture").clickCompose(minimumStableMillis = 350L)
+        assertThat(page.locator("#quick-capture-sheet")).isVisible()
+    }
+
     private fun capture(action: String) {
         page.locator("#global-quick-capture").clickCompose()
         page.locator("#quick-capture-$action").clickCompose()
@@ -45,8 +55,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
                 .setContentType("application/json").setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                 .setBody("""{"available":true,"flightLookupAvailable":false}"""))
         }
-        page.navigate("$webBaseUrl/#/overview")
-        page.locator("#global-quick-capture").clickCompose()
+        openOverviewCapture()
         val story = page.locator("#quick-capture-paste-text")
         // The story row is mounted only after the asynchronous parser availability check.
         story.waitFor()
@@ -81,8 +90,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
                     .setContentType("application/json").setBody("""{"proposals":[],"skipped":0}"""))
             }
         }
-        page.navigate("$webBaseUrl/#/overview")
-        page.locator("#global-quick-capture").clickCompose()
+        openOverviewCapture()
         val story = page.locator("#quick-capture-paste-text")
         story.waitFor()
         story.clickCompose()
@@ -137,15 +145,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
             route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(204).setHeaders(headers))
         }
 
-        page.navigate("$webBaseUrl/#/overview")
-        // The global capture dock can appear before the real Overview has settled.
-        // Wait for the loaded screen before delivering one actual canvas click.
-        if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
-            page.locator("#dev-build-badge").waitFor()
-        }
-        assertThat(page.locator("#overview-stats")).isVisible()
-        page.locator("#global-quick-capture").clickCompose()
-        assertThat(page.locator("#quick-capture-sheet")).isVisible()
+        openOverviewCapture()
         page.locator("#quick-capture-paste-text").clickCompose()
         val matched = page.locator("#travel-proposal-passenger-match")
         val other = page.locator("#travel-proposal-passenger-other")

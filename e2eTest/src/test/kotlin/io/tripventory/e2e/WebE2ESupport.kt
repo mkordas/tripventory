@@ -244,11 +244,21 @@ abstract class WebE2ESupport {
         settleComposeTarget(bottomInset, requireWholeBounds = true)
     }
 
-    private fun Locator.settleComposeTarget(bottomInset: Double, requireWholeBounds: Boolean): com.microsoft.playwright.options.BoundingBox {
+    private fun Locator.settleComposeTarget(
+        bottomInset: Double,
+        requireWholeBounds: Boolean,
+        minimumStableMillis: Long = 0L,
+    ): com.microsoft.playwright.options.BoundingBox {
+        require(minimumStableMillis >= 0)
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
         var lastBounds = "unavailable"
         var attempts = 0
+        var stableSince = 0L
+        var stableBox: com.microsoft.playwright.options.BoundingBox? = null
+        fun sameBounds(a: com.microsoft.playwright.options.BoundingBox, b: com.microsoft.playwright.options.BoundingBox) =
+            kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
+                kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
         fun fits(box: com.microsoft.playwright.options.BoundingBox): Boolean {
             val viewport = requireNotNull(page().viewportSize())
             val bottom = viewport.height - bottomInset
@@ -268,11 +278,20 @@ abstract class WebE2ESupport {
             if (fits(box)) {
                 page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
                 val settled = boundingBox()
-                if (settled != null && fits(settled) &&
-                    kotlin.math.abs(settled.y - box.y) < 1.0 && kotlin.math.abs(settled.x - box.x) < 1.0 &&
-                    kotlin.math.abs(settled.width - box.width) < 1.0 && kotlin.math.abs(settled.height - box.height) < 1.0) return settled
+                if (settled != null && fits(settled) && sameBounds(box, settled)) {
+                    val now = System.nanoTime()
+                    val prior = stableBox
+                    if (prior == null || !sameBounds(prior, settled)) {
+                        stableBox = settled
+                        stableSince = now
+                    }
+                    if (now - stableSince >= Duration.ofMillis(minimumStableMillis).toNanos()) return settled
+                } else {
+                    stableBox = null
+                }
                 continue
             }
+            stableBox = null
             val targetY = box.y + minOf(box.height / 2.0, bottom / 2.0)
             val delta = (targetY - bottom / 2.0).coerceIn(-viewport.height.toDouble(), viewport.height.toDouble())
             // The center of a page may be a zoomable map or a nested scroller. Start near the
@@ -461,8 +480,12 @@ abstract class WebE2ESupport {
         page().touchscreen().tap(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
-    protected fun Locator.clickCompose(bottomInset: Double = 10.0, requireWholeBounds: Boolean = false) {
-        val box = settleComposeTarget(bottomInset, requireWholeBounds)
+    protected fun Locator.clickCompose(
+        bottomInset: Double = 10.0,
+        requireWholeBounds: Boolean = false,
+        minimumStableMillis: Long = 0L,
+    ) {
+        val box = settleComposeTarget(bottomInset, requireWholeBounds, minimumStableMillis)
         check(isEnabled()) { "Compose target is disabled: $this" }
         // The semantic DOM mirrors the canvas; send pointer input to the validated canvas location.
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)

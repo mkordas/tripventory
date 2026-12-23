@@ -6,9 +6,24 @@ import unittest
 
 METHODS = runpy.run_path(str(pathlib.Path(__file__).resolve().parents[1] / "resolve_city_set_geonames.py"))
 choose = METHODS["choose_candidate"]
+candidates = METHODS["candidates_for_capital"]
 
 
 class CapitalPinResolverTest(unittest.TestCase):
+    def test_top_city_ambiguity_is_preserved_for_san_sebastian_and_guilin(self):
+        by_country = {
+            "ES": [
+                {"geonameid": 2511230, "name": "Donostia / San Sebastián", "alternatenames": ["San Sebastian"]},
+                {"geonameid": 3110044, "name": "Donostia / San Sebastián", "alternatenames": ["San Sebastian"]},
+            ],
+            "CN": [
+                {"geonameid": 1809496, "name": "Guilin", "alternatenames": []},
+                {"geonameid": 1809498, "name": "Guilin", "alternatenames": []},
+            ],
+        }
+        self.assertEqual((None, "ambiguous", [2511230, 3110044]), choose(candidates("ES", "San Sebastian", by_country)))
+        self.assertEqual((None, "ambiguous", [1809496, 1809498]), choose(candidates("CN", "Guilin", by_country)))
+
     def test_population_is_not_a_tiebreaker(self):
         rows = [{"geonameid": 20, "population": 1}, {"geonameid": 10, "population": 1000000}]
         self.assertEqual((None, "ambiguous", [10, 20]), choose(rows))

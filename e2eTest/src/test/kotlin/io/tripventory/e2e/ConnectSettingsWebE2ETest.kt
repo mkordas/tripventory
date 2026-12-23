@@ -23,9 +23,16 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
 
     private fun prepareConnectOff() {
         page.navigate("$webBaseUrl/#/overview")
+        // The local backend's DEV status arrives asynchronously and inserts a
+        // header row above the phone gear. Wait for the real local chrome and
+        // loaded Overview before measuring the canvas coordinate, not a delay.
+        if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
+            page.locator("#dev-build-badge").waitFor()
+        }
+        assertThat(page.locator("#overview-stats")).isVisible()
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/connect/assistants") },
-            { page.locator("#navigation-options").clickCompose() },
+            { page.locator("#navigation-options").clickCompose(minimumStableMillis = 350L) },
         )
         check(response.ok()) { "Connect management API returned HTTP ${response.status()}" }
         val payload = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
