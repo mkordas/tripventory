@@ -476,7 +476,7 @@ start_backend() { # build_id
     --tripventory.local.dev.revision="$revision" \
     --tripventory.local.dev.dirty="$dirty" \
     --tripventory.local.dev.build-id="$build_id" \
-    --tripventory.local.dev.live-reload-enabled="$WATCH" "${PREVIEW_ARGS[@]}" >"$LOG_DIR/backend.log" 2>&1 &
+    --tripventory.local.dev.live-reload-enabled="$WATCH" ${PREVIEW_ARGS[@]+"${PREVIEW_ARGS[@]}"} >"$LOG_DIR/backend.log" 2>&1 &
   BACKEND_PID=$!
 }
 
