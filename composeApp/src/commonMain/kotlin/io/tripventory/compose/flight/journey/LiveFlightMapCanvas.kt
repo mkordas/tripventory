@@ -72,7 +72,6 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Nocturnal aviation-atlas palette harmonious with TripventoryDarkColors. */
@@ -113,6 +112,7 @@ internal fun LiveFlightMapCanvas(
     aircraftPosition: GeoCoordinate?,
     aircraftHeading: Double?,
     flownSegments: List<List<GeoCoordinate>>,
+    routeBounds: GeoBounds?,
     positionSource: PositionSource,
     camera: MapCameraState,
     cameraMode: JourneyCameraMode,
@@ -200,11 +200,10 @@ internal fun LiveFlightMapCanvas(
     }
 
     // Camera framing: smoothly fit route with clearance for top bar and bottom overlays.
-    LaunchedEffect(cameraMode, originCoord, destCoord, camera.viewportSize.width, camera.viewportSize.height) {
+    LaunchedEffect(cameraMode, routeBounds, camera.viewportSize.width, camera.viewportSize.height) {
         if (camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return@LaunchedEffect
-        if (cameraMode == JourneyCameraMode.FIT_ROUTE && originCoord != null && destCoord != null) {
-            val bounds = antimeridianSafeBounds(originCoord, destCoord)
-            camera.fit(bounds, padding = 72.dp)
+        if (cameraMode == JourneyCameraMode.FIT_ROUTE && routeBounds != null) {
+            camera.fit(routeBounds, padding = 88.dp)
         }
     }
     LaunchedEffect(cameraMode, aircraftPosition, camera.viewportSize.width, camera.viewportSize.height) {
@@ -433,14 +432,14 @@ internal fun LiveFlightMapCanvas(
         }
 
         // 4. Crisp collision-aware IATA airport labels.
-        val labelPoints = buildList {
+        val labelPoints = buildList<Pair<String, Offset>> {
             if (origin != null && originCoord != null) {
                 add(origin.iataCode to camera.project(GeoPoint(originCoord.latitude, originCoord.longitude)))
             }
             if (effectiveDest != null && destCoord != null) {
                 add(effectiveDest.iataCode to camera.project(GeoPoint(destCoord.latitude, destCoord.longitude)))
             }
-        }
+        }.filter { (_, p) -> p.x in 0f..widthPx && p.y in 0f..heightPx }
         val showBothLabels = labelPoints.size < 2 ||
             abs(labelPoints[0].second.x - labelPoints[1].second.x) > with(density) { 56.dp.toPx() } ||
             abs(labelPoints[0].second.y - labelPoints[1].second.y) > with(density) { 30.dp.toPx() }
@@ -571,27 +570,8 @@ private fun DrawScope.drawAircraftGlyph(
     }
 }
 
-private fun antimeridianSafeBounds(a: GeoCoordinate, b: GeoCoordinate): GeoBounds {
-    val dLon = abs(a.longitude - b.longitude)
-    val minLat = min(a.latitude, b.latitude)
-    val maxLat = max(a.latitude, b.latitude)
-    val padLat = max(4.0, (maxLat - minLat) * 0.12)
-    val clampedMinLat = (minLat - padLat).coerceAtLeast(-75.0)
-    val clampedMaxLat = (maxLat + padLat).coerceAtMost(80.0)
-    return if (dLon > 180.0) {
-        // Wrap east across the antimeridian so the shorter Pacific arc fills the viewport.
-        val west = max(a.longitude, b.longitude)
-        val east = min(a.longitude, b.longitude)
-        GeoBounds(south = clampedMinLat, west = west, north = clampedMaxLat, east = east)
-    } else {
-        val west = min(a.longitude, b.longitude)
-        val east = max(a.longitude, b.longitude)
-        val padLon = max(5.0, (east - west) * 0.12)
-        GeoBounds(
-            south = clampedMinLat,
-            west = (west - padLon).coerceAtLeast(-180.0),
-            north = clampedMaxLat,
-            east = (east + padLon).coerceAtMost(180.0)
-        )
-    }
+/** Include detours and the polar apex, without refitting on each replay frame. */
+internal fun journeyBounds(planned: List<GeoCoordinate>, recorded: List<GeoCoordinate>): GeoBounds? {
+    if (planned.isEmpty() && recorded.isEmpty()) return null
+    return GeoBounds.fromPoints((planned + recorded).map { GeoPoint(it.latitude, it.longitude) })
 }

@@ -4,19 +4,19 @@ import kotlin.time.Instant
 
 @OptIn(ExperimentalWasmJsInterop::class)
 @JsFun("""(onSample, onError) => {
-  if (typeof navigator === 'undefined' || !navigator.geolocation) { onError(); return; }
+  if (typeof navigator === 'undefined' || !navigator.geolocation) { onError(2); return; }
   navigator.geolocation.getCurrentPosition(
     (position) => {
       const c = position.coords;
       onSample(c.latitude, c.longitude, c.accuracy, position.timestamp, c.speed ?? NaN, c.heading ?? NaN, c.altitude ?? NaN);
     },
-    () => onError(),
+    (error) => onError(error.code),
     { enableHighAccuracy: false, timeout: 10000, maximumAge: 5000 }
   );
 }""")
 private external fun browserOneShotLocation(
     onSample: (Double, Double, Double, Double, Double, Double, Double) -> Unit,
-    onError: () -> Unit,
+    onError: (Int) -> Unit,
 )
 
 @androidx.compose.runtime.Composable
@@ -40,8 +40,10 @@ actual fun rememberOneShotLocation(): OneShotLocationRequest = androidx.compose.
                     )
                 )
             },
-            onError = {
-                if (!cancelled) onResult(OneShotLocationResult(error = DeviceLocationError.GPS_PROVIDER_UNAVAILABLE))
+            onError = { code ->
+                val reason = if (code == 1) DeviceLocationError.LOCATION_PERMISSION_REVOKED
+                    else DeviceLocationError.GPS_PROVIDER_UNAVAILABLE
+                if (!cancelled) onResult(OneShotLocationResult(error = reason))
             },
         )
         val cancel: () -> Unit = { cancelled = true }

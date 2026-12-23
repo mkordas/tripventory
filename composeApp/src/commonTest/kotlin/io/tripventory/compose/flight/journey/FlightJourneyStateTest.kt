@@ -8,6 +8,7 @@ import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.shared.flight.journey.PositionSource
 import io.tripventory.shared.marginalia.DistanceUnit
 import io.tripventory.shared.api.FlightJourneyDto
+import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.api.FlightJourneyAirportDto
 import io.tripventory.shared.api.FlightJourneyPositionDto
 import io.tripventory.shared.api.FlightJourneyProgressDto
@@ -17,6 +18,17 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class FlightJourneyStateTest {
+    @Test
+    fun `fit includes northern arc and recorded detour across the date line`() {
+        val planned = listOf(GeoCoordinate(45.0, 170.0), GeoCoordinate(56.0, -180.0), GeoCoordinate(45.0, -165.0))
+        val bounds = checkNotNull(journeyBounds(planned, listOf(GeoCoordinate(42.0, 160.0))))
+        assertTrue(bounds.crossesAntimeridian)
+        assertTrue(bounds.contains(56.0, -180.0))
+        assertTrue(bounds.contains(42.0, 160.0))
+        assertFalse(bounds.contains(45.0, 0.0))
+        assertEquals(null, journeyBounds(emptyList(), emptyList()))
+    }
+
     @Test
     fun `retry signal loss but never request revoked permissions automatically`() {
         assertTrue(canReacquire(null))

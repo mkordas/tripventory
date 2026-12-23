@@ -222,7 +222,7 @@ internal fun effectiveDestination(journey: FlightJourneyDto) =
 internal fun journeyProvenanceNote(journey: FlightJourneyDto, presentation: JourneySourcePresentation, strings: UiStrings): String {
     val base = strings.text(presentation.noteKey)
     return if (journey.isSynthetic || journey.providerCode == "DEMO_SYNTHETIC") {
-        "$base ${strings.text(UiTextFlightJourney.SOURCE_SYNTHETIC_NOTE)}"
+        strings.text(UiTextFlightJourney.SOURCE_SYNTHETIC_NOTE)
     } else {
         base
     }

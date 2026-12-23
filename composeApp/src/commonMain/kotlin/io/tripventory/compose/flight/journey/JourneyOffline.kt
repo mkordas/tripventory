@@ -1,5 +1,7 @@
 package io.tripventory.compose.flight.journey
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -149,7 +151,7 @@ internal fun JourneyOfflineActions(
     IconButton(
         onClick = { if (stored != null) managePack = true else perform(false) },
         enabled = !busy && (stored != null || historical || flight.offlineSnapshot() != null),
-        modifier = Modifier.testTag(if (stored == null) "journey-download" else "journey-manage-pack")
+        modifier = Modifier.size(48.dp).testTag(if (stored == null) "journey-download" else "journey-manage-pack")
     ) {
         if (busy) CircularProgressIndicator()
         else if (stored != null)

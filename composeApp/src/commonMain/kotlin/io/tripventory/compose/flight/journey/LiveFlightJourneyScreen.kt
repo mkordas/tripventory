@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -252,6 +253,10 @@ internal fun LiveFlightJourneyScreen(
     val recordedTrackCoords = remember(currentJourney.flownTrack) {
         currentJourney.flownTrack.mapNotNull { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
     }
+    val routeBounds = remember(fallbackGreatCircle, recordedTrackCoords, currentJourney.destination) {
+        val planned = currentJourney.destination?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
+        journeyBounds(fallbackGreatCircle + listOfNotNull(planned), recordedTrackCoords)
+    }
     val gaps = remember(currentJourney.flownTrack, currentJourney.archiveState) {
         if (currentJourney.archiveState in setOf("SAVED", "SESSION")) FlightJourneyEngine.gapIndices(currentJourney.flownTrack) else emptySet()
     }
@@ -352,7 +357,8 @@ internal fun LiveFlightJourneyScreen(
     BoxWithConstraints(
         modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("flight-journey-screen")
     ) {
-        val wideLayout = maxWidth >= 900.dp
+        val wideLayout = maxWidth >= 840.dp || (maxWidth >= 720.dp && maxHeight < 520.dp)
+        val sidebarWidth = if (maxWidth >= 1024.dp) 388.dp else 336.dp
         if (wideLayout) {
             Row(modifier = Modifier.fillMaxSize()) {
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -363,6 +369,7 @@ internal fun LiveFlightJourneyScreen(
                         aircraftPosition = aircraftPosition,
                         aircraftHeading = aircraftHeading,
                         flownSegments = flownSegments,
+                        routeBounds = routeBounds,
                         positionSource = source,
                         camera = camera,
                         cameraMode = cameraMode,
@@ -403,7 +410,7 @@ internal fun LiveFlightJourneyScreen(
                 }
                 Column(
                     modifier = Modifier
-                        .width(360.dp)
+                        .width(sidebarWidth)
                         .fillMaxHeight()
                         .background(MaterialTheme.colorScheme.background)
                         .verticalScroll(rememberScrollState())
@@ -427,12 +434,14 @@ internal fun LiveFlightJourneyScreen(
                         onToggleReplayPlay = onToggleReplayPlay,
                         onSeekReplay = onSeekReplay,
                         onCycleReplaySpeed = onCycleReplaySpeed,
+                        onRetry = if (liveRefreshFailed) ({ reloadNonce++ }) else null,
                         compact = false
                     )
                 }
             }
         } else {
-            // Mobile-first layout: immersive map fills upper ~70%, compact sheet docked cleanly below.
+            // Preserve a usable map on short phones and let large text scroll inside the sheet.
+            val sheetLimit = (maxHeight - 278.dp).coerceAtLeast(maxHeight * 0.30f)
             Column(modifier = Modifier.fillMaxSize()) {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     LiveFlightMapCanvas(
@@ -442,6 +451,7 @@ internal fun LiveFlightJourneyScreen(
                         aircraftPosition = aircraftPosition,
                         aircraftHeading = aircraftHeading,
                         flownSegments = flownSegments,
+                        routeBounds = routeBounds,
                         positionSource = source,
                         camera = camera,
                         cameraMode = cameraMode,
@@ -477,7 +487,7 @@ internal fun LiveFlightJourneyScreen(
                         altitudeMeters = displayedAlt,
                         unit = distanceUnit,
                         strings = strings,
-                        modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 12.dp)
+                        modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 68.dp, bottom = 12.dp)
                     )
                 }
                 FlightJourneyPanel(
@@ -497,7 +507,9 @@ internal fun LiveFlightJourneyScreen(
                     onToggleReplayPlay = onToggleReplayPlay,
                     onSeekReplay = onSeekReplay,
                     onCycleReplaySpeed = onCycleReplaySpeed,
-                    compact = true
+                    onRetry = if (liveRefreshFailed) ({ reloadNonce++ }) else null,
+                    compact = true,
+                    modifier = Modifier.heightIn(max = sheetLimit).verticalScroll(rememberScrollState())
                 )
             }
         }
@@ -506,12 +518,7 @@ internal fun LiveFlightJourneyScreen(
                 Text(strings.text("flight_journey.gap"), modifier = Modifier.padding(12.dp))
             }
         }
-        if (liveRefreshFailed) {
-            androidx.compose.material3.Button(
-                onClick = { reloadNonce++ },
-                modifier = Modifier.align(Alignment.CenterStart).padding(12.dp).testTag("flight-journey-retry")
-            ) { Text(strings.text(UiTextFlightJourney.RETRY)) }
-        }
+
     }
 }
 

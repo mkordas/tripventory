@@ -483,7 +483,7 @@ internal fun ExploreMapScreen(
         val window = flightWindow
         if (window != null && active) {
             WindowPanel(window, oneShotLocation, readCache, uiState.catalogue?.index, { point ->
-                viewModel.camera.moveTo(point, 7.0)
+                viewModel.camera.frameWindow(point, window.selected?.hit?.matchedPoint)
                 viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
             }, openEntity, { flightWindow = null })
         } else BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {

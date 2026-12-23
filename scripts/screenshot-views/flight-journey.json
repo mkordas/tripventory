@@ -21,6 +21,10 @@
       "mobile"
     ],
     [
+      "flight-journey-window-phone-dark",
+      "mobile"
+    ],
+    [
       "flight-journey-archive-unavailable-wide",
       "desktop"
     ]
@@ -32,7 +36,8 @@
       "order": 0,
       "patterns": [
         "*/flight/journey/*",
-        "*flightjourney*"
+        "*flightjourney*",
+        "*/explore/FlightMode.kt"
       ]
     }
   ]

@@ -1,6 +1,14 @@
 package io.tripventory.compose.flight.journey
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,75 +79,82 @@ internal fun FlightJourneyTopBar(
 ) {
     val origin = journey.origin?.iataCode ?: "—"
     val dest = effectiveDestination(journey)?.iataCode ?: "—"
-    val title = listOfNotNull(journey.flightNumber?.takeIf(String::isNotBlank), "$origin → $dest").joinToString(" · ")
+    val number = journey.flightNumber?.takeIf { it.isNotBlank() && it != "UNKNOWN" }
+    val route = "$origin → $dest"
     Surface(
         modifier = modifier.fillMaxWidth().testTag("flight-journey-top-bar"),
         shape = MaterialTheme.shapes.large,
         color = Color(0xD90E1626),
         border = BorderStroke(1.dp, Color(0x3377839A))
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            androidx.compose.material3.IconButton(
-                onClick = onBack,
-                modifier = Modifier.size(48.dp).testTag("flight-journey-back")
+        BoxWithConstraints {
+            val badgeWidth = maxWidth * 0.39f
+            val compactHeader = maxWidth < 480.dp * LocalDensity.current.fontScale
+            val title = if (compactHeader) number ?: route else listOfNotNull(number, route).joinToString(" · ")
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = strings.text(UiTextFlightJourney.BACK),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.testTag("flight-journey-title")
-                )
-                Text(
-                    text = strings.text(phaseLabelKey(phase)),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Surface(
-                shape = RoundedCornerShape(999.dp),
-                color = sourcePresentation.container,
-                border = BorderStroke(1.dp, sourcePresentation.accent.copy(alpha = 0.45f)),
-                modifier = Modifier.padding(end = 6.dp).testTag("flight-journey-source-badge")
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                androidx.compose.material3.IconButton(
+                    onClick = onBack,
+                    modifier = Modifier.size(48.dp).testTag("flight-journey-back")
                 ) {
-                    if (sourcePresentation.isLiveObserved) {
-                        Box(Modifier.size(7.dp).clip(CircleShape).background(sourcePresentation.accent))
-                    } else if (sourcePresentation.isWarning) {
-                        Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(13.dp), tint = sourcePresentation.onContainer)
-                    } else {
-                        Icon(Icons.Filled.Info, contentDescription = null, modifier = Modifier.size(13.dp), tint = sourcePresentation.onContainer)
-                    }
-                    Text(
-                        text = strings.text(sourcePresentation.labelKey),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = sourcePresentation.onContainer,
-                        maxLines = 1
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = strings.text(UiTextFlightJourney.BACK),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("flight-journey-title")
+                    )
+                    Text(
+                        text = strings.text(phaseLabelKey(phase)),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = sourcePresentation.container,
+                    border = BorderStroke(1.dp, sourcePresentation.accent.copy(alpha = 0.45f)),
+                    modifier = Modifier.widthIn(max = badgeWidth).testTag("flight-journey-source-badge")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        if (sourcePresentation.isLiveObserved) {
+                            Box(Modifier.size(7.dp).clip(CircleShape).background(sourcePresentation.accent))
+                        } else if (sourcePresentation.isWarning) {
+                            Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(13.dp), tint = sourcePresentation.onContainer)
+                        } else {
+                            Icon(Icons.Filled.Info, contentDescription = null, modifier = Modifier.size(13.dp), tint = sourcePresentation.onContainer)
+                        }
+                        Text(
+                            text = strings.text(sourcePresentation.labelKey),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = sourcePresentation.onContainer,
+                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 2
+                        )
+                    }
+                }
+                offlineActions()
             }
-            offlineActions()
         }
     }
 }
@@ -275,6 +290,7 @@ internal fun FlightJourneyPanel(
     onSeekReplay: (Double) -> Unit,
     onCycleReplaySpeed: () -> Unit,
     compact: Boolean,
+    onRetry: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val origin = journey.origin
@@ -317,7 +333,7 @@ internal fun FlightJourneyPanel(
                         Text(strings.text(depLabel, time), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Icon(TripventoryIcons.Flight, contentDescription = null, modifier = Modifier.size(18.dp).padding(horizontal = 4.dp), tint = MaterialTheme.colorScheme.primary)
+                JourneyRouteArc()
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                     Text(dest?.iataCode ?: "—", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     val destSub = dest?.cityName.orEmpty()
@@ -427,7 +443,16 @@ internal fun FlightJourneyPanel(
                 }
             }
 
-            // Honest epistemic provenance footer + freshness on its own line (no dangling middot).
+            // Keep recovery inside the sheet so it cannot hide the aircraft or airport labels.
+            if (onRetry != null) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(strings.text("flight_journey.offline_status"), Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = onRetry, modifier = Modifier.testTag("flight-journey-retry")) {
+                        Text(strings.text(UiTextFlightJourney.RETRY))
+                    }
+                }
+            }
             val note = journeyProvenanceNote(journey, sourcePresentation, strings)
             val showFreshness = (journey.positionSource == "LIVE_OBSERVED" || journey.positionSource == "LAST_KNOWN") &&
                 !journey.isSynthetic && freshnessSeconds != null && freshnessSeconds < 7 * 86_400L
@@ -477,7 +502,7 @@ internal fun FlightJourneyPanel(
                         DetailLine(it.iataCode, listOfNotNull(it.name, schedArr?.let { time -> strings.text(UiTextFlightJourney.TIME_SCHEDULED, time) }).joinToString(" · "))
                     }
                     totalKm?.let {
-                        DetailLine(strings.text(UiTextFlightJourney.TITLE), formatJourneyDistance(it, unit))
+                        DetailLine(strings.text("overview.stats_distance"), formatJourneyDistance(it, unit))
                     }
                     val aircraft = listOfNotNull(
                         journey.aircraftTypeCode?.takeIf(String::isNotBlank),
@@ -489,6 +514,27 @@ internal fun FlightJourneyPanel(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun JourneyRouteArc() {
+    val ink = MaterialTheme.colorScheme.primary
+    Box(Modifier.width(64.dp).height(32.dp), contentAlignment = Alignment.TopCenter) {
+        Canvas(Modifier.fillMaxWidth().height(28.dp)) {
+            val left = Offset(5.dp.toPx(), size.height * 0.8f)
+            val right = Offset(size.width - left.x, left.y)
+            val arc = Path().apply {
+                moveTo(left.x, left.y)
+                quadraticTo(size.width / 2f, -2.dp.toPx(), right.x, right.y)
+            }
+            drawPath(arc, ink.copy(alpha = 0.58f), style = Stroke(1.5.dp.toPx()))
+            drawCircle(ink, 2.5.dp.toPx(), left)
+            drawCircle(ink, 2.5.dp.toPx(), right, style = Stroke(1.5.dp.toPx()))
+        }
+        Icon(TripventoryIcons.Flight, null, Modifier.size(22.dp)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, CircleShape)
+            .padding(2.dp).rotate(90f), tint = ink)
     }
 }
 

@@ -124,12 +124,27 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `Flight Mode opens from the map and returns to the compact Explore toolbar`() = withFailureArtifact {
+        val chromium = sessionBrowser.browserType().name() == "chromium"
+        if (chromium) {
+            // Fixed near the Taj Mahal, independent of the test runner's location.
+            context.setGeolocation(com.microsoft.playwright.options.Geolocation(27.2251, 78.0421))
+            context.grantPermissions(listOf("geolocation"))
+        }
         page.navigate("$webBaseUrl/#/explore")
         page.locator("#explore-sight-map").waitFor()
         val entry = page.locator("#explore-flight-mode")
         entry.clickCompose()
         val panel = page.locator("#flight-window-panel")
         panel.waitFor()
+        if (chromium) {
+            panel.locator("#flight-window-sight").waitFor()
+            panel.locator("#explore-solar-events").waitFor()
+            val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            val bounds = checkNotNull(panel.boundingBox())
+            assertTrue(bounds.y >= list.y - 1 && bounds.y + bounds.height <= list.y + list.height + 1,
+                "Flight mode controls, nearby sight and solar times must fit above navigation")
+            captureEvidence("flight-journey-window-phone-dark")
+        }
         panel.getByText("Close", com.microsoft.playwright.Locator.GetByTextOptions().setExact(true)).clickCompose()
         panel.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#explore-omni-search").waitFor()
@@ -206,6 +221,12 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         val arrivalBox = checkNotNull(arrival.boundingBox())
         assertTrue(arrivalBox.x >= 0.0 && arrivalBox.x + arrivalBox.width <= 360.0 &&
             arrivalBox.y + arrivalBox.height <= 800.0, "Arrival value must remain inside the narrow viewport.")
+        val header = checkNotNull(page.locator("#flight-journey-top-bar").boundingBox())
+        val download = checkNotNull(page.locator("#journey-download").boundingBox())
+        val controls = checkNotNull(page.locator("#journey-control-follow").boundingBox())
+        assertTrue(download.width >= 48 && download.x + download.width <= 360.0,
+            "The download action must be fully usable on a compact phone")
+        assertTrue(header.y + header.height <= controls.y, "Follow must not overlap the header")
         captureEvidence("flight-journey-phone-360-dark")
     }
 }

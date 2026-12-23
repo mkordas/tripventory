@@ -53,6 +53,15 @@ internal fun FlightModeEntry(open: () -> Unit, content: @Composable () -> Unit) 
 }
 
 
+internal fun io.tripventory.compose.explore.map.MapCameraState.frameWindow(point: GeoPoint, sight: GeoPoint?) {
+    if (sight == null || Geodesic.distanceMeters(point, sight) < 100) {
+        moveTo(point, 7.0)
+    } else {
+        fit(GeoBounds.fromPoints(listOf(point, sight)), padding = 72.dp)
+        if (zoom > 8.0) moveTo(point, 8.0)
+    }
+}
+
 internal fun canReacquire(error: io.tripventory.compose.DeviceLocationError?): Boolean =
     error == null || error == io.tripventory.compose.DeviceLocationError.GPS_PROVIDER_UNAVAILABLE
 
@@ -91,7 +100,6 @@ internal fun WindowPanel(
                 session.position = estimate?.let { GeoPoint(it.latitude, it.longitude) }
                 session.course = estimate?.headingDegrees
                 session.estimated = estimate != null
-                if (session.following) session.position?.let(move)
                 // Never re-prompt on denied permission. Retry transient signal loss after a good fix.
                 if (hadFix && canReacquire(result?.error)) {
                     delay(15_000L)
@@ -105,7 +113,6 @@ internal fun WindowPanel(
                             ?.restoreEstimate()?.currentPosition ?: break
                         session.position = GeoPoint(next.latitude, next.longitude)
                         session.course = next.headingDegrees
-                        if (session.following) session.position?.let(move)
                     }
                     session.position = null
                     session.estimated = false
@@ -133,7 +140,6 @@ internal fun WindowPanel(
             session.course = derived ?: sample.headingDegrees?.takeIf { session.speed != null && it in 0.0..<360.0 }
             session.height = sample.altitudeMeters?.takeIf { it in 0.0..20000.0 }
             session.position = point
-            if (session.following) move(point)
             previous = sample
             delay(15_000L)
         }
@@ -145,6 +151,9 @@ internal fun WindowPanel(
     var page by remember(preferred) { mutableIntStateOf(0) }
     val choice = choices.getOrNull(page) ?: choices.firstOrNull()
     SideEffect { session.selected = choice }
+    LaunchedEffect(point, choice?.hit?.matchedPoint, session.following) {
+        if (session.following && point != null) move(point)
+    }
     ElevatedCard(modifier = Modifier.fillMaxWidth().testTag("flight-window-panel")) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -157,7 +166,7 @@ internal fun WindowPanel(
                         FilterChip(enabled = side == null || session.course != null, selected = preferred.takeIf { session.course != null } == side, onClick = { preferred = side },
                             label = { Text(label(side?.name?.lowercase() ?: "both")) })
                     }
-                    TextButton(onClick = { session.following = !session.following; if (session.following) move(point) }) {
+                    TextButton(onClick = { session.following = !session.following }) {
                         Text(label(if (session.following) "free_map" else "center"))
                     }
                 }
@@ -168,8 +177,8 @@ internal fun WindowPanel(
                 choice == null -> Text(label(if (index == null) "no_catalogue" else "no_sights"))
                 else -> {
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        TextButton(onClick = { open(choice.place.id) }, modifier = Modifier.weight(1f)) {
-                            val minutes = choice.secondsToClosest?.takeIf { it in 60..600 }?.div(60)
+                        TextButton(onClick = { open(choice.place.id) }, modifier = Modifier.weight(1f).testTag("flight-window-sight")) {
+                            val minutes = choice.secondsToClosest?.takeIf { it in 60..600 }?.let { (it / 60.0).roundToInt() }
                             val eta = minutes?.let { " · ≈" + it + " min" }.orEmpty()
                             Column(Modifier.fillMaxWidth()) {
                                 Text(choice.place.name, style = MaterialTheme.typography.titleMedium,
