@@ -106,7 +106,8 @@ class SettingsWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/settings")
         val group = page.locator("#settings-group-travel-counting")
         assertThat(group).isVisible()
-        val expectedFailure = "GET $webBaseUrl/api/v1/countries: net::ERR_INTERNET_DISCONNECTED"
+        val countriesUrl = backendRequest("/api/v1/countries").build().uri().toString()
+        val expectedFailure = "GET $countriesUrl: net::ERR_INTERNET_DISCONNECTED"
         page.waitForCondition { outages > 0 && failedApiRequests.contains(expectedFailure) }
         assertThat(page.locator("#settings-group-travel-counting-value")).hasCount(0)
         assertThat(group).not().containsText("193 countries")
