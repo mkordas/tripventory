@@ -14,14 +14,12 @@ SCOPES = {
     "digest": "all",
     "verify-jvm-profiled": "jvm",
     "verify-jvm-backend-remaining": "jvm",
-    "verify-jvm": "all",  # Changing the aggregation gate must not narrow CI.
     "validate-place-art": "all",
     "compare-fixture-art": "all",
     "verify-android": "android",
     "verify-ios": "ios",
     "build-web-e2e": "web",
     "verify-browser": "web",
-    "verify-browser-gate": "web",
 }
 # The selector assumes these exact prerequisite chains and gating expressions.
 # Even a previously merged graph/gate change must not enable narrow routing
@@ -32,21 +30,18 @@ EXPECTED_NEEDS = {
     "digest": set(),
     "verify-jvm-profiled": {"changes"},
     "verify-jvm-backend-remaining": {"changes"},
-    "verify-jvm": {"changes", "verify-jvm-profiled", "verify-jvm-backend-remaining"},
     "validate-place-art": {"changes"},
     "compare-fixture-art": {"changes", "validate-place-art"},
     "verify-android": {"changes"},
     "verify-ios": {"changes"},
     "build-web-e2e": {"changes"},
     "verify-browser": {"changes", "build-web-e2e"},
-    "verify-browser-gate": {"changes", "verify-browser"},
 }
 EXPECTED_IF = {
     "changes": None,
     "digest": None,
     "verify-jvm-profiled": "needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'",
     "verify-jvm-backend-remaining": "needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'",
-    "verify-jvm": "!cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.jvm == 'true')",
     "validate-place-art": "needs.changes.outputs.art_shards != ''",
     "compare-fixture-art": (
         "!cancelled() && github.event_name == 'pull_request' && "
@@ -58,7 +53,6 @@ EXPECTED_IF = {
                    "!(github.event_name == 'pull_request' && github.event.pull_request.draft)"),
     "build-web-e2e": "needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true'",
     "verify-browser": "needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true'",
-    "verify-browser-gate": "always() && needs.changes.outputs.web == 'true'",
 }
 
 

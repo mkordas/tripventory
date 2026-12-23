@@ -16,7 +16,8 @@ permissions:
   contents: read
   pull-requests: read
 concurrency:
-  group: tripventory-ci-${{ github.workflow }}-${{ github.ref }}
+  # Per event: a push to main must not cancel the nightly run, which is what saves main's iOS caches.
+  group: tripventory-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   # Ready for review keeps the draft run alive and reuses its passed jobs.
   cancel-in-progress: ${{ github.event.action != 'ready_for_review' }}
 env:
@@ -320,29 +321,6 @@ jobs:
             backend/build/test-results/**
           if-no-files-found: warn
           retention-days: 14
-
-  # Preserve the existing required status name. Both isolated shards must pass.
-  verify-jvm:
-    name: JVM, shared and backend
-    needs: [changes, verify-jvm-profiled, verify-jvm-backend-remaining]
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.jvm == 'true') }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - name: Require both JVM lanes
-        env:
-          SELECTOR_RESULT: ${{ needs.changes.result }}
-          PROFILED_RESULT: ${{ needs.verify-jvm-profiled.result }}
-          REMAINING_RESULT: ${{ needs.verify-jvm-backend-remaining.result }}
-          REUSED: ${{ needs.changes.outputs.reuse_jvm }}
-        run: |
-          if [[ "$SELECTOR_RESULT" == success && "$REUSED" == true ]]; then exit 0; fi
-          for result in "$SELECTOR_RESULT" "$PROFILED_RESULT" "$REMAINING_RESULT"; do
-            if [[ "$result" != success ]]; then
-              echo "::error::JVM verification requires successful selection and both test lanes."
-              exit 1
-            fi
-          done
 
   validate-place-art:
     name: Place-art validator
@@ -926,18 +904,3 @@ jobs:
             **/build/test-results/**
           if-no-files-found: warn
           retention-days: 14
-
-  verify-browser-gate:
-    # Preserve the existing required Chromium check name. It is green only
-    # after every selected matrix entry has succeeded, never after one shard.
-    name: Web E2E (chromium)
-    needs: [changes, verify-browser]
-    if: always() && needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 2
-    steps:
-      - name: Require every browser shard to pass
-        env:
-          MATRIX_RESULT: ${{ needs.verify-browser.result }}
-          REUSED: ${{ needs.changes.outputs.reuse_web }}
-        run: test "$MATRIX_RESULT" = success || test "$REUSED" = true

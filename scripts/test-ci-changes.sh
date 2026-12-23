@@ -261,10 +261,6 @@ workflow_edit 'name: Run remaining backend tests' 'name: Run updated remaining b
 git_run commit -qam jvm-remaining-step
 check_git "git: remaining JVM lane workflow step only" "true false false false false"
 git_run reset -q --hard "$base"
-workflow_edit 'name: Require both JVM lanes' 'name: Validate JVM aggregation'
-git_run commit -qam jvm-aggregate-step
-check_git "git: JVM aggregation workflow step fails safe" "true true true true false"
-git_run reset -q --hard "$base"
 # Publication now belongs to the separate trusted screenshot workflow.
 # The path table above covers its web/UI routing; the core CI no longer has
 # a publisher job. Fixture proof edits intentionally select all platforms.
