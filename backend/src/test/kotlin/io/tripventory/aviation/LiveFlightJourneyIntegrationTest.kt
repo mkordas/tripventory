@@ -82,6 +82,8 @@ class LiveFlightJourneyIntegrationTest {
         val flightId = UUID.randomUUID()
         val otherFlightId = UUID.randomUUID()
         val otherUser = UUID.randomUUID()
+        val archiveLeg = "test-leg-$flightId"
+        val legKey = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(archiveLeg.toByteArray(Charsets.UTF_8)))
         jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", localUserId)
         jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", otherUser)
         val origin = airportCatalog.findByIataCode("KRK")
@@ -120,20 +122,26 @@ class LiveFlightJourneyIntegrationTest {
             val archive = io.tripventory.aviation.infrastructure.jdbc.PersonalFlightArchive(
                 jdbc, transactions, mapper, true, 10
             )
-            assertTrue(archive.reserve(flightId, "leg"))
-            assertTrue(!archive.reserve(flightId, "leg"))
+            assertTrue(archive.reserve(flightId, archiveLeg))
+            assertTrue(!archive.reserve(flightId, archiveLeg))
             val full = (0..900).map {
                 io.tripventory.shared.api.FlightTrackPointDto(dep.plusSeconds(it.toLong()).toString(), 52.0, 10.0 + it / 1000.0)
             }
-            archive.save(flightId, localUserId, "leg", full)
+            archive.save(flightId, localUserId, archiveLeg, full)
             jdbc.update("UPDATE flight_personal_track SET acquired_at=now()-interval '10 years' WHERE flight_id=?", flightId)
-            assertEquals(full, archive.read(flightId, localUserId, "leg"))
-            assertNull(archive.read(flightId, otherUser, "leg"))
+            assertEquals(full, archive.read(flightId, localUserId, archiveLeg))
+            assertNull(archive.read(flightId, otherUser, archiveLeg))
             assertNull(archive.read(flightId, localUserId, "other"))
-            assertTrue(!archive.reserve(otherFlightId, "leg"))
+            assertTrue(!archive.reserve(otherFlightId, archiveLeg))
             jdbc.update("DELETE FROM flight_activity WHERE activity_id=?", flightId)
-            assertNull(archive.read(flightId, localUserId, "leg"))
+            assertNull(archive.read(flightId, localUserId, archiveLeg))
+            // Erasing a flight must not refund the global 24-hour provider budget or leg cooldown.
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_archive_attempt WHERE leg_key=?", Int::class.java, legKey))
+            assertTrue(!archive.reserve(otherFlightId, archiveLeg))
+            val exhausted = io.tripventory.aviation.infrastructure.jdbc.PersonalFlightArchive(jdbc, transactions, mapper, true, 1)
+            assertTrue(!exhausted.reserve(otherFlightId, "$archiveLeg-other"))
         } finally {
+            jdbc.update("DELETE FROM flight_archive_attempt WHERE leg_key = ?", legKey)
             jdbc.update("DELETE FROM flight_live_track WHERE flight_number = 'TVD802' AND origin_iata = 'KRK' AND destination_iata = 'FRA'")
             jdbc.update("DELETE FROM flight_activity WHERE activity_id IN (?, ?)", flightId, otherFlightId)
             jdbc.update("DELETE FROM activity WHERE id IN (?, ?)", flightId, otherFlightId)

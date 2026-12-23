@@ -38,7 +38,7 @@ Historical downloads require all of the following on a trusted backend.
   Its default is zero. This cap counts admitted acquisition attempts across the database over
   24 hours. An attempt can require a departure lookup and a track lookup, plus authentication.
   This is separate from live polling, OAuth requests and provider credit limits.
-- A 15 minute cooldown per leg also applies after failure. The archive is private to each owner.
+- A 15 minute cooldown per leg also applies after failure. The 24-hour attempt ledger records only a hashed leg key, not the user or flight row, so deleting a flight does not refund an attempt. The archive is private to each owner.
   Another account cannot access a previous owner's saved track.
 - Recheck agreement and source availability before deployment. No pricing, redistribution,
   export or permanent archival rights are implied by an API key.
