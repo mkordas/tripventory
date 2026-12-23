@@ -86,8 +86,15 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         val heldIds = rows.map { it.asJsonObject.get("geoEntityId").asString }.toSet()
         assertTrue(heldId in heldIds, "The real last-member response must contain the held Yellowstone visit")
         assertThat(showOnMap).isVisible()
+        page.locator("#explore-world-collections-title").waitFor()
+        page.locator("#explore-sets-loading").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
 
-        showOnMap.clickComposeInMainList()
+        // Collection rows can change the scroll geometry while the shelf settles.
+        // Match the actual viewport continuously before issuing one pointer click.
+        val nav = checkNotNull(page.locator("#navigation-explore").boundingBox())
+        val bottomInset = requireNotNull(page.viewportSize()).height - nav.y + 8.0
+        showOnMap.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
         page.waitForCondition { page.url().endsWith("#/explore") }
         assertTrue(heldIds.none { page.url().contains(it) }, "Private hunt IDs must not enter the route")
         val back = page.locator("#explore-hunt-back")
@@ -107,7 +114,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-sight-map")).isVisible()
         captureEvidence("explore-hunt-lens-phone")
 
-        back.clickComposeInMainList()
+        back.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
         assertThat(back).hasCount(0)
         val summary = page.locator("#explore-compact-filter-summary")
         assertThat(summary).containsText("World Icons")
