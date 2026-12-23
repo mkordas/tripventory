@@ -96,16 +96,20 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     private fun tabTo(tag: String) {
-        // Compose owns focus on the canvas. Wait for its semantics after each real Tab.
+        // Compose owns focus on the canvas and publishes its accessibility tree asynchronously.
+        // Settle each real Tab before inspecting the tag; a transient semantic node is
+        // not proof that Enter will still target it on the next browser frame.
         val focused = page.locator("#$tag-focused")
         repeat(48) {
             page.keyboard().press("Tab")
+            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
             try {
-                focused.waitFor(Locator.WaitForOptions().setTimeout(250.0))
+                focused.waitFor(Locator.WaitForOptions().setTimeout(500.0))
             } catch (_: TimeoutError) {
                 return@repeat
             }
-            return
+            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+            if (focused.isVisible) return
         }
         // Airport Tools intentionally includes the offline form. It is not the separate flight editor.
         val flightEditorOpen = page.locator("#close-flight-editor, #origin-airport-field").count() > 0
@@ -643,6 +647,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             assertEquals("Q7X5Z9", page.evaluate("() => navigator.clipboard.readText()"))
             tabAndEnter("flight-detail-copy-number")
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "LH1363" }
+            assertThat(copyNumber).hasAccessibleName("Copy flight number. Copied")
             captureEvidence("flight-check-in-copy-wide")
 
             // A denied booking-code copy must never replace what is already in the clipboard.
@@ -679,6 +684,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
         departure.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
         assertThat(page.locator("#flight-detail-copy-aircraft-registration")).hasCount(0)
+        val potential = page.locator("#flight-potential")
+        potential.waitFor()
+        assertThat(page.locator("#flight-potential-loading")).hasCount(0)
+        assertThat(page.locator("#flight-potential-unavailable")).hasCount(0)
+        assertThat(page.locator("#flight-potential-stale")).hasCount(0)
+        val upgrades = page.locator("#flight-potential-row-airport")
+        assertThat(upgrades.first()).containsText("KRK")
+        assertThat(upgrades.first()).containsText("FRA")
+        assertThat(upgrades.first()).containsText("Not recorded")
+        assertThat(upgrades.first()).containsText("Transit only")
+        assertThat(upgrades.first()).containsText("Visited by air")
+        captureResponsiveEvidence("flight-potential-wide", "flight-potential-phone", potential, phoneBottomInset = 104.0)
+        if (evidenceRequested("flight-potential-wide") || evidenceRequested("flight-potential-phone")) {
+            page.locator("#flight-detail-header").scrollComposeIntoView()
+        }
 
         page.setViewportSize(800, 900)
         page.locator("#flight-header-compact").waitFor()
@@ -732,6 +752,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             { save.clickCompose() }
         )
         assertTrue(correction.ok(), "Flight correction must be accepted by the real API: ${correction.status()} ${correction.text()}")
+        // A reloaded cached planned row must never issue a live potential request for this completed flight.
+        var potentialRequestsAfterCorrection = 0
+        page.onRequest { request ->
+            if (request.method() == "GET" && request.url().substringBefore('?').endsWith("/potential")) {
+                potentialRequestsAfterCorrection++
+            }
+        }
         // Reload only after persistence, not while the correction is in flight.
         page.reload()
         page.locator("#flight-detail-number").waitFor()
@@ -788,6 +815,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val left = origin.boundingBox()!!
         val right = destination.boundingBox()!!
         assertTrue(left.x + left.width <= right.x && right.x + right.width <= 390, "Localized route stays within the phone viewport")
+        assertThat(page.locator("#flight-potential")).hasCount(0)
+        assertEquals(0, potentialRequestsAfterCorrection, "Completed flight reload must not request planned-flight potential")
     }
 
     @Test
@@ -1964,7 +1993,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             captureEvidence("airport-weather-phone", stable = true)
         }
         revealBelow(detailsToggle, frame = false)
-        // The middle text surface can select the label after the phone resize; the real chevron is the collapse action.
+        // The mobile canvas can still be settling after detail rows mount.
+        // Frame the actual collapse chevron, not the selectable middle label.
         detailsToggle.clickComposeInMainList(horizontalFraction = 0.92, browserBottomInset = 88.0, minimumStableMillis = 350L)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy).hasCount(0)
         assertEquals(0, page.locator("#airport-passenger-statistics").count())

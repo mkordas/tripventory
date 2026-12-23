@@ -48,6 +48,7 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
+import io.tripventory.compose.UiTextExperience
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.labelKey
 import io.tripventory.compose.map.TerritoryNames
@@ -277,7 +278,14 @@ internal fun ExploreCompactFilterSummary(filter: ExploreFilter, onClear: (() -> 
         strings.text(label) + " " + strings.decimal(it / 100.0, 1) + "+"
     }
     val top = filter.topScoreCount?.let { strings.text(UiTextWorld.SIGHT_SCORE_TOP, strings.integer(it.toLong())) }
-    val labels = listOfNotNull(status, minimum, top) + categories + rarities + sets + countries + continents
+    val bestInMonth = filter.bestInMonth?.let {
+        strings.text(UiTextExperience.FILTER_BEST_IN_MONTH, strings.shortMonthName(it))
+    }
+    val detour = if (filter.detourLevels.isNotEmpty()) strings.text(UiTextExperience.FILTER_DETOUR) else null
+    val stepFree = if (filter.stepFreeOnly) strings.text(UiTextExperience.FILTER_STEP_FREE) else null
+    val avoidCrowds = if (filter.excludeHighCrowdRisk) strings.text(UiTextExperience.FILTER_AVOID_PEAK_CROWDS) else null
+    val labels = listOfNotNull(status, minimum, top, bestInMonth, detour, stepFree, avoidCrowds) +
+        categories + rarities + sets + countries + continents
     if (labels.isEmpty()) return
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium) {
         Row(

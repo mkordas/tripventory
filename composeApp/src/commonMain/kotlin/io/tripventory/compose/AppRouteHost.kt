@@ -502,6 +502,7 @@ internal fun AppRouteHost(
           item {
             FlightDetailPage(
               flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
+              potentialHistoryAvailability = flightHistoryAvailability,
               airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
               onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.Flights)) },
               backLabel = logbookMemory.backLabel(detail, strings),

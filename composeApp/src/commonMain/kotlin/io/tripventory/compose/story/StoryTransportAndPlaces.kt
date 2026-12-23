@@ -48,7 +48,6 @@ import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
-import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.localizedTravelMode
 import io.tripventory.shared.api.SavedJourneyMemberDto
@@ -385,7 +384,7 @@ internal fun ReviewPlacesGrid(
                                             modifier = Modifier.size(48.dp)
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
-                                                PlaceArt(
+                                                StoryPlaceArt(
                                                     artKey = visit.artSlug,
                                                     category = cat,
                                                     state = if (visit.included) InkState.WANT else InkState.GHOST,
@@ -601,7 +600,7 @@ internal fun SavedPlacesGrid(
                                             modifier = Modifier.size(48.dp)
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
-                                                PlaceArt(
+                                                StoryPlaceArt(
                                                     artKey = member.artSlug,
                                                     category = cat,
                                                     state = InkState.INKED,

@@ -149,7 +149,7 @@ internal fun SignaturePlacesSheet(
                                 modifier = Modifier.size(48.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    io.tripventory.compose.art.PlaceArt(
+                                    StoryPlaceArt(
                                         artKey = item.artSlug,
                                         category = fallbackCategory,
                                         state = if (selected) io.tripventory.compose.art.InkState.WANT else io.tripventory.compose.art.InkState.GHOST,

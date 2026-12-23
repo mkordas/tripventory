@@ -539,9 +539,14 @@ abstract class WebE2ESupport {
      * `<tag>-year-N`, `<tag>-month-N`, `<tag>-day-N` and `<tag>-end-<iso>`. Years outside the recent chips go through *Earlier* and their decade.
      * Assumes the field does not already hold a date in the same year (tapping a chosen value clears it).
      */
-    protected fun Page.selectDate(tag: String, isoDate: String, until: String? = null, closesOnEndSelection: Boolean = false) {
+    protected fun Page.selectDate(
+        tag: String, isoDate: String, until: String? = null, closesOnEndSelection: Boolean = false,
+        openFromMainList: Boolean = false,
+    ) {
         val (year, month, day) = isoDate.split("-").map { it.toInt() }
-        locator("#$tag").clickCompose()
+        val field = locator("#$tag")
+        if (openFromMainList) field.clickComposeInMainList(minimumStableMillis = 200L)
+        else field.clickCompose()
         locator("#$tag-step-year").clickCompose()
         val yearChip = locator("#$tag-year-$year")
         locator("#$tag-earlier").waitFor()

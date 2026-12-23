@@ -57,7 +57,6 @@ import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextQuickCapture
 import io.tripventory.compose.art.InkState
-import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.StoryAssumptionDto
@@ -323,7 +322,7 @@ internal fun StoryReviewScreen(
                         modifier = Modifier.size(40.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            PlaceArt(
+                            StoryPlaceArt(
                                 artKey = null,
                                 category = CollectibleCategory.UNESCO,
                                 state = InkState.WANT,
@@ -533,7 +532,7 @@ internal fun StoryReviewScreen(
         Surface(
             color = scheme.background,
             tonalElevation = 2.dp,
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding()
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding().testTag("story-review-footer")
         ) {
             Button(
                 onClick = { focus.clearFocus(force = true); onSave() },
@@ -727,7 +726,7 @@ private fun JourneyOverviewTile(
         ) {
             Surface(shape = RoundedCornerShape(12.dp), color = scheme.surfaceContainerHigh, modifier = Modifier.size(44.dp)) {
                 Box(contentAlignment = Alignment.Center) {
-                    PlaceArt(
+                    StoryPlaceArt(
                         artKey = lead?.artSlug,
                         category = storyArtCategoryFor(lead?.entityType, lead?.mappedFromCityId, lead?.displayName),
                         state = if (journey.included) InkState.WANT else InkState.GHOST,

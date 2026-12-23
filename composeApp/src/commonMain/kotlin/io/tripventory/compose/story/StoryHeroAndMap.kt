@@ -47,7 +47,6 @@ import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
-import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.map.InteractiveWorldMapBox
 import io.tripventory.compose.map.UnwrappedPoint
@@ -152,7 +151,7 @@ internal fun StoryDestinationHero(
                             modifier = Modifier.size(72.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                PlaceArt(
+                                StoryPlaceArt(
                                     artKey = leadArtKey,
                                     category = leadCategory,
                                     state = if (confirmed) InkState.INKED else InkState.WANT,

@@ -94,6 +94,12 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         // Match the actual viewport continuously before issuing one pointer click.
         val nav = checkNotNull(page.locator("#navigation-explore").boundingBox())
         val bottomInset = requireNotNull(page.viewportSize()).height - nav.y + 8.0
+        // The map's retained scroll offset can leave the collection canvas below its
+        // semantic shelf even after the target reports stable coordinates. Start
+        // toward the shelf above World Sets with a real wheel in the list gutter.
+        val collectionsViewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        page.mouse().move(collectionsViewport.x + 12.0, collectionsViewport.y + collectionsViewport.height / 2.0)
+        page.mouse().wheel(0.0, -collectionsViewport.height)
         showOnMap.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
         page.waitForCondition { page.url().endsWith("#/explore") }
         assertTrue(heldIds.none { page.url().contains(it) }, "Private hunt IDs must not enter the route")
