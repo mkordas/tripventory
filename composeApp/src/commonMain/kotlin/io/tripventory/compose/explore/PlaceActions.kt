@@ -83,29 +83,32 @@ internal fun PlaceActions(
         val stacked = LocalDensity.current.fontScale >= 1.5f
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            maxItemsInEachRow = if (stacked) 1 else 2,
+            maxItemsInEachRow = if (stacked || beenKnown) 1 else 2,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             val actionModifier = if (!detailed || stacked) Modifier.weight(1f) else Modifier
-            ActionButton(
-                text = beenLabel,
-                selected = beenKnown,
-            primary = detailed,
-                icon = if (beenKnown) StatIcons.CheckCircle else StatIcons.Place,
-                activeColor = TripventorySemanticColors.success,
-                enabled = enabled,
-                tag = beenTestTag ?: "explore-been-$placeId",
-                description = "$beenLabel. $stateLabel",
-                modifier = actionModifier,
-                onClick = {
-                    focus.clearFocus(force = true)
-                    onBeen()
-                },
-            )
+            if (!beenKnown) {
+                ActionButton(
+                    text = beenLabel,
+                    selected = false,
+                    primary = detailed,
+                    icon = StatIcons.Place,
+                    activeColor = TripventorySemanticColors.success,
+                    enabled = enabled,
+                    tag = beenTestTag ?: "explore-been-$placeId",
+                    description = "$beenLabel. $stateLabel",
+                    modifier = actionModifier,
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        onBeen()
+                    },
+                )
+            }
             ActionButton(
                 text = wantLabel,
                 selected = model.wantSelected,
+                primary = detailed && beenKnown,
                 icon = if (model.wantSelected) StatIcons.Check else if (beenKnown) StatIcons.Repeat else StatIcons.Flag,
                 activeColor = TripventorySemanticColors.warning,
                 enabled = enabled && !model.wantBlocked,
