@@ -88,6 +88,7 @@ internal fun ExplorePlaceList(
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
+    val utcMonth = remember { currentUtcMonth() }
     val catalogue = uiState.catalogue
     val index = catalogue?.index
     val listState = rememberLazyListState()
@@ -304,6 +305,7 @@ internal fun ExplorePlaceList(
                                 inkState = uiState.effectiveExploreState.inkStateOf(place.id),
                                 stateKnown = uiState.stateKnown,
                                 isSelected = place.id == selectedId,
+                                utcMonth = utcMonth,
                                 onRowClick = {
                                     focusManager.clearFocus(force = true)
                                     onOpenPlace(place.id)
@@ -327,6 +329,7 @@ internal fun ExplorePlaceList(
                             inkState = uiState.effectiveExploreState.inkStateOf(place.id),
                             stateKnown = uiState.stateKnown,
                             isSelected = isSelected,
+                            utcMonth = utcMonth,
                             unmapped = isGlobal && place.id in globalUnmapped,
                             onRowClick = {
                                 if (shouldOpenDirectly) {
@@ -363,6 +366,7 @@ internal fun ExplorePlaceList(
                                 inkState = uiState.effectiveExploreState.inkStateOf(place.id),
                                 stateKnown = uiState.stateKnown,
                                 isSelected = place.id == selectedId,
+                                utcMonth = utcMonth,
                                 onRowClick = {
                                     focusManager.clearFocus(force = true)
                                     onOpenPlace(place.id)
@@ -389,6 +393,7 @@ private fun ExplorePlaceRow(
     inkState: InkState,
     stateKnown: Boolean,
     isSelected: Boolean,
+    utcMonth: Int,
     unmapped: Boolean = false,
     onRowClick: () -> Unit,
     onOpenClick: () -> Unit,
@@ -488,6 +493,12 @@ private fun ExplorePlaceRow(
                         )
                     }
                 }
+                ExploreExperiencePillRow(
+                    experience = place.experience,
+                    currentUtcMonth = utcMonth,
+                    tagPrefix = "explore-experience-${place.id}",
+                    modifier = Modifier.padding(top = 3.dp).testTag("explore-experience-pills-${place.id}"),
+                )
             }
             place.publishedScore?.let { ScorePreview(it.score) }
             if (bulkOn) Checkbox(checked = bulkMarked, onCheckedChange = null)
