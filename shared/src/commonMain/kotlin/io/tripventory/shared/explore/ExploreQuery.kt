@@ -1,6 +1,7 @@
 package io.tripventory.shared.explore
 
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.api.DetourWorthiness
 import io.tripventory.shared.api.SightScoreDimension
 import io.tripventory.shared.api.SightRanking
 
@@ -56,10 +57,19 @@ data class ExploreFilter(
     val minimumScoreHundredths: Int? = null,
     val minimumScoreDimension: SightScoreDimension? = null,
     val topScoreCount: Int? = null,
+    /** Calendar month `1..12` that must be a known best month; unknown places never match. */
+    val bestInMonth: Int? = null,
+    /** Any of these detour verdicts; unknown places never match a non-empty set. */
+    val detourLevels: Set<DetourWorthiness> = emptySet(),
+    /** Only places confirmed step-free; unknown never matches. */
+    val stepFreeOnly: Boolean = false,
+    /** Drops places with a confirmed high crowd risk; unknown places stay. */
+    val excludeHighCrowdRisk: Boolean = false,
 ) {
     init {
         require(minimumScoreHundredths == null || minimumScoreHundredths in 0..1000)
         require(topScoreCount == null || topScoreCount in SightRanking.supportedSizes)
+        require(bestInMonth == null || bestInMonth in 1..12)
     }
 }
 
