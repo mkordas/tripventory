@@ -18,6 +18,8 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         captureEvidence("achievements-phone")
         verifyAirlineCabinet(touch = true)
         captureEvidence("achievements-airlines-phone", stable = true)
+        verifyTravelPatternCabinet(touch = true)
+        captureEvidence("achievements-patterns-phone", stable = true)
     }
 
     @Test
@@ -27,6 +29,32 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         captureEvidence("achievements-wide")
         verifyAirlineCabinet(touch = false)
         captureEvidence("achievements-airlines-wide", stable = true)
+        verifyTravelPatternCabinet(touch = false)
+        captureEvidence("achievements-patterns-wide", stable = true)
+    }
+
+    private fun verifyTravelPatternCabinet(touch: Boolean) {
+        val cabinet = page.locator("#trophy-cabinet")
+        val flights = cabinet.locator("#cabinet-domain-flights")
+        if (touch) {
+            revealDomainOnPhone(flights)
+            flights.tapComposeInMainList()
+        } else flights.clickComposeInMainList()
+        assertThat(flights).hasAttribute("aria-selected", "true")
+        val family = cabinet.locator("#trophy-family-continental_weave")
+        val card = family.locator("[id^='trophy-continental_weave-']").first()
+        val nav = if (touch) checkNotNull(page.locator("#navigation-achievements").boundingBox()) else null
+        val bottomInset = nav?.let { requireNotNull(page.viewportSize()).height - it.y + 8.0 } ?: 0.0
+        card.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        assertThat(card).containsText("Continental Weave")
+        assertThat(card).containsText("M49")
+        assertThat(cabinet.locator("#trophy-family-domestic_window")).hasCount(1)
+        assertThat(cabinet.locator("#trophy-family-parallel_paths")).hasCount(1)
+        val bounds = checkNotNull(card.boundingBox())
+        val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        check(bounds.y >= list.y && bounds.y + bounds.height <= minOf(list.y + list.height, nav?.y ?: Double.MAX_VALUE)) {
+            "The complete pattern trophy must be above the fixed navigation before capture"
+        }
     }
 
     private fun verifyAirlineCabinet(touch: Boolean) {

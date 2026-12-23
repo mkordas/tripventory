@@ -71,7 +71,16 @@ internal object AchievementsLogic {
         "airport_completion_nl" to VaultDomain.AIRPORTS,
         "metro_explorer" to VaultDomain.AIRPORTS,
         "flight_distance" to VaultDomain.FLIGHTS,
-        "year_of_discovery" to VaultDomain.COUNTRIES
+        "year_of_discovery" to VaultDomain.COUNTRIES,
+        "continental_weave" to VaultDomain.FLIGHTS,
+        "domestic_window" to VaultDomain.FLIGHTS,
+        "parallel_paths" to VaultDomain.FLIGHTS,
+        "thread_of_years" to VaultDomain.COUNTRIES,
+        "decades_of_discovery" to VaultDomain.COUNTRIES,
+        "country_portrait" to VaultDomain.COUNTRIES,
+        "beyond_the_capital" to VaultDomain.COUNTRIES,
+        "four_chapters" to VaultDomain.LANDMARKS,
+        "local_lens" to VaultDomain.LANDMARKS
     )
 
     fun unlockKey(familyId: String, tier: RarityTier): String = "$familyId:${tier.name}"

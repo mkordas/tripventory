@@ -18,3 +18,5 @@ Each SVG group has a stable local ID and an 80 × 64 drawing. Use the paths insi
 | [Catalan Quartet](regional_voices.svg) | [Regional Voices](../REGIONAL_VOICES_TROPHY_PROPOSAL.md) | Proposal |
 
 Run `python3 -m unittest discover -s scripts/tests -p test_achievement_art.py` after catalogue or illustration changes.
+
+[Travel patterns](travel_patterns.svg): 24 separate authored illustrations (nine runtime families, fifteen staged concepts); see [the delivery contract](../TRAVEL_PATTERN_TROPHIES.md). The live groups match the corresponding 80 × 64 app vectors.

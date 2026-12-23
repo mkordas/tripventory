@@ -252,6 +252,7 @@ class ConfirmedChangeCapture(
     private fun achievementInputs(footprint: FootprintResult, aircraftTypeIds: Set<String>, events: List<CompletedFlightFact>?) = AchievementInputs(
         completedFlightFacts = events,
         countryPresenceYears = footprint.countryPresenceYears(),
+        footprint = footprint,
         countryIds = footprint.countedCountries.mapTo(linkedSetOf(), UUID::fromString),
         // Flown endpoints only (as the cabinet): ground-visit-only airports are not flight achievements.
         airportIds = footprint.airports

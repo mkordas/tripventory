@@ -181,6 +181,7 @@ class CommitCaptureQueryBudgetPerformanceTest {
             // Thus neither the single unknown route nor the all-synthetic case earns guessed distance.
             if (!manyAirports) tierKeys("flight_distance", if (rowCount == 100) 1 else 6)
             if (manyAirports) {
+                tierKeys("domestic_window", 1) // All synthetic pairs are in the same canonical ISO territory.
                 tierKeys("airport_atlas", 3)
                 tierKeys("route_odyssey", 3)
             }

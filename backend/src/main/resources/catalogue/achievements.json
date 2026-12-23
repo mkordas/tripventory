@@ -206,6 +206,43 @@
       "id": "BEST_YEAR_NEW_UN_COUNTRIES",
       "description": "Most distinct UN-193 countries first recorded in any one local calendar year",
       "total": 193
+    },
+    {
+      "id": "FLOWN_M49_CONTINENT_PAIRS",
+      "description": "Distinct unordered pairs of six inhabited product continents by M49 endpoint territory classification; not a physical-continent claim",
+      "total": 15
+    },
+    {
+      "id": "FLOWN_DOMESTIC_TERRITORIES",
+      "description": "Distinct ISO territories with a completed flight between two different airports in that same canonical territory"
+    },
+    {
+      "id": "PARALLEL_SERVED_CITY_ROUTES",
+      "description": "Distinct unordered pairs of canonical served cities connected by at least two distinct airport-pair routes; no implied city visit"
+    },
+    {
+      "id": "CONSECUTIVE_DISCOVERY_YEARS",
+      "description": "Longest consecutive run of local calendar years with a first known counted UN member-state visit; undated earlier-possible witnesses exclude that country"
+    },
+    {
+      "id": "COUNTED_PRESENCE_DECADES",
+      "description": "Counted UN member-state presence in three distinct calendar decades; known years only"
+    },
+    {
+      "id": "UN_COUNTRIES_CAPITAL_CITY_CULTURAL_NATURAL",
+      "description": "Distinct counted UN countries with verified visits to national capital, another reviewed Top City, one cultural and one natural UNESCO property; explicit sides, distinct properties"
+    },
+    {
+      "id": "UN_COUNTRIES_TWO_NON_CAPITAL_TOP_CITIES",
+      "description": "Distinct counted UN countries with qualifying visits to two distinct reviewed non-capital Top Cities; not airport served-city labels"
+    },
+    {
+      "id": "CURATED_PLACES_ALL_FOUR_QUARTERS",
+      "description": "One canonical curated place with qualifying dated presence in each of four calendar quarters across any years; no weather/season claim"
+    },
+    {
+      "id": "TEN_CURATED_POINTS_IN_FIFTY_KM",
+      "description": "Ten distinct visited curated attractions with unique primary point geometries within 50 km of one of them; no serial components or city/airport presence"
     }
   ],
   "families": [
@@ -1461,6 +1498,228 @@
           "threshold": 50
         }
       ]
+    },
+    {
+      "id": "continental_weave",
+      "titleKey": "achievement.family.continental_weave.title",
+      "setId": "FLOWN_M49_CONTINENT_PAIRS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 5
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 8
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 12
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 15
+        }
+      ]
+    },
+    {
+      "id": "domestic_window",
+      "titleKey": "achievement.family.domestic_window.title",
+      "setId": "FLOWN_DOMESTIC_TERRITORIES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 5
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 10
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 20
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 40
+        }
+      ]
+    },
+    {
+      "id": "parallel_paths",
+      "titleKey": "achievement.family.parallel_paths.title",
+      "setId": "PARALLEL_SERVED_CITY_ROUTES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "RARE",
+          "threshold": 3
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 5
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 10
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 20
+        }
+      ]
+    },
+    {
+      "id": "thread_of_years",
+      "titleKey": "achievement.family.thread_of_years.title",
+      "setId": "CONSECUTIVE_DISCOVERY_YEARS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 5
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 7
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 10
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 15
+        }
+      ]
+    },
+    {
+      "id": "decades_of_discovery",
+      "titleKey": "achievement.family.decades_of_discovery.title",
+      "setId": "COUNTED_PRESENCE_DECADES",
+      "tiers": [
+        {
+          "tier": "EPIC",
+          "threshold": 3
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "country_portrait",
+      "titleKey": "achievement.family.country_portrait.title",
+      "setId": "UN_COUNTRIES_CAPITAL_CITY_CULTURAL_NATURAL",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "RARE",
+          "threshold": 3
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 5
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 10
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 15
+        }
+      ]
+    },
+    {
+      "id": "beyond_the_capital",
+      "titleKey": "achievement.family.beyond_the_capital.title",
+      "setId": "UN_COUNTRIES_TWO_NON_CAPITAL_TOP_CITIES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "RARE",
+          "threshold": 3
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 5
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 10
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 15
+        }
+      ]
+    },
+    {
+      "id": "four_chapters",
+      "titleKey": "achievement.family.four_chapters.title",
+      "setId": "CURATED_PLACES_ALL_FOUR_QUARTERS",
+      "tiers": [
+        {
+          "tier": "EPIC",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "local_lens",
+      "titleKey": "achievement.family.local_lens.title",
+      "setId": "TEN_CURATED_POINTS_IN_FIFTY_KM",
+      "tiers": [
+        {
+          "tier": "RARE",
+          "threshold": 10
+        }
+      ],
+      "oneShot": true
     }
   ]
 }

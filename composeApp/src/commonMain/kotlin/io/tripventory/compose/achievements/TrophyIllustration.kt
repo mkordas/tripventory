@@ -38,6 +38,15 @@ import io.tripventory.compose.resources.trophy_airport_completion_nl
 import io.tripventory.compose.resources.trophy_metro_explorer
 import io.tripventory.compose.resources.trophy_flight_distance
 import io.tripventory.compose.resources.trophy_year_of_discovery
+import io.tripventory.compose.resources.trophy_continental_weave
+import io.tripventory.compose.resources.trophy_domestic_window
+import io.tripventory.compose.resources.trophy_parallel_paths
+import io.tripventory.compose.resources.trophy_thread_of_years
+import io.tripventory.compose.resources.trophy_decades_of_discovery
+import io.tripventory.compose.resources.trophy_country_portrait
+import io.tripventory.compose.resources.trophy_beyond_the_capital
+import io.tripventory.compose.resources.trophy_four_chapters
+import io.tripventory.compose.resources.trophy_local_lens
 import io.tripventory.compose.resources.trophy_flight_timeline
 import io.tripventory.compose.resources.trophy_airport_atlas
 import io.tripventory.compose.resources.trophy_route_odyssey
@@ -93,6 +102,15 @@ internal fun TrophyIllustration(familyId: String) {
         "metro_explorer" -> Res.drawable.trophy_metro_explorer
         "flight_distance" -> Res.drawable.trophy_flight_distance
         "year_of_discovery" -> Res.drawable.trophy_year_of_discovery
+        "continental_weave" -> Res.drawable.trophy_continental_weave
+        "domestic_window" -> Res.drawable.trophy_domestic_window
+        "parallel_paths" -> Res.drawable.trophy_parallel_paths
+        "thread_of_years" -> Res.drawable.trophy_thread_of_years
+        "decades_of_discovery" -> Res.drawable.trophy_decades_of_discovery
+        "country_portrait" -> Res.drawable.trophy_country_portrait
+        "beyond_the_capital" -> Res.drawable.trophy_beyond_the_capital
+        "four_chapters" -> Res.drawable.trophy_four_chapters
+        "local_lens" -> Res.drawable.trophy_local_lens
         "flight_timeline" -> Res.drawable.trophy_flight_timeline
         "airport_atlas" -> Res.drawable.trophy_airport_atlas
         "route_odyssey" -> Res.drawable.trophy_route_odyssey

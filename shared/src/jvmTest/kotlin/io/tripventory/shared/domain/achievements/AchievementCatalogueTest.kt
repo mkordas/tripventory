@@ -18,8 +18,8 @@ class AchievementCatalogueTest {
 
     @Test
     fun shippedManifestParsesWithCollectorLaddersAndCompletionMilestones() {
-        assertEquals(35, manifest.families.count { !it.oneShot })
-        assertEquals(14, manifest.families.count { it.oneShot })
+        assertEquals(41, manifest.families.count { !it.oneShot })
+        assertEquals(17, manifest.families.count { it.oneShot })
         manifest.families.forEach { family ->
             if (family.oneShot) assertEquals(1, family.tiers.size)
             else assertEquals(RarityTier.entries, family.tiers.map { it.tier }, "family ${family.id}")

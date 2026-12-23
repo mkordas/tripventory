@@ -14,6 +14,26 @@ internal fun FootprintResult.countryPresenceYears(): Map<UUID, Set<Int?>> =
 internal object AnnualDiscoveryMembership {
     const val SET_ID = "BEST_YEAR_NEW_UN_COUNTRIES"
 
+    const val CONSECUTIVE_SET = "CONSECUTIVE_DISCOVERY_YEARS"
+    const val DECADES_SET = "COUNTED_PRESENCE_DECADES"
+
+    /** Longest uninterrupted run, independent of the current year; one witness year per member. */
+    fun patterns(members: List<CountryMemberFact>, years: Map<UUID, Set<Int?>>?): Map<String, Set<String>> {
+        if (years == null) return emptyMap()
+        val presence = members.filter { "UN_MEMBER_STATE" in it.categoryCodes }.map { years[it.geoEntityId].orEmpty() }
+        val firsts = presence.filter { null !in it }.mapNotNull { it.filterNotNull().minOrNull() }.distinct().sorted()
+        var best = emptyList<Int>()
+        var run = mutableListOf<Int>()
+        for (year in firsts) {
+            if (run.lastOrNull() != year - 1) run = mutableListOf()
+            run.add(year)
+            if (run.size > best.size) best = run.toList()
+        }
+        val decades = presence.flatten().filterNotNull().map { it / 10 * 10 }.toSet()
+        return mapOf(CONSECUTIVE_SET to best.mapTo(linkedSetOf(), Int::toString),
+            DECADES_SET to decades.mapTo(linkedSetOf(), Int::toString))
+    }
+
     data class BestYear(val year: Int?, val countryIds: Set<String>)
 
     fun bestYear(members: List<CountryMemberFact>, years: Map<UUID, Set<Int?>>?): BestYear? {

@@ -41,11 +41,12 @@ object FootprintPolicy {
         fun addUnit(unitId: String, because: Because) { units.getOrPut(unitId) { mutableListOf() } += because }
 
         // Walks a unit and its ancestors; the visited set stops cycles in bad data.
-        fun propagateUnit(unitId: String, kind: BecauseKind, source: String, path: List<String>, on: LocalDate?) {
+        fun propagateUnit(unitId: String, kind: BecauseKind, source: String, path: List<String>, on: LocalDate?,
+                          quarterKnown: Boolean = on != null) {
             val seen = mutableSetOf<String>()
             fun walk(id: String, p: List<String>) {
                 if (!seen.add(id)) return
-                addUnit(id, Because(kind, source, p, on))
+                addUnit(id, Because(kind, source, p, on, quarterKnown))
                 nodes[id]?.territorialUnitIds?.forEach { walk(it, p + it) }
             }
             walk(unitId, path)
@@ -62,35 +63,36 @@ object FootprintPolicy {
         fun containingUnit(node: GeoNode, selected: String?, factId: String): String? =
             containingUnits(node, listOfNotNull(selected), factId).firstOrNull()
 
-        fun touch(factId: String, entityId: String, selectedUnits: List<String>, kind: BecauseKind, on: LocalDate?) {
+        fun touch(factId: String, entityId: String, selectedUnits: List<String>, kind: BecauseKind, on: LocalDate?,
+                  quarterKnown: Boolean = on != null) {
             val node = nodes[entityId] ?: run {
                 unresolved += UnresolvedFact(factId, entityId, "entity not loaded"); return
             }
             when (node.type) {
                 GeoType.AIRPORT -> { ground[entityId] = (ground[entityId] ?: 0) + 1 } // airport only; no city, no country
-                GeoType.TRANSPORT_HUB -> places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on)
+                GeoType.TRANSPORT_HUB -> places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on, quarterKnown)
                 GeoType.TERRITORIAL_UNIT -> if (node.replacedBy.isNotEmpty()) {
                     unresolved += UnresolvedFact(factId, entityId, "replaced unit needs a constituent selection")
-                } else propagateUnit(entityId, kind, factId, listOf(entityId), on)
+                } else propagateUnit(entityId, kind, factId, listOf(entityId), on, quarterKnown)
                 GeoType.CITY -> {
-                    cities.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on)
-                    containingUnits(node, selectedUnits, factId).forEach { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on) }
+                    cities.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on, quarterKnown)
+                    containingUnits(node, selectedUnits, factId).forEach { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on, quarterKnown) }
                 }
                 GeoType.ATTRACTION -> {
-                    places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on)
+                    places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on, quarterKnown)
                     val city = node.withinCityId
-                    if (city != null) cities.getOrPut(city) { mutableListOf() } += Because(BecauseKind.PROPAGATED, factId, listOf(entityId, city), on)
+                    if (city != null) cities.getOrPut(city) { mutableListOf() } += Because(BecauseKind.PROPAGATED, factId, listOf(entityId, city), on, quarterKnown)
                     // Direct territorial link wins; otherwise inherit through the city (still one explicit hop).
                     val viaCity = city?.let { nodes[it] }
                     val unitIds = if (node.territorialUnitIds.isNotEmpty()) containingUnits(node, selectedUnits, factId)
                     else viaCity?.let { containingUnits(it, selectedUnits, factId) }.orEmpty()
-                    unitIds.forEach { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on) }
+                    unitIds.forEach { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on, quarterKnown) }
                 }
             }
         }
 
         stops.forEach { touch(it.id, it.entityId, listOfNotNull(it.selectedTerritorialUnitId), BecauseKind.TRIP_STOP, it.occurredOn) }
-        visits.forEach { touch(it.id, it.entityId, it.allSelectedTerritorialUnitIds, BecauseKind.DIRECT_VISIT, it.occurredOn) }
+        visits.forEach { touch(it.id, it.entityId, it.allSelectedTerritorialUnitIds, BecauseKind.DIRECT_VISIT, it.occurredOn, it.quarterKnown) }
 
         // A confirmation supplies parent credit. Observation geography is independent of the parent's geography.
         achievements.forEach { fact ->
@@ -105,7 +107,7 @@ object FootprintPolicy {
                 unresolved += UnresolvedFact(f.id, f.arrivalAirportId, "airport not loaded")
             } else {
                 containingUnit(airport, null, f.id)?.let {
-                    propagateUnit(it, BecauseKind.STAY_LANDING, f.id, listOf(f.arrivalAirportId, it), f.arriveLocalDate)
+                    propagateUnit(it, BecauseKind.STAY_LANDING, f.id, listOf(f.arrivalAirportId, it), f.arriveLocalDate, f.precision != FlightPrecision.YEAR)
                 }
             }
         }

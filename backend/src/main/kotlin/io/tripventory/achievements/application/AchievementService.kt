@@ -45,6 +45,8 @@ data class AchievementInputs(
     val completedFlightFacts: List<CompletedFlightFact>? = null,
     /** Known local years of canonical counted-country presence; null year denotes an undated prior visit. */
     val countryPresenceYears: Map<UUID, Set<Int?>>? = null,
+    /** Optional canonical provenance; ID-only projections cannot infer place and city depth or quarters. */
+    val footprint: io.tripventory.shared.domain.footprint.FootprintResult? = null,
 )
 
 data class ResolvedMembership(

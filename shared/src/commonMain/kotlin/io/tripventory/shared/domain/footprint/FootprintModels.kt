@@ -58,6 +58,8 @@ data class DirectVisitFact(
     val selectedTerritorialUnitId: String? = null,
     val occurredOn: LocalDate? = null,
     val additionalTerritorialUnitIds: List<String> = emptyList(),
+    /** A normalized year-only date or a range crossing quarters cannot prove a calendar quarter. */
+    val quarterKnown: Boolean = occurredOn != null,
 ) {
     val allSelectedTerritorialUnitIds: List<String> get() = (listOfNotNull(selectedTerritorialUnitId) + additionalTerritorialUnitIds).distinct()
 }
@@ -89,7 +91,8 @@ enum class BecauseKind { STAY_LANDING, TRIP_STOP, DIRECT_VISIT, PROPAGATED, ATTR
 
 /** Tier-B provenance: which fact caused a derived visit and the entity path it travelled. */
 /** [occurredOn] is the fact's local date; null when the fact is undated (never fabricated). */
-data class Because(val kind: BecauseKind, val sourceId: String, val path: List<String>, val occurredOn: LocalDate? = null)
+data class Because(val kind: BecauseKind, val sourceId: String, val path: List<String>, val occurredOn: LocalDate? = null,
+                   val quarterKnown: Boolean = occurredOn != null)
 
 data class UnresolvedFact(val factId: String, val entityId: String, val reason: String)
 

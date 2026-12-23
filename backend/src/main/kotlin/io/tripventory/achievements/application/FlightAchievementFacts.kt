@@ -16,6 +16,13 @@ data class CompletedFlightFact(
     val actualEndpointKnown: Boolean = true,
     /** Same great-circle estimate as Overview; null when either actual endpoint is unknown. */
     val distanceKm: Double? = null,
+    /** Canonical endpoint catalogue links, not evidence that the passenger visited a city or country. */
+    val originTerritoryId: UUID? = null,
+    val destinationTerritoryId: UUID? = null,
+    val originTerritoryIso3: String? = null,
+    val destinationTerritoryIso3: String? = null,
+    val originServedCityId: UUID? = null,
+    val destinationServedCityId: UUID? = null,
 )
 
 /** Port for the user's completed flights (`O(U)`: only that user's rows, by index). Completed and diverted flights count; planned, cancelled and unconfirmed ones never do. */

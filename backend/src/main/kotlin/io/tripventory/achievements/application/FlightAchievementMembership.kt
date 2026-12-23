@@ -60,7 +60,7 @@ class FlightAchievementMembership(
             }
         }
 
-        val collectorSets = collector.resolve(inputs)
+        val collectorSets = collector.resolve(inputs) + inputs.completedFlightFacts?.let(TravelPatternMembership::resolve).orEmpty()
         return ResolvedMembership(
             collected = mapOf(
                 "AIRPORTS_RARE_OR_BETTER" to rareOrBetter,
@@ -72,7 +72,7 @@ class FlightAchievementMembership(
         )
     }
 
-    fun resolvedSets(): Set<String> = RESOLVED + AviationCollectorMembership.SET_IDS + airportEditions.setIds
+    fun resolvedSets(): Set<String> = RESOLVED + AviationCollectorMembership.SET_IDS + airportEditions.setIds + TravelPatternMembership.SET_IDS
 
     companion object {
         val RESOLVED = setOf("AIRPORTS_RARE_OR_BETTER", "AIRPORTS_VAULTED", "AIRCRAFT_RARE_OR_BETTER")

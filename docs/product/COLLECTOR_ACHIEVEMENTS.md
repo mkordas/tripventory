@@ -31,3 +31,7 @@ Original distinct trophy art, seven localized names, correct locked/unlocked pro
 ### Naming independence (owner review, 2026-12-23)
 
 Review the visible award titles in the supplied competitor collection screenshots, not the underlying generic geographic or aviation vocabulary. The live family labels, proposed Country Seals and Curiosities use Tripventory’s own titles; the continental ladders use the Atlas of … series, and proposed seal and curiosity copy is independently named. Stable IDs, thresholds and editorial memberships are unchanged. Where a competitor’s full catalogue is not publicly available, this comparison is limited to the visible reference material and must not be presented as an exhaustive clearance search.
+
+### Travel-pattern owner extension
+
+See [Travel Pattern Trophies](TRAVEL_PATTERN_TROPHIES.md) for the nine additional live families and fifteen art-backed staged concepts, exact overlap analysis, and their existing backlog consumers. No guessed classifications or duplicate award / TP.

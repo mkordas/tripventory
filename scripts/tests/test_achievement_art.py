@@ -83,6 +83,22 @@ class AchievementArtTest(unittest.TestCase):
             self.assertNotIn(tuple(layers), drawings, f"Duplicate family illustration: {key}")
             drawings.add(tuple(layers))
 
+    def test_travel_pattern_preview_matches_live_paths_and_has_all_staged_ids(self):
+        svg = "{http://www.w3.org/2000/svg}"
+        android = "{http://schemas.android.com/apk/res/android}"
+        root = ET.parse(PRODUCT / "achievement-art/travel_patterns.svg").getroot()
+        groups = {g.attrib["id"]: g for g in root.findall(svg + "g")}
+        families = {f["id"] for f in json.loads((CAT / "achievements.json").read_text())["families"]}
+        live = set(groups) & families
+        self.assertEqual(9, len(live))
+        self.assertEqual(24, len(groups))
+        staged = set(re.findall(r"^\| `([a-z_]+)` /", (PRODUCT / "TRAVEL_PATTERN_TROPHIES.md").read_text(), re.MULTILINE))
+        self.assertEqual(set(groups) - live, staged)
+        for name in live:
+            preview = [(p.get("fill"), p.get("d")) for p in groups[name].findall(".//" + svg + "path")]
+            vector = ET.parse(COMMON / f"composeResources/drawable/trophy_{name}.xml").getroot()
+            self.assertEqual(preview, [(p.get(android + "fillColor"), p.get(android + "pathData")) for p in vector], name)
+
     def test_future_collections(self):
         atlas = (PRODUCT / "NEXT_HORIZON_ATLAS_EXPANSION.md").read_text()
         for name, catalog, group in [

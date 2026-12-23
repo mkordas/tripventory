@@ -15,6 +15,14 @@
     [
       "achievements-airlines-wide",
       "desktop"
+    ],
+    [
+      "achievements-patterns-phone",
+      "mobile"
+    ],
+    [
+      "achievements-patterns-wide",
+      "desktop"
     ]
   ],
   "paths": [],

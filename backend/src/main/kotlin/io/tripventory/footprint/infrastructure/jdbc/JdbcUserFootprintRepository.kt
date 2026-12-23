@@ -105,7 +105,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
 
     // Legacy synthetic rows are excluded: a derived visit is never a fact (RV-01).
     private fun visits(userId: UUID, subjects: Array<UUID>? = null): List<DirectVisitFact> = jdbc.query(
-        """SELECT v.id, v.geo_entity_id, v.starts_on,
+        """SELECT v.id, v.geo_entity_id, v.starts_on, v.ends_on, v.date_precision,
                   ARRAY(SELECT s.country_geo_entity_id::text FROM visit_episode_country_scope s
                          WHERE s.visit_episode_id = v.id ORDER BY s.country_geo_entity_id) AS selected_units
              FROM visit_episode v
@@ -115,9 +115,16 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
               AND (?::uuid[] IS NULL OR v.geo_entity_id = ANY(?::uuid[]))""".trimIndent(),
         { rs, _ ->
             val selected = (rs.getArray("selected_units").array as Array<*>).map { it.toString() }
+            val starts = rs.getDate("starts_on")?.toLocalDate()
+            val ends = rs.getDate("ends_on")?.toLocalDate()
+            val quarterKnown = starts != null && when (rs.getString("date_precision")) {
+                "EXACT_DAY", "MONTH" -> true
+                "DATE_RANGE" -> ends != null && starts.year == ends.year && (starts.monthValue - 1) / 3 == (ends.monthValue - 1) / 3
+                else -> false
+            }
             DirectVisitFact(
-                rs.getString("id"), rs.getString("geo_entity_id"), selected.firstOrNull(), rs.getDate("starts_on")?.toLocalDate()?.toKx(),
-                additionalTerritorialUnitIds = selected.drop(1)
+                rs.getString("id"), rs.getString("geo_entity_id"), selected.firstOrNull(), starts?.toKx(),
+                additionalTerritorialUnitIds = selected.drop(1), quarterKnown = quarterKnown
             )
         }, userId, subjects, subjects
     )

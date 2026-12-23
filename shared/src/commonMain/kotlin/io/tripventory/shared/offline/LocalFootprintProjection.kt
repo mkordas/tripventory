@@ -66,7 +66,9 @@ object LocalFootprintProjection {
                 }
                 "VISIT_UPDATE" -> {
                     val u = runCatching { json.decodeFromJsonElement(VisitUpdatePayload.serializer(), payload["visitUpdate"]!!) }.getOrNull() ?: continue
-                    visits = visits.map { if (it.visitId == u.visitId) it.copy(fact = it.fact.copy(occurredOn = exactDate(u.precision, u.startsOn))) else it }
+                    val occurredOn = exactDate(u.precision, u.startsOn)
+                    visits = visits.map { if (it.visitId == u.visitId) it.copy(fact = it.fact.copy(occurredOn = occurredOn,
+                        quarterKnown = occurredOn != null)) else it }
                 }
                 "ACTIVITY_SOFT_DELETE" -> {
                     val id = runCatching { json.decodeFromJsonElement(ActivitySoftDeletePayload.serializer(), payload["activitySoftDelete"]!!).activityId }.getOrNull() ?: continue
