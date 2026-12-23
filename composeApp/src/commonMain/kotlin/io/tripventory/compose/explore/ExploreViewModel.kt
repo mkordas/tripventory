@@ -160,6 +160,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val preFilterCamera: CameraBookmark?,
         val preSearchCamera: CameraBookmark?,
         val pendingFilterFit: Boolean,
+        val huntReturn: HuntLensReturn?,
     )
 
     private data class HuntLensReturn(
@@ -656,12 +657,13 @@ internal class ExploreViewModel(val accountNamespace: String) {
     fun clearFilters() {
         val current = _uiState.value
         if (!current.hasActiveFilters) return
-        huntLensReturn = null
         val cleared = ClearedFilters(
             current.query.filter, current.systemSetScope, current.unescoBarVisible,
             current.dreamMapPreviousStatus, current.showUnmapped, cameraBookmark(),
             preFilterCamera, preSearchCamera, pendingFilterFit,
+            huntLensReturn.takeIf { current.huntLensActive },
         )
+        huntLensReturn = null
         applyFilter({ ExploreFilter() }) {
             copy(systemSetScope = null, systemSetMemberFilter = SetMemberFilter.ALL, unescoBarVisible = false, canUndoFilterClear = true)
         }
@@ -672,6 +674,9 @@ internal class ExploreViewModel(val accountNamespace: String) {
     fun undoFilterClear(): String? {
         val cleared = clearedFilters ?: return null
         clearedFilters = null
+        // Undo reinstates the original hunt's Back destination along with its exact IDs.
+        // A subsequent new filter invalidates ClearedFilters and cannot resurrect this state.
+        huntLensReturn = cleared.huntReturn
         preFilterCamera = cleared.preFilterCamera
         preSearchCamera = cleared.preSearchCamera
         pendingFilterFit = cleared.pendingFilterFit

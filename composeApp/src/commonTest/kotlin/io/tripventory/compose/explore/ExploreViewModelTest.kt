@@ -1207,6 +1207,28 @@ class ExploreViewModelTest {
     }
 
     @Test
+    fun `undo clear inside a hunt reinstates its back destination`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-hunt-undo-return")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        vm.setQueryText("Fjord")
+        val previous = vm.uiState.value.query.filter
+        val previousCamera = vm.camera.center to vm.camera.zoom
+        vm.openHuntLens(setOf("p-eiffel"))
+        vm.clearFilters()
+        assertFalse(vm.uiState.value.huntLensActive)
+        assertTrue(vm.uiState.value.canUndoFilterClear)
+        vm.undoFilterClear()
+        assertEquals(setOf("p-eiffel"), vm.uiState.value.query.filter.ids)
+        assertEquals("Fjord", vm.closeHuntLens())
+        assertEquals(previous, vm.uiState.value.query.filter)
+        assertEquals(previousCamera, vm.camera.center to vm.camera.zoom)
+        assertFalse(vm.uiState.value.canUndoFilterClear)
+    }
+
+    @Test
     fun `new hunt after clearing does not reuse an old return state`() = runTest {
         val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
         val vm = ExploreViewModel("acct-hunt-new-return")
