@@ -109,7 +109,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     private fun assertRecordSource(sight: String) {
         assertThat(page).hasURL("$webBaseUrl/#/explore/$sight?from=flight-records")
-        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+        // Hash routing completes before the canonical entity card is loaded and composed.
+        val name = page.locator("#entity-name")
+        name.filter(Locator.FilterOptions().setHasText("Matterhorn")).waitFor()
+        assertThat(name).hasText("Matterhorn")
         assertThat(page.locator("#entity-back")).containsText("Flights")
     }
 
