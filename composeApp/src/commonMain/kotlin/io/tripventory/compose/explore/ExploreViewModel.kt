@@ -1079,13 +1079,14 @@ internal class ExploreViewModel(val accountNamespace: String) {
             historicalProjection = historical,
         )
         val exploreState = historical?.state ?: base.stateSnapshot.state
-        val scopeBounds = if (base.isGlobalListScope) null else base.query.bounds
+        // A hunt is an exact set rather than a viewport search; map nodes remain viewport-scoped.
+        val scopeBounds = if (base.isGlobalListScope || base.huntLensActive) null else base.query.bounds
         val scopedQuery = base.query.copy(bounds = scopeBounds)
         val viewportResult = index.query(scopedQuery, exploreState)
-        val displayedIds = if (base.showUnmapped && !base.isGlobalListScope) {
-            viewportResult.unmappedIds
-        } else {
-            viewportResult.ids
+        val displayedIds = when {
+            base.huntLensActive && !base.isGlobalListScope -> viewportResult.mappedIds
+            base.showUnmapped && !base.isGlobalListScope -> viewportResult.unmappedIds
+            else -> viewportResult.ids
         }
         val nodes = if (!base.mapHidden) {
             index.nodes(base.query.copy(bounds = base.query.bounds), exploreState, base.zoom)

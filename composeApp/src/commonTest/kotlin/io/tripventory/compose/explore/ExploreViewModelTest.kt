@@ -1247,6 +1247,15 @@ class ExploreViewModelTest {
             }
         }
         assertEquals(setOf("p-eiffel"), nodeIds.toSet())
+
+        // Panning must not silently remove members from the exact hunt list.
+        vm.camera.moveTo(GeoPoint(-33.9, 151.2), 8.0)
+        vm.onMapSettled(vm.camera.visibleBounds, vm.camera.integerZoom)
+        val panned = vm.uiState.value
+        assertEquals(setOf("p-eiffel"), panned.displayedIds.toSet())
+        assertEquals(listOf("p-unmapped"), panned.activeUnmappedIds)
+        assertEquals(2, huntLensCounts(panned.viewportResult).total)
+        assertTrue(panned.nodes.isEmpty())
     }
 
     @Test
