@@ -87,7 +87,9 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
                 check(bounds.y >= list.y && bounds.y + bounds.height <= minOf(list.y + list.height, nav?.y ?: Double.MAX_VALUE))
                 if (seats == 50) capture50() else capture5()
             }
-            if (touch) card.tapComposeInMainList() else card.clickComposeInMainList(minimumStableMillis = 350L)
+            val action = card.locator("[id^='trophy-open-']")
+            assertThat(action).hasAttribute("role", "button")
+            if (touch) action.tapComposeInMainList() else action.clickComposeInMainList(minimumStableMillis = 350L)
             val dialog = page.locator("#trophy-detail-dialog")
             assertThat(dialog).isVisible()
             assertThat(dialog.locator("#trophy-detail-title")).containsText(title)
@@ -101,7 +103,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
                 captureDetail50()
             }
             val close = dialog.locator("#trophy-detail-close")
-            if (touch) close.tap() else close.click()
+            if (touch) close.tapCompose(bottomInset = 0.0) else close.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
             assertThat(dialog).hasCount(0)
         }
     }
@@ -120,14 +122,16 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         val passport = cabinet.locator("#trophy-airline_passport-common")
         passport.scrollComposeInMainList()
         assertThat(passport).isVisible()
-        if (touch) passport.tapComposeInMainList() else passport.clickComposeInMainList(minimumStableMillis = 350L)
+        val action = passport.locator("[id^='trophy-open-']")
+        assertThat(action).hasAttribute("role", "button")
+        if (touch) action.tapComposeInMainList() else action.clickComposeInMainList(minimumStableMillis = 350L)
         val dialog = page.locator("#trophy-detail-dialog")
         assertThat(dialog).isVisible()
         assertThat(dialog.locator("#trophy-detail-title")).containsText("Airline passport")
         assertThat(dialog.locator("#trophy-detail-how")).isVisible()
         assertThat(dialog.locator("#trophy-detail-milestones")).isVisible()
         val close = dialog.locator("#trophy-detail-close")
-        if (touch) close.tap() else close.click()
+        if (touch) close.tapCompose(bottomInset = 0.0) else close.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
         assertThat(dialog).hasCount(0)
         assertThat(cabinet.locator("#trophy-flight_timeline-common")).hasCount(0)
         // Show actual chosen filter and the compact grouped cabinet, not its tail.

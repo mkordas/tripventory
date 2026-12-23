@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -102,123 +103,134 @@ internal fun TrophyCard(
     } else {
         MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
     }
-    val clickModifier = if (onClick != null) {
-        Modifier.clickable(role = Role.Button, onClick = onClick)
-    } else Modifier
+    val metaText = when {
+        showProgress && count != null -> {
+            val current = strings.integer(count.toLong())
+            val target = formatTrophyValue(family.familyId, tier.threshold, strings)
+            "$current / $target"
+        }
+        tier.unlocked -> {
+            "${strings.text(tier.tier.labelKey())} · ${strings.text(UiTextAchievements.UNLOCKED)}"
+        }
+        else -> strings.text(UiTextAchievements.LOCKED)
+    }
     val shape = RoundedCornerShape(16.dp)
 
     Card(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .then(clickModifier)
             .testTag("trophy-${family.familyId}-${tier.tier.name.lowercase()}"),
         shape = shape,
         border = BorderStroke(1.dp, borderColor),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TrophyIllustration(family.familyId, width = 54.dp, height = 43.dp, cornerRadius = 10.dp)
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+        Box {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = formatTrophyTitle(family, strings),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (onClick != null) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                }
-                if (progress != null) {
-                    Box(modifier = meterTag.fillMaxWidth()) {
-                        TrophyMeter(rarity = tier.tier, progress = progress, height = 5.dp)
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                TrophyIllustration(family.familyId, width = 54.dp, height = 43.dp, cornerRadius = 10.dp)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(if (tier.unlocked) accent else accent.copy(alpha = 0.45f))
-                        )
-                        val metaText = when {
-                            showProgress && count != null -> {
-                                val current = strings.integer(count.toLong())
-                                val target = formatTrophyValue(family.familyId, tier.threshold, strings)
-                                "$current / $target"
-                            }
-                            tier.unlocked -> {
-                                "${strings.text(tier.tier.labelKey())} · ${strings.text(UiTextAchievements.UNLOCKED)}"
-                            }
-                            else -> strings.text(UiTextAchievements.LOCKED)
-                        }
                         Text(
-                            text = metaText,
-                            style = tabularStyle(MaterialTheme.typography.labelSmall),
-                            color = if (tier.unlocked) {
-                                MaterialTheme.colorScheme.onSurface
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                            text = formatTrophyTitle(family, strings),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
                         )
-                    }
-                    if (tier.unlocked && tier.evidenceArt.isNotEmpty()) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.testTag(
-                                "trophy-member-art-${family.familyId}-${tier.tier.name.lowercase()}"
-                            ),
-                        ) {
-                            tier.evidenceArt.take(3).forEach { art ->
-                                PlaceArt(
-                                    artKey = art.artKey,
-                                    category = CollectibleCategory.fromPlaceCode(art.categoryCode),
-                                    state = InkState.INKED,
-                                    size = 20.dp,
-                                    reducedMotion = true,
-                                    readyTestTag = "trophy-evidence-art-${art.id}",
-                                    contentDescription = strings.text(
-                                        UiTextAchievements.MEMBER_ART,
-                                        art.name ?: strings.text(family.titleKey)
-                                    ),
-                                )
-                            }
+                        if (onClick != null) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                                modifier = Modifier.size(16.dp),
+                            )
                         }
-                    } else if (family.tiers.size > 1) {
-                        TierPips(tiers = family.tiers, activeTier = tier.tier)
+                    }
+                    if (progress != null) {
+                        Box(modifier = meterTag.fillMaxWidth()) {
+                            TrophyMeter(rarity = tier.tier, progress = progress, height = 5.dp)
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(if (tier.unlocked) accent else accent.copy(alpha = 0.45f))
+                            )
+                            Text(
+                                text = metaText,
+                                style = tabularStyle(MaterialTheme.typography.labelSmall),
+                                color = if (tier.unlocked) {
+                                    MaterialTheme.colorScheme.onSurface
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        if (tier.unlocked && tier.evidenceArt.isNotEmpty()) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.testTag(
+                                    "trophy-member-art-${family.familyId}-${tier.tier.name.lowercase()}"
+                                ),
+                            ) {
+                                tier.evidenceArt.take(3).forEach { art ->
+                                    PlaceArt(
+                                        artKey = art.artKey,
+                                        category = CollectibleCategory.fromPlaceCode(art.categoryCode),
+                                        state = InkState.INKED,
+                                        size = 20.dp,
+                                        reducedMotion = true,
+                                        readyTestTag = "trophy-evidence-art-${art.id}",
+                                        contentDescription = strings.text(
+                                            UiTextAchievements.MEMBER_ART,
+                                            art.name ?: strings.text(family.titleKey)
+                                        ),
+                                    )
+                                }
+                            }
+                        } else if (family.tiers.size > 1) {
+                            TierPips(tiers = family.tiers, activeTier = tier.tier)
+                        }
                     }
                 }
+            }
+            // The action is a sibling, not the ancestor of named artwork and progress semantics.
+            // This preserves the actual full-card tap target and independently readable evidence.
+            if (onClick != null) {
+                Box(
+                    Modifier.matchParentSize()
+                        .clickable(role = Role.Button, onClick = onClick)
+                        .semantics {
+                            contentDescription = formatTrophyTitle(family, strings)
+                            stateDescription = metaText
+                        }
+                        .testTag("trophy-open-${family.familyId}-${tier.tier.name.lowercase()}")
+                )
             }
         }
     }
