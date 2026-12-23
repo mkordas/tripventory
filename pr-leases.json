@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:explore-collections-tab-scroll": {
-      "owner": "dot-B-cc84e0f14487",
-      "expectedHead": "ef91c7cb538724cb990743262bdda150010e7bd0",
-      "baseHead": "ef91c7cb538724cb990743262bdda150010e7bd0",
-      "leaseUntil": "2026-12-23T11:42:29.185416Z"
-    }
-  }
+  "leases": {}
 }
