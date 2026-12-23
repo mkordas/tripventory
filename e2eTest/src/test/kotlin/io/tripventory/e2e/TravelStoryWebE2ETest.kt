@@ -179,6 +179,18 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         check(green.green > green.red + 40 && green.green > green.blue + 30 &&
             white.red > 220 && white.green > 220 && white.blue > 220 &&
             red.red > red.green + 60 && red.red > red.blue + 60) { "Expected the painted Italian tricolour, not an unavailable glyph" }
+        val editJourney = review.locator("[id^='story-edit-journey-']").first()
+        val toggleJourney = review.locator("[id^='story-toggle-journey-']").first()
+        assertThat(editJourney).isVisible()
+        assertThat(toggleJourney).isVisible()
+        val editBounds = requireNotNull(editJourney.boundingBox())
+        val toggleBounds = requireNotNull(toggleJourney.boundingBox())
+        check(kotlin.math.abs(editBounds.y - toggleBounds.y) <= 2.0) {
+            "Phone journey actions should share a compact row, not stack vertically"
+        }
+        check(editBounds.height >= 48.0 && toggleBounds.height >= 48.0) {
+            "Compact journey actions must retain minimum touch target height"
+        }
         captureEvidence("travel-story-review-phone", stable = true)
         val unorderedMap = page.locator("#story-journey-map-unordered")
         unorderedMap.scrollComposeIntoView(bottomInset = reviewBottomInset())

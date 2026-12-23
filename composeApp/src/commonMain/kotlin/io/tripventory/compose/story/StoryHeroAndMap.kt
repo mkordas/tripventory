@@ -88,7 +88,7 @@ internal fun StoryDestinationHero(
     stopsCount: Int,
     flightsCount: Int,
     showChronologyHint: Boolean = true,
-    trailingAction: (@Composable () -> Unit)? = null,
+    trailingAction: (@Composable (stackedBelowIdentity: Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
@@ -186,7 +186,7 @@ internal fun StoryDestinationHero(
                         }
 
                         if (!stackTrailing) {
-                            trailingAction?.invoke()
+                            trailingAction?.invoke(false)
                         }
                     }
 
@@ -196,7 +196,7 @@ internal fun StoryDestinationHero(
                             horizontalArrangement = Arrangement.End,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            trailingAction?.invoke()
+                            trailingAction?.invoke(true)
                         }
                     }
 

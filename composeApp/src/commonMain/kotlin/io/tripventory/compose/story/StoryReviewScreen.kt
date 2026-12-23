@@ -768,6 +768,7 @@ private fun JourneyOverviewTile(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StoryJourneyShowcase(
     journey: StoryJourneyDraftDto,
@@ -818,17 +819,26 @@ private fun StoryJourneyShowcase(
             leadCategory = storyArtCategoryFor(lead?.entityType, lead?.mappedFromCityId, lead?.displayName),
             stopsCount = journey.visits.count { it.included },
             flightsCount = journey.flights.count { it.included },
-            trailingAction = {
-                Column(horizontalAlignment = Alignment.End) {
-                    TextButton(onClick = onStartEdit, modifier = Modifier.heightIn(min = 40.dp).testTag("story-edit-journey-${journey.clientKey}")) {
+            trailingAction = { stackedBelowIdentity ->
+                val actions: @Composable () -> Unit = {
+                    TextButton(onClick = onStartEdit, modifier = Modifier.heightIn(min = 48.dp).testTag("story-edit-journey-${journey.clientKey}")) {
                         Text(strings.text(UiTextStory.REVIEW_EDIT), style = MaterialTheme.typography.labelSmall, color = scheme.primary)
                     }
-                    TextButton(onClick = onToggleIncluded, modifier = Modifier.heightIn(min = 40.dp)) {
+                    TextButton(onClick = onToggleIncluded, modifier = Modifier.heightIn(min = 48.dp).testTag("story-toggle-journey-${journey.clientKey}")) {
                         Text(
                             if (journey.included) strings.text(UiTextStory.REVIEW_REMOVE) else strings.text(UiTextStory.REVIEW_RESTORE),
                             style = MaterialTheme.typography.labelSmall,
                             color = scheme.onSurfaceVariant
                         )
+                    }
+                }
+                if (stackedBelowIdentity) {
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        actions()
+                    }
+                } else {
+                    Column(horizontalAlignment = Alignment.End) {
+                        actions()
                     }
                 }
             }
