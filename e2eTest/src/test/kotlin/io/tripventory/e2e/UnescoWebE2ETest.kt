@@ -166,7 +166,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(personalFitLens).isVisible()
         val firstIconIdBefore = requireNotNull(iconRows.first().getAttribute("id"))
         val ratedIcon = iconRows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
-        val universalText = Regex("Tripventory Score\\s*·\\s*[0-9]+(?:\\.[0-9]+)?")
+        val universalText = Regex("Tripventory Score[\\s\\u00A0]*·[\\s\\u00A0]*[0-9]+(?:\\.[0-9]+)?")
         // The curated roster can arrive before its independently verified score snapshot.
         // Wait for this exact ranked member to hydrate; do not infer missing scores.
         ratedIcon.scrollComposeInMainList()
@@ -184,7 +184,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(iconRows.first()).hasAttribute("id", firstIconIdBefore)
         // The clickable member row merges score text into its accessible node.
         assertThat(ratedIcon).containsText(initialScore)
-        assertThat(ratedIcon).containsText(Pattern.compile("Personal travel fit\\s*·\\s*[0-9]+(?:\\.[0-9]+)?"))
+        assertThat(ratedIcon).containsText(Pattern.compile("Personal travel fit[\\s\\u00A0]*·[\\s\\u00A0]*[0-9]+(?:\\.[0-9]+)?"))
         captureResponsiveEvidence("collections-personal-fit-lens-wide", "collections-personal-fit-lens-phone", personalFitLens, phoneBottomInset = 112.0)
         captureResponsiveEvidence("collections-personal-fit-rank-wide", "collections-personal-fit-rank-phone", ratedIcon, phoneBottomInset = 112.0)
         assertThat(spectacleChip).hasAttribute("aria-selected", "true")
@@ -237,6 +237,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         heritageTrigger.clickCompose(bottomInset = 112.0)
         val phoneTrigger = requireNotNull(heritageTrigger.boundingBox())
         assertTrue(phoneTrigger.height >= 48.0 && phoneTrigger.width >= 48.0)
+        val phoneMemberBounds = requireNotNull(fallsRow.boundingBox())
+        assertTrue(phoneMemberBounds.y + phoneMemberBounds.height <= phoneTrigger.y + 1.0,
+            "The narrow UNESCO disclosure must be a separate target beneath its member")
         assertThat(heritageDetails).containsText("Iguaçu National Park · Brazil")
         if (evidenceRequested("collections-related-unesco-phone")) {
             heritageDetails.scrollComposeIntoView(bottomInset = 112.0)

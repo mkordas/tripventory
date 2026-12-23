@@ -113,7 +113,8 @@ internal fun ChoicePill(
 @Composable
 private fun Segments(
     options: List<Pair<String, String>>, selected: String?, prefix: String,
-    minimum: Int = 64, enabled: Boolean = true, choose: (String) -> Unit,
+    minimum: Int = 64, enabled: Boolean = true,
+    accessibilityLabel: ((String, String) -> String?)? = null, choose: (String) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -134,6 +135,7 @@ private fun Segments(
                                 modifier = Modifier.weight(1f),
                                 segmented = true,
                                 enabled = enabled,
+                                accessibilityLabel = accessibilityLabel?.invoke(id, label),
                             ) { choose(id) }
                         }
                     }
@@ -508,6 +510,7 @@ private fun ExperienceFitConstraintsSection(
                         prefix = "experience-fit-budget",
                         minimum = 56,
                         enabled = activeCurrency != null,
+                        accessibilityLabel = { id, label -> activeCurrency?.let { "$id $it" } ?: label },
                     ) { raw ->
                         val amount = raw.toLong()
                         val selected = activeCurrency != null && budget == amount

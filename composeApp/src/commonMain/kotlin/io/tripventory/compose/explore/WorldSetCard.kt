@@ -397,6 +397,8 @@ internal fun WorldSetCard(
                 if (!hasActions && showTopPager) topPager(Modifier.fillMaxWidth())
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = if (maxWidth >= 840.dp) 2 else 1
+                    // SubcomposeLayout cannot answer the parent row’s intrinsic height query.
+                    val compactRelatedLayout = (if (columns == 2) (maxWidth - 8.dp) / 2 else maxWidth) < 460.dp
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         pageMembers.chunked(columns).forEachIndexed { index, group ->
                             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).let { if (index == 0) it.bringIntoViewRequester(pageStart) else it },
@@ -409,6 +411,7 @@ internal fun WorldSetCard(
                                             onToggleRelated = { member.entityId?.let(toggleRelated) },
                                             countriesByName = countriesByName,
                                             personalInterests = personalInterests,
+                                            compactRelatedLayout = compactRelatedLayout,
                                         )
                                     }
                                 }
@@ -459,6 +462,7 @@ private fun WorldSetMemberRow(
     onToggleRelated: () -> Unit = {},
     countriesByName: Map<String, CountryItemDto> = emptyMap(),
     personalInterests: Set<TravelerInterestPreset> = emptySet(),
+    compactRelatedLayout: Boolean,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -466,12 +470,12 @@ private fun WorldSetMemberRow(
     val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
     var published by remember(member.artKey) { mutableStateOf(false) }
     val relatedKind = member.relatedUnescoKind.takeIf { memberId != null && member.unescoKind == null && member.relatedUnescoRefs.isNotEmpty() }
-    BoxWithConstraints(
+    Box(
         modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
             .background(if (member.visited) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
                 else MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        val stackRelated = relatedKind != null && maxWidth < 460.dp
+        val stackRelated = relatedKind != null && compactRelatedLayout
         Column(Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
