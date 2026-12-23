@@ -127,7 +127,7 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         val deletion = httpClient.send(backendRequest("/api/v1/flights/$id").DELETE().build(),
             java.net.http.HttpResponse.BodyHandlers.discarding())
         assertTrue(deletion.statusCode() == 204)
-        val deletedJourneyUrl = "$webBaseUrl/api/v1/flights/$id/journey"
+        val deletedJourneyUrl = backendRequest("/api/v1/flights/$id/journey").build().uri().toString()
         expectedNotFoundResourceUrls += deletedJourneyUrl
         val missing = page.waitForResponse(
             { response -> response.request().method() == "GET" && response.url() == deletedJourneyUrl },
