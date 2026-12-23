@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.explore.frameWindow
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.InkState
@@ -27,6 +28,21 @@ class ExploreMapTest {
         density: Float = 1f,
     ): MapCameraState = MapCameraState(GeoPoint(lat, lon), zoom).apply {
         updateViewport(IntSize(width, height), density)
+    }
+
+    @Test
+    fun windowFrameSeparatesNearbySightAndObserverWithoutClippingEither() {
+        val cam = camera(width = 350, height = 340)
+        val observer = GeoPoint(27.18, 78.0)
+        val sight = GeoPoint(27.18, 78.05)
+        cam.frameWindow(observer, sight)
+        val a = cam.project(observer)
+        val b = cam.project(sight)
+        assertTrue((a - b).getDistance() > 40f)
+        for (marker in listOf(a, b)) {
+            assertTrue(marker.x in 72f..278f && marker.y in 72f..268f)
+        }
+        assertTrue(cam.zoom <= 11.0)
     }
 
     @Test
