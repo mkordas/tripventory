@@ -1,7 +1,7 @@
 {
   "pr": 884,
-  "head": "c2d4ad69d188c990c7baa9e8a770745bb598ccca",
-  "revision": "c2d4ad69d188c990c7baa9e8a770745bb598ccca",
+  "head": "83e54ebf848cbaacd615f16852d71b638444bf0c",
+  "revision": "83e54ebf848cbaacd615f16852d71b638444bf0c",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
@@ -35,5 +35,5 @@
     "sightach-no-prep-hint-phone": "mobile",
     "sightach-no-prep-hint-wide": "desktop"
   },
-  "key": "43ed4eb4a90f1563"
+  "key": "722b8ff84dd92675"
 }
