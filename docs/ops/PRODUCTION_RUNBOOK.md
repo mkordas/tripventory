@@ -91,8 +91,7 @@ data-loss decision makes the backup strictly better than current state.
      --record /path/to/restore-record.json
    ```
 
-5. The drill must report a completed PostGIS restore, the expected synthetic
-   rows, valid geometry, and a nonnegative duration. A missing duration, failed
+5. The drill must report a completed PostGIS restore, bounded reads of the restored application tables, a working PostGIS geometry operation, and a nonnegative duration. A missing duration, failed
    smoke query, or container cleanup failure is a failed drill.
 6. Obtain owner approval, reconfigure the application connection to the restored
    database, deploy/roll back the compatible application revision, and verify a
@@ -102,8 +101,7 @@ data-loss decision makes the backup strictly better than current state.
    proposed 24-hour RPO and 4-hour RTO and file the owner decision.
 
 The workflow creates a synthetic source database, exports a custom-format
-`pg_dump`, and runs the same restore drill in an isolated PostGIS container.
-It uses no production data, credentials, or network-facing database.
+`pg_dump`, and executes both application-schema and explicit `--synthetic` probe checks. The restore container uses the Cloud SQL PostgreSQL major version (17). The synthetic result does not prove a real backup or production extension-version parity. No production data, credentials, or network-facing database is used.
 
 ## Incident response
 

@@ -48,10 +48,11 @@ jobs:
             docker rm -f "$SOURCE_CONTAINER" >/dev/null 2>&1 || true
           }
           trap cleanup EXIT INT TERM
-          docker pull postgis/postgis:16-3.4
+          IMAGE="$(bash scripts/ops/restore-drill.sh --image)"
+          docker pull "$IMAGE"
           docker run --rm -d --name "$SOURCE_CONTAINER" \
             -e POSTGRES_PASSWORD=restore-drill-only \
-            postgis/postgis:16-3.4 >/dev/null
+            "$IMAGE" >/dev/null
           ready=false
           for _ in {1..60}; do
             if docker exec "$SOURCE_CONTAINER" pg_isready -h 127.0.0.1 -p 5432 -U postgres -d postgres >/dev/null 2>&1; then
@@ -67,6 +68,11 @@ jobs:
             -c "CREATE DATABASE $DATABASE;"
           docker exec -i "$SOURCE_CONTAINER" psql -U postgres -d "$DATABASE" -v ON_ERROR_STOP=1 <<'SQL'
           CREATE EXTENSION postgis;
+          -- Minimal synthetic app table shapes, no personal data.
+          CREATE TABLE activity (id uuid PRIMARY KEY);
+          CREATE TABLE flight_activity (activity_id uuid PRIMARY KEY REFERENCES activity(id));
+          CREATE TABLE geo_entity (id uuid PRIMARY KEY);
+          CREATE TABLE geo_entity_geometry (id uuid PRIMARY KEY, geom geometry(Point,4326));
           CREATE TABLE tripventory_restore_probe (
               id integer PRIMARY KEY,
               label text NOT NULL,
@@ -87,7 +93,7 @@ jobs:
           RECORD: ${{ runner.temp }}/restore-drill-record.json
         run: |
           set -euo pipefail
-          bash scripts/ops/restore-drill.sh --dump "$DUMP" --record "$RECORD"
+          bash scripts/ops/restore-drill.sh --synthetic --dump "$DUMP" --record "$RECORD"
           python3 - "$RECORD" <<'PY'
           import json
           import sys
@@ -96,8 +102,11 @@ jobs:
           record = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
           assert record["schemaVersion"] == 1
           assert record["status"] == "completed"
+          assert record["smokeMode"] == "synthetic"
           assert isinstance(record["durationSeconds"], (int, float))
           assert record["durationSeconds"] >= 0
           assert record["expectedSmokeOutput"] == ["1", "t", "2", "t", "POINT(1 2)", "POINT(3 4)"]
           print(f"Restore drill duration: {record['durationSeconds']} seconds")
           PY
+          bash scripts/ops/restore-drill.sh --dump "$DUMP" --record "$RECORD.app"
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["smokeMode"]=="application" and r["expectedSmokeOutput"]==["1","t","t","t","t","t","t"]' "$RECORD.app"
