@@ -4,6 +4,8 @@ import io.tripventory.explore.application.ExploreIdentity
 import io.tripventory.geography.application.ContinentCatalogLoader
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.geography.infrastructure.jdbc.JdbcEntityDetailRepository
+import io.tripventory.shared.api.ExperienceAlternativeDto
 import io.tripventory.shared.api.ExperienceCalendarEntryDto
 import io.tripventory.shared.api.ExperienceCoverageDto
 import io.tripventory.shared.api.ExperienceCoverageGroupDto
@@ -93,6 +95,7 @@ class ExperienceCatalogueSource {
         val discovered = listOf(
             "classpath*:catalogue/experience/*.tsv",
             "classpath*:catalogue/experience-factors/*.tsv",
+            "classpath*:catalogue/experience-alternatives/*.tsv",
         ).flatMap { pattern ->
             resolver.getResources(pattern).mapNotNull { it.filename?.removeSuffix(".tsv") }
         }
@@ -101,10 +104,12 @@ class ExperienceCatalogueSource {
 
     fun catalogue(today: LocalDate): ExperienceCatalogue = cache.get(today)
 
+    // Coverage and snapshot summaries measure authored guide content independently of recommendations.
     internal fun buildGuide(
         attractionId: UUID,
         languageTag: String,
         today: LocalDate,
+        includeAlternatives: Boolean = false,
     ): ExperienceGuideDto? {
         val cat = catalogue(today)
         val placeKey = keyByEntityId[attractionId] ?: return null
@@ -124,6 +129,24 @@ class ExperienceCatalogueSource {
             )
         }
         val factors = factorsFor()
+        val alternatives = if (!includeAlternatives) emptyList() else cat.alternativesOf(placeKey).mapNotNull { record ->
+            val stale = isStaleExperienceDate(
+                record.verifiedOn,
+                ExperienceCatalogue.ALTERNATIVE_FRESHNESS_MONTHS,
+                today,
+            )
+            if (stale) return@mapNotNull null
+            ExperienceAlternativeDto(
+                targetAttractionId = requireNotNull(bindings[record.alternativePlaceKey]) {
+                    "Missing binding for alternative '${record.alternativePlaceKey}'"
+                }.toString(),
+                targetName = null,
+                reason = record.reason,
+                note = cat.localizedText(record.shard, record.noteKey, languageTag),
+                sourceUrls = record.sourceUrls,
+                verifiedOn = record.verifiedOn.toString(),
+            )
+        }
         val variants = cat.variantsOf(placeKey).filterNot {
             isStaleExperienceDate(it.verifiedOn, ExperienceCatalogue.PROFILE_FRESHNESS_MONTHS, today)
         }.map { variant ->
@@ -154,6 +177,7 @@ class ExperienceCatalogueSource {
                 stale = profileStale,
                 factors = factors,
                 variants = variants,
+                alternatives = alternatives,
             )
         } else {
             ExperienceGuideDto(
@@ -172,6 +196,7 @@ class ExperienceCatalogueSource {
                 stale = false,
                 factors = factors,
                 variants = variants,
+                alternatives = alternatives,
             )
         }
         return dto.takeIf { it.hasFreshContent }
@@ -214,13 +239,51 @@ class ExperienceService(
             )
         }
 
+    private fun activeAttractionNames(
+        attractionIds: Collection<UUID>,
+        language: LanguagePreferences,
+    ): Map<UUID, String> =
+        attractionIds.distinct().chunked(500).flatMap { ids ->
+            val marks = ids.joinToString(",") { "?" }
+            jdbc.query(
+                """SELECT e.id, ${JdbcEntityDetailRepository.nameSql("e")} AS display_name
+                   FROM geo_entity e WHERE ${ExploreIdentity.PUBLISHED} AND e.id IN ($marks)""",
+                { rs, _ -> rs.getObject("id", UUID::class.java) to rs.getString("display_name") },
+                language.exactTag, language.baseTag, language.exactTag, language.baseTag,
+                *ids.toTypedArray(),
+            )
+        }.toMap()
+
+    private fun resolveAlternatives(
+        guide: ExperienceGuideDto,
+        targetNames: Map<UUID, String>,
+    ): ExperienceGuideDto = if (guide.alternatives.isEmpty()) guide else guide.copy(
+        alternatives = guide.alternatives.mapNotNull { alternative ->
+            val targetId = UUID.fromString(alternative.targetAttractionId)
+            targetNames[targetId]?.let { name -> alternative.copy(targetName = name) }
+        },
+    )
+
     override fun guides(
         attractionIds: Collection<UUID>,
         language: LanguagePreferences,
         today: LocalDate,
-    ): Map<UUID, ExperienceGuideDto> = activeBoundIds(attractionIds).mapNotNull { id ->
-        source.buildGuide(id, language.baseTag, today)?.let { id to it }
-    }.toMap()
+    ): Map<UUID, ExperienceGuideDto> {
+        return resolvedGuides(activeBoundIds(attractionIds), language, today)
+    }
+
+    private fun resolvedGuides(ids: Collection<UUID>, language: LanguagePreferences, today: LocalDate): Map<UUID, ExperienceGuideDto> {
+        val rawGuides = ids.mapNotNull { id ->
+            source.buildGuide(id, language.baseTag, today, includeAlternatives = true)?.let { id to it }
+        }
+        val targetNames = activeAttractionNames(
+            rawGuides.flatMap { (_, guide) -> guide.alternatives.map { UUID.fromString(it.targetAttractionId) } },
+            language,
+        )
+        return rawGuides.mapNotNull { (id, guide) ->
+            resolveAlternatives(guide, targetNames).takeIf { it.hasFreshContent }?.let { id to it }
+        }.toMap()
+    }
 
     override fun calendar(today: LocalDate): List<ExperienceCalendarEntryDto> =
         activeBoundIds().mapNotNull { id ->
@@ -325,6 +388,6 @@ class ExperienceService(
         ).firstOrNull() ?: throw NotFoundException("Place not found")
 
         if (!row) return null
-        return source.buildGuide(attractionId, language.baseTag, today)
+        return resolvedGuides(listOf(attractionId), language, today)[attractionId]
     }
 }

@@ -210,7 +210,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         }
         // Opening the disclosure can still reposition the mobile list after its semantics appear.
         // Settle the real scrolling viewport before sending the single pointer action.
-        heritageDetails.locator("[id^=related-unesco-done-]").clickComposeInMainList()
+        heritageDetails.locator("[id^=related-unesco-done-]").clickComposeInMainList(
+            browserBottomInset = 112.0, minimumStableMillis = 350L,
+        )
         assertThat(heritageDetails).hasCount(0)
         assertThat(iconRows).hasCount(30)
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)

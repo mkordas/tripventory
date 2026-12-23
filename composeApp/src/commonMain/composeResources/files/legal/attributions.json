@@ -154,6 +154,19 @@
       "shownIn": [
         "airport-passengers.tsv source header; keep the individual row provenance when shown"
       ]
+    },
+    {
+      "id": "google_translate",
+      "name": "Google Translate (Cloud Translation API)",
+      "license": "Google Cloud Terms of Service & Cloud Translation attribution/markup requirements",
+      "licenseUrl": "https://cloud.google.com/terms",
+      "sourceUrl": "https://cloud.google.com/translate",
+      "attribution": "Powered by Google Translate",
+      "shownIn": [
+        "Shared AttributedCatalogueTextView adjacent badge for GOOGLE-translated catalogue copy",
+        "Settings -> About translation disclosure and Cloud Translation link",
+        "docs/i18n/CATALOGUE_TRANSLATION.md"
+      ]
     }
   ],
   "releaseBlockers": [

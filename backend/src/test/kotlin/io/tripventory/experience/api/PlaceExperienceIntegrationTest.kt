@@ -36,6 +36,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.context.WebApplicationContext
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.time.Clock
@@ -84,6 +85,18 @@ class PlaceExperienceIntegrationTest {
     }
 
     @Test
+    @Transactional
+    fun `inactive alternative target is omitted without breaking the guide`() {
+        val colosseumId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:colosseum")
+        val eiffelTowerId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:eiffel-tower")
+        jdbc.update("UPDATE geo_entity SET lifecycle_status = 'HISTORICAL' WHERE id = ?", eiffelTowerId)
+
+        val guide = checkNotNull(experience.guide(colosseumId, LanguagePreferences.fromAcceptLanguage("en"), LocalDate.of(2026, 12, 22)))
+        assertTrue(guide.alternatives.isEmpty())
+        assertTrue(guide.hasFreshContent)
+    }
+
+    @Test
     fun `every bound experience identity resolves to an active attraction in PostGIS`() {
         val ids = source.boundEntityIds
         assertTrue(ids.size >= 12, "Expected the original ten anchors and both independent Antelope Canyon sections")
@@ -103,6 +116,7 @@ class PlaceExperienceIntegrationTest {
     @Test
     fun `serves localized Colosseum experience guide and 204 for unseeded active attraction`() {
         val colosseumId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:colosseum")
+        val eiffelTowerId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:eiffel-tower")
         mockMvc.perform(get("/api/v1/places/$colosseumId/experience").header("Accept-Language", "en"))
             .andExpect(status().isOk)
             .andExpect(header().stringValues(HttpHeaders.VARY, hasItem(HttpHeaders.ACCEPT_LANGUAGE)))
@@ -111,6 +125,7 @@ class PlaceExperienceIntegrationTest {
             .andExpect(jsonPath("$.factors[?(@.code=='TIME_LIMIT_INSIDE')]").isNotEmpty)
             .andExpect(jsonPath("$.variants[?(@.variantId=='arena' && @.label=='ARENA_ACCESS')]").isNotEmpty)
             .andExpect(jsonPath("$.variants[?(@.variantId=='standard' && @.label=='AMPHITHEATRE_ENTRY')]").isNotEmpty)
+            .andExpect(jsonPath("$.alternatives[?(@.targetAttractionId=='$eiffelTowerId' && @.targetName=='Eiffel Tower')]").isNotEmpty)
 
         mockMvc.perform(get("/api/v1/places/$colosseumId/experience").header("Accept-Language", "pl"))
             .andExpect(status().isOk)
@@ -131,11 +146,15 @@ class PlaceExperienceIntegrationTest {
     @Test
     fun `Connect uses the same localized fresh guide and bulk read omits unbound ids`() {
         val colosseumId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:colosseum")
+        val eiffelTowerId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:eiffel-tower")
         val unseededId = unseededFixture()
         val missing = UUID.randomUUID()
         val today = TEST_TODAY
         val language = LanguagePreferences.fromAcceptLanguage("pl")
         val expected = checkNotNull(experience.guide(colosseumId, language, today))
+        val alternative = expected.alternatives.single()
+        assertEquals(eiffelTowerId.toString(), alternative.targetAttractionId)
+        assertEquals("Wieża Eiffla", alternative.targetName)
         val bulk = experience.guides(listOf(colosseumId, colosseumId, unseededId, missing), language, today)
         assertEquals(mapOf(colosseumId to expected), bulk)
         assertTrue(expected.proTip.orEmpty().contains("75 minut"))

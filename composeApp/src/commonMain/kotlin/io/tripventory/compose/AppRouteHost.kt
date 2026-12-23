@@ -11,9 +11,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -184,6 +187,7 @@ internal fun AppRouteHost(
                 val expandedLayout = maxWidth >= 840.dp
                 val railWidth = if (expandedLayout) 96.dp else 0.dp
                 val isLogbook = route == AppRoute.Logbook
+                val inFlightJourney = route is AppRoute.FlightJourney
                 val isExploreMapPhone = !expandedLayout &&
                     selectedDestination == AppDestination.EXPLORE &&
                     (route as? AppRoute.Explore)?.let {
@@ -196,10 +200,16 @@ internal fun AppRouteHost(
                 }
                 val bodyWidth = maxWidth - railWidth
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
-                // Detail, logbook and Explore use header capture; other narrow screens use a dedicated dock.
-                val captureInHeader = isLogbook || route == AppRoute.Flights || route is AppRoute.FlightDetail || selectedDestination == AppDestination.EXPLORE
                 val inWrappedStudio = selectedDestination == AppDestination.ACHIEVEMENTS && wrappedStudioOpen
-                val dockCapture = !isSettings && (hasSyncConflicts || (!inWrappedStudio && !captureInHeader && bodyWidth < mainContentMaxWidth + 128.dp))
+                val chrome = resolveAppChromeLayout(
+                    route = route,
+                    expandedLayout = expandedLayout,
+                    hasSyncConflicts = hasSyncConflicts,
+                    inWrappedStudio = inWrappedStudio,
+                    bodyWidthDp = bodyWidth.value,
+                    mainContentMaxWidthDp = mainContentMaxWidth.value,
+                )
+                val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
                         NavigationRail(
@@ -301,19 +311,35 @@ internal fun AppRouteHost(
                         }
                     }
                 )
+            } else if (inFlightJourney) {
+                val journeyRoute = route as AppRoute.FlightJourney
+                io.tripventory.compose.flight.journey.LiveFlightJourneyScreen(
+                    flightId = journeyRoute.flightId,
+                    readCache = readCache,
+                    placeCatalogue = placeCatalogue,
+                    api = activeFlightApi,
+                    strings = strings,
+                    onBack = { navigate(AppRoute.FlightDetail(journeyRoute.flightId)) },
+                    modifier = Modifier.fillMaxSize()
+                )
             } else {
             val historyFlights = state.savedFlights
             val historyFilter = flightFilter
             val flightHistory = if (route == AppRoute.Flights) {
                 rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
             } else null
+            val horizontalPadding = if (chrome.focusedNarrowDetail) 16.dp else 20.dp
+            val topPadding = (if (chrome.compactTopPadding) 8.dp else 20.dp) +
+                if (chrome.focusedNarrowDetail) safeInsets.calculateTopPadding() else 0.dp
+            val bottomPadding = 20.dp +
+                if (chrome.focusedNarrowDetail && !chrome.showCaptureDock) safeInsets.calculateBottomPadding() else 0.dp
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = if (isLogbook || route == AppRoute.Flights || isExploreMapPhone) 8.dp else 20.dp, end = 20.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(if (route == AppRoute.Flights || isExploreMapPhone) 8.dp else 16.dp)
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = horizontalPadding, top = topPadding, end = horizontalPadding, bottom = bottomPadding),
+                verticalArrangement = Arrangement.spacedBy(if (route == AppRoute.Flights || isExploreMapPhone || chrome.focusedNarrowDetail) 8.dp else 16.dp)
             ) {
-                if (!isLogbook && route !is AppRoute.FlightDetail && !isExploreMapPhone) item {
+                if (chrome.showGlobalHeader) item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -454,12 +480,15 @@ internal fun AppRouteHost(
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
                         FlightDetailPage(
+                            compactDetail = chrome.focusedNarrowDetail,
                             flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
+                            potentialHistoryAvailability = flightHistoryAvailability,
                             airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
                             onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.Flights)) },
                             backLabel = logbookMemory.backLabel(detail, strings),
                             onComplete = controller::saveFlightCorrection, onCancel = controller::cancelFlight,
                             onRemoved = {
+                                io.tripventory.compose.flight.journey.removePreparedJourney(readCache, detail.flightId)
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 navigate(logbookMemory.backFrom(detail, AppRoute.Flights))
                                 controller.launchLoads(reloadsAfterFlightChange())
@@ -467,8 +496,8 @@ internal fun AppRouteHost(
                             onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
                             airportCounters = airportCounters,
                             onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
-                            onOpenOptions = if (expandedLayout) null else ({ navigate(AppRoute.Settings()) }),
-                            onQuickCapture = { showQuickCapture = true },
+                            onOpenOptions = if (chrome.showFlightDetailHeaderOptions) ({ navigate(AppRoute.Settings()) }) else null,
+                            onQuickCapture = if (chrome.showFlightDetailHeaderCapture) ({ showQuickCapture = true }) else null,
                             travelApi = activeTravelDataApi,
                             onVisitsChanged = {
                                 overviewVisitRevision++
@@ -482,7 +511,8 @@ internal fun AppRouteHost(
                             onHistoricalUpdated = {
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 controller.launchLoads(reloadsAfterFlightChange())
-                            }
+                            },
+                            onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) }
                         )
                     }
                 }
@@ -673,6 +703,7 @@ internal fun AppRouteHost(
                                 onBack = { navigate(AppRoute.Explore()) },
                             )
                         } else io.tripventory.compose.explore.EntityDetailPage(
+                            compactDetail = chrome.focusedNarrowDetail,
                             api = entityDetailApi, entityId = card.entityId,
                             focusBackOnArrival = card.fromFlightRecords && expandedLayout,
                             exploreStore = exploreStore,
@@ -770,7 +801,7 @@ internal fun AppRouteHost(
                     }
                 }
             }}
-                            if (!dockCapture && !captureInHeader && !inWrappedStudio) {
+                            if (chrome.showFloatingCapture) {
                                 FloatingActionButton(
                                     onClick = { showQuickCapture = true },
                                     modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).testTag("global-quick-capture")
@@ -780,15 +811,16 @@ internal fun AppRouteHost(
                             }
             }
                         }
-                        if (dockCapture) {
+                        if (chrome.showCaptureDock) {
                             GlobalCaptureDock(
-                                showCapture = !captureInHeader && !inWrappedStudio,
+                                showCapture = chrome.showCaptureInDock,
                                 syncConflictCount = pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT },
                                 onCapture = { showQuickCapture = true },
-                                onConflicts = { showConflictDrawer = true }
+                                onConflicts = { showConflictDrawer = true },
+                                applyBottomSafeArea = !chrome.showBottomNavigation,
                             )
                         }
-                        if (!expandedLayout && !isSettings) {
+                        if (chrome.showBottomNavigation) {
                             io.tripventory.compose.explore.InkInNavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                                 AppDestination.entries.forEach { destination ->
                                     NavigationBarItem(

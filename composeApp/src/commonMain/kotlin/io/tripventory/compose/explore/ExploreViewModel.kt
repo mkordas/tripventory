@@ -123,7 +123,11 @@ internal data class ExploreUiState(
             query.filter.minimumScoreHundredths != null ||
             query.filter.topScoreCount != null ||
             query.filter.ids.isNotEmpty() ||
-            !query.filter.queryText.isNullOrBlank()
+            !query.filter.queryText.isNullOrBlank() ||
+            query.filter.bestInMonth != null ||
+            query.filter.detourLevels.isNotEmpty() ||
+            query.filter.stepFreeOnly ||
+            query.filter.excludeHighCrowdRisk
 }
 
 /**
@@ -543,6 +547,33 @@ internal class ExploreViewModel(val accountNamespace: String) {
         toggleFacet(code.uppercase(), { continentCodes }, { copy(continentCodes = it) })
     }
 
+    /** Filters to attractions confirmed at their best in [month] (`1..12`), or clears when `null`. */
+    fun setBestInMonth(month: Int?) {
+        require(month == null || month in 1..12)
+        applyFilter({ copy(bestInMonth = month) })
+    }
+
+    /** Toggles the Worth a journey / Major detour filter (`WORLD_JOURNEY` + `MAJOR_DETOUR`). */
+    fun toggleTopDetourWorthiness() {
+        val target = setOf(
+            io.tripventory.shared.api.DetourWorthiness.WORLD_JOURNEY,
+            io.tripventory.shared.api.DetourWorthiness.MAJOR_DETOUR,
+        )
+        applyFilter({
+            copy(detourLevels = if (detourLevels == target) emptySet() else target)
+        })
+    }
+
+    /** Toggles filtering to attractions confirmed step-free (unknown records never match). */
+    fun toggleStepFreeOnly() {
+        applyFilter({ copy(stepFreeOnly = !stepFreeOnly) })
+    }
+
+    /** Toggles dropping attractions with a confirmed high crowd risk. */
+    fun toggleExcludeHighCrowdRisk() {
+        applyFilter({ copy(excludeHighCrowdRisk = !excludeHighCrowdRisk) })
+    }
+
     /** Changes the stable result order; distance uses the current map centre unless a richer origin is supplied. */
     fun setSort(sort: ExploreSort) {
         if (sort != _uiState.value.query.sort && clearedFilters != null) {
@@ -708,14 +739,14 @@ internal class ExploreViewModel(val accountNamespace: String) {
     }
 
     /** Loads only visible curated cities (capitals and Top Cities 250), independently of the attraction index. */
-    suspend fun loadCityLayer(placeCatalogue: PlaceOfflineCatalogue?) {
+    suspend fun loadCityLayer(placeCatalogue: PlaceOfflineCatalogue?, forWindow: Boolean = false) {
         val current = _uiState.value
         val version = current.catalogue?.version ?: return
-        if (!current.cityLayerVisible || current.cityLayerVersion == version) return
+        if ((!current.cityLayerVisible && !forWindow) || current.cityLayerVersion == version) return
         val rows = cancellableRunCatching { placeCatalogue?.curatedCities(version) }.getOrNull() ?: return
         val cities = rows.mapNotNull(::cityPoint).sortedWith(compareBy({ it.name }, { it.id }))
         val latest = _uiState.value
-        if (latest.catalogue?.version == version && latest.cityLayerVisible) {
+        if (latest.catalogue?.version == version && (latest.cityLayerVisible || forWindow)) {
             _uiState.value = latest.copy(cityLayerPoints = cities, cityLayerVersion = version)
         }
     }

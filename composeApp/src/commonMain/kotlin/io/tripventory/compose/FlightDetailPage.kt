@@ -53,7 +53,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -67,6 +66,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.FlightZoomedRouteMap
@@ -123,23 +123,36 @@ internal fun FlightDetailPage(
     onVisitsChanged: () -> Unit = {},
     onAddAirportTrip: ((List<PlaceDto>) -> Unit)? = null,
     onHistoricalUpdated: () -> Unit = {},
+    compactDetail: Boolean = false,
+    potentialHistoryAvailability: FlightHistoryAvailability,
+    onOpenJourney: ((String) -> Unit)? = null,
 ) {
-    Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = onBack, modifier = Modifier.weight(1f, fill = false).testTag("flight-detail-back"),
+            TextButton(onClick = onBack, modifier = Modifier.weight(1f, fill = false).heightIn(min = 48.dp).testTag("flight-detail-back"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(backLabel ?: strings.text(UiTextAviation.FLIGHTD_BACK), modifier = Modifier.padding(start = 8.dp))
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                onQuickCapture?.let {
-                    IconButton(onClick = it, modifier = Modifier.testTag("global-quick-capture")) {
-                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
-                    }
+                // Size the actual clickable surface, not only Material minimum outer spacing.
+                Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(
+                        backLabel ?: strings.text(UiTextAviation.FLIGHTD_BACK),
+                        modifier = Modifier.padding(start = 8.dp),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                onOpenOptions?.let {
-                    IconButton(onClick = it, modifier = Modifier.testTag("navigation-options")) {
-                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+            }
+            if (onQuickCapture != null || onOpenOptions != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    onQuickCapture?.let {
+                        IconButton(onClick = it, modifier = Modifier.testTag("global-quick-capture")) {
+                            Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                        }
+                    }
+                    onOpenOptions?.let {
+                        IconButton(onClick = it, modifier = Modifier.testTag("navigation-options")) {
+                            Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                        }
                     }
                 }
             }
@@ -187,6 +200,7 @@ internal fun FlightDetailPage(
                     // the height of the comparison/editor before their next panel can begin.
                     Column(Modifier.width(primaryWidth).testTag("flight-detail-primary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination")
+                        io.tripventory.compose.flight.journey.FlightJourneyEntryButton(flight.id, strings, onOpenJourney)
                         FlightDetailPanel(
                             Modifier.testTag("flight-detail-comparison-panel"), title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE), icon = TripventoryIcons.Flight,
                             headerAction = { FlightDetailProvenance(flight, strings) }
@@ -208,6 +222,9 @@ internal fun FlightDetailPage(
                         if (wide) FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                     }
                     Column(Modifier.width(secondaryWidth).testTag("flight-detail-secondary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        if (shouldLoadFlightPotential(flight.status, potentialHistoryAvailability)) {
+                            FlightPotentialCard(flight, api, strings, airports)
+                        }
                         FlightCountryStayCard(flight, api, strings, stayRevision, onStayChanged, compactDesktop = heroWide)
                         FlightTimeZoneCard(flight, strings)
                         if (flight.dateOnly && (!flight.aircraftTypeCode.isNullOrBlank() || !flight.actualAircraftRegistration.isNullOrBlank())) {
@@ -247,9 +264,11 @@ private fun FlightHeaderCard(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().testTag("flight-detail-header")
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = if (heroWide) 20.dp else 16.dp, top = if (heroWide) 20.dp else 16.dp, end = if (heroWide) 20.dp else 16.dp, bottom = if (heroWide) 20.dp else 10.dp).testTag("flight-detail-header")) {
+        // The hero tag measures the visible card surface, not its padded inner content.
+        // On phone, remove redundant outer vertical clearance; booking controls keep their own touch target.
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = if (heroWide) 20.dp else 16.dp, top = if (heroWide) 20.dp else 12.dp, end = if (heroWide) 20.dp else 16.dp, bottom = if (heroWide) 20.dp else 4.dp).testTag("flight-detail-header-content")) {
             val infoWidth = if (heroWide) (maxWidth - 21.dp) * 0.56f else maxWidth
             val mapWidth = maxWidth - infoWidth - 21.dp
             // Explicit region widths keep the nested responsive route free of intrinsic measurement.
@@ -357,7 +376,7 @@ private fun FlightHeaderRoute(
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-        if (maxWidth < 232.dp * scale) {
+        if (maxWidth < 244.dp * scale) {
             Column(Modifier.fillMaxWidth().testTag("flight-detail-route-stacked"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 AirportColumn(origin, airports, counters[airports[origin]?.geoEntityId], departure, Modifier.fillMaxWidth(), onOpenPlace)
                 FlightDetailConnector(Modifier.fillMaxWidth(), duration, strings, stacked = true)
@@ -617,8 +636,7 @@ internal fun HoldFlightCode(
     content: @Composable (Modifier) -> Unit,
 ) {
     val action = strings.text(actionKey)
-    var focused by remember { mutableStateOf(false) }
-    HoldToCopyCode(value, action, tag, sensitive) { gesture, result ->
+    HoldToCopyCode(value, action, tag, sensitive, reportFocusInTag = true) { gesture, result ->
         val feedback = result?.let {
             strings.text(when (it) {
                 HoldCopyFeedback.HoldHint -> HOLD_TO_COPY_HINT
@@ -628,12 +646,10 @@ internal fun HoldFlightCode(
         }
         // Keep feedback below the value so the neighboring booking editor does not move sideways.
         Column(if (sensitive) Modifier.width(92.dp) else Modifier) {
-            val accessibility = Modifier.onFocusChanged { focused = it.isFocused }
-                .then(if (focused) Modifier.testTag("$tag-focused") else Modifier)
-                .semantics {
-                    contentDescription = feedback?.let { "$action. $it" } ?: action
-                    liveRegion = LiveRegionMode.Polite
-                }
+            val accessibility = Modifier.semantics {
+                contentDescription = feedback?.let { "$action. $it" } ?: action
+                liveRegion = LiveRegionMode.Polite
+            }
             DisableSelection {
                 content(accessibility.then(gesture).heightIn(min = 44.dp).wrapContentHeight())
             }
@@ -749,14 +765,8 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
     var loading by remember(flight.id, flight.rowVersion) { mutableStateOf(true) }
     var loadError by remember(flight.id, flight.rowVersion) { mutableStateOf<UserFacingError?>(null) }
     var reload by remember(flight.id) { mutableStateOf(0) }
-    if (flight.status == "CANCELLED") return
+    if (flight.status !in setOf("COMPLETED", "DIVERTED")) return
     LaunchedEffect(flight.id, flight.rowVersion, flight.status, reload, stayRevision, api) {
-        if (flight.status !in setOf("COMPLETED", "DIVERTED")) {
-            landing = null
-            loadError = null
-            loading = false
-            return@LaunchedEffect
-        }
         loading = true
         loadError = null
         val result = cancellableRunCatching { api.flightLanding(flight.id) }
@@ -773,9 +783,7 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
     FlightDetailPanel(Modifier.testTag("flight-detail-country"), strings.text(UiTextAviation.FLIGHTD_STAY_TITLE), TripventoryIcons.Public) {
         val stay = landing
         if (stay == null) {
-            if (flight.status !in setOf("COMPLETED", "DIVERTED")) {
-                Text(strings.text(UiTextAviation.FLIGHTD_STAY_NOT_COMPLETED), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else if (loading) {
+            if (loading) {
                 LoadingState(tag = "flight-detail-stay-loading")
             } else {
                 RetryState(
