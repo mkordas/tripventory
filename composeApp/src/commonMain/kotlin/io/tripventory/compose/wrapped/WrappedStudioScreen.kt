@@ -20,8 +20,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -395,11 +397,15 @@ internal fun WrappedStudioScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Button(onClick = { save(true) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
-                        IconButton(
+                        FilledTonalIconButton(
                             onClick = {
                                 shareLinkPanelVisible = false
                                 sharingMenuExpanded = !sharingMenuExpanded
                             },
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
                             modifier = Modifier.size(48.dp).testTag("wrapped-share-options"),
                         ) {
                             Icon(Icons.Filled.MoreVert, contentDescription = strings.text(UiTextWrapped.MORE_SHARING_OPTIONS))
@@ -415,11 +421,11 @@ internal fun WrappedStudioScreen(
                         ) {
                             Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 OutlinedButton(
-                                    onClick = { sharingMenuExpanded = false; save(false) },
+                                    onClick = { focus.requestFocus(); sharingMenuExpanded = false; save(false) },
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("wrapped-save"),
                                 ) { Text(strings.text(UiTextWrapped.SAVE)) }
                                 OutlinedButton(
-                                    onClick = { sharingMenuExpanded = false; saveAll() },
+                                    onClick = { focus.requestFocus(); sharingMenuExpanded = false; saveAll() },
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("wrapped-save-all"),
                                 ) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
                                 if (webBaseUrl != null && !rangeMode) {
@@ -472,7 +478,7 @@ internal fun WrappedStudioScreen(
                                         modifier = Modifier.weight(1f).testTag("wrapped-share-title"),
                                     )
                                     IconButton(
-                                        onClick = { shareLinkPanelVisible = false },
+                                        onClick = { focus.requestFocus(); shareLinkPanelVisible = false },
                                         modifier = Modifier.size(48.dp).testTag("wrapped-share-close"),
                                     ) {
                                         Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.DISMISS))

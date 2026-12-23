@@ -88,7 +88,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     private fun tabAndEnter(tag: String) {
         // Compose owns focus on the canvas. Wait for its semantics after each real Tab.
         val focused = page.locator("#$tag-focused")
-        repeat(48) {
+        repeat(80) {
             page.keyboard().press("Tab")
             try {
                 focused.waitFor(Locator.WaitForOptions().setTimeout(250.0))

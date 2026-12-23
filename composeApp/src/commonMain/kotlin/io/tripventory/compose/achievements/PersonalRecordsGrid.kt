@@ -3,8 +3,11 @@ package io.tripventory.compose
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -275,8 +278,8 @@ internal fun PersonalRecordsGrid(records: PersonalRecords, strings: UiStrings, o
     val tiles = recordTiles(records, strings)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         recordTileRows(tiles).forEach { pair ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                pair.forEach { RecordTile(it, Modifier.weight(1f), onOpenEntity) }
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { RecordTile(it, Modifier.weight(1f).fillMaxHeight(), onOpenEntity) }
                 if (pair.size == 1 && !pair.single().wide) Column(Modifier.weight(1f)) {}
             }
         }
@@ -377,7 +380,7 @@ internal fun recordTiles(r: PersonalRecords, s: UiStrings): List<RecordTileData>
             }
             val (firstExtreme, _, firstEntry) = heldExtremes.first()
             val extremeLabels = heldExtremes.joinToString(", ") { (_, key, _) -> s.text(key) }
-            val note = heldExtremes.mapNotNull { (ex, _, e) -> noteFor(ex, e) }.joinToString(" · ").ifBlank { null }
+            val note = heldExtremes.mapNotNull { (ex, _, e) -> noteFor(ex, e) }.distinct().joinToString(" · ").ifBlank { null }
             add(RecordTileData(
                 "$prefix-${firstExtreme.name.lowercase()}", "$heading · $extremeLabels", firstEntry.label, note, firstEntry.sourceId,
                 groupedHeading = heading.takeIf { heldExtremes.size > 1 },
