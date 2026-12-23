@@ -45,7 +45,7 @@ object PersonalArchiveValidator {
 
     private val allowedActivityStatuses = setOf("PLANNED", "CONFIRMED", "COMPLETED", "CANCELLED", "SOFT_DELETED")
     private val allowedFlightStatuses = setOf("PLANNED", "COMPLETED", "CANCELLED", "DIVERTED", "UNCONFIRMED")
-    private val allowedTimePrecisions = setOf("EXACT_INSTANT", "DATE_ONLY")
+    private val allowedTimePrecisions = setOf("EXACT_INSTANT", "DATE_ONLY", "MONTH", "YEAR")
     private val allowedCaptureModes = setOf("HISTORICAL_CITIES", "GPS_RECORDING")
     private val allowedTravelModes = setOf(
         "CAR", "MOTORCYCLE", "CAMPER", "TRAIN", "BUS", "FERRY", "BICYCLE", "WALKING", "HIKING", "OTHER"
@@ -185,6 +185,15 @@ object PersonalArchiveValidator {
                 }
                 if (flight.scheduledDepartureAt != null || flight.scheduledArrivalAt != null) {
                     errors += ArchiveValidationIssueDto("FABRICATED_CLOCK_TIME", path, "DATE_ONLY flight must not carry clock timestamps.")
+                }
+            } else if (flight.timePrecision == "MONTH" || flight.timePrecision == "YEAR") {
+                if (flight.departureSpanStart.isNullOrBlank() || flight.departureSpanEnd.isNullOrBlank()) {
+                    errors += ArchiveValidationIssueDto("MISSING_FLIGHT_SPAN", path, "${flight.timePrecision} flight requires departureSpanStart and departureSpanEnd.")
+                } else if (flight.departureSpanStart > flight.departureSpanEnd) {
+                    errors += ArchiveValidationIssueDto("INVALID_SPAN_ORDER", path, "departureSpanStart must not be after departureSpanEnd.")
+                }
+                if (flight.scheduledDepartureDate != null || flight.scheduledArrivalDate != null || flight.scheduledDepartureAt != null || flight.scheduledArrivalAt != null) {
+                    errors += ArchiveValidationIssueDto("FABRICATED_CLOCK_TIME", path, "${flight.timePrecision} flight must not carry exact dates or clock timestamps.")
                 }
             }
         }

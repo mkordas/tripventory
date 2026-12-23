@@ -2,6 +2,8 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -9,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -77,6 +80,7 @@ internal fun OfflineAirportCapturePanel(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (ManualFlightDto) -> Unit, api: FlightApi?) {
     val strings = LocalUiStrings.current
@@ -89,14 +93,22 @@ private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (Manual
     var arrTime by remember { mutableStateOf("") }
     var depOffset by remember { mutableStateOf("") }
     var arrOffset by remember { mutableStateOf("") }
+    var depMonth by remember { mutableStateOf("") }
+    var depYear by remember { mutableStateOf("") }
     var dateOnly by remember { mutableStateOf(false) }
+    var historicalPrecision by remember { mutableStateOf(FlightTimePrecision.DATE_ONLY) }
     var carrier by remember { mutableStateOf("") }
     var showProblems by remember { mutableStateOf(false) }
 
     fun local(date: String, time: String) = if (date.isBlank() || time.isBlank()) "" else "${date}T${padHour(time.trim())}"
+    val activePrecision = if (dateOnly) historicalPrecision else FlightTimePrecision.EXACT_INSTANT
     val plan = ManualFlightPlanner.plan(
-        if (dateOnly) ManualFlightDraft(number, origin, destination, depDate.trim(), arrDate.trim(), timePrecision = FlightTimePrecision.DATE_ONLY, carrierCode = carrier.ifBlank { null })
-        else ManualFlightDraft(number, origin, destination, local(depDate, depTime), local(arrDate, arrTime), depOffset.ifBlank { null }, arrOffset.ifBlank { null }),
+        when (activePrecision) {
+            FlightTimePrecision.EXACT_INSTANT -> ManualFlightDraft(number, origin, destination, local(depDate, depTime), local(arrDate, arrTime), depOffset.ifBlank { null }, arrOffset.ifBlank { null })
+            FlightTimePrecision.DATE_ONLY -> ManualFlightDraft(number, origin, destination, depDate.trim(), arrDate.trim(), timePrecision = FlightTimePrecision.DATE_ONLY, carrierCode = carrier.ifBlank { null })
+            FlightTimePrecision.MONTH -> ManualFlightDraft(number, origin, destination, depMonth.trim(), "", timePrecision = FlightTimePrecision.MONTH, carrierCode = carrier.ifBlank { null })
+            FlightTimePrecision.YEAR -> ManualFlightDraft(number, origin, destination, depYear.trim(), "", timePrecision = FlightTimePrecision.YEAR, carrierCode = carrier.ifBlank { null })
+        },
         Clock.System.now()
     )
     val problems = (plan as? ManualFlightPlan.Invalid)?.problems.orEmpty()
@@ -104,7 +116,35 @@ private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (Manual
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("manual-flight-form")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(strings.text(UiTextAviation.MF_DATE_ONLY), modifier = Modifier.weight(1f))
-            Switch(checked = dateOnly, onCheckedChange = { dateOnly = it; depTime = ""; arrTime = ""; depOffset = ""; arrOffset = ""; showProblems = false }, modifier = Modifier.testTag("manual-flight-date-only"))
+            Switch(
+                checked = dateOnly,
+                onCheckedChange = {
+                    dateOnly = it
+                    if (!it) historicalPrecision = FlightTimePrecision.DATE_ONLY
+                    depTime = ""; arrTime = ""; depOffset = ""; arrOffset = ""; showProblems = false
+                },
+                modifier = Modifier.testTag("manual-flight-date-only")
+            )
+        }
+        if (dateOnly) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.fillMaxWidth().testTag("manual-flight-precision-selector")
+            ) {
+                listOf(
+                    Triple(FlightTimePrecision.DATE_ONLY, UiTextAviation.MF_PRECISION_DAY, "manual-flight-precision-day"),
+                    Triple(FlightTimePrecision.MONTH, UiTextAviation.MF_PRECISION_MONTH, "manual-flight-precision-month"),
+                    Triple(FlightTimePrecision.YEAR, UiTextAviation.MF_PRECISION_YEAR, "manual-flight-precision-year"),
+                ).forEach { (precision, labelKey, tag) ->
+                    FilterChip(
+                        selected = historicalPrecision == precision,
+                        onClick = { historicalPrecision = precision; showProblems = false },
+                        label = { Text(strings.text(labelKey)) },
+                        modifier = Modifier.testTag(tag)
+                    )
+                }
+            }
         }
         OutlinedTextField(
             value = number, onValueChange = { number = it }, singleLine = true,
@@ -121,10 +161,24 @@ private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (Manual
         }
         LocalAirportPicker(strings.text(UiTextAviation.MF_ORIGIN), origin, { origin = it }, catalogue, "manual-origin")
         LocalAirportPicker(strings.text(UiTextAviation.MF_DESTINATION), destination, { destination = it }, catalogue, "manual-destination")
-        StepDateField(depDate, { depDate = it }, strings.text(UiTextAviation.MF_DEPARTURE_DATE), "manual-departure-date", allowFuture = true, optional = false)
-        if (!dateOnly) OutlinedTextField(depTime, { depTime = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-departure-time"), label = { Text(strings.text(UiTextAviation.MF_DEPARTURE_TIME)) })
-        StepDateField(arrDate, { arrDate = it }, strings.text(UiTextAviation.MF_ARRIVAL_DATE), "manual-arrival-date", allowFuture = true, optional = false)
-        if (!dateOnly) OutlinedTextField(arrTime, { arrTime = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-arrival-time"), label = { Text(strings.text(UiTextAviation.MF_ARRIVAL_TIME)) })
+        when (activePrecision) {
+            FlightTimePrecision.EXACT_INSTANT -> {
+                StepDateField(depDate, { depDate = it }, strings.text(UiTextAviation.MF_DEPARTURE_DATE), "manual-departure-date", allowFuture = true, optional = false)
+                OutlinedTextField(depTime, { depTime = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-departure-time"), label = { Text(strings.text(UiTextAviation.MF_DEPARTURE_TIME)) })
+                StepDateField(arrDate, { arrDate = it }, strings.text(UiTextAviation.MF_ARRIVAL_DATE), "manual-arrival-date", allowFuture = true, optional = false)
+                OutlinedTextField(arrTime, { arrTime = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-arrival-time"), label = { Text(strings.text(UiTextAviation.MF_ARRIVAL_TIME)) })
+            }
+            FlightTimePrecision.DATE_ONLY -> {
+                StepDateField(depDate, { depDate = it }, strings.text(UiTextAviation.MF_DEPARTURE_DATE), "manual-departure-date", allowFuture = false, optional = false)
+                StepDateField(arrDate, { arrDate = it }, strings.text(UiTextAviation.MF_ARRIVAL_DATE), "manual-arrival-date", allowFuture = false, optional = false)
+            }
+            FlightTimePrecision.MONTH -> {
+                StepMonthField(depMonth, { depMonth = it }, strings.text(UiTextAviation.MF_DEPARTURE_MONTH), "manual-departure-month")
+            }
+            FlightTimePrecision.YEAR -> {
+                StepYearField(depYear, { depYear = it }, strings.text(UiTextAviation.MF_DEPARTURE_YEAR), "manual-departure-year")
+            }
+        }
         if (!dateOnly && (problems.any { it is ManualFlightProblem.TimeAmbiguous && it.end == FlightEnd.DEPARTURE } || depOffset.isNotBlank())) {
             OutlinedTextField(depOffset, { depOffset = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manual-departure-offset"), label = { Text("${strings.text(UiTextAviation.MF_END_DEPARTURE)}: ${strings.text(UiTextAviation.MF_OFFSET)}") })
         }
@@ -153,6 +207,7 @@ private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (Manual
                     onSave(plan.flight)
                     number = ""; carrier = ""; origin = null; destination = null
                     depDate = ""; depTime = ""; arrDate = ""; arrTime = ""; depOffset = ""; arrOffset = ""
+                    depMonth = ""; depYear = ""
                     showProblems = false
                 } else showProblems = true
             },
@@ -257,5 +312,7 @@ internal fun problemText(strings: UiStrings, problem: ManualFlightProblem, depar
     }
     ManualFlightProblem.DateInFuture -> strings.text(UiTextAviation.MF_P_DATE_FUTURE)
     ManualFlightProblem.DatesTooFarApart -> strings.text(UiTextAviation.MF_P_DATES_APART)
+    ManualFlightProblem.PeriodFormat -> strings.text(UiTextAviation.MF_P_PERIOD_FORMAT)
+    ManualFlightProblem.PeriodInFuture -> strings.text(UiTextAviation.MF_P_PERIOD_FUTURE)
     ManualFlightProblem.CarrierInvalid -> strings.text(UiTextAviation.MF_P_CARRIER)
 }

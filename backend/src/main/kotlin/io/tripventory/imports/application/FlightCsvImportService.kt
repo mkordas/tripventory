@@ -109,9 +109,16 @@ class FlightCsvImportService(
             batchId, userId
         ).firstOrNull() ?: throw NotFoundException("CSV import batch was not found")
         val rows = jdbc.query(
-            "SELECT row_number, original_row, row_state, issues::text AS issues, flight_number, reviewed, origin_iata, destination_iata, departure_local, arrival_local, skipped_invalid, time_precision, departure_date, arrival_date, passenger_hint FROM csv_import_row WHERE batch_id = ? ORDER BY row_number",
+            "SELECT row_number, original_row, row_state, issues::text AS issues, flight_number, reviewed, origin_iata, destination_iata, departure_local, arrival_local, skipped_invalid, time_precision, departure_date, arrival_date, departure_span_start, passenger_hint FROM csv_import_row WHERE batch_id = ? ORDER BY row_number",
             { rs, _ ->
                 val issues: List<CsvImportIssue> = objectMapper.readValue(rs.getString("issues"), objectMapper.typeFactory.constructCollectionType(List::class.java, CsvImportIssue::class.java))
+                val precision = rs.getString("time_precision")
+                val spanStart = rs.getObject("departure_span_start", LocalDate::class.java)
+                val depDisplay = when (precision) {
+                    "MONTH" -> spanStart?.toString()?.take(7)
+                    "YEAR" -> spanStart?.year?.toString()
+                    else -> (rs.getObject("departure_local", LocalDateTime::class.java) ?: rs.getObject("departure_date", LocalDate::class.java))?.toString()
+                }
                 CsvImportRowPreview(
                     rowNumber = rs.getInt("row_number"),
                     originalRow = rs.getString("original_row"),
@@ -121,10 +128,10 @@ class FlightCsvImportService(
                     reviewed = rs.getBoolean("reviewed"),
                     originIata = rs.getString("origin_iata")?.trim(),
                     destinationIata = rs.getString("destination_iata")?.trim(),
-                    departureLocal = (rs.getObject("departure_local", LocalDateTime::class.java) ?: rs.getObject("departure_date", LocalDate::class.java))?.toString(),
-                    arrivalLocal = (rs.getObject("arrival_local", LocalDateTime::class.java) ?: rs.getObject("arrival_date", LocalDate::class.java))?.toString(),
+                    departureLocal = depDisplay,
+                    arrivalLocal = if (precision == "MONTH" || precision == "YEAR") null else (rs.getObject("arrival_local", LocalDateTime::class.java) ?: rs.getObject("arrival_date", LocalDate::class.java))?.toString(),
                     removed = rs.getBoolean("skipped_invalid"),
-                    timePrecision = rs.getString("time_precision"),
+                    timePrecision = precision,
                     passengerHint = rs.getString("passenger_hint")
                 )
             }, batchId

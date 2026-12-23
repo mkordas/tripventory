@@ -2,6 +2,7 @@ package io.tripventory.aviation.application
 
 import tools.jackson.databind.ObjectMapper
 import io.tripventory.aviation.domain.FlightStatus
+import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.application.AirportCatalogService
@@ -18,9 +19,12 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.sql.Timestamp
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.format.DateTimeParseException
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 data class FlightMomentInput(val localDateTime: String, val timeZoneId: String, val utcOffset: String)
@@ -30,7 +34,14 @@ data class FlightCorrectionCommand(
     val actualDeparture: FlightMomentInput? = null,
     val actualArrival: FlightMomentInput? = null,
     val actualAircraftRegistration: String? = null,
-    val actualDestinationIata: String? = null
+    val actualDestinationIata: String? = null,
+    val timePrecision: FlightTimePrecision? = null,
+    val departureDate: String? = null,
+    val arrivalDate: String? = null,
+    val departureSpanStart: String? = null,
+    val departureSpanEnd: String? = null,
+    val flightNumber: String? = null,
+    val carrierCode: String? = null,
 )
 
 internal data class CurrentFlight(
@@ -67,6 +78,17 @@ class FlightCorrectionService(
         }
         // Serialize the correction with all other writes to this user's timeline.
         flightRepository.lockUserTimeline(userId)
+        val untimed = loadCurrentUntimed(userId, flightId)
+        if (untimed != null) {
+            return correctUntimed(userId, flightId, command, untimed)
+        }
+        require(
+            command.timePrecision == null && command.departureDate == null && command.arrivalDate == null &&
+                command.departureSpanStart == null && command.departureSpanEnd == null &&
+                command.flightNumber == null && command.carrierCode == null
+        ) {
+            "Historical precision fields can only be edited on untimed historical flights"
+        }
         val current = loadCurrent(userId, flightId)
         if (current.version != command.expectedVersion) {
             throw ConflictException("Flight changed on another device. Refresh it before applying this correction.")
@@ -87,6 +109,239 @@ class FlightCorrectionService(
             "rowVersion" to current.version + 1,
             "changedFields" to applied.changedFields.keys
         )
+    }
+
+    private data class CurrentUntimedFlight(
+        val status: FlightStatus,
+        val timePrecision: FlightTimePrecision,
+        val departureDate: LocalDate?,
+        val arrivalDate: LocalDate?,
+        val departureSpanStart: LocalDate?,
+        val departureSpanEnd: LocalDate?,
+        val flightNumber: String?,
+        val carrierCode: String?,
+        val registration: String?,
+        val actualDestinationAirportId: UUID?,
+        val scheduledDestinationIata: String?,
+        val version: Long,
+    )
+
+    private fun loadCurrentUntimed(userId: UUID, flightId: UUID): CurrentUntimedFlight? = jdbc.query(
+        """SELECT f.flight_status, f.time_precision, f.scheduled_departure_date, f.scheduled_arrival_date,
+                  f.departure_span_start, f.departure_span_end, f.flight_number, f.marketing_carrier_code,
+                  f.actual_aircraft_registration, f.actual_destination_airport_id,
+                  destination.current_iata_code AS scheduled_destination_iata, a.row_version
+             FROM flight_activity f
+             JOIN activity a ON a.id = f.activity_id
+             JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
+            WHERE f.activity_id = ? AND f.user_id = ? AND a.deleted_at IS NULL
+              AND f.time_precision IN ('DATE_ONLY', 'MONTH', 'YEAR')
+            FOR UPDATE OF a, f""".trimIndent(),
+        { rs, _ ->
+            CurrentUntimedFlight(
+                status = FlightStatus.valueOf(rs.getString("flight_status")),
+                timePrecision = FlightTimePrecision.valueOf(rs.getString("time_precision")),
+                departureDate = rs.getObject("scheduled_departure_date", LocalDate::class.java),
+                arrivalDate = rs.getObject("scheduled_arrival_date", LocalDate::class.java),
+                departureSpanStart = rs.getObject("departure_span_start", LocalDate::class.java),
+                departureSpanEnd = rs.getObject("departure_span_end", LocalDate::class.java),
+                flightNumber = rs.getString("flight_number"),
+                carrierCode = rs.getString("marketing_carrier_code"),
+                registration = rs.getString("actual_aircraft_registration"),
+                actualDestinationAirportId = rs.getObject("actual_destination_airport_id", UUID::class.java),
+                scheduledDestinationIata = rs.getString("scheduled_destination_iata")?.trim(),
+                version = rs.getLong("row_version"),
+            )
+        }, flightId, userId
+    ).firstOrNull()
+
+    private fun correctUntimed(
+        userId: UUID,
+        flightId: UUID,
+        command: FlightCorrectionCommand,
+        current: CurrentUntimedFlight,
+    ): Map<String, Any?> {
+        if (current.version != command.expectedVersion) {
+            throw ConflictException("Flight changed on another device. Refresh it before applying this correction.")
+        }
+        require(command.actualDeparture == null && command.actualArrival == null) {
+            "Clock times cannot be added to an untimed historical flight"
+        }
+        val targetPrecision = command.timePrecision ?: current.timePrecision
+        require(targetPrecision.isUntimed) { "Untimed historical flights only support DATE_ONLY, MONTH or YEAR precision" }
+        val requestedStatus = command.status ?: current.status
+        require(requestedStatus == FlightStatus.COMPLETED || requestedStatus == FlightStatus.DIVERTED) {
+            "Historical untimed flights can only be COMPLETED or DIVERTED"
+        }
+
+        val todayPlusSlack = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        var nextDepDate = current.departureDate
+        var nextArrDate = current.arrivalDate
+        var nextSpanStart = current.departureSpanStart
+        var nextSpanEnd = current.departureSpanEnd
+
+        val dateEditRequested = command.timePrecision != null || command.departureDate != null || command.arrivalDate != null ||
+            command.departureSpanStart != null || command.departureSpanEnd != null
+        if (dateEditRequested) {
+            when (targetPrecision) {
+                FlightTimePrecision.DATE_ONLY -> {
+                    require(command.departureSpanStart == null && command.departureSpanEnd == null) {
+                        "DATE_ONLY precision must not carry a coarse span"
+                    }
+                    val dep = parseIsoDate(command.departureDate ?: current.departureDate?.toString(), "Departure")
+                    val arr = parseIsoDate(command.arrivalDate ?: current.arrivalDate?.toString(), "Arrival")
+                    require(!arr.isBefore(dep)) { "Arrival date cannot be before the departure date" }
+                    require(ChronoUnit.DAYS.between(dep, arr) <= 1) { "A single flight cannot span more than one calendar day; check the dates" }
+                    require(!arr.isAfter(todayPlusSlack)) { "A completed flight cannot land in the future" }
+                    nextDepDate = dep
+                    nextArrDate = arr
+                    nextSpanStart = null
+                    nextSpanEnd = null
+                }
+                FlightTimePrecision.MONTH -> {
+                    require(command.departureDate == null && command.arrivalDate == null) {
+                        "MONTH precision must not carry exact departure or arrival dates"
+                    }
+                    val start = parseIsoDate(command.departureSpanStart ?: current.departureSpanStart?.toString(), "Departure span start")
+                    val end = parseIsoDate(command.departureSpanEnd ?: current.departureSpanEnd?.toString(), "Departure span end")
+                    require(start.year in 1900..2200) { "Year must be between 1900 and 2200" }
+                    require(start.dayOfMonth == 1 && end == start.withDayOfMonth(start.lengthOfMonth())) {
+                        "MONTH precision requires a closed single-month span (first day to last day of the month)"
+                    }
+                    require(start.year < todayPlusSlack.year || (start.year == todayPlusSlack.year && start.monthValue <= todayPlusSlack.monthValue)) {
+                        "A historical month flight cannot be in the future"
+                    }
+                    nextDepDate = null
+                    nextArrDate = null
+                    nextSpanStart = start
+                    nextSpanEnd = end
+                }
+                FlightTimePrecision.YEAR -> {
+                    require(command.departureDate == null && command.arrivalDate == null) {
+                        "YEAR precision must not carry exact departure or arrival dates"
+                    }
+                    val start = parseIsoDate(command.departureSpanStart ?: current.departureSpanStart?.toString(), "Departure span start")
+                    val end = parseIsoDate(command.departureSpanEnd ?: current.departureSpanEnd?.toString(), "Departure span end")
+                    require(start.year in 1900..2200) { "Year must be between 1900 and 2200" }
+                    require(start.monthValue == 1 && start.dayOfMonth == 1 && end.year == start.year && end.monthValue == 12 && end.dayOfMonth == 31) {
+                        "YEAR precision requires a closed single-year span (Jan 1 to Dec 31 of the same year)"
+                    }
+                    require(start.year <= todayPlusSlack.year) { "A historical year flight cannot be in the future" }
+                    nextDepDate = null
+                    nextArrDate = null
+                    nextSpanStart = start
+                    nextSpanEnd = end
+                }
+                FlightTimePrecision.EXACT_INSTANT -> throw IllegalArgumentException("Untimed historical flights cannot switch to EXACT_INSTANT")
+            }
+        }
+
+        val nextNumber = if (command.flightNumber != null) {
+            val cleaned = command.flightNumber.filterNot(Char::isWhitespace).uppercase()
+            if (cleaned.isEmpty()) null else {
+                require(FLIGHT_NUMBER_PATTERN.matches(cleaned)) { "Flight number must look like LO123 (airline code and up to four digits)" }
+                cleaned
+            }
+        } else current.flightNumber
+
+        val nextCarrier = if (command.carrierCode != null) {
+            val cleaned = command.carrierCode.trim().uppercase()
+            if (cleaned.isEmpty()) null else {
+                require(CARRIER_CODE_PATTERN.matches(cleaned)) { "Airline code must be 2 or 3 letters or digits" }
+                cleaned
+            }
+        } else current.carrierCode
+
+        val destinationAirport = command.actualDestinationIata?.let { airports.requireByIataCode(it.uppercase()) }
+        val resultingDestination = when (requestedStatus) {
+            FlightStatus.DIVERTED -> {
+                val destId = destinationAirport?.geoEntityId ?: current.actualDestinationAirportId
+                require(destId != null) { "A diverted flight needs an actual destination airport" }
+                val actualIata = command.actualDestinationIata?.uppercase() ?: actualDestinationIata(current.actualDestinationAirportId)
+                require(actualIata != null && actualIata != current.scheduledDestinationIata) {
+                    "A diverted flight's actual destination must differ from its scheduled destination"
+                }
+                destId
+            }
+            FlightStatus.COMPLETED -> {
+                require(command.actualDestinationIata == null) { "An actual destination can only be recorded for a diverted flight" }
+                null
+            }
+            else -> throw IllegalArgumentException("Historical untimed flights can only be COMPLETED or DIVERTED")
+        }
+
+        val changed = linkedMapOf<String, Any?>()
+        if (requestedStatus != current.status) changed["status"] = requestedStatus.name
+        if (targetPrecision != current.timePrecision) changed["timePrecision"] = targetPrecision.name
+        if (nextDepDate != current.departureDate) changed["departureDate"] = nextDepDate?.toString()
+        if (nextArrDate != current.arrivalDate) changed["arrivalDate"] = nextArrDate?.toString()
+        if (nextSpanStart != current.departureSpanStart) changed["departureSpanStart"] = nextSpanStart?.toString()
+        if (nextSpanEnd != current.departureSpanEnd) changed["departureSpanEnd"] = nextSpanEnd?.toString()
+        if (command.flightNumber != null && nextNumber != current.flightNumber) changed["flightNumber"] = nextNumber
+        if (command.carrierCode != null && nextCarrier != current.carrierCode) changed["carrierCode"] = nextCarrier
+        if (command.actualAircraftRegistration != null) changed["aircraftRegistration"] = command.actualAircraftRegistration.trim()
+        if (resultingDestination != current.actualDestinationAirportId) changed["actualDestinationAirportId"] = resultingDestination?.toString()
+        if (changed.isEmpty()) throw IllegalArgumentException("At least one correction must be supplied")
+
+        val previous = mapOf(
+            "status" to current.status.name,
+            "timePrecision" to current.timePrecision.name,
+            "departureDate" to current.departureDate?.toString(),
+            "arrivalDate" to current.arrivalDate?.toString(),
+            "departureSpanStart" to current.departureSpanStart?.toString(),
+            "departureSpanEnd" to current.departureSpanEnd?.toString(),
+            "flightNumber" to current.flightNumber,
+            "carrierCode" to current.carrierCode,
+            "aircraftRegistration" to current.registration,
+            "actualDestinationAirportId" to current.actualDestinationAirportId?.toString(),
+        )
+
+        jdbc.update(
+            """UPDATE activity SET status = 'COMPLETED', occupied_start_at = NULL, occupied_end_at = NULL,
+                      row_version = row_version + 1, updated_at = now()
+                WHERE id = ? AND user_id = ? AND row_version = ?""".trimIndent(),
+            flightId, userId, current.version
+        ).also { if (it != 1) throw ConflictException("Flight changed on another device. Refresh it before applying this correction.") }
+
+        jdbc.update(
+            """UPDATE flight_activity SET flight_status = ?, time_precision = ?,
+                  scheduled_departure_date = ?, scheduled_arrival_date = ?,
+                  departure_span_start = ?, departure_span_end = ?,
+                  flight_number = ?, marketing_carrier_code = ?,
+                  actual_aircraft_registration = COALESCE(?, actual_aircraft_registration),
+                  aircraft_source = CASE WHEN ? THEN 'MANUAL_USER' ELSE aircraft_source END,
+                  actual_destination_airport_id = ?,
+                  actual_destination_source = CASE WHEN ? THEN 'MANUAL_USER' WHEN ? IS NULL THEN NULL ELSE actual_destination_source END,
+                  manual_correction_at = now()
+                WHERE activity_id = ? AND user_id = ?""".trimIndent(),
+            requestedStatus.name, targetPrecision.name,
+            nextDepDate, nextArrDate,
+            nextSpanStart, nextSpanEnd,
+            nextNumber, nextCarrier,
+            command.actualAircraftRegistration?.trim(), command.actualAircraftRegistration != null,
+            resultingDestination,
+            destinationAirport != null, resultingDestination,
+            flightId, userId
+        )
+        jdbc.update(
+            """INSERT INTO flight_change_audit(id, user_id, activity_id, change_source, changed_fields, previous_values, new_values)
+               VALUES (?, ?, ?, 'MANUAL_USER', ?::jsonb, ?::jsonb, ?::jsonb)""".trimIndent(),
+            UUID.randomUUID(), userId, flightId,
+            objectMapper.writeValueAsString(changed.keys), objectMapper.writeValueAsString(previous), objectMapper.writeValueAsString(changed)
+        )
+        return mapOf(
+            "id" to flightId,
+            "status" to requestedStatus.name,
+            "timePrecision" to targetPrecision.name,
+            "rowVersion" to current.version + 1,
+            "changedFields" to changed.keys
+        )
+    }
+
+    private fun parseIsoDate(raw: String?, label: String): LocalDate = try {
+        LocalDate.parse(requireNotNull(raw) { "$label is required" }.trim())
+    } catch (_: DateTimeParseException) {
+        throw IllegalArgumentException("$label must use the format YYYY-MM-DD")
     }
 
     internal fun loadCurrent(userId: UUID, flightId: UUID): CurrentFlight = jdbc.query(
@@ -285,4 +540,9 @@ class FlightCorrectionService(
     }
 
     private data class PersistedMoment(val instant: Instant, val localDateTime: LocalDateTime, val zoneId: ZoneId, val offset: ZoneOffset)
+
+    companion object {
+        private val CARRIER_CODE_PATTERN = Regex("[A-Z0-9]{2,3}")
+        private val FLIGHT_NUMBER_PATTERN = Regex("[A-Z0-9]{2,3}\\d{1,4}[A-Z]?")
+    }
 }

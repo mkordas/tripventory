@@ -225,9 +225,17 @@ data class SavedFlightOption(
     val firstTimeCountries: List<String> = emptyList(),
     /** `★` earliest flight to touch a RARE-or-rarer or VAULTED airport (TV-215). */
     val firstTimeAirport: Boolean = false,
-    /** A historical flight saved with dates only (TV-277): `scheduled*Local` hold a plain `YYYY-MM-DD`, there are no times or zones and the number may be blank. */
-    val dateOnly: Boolean = false
-)
+    /** A historical flight saved without clock times (`DATE_ONLY`, `MONTH` or `YEAR`; TV-277/TV-1141). */
+    val dateOnly: Boolean = false,
+    /** Explicit precision (`EXACT_INSTANT`, `DATE_ONLY`, `MONTH`, `YEAR`). */
+    val timePrecision: String = if (dateOnly) "DATE_ONLY" else "EXACT_INSTANT",
+    /** Closed inclusive span start for `MONTH`/`YEAR` flights; null for exact-day/timed flights. */
+    val departureSpanStart: String? = null,
+    /** Closed inclusive span end for `MONTH`/`YEAR` flights; null for exact-day/timed flights. */
+    val departureSpanEnd: String? = null,
+) {
+    val isCoarseHistorical: Boolean get() = timePrecision == "MONTH" || timePrecision == "YEAR"
+}
 
 sealed interface AddFlightEvent {
     data class OriginInputChanged(val value: String) : AddFlightEvent

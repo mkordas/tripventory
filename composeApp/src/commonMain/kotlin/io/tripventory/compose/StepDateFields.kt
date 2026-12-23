@@ -195,3 +195,82 @@ internal fun StepWhenField(
         }
     }
 }
+
+private fun monthPick(value: String): WhenPick {
+    val parts = value.trim().split('-')
+    val year = parts.getOrNull(0)?.toIntOrNull()
+    val month = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it in 1..12 }
+    return if (year != null && month != null) WhenPick(year = year, month = month) else WhenPick()
+}
+
+/** One historical month as `yyyy-MM` (blank = not set), tap-only Year -> Month without fabricating a day. */
+@Composable
+internal fun StepMonthField(
+    value: String, onValueChange: (String) -> Unit, label: String, tag: String, modifier: Modifier = Modifier,
+) {
+    val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
+    val today = rememberToday()
+    var open by remember { mutableStateOf(false) }
+    var pick by remember { mutableStateOf(monthPick(value)) }
+    LaunchedEffect(value) {
+        val current = if (pick.year != null && pick.month != null) "${pick.year}-${pick.month.toString().padStart(2, '0')}" else ""
+        if (value != current) pick = monthPick(value)
+    }
+    val summary = value.takeIf { it.length == 7 && it[4] == '-' }?.let { raw ->
+        raw.takeLast(2).toIntOrNull()?.takeIf { it in 1..12 }?.let { m -> "${strings.monthName(m)} ${raw.take(4)}" }
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        StepDateHeader(label, summary, tag, open, Modifier) { focus.clearFocus(force = true); open = !open }
+        if (open) {
+            WhenPicker(
+                pick, { next ->
+                    val cleaned = WhenPick(year = next.year, month = next.month)
+                    pick = cleaned
+                    if (cleaned.year != null && cleaned.month != null) {
+                        focus.clearFocus(force = true)
+                        onValueChange("${cleaned.year}-${cleaned.month.toString().padStart(2, '0')}")
+                        open = false
+                    } else if (value.isNotBlank()) {
+                        onValueChange("")
+                    }
+                },
+                today, tag, showToday = false, showEnd = false
+            )
+        }
+    }
+}
+
+/** One historical year as `yyyy` (blank = not set), tap-only Year without fabricating a month or day. */
+@Composable
+internal fun StepYearField(
+    value: String, onValueChange: (String) -> Unit, label: String, tag: String, modifier: Modifier = Modifier,
+) {
+    val focus = LocalFocusManager.current
+    val today = rememberToday()
+    var open by remember { mutableStateOf(false) }
+    var pick by remember { mutableStateOf(value.trim().toIntOrNull()?.let { WhenPick(year = it) } ?: WhenPick()) }
+    LaunchedEffect(value) {
+        val current = pick.year?.toString().orEmpty()
+        if (value != current) pick = value.trim().toIntOrNull()?.let { WhenPick(year = it) } ?: WhenPick()
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        StepDateHeader(label, value.takeIf { it.length == 4 }, tag, open, Modifier) { focus.clearFocus(force = true); open = !open }
+        if (open) {
+            WhenPicker(
+                pick, { next ->
+                    val cleaned = WhenPick(year = next.year)
+                    pick = cleaned
+                    if (cleaned.year != null) {
+                        focus.clearFocus(force = true)
+                        onValueChange(cleaned.year.toString())
+                        open = false
+                    } else if (value.isNotBlank()) {
+                        onValueChange("")
+                    }
+                },
+                today, tag, showToday = false, showEnd = false
+            )
+        }
+    }
+}
