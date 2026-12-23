@@ -64,10 +64,10 @@ internal fun rememberFlightRouteMap(
             }
         // Untimed historical flights (TV-277/TV-1141) have no times; their route and year come from their recorded date or span.
         val dateOnly = readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())).orEmpty()
-            .map { FlightRouteInput(it.status, it.originIata, it.destinationIata, it.actualDestinationIata, FlightYear.ofLocal(it.departureDate ?: it.departureSpanStart)) }
+            .map { FlightRouteInput(it.status, it.originIata, it.destinationIata, it.actualDestinationIata, (it.departureDate ?: it.departureSpanStart)?.let(FlightYear::ofLocal)) }
         val queued = outbox.pending().filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }
             .mapNotNull { runCatching { Json.decodeFromString<ManualFlightOfflinePayload>(it.payloadJson).manualFlight }.getOrNull() }
-            .map { f: ManualFlightDto -> FlightRouteInput(f.status, f.originIata, f.destinationIata, null, FlightYear.ofLocal(f.departure?.localDateTime ?: f.departureSpanStart)) }
+            .map { f: ManualFlightDto -> FlightRouteInput(f.status, f.originIata, f.destinationIata, null, (f.departure?.localDateTime ?: f.departureSpanStart)?.let(FlightYear::ofLocal)) }
         routeMap = FlightRouteMapBuilder.build(synced + dateOnly + queued, labelOf = { labels[it] }, year = year, throughYear = throughYear) { coordinates[it] }
     }
     return routeMap
