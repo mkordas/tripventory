@@ -10,7 +10,7 @@ candidates = METHODS["candidates_for_capital"]
 
 
 class CapitalPinResolverTest(unittest.TestCase):
-    def test_top_city_ambiguity_is_preserved_for_san_sebastian_and_guilin(self):
+    def test_top_city_ambiguity_is_preserved_for_reviewed_names(self):
         by_country = {
             "ES": [
                 {"geonameid": 2511230, "name": "Donostia / San Sebastián", "alternatenames": ["San Sebastian"]},
@@ -20,9 +20,20 @@ class CapitalPinResolverTest(unittest.TestCase):
                 {"geonameid": 1809496, "name": "Guilin", "alternatenames": []},
                 {"geonameid": 1809498, "name": "Guilin", "alternatenames": []},
             ],
+            "IN": [
+                {"geonameid": 1253985, "name": "Udaipur", "alternatenames": []},
+                {"geonameid": 1253986, "name": "Udaipur", "alternatenames": []},
+                {"geonameid": 1253987, "name": "Udaipur", "alternatenames": []},
+            ],
+            "IR": [
+                {"geonameid": 115018, "name": "Shiraz", "alternatenames": []},
+                {"geonameid": 115019, "name": "Shiraz", "alternatenames": []},
+            ],
         }
         self.assertEqual((None, "ambiguous", [2511230, 3110044]), choose(candidates("ES", "San Sebastian", by_country)))
         self.assertEqual((None, "ambiguous", [1809496, 1809498]), choose(candidates("CN", "Guilin", by_country)))
+        self.assertEqual((None, "ambiguous", [1253985, 1253986, 1253987]), choose(candidates("IN", "Udaipur", by_country)))
+        self.assertEqual((None, "ambiguous", [115018, 115019]), choose(candidates("IR", "Shiraz", by_country)))
 
     def test_population_is_not_a_tiebreaker(self):
         rows = [{"geonameid": 20, "population": 1}, {"geonameid": 10, "population": 1000000}]

@@ -6,7 +6,7 @@
 # Names are English/GeoNames-style place names. TV-234 must resolve each row to exactly one GeoNames populated-place record within its ISO territory.
 # Do not use fuzzy name-only merging as canonical identity; persist/verify the resolved GeoNames geonameid.
 # Columns: ISO 3166-1 alpha-3 territorial code, populated-place name, then pinned GeoNames id.
-# Rows 1-125 (TV-1016) have pinned identities; PENDING rows 126-250 await TV-1017.
+# Rows 1-125 (TV-1016) and 126-250 (TV-1017) are resolved; ambiguous PENDING rows have review entries.
 iso3	city	geoname_id
 GBR	London	2643743
 GBR	Edinburgh	2650225
@@ -133,128 +133,128 @@ THA	Bangkok	1609350
 THA	Chiang Mai	1153671
 THA	Phuket	1151254
 THA	Ayutthaya	1607532
-VNM	Hanoi	PENDING
-VNM	Ho Chi Minh City	PENDING
-VNM	Hoi An	PENDING
-VNM	Hue	PENDING
-VNM	Da Nang	PENDING
-KHM	Siem Reap	PENDING
-KHM	Phnom Penh	PENDING
-LAO	Luang Prabang	PENDING
-MMR	Yangon	PENDING
-MMR	Mandalay	PENDING
-MYS	Kuala Lumpur	PENDING
-MYS	George Town	PENDING
-MYS	Melaka	PENDING
-SGP	Singapore	PENDING
-IDN	Jakarta	PENDING
-IDN	Yogyakarta	PENDING
-IDN	Denpasar	PENDING
-PHL	Manila	PENDING
-PHL	Cebu City	PENDING
-PHL	Vigan	PENDING
-NPL	Kathmandu	PENDING
-NPL	Pokhara	PENDING
-NPL	Bhaktapur	PENDING
-LKA	Colombo	PENDING
-LKA	Kandy	PENDING
-LKA	Galle	PENDING
-IND	New Delhi	PENDING
-IND	Mumbai	PENDING
-IND	Jaipur	PENDING
-IND	Agra	PENDING
-IND	Varanasi	PENDING
-IND	Kolkata	PENDING
-IND	Kochi	PENDING
+VNM	Hanoi	1581130
+VNM	Ho Chi Minh City	1566083
+VNM	Hoi An	1580541
+VNM	Hue	1580240
+VNM	Da Nang	1583992
+KHM	Siem Reap	1822214
+KHM	Phnom Penh	1821306
+LAO	Luang Prabang	1655559
+MMR	Yangon	1298824
+MMR	Mandalay	1311874
+MYS	Kuala Lumpur	1735161
+MYS	George Town	1735106
+MYS	Melaka	1734759
+SGP	Singapore	1880252
+IDN	Jakarta	1642911
+IDN	Yogyakarta	1621177
+IDN	Denpasar	1645528
+PHL	Manila	1701668
+PHL	Cebu City	1717512
+PHL	Vigan	1679980
+NPL	Kathmandu	1283240
+NPL	Pokhara	1282898
+NPL	Bhaktapur	1283617
+LKA	Colombo	1248991
+LKA	Kandy	1241622
+LKA	Galle	1246294
+IND	New Delhi	1261481
+IND	Mumbai	1275339
+IND	Jaipur	1269515
+IND	Agra	1279259
+IND	Varanasi	1253405
+IND	Kolkata	1275004
+IND	Kochi	1273874
 IND	Udaipur	PENDING
-IND	Chennai	PENDING
-IND	Hyderabad	PENDING
-IND	Bengaluru	PENDING
-UZB	Samarkand	PENDING
-UZB	Bukhara	PENDING
-GEO	Tbilisi	PENDING
-ARM	Yerevan	PENDING
-AZE	Baku	PENDING
-IRN	Isfahan	PENDING
+IND	Chennai	1264527
+IND	Hyderabad	1269843
+IND	Bengaluru	1277333
+UZB	Samarkand	1216265
+UZB	Bukhara	1217662
+GEO	Tbilisi	611717
+ARM	Yerevan	616052
+AZE	Baku	587084
+IRN	Isfahan	418863
 IRN	Shiraz	PENDING
-IRQ	Erbil	PENDING
-ISR	Jerusalem	PENDING
-ISR	Tel Aviv	PENDING
-LBN	Beirut	PENDING
-ARE	Dubai	PENDING
-USA	New York City	PENDING
-USA	Los Angeles	PENDING
-USA	San Francisco	PENDING
-USA	Chicago	PENDING
+IRQ	Erbil	95446
+ISR	Jerusalem	281184
+ISR	Tel Aviv	293397
+LBN	Beirut	276781
+ARE	Dubai	292223
+USA	New York City	5128581
+USA	Los Angeles	5368361
+USA	San Francisco	5391959
+USA	Chicago	4887398
 USA	Las Vegas	PENDING
 USA	Miami	PENDING
-USA	New Orleans	PENDING
-USA	Seattle	PENDING
-USA	Honolulu	PENDING
-USA	Washington, D.C.	PENDING
+USA	New Orleans	4335045
+USA	Seattle	5809844
+USA	Honolulu	5856195
+USA	Washington, D.C.	4140963
 USA	Boston	PENDING
 USA	Philadelphia	PENDING
-CAN	Toronto	PENDING
-CAN	Vancouver	PENDING
-CAN	Montreal	PENDING
-CAN	Quebec City	PENDING
-MEX	Mexico City	PENDING
-MEX	Oaxaca	PENDING
-MEX	Guadalajara	PENDING
+CAN	Toronto	6167865
+CAN	Vancouver	6173331
+CAN	Montreal	6077243
+CAN	Quebec City	6325494
+MEX	Mexico City	3530597
+MEX	Oaxaca	3522507
+MEX	Guadalajara	4005539
 MEX	Merida	PENDING
-MEX	Cancun	PENDING
-GTM	Antigua Guatemala	PENDING
-PAN	Panama City	PENDING
+MEX	Cancun	3531673
+GTM	Antigua Guatemala	3599699
+PAN	Panama City	3703443
 CRI	San Jose	PENDING
-CUB	Havana	PENDING
-CUB	Santiago de Cuba	PENDING
-JAM	Kingston	PENDING
-DOM	Santo Domingo	PENDING
-PRI	San Juan	PENDING
-BHS	Nassau	PENDING
-BRB	Bridgetown	PENDING
-ATG	Saint John's	PENDING
-TTO	Port of Spain	PENDING
-CUW	Willemstad	PENDING
-ABW	Oranjestad	PENDING
-COL	Bogota	PENDING
-COL	Cartagena	PENDING
-COL	Medellin	PENDING
-ECU	Quito	PENDING
-ECU	Cuenca	PENDING
-PER	Lima	PENDING
+CUB	Havana	3553478
+CUB	Santiago de Cuba	3536729
+JAM	Kingston	3489854
+DOM	Santo Domingo	3492908
+PRI	San Juan	4568127
+BHS	Nassau	3571824
+BRB	Bridgetown	3374036
+ATG	Saint John's	3576022
+TTO	Port of Spain	3573890
+CUW	Willemstad	3513090
+ABW	Oranjestad	3577154
+COL	Bogota	3688689
+COL	Cartagena	3687238
+COL	Medellin	3674962
+ECU	Quito	3652462
+ECU	Cuenca	3658666
+PER	Lima	3936456
 PER	Cusco	PENDING
-PER	Arequipa	PENDING
-BOL	La Paz	PENDING
-CHL	Santiago	PENDING
-CHL	Valparaiso	PENDING
-ARG	Buenos Aires	PENDING
-ARG	Mendoza	PENDING
-URY	Montevideo	PENDING
-BRA	Rio de Janeiro	PENDING
-BRA	Sao Paulo	PENDING
-BRA	Salvador	PENDING
-AUS	Sydney	PENDING
-AUS	Melbourne	PENDING
-AUS	Brisbane	PENDING
+PER	Arequipa	3947322
+BOL	La Paz	3911925
+CHL	Santiago	3871336
+CHL	Valparaiso	3868626
+ARG	Buenos Aires	3435910
+ARG	Mendoza	3844421
+URY	Montevideo	3441575
+BRA	Rio de Janeiro	3451190
+BRA	Sao Paulo	3448439
+BRA	Salvador	3450554
+AUS	Sydney	2147714
+AUS	Melbourne	2158177
+AUS	Brisbane	2174003
 AUS	Perth	PENDING
-AUS	Adelaide	PENDING
-AUS	Hobart	PENDING
-AUS	Darwin	PENDING
-AUS	Cairns	PENDING
-NZL	Auckland	PENDING
-NZL	Wellington	PENDING
-NZL	Christchurch	PENDING
-NZL	Queenstown	PENDING
-NZL	Dunedin	PENDING
-NZL	Rotorua	PENDING
-FJI	Suva	PENDING
-FJI	Nadi	PENDING
-PNG	Port Moresby	PENDING
-VUT	Port Vila	PENDING
-WSM	Apia	PENDING
-TON	Nuku'alofa	PENDING
-SLB	Honiara	PENDING
-NCL	Noumea	PENDING
-PYF	Papeete	PENDING
-COK	Avarua	PENDING
+AUS	Adelaide	2078025
+AUS	Hobart	2163355
+AUS	Darwin	2073124
+AUS	Cairns	2172797
+NZL	Auckland	2193733
+NZL	Wellington	2179537
+NZL	Christchurch	2192362
+NZL	Queenstown	6204696
+NZL	Dunedin	2191562
+NZL	Rotorua	6241325
+FJI	Suva	2198148
+FJI	Nadi	2202064
+PNG	Port Moresby	2088122
+VUT	Port Vila	2135171
+WSM	Apia	4035413
+TON	Nuku'alofa	4032402
+SLB	Honiara	2108502
+NCL	Noumea	2139521
+PYF	Papeete	4033936
+COK	Avarua	4035715
