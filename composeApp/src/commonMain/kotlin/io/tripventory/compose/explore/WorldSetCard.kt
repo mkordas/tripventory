@@ -307,7 +307,8 @@ internal fun WorldSetCard(
                 ExploreSetMapActions(summary.id, onBrowseSystemSet)
             }
             val hasActions = (classified && ((expanded && selectedKind != null) || onBrowseUnesco != null)) ||
-                (onAction != null && summary.actionLabel != null)
+                (onAction != null && summary.actionLabel != null) ||
+                onTogglePersonalInterest != null
             val showTopPager = expanded && filteredMembers.size > WORLD_SET_PAGE_SIZE
             val topPager: @Composable (Modifier) -> Unit = { pagerModifier ->
                 CollectionPageControls(
