@@ -1,0 +1,20 @@
+{
+  "pr": 886,
+  "head": "1119e3ddc18158729153e0d03263eb8a24f84b0d",
+  "revision": "1119e3ddc18158729153e0d03263eb8a24f84b0d",
+  "spec": "airport-knowledge",
+  "views": [
+    "airport-knowledge-lounges-wide",
+    "airport-knowledge-lounges-phone",
+    "airport-knowledge-rail-wide",
+    "airport-knowledge-rail-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-knowledge-lounges-wide": "desktop",
+    "airport-knowledge-lounges-phone": "mobile",
+    "airport-knowledge-rail-wide": "desktop",
+    "airport-knowledge-rail-phone": "mobile"
+  },
+  "key": "57246bdf6ce24d8b"
+}
