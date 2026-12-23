@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:849": {
+      "owner": "dot-B-0003-849-conflict",
+      "key": "pr:849",
+      "operation": "Resolve #849 route distance conflict with merged #793",
+      "expectedHead": "2d01830bcdde7563b316fbbc701c2981d5d17136",
+      "baseHead": "0189dbf553a87e8f3817097e3ef4087bca17102e",
+      "acquiredAt": "2026-12-23T00:05:31.740Z",
+      "leaseUntil": "2026-12-23T00:25:31.740Z"
+    }
+  }
 }
