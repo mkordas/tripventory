@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:preview-expiry-unarmed": {
+      "owner": "dot-E-0318-preview-expiry",
+      "key": "new:preview-expiry-unarmed",
+      "operation": "Fix unarmed preview expiry false failure, preserve all armed gates",
+      "expectedHead": "85e1eacba2e40d8156fec0c8a92977bacbc49df4",
+      "baseHead": "85e1eacba2e40d8156fec0c8a92977bacbc49df4",
+      "acquiredAt": "2026-12-23T02:20:02.634024+00:00",
+      "leaseUntil": "2026-12-23T02:30:02.634024+00:00"
+    }
+  }
 }
