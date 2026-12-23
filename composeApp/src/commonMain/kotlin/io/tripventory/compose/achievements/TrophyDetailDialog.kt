@@ -145,7 +145,7 @@ internal fun TrophyDetailDialog(
                                 else UiTextAchievements.LOCKED
                             )
                             Text(
-                                text = "${strings.text(primaryTier.tier.labelKey())} · $status",
+                                text = status,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (primaryTier.unlocked) accent else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
