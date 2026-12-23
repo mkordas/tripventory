@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:783": {
+      "owner": "dot-B-0303-783-native",
+      "key": "pr:783",
+      "operation": "One targeted retry after confirmed iOS runner capacity",
+      "expectedHead": "ac1210df753e08b8ebc46edf655b67f23af5ed74",
+      "baseHead": "85e1eacba2e40d8156fec0c8a92977bacbc49df4",
+      "acquiredAt": "2026-12-23T02:04:02.615792+00:00",
+      "leaseUntil": "2026-12-23T02:14:02.615792+00:00"
+    }
+  }
 }
