@@ -37,6 +37,20 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         arrival.waitFor()
         assertTrue(arrival.getAttribute("aria-label")?.let { label -> label.startsWith("Actual ") && Regex("\\d{2}:\\d{2}").containsMatchIn(label) } == true,
             "The complete actual arrival clock must remain accessible.")
+        val itinerary = page.locator("#flight-journey-details-card")
+        val planOrigin = page.locator("#flight-journey-plan-origin")
+        val planDestination = page.locator("#flight-journey-plan-destination")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(itinerary).containsText("Flight plan")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(planOrigin).containsText("KRK")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(planDestination).containsText("CDG")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(planOrigin).containsText("Scheduled")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(planDestination).containsText("Scheduled")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-journey-plan-distance")).isVisible()
+        page.waitForCondition {
+            val first = planOrigin.boundingBox()
+            val last = planDestination.boundingBox()
+            first != null && last != null && first.y + first.height <= last.y
+        }
         captureEvidence("flight-journey-wide-dark")
 
         // Exercise replay speed cycle and play/pause so aircraft sits mid-route with live telemetry.

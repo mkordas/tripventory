@@ -476,15 +476,18 @@ internal fun FlightJourneyPanel(
         }
     }
 
-    // Secondary details card on wide desktop side rail to avoid a large empty void.
+    // Desktop route plan: a compact itinerary, not an unlabeled metadata dump.
+    // The destination here is intentionally the scheduled airport, even after a diversion.
     if (!compact) {
         val totalKm = journey.progress.totalDistanceKm
         val schedDep = formatJourneyClockTime(journey.scheduledDepartureUtc, origin?.timeZoneId)
         val plannedDestination = journey.destination
         val schedArr = formatJourneyClockTime(journey.scheduledArrivalUtc, plannedDestination?.timeZoneId)
-        val hasDetails = totalKm != null || !journey.aircraftTypeCode.isNullOrBlank() ||
-            !journey.aircraftRegistration.isNullOrBlank() || origin?.name != null || dest?.name != null
-        if (hasDetails) {
+        val aircraft = listOfNotNull(
+            journey.aircraftTypeCode?.takeIf(String::isNotBlank),
+            journey.aircraftRegistration?.takeIf(String::isNotBlank)
+        ).joinToString(" · ")
+        if (totalKm != null || aircraft.isNotBlank() || origin != null || plannedDestination != null) {
             Surface(
                 modifier = Modifier.fillMaxWidth().testTag("flight-journey-details-card"),
                 shape = MaterialTheme.shapes.large,
@@ -492,24 +495,71 @@ internal fun FlightJourneyPanel(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    origin?.let {
-                        DetailLine(it.iataCode, listOfNotNull(it.name, schedDep?.let { time -> strings.text(UiTextFlightJourney.TIME_SCHEDULED, time) }).joinToString(" · "))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(TripventoryIcons.Route, contentDescription = null, modifier = Modifier.size(19.dp),
+                            tint = MaterialTheme.colorScheme.primary)
+                        Text(
+                            strings.text(UiTextFlightJourney.FLIGHT_PLAN),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        totalKm?.let { distance ->
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                modifier = Modifier.testTag("flight-journey-plan-distance")
+                            ) {
+                                Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                    horizontalAlignment = Alignment.End) {
+                                    Text(strings.text("overview.stats_distance"), style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(formatJourneyDistance(distance, unit),
+                                        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                        fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+                        }
                     }
-                    plannedDestination?.let {
-                        DetailLine(it.iataCode, listOfNotNull(it.name, schedArr?.let { time -> strings.text(UiTextFlightJourney.TIME_SCHEDULED, time) }).joinToString(" · "))
+                    if (origin != null || plannedDestination != null) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            origin?.let { airport ->
+                                JourneyPlanStop(airport.iataCode, airport.name, schedDep,
+                                    strings, false, "flight-journey-plan-origin")
+                            }
+                            if (origin != null && plannedDestination != null) {
+                                // Keep the visual connection aligned with the two code tiles.
+                                Box(Modifier.padding(start = 27.dp).width(2.dp).height(12.dp)
+                                    .clip(RoundedCornerShape(999.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)))
+                            }
+                            plannedDestination?.let { airport ->
+                                JourneyPlanStop(airport.iataCode, airport.name, schedArr,
+                                    strings, true, "flight-journey-plan-destination")
+                            }
+                        }
                     }
-                    totalKm?.let {
-                        DetailLine(strings.text("overview.stats_distance"), formatJourneyDistance(it, unit))
-                    }
-                    val aircraft = listOfNotNull(
-                        journey.aircraftTypeCode?.takeIf(String::isNotBlank),
-                        journey.aircraftRegistration?.takeIf(String::isNotBlank)
-                    ).joinToString(" · ")
                     if (aircraft.isNotBlank()) {
-                        DetailLine(journey.flightNumber ?: "—", aircraft)
+                        Spacer(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)))
+                        Row(
+                            modifier = Modifier.fillMaxWidth().testTag("flight-journey-plan-aircraft"),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(TripventoryIcons.Flight, contentDescription = null, modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.primary)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(strings.text("flightd.plane_title"), style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(aircraft, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            }
+                        }
                     }
                 }
             }
@@ -539,10 +589,42 @@ private fun JourneyRouteArc() {
 }
 
 @Composable
-private fun DetailLine(label: String, value: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+private fun JourneyPlanStop(
+    code: String,
+    airportName: String?,
+    scheduledClock: String?,
+    strings: UiStrings,
+    arrival: Boolean,
+    tag: String
+) {
+    val ink = MaterialTheme.colorScheme.primary
+    Row(
+        modifier = Modifier.fillMaxWidth().testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Surface(
+            modifier = Modifier.width(56.dp).heightIn(min = 48.dp),
+            color = ink.copy(alpha = if (arrival) 0.15f else 0.07f),
+            shape = RoundedCornerShape(13.dp),
+            border = BorderStroke(1.dp, ink.copy(alpha = if (arrival) 0.40f else 0.21f))
+        ) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 12.dp)) {
+                Text(code, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                    color = if (arrival) ink else MaterialTheme.colorScheme.onSurface)
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            airportName?.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface)
+            }
+            scheduledClock?.let { time ->
+                Text(strings.text(UiTextFlightJourney.TIME_SCHEDULED, time),
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
 

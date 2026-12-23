@@ -37,6 +37,7 @@ object UiTextFlightJourney {
     const val FLOWN = "flight_journey.flown"
     const val REMAINING = "flight_journey.remaining"
     const val ETA = "flight_journey.eta"
+    const val FLIGHT_PLAN = "flight_journey.flight_plan"
     const val TIME_SCHEDULED = "flight_journey.time_scheduled"
     const val TIME_ESTIMATED = "flight_journey.time_estimated"
     const val TIME_ACTUAL = "flight_journey.time_actual"
