@@ -29,7 +29,9 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         check(response.ok()) { "Achievements API returned HTTP ${response.status()}" }
         val root = page.locator("#achievements-page")
         root.locator("#achievements-tp").waitFor()
-        assertThat(root.locator("#wrapped-open")).isVisible()
+        val wrapped = root.locator("#achievements-banner #wrapped-open")
+        assertThat(wrapped).isVisible()
+        assertThat(wrapped).containsText("Create Travel Wrapped")
         assertThat(root).containsText("Trophy Points")
     }
 }

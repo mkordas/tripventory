@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -47,7 +48,7 @@ internal fun RoadTripRouteStrip(stops: List<RoadTripCityStopDto>, modifier: Modi
                 fontStyle = if (stop.transit) FontStyle.Italic else FontStyle.Normal,
                 color = if (stop.transit) muted else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 5.dp)
+                modifier = Modifier.padding(start = 5.dp).widthIn(max = 144.dp)
             )
         }
     }

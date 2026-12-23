@@ -37,6 +37,9 @@ fi
 # Fast editor check only; the default and every CI invocation still run all integrity suites.
 if [[ "${1:-}" == "--context-only" ]]; then exit 0; fi
 
+python3 "$root/scripts/check-postgis-demo-seed.py"
+python3 -m unittest discover -s "$root/scripts/tests" -p test_postgis_demo_seed_guard.py
+
 if [[ ! -x "$root/scripts/ci-changes.sh" ]]; then
   printf '%s\n' 'FAILED scripts/ci-changes.sh is not executable. Restore mode 100755 before rerunning CI.' >&2
   exit 1

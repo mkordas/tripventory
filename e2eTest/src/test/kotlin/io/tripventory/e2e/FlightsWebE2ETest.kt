@@ -374,14 +374,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(counted)
         revealBelow(timeZones)
         revealBelow(page.locator("#flight-detail-tz-summary"))
+        assertEquals(0, timeZones.getByText("Europe/Warsaw").count())
+        assertEquals(0, timeZones.getByText("Europe/Berlin").count())
         page.getByText("No time change: both airports are on UTC+2.").waitFor()
-        val aircraft = page.locator("[id^='flight-detail-aircraft-']")
-        revealBelow(aircraft)
-        assertEquals(1, aircraft.count(), "Aircraft information has one canonical comparison row")
-        page.locator("#flight-aircraft-unrecorded").waitFor()
-        assertEquals(0, aircraft.getByText("Not recorded", Locator.GetByTextOptions().setExact(true)).count(), "Missing aircraft data needs one concise message, not two placeholders")
-        assertEquals(0, page.locator("#flight-detail-aircraft").count(), "Do not repeat the aircraft in a separate empty panel")
         page.locator("#flight-detail-comparison-headings").waitFor()
+        assertEquals(0, page.locator("[id^='flight-detail-aircraft-'], #flight-detail-aircraft").count(),
+            "A flight without a type or registration should have no empty aircraft panel")
         revealBelow(weather)
         val privacyToggle = page.locator("#flight-weather-privacy-toggle")
         revealBelow(privacyToggle)
@@ -488,6 +486,47 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `desktop Web selection includes the scheduled arrival time`() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
+        withFailureArtifact {
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            // A touch-capable laptop can still have a mouse as its primary pointer.
+            page.addInitScript("Object.defineProperty(navigator, 'maxTouchPoints', {get: () => 5})")
+            seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T22:00", "2020-05-02T00:10", status = "PLANNED")
+            page.setViewportSize(1440, 1000)
+            openSeededFlight("SCHEDULED")
+            val arrival = page.locator("#flight-detail-select-scheduled-arrival")
+            arrival.scrollComposeInMainList(verticalInset = 100.0)
+            val bounds = checkNotNull(arrival.boundingBox())
+            val y = bounds.y + bounds.height / 2.0
+            page.evaluate("() => navigator.clipboard.writeText('unchanged before selection')")
+            page.mouse().move(bounds.x + bounds.width - 1, y)
+            page.mouse().down()
+            try {
+                page.mouse().move(bounds.x + 1, y, com.microsoft.playwright.Mouse.MoveOptions().setSteps(12))
+            } finally {
+                page.mouse().up()
+            }
+            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+            val selection = page.locator("#flight-detail-arrival-selected")
+            try {
+                selection.waitFor(Locator.WaitForOptions().setTimeout(5000.0))
+            } catch (failure: TimeoutError) {
+                val hit = page.evaluate("""() => {
+                    const r = document.querySelector('#flight-detail-select-scheduled-arrival')?.getBoundingClientRect();
+                    return r && [r.x, r.y, r.width, r.height, document.elementFromPoint(r.x + 1, r.y + r.height/2)?.tagName];
+                }""")
+                throw AssertionError("Drag did not select arrival at ${bounds.x},$y width=${bounds.width}, after=$hit", failure)
+            }
+            page.keyboard().press("Control+c")
+            page.waitForCondition { (page.evaluate("() => navigator.clipboard.readText()") as String).contains("00:10") }
+            val copied = page.evaluate("() => navigator.clipboard.readText()") as String
+            assertTrue(!copied.contains("Europe/Berlin") && !copied.contains("22:00"), "Only the selected text should be copied")
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     @Tag("touch")
     fun `scheduled arrival copies its local date time and destination zone only after holding`() {
         org.junit.jupiter.api.Assumptions.assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
@@ -496,6 +535,18 @@ class FlightsWebE2ETest : WebE2ESupport() {
             seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T22:00", "2020-05-02T00:10", status = "PLANNED")
             page.setViewportSize(390, 844)
             openSeededFlight("SCHEDULED")
+            val schedule = page.locator("#flight-detail-schedule")
+            val originName = schedule.locator("#flight-schedule-airport-departure")
+            originName.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+            assertThat(originName).containsText("Kraków John Paul II International Airport")
+            assertThat(schedule.locator("#flight-schedule-airport-arrival")).containsText("Frankfurt Airport")
+            assertEquals(0, schedule.getByText("Europe/Warsaw").count())
+            assertEquals(0, schedule.getByText("Europe/Berlin").count())
+            assertThat(schedule).containsText("KRK")
+            assertThat(schedule).containsText("FRA")
+            assertThat(schedule).containsText("May 1, 2020")
+            assertThat(schedule).containsText("May 2, 2020")
+            assertEquals(0, schedule.getByText("Not recorded").count())
             val copy = page.locator("#flight-detail-copy-scheduled-arrival, #flight-detail-copy-scheduled-arrival-focused")
             copy.scrollComposeInMainList()
             page.evaluate("() => navigator.clipboard.writeText('unchanged on tap')")
@@ -928,14 +979,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         val picker = page.locator("#road-trip-gpx-pick-file")
-        revealBelow(picker)
+        // The empty state replaces the loading row above the picker and changes its tap coordinates.
+        page.locator("#screen-state-empty").waitFor()
         val gpx = Files.createTempFile("wawel-preview-", ".gpx")
         try {
             // Real catalogue anchor: Dragon's Den, a component of Kraków's Wawel Castle.
             Files.writeString(gpx, """<gpx version="1.1" creator="Tripventory test" xmlns="http://www.topografix.com/GPX/1/1">
               <trk><trkseg><trkpt lat="50.0538" lon="19.9348"><time>2026-07-01T08:00:00Z</time></trkpt>
               <trkpt lat="50.0542" lon="19.9350"><time>2026-07-01T08:03:00Z</time></trkpt></trkseg></trk></gpx>""")
-            page.waitForFileChooser { picker.clickCompose() }.setFiles(gpx)
+            page.waitForFileChooser { picker.clickComposeInMainList() }.setFiles(gpx)
             page.locator("#road-trip-gpx-points").waitFor()
             val candidate = page.locator("[id^='road-trip-gpx-landmark-']").first()
             revealBelow(candidate)

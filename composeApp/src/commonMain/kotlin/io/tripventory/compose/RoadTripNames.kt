@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.api.RoadTripDistanceMethodology
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.domain.TravelMode
 
@@ -31,7 +32,8 @@ internal fun roadTripDateLabel(trip: RoadTripDto, strings: UiStrings): String {
 
 /** Trips of one calendar year (newest first); `year` is null for the trips without any date. */
 internal data class TripYearGroup(val year: String?, val trips: List<RoadTripDto>, val showHeading: Boolean = true) {
-    val totalKm: Double get() = trips.sumOf { it.distanceKm ?: 0.0 }
+    val totalKm: Double? get() = trips.measuredTripDistanceKm()
+    val partialDistance: Boolean get() = trips.any { it.hasIncompleteDistance() }
 }
 
 private fun tripDay(trip: RoadTripDto): String = trip.startsOn ?: trip.endsOn ?: trip.startedAt?.substringBefore('T') ?: ""
@@ -94,5 +96,24 @@ internal fun roadTripSummary(trip: RoadTripDto, strings: UiStrings): String {
 }
 
 /** Every country of the trip once, in route order, with whether this trip reached it for the first time. */
-internal fun tripCountryEntries(trip: RoadTripDto): List<Pair<String, Boolean>> =
-    trip.countriesVisited.map { it to (it in trip.firstTimeCountries) }
+internal fun tripCountryEntries(trip: RoadTripDto): List<Pair<String, Boolean>> {
+    val countries = trip.countriesVisited.toSet()
+    val onRoute = trip.cityStops.flatMap { it.countryNames }.toSet()
+    val visitedOnRoute = trip.cityStops.filterNot { it.transit }.flatMap { it.countryNames }.toSet()
+    val firstTime = trip.firstTimeCountries.toSet()
+    return (trip.cityStops.flatMap { it.countryNames }.filter { it in countries } + trip.countriesVisited)
+        .distinct().map { name -> name to (name in firstTime && (name !in onRoute || name in visitedOnRoute)) }
+}
+
+internal fun RoadTripDto.hasPartialDistance(): Boolean =
+    distanceMethodology == RoadTripDistanceMethodology.PARTIAL_HAVERSINE
+
+internal fun RoadTripDto.hasIncompleteDistance(): Boolean = distanceKm == null || hasPartialDistance()
+
+internal fun List<RoadTripDto>.measuredTripDistanceKm(): Double? =
+    mapNotNull { it.distanceKm }.takeIf { it.isNotEmpty() }?.sum()
+
+internal fun roadTripDistanceLabel(km: Double, partial: Boolean, strings: UiStrings, decimals: Int = 1): String {
+    val distance = strings.decimal(km, decimals)
+    return if (partial) strings.text(UiTextWorld.DISTANCE_PARTIAL_LABEL, distance) else "$distance km"
+}

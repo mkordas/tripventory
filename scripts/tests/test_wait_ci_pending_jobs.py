@@ -10,12 +10,12 @@ from test_wait_ci import HEAD, PR, ci, pages, run
 class PendingJobsTest(unittest.TestCase):
     def test_pending_jobs_uses_one_exact_attempt_and_bounds_the_summary(self):
         newest = run(id=10, run_attempt=2, status="queued", conclusion=None)
-        wrong_base = run(id=11, status="queued", conclusion=None,
-                         pull_requests=[dict(number=27, head=dict(sha=HEAD), base=dict(sha="d" * 40))])
+        wrong_target = run(id=11, status="queued", conclusion=None,
+                         pull_requests=[dict(number=27, head=dict(sha=HEAD), base=dict(sha="d" * 40, ref="release"))])
         active = [dict(name=f"Job {i}", run_id=10, run_attempt=2, status="queued") for i in range(10)]
         completed = dict(name="Do not print", run_id=10, run_attempt=2, status="completed", conclusion="failure")
         with patch.object(ci, "gh", return_value={"jobs": [completed] + active, "total_count": 105}) as gh:
-            lines = ci.pending_job_lines("example/repo", pages(run(), newest, wrong_base), PR)
+            lines = ci.pending_job_lines("example/repo", pages(run(), newest, wrong_target), PR)
         gh.assert_called_once_with("repos/example/repo/actions/runs/10/attempts/2/jobs?per_page=100")
         self.assertIn("run 10, attempt 2", lines[0])
         self.assertEqual(8, sum("queued" in line for line in lines))
