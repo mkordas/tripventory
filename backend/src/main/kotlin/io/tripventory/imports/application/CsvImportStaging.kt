@@ -378,11 +378,12 @@ class CsvImportStaging(
             val spanStart = fields.departureSpanStart
             val spanEnd = fields.departureSpanEnd
             if (issues.isEmpty() && origin != null && destination != null) {
-                fun check(iata: String, on: LocalDate, label: String) = airportExistsCache.getOrPut("$iata|$on|$label") {
-                    try { airports.resolve(iata, on, label); AirportCheck.Valid } catch (_: io.tripventory.common.NotFoundException) { AirportCheck.Unknown }
-                    catch (error: IllegalArgumentException) { AirportCheck.NotValidOnDate(error.message ?: "$label airport is not valid on $on") }
+                fun check(iata: String, label: String) = airportExistsCache.getOrPut("$iata|$spanStart|$spanEnd|$label") {
+                    try { airports.resolveCoarse(iata, spanStart, spanEnd, label); AirportCheck.Valid }
+                    catch (_: io.tripventory.common.NotFoundException) { AirportCheck.Unknown }
+                    catch (error: IllegalArgumentException) { AirportCheck.NotValidOnDate(error.message ?: "$label airport is not valid in this period") }
                 }
-                for ((iata, on, label, prefix) in listOf(Quad(origin, spanStart, "Origin", "ORIGIN"), Quad(destination, spanStart, "Destination", "DESTINATION"))) when (val result = check(iata, on, label)) {
+                for ((iata, label, prefix) in listOf(Triple(origin, "Origin", "ORIGIN"), Triple(destination, "Destination", "DESTINATION"))) when (val result = check(iata, label)) {
                     AirportCheck.Unknown -> issues += CsvImportIssue("UNKNOWN_$prefix", "$label airport is not in the catalogue", sourceRowNumber = record.rowNumber)
                     is AirportCheck.NotValidOnDate -> issues += CsvImportIssue("${prefix}_AIRPORT_NOT_VALID_ON_DATE", "${result.message.trimEnd('.')}. Fix the date, or add this flight manually and type the airport's ICAO code.", sourceRowNumber = record.rowNumber)
                     AirportCheck.Valid -> Unit

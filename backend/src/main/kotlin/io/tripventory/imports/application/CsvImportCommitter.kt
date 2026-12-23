@@ -146,7 +146,15 @@ class CsvImportCommitter(
         val resolveDep = if (precision == io.tripventory.aviation.domain.FlightTimePrecision.DATE_ONLY) requireNotNull(row.departureDate) else requireNotNull(row.departureSpanStart)
         val resolveArr = if (precision == io.tripventory.aviation.domain.FlightTimePrecision.DATE_ONLY) requireNotNull(row.arrivalDate) else requireNotNull(row.departureSpanEnd)
         val route = try {
-            resolveOrThrow(cache, row.originIata, resolveDep, "Origin") to resolveOrThrow(cache, row.destinationIata, resolveArr, "Destination")
+            if (precision.isHistoricalCoarse) {
+                fun resolveSpan(code: String, label: String): ResolvedAirport =
+                    cache.getOrPut("$code|$resolveDep|$resolveArr|$label") {
+                        airports.resolveCoarse(code, resolveDep, resolveArr, label)
+                    } ?: error("unreachable")
+                resolveSpan(row.originIata, "Origin") to resolveSpan(row.destinationIata, "Destination")
+            } else {
+                resolveOrThrow(cache, row.originIata, resolveDep, "Origin") to resolveOrThrow(cache, row.destinationIata, resolveArr, "Destination")
+            }
         } catch (error: IllegalArgumentException) {
             throw ConflictException("Row ${row.rowNumber}: ${error.message?.trimEnd('.')}. Nothing was imported; review the preview again.")
         }

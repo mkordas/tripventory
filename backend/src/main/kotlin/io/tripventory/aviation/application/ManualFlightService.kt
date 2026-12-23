@@ -209,8 +209,8 @@ class ManualFlightService(
         val number = command.flightNumber?.takeIf { it.isNotBlank() }?.let(::normalizeFlightNumber)
         val carrier = command.carrierCode?.takeIf { it.isNotBlank() }?.trim()?.uppercase()
         require(carrier == null || CARRIER_CODE.matches(carrier)) { "Airline code must be 2 or 3 letters or digits" }
-        val origin = airports.resolve(command.originIata, spanStart, "Origin")
-        val destination = airports.resolve(command.destinationIata, spanStart, "Destination")
+        val origin = airports.resolveCoarse(command.originIata, spanStart, spanEnd, "Origin")
+        val destination = airports.resolveCoarse(command.destinationIata, spanStart, spanEnd, "Destination")
         require(origin.airport.geoEntityId != destination.airport.geoEntityId) { "Origin and destination must be different airports" }
 
         repository.lockUserTimeline(userId)
