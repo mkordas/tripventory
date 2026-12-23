@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:742": {
+      "owner": "dot-A-0145-conflict742",
+      "key": "pr:742",
+      "operation": "Resolve #742 conflicts after #755 exact merged catalogue schema, locally validated 372 entries 14 tests",
+      "expectedHead": "27bb660541859fc1d5459fc2bc9edada5fd5e223",
+      "baseHead": "dc335f989276d5288c394f75972b4c75a9f03318",
+      "acquiredAt": "2026-12-23T00:55:48.370Z",
+      "leaseUntil": "2026-12-23T01:15:48.370Z"
+    }
+  }
 }
