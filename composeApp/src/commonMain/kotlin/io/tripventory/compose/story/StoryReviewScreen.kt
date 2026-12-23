@@ -62,6 +62,9 @@ import io.tripventory.shared.domain.GeoCoordinate
 internal fun StoryReviewScreen(
     reconstruction: StoryReconstructionDto,
     saving: Boolean,
+    recomputing: Boolean,
+    recomputeError: String?,
+    onRetryRecompute: () -> Unit,
     saveError: String?,
     passengerNameMatches: Boolean?,
     onToggleJourneyIncluded: (journeyKey: String) -> Unit,
@@ -108,7 +111,7 @@ internal fun StoryReviewScreen(
     val totalToSave = includedVisitsCount + includedFlightsCount + selectedSuggestionsCount
     val needsPassenger = includedJourneys.any { j -> j.flights.any { it.included && it.needsPassengerConfirmation } } ||
         reconstruction.standaloneFlights.any { it.included && it.needsPassengerConfirmation }
-    val canSave = !saving && totalToSave > 0 && (!needsPassenger || passengerNameMatches == true)
+    val canSave = !saving && !recomputing && recomputeError == null && totalToSave > 0 && (!needsPassenger || passengerNameMatches == true)
 
     Column(
         modifier = modifier.fillMaxWidth().padding(bottom = 28.dp).testTag("story-review-screen"),
@@ -350,6 +353,23 @@ internal fun StoryReviewScreen(
             }
         }
 
+        if (recomputeError != null) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = StoryPalette.WarningContainer,
+                modifier = Modifier.fillMaxWidth().testTag("story-recompute-error")
+            ) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(recomputeError.ifBlank { strings.text(UiTextStory.REVIEW_SAVE_ERROR) },
+                        modifier = Modifier.weight(1f), color = StoryPalette.Warning,
+                        style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = onRetryRecompute, modifier = Modifier.testTag("story-recompute-retry")) {
+                        Text(strings.text(UiTextStory.INPUT_RETRY))
+                    }
+                }
+            }
+        }
+
         if (saveError != null) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
@@ -377,8 +397,11 @@ internal fun StoryReviewScreen(
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("story-save-btn")
         ) {
             Text(
-                text = if (saving) strings.text(UiTextStory.REVIEW_SAVING)
-                else strings.text(UiTextStory.REVIEW_SAVE, totalToSave),
+                text = when {
+                    saving -> strings.text(UiTextStory.REVIEW_SAVING)
+                    recomputing -> strings.text(UiTextStory.STAGE_CHECKING)
+                    else -> strings.text(UiTextStory.REVIEW_SAVE, totalToSave)
+                },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )

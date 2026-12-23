@@ -6,7 +6,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,7 +41,7 @@ private enum class StoryStage { WRITE, RECORD, REVIEW }
  * - Draft generation token guarding against stale chunk uploads after discard/account switch.
  * - Tracked chunk upload `Job`s awaited on Finish before calling server `finalizeDraft`.
  * - Persisted `nextChunkIndex` passed to resumed platform recording sessions.
- * - Monotonic `recomputeSeq` + `Job` cancellation guarding async review recomputations.
+ * - A versioned review gate rejects stale recomputations and blocks premature saves.
  * - Debounced auto-save of transcript edits into the encrypted temporary draft.
  * - Authoritative origin clearing, visit removal invalidation, and candidate re-resolution.
  */
@@ -110,7 +109,7 @@ private fun TravelStoryFlow(
     var processingKey by remember { mutableStateOf<String?>(null) }
     var parseJob by remember { mutableStateOf<Job?>(null) }
     var recomputeJob by remember { mutableStateOf<Job?>(null) }
-    var recomputeSeq by remember { mutableLongStateOf(0L) }
+    val reviewRevision = remember { StoryReviewRevision() }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var reconstruction by remember { mutableStateOf<StoryReconstructionDto?>(null) }
     var showSuggestions by remember { mutableStateOf(false) }
@@ -131,6 +130,7 @@ private fun TravelStoryFlow(
             draftGeneration++
             inFlightChunkJobs.forEach { it.cancel() }
             inFlightChunkJobs.clear()
+            reviewRevision.invalidate()
             recomputeJob?.cancel()
             parseJob?.cancel()
             audioSession.clearForAccountSwitch()
@@ -311,11 +311,12 @@ private fun TravelStoryFlow(
         nextTownKeys: Set<String> = justTheTownKeys,
         nextClearedOrigins: Set<String> = clearedOriginKeys
     ) {
-        val seq = ++recomputeSeq
+        if (saving || stage != StoryStage.REVIEW) return
+        val seq = reviewRevision.begin()
         recomputeJob?.cancel()
         recomputeJob = scope.launch {
-            runCatching {
-                api.recompute(
+            try {
+                val updated = api.recompute(
                     StoryRecomputeRequestDto(
                         journeys = current.journeys,
                         suggestions = current.suggestions,
@@ -331,9 +332,14 @@ private fun TravelStoryFlow(
                         unresolvedMentions = current.unresolvedMentions
                     )
                 )
-            }.onSuccess { updated ->
-                if (seq == recomputeSeq) {
+                if (stage == StoryStage.REVIEW && reviewRevision.succeed(seq)) {
                     reconstruction = updated
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (err: Exception) {
+                if (stage == StoryStage.REVIEW) {
+                    reviewRevision.fail(seq, err.message ?: strings.text(UiTextStory.REVIEW_SAVE_ERROR))
                 }
             }
         }
@@ -462,9 +468,14 @@ private fun TravelStoryFlow(
             StoryReviewScreen(
                 reconstruction = current,
                 saving = saving,
+                recomputing = reviewRevision.pending,
+                recomputeError = reviewRevision.error,
+                onRetryRecompute = { reconstruction?.let { recompute(it) } },
                 saveError = saveError,
                 passengerNameMatches = passengerMatches,
                 onToggleJourneyIncluded = { jKey ->
+                    if (saving) return@StoryReviewScreen
+                    val current = reconstruction ?: return@StoryReviewScreen
                     val updated = current.copy(
                         journeys = current.journeys.map { if (it.clientKey == jKey) it.copy(included = !it.included) else it },
                         suggestions = current.suggestions.filterNot { it.journeyClientKey == jKey && current.journeys.any { j -> j.clientKey == jKey && j.included } }
@@ -473,6 +484,8 @@ private fun TravelStoryFlow(
                     recompute(updated)
                 },
                 onToggleVisitIncluded = { jKey, vKey ->
+                    if (saving) return@StoryReviewScreen
+                    val current = reconstruction ?: return@StoryReviewScreen
                     val updatedJourneys = current.journeys.map { j ->
                         if (j.clientKey == jKey) j.copy(visits = j.visits.map { if (it.clientKey == vKey) it.copy(included = !it.included) else it }) else j
                     }
@@ -486,6 +499,8 @@ private fun TravelStoryFlow(
                     recompute(updated)
                 },
                 onToggleJustTheTown = { jKey, vKey ->
+                    if (saving) return@StoryReviewScreen
+                    val current = reconstruction ?: return@StoryReviewScreen
                     val next = if (vKey in justTheTownKeys) justTheTownKeys - vKey else justTheTownKeys + vKey
                     justTheTownKeys = next
                     val updated = current.copy(journeys = current.journeys.map { j ->
@@ -495,6 +510,9 @@ private fun TravelStoryFlow(
                     recompute(updated, nextTownKeys = next)
                 },
                 onPickCandidate = { jKey, vKey, cand ->
+                    if (saving) return@StoryReviewScreen
+                    val current = reconstruction ?: return@StoryReviewScreen
+                    justTheTownKeys = justTheTownKeys - vKey
                     val updated = current.copy(journeys = current.journeys.map { j ->
                         if (j.clientKey == jKey) j.copy(visits = j.visits.map { v ->
                             if (v.clientKey == vKey) v.copy(
@@ -517,6 +535,8 @@ private fun TravelStoryFlow(
                     recompute(updated)
                 },
                 onUpdateJourney = { jKey, title, orderMode, time, originLabel, originCleared, notes, legs ->
+                    if (saving) return@StoryReviewScreen
+                    val current = reconstruction ?: return@StoryReviewScreen
                     val nextCleared = if (originCleared) clearedOriginKeys + jKey else clearedOriginKeys - jKey
                     clearedOriginKeys = nextCleared
                     val updated = current.copy(journeys = current.journeys.map { j ->
@@ -537,6 +557,8 @@ private fun TravelStoryFlow(
                     recompute(updated, nextClearedOrigins = nextCleared)
                 },
                 onUpdateVisit = { jKey, updatedVisit ->
+                    if (saving) return@StoryReviewScreen
+                    val current = reconstruction ?: return@StoryReviewScreen
                     val updated = current.copy(journeys = current.journeys.map { j ->
                         if (j.clientKey == jKey) j.copy(visits = j.visits.map { if (it.clientKey == updatedVisit.clientKey) updatedVisit else it }) else j
                     })
@@ -544,11 +566,17 @@ private fun TravelStoryFlow(
                     recompute(updated)
                 },
                 onToggleFlightIncluded = { jKey, fKey ->
-                    reconstruction = current.copy(journeys = current.journeys.map { j ->
+                    if (saving) return@StoryReviewScreen
+                    val current = reconstruction ?: return@StoryReviewScreen
+                    val updated = current.copy(journeys = current.journeys.map { j ->
                         if (j.clientKey == jKey) j.copy(flights = j.flights.map { if (it.clientKey == fKey) it.copy(included = !it.included) else it }) else j
                     })
+                    reconstruction = updated
+                    recompute(updated)
                 },
                 onRemoveAssumption = { key ->
+                    if (saving) return@StoryReviewScreen
+                    val current = reconstruction ?: return@StoryReviewScreen
                     val removed = current.assumptions.firstOrNull { it.assumptionKey == key }
                     val jKey = removed?.journeyClientKey
                     val nextCleared = if (jKey != null) clearedOriginKeys + jKey else clearedOriginKeys
@@ -583,18 +611,33 @@ private fun TravelStoryFlow(
                     recompute(updated, nextClearedOrigins = nextCleared)
                 },
                 onAcceptBirthYear = { year ->
+                    if (saving) return@StoryReviewScreen
+                    val current = reconstruction ?: return@StoryReviewScreen
                     answeredBirthYear = year
                     recompute(current, birthYear = year)
                 },
                 onSkipQuestion = { key ->
+                    if (saving) return@StoryReviewScreen
+                    val current = reconstruction ?: return@StoryReviewScreen
                     val next = skippedQuestions + key
                     skippedQuestions = next
-                    reconstruction = current.copy(followUpQuestions = current.followUpQuestions.filterNot { it.questionKey == key })
+                    val updated = current.copy(followUpQuestions = current.followUpQuestions.filterNot { it.questionKey == key })
+                    reconstruction = updated
+                    recompute(updated, nextSkipped = next)
                 },
-                onOpenSuggestions = { showSuggestions = true },
-                onPassengerConfirmedChanged = { passengerMatches = it },
-                onEditTranscript = { stage = StoryStage.WRITE },
+                onOpenSuggestions = { if (!saving) showSuggestions = true },
+                onPassengerConfirmedChanged = { if (!saving) passengerMatches = it },
+                onEditTranscript = {
+                    if (!saving) {
+                        reviewRevision.invalidate()
+                        recomputeJob?.cancel()
+                        showSuggestions = false
+                        stage = StoryStage.WRITE
+                    }
+                },
                 onSave = {
+                    if (saving || !reviewRevision.canSave) return@StoryReviewScreen
+                    val current = reconstruction ?: return@StoryReviewScreen
                     saving = true
                     saveError = null
                     scope.launch {
@@ -626,6 +669,8 @@ private fun TravelStoryFlow(
                 SignaturePlacesSheet(
                     suggestions = current.suggestions,
                     onToggle = { key ->
+                        if (saving) return@SignaturePlacesSheet
+                        val current = reconstruction ?: return@SignaturePlacesSheet
                         val updated = current.suggestions.map { s ->
                             if (s.suggestionKey == key) {
                                 val nextSel = !(s.selected && !s.rejected)
@@ -633,15 +678,25 @@ private fun TravelStoryFlow(
                             } else s
                         }
                         rejectedSuggestions = updated.filter { it.rejected }.map { it.suggestionKey }.toSet()
-                        reconstruction = current.copy(suggestions = updated)
+                        val edited = current.copy(suggestions = updated)
+                        reconstruction = edited
+                        recompute(edited, nextRejected = rejectedSuggestions)
                     },
                     onAcceptAll = {
+                        if (saving) return@SignaturePlacesSheet
+                        val current = reconstruction ?: return@SignaturePlacesSheet
                         rejectedSuggestions = emptySet()
-                        reconstruction = current.copy(suggestions = current.suggestions.map { it.copy(selected = true, rejected = false) })
+                        val edited = current.copy(suggestions = current.suggestions.map { it.copy(selected = true, rejected = false) })
+                        reconstruction = edited
+                        recompute(edited, nextRejected = rejectedSuggestions)
                     },
                     onClearAll = {
+                        if (saving) return@SignaturePlacesSheet
+                        val current = reconstruction ?: return@SignaturePlacesSheet
                         rejectedSuggestions = current.suggestions.map { it.suggestionKey }.toSet()
-                        reconstruction = current.copy(suggestions = current.suggestions.map { it.copy(selected = false, rejected = true) })
+                        val edited = current.copy(suggestions = current.suggestions.map { it.copy(selected = false, rejected = true) })
+                        reconstruction = edited
+                        recompute(edited, nextRejected = rejectedSuggestions)
                     },
                     onDismiss = { showSuggestions = false }
                 )
