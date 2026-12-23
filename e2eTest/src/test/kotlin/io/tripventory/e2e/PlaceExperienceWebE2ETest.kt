@@ -401,4 +401,74 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         frameEvidence(page.locator("#experience-daypart-chart"), phone = true)
         captureEvidence("place-experience-sun-phone")
     }
+
+    @Test
+    @Tag("smoke")
+    fun `achievement checklist shows prep hint for high-severity conditions and scrolls to plan your visit`() = withFailureArtifact {
+        openColosseumAndVerifyPrepHint(phone = false)
+        captureEvidence("sightach-prep-hint-wide")
+        clickPrepHintAndVerifyScroll(phone = false)
+        openMatterhornAndVerifyNoPrepHint(phone = false)
+        captureEvidence("sightach-no-prep-hint-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone achievement checklist shows prep hint above navigation`() = withFailureArtifact {
+        openColosseumAndVerifyPrepHint(phone = true)
+        captureEvidence("sightach-prep-hint-phone")
+        clickPrepHintAndVerifyScroll(phone = true)
+        openMatterhornAndVerifyNoPrepHint(phone = true)
+        captureEvidence("sightach-no-prep-hint-phone")
+    }
+
+    private fun openColosseumAndVerifyPrepHint(phone: Boolean) {
+        page.navigate("$webBaseUrl/#/explore/a1a0a188-efdc-6a1d-2abe-b9980c45fb1c")
+        page.locator("#place-experience-card").waitFor()
+        val hint = page.locator("#sightach-prep-hint")
+        hint.waitFor()
+        assertThat(hint).containsText("Booking demand")
+        assertThat(hint).containsText("Plan your visit")
+        frameEvidence(hint, phone)
+    }
+
+    private fun clickPrepHintAndVerifyScroll(phone: Boolean) {
+        val hint = page.locator("#sightach-prep-hint")
+        val bottomInset = if (phone) {
+            assertThat(page.locator("#navigation-explore")).hasCount(0)
+            assertThat(page.locator("#main-bottom-navigation")).hasCount(0)
+            val viewportHeight = requireNotNull(page.viewportSize()).height.toDouble()
+            val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            assertTrue(list.y + list.height >= viewportHeight - 8.0, "Phone detail must reclaim navigation space: $list")
+            viewportHeight - phoneUsableBottom() + 8.0
+        } else 0.0
+        hint.clickComposeInMainList(browserBottomInset = bottomInset)
+        val card = page.locator("#place-experience-card")
+        page.waitForCondition {
+            val box = card.boundingBox()
+            val viewport = page.viewportSize()
+            val list = page.locator("#main-scroll-list").boundingBox()
+            box != null && viewport != null && list != null &&
+                box.y < minOf(viewport.height.toDouble(), list.y + list.height) &&
+                box.y + box.height > maxOf(0.0, list.y)
+        }
+    }
+
+    private fun openMatterhornAndVerifyNoPrepHint(phone: Boolean) {
+        page.navigate("about:blank")
+        page.navigate("$webBaseUrl/#/explore/d6347f0c-a9dc-8e1b-dc49-837ce4a3035e")
+        page.locator("#place-experience-card").waitFor()
+        page.locator("#sight-score-radar").waitFor()
+        val checklist = page.locator("#sightach-checklist")
+        checklist.waitFor()
+        // The negative fixture must have a loaded checklist, not a particular editorial milestone slug.
+        val progress = page.locator("#sightach-progress")
+        progress.waitFor()
+        val firstConfirm = page.locator("[id^='sightach-confirm-']").first()
+        firstConfirm.waitFor()
+        frameEvidence(firstConfirm, phone)
+        assertThat(page.locator("#sightach-load-failed")).hasCount(0)
+        assertThat(page.locator("#sightach-prep-hint")).hasCount(0)
+    }
 }

@@ -17,6 +17,7 @@ import io.tripventory.shared.domain.RarityTier
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -43,10 +44,12 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventorySemanticColors
+import io.tripventory.compose.UiTextExperience
 import io.tripventory.compose.UiTextSightAchievements
 import io.tripventory.shared.api.AchievementObservationDto
 import io.tripventory.shared.api.AttractionAchievementDto
 import io.tripventory.shared.api.EntityRefDto
+import io.tripventory.shared.api.ExperienceGuideDto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -65,6 +68,8 @@ internal fun AttractionAchievementChecklist(
     attractionId: String,
     territories: List<EntityRefDto>,
     today: LocalDate,
+    experienceGuide: ExperienceGuideDto? = null,
+    onOpenExperienceGuide: () -> Unit = {},
     onChanged: () -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
@@ -126,6 +131,32 @@ internal fun AttractionAchievementChecklist(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
             Icon(StatIcons.Info, contentDescription = null, modifier = Modifier.size(16.dp).padding(top = 2.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(strings.text(UiTextSightAchievements.SEPARATE_NOTE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        achievementPrepFactor(experienceGuide)?.let { prepFactor ->
+            val warning = TripventorySemanticColors.warning
+            Surface(
+                onClick = onOpenExperienceGuide,
+                shape = RoundedCornerShape(12.dp),
+                color = warning.copy(alpha = 0.12f),
+                border = BorderStroke(1.dp, warning.copy(alpha = 0.35f)),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("sightach-prep-hint"),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(ExperienceGlyphs.factor(prepFactor.code), contentDescription = null, tint = warning, modifier = Modifier.size(18.dp))
+                    Text(
+                        strings.text(UiTextSightAchievements.PREP_HINT, strings.text(UiTextExperience.factorKey(prepFactor.code)), strings.text(UiTextExperience.TITLE)),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Icon(ExperienceGlyphs.ChevronRight, contentDescription = null, tint = warning, modifier = Modifier.size(18.dp))
+                }
+            }
         }
         if (failed) Text(strings.text(UiTextSightAchievements.FAILED), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("sightach-failed"))
         val illustrations = rememberMilestoneArtwork(attractionId)

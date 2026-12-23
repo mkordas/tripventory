@@ -144,6 +144,7 @@ internal fun EntityDetailPage(
     var reload by remember { mutableStateOf(0) }
     var sheetOpen by remember(entityId) { mutableStateOf(openCheckIn) }
     val checkInPosition = remember { BringIntoViewRequester() }
+    val experiencePosition = remember(entityId) { BringIntoViewRequester() }
     LaunchedEffect(openCheckIn) { if (openCheckIn) sheetOpen = true }
     var saving by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf<String?>(null) }
@@ -565,7 +566,13 @@ internal fun EntityDetailPage(
                     }
                 }
                 card.visitGuide(experienceGuide)?.let { guide ->
-                    PlaceExperienceCard(guide, score = card.publishedScore?.score, currentMonth = today.monthNumber, exploreStore = exploreStore)
+                    PlaceExperienceCard(
+                        guide,
+                        modifier = Modifier.bringIntoViewRequester(experiencePosition),
+                        score = card.publishedScore?.score,
+                        currentMonth = today.monthNumber,
+                        exploreStore = exploreStore,
+                    )
                 }
                 if (card.memoryHunt) MemoryHuntSection(
                     api, card.id, card.name, today, setBrowseMemory, onOpenEntity,
@@ -626,7 +633,15 @@ internal fun EntityDetailPage(
                 if (card.entityType == "ATTRACTION") {
                     // Achievements are tracked apart from visits (TV-238); observation territories are the card's own country sides and parents.
                     val territories = (card.countrySides + card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }).distinctBy { it.id }
-                    AttractionAchievementChecklist(api, card.id, territories, today, onChanged = { reload++; onChanged() })
+                    AttractionAchievementChecklist(
+                        api,
+                        card.id,
+                        territories,
+                        today,
+                        experienceGuide = card.visitGuide(experienceGuide),
+                        onOpenExperienceGuide = { scope.launch { experiencePosition.bringIntoView() } },
+                        onChanged = { reload++; onChanged() },
+                    )
                 }
                 val usesExploreActions = exploreStore != null && card.lifecycleStatus == "ACTIVE" &&
                     (card.entityType == "ATTRACTION" || card.sets.isNotEmpty())
