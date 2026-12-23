@@ -674,6 +674,7 @@ internal fun AppRouteHost(
                             )
                         } else io.tripventory.compose.explore.EntityDetailPage(
                             api = entityDetailApi, entityId = card.entityId,
+                            focusBackOnArrival = card.fromFlightRecords && expandedLayout,
                             exploreStore = exploreStore,
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
                             placeCatalogue = placeCatalogue,

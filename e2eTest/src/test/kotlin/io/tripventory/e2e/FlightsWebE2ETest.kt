@@ -73,7 +73,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("personal-records-elevation-wide")
         page.keyboard().press("Enter")
         assertRecordSource(sight)
-        tabAndEnter("entity-back")
+        // The Records destination restores keyboard focus to its back action after navigation.
+        assertThat(page.locator("#entity-back-focused")).isVisible()
+        page.keyboard().press("Enter")
         assertReturnedToFlights()
     }
 
