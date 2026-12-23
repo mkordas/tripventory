@@ -136,7 +136,8 @@ class StorySessionControllerTest {
         var lastAllowPartialOnParse: Boolean? = null
         var lastAllowPartialOnFinalize: Boolean? = null
 
-        override suspend fun status() = TravelParserStatusDto(available = true)
+        var statusAvailable = true
+        override suspend fun status() = TravelParserStatusDto(available = statusAvailable)
         override suspend fun parse(request: StoryParseRequestDto): StoryReconstructionDto {
             lastAllowPartialOnParse = request.allowPartialDraft
             return parseHandler(request)
@@ -529,5 +530,24 @@ class StorySessionControllerTest {
         controller.commit()
         advanceUntilIdle()
         assertEquals(1, api.commitCount)
+    }
+
+    @Test
+    fun `navigating from voice route to text route leaves RECORD and refreshes aiAvailable`() = runTest {
+        val api = FakeStoryApi()
+        val audio = FakeAudioSession()
+        val controller = StorySessionController(this, api, audio, audioSupported = true)
+
+        controller.initialize(startVoice = true)
+        advanceUntilIdle()
+        assertEquals(StoryStage.RECORD, controller.state.value.stage)
+        assertTrue(controller.state.value.aiAvailable)
+
+        api.statusAvailable = false
+        controller.initialize(startVoice = false)
+        advanceUntilIdle()
+        assertEquals(StoryStage.WRITE, controller.state.value.stage)
+        assertFalse(controller.state.value.aiAvailable)
+        controller.dispose()
     }
 }

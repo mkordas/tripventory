@@ -204,8 +204,11 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         page.locator("#navigation-options").clickCompose()
         val ctxCard = page.locator("#travel-context-card")
         ctxCard.waitFor()
+        ctxCard.scrollComposeIntoView(bottomInset = 220.0)
         assertThat(ctxCard).isVisible()
         captureEvidence("travel-story-context-phone")
+        page.locator("#settings-close").clickCompose()
+        assertThat(ctxCard).isHidden()
 
         // 3. Real voice recording screen state (headless Chromium has no mic -> shows honest fallback).
         page.navigate("$webBaseUrl/#/story?mode=voice")

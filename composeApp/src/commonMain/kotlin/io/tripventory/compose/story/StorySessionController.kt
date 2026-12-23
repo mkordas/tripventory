@@ -124,6 +124,8 @@ internal class StorySessionController(
         }
         if (startVoice && audioSupported) {
             startRecording()
+        } else if (!startVoice && _state.value.stage == StoryStage.RECORD) {
+            pasteInstead()
         }
     }
 

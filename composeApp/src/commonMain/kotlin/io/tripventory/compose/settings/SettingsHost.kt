@@ -79,7 +79,7 @@ internal fun SettingsHost(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("settings-close")) {
                 Text(strings.text(UiTextWorld.COUNTRY_CLOSE))
             }
         }
