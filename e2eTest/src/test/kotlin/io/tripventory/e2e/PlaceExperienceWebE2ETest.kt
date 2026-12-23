@@ -258,8 +258,14 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         // Configure global preferred currency + default budget through the real Settings link.
         page.waitForURL("**/#/settings/personal-fit")
         assertThat(page.locator("#settings-detail-personal-fit")).isVisible()
-        page.locator("#settings-fit-currency-usd").clickComposeInMainList()
-        page.locator("#settings-fit-budget-30").clickComposeInMainList()
+        // Full-screen Settings owns its own scroll pane (not the Explore main list).
+        val currency = page.locator("#settings-fit-currency-usd")
+        currency.clickCompose(requireWholeBounds = true)
+        assertThat(currency).hasAttribute("aria-selected", "true")
+        val budget = page.locator("#settings-fit-budget-30")
+        assertThat(budget).isEnabled()
+        budget.clickCompose(requireWholeBounds = true)
+        assertThat(budget).hasAttribute("aria-selected", "true")
         // Return to Eiffel Tower and confirm Settings currency/budget apply globally.
         page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
         assertThat(page.locator("#entity-name")).hasText("Eiffel Tower")
