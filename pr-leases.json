@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:855": {
+      "owner": "dot-D-0343-855-smartcast",
+      "key": "pr:855",
+      "operation": "Fix exact delegated route smart cast compile failure in screenshot job",
+      "expectedHead": "df1c7660dc10024348e2ce6ac88351e75c902cd9",
+      "baseHead": "7135c8aecf5c2bae9704bb65df0a431ada8b3dca",
+      "acquiredAt": "2026-12-23T02:46:09.598167+00:00",
+      "leaseUntil": "2026-12-23T02:56:09.598167+00:00"
+    }
+  }
 }
