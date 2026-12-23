@@ -48,6 +48,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -111,6 +113,7 @@ internal fun EntityDetailPage(
     exploreStore: ExploreStateStore? = null,
     refreshOfflineQueue: suspend () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    focusBackOnArrival: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val inkInMoment = LocalInkInMoment.current
@@ -177,10 +180,19 @@ internal fun EntityDetailPage(
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         var backFocused by remember { mutableStateOf(false) }
+        val backRequester = remember { FocusRequester() }
+        LaunchedEffect(entityId, focusBackOnArrival) {
+            // Records is a keyboard entry point. Give the newly opened destination a stable
+            // back target rather than resuming traversal among hundreds of detail controls.
+            if (focusBackOnArrival) {
+                androidx.compose.runtime.withFrameNanos { }
+                backRequester.requestFocus()
+            }
+        }
         Box(Modifier.testTag("entity-back")) {
             // Keep the stable container ID separate from the actual focused button.
             val back = if (backFocused) Modifier.testTag("entity-back-focused") else Modifier
-            TextButton(onClick = { focus.clearFocus(force = true); onBack() }, modifier = back.onFocusChanged { backFocused = it.isFocused }) {
+            TextButton(onClick = { focus.clearFocus(force = true); onBack() }, modifier = back.focusRequester(backRequester).onFocusChanged { backFocused = it.isFocused }) {
                 Text(backLabel ?: strings.text(UiTextEntity.BACK))
             }
         }
