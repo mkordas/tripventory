@@ -1,0 +1,40 @@
+{
+  "pr": 852,
+  "head": "61dea495fca0592802ea5d4d3fc3c2db719be175",
+  "revision": "61dea495fca0592802ea5d4d3fc3c2db719be175",
+  "spec": "auto",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "sight-parts-wide",
+    "sight-parts-phone",
+    "sight-sibling-wide",
+    "sight-sibling-phone",
+    "sight-summit-wide",
+    "sight-summit-phone",
+    "explore-wide",
+    "explore-phone",
+    "explore-country-filter-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextWorld.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "explore-wide": "desktop",
+    "explore-phone": "mobile",
+    "explore-country-filter-phone": "mobile",
+    "sight-parts-wide": "desktop",
+    "sight-parts-phone": "mobile",
+    "sight-sibling-wide": "desktop",
+    "sight-sibling-phone": "mobile",
+    "sight-summit-wide": "desktop",
+    "sight-summit-phone": "mobile"
+  },
+  "key": "62458feb269f6154"
+}
