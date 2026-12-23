@@ -162,6 +162,9 @@ internal fun AirportPassport(
     val hasKnowledge = remember(knowledge, strings.language.code) {
         buildAirportKnowledgeGroups(knowledge, strings).isNotEmpty()
     }
+    val hasVisits = data?.facts?.counters?.let {
+        it.flownTakeoffs > 0 || it.qualifyingStayLandings > 0 || it.transitLandings > 0 || it.groundVisits > 0
+    } == true
     AutoWeatherLine(
         strings.text(UiTextAviation.FLIGHTD_WEATHER_TITLE), airport.latitude, airport.longitude,
         rememberAirportWeatherSource(), strings, "airport-passport-weather"
@@ -177,10 +180,13 @@ internal fun AirportPassport(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                         Column(Modifier.weight(0.6f).testTag("airport-passport-left"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             identity()
+                            // When there is no personal history, practical airport information
+                            // belongs under the identity instead of leaving an empty primary column.
+                            if (!hasVisits) AirportPassportKnowledge(knowledge, onOpenUrl)
                         }
                         Column(Modifier.weight(0.4f).testTag("airport-passport-right"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             AirportPassportStrip(profile, weather, hasClock)
-                            AirportPassportKnowledge(knowledge, onOpenUrl)
+                            if (hasVisits) AirportPassportKnowledge(knowledge, onOpenUrl)
                             if (profile.flightBoard == null) connections()
                         }
                     }

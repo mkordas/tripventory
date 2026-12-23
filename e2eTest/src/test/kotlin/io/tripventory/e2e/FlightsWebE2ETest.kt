@@ -1744,6 +1744,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(200, response.status(), "The real SIN knowledge catalogue must load")
         val payload = JsonParser.parseString(response.text()).asJsonObject
         assertEquals("891e74ca-bc9d-344f-8898-033b1e356c7d", payload.get("airportId").asString)
+        // The unvisited airport has no personal counters: practical facts fill the main column
+        // on desktop and remain immediately below the identity on the phone.
+        val primary = page.locator("#airport-passport-left #airport-passport-knowledge")
+        assertThat(primary).isVisible()
+        assertThat(page.locator("#airport-passport-knowledge")).hasCount(1)
         val facts = payload.getAsJsonArray("facts")
             .associate { it.asJsonObject.get("code").asString to it.asJsonObject }
         val anchors = listOf(
