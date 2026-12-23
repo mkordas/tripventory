@@ -429,9 +429,20 @@ data class ExperienceVariantSeasonDto(
 
 /** Exact canonical catalogue coverage, not an estimate of worldwide tourist sites. */
 @Serializable
+data class ExperienceCoverageGroupDto(
+    val activeAttractions: Int,
+    val attractionsWithFreshGuide: Int,
+    val attractionsWithKnownSeason: Int,
+)
+
+@Serializable
 data class ExperienceCoverageDto(
     val activeAttractions: Long,
     val attractionsWithFreshGuide: Int,
     val attractionsWithKnownSeason: Int,
     val freshFactorCoverage: Map<String, Int>,
+    val byContinent: Map<String, ExperienceCoverageGroupDto> = emptyMap(),
+    val byCategory: Map<String, ExperienceCoverageGroupDto> = emptyMap(),
+    val top1000: ExperienceCoverageGroupDto = ExperienceCoverageGroupDto(0, 0, 0),
+    val unmatchedBoundIds: List<String> = emptyList(),
 )

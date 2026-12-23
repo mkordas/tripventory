@@ -1,7 +1,10 @@
 """Unit tests for scripts/validate-experience-intelligence.py."""
 import datetime
 import importlib.util
+import contextlib
+import io
 import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts/validate-experience-intelligence.py"
 spec = importlib.util.spec_from_file_location("validate_experience_intelligence", SCRIPT)
 mod = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = mod
 spec.loader.exec_module(mod)
 
 
@@ -47,6 +51,91 @@ class ExperienceValidatorTest(unittest.TestCase):
         self.assertGreaterEqual(report["profiles_total"], 14)
         self.assertGreaterEqual(report["variant_profiles"], 4)
         self.assertGreaterEqual(report["factors_total"], 45)
+
+    def test_expiry_cli_prints_only_requested_window(self):
+        root = self._make_fixture()
+        (root / "experience-factors/sample.tsv").write_text(
+            (root / "experience-factors/sample.tsv").read_text(encoding="utf-8")
+            + "curated:alpha\tGUIDE_POLICY\tCONDITION\tMODERATE\t\thttps://example.org/a\t2027-01-01\n",
+            encoding="utf-8",
+        )
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            status = mod.main([
+                "--catalogue-root", str(root), "--today", "2027-12-01", "--expiring-within-days", "0",
+            ])
+        self.assertEqual(status, 0)
+        lines = output.getvalue().splitlines()
+        expiry_lines = [line for line in lines if line.startswith("2027-12-01\t")]
+        self.assertEqual(2, len(expiry_lines))
+        self.assertTrue(any(line.endswith("curated:alpha\tPROFILE") for line in expiry_lines))
+        self.assertFalse(any(line.endswith("curated:alpha\tGUIDE_POLICY") for line in expiry_lines))
+
+    def test_coverage_cli_is_reporting_mode_with_explicit_unmatched_keys(self):
+        root = self._make_fixture()
+        (root / "sets").mkdir()
+        (root / "sets/top-sights.tsv").write_text(
+            "slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key\n"
+            "alpha\t1\tLANDMARK\tPOL\t1\t2\t\t\n",
+            encoding="utf-8",
+        )
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            status = mod.main(["--catalogue-root", str(root), "--today", "2026-12-21", "--coverage-target"])
+        self.assertEqual(status, 0)
+        self.assertIn("Fresh coverage of eligible canonical catalogue places: 1/1 (100.0%); target=95.0%", output.getvalue())
+        self.assertNotIn("unmatched IDs", output.getvalue())
+
+    def test_research_plan_batches_are_deterministic_and_disjoint(self):
+        population = {
+            f"curated:place-{index:02d}": mod.CataloguePlace(
+                f"curated:place-{index:02d}", index + 1, "LANDMARK", ("POL",), index < 5,
+            )
+            for index in range(32)
+        }
+        plan = mod.build_research_plan(population, set())
+        batches = plan["batches"]
+        self.assertEqual(31, plan["target_place_count"])
+        self.assertEqual([16, 15], [len(batch["place_keys"]) for batch in batches])
+        keys = [key for batch in batches for key in batch["place_keys"]]
+        self.assertEqual(31, len(keys))
+        self.assertEqual(31, len(set(keys)))
+        self.assertEqual(
+            [f"curated:place-{index:02d}" for index in range(5)],
+            keys[:5],
+        )
+
+    def test_research_plan_never_exceeds_twenty_five_places(self):
+        for count, expected_sizes in [(26, [25]), (30, [25]), (31, [15, 15]), (32, [16, 15])]:
+            with self.subTest(count=count):
+                population = {
+                    f"curated:place-{index:02d}": mod.CataloguePlace(
+                        f"curated:place-{index:02d}", index + 1, "LANDMARK", ("POL",), False,
+                    )
+                    for index in range(count)
+                }
+                plan = mod.build_research_plan(population, set())
+                sizes = [len(batch["place_keys"]) for batch in plan["batches"]]
+                self.assertEqual(expected_sizes, sizes)
+                self.assertTrue(all(15 <= size <= 25 for size in sizes))
+
+    def test_research_assignment_gaps_and_duplicates_are_reported(self):
+        root = self._make_fixture()
+        (root / "experience-factors/beta.tsv").write_text(
+            "\t".join(mod.FACTOR_HEADER) + "\n"
+            "curated:alpha\tGUIDE_POLICY\tCONDITION\tMODERATE\t\thttps://example.org/a\t2026-12-01\n",
+            encoding="utf-8",
+        )
+        (root / "sets").mkdir()
+        (root / "sets/top-sights.tsv").write_text(
+            "slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key\n"
+            "beta\t1\tLANDMARK\tPOL\t1\t2\t\t\n",
+            encoding="utf-8",
+        )
+        report = mod.validate(root, today=datetime.date(2026, 12, 21))
+        self.assertEqual(["curated:alpha"], report["duplicate_shard_assignments"])
+        self.assertEqual(["curated:beta"], report["missing_research_assignments"])
+        self.assertEqual(["curated:alpha"], report["unmatched_catalogue_keys"])
 
     def test_reusable_variant_label_schema(self):
         root = self._make_fixture()

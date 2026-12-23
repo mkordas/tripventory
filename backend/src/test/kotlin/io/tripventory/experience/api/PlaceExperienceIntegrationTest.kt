@@ -3,6 +3,7 @@ package io.tripventory.experience.api
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.experience.application.ExperienceCatalogueSource
 import io.tripventory.experience.application.ExperienceGuideReader
+import io.tripventory.explore.application.ExploreIdentity
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.connect.application.tools.GetPlaceDetailsTool
 import io.tripventory.connect.domain.ConnectPrincipal
@@ -12,6 +13,7 @@ import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.testing.SharedPostgisContainer
 import org.hamcrest.Matchers.containsString
+import org.hamcrest.Matchers.greaterThan
 import org.hamcrest.Matchers.hasItem
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -133,15 +135,39 @@ class PlaceExperienceIntegrationTest {
     @Test
     fun `seasonal discovery and coverage expose active canonical attractions only`() {
         val colosseumId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:colosseum")
+        val expectedActive = jdbc.queryForObject(
+            "SELECT count(*) FROM geo_entity e WHERE ${ExploreIdentity.PUBLISHED}",
+            Long::class.java,
+        ) ?: 0L
+        val today = LocalDate.of(2026, 12, 22)
+        val activeBoundIds = source.boundEntityIds.filter { id ->
+            jdbc.queryForObject(
+                """SELECT EXISTS (
+                       SELECT 1 FROM geo_entity
+                       WHERE id = ? AND entity_type = 'ATTRACTION' AND lifecycle_status = 'ACTIVE'
+                   )""".trimIndent(),
+                Boolean::class.java,
+                id,
+            ) == true
+        }
+        val expectedGuides = activeBoundIds.mapNotNull { source.buildGuide(it, "en", today) }
+        val expectedKnownSeasons = expectedGuides.count {
+            !it.stale && it.bestMonths.isNotEmpty() || it.variants.any { variant -> variant.bestMonths.isNotEmpty() }
+        }
+        val expectedTop1000 = minOf(1000L, expectedActive).toInt()
         mockMvc.perform(get("/api/v1/places/experience-calendar"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$[?(@.attractionId=='$colosseumId')]").isNotEmpty)
         mockMvc.perform(get("/api/v1/places/experience-coverage"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.activeAttractions").isNumber)
-            .andExpect(jsonPath("$.attractionsWithFreshGuide").isNumber)
-            .andExpect(jsonPath("$.attractionsWithKnownSeason").isNumber)
+            .andExpect(jsonPath("$.activeAttractions").value(expectedActive))
+            .andExpect(jsonPath("$.attractionsWithFreshGuide").value(expectedGuides.size))
+            .andExpect(jsonPath("$.attractionsWithKnownSeason").value(expectedKnownSeasons))
             .andExpect(jsonPath("$.freshFactorCoverage.TIME_LIMIT_INSIDE").isNumber)
+            .andExpect(jsonPath("$.byContinent.EU.activeAttractions").value(greaterThan(0)))
+            .andExpect(jsonPath("$.byCategory.LANDMARK.activeAttractions").value(greaterThan(0)))
+            .andExpect(jsonPath("$.top1000.activeAttractions").value(expectedTop1000))
+            .andExpect(jsonPath("$.unmatchedBoundIds").isEmpty())
     }
 
     companion object {
