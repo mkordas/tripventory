@@ -451,12 +451,17 @@ internal class ExploreViewModel(val accountNamespace: String) {
     /** Recomputes synchronized list + map nodes when the map settles on a new viewport/zoom. */
     fun onMapSettled(bounds: GeoBounds, zoom: Int) {
         hasUserCameraPosition = true
-        if (!_uiState.value.statusFilterPending) pendingFilterFit = false
+        if (!_uiState.value.statusFilterPending && !_uiState.value.huntLensActive) pendingFilterFit = false
         updateState {
             copy(
                 query = query.copy(bounds = bounds),
                 zoom = zoom,
             )
+        }
+        // A newly re-mounted hunt map can settle at its old overview before the
+        // deferred camera fit; its global result list is not viewport evidence.
+        if (_uiState.value.huntLensActive && pendingFilterFit) {
+            _uiState.value.catalogue?.let { applyInitialFilterFramingIfNeeded(it) }
         }
     }
 
@@ -616,7 +621,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
             pendingFilterFit = pendingFilterFit,
         )
         applyFilter({ ExploreFilter(ids = exactIds) }, reframeText = true) {
-            copy(mapHidden = false)
+            copy(mapHidden = false, sheetStop = ExploreSheetStop.HALF, showUnmapped = false)
         }
     }
 
@@ -1026,7 +1031,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val current = _uiState.value
         if (!pendingFilterFit || current.mapHidden || current.statusFilterPending || camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0) return
         val filter = current.query.filter
-        if (current.dreamMapActive || !filter.queryText.isNullOrBlank()) {
+        if (current.huntLensActive || current.dreamMapActive || !filter.queryText.isNullOrBlank()) {
             fitCameraToMatchingPlaces(catalogue.index, filter, current.effectiveExploreState)
         } else if (current.hasActiveFilters && current.viewportResult.mappedIds.isEmpty()) {
             fitCameraToMatchingPlaces(catalogue.index, filter, current.effectiveExploreState)

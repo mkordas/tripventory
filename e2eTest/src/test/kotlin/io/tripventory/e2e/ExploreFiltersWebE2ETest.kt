@@ -97,6 +97,14 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         heldIds.forEach { id ->
             assertThat(page.locator("#explore-place-list [id^='explore-result-$id']")).hasCount(1)
         }
+        // The handoff can retain collection scroll offset. Frame the actual
+        // return control, not a crop that leaves its label outside the viewport.
+        back.scrollComposeInMainList()
+        val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        val backBounds = checkNotNull(back.boundingBox())
+        assertTrue(backBounds.y >= list.y - 1.0 && backBounds.y + backBounds.height <= list.y + list.height + 1.0,
+            "The complete hunt return control must be inside the actual main viewport")
+        assertThat(page.locator("#explore-sight-map")).isVisible()
         captureEvidence("explore-hunt-lens-phone")
 
         back.clickComposeInMainList()
