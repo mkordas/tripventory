@@ -1,7 +1,7 @@
 {
   "pr": 885,
-  "head": "a9a45814ae16d98abc148fabced2452ab83b5406",
-  "revision": "a9a45814ae16d98abc148fabced2452ab83b5406",
+  "head": "7dcc1516b0a2f9737e8a7b82dc00a7657d1c401f",
+  "revision": "7dcc1516b0a2f9737e8a7b82dc00a7657d1c401f",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
@@ -9,13 +9,13 @@
     "airport-verified-phone",
     "catalogue-attribution-wide",
     "catalogue-attribution-phone",
-    "settings-phone",
-    "settings-wide",
-    "settings-privacy-phone",
-    "settings-privacy-wide",
-    "sight-parts-wide",
-    "sight-parts-phone",
-    "sight-sibling-wide"
+    "flight-check-in-copy-phone",
+    "flight-check-in-copy-wide",
+    "flight-history-unavailable-wide",
+    "flight-history-partial-phone",
+    "flight-csv-retry-wide",
+    "flight-ics-retry-phone",
+    "flight-stay-retry-phone"
   ],
   "unmapped": [
     "composeApp/src/commonMain/composeResources/drawable/google_translate_powered_by_white.png",
@@ -37,13 +37,13 @@
     "airport-verified-phone": "mobile",
     "catalogue-attribution-wide": "desktop",
     "catalogue-attribution-phone": "mobile",
-    "settings-phone": "mobile",
-    "settings-wide": "desktop",
-    "settings-privacy-phone": "mobile",
-    "settings-privacy-wide": "desktop",
-    "sight-parts-wide": "desktop",
-    "sight-parts-phone": "mobile",
-    "sight-sibling-wide": "desktop"
+    "flight-check-in-copy-phone": "mobile",
+    "flight-check-in-copy-wide": "desktop",
+    "flight-history-unavailable-wide": "desktop",
+    "flight-history-partial-phone": "mobile",
+    "flight-csv-retry-wide": "desktop",
+    "flight-ics-retry-phone": "mobile",
+    "flight-stay-retry-phone": "mobile"
   },
-  "key": "54dc4081346563b3"
+  "key": "40c9be9139c0328d"
 }
