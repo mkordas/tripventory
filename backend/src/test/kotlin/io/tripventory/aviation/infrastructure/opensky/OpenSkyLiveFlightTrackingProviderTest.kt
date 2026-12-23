@@ -122,19 +122,26 @@ class OpenSkyLiveFlightTrackingProviderTest {
         verifyHistoricalTrack("DIVERTED")
     }
 
-    private fun verifyHistoricalTrack(status: String) {
+    @Test
+    fun `matches a historical flight delayed beyond the scheduled search window`() {
+        verifyHistoricalTrack("COMPLETED", delaySeconds = 3 * 3600L)
+    }
+
+    private fun verifyHistoricalTrack(status: String, delaySeconds: Long = 0L) {
         val dep = Instant.parse("2026-12-20T10:00:00Z")
         val arr = Instant.parse("2026-12-20T14:00:00Z")
-        val firstSeen = dep.plusSeconds(480).epochSecond
-        val lastSeen = arr.minusSeconds(300).epochSecond
+        val actualDep = dep.plusSeconds(delaySeconds)
+        val actualArr = arr.plusSeconds(delaySeconds)
+        val firstSeen = actualDep.plusSeconds(480).epochSecond
+        val lastSeen = actualArr.minusSeconds(300).epochSecond
         val midEpoch = firstSeen + (lastSeen - firstSeen) / 2L
         val clock = Clock.fixed(Instant.parse("2026-12-22T12:00:00Z"), ZoneOffset.UTC)
 
         val builder = RestClient.builder().baseUrl(baseUrl)
         val server = MockRestServiceServer.bindTo(builder).build()
 
-        val begin = dep.minusSeconds(3600).epochSecond
-        val end = dep.plusSeconds(3600).epochSecond
+        val begin = actualDep.minusSeconds(3600).epochSecond
+        val end = actualDep.plusSeconds(3600).epochSecond
         server.expect(requestTo("$baseUrl/flights/departure?airport=LEBL&begin=$begin&end=$end"))
             .andRespond(
                 withSuccess(
@@ -176,7 +183,9 @@ class OpenSkyLiveFlightTrackingProviderTest {
             scheduledDepartureAt = dep,
             scheduledArrivalAt = arr,
             flightStatus = status,
-            historical = status == "DIVERTED"
+            historical = status == "DIVERTED",
+            actualDepartureAt = actualDep.takeIf { delaySeconds != 0L },
+            actualArrivalAt = actualArr.takeIf { delaySeconds != 0L }
         )
         val observation = assertNotNull(provider.fetch(completedContext))
         assertEquals("OPENSKY", observation.providerCode)

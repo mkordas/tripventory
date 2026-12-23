@@ -55,7 +55,9 @@ data class LiveFlightLookupContext(
     val scheduledArrivalAt: Instant,
     val flightStatus: String,
     val departureLocalDate: LocalDate,
-    val historical: Boolean = false
+    val historical: Boolean = false,
+    val actualDepartureAt: Instant? = null,
+    val actualArrivalAt: Instant? = null
 )
 
 /** Port for real-time and historical flight telemetry providers. */

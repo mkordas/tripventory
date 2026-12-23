@@ -52,8 +52,11 @@ class OpenSkyLiveFlightTrackingProvider(
     ): LiveFlightObservation? {
         val originIcao = context.origin?.icaoCode ?: return null
         val destIcao = context.destination?.icaoCode ?: return null
-        val dep = context.scheduledDepartureAt
-        val arr = context.scheduledArrivalAt
+        // A delayed or diverted leg must be matched to recorded times when known;
+        // the scheduled identity remains unchanged, and unknown actuals stay scheduled.
+        val dep = context.actualDepartureAt ?: context.scheduledDepartureAt
+        val arr = context.actualArrivalAt ?: context.scheduledArrivalAt
+        if (!arr.isAfter(dep)) return null
         val begin = dep.minus(HISTORICAL_TOLERANCE).epochSecond
         val end = dep.plus(HISTORICAL_TOLERANCE).epochSecond
         val payload = client.get { builder ->

@@ -448,7 +448,9 @@ class LiveFlightJourneyService(
                         scheduledArrivalAt = flight.candidate.scheduledArrival.instant,
                         flightStatus = flight.status.name,
                         departureLocalDate = flight.candidate.localDepartureDate(),
-                        historical = isHistorical
+                        historical = isHistorical,
+                        actualDepartureAt = flight.actualDeparture?.instant?.takeUnless { it.isAfter(now) },
+                        actualArrivalAt = flight.actualArrival?.instant?.takeUnless { it.isAfter(now) }
                     )
                 )
             } catch (_: ServiceUnavailableException) {

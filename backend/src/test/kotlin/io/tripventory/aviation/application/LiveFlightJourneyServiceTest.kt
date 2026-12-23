@@ -354,6 +354,32 @@ class LiveFlightJourneyServiceTest {
     }
 
     @Test
+    fun `completed delayed flight forwards actual times without changing scheduled identity`() {
+        val user = UUID.randomUUID()
+        val planned = flight(user, status = FlightStatus.COMPLETED)
+        val dep = planned.candidate.scheduledDeparture.instant.plusSeconds(10_800)
+        val arr = planned.candidate.scheduledArrival.instant.plusSeconds(10_800)
+        fun utcTime(at: Instant) = FlightTime(LocalDateTime.ofInstant(at, ZoneOffset.UTC), ZoneId.of("UTC"), ZoneOffset.UTC, at)
+        val item = planned.copy(actualDeparture = utcTime(dep), actualArrival = utcTime(arr))
+        var seen: LiveFlightLookupContext? = null
+        val provider = object : LiveFlightTrackingProvider {
+            override val providerCode = "TEST_LIVE"
+            override val enabled = true
+            override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation? {
+                seen = context
+                return null
+            }
+        }
+        LiveFlightJourneyService(FakeFlightRepo(listOf(item)), catalog, FakeTrackStore(), provider,
+            SimpleMeterRegistry(), Clock.fixed(arr.plusSeconds(3600), ZoneOffset.UTC)).getJourney(user, item.id)
+        val matched = assertNotNull(seen)
+        assertTrue(matched.historical)
+        assertEquals(planned.candidate.scheduledDeparture.instant, matched.key.scheduledDepartureAt)
+        assertEquals(dep, matched.actualDepartureAt)
+        assertEquals(arr, matched.actualArrivalAt)
+    }
+
+    @Test
     fun `completed flight stops polling permanently after initial fetch`() {
         val now = Instant.parse("2026-12-25T12:00:00Z")
         val u = UUID.randomUUID()
