@@ -97,14 +97,20 @@ class SettingsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `cold settings does not invent a counting universe when data is unavailable`() = withFailureArtifact {
+        var outages = 0
+        allowedConsoleErrorFragments += "net::ERR_INTERNET_DISCONNECTED"
         page.route("**/api/v1/countries") { route ->
-            route.fulfill(Route.FulfillOptions().setStatus(503).setContentType("application/json").setBody("{}"))
+            outages++
+            route.abort("internetdisconnected")
         }
         page.navigate("$webBaseUrl/#/settings")
         val group = page.locator("#settings-group-travel-counting")
         assertThat(group).isVisible()
+        val expectedFailure = "GET $webBaseUrl/api/v1/countries: net::ERR_INTERNET_DISCONNECTED"
+        page.waitForCondition { outages > 0 && failedApiRequests.contains(expectedFailure) }
         assertThat(page.locator("#settings-group-travel-counting-value")).hasCount(0)
         assertThat(group).not().containsText("193 countries")
+        failedApiRequests.removeAll { it == expectedFailure }
     }
 
     @Test
