@@ -1,6 +1,9 @@
 package io.tripventory.shared.api
 
 import io.tripventory.shared.explore.autovisit.VisitProfile
+import io.tripventory.shared.resources.AttributedCatalogueText
+import io.tripventory.shared.resources.GoogleTranslateAttribution
+import io.tripventory.shared.resources.TranslationMethod
 import kotlinx.serialization.Serializable
 
 /**
@@ -96,6 +99,8 @@ data class ExploreMetadata(
     val unescoRef: String? = null,
     /** Localized catalogue descriptions for standalone sights, including withdrawn historical entries. */
     val localizedDescriptions: Map<String, String> = emptyMap(),
+    /** Locales in [localizedDescriptions] whose text is an automatic Google translation (TV-1163). */
+    val machineTranslatedDescriptionLocales: Set<String> = emptySet(),
     /** Editorial publication is independent of the canonical physical lifecycle. */
     val cataloguePublished: Boolean = true,
     /** Product continents of the explicit country sides, resolved by the backend catalogue. */
@@ -106,4 +111,47 @@ data class ExploreMetadata(
 ) {
     val componentCount get() = componentPoints.size
     fun encoded(): String = kotlinx.serialization.json.Json.encodeToString(serializer(), this)
+
+    /**
+     * Resolves a localized description with actual locale and GOOGLE attribution state (TV-1163).
+     *
+     * Never attributes human or source copy to Google. On an unsupported surface (`supportsAttribution = false`),
+     * automatic Google translations fall back to the authored English source.
+     */
+    fun resolveDescription(requestedLocale: String, supportsAttribution: Boolean = true): AttributedCatalogueText? {
+        if (localizedDescriptions.isEmpty()) return null
+        val normalized = requestedLocale.trim().replace('_', '-').lowercase().substringBefore('-')
+        val sourceLocale = GoogleTranslateAttribution.SOURCE_LOCALE
+        val sourceText = localizedDescriptions[sourceLocale]?.takeIf { it.isNotBlank() }
+        val machineLocales = machineTranslatedDescriptionLocales.map {
+            it.trim().replace('_', '-').lowercase().substringBefore('-')
+        }.toSet()
+
+        if (normalized == sourceLocale) {
+            return sourceText?.let {
+                AttributedCatalogueText(it, sourceLocale, sourceLocale, TranslationMethod.SOURCE)
+            }
+        }
+
+        val targetText = localizedDescriptions[normalized]?.takeIf { it.isNotBlank() }
+        if (targetText == null) {
+            return sourceText?.let {
+                AttributedCatalogueText(it, sourceLocale, sourceLocale, TranslationMethod.SOURCE)
+            }
+        }
+
+        val isGoogle = normalized in machineLocales
+        if (isGoogle && !supportsAttribution) {
+            return sourceText?.let {
+                AttributedCatalogueText(it, sourceLocale, sourceLocale, TranslationMethod.SOURCE)
+            }
+        }
+
+        return AttributedCatalogueText(
+            text = targetText,
+            locale = normalized,
+            sourceLocale = sourceLocale,
+            method = if (isGoogle) TranslationMethod.GOOGLE else TranslationMethod.HUMAN
+        )
+    }
 }

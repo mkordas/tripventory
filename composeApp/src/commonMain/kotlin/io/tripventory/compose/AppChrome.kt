@@ -53,6 +53,66 @@ internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.Trash, is AppRoute.Settings, is AppRoute.SharedSnapshot -> AppDestination.OVERVIEW
 }
 
+internal data class AppChromeLayout(
+    val focusedNarrowDetail: Boolean,
+    val showGlobalHeader: Boolean,
+    val showBottomNavigation: Boolean,
+    val showFloatingCapture: Boolean,
+    val showCaptureDock: Boolean,
+    val showCaptureInDock: Boolean,
+    val showFlightDetailHeaderCapture: Boolean,
+    val showFlightDetailHeaderOptions: Boolean,
+    val compactTopPadding: Boolean,
+)
+
+/**
+ * Resolves shared shell chrome for the active route and viewport width.
+ *
+ * On narrow flight and place detail routes, suppress redundant global header, bottom navigation
+ * and Quick Capture chrome so actual detail content dominates the first viewport while preserving
+ * sync-conflict alerts and a reliable local back exit.
+ */
+internal fun resolveAppChromeLayout(
+    route: AppRoute,
+    expandedLayout: Boolean,
+    hasSyncConflicts: Boolean,
+    inWrappedStudio: Boolean,
+    bodyWidthDp: Float,
+    mainContentMaxWidthDp: Float,
+): AppChromeLayout {
+    val isSettings = route is AppRoute.Settings
+    val isLogbook = route == AppRoute.Logbook
+    val inFlightJourney = route is AppRoute.FlightJourney
+    val selectedDestination = route.destination()
+    val isExploreMapPhone = !expandedLayout &&
+        selectedDestination == AppDestination.EXPLORE &&
+        (route as? AppRoute.Explore)?.let {
+            it.section == null || it.section.equals("map", ignoreCase = true)
+        } == true
+    val focusedNarrowDetail = !expandedLayout && (route is AppRoute.FlightDetail || route is AppRoute.EntityCard)
+    val captureInHeader = isLogbook || inFlightJourney ||
+        route == AppRoute.Flights ||
+        route is AppRoute.FlightDetail ||
+        selectedDestination == AppDestination.EXPLORE
+    val suppressCapture = inWrappedStudio || focusedNarrowDetail || inFlightJourney
+    val showCaptureDock = !isSettings && (
+        hasSyncConflicts || (!suppressCapture && !captureInHeader && bodyWidthDp < mainContentMaxWidthDp + 128f)
+    )
+    val showCaptureInDock = !suppressCapture && !captureInHeader
+    val showFloatingCapture = !isSettings && !showCaptureDock && !captureInHeader && !suppressCapture
+    return AppChromeLayout(
+        focusedNarrowDetail = focusedNarrowDetail,
+        showGlobalHeader = !isLogbook && !inFlightJourney && route !is AppRoute.FlightDetail && !isExploreMapPhone && !focusedNarrowDetail,
+        showBottomNavigation = !expandedLayout && !isSettings && !focusedNarrowDetail && !inFlightJourney,
+        showFloatingCapture = showFloatingCapture,
+        showCaptureDock = showCaptureDock,
+        showCaptureInDock = showCaptureInDock,
+        showFlightDetailHeaderCapture = route is AppRoute.FlightDetail && expandedLayout,
+        showFlightDetailHeaderOptions = false,
+        compactTopPadding = isLogbook || route == AppRoute.Flights || isExploreMapPhone || focusedNarrowDetail,
+    )
+}
+
 
 @Composable
 internal fun AppDestinationIcon(destination: AppDestination) {

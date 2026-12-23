@@ -23,4 +23,5 @@ object UiTextSightAchievements {
     const val FAILED = "sightach.failed"
     const val LOAD_FAILED = "sightach.load_failed"
     const val RETRY = "sightach.retry"
+    const val PREP_HINT = "sightach.prep_hint"
 }

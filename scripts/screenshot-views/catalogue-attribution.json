@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    [
+      "catalogue-attribution-wide",
+      "desktop"
+    ],
+    [
+      "catalogue-attribution-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/**/CatalogueAttributedText*.kt",
+    "composeApp/src/**/SettingsAboutSection*.kt",
+    "e2eTest/src/**/CatalogueAttributionWebE2ETest.kt"
+  ]
+}

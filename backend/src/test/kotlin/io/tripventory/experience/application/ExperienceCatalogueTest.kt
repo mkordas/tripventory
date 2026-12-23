@@ -1,5 +1,6 @@
 package io.tripventory.experience.application
 
+import io.tripventory.shared.api.AlternativeReason
 import io.tripventory.shared.api.ExperienceFactorCode
 import io.tripventory.shared.api.ExperienceVariantLabel
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.UUID
 
 class ExperienceCatalogueTest {
@@ -25,13 +27,15 @@ class ExperienceCatalogueTest {
         factors: String = "${ExperienceCatalogue.FACTOR_HEADER}\n" +
             "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\tfac.a\thttps://example.org/a\t2026-12-01\n",
         localePacks: Map<String, Map<String, String>> = locales,
-    ) = ExperienceShardInput(name, profiles, factors, localePacks)
+        alternatives: String = ExperienceCatalogue.ALTERNATIVE_HEADER + "\n",
+    ) = ExperienceShardInput(name, profiles, factors, localePacks, alternatives)
 
     @Test
     fun `shipped anchors shard loads cleanly and serves localized EN and PL guides`() {
         val source = ExperienceCatalogueSource()
         val colosseum = UUID.fromString("a1a0a188-efdc-6a1d-2abe-b9980c45fb1c")
-        val en = requireNotNull(source.buildGuide(colosseum, "en", today))
+        val shippedToday = LocalDate.now(ZoneOffset.UTC)
+        val en = requireNotNull(source.buildGuide(colosseum, "en", shippedToday))
         assertTrue(en.hasFreshContent)
         assertEquals(75, en.typicalDuration?.minMinutes)
         assertTrue(en.factors.any { it.code == ExperienceFactorCode.TIME_LIMIT_INSIDE })
@@ -39,9 +43,9 @@ class ExperienceCatalogueTest {
         assertEquals(ExperienceVariantLabel.ARENA_ACCESS, en.variants.single { it.variantId == "arena" }.label)
         assertEquals(ExperienceVariantLabel.AMPHITHEATRE_ENTRY, en.variants.single { it.variantId == "standard" }.label)
         assertEquals(90L, en.variants.single { it.variantId == "arena" }.factors.single { it.code == ExperienceFactorCode.TIME_LIMIT_INSIDE }.measurement?.maximum)
-        val pl = requireNotNull(source.buildGuide(colosseum, "pl", today))
+        val pl = requireNotNull(source.buildGuide(colosseum, "pl", shippedToday))
         assertTrue(pl.proTip!!.contains("75 minut"))
-        assertNull(source.buildGuide(UUID.randomUUID(), "en", today))
+        assertNull(source.buildGuide(UUID.randomUUID(), "en", shippedToday))
     }
 
     @Test
@@ -67,9 +71,71 @@ class ExperienceCatalogueTest {
     }
 
     @Test
+    fun `alternatives expire after the inclusive 24 month boundary and never count as authored coverage`() {
+        val source = ExperienceCatalogueSource()
+        val id = UUID.fromString("a1a0a188-efdc-6a1d-2abe-b9980c45fb1c")
+        val boundary = LocalDate.of(2028, 12, 1)
+        val guide = requireNotNull(source.buildGuide(id, "en", boundary, includeAlternatives = true))
+        assertEquals(AlternativeReason.EASIER_BOOKING, guide.alternatives.single().reason)
+        assertTrue(source.buildGuide(id, "en", boundary)?.alternatives.isNullOrEmpty())
+        val expired = source.buildGuide(id, "en", boundary.plusDays(1), includeAlternatives = true)
+        assertTrue(expired?.alternatives.isNullOrEmpty())
+    }
+
+    @Test
+    fun `alternative shard loads and missing shard yields no alternatives`() {
+        val alternatives = ExperienceCatalogue.ALTERNATIVE_HEADER + "\n" +
+            "curated:alpha\tcurated:beta\tBETTER_VALUE\talt.a\thttps://example.org/alt\t2026-12-01\n"
+        val localePacks = locales.mapValues { (loc, entries) -> entries + ("alt.a" to "Alternative $loc") }
+        val catalogue = ExperienceCatalogue.parse(
+            listOf(shard(localePacks = localePacks, alternatives = alternatives)),
+            { it == "curated:alpha" || it == "curated:beta" },
+            today,
+        )
+        val record = catalogue.alternativesOf("curated:alpha").single()
+        assertEquals("curated:beta", record.alternativePlaceKey)
+        assertEquals(AlternativeReason.BETTER_VALUE, record.reason)
+        assertTrue(catalogue.alternativesOf("curated:beta").isEmpty())
+
+        val withoutAlternatives = ExperienceCatalogue.parse(
+            listOf(shard()),
+            { it == "curated:alpha" },
+            today,
+        )
+        assertTrue(withoutAlternatives.alternativesOf("curated:alpha").isEmpty())
+    }
+
+    @Test
+    fun `alternative parser rejects self-links duplicates missing notes and insecure sources`() {
+        fun parse(row: String) = ExperienceCatalogue.parse(
+            listOf(shard(alternatives = ExperienceCatalogue.ALTERNATIVE_HEADER + "\n" + row)),
+            { it == "curated:alpha" || it == "curated:beta" },
+            today,
+        )
+
+        assertThrows(IllegalArgumentException::class.java) {
+            parse("curated:alpha\tcurated:alpha\tBETTER_VALUE\tfac.a\thttps://example.org/alt\t2026-12-01\n")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            parse(
+                "curated:alpha\tcurated:beta\tBETTER_VALUE\tfac.a\thttps://example.org/alt\t2026-12-01\n" +
+                    "curated:alpha\tcurated:beta\tLOWER_CROWDS\tfac.a\thttps://example.org/alt\t2026-12-01\n",
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            parse("curated:alpha\tcurated:beta\tBETTER_VALUE\t\thttps://example.org/alt\t2026-12-01\n")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            parse("curated:alpha\tcurated:beta\tBETTER_VALUE\tfac.a\thttp://insecure.example.org\t2026-12-01\n")
+        }
+    }
+
+    @Test
     fun `stale renovation factor drops detail while fresh profile remains`() {
         val source = ExperienceCatalogueSource()
         val acropolis = UUID.fromString("405c2e5e-5f5b-6fda-8945-b7ce9916b96f")
+        // Validate the shipped catalogue at the actual date before simulating anchor ageing.
+        source.catalogue(LocalDate.now(ZoneOffset.UTC))
         // Closure detail expires sooner than the profile.
         val future = LocalDate.of(2027, 5, 1)
         val guide = requireNotNull(source.buildGuide(acropolis, "en", future))

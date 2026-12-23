@@ -17,6 +17,7 @@ class SettingsModelTest {
             listOf(
                 SettingsGroup.ACCOUNT,
                 SettingsGroup.TRAVEL_COUNTING,
+                SettingsGroup.PERSONAL_FIT,
                 SettingsGroup.PRIVACY,
                 SettingsGroup.LANGUAGE,
                 SettingsGroup.DATA,

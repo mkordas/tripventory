@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,15 +35,20 @@ import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.userFacingError
+import io.tripventory.compose.explore.SeasonalTimingSummaryStrip
 import io.tripventory.compose.map.RoadTripMap
 import io.tripventory.compose.map.RoadTripMapStop
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.ExperienceSummaryDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.TravelMode
+import io.tripventory.shared.experience.TripTimingAdvisor
+import io.tripventory.shared.experience.TripTimingPlace
 import io.tripventory.shared.journey.gpxDownloadName
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
 
@@ -60,6 +66,7 @@ internal fun RoadTripDetailPage(
     flightApi: FlightApi? = null,
     airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
     travelApi: TravelDataApi? = null,
+    placeCatalogue: PlaceOfflineCatalogue? = null,
     onFlightChanged: () -> Unit = {},
     onVisitsChanged: () -> Unit = {}
 ) {
@@ -77,6 +84,7 @@ internal fun RoadTripDetailPage(
     var notice by remember(tripId) { mutableStateOf<String?>(null) }
     var shareText by remember(tripId) { mutableStateOf<String?>(null) }
     var stayRevision by remember(tripId) { mutableStateOf(0) }
+    var stopSummaries by remember(tripId) { mutableStateOf<Map<String, ExperienceSummaryDto?>>(emptyMap()) }
     @Suppress("DEPRECATION")
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     val saveFile = rememberSaveTextFile()
@@ -106,6 +114,17 @@ internal fun RoadTripDetailPage(
                 else -> Text(strings.text(UiTextWorld.ROAD_NOT_FOUND), modifier = Modifier.testTag("road-trip-detail-not-found"))
             }
             return@Column
+        }
+        val timingSnapshotRevision = placeCatalogue?.snapshotUpdates?.collectAsState()?.value
+        LaunchedEffect(trip.id, trip.cityStops, placeCatalogue, timingSnapshotRevision) {
+            val catalogue = placeCatalogue
+            if (catalogue == null || trip.cityStops.isEmpty()) {
+                stopSummaries = emptyMap()
+            } else {
+                val entries = cancellableRunCatching { catalogue.findByIds(trip.cityStops.map { it.geoEntityId }.toSet()) }
+                    .getOrDefault(emptyList())
+                stopSummaries = entries.associate { it.geoEntityId to it.explore?.experience }
+            }
         }
         SelectionContainer {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -155,6 +174,15 @@ internal fun RoadTripDetailPage(
                         if (isGps) Text(strings.text(UiTextWorld.GPS_POINTS_SAVED, trip.trackPointCount), style = MaterialTheme.typography.bodySmall)
                     }
                 }
+
+                val timingAdvice = remember(trip.id, trip.cityStops, trip.startsOn, trip.endsOn, trip.startedAt, trip.endedAt, stopSummaries) {
+                    TripTimingAdvisor.assessDateSpan(
+                        places = trip.cityStops.map { TripTimingPlace(it.geoEntityId, it.cityName, stopSummaries[it.geoEntityId]) },
+                        startsOn = trip.startsOn ?: trip.startedAt,
+                        endsOn = trip.endsOn ?: trip.endedAt,
+                    )
+                }
+                SeasonalTimingSummaryStrip(advice = timingAdvice, tagPrefix = "road-trip")
 
                 val stops = trip.cityStops.mapNotNull { stop ->
                     val lat = stop.latitude; val lon = stop.longitude

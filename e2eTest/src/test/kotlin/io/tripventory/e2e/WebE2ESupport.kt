@@ -27,6 +27,13 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.regex.Pattern
 
+/** A batched collection progress POST is a read-only query, not a mutation. */
+internal fun isSupersededApiRead(method: String, url: String, failure: String?): Boolean {
+    val cancelled = failure == "net::ERR_ABORTED" || failure == "Load request cancelled"
+    if (!cancelled) return false
+    return method == "GET" || (method == "POST" && URI.create(url).path == "/api/v1/collections/progress")
+}
+
 /**
  * Browser E2E for the actual Compose Multiplatform Wasm UI. Android and iOS reuse this same App()
  * composable and shared reducer/API client; this suite verifies the shared UI flow through a real browser.
@@ -325,7 +332,8 @@ abstract class WebE2ESupport {
 
     /** A timed, real input gesture. Do not retry or replace the touch with a DOM click. */
     protected fun holdCopyCode(code: Locator, touch: Boolean = false, bottomInset: Double = 8.0) {
-        val box = code.settleInMainList(verticalInset = bottomInset)
+        // The browser dock reduces bottom clearance, not the top of the list.
+        val box = code.settleInMainList(browserBottomInset = bottomInset)
         val x = box.x + box.width / 2
         val y = box.y + box.height / 2
         val holdMs = 800L
@@ -361,9 +369,12 @@ abstract class WebE2ESupport {
         verticalInset: Double = 8.0,
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
+        minimumTargetHeight: Double = 0.0,
     ) {
         require(browserBottomInset.isFinite() && browserBottomInset >= 0.0 && minimumStableMillis >= 0L)
-        settleInMainList(verticalInset = verticalInset, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis)
+        require(minimumTargetHeight.isFinite() && minimumTargetHeight >= 0.0)
+        settleInMainList(verticalInset = verticalInset, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis,
+            minimumTargetHeight = minimumTargetHeight)
     }
 
     private fun Locator.settleInMainList(
@@ -371,6 +382,7 @@ abstract class WebE2ESupport {
         verticalInset: Double = 8.0,
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
+        minimumTargetHeight: Double = 0.0,
     ): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
@@ -400,7 +412,7 @@ abstract class WebE2ESupport {
                 val clickX = target.x + target.width * horizontalFraction
                 lastBounds = "target=(x=${target.x}, y=${target.y}, w=${target.width}, h=${target.height}), " +
                     "list=(x=${viewport.x}, y=${viewport.y}, w=${viewport.width}, h=${viewport.height}), bottomInset=$verticalInset"
-                if (target.width > 0 && target.height > 0 &&
+                if (target.width > 0 && target.height > 0 && target.height >= minimumTargetHeight &&
                     target.y >= top && target.y + target.height <= bottom &&
                     clickX >= viewport.x && clickX < viewport.x + viewport.width
                 ) {
@@ -503,9 +515,14 @@ abstract class WebE2ESupport {
      * `<tag>-year-N`, `<tag>-month-N`, `<tag>-day-N` and `<tag>-end-<iso>`. Years outside the recent chips go through *Earlier* and their decade.
      * Assumes the field does not already hold a date in the same year (tapping a chosen value clears it).
      */
-    protected fun Page.selectDate(tag: String, isoDate: String, until: String? = null, closesOnEndSelection: Boolean = false) {
+    protected fun Page.selectDate(
+        tag: String, isoDate: String, until: String? = null, closesOnEndSelection: Boolean = false,
+        openFromMainList: Boolean = false,
+    ) {
         val (year, month, day) = isoDate.split("-").map { it.toInt() }
-        locator("#$tag").clickCompose()
+        val field = locator("#$tag")
+        if (openFromMainList) field.clickComposeInMainList(minimumStableMillis = 200L)
+        else field.clickCompose()
         locator("#$tag-step-year").clickCompose()
         val yearChip = locator("#$tag-year-$year")
         locator("#$tag-earlier").waitFor()
@@ -662,9 +679,9 @@ abstract class WebE2ESupport {
             }
         }
         targetPage.onRequestFailed { request ->
-            // Superseded in-flight GETs are cancelled by the app on purpose (coroutine cancellation); they are not failures.
+            // Superseded read queries are cancelled by the app on purpose; actual mutation failures stay red.
             val cancelled = request.failure() == "net::ERR_ABORTED" || request.failure() == "Load request cancelled"
-            val supersededRead = request.method() == "GET" && cancelled
+            val supersededRead = isSupersededApiRead(request.method(), request.url(), request.failure())
             val cancelledByClose = closingContext && (cancelled || request.failure() == "NS_BINDING_ABORTED")
             // Closing a context intentionally cancels outstanding requests; other errors and all 5xx still fail.
             if (request.url().contains("/api/") && !supersededRead && !cancelledByClose) {

@@ -1,5 +1,7 @@
 package io.tripventory.shared.api
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 /** Optimal time of day for experiencing an attraction at its best. */
@@ -326,6 +328,33 @@ enum class ExperienceVariantKind { EXTERIOR_VIEW, STANDARD_ENTRY, SUMMIT_OR_CLIM
 @Serializable
 enum class ExperienceVariantLabel { ARENA_ACCESS, AMPHITHEATRE_ENTRY, FOUNTAIN_BASIN_ENTRY, PUBLIC_SQUARE_VIEW }
 
+/** Verified reason an attraction is offered as a smart alternative to another attraction. */
+@Serializable
+enum class AlternativeReason {
+    LOWER_CROWDS,
+    BETTER_VALUE,
+    EASIER_BOOKING,
+    OFF_SEASON_BACKUP,
+    STEP_FREE_OPTION,
+    BETTER_PHOTOGRAPHY,
+    SIMILAR_EXPERIENCE,
+    LESS_TOURISTIC,
+    EASIER_ACCESS,
+    WEATHER_BACKUP,
+    SHORTER_VISIT,
+}
+
+@Serializable
+data class ExperienceAlternativeDto(
+    val targetAttractionId: String,
+    val targetName: String? = null,
+    val reason: AlternativeReason,
+    val note: String? = null,
+    val sourceUrls: List<String> = emptyList(),
+    val verifiedOn: String,
+    val stale: Boolean = false,
+)
+
 @Serializable
 data class ExperienceVariantDto(
     val variantId: String,
@@ -365,6 +394,7 @@ data class ExperienceGuideDto(
     val stale: Boolean = false,
     val factors: List<ExperienceFactorDto> = emptyList(),
     val variants: List<ExperienceVariantDto> = emptyList(),
+    val alternatives: List<ExperienceAlternativeDto> = emptyList(),
 ) {
     /** Fresh factors ordered highest impact first so critical warnings and standout strengths surface immediately. */
     fun freshFactors(): List<ExperienceFactorDto> = factors
@@ -389,7 +419,8 @@ data class ExperienceGuideDto(
 
     /** True when at least one non-stale profile field or factor exists for display. */
     val hasFreshContent: Boolean
-        get() = hasFreshProfileFields() || freshFactors().isNotEmpty() || variants.isNotEmpty()
+        get() = hasFreshProfileFields() || freshFactors().isNotEmpty() || variants.isNotEmpty() ||
+            alternatives.any { !it.stale }
 }
 
 private fun factorPriority(polarity: FactorPolarity): Int = when (polarity) {
@@ -429,9 +460,22 @@ data class ExperienceVariantSeasonDto(
 
 /** Exact canonical catalogue coverage, not an estimate of worldwide tourist sites. */
 @Serializable
+data class ExperienceCoverageGroupDto(
+    val activeAttractions: Int,
+    val attractionsWithFreshGuide: Int,
+    val attractionsWithKnownSeason: Int,
+)
+
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
 data class ExperienceCoverageDto(
     val activeAttractions: Long,
     val attractionsWithFreshGuide: Int,
     val attractionsWithKnownSeason: Int,
     val freshFactorCoverage: Map<String, Int>,
+    val byContinent: Map<String, ExperienceCoverageGroupDto> = emptyMap(),
+    val byCategory: Map<String, ExperienceCoverageGroupDto> = emptyMap(),
+    val top1000: ExperienceCoverageGroupDto = ExperienceCoverageGroupDto(0, 0, 0),
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS)
+    val unmatchedBoundIds: List<String> = emptyList(),
 )

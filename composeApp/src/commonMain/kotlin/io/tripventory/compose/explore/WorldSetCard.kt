@@ -69,13 +69,19 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.CountryFlag
 import io.tripventory.shared.api.CountryItemDto
 import kotlin.math.roundToInt
+import io.tripventory.compose.StatIcons
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiText
+import io.tripventory.compose.UiTextExperience
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.accent
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblem
 import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.experience.ExperienceFitEvaluator
+import io.tripventory.shared.experience.TravelerInterestPreset
+import io.tripventory.shared.experience.evaluateCombined
 import io.tripventory.shared.explore.UnescoKind
 
 /** One member preview row inside an expanded [WorldSetCard]. */
@@ -126,7 +132,10 @@ internal fun WorldSetCard(
     modifier: Modifier = Modifier,
     onBrowseUnesco: ((UnescoKind?) -> Unit)? = null,
     countriesByName: Map<String, CountryItemDto> = emptyMap(),
-    onBrowseSystemSet: ((SetMemberFilter) -> Unit)? = null
+    onBrowseSystemSet: ((SetMemberFilter) -> Unit)? = null,
+    personalInterests: Set<TravelerInterestPreset> = emptySet(),
+    preferredCurrency: String? = null,
+    onTogglePersonalInterest: ((TravelerInterestPreset) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -145,6 +154,8 @@ internal fun WorldSetCard(
         filteredMembers.subList(offset, (offset + WORLD_SET_PAGE_SIZE).coerceAtMost(filteredMembers.size))
     }
     var relatedExpandedId by remember(summary.id, currentPage, selectedKind, expanded) { mutableStateOf<String?>(null) }
+    var fitDialogMember by remember(summary.id) { mutableStateOf<WorldSetMemberPreview?>(null) }
+    var fitDialogGlobal by remember(summary.id) { mutableStateOf(false) }
     val toggleRelated: (String) -> Unit = { id ->
         relatedExpandedId = if (relatedExpandedId == id) null else id
     }
@@ -296,7 +307,8 @@ internal fun WorldSetCard(
                 ExploreSetMapActions(summary.id, onBrowseSystemSet)
             }
             val hasActions = (classified && ((expanded && selectedKind != null) || onBrowseUnesco != null)) ||
-                (onAction != null && summary.actionLabel != null)
+                (onAction != null && summary.actionLabel != null) ||
+                onTogglePersonalInterest != null
             val showTopPager = expanded && filteredMembers.size > WORLD_SET_PAGE_SIZE
             val topPager: @Composable (Modifier) -> Unit = { pagerModifier ->
                 CollectionPageControls(
@@ -337,6 +349,10 @@ internal fun WorldSetCard(
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
                         modifier = Modifier.testTag("world-set-action-${summary.id}")
                     ) { Text(summary.actionLabel, style = MaterialTheme.typography.labelMedium) }
+                    if (onTogglePersonalInterest != null) PersonalFitAdjustEmblem(
+                        activeCount = personalInterests.size,
+                        tag = "world-set-personal-fit-${summary.id}",
+                    ) { fitDialogGlobal = true }
                     if (showTopPager) topPager(Modifier)
                 }
             }
@@ -346,6 +362,8 @@ internal fun WorldSetCard(
                 if (!hasActions && showTopPager) topPager(Modifier.fillMaxWidth())
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = if (maxWidth >= 840.dp) 2 else 1
+                    // SubcomposeLayout cannot answer the parent row’s intrinsic height query.
+                    val compactRelatedLayout = (if (columns == 2) (maxWidth - 8.dp) / 2 else maxWidth) < 460.dp
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         pageMembers.chunked(columns).forEachIndexed { index, group ->
                             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).let { if (index == 0) it.bringIntoViewRequester(pageStart) else it },
@@ -356,7 +374,12 @@ internal fun WorldSetCard(
                                             member, summary, onOpenMember, Modifier.weight(1f).fillMaxHeight(),
                                             relatedExpanded = member.entityId != null && member.entityId == relatedExpandedId,
                                             onToggleRelated = { member.entityId?.let(toggleRelated) },
-                                            countriesByName = countriesByName
+                                            countriesByName = countriesByName,
+                                            personalInterests = personalInterests,
+                                            onOpenPersonalFit = if (onTogglePersonalInterest != null && member.score != null) {
+                                                { fitDialogMember = member }
+                                            } else null,
+                                            compactRelatedLayout = compactRelatedLayout,
                                         )
                                     }
                                 }
@@ -395,6 +418,17 @@ internal fun WorldSetCard(
             }
         }
     }
+    if ((fitDialogGlobal || fitDialogMember != null) && onTogglePersonalInterest != null) {
+        val target = fitDialogMember
+        PersonalFitDetailDialog(
+            title = target?.label,
+            score = target?.score,
+            personalInterests = personalInterests,
+            preferredCurrency = preferredCurrency,
+            onToggleInterest = onTogglePersonalInterest,
+            onDismiss = { fitDialogGlobal = false; fitDialogMember = null },
+        )
+    }
 }
 
 @Composable
@@ -405,7 +439,10 @@ private fun WorldSetMemberRow(
     modifier: Modifier = Modifier,
     relatedExpanded: Boolean = false,
     onToggleRelated: () -> Unit = {},
-    countriesByName: Map<String, CountryItemDto> = emptyMap()
+    countriesByName: Map<String, CountryItemDto> = emptyMap(),
+    personalInterests: Set<TravelerInterestPreset> = emptySet(),
+    onOpenPersonalFit: (() -> Unit)? = null,
+    compactRelatedLayout: Boolean,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -413,66 +450,94 @@ private fun WorldSetMemberRow(
     val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
     var published by remember(member.artKey) { mutableStateOf(false) }
     val relatedKind = member.relatedUnescoKind.takeIf { memberId != null && member.unescoKind == null && member.relatedUnescoRefs.isNotEmpty() }
-    Row(
+    Box(
         modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
             .background(if (member.visited) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
                 else MaterialTheme.colorScheme.surfaceContainer),
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.weight(1f).heightIn(min = 64.dp)
-                .let {
-                    if (memberId != null && onOpenMember != null) {
-                        it.clickable(role = Role.Button) { focus.clearFocus(force = true); onOpenMember(memberId) }
-                            .testTag("world-set-member-${summary.id}-$memberId${if (published) "-published" else ""}")
-                    } else it
-                }.semantics { stateDescription = status }.padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind ?: member.relatedUnescoKind, member.visited,
-                member.entityType, summary.category, onPublishedArt = { published = it },
-                thumbnailCategoryCode = member.thumbnailCategoryCode)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = member.label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium
-                )
-                val kindLabel = member.unescoKind?.let {
-                    if (summary.id == "unesco-heritage") strings.text(it.labelKey())
-                    else "UNESCO · ${strings.text(it.labelKey())}"
-                }
-                CollectionMemberMetadata(
-                    detail = listOfNotNull(member.detail, kindLabel).joinToString(" · ").ifBlank { null },
-                    countryName = member.countryName,
-                    countriesByName = countriesByName
-                )
-                member.score?.let { CollectionSightScore(it) }
-                // Cross-listed sets belong on the full entity card; keep metadata here only without a detail destination.
-                if (memberId == null || onOpenMember == null) member.unescoKind?.let {
-                    UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
-                        member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
-                }
-            }
-            if (member.rank != null || member.visited) {
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    member.rank?.let { rank ->
-                        Text("#$rank", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.Medium)
+        val stackRelated = relatedKind != null && compactRelatedLayout
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f).heightIn(min = 64.dp)
+                        .let {
+                            if (memberId != null && onOpenMember != null) {
+                                it.clickable(role = Role.Button) { focus.clearFocus(force = true); onOpenMember(memberId) }
+                                    .testTag("world-set-member-${summary.id}-$memberId${if (published) "-published" else ""}")
+                            } else it
+                        }.semantics { stateDescription = status }.padding(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind ?: member.relatedUnescoKind, member.visited,
+                        member.entityType, summary.category, onPublishedArt = { published = it },
+                        thumbnailCategoryCode = member.thumbnailCategoryCode)
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = member.label,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium
+                        )
+                        val kindLabel = member.unescoKind?.let {
+                            if (summary.id == "unesco-heritage") strings.text(it.labelKey())
+                            else "UNESCO · ${strings.text(it.labelKey())}"
+                        }
+                        CollectionMemberMetadata(
+                            detail = listOfNotNull(member.detail, kindLabel).joinToString(" · ").ifBlank { null },
+                            countryName = member.countryName,
+                            countriesByName = countriesByName
+                        )
+                        member.score?.let { score ->
+                            PersonalScorePill(
+                                score = score,
+                                personalInterests = personalInterests,
+                                tag = "world-set-member-personal-fit-${memberId ?: member.label}",
+                                modifier = Modifier.padding(top = 2.dp),
+                                onClick = onOpenPersonalFit,
+                            )
+                        }
+                        // Cross-listed sets belong on the full entity card; keep metadata here only without a detail destination.
+                        if (memberId == null || onOpenMember == null) member.unescoKind?.let {
+                            UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
+                                member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
+                        }
                     }
-                    if (member.visited) CollectionVisitMark()
+                    if (member.rank != null || member.visited) {
+                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            member.rank?.let { rank ->
+                                Text("#$rank", style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontWeight = FontWeight.Medium)
+                            }
+                            if (member.visited) CollectionVisitMark()
+                        }
+                    } else if (relatedKind == null && memberId != null && onOpenMember != null) {
+                        Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    }
                 }
-            } else if (relatedKind == null && memberId != null && onOpenMember != null) {
-                Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                if (!stackRelated) {
+                    relatedKind?.let { kind ->
+                        RelatedUnescoLabel(kind, member.relatedUnescoRefs, relatedExpanded,
+                            "world-${summary.id}-$memberId", onToggleRelated,
+                            modifier = Modifier.padding(end = 8.dp, top = 4.dp, bottom = 4.dp).widthIn(max = 112.dp))
+                    }
+                }
             }
-        }
-        relatedKind?.let { kind ->
-            RelatedUnescoLabel(kind, member.relatedUnescoRefs, relatedExpanded,
-                "world-${summary.id}-$memberId", onToggleRelated,
-                modifier = Modifier.padding(end = 8.dp, top = 4.dp, bottom = 4.dp).widthIn(max = 112.dp))
+            if (stackRelated) {
+                relatedKind?.let { kind ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(start = 66.dp, end = 8.dp, bottom = 6.dp),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        RelatedUnescoLabel(kind, member.relatedUnescoRefs, relatedExpanded,
+                            "world-${summary.id}-$memberId", onToggleRelated)
+                    }
+                }
+            }
         }
     }
 }

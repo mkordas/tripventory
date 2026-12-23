@@ -3,20 +3,22 @@ package io.tripventory.experience.api
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.experience.application.ExperienceCatalogueSource
 import io.tripventory.experience.application.ExperienceGuideReader
+import io.tripventory.explore.application.ExploreIdentity
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.connect.application.tools.GetPlaceDetailsTool
 import io.tripventory.connect.domain.ConnectPrincipal
 import io.tripventory.connect.domain.ConnectScope
 import io.tripventory.shared.api.ExperienceGuideDto
-import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.testing.SharedPostgisContainer
 import org.hamcrest.Matchers.containsString
+import org.hamcrest.Matchers.greaterThan
 import org.hamcrest.Matchers.hasItem
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.AfterEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.TestConfiguration
@@ -34,6 +36,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.context.WebApplicationContext
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.time.Clock
@@ -52,7 +55,7 @@ class PlaceExperienceIntegrationTest {
         @Bean
         @Primary
         fun fixedClock(): Clock =
-            Clock.fixed(LocalDate.of(2026, 12, 22).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+            Clock.fixed(TEST_TODAY.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
     }
 
     @Autowired private lateinit var context: WebApplicationContext
@@ -61,8 +64,36 @@ class PlaceExperienceIntegrationTest {
     @Autowired private lateinit var connectDetails: GetPlaceDetailsTool
     @Autowired private lateinit var jdbc: JdbcTemplate
 
+    private val testOwnedAttractions = mutableListOf<UUID>()
+
+    private fun unseededFixture(): UUID = UUID.randomUUID().also { id ->
+        jdbc.update(
+            "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'ATTRACTION', 'Test unseeded place', 'ACTIVE')",
+            id,
+        )
+        testOwnedAttractions += id
+    }
+
+    @AfterEach
+    fun deleteTestOwnedAttractions() {
+        testOwnedAttractions.forEach { id -> jdbc.update("DELETE FROM geo_entity WHERE id = ?", id) }
+        testOwnedAttractions.clear()
+    }
+
     private val mockMvc: MockMvc by lazy {
         MockMvcBuilders.webAppContextSetup(context).build()
+    }
+
+    @Test
+    @Transactional
+    fun `inactive alternative target is omitted without breaking the guide`() {
+        val colosseumId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:colosseum")
+        val eiffelTowerId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:eiffel-tower")
+        jdbc.update("UPDATE geo_entity SET lifecycle_status = 'HISTORICAL' WHERE id = ?", eiffelTowerId)
+
+        val guide = checkNotNull(experience.guide(colosseumId, LanguagePreferences.fromAcceptLanguage("en"), LocalDate.of(2026, 12, 22)))
+        assertTrue(guide.alternatives.isEmpty())
+        assertTrue(guide.hasFreshContent)
     }
 
     @Test
@@ -85,6 +116,7 @@ class PlaceExperienceIntegrationTest {
     @Test
     fun `serves localized Colosseum experience guide and 204 for unseeded active attraction`() {
         val colosseumId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:colosseum")
+        val eiffelTowerId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:eiffel-tower")
         mockMvc.perform(get("/api/v1/places/$colosseumId/experience").header("Accept-Language", "en"))
             .andExpect(status().isOk)
             .andExpect(header().stringValues(HttpHeaders.VARY, hasItem(HttpHeaders.ACCEPT_LANGUAGE)))
@@ -93,14 +125,15 @@ class PlaceExperienceIntegrationTest {
             .andExpect(jsonPath("$.factors[?(@.code=='TIME_LIMIT_INSIDE')]").isNotEmpty)
             .andExpect(jsonPath("$.variants[?(@.variantId=='arena' && @.label=='ARENA_ACCESS')]").isNotEmpty)
             .andExpect(jsonPath("$.variants[?(@.variantId=='standard' && @.label=='AMPHITHEATRE_ENTRY')]").isNotEmpty)
+            .andExpect(jsonPath("$.alternatives[?(@.targetAttractionId=='$eiffelTowerId' && @.targetName=='Eiffel Tower')]").isNotEmpty)
 
         mockMvc.perform(get("/api/v1/places/$colosseumId/experience").header("Accept-Language", "pl"))
             .andExpect(status().isOk)
             .andExpect(header().stringValues(HttpHeaders.VARY, hasItem(HttpHeaders.ACCEPT_LANGUAGE)))
             .andExpect(jsonPath("$.proTip", containsString("75 minut")))
 
-        // UNESCO ref 10 (Lalibela / active unseeded attraction) returns 204 No Content.
-        val unseededId = UnescoCatalogLoader.entityId("10")
+        // A test-owned active attraction remains unbound even when real catalogue coverage reaches 100%.
+        val unseededId = unseededFixture()
         mockMvc.perform(get("/api/v1/places/$unseededId/experience"))
             .andExpect(status().isNoContent)
             .andExpect(header().stringValues(HttpHeaders.VARY, hasItem(HttpHeaders.ACCEPT_LANGUAGE)))
@@ -113,11 +146,15 @@ class PlaceExperienceIntegrationTest {
     @Test
     fun `Connect uses the same localized fresh guide and bulk read omits unbound ids`() {
         val colosseumId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:colosseum")
-        val unseededId = UnescoCatalogLoader.entityId("10")
+        val eiffelTowerId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:eiffel-tower")
+        val unseededId = unseededFixture()
         val missing = UUID.randomUUID()
-        val today = LocalDate.of(2026, 12, 22)
+        val today = TEST_TODAY
         val language = LanguagePreferences.fromAcceptLanguage("pl")
         val expected = checkNotNull(experience.guide(colosseumId, language, today))
+        val alternative = expected.alternatives.single()
+        assertEquals(eiffelTowerId.toString(), alternative.targetAttractionId)
+        assertEquals("Wieża Eiffla", alternative.targetName)
         val bulk = experience.guides(listOf(colosseumId, colosseumId, unseededId, missing), language, today)
         assertEquals(mapOf(colosseumId to expected), bulk)
         assertTrue(expected.proTip.orEmpty().contains("75 minut"))
@@ -133,18 +170,50 @@ class PlaceExperienceIntegrationTest {
     @Test
     fun `seasonal discovery and coverage expose active canonical attractions only`() {
         val colosseumId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:colosseum")
+        val expectedActive = jdbc.queryForObject(
+            "SELECT count(*) FROM geo_entity e WHERE ${ExploreIdentity.PUBLISHED}",
+            Long::class.java,
+        ) ?: 0L
+        val today = TEST_TODAY
+        val activeBoundIds = source.boundEntityIds.filter { id ->
+            jdbc.queryForObject(
+                """SELECT EXISTS (
+                       SELECT 1 FROM geo_entity
+                       WHERE id = ? AND entity_type = 'ATTRACTION' AND lifecycle_status = 'ACTIVE'
+                   )""".trimIndent(),
+                Boolean::class.java,
+                id,
+            ) == true
+        }
+        val expectedGuides = activeBoundIds.mapNotNull { source.buildGuide(it, "en", today) }
+        val expectedKnownSeasons = expectedGuides.count {
+            !it.stale && it.bestMonths.isNotEmpty() || it.variants.any { variant -> variant.bestMonths.isNotEmpty() }
+        }
+        val expectedTop1000Ids = jdbc.query(
+            "SELECT s.geo_entity_id FROM current_sight_score s JOIN geo_entity e ON e.id = s.geo_entity_id " +
+                "WHERE ${ExploreIdentity.PUBLISHED} ORDER BY s.score_ordinal LIMIT 1000",
+            { rs, _ -> rs.getObject("geo_entity_id", UUID::class.java) },
+        ).toSet()
+        val expectedTop1000Guides = expectedGuides.count { UUID.fromString(it.attractionId) in expectedTop1000Ids }
         mockMvc.perform(get("/api/v1/places/experience-calendar"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$[?(@.attractionId=='$colosseumId')]").isNotEmpty)
         mockMvc.perform(get("/api/v1/places/experience-coverage"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.activeAttractions").isNumber)
-            .andExpect(jsonPath("$.attractionsWithFreshGuide").isNumber)
-            .andExpect(jsonPath("$.attractionsWithKnownSeason").isNumber)
+            .andExpect(jsonPath("$.activeAttractions").value(expectedActive))
+            .andExpect(jsonPath("$.attractionsWithFreshGuide").value(expectedGuides.size))
+            .andExpect(jsonPath("$.attractionsWithKnownSeason").value(expectedKnownSeasons))
             .andExpect(jsonPath("$.freshFactorCoverage.TIME_LIMIT_INSIDE").isNumber)
+            .andExpect(jsonPath("$.byContinent.EU.activeAttractions").value(greaterThan(0)))
+            .andExpect(jsonPath("$.byCategory.LANDMARK.activeAttractions").value(greaterThan(0)))
+            .andExpect(jsonPath("$.top1000.activeAttractions").value(expectedTop1000Ids.size))
+            .andExpect(jsonPath("$.top1000.attractionsWithFreshGuide").value(expectedTop1000Guides))
+            .andExpect(jsonPath("$.unmatchedBoundIds").isEmpty())
     }
 
     companion object {
+        private val TEST_TODAY = LocalDate.now(ZoneOffset.UTC)
+
         @JvmStatic
         @DynamicPropertySource
         fun registerDatabase(registry: DynamicPropertyRegistry) {

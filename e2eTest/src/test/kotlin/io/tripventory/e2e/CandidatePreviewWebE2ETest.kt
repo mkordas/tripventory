@@ -363,7 +363,8 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     fun `phone can save the reviewed score card from the canonical attraction`() = withFailureArtifact {
         assertEquals(390, checkNotNull(page.viewportSize()).width)
         saveReviewedScoreCard(frameResult = evidenceRequested("candidate-reviewed-score-card-saved-phone"))
-        assertThat(page.locator("#navigation-explore")).isVisible()
+        assertThat(page.locator("#entity-back")).isVisible()
+        assertThat(page.locator("#main-bottom-navigation")).hasCount(0)
         captureEvidence("candidate-reviewed-score-card-saved-phone")
     }
 

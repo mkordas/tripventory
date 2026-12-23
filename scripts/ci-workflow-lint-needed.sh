@@ -26,9 +26,13 @@ main_push_needed() {
   [[ "$(git rev-parse HEAD)" != "$baseline" ]] || return 1
   parents="$(git rev-list --max-count=129 --first-parent "$baseline..HEAD")" || return 0
   [[ -n "$parents" ]] || return 0
-  mapfile -t commits <<<"$parents"
+  # macOS still ships Bash 3.2: no mapfile or negative subscripts.
+  commits=()
+  while IFS= read -r commit; do
+    commits+=("$commit")
+  done <<<"$parents"
   (( ${#commits[@]} <= 128 )) || return 0
-  oldest="${commits[-1]}"
+  oldest="${commits[${#commits[@]}-1]}"
   [[ "$(git rev-parse "$oldest^1")" == "$baseline" ]] || return 0
   for commit in "${commits[@]}"; do
     changed="$(git diff --name-only --no-renames "$commit^1" "$commit" -- "${paths[@]}")" || return 0

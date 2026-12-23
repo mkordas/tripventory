@@ -28,7 +28,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         closeOptimizerAndOpenFit()
         closeFitAndVerifyNotesAndSources()
         captureEvidence("place-experience-notes-wide")
-        openRatedFit()
+        openRatedFit(captureDialog = { captureEvidence("place-personal-fit-dialog-wide", stable = true) })
         captureEvidence("place-experience-fit-wide")
         openCalendar()
         captureEvidence("place-experience-calendar-wide")
@@ -51,7 +51,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         closeOptimizerAndOpenFit()
         closeFitAndVerifyNotesAndSources(phone = true)
         captureEvidence("place-experience-notes-phone")
-        openRatedFit(phone = true)
+        openRatedFit(phone = true, captureDialog = { captureEvidence("place-personal-fit-dialog-phone", stable = true) })
         captureEvidence("place-experience-fit-phone")
         openCalendar(phone = true)
         captureEvidence("place-experience-calendar-phone")
@@ -73,8 +73,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val target = page.locator("#experience-month-4")
         target.scrollComposeInMainList()
         val bounds = checkNotNull(target.boundingBox())
-        val nav = checkNotNull(page.locator("#navigation-explore").boundingBox())
-        assertTrue(bounds.width >= 47.5 && bounds.height >= 47.5 && bounds.y + bounds.height <= nav.y)
+        val usableBottom = phoneUsableBottom()
+        assertTrue(bounds.width >= 47.5 && bounds.height >= 47.5 && bounds.y + bounds.height <= usableBottom)
         target.clickComposeInMainList()
         assertThat(target).hasAttribute("aria-selected", "true")
         page.locator("#experience-optimizer-toggle").clickComposeInMainList()
@@ -85,17 +85,24 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val interest = page.locator("#experience-interest-spectacle_first")
         interest.scrollComposeInMainList()
         val box = checkNotNull(interest.boundingBox())
-        assertTrue(box.width >= 47.5 && box.height >= 47.5 && box.x + box.width <= 361.0 && box.y + box.height <= nav.y)
+        assertTrue(box.width >= 47.5 && box.height >= 47.5 && box.x + box.width <= 361.0 && box.y + box.height <= phoneUsableBottom())
         interest.clickComposeInMainList()
         assertThat(interest).hasAttribute("aria-selected", "true")
+    }
+
+    private fun phoneUsableBottom(): Double {
+        val nav = page.locator("#navigation-explore")
+        if (nav.count() > 0) nav.boundingBox()?.let { return it.y }
+        val list = page.locator("#main-scroll-list").boundingBox()
+        val viewportHeight = requireNotNull(page.viewportSize()).height.toDouble()
+        return list?.let { minOf(viewportHeight, it.y + it.height) } ?: viewportHeight
     }
 
     private fun frameEvidence(target: Locator, phone: Boolean) {
         target.scrollComposeInMainList()
         if (phone) page.waitForCondition {
             val box = target.boundingBox()
-            val nav = page.locator("#navigation-explore").boundingBox()
-            box != null && nav != null && box.y + box.height <= nav.y - 4.0
+            box != null && box.y + box.height <= phoneUsableBottom() - 4.0
         }
     }
 
@@ -209,7 +216,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         frameEvidence(sourcesToggle, phone)
     }
 
-    private fun openRatedFit(phone: Boolean = false) {
+    private fun openRatedFit(phone: Boolean = false, captureDialog: () -> Unit) {
         // Exact canonical Eiffel Tower, not an editorial candidate or a synthetic score.
         page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
         assertThat(page.locator("#entity-name")).hasText("Eiffel Tower")
@@ -218,17 +225,100 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(partialAccess).containsText("Step-free access")
         assertThat(partialAccess).containsText("Some areas only")
         assertThat(partialAccess).not().containsText("Moderate")
+        val universalBadge = page.locator("#sight-score-ranked-total")
+        universalBadge.scrollComposeInMainList()
+        assertThat(universalBadge).isVisible()
+        val universalScoreBefore = requireNotNull(universalBadge.textContent()).trim()
+        assertTrue(universalScoreBefore.isNotEmpty())
         val toggle = page.locator("#experience-fit-toggle")
         assertThat(toggle).containsText("2")
         toggle.clickComposeInMainList()
         val gauge = page.locator("#experience-personal-fit-gauge")
         assertThat(gauge).isVisible()
-        assertThat(page.getByText("Personal travel fit", Page.GetByTextOptions().setExact(true))).hasCount(1)
+        assertThat(toggle).containsText("Personal travel fit")
         val contributions = page.locator("#experience-personal-fit-contributions")
         assertThat(contributions).containsText("WOW")
         assertThat(contributions).containsText("%")
         val grid = page.locator("#experience-interest-grid")
         frameEvidence(grid, phone)
+        val time120 = page.locator("#experience-fit-time-120")
+        time120.scrollComposeInMainList()
+        time120.clickComposeInMainList()
+        assertThat(time120).hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#experience-fit-time-status")).containsText("May exceed your limit")
+        // Currency is configured globally in Settings rather than per place.
+        assertThat(page.locator("#experience-fit-currency-hint")).containsText("Set currency in Settings")
+        assertThat(page.locator("#experience-fit-currency-usd")).hasCount(0)
+        // Reload and verify interests + time default persist.
+        page.reload()
+        assertThat(page.locator("#entity-name")).hasText("Eiffel Tower")
+        val reloadedToggle = page.locator("#experience-fit-toggle")
+        reloadedToggle.scrollComposeInMainList()
+        assertThat(reloadedToggle).containsText("3")
+        // The visible personal fit action must open the dialog without changing the rank badge.
+        val detailFit = page.locator("#sight-score-personal-fit")
+        detailFit.scrollComposeInMainList()
+        assertThat(universalBadge).hasText(universalScoreBefore)
+        detailFit.clickComposeInMainList()
+        assertThat(page.locator("#personal-fit-detail-dialog")).isVisible()
+        page.locator("#personal-fit-dialog-settings-link").clickCompose(requireWholeBounds = true)
+        // Configure global preferred currency + default budget through the real Settings link.
+        page.waitForURL("**/#/settings/personal-fit")
+        assertThat(page.locator("#settings-detail-personal-fit")).isVisible()
+        // Full-screen Settings owns its own scroll pane (not the Explore main list).
+        val currency = page.locator("#settings-fit-currency-usd")
+        currency.clickCompose(requireWholeBounds = true)
+        assertThat(currency).hasAttribute("aria-selected", "true")
+        val budget = page.locator("#settings-fit-budget-30")
+        assertThat(budget).isEnabled()
+        budget.clickCompose(requireWholeBounds = true)
+        assertThat(budget).hasAttribute("aria-selected", "true")
+        // Return to Eiffel Tower and confirm Settings currency/budget apply globally.
+        page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
+        assertThat(page.locator("#entity-name")).hasText("Eiffel Tower")
+        val updatedToggle = page.locator("#experience-fit-toggle")
+        updatedToggle.scrollComposeInMainList()
+        assertThat(updatedToggle).containsText("4")
+        updatedToggle.clickComposeInMainList()
+        assertThat(page.locator("#experience-fit-time-120")).hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#experience-fit-budget-30")).hasAttribute("aria-selected", "true")
+        // Eiffel Tower has no verified admission price, so USD honestly reports unknown.
+        assertThat(page.locator("#experience-fit-budget-status")).containsText("Not enough verified data")
+        universalBadge.scrollComposeInMainList()
+        assertThat(universalBadge).hasText(universalScoreBefore)
+        detailFit.scrollComposeInMainList()
+        detailFit.clickComposeInMainList()
+        val dialog = page.locator("#personal-fit-detail-dialog")
+        assertThat(dialog).isVisible()
+        assertThat(page.locator("#personal-fit-universal-score")).containsText("Universal score")
+        assertThat(page.locator("#personal-fit-universal-score")).containsText(universalScoreBefore)
+        captureDialog()
+        val changedPreset = dialog.locator("#experience-interest-rare_and_unique")
+        val wasSelected = requireNotNull(changedPreset.getAttribute("aria-selected"))
+        assertTrue(wasSelected == "true" || wasSelected == "false")
+        changedPreset.clickCompose(requireWholeBounds = true)
+        assertThat(changedPreset).hasAttribute("aria-selected", if (wasSelected == "true") "false" else "true")
+        page.locator("#personal-fit-dialog-done").clickCompose(requireWholeBounds = true)
+        assertThat(dialog).hasCount(0)
+        // The numeric disclosure badge is intentionally shown only when collapsed.
+        // Confirm both the count and the live, shared preference after reopening.
+        fun verifyCountAndReopen(expected: String) {
+            val fitContent = page.locator("#experience-fit-content")
+            updatedToggle.clickComposeInMainList()
+            assertThat(fitContent).hasCount(0)
+            assertThat(updatedToggle).containsText(expected)
+            updatedToggle.clickComposeInMainList()
+            assertThat(fitContent).isVisible()
+        }
+        verifyCountAndReopen(if (wasSelected == "true") "3" else "5")
+        val planningPreset = grid.locator("#experience-interest-rare_and_unique")
+        assertThat(planningPreset).hasAttribute("aria-selected", if (wasSelected == "true") "false" else "true")
+        planningPreset.scrollComposeInMainList()
+        planningPreset.clickComposeInMainList()
+        assertThat(planningPreset).hasAttribute("aria-selected", wasSelected)
+        verifyCountAndReopen("4")
+        assertThat(universalBadge).hasText(universalScoreBefore)
+        grid.scrollComposeInMainList()
         if (phone) {
             val first = page.locator("#experience-interest-spectacle_first")
             val second = page.locator("#experience-interest-rare_and_unique")
@@ -393,5 +483,75 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#experience-solar-phase-golden_hour")).isVisible()
         frameEvidence(page.locator("#experience-daypart-chart"), phone = true)
         captureEvidence("place-experience-sun-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `achievement checklist shows prep hint for high-severity conditions and scrolls to plan your visit`() = withFailureArtifact {
+        openColosseumAndVerifyPrepHint(phone = false)
+        captureEvidence("sightach-prep-hint-wide")
+        clickPrepHintAndVerifyScroll(phone = false)
+        openMatterhornAndVerifyNoPrepHint(phone = false)
+        captureEvidence("sightach-no-prep-hint-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone achievement checklist shows prep hint above navigation`() = withFailureArtifact {
+        openColosseumAndVerifyPrepHint(phone = true)
+        captureEvidence("sightach-prep-hint-phone")
+        clickPrepHintAndVerifyScroll(phone = true)
+        openMatterhornAndVerifyNoPrepHint(phone = true)
+        captureEvidence("sightach-no-prep-hint-phone")
+    }
+
+    private fun openColosseumAndVerifyPrepHint(phone: Boolean) {
+        page.navigate("$webBaseUrl/#/explore/a1a0a188-efdc-6a1d-2abe-b9980c45fb1c")
+        page.locator("#place-experience-card").waitFor()
+        val hint = page.locator("#sightach-prep-hint")
+        hint.waitFor()
+        assertThat(hint).containsText("Booking demand")
+        assertThat(hint).containsText("Plan your visit")
+        frameEvidence(hint, phone)
+    }
+
+    private fun clickPrepHintAndVerifyScroll(phone: Boolean) {
+        val hint = page.locator("#sightach-prep-hint")
+        val bottomInset = if (phone) {
+            assertThat(page.locator("#navigation-explore")).hasCount(0)
+            assertThat(page.locator("#main-bottom-navigation")).hasCount(0)
+            val viewportHeight = requireNotNull(page.viewportSize()).height.toDouble()
+            val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            assertTrue(list.y + list.height >= viewportHeight - 8.0, "Phone detail must reclaim navigation space: $list")
+            viewportHeight - phoneUsableBottom() + 8.0
+        } else 0.0
+        hint.clickComposeInMainList(browserBottomInset = bottomInset)
+        val card = page.locator("#place-experience-card")
+        page.waitForCondition {
+            val box = card.boundingBox()
+            val viewport = page.viewportSize()
+            val list = page.locator("#main-scroll-list").boundingBox()
+            box != null && viewport != null && list != null &&
+                box.y < minOf(viewport.height.toDouble(), list.y + list.height) &&
+                box.y + box.height > maxOf(0.0, list.y)
+        }
+    }
+
+    private fun openMatterhornAndVerifyNoPrepHint(phone: Boolean) {
+        page.navigate("about:blank")
+        page.navigate("$webBaseUrl/#/explore/d6347f0c-a9dc-8e1b-dc49-837ce4a3035e")
+        page.locator("#place-experience-card").waitFor()
+        page.locator("#sight-score-radar").waitFor()
+        val checklist = page.locator("#sightach-checklist")
+        checklist.waitFor()
+        // The negative fixture must have a loaded checklist, not a particular editorial milestone slug.
+        val progress = page.locator("#sightach-progress")
+        progress.waitFor()
+        val firstConfirm = page.locator("[id^='sightach-confirm-']").first()
+        firstConfirm.waitFor()
+        frameEvidence(firstConfirm, phone)
+        assertThat(page.locator("#sightach-load-failed")).hasCount(0)
+        assertThat(page.locator("#sightach-prep-hint")).hasCount(0)
     }
 }
