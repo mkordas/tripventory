@@ -26,7 +26,10 @@ archive, expected, head = sys.argv[1:]
 if not re.fullmatch(r"[a-f0-9]{64}", expected) or not re.fullmatch(r"[a-f0-9]{40}", head):
     raise SystemExit("Invalid trusted artifact identity")
 with open(archive, "rb") as source:
-    if hashlib.file_digest(source, "sha256").hexdigest() != expected:
+    digest = hashlib.sha256()
+    for chunk in iter(lambda: source.read(1024 * 1024), b""):
+        digest.update(chunk)
+    if digest.hexdigest() != expected:
         raise SystemExit("Live preview archive does not match the trusted build checksum")
     source.seek(0)
     with tarfile.open(fileobj=source, mode="r:gz") as packed:
@@ -150,9 +153,9 @@ try:
         "query": {"dateLocalRole": "Departure", "withAircraftImage": "false", "withLocation": "true", "withFlightPlan": "false"},
     }:
         raise ValueError("paid request manifest does not describe the approved fixture")
-    if (datetime.fromisoformat(data["scheduledDepartureUtc"]) != dep or datetime.fromisoformat(data["scheduledArrivalUtc"]) != arr
-            or datetime.fromisoformat(data["earliestPaidOpenUtc"]) != dep - timedelta(hours=3)
-            or datetime.fromisoformat(data["latestPaidOpenUtc"]) != arr + timedelta(minutes=90)):
+    if (datetime.fromisoformat(data["scheduledDepartureUtc"].replace("Z", "+00:00")) != dep or datetime.fromisoformat(data["scheduledArrivalUtc"].replace("Z", "+00:00")) != arr
+            or datetime.fromisoformat(data["earliestPaidOpenUtc"].replace("Z", "+00:00")) != dep - timedelta(hours=3)
+            or datetime.fromisoformat(data["latestPaidOpenUtc"].replace("Z", "+00:00")) != arr + timedelta(minutes=90)):
         raise ValueError("fixture window does not match the recorded schedule")
 except (AttributeError, KeyError, OSError, TypeError, ValueError):
     raise SystemExit("Invalid protected-main live preview fixture")
@@ -172,8 +175,8 @@ try:
         raise ValueError("invalid timestamps")
     with open(path, encoding="utf-8") as source:
         data = json.loads(source.read(16385))
-    first = datetime.fromisoformat(data["earliestPaidOpenUtc"])
-    last = datetime.fromisoformat(data["latestPaidOpenUtc"])
+    first = datetime.fromisoformat(data["earliestPaidOpenUtc"].replace("Z", "+00:00"))
+    last = datetime.fromisoformat(data["latestPaidOpenUtc"].replace("Z", "+00:00"))
     if first.utcoffset() is None or last.utcoffset() is None or not (
             first.timestamp() <= int(now) < int(expires) <= last.timestamp()):
         raise ValueError("outside approved window")
