@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:802": {
-      "owner": "dot-D-0213-offline802",
-      "key": "pr:802",
-      "operation": "Fix offline terminal permission state and stale archive, real browser reload/deletion and archive refusal visual checkpoints",
-      "expectedHead": "e038cbbfbe299bea7d89797951dcb643ecda9eef",
-      "baseHead": "dc335f989276d5288c394f75972b4c75a9f03318",
-      "acquiredAt": "2026-12-23T01:14:22.633Z",
-      "leaseUntil": "2026-12-23T01:34:22.633Z"
-    }
-  }
+  "leases": {}
 }
