@@ -123,15 +123,32 @@ class WorldSetCatalogTest {
 
     @Test
     fun `explicitly unresolved top cities never get name-only membership`() {
-        val unresolved = listOf("ESP" to "San Sebastian", "CHN" to "Xi'an", "CHN" to "Guilin")
-        unresolved.forEach { (iso3, name) ->
-            assertTrue((iso3 to name) in catalog.unresolvedIdentityReviews)
+        val unresolved = catalog.copy(
+            topCities = listOf(WorldSetEntry("ESP", "San Sebastian")),
+            unresolvedIdentityReviews = setOf("ESP" to "San Sebastian"),
+        )
+        assertFalse(unresolved.isTopCity(setOf("ESP"), emptySet(), setOf("San Sebastian")))
+        assertFalse(unresolved.isTopCity(setOf("ESP"), setOf(3110044L), setOf("San Sebastian")))
+    }
+
+    @Test
+    fun `reviewed top cities qualify only by their pinned populated place identity`() {
+        val cases = listOf(
+            Triple("ESP", "San Sebastian", 3110044L),
+            Triple("CHN", "Xi'an", 1790630L),
+            Triple("CHN", "Guilin", 1809498L),
+        )
+        assertEquals(125, catalog.topCities.take(125).count { it.geonameId != null })
+        cases.forEach { (iso3, name, pin) ->
+            assertEquals(pin, catalog.topCities.single { it.iso3 == iso3 && it.name == name }.geonameId)
+            assertTrue(catalog.isTopCity(setOf(iso3), setOf(pin), setOf("other spelling")))
+            assertFalse(catalog.isTopCity(setOf("FRA"), setOf(pin), setOf(name)))
             assertFalse(catalog.isTopCity(setOf(iso3), emptySet(), setOf(name)))
         }
-        // A later reviewed stable identity may qualify; still never infer it by name.
-        val approved = catalog.copy(topCities = listOf(WorldSetEntry("ESP", "San Sebastian", 3110044)))
-        assertTrue(approved.isTopCity(setOf("ESP"), setOf(3110044L), setOf("other spelling")))
-        assertFalse(approved.isTopCity(setOf("ESP"), setOf(2511230L), setOf("San Sebastian")))
+        assertFalse(catalog.isTopCity(setOf("ESP"), setOf(2511230L), setOf("San Sebastian")))
+        for (namesake in listOf(1790631L, 1790633L, 2053185L, 8527333L, 1809496L)) {
+            assertFalse(catalog.isTopCity(setOf("CHN"), setOf(namesake), setOf("Xi'an", "Guilin")))
+        }
     }
 
     @Test

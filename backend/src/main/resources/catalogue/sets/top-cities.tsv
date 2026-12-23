@@ -6,7 +6,7 @@
 # Names are English/GeoNames-style place names. TV-234 must resolve each row to exactly one GeoNames populated-place record within its ISO territory.
 # Do not use fuzzy name-only merging as canonical identity; persist/verify the resolved GeoNames geonameid.
 # Columns: ISO 3166-1 alpha-3 territorial code, populated-place name, then pinned GeoNames id.
-# Rows 1-125 (TV-1016) are resolved or explicitly reviewed; PENDING rows 126-250 await TV-1017.
+# Rows 1-125 (TV-1016) have pinned identities; PENDING rows 126-250 await TV-1017.
 iso3	city	geoname_id
 GBR	London	2643743
 GBR	Edinburgh	2650225
@@ -30,7 +30,7 @@ ESP	Seville	2510911
 ESP	Valencia	2509954
 ESP	Granada	2517117
 ESP	Bilbao	3128026
-ESP	San Sebastian	PENDING
+ESP	San Sebastian	3110044
 PRT	Lisbon	2267057
 PRT	Porto	2735943
 NLD	Amsterdam	2759794
@@ -123,9 +123,9 @@ KOR	Seoul	1835848
 KOR	Busan	1838524
 CHN	Beijing	1816670
 CHN	Shanghai	1796236
-CHN	Xi'an	PENDING
+CHN	Xi'an	1790630
 CHN	Chengdu	1815286
-CHN	Guilin	PENDING
+CHN	Guilin	1809498
 HKG	Hong Kong	1819729
 MAC	Macau	1821274
 TWN	Taipei	1668341
