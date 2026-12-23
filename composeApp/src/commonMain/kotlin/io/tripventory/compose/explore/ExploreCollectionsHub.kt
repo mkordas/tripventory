@@ -144,9 +144,13 @@ internal fun ExploreCollectionsHub(
     val exploreStore = remember(accountNamespace, api, readCache, offlineOutbox) {
         ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
     }
+    var personalInterests by remember(accountNamespace, exploreStore) {
+        mutableStateOf(exploreStore.experienceInterests())
+    }
     val exploreSnapshot by exploreStore.snapshot.collectAsState()
     LaunchedEffect(exploreStore, active, setsReload, countryPrefsVersion) {
         if (active) {
+            personalInterests = exploreStore.experienceInterests()
             exploreStore.loadCached()
             exploreStore.refresh()
         }
@@ -516,6 +520,12 @@ internal fun ExploreCollectionsHub(
                                         focusManager.clearFocus(force = true)
                                         onBrowseUnesco(kind)
                                     }
+                                } else null,
+                                personalInterests = if (summary.id == "unesco-sights") personalInterests else emptySet(),
+                                onTogglePersonalInterest = if (summary.id == "unesco-sights") { preset ->
+                                    if (preset in personalInterests) focusManager.clearFocus(force = true)
+                                    personalInterests = if (preset in personalInterests) personalInterests - preset else personalInterests + preset
+                                    exploreStore.saveExperienceInterests(personalInterests)
                                 } else null,
                             )
                         }

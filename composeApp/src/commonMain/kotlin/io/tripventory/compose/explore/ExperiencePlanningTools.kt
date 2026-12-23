@@ -28,8 +28,11 @@ import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextExperience
 import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.shared.api.SightScore
+import io.tripventory.shared.experience.ConstraintFit
 import io.tripventory.shared.experience.ExperienceFitEvaluator
 import io.tripventory.shared.experience.TravelerInterestPreset
+import io.tripventory.shared.experience.admissionFit
+import io.tripventory.shared.experience.durationFit
 import io.tripventory.shared.experience.evaluateCombined
 import io.tripventory.shared.experience.optimizeVisit
 import io.tripventory.shared.experience.SeasonTimingVerdict
@@ -158,6 +161,9 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
     var selectedVariant by remember(guide.attractionId) { mutableStateOf<String?>(null) }
     var fitting by remember(guide.attractionId) { mutableStateOf(false) }
     var interests by remember(guide.attractionId, exploreStore) { mutableStateOf(exploreStore?.experienceInterests().orEmpty()) }
+    var constraints by remember(guide.attractionId, exploreStore) {
+        mutableStateOf(exploreStore?.experienceFitConstraints() ?: ExperienceFitConstraints())
+    }
 
     val variant = guide.variants.find { it.variantId == selectedVariant }
     val scoped = if (variant == null) guide else guide.copy(
@@ -224,8 +230,11 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
         }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    val activeFitCount = interests.size +
+        (if (constraints.maxMinutes != null) 1 else 0) +
+        (if (constraints.admissionBudgetMajor != null && constraints.admissionCurrency != null) 1 else 0)
     ExperienceDisclosure(strings.text(UiTextExperience.PERSONAL_FIT), StatIcons.Favorite, fitting,
-        "experience-fit-toggle", interests.size.takeIf { it > 0 }?.toString()) {
+        "experience-fit-toggle", activeFitCount.takeIf { it > 0 }?.toString()) {
         if (fitting) focus.clearFocus(force = true)
         fitting = !fitting
     }
@@ -240,6 +249,7 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
             val fit = if (interests.isEmpty()) null else ExperienceFitEvaluator.evaluateCombined(interests, score, scoped)
             Column(Modifier.fillMaxWidth().testTag("experience-fit-summary"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ExperienceInterestGrid(interests) { preset ->
+                    if (preset in interests) focus.clearFocus(force = true)
                     interests = if (preset in interests) interests - preset else interests + preset
                     exploreStore?.saveExperienceInterests(interests)
                 }
@@ -252,6 +262,10 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
                 }
             }
             fit?.advisories?.forEach { ConditionLine(it) }
+            ExperienceFitConstraintsSection(scoped, constraints) { updated ->
+                constraints = updated
+                exploreStore?.saveExperienceFitConstraints(updated)
+            }
         }
     }
 }
@@ -344,7 +358,7 @@ private fun InterestFilterChip(
 }
 
 @Composable
-private fun ExperienceInterestGrid(
+internal fun ExperienceInterestGrid(
     interests: Set<TravelerInterestPreset>,
     onToggle: (TravelerInterestPreset) -> Unit,
 ) {
@@ -369,5 +383,159 @@ private fun ExperienceInterestGrid(
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExperienceFitConstraintsSection(
+    guide: ExperienceGuideDto,
+    constraints: ExperienceFitConstraints,
+    onUpdate: (ExperienceFitConstraints) -> Unit,
+) {
+    val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
+    val timeOptions = listOf(60, 120, 240, 480)
+    val currencies = listOf("USD", "EUR", "GBP")
+    val budgetOptions = listOf(0L, 15L, 30L, 60L)
+    val activeCurrency = constraints.admissionCurrency
+    Surface(
+        modifier = Modifier.fillMaxWidth().testTag("experience-fit-constraints"),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                strings.text(UiTextExperience.AVAILABLE_TIME),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                timeOptions.forEach { minutes ->
+                    val selected = constraints.maxMinutes == minutes
+                    ChoicePill(
+                        label = strings.text(UiTextExperience.DURATION_HOURS, minutes / 60),
+                        chosen = selected,
+                        tag = "experience-fit-time-$minutes",
+                        icon = StatIcons.Timer,
+                    ) {
+                        if (selected) focus.clearFocus(force = true)
+                        onUpdate(constraints.copy(maxMinutes = if (selected) null else minutes))
+                    }
+                }
+            }
+            constraints.maxMinutes?.let { maxMinutes ->
+                ConstraintFitStatusLine(
+                    icon = StatIcons.Timer,
+                    label = strings.text(UiTextExperience.DURATION_HOURS, maxMinutes / 60),
+                    fit = guide.durationFit(maxMinutes),
+                    tag = "experience-fit-time-status",
+                )
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+
+            Text(
+                strings.text(UiTextExperience.ADMISSION_BUDGET),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                currencies.forEach { currency ->
+                    val selected = activeCurrency == currency
+                    ChoicePill(
+                        label = currency,
+                        chosen = selected,
+                        tag = "experience-fit-currency-${currency.lowercase()}",
+                    ) {
+                        if (selected) focus.clearFocus(force = true)
+                        onUpdate(constraints.copy(admissionCurrency = if (selected) null else currency))
+                    }
+                }
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                budgetOptions.forEach { amount ->
+                    val selected = constraints.admissionBudgetMajor == amount
+                    val label = if (activeCurrency != null) "$amount $activeCurrency" else amount.toString()
+                    ChoicePill(
+                        label = label,
+                        chosen = selected,
+                        tag = "experience-fit-budget-$amount",
+                    ) {
+                        if (selected) {
+                            focus.clearFocus(force = true)
+                            onUpdate(constraints.copy(admissionBudgetMajor = null))
+                        } else {
+                            onUpdate(constraints.copy(
+                                admissionBudgetMajor = amount,
+                                admissionCurrency = activeCurrency ?: "USD",
+                            ))
+                        }
+                    }
+                }
+            }
+            val budget = constraints.admissionBudgetMajor
+            if (budget != null && activeCurrency != null) {
+                ConstraintFitStatusLine(
+                    icon = StatIcons.Info,
+                    label = "$budget $activeCurrency",
+                    fit = guide.admissionFit(budget, activeCurrency),
+                    tag = "experience-fit-budget-status",
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConstraintFitStatusLine(
+    icon: ImageVector,
+    label: String,
+    fit: ConstraintFit,
+    tag: String,
+) {
+    val strings = LocalUiStrings.current
+    val accent = when (fit) {
+        ConstraintFit.WITHIN -> TripventorySemanticColors.success
+        ConstraintFit.MAY_EXCEED -> TripventorySemanticColors.warning
+        ConstraintFit.EXCEEDS -> MaterialTheme.colorScheme.error
+        ConstraintFit.UNKNOWN -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val statusIcon = when (fit) {
+        ConstraintFit.WITHIN -> StatIcons.CheckCircle
+        ConstraintFit.MAY_EXCEED, ConstraintFit.EXCEEDS -> StatIcons.Info
+        ConstraintFit.UNKNOWN -> icon
+    }
+    Row(
+        Modifier.fillMaxWidth().testTag(tag),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(statusIcon, null, Modifier.size(16.dp), tint = accent)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            strings.text(UiTextExperience.constraintKey(fit)),
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = accent,
+            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+        )
     }
 }

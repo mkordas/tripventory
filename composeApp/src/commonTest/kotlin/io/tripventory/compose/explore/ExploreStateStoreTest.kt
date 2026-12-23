@@ -141,6 +141,20 @@ class ExploreStateStoreTest {
         store("a").clearPrivateState()
         assertTrue(store("a").experienceInterests().isEmpty())
     }
+
+    @Test
+    fun experienceFitConstraintsPersistPerAccountAndClearOnSignOut() = runTest {
+        val storage = TestCacheStorage()
+        val settings = MapSettingsFake()
+        fun store(account: String) = ExploreStateStore(account, FakeExploreApi(),
+            OfflineReadCache(storage, account), OfflineOutbox(settings, account))
+        val constraints = ExperienceFitConstraints(maxMinutes = 120, admissionBudgetMajor = 30L, admissionCurrency = "EUR")
+        store("a").saveExperienceFitConstraints(constraints)
+        assertEquals(constraints, store("a").experienceFitConstraints())
+        assertEquals(ExperienceFitConstraints(), store("b").experienceFitConstraints())
+        store("a").clearPrivateState()
+        assertEquals(ExperienceFitConstraints(), store("a").experienceFitConstraints())
+    }
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
     @Test

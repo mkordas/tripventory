@@ -180,6 +180,9 @@ class ExperienceDomainTest {
         assertEquals(ConstraintFit.MAY_EXCEED, priced.admissionFit(20, "EUR"))
         assertEquals(ConstraintFit.UNKNOWN, priced.admissionFit(20, "USD"))
         assertEquals(ConstraintFit.WITHIN, priced.admissionFit(24, "EUR"))
+        val staleGuide = priced.copy(stale = true, factors = listOf(price.copy(stale = true)))
+        assertEquals(ConstraintFit.UNKNOWN, staleGuide.durationFit(180))
+        assertEquals(ConstraintFit.UNKNOWN, staleGuide.admissionFit(30, "EUR"))
     }
 
     @Test

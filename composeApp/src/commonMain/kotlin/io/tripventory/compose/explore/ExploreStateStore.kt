@@ -37,6 +37,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import io.tripventory.shared.experience.TravelerInterestPreset
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -85,6 +86,13 @@ data class ExploreStoreSnapshot(
  * - Handles storage quota failures non-fatally and exposes explicit conflict recovery (discard or retry at latest revision).
  */
 internal data class WantEdit(val placeId: String, val action: WantAction, val episodeId: String? = null, val evidenceId: String? = null)
+
+@Serializable
+data class ExperienceFitConstraints(
+    val maxMinutes: Int? = null,
+    val admissionBudgetMajor: Long? = null,
+    val admissionCurrency: String? = null,
+)
 
 class ExploreStateStore(
     val accountNamespace: String,
@@ -450,11 +458,21 @@ class ExploreStateStore(
             interests.map { it.name }.sorted())
     }
 
+    /** Account-local time and currency-specific admission budget for Personal Experience Fit. */
+    fun experienceFitConstraints(): ExperienceFitConstraints =
+        readCache.load(OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS, ExperienceFitConstraints.serializer())
+            ?: ExperienceFitConstraints()
+
+    fun saveExperienceFitConstraints(constraints: ExperienceFitConstraints) {
+        readCache.save(OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS, ExperienceFitConstraints.serializer(), constraints)
+    }
+
     /** Clears all private Explore state from memory and the account's local cache (e.g. on sign-out). */
     suspend fun clearPrivateState() = mutex.withLock {
         outbox.clearWantAcknowledgements()
         readCache.remove(OfflineReadCache.KEY_EXPLORE_STATE)
         readCache.remove(OfflineReadCache.KEY_EXPERIENCE_INTERESTS)
+        readCache.remove(OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS)
         cachedServerState = null
         cachedFullHistory = null
         activeHistoryRevision = null

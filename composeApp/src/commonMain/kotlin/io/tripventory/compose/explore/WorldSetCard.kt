@@ -70,12 +70,16 @@ import io.tripventory.compose.CountryFlag
 import io.tripventory.shared.api.CountryItemDto
 import kotlin.math.roundToInt
 import io.tripventory.compose.UiText
+import io.tripventory.compose.UiTextExperience
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.accent
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblem
 import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.experience.ExperienceFitEvaluator
+import io.tripventory.shared.experience.TravelerInterestPreset
+import io.tripventory.shared.experience.evaluateCombined
 import io.tripventory.shared.explore.UnescoKind
 
 /** One member preview row inside an expanded [WorldSetCard]. */
@@ -126,7 +130,9 @@ internal fun WorldSetCard(
     modifier: Modifier = Modifier,
     onBrowseUnesco: ((UnescoKind?) -> Unit)? = null,
     countriesByName: Map<String, CountryItemDto> = emptyMap(),
-    onBrowseSystemSet: ((SetMemberFilter) -> Unit)? = null
+    onBrowseSystemSet: ((SetMemberFilter) -> Unit)? = null,
+    personalInterests: Set<TravelerInterestPreset> = emptySet(),
+    onTogglePersonalInterest: ((TravelerInterestPreset) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -343,6 +349,24 @@ internal fun WorldSetCard(
 
             if (expanded && summary.members.isNotEmpty()) {
                 if (!hasActions) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                if (summary.id == "unesco-sights" && onTogglePersonalInterest != null) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().testTag("world-set-personal-fit-${summary.id}"),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                strings.text(UiTextExperience.PERSONAL_FIT),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            ExperienceInterestGrid(personalInterests, onTogglePersonalInterest)
+                        }
+                    }
+                }
                 if (!hasActions && showTopPager) topPager(Modifier.fillMaxWidth())
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = if (maxWidth >= 840.dp) 2 else 1
@@ -356,7 +380,8 @@ internal fun WorldSetCard(
                                             member, summary, onOpenMember, Modifier.weight(1f).fillMaxHeight(),
                                             relatedExpanded = member.entityId != null && member.entityId == relatedExpandedId,
                                             onToggleRelated = { member.entityId?.let(toggleRelated) },
-                                            countriesByName = countriesByName
+                                            countriesByName = countriesByName,
+                                            personalInterests = if (summary.id == "unesco-sights") personalInterests else emptySet(),
                                         )
                                     }
                                 }
@@ -405,7 +430,8 @@ private fun WorldSetMemberRow(
     modifier: Modifier = Modifier,
     relatedExpanded: Boolean = false,
     onToggleRelated: () -> Unit = {},
-    countriesByName: Map<String, CountryItemDto> = emptyMap()
+    countriesByName: Map<String, CountryItemDto> = emptyMap(),
+    personalInterests: Set<TravelerInterestPreset> = emptySet(),
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -448,7 +474,21 @@ private fun WorldSetMemberRow(
                     countryName = member.countryName,
                     countriesByName = countriesByName
                 )
-                member.score?.let { CollectionSightScore(it) }
+                member.score?.let { score ->
+                    CollectionSightScore(score)
+                    if (personalInterests.isNotEmpty()) {
+                        ExperienceFitEvaluator.evaluateCombined(personalInterests, score, null)
+                            .personalScoreTenths?.let { personalTenths ->
+                                Text(
+                                    "${strings.text(UiTextExperience.PERSONAL_FIT)} · ${strings.decimal(personalTenths / 10.0, 1)}",
+                                    modifier = Modifier.testTag("world-set-member-personal-fit-${memberId ?: member.label}"),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                    }
+                }
                 // Cross-listed sets belong on the full entity card; keep metadata here only without a detail destination.
                 if (memberId == null || onOpenMember == null) member.unescoKind?.let {
                     UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
