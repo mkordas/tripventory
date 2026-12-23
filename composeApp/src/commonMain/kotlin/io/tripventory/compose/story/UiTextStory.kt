@@ -93,6 +93,7 @@ internal object UiTextStory {
     const val CONTEXT_DISMISS = "story.context.dismiss"
 
     const val REVEAL_REPEAT_NOTE = "story.reveal.repeat_note"
+    const val REVEAL_REPEAT_NOTE_ONE = "story.reveal.repeat_note_one"
     const val REVEAL_EXPLORE_MAP = "story.reveal.explore_map"
     const val REVEAL_TELL_ANOTHER = "story.reveal.tell_another"
 

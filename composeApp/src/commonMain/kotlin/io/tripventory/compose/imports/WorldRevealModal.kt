@@ -102,7 +102,11 @@ fun WorldRevealModal(
                             modifier = Modifier.fillMaxWidth().testTag("world-reveal-repeat-note")
                         ) {
                             Text(
-                                text = strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_REPEAT_NOTE, repeatVisitsNote),
+                                text = if (repeatVisitsNote == 1) {
+                                    strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_REPEAT_NOTE_ONE)
+                                } else {
+                                    strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_REPEAT_NOTE, repeatVisitsNote)
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(12.dp)

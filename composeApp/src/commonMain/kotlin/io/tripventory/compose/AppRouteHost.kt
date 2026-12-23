@@ -306,7 +306,7 @@ internal fun AppRouteHost(
                                 }
                             }
                         }
-                        if (selectedDestination == AppDestination.OVERVIEW) {
+                        if (selectedDestination == AppDestination.OVERVIEW && route !is AppRoute.TravelStory) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -366,6 +366,27 @@ internal fun AppRouteHost(
                     }
                 }
                 if (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+                    val showFirstAtlasFirst = io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
+                    val emitDashboardPanel: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
+                        if (dashboardOverviewPanelVisible(dashboardState)) item {
+                            DashboardOverviewPanel(
+                                dashboardState = dashboardState,
+                                strings = strings,
+                                onRetryDashboard = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
+                                onOpenPlaces = { navigateTo(AppDestination.EXPLORE) },
+                                onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+                                onOpenFlightImport = { navigate(AppRoute.FlightImport) },
+                                firstAtlasDismissed = firstAtlasDismissed,
+                                onDismissFirstAtlas = {
+                                    firstAtlasDismissed = true
+                                    preferences.putBoolean("tripventory.first_atlas.dismissed.$accountNamespace", true)
+                                },
+                                onStartVoiceStory = { navigate(AppRoute.TravelStory(startVoice = true)) },
+                                onStartTextStory = { navigate(AppRoute.TravelStory()) }
+                            )
+                        }
+                    }
+                    if (showFirstAtlasFirst) emitDashboardPanel()
                     item {
                         OverviewTravelCard(
                             api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
@@ -389,23 +410,7 @@ internal fun AppRouteHost(
                             onOpenMarginNoteRoute = { navigate(it) }
                         )
                     }
-                    if (dashboardOverviewPanelVisible(dashboardState)) item {
-                        DashboardOverviewPanel(
-                            dashboardState = dashboardState,
-                            strings = strings,
-                            onRetryDashboard = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
-                            onOpenPlaces = { navigateTo(AppDestination.EXPLORE) },
-                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
-                            onOpenFlightImport = { navigate(AppRoute.FlightImport) },
-                            firstAtlasDismissed = firstAtlasDismissed,
-                            onDismissFirstAtlas = {
-                                firstAtlasDismissed = true
-                                preferences.putBoolean("tripventory.first_atlas.dismissed.$accountNamespace", true)
-                            },
-                            onStartVoiceStory = { navigate(AppRoute.TravelStory(startVoice = true)) },
-                            onStartTextStory = { navigate(AppRoute.TravelStory()) }
-                        )
-                    }
+                    if (!showFirstAtlasFirst) emitDashboardPanel()
                     if (overviewPrefs.showRarityVaultPreview) {
                         item {
                             OverviewRarestFindsBand(
@@ -718,7 +723,7 @@ internal fun AppRouteHost(
                     }
                 }
             }}
-                            if (!dockCapture && !captureInHeader && !inWrappedStudio) {
+                            if (!dockCapture && !captureInHeader && !inWrappedStudio && !isStoryTaskRoute) {
                                 FloatingActionButton(
                                     onClick = { showQuickCapture = true },
                                     modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).testTag("global-quick-capture")
@@ -729,7 +734,7 @@ internal fun AppRouteHost(
                         }
                         if (dockCapture) {
                             GlobalCaptureDock(
-                                showCapture = !captureInHeader && !inWrappedStudio,
+                                showCapture = !captureInHeader && !inWrappedStudio && !isStoryTaskRoute,
                                 syncConflictCount = pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT },
                                 onCapture = { showQuickCapture = true },
                                 onConflicts = { showConflictDrawer = true }

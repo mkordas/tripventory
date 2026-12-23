@@ -157,7 +157,7 @@ internal fun StoryDestinationHero(
 
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (flags.isNotEmpty()) {
-                            Text(flags.joinToString(" "), style = MaterialTheme.typography.titleMedium, letterSpacing = 2.sp)
+                            Text(flags.joinToString("  "), style = MaterialTheme.typography.titleMedium)
                         }
                         Text(
                             text = title,
