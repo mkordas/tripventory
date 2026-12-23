@@ -1,22 +1,22 @@
 package io.tripventory.compose
 
-import kotlin.time.Clock
+import kotlin.time.Instant
 
 @OptIn(ExperimentalWasmJsInterop::class)
 @JsFun("""(onSample, onError) => {
-  if (typeof navigator === 'undefined' || !navigator.geolocation) { onError(); return; }
+  if (typeof navigator === 'undefined' || !navigator.geolocation) { onError(2); return; }
   navigator.geolocation.getCurrentPosition(
     (position) => {
       const c = position.coords;
-      onSample(c.latitude, c.longitude, c.accuracy);
+      onSample(c.latitude, c.longitude, c.accuracy, position.timestamp, c.speed ?? NaN, c.heading ?? NaN, c.altitude ?? NaN);
     },
-    () => onError(),
-    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+    (error) => onError(error.code),
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 5000 }
   );
 }""")
 private external fun browserOneShotLocation(
-    onSample: (Double, Double, Double) -> Unit,
-    onError: () -> Unit,
+    onSample: (Double, Double, Double, Double, Double, Double, Double) -> Unit,
+    onError: (Int) -> Unit,
 )
 
 @androidx.compose.runtime.Composable
@@ -24,12 +24,15 @@ actual fun rememberOneShotLocation(): OneShotLocationRequest = androidx.compose.
     OneShotLocationRequest { onResult ->
         var cancelled = false
         browserOneShotLocation(
-            onSample = { latitude, longitude, accuracy ->
+            onSample = { latitude, longitude, accuracy, timestamp, speed, course, altitude ->
                 if (!cancelled) onResult(
                     OneShotLocationResult(
                         sample = DeviceLocationSample(
                             clientSampleId = "browser-one-shot",
-                            recordedAt = Clock.System.now().toString(),
+                            recordedAt = Instant.fromEpochMilliseconds(timestamp.toLong()).toString(),
+                            altitudeMeters = altitude.takeIf { it.isFinite() },
+                            speedMetersPerSecond = speed.takeIf { it.isFinite() },
+                            headingDegrees = course.takeIf { it.isFinite() },
                             latitude = latitude,
                             longitude = longitude,
                             accuracyMeters = accuracy,
@@ -37,8 +40,10 @@ actual fun rememberOneShotLocation(): OneShotLocationRequest = androidx.compose.
                     )
                 )
             },
-            onError = {
-                if (!cancelled) onResult(OneShotLocationResult(error = DeviceLocationError.GPS_PROVIDER_UNAVAILABLE))
+            onError = { code ->
+                val reason = if (code == 1) DeviceLocationError.LOCATION_PERMISSION_REVOKED
+                    else DeviceLocationError.GPS_PROVIDER_UNAVAILABLE
+                if (!cancelled) onResult(OneShotLocationResult(error = reason))
             },
         )
         val cancel: () -> Unit = { cancelled = true }

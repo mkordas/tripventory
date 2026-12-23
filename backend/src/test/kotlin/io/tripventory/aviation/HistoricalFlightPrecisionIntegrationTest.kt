@@ -47,6 +47,7 @@ class HistoricalFlightPrecisionIntegrationTest {
     @Autowired private lateinit var countries: CountryCatalogService
     @Autowired private lateinit var csvImport: FlightCsvImportService
     @Autowired private lateinit var logbook: LogbookService
+    @Autowired private lateinit var journey: io.tripventory.aviation.application.LiveFlightJourneyService
 
     private val userId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666666")
 
@@ -194,6 +195,13 @@ class HistoricalFlightPrecisionIntegrationTest {
         assertEquals("CDG", edited.actualDestinationIata)
         assertEquals("LH1365", edited.flightNumber)
         assertEquals(LocalDate.of(2023, 1, 1), edited.departureSpanStart)
+        val replay = journey.getJourney(userId, monthFlight.id, download = true, identify = true)
+        assertEquals("DIVERTED", replay.status)
+        assertEquals("FRA", replay.destination?.iataCode)
+        assertEquals("CDG", replay.actualDestination?.iataCode)
+        assertNull(replay.scheduledDepartureUtc)
+        assertNull(replay.providerCode)
+        assertTrue(replay.replayAvailable)
 
         // Logbook exposes precision without fabricating exact-day strings.
         val page = logbook.page(userId, 20, null, null)
