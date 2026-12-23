@@ -248,6 +248,10 @@ internal fun ExploreScreen(
                                     onBrowseSystemSet = { code, members ->
                                         if (exploreViewModel.applySystemSetScope(code, members)) selectSection(ExploreSection.MAP)
                                     },
+                                    onShowHuntOnMap = { ids ->
+                                        exploreViewModel.openHuntLens(ids)
+                                        selectSection(ExploreSection.MAP)
+                                    },
                                     refreshOfflineQueue = refreshOfflineQueue,
                                 )
                                 ExploreSection.VISITS -> VisitHistoryCard(

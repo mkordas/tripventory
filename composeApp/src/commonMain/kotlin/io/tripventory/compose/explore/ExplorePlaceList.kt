@@ -99,6 +99,9 @@ internal fun ExplorePlaceList(
     if (index == null) {
         mappedPlaces = emptyList()
         unmappedPlaces = emptyList()
+    } else if (uiState.huntLensActive && !isGlobal) {
+        mappedPlaces = uiState.displayedIds.mapNotNull { index.findById(it) }
+        unmappedPlaces = uiState.activeUnmappedIds.mapNotNull { index.findById(it) }
     } else if (uiState.showUnmapped && !isGlobal) {
         mappedPlaces = emptyList()
         unmappedPlaces = uiState.activeUnmappedIds.mapNotNull { index.findById(it) }

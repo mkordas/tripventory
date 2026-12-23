@@ -102,6 +102,7 @@ internal fun EntityDetailPage(
     entityId: String,
     onBack: () -> Unit,
     onOpenEntity: (String) -> Unit,
+    onShowHuntOnMap: (Set<String>) -> Unit,
     onChanged: () -> Unit = {},
     setBrowseMemory: SetBrowseMemory = remember { SetBrowseMemory() },
     backLabel: String? = null,
@@ -495,7 +496,11 @@ internal fun EntityDetailPage(
                 card.visitGuide(experienceGuide)?.let { guide ->
                     PlaceExperienceCard(guide, score = card.publishedScore?.score, currentMonth = today.monthNumber, exploreStore = exploreStore)
                 }
-                if (card.memoryHunt) MemoryHuntSection(api, card.id, card.name, today, setBrowseMemory, onOpenEntity) { reload++; onChanged() }
+                if (card.memoryHunt) MemoryHuntSection(
+                    api, card.id, card.name, today, setBrowseMemory, onOpenEntity,
+                    onChanged = { reload++; onChanged() },
+                    onShowOnMap = onShowHuntOnMap,
+                )
                 val parents = (card.sightParents + card.ancestors).distinctBy { it.id }
                 val children = card.children.filterNot { child -> card.sightParts.any { it.id == child.id } }.distinctBy { it.id }
                 val relations = listOf(
@@ -526,7 +531,7 @@ internal fun EntityDetailPage(
                     }
                 }
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
-                    EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity)
+                    EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity, onShowHuntOnMap)
                 }
                 card.publishedScore?.let { published ->
                     val unrankedTotal: (@Composable () -> Unit)? = if (published.officialRank) null else {

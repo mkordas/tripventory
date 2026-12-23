@@ -111,6 +111,7 @@ internal data class ExploreUiState(
             catalogue?.version?.let { it == stateSnapshot.catalogueEdition } == true
     val statusFilterPending: Boolean get() = query.filter.status != ExploreStatusFilter.ALL && !stateKnown
     val activeUnmappedIds: List<String> get() = viewportResult.unmappedIds
+    val huntLensActive: Boolean get() = query.filter.ids.isNotEmpty()
     val hasActiveFilters: Boolean
         get() = query.filter.status != ExploreStatusFilter.ALL ||
             query.filter.unescoKinds.isNotEmpty() ||
@@ -121,6 +122,7 @@ internal data class ExploreUiState(
             query.filter.continentCodes.isNotEmpty() ||
             query.filter.minimumScoreHundredths != null ||
             query.filter.topScoreCount != null ||
+            query.filter.ids.isNotEmpty() ||
             !query.filter.queryText.isNullOrBlank()
 }
 
@@ -160,7 +162,22 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val pendingFilterFit: Boolean,
     )
 
+    private data class HuntLensReturn(
+        val filter: ExploreFilter,
+        val camera: CameraBookmark,
+        val mapHidden: Boolean,
+        val showUnmapped: Boolean,
+        val systemSetScope: String?,
+        val systemSetMemberFilter: SetMemberFilter,
+        val unescoBarVisible: Boolean,
+        val dreamMapPreviousStatus: ExploreStatusFilter?,
+        val preFilterCamera: CameraBookmark?,
+        val preSearchCamera: CameraBookmark?,
+        val pendingFilterFit: Boolean,
+    )
+
     private var clearedFilters: ClearedFilters? = null
+    private var huntLensReturn: HuntLensReturn? = null
     private var preFilterCamera: CameraBookmark? = null
     private var preSearchCamera: CameraBookmark? = null
     private var pendingFilterFit: Boolean = false
@@ -576,6 +593,51 @@ internal class ExploreViewModel(val accountNamespace: String) {
             copy(systemSetScope = code, systemSetMemberFilter = memberFilter, unescoBarVisible = false, mapHidden = false)
         }
         return true
+    }
+
+    /** Opens the exact client-held hunt IDs without putting private IDs in the route or URL. */
+    fun openHuntLens(ids: Set<String>) {
+        val exactIds = ids.mapNotNull { id -> id.trim().takeIf(String::isNotEmpty) }.toSet()
+        if (exactIds.isEmpty()) return
+        val current = _uiState.value
+        huntLensReturn = huntLensReturn ?: HuntLensReturn(
+            filter = current.query.filter,
+            camera = cameraBookmark(),
+            mapHidden = current.mapHidden,
+            showUnmapped = current.showUnmapped,
+            systemSetScope = current.systemSetScope,
+            systemSetMemberFilter = current.systemSetMemberFilter,
+            unescoBarVisible = current.unescoBarVisible,
+            dreamMapPreviousStatus = current.dreamMapPreviousStatus,
+            preFilterCamera = preFilterCamera,
+            preSearchCamera = preSearchCamera,
+            pendingFilterFit = pendingFilterFit,
+        )
+        applyFilter({ ExploreFilter(ids = exactIds) }, reframeText = true) {
+            copy(mapHidden = false)
+        }
+    }
+
+    /** Restores the exact filter, list mode and camera that preceded the hunt lens. */
+    fun closeHuntLens() {
+        val previous = huntLensReturn ?: return
+        huntLensReturn = null
+        preFilterCamera = previous.preFilterCamera
+        preSearchCamera = previous.preSearchCamera
+        pendingFilterFit = previous.pendingFilterFit
+        restoreCamera(previous.camera)
+        updateState {
+            copy(
+                query = query.copy(filter = previous.filter, bounds = camera.visibleBounds),
+                mapHidden = previous.mapHidden,
+                showUnmapped = previous.showUnmapped,
+                systemSetScope = previous.systemSetScope,
+                systemSetMemberFilter = previous.systemSetMemberFilter,
+                unescoBarVisible = previous.unescoBarVisible,
+                dreamMapPreviousStatus = previous.dreamMapPreviousStatus,
+                overlapCluster = null,
+            )
+        }
     }
 
     /** Clears active filters and remembers one previous filter state for an explicit undo. */

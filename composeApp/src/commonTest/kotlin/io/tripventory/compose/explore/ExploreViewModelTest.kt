@@ -19,6 +19,7 @@ import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.PlaceEvidence
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.compose.explore.lens.huntLensCounts
 import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.explore.UnescoKind
 import io.tripventory.shared.explore.WantEpisode
@@ -1167,6 +1168,65 @@ class ExploreViewModelTest {
         assertEquals(original, vm.camera.center to vm.camera.zoom)
         vm.setMapHidden(false)
         assertEquals(original, vm.camera.center to vm.camera.zoom)
+    }
+
+    @Test
+    fun `hunt lens shows only held ids and back restores the previous filter and camera`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-hunt-lens")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        vm.setQueryText("Fjord")
+        vm.toggleUnescoBarVisible()
+        vm.camera.moveTo(GeoPoint(62.1008, 7.0940), 7.0)
+        vm.onMapSettled(vm.camera.visibleBounds, vm.camera.integerZoom)
+        val previousFilter = vm.uiState.value.query.filter
+        val previousCamera = vm.camera.center to vm.camera.zoom
+
+        vm.openHuntLens(setOf("p-eiffel", "p-colosseum"))
+        val lens = vm.uiState.value
+        assertEquals(setOf("p-eiffel", "p-colosseum"), lens.query.filter.ids)
+        assertEquals(setOf("p-eiffel", "p-colosseum"), lens.displayedIds.toSet())
+        assertEquals(2, lens.viewportResult.counts.total)
+        val nodeIds = lens.nodes.flatMap { node ->
+            when (node) {
+                is MapNode.Place -> listOf(node.id)
+                is MapNode.Cluster -> node.memberIds
+            }
+        }
+        assertEquals(setOf("p-eiffel", "p-colosseum"), nodeIds.toSet())
+        assertNotEquals(previousCamera, vm.camera.center to vm.camera.zoom)
+
+        vm.closeHuntLens()
+        val restored = vm.uiState.value
+        assertEquals(previousFilter, restored.query.filter)
+        assertEquals(previousCamera, vm.camera.center to vm.camera.zoom)
+        assertTrue(restored.unescoBarVisible)
+        assertFalse(restored.query.filter.ids.isNotEmpty())
+    }
+
+    @Test
+    fun `hunt lens list keeps unmapped held ids without inventing map pins`() = runTest {
+        val unmapped = attraction("p-unmapped", "Unmapped Monument", null, null, prominence = 9)
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v-unmapped", basePlaces() + unmapped)) }
+        val vm = ExploreViewModel("acct-hunt-unmapped")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+
+        vm.openHuntLens(setOf("p-eiffel", "p-unmapped"))
+        val lens = vm.uiState.value
+        assertEquals(setOf("p-eiffel"), lens.displayedIds.toSet())
+        assertEquals(listOf("p-unmapped"), lens.activeUnmappedIds)
+        assertEquals(2, huntLensCounts(lens.viewportResult).total)
+        val nodeIds = lens.nodes.flatMap { node ->
+            when (node) {
+                is MapNode.Place -> listOf(node.id)
+                is MapNode.Cluster -> node.memberIds
+            }
+        }
+        assertEquals(setOf("p-eiffel"), nodeIds.toSet())
     }
 
     @Test

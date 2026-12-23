@@ -67,6 +67,39 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         clearEmptyCountrySearch()
     }
 
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `One Away handoff shows the held places and back restores the map`() = withFailureArtifact {
+        openMissingWorldIconsOnMap()
+        val response = page.waitForResponse({ it.url().endsWith("/api/v1/collections/last-members") }) {
+            page.navigate("$webBaseUrl/#/explore/collections")
+        }
+        assertTrue(response.ok(), "Last-member shelf request failed: HTTP ${response.status()}")
+        val rows = JsonParser.parseString(response.text()).asJsonArray
+        val showOnMap = page.locator("#explore-last-members-show-map")
+        if (rows.size() == 0) {
+            assertThat(showOnMap).hasCount(0)
+            return@withFailureArtifact
+        }
+
+        showOnMap.clickComposeInMainList()
+        page.waitForCondition { page.url().endsWith("#/explore") }
+        val heldId = rows.first().asJsonObject.get("geoEntityId").asString
+        assertTrue(!page.url().contains(heldId), "Private hunt IDs must not enter the route")
+        val back = page.locator("#explore-hunt-back")
+        assertThat(back).isVisible()
+        val results = page.locator("#explore-place-list [id^='explore-result-']")
+        page.waitForCondition { results.count() == rows.size() }
+        captureEvidence("explore-hunt-lens-phone")
+
+        back.clickComposeInMainList()
+        assertThat(back).hasCount(0)
+        val summary = page.locator("#explore-compact-filter-summary")
+        assertThat(summary).containsText("World Icons")
+        assertThat(summary).containsText("Not been")
+    }
+
     private fun openEmptyCountrySearch() {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("[id^='explore-result-']").first().waitFor()

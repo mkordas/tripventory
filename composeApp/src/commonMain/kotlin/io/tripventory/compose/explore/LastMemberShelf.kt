@@ -53,7 +53,8 @@ internal fun LastMemberShelf(
     rows: List<LastMemberDto>,
     onOpen: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
-    countryNames: Map<String, String> = emptyMap()
+    countryNames: Map<String, String> = emptyMap(),
+    onShowOnMap: ((Set<String>) -> Unit)? = null,
 ) {
     if (rows.isEmpty()) return
     val strings = LocalUiStrings.current
@@ -65,6 +66,17 @@ internal fun LastMemberShelf(
             strings.text(UiTextWorld.EXPLORE_LAST_MEMBER_SUBTITLE),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        if (onShowOnMap != null) {
+            TextButton(
+                onClick = {
+                    focus.clearFocus(force = true)
+                    onShowOnMap(rows.map { it.geoEntityId }.toSet())
+                },
+                modifier = Modifier.testTag("explore-last-members-show-map")
+            ) {
+                Text(strings.text(UiTextWorld.EXPLORE_HUNT_SHOW_ON_MAP))
+            }
+        }
         oneAwayVisibleRows(rows, expanded).forEach { row ->
             OneAwayCard(row, countryNames[row.geoEntityId], onOpen)
         }
