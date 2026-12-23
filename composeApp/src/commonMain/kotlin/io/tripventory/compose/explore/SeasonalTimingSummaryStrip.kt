@@ -40,6 +40,7 @@ internal fun SeasonalTimingSummaryStrip(
     modifier: Modifier = Modifier,
     selectedMonth: Int? = null,
     onSelectMonth: ((Int?) -> Unit)? = null,
+    partialScope: Boolean = false,
 ) {
     if (!advice.hasAnyTimingData) return
     val strings = LocalUiStrings.current
@@ -66,7 +67,7 @@ internal fun SeasonalTimingSummaryStrip(
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
-                    text = strings.text(UiTextExperience.TIMING_ASSISTANT_TITLE),
+                    text = strings.text(if (partialScope) UiTextExperience.TIMING_ASSISTANT_TITLE_SHOWN else UiTextExperience.TIMING_ASSISTANT_TITLE),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = scheme.onSurface,

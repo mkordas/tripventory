@@ -98,6 +98,7 @@ class SeasonalTimingSummaryStripJvmTest {
                             tagPrefix = "collection",
                             selectedMonth = 5,
                             onSelectMonth = {},
+                            partialScope = true,
                         )
                     }
                 }
@@ -108,6 +109,7 @@ class SeasonalTimingSummaryStripJvmTest {
             scene.render(32_000_000L).close()
             val strip = assertNotNull(findByTag(scene, "collection-timing-strip"))
             assertTrue(strip.boundsInRoot.width > 0f && strip.boundsInRoot.height > 0f)
+            assertTrue(semanticText(strip).contains("shown places"))
             assertNotNull(findByTag(scene, "collection-timing-overlap"))
             assertNotNull(findByTag(scene, "collection-timing-avoid"))
             assertNotNull(findByTag(scene, "collection-timing-mixed"))

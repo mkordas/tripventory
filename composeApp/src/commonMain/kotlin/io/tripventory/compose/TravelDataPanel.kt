@@ -490,6 +490,8 @@ internal fun CollectionsCard(
                     SeasonalTimingSummaryStrip(
                         advice = timingAdvice,
                         tagPrefix = "collection",
+                        partialScope = memberFilter.isNotBlank() || memberNextCursor != null ||
+                            memberPageCursors.size > 1 || members.size < selected.memberCount,
                         selectedMonth = selectedTimingMonth,
                         onSelectMonth = { selectedTimingMonth = it },
                     )
