@@ -53,18 +53,33 @@ internal fun LastMemberShelf(
     rows: List<LastMemberDto>,
     onOpen: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
-    countryNames: Map<String, String> = emptyMap()
+    countryNames: Map<String, String> = emptyMap(),
+    onShowOnMap: ((Set<String>) -> Unit)? = null,
 ) {
     if (rows.isEmpty()) return
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     var expanded by remember(rows.map { it.geoEntityId }) { mutableStateOf(false) }
     Column(modifier = modifier.fillMaxWidth().testTag("explore-last-members"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(strings.text(UiTextWorld.EXPLORE_LAST_MEMBER_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(
-            strings.text(UiTextWorld.EXPLORE_LAST_MEMBER_SUBTITLE),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(strings.text(UiTextWorld.EXPLORE_LAST_MEMBER_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    strings.text(UiTextWorld.EXPLORE_LAST_MEMBER_SUBTITLE),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (onShowOnMap != null) {
+                io.tripventory.compose.explore.lens.HuntShowOnMapButton(
+                    onClick = { onShowOnMap(rows.map { it.geoEntityId }.toSet()) },
+                    tag = "explore-last-members-show-map",
+                )
+            }
+        }
         oneAwayVisibleRows(rows, expanded).forEach { row ->
             OneAwayCard(row, countryNames[row.geoEntityId], onOpen)
         }

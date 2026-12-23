@@ -7,22 +7,31 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
-/** Settings opened from the navigation gear, captured for the screenshot registry. */
+/** Full-screen Settings destination (`#/settings` and `#/settings/<group>`, TV-1021), captured for the screenshot registry. */
 class SettingsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `settings opens from the gear and scrolls to the privacy section`() = withFailureArtifact {
+    fun `settings opens from the gear as full screen, navigates to privacy, and returns to origin`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")
         page.locator("#navigation-options").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/settings") }
+
+        assertThat(page.locator("#settings-screen")).isVisible()
+        assertThat(page.locator("#settings-group-account")).isVisible()
+        assertThat(page.locator("#settings-group-travel-counting")).isVisible()
+        assertThat(page.locator("#settings-group-privacy")).isVisible()
+        assertThat(page.locator("#settings-group-language")).isVisible()
+        assertThat(page.locator("#settings-group-data")).isVisible()
+        assertThat(page.locator("#settings-group-about")).isVisible()
+        assertThat(page.locator("#settings-group-danger-zone")).isVisible()
+        captureEvidence("settings-phone")
+
+        page.locator("#settings-group-privacy").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/settings/privacy") }
         val privacy = page.locator("#privacy-settings-section")
-        assertThat(page.locator("#open-trash")).isVisible()
-        assertThat(page.locator("#open-trash")).containsText("Trash")
         assertThat(privacy).isVisible()
         assertThat(privacy).containsText("Only me")
-        captureEvidence("settings-phone")
-        privacy.scrollComposeIntoView()
-        assertThat(privacy).isVisible()
         val wrappedAction = page.locator("#privacy-create-wrapped-link")
         val trophyAction = page.locator("#privacy-create-trophy-link")
         assertThat(wrappedAction).isVisible()
@@ -35,20 +44,31 @@ class SettingsWebE2ETest : WebE2ESupport() {
         val trophyBounds = requireNotNull(trophyAction.boundingBox())
         assertTrue(trophyBounds.width >= 120.0, "The trophy label is squeezed to ${trophyBounds.width}px")
         captureEvidence("settings-privacy-phone")
+
+        // Back from group detail returns to #/settings, and Back from #/settings returns to #/overview.
+        page.locator("#settings-back").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/settings") }
+        page.locator("#settings-back").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/overview") }
     }
 
     @Test
     @Tag("smoke")
-    fun `wide settings shows the privacy section beside the open dialog`() = withFailureArtifact {
+    fun `wide settings shows two panes with group list on left and selected group on right`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")
         page.locator("#navigation-options").clickCompose()
-        assertThat(page.locator("#open-trash")).isVisible()
-        assertThat(page.locator("#open-trash")).containsText("Trash")
-        assertThat(page.locator("#privacy-settings-section")).isVisible()
+        page.waitForCondition { page.url().endsWith("#/settings") }
+
+        assertThat(page.locator("#settings-two-pane")).isVisible()
+        assertThat(page.locator("#settings-group-list")).isVisible()
+        assertThat(page.locator("#settings-detail-account")).isVisible()
         captureEvidence("settings-wide")
+
+        page.locator("#settings-group-privacy").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/settings/privacy") }
+        assertThat(page.locator("#privacy-settings-section")).isVisible()
         val wrappedAction = page.locator("#privacy-create-wrapped-link")
         val trophyAction = page.locator("#privacy-create-trophy-link")
-        trophyAction.scrollComposeIntoView(bottomInset = 240.0)
         assertThat(wrappedAction).isVisible()
         assertThat(trophyAction).isVisible()
         page.waitForCondition {
@@ -60,6 +80,40 @@ class SettingsWebE2ETest : WebE2ESupport() {
         }
         captureEvidence("settings-privacy-wide")
     }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `direct deep links open every settings group`() = withFailureArtifact {
+        val groups = listOf("account", "travel-counting", "privacy", "language", "data", "about", "danger-zone")
+        for (group in groups) {
+            page.navigate("$webBaseUrl/#/settings/$group")
+            assertThat(page.locator("#settings-detail-$group")).isVisible()
+        }
+        assertThat(page.locator("#account-delete-open")).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `cold settings does not invent a counting universe when data is unavailable`() = withFailureArtifact {
+        var outages = 0
+        allowedConsoleErrorFragments += "net::ERR_INTERNET_DISCONNECTED"
+        page.route("**/api/v1/countries") { route ->
+            outages++
+            route.abort("internetdisconnected")
+        }
+        page.navigate("$webBaseUrl/#/settings")
+        val group = page.locator("#settings-group-travel-counting")
+        assertThat(group).isVisible()
+        val countriesUrl = backendRequest("/api/v1/countries").build().uri().toString()
+        val expectedFailure = "GET $countriesUrl: net::ERR_INTERNET_DISCONNECTED"
+        page.waitForCondition { outages > 0 && failedApiRequests.contains(expectedFailure) }
+        assertThat(page.locator("#settings-group-travel-counting-value")).hasCount(0)
+        assertThat(group).not().containsText("193 countries")
+        failedApiRequests.removeAll { it == expectedFailure }
+    }
+
     @Test
     @Tag("smoke")
     @Tag("mobile")
@@ -74,17 +128,13 @@ class SettingsWebE2ETest : WebE2ESupport() {
             val response = """{"snapshot":{"id":"fixture-${scopes.size}","scope":"$scope","tokenPrefix":"test","title":"Fixture","createdAt":"2026-01-01T00:00:00Z"},"shareToken":"$token","sharePath":"/api/v1/public/snapshots/$token"}"""
             route.fulfill(Route.FulfillOptions().setStatus(201).setContentType("application/json").setBody(response))
         }
-        page.navigate("$webBaseUrl/#/overview")
-        page.locator("#navigation-options").clickCompose()
+        page.navigate("$webBaseUrl/#/settings/privacy")
         val path = page.locator("#privacy-created-link-path")
         for ((index, action) in listOf("wrapped", "trophy").withIndex()) {
             val control = page.locator("#privacy-create-$action-link")
-            // The modal's fixed footer covers the semantics before the browser viewport ends.
-            val footerInset = 220.0
-            control.clickCompose(bottomInset = footerInset, requireWholeBounds = true)
+            control.clickCompose(requireWholeBounds = true)
             assertThat(path).containsText("test_settings_share_${index + 1}")
         }
         assertEquals(listOf("WRAPPED_SUMMARY", "TROPHY_CABINET"), scopes)
     }
-
 }

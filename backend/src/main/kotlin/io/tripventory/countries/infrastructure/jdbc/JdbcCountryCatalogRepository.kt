@@ -186,8 +186,9 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
 
     override fun findOverviewCountries(
         userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>,
-        candidateIds: Set<UUID>, includeStoredVisits: Boolean
+        candidateIds: Set<UUID>, includeStoredVisits: Boolean, readLifetimeLastVisit: Boolean
     ): OverviewCountryCatalog {
+        require(!includeStoredVisits || readLifetimeLastVisit)
         val includedIds = jdbc.query(
             """WITH enabled_categories AS (
                    SELECT c.category_code
@@ -214,9 +215,10 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
         if (!includeStoredVisits && visibleCandidates.isEmpty()) return OverviewCountryCatalog(includedIds.size, emptyList())
         // PostgreSQL estimates this recursive read high enough to compile it on every request.
         // On stock PostgreSQL the compilation dominates its small per-user lookup.
-        jdbc.execute("SET LOCAL jit = off")
+        if (readLifetimeLastVisit) jdbc.execute("SET LOCAL jit = off")
         val countries = readCountries(
-            userId, options, language, landings, OverviewSelection(includedIds, visibleCandidates, includeStoredVisits)
+            userId, options, language, landings, OverviewSelection(includedIds, visibleCandidates, includeStoredVisits),
+            readLifetimeLastVisit = readLifetimeLastVisit,
         )
         return OverviewCountryCatalog(includedIds.size, countries)
     }
@@ -226,27 +228,35 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
     private fun readCountries(
         userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>,
         selection: OverviewSelection? = null,
+        readLifetimeLastVisit: Boolean = true,
     ): List<CountryItem> {
-        val selectionSql = if (selection == null) "" else
-            "AND e.id = ANY(?::uuid[]) AND ((? = TRUE AND latest.geo_entity_id IS NOT NULL) OR e.id = ANY(?::uuid[]))"
+        require(readLifetimeLastVisit || (selection != null && !selection.includeStoredVisits))
+        val selectionSql = when {
+            selection == null -> ""
+            !readLifetimeLastVisit -> "AND e.id = ANY(?::uuid[])"
+            else -> "AND e.id = ANY(?::uuid[]) AND ((? = TRUE AND latest.geo_entity_id IS NOT NULL) OR e.id = ANY(?::uuid[]))"
+        }
         val args = buildList<Any> {
-            add(userId)
-            add(userId)
-            addAll(flightStayArgs(landings))
-            add(options.countIntegralOverseasInSovereign)
-            add(options.countWesternSaharaCityVisits)
+            if (readLifetimeLastVisit) {
+                add(userId)
+                add(userId)
+                addAll(flightStayArgs(landings))
+                add(options.countIntegralOverseasInSovereign)
+                add(options.countWesternSaharaCityVisits)
+            }
             add(language.exactTag)
             add(language.baseTag)
             add(language.exactTag)
             add(language.baseTag)
             selection?.let {
-                add(it.included.toTypedArray())
-                add(it.includeStoredVisits)
+                if (readLifetimeLastVisit) {
+                    add(it.included.toTypedArray())
+                    add(it.includeStoredVisits)
+                }
                 add(it.candidates.toTypedArray())
             }
         }
-        return jdbc.query(
-        """WITH RECURSIVE raw_user_visit_locations AS (
+        val visitCtes = if (readLifetimeLastVisit) """WITH RECURSIVE raw_user_visit_locations AS (
                        SELECT visit.geo_entity_id, visit.ends_on AS visited_on,
                               visited_entity.entity_type AS origin_entity_type
                          FROM visit_episode visit
@@ -291,7 +301,12 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                         WHERE unit.iso_3166_1_alpha2 IS DISTINCT FROM 'EH'
                            OR ? = TRUE OR visit.origin_entity_type <> 'CITY'
                         GROUP BY visit.geo_entity_id
-                   )
+                   )""" else ""
+        val visitFields = if (readLifetimeLastVisit) "latest.geo_entity_id IS NOT NULL AS visited, latest.last_visited_on"
+            else "TRUE AS visited, NULL::date AS last_visited_on"
+        val visitJoin = if (readLifetimeLastVisit) "LEFT JOIN latest_visits latest ON latest.geo_entity_id = e.id" else ""
+        return jdbc.query(
+        """$visitCtes
                  SELECT e.id, e.canonical_name,
                       unit.iso_3166_1_alpha2, unit.iso_3166_1_alpha3, unit.map_key, unit.flag_asset_key,
                       unit.center_latitude, unit.center_longitude,
@@ -303,10 +318,10 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                                   FROM geo_entity_country_category m WHERE m.geo_entity_id = e.id), '') AS category_codes,
                       COALESCE((SELECT string_agg(r.category_code, ',' ORDER BY r.category_code)
                                   FROM country_category_replacement r WHERE r.geo_entity_id = e.id), '') AS replaced_by,
-                      latest.geo_entity_id IS NOT NULL AS visited, latest.last_visited_on
+                      $visitFields
                  FROM geo_entity e
                  JOIN territorial_unit_detail unit ON unit.geo_entity_id = e.id
-                 LEFT JOIN latest_visits latest ON latest.geo_entity_id = e.id
+                 $visitJoin
                 WHERE $COUNTRY_CATALOGUE_FILTER
                       $selectionSql
                 ORDER BY 9, e.id""".trimIndent(),

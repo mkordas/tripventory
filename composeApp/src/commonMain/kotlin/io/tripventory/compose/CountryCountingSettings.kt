@@ -91,6 +91,13 @@ internal fun CountryProgressDto.withPendingPreferences(
     )
 }
 
+/** Canonical count of countries in the user's currently selected counting universe. */
+internal fun CountryProgressDto.countingUniverseCount(): Int {
+    val activeCodes = CountryCategorySelection.fromProgress(this).includedCodes + CountryCategoryCodes.UN_MEMBER_STATE
+    return countries.count { it.counts(activeCodes) }
+        .takeIf { it > 0 } ?: 193
+}
+
 /**
  * Non-overlapping, additive country-counting tree rendered inside User Options.
  * UN member states (193) are always included as the base; each toggle adds a distinct set

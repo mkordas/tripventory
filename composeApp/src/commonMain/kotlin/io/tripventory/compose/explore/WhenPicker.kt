@@ -46,7 +46,9 @@ private enum class PickStep { YEAR, MONTH, DAY, END }
 @Composable
 internal fun WhenPicker(
     pick: WhenPick, onPickRaw: (WhenPick) -> Unit, today: LocalDate, tagPrefix: String, showToday: Boolean,
-    showEnd: Boolean = true
+    showEnd: Boolean = true,
+    showMonth: Boolean = true,
+    showDay: Boolean = true,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -77,11 +79,11 @@ internal fun WhenPicker(
                 strings.text(UiTextEntity.CHECKIN_STEP_YEAR), year?.toString(), step == PickStep.YEAR, true,
                 Modifier.weight(1f).testTag("$tagPrefix-step-year")
             ) { focus.clearFocus(force = true); step = PickStep.YEAR }
-            StepTab(
+            if (showMonth) StepTab(
                 strings.text(UiTextEntity.CHECKIN_STEP_MONTH), month?.let { strings.shortMonthName(it) }, step == PickStep.MONTH, year != null,
                 Modifier.weight(1f).testTag("$tagPrefix-step-month")
             ) { focus.clearFocus(force = true); step = PickStep.MONTH }
-            StepTab(
+            if (showDay) StepTab(
                 strings.text(UiTextEntity.CHECKIN_STEP_DAY), pick.day?.toString(), step == PickStep.DAY, month != null,
                 Modifier.weight(1f).testTag("$tagPrefix-step-day")
             ) { focus.clearFocus(force = true); step = PickStep.DAY }

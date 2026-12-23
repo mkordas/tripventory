@@ -162,11 +162,17 @@ internal fun FlightHistoryHeader(
 }
 
 /** Group by actual local departure month, falling back to the recorded scheduled date; never invent a date. */
-internal fun flightHistoryMonth(flight: SavedFlightOption): String? =
-    (flight.actualDepartureLocal ?: flight.scheduledDepartureLocal)?.take(7)?.takeIf {
+internal fun flightHistoryMonth(flight: SavedFlightOption): String? = when (flight.timePrecision) {
+    "YEAR" -> flight.departureSpanStart?.take(4)?.takeIf { it.length == 4 && (it.toIntOrNull() ?: 0) in 1..9999 }
+    "MONTH" -> flight.departureSpanStart?.take(7)?.takeIf {
         it.length == 7 && it[4] == '-' && (it.take(4).toIntOrNull() ?: 0) in 1..9999 &&
             (it.takeLast(2).toIntOrNull() ?: 0) in 1..12
     }
+    else -> (flight.actualDepartureLocal ?: flight.scheduledDepartureLocal)?.take(7)?.takeIf {
+        it.length == 7 && it[4] == '-' && (it.take(4).toIntOrNull() ?: 0) in 1..9999 &&
+            (it.takeLast(2).toIntOrNull() ?: 0) in 1..12
+    }
+}
 
 internal data class FlightHistoryProjection(
     val matchingCount: Int,
@@ -226,8 +232,11 @@ internal fun LazyListScope.flightHistoryItems(
     }
     projection.monthGroups.forEach { (month, entries) ->
         item("flight-month-${month ?: "unknown"}") {
-            val label = if (month == null) strings.text(UiText.UNKNOWN_DATE)
-                else "${strings.monthName(month.takeLast(2).toInt())} ${month.take(4)}"
+            val label = when {
+                month == null -> strings.text(UiText.UNKNOWN_DATE)
+                month.length == 4 -> month
+                else -> "${strings.monthName(month.takeLast(2).toInt())} ${month.take(4)}"
+            }
             Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-month-${month ?: "unknown"}"))
         }

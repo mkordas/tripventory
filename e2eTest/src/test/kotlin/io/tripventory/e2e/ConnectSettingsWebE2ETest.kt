@@ -23,9 +23,17 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
 
     private fun prepareConnectOff() {
         page.navigate("$webBaseUrl/#/overview")
+        // The local backend's DEV status arrives asynchronously and inserts a
+        // header row above the phone gear. Wait for the real local chrome and
+        // loaded Overview before measuring the canvas coordinate, not a delay.
+        if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
+            page.locator("#dev-build-badge").waitFor()
+        }
+        assertThat(page.locator("#overview-stats")).isVisible()
+        page.locator("#navigation-options").clickCompose()
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/connect/assistants") },
-            { page.locator("#navigation-options").clickCompose() },
+            { page.locator("#settings-group-privacy").clickCompose() },
         )
         check(response.ok()) { "Connect management API returned HTTP ${response.status()}" }
         val payload = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
@@ -39,10 +47,10 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#connect-active-empty")).hasCount(0)
         assertThat(page.locator("#connect-intro")).hasCount(0)
         assertThat(page.locator("#connect-privacy-note")).hasCount(0)
-        status.scrollComposeIntoView(bottomInset = 220.0)
+        status.scrollComposeIntoView(bottomInset = 24.0)
         page.waitForCondition {
             val bounds = status.boundingBox()
-            bounds != null && bounds.y >= 0.0 && bounds.y + bounds.height <= requireNotNull(page.viewportSize()).height - 220.0
+            bounds != null && bounds.y >= 0.0 && bounds.y + bounds.height <= requireNotNull(page.viewportSize()).height - 24.0
         }
     }
 }

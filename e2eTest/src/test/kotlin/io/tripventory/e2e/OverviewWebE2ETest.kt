@@ -419,7 +419,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
             return last.height >= 87.0 && last.y >= viewport.y &&
                 last.y + last.height <= minOf(viewport.y + viewport.height, fab.y - 8.0)
         }
-        rows.last().scrollComposeInMainList(verticalInset = 12.0)
+        val dockInset = requireNotNull(page.viewportSize()).height - checkNotNull(capture.boundingBox()).y + 8.0
+        rows.last().scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = dockInset, minimumStableMillis = 350L)
         page.waitForCondition { lastTrophyEntirelyVisible() }
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         assertTrue(lastTrophyEntirelyVisible(), "The whole last trophy must settle above the mobile dock")
@@ -1400,7 +1401,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(exactBasilica).containsText("Sagrada Família Basilica")
         // The scored basilica and the seven-part World Heritage property can share a cluster.
         // Narrow by UNESCO before clicking the original serial-property marker on the map.
-        page.locator("#explore-unesco-filter-toggle").clickComposeInMainList()
+        val unescoToggle = page.locator("#explore-unesco-filter-toggle")
+        val openedPhoneFilters = unescoToggle.count() == 0
+        if (openedPhoneFilters) {
+            page.locator("#explore-filter-toggle").clickComposeInMainList()
+        }
+        unescoToggle.clickComposeInMainList()
+        if (openedPhoneFilters) {
+            page.locator("#explore-filter-toggle").clickComposeInMainList()
+        }
         page.locator("#unesco-kind-cultural").clickComposeInMainList()
         assertThat(exactBasilica).hasCount(0)
         val item = page.locator("#explore-map-art-sight-sagrada-familia, #explore-map-art-unesco-0320, " +
@@ -1587,8 +1596,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The header can mount and then move as the catalogue inserts the map controls.
         // Establish a real result before targeting the final mobile layout.
         page.locator("[id^='explore-result-']").first().waitFor()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         val fullList = page.locator("#explore-toggle-map")
         fullList.clickComposeInMainList()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
         // The native editor accepts the keyboard input before the projected Compose list moves.
@@ -1662,6 +1673,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // Geographic context must be available even when no single art anchor exists.
         val countryContext = page.locator("#entity-map-country-context")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(countryContext).containsText("Peru")
+        // D6: Place detail shows a region line and "Open in maps" instead of raw coordinates.
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-region-line")).containsText("Peru")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-location")).containsText("Open in maps")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.getByText("Location:")).hasCount(0)
         want.scrollComposeIntoView(bottomInset = 90.0)
         captureEvidence("explore-place-phone")
         page.reload()
@@ -1676,16 +1691,21 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         val map = page.locator("#explore-sight-map")
         map.waitFor()
-        // The global Full list toggle is distinct from expanding the local phone sheet.
+        // The global Full list toggle is folded into the phone filter sheet (TV-1022 D3).
         // Measure the real canvas target after the map and its mobile layout are mounted.
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         page.locator("#explore-toggle-map").clickComposeInMainList()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
         map.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
         val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
-        row.clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
-        val id = page.url().substringAfterLast("/")
+        // The freshly filtered list can relocate while the search keyboard closes.
+        // Open the explicit detail action only when its real viewport position settles.
+        val open = row.locator("[id^='explore-place-open-']")
+        val id = java.util.UUID.fromString(checkNotNull(open.getAttribute("id")).removePrefix("explore-place-open-")).toString()
+        open.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page).hasURL("$webBaseUrl/#/explore/$id")
         val want = page.locator("#explore-want-$id")
         want.waitFor()
         if (want.getAttribute("aria-selected") == "true") {
@@ -1697,9 +1717,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#checkin-confirm").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.getByText("Marked as visited").waitFor()
         // Check-in replaces the inline form and reloads the detail card. Wait for the
-        // persisted visit and the enabled repeat action before clicking inside the actual main viewport.
+        // persisted visit and the single Go again action before clicking inside the actual main viewport.
         page.locator("#entity-visit").first().waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(want).containsText("Go again")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-actions-$id").getByText("Log another visit")).hasCount(0)
         page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
         want.clickComposeInMainList()
         page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") == "true" }
@@ -1758,7 +1779,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#explore-sight-map").waitFor(
             Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
         )
-        page.locator("#explore-toggle-map").clickCompose()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.locator("#explore-toggle-map").clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
 
         // Full list shares the Compose text state across modes. Use actual editor input

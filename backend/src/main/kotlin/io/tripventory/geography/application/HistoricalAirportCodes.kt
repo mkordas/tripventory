@@ -90,6 +90,26 @@ class HistoricalAirportResolver(private val airports: AirportCatalogService, pri
         return ResolvedAirport(airport, iata)
     }
 
+    /** A coarse date must not resolve a reused IATA code by pretending the first day is known. */
+    fun resolveCoarse(input: String, start: LocalDate, end: LocalDate, label: String): ResolvedAirport {
+        require(!end.isBefore(start)) { "Invalid flight date span" }
+        val code = input.trim().uppercase()
+        if (code.length == 3) {
+            val possible = lineage.holdings(code).filter {
+                (it.validFrom == null || !it.validFrom.isAfter(end)) &&
+                    (it.validTo == null || !it.validTo.isBefore(start))
+            }.distinctBy { it.airportId }
+            require(possible.size <= 1) {
+                "$label code $code can refer to multiple airports during $start to $end: " +
+                    possible.joinToString { "${it.name} (${it.icao ?: "no ICAO code"})" } +
+                    ". Choose the airport's ICAO code or a more precise date."
+            }
+        }
+        // Keep the existing closure and code validation. Explicit identifiers are
+        // physical airport choices, not an inference that a reused IATA was theirs.
+        return resolve(input, start, label)
+    }
+
     private fun byIata(code: String, date: LocalDate, label: String): Airport {
         val holdings = lineage.holdings(code)
         if (holdings.isEmpty()) return airports.requireByIataCode(code)

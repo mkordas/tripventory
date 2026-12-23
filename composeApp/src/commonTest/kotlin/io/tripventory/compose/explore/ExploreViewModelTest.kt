@@ -19,6 +19,7 @@ import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.PlaceEvidence
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.compose.explore.lens.huntLensCounts
 import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.explore.UnescoKind
 import io.tripventory.shared.explore.WantEpisode
@@ -1167,6 +1168,119 @@ class ExploreViewModelTest {
         assertEquals(original, vm.camera.center to vm.camera.zoom)
         vm.setMapHidden(false)
         assertEquals(original, vm.camera.center to vm.camera.zoom)
+    }
+
+    @Test
+    fun `hunt lens shows only held ids and back restores the previous filter and camera`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-hunt-lens")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        vm.setQueryText("Fjord")
+        vm.toggleUnescoBarVisible()
+        vm.camera.moveTo(GeoPoint(62.1008, 7.0940), 7.0)
+        vm.onMapSettled(vm.camera.visibleBounds, vm.camera.integerZoom)
+        val previousFilter = vm.uiState.value.query.filter
+        val previousCamera = vm.camera.center to vm.camera.zoom
+
+        vm.openHuntLens(setOf("p-eiffel", "p-colosseum"))
+        val lens = vm.uiState.value
+        assertEquals(setOf("p-eiffel", "p-colosseum"), lens.query.filter.ids)
+        assertEquals(setOf("p-eiffel", "p-colosseum"), lens.displayedIds.toSet())
+        assertEquals(2, lens.viewportResult.counts.total)
+        val nodeIds = lens.nodes.flatMap { node ->
+            when (node) {
+                is MapNode.Place -> listOf(node.id)
+                is MapNode.Cluster -> node.memberIds
+            }
+        }
+        assertEquals(setOf("p-eiffel", "p-colosseum"), nodeIds.toSet())
+        assertNotEquals(previousCamera, vm.camera.center to vm.camera.zoom)
+
+        assertEquals("Fjord", vm.closeHuntLens())
+        val restored = vm.uiState.value
+        assertEquals(previousFilter, restored.query.filter)
+        assertEquals(previousCamera, vm.camera.center to vm.camera.zoom)
+        assertTrue(restored.unescoBarVisible)
+        assertFalse(restored.query.filter.ids.isNotEmpty())
+    }
+
+    @Test
+    fun `undo clear inside a hunt reinstates its back destination`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-hunt-undo-return")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        vm.setQueryText("Fjord")
+        val previous = vm.uiState.value.query.filter
+        val previousCamera = vm.camera.center to vm.camera.zoom
+        vm.openHuntLens(setOf("p-eiffel"))
+        vm.clearFilters()
+        assertFalse(vm.uiState.value.huntLensActive)
+        assertTrue(vm.uiState.value.canUndoFilterClear)
+        vm.undoFilterClear()
+        assertEquals(setOf("p-eiffel"), vm.uiState.value.query.filter.ids)
+        assertEquals("Fjord", vm.closeHuntLens())
+        assertEquals(previous, vm.uiState.value.query.filter)
+        assertEquals(previousCamera, vm.camera.center to vm.camera.zoom)
+        assertFalse(vm.uiState.value.canUndoFilterClear)
+    }
+
+    @Test
+    fun `new hunt after clearing does not reuse an old return state`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-hunt-new-return")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        vm.setQueryText("Fjord")
+        vm.openHuntLens(setOf("p-eiffel"))
+        vm.clearFilters()
+        vm.setQueryText("Colosseum")
+        val previous = vm.uiState.value.query.filter
+        vm.setSheetStop(ExploreSheetStop.PEEK)
+        vm.openHuntLens(setOf("p-eiffel"))
+        assertEquals("Colosseum", vm.closeHuntLens())
+        assertEquals(previous, vm.uiState.value.query.filter)
+        assertEquals(ExploreSheetStop.PEEK, vm.uiState.value.sheetStop)
+        assertFalse(vm.uiState.value.canUndoFilterClear)
+    }
+
+    @Test
+    fun `hunt lens list keeps unmapped held ids without inventing map pins`() = runTest {
+        // basePlaces already includes p-unmapped; a duplicate ID rejects the entire snapshot.
+        val places = basePlaces()
+        assertEquals(places.size, places.map { it.geoEntityId }.distinct().size)
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v-unmapped", places)) }
+        val vm = ExploreViewModel("acct-hunt-unmapped")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+
+        assertNotNull(vm.uiState.value.catalogue)
+        vm.openHuntLens(setOf("p-eiffel", "p-unmapped"))
+        val lens = vm.uiState.value
+        assertEquals(setOf("p-eiffel"), lens.displayedIds.toSet())
+        assertEquals(listOf("p-unmapped"), lens.activeUnmappedIds)
+        assertEquals(2, huntLensCounts(lens.viewportResult).total)
+        val nodeIds = lens.nodes.flatMap { node ->
+            when (node) {
+                is MapNode.Place -> listOf(node.id)
+                is MapNode.Cluster -> node.memberIds
+            }
+        }
+        assertEquals(setOf("p-eiffel"), nodeIds.toSet())
+
+        // Panning must not silently remove members from the exact hunt list.
+        vm.camera.moveTo(GeoPoint(-33.9, 151.2), 8.0)
+        vm.onMapSettled(vm.camera.visibleBounds, vm.camera.integerZoom)
+        val panned = vm.uiState.value
+        assertEquals(setOf("p-eiffel"), panned.displayedIds.toSet())
+        assertEquals(listOf("p-unmapped"), panned.activeUnmappedIds)
+        assertEquals(2, huntLensCounts(panned.viewportResult).total)
+        assertTrue(panned.nodes.isEmpty())
     }
 
     @Test

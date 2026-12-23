@@ -101,6 +101,8 @@ data class ExploreMetadata(
     /** Product continents of the explicit country sides, resolved by the backend catalogue. */
     val continentCodes: List<String> = emptyList(),
     val publishedScore: PublishedSightScore? = null,
+    /** Structured visit facts for offline filters (TV-1170); null means unknown. Carries no prose or URLs. */
+    val experience: ExperienceSummaryDto? = null,
 ) {
     val componentCount get() = componentPoints.size
     fun encoded(): String = kotlinx.serialization.json.Json.encodeToString(serializer(), this)

@@ -1,8 +1,11 @@
 package io.tripventory.sets
 
 import io.tripventory.sets.application.MicrostateKind
+import io.tripventory.sets.application.WorldSetEntry
 import io.tripventory.sets.application.WorldSetCatalogLoader
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -93,9 +96,58 @@ class WorldSetCatalogTest {
     }
 
     @Test
-    fun `tsv parser rejects rows without exactly two columns`() {
+    fun `top cities parser rejects rows without exactly three columns`() {
         assertThrows<IllegalArgumentException> {
-            WorldSetCatalogLoader.parseTsv("iso3\tcapital\nAND\n")
+            WorldSetCatalogLoader.parseTopCitiesTsv("iso3\tcity\tgeoname_id\nAND\n")
+        }
+    }
+
+    @Test
+    fun `top cities parser allows pending ids`() {
+        val rows = WorldSetCatalogLoader.parseTopCitiesTsv(
+            "iso3\tcity\tgeoname_id\r\nPOL\tKraków\t756135\r\nPOL\tGdańsk\tPENDING"
+        )
+        assertEquals(756135L, rows[0].geonameId)
+        assertNull(rows[1].geonameId)
+        assertThrows<IllegalArgumentException> {
+            WorldSetCatalogLoader.parseTopCitiesTsv("iso3\tcity\tgeoname_id\nPOL\tWarsaw\t0756135")
+        }
+    }
+
+    @Test
+    fun `pending top cities retain folded-name fallback`() {
+        val pending = catalog.copy(topCities = listOf(WorldSetEntry("POL", "Kraków")))
+        assertTrue(pending.isTopCity(setOf("POL"), emptySet(), setOf("Krakow")))
+        assertFalse(pending.isTopCity(setOf("FRA"), emptySet(), setOf("Krakow")))
+    }
+
+    @Test
+    fun `explicitly unresolved top cities never get name-only membership`() {
+        val unresolved = catalog.copy(
+            topCities = listOf(WorldSetEntry("ESP", "San Sebastian")),
+            unresolvedIdentityReviews = setOf("ESP" to "San Sebastian"),
+        )
+        assertFalse(unresolved.isTopCity(setOf("ESP"), emptySet(), setOf("San Sebastian")))
+        assertFalse(unresolved.isTopCity(setOf("ESP"), setOf(3110044L), setOf("San Sebastian")))
+    }
+
+    @Test
+    fun `reviewed top cities qualify only by their pinned populated place identity`() {
+        val cases = listOf(
+            Triple("ESP", "San Sebastian", 3110044L),
+            Triple("CHN", "Xi'an", 1790630L),
+            Triple("CHN", "Guilin", 1809498L),
+        )
+        assertEquals(125, catalog.topCities.take(125).count { it.geonameId != null })
+        cases.forEach { (iso3, name, pin) ->
+            assertEquals(pin, catalog.topCities.single { it.iso3 == iso3 && it.name == name }.geonameId)
+            assertTrue(catalog.isTopCity(setOf(iso3), setOf(pin), setOf("other spelling")))
+            assertFalse(catalog.isTopCity(setOf("FRA"), setOf(pin), setOf(name)))
+            assertFalse(catalog.isTopCity(setOf(iso3), emptySet(), setOf(name)))
+        }
+        assertFalse(catalog.isTopCity(setOf("ESP"), setOf(2511230L), setOf("San Sebastian")))
+        for (namesake in listOf(1790631L, 1790633L, 2053185L, 8527333L, 1809496L)) {
+            assertFalse(catalog.isTopCity(setOf("CHN"), setOf(namesake), setOf("Xi'an", "Guilin")))
         }
     }
 

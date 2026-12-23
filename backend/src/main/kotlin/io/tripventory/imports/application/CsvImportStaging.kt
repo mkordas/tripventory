@@ -120,8 +120,8 @@ class CsvImportStaging(
             val issues = parsed.issues.toMutableList()
             var duplicateOf: Int? = null
             if (state != "INVALID" && parsed.origin != null && parsed.destination != null) {
-                val departureDate = parsed.departure?.localDateTime?.toLocalDate() ?: parsed.departureDate
-                val arrivalDate = parsed.arrival?.localDateTime?.toLocalDate() ?: parsed.arrivalDate
+                val departureDate = parsed.departure?.localDateTime?.toLocalDate() ?: parsed.departureDate ?: parsed.departureSpanStart
+                val arrivalDate = parsed.arrival?.localDateTime?.toLocalDate() ?: parsed.arrivalDate ?: parsed.departureSpanStart
                 if (departureDate != null && arrivalDate != null) {
                     val originId = resolveCached(resolveCache, parsed.origin, departureDate, "Origin")?.airport?.geoEntityId
                     val destinationId = resolveCached(resolveCache, parsed.destination, arrivalDate, "Destination")?.airport?.geoEntityId
@@ -131,7 +131,7 @@ class CsvImportStaging(
                     }
                 }
             }
-            if (parsed.dateOnly && state != "INVALID" && parsed.origin != null && parsed.destination != null) {
+            if (parsed.timePrecision == "DATE_ONLY" && state != "INVALID" && parsed.origin != null && parsed.destination != null) {
                 val key = dateOnlyKey(parsed.flightNumber, parsed.origin, parsed.destination, parsed.departureDate)
                 val earlier = priorDateOnly[key]
                 val existingId = existingDateOnlyByKey[key]
@@ -254,8 +254,9 @@ class CsvImportStaging(
         jdbc.batchInsert(
             """INSERT INTO csv_import_row(batch_id, row_number, original_row, flight_number, origin_iata, destination_iata,
                 departure_local, departure_zone, departure_offset, departure_at, arrival_local, arrival_zone, arrival_offset,
-                arrival_at, row_state, issues, duplicate_of_row, time_precision, departure_date, arrival_date)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?)""".trimIndent(),
+                arrival_at, row_state, issues, duplicate_of_row, time_precision, departure_date, arrival_date,
+                departure_span_start, departure_span_end)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?, ?, ?)""".trimIndent(),
             stagedRows
         ) { ps, row ->
             ps.setObject(1, batchId)
@@ -275,9 +276,11 @@ class CsvImportStaging(
             ps.setString(15, row.state)
             ps.setString(16, row.issuesJson)
             if (row.duplicateOf != null) ps.setInt(17, row.duplicateOf) else ps.setNull(17, java.sql.Types.INTEGER)
-            ps.setString(18, if (row.parsed.dateOnly) "DATE_ONLY" else "EXACT_INSTANT")
-            ps.setObject(19, row.parsed.departureDate.takeIf { row.parsed.dateOnly })
-            ps.setObject(20, row.parsed.arrivalDate.takeIf { row.parsed.dateOnly })
+            ps.setString(18, row.parsed.timePrecision)
+            ps.setObject(19, row.parsed.departureDate.takeIf { row.parsed.timePrecision == "DATE_ONLY" })
+            ps.setObject(20, row.parsed.arrivalDate.takeIf { row.parsed.timePrecision == "DATE_ONLY" })
+            ps.setObject(21, row.parsed.departureSpanStart.takeIf { row.parsed.timePrecision == "MONTH" || row.parsed.timePrecision == "YEAR" })
+            ps.setObject(22, row.parsed.departureSpanEnd.takeIf { row.parsed.timePrecision == "MONTH" || row.parsed.timePrecision == "YEAR" })
         }
         return StagedBatch(batchId)
     }
@@ -362,6 +365,44 @@ class CsvImportStaging(
         val destination = fields.destinationIata
         val date = fields.departureDate
         if (origin != null && destination == origin) issues += CsvImportIssue("INVALID_DESTINATION", "Destination must be a different airport", sourceRowNumber = record.rowNumber)
+        if (fields.coarsePrecision != null && fields.departureSpanStart != null && fields.departureSpanEnd != null) {
+            val spanStart = fields.departureSpanStart
+            val spanEnd = fields.departureSpanEnd
+            if (issues.isEmpty() && origin != null && destination != null) {
+                fun check(iata: String, label: String) = airportExistsCache.getOrPut("$iata|$spanStart|$spanEnd|$label") {
+                    try { airports.resolveCoarse(iata, spanStart, spanEnd, label); AirportCheck.Valid }
+                    catch (_: io.tripventory.common.NotFoundException) { AirportCheck.Unknown }
+                    catch (error: IllegalArgumentException) { AirportCheck.NotValidOnDate(error.message ?: "$label airport is not valid in this period") }
+                }
+                for ((iata, label, prefix) in listOf(Triple(origin, "Origin", "ORIGIN"), Triple(destination, "Destination", "DESTINATION"))) when (val result = check(iata, label)) {
+                    AirportCheck.Unknown -> issues += CsvImportIssue("UNKNOWN_$prefix", "$label airport is not in the catalogue", sourceRowNumber = record.rowNumber)
+                    is AirportCheck.NotValidOnDate -> issues += CsvImportIssue("${prefix}_AIRPORT_NOT_VALID_ON_DATE", "${result.message.trimEnd('.')}. Fix the date, or add this flight manually and type the airport's ICAO code.", sourceRowNumber = record.rowNumber)
+                    AirportCheck.Valid -> Unit
+                }
+                val todayPlusSlack = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+                val inFuture = when (fields.coarsePrecision) {
+                    "MONTH" -> spanStart.year > todayPlusSlack.year || (spanStart.year == todayPlusSlack.year && spanStart.monthValue > todayPlusSlack.monthValue)
+                    "YEAR" -> spanStart.year > todayPlusSlack.year
+                    else -> false
+                }
+                if (inFuture) {
+                    issues += CsvImportIssue("FUTURE_FLIGHT_WITHOUT_TIME", "A flight with only a month or year must be in the past; add upcoming flights manually with their times", sourceRowNumber = record.rowNumber)
+                }
+            }
+            return ParsedRow(
+                state = if (issues.isEmpty()) "READY" else "INVALID",
+                issues = issues,
+                flightNumber = fields.flightNumber,
+                origin = origin,
+                destination = destination,
+                departure = null,
+                arrival = null,
+                dateOnly = false,
+                timePrecision = fields.coarsePrecision,
+                departureSpanStart = spanStart,
+                departureSpanEnd = spanEnd,
+            )
+        }
         var departure: FlightTime? = null
         var arrival: FlightTime? = null
         if (issues.isEmpty() && origin != null && destination != null && date != null) {
@@ -425,7 +466,10 @@ class CsvImportStaging(
 
     private data class ParsedRow(
         val state: String, val issues: List<CsvImportIssue>, val flightNumber: String?, val origin: String?, val destination: String?,
-        val departure: FlightTime?, val arrival: FlightTime?, val dateOnly: Boolean = false, val departureDate: LocalDate? = null, val arrivalDate: LocalDate? = null
+        val departure: FlightTime?, val arrival: FlightTime?, val dateOnly: Boolean = false, val departureDate: LocalDate? = null, val arrivalDate: LocalDate? = null,
+        val timePrecision: String = if (dateOnly) "DATE_ONLY" else "EXACT_INSTANT",
+        val departureSpanStart: LocalDate? = null,
+        val departureSpanEnd: LocalDate? = null,
     )
     private sealed interface AirportCheck {
         data object Valid : AirportCheck

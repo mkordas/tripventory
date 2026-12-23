@@ -54,16 +54,20 @@ data class ManualFlightMomentDto(val localDateTime: String, val utcOffset: Strin
 /** A flight typed in by the user. [status] is PLANNED or COMPLETED, derived from the device clock when entered. */
 @Serializable
 data class ManualFlightDto(
-    /** Optional (blank or null) for a `DATE_ONLY` historical flight; never a placeholder such as `XX000`. */
+    /** Optional (blank or null) for historical untimed flights (`DATE_ONLY`, `MONTH`, `YEAR`); never a placeholder such as `XX000`. */
     val flightNumber: String?,
     val originIata: String,
     val destinationIata: String,
-    val departure: ManualFlightMomentDto,
-    val arrival: ManualFlightMomentDto,
+    val departure: ManualFlightMomentDto? = null,
+    val arrival: ManualFlightMomentDto? = null,
     val status: String,
-    /** `EXACT_INSTANT` (default) or `DATE_ONLY` (historical: `localDateTime` is `YYYY-MM-DD`, no time or offset, never `12:00`). */
+    /** `EXACT_INSTANT` (default), `DATE_ONLY` (`localDateTime` is `YYYY-MM-DD`), `MONTH` or `YEAR` (closed span in [departureSpanStart]/[departureSpanEnd]). */
     val timePrecision: String = "EXACT_INSTANT",
-    val carrierCode: String? = null
+    val carrierCode: String? = null,
+    /** Closed inclusive span start (`YYYY-MM-01` for `MONTH`; `YYYY-01-01` for `YEAR`); null for exact-day/timed rows. */
+    val departureSpanStart: String? = null,
+    /** Closed inclusive span end (`YYYY-MM-last` for `MONTH`; `YYYY-12-31` for `YEAR`); null for exact-day/timed rows. */
+    val departureSpanEnd: String? = null,
 )
 
 @Serializable
@@ -128,7 +132,7 @@ data class FlightActivityDto(
     val firstTimeAirport: Boolean = false
 )
 
-/** A historical flight known only by dates (TV-250/TV-277): no clock time, zone or instant, and the number/airline may be unknown. */
+/** A historical untimed flight (`DATE_ONLY`, `MONTH` or `YEAR`; TV-250/TV-277/TV-1141): no clock time, zone or instant, and the number/airline may be unknown. */
 @Serializable
 data class DateOnlyFlightDto(
     val id: String,
@@ -138,9 +142,15 @@ data class DateOnlyFlightDto(
     val carrierCode: String? = null,
     val originIata: String,
     val destinationIata: String,
-    val departureDate: String,
-    val arrivalDate: String,
-    val createdAt: String = ""
+    /** Plain `YYYY-MM-DD` for `DATE_ONLY`; null for `MONTH`/`YEAR` so legacy wire fields never carry fabricated days. */
+    val departureDate: String? = null,
+    val arrivalDate: String? = null,
+    val createdAt: String = "",
+    /** Closed inclusive span (`YYYY-MM-01`..`YYYY-MM-last` for `MONTH`; `YYYY-01-01`..`YYYY-12-31` for `YEAR`). */
+    val departureSpanStart: String? = null,
+    val departureSpanEnd: String? = null,
+    val actualDestinationIata: String? = null,
+    val rowVersion: Long = 0,
 )
 
 /** Source of each actual value: PROVIDER, CSV_IMPORT or MANUAL_USER; null when no actual value is recorded. */
@@ -232,7 +242,15 @@ data class FlightCorrectionRequestDto(
     val actualDeparture: FlightMomentInputDto? = null,
     val actualArrival: FlightMomentInputDto? = null,
     val actualAircraftRegistration: String? = null,
-    val actualDestinationIata: String? = null
+    val actualDestinationIata: String? = null,
+    /** Historical untimed flight corrections (`DATE_ONLY`, `MONTH`, `YEAR`; TV-1141). */
+    val timePrecision: String? = null,
+    val departureDate: String? = null,
+    val arrivalDate: String? = null,
+    val departureSpanStart: String? = null,
+    val departureSpanEnd: String? = null,
+    val flightNumber: String? = null,
+    val carrierCode: String? = null,
 )
 
 @Serializable
@@ -596,6 +614,8 @@ data class CsvImportRowDto(
 object CsvImportTimePrecision {
     const val EXACT_INSTANT = "EXACT_INSTANT"
     const val DATE_ONLY = "DATE_ONLY"
+    const val MONTH = "MONTH"
+    const val YEAR = "YEAR"
 }
 
 /** Values of [CsvImportPreviewDto.sourceSchema]: the export layout recognised from the CSV header row (`TV-252`). */
@@ -873,6 +893,59 @@ data class FlightBookingDto(val bookingCode: String? = null)
 
 @Serializable
 data class FlightStayOverrideRequestDto(val mode: String)
+
+/** Private read-only scenario for one saved planned flight (TV-337); IDs are canonical GeoEntity UUIDs. */
+@Serializable
+data class FlightPotentialDto(
+    val flightId: String,
+    val version: Long,
+    val variants: List<FlightPotentialVariantDto>
+)
+
+@Serializable
+data class FlightPotentialVariantDto(
+    /** CALCULATED, TRANSIT_ASSUMED, STAY_ASSUMED or RECORDED_OVERRIDE. */
+    val assumption: String,
+    val countries: List<FlightPotentialCountryDto> = emptyList(),
+    val airports: List<FlightPotentialAirportDto> = emptyList(),
+    val setProgress: List<FlightPotentialSetProgressDto> = emptyList(),
+    val trophyTiers: List<FlightPotentialTrophyTierDto> = emptyList(),
+    val truncated: Boolean = false
+)
+
+@Serializable
+data class FlightPotentialCountryDto(
+    val countryId: String,
+    val beforeCounted: Boolean,
+    val afterCounted: Boolean
+)
+
+@Serializable
+data class FlightPotentialAirportDto(
+    val airportId: String,
+    val beforeStates: List<String> = emptyList(),
+    val afterStates: List<String> = emptyList()
+)
+
+@Serializable
+data class FlightPotentialSetProgressDto(
+    val collectionId: String,
+    val systemCode: String? = null,
+    val editionToken: Long,
+    val beforeCollected: Int,
+    val afterCollected: Int,
+    val total: Int? = null,
+    /** AVAILABLE, EMPTY or UNAVAILABLE. */
+    val state: String
+)
+
+@Serializable
+data class FlightPotentialTrophyTierDto(
+    val familyId: String,
+    val tier: String,
+    val beforeUnlocked: Boolean,
+    val afterUnlocked: Boolean
+)
 
 @Serializable
 data class OverviewStatsCountryDto(

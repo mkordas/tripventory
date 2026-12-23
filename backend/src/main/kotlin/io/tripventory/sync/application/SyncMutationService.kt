@@ -227,10 +227,7 @@ class SyncMutationService(
             "FLIGHT_MANUAL_CORRECTION" -> {
                 val flightId = command.flightId ?: throw IllegalArgumentException("flightId is required for a flight correction")
                 val correction = command.flightCorrection ?: throw IllegalArgumentException("flightCorrection is required")
-                val result = corrections.correct(userId, flightId, FlightCorrectionCommand(
-                    correction.expectedVersion, correction.status, correction.actualDeparture, correction.actualArrival,
-                    correction.actualAircraftRegistration, correction.actualDestinationIata
-                ))
+                val result = corrections.correct(userId, flightId, correction.toCommand())
                 result to flightId
             }
             "AUTO_VISIT_CONSENT_UPSERT" -> {

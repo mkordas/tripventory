@@ -1,6 +1,10 @@
 package io.tripventory.geography.application
 
 import io.tripventory.shared.api.ExploreMetadata
+import io.tripventory.shared.api.ExperienceSummaryDto
+import io.tripventory.shared.experience.toCompactSummary
+import io.tripventory.experience.application.ExperienceCatalogueSource
+import io.tripventory.experience.application.ExperienceContentException
 import io.tripventory.shared.explore.AutoVisitMode
 import io.tripventory.shared.explore.autovisit.VisitPlaceFacts
 import io.tripventory.shared.api.ExploreEdition
@@ -21,6 +25,8 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
 import java.security.MessageDigest
+import java.time.Clock
+import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
 
@@ -112,6 +118,8 @@ class PlaceSnapshotService(
     private val curatedSights: CuratedSightCatalogLoader = CuratedSightCatalogLoader(),
     private val visitProfiles: VisitProfileCatalogLoader,
     transactionManager: PlatformTransactionManager,
+    private val experience: ExperienceCatalogueSource = ExperienceCatalogueSource(),
+    private val clock: Clock = Clock.systemUTC(),
 ) {
     private data class Cached(val snapshot: PlaceSnapshot, val builtAtNanos: Long)
 
@@ -148,14 +156,14 @@ class PlaceSnapshotService(
 
     private fun buildSnapshot(): PlaceSnapshot {
         val catalog = worldSets.catalog
-        val topCityKeys = catalog.topCities.mapTo(HashSet()) { it.iso3 to PlaceSearchIndex.fold(it.name) }
         val curatedIso3 = catalog.topCities.mapTo(HashSet()) { it.iso3 }
         val curatedLowerNames = catalog.topCities.mapTo(HashSet()) { it.name.lowercase() }
-        val curatedGeoNamesIds = catalog.capitals.mapNotNullTo(HashSet()) { it.geonameId }
+        val curatedGeoNamesIds = (catalog.capitals + catalog.topCities).mapNotNullTo(HashSet()) { it.geonameId }
 
-        val attractions = repository.loadWorldSetAttractions().map(::toAttractionRecord)
+        val experienceSummaries = experienceSummaries(LocalDate.now(clock))
+        val attractions = repository.loadWorldSetAttractions().map { toAttractionRecord(it, experienceSummaries) }
         val rawCities = repository.loadCuratedAndTopCities(curatedIso3, curatedLowerNames, curatedGeoNamesIds, maxCities)
-        val cities = buildCityRecords(deduplicateShadowedCities(rawCities), catalog, topCityKeys)
+        val cities = buildCityRecords(deduplicateShadowedCities(rawCities), catalog)
 
         val places = (attractions + cities).sortedWith(
             compareBy<PlaceSnapshotRecord>({ it.entityType }, { it.name.lowercase() }, { it.geoEntityId })
@@ -171,7 +179,20 @@ class PlaceSnapshotService(
         return PlaceSnapshot(versionOf(places, edition), places, edition)
     }
 
-    private fun toAttractionRecord(row: AttractionSnapshotRow): PlaceSnapshotRecord {
+    /** Compact visit facts of the bound places. Broken guide content must not take the offline catalogue down. */
+    private fun experienceSummaries(today: LocalDate): Map<UUID, ExperienceSummaryDto> = try {
+        experience.boundEntityIds.mapNotNull { id ->
+            experience.buildGuide(id, "en", today)?.toCompactSummary()?.let { id to it }
+        }.toMap()
+    } catch (e: ExperienceContentException) {
+        log.error("Place snapshot omits experience summaries: {}", e.message)
+        emptyMap()
+    }
+
+    private fun toAttractionRecord(
+        row: AttractionSnapshotRow,
+        experienceSummaries: Map<UUID, ExperienceSummaryDto>,
+    ): PlaceSnapshotRecord {
         val countries = row.parentCountries.distinctBy { it.geoEntityId }.sortedBy { it.name }
         val singleCountry = countries.singleOrNull()
         val countryIso3s = countries.mapNotNull { it.iso3 }.distinct().sorted()
@@ -207,7 +228,9 @@ class PlaceSnapshotService(
             parentCountryIds = countries.map { it.geoEntityId }.sorted(),
             worldSetCodes = sets,
             searchRank = null,
-            explore = withAutoVisit(row, countries, countryIso3s)
+            explore = withAutoVisit(row, countries, countryIso3s).copy(
+                experience = experienceSummaries[row.geoEntityId].takeIf { row.lifecycleStatus == "ACTIVE" }
+            )
         )
     }
 
@@ -242,8 +265,7 @@ class PlaceSnapshotService(
 
     private fun buildCityRecords(
         cities: List<CitySnapshotRow>,
-        catalog: WorldSetCatalog,
-        topCityKeys: Set<Pair<String, String>>
+        catalog: WorldSetCatalog
     ): List<PlaceSnapshotRecord> {
         val curated = mutableListOf<PlaceSnapshotRecord>()
         val nonCurated = mutableListOf<PlaceSnapshotRecord>()
@@ -254,7 +276,7 @@ class PlaceSnapshotService(
             val iso3s = countries.mapNotNull { it.iso3 }
             val foldedNames = setOf(PlaceSearchIndex.fold(city.canonicalName), PlaceSearchIndex.fold(city.displayName))
             val isCapital = catalog.isNationalCapital(iso3s, city.geoNamesIds)
-            val isTopCity = iso3s.any { iso3 -> foldedNames.any { name -> (iso3 to name) in topCityKeys } }
+            val isTopCity = catalog.isTopCity(iso3s, city.geoNamesIds, foldedNames)
 
             val worldSetCodes = buildList {
                 if (isCapital) add(NATIONAL_CAPITALS_SET_CODE)
@@ -316,6 +338,7 @@ class PlaceSnapshotService(
 
     companion object {
         const val DEFAULT_MAX_CITIES = 8_000
+        private val log = org.slf4j.LoggerFactory.getLogger(PlaceSnapshotService::class.java)
         const val NATIONAL_CAPITALS_SET_CODE = "NATIONAL_CAPITALS"
         const val WORLD_TOP_CITIES_SET_CODE = "WORLD_TOP_CITIES_250"
         const val UNESCO_SET_CODE = "UNESCO_SITES"

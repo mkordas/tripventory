@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextEntity
+import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.api.EntitySetDto
 import io.tripventory.shared.api.SetMemberDto
 import io.tripventory.shared.api.SetProgressDto
@@ -65,6 +66,7 @@ internal fun EntitySetsSection(
     currentEntityId: String,
     browseMemory: SetBrowseMemory,
     onOpenEntity: (String) -> Unit,
+    onShowOnMap: (Set<String>) -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -120,6 +122,7 @@ internal fun EntitySetsSection(
     if (open != null && openSet != null && progress[open]?.state != "UNAVAILABLE") {
         SetMembersPanel(
             api, open, openSet.collectionCode, setDisplayName(openSet.collectionCode), progress[open], stale, reloadKey, currentEntityId, browseMemory, onOpenEntity,
+            onShowOnMap = onShowOnMap,
             onEditionChanged = { stale = true; refresh++ },
             onClose = { focus.clearFocus(force = true); openId = null; browseMemory.put(currentEntityId, null) },
         )
@@ -139,6 +142,7 @@ private fun SetMembersPanel(
     currentEntityId: String,
     browseMemory: SetBrowseMemory,
     onOpenEntity: (String) -> Unit,
+    onShowOnMap: (Set<String>) -> Unit,
     onEditionChanged: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -190,6 +194,12 @@ private fun SetMembersPanel(
                 CollectibleEmblem(category = setEmblemCategory(collectionCode), tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(28.dp))
                 Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 TextButton(onClick = onClose, modifier = Modifier.testTag("entity-set-close")) { Text(strings.text(UiTextEntity.SET_CLOSE)) }
+            }
+            if (state.members.isNotEmpty()) {
+                io.tripventory.compose.explore.lens.HuntShowOnMapButton(
+                    onClick = { onShowOnMap(state.members.map { it.geoEntityId }.toSet()) },
+                    tag = "entity-set-show-map",
+                )
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SetMemberFilter.entries.forEach { f ->

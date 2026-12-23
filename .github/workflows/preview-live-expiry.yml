@@ -10,6 +10,7 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' && github.ref_protected &&
       github.event.workflow_run.event == 'pull_request_target' &&
+      github.event.workflow_run.conclusion != 'skipped' &&
       github.event.workflow_run.actor.login == github.repository_owner &&
       github.event.workflow_run.triggering_actor.login == github.repository_owner
     runs-on: ubuntu-24.04

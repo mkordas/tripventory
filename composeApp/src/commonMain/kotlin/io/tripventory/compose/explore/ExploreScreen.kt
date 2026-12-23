@@ -2,8 +2,18 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
@@ -16,6 +26,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalFocusManager
@@ -24,8 +35,10 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
+import io.tripventory.compose.UiTextQuickCapture
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.VisitHistoryCard
+import io.tripventory.compose.platformIsDevEnvironment
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
@@ -47,6 +60,10 @@ internal enum class ExploreSection(val routeSegment: String?) {
         }
     }
 }
+
+/** Research preview is only shown in dev builds with explicit owner pilot access (TV-1022 D4). */
+internal fun shouldExposeCandidatePreview(devEnvironment: Boolean, pilotAccess: Boolean): Boolean =
+    devEnvironment && pilotAccess
 
 /**
  * Thin Explore destination switch (`TV-808`):
@@ -77,6 +94,9 @@ internal fun ExploreScreen(
     onQuickCaptureHandled: () -> Unit = {},
     placeCatalogue: PlaceOfflineCatalogue? = null,
     searchEditorObscured: Boolean = false,
+    allowCandidatePreview: Boolean = platformIsDevEnvironment(),
+    onQuickCapture: (() -> Unit)? = null,
+    onOpenSettings: (() -> Unit)? = null,
     refreshOfflineQueue: suspend () -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -101,10 +121,15 @@ internal fun ExploreScreen(
     val exploreViewModel = remember(accountNamespace) { ExploreViewModelStore.getOrCreate(accountNamespace) }
     var quickCheckInOpen by remember(accountNamespace) { mutableStateOf(false) }
     var candidatePreviewOpen by remember(accountNamespace) { mutableStateOf(false) }
-    var pilotAccess by remember(accountNamespace, api) { mutableStateOf(false) }
-    LaunchedEffect(accountNamespace, api) {
-        pilotAccess = io.tripventory.compose.cancellableRunCatching { api.candidatePilotAccess() }.getOrNull() == true
+    var pilotAccess by remember(accountNamespace, api, allowCandidatePreview) { mutableStateOf(false) }
+    LaunchedEffect(accountNamespace, api, allowCandidatePreview) {
+        pilotAccess = if (allowCandidatePreview) {
+            io.tripventory.compose.cancellableRunCatching { api.candidatePilotAccess() }.getOrNull() == true
+        } else {
+            false
+        }
     }
+    val canOpenCandidatePreview = shouldExposeCandidatePreview(allowCandidatePreview, pilotAccess)
     LaunchedEffect(quickCapture) {
         if (quickCapture) {
             quickCheckInOpen = true
@@ -123,31 +148,93 @@ internal fun ExploreScreen(
         onSectionChanged?.invoke(target.routeSegment)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        PrimaryScrollableTabRow(
-            selectedTabIndex = selectedSection.ordinal,
-            containerColor = MaterialTheme.colorScheme.background,
-            edgePadding = 0.dp,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            ExploreSection.entries.forEach { tab ->
-                Tab(
-                    selected = selectedSection == tab,
-                    onClick = { selectSection(tab) },
-                    modifier = Modifier.testTag("explore-tab-${tab.name.lowercase()}"),
-                    text = {
-                        Text(
-                            when (tab) {
-                                ExploreSection.MAP -> strings.text(UiTextWorld.EXPLORE_TAB_MAP)
-                                ExploreSection.LEDGER -> strings.text(UiTextWorld.EXPLORE_TAB_LEDGER)
-                                ExploreSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
-                                ExploreSection.VISITS -> strings.text(UiTextWorld.VISIT_HISTORY)
-                            },
-                            maxLines = 1,
-                        )
+    val compactHeader = onQuickCapture != null || onOpenSettings != null
+    Column(verticalArrangement = Arrangement.spacedBy(if (compactHeader) 6.dp else 10.dp)) {
+        val tabsRow: @Composable (Modifier) -> Unit = { tabModifier ->
+            BoxWithConstraints(modifier = tabModifier) {
+                val compactTabs = compactHeader || maxWidth < 400.dp
+                PrimaryScrollableTabRow(
+                    selectedTabIndex = selectedSection.ordinal,
+                    containerColor = MaterialTheme.colorScheme.background,
+                    edgePadding = 0.dp,
+                    minTabWidth = if (compactTabs) 48.dp else 90.dp,
+                    divider = {
+                        if (!compactHeader) {
+                            androidx.compose.material3.HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                        }
                     },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    ExploreSection.entries.forEach { tab ->
+                        val label = when (tab) {
+                            ExploreSection.MAP -> strings.text(UiTextWorld.EXPLORE_TAB_MAP)
+                            ExploreSection.LEDGER -> strings.text(UiTextWorld.EXPLORE_TAB_LEDGER)
+                            ExploreSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
+                            ExploreSection.VISITS -> strings.text(UiTextWorld.VISIT_HISTORY)
+                        }
+                        val tag = Modifier.testTag("explore-tab-${tab.name.lowercase()}")
+                        if (compactTabs) {
+                            // Let the label set its intrinsic width instead of reserving 90 dp
+                            // for every tab. Keep the Material tab semantics and 48 dp target.
+                            // Larger text and translations can still scroll horizontally.
+                            Tab(
+                                selected = selectedSection == tab,
+                                onClick = { selectSection(tab) },
+                                modifier = tag.heightIn(min = 48.dp),
+                            ) {
+                                Text(
+                                    label,
+                                    // Preserve the full final 48 dp target on 360 dp phones.
+                                    modifier = Modifier.padding(horizontal = 3.dp),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            }
+                        } else {
+                            Tab(
+                                selected = selectedSection == tab,
+                                onClick = { selectSection(tab) },
+                                modifier = tag,
+                                text = { Text(label, maxLines = 1) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        if (compactHeader) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().testTag("explore-phone-header"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    tabsRow(Modifier.weight(1f))
+                    onQuickCapture?.let { capture ->
+                        IconButton(
+                            onClick = capture,
+                            modifier = Modifier.size(48.dp).testTag("global-quick-capture"),
+                        ) {
+                            Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                        }
+                    }
+                    onOpenSettings?.let { openSettings ->
+                        IconButton(
+                            onClick = openSettings,
+                            modifier = Modifier.size(48.dp).testTag("navigation-options"),
+                        ) {
+                            Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                        }
+                    }
+                }
+                androidx.compose.material3.HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 )
             }
+        } else {
+            tabsRow(Modifier.fillMaxWidth())
         }
 
         if (showQuickCheckIn) {
@@ -191,7 +278,7 @@ internal fun ExploreScreen(
                 searchEditorObscured = searchEditorObscured,
                 onOpenEntity = { id -> onOpenEntity?.invoke(id) },
                 onCheckIn = { id -> (onCheckInPlace ?: onOpenEntity)?.invoke(id) },
-                onOpenCandidatePreview = if (pilotAccess) ({
+                onOpenCandidatePreview = if (canOpenCandidatePreview) ({
                     focusManager.clearFocus(force = true)
                     candidatePreviewOpen = true
                 }) else null,
@@ -247,6 +334,10 @@ internal fun ExploreScreen(
                                     canBrowseSystemSet = exploreViewModel::supportsSystemSetScope,
                                     onBrowseSystemSet = { code, members ->
                                         if (exploreViewModel.applySystemSetScope(code, members)) selectSection(ExploreSection.MAP)
+                                    },
+                                    onShowHuntOnMap = { ids ->
+                                        exploreViewModel.openHuntLens(ids)
+                                        selectSection(ExploreSection.MAP)
                                     },
                                     refreshOfflineQueue = refreshOfflineQueue,
                                 )

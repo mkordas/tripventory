@@ -108,7 +108,7 @@ internal fun csvKeyboardPageTurn(
     }
 }
 
-internal fun isDateOnlyCsvRow(row: CsvImportRowDto): Boolean = row.timePrecision == CsvImportTimePrecision.DATE_ONLY
+internal fun isDateOnlyCsvRow(row: CsvImportRowDto): Boolean = row.timePrecision != CsvImportTimePrecision.EXACT_INSTANT
 
 internal fun isInformationalCsvIssue(code: String): Boolean = code == CSV_ISSUE_TIMES_NOT_USED
 

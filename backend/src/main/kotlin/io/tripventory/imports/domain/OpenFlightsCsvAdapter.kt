@@ -9,15 +9,19 @@ object OpenFlightsCsvAdapter : CsvSourceAdapter {
 
     override fun adapt(columns: (String) -> String): CsvFlightFields {
         val problems = mutableListOf<CsvFieldProblem>()
+        val parsedDate = CsvFieldParsers.coarseOrExactDate(columns("date"), problems)
         return CsvFlightFields(
             flightNumber = CsvFieldParsers.flightNumber(columns("flight_number"), problems),
             originIata = Fr24CsvAdapter.iata(columns("from"), "Origin", "INVALID_ORIGIN", problems),
             destinationIata = Fr24CsvAdapter.iata(columns("to"), "Destination", "INVALID_DESTINATION", problems),
-            departureDate = CsvFieldParsers.date(columns("date"), problems),
+            departureDate = parsedDate.date,
             departureTime = null,
             arrivalTime = null,
             duration = null,
-            problems = problems
+            problems = problems,
+            coarsePrecision = parsedDate.coarsePrecision,
+            departureSpanStart = parsedDate.spanStart,
+            departureSpanEnd = parsedDate.spanEnd,
         )
     }
 }
