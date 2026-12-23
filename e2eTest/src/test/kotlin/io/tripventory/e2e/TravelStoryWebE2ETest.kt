@@ -244,17 +244,34 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
             page.waitForCondition { page.evaluate("() => window.__tvStoryRec?.rec?.state") == "paused" }
             page.locator("#story-record-resume").clickComposeInMainList(minimumStableMillis = 350L)
             page.waitForCondition { page.evaluate("() => window.__tvStoryRec?.rec?.state") == "recording" }
-            val upload = page.waitForResponse(
-                { it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/chunks") },
-                { page.locator("#story-record-finish").clickComposeInMainList(minimumStableMillis = 350L) },
+            lateinit var upload: com.microsoft.playwright.Response
+            val finalized = page.waitForResponse(
+                { it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/finalize") },
+                {
+                    upload = page.waitForResponse(
+                        { it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/chunks") },
+                        { page.locator("#story-record-finish").clickComposeInMainList(minimumStableMillis = 350L) },
+                    )
+                },
             )
             check(upload.ok()) { "Synthetic audio upload HTTP ${upload.status()}" }
             val request = com.google.gson.JsonParser.parseString(upload.request().postData()).asJsonObject
             check(java.util.Base64.getDecoder().decode(request.get("audioBase64").asString).isNotEmpty())
             check(request.get("durationSeconds").asInt > 0)
             val receipt = com.google.gson.JsonParser.parseString(upload.text()).asJsonObject
-            check(receipt.get("status").asString == "COMPLETED" && receipt.get("audioDeleted").asBoolean)
+            // UploadStoryAudioChunkResponseDto omits default-valued fields on the wire.
+            // Retain explicit negative/failed values; only absence carries the declared default.
+            check((receipt.get("status")?.asString ?: "COMPLETED") == "COMPLETED")
+            check(receipt.get("audioDeleted")?.asBoolean ?: true)
             check(receipt.get("fullTranscript").asString.contains("Siena"))
+            check(finalized.ok()) { "Synthetic audio finalization HTTP ${finalized.status()}" }
+            val finalDraft = com.google.gson.JsonParser.parseString(finalized.text()).asJsonObject
+            check(finalDraft.get("id").asString == receipt.get("draftId").asString)
+            check(finalDraft.get("status").asString == "EDITING")
+            check(finalDraft.get("transcript").asString.contains("Siena"))
+            check(finalDraft.get("completedChunksCount").asInt > 0)
+            check((finalDraft.get("pendingChunksCount")?.asInt ?: 0) == 0)
+            check((finalDraft.get("failedChunksCount")?.asInt ?: 0) == 0)
             val editor = page.locator("#story-transcript-input")
             assertThat(editor).isVisible()
             assertThat(editor).containsText("Siena")
