@@ -49,7 +49,10 @@ internal suspend fun OfflineReadCache.writeJourney(id: String, snapshot: FlightJ
 
 // Store only the user's itinerary for estimates. Live telemetry has its own lifecycle.
 internal fun FlightJourneyDto.offlineSnapshot(): FlightJourneyDto? {
-    if (archiveState == "SAVED" && providerCode == "WINGBITS" && !isSynthetic && flownTrack.size >= 2) return this
+    if (archiveState == "SESSION") return null
+    if (archiveState == "SAVED") return takeIf {
+        providerCode == "WINGBITS" && !isSynthetic && flownTrack.size >= 2 && status != "CANCELLED"
+    }
     val start = origin ?: return null
     if (destination == null || scheduledDepartureUtc == null || scheduledArrivalUtc == null ||
         status == "CANCELLED" || replayAvailable || phase == "CANCELLED") return null
@@ -80,9 +83,13 @@ internal fun JourneyOfflineActions(
     identify: suspend () -> FlightJourneyDto?,
     onSaved: (FlightJourneyDto) -> Unit
 ) {
-    var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
-    var stored by remember(cache, flight.flightId) { mutableStateOf(cache.preparedJourney(flight.flightId)) }
+    var busy by remember(cache, flight.flightId) { mutableStateOf(false) }
+    var message by remember(cache, flight.flightId) { mutableStateOf<String?>(null) }
+    // Re-read after the parent invalidates a stale itinerary, including on an authoritative edit.
+    var stored by remember(cache, flight.flightId, flight.scheduledDepartureUtc, flight.scheduledArrivalUtc, flight.archiveState,
+        flight.status, flight.origin?.iataCode, flight.destination?.iataCode, flight.flightNumber) {
+        mutableStateOf(cache.preparedJourney(flight.flightId))
+    }
     val scope = rememberCoroutineScope()
     val historical = flight.replayAvailable
     val id = flight.flightId
@@ -138,11 +145,11 @@ internal fun JourneyOfflineActions(
     val downloadLabel = label(if (historical) "archive_download" else "prepare")
     // The primary action should be directly discoverable, not hidden behind a transient popup.
     // A previous download can be removed with an explicit confirmation; no second API call.
-    var managePack by remember { mutableStateOf(false) }
+    var managePack by remember(cache, flight.flightId) { mutableStateOf(false) }
     IconButton(
         onClick = { if (stored != null) managePack = true else perform(false) },
         enabled = !busy && (stored != null || historical || flight.offlineSnapshot() != null),
-        modifier = Modifier.testTag("journey-download")
+        modifier = Modifier.testTag(if (stored == null) "journey-download" else "journey-manage-pack")
     ) {
         if (busy) CircularProgressIndicator()
         else if (stored != null)
@@ -182,6 +189,10 @@ internal fun JourneyOfflineActions(
                 if (key == "pack_ready" || key == "route_only") linkAction()
             }
         },
-            confirmButton = { TextButton(onClick = { message = null }) { Text(label("close")) } })
+            confirmButton = {
+                TextButton(onClick = { message = null }, modifier = Modifier.testTag("journey-message-close")) {
+                    Text(label("close"))
+                }
+            })
     }
 }

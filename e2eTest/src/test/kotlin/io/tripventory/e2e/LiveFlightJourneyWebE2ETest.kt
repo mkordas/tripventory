@@ -85,15 +85,15 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         page.locator("#journey-download").clickCompose()
         // The confirmation appears only after the account-scoped offline storage has persisted the itinerary.
         page.locator("#journey-message-pack_ready, #journey-message-route_only").waitFor()
-        page.getByText("Close", com.microsoft.playwright.Page.GetByTextOptions().setExact(true)).last().clickCompose()
+        page.locator("#journey-message-close").clickComposeAndDismiss()
         // A stored itinerary exposes management; remove it only on an explicit second action.
-        page.locator("#journey-download").clickCompose()
-        page.locator("#journey-remove-pack").clickCompose()
+        page.locator("#journey-manage-pack").clickCompose()
+        page.locator("#journey-remove-pack").clickComposeAndDismiss()
         page.locator("#journey-message-removed").waitFor()
-        page.getByText("Close", com.microsoft.playwright.Page.GetByTextOptions().setExact(true)).last().clickCompose()
+        page.locator("#journey-message-close").clickComposeAndDismiss()
         page.locator("#journey-download").clickCompose()
         page.locator("#journey-message-pack_ready, #journey-message-route_only").waitFor()
-        page.getByText("Close", com.microsoft.playwright.Page.GetByTextOptions().setExact(true)).last().clickCompose()
+        page.locator("#journey-message-close").clickComposeAndDismiss()
 
         val endpoint = "**/api/v1/flights/$id/journey"
         var outages = 0
@@ -105,6 +105,7 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         page.reload()
         page.locator("#flight-journey-map").waitFor()
         page.locator("#flight-journey-retry").waitFor()
+        page.locator("#journey-manage-pack").waitFor()
         assertTrue(outages > 0, "Journey API must really be unavailable after reload")
         captureEvidence("flight-journey-offline-phone-dark")
         page.unroute(endpoint)

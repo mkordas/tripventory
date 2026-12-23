@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.key
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -113,6 +114,7 @@ internal fun LiveFlightJourneyScreen(
                 val previous = journey
                 if (previous != null && (fetched == null || fetched.status == "CANCELLED" ||
                         previous.scheduledDepartureUtc != fetched.scheduledDepartureUtc ||
+                        previous.scheduledArrivalUtc != fetched.scheduledArrivalUtc ||
                         previous.origin?.iataCode != fetched.origin?.iataCode ||
                         previous.destination?.iataCode != fetched.destination?.iataCode ||
                         previous.flightNumber != fetched.flightNumber ||
@@ -131,7 +133,7 @@ internal fun LiveFlightJourneyScreen(
                 val retryable = io.tripventory.compose.isRetryableForOffline(error)
                 if (!retryable) {
                     // A permission denial is not an offline outage. Do not display a stale private track.
-                    if ((error as? io.tripventory.compose.ApiCallException)?.statusCode == 403) {
+                    if ((error as? io.tripventory.compose.ApiCallException)?.statusCode in setOf(401, 403, 404)) {
                         removePreparedJourney(readCache, flightId)
                     }
                     journey = null
@@ -308,15 +310,17 @@ internal fun LiveFlightJourneyScreen(
             .getOrElse { Clock.System.now().toEpochMilliseconds() }
     }
     val offlineActions: @Composable () -> Unit = {
-        JourneyOfflineActions(currentJourney, readCache, strings, {
-            io.tripventory.compose.cancellableRunCatching {
-                placeCatalogue.ensureAvailable()
-                placeCatalogue.exploreCatalogue(strings.language.code) != null
-            }.getOrDefault(false)
-        }, { api.downloadFlightTrack(flightId) }, { api.identifyFlightAircraft(flightId) }) {
-            isReplaying = false
-            replayPlaying = false
-            journey = it
+        key(readCache, flightId) {
+            JourneyOfflineActions(currentJourney, readCache, strings, {
+                io.tripventory.compose.cancellableRunCatching {
+                    placeCatalogue.ensureAvailable()
+                    placeCatalogue.exploreCatalogue(strings.language.code) != null
+                }.getOrDefault(false)
+            }, { api.downloadFlightTrack(flightId) }, { api.identifyFlightAircraft(flightId) }) {
+                isReplaying = false
+                replayPlaying = false
+                journey = it
+            }
         }
     }
     val camera = remember(flightId) { MapCameraState(zoom = 2.5, preventRepeatedWorld = false) }

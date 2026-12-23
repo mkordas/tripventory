@@ -1,6 +1,9 @@
 package io.tripventory.compose.flight.journey
 
 import androidx.compose.ui.graphics.Color
+import io.tripventory.compose.DeviceLocationError
+import io.tripventory.compose.explore.canReacquire
+import io.tripventory.shared.api.FlightTrackPointDto
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.shared.flight.journey.PositionSource
 import io.tripventory.shared.marginalia.DistanceUnit
@@ -14,6 +17,15 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class FlightJourneyStateTest {
+    @Test
+    fun `retry signal loss but never request revoked permissions automatically`() {
+        assertTrue(canReacquire(null))
+        assertTrue(canReacquire(DeviceLocationError.GPS_PROVIDER_UNAVAILABLE))
+        assertFalse(canReacquire(DeviceLocationError.LOCATION_PERMISSION_REVOKED))
+        assertFalse(canReacquire(DeviceLocationError.PRECISE_LOCATION_REQUIRED))
+        assertFalse(canReacquire(DeviceLocationError.GPS_DISABLED))
+    }
+
     @Test
     fun `offline estimate advances without claiming landing or moving observed data`() {
         val snapshot = FlightJourneyDto(
@@ -33,6 +45,18 @@ class FlightJourneyStateTest {
         assertEquals(null, prepared.currentPosition?.altitudeMeters)
         assertTrue(prepared.flownTrack.isEmpty())
         assertEquals(null, snapshot.copy(status = "CANCELLED").offlineSnapshot())
+        val recorded = snapshot.copy(
+            providerCode = "WINGBITS", archiveState = "SAVED", status = "COMPLETED",
+            flownTrack = listOf(
+                FlightTrackPointDto("2026-12-22T10:00:00Z", 0.0, 0.0),
+                FlightTrackPointDto("2026-12-22T12:00:00Z", 0.0, 20.0)
+            )
+        )
+        assertEquals(recorded, recorded.offlineSnapshot())
+        assertEquals(null, recorded.copy(archiveState = "SESSION").offlineSnapshot())
+        assertEquals(null, recorded.copy(isSynthetic = true).offlineSnapshot())
+        assertEquals(null, recorded.copy(status = "CANCELLED").offlineSnapshot())
+        assertEquals(null, recorded.copy(providerCode = "OTHER").offlineSnapshot())
         val halfway = snapshot.advanceEstimate(3600)
         assertEquals(0.5, halfway.progress.progressFraction)
         assertEquals(10.0, checkNotNull(halfway.currentPosition).longitude, 0.001)

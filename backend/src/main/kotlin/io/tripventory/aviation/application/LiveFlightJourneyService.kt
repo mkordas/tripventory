@@ -247,8 +247,8 @@ class LiveFlightJourneyService(
         if (saved != null && state != "SESSION") state = "SAVED"
 
         // Reading a completed flight must not consume an operational historical request.
-        val manualOnly = finished && provider.providerCode in setOf("WINGBITS", "AERODATABOX")
-        val sharedTrack = if (saved != null || download || identify) null else if (canTrack && !manualOnly) {
+        val manualOnly = finished && provider.providerCode == "AERODATABOX"
+        val sharedTrack = if (saved != null || download || identify || wingbits) null else if (canTrack && !manualOnly) {
             fetchOrUseCache(key, flight, origin, scheduledDest, effectiveDep, effectiveArr, now)
         } else if (manualOnly) {
             trackStore.findProviderByKey(key, provider.providerCode, includePoints = true)

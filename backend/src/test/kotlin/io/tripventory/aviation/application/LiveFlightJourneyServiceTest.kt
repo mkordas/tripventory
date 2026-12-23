@@ -334,6 +334,19 @@ class LiveFlightJourneyServiceTest {
         assertEquals(PositionSource.LAST_KNOWN.name, disabled.positionSource)
         assertNull(disabled.currentPosition?.groundSpeedKmh)
         assertNull(disabled.currentPosition?.altitudeMeters)
+
+        // Wingbits has no live cache. Switching to it must not resurrect the previous provider.
+        val historyOnly = object : LiveFlightTrackingProvider {
+            override val enabled = true
+            override val providerCode = "WINGBITS"
+            override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation? = error("Unexpected poll")
+        }
+        val switched = LiveFlightJourneyService(
+            FakeFlightRepo(listOf(f)), catalog, store, historyOnly, SimpleMeterRegistry(), clock
+        ).getJourney(user, f.id)
+        assertEquals(PositionSource.ESTIMATED.name, switched.positionSource)
+        assertNull(switched.providerCode)
+        assertTrue(switched.flownTrack.isEmpty())
     }
 
     @Test

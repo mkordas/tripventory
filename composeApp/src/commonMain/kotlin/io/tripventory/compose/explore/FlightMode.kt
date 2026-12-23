@@ -53,6 +53,9 @@ internal fun FlightModeEntry(open: () -> Unit, content: @Composable () -> Unit) 
 }
 
 
+internal fun canReacquire(error: io.tripventory.compose.DeviceLocationError?): Boolean =
+    error == null || error == io.tripventory.compose.DeviceLocationError.GPS_PROVIDER_UNAVAILABLE
+
 private fun DeviceLocationSample.timeMs() = runCatching { Instant.parse(recordedAt).toEpochMilliseconds() }.getOrNull()
 
 @Composable
@@ -66,6 +69,7 @@ internal fun WindowPanel(
     var retry by remember(session) { mutableIntStateOf(0) }
     LaunchedEffect(session, retry) {
         var previous: DeviceLocationSample? = null
+        var hadFix = false
         session.needsFix = false
         while (true) {
             val pending = CompletableDeferred<OneShotLocationResult>()
@@ -77,28 +81,39 @@ internal fun WindowPanel(
             if (sample == null || point == null || !point.isValid || stamp == null ||
                 Clock.System.now().toEpochMilliseconds() - stamp !in -5000L..60000L ||
                 sample.accuracyMeters !in 0.0..2000.0) {
-                session.position = null
+                previous = null
                 session.selected = null
                 session.needsFix = true
+                session.speed = null
+                session.height = null
                 val itinerary = cache.currentPreparedFlight()
-                if (itinerary != null) {
-                    session.estimated = true
-                    session.speed = null
-                    session.height = null
+                val estimate = itinerary?.restoreEstimate()?.currentPosition
+                session.position = estimate?.let { GeoPoint(it.latitude, it.longitude) }
+                session.course = estimate?.headingDegrees
+                session.estimated = estimate != null
+                if (session.following) session.position?.let(move)
+                // Never re-prompt on denied permission. Retry transient signal loss after a good fix.
+                if (hadFix && canReacquire(result?.error)) {
+                    delay(15_000L)
+                    continue
+                }
+                if (itinerary != null && estimate != null) {
                     val arrival = Instant.parse(itinerary.scheduledArrivalUtc.orEmpty())
                     while (Clock.System.now() < arrival) {
-                        val estimate = itinerary.restoreEstimate().currentPosition ?: break
-                        val current = GeoPoint(estimate.latitude, estimate.longitude)
-                        session.position = current
-                        session.course = estimate.headingDegrees
-                        if (session.following) move(current)
                         delay(15_000L)
+                        val next = cache.currentPreparedFlight()?.takeIf { it.flightId == itinerary.flightId }
+                            ?.restoreEstimate()?.currentPosition ?: break
+                        session.position = GeoPoint(next.latitude, next.longitude)
+                        session.course = next.headingDegrees
+                        if (session.following) session.position?.let(move)
                     }
                     session.position = null
                     session.estimated = false
                 }
                 break
             }
+            session.needsFix = false
+            hadFix = true
             val prior = previous
             val priorPoint = prior?.let { GeoPoint(it.latitude, it.longitude) }
             val dt = (stamp - (prior?.timeMs() ?: stamp)) / 1000.0
@@ -136,7 +151,8 @@ internal fun WindowPanel(
                 TextButton(onClick = close) { Text(label("close")) }
                 if (session.needsFix) {
                     TextButton(onClick = { retry++ }) { Text(label("retry")) }
-                } else if (point != null) {
+                }
+                if (point != null) {
                     listOf(null, WindowSide.LEFT, WindowSide.RIGHT).forEach { side ->
                         FilterChip(enabled = side == null || session.course != null, selected = preferred.takeIf { session.course != null } == side, onClick = { preferred = side },
                             label = { Text(label(side?.name?.lowercase() ?: "both")) })
