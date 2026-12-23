@@ -94,7 +94,7 @@ internal fun LiveFlightMapCanvas(
     camera: MapCameraState,
     cameraMode: JourneyCameraMode,
     showDayNight: Boolean,
-    utcEpochMs: Long,
+    utcEpochMs: Long?,
     reducedMotion: Boolean,
     description: String,
     onUserGesture: () -> Unit,
@@ -134,11 +134,11 @@ internal fun LiveFlightMapCanvas(
             FlightRouteGeometry.segments(originCoord, scheduledDestCoord, maxStepDegrees = 2.0)
         } else emptyList()
     }
-    val terminatorPoints = remember(showDayNight, utcEpochMs / 60_000L) {
-        if (showDayNight) FlightJourneyEngine.solarTerminatorCurve(utcEpochMs, stepDegrees = 4) else emptyList()
+    val terminatorPoints = remember(showDayNight, utcEpochMs?.div(60_000L)) {
+        if (showDayNight && utcEpochMs != null) FlightJourneyEngine.solarTerminatorCurve(utcEpochMs, stepDegrees = 4) else emptyList()
     }
-    val sunPoint = remember(showDayNight, utcEpochMs / 60_000L) {
-        if (showDayNight) FlightJourneyEngine.subsolarPoint(utcEpochMs) else null
+    val sunPoint = remember(showDayNight, utcEpochMs?.div(60_000L)) {
+        if (showDayNight && utcEpochMs != null) FlightJourneyEngine.subsolarPoint(utcEpochMs) else null
     }
 
     // Smooth shortest-arc heading & position interpolation (instant under reduced motion, never starting at 0,0).

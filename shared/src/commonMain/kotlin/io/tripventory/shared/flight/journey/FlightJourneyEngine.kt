@@ -365,7 +365,7 @@ object FlightJourneyEngine {
                         verticalSpeedMps = if (inGap) null else lerpDouble(aDto.verticalSpeedMps, bDto.verticalSpeedMps, localF),
                         recordedAtUtc = if (hasValidTimes) {
                             Instant.fromEpochMilliseconds(targetTimes.first() + ((targetTimes.last() - targetTimes.first()) * f).toLong()).toString()
-                        } else aDto.recordedAtUtc,
+                        } else null, // Distance-weighted replay has no trustworthy instant.
                         fromRecordedTrack = true,
                         inGap = inGap,
                         segmentIndex = segIdx

@@ -19,6 +19,19 @@ import kotlin.test.assertTrue
 
 class FlightJourneyStateTest {
     @Test
+    fun `historical solar layer never substitutes the current flight evaluation instant`() {
+        val evaluated = "2026-12-23T12:00:00Z"
+        val recorded = "2020-05-01T10:00:00Z"
+        val expected = kotlin.time.Instant.parse(recorded).toEpochMilliseconds()
+        assertEquals(expected, journeySolarEpochMillis(true, recorded, evaluated, 3600))
+        assertEquals(null, journeySolarEpochMillis(true, null, evaluated, 3600))
+        assertEquals(null, journeySolarEpochMillis(true, "invalid", evaluated, 3600))
+        assertEquals(kotlin.time.Instant.parse(evaluated).toEpochMilliseconds() + 60_000,
+            journeySolarEpochMillis(false, null, evaluated, 60))
+        assertEquals(null, journeySolarEpochMillis(false, null, "invalid", 60))
+    }
+
+    @Test
     fun `scheduled direct distance never uses the diverted destination or recorded track length`() {
         val journey = FlightJourneyDto(
             flightId = "test", status = "DIVERTED", positionSource = "RECORDED_TRAJECTORY", phase = "DIVERTED",

@@ -129,12 +129,25 @@ class FlightJourneyEngineTest {
         assertTrue(recordedFrame.fromRecordedTrack)
         assertEquals(5400, recordedFrame.altitudeMeters)
         assertEquals(540, recordedFrame.groundSpeedKmh)
+        assertEquals("2026-12-22T11:00:00Z", recordedFrame.recordedAtUtc)
 
         val fallbackFrame = FlightJourneyEngine.replayFrameAt(emptyList(), listOf(bcn, hel), 0.5)
         assertNotNull(fallbackFrame)
         assertFalse(fallbackFrame.fromRecordedTrack)
         assertNull(fallbackFrame.altitudeMeters)
         assertNull(fallbackFrame.groundSpeedKmh)
+        assertNull(fallbackFrame.recordedAtUtc)
+    }
+
+    @Test
+    fun `distance weighted replay with malformed or nonmonotonic timestamps has no known instant`() {
+        val start = FlightTrackPointDto("2026-12-22T10:00:00Z", bcn.latitude, bcn.longitude)
+        for (invalidEnd in listOf("invalid", "2026-12-22T09:00:00Z", "2026-12-22T10:00:00Z")) {
+            val end = FlightTrackPointDto(invalidEnd, hel.latitude, hel.longitude)
+            val frame = assertNotNull(FlightJourneyEngine.replayFrameAt(listOf(start, end), emptyList(), 0.5))
+            assertTrue(frame.fromRecordedTrack)
+            assertNull(frame.recordedAtUtc)
+        }
     }
 
     @Test

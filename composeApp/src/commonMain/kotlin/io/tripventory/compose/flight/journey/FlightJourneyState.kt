@@ -12,12 +12,27 @@ import io.tripventory.shared.marginalia.DistanceUnit
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.time.Instant
 
 /** Direct estimate for the scheduled itinerary; never use flown-track or diversion distance here. */
 internal fun plannedJourneyDistanceKm(journey: FlightJourneyDto): Double? = FlightDistanceCalculator.tryGreatCircleKm(
     journey.origin?.latitude, journey.origin?.longitude,
     journey.destination?.latitude, journey.destination?.longitude,
 )
+
+/** Historical illumination is based only on a trustworthy replay timestamp, not today's clock. */
+internal fun journeySolarEpochMillis(
+    replaying: Boolean,
+    replayRecordedAtUtc: String?,
+    evaluatedAtUtc: String,
+    ageSinceFetchSeconds: Long,
+): Long? {
+    fun parsed(value: String?): Long? = value?.let {
+        runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull()
+    }
+    return if (replaying) parsed(replayRecordedAtUtc)
+    else parsed(evaluatedAtUtc)?.plus(ageSinceFetchSeconds * 1000)
+}
 
 /** Camera behavior on the Live Flight Journey map. */
 enum class JourneyCameraMode {

@@ -66,7 +66,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.time.TimeSource
 
@@ -319,11 +318,10 @@ internal fun LiveFlightJourneyScreen(
         val cuts = listOf(0) + gaps.filter { it < flownPoints.size }.sorted() + flownPoints.size
         cuts.zipWithNext { start, end -> flownPoints.subList(start, end) }
     }
-    val utcEpochMs = remember(currentJourney.evaluatedAtUtc, replayFrame?.recordedAtUtc, ageSinceFetchSeconds / 60) {
-        runCatching {
-            replayFrame?.recordedAtUtc?.let { Instant.parse(it).toEpochMilliseconds() }
-                ?: (Instant.parse(currentJourney.evaluatedAtUtc).toEpochMilliseconds() + ageSinceFetchSeconds * 1000)
-        }.getOrElse { Clock.System.now().toEpochMilliseconds() }
+    val utcEpochMs = remember(isReplaying, currentJourney.evaluatedAtUtc, replayFrame?.recordedAtUtc, ageSinceFetchSeconds / 60) {
+        journeySolarEpochMillis(
+            isReplaying, replayFrame?.recordedAtUtc, currentJourney.evaluatedAtUtc, ageSinceFetchSeconds,
+        )
     }
     val onAirportClick: ((String) -> Unit)? = if (airportsByIata.isNotEmpty()) {
         { code -> if (airportsByIata.containsKey(code.uppercase())) airportCardIata = code.uppercase() }
@@ -440,6 +438,7 @@ internal fun LiveFlightJourneyScreen(
                     FlightMapControls(
                         cameraMode = cameraMode,
                         showDayNight = showDayNight,
+                        dayNightAvailable = utcEpochMs != null,
                         hasAircraft = aircraftPosition != null,
                         strings = strings,
                         onFollowAircraft = { cameraMode = JourneyCameraMode.FOLLOW_AIRCRAFT },
@@ -524,6 +523,7 @@ internal fun LiveFlightJourneyScreen(
                     FlightMapControls(
                         cameraMode = cameraMode,
                         showDayNight = showDayNight,
+                        dayNightAvailable = utcEpochMs != null,
                         hasAircraft = aircraftPosition != null,
                         strings = strings,
                         onFollowAircraft = { cameraMode = JourneyCameraMode.FOLLOW_AIRCRAFT },

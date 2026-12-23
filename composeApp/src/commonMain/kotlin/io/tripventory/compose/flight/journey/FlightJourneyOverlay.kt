@@ -232,6 +232,7 @@ internal fun FlightTelemetryPill(
 internal fun FlightMapControls(
     cameraMode: JourneyCameraMode,
     showDayNight: Boolean,
+    dayNightAvailable: Boolean,
     hasAircraft: Boolean,
     strings: UiStrings,
     onFollowAircraft: () -> Unit,
@@ -258,13 +259,15 @@ internal fun FlightMapControls(
             tag = "journey-control-fit-route",
             onClick = onFitRoute
         )
-        MapControlButton(
-            active = showDayNight,
-            icon = TripventoryIcons.DayNight,
-            label = strings.text(UiTextFlightJourney.DAY_NIGHT),
-            tag = "journey-control-day-night",
-            onClick = onToggleDayNight
-        )
+        if (dayNightAvailable) {
+            MapControlButton(
+                active = showDayNight,
+                icon = TripventoryIcons.DayNight,
+                label = strings.text(UiTextFlightJourney.DAY_NIGHT),
+                tag = "journey-control-day-night",
+                onClick = onToggleDayNight
+            )
+        }
     }
     if (horizontal) {
         Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) { content() }

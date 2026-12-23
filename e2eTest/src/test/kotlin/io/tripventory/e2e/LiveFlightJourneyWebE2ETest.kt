@@ -24,7 +24,13 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/flights/$flightId")
         val openBtn = page.locator("#flight-detail-open-journey")
         openBtn.waitFor()
-        openBtn.clickCompose()
+        val loadedJourney = page.waitForResponse({
+            it.status() == 200 && it.request().method() == "GET" &&
+                it.url().endsWith("/api/v1/flights/$flightId/journey")
+        }) { openBtn.clickCompose() }
+        val journeyJson = JsonParser.parseString(loadedJourney.text()).asJsonObject
+        assertTrue((journeyJson.getAsJsonArray("flownTrack")?.size() ?: 0) < 2,
+            "The synthetic historical flight must not have a recorded track.")
         page.waitForCondition { page.url().contains("/journey") }
 
         page.locator("#flight-journey-map").waitFor()
@@ -57,6 +63,15 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         }
         captureEvidence("flight-journey-wide-dark")
 
+        // Before replay, the day/night control still toggles the current map.
+        val dayNight = page.locator("#journey-control-day-night")
+        dayNight.waitFor()
+        val initialDayNight = dayNight.getAttribute("aria-selected")
+        dayNight.clickCompose()
+        page.waitForCondition { dayNight.getAttribute("aria-selected") != initialDayNight }
+        dayNight.clickCompose()
+        page.waitForCondition { dayNight.getAttribute("aria-selected") == initialDayNight }
+
         // Exercise replay speed cycle and play/pause and verify real UI state transitions.
         val speedBtn = page.locator("#journey-replay-speed")
         val initialSpeed = speedBtn.textContent().orEmpty()
@@ -73,11 +88,9 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         playPause.clickCompose()
         captureEvidence("flight-journey-replay-wide-dark")
 
-        // Verify map controls toggle explicit selected semantics.
-        val dayNight = page.locator("#journey-control-day-night")
-        val initialDayNight = dayNight.getAttribute("aria-selected")
-        dayNight.clickCompose()
-        page.waitForCondition { dayNight.getAttribute("aria-selected") != initialDayNight }
+        // An estimated historical route has no trustworthy instant per replay frame.
+        // Never paint today's day/night shading over that route or leave a dead control.
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(dayNight).hasCount(0)
         val fitRoute = page.locator("#journey-control-fit-route")
         fitRoute.clickCompose()
         assertTrue(fitRoute.getAttribute("aria-selected") == "true", "Fit route must report selected state")
