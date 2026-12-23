@@ -1,0 +1,231 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1344" height="408" viewBox="0 0 672 204">
+  <title>atlas series · Tripventory</title>
+  <defs><clipPath id="frame"><rect width="80" height="64" rx="10"/></clipPath></defs>
+  <g id="borderless_worlds" transform="translate(2 2)" clip-path="url(#frame)">
+    <title>Wyspy bez granic</title>
+    <path fill="#40AFDC" d="M0 0h80v64h-80Z"/>
+    <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
+    <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
+    <path fill="#FFF4D6" d="M37 14 37 34 24 34Z"/>
+    <path fill="#FFCC63" d="M39 20 49 34 39 34Z"/>
+    <path fill="#10213B" d="M21 36h32l-7 6h-18Z"/>
+    <path fill="#3BC69E" d="M0 9L18 17 10 38 0 42ZM80 28L51 48 80 57Z"/>
+  </g>
+  <g id="world_enclaves" transform="translate(86 2)" clip-path="url(#frame)">
+    <title>Graniczne puzzle</title>
+    <path fill="#134753" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
+    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
+    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
+    <path fill="#3BC69E" d="M5 10H42V23H76V54H32V45H5Z"/>
+    <path fill="#10213B" d="M20 18h14v16h-14Z"/>
+    <path fill="#10213B" d="M46 30h22v17h-22Z"/>
+    <path fill="#FFCC63" d="M52 34h10v9h-10Z"/>
+  </g>
+  <g id="continental_bridges" transform="translate(170 2)" clip-path="url(#frame)">
+    <title>Mosty kontynentów</title>
+    <path fill="#227BA1" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
+    <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
+    <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
+    <path fill="#FFCC63" d="M0 36Q39 0 80 36V49Q40 13 0 49Z"/>
+    <path fill="#10213B" d="M0 30h80v4h-80Z"/>
+  </g>
+  <g id="continental_ends" transform="translate(254 2)" clip-path="url(#frame)">
+    <title>Krańce Ziemi</title>
+    <path fill="#99DEF0" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
+    <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
+    <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
+    <path fill="#10213B" d="M0 22L57 34 39 40 14 64H0Z"/>
+    <path fill="#FFF4D6" d="M38 11h2v23h-2Z"/>
+    <path fill="#FF755D" d="M40 11q5 -3 13 0v9q-7 -3 -13 0Z"/>
+  </g>
+  <g id="earth_chokepoints" transform="translate(338 2)" clip-path="url(#frame)">
+    <title>Bramy świata</title>
+    <path fill="#87DCD2" d="M0 0h80v64h-80Z"/>
+    <path fill="#87E9EA" d="M7 0H63L47 26 79 64H17L38 26Z"/>
+    <path fill="#FFF4D6" d="M39 14 39 34 26 34Z"/>
+    <path fill="#FFCC63" d="M41 20 51 34 41 34Z"/>
+    <path fill="#10213B" d="M23 36h32l-7 6h-18Z"/>
+  </g>
+  <g id="great_shortcuts" transform="translate(422 2)" clip-path="url(#frame)">
+    <title>Wielkie skróty</title>
+    <path fill="#66C6ED" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
+    <path fill="#227BA1" d="M0 21h80v22h-80Z"/>
+    <path fill="#FFCC63" d="M17 18h4v13h-4Z"/>
+    <path fill="#FFCC63" d="M17 34h4v12h-4Z"/>
+    <path fill="#FFCC63" d="M58 18h4v13h-4Z"/>
+    <path fill="#FFCC63" d="M58 34h4v12h-4Z"/>
+    <path fill="#FFF4D6" d="M23 27H49L55 32 49 37H23Z"/>
+    <path fill="#FF755D" d="M27 29h16v6h-16Z"/>
+  </g>
+  <g id="national_roofs" transform="translate(506 2)" clip-path="url(#frame)">
+    <title>Dachy świata</title>
+    <path fill="#40AFDC" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
+    <path fill="#183E75" d="M6 55 41 10 76 55Z"/>
+    <path fill="#FFF4D6" d="M41 10 31 23 40 19 46 24 51 23Z"/>
+    <path fill="#FFF4D6" d="M40 4h2v15h-2Z"/>
+    <path fill="#FF755D" d="M42 4q5 -3 13 0v9q-7 -3 -13 0Z"/>
+    <path fill="#FFF4D6" d="M13 28h2v22h-2Z"/>
+    <path fill="#FFCC63" d="M15 28q5 -3 13 0v9q-7 -3 -13 0Z"/>
+    <path fill="#FFF4D6" d="M65 30h2v16h-2Z"/>
+    <path fill="#FFF4D6" d="M67 30q5 -3 13 0v9q-7 -3 -13 0Z"/>
+  </g>
+  <g id="volcanic_kingdoms" transform="translate(590 2)" clip-path="url(#frame)">
+    <title>Królestwa wulkanów</title>
+    <path fill="#227BA1" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M52 21a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
+    <path fill="#FF755D" d="M0 39L23 29 38 38 62 32 80 38V64H0Z"/>
+    <path fill="#A84F45" d="M0 41L23 43 40 35 62 43 80 30V64H0Z"/>
+    <path fill="#10213B" d="M0 52L28 22H51L80 55V64H0Z"/>
+    <path fill="#FF755D" d="M25 25L40 19 55 25 44 26 58 53 38 30 21 43 32 26Z"/>
+    <path fill="#FFCC63" d="M26 23H53L40 26Z"/>
+    <path fill="#FF755D" d="M39 8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z"/>
+    <path fill="#FF755D" d="M45 11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
+    <path fill="#FF755D" d="M53 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z"/>
+    <path fill="#FF755D" d="M30 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
+    <path fill="#FF755D" d="M38 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z"/>
+    <path fill="#FF755D" d="M44 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
+  </g>
+  <g id="below_zero" transform="translate(2 70)" clip-path="url(#frame)">
+    <title>Poniżej zera</title>
+    <path fill="#183E75" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
+    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
+    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
+    <path fill="#87E9EA" d="M0 17h80v5h-80Z"/>
+    <path fill="#227BA1" d="M0 22h80v42h-80Z"/>
+    <path fill="#FFCC63" d="M38 5H43V42H53L40 55 27 42H38Z"/>
+    <path fill="#FFF4D6" d="M8 30h15v4h-15Z"/>
+  </g>
+  <g id="tripoints" transform="translate(86 70)" clip-path="url(#frame)">
+    <title>Trzy flagi</title>
+    <path fill="#183E75" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
+    <path fill="#3575BE" d="M0 30L15 17 33 32 52 21 80 38V64H0Z"/>
+    <path fill="#FFF4D6" d="M14 16h2v35h-2Z"/>
+    <path fill="#FF755D" d="M16 16q5 -3 13 0v9q-7 -3 -13 0Z"/>
+    <path fill="#FFF4D6" d="M37 6h2v45h-2Z"/>
+    <path fill="#FFCC63" d="M39 6q5 -3 13 0v9q-7 -3 -13 0Z"/>
+    <path fill="#FFF4D6" d="M58 19h2v32h-2Z"/>
+    <path fill="#3BC69E" d="M60 19q5 -3 13 0v9q-7 -3 -13 0Z"/>
+    <path fill="#10213B" d="M31 52a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z"/>
+    <path fill="#FFF4D6" d="M34 52a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z"/>
+  </g>
+  <g id="split_cities" transform="translate(170 70)" clip-path="url(#frame)">
+    <title>Podzielone miasta</title>
+    <path fill="#40AFDC" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
+    <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
+    <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
+    <path fill="#E89358" d="M5 31h23v14h-23Z"/>
+    <path fill="#BF332E" d="M3 31 16 20 30 31Z"/>
+    <path fill="#10213B" d="M14 36h4v9h-4Z"/>
+    <path fill="#FFF4D6" d="M51 31h23v14h-23Z"/>
+    <path fill="#BF332E" d="M49 31 62 20 76 31Z"/>
+    <path fill="#10213B" d="M60 36h4v9h-4Z"/>
+    <path fill="#10213B" d="M37 6h5v49h-5Z"/>
+    <path fill="#FFCC63" d="M39 6h1v50h-1Z"/>
+  </g>
+  <g id="great_lakes" transform="translate(254 70)" clip-path="url(#frame)">
+    <title>Wielkie jeziora</title>
+    <path fill="#9FC870" d="M0 0h80v64h-80Z"/>
+    <path fill="#68844C" d="M0 0H80V23L66 29 48 27 30 16 12 32 0 30Z"/>
+    <path fill="#227BA1" d="M4 23L13 14 25 7 34 11 43 10 49 17 40 19 35 23 29 19 23 19 27 13 16 22 9 20Z"/>
+    <path fill="#227BA1" d="M27 27L35 23 32 36 35 46Q32 61 24 56L21 48 25 33 24 39 20 37Z"/>
+    <path fill="#227BA1" d="M37 24L47 22 57 26 59 32 50 28 55 36 52 44 48 42 45 37 42 39 40 31Z"/>
+    <path fill="#227BA1" d="M44 54L50 48 57 46 66 44 60 51 49 56Z"/>
+    <path fill="#227BA1" d="M60 38L73 33 79 30 74 39 62 41Z"/>
+    <path fill="#87E9EA" d="M9 19L26 9 35 13 25 12 17 17ZM26 51L30 33 31 48ZM42 27L47 25 49 35ZM50 52L60 47 55 51ZM65 37L74 34 70 37Z"/>
+    <path fill="#FFF4D6" d="M13.5 22a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0Z"/>
+    <path fill="#FFF4D6" d="M23.5 49a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0Z"/>
+    <path fill="#FFF4D6" d="M46.5 31a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0Z"/>
+    <path fill="#FFF4D6" d="M51.5 49a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0Z"/>
+    <path fill="#FFF4D6" d="M68.5 36a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0Z"/>
+  </g>
+  <g id="desert_atlas" transform="translate(338 70)" clip-path="url(#frame)">
+    <title>Morze piasku</title>
+    <path fill="#40AFDC" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M43 16a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path fill="#F9CE91" d="M0 37L23 19 53 32 80 23V64H0Z"/>
+    <path fill="#E89358" d="M23 19Q20 28 48 40L0 43 0 35Z"/>
+    <path fill="#FFCC63" d="M0 52Q49 22 80 21V64H0Z"/>
+    <path fill="#B44023" d="M80 21Q42 35 64 44L80 52Z"/>
+    <path fill="#E89358" d="M0 51Q15 45 42 43T80 52V64H0Z"/>
+    <path fill="#804630" d="M0 51Q20 44 47 44Q14 50 32 64H0Z"/>
+    <path fill="#503229" d="M13 44Q18 22 28 25Q36 18 39 29Q44 35 46 19L50 15 57 18 56 21 50 21Q50 37 42 37L41 49H38L37 37 27 36 22 49H19L21 35 17 37Z"/>
+    <path fill="#E89358" d="M28 34L33 35 29 44Z"/>
+    <path fill="#BF332E" d="M23 26 37 26 34 32 28 33Z"/>
+    <path fill="#FFCC63" d="M25 26h11v2h-11Z"/>
+    <path fill="#FFF4D6" d="M51 18h1v1h-1Z"/>
+  </g>
+  <g id="great_rifts" transform="translate(422 70)" clip-path="url(#frame)">
+    <title>Pęknięcia Ziemi</title>
+    <path fill="#422C59" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M55 14a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path fill="#FFF4D6" d="M12 11l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
+    <path fill="#FFF4D6" d="M30 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
+    <path fill="#FF755D" d="M0 39L28 22 38 38 65 22 80 38V64H0Z"/>
+    <path fill="#A84F45" d="M0 32L28 43 40 29 65 43 80 30V64H0Z"/>
+    <path fill="#FFF4D6" d="M0 62Q40 43 46 34Q45 48 80 64Z"/>
+    <path fill="#10213B" d="M0 11H17L24 29 33 34 22 45 30 64H0ZM80 6L58 13 61 24 48 39 55 47 48 64H80Z"/>
+    <path fill="#125761" d="M0 19L22 24 0 27ZM80 23L56 29 80 30ZM0 34L29 36 0 43Z"/>
+  </g>
+  <g id="latitude_legends" transform="translate(506 70)" clip-path="url(#frame)">
+    <title>Legendy szerokości</title>
+    <path fill="#40AFDC" d="M0 0h80v64h-80Z"/>
+    <path fill="#87E9EA" d="M13 32a27 27 0 1 0 54 0a27 27 0 1 0 -54 0Z"/>
+    <path fill="#227BA1" d="M15 32a25 25 0 1 0 50 0a25 25 0 1 0 -50 0Z"/>
+    <path fill="#3BC69E" d="M17 27l6 -9 12 -3 -5 9 -6 3 8 6 -4 13 -7 -12ZM45 22l10 5 1 7 -6 8 -6 -11Z"/>
+    <path fill="#FFCC63" d="M14 17h52v2h-52Z"/>
+    <path fill="#FFCC63" d="M14 31h52v2h-52Z"/>
+    <path fill="#FFCC63" d="M14 45h52v2h-52Z"/>
+  </g>
+  <g id="worlds_edge" transform="translate(590 70)" clip-path="url(#frame)">
+    <title>Koniec świata</title>
+    <path fill="#99DEF0" d="M0 0h80v64h-80Z"/>
+    <path fill="#3BC69E" d="M0 12Q18 2 38 14T80 4V18Q56 33 33 22T0 27Z"/>
+    <path fill="#227BA1" d="M0 47h80v17h-80Z"/>
+    <path fill="#87E9EA" d="M0 50H34L13 52H0ZM35 57H80V60ZM7 61H27L15 63Z"/>
+    <path fill="#FF755D" d="M34 32h21v14h-21Z"/>
+    <path fill="#BF332E" d="M32 32 44 22 57 32Z"/>
+    <path fill="#10213B" d="M42 37h4v9h-4Z"/>
+    <path fill="#53412F" d="M10 43h4v7h-4Z"/>
+    <path fill="#125761" d="M3 45 12 32 21 45Z"/>
+    <path fill="#125761" d="M5 39 12 26 19 39Z"/>
+    <path fill="#125761" d="M7 33 12 20 17 33Z"/>
+    <path fill="#53412F" d="M68 47h4v7h-4Z"/>
+    <path fill="#125761" d="M61 49 70 36 79 49Z"/>
+    <path fill="#125761" d="M63 43 70 30 77 43Z"/>
+    <path fill="#125761" d="M65 37 70 24 75 37Z"/>
+  </g>
+  <g id="silk_road_places" transform="translate(2 138)" clip-path="url(#frame)">
+    <title>Skarby Jedwabnego Szlaku</title>
+    <path fill="#87DCD2" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFCC63" d="M50 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z"/>
+    <path fill="#E89358" d="M0 30L15 17 33 32 52 21 80 38V64H0Z"/>
+    <path fill="#183E75" d="M20 53V27a19.0 19.0 0 0 1 38 0V53Z"/>
+    <path fill="#87E9EA" d="M26 53v-28q13 -26 26 0V53Z"/>
+    <path fill="#583859" d="M29 53v-26q10 -20 20 0V53Z"/>
+    <path fill="#FFCC63" d="M15 53h49v4h-49Z"/>
+  </g>
+  <g id="divided_isles" transform="translate(86 138)" clip-path="url(#frame)">
+    <title>Podzielone wyspy</title>
+    <path fill="#183E75" d="M0 0h80v64h-80Z"/>
+    <path fill="#FFF4D6" d="M11 7l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1Z"/>
+    <path fill="#FFF4D6" d="M28 4l1 1 1 1 -1 1 -1 1 -1 -1 -1 -1 1 -1Z"/>
+    <path fill="#87E9EA" d="M4 28Q13 4 35 8L57 5 75 20 71 42 52 59 24 53 5 43Z"/>
+    <path fill="#3BC69E" d="M7 28Q12 10 34 11L43 10 36 27 44 38 35 52 22 49 8 41Z"/>
+    <path fill="#9FC870" d="M47 10L56 8 71 22 68 40 52 55 39 52 49 38 40 26Z"/>
+    <path fill="#FFF4D6" d="M43 10H47L40 26 49 38 39 52H35L44 38 36 27Z"/>
+    <path fill="#10213B" d="M15 25a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z"/>
+    <path fill="#10213B" d="M16 28 23 39 30 28Z"/>
+    <path fill="#FFCC63" d="M19 25a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z"/>
+    <path fill="#10213B" d="M48 29a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z"/>
+    <path fill="#10213B" d="M49 32 56 43 63 32Z"/>
+    <path fill="#FF755D" d="M52 29a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z"/>
+  </g>
+</svg>

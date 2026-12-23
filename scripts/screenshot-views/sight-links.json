@@ -1,0 +1,32 @@
+{
+  "checkpoints": [
+    [
+      "sight-parts-wide",
+      "desktop"
+    ],
+    [
+      "sight-parts-phone",
+      "mobile"
+    ],
+    [
+      "sight-sibling-wide",
+      "desktop"
+    ],
+    [
+      "sight-sibling-phone",
+      "mobile"
+    ],
+    [
+      "sight-summit-wide",
+      "desktop"
+    ],
+    [
+      "sight-summit-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/**/EntityDetailPage.kt",
+    "composeApp/src/**/EntityCardParts.kt"
+  ]
+}

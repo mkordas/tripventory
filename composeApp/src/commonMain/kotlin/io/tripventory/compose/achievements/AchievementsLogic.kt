@@ -22,6 +22,12 @@ internal data class Trophy(val family: AchievementFamilyDto, val tier: Achieveme
 /** A Vault highlight: the best unlocked tier of a family, or a family holding the `VAULTED` mark. */
 internal data class VaultEntry(val family: AchievementFamilyDto, val tier: RarityTier, val vaulted: Boolean)
 
+internal enum class CabinetProgress(val labelKey: String) {
+    ALL(UiTextAchievements.FILTER_ALL),
+    EARNED("achievements.filter_earned"),
+    IN_PROGRESS("achievements.filter_in_progress"),
+}
+
 /** Pure read-time derivations over `GET /api/v1/achievements`; nothing here is stored (`RV-01`). */
 internal object AchievementsLogic {
     private const val VAULTED_FAMILY = "vaulted_time_traveller"
@@ -54,10 +60,17 @@ internal object AchievementsLogic {
             .mapValues { (_, entries) -> entries.sortedByDescending { it.tier.ordinal } }
 
     /** Every tier of every resolved family, highest tier first; [filter] keeps one tier. */
-    fun cabinet(families: List<AchievementFamilyDto>, filter: RarityTier?): List<Trophy> =
+    fun cabinet(families: List<AchievementFamilyDto>, filter: RarityTier?, progress: CabinetProgress = CabinetProgress.ALL): List<Trophy> =
         families.filter { it.resolved }
             .flatMap { family -> family.tiers.map { Trophy(family, it) } }
             .filter { filter == null || it.tier.tier == filter }
+            .filter {
+                when (progress) {
+                    CabinetProgress.ALL -> true
+                    CabinetProgress.EARNED -> it.tier.unlocked
+                    CabinetProgress.IN_PROGRESS -> !it.tier.unlocked && (it.family.collected ?: 0) > 0
+                }
+            }
             .sortedWith(compareByDescending<Trophy> { it.tier.unlocked }.thenByDescending { it.tier.tier.ordinal })
 
     fun untrackedCount(families: List<AchievementFamilyDto>): Int = families.count { !it.resolved }

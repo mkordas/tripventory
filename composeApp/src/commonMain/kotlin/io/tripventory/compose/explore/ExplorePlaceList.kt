@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
@@ -57,7 +59,6 @@ import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.resolveScreenState
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.icons.CollectibleCategory
-import io.tripventory.compose.labelKey
 import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.InkState
@@ -110,6 +111,10 @@ internal fun ExplorePlaceList(
         unmappedPlaces = emptyList()
     }
 
+    // The map and result count can update before the lazy item provider observes a new query.
+    // Read the current rows inside its content lambda, while keeping the existing scroll state.
+    val currentMappedPlaces = rememberUpdatedState(mappedPlaces)
+
     val overlapPlaces = remember(uiState.overlapCluster, index) {
         val cluster = uiState.overlapCluster ?: return@remember emptyList()
         if (index == null) emptyList() else cluster.memberIds.mapNotNull { index.findById(it) }
@@ -148,8 +153,11 @@ internal fun ExplorePlaceList(
 
     Column(modifier = modifier.fillMaxWidth().testTag("explore-place-list"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val showCachedRetry = uiState.catalogueOffline || uiState.catalogueError != null
-        if (catalogue != null && (showCachedRetry || (!uiState.catalogueFresh && uiState.catalogueError != null) || uiState.stateSnapshot.isStale)) {
-            val isOfflineNotice = uiState.catalogueOffline || uiState.stateSnapshot.freshness == ExploreFreshness.STALE_OFFLINE
+        val snapshot = uiState.stateSnapshot
+        val staleStateKnown = snapshot.isStale && (snapshot.serverRevision != null || snapshot.lastError != null)
+        if (catalogue != null && (showCachedRetry || staleStateKnown)) {
+            val isOfflineNotice = uiState.catalogueOffline ||
+                (staleStateKnown && snapshot.freshness == ExploreFreshness.STALE_OFFLINE)
             val staleDate = if (isOfflineNotice) null else (uiState.catalogueLoadedDate ?: catalogue.version)
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -277,7 +285,7 @@ internal fun ExplorePlaceList(
                         }
                     }
 
-                    items(mappedPlaces, key = { it.id }) { place ->
+                    items(currentMappedPlaces.value, key = { it.id }) { place ->
                         val isSelected = place.id == selectedId
                         val shouldOpenDirectly = !uiState.query.filter.queryText.isNullOrBlank() ||
                             uiState.mapHidden ||
@@ -419,7 +427,6 @@ private fun ExplorePlaceRow(
                 else UnescoAttractionMetadata(place.categoryCode, place.setCodes)
                 val secondaryMeta = buildList {
                     if (unmapped) add(strings.text(UiTextWorld.EXPLORE_UNMAPPED_HEADING))
-                    place.rarity?.let { add(strings.text(it.labelKey())) }
                     if (place.componentCount > 1) add(strings.text(UiTextWorld.EXPLORE_COMPONENTS_COUNT, place.componentCount))
                 }.joinToString(" · ")
                 FlowRow(
@@ -441,6 +448,7 @@ private fun ExplorePlaceRow(
                             modifier = Modifier.testTag("explore-ink-${place.id}-${inkState.name}"),
                         )
                     }
+                    place.rarity?.let { RarityBadge(it) }
                     if (secondaryMeta.isNotEmpty()) {
                         Text(
                             text = if (stateKnown && place.canRecordVisit) "· $secondaryMeta" else secondaryMeta,
@@ -450,7 +458,7 @@ private fun ExplorePlaceRow(
                     }
                 }
             }
-            place.publishedScore?.let { SightScoreBadge(it.score) }
+            place.publishedScore?.let { ScorePreview(it.score) }
             if (bulkOn) Checkbox(checked = bulkMarked, onCheckedChange = null)
             else IconButton(
                 onClick = onOpenClick,

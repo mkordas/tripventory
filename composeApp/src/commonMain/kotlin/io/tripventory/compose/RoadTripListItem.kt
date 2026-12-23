@@ -61,18 +61,21 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onOpen: () 
                     Icon(Icons.Filled.Delete, contentDescription = strings.text(UiText.DELETE_TRIP), modifier = Modifier.size(20.dp))
                 }
             }
-            if (trip.cityStops.size >= 2) RoadTripRouteStrip(trip.cityStops, Modifier.fillMaxWidth().padding(end = 8.dp))
-            Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (trip.countryFlags.isNotEmpty()) TripFlagRow(trip.countryFlags.take(6), Modifier.testTag("road-trip-flags-${trip.id}"))
-                // Each country appears once; a "★" marks the ones this trip reached for the first time.
+            // The generated title already names both stops for a simple two-city route.
+            if (trip.cityStops.size > 2 || (trip.cityStops.size == 2 && (trip.customTitle || trip.cityStops.any { it.transit }))) {
+                RoadTripRouteStrip(trip.cityStops, Modifier.fillMaxWidth().padding(end = 8.dp))
+            }
+            if (trip.countriesVisited.isNotEmpty()) {
                 val fresh = if (trip.firstTimeCountries.isNotEmpty()) Modifier.testTag("road-trip-first-time-${trip.id}") else Modifier
-                if (trip.countriesVisited.isNotEmpty()) {
-                    TripCountriesRow(trip, strings, MaterialTheme.typography.bodySmall, Modifier.weight(1f).then(fresh), maxLines = 2)
-                } else {
-                    Text(if (isGps) strings.text(UiTextWorld.GPS_POINTS_SAVED, trip.trackPointCount) else "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f))
-                }
-                trip.distanceKm?.let { km ->
-                    Text("${strings.decimal(km)} km", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("road-trip-distance-${trip.id}"))
+                TripCountriesRow(trip, strings, MaterialTheme.typography.bodySmall, Modifier.fillMaxWidth().padding(end = 8.dp).then(fresh), maxLines = 2)
+            } else if (isGps) {
+                Text(strings.text(UiTextWorld.GPS_POINTS_SAVED, trip.trackPointCount), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            trip.distanceKm?.let { km ->
+                Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(roadTripDistanceLabel(km, trip.hasPartialDistance(), strings), style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false).testTag("road-trip-distance-${trip.id}"))
                     InfoHint(localizedDistanceMethodology(strings, trip), tag = "road-trip-distance-hint-${trip.id}")
                 }
             }

@@ -1,8 +1,10 @@
 package io.tripventory.sights
 
 import io.tripventory.geography.unesco.UnescoCatalogLoader
+import io.tripventory.shared.domain.RarityTier
 import io.tripventory.sights.application.AttractionAchievementCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogLoader
+import io.tripventory.sights.application.milestoneTier
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -18,7 +20,7 @@ class AttractionAchievementCatalogTest {
 
     @Test
     fun `all approved entries load with copy in all seven locales`() {
-        assertEquals(366, definitions.size)
+        assertEquals(372, definitions.size)
         definitions.forEach { d ->
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.titles.keys, d.slug)
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.criteria.keys, d.slug)
@@ -60,20 +62,28 @@ class AttractionAchievementCatalogTest {
         assertTrue(sanJuan.values.all { it.latitude != null && it.longitude != null })
         assertEquals(3, sanJuan.values.map { it.latitude to it.longitude }.toSet().size)
         val qadisha = definitions.filter { it.parentSlug == "unesco-850" }.associateBy { it.slug }
-        assertEquals(setOf("cedars-of-god", "qadisha-valley"), qadisha.keys)
+        assertEquals(setOf("cedars-of-god-v3", "qadisha-valley-v3"), qadisha.keys)
+        assertTrue(qadisha.values.all { it.tier == RarityTier.RARE })
         assertEquals(2, qadisha.values.map { it.latitude to it.longitude }.toSet().size)
     }
 
     @Test
     fun `standalone parents do not alter fixed set membership`() {
         val standalone = sights.standaloneEntries
-        assertEquals(9, standalone.size)
+        assertEquals(14, standalone.size)
         assertTrue(standalone.none { parent -> sights.catalogs.any { set -> set.entries.any { it.geoEntityId == parent.geoEntityId } } })
         assertEquals(250, sights.catalog("WORLD_ICONS_250").entries.size)
-        standalone.forEach { parent ->
+        // The canyon overview links two independently visitable entities, never duplicate badges.
+        assertEquals(setOf("antelope-canyon"), standalone.filter { parent ->
+            definitions.none { it.parentGeoEntityId == parent.geoEntityId }
+        }.map { it.slug }.toSet())
+        assertEquals(setOf("summit"), definitions.filter { it.parentSlug == "jungfrau" }.map { it.slug }.toSet())
+        assertEquals(setOf("station", "sphinx-terrace", "ice-palace", "glacier-plateau"),
+            definitions.filter { it.parentSlug == "jungfraujoch" }.map { it.slug }.toSet())
+        standalone.filterNot { it.slug == "antelope-canyon" }.forEach { parent ->
             assertTrue(definitions.any { it.parentGeoEntityId == parent.geoEntityId })
         }
-        assertEquals(setOf("alauddin-lakes", "kulikalon-lakes", "chimtarga-pass"),
+        assertEquals(setOf("alauddin-lakes-v2", "kulikalon-lakes-v2", "chimtarga-pass"),
             definitions.filter { it.parentSlug == "fann-mountains" }.map { it.slug }.toSet())
     }
 
@@ -86,7 +96,7 @@ class AttractionAchievementCatalogTest {
 
     @Test
     fun `Sagarmatha is a separately confirmed Everest subattraction rather than a summit requirement`() {
-        val park = definitions.single { it.parentSlug == "everest" && it.slug == "sagarmatha-national-park" }
+        val park = definitions.single { it.parentSlug == "everest" && it.slug == "sagarmatha-national-park-v2" }
         val summit = definitions.single { it.parentSlug == "everest" && it.slug == "summit" }
         assertEquals(summit.parentGeoEntityId, park.parentGeoEntityId)
         assertEquals("Sagarmatha National Park", park.titles.getValue("en"))
@@ -97,10 +107,24 @@ class AttractionAchievementCatalogTest {
     }
 
     @Test
+    fun `weighted rarity keeps remote visits distinct from a city event`() {
+        fun tier(parent: String, slug: String) = definitions.single { it.parentSlug == parent && it.slug == slug }.tier
+        assertEquals(RarityTier.UNCOMMON, tier("doges-palace", "venice-carnival-v2"))
+        assertEquals(RarityTier.RARE, tier("easter-island-moai", "tongariki-v2"))
+        assertEquals(RarityTier.RARE, tier("unesco-1386", "milky-way-lagoon-v2"))
+        assertEquals(RarityTier.RARE, tier("salar-de-uyuni", "salt-flat-v2"))
+        assertEquals(RarityTier.EPIC, tier("salar-de-uyuni", "mirror-v2"))
+        assertEquals(RarityTier.COMMON, tier("louvre", "mona-lisa"))
+        assertThrows(IllegalArgumentException::class.java) { milestoneTier(6, 0, 0) }
+        assertThrows(IllegalArgumentException::class.java) { milestoneTier(0, -1, 0) }
+        assertThrows(IllegalArgumentException::class.java) { milestoneTier(0, 0, 6) }
+    }
+
+    @Test
     fun `difficulty tiers span the full range so TP reflects hardness`() {
-        assertEquals(io.tripventory.shared.domain.RarityTier.entries.toSet(), definitions.map { it.tier }.toSet())
-        assertEquals(io.tripventory.shared.domain.RarityTier.MYTHIC, definitions.single { it.parentSlug == "everest" && it.slug == "summit" }.tier)
-        assertEquals(io.tripventory.shared.domain.RarityTier.COMMON, definitions.single { it.parentSlug == "yellowstone" && it.slug == "old-faithful" }.tier)
+        assertEquals(RarityTier.entries.toSet(), definitions.map { it.tier }.toSet())
+        assertEquals(RarityTier.MYTHIC, definitions.single { it.parentSlug == "everest" && it.slug == "summit" }.tier)
+        assertEquals(RarityTier.COMMON, definitions.single { it.parentSlug == "yellowstone" && it.slug == "old-faithful" }.tier)
     }
 
     @Test

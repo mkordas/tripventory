@@ -33,7 +33,6 @@ object UiText {
     const val NO_FLIGHTS = "flight.empty"
     const val MATCHING_FLIGHTS = "flight.matches"
     const val MY_FLIGHTS = "flight.mine"
-    const val SHARED_UI_NOTE = "app.shared_ui_note"
     const val GEO_CREDIT = "app.geo_credit"
     const val DEMO_DATA = "flight.demo_data"
     const val NOT_REAL_SCHEDULE = "flight.not_real_schedule"

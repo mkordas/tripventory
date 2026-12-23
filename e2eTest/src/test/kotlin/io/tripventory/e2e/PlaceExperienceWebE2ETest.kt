@@ -1,0 +1,397 @@
+package io.tripventory.e2e
+
+import com.google.gson.JsonParser
+import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Page
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import java.util.UUID
+
+/**
+ * Verifies the *Plan your visit* Experience Intelligence card and progressive disclosure
+ * on a seeded canonical attraction (Colosseum) across desktop and phone viewports.
+ */
+class PlaceExperienceWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `desktop experience charts and interactive tools`() = withFailureArtifact {
+        showGuide(phone = false)
+        captureEvidence("place-experience-guide-wide")
+        showConditions()
+        captureEvidence("place-experience-conditions-wide")
+        openVariants()
+        captureEvidence("place-experience-variants-wide")
+        closeVariantsAndOpenOptimizer()
+        captureEvidence("place-experience-optimizer-wide")
+        closeOptimizerAndOpenFit()
+        closeFitAndVerifyNotesAndSources()
+        captureEvidence("place-experience-notes-wide")
+        openRatedFit()
+        captureEvidence("place-experience-fit-wide")
+        openCalendar()
+        captureEvidence("place-experience-calendar-wide")
+        openVerifiedHours()
+        captureEvidence("place-experience-hours-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone experience charts and interactive tools above navigation`() = withFailureArtifact {
+        showGuide(phone = true)
+        captureEvidence("place-experience-guide-phone")
+        showConditions(phone = true)
+        captureEvidence("place-experience-conditions-phone")
+        openVariants(phone = true)
+        captureEvidence("place-experience-variants-phone")
+        closeVariantsAndOpenOptimizer(phone = true)
+        captureEvidence("place-experience-optimizer-phone")
+        closeOptimizerAndOpenFit()
+        closeFitAndVerifyNotesAndSources(phone = true)
+        captureEvidence("place-experience-notes-phone")
+        openRatedFit(phone = true)
+        captureEvidence("place-experience-fit-phone")
+        openCalendar(phone = true)
+        captureEvidence("place-experience-calendar-phone")
+        openVerifiedHours(phone = true)
+        captureEvidence("place-experience-hours-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `compact phone keeps visit charts and controls inside the usable viewport`() = withFailureArtifact {
+        page.setViewportSize(360, 844)
+        showGuide(phone = true)
+        val january = checkNotNull(page.locator("#experience-season-month-1").boundingBox())
+        val december = checkNotNull(page.locator("#experience-season-month-12").boundingBox())
+        assertTrue(kotlin.math.abs(january.y - december.y) < 2.0)
+        assertTrue(january.x >= 0 && december.x + december.width <= 361.0)
+        page.locator("#experience-optimizer-toggle").clickComposeInMainList()
+        val target = page.locator("#experience-month-4")
+        target.scrollComposeInMainList()
+        val bounds = checkNotNull(target.boundingBox())
+        val nav = checkNotNull(page.locator("#navigation-explore").boundingBox())
+        assertTrue(bounds.width >= 47.5 && bounds.height >= 47.5 && bounds.y + bounds.height <= nav.y)
+        target.clickComposeInMainList()
+        assertThat(target).hasAttribute("aria-selected", "true")
+        page.locator("#experience-optimizer-toggle").clickComposeInMainList()
+        assertThat(page.locator("#experience-optimizer-season-chart")).hasCount(0)
+        page.locator("#experience-fit-toggle").clickComposeInMainList()
+        assertThat(page.locator("#experience-fit-constraints-toggle")).hasCount(0)
+        assertThat(page.locator("#experience-admission-budget")).hasCount(0)
+        val interest = page.locator("#experience-interest-spectacle_first")
+        interest.scrollComposeInMainList()
+        val box = checkNotNull(interest.boundingBox())
+        assertTrue(box.width >= 47.5 && box.height >= 47.5 && box.x + box.width <= 361.0 && box.y + box.height <= nav.y)
+        interest.clickComposeInMainList()
+        assertThat(interest).hasAttribute("aria-selected", "true")
+    }
+
+    private fun frameEvidence(target: Locator, phone: Boolean) {
+        target.scrollComposeInMainList()
+        if (phone) page.waitForCondition {
+            val box = target.boundingBox()
+            val nav = page.locator("#navigation-explore").boundingBox()
+            box != null && nav != null && box.y + box.height <= nav.y - 4.0
+        }
+    }
+
+    /** Do not require a multi-card container taller than the actual viewport to fit. */
+    private fun frameGroupOrChild(group: Locator, child: Locator, phone: Boolean) {
+        val groupBounds = if (group.count() > 0) group.boundingBox() else null
+        val listBounds = page.locator("#main-scroll-list").boundingBox()
+        if (groupBounds != null && listBounds != null && groupBounds.height + 16.0 <= listBounds.height) {
+            frameEvidence(group, phone)
+        } else {
+            frameEvidence(child, phone)
+        }
+    }
+
+    private fun showGuide(phone: Boolean) {
+        openColosseumAndVerifyGuide()
+        val season = page.locator("#experience-season-chart")
+        frameGroupOrChild(page.locator("#experience-guide-overview"), season, phone)
+    }
+
+    private fun showConditions(phone: Boolean = false) {
+        val grid = page.locator("#experience-factor-grid")
+        assertThat(grid).isVisible()
+        frameEvidence(grid, phone)
+    }
+
+    private fun openVariants(phone: Boolean = false) {
+        val toggle = page.locator("#experience-variants-toggle")
+        toggle.clickComposeInMainList()
+        val grid = page.locator("#experience-variant-options")
+        val arena = page.locator("#experience-option-arena")
+        val standard = page.locator("#experience-option-standard")
+        assertThat(arena).containsText("Arena access")
+        assertThat(arena).containsText("Full Experience Arena")
+        assertThat(standard).containsText("Amphitheatre entry")
+        frameEvidence(standard, phone)
+        frameGroupOrChild(grid, arena, phone)
+    }
+
+    private fun closeVariantsAndOpenOptimizer(phone: Boolean = false) {
+        val card = page.locator("#place-experience-card")
+        page.locator("#experience-variants-toggle").clickComposeInMainList()
+        // The expanded variant cards sit above the optimizer. Wait for their removal before measuring it.
+        assertThat(card).not().containsText("Full Experience Arena")
+        page.locator("#experience-optimizer-toggle").clickComposeInMainList()
+        val chart = page.locator("#experience-optimizer-season-chart")
+        assertThat(chart).isVisible()
+        val arena = page.locator("#experience-variant-arena")
+        val standard = page.locator("#experience-variant-standard")
+        assertThat(arena).containsText("Arena access")
+        assertThat(standard).containsText("Amphitheatre entry")
+        arena.clickComposeInMainList()
+        assertThat(arena).hasAttribute("aria-selected", "true")
+        assertThat(card).containsText("Full Experience Arena")
+        standard.clickComposeInMainList()
+        assertThat(standard).hasAttribute("aria-selected", "true")
+        assertThat(card).containsText("Standard tickets cap time")
+        page.locator("#experience-variant-default").clickComposeInMainList()
+        val march = page.locator("#experience-month-3")
+        val april = page.locator("#experience-month-4")
+        march.clickComposeInMainList()
+        assertThat(march).hasAttribute("aria-selected", "true")
+        april.clickComposeInMainList()
+        assertThat(april).hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#experience-optimizer-timing-title")).containsText("Recommended month")
+        assertThat(page.locator("#experience-season-chart")).hasCount(0)
+        frameGroupOrChild(page.locator("#experience-optimizer-content"), chart, phone)
+    }
+
+    private fun closeOptimizerAndOpenFit() {
+        page.locator("#experience-variant-arena").clickComposeInMainList()
+        page.locator("#experience-optimizer-toggle").clickComposeInMainList()
+        assertThat(page.locator("#experience-optimizer-season-chart")).hasCount(0)
+        assertThat(page.locator("#experience-season-chart")).isVisible()
+        val toggle = page.locator("#experience-fit-toggle")
+        toggle.clickComposeInMainList()
+        assertThat(page.locator("#experience-variant-arena")).isVisible()
+        assertThat(page.locator("#experience-fit-constraints-toggle")).hasCount(0)
+        assertThat(page.locator("#experience-admission-budget")).hasCount(0)
+        page.locator("#experience-variant-default").clickComposeInMainList()
+        assertThat(page.locator("#experience-interest-spectacle_first")).isVisible()
+        page.locator("#experience-interest-spectacle_first").clickComposeInMainList()
+        page.locator("#experience-interest-calm_atmosphere").clickComposeInMainList()
+        toggle.scrollComposeInMainList()
+    }
+
+    private fun closeFitAndVerifyNotesAndSources(phone: Boolean = false) {
+        // The budget control is already absent for this unrated guide. Wait for
+        // a real previously visible Fit control to disappear before targeting
+        // the next disclosure; collapsing Fit shifts the entire notes row.
+        val interest = page.locator("#experience-interest-spectacle_first")
+        assertThat(interest).isVisible()
+        page.locator("#experience-fit-toggle").clickComposeInMainList()
+        assertThat(interest).hasCount(0)
+        assertThat(page.locator("#experience-admission-budget")).hasCount(0)
+
+        val notes = page.locator("#place-experience-notes-toggle")
+        val proTip = page.locator("#place-experience-pro-tip")
+        assertThat(proTip).hasCount(0)
+        frameEvidence(notes, phone)
+        notes.clickComposeInMainList()
+        assertThat(proTip).isVisible()
+
+        val sourcesToggle = page.locator("#place-experience-sources-toggle")
+        val sources = page.locator("#place-experience-sources")
+        assertThat(sources).hasCount(0)
+        frameEvidence(sourcesToggle, phone)
+        sourcesToggle.clickComposeInMainList()
+        assertThat(sources).isVisible()
+        assertThat(sources).containsText("colosseo.it")
+        frameEvidence(sourcesToggle, phone)
+    }
+
+    private fun openRatedFit(phone: Boolean = false) {
+        // Exact canonical Eiffel Tower, not an editorial candidate or a synthetic score.
+        page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
+        assertThat(page.locator("#entity-name")).hasText("Eiffel Tower")
+        assertThat(page.locator("#place-experience-card")).isVisible()
+        val partialAccess = page.locator("#place-experience-factor-partial_step_free_access")
+        assertThat(partialAccess).containsText("Step-free access")
+        assertThat(partialAccess).containsText("Some areas only")
+        assertThat(partialAccess).not().containsText("Moderate")
+        val toggle = page.locator("#experience-fit-toggle")
+        assertThat(toggle).containsText("2")
+        toggle.clickComposeInMainList()
+        val gauge = page.locator("#experience-personal-fit-gauge")
+        assertThat(gauge).isVisible()
+        assertThat(page.getByText("Personal travel fit", Page.GetByTextOptions().setExact(true))).hasCount(1)
+        val contributions = page.locator("#experience-personal-fit-contributions")
+        assertThat(contributions).containsText("WOW")
+        assertThat(contributions).containsText("%")
+        val grid = page.locator("#experience-interest-grid")
+        frameEvidence(grid, phone)
+        if (phone) {
+            val first = page.locator("#experience-interest-spectacle_first")
+            val second = page.locator("#experience-interest-rare_and_unique")
+            page.waitForCondition {
+                val a = first.boundingBox()
+                val b = second.boundingBox()
+                a != null && b != null && a.height >= 47.0 && b.height >= 47.0 &&
+                    kotlin.math.abs(a.y - b.y) <= 2.0 && a.x + a.width <= b.x
+            }
+        }
+        frameGroupOrChild(page.locator("#experience-fit-summary"), gauge, phone)
+    }
+
+    private fun openCalendar(phone: Boolean = false) {
+        // This scenario begins on a fresh page. Clearing the previous hash alone
+        // can retain the Compose canvas scroll position after reaching the source links.
+        page.navigate("about:blank")
+        // Navigate directly to the Collections route to avoid inheriting an intermediate map scroll.
+        // Response headers can arrive before Compose inserts the shelf above the calendar.
+        val members = page.waitForResponse({ response -> response.url().endsWith("/api/v1/collections/last-members") }) {
+            page.navigate("$webBaseUrl/#/explore/collections")
+        }
+        assertTrue(members.ok(), "Last-member shelf request failed with HTTP ${members.status()}")
+        val shelf = page.locator("#explore-last-members")
+        if (JsonParser.parseString(members.text()).asJsonArray.size() == 0) {
+            assertThat(shelf).hasCount(0)
+        } else {
+            assertThat(shelf).isVisible()
+        }
+        // The mobile main-list semantics can extend behind the fixed navigation.
+        // Frame the actual disclosure above the live navigation before the one click.
+        val bottomInset = if (phone) {
+            val navigation = page.locator("#navigation-explore")
+            assertThat(navigation).isVisible()
+            val navBounds = checkNotNull(navigation.boundingBox())
+            requireNotNull(page.viewportSize()).height - navBounds.y + 8.0
+        } else 0.0
+        // The collections hub may insert rows as the actual catalogue settles. Require its
+        // loaded layout before targeting the calendar; a visible semantics mirror alone is insufficient.
+        page.locator("#explore-world-collections-title").waitFor()
+        page.locator("#explore-sets-loading").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        val toggle = page.locator("#experience-wow-calendar-toggle")
+        val opened = page.locator("#experience-unvisited")
+        assertThat(opened).hasCount(0)
+        val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
+            // A prior scroll can still be animated after three consecutive frames on a phone.
+            // Wait for continuous geometric stability, then deliver exactly one real click.
+            toggle.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = if (phone) 350L else 0L)
+            assertThat(opened).isVisible()
+        }
+        assertTrue(response.ok(), "Calendar request failed with HTTP ${response.status()}")
+        val calendar = page.locator("#experience-calendar-month-chart")
+        assertThat(calendar).isVisible()
+        // Exercise an actual selection transition even if the runner's current month is April.
+        val march = page.locator("#experience-month-3")
+        val april = page.locator("#experience-month-4")
+        assertThat(april).containsText(java.util.regex.Pattern.compile("[0-9]"))
+        march.clickComposeInMainList(browserBottomInset = bottomInset)
+        assertThat(march).hasAttribute("aria-selected", "true")
+        april.clickComposeInMainList(browserBottomInset = bottomInset)
+        assertThat(april).hasAttribute("aria-selected", "true")
+        assertThat(march).not().hasAttribute("aria-selected", "true")
+        frameEvidence(calendar, phone)
+    }
+
+    private fun openVerifiedHours(phone: Boolean = false) {
+        page.navigate("$webBaseUrl/#/explore/a494e8bb-5f78-b203-ff89-cfa334def8c9")
+        val hours = page.locator("#experience-hour-windows")
+        assertThat(hours).containsText("09:00–10:00")
+        val timed = page.locator("#place-experience-factor-timed_entry_required")
+        assertThat(timed).containsText("Yes")
+        assertThat(timed).not().containsText("High")
+        val access = page.locator("#place-experience-factor-partial_step_free_access")
+        assertThat(access).containsText("Step-free access")
+        assertThat(access).containsText("Some areas only")
+        assertThat(access).hasAttribute("aria-label", "Step-free access: Some areas only")
+        assertThat(access).not().containsText("Moderate")
+        assertThat(page.locator("#place-experience-timing")).containsText("60–90 min")
+        frameEvidence(hours, phone)
+    }
+
+    private fun openColosseumAndVerifyGuide() {
+        openPlace("Colosseum", "colosseum")
+        assertThat(page.locator("#experience-season-chart")).isVisible()
+        assertThat(page.locator("#experience-daypart-chart")).containsText("At opening")
+        assertThat(page.locator("#experience-solar-arc")).isVisible()
+        assertThat(page.locator("#experience-daypart-pointer")).isVisible()
+        assertThat(page.locator("#experience-solar-phase-opening")).isVisible()
+        assertThat(page.locator("#place-experience-reliability")).containsText("Consistent")
+        assertThat(page.locator("#experience-season-month-4")).isVisible()
+        val price = page.locator("#place-experience-price-tier")
+        assertThat(price).isVisible()
+        assertThat(price).containsText("$19.50")
+        assertThat(page.locator("#place-experience-timing")).isVisible()
+    }
+
+    private fun openPlace(search: String, key: String) {
+        page.navigate(webBaseUrl)
+        page.locator("#navigation-explore").clickCompose()
+        page.fillCompose("Search countries, cities, sights or airports", search)
+        val row = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:$key'])")
+            .filter(Locator.FilterOptions().setHasText(search))
+        assertThat(row).hasCount(1)
+        val detail = row.locator("[id^='explore-place-open-']")
+        detail.waitFor()
+        val id = UUID.fromString(checkNotNull(detail.getAttribute("id")).removePrefix("explore-place-open-"))
+        val response = page.waitForResponse(
+            { it.url().endsWith("/api/v1/places/$id/experience") && it.request().method() == "GET" },
+            { detail.clickComposeInMainList() },
+        )
+        assertTrue(response.status() == 200, "Expected 200 experience guide for canonical attraction $search ($id), got ${response.status()}")
+        page.waitForCondition { page.url().endsWith("#/explore/$id") }
+
+        val card = page.locator("#place-experience-card")
+        card.waitFor()
+        assertThat(card).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `visit destination score and sunlight on wide`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/22f15065-3bc4-97bd-2b76-040f298ada45")
+        page.locator("#entity-mark-visited").clickComposeInMainList()
+        val choice = page.locator("#entity-visit-choice")
+        assertThat(choice).containsText("Lower Antelope Canyon")
+        frameEvidence(choice, phone = false)
+        captureEvidence("sight-visit-choice-wide")
+        page.locator("#entity-visit-parts").getByText("Upper Antelope Canyon").clickComposeInMainList()
+        assertThat(page.locator("#entity-hero-score")).containsText("9.3")
+        val radar = page.locator("#sight-score-radar")
+        assertThat(radar).isVisible()
+        frameGroupOrChild(page.locator("#sight-score-profile"), radar, phone = false)
+        captureEvidence("sight-score-detail-wide")
+        page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
+        assertThat(page.locator("#experience-solar-arc")).isVisible()
+        assertThat(page.locator("#experience-daypart-pointer")).isVisible()
+        assertThat(page.locator("#experience-solar-phase-golden_hour")).isVisible()
+        frameEvidence(page.locator("#experience-daypart-chart"), phone = false)
+        captureEvidence("place-experience-sun-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `visit destination score and sunlight on phone`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/22f15065-3bc4-97bd-2b76-040f298ada45")
+        page.locator("#entity-mark-visited").clickComposeInMainList()
+        val choice = page.locator("#entity-visit-choice")
+        assertThat(choice).containsText("Lower Antelope Canyon")
+        frameEvidence(choice, phone = true)
+        captureEvidence("sight-visit-choice-phone")
+        page.locator("#entity-visit-parts").getByText("Upper Antelope Canyon").clickComposeInMainList()
+        assertThat(page.locator("#entity-hero-score")).containsText("9.3")
+        val radar = page.locator("#sight-score-radar")
+        assertThat(radar).isVisible()
+        frameGroupOrChild(page.locator("#sight-score-profile"), radar, phone = true)
+        captureEvidence("sight-score-detail-phone")
+        page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
+        assertThat(page.locator("#experience-solar-arc")).isVisible()
+        assertThat(page.locator("#experience-daypart-pointer")).isVisible()
+        assertThat(page.locator("#experience-solar-phase-golden_hour")).isVisible()
+        frameEvidence(page.locator("#experience-daypart-chart"), phone = true)
+        captureEvidence("place-experience-sun-phone")
+    }
+}

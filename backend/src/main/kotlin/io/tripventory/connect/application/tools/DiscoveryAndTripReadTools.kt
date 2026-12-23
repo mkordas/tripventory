@@ -9,13 +9,16 @@ import io.tripventory.connect.domain.ConnectPrincipal
 import io.tripventory.connect.domain.ConnectProperties
 import io.tripventory.connect.domain.ConnectScope
 import io.tripventory.connect.domain.McpCallToolResult
-import io.tripventory.experience.application.ExperienceGuideService
+import io.tripventory.experience.application.ExperienceGuideReader
+import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.explore.application.EditorialCandidateScores
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.geography.application.PlaceSnapshotService
 import io.tripventory.roadtrips.application.RoadTripService
 import org.springframework.stereotype.Component
 import tools.jackson.databind.ObjectMapper
+import java.time.Clock
+import java.time.LocalDate
 import java.util.UUID
 
 @Component
@@ -115,14 +118,15 @@ class SearchPlacesTool(
 @Component
 class GetPlaceDetailsTool(
     private val placeSnapshot: PlaceSnapshotService,
-    private val experienceGuides: ExperienceGuideService,
+    private val experienceGuides: ExperienceGuideReader,
     private val candidateScores: EditorialCandidateScores,
     private val properties: ConnectProperties,
-    private val objectMapper: ObjectMapper
+    private val objectMapper: ObjectMapper,
+    private val clock: Clock = Clock.systemUTC()
 ) : McpToolHandler {
     override val name = "get_place_details"
     override val title = "Get Place Details & Experience Guide"
-    override val description = "Get authoritative Tripventory details for one place: experience score, best seasons, avoid months, best time of day, crowd/weather notes, photo tip, and deep link."
+    override val description = "Get authoritative Tripventory details for one place: experience score, best seasons, avoid months, best time of day, verified conditions, local tips, viewpoints, and deep link."
     override val requiredScopes = setOf(ConnectScope.DISCOVERY_READ.value)
     override val inputSchema = mapOf(
         "type" to "object",
@@ -144,7 +148,7 @@ class GetPlaceDetailsTool(
         val locale = McpArgs.string(arguments, "locale", maxLen = 16) ?: "en"
         val place = placeSnapshot.snapshot().places.firstOrNull { it.geoEntityId == entityId }
             ?: return McpCallToolResult.error("not_found", "Place not found in Tripventory catalogue: $entityId")
-        val guide = experienceGuides.guideFor(entityId, locale)
+        val guide = experienceGuides.guide(entityId, LanguagePreferences.fromAcceptLanguage(locale), LocalDate.now(clock))
         val score = candidateScores.forCanonicalEntities(listOf(entityId))[entityId]
         val payload = mapOf(
             "dataAuthority" to "AUTHORITATIVE_TRIPVENTORY",
@@ -186,11 +190,12 @@ class GetPlaceDetailsTool(
 class GetVisitRecommendationsTool(
     private val placeSnapshot: PlaceSnapshotService,
     private val candidateScores: EditorialCandidateScores,
-    private val experienceGuides: ExperienceGuideService,
+    private val experienceGuides: ExperienceGuideReader,
     private val footprint: UserFootprintService,
     private val collections: CollectionService,
     private val properties: ConnectProperties,
-    private val objectMapper: ObjectMapper
+    private val objectMapper: ObjectMapper,
+    private val clock: Clock = Clock.systemUTC()
 ) : McpToolHandler {
     override val name = "get_visit_recommendations"
     override val title = "Get Personalized Visit Recommendations"
@@ -228,24 +233,29 @@ class GetVisitRecommendationsTool(
                 (countryIso3 == null || p.countryIso3.equals(countryIso3, ignoreCase = true)) &&
                 p.entityType == "ATTRACTION"
         }
-        val scoreMap = candidateScores.forCanonicalEntities(places.map { it.geoEntityId })
+        val placeIds = places.map { it.geoEntityId }
+        val scoreMap = candidateScores.forCanonicalEntities(placeIds)
+        val guides = runCatching {
+            experienceGuides.guides(placeIds, LanguagePreferences.fromAcceptLanguage(locale), LocalDate.now(clock))
+        }.getOrDefault(emptyMap())
 
         val ranked = places.mapNotNull { p ->
             val pub = scoreMap[p.geoEntityId]
             val scoreVal = pub?.score?.displayedTenths()?.div(10.0)
             if (scoreVal != null && scoreVal < minScore) return@mapNotNull null
             if (minScore > 0.0 && scoreVal == null) return@mapNotNull null
-            val guide = runCatching { experienceGuides.guideFor(p.geoEntityId, locale) }.getOrNull()
+            val guide = guides[p.geoEntityId]
             val searchable = buildString {
                 append(p.name).append(' ')
                 append(p.categoryCode.orEmpty()).append(' ')
                 append(p.explore?.unescoKind.orEmpty()).append(' ')
                 append(guide?.signatureExperience.orEmpty()).append(' ')
-                append(guide?.photoTip.orEmpty()).append(' ')
+                append(guide?.proTip.orEmpty()).append(' ')
+                append(guide?.bestViewpoint.orEmpty()).append(' ')
                 append(pub?.score?.rationale.orEmpty())
             }.lowercase()
             val interestHits = if (interests.isEmpty()) 0 else interests.count { kw ->
-                searchable.contains(kw) || (kw == "photography" && !guide?.photoTip.isNullOrBlank())
+                searchable.contains(kw) || (kw == "photography" && !guide?.bestViewpoint.isNullOrBlank())
             }
             if (interests.isNotEmpty() && interestHits == 0 && (scoreVal ?: 0.0) < 8.5) return@mapNotNull null
             val finishesSet = almostCompleteIds.contains(p.geoEntityId)
@@ -267,14 +277,15 @@ class GetVisitRecommendationsTool(
                 "bestMonths" to guide?.bestMonths,
                 "avoidMonths" to guide?.avoidMonths,
                 "bestTimeOfDay" to guide?.bestTimeOfDay,
-                "photoTip" to guide?.photoTip,
+                "proTip" to guide?.proTip,
+                "bestViewpoint" to guide?.bestViewpoint,
                 "signatureExperience" to guide?.signatureExperience,
                 "deepLink" to ConnectDeepLinks.place(properties.normalizedWebBase(), p.geoEntityId)
             )
         }
         val payload = mapOf(
             "dataAuthority" to "AUTHORITATIVE_TRIPVENTORY",
-            "note" to "Scores, best seasons, and photo tips are authoritative Tripventory data; travel logistics/pricing are outside Tripventory.",
+            "note" to "Scores and available experience guidance come from Tripventory; missing guidance is unknown. Verify logistics and prices before traveling.",
             "recommendations" to items
         )
         return McpCallToolResult.success(

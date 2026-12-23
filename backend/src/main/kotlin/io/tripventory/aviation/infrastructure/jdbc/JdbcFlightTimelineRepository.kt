@@ -8,6 +8,7 @@ import io.tripventory.aviation.application.FlightTimelineRepository
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTime
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.RowCallbackHandler
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
 import java.time.LocalDateTime
@@ -62,70 +63,51 @@ class JdbcFlightTimelineRepository(private val jdbc: JdbcTemplate) : FlightTimel
     }
 
     override fun findTimelineFacets(userId: UUID, timeZoneId: String): FlightTimelineFacets {
-        val years = jdbc.query(
+        val years = mutableListOf<Int>()
+        val airlines = mutableListOf<String>()
+        val airports = mutableListOf<String>()
+        jdbc.query(
             """
-            SELECT DISTINCT EXTRACT(YEAR FROM (COALESCE(f.actual_departure_at, f.scheduled_departure_at) AT TIME ZONE ?))::INT AS dep_year
-              FROM activity a
-              JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
-             WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
-             ORDER BY dep_year DESC
+            WITH eligible_flights AS MATERIALIZED (
+                SELECT COALESCE(f.actual_departure_at, f.scheduled_departure_at) AS departed_at,
+                       f.marketing_carrier_code, f.operating_carrier_code,
+                       f.origin_airport_id, f.destination_airport_id, f.actual_destination_airport_id
+                  FROM activity a
+                  JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
+                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
+            ), airport_ids AS (
+                SELECT DISTINCT endpoint.id
+                  FROM eligible_flights f
+                  CROSS JOIN LATERAL (VALUES (f.origin_airport_id), (f.destination_airport_id),
+                                             (f.actual_destination_airport_id)) AS endpoint(id)
+                 WHERE endpoint.id IS NOT NULL
+            )
+            SELECT DISTINCT 0 AS kind,
+                   EXTRACT(YEAR FROM (departed_at AT TIME ZONE ?))::INT AS dep_year, NULL::TEXT AS code
+              FROM eligible_flights
+            UNION ALL
+            SELECT DISTINCT 1, NULL::INT, upper(trim(carrier.code))
+              FROM eligible_flights f
+              CROSS JOIN LATERAL (VALUES (f.marketing_carrier_code), (f.operating_carrier_code)) AS carrier(code)
+             WHERE trim(carrier.code) <> ''
+            UNION ALL
+            SELECT DISTINCT 2, NULL::INT, upper(trim(airport.current_iata_code))
+              FROM airport_ids
+              JOIN airport_detail airport ON airport.geo_entity_id = airport_ids.id
+             WHERE trim(airport.current_iata_code) <> ''
+             ORDER BY kind, dep_year DESC, code
             """.trimIndent(),
-            { rs, _ -> rs.getInt("dep_year") },
-            timeZoneId,
-            userId
-        )
-
-        val airlines = jdbc.query(
-            """
-            SELECT DISTINCT code FROM (
-                SELECT upper(trim(f.marketing_carrier_code)) AS code
-                  FROM activity a
-                  JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
-                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND f.marketing_carrier_code IS NOT NULL
-                UNION
-                SELECT upper(trim(f.operating_carrier_code)) AS code
-                  FROM activity a
-                  JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
-                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND f.operating_carrier_code IS NOT NULL
-            ) c
-            WHERE code <> ''
-            ORDER BY code ASC
-            """.trimIndent(),
-            { rs, _ -> rs.getString("code") },
+            RowCallbackHandler { rs ->
+                when (rs.getInt("kind")) {
+                    0 -> years.add(rs.getInt("dep_year"))
+                    1 -> airlines.add(rs.getString("code"))
+                    2 -> airports.add(rs.getString("code"))
+                    else -> error("Unknown flight timeline facet kind")
+                }
+            },
             userId,
-            userId
+            timeZoneId
         )
-
-        val airports = jdbc.query(
-            """
-            SELECT DISTINCT iata FROM (
-                SELECT upper(trim(origin.current_iata_code)) AS iata
-                  FROM activity a
-                  JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
-                  JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
-                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND origin.current_iata_code IS NOT NULL
-                UNION
-                SELECT upper(trim(destination.current_iata_code)) AS iata
-                  FROM activity a
-                  JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
-                  JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
-                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND destination.current_iata_code IS NOT NULL
-                UNION
-                SELECT upper(trim(actual_dest.current_iata_code)) AS iata
-                  FROM activity a
-                  JOIN flight_activity f ON f.activity_id = a.id AND f.time_precision = 'EXACT_INSTANT'
-                  JOIN airport_detail actual_dest ON actual_dest.geo_entity_id = f.actual_destination_airport_id
-                 WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED' AND actual_dest.current_iata_code IS NOT NULL
-            ) ap
-            WHERE iata <> ''
-            ORDER BY iata ASC
-            """.trimIndent(),
-            { rs, _ -> rs.getString("iata") },
-            userId,
-            userId,
-            userId
-        )
-
         return FlightTimelineFacets(years = years, airlines = airlines, airports = airports)
     }
 

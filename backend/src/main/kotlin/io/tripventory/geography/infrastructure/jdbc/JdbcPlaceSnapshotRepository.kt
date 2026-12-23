@@ -179,6 +179,13 @@ class JdbcPlaceSnapshotRepository(
         }
         val parentsByChild = loadParentCountries(lookupIds)
         val scores = JdbcPublishedSightScores(jdbc, editorialScores).forEntities(raw.map { it.geoEntityId })
+        val activeProminenceById = raw.asSequence()
+            .filter { it.lifecycleStatus == "ACTIVE" }
+            .associate { it.geoEntityId to it.explore.prominence }
+        val priorityOverrides = SightLinks.mapPriorities.mapNotNull { (leader, before) ->
+            val adjusted = activeProminenceById[before]?.takeIf { it in 2 until Int.MAX_VALUE }?.minus(1)
+            adjusted?.let { leader to it }
+        }.toMap()
         return raw.map { row ->
             val direct = parentsByChild[row.geoEntityId].orEmpty()
             val viaCity = row.withinCityBoundaryParentId?.let { parentsByChild[it].orEmpty() }.orEmpty()
@@ -186,6 +193,7 @@ class JdbcPlaceSnapshotRepository(
             row.copy(
                 parentCountries = combined,
                 explore = row.explore.copy(
+                    prominence = priorityOverrides[row.geoEntityId] ?: row.explore.prominence,
                     unescoKind = row.unescoRef?.let { unesco.kindsByRef[it]?.name },
                     aliasConflict = row.geoEntityId in conflicts,
                     publishedScore = scores[row.geoEntityId]

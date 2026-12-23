@@ -21,6 +21,79 @@ private const val CURATED_MACHU_PICCHU_RESULT = ":is([id='explore-result-sight:m
 
 @Order(1)
 class OverviewWebE2ETest : WebE2ESupport() {
+    private fun openSightLinks(id: String, tag: String, label: String, inset: Double) {
+        page.navigate("$webBaseUrl/#/explore/$id")
+        val links = page.locator("#$tag")
+        assertThat(links).containsText(label)
+        links.scrollComposeIntoView(bottomInset = inset)
+    }
+
+    private fun followSightLink(tag: String, label: String, id: String, inset: Double) {
+        page.locator("#$tag").getByText(label, Locator.GetByTextOptions().setExact(true)).clickCompose(bottomInset = inset)
+        page.waitForCondition { page.url().contains("#/explore/$id") }
+        assertThat(page.locator("#entity-name")).hasText(label)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `sight links open independent visitor cards on wide`() = withFailureArtifact {
+        val inset = 32.0
+        openSightLinks("22f15065-3bc4-97bd-2b76-040f298ada45", "entity-children", "Upper Antelope Canyon", inset)
+        captureEvidence("sight-parts-wide")
+        assertThat(page.locator("#entity-hero-score")).hasCount(0)
+        page.locator("#entity-mark-visited").clickCompose(bottomInset = inset)
+        assertThat(page.locator("#entity-visit-choice")).containsText("Lower Antelope Canyon")
+        followSightLink("entity-visit-parts", "Upper Antelope Canyon", "77331bbe-47d2-a72f-362f-925a2e4af3d1", inset)
+        assertThat(page.locator("#entity-hero-score")).containsText("9.3")
+        val sibling = page.locator("#entity-related-sights")
+        assertThat(sibling).containsText("Lower Antelope Canyon")
+        sibling.scrollComposeIntoView(bottomInset = inset)
+        captureEvidence("sight-sibling-wide")
+        followSightLink("entity-related-sights", "Lower Antelope Canyon", "27efa3fa-b0fb-229e-efaa-4f854e54770b", inset)
+        assertThat(page.locator("#entity-hero-score")).hasCount(0)
+        assertThat(page.locator("#entity-parents")).containsText("Antelope Canyon")
+        openSightLinks("e449ff28-babc-b6e6-c98b-e74fa75afa26", "entity-related-sights", "Jungfrau", inset)
+        captureEvidence("sight-summit-wide")
+        followSightLink("entity-related-sights", "Jungfrau", "d990a8b4-894d-5b38-4fec-9b49dd6c3c81", inset)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `sight links open independent visitor cards on phone`() = withFailureArtifact {
+        val inset = 104.0
+        openSightLinks("22f15065-3bc4-97bd-2b76-040f298ada45", "entity-children", "Upper Antelope Canyon", inset)
+        captureEvidence("sight-parts-phone")
+        followSightLink("entity-children", "Upper Antelope Canyon", "77331bbe-47d2-a72f-362f-925a2e4af3d1", inset)
+        val sibling = page.locator("#entity-related-sights")
+        assertThat(sibling).containsText("Lower Antelope Canyon")
+        sibling.scrollComposeIntoView(bottomInset = inset)
+        captureEvidence("sight-sibling-phone")
+        followSightLink("entity-related-sights", "Lower Antelope Canyon", "27efa3fa-b0fb-229e-efaa-4f854e54770b", inset)
+        assertThat(page.locator("#entity-parents")).containsText("Antelope Canyon")
+        openSightLinks("e449ff28-babc-b6e6-c98b-e74fa75afa26", "entity-related-sights", "Jungfrau", inset)
+        captureEvidence("sight-summit-phone")
+        followSightLink("entity-related-sights", "Jungfrau", "d990a8b4-894d-5b38-4fec-9b49dd6c3c81", inset)
+    }
+
+    @Test
+    @Tag("mobile")
+    fun `airport collections collapse and restore without a permanent filter panel`() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        page.navigate(webBaseUrl)
+        val hide = page.locator("#overview-hide-world-sets")
+        hide.waitFor()
+        assertEquals(0, page.locator("#overview-toggle-world-sets").count())
+        hide.clickComposeInMainList()
+        val restore = page.locator("#overview-restore-world-sets")
+        restore.waitFor()
+        page.locator("#overview-band-world-sets").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        restore.clickComposeInMainList()
+        hide.waitFor()
+        page.locator("#overview-section-switches").clickComposeInMainList()
+        page.locator("#overview-toggle-world-sets").waitFor()
+    }
+
     @Test
     @Tag("smoke")
     fun `unlocked World Icons trophy displays named loaded miniatures after filtering`() = withFailureArtifact {
@@ -47,7 +120,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val trophy = page.locator("#trophy-world_icons-rare")
         val locked = page.locator("#trophy-world_icons-epic")
         locked.waitFor()
+        locked.locator("#trophy-art-world_icons").waitFor()
+        trophy.locator("#trophy-art-world_icons").waitFor()
+        locked.locator("#trophy-progress-world_icons-epic").waitFor()
+        assertThat(locked).containsText("2 / 3")
+        assertEquals(0, trophy.locator("[id^='trophy-progress-']").count())
         assertEquals(0, locked.locator("[id^='trophy-member-art-']").count(), "A locked trophy must not show a collected strip")
+        assertEquals(0, page.locator("#cabinet-filter-rare").count(), "Rarity belongs in the secondary disclosure")
+        page.locator("#cabinet-filter-in_progress").clickComposeInMainList()
+        locked.waitFor()
+        trophy.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#cabinet-filter-earned").clickComposeInMainList()
+        trophy.waitFor()
+        locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#cabinet-filter-all").clickComposeInMainList()
+        locked.waitFor()
+        page.locator("#cabinet-rarity-toggle").clickComposeInMainList()
         val rare = page.locator("#cabinet-filter-rare")
         rare.clickComposeInMainList()
         locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
@@ -95,7 +183,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition {
             val viewport = list.boundingBox() ?: return@waitForCondition false
             val action = capture.boundingBox() ?: return@waitForCondition false
-            viewport.y + viewport.height <= action.y - 7.0
+            viewport.y + viewport.height <= action.y - 7.0 &&
+                action.width in 48.0..64.0 && action.height in 48.0..64.0
         }
         val eraEnd = page.locator("#overview-era-all-time")
         val eraHint = page.locator("#overview-era-hint")
@@ -301,16 +390,33 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
-        revealShelf()
-        // The desktop floating capture node can retain stale bounds during resize.
-        // Wait for the actual narrow-layout dock outside the scroll viewport.
+        // Do not scroll the desktop list's retained accessibility coordinates during resize.
+        // Wait for the actual narrow-layout dock outside the scroll viewport first.
         val capture = page.locator("#global-action-dock #global-quick-capture")
         page.waitForCondition {
             val viewport = list.boundingBox() ?: return@waitForCondition false
             val fab = capture.boundingBox() ?: return@waitForCondition false
             viewport.width in 1.0..390.0 && viewport.y + viewport.height <= fab.y - 7.0
         }
-        rows.last().scrollComposeInMainList()
+        revealShelf()
+        // A partially clipped Compose semantics node can report only its visible rectangle.
+        // The artwork is 64 dp with 12 dp padding on each side, so a phone trophy
+        // cannot genuinely be fully visible with a height below 88 px in this fixture.
+        // Send a real canvas wheel gesture after the responsive layout is confirmed.
+        val phoneViewport = checkNotNull(list.boundingBox())
+        page.mouse().move(phoneViewport.x + 8.0, phoneViewport.y + phoneViewport.height / 2.0)
+        page.mouse().wheel(0.0, phoneViewport.height * 0.6)
+        fun lastTrophyEntirelyVisible(): Boolean {
+            val viewport = list.boundingBox() ?: return false
+            val fab = capture.boundingBox() ?: return false
+            val last = rows.last().boundingBox() ?: return false
+            return last.height >= 87.0 && last.y >= viewport.y &&
+                last.y + last.height <= minOf(viewport.y + viewport.height, fab.y - 8.0)
+        }
+        rows.last().scrollComposeInMainList(verticalInset = 12.0)
+        page.waitForCondition { lastTrophyEntirelyVisible() }
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        assertTrue(lastTrophyEntirelyVisible(), "The whole last trophy must settle above the mobile dock")
         val phoneCards = (0 until rows.count()).map { checkNotNull(rows.nth(it).boundingBox()) }
         assertEquals(3, phoneCards.size)
         assertTrue(phoneCards.all { kotlin.math.abs(it.x - phoneCards.first().x) <= 1.0 && it.width >= 300.0 }, "Phone trophies must occupy a full-width column")
@@ -362,11 +468,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         page.reload()
         page.locator("#road-trip-city-search").waitFor()
-        // The next action leaves Trips; don't require identical pre-capture list bounds on the old route.
-        captureResponsiveEvidence(
-            "trips-wide", "trips-phone", page.locator("#road-trip-city-search"),
-            restoreListGeometry = false,
-        )
 
         page.navigate("$webBaseUrl/#/places/visits")
         page.getByText("Visits", Page.GetByTextOptions().setExact(true)).first().waitFor()
@@ -686,34 +787,36 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
-        page.locator("#entity-set-world_icons_250").clickCompose()
+        // The asynchronous guide sits above the set controls and changes their scroll offset.
+        page.locator("#place-experience-card").waitFor()
+        page.locator("#entity-set-world_icons_250").clickComposeInMainList()
         page.locator("#entity-set-panel").waitFor()
         // The All and Missing pages reuse the same More button. Wait for the
         // edition counts and the new page before scrolling to its pagination control.
         val missing = page.locator("#entity-set-filter-missing")
-        missing.filter(Locator.FilterOptions().setHasText("·")).clickCompose()
+        missing.filter(Locator.FilterOptions().setHasText("·")).clickComposeInMainList()
         page.locator("#entity-set-filter-missing[aria-selected=true]").waitFor()
-        page.locator("#entity-set-more:not([aria-disabled=true])").clickCompose()
+        page.locator("#entity-set-more:not([aria-disabled=true])").clickComposeInMainList()
         page.locator("#entity-set-member-list").waitFor()
         page.locator("#entity-set-member-missing").first().waitFor()
-        page.locator("#entity-set-close").clickCompose()
+        page.locator("#entity-set-close").clickComposeInMainList()
 
-        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#entity-mark-visited").clickComposeInMainList()
         page.locator("#checkin-sheet").waitFor()
         // Date pickers refine step by step (year, then month, then day); with nothing picked it saves "some time in the past".
         page.getByText("Some time in the past").waitFor()
-        page.locator("[id^='checkin-year-']").first().clickCompose()
-        page.locator("#checkin-month-1").clickCompose()
-        page.locator("#checkin-day-1").clickCompose()
+        page.locator("[id^='checkin-year-']").first().clickComposeInMainList()
+        page.locator("#checkin-month-1").clickComposeInMainList()
+        page.locator("#checkin-day-1").clickComposeInMainList()
         page.getByText(Pattern.compile("^1 Jan \\d{4}$")).waitFor()
-        page.locator("#checkin-confirm").clickCompose()
+        page.locator("#checkin-confirm").clickComposeInMainList()
         page.getByText("Marked as visited").waitFor()
         page.locator("#entity-mark-visited").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-mark-visited")).containsText("Log another visit")
-        page.locator("#entity-set-world_icons_250").clickCompose()
-        page.locator("#entity-set-filter-collected").clickCompose()
+        page.locator("#entity-set-world_icons_250").clickComposeInMainList()
+        page.locator("#entity-set-filter-collected").clickComposeInMainList()
         page.locator("#entity-set-member-collected").filter(Locator.FilterOptions().setHasText("Colosseum")).first().waitFor()
-        page.locator("#entity-set-close").clickCompose()
+        page.locator("#entity-set-close").clickComposeInMainList()
 
         val sightId = page.url().substringAfterLast("/")
         var detailRequests = 0
@@ -988,8 +1091,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         continueInkInMoment()
 
         // The sight's country is now collected (read-time, nothing written for it): open its card from the parents.
-        page.locator("#entity-parents").getByText("Italy", Locator.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.locator("#memory-hunt-start").clickCompose()
+        page.locator("#entity-parents").getByText("Italy", Locator.GetByTextOptions().setExact(true))
+            .first().clickComposeInMainList()
+        assertThat(page.locator("#entity-name")).hasText("Italy")
+        page.locator("#memory-hunt-start").clickComposeInMainList()
         page.locator("#memory-hunt-list").waitFor()
         val rows = page.locator("[id^='memory-hunt-mark-']")
         rows.first().waitFor()
@@ -1129,7 +1234,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition {
             val card = phonePreview.boundingBox() ?: return@waitForCondition false
             val control = zoom.boundingBox() ?: return@waitForCondition false
-            card.x + card.width <= control.x + 1.0
+            val map = page.locator("#explore-sight-map").boundingBox() ?: return@waitForCondition false
+            card.y >= map.y + map.height - 1.0 && card.y >= control.y + control.height - 1.0 &&
+                card.width >= map.width - 16.0
         }
         val firstResult = page.locator("#explore-place-list [id^='explore-result-']").first()
         val navigation = page.locator("#navigation-explore")
@@ -1147,21 +1254,25 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val serialPreview = page.locator("[id^='explore-marker-preview-']").filter(
             Locator.FilterOptions().setHasText("Sagrada"),
         )
+        serialPreview.scrollComposeInMainList()
         val openDetails = serialPreview.locator("[id^='explore-preview-open-']")
         val components = serialPreview.locator("[id^='explore-preview-components-']")
         page.waitForCondition {
             val card = serialPreview.boundingBox() ?: return@waitForCondition false
             val button = openDetails.boundingBox() ?: return@waitForCondition false
             val label = components.boundingBox() ?: return@waitForCondition false
-            button.height >= 47.0 && button.y >= card.y &&
-                button.y + button.height <= card.y + card.height &&
-                label.y >= card.y && label.y + label.height <= button.y
+            val nav = navigation.boundingBox() ?: return@waitForCondition false
+            button.width >= 47.0 && button.height >= 47.0 && button.y >= card.y - 1.0 &&
+                button.y + button.height <= card.y + card.height + 1.0 &&
+                label.y >= card.y - 1.0 && label.y + label.height <= card.y + card.height + 1.0 &&
+                card.y + card.height <= nav.y + 1.0
         }
         captureEvidence("explore-serial-components-phone-dark")
 
         val parentId = checkNotNull(serialPreview.getAttribute("id")).removePrefix("explore-marker-preview-")
         assertEquals("explore-preview-open-$parentId", openDetails.getAttribute("id"))
-        openDetails.tapCompose(bottomInset = 88.0)
+        // The text itself opens the card. Other flows exercise the dedicated arrow.
+        components.tapCompose(bottomInset = 88.0)
         page.waitForCondition { page.url().endsWith("#/explore/$parentId") }
         page.locator("#entity-name").filter(Locator.FilterOptions().setHasText("Sagrada")).waitFor()
         page.locator("#entity-back").tapCompose(bottomInset = 88.0)
@@ -1293,9 +1404,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             Locator.FilterOptions().setHasText("Sagrada"),
         )
         preview.waitFor()
-        preview.locator("[id^='explore-preview-meta-']").filter(
-            Locator.FilterOptions().setHasText("Map center:"),
-        ).waitFor()
+        assertThat(preview.locator("[id^='explore-preview-meta-']")).hasCount(0)
         val pins = page.locator("[id^='explore-component-']")
         val zoom = page.locator("#explore-map-zoom-in")
         // A single search result normally arrives at close zoom; cover a wider initial camera too.
@@ -1364,7 +1473,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             stableFrames >= 3
         }
         val point = checkNotNull(previous)
-        // Pins preserve the parent preview. Its separate action opens the parent detail.
+        // Pins preserve the parent preview. Tapping the card opens the parent detail.
         val parentId = expectedParent.removePrefix("explore-marker-preview-")
         assertTrue(point.id.startsWith("explore-component-$parentId-"))
         val componentNumber = point.id.substringAfterLast('-').toInt() + 1
@@ -1686,9 +1795,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.navigate("$webBaseUrl/#/explore")
             page.waitForCondition { page.url().endsWith("#/explore") }
             page.locator("#explore-omni-search").waitFor()
+            val oldRow = page.locator("[id='explore-result-sight:machu-picchu']")
+            page.fillCompose("Search countries, cities, sights or airports", "Machu Picchu")
+            assertThat(oldRow).isVisible()
+            // Change the query in place so the new result must replace an already visible row.
             page.fillCompose("Search countries, cities, sights or airports", name)
             val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText(name)).first()
             row.waitFor()
+            assertThat(oldRow).hasCount(0)
             page.locator("[id^='explore-result-'][id$='-art-ready-ghost']")
                 .filter(Locator.FilterOptions().setHasText(name)).first().waitFor()
             if (key == "eiffel") captureEvidence("signature-eiffel-search-dark")
@@ -1802,6 +1916,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
         page.locator("#sightach-checklist").waitFor()
+        page.locator("#sightach-art-summit").waitFor()
+        page.locator("#sightach-art-riffelsee-reflection").waitFor()
         page.getByText("0 of 8 confirmed").waitFor()
         // Every Matterhorn milestone has an exact point, so each offers a Navigate button.
         page.locator("#sightach-navigate-summit").waitFor()

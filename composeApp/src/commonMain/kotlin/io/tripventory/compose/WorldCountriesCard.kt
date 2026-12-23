@@ -236,55 +236,62 @@ internal fun WorldCountriesCard(
             if (loading && progress == null) {
                 LoadingState(tag = "explore-countries-loading")
             } else {
+                // ISO_EXPANDED is a switch label, not a counted category; its four groups have separate rows.
+                val categoryStats = progress?.categoryProgress.orEmpty().filter { it.code != "ISO_EXPANDED" }
+                val included = categoryStats.filter { it.included }
                 Row(
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    Modifier.fillMaxWidth().testTag("country-count-summary"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        (progress?.visitedCount ?: 0).toString(),
+                        progress?.visitedCount?.toString() ?: "—",
                         style = MaterialTheme.typography.displaySmall,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    Text(
-                        strings.text(UiTextWorld.COUNTRY_TOTAL),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 4.dp)
-                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(strings.text(UiTextWorld.COUNTRY_TOTAL), style = MaterialTheme.typography.titleMedium)
+                        if (categoryStats.isNotEmpty()) Text(
+                            included.singleOrNull()?.let { "${strings.text(it.nameKey)} · ${it.visitedCount}/${it.totalCount}" }
+                                ?: strings.text(UiTextWorld.OVERVIEW_COUNT_COMPARE_SAVED),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-                // ISO_EXPANDED is only the label of the "all four groups" switch; the four group chips carry the numbers.
-                val categoryStats = progress?.categoryProgress.orEmpty().filter { it.code != "ISO_EXPANDED" }
                 if (categoryStats.isNotEmpty()) {
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth().testTag("country-definition-counters"),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        categoryStats.forEach { category ->
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = if (category.included) {
-                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-                                } else {
-                                    MaterialTheme.colorScheme.surface
-                                },
-                                tonalElevation = 1.dp
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                    CardDetailsDisclosure("country-count-summary", "country-definition-counters-toggle", strings.text("overview.count_how")) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth().testTag("country-definition-counters"),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            categoryStats.sortedBy { it.visitedCount == 0 }.forEach { category ->
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (category.included) {
+                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                                    } else {
+                                        MaterialTheme.colorScheme.surface
+                                    },
+                                    tonalElevation = 1.dp
                                 ) {
-                                    Text(
-                                        strings.text(category.nameKey),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = if (category.included) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Text(
-                                        "${category.visitedCount}/${category.totalCount}",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (category.included) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                                    )
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        Text(
+                                            strings.text(category.nameKey),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (category.included) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            "${category.visitedCount}/${category.totalCount}",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (category.included) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
                                 }
                             }
                         }

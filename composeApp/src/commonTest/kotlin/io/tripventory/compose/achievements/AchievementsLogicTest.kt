@@ -44,6 +44,22 @@ class AchievementsLogicTest {
     }
 
     @Test
+    fun `cabinet progress and rarity filters intersect without treating unknown as progress`() {
+        val families = listOf(
+            family("un193", RarityTier.UNCOMMON).copy(collected = 2),
+            family("iso249", null).copy(collected = 0),
+            family("capitals", null),
+            family("unesco", null, resolved = false),
+        )
+
+        val earned = AchievementsLogic.cabinet(families, null, CabinetProgress.EARNED)
+        assertEquals(listOf(RarityTier.UNCOMMON, RarityTier.COMMON), earned.map { it.tier.tier })
+        val inProgress = AchievementsLogic.cabinet(families, RarityTier.RARE, CabinetProgress.IN_PROGRESS)
+        assertEquals(listOf("un193" to RarityTier.RARE), inProgress.map { it.family.familyId to it.tier.tier })
+        assertEquals(3, AchievementsLogic.cabinet(families, RarityTier.RARE).size)
+    }
+
+    @Test
     fun `toast announces only new epic or better unlocks and never on the first load`() {
         val families = listOf(family("un193", RarityTier.LEGENDARY))
         assertTrue(AchievementsLogic.newHighUnlocks(null, families).isEmpty())

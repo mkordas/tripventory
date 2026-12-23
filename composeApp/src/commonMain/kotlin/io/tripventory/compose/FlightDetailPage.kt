@@ -66,7 +66,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -195,7 +194,7 @@ internal fun FlightDetailPage(
                                 // No scheduled/actual times to compare or correct: editing would invent a clock time.
                                 Text(strings.text(UiTextAviation.FLIGHTD_DATE_ONLY_NOTE), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("flight-detail-date-only-note"))
                             } else {
-                                FlightDetailSummary(flight, strings, namesLoaded = names)
+                                FlightDetailSummary(flight, strings, namesLoaded = names, airports = airports)
                                 if (flight.status != "CANCELLED") HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                 FlightActualEditor(flight, strings, onComplete, onCancel, compact = wide)
                             }
@@ -414,16 +413,16 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
     val interaction = (if (hero) inset.clip(MaterialTheme.shapes.medium) else inset)
         .clickable(role = Role.Button, onClickLabel = strings.text(UiTextAviation.AIRPORT_PROFILE)) { showDetails = true }
         .semantics { if (rarityDescription.isNotEmpty()) stateDescription = rarityDescription }
-    val city = airport.cityName?.takeIf { it.isNotBlank() } ?: airport.name
+    val airportName = airport.name.takeIf { it.isNotBlank() } ?: airport.cityName
     if (hero) {
         // The entire endpoint remains interactive, but only the airport code needs a rarity frame.
         val accent = airportRarityAccent(airport)
         Column(interaction.testTag("airport-card-$iata").padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            AirportRouteFacts(iata, city, time, rarity.isVaulted, hero = true, accent = accent)
+            AirportRouteFacts(iata, airportName, time, rarity.isVaulted, hero = true, accent = accent)
         }
     } else {
         AirportRarityCard(airport, interaction, compact = true) {
-            AirportRouteFacts(iata, city, time, rarity.isVaulted, hero = false)
+            AirportRouteFacts(iata, airportName, time, rarity.isVaulted, hero = false)
         }
     }
     if (showDetails) {
@@ -493,7 +492,7 @@ private fun AirportColumn(iata: String, airports: Map<String, AirportSnapshotEnt
 
 /** Large route typography on desktop; the compact collector card is unchanged on phones. */
 @Composable
-private fun AirportRouteFacts(iata: String, city: String?, time: String, vaulted: Boolean, hero: Boolean, accent: Color? = null) {
+private fun AirportRouteFacts(iata: String, airportName: String?, time: String, vaulted: Boolean, hero: Boolean, accent: Color? = null) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (hero) 5.dp else 3.dp)) {
         if (hero && accent != null) {
             Surface(
@@ -506,8 +505,9 @@ private fun AirportRouteFacts(iata: String, city: String?, time: String, vaulted
         } else {
             AirportRouteCode(iata, vaulted, hero)
         }
-        city?.let {
-            Text(it, style = if (hero) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        airportName?.let {
+            Text(it, style = if (hero) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         if (time.isNotBlank()) Text(time, style = if (hero) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     }
@@ -646,15 +646,6 @@ private fun FlightTimeZoneCard(flight: SavedFlightOption, strings: UiStrings) {
     val change = facts.change
     FlightDetailPanel(Modifier.testTag("flight-detail-timezones"), strings.text(UiTextAviation.FLIGHTD_TZ_TITLE), TripventoryIcons.Schedule) {
         Text(strings.text(if (facts.actual) UiTextAviation.FLIGHT_DETAIL_ACTUAL else UiTextAviation.FLIGHT_DETAIL_SCHEDULED), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val horizontal = maxWidth >= 360.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
-            val itemWidth = if (horizontal) (maxWidth - 13.dp) / 2 else maxWidth
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FlightDetailValue(facts.origin, formatUtcOffset(change.departureOffsetMinutes), Modifier.width(itemWidth), detail = facts.departureZone)
-                FlightDetailValue(facts.destination, formatUtcOffset(change.arrivalOffsetMinutes), Modifier.width(itemWidth), detail = facts.arrivalZone)
-            }
-        }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Text(
             when {
                 change.sameOffset -> strings.text(UiTextAviation.FLIGHTD_TZ_SAME, formatUtcOffset(change.arrivalOffsetMinutes))
@@ -663,6 +654,14 @@ private fun FlightTimeZoneCard(flight: SavedFlightOption, strings: UiStrings) {
             },
             style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-tz-summary")
         )
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val horizontal = maxWidth >= 252.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val itemWidth = if (horizontal) (maxWidth - 13.dp) / 2 else maxWidth
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlightDetailValue(facts.origin, formatUtcOffset(change.departureOffsetMinutes), Modifier.width(itemWidth))
+                FlightDetailValue(facts.destination, formatUtcOffset(change.arrivalOffsetMinutes), Modifier.width(itemWidth))
+            }
+        }
     }
 }
 
@@ -938,10 +937,9 @@ private fun FlightDetailPanel(
 }
 
 @Composable
-private fun FlightDetailValue(label: String, value: String, modifier: Modifier = Modifier, detail: String? = null) {
+private fun FlightDetailValue(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        detail?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
