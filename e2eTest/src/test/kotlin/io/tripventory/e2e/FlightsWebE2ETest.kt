@@ -766,7 +766,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // A real localized country name, never an unexpanded template parameter.
         val stayText = page.locator("#flight-detail-stay-text")
         assertThat(stayText).containsText("Germany")
-        assertTrue(!stayText.textContent().contains("%s") && !stayText.textContent().contains("{0}"))
+        val renderedStay = checkNotNull(stayText.textContent())
+        assertTrue(!renderedStay.contains("%s") && !renderedStay.contains("{0}"))
         captureEvidence("flight-historical-month-wide")
     }
 
