@@ -26,11 +26,13 @@ class MobileDetailFocusWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#global-action-dock").count(), "Mobile flight detail must leave no empty FAB dock")
         assertEquals(0, page.locator("#global-quick-capture").count(), "Mobile flight detail must suppress global Quick Capture")
         assertEquals(0, page.locator("#navigation-options").count(), "Mobile flight detail must suppress global Settings gear")
+        awaitCompactHero("flight-detail-back", "flight-detail-header")
         val flightBack = checkNotNull(page.locator("#flight-detail-back").boundingBox())
         val flightHero = checkNotNull(page.locator("#flight-detail-header").boundingBox())
         val flightList = checkNotNull(page.locator("#main-scroll-list").boundingBox())
         assertTrue(flightBack.height >= 47.5, "Flight detail back button must meet 48 dp target: $flightBack")
-        assertTrue(flightHero.y <= 96.0, "Flight hero should start near the top of the first viewport: $flightHero")
+        assertTrue(flightHero.y <= 97.0 && flightHero.y - (flightBack.y + flightBack.height) <= 9.0,
+            "Flight hero y=${flightHero.y}, back bottom=${flightBack.y + flightBack.height}; expected 96 dp top budget and 8 dp gap (one pixel rounding tolerance)")
         assertTrue(flightList.y + flightList.height >= 836.0, "Flight detail scroll list must reclaim bottom navigation height: $flightList")
 
         page.locator("#flight-detail-back").clickCompose()
@@ -47,11 +49,13 @@ class MobileDetailFocusWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#global-action-dock").count(), "Mobile place detail must leave no empty FAB dock")
         assertEquals(0, page.locator("#global-quick-capture").count(), "Mobile place detail must suppress global Quick Capture")
         assertEquals(0, page.locator("#navigation-options").count(), "Mobile place detail must suppress global Settings gear")
+        awaitCompactHero("entity-back", "entity-card")
         val placeBack = checkNotNull(page.locator("#entity-back").boundingBox())
         val placeCard = checkNotNull(page.locator("#entity-card").boundingBox())
         val placeList = checkNotNull(page.locator("#main-scroll-list").boundingBox())
         assertTrue(placeBack.height >= 47.5, "Place detail back button must meet 48 dp target: $placeBack")
-        assertTrue(placeCard.y <= 96.0, "Place card should start near the top of the first viewport: $placeCard")
+        assertTrue(placeCard.y <= 97.0 && placeCard.y - (placeBack.y + placeBack.height) <= 9.0,
+            "Place card y=${placeCard.y}, back bottom=${placeBack.y + placeBack.height}; expected 96 dp top budget and 8 dp gap (one pixel rounding tolerance)")
         assertTrue(placeList.y + placeList.height >= 732.0, "Place detail scroll list must reclaim bottom navigation height: $placeList")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 360)
 
@@ -74,5 +78,15 @@ class MobileDetailFocusWebE2ETest : WebE2ESupport() {
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/flights") }
         assertThat(page.locator("#main-bottom-navigation")).isVisible()
+    }
+    private fun awaitCompactHero(backTag: String, heroTag: String) {
+        // Compose route and font/layout settle asynchronously. The real rendered
+        // geometry must satisfy both top budget and adjacent touch-target gap.
+        page.waitForCondition {
+            val back = page.locator("#$backTag").boundingBox()
+            val hero = page.locator("#$heroTag").boundingBox()
+            back != null && hero != null && back.height >= 47.5 &&
+                hero.y <= 97.0 && hero.y - (back.y + back.height) in -1.0..9.0
+        }
     }
 }
