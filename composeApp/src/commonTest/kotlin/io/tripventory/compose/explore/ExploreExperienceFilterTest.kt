@@ -40,12 +40,12 @@ class ExploreExperienceFilterTest {
         geoEntityId = id,
         entityType = "ATTRACTION",
         name = name,
-        countryIso3 = listOf("IND"),
+        countryIso3 = "IND",
         latitude = lat,
         longitude = lon,
         lifecycleStatus = "ACTIVE",
         explore = ExploreMetadata(
-            prominenceRank = prominence,
+            prominence = prominence,
             experience = experience,
         ),
     )
@@ -103,7 +103,7 @@ class ExploreExperienceFilterTest {
         val snapshot = PlaceSnapshotDto(
             version = "v-exp-1",
             places = places,
-            exploreEdition = ExploreEdition(activeAttractionCount = places.size),
+            exploreEdition = ExploreEdition(activeAttractionCount = places.size, unescoKindsByRef = emptyMap()),
         )
         val store = PlaceLocalStore(ExperienceFilterTestStorage())
         val sync = PlaceCatalogSync({ PlaceSnapshotFetch.Updated(snapshot) }, store)
