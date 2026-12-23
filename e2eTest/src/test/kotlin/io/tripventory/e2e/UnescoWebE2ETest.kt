@@ -166,36 +166,40 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(personalFitLens).isVisible()
         val firstIconIdBefore = requireNotNull(iconRows.first().getAttribute("id"))
         val ratedIcon = iconRows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
-        val universalText = Regex("Tripventory Score\\s*·\\s*[0-9]+(?:\\.[0-9]+)?")
+        val scorePill = ratedIcon.locator("[id^=world-set-member-personal-fit-]")
         // The curated roster can arrive before its independently verified score snapshot.
         // Wait for this exact ranked member to hydrate; do not infer missing scores.
         ratedIcon.scrollComposeInMainList()
-        assertThat(ratedIcon).containsText(
-            Pattern.compile(universalText.pattern),
+        assertThat(scorePill).containsText(
+            Pattern.compile("[0-9]+(?:\\.[0-9]+)?"),
             com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(15000.0),
         )
-        val initialScore = requireNotNull(universalText.find(requireNotNull(ratedIcon.textContent()))).value
-        val spectacleChip = personalFitLens.locator("#experience-interest-spectacle_first")
-        val rareChip = personalFitLens.locator("#experience-interest-rare_and_unique")
+        // Row shows only the compact emblem + numeric score (no verbose text labels).
+        assertThat(ratedIcon).not().containsText("Personal travel fit")
+        assertThat(ratedIcon).not().containsText("Tripventory Score")
+        personalFitLens.clickComposeInMainList()
+        assertThat(page.locator("#personal-fit-detail-dialog")).isVisible()
+        val spectacleChip = page.locator("#experience-interest-spectacle_first")
+        val rareChip = page.locator("#experience-interest-rare_and_unique")
         spectacleChip.clickComposeInMainList()
         rareChip.clickComposeInMainList()
         assertThat(spectacleChip).hasAttribute("aria-selected", "true")
         assertThat(rareChip).hasAttribute("aria-selected", "true")
+        page.locator("#personal-fit-dialog-done").clickComposeInMainList()
+        assertThat(personalFitLens).containsText("2")
         assertThat(iconRows.first()).hasAttribute("id", firstIconIdBefore)
-        // The clickable member row merges score text into its accessible node.
-        assertThat(ratedIcon).containsText(initialScore)
-        assertThat(ratedIcon).containsText(Pattern.compile("Personal travel fit\\s*·\\s*[0-9]+(?:\\.[0-9]+)?"))
         captureResponsiveEvidence("collections-personal-fit-lens-wide", "collections-personal-fit-lens-phone", personalFitLens, phoneBottomInset = 112.0)
         captureResponsiveEvidence("collections-personal-fit-rank-wide", "collections-personal-fit-rank-phone", ratedIcon, phoneBottomInset = 112.0)
-        assertThat(spectacleChip).hasAttribute("aria-selected", "true")
-        assertThat(iconRows.first()).hasAttribute("id", firstIconIdBefore)
-        assertThat(ratedIcon).containsText(initialScore)
+        // Clicking the compact score emblem opens details with universal score & quick adjustments.
+        scorePill.clickComposeInMainList()
+        assertThat(page.locator("#personal-fit-detail-dialog")).isVisible()
+        assertThat(page.locator("#personal-fit-universal-score")).containsText("Universal score")
         spectacleChip.clickComposeInMainList()
         rareChip.clickComposeInMainList()
         assertThat(spectacleChip).not().hasAttribute("aria-selected", "true")
         assertThat(rareChip).not().hasAttribute("aria-selected", "true")
-        assertThat(iconRows.filter(Locator.FilterOptions().setHasText("Personal travel fit"))).hasCount(0)
-        assertThat(ratedIcon).containsText(initialScore)
+        page.locator("#personal-fit-dialog-done").clickComposeInMainList()
+        assertThat(personalFitLens).not().containsText("2")
         val heritageTrigger = page.locator("[id^=related-unesco-303-355-world-unesco-sights-]")
         val heritageDetails = page.locator("[id^=related-unesco-details-world-unesco-sights-]")
         val fallsRow = iconRows.filter(Locator.FilterOptions().setHasText("Iguazú Falls"))

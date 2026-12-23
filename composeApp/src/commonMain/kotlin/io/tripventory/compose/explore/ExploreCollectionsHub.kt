@@ -531,6 +531,9 @@ internal fun ExploreCollectionsHub(
                                     }
                                 } else null,
                                 personalInterests = if (summary.id == "unesco-sights") personalInterests else emptySet(),
+                                preferredCurrency = if (summary.id == "unesco-sights") {
+                                    exploreStore.experienceFitConstraints().admissionCurrency
+                                } else null,
                                 onTogglePersonalInterest = if (summary.id == "unesco-sights") { preset ->
                                     personalInterests = toggleExperienceInterest(personalInterests, preset, focusManager, exploreStore)
                                 } else null,

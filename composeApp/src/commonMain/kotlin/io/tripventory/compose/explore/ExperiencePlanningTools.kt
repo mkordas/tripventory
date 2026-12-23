@@ -111,7 +111,7 @@ internal fun ChoicePill(
 }
 
 @Composable
-private fun Segments(
+internal fun Segments(
     options: List<Pair<String, String>>, selected: String?, prefix: String,
     minimum: Int = 64, enabled: Boolean = true, choose: (String) -> Unit,
 ) {
@@ -419,7 +419,7 @@ internal fun toggleExperienceInterest(
     return updated
 }
 
-private fun formatBudgetAmount(amount: Long, currency: String?): String = when (currency) {
+internal fun formatBudgetAmount(amount: Long, currency: String?): String = when (currency) {
     "USD" -> "$$amount"
     "EUR" -> "€$amount"
     "GBP" -> "£$amount"
@@ -436,7 +436,6 @@ private fun ExperienceFitConstraintsSection(
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val timeOptions = listOf(60, 120, 240, 480)
-    val currencies = listOf("USD", "EUR", "GBP")
     val budgetOptions = listOf(0L, 15L, 30L, 60L)
     val activeCurrency = constraints.admissionCurrency
     val budget = constraints.admissionBudgetMajor?.takeIf { activeCurrency != null }
@@ -482,24 +481,24 @@ private fun ExperienceFitConstraintsSection(
                     }
                 },
                 second = {
-                    Text(
-                        strings.text(UiTextExperience.ADMISSION_BUDGET),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Segments(
-                        options = currencies.map { it.lowercase() to it },
-                        selected = activeCurrency?.lowercase(),
-                        prefix = "experience-fit-currency",
-                        minimum = 56,
-                    ) { currency ->
-                        val code = currency.uppercase()
-                        if (activeCurrency == code) {
-                            focus.clearFocus(force = true)
-                            onUpdate(constraints.copy(admissionCurrency = null, admissionBudgetMajor = null))
-                        } else {
-                            onUpdate(constraints.copy(admissionCurrency = code))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            strings.text(UiTextExperience.ADMISSION_BUDGET),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (activeCurrency != null) {
+                            Text(
+                                activeCurrency,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
                         }
                     }
                     Segments(
@@ -518,7 +517,14 @@ private fun ExperienceFitConstraintsSection(
                             onUpdate(constraints.copy(admissionBudgetMajor = amount))
                         }
                     }
-                    if (budget != null && activeCurrency != null) {
+                    if (activeCurrency == null) {
+                        Text(
+                            strings.text(UiTextExperience.CURRENCY_IN_SETTINGS),
+                            modifier = Modifier.testTag("experience-fit-currency-hint"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else if (budget != null) {
                         ConstraintFitStatusLine(
                             label = formatBudgetAmount(budget, activeCurrency),
                             fit = guide.admissionFit(budget, activeCurrency),

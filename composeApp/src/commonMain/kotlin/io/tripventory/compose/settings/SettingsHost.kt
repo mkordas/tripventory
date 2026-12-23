@@ -73,10 +73,20 @@ import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextPrivacy
 import io.tripventory.compose.UiTextSettings
 import io.tripventory.compose.UiTextTrash
+import io.tripventory.compose.StatIcons
+import io.tripventory.compose.UiTextExperience
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.countingUniverseCount
+import io.tripventory.compose.explore.ExperienceFitConstraints
+import io.tripventory.compose.explore.ExperienceInterestGrid
+import io.tripventory.compose.explore.ExploreStateStore
+import io.tripventory.compose.explore.PersonalFitEmblem
+import io.tripventory.compose.explore.Segments
+import io.tripventory.compose.explore.formatBudgetAmount
+import io.tripventory.compose.explore.toggleExperienceInterest
 import io.tripventory.compose.rememberOfflineReadCache
 import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.experience.TravelerInterestPreset
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.launch
@@ -85,6 +95,7 @@ import kotlinx.coroutines.launch
 internal enum class SettingsGroup(val slug: String) {
     ACCOUNT("account"),
     TRAVEL_COUNTING("travel-counting"),
+    PERSONAL_FIT("personal-fit"),
     PRIVACY("privacy"),
     LANGUAGE("language"),
     DATA("data"),
@@ -151,6 +162,19 @@ internal fun SettingsHost(
     val universeSummary = countryUniverseCount?.let {
         strings.text(UiTextSettings.TRAVEL_COUNTING_UNIVERSE_VALUE, it.toString())
     }.orEmpty()
+    val exploreStore = remember(accountNamespace, api, readCache, offlineOutbox) {
+        ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
+    }
+    var personalInterests by remember(accountNamespace, exploreStore) {
+        mutableStateOf(exploreStore.experienceInterests())
+    }
+    var personalConstraints by remember(accountNamespace, exploreStore) {
+        mutableStateOf(exploreStore.experienceFitConstraints())
+    }
+    val personalFitSummary = buildList {
+        if (personalInterests.isNotEmpty()) add(personalInterests.size.toString())
+        personalConstraints.admissionCurrency?.let(::add)
+    }.joinToString(" · ").ifEmpty { strings.text(UiTextSettings.PERSONAL_FIT_DEFAULT) }
 
     val activeWideGroup = selectedGroup ?: SettingsGroup.ACCOUNT
     val focusManager = LocalFocusManager.current
@@ -220,7 +244,7 @@ internal fun SettingsHost(
                             group = group,
                             title = groupTitle(group, strings),
                             purpose = groupPurpose(group, strings),
-                            value = groupValue(group, strings, accountDisplayName, universeSummary, languageValue, appVersion),
+                            value = groupValue(group, strings, accountDisplayName, universeSummary, personalFitSummary, languageValue, appVersion),
                             displayLanguageCode = displayLanguage.code,
                             selected = activeWideGroup == group,
                             showChevron = false,
@@ -249,6 +273,15 @@ internal fun SettingsHost(
                         accountDisplayName = accountDisplayName,
                         accountSecondary = accountSecondary,
                         universeSummary = universeSummary,
+                        personalInterests = personalInterests,
+                        personalConstraints = personalConstraints,
+                        onTogglePersonalInterest = { preset ->
+                            personalInterests = toggleExperienceInterest(personalInterests, preset, focusManager, exploreStore)
+                        },
+                        onUpdatePersonalConstraints = { updated ->
+                            personalConstraints = updated.sanitized()
+                            exploreStore.saveExperienceFitConstraints(personalConstraints)
+                        },
                         selectedCode = selectedCode,
                         appVersion = appVersion,
                         onSignOut = onSignOut,
@@ -300,7 +333,7 @@ internal fun SettingsHost(
                                 group = group,
                                 title = groupTitle(group, strings),
                                 purpose = groupPurpose(group, strings),
-                                value = groupValue(group, strings, accountDisplayName, universeSummary, languageValue, appVersion),
+                                value = groupValue(group, strings, accountDisplayName, universeSummary, personalFitSummary, languageValue, appVersion),
                                 displayLanguageCode = displayLanguage.code,
                                 selected = false,
                                 showChevron = true,
@@ -325,7 +358,7 @@ internal fun SettingsHost(
                     group = SettingsGroup.DANGER_ZONE,
                     title = groupTitle(SettingsGroup.DANGER_ZONE, strings),
                     purpose = groupPurpose(SettingsGroup.DANGER_ZONE, strings),
-                    value = groupValue(SettingsGroup.DANGER_ZONE, strings, accountDisplayName, universeSummary, languageValue, appVersion),
+                    value = groupValue(SettingsGroup.DANGER_ZONE, strings, accountDisplayName, universeSummary, personalFitSummary, languageValue, appVersion),
                     displayLanguageCode = displayLanguage.code,
                     selected = false,
                     showChevron = true,
@@ -351,6 +384,15 @@ internal fun SettingsHost(
                     accountDisplayName = accountDisplayName,
                     accountSecondary = accountSecondary,
                     universeSummary = universeSummary,
+                    personalInterests = personalInterests,
+                    personalConstraints = personalConstraints,
+                    onTogglePersonalInterest = { preset ->
+                        personalInterests = toggleExperienceInterest(personalInterests, preset, focusManager, exploreStore)
+                    },
+                    onUpdatePersonalConstraints = { updated ->
+                        personalConstraints = updated.sanitized()
+                        exploreStore.saveExperienceFitConstraints(personalConstraints)
+                    },
                     selectedCode = selectedCode,
                     appVersion = appVersion,
                     onSignOut = onSignOut,
@@ -645,6 +687,7 @@ private fun SettingsGroupIcon(
                 val vector = when (group) {
                     SettingsGroup.ACCOUNT -> Icons.Filled.Person
                     SettingsGroup.TRAVEL_COUNTING -> TripventoryIcons.Public
+                    SettingsGroup.PERSONAL_FIT -> PersonalFitEmblem.Mark
                     SettingsGroup.PRIVACY -> Icons.Filled.Lock
                     SettingsGroup.LANGUAGE -> Icons.Filled.Info
                     SettingsGroup.DATA -> Icons.Filled.Delete
@@ -672,6 +715,10 @@ private fun SettingsGroupDetail(
     accountDisplayName: String,
     accountSecondary: String?,
     universeSummary: String,
+    personalInterests: Set<TravelerInterestPreset>,
+    personalConstraints: ExperienceFitConstraints,
+    onTogglePersonalInterest: (TravelerInterestPreset) -> Unit,
+    onUpdatePersonalConstraints: (ExperienceFitConstraints) -> Unit,
     selectedCode: String,
     appVersion: String,
     onSignOut: (suspend () -> Unit)?,
@@ -796,6 +843,16 @@ private fun SettingsGroupDetail(
                     accountNamespace = accountNamespace,
                     refreshOfflineQueue = refreshOfflineQueue,
                     onPreferencesUpdated = onCountryPreferencesChanged
+                )
+            }
+
+            SettingsGroup.PERSONAL_FIT -> {
+                PersonalFitSettingsSection(
+                    strings = strings,
+                    interests = personalInterests,
+                    constraints = personalConstraints,
+                    onToggleInterest = onTogglePersonalInterest,
+                    onUpdateConstraints = onUpdatePersonalConstraints,
                 )
             }
 
@@ -933,9 +990,105 @@ private fun LanguageOptionRow(
     }
 }
 
+@Composable
+private fun PersonalFitSettingsSection(
+    strings: UiStrings,
+    interests: Set<TravelerInterestPreset>,
+    constraints: ExperienceFitConstraints,
+    onToggleInterest: (TravelerInterestPreset) -> Unit,
+    onUpdateConstraints: (ExperienceFitConstraints) -> Unit,
+) {
+    val focus = LocalFocusManager.current
+    val currencies = listOf("USD", "EUR", "GBP")
+    val timeOptions = listOf(60, 120, 240, 480)
+    val budgetOptions = listOf(0L, 15L, 30L, 60L)
+    val activeCurrency = constraints.admissionCurrency
+    val budget = constraints.admissionBudgetMajor?.takeIf { activeCurrency != null }
+
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag("settings-personal-fit-section"),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            strings.text(UiTextExperience.PERSONAL_FIT),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        ExperienceInterestGrid(interests, onToggleInterest)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                strings.text(UiTextSettings.PERSONAL_FIT_CURRENCY),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Segments(
+                options = currencies.map { it.lowercase() to it },
+                selected = activeCurrency?.lowercase(),
+                prefix = "settings-fit-currency",
+                minimum = 64,
+            ) { raw ->
+                val code = raw.uppercase()
+                if (activeCurrency == code) {
+                    focus.clearFocus(force = true)
+                    onUpdateConstraints(constraints.copy(admissionCurrency = null, admissionBudgetMajor = null))
+                } else {
+                    onUpdateConstraints(constraints.copy(admissionCurrency = code))
+                }
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                strings.text(UiTextExperience.AVAILABLE_TIME),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Segments(
+                options = timeOptions.map { it.toString() to strings.text(UiTextExperience.DURATION_HOURS, it / 60) },
+                selected = constraints.maxMinutes?.toString(),
+                prefix = "settings-fit-time",
+                minimum = 64,
+            ) { raw ->
+                val minutes = raw.toInt()
+                val selected = constraints.maxMinutes == minutes
+                if (selected) focus.clearFocus(force = true)
+                onUpdateConstraints(constraints.copy(maxMinutes = if (selected) null else minutes))
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                strings.text(UiTextExperience.ADMISSION_BUDGET),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Segments(
+                options = budgetOptions.map { it.toString() to formatBudgetAmount(it, activeCurrency) },
+                selected = if (activeCurrency != null) budget?.toString() else null,
+                prefix = "settings-fit-budget",
+                minimum = 64,
+                enabled = activeCurrency != null,
+            ) { raw ->
+                val amount = raw.toLong()
+                val selected = activeCurrency != null && budget == amount
+                if (selected) {
+                    focus.clearFocus(force = true)
+                    onUpdateConstraints(constraints.copy(admissionBudgetMajor = null))
+                } else {
+                    onUpdateConstraints(constraints.copy(admissionBudgetMajor = amount))
+                }
+            }
+        }
+    }
+}
+
 private fun groupTitle(group: SettingsGroup, strings: UiStrings): String = when (group) {
     SettingsGroup.ACCOUNT -> strings.text(UiTextSettings.GROUP_ACCOUNT)
     SettingsGroup.TRAVEL_COUNTING -> strings.text(UiTextSettings.GROUP_TRAVEL_COUNTING)
+    SettingsGroup.PERSONAL_FIT -> strings.text(UiTextSettings.GROUP_PERSONAL_FIT)
     SettingsGroup.PRIVACY -> strings.text(UiTextSettings.GROUP_PRIVACY)
     SettingsGroup.LANGUAGE -> strings.text(UiTextSettings.GROUP_LANGUAGE)
     SettingsGroup.DATA -> strings.text(UiTextSettings.GROUP_DATA)
@@ -946,6 +1099,7 @@ private fun groupTitle(group: SettingsGroup, strings: UiStrings): String = when 
 private fun groupPurpose(group: SettingsGroup, strings: UiStrings): String = when (group) {
     SettingsGroup.ACCOUNT -> strings.text(UiTextSettings.GROUP_ACCOUNT_PURPOSE)
     SettingsGroup.TRAVEL_COUNTING -> strings.text(UiTextSettings.GROUP_TRAVEL_COUNTING_PURPOSE)
+    SettingsGroup.PERSONAL_FIT -> strings.text(UiTextSettings.GROUP_PERSONAL_FIT_PURPOSE)
     SettingsGroup.PRIVACY -> strings.text(UiTextSettings.GROUP_PRIVACY_PURPOSE)
     SettingsGroup.LANGUAGE -> strings.text(UiTextSettings.GROUP_LANGUAGE_PURPOSE)
     SettingsGroup.DATA -> strings.text(UiTextSettings.GROUP_DATA_PURPOSE)
@@ -958,11 +1112,13 @@ private fun groupValue(
     strings: UiStrings,
     accountDisplayName: String,
     universeSummary: String,
+    personalFitSummary: String,
     languageValue: String,
     appVersion: String
 ): String = when (group) {
     SettingsGroup.ACCOUNT -> accountDisplayName
     SettingsGroup.TRAVEL_COUNTING -> universeSummary
+    SettingsGroup.PERSONAL_FIT -> personalFitSummary
     SettingsGroup.PRIVACY -> strings.text(UiTextPrivacy.VISIBILITY_ONLY_ME)
     SettingsGroup.LANGUAGE -> languageValue
     SettingsGroup.DATA -> strings.text(UiTextSettings.DATA_VALUE)

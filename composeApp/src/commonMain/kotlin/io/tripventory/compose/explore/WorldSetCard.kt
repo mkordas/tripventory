@@ -134,6 +134,7 @@ internal fun WorldSetCard(
     countriesByName: Map<String, CountryItemDto> = emptyMap(),
     onBrowseSystemSet: ((SetMemberFilter) -> Unit)? = null,
     personalInterests: Set<TravelerInterestPreset> = emptySet(),
+    preferredCurrency: String? = null,
     onTogglePersonalInterest: ((TravelerInterestPreset) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
@@ -153,6 +154,8 @@ internal fun WorldSetCard(
         filteredMembers.subList(offset, (offset + WORLD_SET_PAGE_SIZE).coerceAtMost(filteredMembers.size))
     }
     var relatedExpandedId by remember(summary.id, currentPage, selectedKind, expanded) { mutableStateOf<String?>(null) }
+    var fitDialogMember by remember(summary.id) { mutableStateOf<WorldSetMemberPreview?>(null) }
+    var fitDialogGlobal by remember(summary.id) { mutableStateOf(false) }
     val toggleRelated: (String) -> Unit = { id ->
         relatedExpandedId = if (relatedExpandedId == id) null else id
     }
@@ -345,55 +348,16 @@ internal fun WorldSetCard(
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
                         modifier = Modifier.testTag("world-set-action-${summary.id}")
                     ) { Text(summary.actionLabel, style = MaterialTheme.typography.labelMedium) }
+                    if (onTogglePersonalInterest != null) PersonalFitAdjustEmblem(
+                        activeCount = personalInterests.size,
+                        tag = "world-set-personal-fit-${summary.id}",
+                    ) { fitDialogGlobal = true }
                     if (showTopPager) topPager(Modifier)
                 }
             }
 
             if (expanded && summary.members.isNotEmpty()) {
                 if (!hasActions) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-                if (onTogglePersonalInterest != null) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth().testTag("world-set-personal-fit-${summary.id}"),
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
-                    ) {
-                        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                Icon(
-                                    StatIcons.Favorite,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                                Text(
-                                    strings.text(UiTextExperience.PERSONAL_FIT),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                if (personalInterests.isNotEmpty()) {
-                                    Surface(
-                                        shape = RoundedCornerShape(50),
-                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                                    ) {
-                                        Text(
-                                            personalInterests.size.toString(),
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp),
-                                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
-                                    }
-                                }
-                            }
-                            ExperienceInterestGrid(personalInterests, onTogglePersonalInterest)
-                        }
-                    }
-                }
                 if (!hasActions && showTopPager) topPager(Modifier.fillMaxWidth())
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = if (maxWidth >= 840.dp) 2 else 1
@@ -409,6 +373,9 @@ internal fun WorldSetCard(
                                             onToggleRelated = { member.entityId?.let(toggleRelated) },
                                             countriesByName = countriesByName,
                                             personalInterests = personalInterests,
+                                            onOpenPersonalFit = if (onTogglePersonalInterest != null && member.score != null) {
+                                                { fitDialogMember = member }
+                                            } else null,
                                         )
                                     }
                                 }
@@ -447,6 +414,17 @@ internal fun WorldSetCard(
             }
         }
     }
+    if ((fitDialogGlobal || fitDialogMember != null) && onTogglePersonalInterest != null) {
+        val target = fitDialogMember
+        PersonalFitDetailDialog(
+            title = target?.label,
+            score = target?.score,
+            personalInterests = personalInterests,
+            preferredCurrency = preferredCurrency,
+            onToggleInterest = onTogglePersonalInterest,
+            onDismiss = { fitDialogGlobal = false; fitDialogMember = null },
+        )
+    }
 }
 
 @Composable
@@ -459,6 +437,7 @@ private fun WorldSetMemberRow(
     onToggleRelated: () -> Unit = {},
     countriesByName: Map<String, CountryItemDto> = emptyMap(),
     personalInterests: Set<TravelerInterestPreset> = emptySet(),
+    onOpenPersonalFit: (() -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -507,44 +486,13 @@ private fun WorldSetMemberRow(
                             countriesByName = countriesByName
                         )
                         member.score?.let { score ->
-                            CollectionSightScore(score)
-                            if (personalInterests.isNotEmpty()) {
-                                val personalTenths = remember(personalInterests, score) {
-                                    ExperienceFitEvaluator.evaluateCombined(personalInterests, score, null).personalScoreTenths
-                                }
-                                personalTenths?.let { tenths ->
-                                    val deltaTenths = tenths - score.displayedTenths()
-                                    Surface(
-                                        modifier = Modifier.padding(top = 2.dp)
-                                            .testTag("world-set-member-personal-fit-${memberId ?: member.label}"),
-                                        shape = RoundedCornerShape(50),
-                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)),
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            Text(
-                                                "${strings.text(UiTextExperience.PERSONAL_FIT)}\u00A0·\u00A0${strings.decimal(tenths / 10.0, 1)}",
-                                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.primary,
-                                            )
-                                            if (deltaTenths != 0) {
-                                                val sign = if (deltaTenths > 0) "+" else ""
-                                                Text(
-                                                    "$sign${strings.decimal(deltaTenths / 10.0, 1)}",
-                                                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = if (deltaTenths > 0) TripventorySemanticColors.success else TripventorySemanticColors.warning,
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                            PersonalScorePill(
+                                score = score,
+                                personalInterests = personalInterests,
+                                tag = "world-set-member-personal-fit-${memberId ?: member.label}",
+                                modifier = Modifier.padding(top = 2.dp),
+                                onClick = onOpenPersonalFit,
+                            )
                         }
                         // Cross-listed sets belong on the full entity card; keep metadata here only without a detail destination.
                         if (memberId == null || onOpenMember == null) member.unescoKind?.let {
