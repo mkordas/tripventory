@@ -337,7 +337,7 @@ internal fun AirportPassportKnowledge(
                                 chevronTint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 iconSize = 15.dp,
                                 chevronSize = 18.dp,
-                                horizontalPadding = 0.dp,
+                                horizontalPadding = 8.dp,
                                 verticalPadding = 0.dp,
                                 minHeight = 48.dp,
                                 shape = RoundedCornerShape(8.dp),
@@ -346,7 +346,7 @@ internal fun AirportPassportKnowledge(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(top = 6.dp)
+                                        .padding(start = 8.dp, end = 8.dp, top = 2.dp)
                                         .testTag("airport-knowledge-sources-${group.group.key}"),
                                     verticalArrangement = Arrangement.spacedBy(2.dp),
                                 ) {

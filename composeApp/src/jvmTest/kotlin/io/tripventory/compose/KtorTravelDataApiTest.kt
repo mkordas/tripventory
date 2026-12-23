@@ -405,6 +405,11 @@ class KtorTravelDataApiTest {
                     content = "",
                     status = HttpStatusCode.InternalServerError,
                 )
+                "/api/v1/airports/S%20N%2F1/knowledge" -> respond(
+                    content = """{"facts":[]}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
                 else -> respond(
                     content = "",
                     status = HttpStatusCode.NotFound,
@@ -420,6 +425,7 @@ class KtorTravelDataApiTest {
             assertEquals("Wodospad w terminalu", sin?.facts?.single()?.localizedText)
             assertEquals("891e74ca-bc9d-344f-8898-033b1e356c7d", sin?.airportId)
             assertEquals(emptyList(), api.airportKnowledge("KRK", "   ")?.facts)
+            assertEquals(emptyList(), api.airportKnowledge("S N/1")?.facts)
             assertNull(api.airportKnowledge("NOC"))
             assertNull(api.airportKnowledge("ZZZ"))
             assertFailsWith<Exception> { api.airportKnowledge("ERR") }
