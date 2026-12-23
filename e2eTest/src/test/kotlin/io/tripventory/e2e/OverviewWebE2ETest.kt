@@ -1199,9 +1199,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         resetDemoTravelData()
         page.setViewportSize(1440, 1000)
         val markerPreview = openMatterhornMarkerPreview()
-        markerPreview.locator("[id='explore-preview-experience-pills-sight:matterhorn']").waitFor()
-        assertTrue(markerPreview.locator("[id^='explore-preview-experience-sight:matterhorn-pill-']").count() in 1..2)
-        assertTrue(page.locator("#explore-place-list [id^='explore-experience-sight:matterhorn-pill-']").count() in 1..2)
+        assertMatterhornExperiencePills(markerPreview, checkList = true)
         captureEvidence("explore-marker-preview-wide-dark")
         page.locator("[id^='explore-preview-close-']").clickCompose()
         markerPreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
@@ -1234,8 +1232,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#unesco-kind-cultural")).hasCount(0)
         page.setViewportSize(390, 844)
         val phonePreview = openMatterhornMarkerPreview()
-        phonePreview.locator("[id='explore-preview-experience-pills-sight:matterhorn']").waitFor()
-        assertTrue(phonePreview.locator("[id^='explore-preview-experience-sight:matterhorn-pill-']").count() in 1..2)
+        assertMatterhornExperiencePills(phonePreview, checkList = false)
         val zoom = page.locator("#explore-map-zoom-in")
         page.waitForCondition {
             val card = phonePreview.boundingBox() ?: return@waitForCondition false
@@ -1377,6 +1374,24 @@ class OverviewWebE2ETest : WebE2ESupport() {
             assertTrue(page.url().endsWith("#/explore"))
         } finally {
             page.unroute(detailRoute)
+        }
+    }
+
+    private fun assertMatterhornExperiencePills(preview: Locator, checkList: Boolean) {
+        // The real catalogue uses the canonical GeoEntity ID, not the artwork key
+        // (e.g. sight:matterhorn). Match the selected preview and list row by identity.
+        val id = checkNotNull(preview.getAttribute("id")).removePrefix("explore-marker-preview-")
+        assertTrue(id.isNotBlank())
+        val pills = preview.locator("[id^='explore-preview-experience-$id-pill-']")
+        val journey = preview.locator("[id='explore-preview-experience-$id-pill-world_journey']")
+        assertThat(journey).isVisible()
+        assertTrue(pills.count() in 1..2)
+        if (checkList) {
+            val row = page.locator("#explore-place-list [id='explore-result-$id'], #explore-place-list [id^='explore-result-$id-art-ready-']")
+            assertThat(row).containsText("Matterhorn")
+            val listPills = row.locator("[id^='explore-experience-$id-pill-']")
+            assertThat(row.locator("[id='explore-experience-$id-pill-world_journey']")).isVisible()
+            assertTrue(listPills.count() in 1..2)
         }
     }
 
