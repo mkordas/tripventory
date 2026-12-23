@@ -186,7 +186,8 @@ internal fun ExploreScreen(
                             ) {
                                 Text(
                                     label,
-                                    modifier = Modifier.padding(horizontal = 6.dp),
+                                    // Preserve the full final 48 dp target on 360 dp phones.
+                                    modifier = Modifier.padding(horizontal = 3.dp),
                                     style = MaterialTheme.typography.labelMedium,
                                     maxLines = 1,
                                     softWrap = false,
