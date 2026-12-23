@@ -1,0 +1,41 @@
+{
+  "pr": 887,
+  "head": "f67bc6ab94a19ff16287c109691a962a15b30676",
+  "revision": "f67bc6ab94a19ff16287c109691a962a15b30676",
+  "spec": "auto",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "flight-journey-wide-dark",
+    "flight-journey-replay-wide-dark",
+    "flight-journey-phone-dark",
+    "flight-journey-phone-360-dark",
+    "flight-journey-offline-phone-dark",
+    "flight-journey-window-phone-dark",
+    "flight-journey-archive-unavailable-wide",
+    "explore-lens-controls-phone",
+    "explore-around-fallback-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TripventoryIcons.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/common/Motion.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "explore-lens-controls-phone": "mobile",
+    "explore-around-fallback-phone": "mobile",
+    "flight-journey-wide-dark": "desktop",
+    "flight-journey-replay-wide-dark": "desktop",
+    "flight-journey-phone-dark": "mobile",
+    "flight-journey-phone-360-dark": "mobile-compact",
+    "flight-journey-offline-phone-dark": "mobile",
+    "flight-journey-window-phone-dark": "mobile",
+    "flight-journey-archive-unavailable-wide": "desktop"
+  },
+  "key": "97d8978bad092f1f"
+}
