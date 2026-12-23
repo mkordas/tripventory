@@ -70,4 +70,28 @@ class DateOnlyFlightListTest {
         assertTrue(!flightHistoryControlsInline(240f, 1f))
         assertTrue(flightHistoryControlsInline(900f, 2f))
     }
+
+    @Test
+    fun `month and year flights render without synthetic days and sort by documented span key`() {
+        val monthDto = DateOnlyFlightDto(
+            id = "m-2024-03", timePrecision = "MONTH", originIata = "KRK", destinationIata = "FRA",
+            departureDate = null, arrivalDate = null, departureSpanStart = "2024-03-01", departureSpanEnd = "2024-03-31"
+        )
+        val yearDto = DateOnlyFlightDto(
+            id = "y-2024", timePrecision = "YEAR", originIata = "KRK", destinationIata = "CDG",
+            departureDate = null, arrivalDate = null, departureSpanStart = "2024-01-01", departureSpanEnd = "2024-12-31"
+        )
+        val merged = mergeSavedFlights(emptyList(), listOf(yearDto, monthDto))
+        assertEquals(listOf("m-2024-03", "y-2024"), merged.map { it.id })
+        assertEquals("2024-03", flightHistoryMonth(merged[0]))
+        assertEquals("2024", flightHistoryMonth(merged[1]))
+        assertNull(merged[0].scheduledDepartureLocal)
+        assertNull(merged[1].scheduledDepartureLocal)
+
+        val en = UiStrings(UiLanguages.fromTag("en"))
+        val monthHeader = flightDateHeader(en, merged[0].scheduledDepartureLocal, merged[0].timePrecision, merged[0].departureSpanStart)
+        val yearHeader = flightDateHeader(en, merged[1].scheduledDepartureLocal, merged[1].timePrecision, merged[1].departureSpanStart)
+        assertTrue(monthHeader.contains("2024") && !monthHeader.contains("01") && !monthHeader.contains("1,"))
+        assertEquals("2024", yearHeader)
+    }
 }

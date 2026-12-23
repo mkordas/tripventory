@@ -59,7 +59,7 @@ data class SavedFlightFilter(
 
     companion object {
         fun SavedFlightOption.year(): Int? =
-            (actualDepartureLocal ?: scheduledDepartureLocal)?.take(4)?.toIntOrNull()
+            (actualDepartureLocal ?: scheduledDepartureLocal ?: departureSpanStart)?.take(4)?.toIntOrNull()
 
         fun SavedFlightOption.airlineCode(): String =
             (carrierCode ?: flightNumber.takeWhile { it.isLetter() || it.isDigit() }.take(2)).uppercase()

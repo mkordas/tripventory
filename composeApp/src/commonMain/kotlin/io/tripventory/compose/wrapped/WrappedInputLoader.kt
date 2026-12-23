@@ -151,7 +151,9 @@ internal fun completedVideoFlightHistory(
                 flight.actualDestinationIata ?: flight.flight.destinationIata)) return null
     }
     for (flight in dateOnly) if (flight.status == "COMPLETED" || flight.status == "DIVERTED") {
-        if (!add(flight.id, flight.departureDate, flight.originIata, flight.destinationIata)) return null
+        val date = flight.departureDate ?: flight.departureSpanStart ?: return null
+        val dest = flight.actualDestinationIata?.takeIf { flight.status == "DIVERTED" } ?: flight.destinationIata
+        if (!add(flight.id, date, flight.originIata, dest)) return null
     }
     val years = byId.values.groupBy { it.year }
     return VideoFlightHistory(years.mapValues { it.value.size.toLong() }, years.mapValues { (_, segments) ->

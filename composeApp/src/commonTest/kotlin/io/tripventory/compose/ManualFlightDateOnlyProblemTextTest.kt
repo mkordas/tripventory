@@ -21,6 +21,34 @@ class ManualFlightDateOnlyProblemTextTest {
         val future = problemText(strings, ManualFlightProblem.DateInFuture)
         val apart = problemText(strings, ManualFlightProblem.DatesTooFarApart)
         val carrier = problemText(strings, ManualFlightProblem.CarrierInvalid)
-        assertTrue(setOf(future, apart, carrier, problemText(strings, ManualFlightProblem.TooLong), problemText(strings, ManualFlightProblem.FlightNumberInvalid)).size == 5)
+        val periodFormat = problemText(strings, ManualFlightProblem.PeriodFormat)
+        val periodFuture = problemText(strings, ManualFlightProblem.PeriodInFuture)
+        assertTrue(setOf(future, apart, carrier, periodFormat, periodFuture, problemText(strings, ManualFlightProblem.TooLong), problemText(strings, ManualFlightProblem.FlightNumberInvalid)).size == 7)
+    }
+
+    @Test
+    fun `month and year precision labels exist in all seven locales`() {
+        val keys = listOf(
+            UiTextAviation.MF_PRECISION_DAY,
+            UiTextAviation.MF_PRECISION_MONTH,
+            UiTextAviation.MF_PRECISION_YEAR,
+            UiTextAviation.MF_DEPARTURE_MONTH,
+            UiTextAviation.MF_DEPARTURE_YEAR,
+            UiTextAviation.MF_P_PERIOD_FORMAT,
+            UiTextAviation.MF_P_PERIOD_FUTURE,
+            UiTextAviation.FLIGHTD_MONTH_ONLY_BADGE,
+            UiTextAviation.FLIGHTD_YEAR_ONLY_BADGE,
+            UiTextAviation.FLIGHTD_MONTH_ONLY_NOTE,
+            UiTextAviation.FLIGHTD_YEAR_ONLY_NOTE,
+            UiTextAviation.FLIGHTD_STAY_COARSE_UNCONFIRMED,
+            UiTextAviation.IMPACT_THIS_COARSE,
+        )
+        for (lang in UiLanguages.supported) {
+            val localized = UiStrings(lang)
+            for (key in keys) {
+                val value = localized.text(key, "France")
+                assertTrue(value.isNotBlank() && value != key, "Missing $key for ${lang.code}")
+            }
+        }
     }
 }

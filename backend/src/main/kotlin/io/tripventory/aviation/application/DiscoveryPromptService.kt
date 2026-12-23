@@ -89,7 +89,8 @@ class DiscoveryPromptService(private val jdbc: JdbcTemplate) {
              JOIN airport_detail o ON o.geo_entity_id = f.origin_airport_id
              JOIN airport_detail d ON d.geo_entity_id = COALESCE(CASE WHEN f.flight_status = 'DIVERTED' THEN f.actual_destination_airport_id END, f.destination_airport_id)
             WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
-              AND f.flight_status IN ('COMPLETED', 'DIVERTED')""".trimIndent(),
+              AND f.flight_status IN ('COMPLETED', 'DIVERTED')
+              AND f.time_precision IN ('EXACT_INSTANT', 'DATE_ONLY')""".trimIndent(),
         { rs, _ ->
             val dateOnly = rs.getString("time_precision") == "DATE_ONLY"
             DiscoveryFlight(

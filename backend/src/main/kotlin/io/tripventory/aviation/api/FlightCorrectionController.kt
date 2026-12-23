@@ -39,10 +39,7 @@ class FlightCorrectionController(
 
     @PatchMapping("/{flightId}")
     fun correct(@PathVariable flightId: UUID, @Valid @RequestBody request: FlightCorrectionRequest) =
-        corrections.correct(currentUser.requireUserId(), flightId, FlightCorrectionCommand(
-            request.expectedVersion, request.status, request.actualDeparture, request.actualArrival,
-            request.actualAircraftRegistration, request.actualDestinationIata
-        ))
+        corrections.correct(currentUser.requireUserId(), flightId, request.toCommand())
 }
 
 data class FlightCorrectionHistoryEntry(
@@ -60,5 +57,34 @@ data class FlightCorrectionRequest(
     val actualDeparture: FlightMomentInput? = null,
     val actualArrival: FlightMomentInput? = null,
     val actualAircraftRegistration: String? = null,
-    val actualDestinationIata: String? = null
-)
+    val actualDestinationIata: String? = null,
+    val timePrecision: String? = null,
+    val departureDate: String? = null,
+    val arrivalDate: String? = null,
+    val departureSpanStart: String? = null,
+    val departureSpanEnd: String? = null,
+    val flightNumber: String? = null,
+    val carrierCode: String? = null,
+) {
+    fun toCommand(): FlightCorrectionCommand {
+        val precision = timePrecision?.let {
+            runCatching { io.tripventory.aviation.domain.FlightTimePrecision.valueOf(it.uppercase()) }
+                .getOrElse { throw IllegalArgumentException("Time precision must be DATE_ONLY, MONTH or YEAR") }
+        }
+        return FlightCorrectionCommand(
+            expectedVersion = expectedVersion,
+            status = status,
+            actualDeparture = actualDeparture,
+            actualArrival = actualArrival,
+            actualAircraftRegistration = actualAircraftRegistration,
+            actualDestinationIata = actualDestinationIata,
+            timePrecision = precision,
+            departureDate = departureDate,
+            arrivalDate = arrivalDate,
+            departureSpanStart = departureSpanStart,
+            departureSpanEnd = departureSpanEnd,
+            flightNumber = flightNumber,
+            carrierCode = carrierCode,
+        )
+    }
+}

@@ -30,8 +30,8 @@ class ManualFlightPlannerTest {
         assertEquals("LO3912", plan.flight.flightNumber)
         assertEquals(Instant.parse("2026-06-10T04:30:00Z"), plan.departure)
         assertEquals(Instant.parse("2026-06-10T06:05:00Z"), plan.arrival)
-        assertEquals("2026-06-10T06:30", plan.flight.departure.localDateTime)
-        assertEquals(null, plan.flight.departure.utcOffset, "no offset is sent when the time is unambiguous")
+        assertEquals("2026-06-10T06:30", plan.flight.departure?.localDateTime)
+        assertEquals(null, plan.flight.departure?.utcOffset, "no offset is sent when the time is unambiguous")
     }
 
     @Test
@@ -67,7 +67,7 @@ class ManualFlightPlannerTest {
         val late = ready(ambiguous.copy(departureOffset = "+01:00"))
         assertEquals(Instant.parse("2026-10-25T00:30:00Z"), early.departure)
         assertEquals(Instant.parse("2026-10-25T01:30:00Z"), late.departure)
-        assertEquals("+02:00", early.flight.departure.utcOffset)
+        assertEquals("+02:00", early.flight.departure?.utcOffset)
 
         assertEquals(listOf(ManualFlightProblem.OffsetInvalid(FlightEnd.DEPARTURE)), problems(ambiguous.copy(departureOffset = "+05:00")))
         assertEquals(listOf(ManualFlightProblem.OffsetInvalid(FlightEnd.DEPARTURE)), problems(ambiguous.copy(departureOffset = "banana")))
@@ -101,7 +101,7 @@ class ManualFlightPlannerTest {
 
     @Test
     fun `seconds in the typed time are accepted and kept`() {
-        assertEquals("2026-06-10T06:30:15", ready(draft(dep = "2026-06-10T06:30:15")).flight.departure.localDateTime)
+        assertEquals("2026-06-10T06:30:15", ready(draft(dep = "2026-06-10T06:30:15")).flight.departure?.localDateTime)
     }
 
     @Test
@@ -138,8 +138,8 @@ class ManualFlightPlannerTest {
         assertEquals("DATE_ONLY", plan.flight.timePrecision)
         assertEquals("COMPLETED", plan.flight.status)
         assertEquals(null, plan.flight.flightNumber)
-        assertEquals("2019-08-14", plan.flight.departure.localDateTime)
-        assertEquals(null, plan.flight.departure.utcOffset)
+        assertEquals("2019-08-14", plan.flight.departure?.localDateTime)
+        assertEquals(null, plan.flight.departure?.utcOffset)
         assertEquals(null, plan.departure)
         assertEquals(null, plan.arrival)
         assertTrue(plan.qualityWarnings.isEmpty())
@@ -159,7 +159,39 @@ class ManualFlightPlannerTest {
         assertTrue(ManualFlightProblem.ArrivalNotAfterDeparture in problems(dateOnly(dep = "2019-08-15", arr = "2019-08-14")))
         assertTrue(ManualFlightProblem.DatesTooFarApart in problems(dateOnly(dep = "2019-08-14", arr = "2019-08-17")))
         assertTrue(ManualFlightProblem.DateInFuture in problems(dateOnly(dep = "2027-06-01", arr = "2027-06-01")))
-        assertEquals("2019-08-15", ready(dateOnly(dep = "2019-08-14", arr = "2019-08-15")).flight.arrival.localDateTime)
+        assertEquals("2019-08-15", ready(dateOnly(dep = "2019-08-14", arr = "2019-08-15")).flight.arrival?.localDateTime)
         assertTrue(ManualFlightProblem.SameAirport in problems(dateOnly(destination = krk)))
+    }
+
+    @Test
+    fun `month and year historical flights emit closed spans with no fabricated day or instant`() {
+        val monthPlan = ready(ManualFlightDraft(null, krk, fra, "2024-03", "", timePrecision = FlightTimePrecision.MONTH))
+        assertEquals("MONTH", monthPlan.flight.timePrecision)
+        assertEquals("COMPLETED", monthPlan.flight.status)
+        assertEquals(null, monthPlan.flight.departure)
+        assertEquals(null, monthPlan.flight.arrival)
+        assertEquals("2024-03-01", monthPlan.flight.departureSpanStart)
+        assertEquals("2024-03-31", monthPlan.flight.departureSpanEnd)
+        assertEquals(null, monthPlan.departure)
+        assertEquals(null, monthPlan.arrival)
+
+        val yearPlan = ready(ManualFlightDraft("LO3912", krk, fra, "2024", "", timePrecision = FlightTimePrecision.YEAR, carrierCode = "lo"))
+        assertEquals("YEAR", yearPlan.flight.timePrecision)
+        assertEquals("COMPLETED", yearPlan.flight.status)
+        assertEquals("LO3912", yearPlan.flight.flightNumber)
+        assertEquals("LO", yearPlan.flight.carrierCode)
+        assertEquals(null, yearPlan.flight.departure)
+        assertEquals(null, yearPlan.flight.arrival)
+        assertEquals("2024-01-01", yearPlan.flight.departureSpanStart)
+        assertEquals("2024-12-31", yearPlan.flight.departureSpanEnd)
+    }
+
+    @Test
+    fun `month and year flights reject malformed or future periods`() {
+        assertTrue(ManualFlightProblem.PeriodFormat in problems(ManualFlightDraft(null, krk, fra, "2024-3", "", timePrecision = FlightTimePrecision.MONTH)))
+        assertTrue(ManualFlightProblem.PeriodFormat in problems(ManualFlightDraft(null, krk, fra, "2024-13", "", timePrecision = FlightTimePrecision.MONTH)))
+        assertTrue(ManualFlightProblem.PeriodInFuture in problems(ManualFlightDraft(null, krk, fra, "2027-02", "", timePrecision = FlightTimePrecision.MONTH)))
+        assertTrue(ManualFlightProblem.PeriodFormat in problems(ManualFlightDraft(null, krk, fra, "24", "", timePrecision = FlightTimePrecision.YEAR)))
+        assertTrue(ManualFlightProblem.PeriodInFuture in problems(ManualFlightDraft(null, krk, fra, "2028", "", timePrecision = FlightTimePrecision.YEAR)))
     }
 }

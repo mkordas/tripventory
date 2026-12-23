@@ -19,7 +19,9 @@ data class LogbookEntryDto(
     val geoEntityId: String? = null,
     val relations: List<LogbookRelationDto> = emptyList(),
     /** Road-trip entry id for TRIP rows (not the activity id); null otherwise. */
-    val targetId: String? = null
+    val targetId: String? = null,
+    /** Recorded precision (`EXACT_INSTANT`, `DATE_ONLY`, `MONTH`, `YEAR`, etc.), when known. */
+    val datePrecision: String? = null,
 )
 
 @Serializable
