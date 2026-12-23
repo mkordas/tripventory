@@ -1578,10 +1578,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(departureDate.isVisible, "Departure date must be visible at a mobile viewport")
         // Prove the controls can receive actual pointer/keyboard input inside the
         // Compose scroll pane, not just report visible semantics nodes.
-        page.locator("#origin-airport-field").clickComposeInMainList()
-        page.keyboard().insertText("KRK")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(origin).hasText("KRK")
+        // Use the shared input helper (real framed canvas click and keyboard,
+        // waiting for Compose's backing input to settle before typing). Also
+        // distinguish a missing search request or server result from missing UI.
+        val airportSearch = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports") &&
+                it.url().substringAfter('?').split('&').contains("query=KRK") },
+            { page.fillCompose("Origin airport", "KRK", inMainList = true) },
+        )
+        assertTrue(airportSearch.ok(), "Airport search must return a successful response for KRK")
+        val airports = JsonParser.parseString(airportSearch.text()).asJsonArray
+        assertTrue(airports.any { it.asJsonObject.get("iataCode")?.takeUnless { code -> code.isJsonNull }?.asString == "KRK" },
+            "Airport search must include Kraków (KRK)")
+        assertThat(origin).hasText("KRK")
         page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
+        assertThat(origin).hasText("KRK · Kraków John Paul II International Airport")
         departureDate.clickComposeInMainList()
         page.locator("#departure-date-field-step-year").waitFor()
         val documentWidth = (page.evaluate("document.documentElement.scrollWidth") as Number).toInt()
