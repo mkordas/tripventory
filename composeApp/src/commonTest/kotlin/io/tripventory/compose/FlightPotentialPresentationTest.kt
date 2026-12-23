@@ -47,7 +47,9 @@ class FlightPotentialPresentationTest {
         )
         assertEquals(1, rows[0].gainedCountries)
         assertEquals(1, rows[0].lostCountries)
-        assertEquals(listOf(listOf("GROUND_VISITED"), listOf("GROUND_VISITED", "FLOWN_GATEWAY")), rows[1].airports.map { listOf(it.beforeStates, it.afterStates) })
+        val airport = rows[1].airports.single()
+        assertEquals(listOf("GROUND_VISITED"), airport.beforeStates)
+        assertEquals(listOf("GROUND_VISITED", "FLOWN_GATEWAY"), airport.afterStates)
         assertEquals(0, rows[2].setProgress.single().beforeCollected)
         assertEquals(1, rows[2].setProgress.single().afterCollected)
     }
@@ -79,7 +81,7 @@ class FlightPotentialPresentationTest {
 
     @Test
     fun `stale flight or row version replies are discarded`() {
-        val response = FlightPotentialDto(flightId = "flight", version = 2)
+        val response = FlightPotentialDto(flightId = "flight", version = 2, variants = emptyList())
 
         assertTrue(isCurrentFlightPotential(response, "flight", 2))
         assertFalse(isCurrentFlightPotential(response, "other-flight", 2))
