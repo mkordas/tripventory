@@ -36,16 +36,22 @@ class ExploreExperienceFilterTest {
         lon: Double,
         prominence: Int,
         experience: ExperienceSummaryDto?,
+        countryIso3: String? = null,
+        unescoRef: String? = null,
     ) = PlaceSnapshotEntryDto(
         geoEntityId = id,
         entityType = "ATTRACTION",
         name = name,
-        countryIso3 = "IND",
+        countryIso3 = countryIso3,
+        worldSetCodes = if (unescoRef != null) listOf("WORLD_UNESCO") else emptyList(),
         latitude = lat,
         longitude = lon,
         lifecycleStatus = "ACTIVE",
         explore = ExploreMetadata(
             prominence = prominence,
+            countryIso3s = listOfNotNull(countryIso3),
+            unescoRef = unescoRef,
+            unescoKind = if (unescoRef != null) "CULTURAL" else null,
             experience = experience,
         ),
     )
@@ -55,6 +61,8 @@ class ExploreExperienceFilterTest {
             entry(
                 id = "d565727b-7fc1-3f0d-922b-69663d4af362",
                 name = "Dholavira: a Harappan City",
+                countryIso3 = "IND",
+                unescoRef = "1645",
                 lat = 23.8884,
                 lon = 70.2133,
                 prominence = 1,
@@ -68,6 +76,7 @@ class ExploreExperienceFilterTest {
             entry(
                 id = "a1a0a188-efdc-6a1d-2abe-b9980c45fb1c",
                 name = "Colosseum",
+                countryIso3 = "ITA",
                 lat = 41.8902,
                 lon = 12.4922,
                 prominence = 2,
@@ -81,6 +90,7 @@ class ExploreExperienceFilterTest {
             entry(
                 id = "e2a21283-f9b7-26e7-864c-b426d39a2a7e",
                 name = "Eiffel Tower",
+                countryIso3 = "FRA",
                 lat = 48.8584,
                 lon = 2.2945,
                 prominence = 3,
@@ -103,7 +113,7 @@ class ExploreExperienceFilterTest {
         val snapshot = PlaceSnapshotDto(
             version = "v-exp-1",
             places = places,
-            exploreEdition = ExploreEdition(activeAttractionCount = places.size, unescoKindsByRef = emptyMap()),
+            exploreEdition = ExploreEdition(activeAttractionCount = places.size, unescoKindsByRef = mapOf("1645" to "CULTURAL")),
         )
         val store = PlaceLocalStore(ExperienceFilterTestStorage())
         val sync = PlaceCatalogSync({ PlaceSnapshotFetch.Updated(snapshot) }, store)
@@ -113,6 +123,7 @@ class ExploreExperienceFilterTest {
         vm.onViewportMeasured(900f)
         vm.loadCatalogue(catalogue, "en")
         vm.setMapHidden(true) // global scope so all loaded attractions are visible regardless of camera
+        assertEquals(4, vm.uiState.value.displayedIds.size, "Fixture must load a complete catalogue before applying filters")
         return vm
     }
 
