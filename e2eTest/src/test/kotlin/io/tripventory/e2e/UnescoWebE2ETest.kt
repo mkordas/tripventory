@@ -503,13 +503,17 @@ class UnescoWebE2ETest : WebE2ESupport() {
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )
 
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         val dreamMap = page.locator("#explore-dream-map-toggle")
         assertThat(dreamMap).hasAccessibleName("Dream Map")
         assertTrue(checkNotNull(dreamMap.boundingBox()).width >= 48.0)
         dreamMap.clickComposeInMainList()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         assertThat(page.locator("#explore-dream-map-list")).isVisible()
         captureEvidence("explore-dream-map-phone")
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         dreamMap.clickComposeInMainList()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         assertThat(page.locator("#explore-dream-map-list")).hasCount(0)
     }
 

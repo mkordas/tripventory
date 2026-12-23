@@ -197,7 +197,12 @@ internal fun ExplorePlaceList(
                 )
             }
             ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN -> {
-                EmptyState(unknown = screenState == ScreenStateKind.UNKNOWN)
+                EmptyState(
+                    unknown = screenState == ScreenStateKind.UNKNOWN,
+                    message = if (screenState == ScreenStateKind.EMPTY && uiState.hasActiveFilters) {
+                        strings.text(UiTextWorld.EXPLORE_FILTER_NO_MATCH)
+                    } else null,
+                )
                 if (catalogue != null && (screenState == ScreenStateKind.EMPTY || uiState.statusFilterPending)) {
                     if (uiState.hasActiveFilters) {
                         TextButton(
