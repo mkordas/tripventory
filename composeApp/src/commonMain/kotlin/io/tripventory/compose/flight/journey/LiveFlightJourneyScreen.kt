@@ -67,12 +67,16 @@ import kotlin.time.TimeSource
 internal fun LiveFlightJourneyScreen(
     flightId: String,
     api: FlightApi,
+    readCache: io.tripventory.shared.offline.OfflineReadCache,
+    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue,
     strings: UiStrings,
     onBack: () -> Unit,
     distanceUnit: DistanceUnit = DistanceUnit.KILOMETERS,
     modifier: Modifier = Modifier
 ) {
-    var journey by remember(flightId) { mutableStateOf<FlightJourneyDto?>(null) }
+    var journey by remember(flightId, readCache) {
+        mutableStateOf(readCache.preparedJourney(flightId)?.restoreEstimate())
+    }
     var loading by remember(flightId) { mutableStateOf(true) }
     var loadError by remember(flightId) { mutableStateOf<io.tripventory.compose.common.UserFacingError?>(null) }
     var reloadNonce by remember(flightId) { mutableIntStateOf(0) }
@@ -95,7 +99,7 @@ internal fun LiveFlightJourneyScreen(
     }
 
     // Load & adaptively poll journey payload; guard stale responses by flightId.
-    LaunchedEffect(flightId, api, reloadNonce) {
+    LaunchedEffect(flightId, readCache, api, reloadNonce) {
         if (journey == null) loading = true
         loadError = null
         var retryMs = 2_000L
@@ -106,6 +110,14 @@ internal fun LiveFlightJourneyScreen(
                 retryMs = 2_000L
                 ageSinceFetchSeconds = 0L
                 liveRefreshFailed = false
+                val previous = journey
+                if (previous != null && (fetched == null || fetched.status == "CANCELLED" ||
+                        previous.scheduledDepartureUtc != fetched.scheduledDepartureUtc ||
+                        previous.origin?.iataCode != fetched.origin?.iataCode ||
+                        previous.destination?.iataCode != fetched.destination?.iataCode ||
+                        previous.flightNumber != fetched.flightNumber)) {
+                    removePreparedJourney(readCache, flightId)
+                }
                 journey = fetched
                 loading = false
                 loadError = null
@@ -119,6 +131,7 @@ internal fun LiveFlightJourneyScreen(
                     break
                 }
                 liveRefreshFailed = true
+                if (!io.tripventory.compose.isRetryableForOffline(error) || journey?.archiveState == "SAVED") break
                 delay(retryMs)
                 retryMs = (retryMs * 2).coerceAtMost(60_000L)
             }
@@ -226,23 +239,26 @@ internal fun LiveFlightJourneyScreen(
     val recordedTrackCoords = remember(currentJourney.flownTrack) {
         currentJourney.flownTrack.mapNotNull { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
     }
-    val replayFrame = remember(isReplaying, replayProgress, currentJourney.flownTrack, fallbackGreatCircle) {
-        if (isReplaying) {
-            FlightJourneyEngine.replayFrameAt(currentJourney.flownTrack, fallbackGreatCircle, replayProgress)
-        } else null
+    val gaps = remember(currentJourney.flownTrack, currentJourney.archiveState) {
+        if (currentJourney.archiveState == "SAVED") FlightJourneyEngine.gapIndices(currentJourney.flownTrack) else emptySet()
     }
+    val replay = remember(currentJourney.flownTrack, fallbackGreatCircle, gaps) {
+        FlightJourneyEngine.prepareReplay(currentJourney.flownTrack, fallbackGreatCircle, gaps)
+    }
+    val replayFrame = if (isReplaying) replay(replayProgress) else null
 
     // Active coordinates & telemetry switch seamlessly between live/static state and replay frame.
-    val aircraftPosition = replayFrame?.position ?: currentJourney.currentPosition?.let {
+    val inGap = replayFrame?.inGap == true
+    val aircraftPosition = if (isReplaying) replayFrame?.position?.takeUnless { inGap } else currentJourney.currentPosition?.let {
         GeoCoordinate.fromNullable(it.latitude, it.longitude)
     }
     val aircraftHeading = if (isReplaying) replayFrame?.headingDegrees else currentJourney.currentPosition?.headingDegrees
     val showTelemetryPill = isReplaying ||
         (phase != io.tripventory.shared.flight.journey.FlightJourneyPhase.LANDED &&
             (source == PositionSource.LIVE_OBSERVED || (isSynthetic && !liveRefreshFailed)))
-    val displayedSpeed = if (isReplaying) replayFrame?.groundSpeedKmh
+    val displayedSpeed = if (inGap) null else if (isReplaying) replayFrame?.groundSpeedKmh
         else currentJourney.currentPosition?.groundSpeedKmh?.takeIf { showTelemetryPill }
-    val displayedAlt = if (isReplaying) replayFrame?.altitudeMeters
+    val displayedAlt = if (inGap) null else if (isReplaying) replayFrame?.altitudeMeters
         else currentJourney.currentPosition?.altitudeMeters?.takeIf { showTelemetryPill }
     val displayedProgress = replayFrame?.progressFraction ?: currentJourney.progress.progressFraction
     val displayedTraveledKm = replayFrame?.distanceTraveledKm ?: currentJourney.progress.distanceTraveledKm
@@ -256,7 +272,7 @@ internal fun LiveFlightJourneyScreen(
                     val segIdx = replayFrame?.segmentIndex?.takeIf { it >= 0 }
                         ?: ((recordedTrackCoords.lastIndex) * replayProgress).toInt()
                     val endIdx = segIdx.coerceIn(0, recordedTrackCoords.lastIndex)
-                    recordedTrackCoords.subList(0, endIdx + 1) + listOfNotNull(replayFrame?.position)
+                    recordedTrackCoords.subList(0, endIdx + 1) + listOfNotNull(aircraftPosition)
                 } else {
                     recordedTrackCoords
                 }
@@ -269,9 +285,28 @@ internal fun LiveFlightJourneyScreen(
         }
     }
 
-    val utcEpochMs = remember(currentJourney.evaluatedAtUtc) {
-        runCatching { Instant.parse(currentJourney.evaluatedAtUtc).toEpochMilliseconds() }
+    val flownSegments = remember(flownPoints, gaps) {
+        val cuts = listOf(0) + gaps.filter { it < flownPoints.size }.sorted() + flownPoints.size
+        cuts.zipWithNext { start, end -> flownPoints.subList(start, end) }
+    }
+    val utcEpochMs = remember(currentJourney.evaluatedAtUtc, replayFrame?.recordedAtUtc, ageSinceFetchSeconds / 60) {
+        runCatching {
+            replayFrame?.recordedAtUtc?.let { Instant.parse(it).toEpochMilliseconds() }
+                ?: (Instant.parse(currentJourney.evaluatedAtUtc).toEpochMilliseconds() + ageSinceFetchSeconds * 1000)
+        }
             .getOrElse { Clock.System.now().toEpochMilliseconds() }
+    }
+    val offlineActions: @Composable () -> Unit = {
+        JourneyOfflineActions(currentJourney, readCache, strings, {
+            io.tripventory.compose.cancellableRunCatching {
+                placeCatalogue.ensureAvailable()
+                placeCatalogue.exploreCatalogue(strings.language.code) != null
+            }.getOrDefault(false)
+        }, { api.downloadFlightTrack(flightId) }) {
+            isReplaying = false
+            replayPlaying = false
+            journey = it
+        }
     }
     val camera = remember(flightId) { MapCameraState(zoom = 2.5, preventRepeatedWorld = false) }
     val osmController = rememberOsmTileController()
@@ -312,7 +347,7 @@ internal fun LiveFlightJourneyScreen(
                         actualDestination = currentJourney.actualDestination,
                         aircraftPosition = aircraftPosition,
                         aircraftHeading = aircraftHeading,
-                        flownPoints = flownPoints,
+                        flownSegments = flownSegments,
                         positionSource = source,
                         camera = camera,
                         cameraMode = cameraMode,
@@ -330,6 +365,7 @@ internal fun LiveFlightJourneyScreen(
                         phase = phase,
                         strings = strings,
                         onBack = onBack,
+                        offlineActions = offlineActions,
                         modifier = Modifier.align(Alignment.TopCenter).padding(16.dp)
                     )
                     FlightMapControls(
@@ -390,7 +426,7 @@ internal fun LiveFlightJourneyScreen(
                         actualDestination = currentJourney.actualDestination,
                         aircraftPosition = aircraftPosition,
                         aircraftHeading = aircraftHeading,
-                        flownPoints = flownPoints,
+                        flownSegments = flownSegments,
                         positionSource = source,
                         camera = camera,
                         cameraMode = cameraMode,
@@ -408,6 +444,7 @@ internal fun LiveFlightJourneyScreen(
                         phase = phase,
                         strings = strings,
                         onBack = onBack,
+                        offlineActions = offlineActions,
                         modifier = Modifier.align(Alignment.TopCenter).padding(horizontal = 12.dp, vertical = 10.dp)
                     )
                     FlightMapControls(
@@ -447,6 +484,11 @@ internal fun LiveFlightJourneyScreen(
                     onCycleReplaySpeed = onCycleReplaySpeed,
                     compact = true
                 )
+            }
+        }
+        if (inGap) {
+            androidx.compose.material3.Surface(modifier = Modifier.align(Alignment.Center), shape = MaterialTheme.shapes.medium) {
+                Text(strings.text("flight_journey.gap"), modifier = Modifier.padding(12.dp))
             }
         }
         if (liveRefreshFailed) {

@@ -132,6 +132,7 @@ private fun Location.toOneShotResult(): OneShotLocationResult = OneShotLocationR
         longitude = longitude,
         accuracyMeters = accuracy.toDouble(),
         altitudeMeters = altitude.takeIf { it != 0.0 },
-        headingDegrees = bearing.takeIf { it >= 0.0 }?.rem(360.0),
+        speedMetersPerSecond = speed.toDouble().takeIf { hasSpeed() && it >= 0.0 },
+        headingDegrees = bearing.toDouble().takeIf { hasBearing() && it >= 0.0 }?.rem(360.0),
     )
 )

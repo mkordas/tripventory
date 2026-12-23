@@ -97,6 +97,28 @@ class LiveFlightJourneyServiceTest {
     }
 
     @Test
+    fun `completed OpenSky flight never fetches history on read or without archival rights`() {
+        val owner = UUID.randomUUID()
+        val completed = flight(owner, FlightStatus.COMPLETED)
+        var requests = 0
+        val provider = object : LiveFlightTrackingProvider {
+            override val enabled = true
+            override val providerCode = "OPENSKY"
+            override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation? {
+                requests++
+                return null
+            }
+        }
+        val service = LiveFlightJourneyService(
+            FakeFlightRepo(listOf(completed)), catalog, FakeTrackStore(), provider, SimpleMeterRegistry(),
+            Clock.fixed(Instant.parse("2026-12-22T16:00:00Z"), ZoneOffset.UTC)
+        )
+        assertEquals("NONE", service.getJourney(owner, completed.id).archiveState)
+        assertEquals("RESTRICTED", service.getJourney(owner, completed.id, download = true).archiveState)
+        assertEquals(0, requests)
+    }
+
+    @Test
     fun `cold outage and delayed history both reserve a retry window`() {
         val owner = UUID.randomUUID()
         for (history in listOf(false, true)) {

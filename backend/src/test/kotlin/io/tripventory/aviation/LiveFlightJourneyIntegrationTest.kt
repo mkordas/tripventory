@@ -68,6 +68,12 @@ class LiveFlightJourneyIntegrationTest {
     @org.springframework.beans.factory.annotation.Value("\${tripventory.local.user-id}")
     private lateinit var localUserId: UUID
 
+    @Autowired
+    private lateinit var transactions: org.springframework.transaction.support.TransactionTemplate
+
+    @Autowired
+    private lateinit var mapper: tools.jackson.databind.ObjectMapper
+
     private val http = HttpClient.newHttpClient()
     private val json = JsonMapper.builder().build()
 
@@ -106,6 +112,27 @@ class LiveFlightJourneyIntegrationTest {
                 HttpResponse.BodyHandlers.ofString()
             )
             assertEquals(404, denied.statusCode(), "Must not expose another user's flight journey")
+            val deniedArchive = http.send(
+                HttpRequest.newBuilder(URI("http://127.0.0.1:$port/api/v1/flights/$otherFlightId/journey/archive"))
+                    .POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString()
+            )
+            assertEquals(404, deniedArchive.statusCode())
+            val archive = io.tripventory.aviation.infrastructure.jdbc.PersonalFlightArchive(
+                jdbc, transactions, mapper, true, 10
+            )
+            assertTrue(archive.reserve(flightId, "leg"))
+            assertTrue(!archive.reserve(flightId, "leg"))
+            val full = (0..900).map {
+                io.tripventory.shared.api.FlightTrackPointDto(dep.plusSeconds(it.toLong()).toString(), 52.0, 10.0 + it / 1000.0)
+            }
+            archive.save(flightId, localUserId, "leg", full)
+            jdbc.update("UPDATE flight_personal_track SET acquired_at=now()-interval '10 years' WHERE flight_id=?", flightId)
+            assertEquals(full, archive.read(flightId, localUserId, "leg"))
+            assertNull(archive.read(flightId, otherUser, "leg"))
+            assertNull(archive.read(flightId, localUserId, "other"))
+            assertTrue(!archive.reserve(otherFlightId, "leg"))
+            jdbc.update("DELETE FROM flight_activity WHERE activity_id=?", flightId)
+            assertNull(archive.read(flightId, localUserId, "leg"))
         } finally {
             jdbc.update("DELETE FROM flight_live_track WHERE flight_number = 'TVD802' AND origin_iata = 'KRK' AND destination_iata = 'FRA'")
             jdbc.update("DELETE FROM flight_activity WHERE activity_id IN (?, ?)", flightId, otherFlightId)

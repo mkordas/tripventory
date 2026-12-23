@@ -56,6 +56,20 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    fun `personal archive rejects synthetic points without claiming a successful save`() = withFailureArtifact {
+        val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
+        page.navigate("$webBaseUrl/#/flights/$id/journey")
+        page.locator("#journey-offline-menu").clickCompose()
+        val response = page.waitForResponse({ it.request().method() == "POST" &&
+            it.url().endsWith("/api/v1/flights/$id/journey/archive") }) {
+            page.locator("#journey-download").clickCompose()
+        }
+        assertTrue(response.status() == 200)
+        assertTrue(JsonParser.parseString(response.text()).asJsonObject.get("archiveState").asString == "EXPIRED")
+        page.locator("#journey-message-expired").waitFor()
+    }
+
+    @Test
     fun `active journey retains its map and resumes polling after connectivity returns`() = withFailureArtifact {
         val now = Instant.now()
         val dep = now.minusSeconds(3600).atZone(ZoneId.of("Europe/Warsaw")).format(localFmt)
@@ -63,6 +77,7 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         val id = seedFlightId("LO3004", "KRK", "CDG", dep, arr, status = "PLANNED")
         var requests = 0
         var offline = false
+        allowedConsoleErrorFragments += "net::ERR_INTERNET_DISCONNECTED"
         page.clock().install()
         page.route("**/api/v1/flights/$id/journey") { route ->
             requests++
@@ -84,6 +99,10 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         retry.waitFor()
         assertTrue(map.isVisible)
         offline = false
+        val injected = failedApiRequests.filter { it.startsWith("GET ") &&
+            it.endsWith("/api/v1/flights/$id/journey: net::ERR_INTERNET_DISCONNECTED") }
+        assertTrue(injected.isNotEmpty(), "The deliberate journey outage must reach the client")
+        failedApiRequests.removeAll(injected.toSet())
         page.clock().fastForward(65_000)
         page.waitForCondition { requests >= 3 && !retry.isVisible }
         assertTrue(map.isVisible)

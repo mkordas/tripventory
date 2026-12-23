@@ -112,7 +112,7 @@ internal fun LiveFlightMapCanvas(
     actualDestination: FlightJourneyAirportDto?,
     aircraftPosition: GeoCoordinate?,
     aircraftHeading: Double?,
-    flownPoints: List<GeoCoordinate>,
+    flownSegments: List<List<GeoCoordinate>>,
     positionSource: PositionSource,
     camera: MapCameraState,
     cameraMode: JourneyCameraMode,
@@ -376,7 +376,8 @@ internal fun LiveFlightMapCanvas(
                 }
 
                 // Flown trajectory (multi-pass luminous glow; dashed when estimated).
-                if (flownPoints.size >= 2) {
+                for (flownPoints in flownSegments) {
+                    if (flownPoints.size < 2) continue
                     val coreColor = when {
                         isLive -> JourneyMapPalette.FlownCoreLive
                         isEstimate -> JourneyMapPalette.FlownCoreEstimate

@@ -49,7 +49,8 @@ data class ReplayFrame(
     val verticalSpeedMps: Double? = null,
     val recordedAtUtc: String? = null,
     val fromRecordedTrack: Boolean,
-    val segmentIndex: Int = -1
+    val segmentIndex: Int = -1,
+    val inGap: Boolean = false
 )
 
 /**
@@ -163,9 +164,20 @@ object FlightJourneyEngine {
     }
 
     /** Sums Haversine distances across consecutive valid points in a trajectory. */
-    fun polylineDistanceKm(points: List<FlightTrackPointDto>): Double {
+    fun gapIndices(points: List<FlightTrackPointDto>): Set<Int> = buildSet {
+        var previous: Long? = null
+        points.forEachIndexed { index, point ->
+            val time = runCatching { Instant.parse(point.recordedAtUtc).toEpochMilliseconds() }.getOrNull()
+            val last = previous
+            if (index > 0 && (time == null || last == null || time - last !in 1L..600_000L)) add(index)
+            previous = time
+        }
+    }
+
+    fun polylineDistanceKm(points: List<FlightTrackPointDto>, gaps: Set<Int> = emptySet()): Double {
         var total = 0.0
         for (i in 1 until points.size) {
+            if (i in gaps) continue
             val a = GeoCoordinate.fromNullable(points[i - 1].latitude, points[i - 1].longitude) ?: continue
             val b = GeoCoordinate.fromNullable(points[i].latitude, points[i].longitude) ?: continue
             total += FlightDistanceCalculator.greatCircleKm(a, b)
@@ -268,9 +280,16 @@ object FlightJourneyEngine {
     fun replayFrameAt(
         track: List<FlightTrackPointDto>,
         fallbackRoute: List<GeoCoordinate>,
-        progress: Double
-    ): ReplayFrame? {
-        val f = progress.coerceIn(0.0, 1.0)
+        progress: Double,
+        gaps: Set<Int> = emptySet()
+    ): ReplayFrame? = prepareReplay(track, fallbackRoute, gaps)(progress)
+
+    /** Build the timestamp and distance index once per track, outside the animation loop. */
+    fun prepareReplay(
+        track: List<FlightTrackPointDto>,
+        fallbackRoute: List<GeoCoordinate>,
+        gaps: Set<Int> = emptySet()
+    ): (Double) -> ReplayFrame? {
         if (track.size >= 2) {
             val coords = track.mapNotNull { pt ->
                 GeoCoordinate.fromNullable(pt.latitude, pt.longitude)?.let { pt to it }
@@ -279,67 +298,68 @@ object FlightJourneyEngine {
                 val cumulativeKm = DoubleArray(coords.size)
                 for (i in 1 until coords.size) {
                     cumulativeKm[i] = cumulativeKm[i - 1] +
-                        FlightDistanceCalculator.greatCircleKm(coords[i - 1].second, coords[i].second)
+                        if (i in gaps) 0.0 else FlightDistanceCalculator.greatCircleKm(coords[i - 1].second, coords[i].second)
                 }
                 val totalKm = cumulativeKm.last()
                 val targetTimes = coords.mapNotNull { runCatching { Instant.parse(it.first.recordedAtUtc).toEpochMilliseconds() }.getOrNull() }
-                val hasValidTimes = targetTimes.size == coords.size && targetTimes.last() > targetTimes.first()
+                val hasValidTimes = targetTimes.size == coords.size && targetTimes.zipWithNext().all { (a, b) -> b > a }
 
-                val idxAndLocal: Pair<Int, Double> = if (hasValidTimes) {
-                    val startMs = targetTimes.first()
-                    val endMs = targetTimes.last()
-                    val targetMs = startMs + ((endMs - startMs) * f).toLong()
-                    var segIdx = 0
-                    for (i in 1 until targetTimes.size) {
-                        if (targetTimes[i] >= targetMs) {
-                            segIdx = i - 1
-                            break
-                        }
-                        segIdx = i - 1
+                return { progress ->
+                    val f = progress.coerceIn(0.0, 1.0)
+                    val idxAndLocal: Pair<Int, Double> = if (hasValidTimes) {
+                        val startMs = targetTimes.first()
+                        val endMs = targetTimes.last()
+                        val targetMs = startMs + ((endMs - startMs) * f).toLong()
+                        val found = targetTimes.binarySearch(targetMs)
+                        val segIdx = ((if (found >= 0) found else -found - 1) - 1).coerceIn(0, targetTimes.size - 2)
+                        val span = (targetTimes[segIdx + 1] - targetTimes[segIdx]).coerceAtLeast(1L)
+                        segIdx to ((targetMs - targetTimes[segIdx]).toDouble() / span).coerceIn(0.0, 1.0)
+                    } else {
+                        val targetKm = totalKm * f
+                        val found = cumulativeKm.asList().binarySearch(targetKm)
+                        val segIdx = ((if (found >= 0) found else -found - 1) - 1).coerceIn(0, cumulativeKm.size - 2)
+                        val span = (cumulativeKm[segIdx + 1] - cumulativeKm[segIdx]).coerceAtLeast(1e-6)
+                        segIdx to ((targetKm - cumulativeKm[segIdx]) / span).coerceIn(0.0, 1.0)
                     }
-                    val span = (targetTimes[segIdx + 1] - targetTimes[segIdx]).coerceAtLeast(1L)
-                    segIdx to ((targetMs - targetTimes[segIdx]).toDouble() / span).coerceIn(0.0, 1.0)
-                } else {
-                    val targetKm = totalKm * f
-                    var segIdx = 0
-                    for (i in 1 until cumulativeKm.size) {
-                        if (cumulativeKm[i] >= targetKm) {
-                            segIdx = i - 1
-                            break
-                        }
-                        segIdx = i - 1
-                    }
-                    val span = (cumulativeKm[segIdx + 1] - cumulativeKm[segIdx]).coerceAtLeast(1e-6)
-                    segIdx to ((targetKm - cumulativeKm[segIdx]) / span).coerceIn(0.0, 1.0)
-                }
 
-                val (segIdx, localF) = idxAndLocal
-                val (aDto, aCoord) = coords[segIdx]
-                val (bDto, bCoord) = coords[segIdx + 1]
-                val (pos, gcHeading) = interpolateGreatCircle(aCoord, bCoord, localF)
-                val heading = if (aDto.headingDegrees != null && bDto.headingDegrees != null) {
-                    interpolateBearing(aDto.headingDegrees, bDto.headingDegrees, localF)
-                } else {
-                    aDto.headingDegrees ?: bDto.headingDegrees ?: gcHeading
+                    val (segIdx, localF) = idxAndLocal
+                    val (aDto, aCoord) = coords[segIdx]
+                    val (bDto, bCoord) = coords[segIdx + 1]
+                    val missing = segIdx + 1 in gaps
+                    val inGap = missing && localF > 0 && localF < 1
+                    val at = if (missing && localF < 1) 0.0 else localF
+                    val (pos, gcHeading) = interpolateGreatCircle(aCoord, bCoord, at)
+                    val heading = if (aDto.headingDegrees != null && bDto.headingDegrees != null) {
+                        interpolateBearing(aDto.headingDegrees, bDto.headingDegrees, localF)
+                    } else {
+                        aDto.headingDegrees ?: bDto.headingDegrees ?: gcHeading
+                    }
+                    val traveledKm = cumulativeKm[segIdx] + if (missing) 0.0 else FlightDistanceCalculator.greatCircleKm(aCoord, pos)
+                    val remainingKm = max(0.0, totalKm - traveledKm)
+                    ReplayFrame(
+                        position = pos,
+                        headingDegrees = normalizeBearing(heading),
+                        progressFraction = f,
+                        distanceTraveledKm = traveledKm,
+                        distanceRemainingKm = remainingKm,
+                        altitudeMeters = if (inGap) null else lerpInt(aDto.altitudeMeters, bDto.altitudeMeters, localF),
+                        groundSpeedKmh = if (inGap) null else lerpInt(aDto.groundSpeedKmh, bDto.groundSpeedKmh, localF),
+                        verticalSpeedMps = if (inGap) null else lerpDouble(aDto.verticalSpeedMps, bDto.verticalSpeedMps, localF),
+                        recordedAtUtc = if (hasValidTimes) {
+                            Instant.fromEpochMilliseconds(targetTimes.first() + ((targetTimes.last() - targetTimes.first()) * f).toLong()).toString()
+                        } else aDto.recordedAtUtc,
+                        fromRecordedTrack = true,
+                        inGap = inGap,
+                        segmentIndex = segIdx
+                    )
                 }
-                val traveledKm = cumulativeKm[segIdx] + FlightDistanceCalculator.greatCircleKm(aCoord, pos)
-                val remainingKm = max(0.0, totalKm - traveledKm)
-                return ReplayFrame(
-                    position = pos,
-                    headingDegrees = normalizeBearing(heading),
-                    progressFraction = f,
-                    distanceTraveledKm = traveledKm,
-                    distanceRemainingKm = remainingKm,
-                    altitudeMeters = lerpInt(aDto.altitudeMeters, bDto.altitudeMeters, localF),
-                    groundSpeedKmh = lerpInt(aDto.groundSpeedKmh, bDto.groundSpeedKmh, localF),
-                    verticalSpeedMps = lerpDouble(aDto.verticalSpeedMps, bDto.verticalSpeedMps, localF),
-                    recordedAtUtc = if (localF < 0.5) aDto.recordedAtUtc else bDto.recordedAtUtc,
-                    fromRecordedTrack = true,
-                    segmentIndex = segIdx
-                )
             }
         }
 
+        return { progress -> fallbackFrame(fallbackRoute, progress.coerceIn(0.0, 1.0)) }
+    }
+
+    private fun fallbackFrame(fallbackRoute: List<GeoCoordinate>, f: Double): ReplayFrame? {
         if (fallbackRoute.size >= 2) {
             val origin = fallbackRoute.first()
             val destination = fallbackRoute.last()

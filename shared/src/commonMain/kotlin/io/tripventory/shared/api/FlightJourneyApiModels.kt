@@ -77,5 +77,6 @@ data class FlightJourneyDto(
     val pollAfterSeconds: Int? = null,
     val aircraftTypeCode: String? = null,
     val aircraftRegistration: String? = null,
-    val evaluatedAtUtc: String
+    val evaluatedAtUtc: String,
+    val archiveState: String = "NONE"
 )

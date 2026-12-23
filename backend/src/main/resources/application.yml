@@ -126,6 +126,8 @@ tripventory:
     opensky:
       enabled: ${TRIPVENTORY_OPENSKY_ENABLED:false}
       written-agreement-confirmed: ${TRIPVENTORY_OPENSKY_WRITTEN_AGREEMENT_CONFIRMED:false}
+      permanent-archive-confirmed: ${TRIPVENTORY_OPENSKY_PERMANENT_ARCHIVE_CONFIRMED:false}
+      archive-attempts-per-day: ${TRIPVENTORY_OPENSKY_ARCHIVE_ATTEMPTS_PER_DAY:0}
       base-url: ${TRIPVENTORY_OPENSKY_BASE_URL:https://opensky-network.org/api}
       token-url: ${TRIPVENTORY_OPENSKY_TOKEN_URL:https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token}
       client-id: ${TRIPVENTORY_OPENSKY_CLIENT_ID:}

@@ -251,6 +251,8 @@ internal fun AppRouteHost(
                 val journeyRoute = route as AppRoute.FlightJourney
                 io.tripventory.compose.flight.journey.LiveFlightJourneyScreen(
                     flightId = journeyRoute.flightId,
+                    readCache = readCache,
+                    placeCatalogue = placeCatalogue,
                     api = activeFlightApi,
                     strings = strings,
                     onBack = { navigate(AppRoute.FlightDetail(journeyRoute.flightId)) },
@@ -415,6 +417,7 @@ internal fun AppRouteHost(
                             backLabel = logbookMemory.backLabel(detail, strings),
                             onComplete = controller::saveFlightCorrection, onCancel = controller::cancelFlight,
                             onRemoved = {
+                                io.tripventory.compose.flight.journey.removePreparedJourney(readCache, detail.flightId)
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 navigate(logbookMemory.backFrom(detail, AppRoute.Flights))
                                 controller.launchLoads(reloadsAfterFlightChange())

@@ -66,6 +66,7 @@ internal fun FlightJourneyTopBar(
     phase: FlightJourneyPhase,
     strings: UiStrings,
     onBack: () -> Unit,
+    offlineActions: @Composable () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val origin = journey.origin?.iataCode ?: "—"
@@ -138,6 +139,7 @@ internal fun FlightJourneyTopBar(
                     )
                 }
             }
+            offlineActions()
         }
     }
 }

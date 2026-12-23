@@ -1,0 +1,149 @@
+package io.tripventory.compose.flight.journey
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import io.tripventory.compose.UiStrings
+import io.tripventory.shared.api.FlightJourneyDto
+import io.tripventory.shared.api.FlightJourneyPositionDto
+import io.tripventory.shared.api.FlightJourneyProgressDto
+import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import kotlinx.serialization.builtins.ListSerializer
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+private val packs = ListSerializer(FlightJourneyDto.serializer())
+
+internal fun OfflineReadCache.currentPreparedFlight(): FlightJourneyDto? {
+    val now = Clock.System.now()
+    return load(OfflineReadCache.KEY_FLIGHT_PACKS, packs).orEmpty().singleOrNull { flight ->
+        flight.positionSource == "ESTIMATED" && runCatching {
+            now >= Instant.parse(flight.scheduledDepartureUtc.orEmpty()) &&
+                now < Instant.parse(flight.scheduledArrivalUtc.orEmpty())
+        }.getOrDefault(false)
+    }
+}
+
+internal fun OfflineReadCache.preparedJourney(id: String): FlightJourneyDto? =
+    load(OfflineReadCache.KEY_FLIGHT_PACKS, packs)?.firstOrNull { it.flightId == id }
+
+internal fun removePreparedJourney(cache: OfflineReadCache, id: String) {
+    val key = OfflineReadCache.KEY_FLIGHT_PACKS
+    val current = cache.load(key, packs) ?: return
+    if (current.none { it.flightId == id }) return
+    val left = current.filterNot { it.flightId == id }
+    if (left.isEmpty() || cache.save(key, packs, left) != io.tripventory.shared.offline.store.LocalWriteResult.Stored) {
+        cache.remove(key)
+    }
+}
+
+internal suspend fun OfflineReadCache.writeJourney(id: String, snapshot: FlightJourneyDto?): Boolean {
+    val key = OfflineReadCache.KEY_FLIGHT_PACKS
+    val entries = load(key, packs).orEmpty().filterNot { it.flightId == id } + listOfNotNull(snapshot)
+    if (save(key, packs, entries) != io.tripventory.shared.offline.store.LocalWriteResult.Stored) return false
+    return confirmsPersisted(key, packs, entries)
+}
+
+// Store only the user's itinerary for estimates. Live telemetry has its own lifecycle.
+internal fun FlightJourneyDto.offlineSnapshot(): FlightJourneyDto? {
+    if (archiveState == "SAVED" && providerCode == "OPENSKY" && !isSynthetic && flownTrack.size >= 2) return this
+    val start = origin ?: return null
+    if (destination == null || scheduledDepartureUtc == null || scheduledArrivalUtc == null ||
+        status == "CANCELLED" || replayAvailable || phase == "CANCELLED") return null
+    return FlightJourneyDto(
+        flightId = flightId, flightNumber = flightNumber, status = status, positionSource = "ESTIMATED",
+        phase = "SCHEDULED", origin = start, destination = destination,
+        currentPosition = FlightJourneyPositionDto(start.latitude, start.longitude),
+        scheduledDepartureUtc = scheduledDepartureUtc, scheduledArrivalUtc = scheduledArrivalUtc,
+        progress = FlightJourneyProgressDto(distanceBasis = "SCHEDULE_ESTIMATE"),
+        evaluatedAtUtc = evaluatedAtUtc
+    )
+}
+
+internal fun FlightJourneyDto.restoreEstimate(): FlightJourneyDto {
+    if (archiveState == "SAVED") return this
+    val now = Clock.System.now()
+    return copy(evaluatedAtUtc = Instant.fromEpochMilliseconds(now.toEpochMilliseconds() - 1000).toString())
+        .advanceEstimate(1).copy(evaluatedAtUtc = now.toString())
+}
+
+@Composable
+internal fun JourneyOfflineActions(
+    flight: FlightJourneyDto,
+    cache: OfflineReadCache,
+    strings: UiStrings,
+    preparePlaces: suspend () -> Boolean,
+    download: suspend () -> FlightJourneyDto?,
+    onSaved: (FlightJourneyDto) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var stored by remember(cache, flight.flightId) { mutableStateOf(cache.preparedJourney(flight.flightId)) }
+    val scope = rememberCoroutineScope()
+    val historical = flight.replayAvailable
+    val id = flight.flightId
+    fun perform(remove: Boolean) {
+        busy = true
+        expanded = false
+        scope.launch {
+            try {
+                val result = when {
+                    remove -> null
+                    historical && flight.archiveState != "SAVED" -> download()
+                    else -> flight
+                }
+                val pack = result?.takeIf { it.flightId == id }?.offlineSnapshot()
+                message = when {
+                    !remove && (pack == null || (historical && pack.archiveState != "SAVED")) -> when (result?.archiveState) {
+                        "RESTRICTED" -> "archive_restricted"
+                        "LIMIT" -> "archive_limit"
+                        "EXPIRED" -> "expired"
+                        else -> "archive_missing"
+                    }
+                    !cache.writeJourney(id, pack) -> "storage_error"
+                    else -> {
+                        stored = pack
+                        if (pack?.archiveState == "SAVED") onSaved(pack)
+                        when {
+                            remove -> "removed"
+                            historical -> "archive_saved"
+                            preparePlaces() -> "pack_ready"
+                            else -> "route_only"
+                        }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                message = "network_error"
+            } finally {
+                busy = false
+            }
+        }
+    }
+    fun label(key: String) = strings.text("flight_journey." + key)
+    androidx.compose.foundation.layout.Box {
+        IconButton(onClick = { expanded = true }, enabled = !busy, modifier = Modifier.testTag("journey-offline-menu")) {
+            if (busy) CircularProgressIndicator() else Icon(Icons.Filled.MoreVert, label("offline_menu"))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(label(if (historical) "archive_download" else "prepare")) },
+                enabled = historical || flight.offlineSnapshot() != null,
+                modifier = Modifier.testTag("journey-download"),
+                onClick = { perform(false) }
+            )
+            if (stored != null) DropdownMenuItem(text = { Text(label("remove_pack")) }, onClick = { perform(true) })
+        }
+    }
+    message?.let { key ->
+        AlertDialog(onDismissRequest = { message = null }, text = { Text(label(key), modifier = Modifier.testTag("journey-message-$key")) },
+            confirmButton = { TextButton(onClick = { message = null }) { Text(label("close")) } })
+    }
+}

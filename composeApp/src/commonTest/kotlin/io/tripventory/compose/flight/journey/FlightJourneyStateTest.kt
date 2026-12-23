@@ -24,6 +24,15 @@ class FlightJourneyStateTest {
             evaluatedAtUtc = "2026-12-22T10:00:00Z", currentPosition = FlightJourneyPositionDto(0.0, 0.0),
             progress = FlightJourneyProgressDto(distanceBasis = "SCHEDULE_ESTIMATE")
         )
+        val prepared = checkNotNull(snapshot.copy(
+            providerCode = "AERODATABOX", isSynthetic = false, positionSource = "LIVE_OBSERVED",
+            currentPosition = FlightJourneyPositionDto(1.0, 2.0, altitudeMeters = 10500)
+        ).offlineSnapshot())
+        assertEquals("ESTIMATED", prepared.positionSource)
+        assertEquals(null, prepared.providerCode)
+        assertEquals(null, prepared.currentPosition?.altitudeMeters)
+        assertTrue(prepared.flownTrack.isEmpty())
+        assertEquals(null, snapshot.copy(status = "CANCELLED").offlineSnapshot())
         val halfway = snapshot.advanceEstimate(3600)
         assertEquals(0.5, halfway.progress.progressFraction)
         assertEquals(10.0, checkNotNull(halfway.currentPosition).longitude, 0.001)

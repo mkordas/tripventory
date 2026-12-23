@@ -57,7 +57,8 @@ class LiveFlightJourneyService(
     private val trackStore: LiveFlightTrackStore,
     private val provider: LiveFlightTrackingProvider,
     private val metrics: MeterRegistry,
-    private val clock: Clock
+    private val clock: Clock,
+    private val archive: io.tripventory.aviation.infrastructure.jdbc.PersonalFlightArchive? = null
 ) {
     companion object {
         val PRE_DEPARTURE_POLL_WINDOW: Duration = Duration.ofHours(3)
@@ -72,13 +73,13 @@ class LiveFlightJourneyService(
 
     private val lockStripes = Array(LOCK_STRIPES) { Any() }
 
-    fun getJourney(userId: UUID, flightId: UUID): FlightJourneyDto {
+    fun getJourney(userId: UUID, flightId: UUID, download: Boolean = false): FlightJourneyDto {
         val now = clock.instant()
         metrics.counter("tripventory.flight.journey.requests").increment()
 
         val timed = flightRepository.findByIdForUser(userId, flightId)
         if (timed != null) {
-            return buildTimedJourney(timed, now)
+            return buildTimedJourney(timed, now, download)
         }
         val dateOnly = flightRepository.findDateOnlyForUser(userId).firstOrNull { it.id == flightId }
             ?: throw NotFoundException("Flight was not found")
@@ -137,7 +138,7 @@ class LiveFlightJourneyService(
         )
     }
 
-    private fun buildTimedJourney(flight: FlightActivity, now: Instant): FlightJourneyDto {
+    private fun buildTimedJourney(flight: FlightActivity, now: Instant, download: Boolean): FlightJourneyDto {
         val candidate = flight.candidate
         val origin = lookupAirport(candidate.originIata)
         val scheduledDest = lookupAirport(candidate.destinationIata)
@@ -155,8 +156,55 @@ class LiveFlightJourneyService(
             scheduledDepartureAt = candidate.scheduledDeparture.instant
         )
 
-        val sharedTrack = if (canTrack) {
+        val finished = flight.status != FlightStatus.CANCELLED &&
+            (flight.status == FlightStatus.COMPLETED || flight.actualArrival?.instant?.let { !it.isAfter(now) } == true)
+        val leg = key.cacheKey() + "|" + flight.actualDestinationIata.orEmpty()
+        var saved = if (finished) archive?.read(flight.id, flight.userId, leg) else null
+        var state = "NONE"
+        if (download && finished && saved == null) {
+            val store = archive
+            val target = flight.actualDestinationIata?.let(::lookupAirport) ?: scheduledDest
+            state = when {
+                !trackableNumber || origin?.icaoCode == null || target?.icaoCode == null ||
+                    (flight.status == FlightStatus.DIVERTED && flight.actualDestinationIata == null) ||
+                    (flight.actualDestinationIata != null && target.iataCode != flight.actualDestinationIata) ||
+                    effectiveArr.isAfter(now) || !effectiveArr.isAfter(effectiveDep) -> "UNAVAILABLE"
+                effectiveDep.isBefore(now.minus(Duration.ofDays(30))) -> "EXPIRED"
+                !provider.enabled || provider.providerCode != "OPENSKY" || store == null || !store.permitted -> "RESTRICTED"
+                !store.reserve(flight.id, leg) -> "LIMIT"
+                else -> {
+                    val context = LiveFlightLookupContext(
+                        key, origin, target, candidate.scheduledDeparture.instant, candidate.scheduledArrival.instant,
+                        flight.status.name, candidate.localDepartureDate(), historical = true,
+                        actualDepartureAt = flight.actualDeparture?.instant, actualArrivalAt = flight.actualArrival?.instant
+                    )
+                    val result = try {
+                        provider.fetch(context)
+                    } catch (_: ServiceUnavailableException) {
+                        null
+                    }
+                    val observations = result?.takeIf { it.providerCode == "OPENSKY" }?.historicalTrack.orEmpty()
+                        .filter { it.recordedAt <= now && it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 }
+                        .distinctBy { it.recordedAt }.sortedBy { it.recordedAt }
+                        .map { FlightTrackPointDto(it.recordedAt.toString(), it.latitude, it.longitude,
+                            it.altitudeMeters, it.groundSpeedKmh, it.headingDegrees, it.verticalSpeedMps) }
+                    if (observations.size >= 2) {
+                        store.save(flight.id, flight.userId, leg, observations)
+                        saved = store.read(flight.id, flight.userId, leg)
+                    }
+                    "UNAVAILABLE"
+                }
+            }
+        }
+        if (saved != null) state = "SAVED"
+
+        // Reading a completed flight must not consume an operational historical request.
+        val manualOnly = finished && provider.providerCode in setOf("OPENSKY", "AERODATABOX")
+        val sharedTrack = if (saved != null || download) null else if (canTrack && !manualOnly) {
             fetchOrUseCache(key, flight, origin, scheduledDest, effectiveDep, effectiveArr, now)
+        } else if (manualOnly) {
+            trackStore.findProviderByKey(key, provider.providerCode, includePoints = true)
+                ?.takeIf { it.isEligibleForFactualJourney(now) }
         } else if (trackableNumber && flight.status != FlightStatus.CANCELLED) {
             trackStore.findByKey(key, includePoints = true)?.takeIf { it.isEligibleForFactualJourney(now) }
         } else {
@@ -170,7 +218,7 @@ class LiveFlightJourneyService(
         val targetCoord = targetDest?.coord()
         val originCoord = origin?.coord()
 
-        val trackDtos = sharedTrack?.points.orEmpty().filter {
+        val trackDtos = saved ?: sharedTrack?.points.orEmpty().filter {
             !it.recordedAt.isAfter(now) &&
                 (sharedTrack?.providerCode != "AERODATABOX" || it.recordedAt.isAfter(now.minus(Duration.ofDays(7))))
         }.map { pt ->
@@ -274,7 +322,8 @@ class LiveFlightJourneyService(
                     )
                 }
                 val traveledKm = if (hasTrack) {
-                    FlightJourneyEngine.polylineDistanceKm(trackDtos)
+                    FlightJourneyEngine.polylineDistanceKm(trackDtos,
+                    if (saved != null) FlightJourneyEngine.gapIndices(trackDtos) else emptySet())
                 } else {
                     FlightDistanceCalculator.greatCircleKm(originCoord, targetCoord)
                 }
@@ -382,7 +431,8 @@ class LiveFlightJourneyService(
             status = flight.status.name,
             positionSource = positionSource.name,
             phase = phase.name,
-            providerCode = sharedTrack?.providerCode,
+            archiveState = state,
+            providerCode = if (saved != null) "OPENSKY" else sharedTrack?.providerCode,
             origin = origin?.toDto(),
             destination = scheduledDest?.toDto(),
             actualDestination = actualDest?.toDto(),

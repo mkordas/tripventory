@@ -1,0 +1,197 @@
+package io.tripventory.compose.explore
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.DeviceLocationSample
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.flight.journey.currentPreparedFlight
+import io.tripventory.compose.flight.journey.restoreEstimate
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.compose.OneShotLocationRequest
+import io.tripventory.compose.OneShotLocationResult
+import io.tripventory.shared.explore.*
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.roundToInt
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+internal class WindowSession {
+    var position by mutableStateOf<GeoPoint?>(null)
+    var course by mutableStateOf<Double?>(null)
+    var speed by mutableStateOf<Double?>(null)
+    var height by mutableStateOf<Double?>(null)
+    var selected by mutableStateOf<WindowView?>(null)
+    var following by mutableStateOf(true)
+    var estimated by mutableStateOf(false)
+    var needsFix by mutableStateOf(false)
+}
+
+internal val LocalWindow = compositionLocalOf<WindowSession?> { null }
+
+private fun DeviceLocationSample.timeMs() = runCatching { Instant.parse(recordedAt).toEpochMilliseconds() }.getOrNull()
+
+@Composable
+internal fun WindowPanel(
+    session: WindowSession, request: OneShotLocationRequest, cache: OfflineReadCache, index: ExploreIndex?,
+    move: (GeoPoint) -> Unit, open: (String) -> Unit, close: () -> Unit
+) {
+    val strings = LocalUiStrings.current
+    fun label(key: String) = strings.text("flight_journey." + key)
+    var preferred by remember(session) { mutableStateOf<WindowSide?>(null) }
+    var retry by remember(session) { mutableIntStateOf(0) }
+    LaunchedEffect(session, retry) {
+        var previous: DeviceLocationSample? = null
+        session.needsFix = false
+        while (true) {
+            val pending = CompletableDeferred<OneShotLocationResult>()
+            val cancel = request { pending.complete(it) }
+            val result = try { withTimeoutOrNull(12_000L) { pending.await() } } finally { cancel() }
+            val sample = result?.sample
+            val point = sample?.let { GeoPoint(it.latitude, it.longitude) }
+            val stamp = sample?.timeMs()
+            if (sample == null || point == null || !point.isValid || stamp == null ||
+                Clock.System.now().toEpochMilliseconds() - stamp !in -5000L..60000L ||
+                sample.accuracyMeters !in 0.0..2000.0) {
+                session.position = null
+                session.selected = null
+                session.needsFix = true
+                val itinerary = cache.currentPreparedFlight()
+                if (itinerary != null) {
+                    session.estimated = true
+                    session.speed = null
+                    session.height = null
+                    val arrival = Instant.parse(itinerary.scheduledArrivalUtc.orEmpty())
+                    while (Clock.System.now() < arrival) {
+                        val estimate = itinerary.restoreEstimate().currentPosition ?: break
+                        val current = GeoPoint(estimate.latitude, estimate.longitude)
+                        session.position = current
+                        session.course = estimate.headingDegrees
+                        if (session.following) move(current)
+                        delay(15_000L)
+                    }
+                    session.position = null
+                    session.estimated = false
+                }
+                break
+            }
+            val prior = previous
+            val priorPoint = prior?.let { GeoPoint(it.latitude, it.longitude) }
+            val dt = (stamp - (prior?.timeMs() ?: stamp)) / 1000.0
+            val distance = priorPoint?.let { Geodesic.distanceMeters(it, point) } ?: 0.0
+            val derived = if (priorPoint != null && dt in 3.0..90.0 &&
+                distance > sample.accuracyMeters + prior.accuracyMeters && distance / dt in 30.0..380.0
+            ) Geodesic.initialBearingDegrees(priorPoint, point) else null
+            if (dt > 0 && distance > dt * 400 + sample.accuracyMeters + (prior?.accuracyMeters ?: 0.0)) {
+                previous = null
+                session.position = null
+                session.selected = null
+                delay(10_000L)
+                continue
+            }
+            session.estimated = false
+            session.speed = sample.speedMetersPerSecond?.takeIf { it in 30.0..380.0 } ?: derived?.let { distance / dt }
+            session.course = derived ?: sample.headingDegrees?.takeIf { session.speed != null && it in 0.0..<360.0 }
+            session.height = sample.altitudeMeters?.takeIf { it in 0.0..20000.0 }
+            session.position = point
+            if (session.following) move(point)
+            previous = sample
+            delay(15_000L)
+        }
+    }
+    val point = session.position
+    val choices = remember(index, point, session.course, session.speed, preferred, session.height) {
+        if (point == null) emptyList() else index?.windowViews(point, session.course, session.speed, session.height, preferred).orEmpty()
+    }
+    var page by remember(preferred) { mutableIntStateOf(0) }
+    val choice = choices.getOrNull(page) ?: choices.firstOrNull()
+    SideEffect { session.selected = choice }
+    ElevatedCard(modifier = Modifier.fillMaxWidth().testTag("flight-window-panel")) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                TextButton(onClick = close) { Text(label("close")) }
+                if (session.needsFix) {
+                    TextButton(onClick = { retry++ }) { Text(label("retry")) }
+                } else if (point != null) {
+                    listOf(null, WindowSide.LEFT, WindowSide.RIGHT).forEach { side ->
+                        FilterChip(selected = preferred == side, onClick = { preferred = side },
+                            label = { Text(label(side?.name?.lowercase() ?: "both")) })
+                    }
+                    TextButton(onClick = { session.following = !session.following; if (session.following) move(point) }) {
+                        Text(label(if (session.following) "free_map" else "center"))
+                    }
+                }
+            }
+            if (session.estimated) Text(label("source_estimated"), style = MaterialTheme.typography.labelLarge)
+            when {
+                point == null -> Text(label(if (session.needsFix) "no_fix" else "locating"))
+                choice == null -> Text(label(if (index == null) "no_catalogue" else "no_sights"))
+                else -> {
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        TextButton(onClick = { open(choice.place.id) }, modifier = Modifier.weight(1f)) {
+                            val minutes = choice.secondsToClosest?.takeIf { it in 60..600 }?.div(60)
+                            val eta = minutes?.let { " · ≈" + it + " min" }.orEmpty()
+                            Text(choice.place.name + " · " + label(choice.side.name.lowercase()) +
+                                " · " + strings.decimal(choice.hit.distanceMeters / 1000, 0) + " km" + eta)
+                        }
+                        if (choices.size > 1) TextButton(onClick = { page = (page + 1) % choices.size }) {
+                            Text(label("next"))
+                        }
+                    }
+                    Text(label("visibility"), style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            if (point != null) SolarStrip(point, session.height)
+        }
+    }
+}
+
+@Composable
+internal fun SolarStrip(point: GeoPoint, height: Double? = null) {
+    val strings = LocalUiStrings.current
+    var minute by remember { mutableStateOf(Clock.System.now().toEpochMilliseconds() / 60000) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60000)
+            minute = Clock.System.now().toEpochMilliseconds() / 60000
+        }
+    }
+    val events = remember(point, height, minute) { horizonEvents(point, minute * 60000, height) }
+    val text = events.joinToString("   ·   ") {
+        strings.text(if (it.rising) "flight_journey.sunrise" else "flight_journey.sunset") +
+            " " + Instant.fromEpochMilliseconds(it.epochMs).toString().substring(11, 16) +
+            " UTC · " + it.bearing.roundToInt() + "°"
+    }
+    Text(text.ifEmpty { strings.text("flight_journey.no_sun") }, style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.testTag("explore-solar-events"))
+}
+
+@Composable
+internal fun WindowMarker(
+    session: WindowSession, camera: io.tripventory.compose.explore.map.MapCameraState, modifier: Modifier
+) {
+    val point = session.position ?: return
+    val accent = MaterialTheme.colorScheme.primary
+    val outline = MaterialTheme.colorScheme.surface
+    Canvas(modifier) {
+        val project = camera.projector()
+        val here = project(point)
+        session.selected?.let {
+            val there = project(it.hit.matchedPoint)
+            drawLine(accent, here, there, 2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 6f)))
+            drawCircle(outline, 8.dp.toPx(), there)
+            drawCircle(accent, 6.dp.toPx(), there)
+        }
+        drawCircle(accent.copy(alpha = 0.2f), 18.dp.toPx(), here)
+        drawCircle(outline, 10.dp.toPx(), here)
+        drawCircle(accent, 7.dp.toPx(), here)
+    }
+}

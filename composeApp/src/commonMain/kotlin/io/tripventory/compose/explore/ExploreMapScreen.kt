@@ -386,6 +386,7 @@ internal fun ExploreMapScreen(
         )
     }
 
+    var flightWindow by remember(accountNamespace) { mutableStateOf<WindowSession?>(null) }
     val toolbarChips: @Composable (Boolean) -> Unit = { compact ->
         ExploreSortMenu(
             selected = uiState.query.sort,
@@ -447,6 +448,17 @@ internal fun ExploreMapScreen(
             },
             modifier = Modifier.heightIn(min = 48.dp).testTag("explore-unesco-filter-toggle"),
         )
+        FilterChip(selected = flightWindow != null, onClick = {
+            aroundMeSession = null
+            focusManager.clearFocus(force = true)
+            viewModel.setMapHidden(false)
+            viewModel.setSheetStop(ExploreSheetStop.PEEK)
+            if (uiState.timeMachineActive) viewModel.setTimeMachineActive(false)
+            if (uiState.dreamMapActive) viewModel.toggleDreamMapLens()
+            filterBarVisible = false
+            flightWindow = WindowSession()
+        }, label = { Text(strings.text("flight_journey.flight_mode")) },
+            modifier = Modifier.testTag("explore-flight-mode"))
         ExploreLayers(
             cityCount = uiState.cityLayerPoints.size.takeIf { uiState.cityLayerVersion == uiState.catalogue?.version && uiState.cityLayerVersion != null },
             cityLayerVisible = uiState.cityLayerVisible,
@@ -463,11 +475,18 @@ internal fun ExploreMapScreen(
     }
 
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    androidx.compose.runtime.CompositionLocalProvider(LocalWindow provides flightWindow) {
     Column(
         modifier = Modifier.fillMaxWidth().testTag("explore-map-screen"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val window = flightWindow
+        if (window != null && active) {
+            WindowPanel(window, oneShotLocation, readCache, uiState.catalogue?.index, { point ->
+                viewModel.camera.moveTo(point, 7.0)
+                viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
+            }, openEntity, { flightWindow = null })
+        } else BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             // The additional labelled Time Machine chip consumes roughly 130 dp at default scale.
             // Switch to the two-row layout before it squeezes the search editor out of the toolbar.
             val wideToolbar = if (onOpenCandidatePreview == null) 1100.dp else 1260.dp
@@ -507,6 +526,7 @@ internal fun ExploreMapScreen(
             }
         }
 
+        aroundMeSession?.takeIf { it.locationResolved }?.origin?.let { SolarStrip(it) }
         if (uiState.timeMachineActive) {
             ExploreTimeMachineBar(
                 uiState = uiState,
@@ -752,6 +772,7 @@ internal fun ExploreMapScreen(
             }
         }
         }
+    }
     }
 }
 
@@ -1079,7 +1100,8 @@ private fun ExploreInteractiveMapPane(
         )
     }
 
-    val osmTiles = rememberOsmTileController()
+    val windowMode = LocalWindow.current
+    val osmTiles = if (windowMode == null) rememberOsmTileController() else null
     val requestedBasemap = if (osmTiles != null) Basemap.OSM else Basemap.ATLAS
     val showRasterAttribution = resolveEffectiveBasemap(
         requested = requestedBasemap,
@@ -1118,7 +1140,10 @@ private fun ExploreInteractiveMapPane(
                     null
                 },
                 showSinglePlaceLabel = !uiState.query.filter.queryText.isNullOrBlank() && uiState.viewportResult.mappedIds.size == 1,
-                onSettled = viewModel::onMapSettled,
+                onSettled = { bounds, zoom ->
+                    windowMode?.following = false
+                    viewModel.onMapSettled(bounds, zoom)
+                },
                 onTap = { node ->
                     when (val outcome = viewModel.onMapNodeTapped(node)) {
                         is ExploreNodeTapOutcome.ShowPreview -> Unit
@@ -1134,6 +1159,7 @@ private fun ExploreInteractiveMapPane(
                 modifier = Modifier.fillMaxSize().testTag("explore-sight-map"),
             )
 
+            if (windowMode != null) WindowMarker(windowMode, viewModel.camera, Modifier.matchParentSize())
             aroundMeSession?.let { session ->
                 AroundMeRing(
                     origin = session.origin,
