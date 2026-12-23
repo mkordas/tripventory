@@ -81,6 +81,7 @@ internal fun ExploreInteractiveMapPane(
     active: Boolean,
     onOpenEntity: (String) -> Unit,
     aroundMeSession: AroundMeSession?,
+    onOpenFlightMode: () -> Unit,
     modifier: Modifier = Modifier,
     dockPreview: Boolean = false,
 ) {
@@ -105,8 +106,9 @@ internal fun ExploreInteractiveMapPane(
         }
     }
 
-    val selectedPlace = uiState.selectedPlaceId?.let { placeId -> index?.findById(placeId) }
-    val requestedId = uiState.selectedPlaceId
+    val windowMode = LocalWindow.current
+    val requestedId = uiState.selectedPlaceId.takeIf { windowMode == null }
+    val selectedPlace = requestedId?.let { placeId -> index?.findById(placeId) }
     var previewDetail by remember(api, active, requestedId, strings.language.code) { mutableStateOf<EntityDetailDto?>(null) }
     var previewFailed by remember(api, active, requestedId) { mutableStateOf(false) }
 
@@ -169,7 +171,7 @@ internal fun ExploreInteractiveMapPane(
         )
     }
 
-    val osmTiles = rememberOsmTileController()
+    val osmTiles = if (windowMode == null) rememberOsmTileController() else null
     val requestedBasemap = if (osmTiles != null) Basemap.OSM else Basemap.ATLAS
     val showRasterAttribution = resolveEffectiveBasemap(
         requested = requestedBasemap,
@@ -190,8 +192,8 @@ internal fun ExploreInteractiveMapPane(
 
             ExploreMap(
                 camera = viewModel.camera,
-                nodes = uiState.nodes,
-                selectedId = uiState.selectedPlaceId,
+                nodes = if (windowMode == null) uiState.nodes else emptyList(),
+                selectedId = requestedId,
                 basemap = requestedBasemap,
                 osmBasemapContent = osmTiles?.let { tiles ->
                     { cam, tileModifier -> OsmBasemap(cam, tiles, tileModifier) }
@@ -203,13 +205,16 @@ internal fun ExploreInteractiveMapPane(
                 // This is the dedicated map screen, not an inline map in a scrolling page.
                 wheelZoomRequiresModifier = false,
                 clusterBadgeObstruction = mapControlsBounds,
-                contextLayer = if (uiState.cityLayerVisible) {
+                contextLayer = if (uiState.cityLayerVisible || windowMode != null) {
                     { _, layerModifier -> ExploreCityLayer(viewModel.camera, uiState.cityLayerPoints, layerModifier) }
                 } else {
                     null
                 },
                 showSinglePlaceLabel = !uiState.query.filter.queryText.isNullOrBlank() && uiState.viewportResult.mappedIds.size == 1,
-                onSettled = viewModel::onMapSettled,
+                onSettled = { bounds, zoom ->
+                    windowMode?.following = false
+                    viewModel.onMapSettled(bounds, zoom)
+                },
                 onTap = { node ->
                     when (val outcome = viewModel.onMapNodeTapped(node)) {
                         is ExploreNodeTapOutcome.ShowPreview -> Unit
@@ -225,6 +230,13 @@ internal fun ExploreInteractiveMapPane(
                 modifier = Modifier.fillMaxSize().testTag("explore-sight-map"),
             )
 
+            if (windowMode != null) {
+                WindowMarker(windowMode, viewModel.camera, Modifier.matchParentSize())
+                if (windowMode.following && maxHeight >= 260.dp) {
+                    WindowLocatorInset(windowMode, uiState.territoryOptions, uiState.countryNamesByIso3,
+                        Modifier.align(Alignment.TopStart).padding(8.dp))
+                }
+            }
             aroundMeSession?.let { session ->
                 AroundMeRing(
                     origin = session.origin,
@@ -310,6 +322,9 @@ internal fun ExploreInteractiveMapPane(
                     }
                 }
                 val controls: @Composable () -> Unit = {
+                    if (windowMode == null && (!compactControls || selectedPlace == null)) {
+                        FlightModeEntry(onOpenFlightMode) { controlFace(TripventoryIcons.Flight, true) }
+                    }
                     IconButton(
                         onClick = viewModel::zoomIn,
                         enabled = viewModel.camera.zoom < MapCameraState.MAX_ZOOM,

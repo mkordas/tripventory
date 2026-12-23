@@ -111,6 +111,7 @@ abstract class WebE2ESupport {
 
     /** Console fragments a test deliberately provokes (e.g. a blocked third-party host); API failures stay fatal. */
     protected val allowedConsoleErrorFragments = mutableSetOf<String>()
+    protected val expectedNotFoundResourceUrls = mutableSetOf<String>()
 
     @BeforeEach
     fun openBrowserContext(testInfo: TestInfo) {
@@ -128,6 +129,7 @@ abstract class WebE2ESupport {
         apiConflicts.clear()
         allowExpectedConflictConsoleError = false
         allowedConsoleErrorFragments.clear()
+        expectedNotFoundResourceUrls.clear()
         val hiDpi = "hidpi" in testInfo.tags
         val narrowMobile = "narrow-mobile" in testInfo.tags
         val mobile = hiDpi || narrowMobile || "mobile" in testInfo.tags
@@ -359,9 +361,14 @@ abstract class WebE2ESupport {
         verticalInset: Double = 8.0,
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
+        minimumTargetHeight: Double = 0.0,
     ) {
         require(browserBottomInset.isFinite() && browserBottomInset >= 0.0 && minimumStableMillis >= 0L)
-        settleInMainList(verticalInset = verticalInset, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis)
+        require(minimumTargetHeight.isFinite() && minimumTargetHeight >= 0.0)
+        settleInMainList(
+            verticalInset = verticalInset, browserBottomInset = browserBottomInset,
+            minimumStableMillis = minimumStableMillis, minimumTargetHeight = minimumTargetHeight,
+        )
     }
 
     private fun Locator.settleInMainList(
@@ -369,6 +376,7 @@ abstract class WebE2ESupport {
         verticalInset: Double = 8.0,
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
+        minimumTargetHeight: Double = 0.0,
     ): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
@@ -398,7 +406,10 @@ abstract class WebE2ESupport {
                 val clickX = target.x + target.width * horizontalFraction
                 lastBounds = "target=(x=${target.x}, y=${target.y}, w=${target.width}, h=${target.height}), " +
                     "list=(x=${viewport.x}, y=${viewport.y}, w=${viewport.width}, h=${viewport.height}), bottomInset=$verticalInset"
-                if (target.width > 0 && target.height > 0 &&
+                // Compose semantics can report only the clipped portion of a row.
+                // For evidence callers that know the full minimum height, keep
+                // scrolling until the complete target can fit in the viewport.
+                if (target.width > 0 && target.height > 0 && target.height >= minimumTargetHeight &&
                     target.y >= top && target.y + target.height <= bottom &&
                     clickX >= viewport.x && clickX < viewport.x + viewport.width
                 ) {
@@ -650,7 +661,12 @@ abstract class WebE2ESupport {
         }
         targetPage.onConsoleMessage { message ->
             if (message.type() == "error") {
-                consoleErrors += message.text()
+                // Chromium can omit the HTTP reason phrase ("404 ()"). Accept only a
+                // deliberately requested resource at its exact observed URL, not arbitrary 404s.
+                val sourceUrl = message.location().replace(Regex(":\\d+:\\d+$"), "")
+                val expectedNotFound = sourceUrl in expectedNotFoundResourceUrls &&
+                    message.text().startsWith("Failed to load resource: the server responded with a status of 404 ")
+                if (!expectedNotFound) consoleErrors += message.text()
                 Files.writeString(artifacts.resolve("console-errors.log"), message.text() + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
             }
         }

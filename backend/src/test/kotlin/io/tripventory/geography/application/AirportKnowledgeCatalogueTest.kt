@@ -100,6 +100,27 @@ class AirportKnowledgeCatalogueTest {
     }
 
     @Test
+    fun `localized text is retained by its own shard and selected by requested language`() {
+        val read: (String) -> String? = { path ->
+            when {
+                path.endsWith("airport-knowledge/anchors.tsv") ->
+                    "$header\n" + row("SIN", "SIGNATURE_AMENITY", "changi.jewel", "https://example.test", "2026-06-01") + "\n"
+                path.contains("airport-knowledge-i18n/anchors/") ->
+                    "changi.jewel=" + if (path.endsWith("pl.properties")) "Wodospad w terminalu" else "Terminal waterfall"
+                else -> classpath(path)
+            }
+        }
+        val record = shipped(read, { true }).factsOf("SIN").single()
+        assertEquals("changi.jewel", record.toDto(AS_OF, "pl-PL").value)
+        assertEquals("Wodospad w terminalu", record.toDto(AS_OF, "pl-PL").localizedText)
+        assertEquals("Terminal waterfall", record.toDto(AS_OF, "ja").localizedText)
+        val stale = record.toDto(AS_OF.plusYears(3), "pl")
+        assertNull(stale.value)
+        assertNull(stale.localizedText)
+        assertTrue(stale.stale)
+    }
+
+    @Test
     fun `a missing row is unknown and listed as no fact`() {
         val catalogue = parse("$header\n" + row("SIN", "OPEN_24H", "YES", "https://www.changiairport.com", "2026-06-01") + "\n")
         assertEquals(listOf(AirportFactCode.OPEN_24H), catalogue.factsOf("SIN").map { it.code })

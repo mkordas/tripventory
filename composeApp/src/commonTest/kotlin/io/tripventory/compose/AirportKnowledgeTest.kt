@@ -14,7 +14,7 @@ class AirportKnowledgeTest {
         val dto = AirportKnowledgeDto(
             facts = listOf(
                 AirportFactDto("WATER_REFILL", "YES", listOf("https://example.test/water"), "2026-12-20", stale = false),
-                AirportFactDto("SIGNATURE_AMENITY", "Jewel Changi Rain Vortex", listOf("https://example.test/jewel"), "2026-11-15", stale = false),
+                AirportFactDto("SIGNATURE_AMENITY", "changi.jewel", listOf("https://example.test/jewel"), "2026-11-15", stale = false, localizedText = "Jewel Changi Rain Vortex"),
                 AirportFactDto("CITY_RAIL_MIN", "28", listOf("https://example.test/rail"), "2026-10-01", stale = false),
                 AirportFactDto("AIRSIDE_LOUNGES", "3", listOf("https://example.test/lounges"), "2026-09-10", stale = false),
                 AirportFactDto("OPEN_24H", "NO", listOf("https://example.test/hours"), "2026-08-05", stale = false),
@@ -41,6 +41,28 @@ class AirportKnowledgeTest {
         assertEquals("Jewel Changi Rain Vortex", groups[4].facts.single().valueText)
         assertTrue(groups[4].facts.single().isMultiline)
         assertEquals("Yes", groups[5].facts.single().valueText)
+    }
+
+    @Test
+    fun `unresolved localized keys never leak to visitors`() {
+        val dto = AirportKnowledgeDto(listOf(
+            AirportFactDto("ARCHITECTURE", "airport.architecture", listOf("https://example.test"), "2026-12-20", false),
+            AirportFactDto("SIGNATURE_AMENITY", "changi.jewel", listOf("https://example.test"), "2026-12-20", false, "changi.jewel"),
+        ))
+        assertTrue(buildAirportKnowledgeGroups(dto, en).isEmpty())
+    }
+
+    @Test
+    fun `knowledge does not follow a reused IATA code to a different physical airport`() {
+        fun airport(id: String, lifecycle: String) = io.tripventory.shared.api.AirportDirectoryItemDto(
+            geoEntityId = id, iataCode = "SIN", name = "Fixture", lifecycleStatus = lifecycle,
+        )
+        val current = airport("current", "ACTIVE")
+        val historic = airport("historic", "CLOSED")
+        assertEquals("SIN", airportKnowledgeIata(current, current))
+        assertEquals(null, airportKnowledgeIata(historic, current))
+        assertEquals(null, airportKnowledgeIata(historic, historic))
+        assertEquals(null, airportKnowledgeIata(airport("other", "ACTIVE"), current))
     }
 
     @Test

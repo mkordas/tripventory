@@ -73,7 +73,8 @@ fun AirportExplorerPanel(
     var results by remember(accountNamespace) { mutableStateOf(emptyList<AirportDirectoryItemDto>()) }
     var resolvedDirectoryQuery by remember(accountNamespace) { mutableStateOf<String?>(null) }
     var profile by remember(accountNamespace) { mutableStateOf<AirportProfileDto?>(null) }
-    var knowledge by remember(accountNamespace) { mutableStateOf<AirportKnowledgeDto?>(null) }
+    val language = strings.language.code
+    var knowledge by remember(accountNamespace, selected?.geoEntityId, language) { mutableStateOf<AirportKnowledgeDto?>(null) }
     var selectedBoardTab by remember(accountNamespace) { mutableStateOf("DEPARTURES") }
     var loading by remember(accountNamespace) { mutableStateOf(false) }
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
@@ -115,7 +116,7 @@ fun AirportExplorerPanel(
     var collectorView by remember(accountNamespace) { mutableStateOf<AirportPassportData?>(null) }
     val identifier = selected?.lookupIdentifier
     val catalogueRevision = collector?.catalogue?.revision?.collectAsState()?.value
-    LaunchedEffect(identifier, collector, catalogueRevision) {
+    LaunchedEffect(identifier, selected?.geoEntityId, collector, catalogueRevision) {
         collectorView = null
         val id = selected?.geoEntityId
         if (collector != null && id != null) {
@@ -127,33 +128,40 @@ fun AirportExplorerPanel(
             }
         }
     }
-    LaunchedEffect(identifier, api, travelDataApi, accountNamespace) {
+    LaunchedEffect(identifier, selected?.geoEntityId, api, accountNamespace) {
         if (identifier == null) {
             profile = null
             knowledge = null
             loading = false
             return@LaunchedEffect
         }
+        profile = null
         knowledge = null
         loading = true
         message = null
         val response = cancellableRunCatching { api.airportProfile(identifier) }
-        if (latestSelected?.lookupIdentifier != identifier) return@LaunchedEffect
+        if (latestSelected?.geoEntityId != selected?.geoEntityId || latestSelected?.lookupIdentifier != identifier) return@LaunchedEffect
         response.onSuccess { loaded ->
             profile = loaded
             loading = false
-            val iata = loaded.airport.iataCode?.trim()?.uppercase()?.takeIf { it.length == 3 }
-            if (iata != null && travelDataApi != null) {
-                val knowledgeResult = cancellableRunCatching { travelDataApi.airportKnowledge(iata) }
-                if (latestSelected?.lookupIdentifier == identifier) {
-                    knowledge = knowledgeResult.getOrNull()
-                }
-            }
+
         }.onFailure {
             profile = null
             knowledge = null
             loading = false
             message = strings.text(UiTextAviation.AIRPORT_LOAD_FAILED)
+        }
+    }
+
+    val knowledgeAirport = airportKnowledgeIata(selected, profile?.airport)
+    val profileAirportId = profile?.airport?.geoEntityId
+    LaunchedEffect(knowledgeAirport, profileAirportId, language, travelDataApi, accountNamespace, selected?.geoEntityId) {
+        knowledge = null
+        if (knowledgeAirport != null && profileAirportId != null && travelDataApi != null) {
+            val result = cancellableRunCatching { travelDataApi.airportKnowledge(knowledgeAirport, language) }
+            if (latestSelected?.geoEntityId == profileAirportId) {
+                knowledge = result.getOrNull()?.takeIf { it.airportId == profileAirportId }
+            }
         }
     }
 
@@ -248,7 +256,7 @@ fun AirportExplorerPanel(
                     onOpenUrl = { url -> try { uriHandler.openUri(url) } catch (_: Throwable) {} },
                     onOpenFlights = onOpenFlights,
                     collectorView = collectorView?.takeIf { it.airport.geoEntityId == current.airport.geoEntityId },
-                    knowledge = knowledge,
+                    knowledge = knowledge?.takeIf { knowledgeAirport != null && it.airportId == current.airport.geoEntityId },
                 )
                 if (current.flightBoard != null) {
                     AirportConnectionsSection(api, collector, current.airport.geoEntityId, current.airport.iataCode, accountNamespace)
@@ -256,6 +264,16 @@ fun AirportExplorerPanel(
             }
         }
     }
+}
+
+/** Never look up current-code knowledge for a historic or mismatched physical airport. */
+internal fun airportKnowledgeIata(
+    selected: AirportDirectoryItemDto?,
+    profile: AirportDirectoryItemDto?,
+): String? {
+    if (selected == null || profile == null || selected.geoEntityId != profile.geoEntityId ||
+        selected.lifecycleStatus != "ACTIVE" || profile.lifecycleStatus != "ACTIVE") return null
+    return profile.iataCode?.trim()?.uppercase()?.takeIf { it.matches(Regex("[A-Z0-9]{3}")) }
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)

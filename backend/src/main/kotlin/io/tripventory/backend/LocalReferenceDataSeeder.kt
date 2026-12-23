@@ -17,13 +17,30 @@ import java.util.UUID
 class LocalReferenceDataSeeder(
     private val jdbc: JdbcTemplate,
     @Value("\${tripventory.local.user-id}") private val localUserId: UUID,
-    @Value("\${tripventory.local.e2e-parallel:false}") private val e2eParallel: Boolean = false
+    @Value("\${tripventory.local.e2e-parallel:false}") private val e2eParallel: Boolean = false,
+    @Value("\${tripventory.local.e2e-knowledge-fixture:false}") private val e2eKnowledgeFixture: Boolean = false
 ) : ApplicationRunner {
     override fun run(args: ApplicationArguments) {
         jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", localUserId)
         if (e2eParallel) {
             LocalE2eFixtureAccounts.userIds.forEach { id ->
                 jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", id)
+            }
+        }
+        // The visual knowledge scenario needs the physical SIN identity used by the shipped facts.
+        // Use this public catalogue reference for both single- and dual-worker E2E launches only.
+        if (e2eKnowledgeFixture) {
+            val changi = UUID.nameUUIDFromBytes("OURAIRPORTS:WSSS".toByteArray(Charsets.UTF_8))
+            if (jdbc.queryForObject("SELECT count(*) FROM airport_detail WHERE current_iata_code = 'SIN'", Int::class.java) == 0) {
+                jdbc.update(
+                    "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', 'Singapore Changi Airport', 'ACTIVE') ON CONFLICT (id) DO NOTHING",
+                    changi,
+                )
+                jdbc.update(
+                    """INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, source_ident, latitude, longitude, timezone_id)
+                       VALUES (?, 'SIN', 'WSSS', 'WSSS', 1.3644, 103.9915, 'Asia/Singapore') ON CONFLICT (geo_entity_id) DO NOTHING""".trimIndent(),
+                    changi,
+                )
             }
         }
         // The sequential catalogue UUIDs include real territories (…0004 is Montserrat).

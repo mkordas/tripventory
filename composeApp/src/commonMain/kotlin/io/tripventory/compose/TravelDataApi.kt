@@ -124,7 +124,7 @@ interface TravelDataApi {
     suspend fun editorialSights(): List<EditorialSightDto> = emptyList()
     suspend fun entityDetail(entityId: String): EntityDetailDto? = null
     /** Structured Airport Knowledge Engine facts for one IATA code (TV-1049); null on 204/404 or when unconfigured. */
-    suspend fun airportKnowledge(iata: String): AirportKnowledgeDto? = null
+    suspend fun airportKnowledge(iata: String, requestedLanguage: String? = null): AirportKnowledgeDto? = null
     /** Sourced Place Experience Intelligence guide for one canonical attraction; null on 204/404. */
     suspend fun experienceGuide(entityId: String, languageTag: String? = null): ExperienceGuideDto? = null
     suspend fun experienceCalendar(): List<ExperienceCalendarEntryDto> = emptyList()
@@ -382,9 +382,9 @@ class KtorTravelDataApi(
         }
     }
 
-    override suspend fun airportKnowledge(iata: String): AirportKnowledgeDto? = call { token ->
+    override suspend fun airportKnowledge(iata: String, requestedLanguage: String?): AirportKnowledgeDto? = call { token ->
         try {
-            val response = http.get("$baseUrl/api/v1/airports/$iata/knowledge") { auth(token) }
+            val response = http.get("$baseUrl/api/v1/airports/$iata/knowledge") { auth(token, requestedLanguage ?: languageTag) }
             if (response.status == HttpStatusCode.NoContent) null else response.body<AirportKnowledgeDto>()
         } catch (error: ClientRequestException) {
             if (error.response.status == HttpStatusCode.NotFound) null else throw error
@@ -611,9 +611,9 @@ class KtorTravelDataApi(
         http.delete("$baseUrl/api/v1/connect/assistants/$connectionId") { auth(token) }.body()
     }
 
-    private fun io.ktor.client.request.HttpRequestBuilder.auth(token: String?) {
+    private fun io.ktor.client.request.HttpRequestBuilder.auth(token: String?, preferredLanguage: String = languageTag) {
         token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
-        header(HttpHeaders.AcceptLanguage, languageTag)
+        header(HttpHeaders.AcceptLanguage, preferredLanguage)
     }
 
     private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {

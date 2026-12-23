@@ -34,6 +34,7 @@ data class AirportFactRecord(
     val value: String,
     val sourceUrl: String,
     val verifiedOn: LocalDate,
+    val localizedValues: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -82,6 +83,7 @@ class AirportKnowledgeCatalogue private constructor(
             isActiveIata: (String) -> Boolean,
             hasLocalizedKey: (shard: String, key: String) -> Boolean,
             today: LocalDate,
+            localizedValues: (shard: String, key: String) -> Map<String, String> = { _, _ -> emptyMap() },
         ): AirportKnowledgeCatalogue {
             val factsByIata = LinkedHashMap<String, MutableMap<AirportFactCode, AirportFactRecord>>()
             for (shard in shards.sortedBy { it.name }) {
@@ -113,7 +115,10 @@ class AirportKnowledgeCatalogue private constructor(
 
                     val facts = factsByIata.getOrPut(iata) { LinkedHashMap() }
                     require(code !in facts) { "$where: duplicate $iata $factName" }
-                    facts[code] = AirportFactRecord(iata, code, value, source, verifiedOn)
+                    facts[code] = AirportFactRecord(
+                        iata, code, value, source, verifiedOn,
+                        if (code.type == AirportFactType.LOCALIZED_KEY) localizedValues(shard.name, value) else emptyMap(),
+                    )
                 }
             }
             return AirportKnowledgeCatalogue(factsByIata)
@@ -157,19 +162,19 @@ class AirportKnowledgeCatalogue private constructor(
             }
             return try {
                 fun text(path: String): String = read(path) ?: throw AirportKnowledgeContentException("Missing $path")
-                val keysByShard = SHIPPED_SHARDS.associateWith { shard ->
-                    requireLocaleParity(
-                        shard,
-                        SHIPPED_LOCALES.associateWith { locale ->
-                            Utf8Properties.parseStrict(text("catalogue/airport-knowledge-i18n/$shard/$locale.properties")).keys
-                        },
-                    )
+                val localesByShard = SHIPPED_SHARDS.associateWith { shard ->
+                    SHIPPED_LOCALES.associateWith { locale ->
+                        Utf8Properties.parseStrict(text("catalogue/airport-knowledge-i18n/$shard/$locale.properties"))
+                    }.also { locales -> requireLocaleParity(shard, locales.mapValues { it.value.keys }) }
                 }
                 parse(
                     shards = SHIPPED_SHARDS.map { AirportKnowledgeShard(it, text("catalogue/airport-knowledge/$it.tsv")) },
                     isActiveIata = checkActive,
-                    hasLocalizedKey = { shard, key -> keysByShard[shard]?.contains(key) == true },
+                    hasLocalizedKey = { shard, key -> localesByShard[shard]?.values?.all { !it[key].isNullOrBlank() } == true },
                     today = today,
+                    localizedValues = { shard, key ->
+                        localesByShard.getValue(shard).mapValues { (_, translations) -> translations.getValue(key) }
+                    },
                 )
             } catch (e: IllegalArgumentException) {
                 if (e === activeFailure) throw e

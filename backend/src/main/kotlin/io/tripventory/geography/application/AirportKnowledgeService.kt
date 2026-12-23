@@ -1,5 +1,6 @@
 package io.tripventory.geography.application
 
+import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.AirportFactDto
 import io.tripventory.shared.api.AirportKnowledgeDto
 import org.springframework.stereotype.Component
@@ -11,14 +12,19 @@ import java.util.UUID
 internal fun isStaleFact(verifiedOn: LocalDate, today: LocalDate): Boolean =
     verifiedOn.isBefore(today.minusMonths(24))
 
-internal fun AirportFactRecord.toDto(today: LocalDate): AirportFactDto {
+internal fun AirportFactRecord.toDto(today: LocalDate, languageTag: String = "en"): AirportFactDto {
     val stale = isStaleFact(verifiedOn, today)
+    val language = LanguagePreferences.fromAcceptLanguage(languageTag)
+    val text = if (!stale && code.type == AirportFactType.LOCALIZED_KEY) {
+        localizedValues[language.exactTag] ?: localizedValues[language.baseTag] ?: localizedValues["en"]
+    } else null
     return AirportFactDto(
         code = code.name,
         value = if (stale) null else value,
         sourceUrls = listOf(sourceUrl),
         verifiedOn = verifiedOn.toString(),
         stale = stale,
+        localizedText = text,
     )
 }
 
@@ -95,7 +101,7 @@ class AirportKnowledgeCatalogueSource {
 
 /** The read the HTTP layer depends on; the service implements it and tests substitute a fake. */
 interface AirportKnowledgeReader {
-    fun knowledge(identifier: String, today: LocalDate): AirportKnowledgeDto
+    fun knowledge(identifier: String, today: LocalDate, languageTag: String = "en"): AirportKnowledgeDto
 }
 
 @Service
@@ -104,11 +110,12 @@ class AirportKnowledgeService(
     private val source: AirportKnowledgeCatalogueSource,
 ) : AirportKnowledgeReader {
     /** The facts of an airport as of [today]. An airport without recorded facts returns an empty list (all unknown). */
-    override fun knowledge(identifier: String, today: LocalDate): AirportKnowledgeDto {
+    override fun knowledge(identifier: String, today: LocalDate, languageTag: String): AirportKnowledgeDto {
         val airport = airports.requireByIataCode(identifier)
         val iata = requireNotNull(airport.iataCode)
         if (airport.lifecycleStatus != "ACTIVE") return AirportKnowledgeDto(emptyList())
-        return AirportKnowledgeDto(source.factsFor(iata, airport.geoEntityId, today).map { it.toDto(today) })
+        val facts = source.factsFor(iata, airport.geoEntityId, today).map { it.toDto(today, languageTag) }
+        return AirportKnowledgeDto(facts, airport.geoEntityId.toString().takeIf { facts.isNotEmpty() })
     }
 }
 

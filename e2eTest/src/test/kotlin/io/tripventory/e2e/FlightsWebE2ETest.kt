@@ -377,7 +377,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("[id^='flight-detail-corrected-']").count(), "Audit timestamp is contextual too")
         assertEquals(0, page.locator("#flight-weather-privacy-note").count(), "Privacy note must be contextual rather than permanent")
         captureEvidence("flight-detail-wide-dark")
-        provenanceInfo.clickCompose()
+        provenanceInfo.clickComposeInMainList()
         val provenanceDialog = page.locator("#flight-detail-source-dialog")
         provenanceDialog.waitFor()
         assertEquals(2, provenanceDialog.getByText("Manually updated", Locator.GetByTextOptions().setExact(true)).count())
@@ -500,7 +500,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-detail-phone-dark")
         revealBelow(provenanceInfo)
         assertEquals(0, page.getByText("Manually updated", Page.GetByTextOptions().setExact(true)).count())
-        provenanceInfo.clickCompose()
+        provenanceInfo.clickComposeInMainList()
         provenanceDialog.waitFor()
         assertEquals(2, provenanceDialog.getByText("Manually updated", Locator.GetByTextOptions().setExact(true)).count())
         captureEvidence("flight-detail-source-phone-dark")
@@ -1730,13 +1730,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#flight-history-total")).isVisible()
         page.locator("#flight-airport-tools").clickComposeInMainList()
         page.locator("#airport-search").scrollComposeInMainList()
-        page.fillCompose("Search airports", "SIN")
+        val directory = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
+                it.url().substringAfter('?').split('&').contains("query=SIN") },
+            { page.fillCompose("Search airports", "SIN") },
+        )
+        assertTrue(directory.ok(), "Real SIN directory search must succeed")
+        assertTrue(directory.text().contains("Singapore Changi Airport"), "SIN must exist in the actual E2E catalogue")
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/SIN/knowledge") },
             { page.locator("#airport-result-SIN").clickComposeInMainList() },
         )
         assertEquals(200, response.status(), "The real SIN knowledge catalogue must load")
-        val facts = JsonParser.parseString(response.text()).asJsonObject.getAsJsonArray("facts")
+        val payload = JsonParser.parseString(response.text()).asJsonObject
+        assertEquals("891e74ca-bc9d-344f-8898-033b1e356c7d", payload.get("airportId").asString)
+        val facts = payload.getAsJsonArray("facts")
             .associate { it.asJsonObject.get("code").asString to it.asJsonObject }
         val anchors = listOf(
             Triple("PAY_PER_USE_LOUNGE", "Pay-per-use lounge", "lounges"),

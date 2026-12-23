@@ -381,11 +381,14 @@ class KtorTravelDataApiTest {
     fun `airportKnowledge decodes facts empty payload and defensive 204 or 404`() = runBlocking {
         val engine = MockEngine { request ->
             when (request.url.encodedPath) {
-                "/api/v1/airports/SIN/knowledge" -> respond(
-                    content = """{"facts":[{"code":"CITY_RAIL_LINK","value":"YES","sourceUrls":["https://example.test/sin"],"verifiedOn":"2026-12-20","stale":false}]}""",
-                    status = HttpStatusCode.OK,
-                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
-                )
+                "/api/v1/airports/SIN/knowledge" -> {
+                    assertEquals(listOf("pl"), request.headers.getAll(HttpHeaders.AcceptLanguage))
+                    respond(
+                        content = """{"airportId":"891e74ca-bc9d-344f-8898-033b1e356c7d","facts":[{"code":"SIGNATURE_AMENITY","value":"changi.jewel","localizedText":"Wodospad w terminalu","sourceUrls":["https://example.test/sin"],"verifiedOn":"2026-12-20","stale":false}]}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
                 "/api/v1/airports/KRK/knowledge" -> respond(
                     content = """{"facts":[]}""",
                     status = HttpStatusCode.OK,
@@ -404,8 +407,11 @@ class KtorTravelDataApiTest {
         val client = testClient(engine)
         try {
             val api = KtorTravelDataApi(client, "https://api.tripventory.test")
-            val sin = api.airportKnowledge("SIN")
-            assertEquals("CITY_RAIL_LINK", sin?.facts?.single()?.code)
+            val sin = api.airportKnowledge("SIN", "pl")
+            assertEquals("SIGNATURE_AMENITY", sin?.facts?.single()?.code)
+            assertEquals("changi.jewel", sin?.facts?.single()?.value)
+            assertEquals("Wodospad w terminalu", sin?.facts?.single()?.localizedText)
+            assertEquals("891e74ca-bc9d-344f-8898-033b1e356c7d", sin?.airportId)
             assertEquals(emptyList(), api.airportKnowledge("KRK")?.facts)
             assertNull(api.airportKnowledge("NOC"))
             assertNull(api.airportKnowledge("ZZZ"))

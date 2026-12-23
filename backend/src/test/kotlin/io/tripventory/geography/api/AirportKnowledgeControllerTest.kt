@@ -36,9 +36,11 @@ class AirportKnowledgeControllerTest {
         private val failure: Throwable? = null,
     ) : AirportKnowledgeReader {
         val calls = mutableListOf<Pair<String, LocalDate>>()
+        val languages = mutableListOf<String>()
 
-        override fun knowledge(identifier: String, today: LocalDate): AirportKnowledgeDto {
+        override fun knowledge(identifier: String, today: LocalDate, languageTag: String): AirportKnowledgeDto {
             calls += identifier to today
+            languages += languageTag
             failure?.let { throw it }
             // Stub of AirportCatalogService.requireByIataCode: trims and upper-cases, then rejects non-IATA input.
             val iata = identifier.trim().uppercase()
@@ -76,6 +78,14 @@ class AirportKnowledgeControllerTest {
                 jsonPath("$.facts[0].stale") { value(false) }
                 jsonPath("$.facts[0].sourceUrls[0]") { value(changi[0].sourceUrls.single()) }
             }
+    }
+
+    @Test
+    fun `the request language is forwarded to the knowledge reader`() {
+        val reader = FakeReader()
+        mvc(reader).get("/api/v1/airports/SIN/knowledge") { header("Accept-Language", "pl-PL") }
+            .andExpect { status { isOk() } }
+        assertEquals(listOf("pl-PL"), reader.languages)
     }
 
     @Test

@@ -105,7 +105,7 @@ internal fun buildAirportKnowledgeGroups(
         val facts = specs.mapNotNull { spec ->
             val fact = byCode[spec.code] ?: return@mapNotNull null
             if (fact.stale) return@mapNotNull null
-            val formatted = formatFactValue(spec.kind, fact.value, strings) ?: return@mapNotNull null
+            val formatted = formatFactValue(spec.kind, fact.value, fact.localizedText, strings) ?: return@mapNotNull null
             renderedDtos += fact
             AirportKnowledgeFactModel(
                 code = spec.code,
@@ -136,6 +136,7 @@ internal fun buildAirportKnowledgeGroups(
 private fun formatFactValue(
     kind: AirportKnowledgeValueKind,
     raw: String?,
+    localizedText: String?,
     strings: UiStrings,
 ): String? {
     val trimmed = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
@@ -151,7 +152,7 @@ private fun formatFactValue(
         AirportKnowledgeValueKind.LOUNGES -> trimmed.toIntOrNull()?.takeIf { it >= 0 }?.let {
             strings.text(UiTextAviation.AIRPORT_KNOWLEDGE_UNIT_LOUNGES, it)
         }
-        AirportKnowledgeValueKind.TEXT -> trimmed
+        AirportKnowledgeValueKind.TEXT -> localizedText?.trim()?.takeIf { it.isNotEmpty() && it != trimmed }
     }
 }
 
