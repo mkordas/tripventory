@@ -230,7 +230,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val grid = page.locator("#experience-interest-grid")
         frameEvidence(grid, phone)
         val universalBadge = page.locator("#sight-score-unranked-total")
-        val universalScoreBefore = universalBadge.textContent()
+        val universalScoreBefore = requireNotNull(universalBadge.textContent())
         val time120 = page.locator("#experience-fit-time-120")
         time120.scrollComposeInMainList()
         time120.clickComposeInMainList()

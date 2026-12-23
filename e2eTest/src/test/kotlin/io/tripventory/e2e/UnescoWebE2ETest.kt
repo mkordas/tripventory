@@ -164,7 +164,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         }
         val personalFitLens = page.locator("#world-set-personal-fit-unesco-sights")
         assertThat(personalFitLens).isVisible()
-        val firstIconIdBefore = iconRows.first().getAttribute("id")
+        val firstIconIdBefore = requireNotNull(iconRows.first().getAttribute("id"))
         val spectacleChip = personalFitLens.locator("#experience-interest-spectacle_first")
         spectacleChip.clickComposeInMainList()
         assertThat(spectacleChip).hasAttribute("aria-selected", "true")
