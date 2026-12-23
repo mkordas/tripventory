@@ -2,7 +2,9 @@ package io.tripventory.performance
 
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.imports.application.FlightCsvImportService
+import io.tripventory.shared.api.ConfirmedChangeDto
 import io.tripventory.shared.api.DiscoveryAttribution
+import io.tripventory.shared.api.DiscoveryKind
 import io.tripventory.shared.domain.reveal.ConfirmedChangeDiff
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.AfterEach
@@ -24,7 +26,7 @@ import kotlin.test.assertTrue
 
 /**
  * TV-331 performance measurements for confirmed-change capture on 100-row and 5,000-row imports
- * with 0, 1, and 100+ discoveries. Verifies bounded output (<= 100 discoveries) and exact totals.
+ * with 0, 1, and 100+ geography discoveries plus independently expected trophy tiers. Verifies bounded output and exact totals.
  */
 @Tag("perf")
 @Testcontainers(disabledWithoutDocker = true)
@@ -81,7 +83,7 @@ class CommitCaptureQueryBudgetPerformanceTest {
     }
 
     @Test
-    fun `measure 100 and 5000 row commits with 0, 1 and 100+ discoveries`() {
+    fun `measure 100 and 5000 row commits with 0, 1 and 100+ geography discoveries and trophy tiers`() {
         val germany = jdbc.queryForObject(
             "SELECT country_geo_entity_id FROM airport_detail WHERE upper(trim(current_iata_code)) = 'FRA' LIMIT 1",
             UUID::class.java,
@@ -89,7 +91,7 @@ class CommitCaptureQueryBudgetPerformanceTest {
         val oneNewAirport = "ZAA"
 
         for (rowCount in listOf(100, 5_000)) {
-            // Case A: 0 discoveries (pre-seed KRK <-> FRA, then import rowCount rows on the same route).
+            // Case A: 0 geography discoveries (pre-seed KRK <-> FRA, then import rowCount rows on the same route).
             reset()
             val seedBatch = csvImports.stagePreview(
                 userId,
@@ -107,11 +109,11 @@ class CommitCaptureQueryBudgetPerformanceTest {
             val zeroRes = csvImports.commitResult(userId, zeroBatch)
             val zeroMillis = millisSince(zeroStart)
             assertEquals(rowCount, zeroRes.accepted)
-            assertEquals(0, zeroRes.totalDiscoveries)
+            assertFixtureDiscoveries(zeroRes, ordinaryDiscoveries = 0, rowCount = rowCount, manyAirports = false)
             assertEquals(DiscoveryAttribution.AVAILABLE, zeroRes.attribution)
             println("PERF tv331.commit.$rowCount.zero_discoveries=${zeroMillis}ms accepted=${zeroRes.accepted} total=${zeroRes.totalDiscoveries}")
 
-            // Case B: 1 discovery (same KRK <-> FRA history, plus 1 new airport in Germany: ZAA -> 1 new airport, Germany already counted).
+            // Case B: 1 geography discovery (same KRK <-> FRA history, plus 1 new airport in Germany: ZAA -> 1 new airport, Germany already counted).
             reset()
             seedAirports(listOf(oneNewAirport), germany)
             val seedBatch1 = csvImports.stagePreview(
@@ -131,12 +133,12 @@ class CommitCaptureQueryBudgetPerformanceTest {
             val oneRes = csvImports.commitResult(userId, oneBatch)
             val oneMillis = millisSince(oneStart)
             assertEquals(rowCount, oneRes.accepted)
-            assertEquals(1, oneRes.totalDiscoveries)
-            assertEquals(1, oneRes.discoveries.size)
+            assertFixtureDiscoveries(oneRes, ordinaryDiscoveries = 1, rowCount = rowCount, manyAirports = false)
+            assertEquals(1, oneRes.discoveries.count { it.kind == DiscoveryKind.NEW_ENTITY })
             assertEquals(DiscoveryAttribution.AVAILABLE, oneRes.attribution)
             println("PERF tv331.commit.$rowCount.one_discovery=${oneMillis}ms accepted=${oneRes.accepted} total=${oneRes.totalDiscoveries}")
 
-            // Case C: 100+ discoveries (fresh user, 60 distinct airport pairs + repeated rows up to rowCount).
+            // Case C: 100+ geography discoveries (fresh user, 60 distinct airport pairs + repeated rows up to rowCount).
             reset()
             val iatas = (0 until 120).map { i ->
                 "Z${'A' + (i / 26)}${'A' + (i % 26)}"
@@ -155,10 +157,35 @@ class CommitCaptureQueryBudgetPerformanceTest {
             val manyMillis = millisSince(manyStart)
             assertEquals(rowCount, manyRes.accepted)
             assertEquals(ConfirmedChangeDiff.MAX_DISCOVERIES, manyRes.discoveries.size)
+            assertFixtureDiscoveries(manyRes, ordinaryDiscoveries = 122, rowCount = rowCount, manyAirports = true)
             assertTrue(manyRes.totalDiscoveries > ConfirmedChangeDiff.MAX_DISCOVERIES)
             assertEquals(DiscoveryAttribution.AVAILABLE, manyRes.attribution)
             println("PERF tv331.commit.$rowCount.many_discoveries=${manyMillis}ms accepted=${manyRes.accepted} returned=${manyRes.discoveries.size} total=${manyRes.totalDiscoveries}")
         }
+    }
+
+    /** The fixture's 100/5000 segments cross known pinned v2 thresholds; never waive the exact result. */
+    private fun assertFixtureDiscoveries(
+        result: ConfirmedChangeDto, ordinaryDiscoveries: Int, rowCount: Int, manyAirports: Boolean,
+    ) {
+        val tiers = listOf("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC")
+        val expected = buildSet {
+            fun tierKeys(family: String, count: Int) = tiers.take(count).forEach { tier ->
+                add(family to tier)
+            }
+            tierKeys("flight_timeline", if (rowCount == 100) 3 else 6)
+            tierKeys("flight_calendar", if (rowCount == 100) 1 else 6)
+            tierKeys("flight_years", if (rowCount == 100) if (manyAirports) 0 else 1 else 3)
+            if (manyAirports) {
+                tierKeys("airport_atlas", 3)
+                tierKeys("route_odyssey", 3)
+            }
+        }
+        val actual = result.discoveries.filter { it.kind == DiscoveryKind.TROPHY_TIER }
+            .map { it.refId to requireNotNull(it.tier) }.toSet()
+        assertEquals(expected, actual)
+        assertEquals(ordinaryDiscoveries + expected.size, result.totalDiscoveries)
+        assertEquals(minOf(ConfirmedChangeDiff.MAX_DISCOVERIES, result.totalDiscoveries), result.discoveries.size)
     }
 
     companion object {

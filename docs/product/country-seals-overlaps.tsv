@@ -29,6 +29,26 @@ baltics	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 baltics	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 baltics	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 baltics	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+baltics	ACHIEVEMENT	continent_af	DISJOINT	
+baltics	ACHIEVEMENT	continent_as	DISJOINT	
+baltics	ACHIEVEMENT	continent_eu	SUBSET	EST,LTU,LVA
+baltics	ACHIEVEMENT	continent_na	DISJOINT	
+baltics	ACHIEVEMENT	continent_sa	DISJOINT	
+baltics	ACHIEVEMENT	continent_oc	DISJOINT	
 baltics	CURIOSITY	INSIDE_OUT	DISJOINT	
 baltics	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 baltics	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -64,6 +84,26 @@ benelux	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 benelux	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 benelux	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 benelux	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+benelux	ACHIEVEMENT	continent_af	DISJOINT	
+benelux	ACHIEVEMENT	continent_as	DISJOINT	
+benelux	ACHIEVEMENT	continent_eu	SUBSET	BEL,LUX,NLD
+benelux	ACHIEVEMENT	continent_na	DISJOINT	
+benelux	ACHIEVEMENT	continent_sa	DISJOINT	
+benelux	ACHIEVEMENT	continent_oc	DISJOINT	
 benelux	CURIOSITY	INSIDE_OUT	DISJOINT	
 benelux	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 benelux	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -100,6 +140,26 @@ scandinavia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 scandinavia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 scandinavia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 scandinavia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+scandinavia	ACHIEVEMENT	continent_af	DISJOINT	
+scandinavia	ACHIEVEMENT	continent_as	DISJOINT	
+scandinavia	ACHIEVEMENT	continent_eu	SUBSET	DNK,NOR,SWE
+scandinavia	ACHIEVEMENT	continent_na	DISJOINT	
+scandinavia	ACHIEVEMENT	continent_sa	DISJOINT	
+scandinavia	ACHIEVEMENT	continent_oc	DISJOINT	
 scandinavia	CURIOSITY	INSIDE_OUT	DISJOINT	
 scandinavia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 scandinavia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -137,6 +197,26 @@ nordics	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 nordics	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 nordics	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 nordics	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+nordics	ACHIEVEMENT	continent_af	DISJOINT	
+nordics	ACHIEVEMENT	continent_as	DISJOINT	
+nordics	ACHIEVEMENT	continent_eu	SUBSET	DNK,FIN,ISL,NOR,SWE
+nordics	ACHIEVEMENT	continent_na	DISJOINT	
+nordics	ACHIEVEMENT	continent_sa	DISJOINT	
+nordics	ACHIEVEMENT	continent_oc	DISJOINT	
 nordics	CURIOSITY	INSIDE_OUT	DISJOINT	
 nordics	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 nordics	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -175,6 +255,26 @@ nb8	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 nb8	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 nb8	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 nb8	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+nb8	ACHIEVEMENT	continent_af	DISJOINT	
+nb8	ACHIEVEMENT	continent_as	DISJOINT	
+nb8	ACHIEVEMENT	continent_eu	SUBSET	DNK,EST,FIN,ISL,LTU,LVA,NOR,SWE
+nb8	ACHIEVEMENT	continent_na	DISJOINT	
+nb8	ACHIEVEMENT	continent_sa	DISJOINT	
+nb8	ACHIEVEMENT	continent_oc	DISJOINT	
 nb8	CURIOSITY	INSIDE_OUT	DISJOINT	
 nb8	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 nb8	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -209,6 +309,26 @@ visegrad	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 visegrad	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 visegrad	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 visegrad	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+visegrad	ACHIEVEMENT	continent_af	DISJOINT	
+visegrad	ACHIEVEMENT	continent_as	DISJOINT	
+visegrad	ACHIEVEMENT	continent_eu	SUBSET	CZE,HUN,POL,SVK
+visegrad	ACHIEVEMENT	continent_na	DISJOINT	
+visegrad	ACHIEVEMENT	continent_sa	DISJOINT	
+visegrad	ACHIEVEMENT	continent_oc	DISJOINT	
 visegrad	CURIOSITY	INSIDE_OUT	DISJOINT	
 visegrad	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 visegrad	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -247,6 +367,26 @@ dach	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 dach	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 dach	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 dach	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+dach	ACHIEVEMENT	continent_af	DISJOINT	
+dach	ACHIEVEMENT	continent_as	DISJOINT	
+dach	ACHIEVEMENT	continent_eu	SUBSET	AUT,CHE,DEU
+dach	ACHIEVEMENT	continent_na	DISJOINT	
+dach	ACHIEVEMENT	continent_sa	DISJOINT	
+dach	ACHIEVEMENT	continent_oc	DISJOINT	
 dach	CURIOSITY	INSIDE_OUT	DISJOINT	
 dach	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 dach	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -284,6 +424,26 @@ iberia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 iberia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 iberia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 iberia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+iberia	ACHIEVEMENT	continent_af	DISJOINT	
+iberia	ACHIEVEMENT	continent_as	DISJOINT	
+iberia	ACHIEVEMENT	continent_eu	SUBSET	AND,ESP,PRT
+iberia	ACHIEVEMENT	continent_na	DISJOINT	
+iberia	ACHIEVEMENT	continent_sa	DISJOINT	
+iberia	ACHIEVEMENT	continent_oc	DISJOINT	
 iberia	CURIOSITY	INSIDE_OUT	DISJOINT	
 iberia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 iberia	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	AND
@@ -326,6 +486,26 @@ europe_microstates	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 europe_microstates	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 europe_microstates	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 europe_microstates	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+europe_microstates	ACHIEVEMENT	continent_af	DISJOINT	
+europe_microstates	ACHIEVEMENT	continent_as	DISJOINT	
+europe_microstates	ACHIEVEMENT	continent_eu	OVERLAP	AND,LIE,MCO,MLT,SMR
+europe_microstates	ACHIEVEMENT	continent_na	DISJOINT	
+europe_microstates	ACHIEVEMENT	continent_sa	DISJOINT	
+europe_microstates	ACHIEVEMENT	continent_oc	DISJOINT	
 europe_microstates	CURIOSITY	INSIDE_OUT	OVERLAP	SMR,VAT
 europe_microstates	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
 europe_microstates	CURIOSITY	NO_RUNWAY_REQUIRED	SUPERSET	AND,LIE,MCO,SMR,VAT
@@ -368,6 +548,26 @@ alpine	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 alpine	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 alpine	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 alpine	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+alpine	ACHIEVEMENT	continent_af	DISJOINT	
+alpine	ACHIEVEMENT	continent_as	DISJOINT	
+alpine	ACHIEVEMENT	continent_eu	SUBSET	AUT,CHE,DEU,FRA,ITA,LIE,MCO,SVN
+alpine	ACHIEVEMENT	continent_na	DISJOINT	
+alpine	ACHIEVEMENT	continent_sa	DISJOINT	
+alpine	ACHIEVEMENT	continent_oc	DISJOINT	
 alpine	CURIOSITY	INSIDE_OUT	DISJOINT	
 alpine	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
 alpine	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	LIE,MCO
@@ -401,6 +601,26 @@ south_caucasus	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 south_caucasus	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 south_caucasus	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 south_caucasus	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+south_caucasus	ACHIEVEMENT	continent_af	DISJOINT	
+south_caucasus	ACHIEVEMENT	continent_as	SUBSET	ARM,AZE,GEO
+south_caucasus	ACHIEVEMENT	continent_eu	DISJOINT	
+south_caucasus	ACHIEVEMENT	continent_na	DISJOINT	
+south_caucasus	ACHIEVEMENT	continent_sa	DISJOINT	
+south_caucasus	ACHIEVEMENT	continent_oc	DISJOINT	
 south_caucasus	CURIOSITY	INSIDE_OUT	DISJOINT	
 south_caucasus	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 south_caucasus	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -436,6 +656,26 @@ central_asia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 central_asia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 central_asia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 central_asia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+central_asia	ACHIEVEMENT	continent_af	DISJOINT	
+central_asia	ACHIEVEMENT	continent_as	SUBSET	KAZ,KGZ,TJK,TKM,UZB
+central_asia	ACHIEVEMENT	continent_eu	DISJOINT	
+central_asia	ACHIEVEMENT	continent_na	DISJOINT	
+central_asia	ACHIEVEMENT	continent_sa	DISJOINT	
+central_asia	ACHIEVEMENT	continent_oc	DISJOINT	
 central_asia	CURIOSITY	INSIDE_OUT	DISJOINT	
 central_asia	CURIOSITY	DOUBLY_LOCKED	OVERLAP	UZB
 central_asia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -479,6 +719,26 @@ asean	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 asean	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 asean	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 asean	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+asean	ACHIEVEMENT	continent_af	DISJOINT	
+asean	ACHIEVEMENT	continent_as	SUBSET	BRN,IDN,KHM,LAO,MMR,MYS,PHL,SGP,THA,TLS,VNM
+asean	ACHIEVEMENT	continent_eu	DISJOINT	
+asean	ACHIEVEMENT	continent_na	DISJOINT	
+asean	ACHIEVEMENT	continent_sa	DISJOINT	
+asean	ACHIEVEMENT	continent_oc	DISJOINT	
 asean	CURIOSITY	INSIDE_OUT	DISJOINT	
 asean	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 asean	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -512,6 +772,26 @@ mainland_se_asia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 mainland_se_asia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 mainland_se_asia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 mainland_se_asia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+mainland_se_asia	ACHIEVEMENT	continent_af	DISJOINT	
+mainland_se_asia	ACHIEVEMENT	continent_as	SUBSET	KHM,LAO,MMR,THA,VNM
+mainland_se_asia	ACHIEVEMENT	continent_eu	DISJOINT	
+mainland_se_asia	ACHIEVEMENT	continent_na	DISJOINT	
+mainland_se_asia	ACHIEVEMENT	continent_sa	DISJOINT	
+mainland_se_asia	ACHIEVEMENT	continent_oc	DISJOINT	
 mainland_se_asia	CURIOSITY	INSIDE_OUT	DISJOINT	
 mainland_se_asia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 mainland_se_asia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -552,6 +832,26 @@ maritime_se_asia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 maritime_se_asia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 maritime_se_asia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 maritime_se_asia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+maritime_se_asia	ACHIEVEMENT	continent_af	DISJOINT	
+maritime_se_asia	ACHIEVEMENT	continent_as	SUBSET	BRN,IDN,MYS,PHL,SGP,TLS
+maritime_se_asia	ACHIEVEMENT	continent_eu	DISJOINT	
+maritime_se_asia	ACHIEVEMENT	continent_na	DISJOINT	
+maritime_se_asia	ACHIEVEMENT	continent_sa	DISJOINT	
+maritime_se_asia	ACHIEVEMENT	continent_oc	DISJOINT	
 maritime_se_asia	CURIOSITY	INSIDE_OUT	DISJOINT	
 maritime_se_asia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 maritime_se_asia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -584,6 +884,26 @@ gcc	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 gcc	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 gcc	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 gcc	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+gcc	ACHIEVEMENT	continent_af	DISJOINT	
+gcc	ACHIEVEMENT	continent_as	SUBSET	ARE,BHR,KWT,OMN,QAT,SAU
+gcc	ACHIEVEMENT	continent_eu	DISJOINT	
+gcc	ACHIEVEMENT	continent_na	DISJOINT	
+gcc	ACHIEVEMENT	continent_sa	DISJOINT	
+gcc	ACHIEVEMENT	continent_oc	DISJOINT	
 gcc	CURIOSITY	INSIDE_OUT	DISJOINT	
 gcc	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 gcc	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -623,6 +943,26 @@ saarc	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 saarc	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 saarc	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 saarc	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+saarc	ACHIEVEMENT	continent_af	DISJOINT	
+saarc	ACHIEVEMENT	continent_as	SUBSET	AFG,BGD,BTN,IND,LKA,MDV,NPL,PAK
+saarc	ACHIEVEMENT	continent_eu	DISJOINT	
+saarc	ACHIEVEMENT	continent_na	DISJOINT	
+saarc	ACHIEVEMENT	continent_sa	DISJOINT	
+saarc	ACHIEVEMENT	continent_oc	DISJOINT	
 saarc	CURIOSITY	INSIDE_OUT	DISJOINT	
 saarc	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 saarc	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -662,6 +1002,26 @@ bimstec	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 bimstec	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 bimstec	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 bimstec	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+bimstec	ACHIEVEMENT	continent_af	DISJOINT	
+bimstec	ACHIEVEMENT	continent_as	SUBSET	BGD,BTN,IND,LKA,MMR,NPL,THA
+bimstec	ACHIEVEMENT	continent_eu	DISJOINT	
+bimstec	ACHIEVEMENT	continent_na	DISJOINT	
+bimstec	ACHIEVEMENT	continent_sa	DISJOINT	
+bimstec	ACHIEVEMENT	continent_oc	DISJOINT	
 bimstec	CURIOSITY	INSIDE_OUT	DISJOINT	
 bimstec	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 bimstec	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -697,6 +1057,26 @@ east_asia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 east_asia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 east_asia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 east_asia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+east_asia	ACHIEVEMENT	continent_af	DISJOINT	
+east_asia	ACHIEVEMENT	continent_as	SUBSET	CHN,JPN,KOR,MNG,PRK
+east_asia	ACHIEVEMENT	continent_eu	DISJOINT	
+east_asia	ACHIEVEMENT	continent_na	DISJOINT	
+east_asia	ACHIEVEMENT	continent_sa	DISJOINT	
+east_asia	ACHIEVEMENT	continent_oc	DISJOINT	
 east_asia	CURIOSITY	INSIDE_OUT	DISJOINT	
 east_asia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 east_asia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -732,6 +1112,26 @@ maghreb	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 maghreb	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 maghreb	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 maghreb	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+maghreb	ACHIEVEMENT	continent_af	SUBSET	DZA,LBY,MAR,MRT,TUN
+maghreb	ACHIEVEMENT	continent_as	DISJOINT	
+maghreb	ACHIEVEMENT	continent_eu	DISJOINT	
+maghreb	ACHIEVEMENT	continent_na	DISJOINT	
+maghreb	ACHIEVEMENT	continent_sa	DISJOINT	
+maghreb	ACHIEVEMENT	continent_oc	DISJOINT	
 maghreb	CURIOSITY	INSIDE_OUT	DISJOINT	
 maghreb	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 maghreb	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -766,6 +1166,26 @@ horn	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 horn	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 horn	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 horn	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+horn	ACHIEVEMENT	continent_af	SUBSET	DJI,ERI,ETH,SOM
+horn	ACHIEVEMENT	continent_as	DISJOINT	
+horn	ACHIEVEMENT	continent_eu	DISJOINT	
+horn	ACHIEVEMENT	continent_na	DISJOINT	
+horn	ACHIEVEMENT	continent_sa	DISJOINT	
+horn	ACHIEVEMENT	continent_oc	DISJOINT	
 horn	CURIOSITY	INSIDE_OUT	DISJOINT	
 horn	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 horn	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -799,6 +1219,26 @@ sacu	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 sacu	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 sacu	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 sacu	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+sacu	ACHIEVEMENT	continent_af	SUBSET	BWA,LSO,NAM,SWZ,ZAF
+sacu	ACHIEVEMENT	continent_as	DISJOINT	
+sacu	ACHIEVEMENT	continent_eu	DISJOINT	
+sacu	ACHIEVEMENT	continent_na	DISJOINT	
+sacu	ACHIEVEMENT	continent_sa	DISJOINT	
+sacu	ACHIEVEMENT	continent_oc	DISJOINT	
 sacu	CURIOSITY	INSIDE_OUT	OVERLAP	LSO
 sacu	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 sacu	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -832,6 +1272,26 @@ mano	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 mano	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 mano	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 mano	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+mano	ACHIEVEMENT	continent_af	SUBSET	CIV,GIN,LBR,SLE
+mano	ACHIEVEMENT	continent_as	DISJOINT	
+mano	ACHIEVEMENT	continent_eu	DISJOINT	
+mano	ACHIEVEMENT	continent_na	DISJOINT	
+mano	ACHIEVEMENT	continent_sa	DISJOINT	
+mano	ACHIEVEMENT	continent_oc	DISJOINT	
 mano	CURIOSITY	INSIDE_OUT	DISJOINT	
 mano	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 mano	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -865,6 +1325,26 @@ senegambia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 senegambia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 senegambia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 senegambia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+senegambia	ACHIEVEMENT	continent_af	SUBSET	GMB,SEN
+senegambia	ACHIEVEMENT	continent_as	DISJOINT	
+senegambia	ACHIEVEMENT	continent_eu	DISJOINT	
+senegambia	ACHIEVEMENT	continent_na	DISJOINT	
+senegambia	ACHIEVEMENT	continent_sa	DISJOINT	
+senegambia	ACHIEVEMENT	continent_oc	DISJOINT	
 senegambia	CURIOSITY	INSIDE_OUT	DISJOINT	
 senegambia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 senegambia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -900,6 +1380,26 @@ lake_victoria	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 lake_victoria	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 lake_victoria	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 lake_victoria	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+lake_victoria	ACHIEVEMENT	continent_af	SUBSET	KEN,TZA,UGA
+lake_victoria	ACHIEVEMENT	continent_as	DISJOINT	
+lake_victoria	ACHIEVEMENT	continent_eu	DISJOINT	
+lake_victoria	ACHIEVEMENT	continent_na	DISJOINT	
+lake_victoria	ACHIEVEMENT	continent_sa	DISJOINT	
+lake_victoria	ACHIEVEMENT	continent_oc	DISJOINT	
 lake_victoria	CURIOSITY	INSIDE_OUT	DISJOINT	
 lake_victoria	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 lake_victoria	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -935,6 +1435,26 @@ indian_ocean_africa	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 indian_ocean_africa	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 indian_ocean_africa	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 indian_ocean_africa	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+indian_ocean_africa	ACHIEVEMENT	continent_af	SUBSET	COM,MDG,MUS,SYC
+indian_ocean_africa	ACHIEVEMENT	continent_as	DISJOINT	
+indian_ocean_africa	ACHIEVEMENT	continent_eu	DISJOINT	
+indian_ocean_africa	ACHIEVEMENT	continent_na	DISJOINT	
+indian_ocean_africa	ACHIEVEMENT	continent_sa	DISJOINT	
+indian_ocean_africa	ACHIEVEMENT	continent_oc	DISJOINT	
 indian_ocean_africa	CURIOSITY	INSIDE_OUT	DISJOINT	
 indian_ocean_africa	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 indian_ocean_africa	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -971,6 +1491,26 @@ north_africa	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 north_africa	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 north_africa	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 north_africa	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+north_africa	ACHIEVEMENT	continent_af	SUBSET	DZA,EGY,LBY,MAR,SDN,TUN
+north_africa	ACHIEVEMENT	continent_as	DISJOINT	
+north_africa	ACHIEVEMENT	continent_eu	DISJOINT	
+north_africa	ACHIEVEMENT	continent_na	DISJOINT	
+north_africa	ACHIEVEMENT	continent_sa	DISJOINT	
+north_africa	ACHIEVEMENT	continent_oc	DISJOINT	
 north_africa	CURIOSITY	INSIDE_OUT	DISJOINT	
 north_africa	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 north_africa	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1005,6 +1545,26 @@ central_america	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 central_america	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 central_america	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 central_america	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+central_america	ACHIEVEMENT	continent_af	DISJOINT	
+central_america	ACHIEVEMENT	continent_as	DISJOINT	
+central_america	ACHIEVEMENT	continent_eu	DISJOINT	
+central_america	ACHIEVEMENT	continent_na	SUBSET	BLZ,CRI,GTM,HND,NIC,PAN,SLV
+central_america	ACHIEVEMENT	continent_sa	DISJOINT	
+central_america	ACHIEVEMENT	continent_oc	DISJOINT	
 central_america	CURIOSITY	INSIDE_OUT	DISJOINT	
 central_america	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 central_america	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1039,6 +1599,26 @@ andean	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 andean	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 andean	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 andean	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+andean	ACHIEVEMENT	continent_af	DISJOINT	
+andean	ACHIEVEMENT	continent_as	DISJOINT	
+andean	ACHIEVEMENT	continent_eu	DISJOINT	
+andean	ACHIEVEMENT	continent_na	DISJOINT	
+andean	ACHIEVEMENT	continent_sa	SUBSET	BOL,COL,ECU,PER
+andean	ACHIEVEMENT	continent_oc	DISJOINT	
 andean	CURIOSITY	INSIDE_OUT	DISJOINT	
 andean	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 andean	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1076,6 +1656,26 @@ mercosur	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 mercosur	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 mercosur	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 mercosur	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+mercosur	ACHIEVEMENT	continent_af	DISJOINT	
+mercosur	ACHIEVEMENT	continent_as	DISJOINT	
+mercosur	ACHIEVEMENT	continent_eu	DISJOINT	
+mercosur	ACHIEVEMENT	continent_na	DISJOINT	
+mercosur	ACHIEVEMENT	continent_sa	SUBSET	ARG,BOL,BRA,PRY,URY
+mercosur	ACHIEVEMENT	continent_oc	DISJOINT	
 mercosur	CURIOSITY	INSIDE_OUT	DISJOINT	
 mercosur	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 mercosur	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1109,6 +1709,26 @@ southern_cone	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 southern_cone	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 southern_cone	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 southern_cone	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+southern_cone	ACHIEVEMENT	continent_af	DISJOINT	
+southern_cone	ACHIEVEMENT	continent_as	DISJOINT	
+southern_cone	ACHIEVEMENT	continent_eu	DISJOINT	
+southern_cone	ACHIEVEMENT	continent_na	DISJOINT	
+southern_cone	ACHIEVEMENT	continent_sa	SUBSET	ARG,CHL,URY
+southern_cone	ACHIEVEMENT	continent_oc	DISJOINT	
 southern_cone	CURIOSITY	INSIDE_OUT	DISJOINT	
 southern_cone	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 southern_cone	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1144,6 +1764,26 @@ oecs	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 oecs	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 oecs	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 oecs	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+oecs	ACHIEVEMENT	continent_af	DISJOINT	
+oecs	ACHIEVEMENT	continent_as	DISJOINT	
+oecs	ACHIEVEMENT	continent_eu	DISJOINT	
+oecs	ACHIEVEMENT	continent_na	SUBSET	ATG,DMA,GRD,KNA,LCA,VCT
+oecs	ACHIEVEMENT	continent_sa	DISJOINT	
+oecs	ACHIEVEMENT	continent_oc	DISJOINT	
 oecs	CURIOSITY	INSIDE_OUT	DISJOINT	
 oecs	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 oecs	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1179,6 +1819,26 @@ mainland_caricom	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 mainland_caricom	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 mainland_caricom	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 mainland_caricom	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+mainland_caricom	ACHIEVEMENT	continent_af	DISJOINT	
+mainland_caricom	ACHIEVEMENT	continent_as	DISJOINT	
+mainland_caricom	ACHIEVEMENT	continent_eu	DISJOINT	
+mainland_caricom	ACHIEVEMENT	continent_na	OVERLAP	BLZ
+mainland_caricom	ACHIEVEMENT	continent_sa	OVERLAP	GUY,SUR
+mainland_caricom	ACHIEVEMENT	continent_oc	DISJOINT	
 mainland_caricom	CURIOSITY	INSIDE_OUT	DISJOINT	
 mainland_caricom	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 mainland_caricom	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1213,6 +1873,26 @@ guianas	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 guianas	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 guianas	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 guianas	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+guianas	ACHIEVEMENT	continent_af	DISJOINT	
+guianas	ACHIEVEMENT	continent_as	DISJOINT	
+guianas	ACHIEVEMENT	continent_eu	DISJOINT	
+guianas	ACHIEVEMENT	continent_na	DISJOINT	
+guianas	ACHIEVEMENT	continent_sa	SUBSET	GUY,SUR
+guianas	ACHIEVEMENT	continent_oc	DISJOINT	
 guianas	CURIOSITY	INSIDE_OUT	DISJOINT	
 guianas	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 guianas	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1249,6 +1929,26 @@ greater_antilles	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 greater_antilles	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 greater_antilles	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 greater_antilles	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+greater_antilles	ACHIEVEMENT	continent_af	DISJOINT	
+greater_antilles	ACHIEVEMENT	continent_as	DISJOINT	
+greater_antilles	ACHIEVEMENT	continent_eu	DISJOINT	
+greater_antilles	ACHIEVEMENT	continent_na	SUBSET	CUB,DOM,HTI,JAM
+greater_antilles	ACHIEVEMENT	continent_sa	DISJOINT	
+greater_antilles	ACHIEVEMENT	continent_oc	DISJOINT	
 greater_antilles	CURIOSITY	INSIDE_OUT	DISJOINT	
 greater_antilles	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 greater_antilles	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1283,6 +1983,26 @@ windward	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 windward	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 windward	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 windward	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+windward	ACHIEVEMENT	continent_af	DISJOINT	
+windward	ACHIEVEMENT	continent_as	DISJOINT	
+windward	ACHIEVEMENT	continent_eu	DISJOINT	
+windward	ACHIEVEMENT	continent_na	SUBSET	DMA,GRD,LCA,VCT
+windward	ACHIEVEMENT	continent_sa	DISJOINT	
+windward	ACHIEVEMENT	continent_oc	DISJOINT	
 windward	CURIOSITY	INSIDE_OUT	DISJOINT	
 windward	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 windward	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1317,6 +2037,26 @@ australasia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 australasia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 australasia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 australasia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+australasia	ACHIEVEMENT	continent_af	DISJOINT	
+australasia	ACHIEVEMENT	continent_as	DISJOINT	
+australasia	ACHIEVEMENT	continent_eu	DISJOINT	
+australasia	ACHIEVEMENT	continent_na	DISJOINT	
+australasia	ACHIEVEMENT	continent_sa	DISJOINT	
+australasia	ACHIEVEMENT	continent_oc	SUBSET	AUS,NZL
 australasia	CURIOSITY	INSIDE_OUT	DISJOINT	
 australasia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 australasia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1352,6 +2092,26 @@ melanesia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 melanesia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 melanesia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 melanesia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+melanesia	ACHIEVEMENT	continent_af	DISJOINT	
+melanesia	ACHIEVEMENT	continent_as	DISJOINT	
+melanesia	ACHIEVEMENT	continent_eu	DISJOINT	
+melanesia	ACHIEVEMENT	continent_na	DISJOINT	
+melanesia	ACHIEVEMENT	continent_sa	DISJOINT	
+melanesia	ACHIEVEMENT	continent_oc	SUBSET	FJI,PNG,SLB,VUT
 melanesia	CURIOSITY	INSIDE_OUT	DISJOINT	
 melanesia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 melanesia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1386,6 +2146,26 @@ micronesia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 micronesia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 micronesia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 micronesia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+micronesia	ACHIEVEMENT	continent_af	DISJOINT	
+micronesia	ACHIEVEMENT	continent_as	DISJOINT	
+micronesia	ACHIEVEMENT	continent_eu	DISJOINT	
+micronesia	ACHIEVEMENT	continent_na	DISJOINT	
+micronesia	ACHIEVEMENT	continent_sa	DISJOINT	
+micronesia	ACHIEVEMENT	continent_oc	SUBSET	FSM,KIR,MHL,NRU,PLW
 micronesia	CURIOSITY	INSIDE_OUT	DISJOINT	
 micronesia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 micronesia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1421,6 +2201,26 @@ polynesia	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 polynesia	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 polynesia	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 polynesia	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+polynesia	ACHIEVEMENT	continent_af	DISJOINT	
+polynesia	ACHIEVEMENT	continent_as	DISJOINT	
+polynesia	ACHIEVEMENT	continent_eu	DISJOINT	
+polynesia	ACHIEVEMENT	continent_na	DISJOINT	
+polynesia	ACHIEVEMENT	continent_sa	DISJOINT	
+polynesia	ACHIEVEMENT	continent_oc	SUBSET	TON,TUV,WSM
 polynesia	CURIOSITY	INSIDE_OUT	DISJOINT	
 polynesia	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 polynesia	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1468,6 +2268,26 @@ equator_line	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 equator_line	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 equator_line	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 equator_line	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+equator_line	ACHIEVEMENT	continent_af	OVERLAP	COD,COG,GAB,KEN,SOM,STP,UGA
+equator_line	ACHIEVEMENT	continent_as	OVERLAP	IDN
+equator_line	ACHIEVEMENT	continent_eu	DISJOINT	
+equator_line	ACHIEVEMENT	continent_na	DISJOINT	
+equator_line	ACHIEVEMENT	continent_sa	OVERLAP	BRA,COL,ECU
+equator_line	ACHIEVEMENT	continent_oc	DISJOINT	
 equator_line	CURIOSITY	INSIDE_OUT	DISJOINT	
 equator_line	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 equator_line	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1513,6 +2333,26 @@ greenwich_line	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 greenwich_line	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 greenwich_line	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 greenwich_line	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+greenwich_line	ACHIEVEMENT	continent_af	OVERLAP	BFA,DZA,GHA,MLI,TGO
+greenwich_line	ACHIEVEMENT	continent_as	DISJOINT	
+greenwich_line	ACHIEVEMENT	continent_eu	OVERLAP	ESP,FRA,GBR
+greenwich_line	ACHIEVEMENT	continent_na	DISJOINT	
+greenwich_line	ACHIEVEMENT	continent_sa	DISJOINT	
+greenwich_line	ACHIEVEMENT	continent_oc	DISJOINT	
 greenwich_line	CURIOSITY	INSIDE_OUT	DISJOINT	
 greenwich_line	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 greenwich_line	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1569,6 +2409,26 @@ giants	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 giants	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 giants	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 giants	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+giants	ACHIEVEMENT	continent_af	OVERLAP	DZA
+giants	ACHIEVEMENT	continent_as	OVERLAP	CHN,IND,KAZ
+giants	ACHIEVEMENT	continent_eu	OVERLAP	RUS
+giants	ACHIEVEMENT	continent_na	OVERLAP	CAN,USA
+giants	ACHIEVEMENT	continent_sa	OVERLAP	ARG,BRA
+giants	ACHIEVEMENT	continent_oc	OVERLAP	AUS
 giants	CURIOSITY	INSIDE_OUT	DISJOINT	
 giants	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 giants	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1635,6 +2495,26 @@ landlocked_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 landlocked_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 landlocked_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 landlocked_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+landlocked_world	ACHIEVEMENT	continent_af	OVERLAP	BDI,BFA,BWA,CAF,ETH,LSO,MLI,MWI,NER,RWA,SSD,SWZ,TCD,UGA,ZMB,ZWE
+landlocked_world	ACHIEVEMENT	continent_as	OVERLAP	AFG,ARM,AZE,BTN,KAZ,KGZ,LAO,MNG,NPL,TJK,TKM,UZB
+landlocked_world	ACHIEVEMENT	continent_eu	OVERLAP	AND,AUT,BLR,CHE,CZE,HUN,LIE,LUX,MDA,MKD,SMR,SRB,SVK
+landlocked_world	ACHIEVEMENT	continent_na	DISJOINT	
+landlocked_world	ACHIEVEMENT	continent_sa	OVERLAP	BOL,PRY
+landlocked_world	ACHIEVEMENT	continent_oc	DISJOINT	
 landlocked_world	CURIOSITY	INSIDE_OUT	SUPERSET	LSO,SMR,VAT
 landlocked_world	CURIOSITY	DOUBLY_LOCKED	SUPERSET	LIE,UZB
 landlocked_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	AND,LIE,SMR,VAT
@@ -1701,6 +2581,26 @@ island_nations	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 island_nations	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 island_nations	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 island_nations	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+island_nations	ACHIEVEMENT	continent_af	OVERLAP	COM,CPV,MDG,MUS,STP,SYC
+island_nations	ACHIEVEMENT	continent_as	OVERLAP	BHR,BRN,CYP,IDN,JPN,LKA,MDV,PHL,SGP,TLS
+island_nations	ACHIEVEMENT	continent_eu	OVERLAP	GBR,IRL,ISL,MLT
+island_nations	ACHIEVEMENT	continent_na	OVERLAP	ATG,BHS,BRB,CUB,DMA,DOM,GRD,HTI,JAM,KNA,LCA,TTO,VCT
+island_nations	ACHIEVEMENT	continent_sa	DISJOINT	
+island_nations	ACHIEVEMENT	continent_oc	OVERLAP	FJI,FSM,KIR,MHL,NRU,NZL,PLW,PNG,SLB,TON,TUV,VUT,WSM
 island_nations	CURIOSITY	INSIDE_OUT	DISJOINT	
 island_nations	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 island_nations	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1744,6 +2644,26 @@ shared_island_nations	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 shared_island_nations	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 shared_island_nations	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 shared_island_nations	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+shared_island_nations	ACHIEVEMENT	continent_af	DISJOINT	
+shared_island_nations	ACHIEVEMENT	continent_as	OVERLAP	BRN,IDN,TLS
+shared_island_nations	ACHIEVEMENT	continent_eu	OVERLAP	GBR,IRL
+shared_island_nations	ACHIEVEMENT	continent_na	OVERLAP	DOM,HTI
+shared_island_nations	ACHIEVEMENT	continent_sa	DISJOINT	
+shared_island_nations	ACHIEVEMENT	continent_oc	OVERLAP	PNG
 shared_island_nations	CURIOSITY	INSIDE_OUT	DISJOINT	
 shared_island_nations	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 shared_island_nations	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1782,6 +2702,26 @@ seven_stans	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 seven_stans	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 seven_stans	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 seven_stans	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+seven_stans	ACHIEVEMENT	continent_af	DISJOINT	
+seven_stans	ACHIEVEMENT	continent_as	SUBSET	AFG,KAZ,KGZ,PAK,TJK,TKM,UZB
+seven_stans	ACHIEVEMENT	continent_eu	DISJOINT	
+seven_stans	ACHIEVEMENT	continent_na	DISJOINT	
+seven_stans	ACHIEVEMENT	continent_sa	DISJOINT	
+seven_stans	ACHIEVEMENT	continent_oc	DISJOINT	
 seven_stans	CURIOSITY	INSIDE_OUT	DISJOINT	
 seven_stans	CURIOSITY	DOUBLY_LOCKED	OVERLAP	UZB
 seven_stans	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1821,6 +2761,26 @@ caspian_five	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 caspian_five	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 caspian_five	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 caspian_five	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+caspian_five	ACHIEVEMENT	continent_af	DISJOINT	
+caspian_five	ACHIEVEMENT	continent_as	OVERLAP	AZE,IRN,KAZ,TKM
+caspian_five	ACHIEVEMENT	continent_eu	OVERLAP	RUS
+caspian_five	ACHIEVEMENT	continent_na	DISJOINT	
+caspian_five	ACHIEVEMENT	continent_sa	DISJOINT	
+caspian_five	ACHIEVEMENT	continent_oc	DISJOINT	
 caspian_five	CURIOSITY	INSIDE_OUT	DISJOINT	
 caspian_five	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 caspian_five	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1865,6 +2825,26 @@ arctic_eight	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 arctic_eight	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 arctic_eight	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 arctic_eight	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+arctic_eight	ACHIEVEMENT	continent_af	DISJOINT	
+arctic_eight	ACHIEVEMENT	continent_as	DISJOINT	
+arctic_eight	ACHIEVEMENT	continent_eu	OVERLAP	DNK,FIN,ISL,NOR,RUS,SWE
+arctic_eight	ACHIEVEMENT	continent_na	OVERLAP	CAN,USA
+arctic_eight	ACHIEVEMENT	continent_sa	DISJOINT	
+arctic_eight	ACHIEVEMENT	continent_oc	DISJOINT	
 arctic_eight	CURIOSITY	INSIDE_OUT	DISJOINT	
 arctic_eight	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 arctic_eight	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1906,6 +2886,26 @@ black_sea_six	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 black_sea_six	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 black_sea_six	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 black_sea_six	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+black_sea_six	ACHIEVEMENT	continent_af	DISJOINT	
+black_sea_six	ACHIEVEMENT	continent_as	OVERLAP	GEO,TUR
+black_sea_six	ACHIEVEMENT	continent_eu	OVERLAP	BGR,ROU,RUS,UKR
+black_sea_six	ACHIEVEMENT	continent_na	DISJOINT	
+black_sea_six	ACHIEVEMENT	continent_sa	DISJOINT	
+black_sea_six	ACHIEVEMENT	continent_oc	DISJOINT	
 black_sea_six	CURIOSITY	INSIDE_OUT	DISJOINT	
 black_sea_six	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 black_sea_six	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -1956,6 +2956,26 @@ mediterranean_odyssey	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 mediterranean_odyssey	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 mediterranean_odyssey	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 mediterranean_odyssey	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+mediterranean_odyssey	ACHIEVEMENT	continent_af	OVERLAP	DZA,EGY,LBY,MAR,TUN
+mediterranean_odyssey	ACHIEVEMENT	continent_as	OVERLAP	CYP,ISR,LBN,SYR,TUR
+mediterranean_odyssey	ACHIEVEMENT	continent_eu	OVERLAP	ALB,BIH,ESP,FRA,GRC,HRV,ITA,MCO,MLT,MNE,SVN
+mediterranean_odyssey	ACHIEVEMENT	continent_na	DISJOINT	
+mediterranean_odyssey	ACHIEVEMENT	continent_sa	DISJOINT	
+mediterranean_odyssey	ACHIEVEMENT	continent_oc	DISJOINT	
 mediterranean_odyssey	CURIOSITY	INSIDE_OUT	DISJOINT	
 mediterranean_odyssey	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 mediterranean_odyssey	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	MCO
@@ -2001,6 +3021,26 @@ tiny_ten	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 tiny_ten	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 tiny_ten	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 tiny_ten	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+tiny_ten	ACHIEVEMENT	continent_af	DISJOINT	
+tiny_ten	ACHIEVEMENT	continent_as	OVERLAP	MDV
+tiny_ten	ACHIEVEMENT	continent_eu	OVERLAP	LIE,MCO,MLT,SMR
+tiny_ten	ACHIEVEMENT	continent_na	OVERLAP	KNA
+tiny_ten	ACHIEVEMENT	continent_sa	DISJOINT	
+tiny_ten	ACHIEVEMENT	continent_oc	OVERLAP	MHL,NRU,TUV
 tiny_ten	CURIOSITY	INSIDE_OUT	OVERLAP	SMR,VAT
 tiny_ten	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
 tiny_ten	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	LIE,MCO,SMR,VAT
@@ -2047,6 +3087,26 @@ baltic_shores	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 baltic_shores	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 baltic_shores	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 baltic_shores	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+baltic_shores	ACHIEVEMENT	continent_af	DISJOINT	
+baltic_shores	ACHIEVEMENT	continent_as	DISJOINT	
+baltic_shores	ACHIEVEMENT	continent_eu	SUBSET	DEU,DNK,EST,FIN,LTU,LVA,POL,RUS,SWE
+baltic_shores	ACHIEVEMENT	continent_na	DISJOINT	
+baltic_shores	ACHIEVEMENT	continent_sa	DISJOINT	
+baltic_shores	ACHIEVEMENT	continent_oc	DISJOINT	
 baltic_shores	CURIOSITY	INSIDE_OUT	DISJOINT	
 baltic_shores	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 baltic_shores	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2087,6 +3147,26 @@ danube_ten	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 danube_ten	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 danube_ten	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 danube_ten	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+danube_ten	ACHIEVEMENT	continent_af	DISJOINT	
+danube_ten	ACHIEVEMENT	continent_as	DISJOINT	
+danube_ten	ACHIEVEMENT	continent_eu	SUBSET	AUT,BGR,DEU,HRV,HUN,MDA,ROU,SRB,SVK,UKR
+danube_ten	ACHIEVEMENT	continent_na	DISJOINT	
+danube_ten	ACHIEVEMENT	continent_sa	DISJOINT	
+danube_ten	ACHIEVEMENT	continent_oc	DISJOINT	
 danube_ten	CURIOSITY	INSIDE_OUT	DISJOINT	
 danube_ten	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 danube_ten	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2147,6 +3227,26 @@ schengen	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 schengen	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 schengen	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 schengen	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+schengen	ACHIEVEMENT	continent_af	DISJOINT	
+schengen	ACHIEVEMENT	continent_as	DISJOINT	
+schengen	ACHIEVEMENT	continent_eu	SUBSET	AUT,BEL,BGR,CHE,CZE,DEU,DNK,ESP,EST,FIN,FRA,GRC,HRV,HUN,ISL,ITA,LIE,LTU,LUX,LVA,MLT,NLD,NOR,POL,PRT,ROU,SVK,SVN,SWE
+schengen	ACHIEVEMENT	continent_na	DISJOINT	
+schengen	ACHIEVEMENT	continent_sa	DISJOINT	
+schengen	ACHIEVEMENT	continent_oc	DISJOINT	
 schengen	CURIOSITY	INSIDE_OUT	DISJOINT	
 schengen	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
 schengen	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	LIE
@@ -2190,6 +3290,26 @@ lusophone_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 lusophone_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 lusophone_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 lusophone_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+lusophone_world	ACHIEVEMENT	continent_af	OVERLAP	AGO,CPV,GNB,GNQ,MOZ,STP
+lusophone_world	ACHIEVEMENT	continent_as	OVERLAP	TLS
+lusophone_world	ACHIEVEMENT	continent_eu	OVERLAP	PRT
+lusophone_world	ACHIEVEMENT	continent_na	DISJOINT	
+lusophone_world	ACHIEVEMENT	continent_sa	OVERLAP	BRA
+lusophone_world	ACHIEVEMENT	continent_oc	DISJOINT	
 lusophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 lusophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 lusophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2261,6 +3381,26 @@ commonwealth	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 commonwealth	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 commonwealth	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 commonwealth	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+commonwealth	ACHIEVEMENT	continent_af	OVERLAP	BWA,CMR,GAB,GHA,GMB,KEN,LSO,MOZ,MUS,MWI,NAM,NGA,RWA,SLE,SWZ,SYC,TGO,TZA,UGA,ZAF,ZMB
+commonwealth	ACHIEVEMENT	continent_as	OVERLAP	BGD,BRN,CYP,IND,LKA,MDV,MYS,PAK,SGP
+commonwealth	ACHIEVEMENT	continent_eu	OVERLAP	GBR,MLT
+commonwealth	ACHIEVEMENT	continent_na	OVERLAP	ATG,BHS,BLZ,BRB,CAN,DMA,GRD,JAM,KNA,LCA,TTO,VCT
+commonwealth	ACHIEVEMENT	continent_sa	OVERLAP	GUY
+commonwealth	ACHIEVEMENT	continent_oc	OVERLAP	AUS,FJI,KIR,NRU,NZL,PNG,SLB,TON,TUV,VUT,WSM
 commonwealth	CURIOSITY	INSIDE_OUT	OVERLAP	LSO
 commonwealth	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 commonwealth	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2335,6 +3475,26 @@ anglophone_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 anglophone_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 anglophone_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 anglophone_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+anglophone_world	ACHIEVEMENT	continent_af	OVERLAP	BDI,BWA,CMR,GHA,GMB,KEN,LBR,LSO,MWI,NAM,NGA,RWA,SDN,SLE,SSD,SWZ,SYC,TZA,UGA,ZAF,ZMB,ZWE
+anglophone_world	ACHIEVEMENT	continent_as	OVERLAP	IND,PAK,PHL,SGP
+anglophone_world	ACHIEVEMENT	continent_eu	OVERLAP	GBR,IRL,MLT
+anglophone_world	ACHIEVEMENT	continent_na	OVERLAP	ATG,BHS,BLZ,BRB,CAN,DMA,GRD,JAM,KNA,LCA,TTO,USA,VCT
+anglophone_world	ACHIEVEMENT	continent_sa	OVERLAP	GUY
+anglophone_world	ACHIEVEMENT	continent_oc	SUPERSET	AUS,FJI,FSM,KIR,MHL,NRU,NZL,PLW,PNG,SLB,TON,TUV,VUT,WSM
 anglophone_world	CURIOSITY	INSIDE_OUT	OVERLAP	LSO
 anglophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 anglophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2394,6 +3554,26 @@ francophone_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 francophone_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 francophone_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 francophone_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+francophone_world	ACHIEVEMENT	continent_af	OVERLAP	BDI,BEN,CAF,CIV,CMR,COD,COG,COM,DJI,GAB,GIN,GNQ,MDG,RWA,SEN,SYC,TCD,TGO
+francophone_world	ACHIEVEMENT	continent_as	DISJOINT	
+francophone_world	ACHIEVEMENT	continent_eu	OVERLAP	BEL,CHE,FRA,LUX,MCO
+francophone_world	ACHIEVEMENT	continent_na	OVERLAP	CAN,HTI
+francophone_world	ACHIEVEMENT	continent_sa	DISJOINT	
+francophone_world	ACHIEVEMENT	continent_oc	OVERLAP	VUT
 francophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 francophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 francophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	MCO
@@ -2441,6 +3621,26 @@ hispanophone_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 hispanophone_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 hispanophone_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 hispanophone_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+hispanophone_world	ACHIEVEMENT	continent_af	OVERLAP	GNQ
+hispanophone_world	ACHIEVEMENT	continent_as	DISJOINT	
+hispanophone_world	ACHIEVEMENT	continent_eu	OVERLAP	ESP
+hispanophone_world	ACHIEVEMENT	continent_na	OVERLAP	CRI,CUB,DOM,GTM,HND,MEX,NIC,PAN,SLV
+hispanophone_world	ACHIEVEMENT	continent_sa	OVERLAP	ARG,BOL,CHL,COL,ECU,PER,PRY,URY,VEN
+hispanophone_world	ACHIEVEMENT	continent_oc	DISJOINT	
 hispanophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 hispanophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 hispanophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2483,6 +3683,26 @@ germanophone_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 germanophone_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 germanophone_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 germanophone_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+germanophone_world	ACHIEVEMENT	continent_af	DISJOINT	
+germanophone_world	ACHIEVEMENT	continent_as	DISJOINT	
+germanophone_world	ACHIEVEMENT	continent_eu	SUBSET	AUT,BEL,CHE,DEU,LIE,LUX
+germanophone_world	ACHIEVEMENT	continent_na	DISJOINT	
+germanophone_world	ACHIEVEMENT	continent_sa	DISJOINT	
+germanophone_world	ACHIEVEMENT	continent_oc	DISJOINT	
 germanophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 germanophone_world	CURIOSITY	DOUBLY_LOCKED	OVERLAP	LIE
 germanophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	LIE
@@ -2521,6 +3741,26 @@ dutch_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 dutch_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 dutch_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 dutch_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+dutch_world	ACHIEVEMENT	continent_af	DISJOINT	
+dutch_world	ACHIEVEMENT	continent_as	DISJOINT	
+dutch_world	ACHIEVEMENT	continent_eu	OVERLAP	BEL,NLD
+dutch_world	ACHIEVEMENT	continent_na	DISJOINT	
+dutch_world	ACHIEVEMENT	continent_sa	OVERLAP	SUR
+dutch_world	ACHIEVEMENT	continent_oc	DISJOINT	
 dutch_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 dutch_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 dutch_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2560,6 +3800,26 @@ italian_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 italian_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 italian_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 italian_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+italian_world	ACHIEVEMENT	continent_af	DISJOINT	
+italian_world	ACHIEVEMENT	continent_as	DISJOINT	
+italian_world	ACHIEVEMENT	continent_eu	OVERLAP	CHE,ITA,SMR
+italian_world	ACHIEVEMENT	continent_na	DISJOINT	
+italian_world	ACHIEVEMENT	continent_sa	DISJOINT	
+italian_world	ACHIEVEMENT	continent_oc	DISJOINT	
 italian_world	CURIOSITY	INSIDE_OUT	OVERLAP	SMR,VAT
 italian_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 italian_world	CURIOSITY	NO_RUNWAY_REQUIRED	OVERLAP	SMR,VAT
@@ -2603,6 +3863,26 @@ arabophone_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 arabophone_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 arabophone_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 arabophone_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+arabophone_world	ACHIEVEMENT	continent_af	OVERLAP	COM,DJI,DZA,EGY,LBY,MAR,MRT,SDN,SOM,TCD,TUN
+arabophone_world	ACHIEVEMENT	continent_as	OVERLAP	ARE,BHR,IRQ,JOR,KWT,LBN,OMN,QAT,SAU,SYR,YEM
+arabophone_world	ACHIEVEMENT	continent_eu	DISJOINT	
+arabophone_world	ACHIEVEMENT	continent_na	DISJOINT	
+arabophone_world	ACHIEVEMENT	continent_sa	DISJOINT	
+arabophone_world	ACHIEVEMENT	continent_oc	DISJOINT	
 arabophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 arabophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 arabophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2641,6 +3921,26 @@ russophone_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 russophone_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 russophone_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 russophone_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+russophone_world	ACHIEVEMENT	continent_af	DISJOINT	
+russophone_world	ACHIEVEMENT	continent_as	OVERLAP	KAZ,KGZ
+russophone_world	ACHIEVEMENT	continent_eu	OVERLAP	BLR,RUS
+russophone_world	ACHIEVEMENT	continent_na	DISJOINT	
+russophone_world	ACHIEVEMENT	continent_sa	DISJOINT	
+russophone_world	ACHIEVEMENT	continent_oc	DISJOINT	
 russophone_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 russophone_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 russophone_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2679,6 +3979,26 @@ malay_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 malay_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 malay_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 malay_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+malay_world	ACHIEVEMENT	continent_af	DISJOINT	
+malay_world	ACHIEVEMENT	continent_as	SUBSET	BRN,MYS,SGP
+malay_world	ACHIEVEMENT	continent_eu	DISJOINT	
+malay_world	ACHIEVEMENT	continent_na	DISJOINT	
+malay_world	ACHIEVEMENT	continent_sa	DISJOINT	
+malay_world	ACHIEVEMENT	continent_oc	DISJOINT	
 malay_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 malay_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 malay_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2715,6 +4035,26 @@ swahili_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 swahili_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 swahili_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 swahili_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+swahili_world	ACHIEVEMENT	continent_af	SUBSET	KEN,RWA,TZA,UGA
+swahili_world	ACHIEVEMENT	continent_as	DISJOINT	
+swahili_world	ACHIEVEMENT	continent_eu	DISJOINT	
+swahili_world	ACHIEVEMENT	continent_na	DISJOINT	
+swahili_world	ACHIEVEMENT	continent_sa	DISJOINT	
+swahili_world	ACHIEVEMENT	continent_oc	DISJOINT	
 swahili_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 swahili_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 swahili_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2750,6 +4090,26 @@ greek_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 greek_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 greek_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 greek_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+greek_world	ACHIEVEMENT	continent_af	DISJOINT	
+greek_world	ACHIEVEMENT	continent_as	OVERLAP	CYP
+greek_world	ACHIEVEMENT	continent_eu	OVERLAP	GRC
+greek_world	ACHIEVEMENT	continent_na	DISJOINT	
+greek_world	ACHIEVEMENT	continent_sa	DISJOINT	
+greek_world	ACHIEVEMENT	continent_oc	DISJOINT	
 greek_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 greek_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 greek_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2785,6 +4145,26 @@ turkish_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 turkish_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 turkish_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 turkish_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+turkish_world	ACHIEVEMENT	continent_af	DISJOINT	
+turkish_world	ACHIEVEMENT	continent_as	SUBSET	CYP,TUR
+turkish_world	ACHIEVEMENT	continent_eu	DISJOINT	
+turkish_world	ACHIEVEMENT	continent_na	DISJOINT	
+turkish_world	ACHIEVEMENT	continent_sa	DISJOINT	
+turkish_world	ACHIEVEMENT	continent_oc	DISJOINT	
 turkish_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 turkish_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 turkish_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2816,6 +4196,26 @@ korean_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 korean_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 korean_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 korean_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+korean_world	ACHIEVEMENT	continent_af	DISJOINT	
+korean_world	ACHIEVEMENT	continent_as	SUBSET	KOR,PRK
+korean_world	ACHIEVEMENT	continent_eu	DISJOINT	
+korean_world	ACHIEVEMENT	continent_na	DISJOINT	
+korean_world	ACHIEVEMENT	continent_sa	DISJOINT	
+korean_world	ACHIEVEMENT	continent_oc	DISJOINT	
 korean_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 korean_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 korean_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2850,6 +4250,26 @@ romanian_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 romanian_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 romanian_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 romanian_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+romanian_world	ACHIEVEMENT	continent_af	DISJOINT	
+romanian_world	ACHIEVEMENT	continent_as	DISJOINT	
+romanian_world	ACHIEVEMENT	continent_eu	SUBSET	MDA,ROU
+romanian_world	ACHIEVEMENT	continent_na	DISJOINT	
+romanian_world	ACHIEVEMENT	continent_sa	DISJOINT	
+romanian_world	ACHIEVEMENT	continent_oc	DISJOINT	
 romanian_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 romanian_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 romanian_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2886,6 +4306,26 @@ swedish_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 swedish_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 swedish_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 swedish_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+swedish_world	ACHIEVEMENT	continent_af	DISJOINT	
+swedish_world	ACHIEVEMENT	continent_as	DISJOINT	
+swedish_world	ACHIEVEMENT	continent_eu	OVERLAP	FIN,SWE
+swedish_world	ACHIEVEMENT	continent_na	DISJOINT	
+swedish_world	ACHIEVEMENT	continent_sa	DISJOINT	
+swedish_world	ACHIEVEMENT	continent_oc	DISJOINT	
 swedish_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 swedish_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 swedish_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2925,6 +4365,26 @@ tamil_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 tamil_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 tamil_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 tamil_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+tamil_world	ACHIEVEMENT	continent_af	DISJOINT	
+tamil_world	ACHIEVEMENT	continent_as	SUBSET	LKA,SGP
+tamil_world	ACHIEVEMENT	continent_eu	DISJOINT	
+tamil_world	ACHIEVEMENT	continent_na	DISJOINT	
+tamil_world	ACHIEVEMENT	continent_sa	DISJOINT	
+tamil_world	ACHIEVEMENT	continent_oc	DISJOINT	
 tamil_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 tamil_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 tamil_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2965,6 +4425,26 @@ sinitic_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 sinitic_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 sinitic_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 sinitic_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+sinitic_world	ACHIEVEMENT	continent_af	DISJOINT	
+sinitic_world	ACHIEVEMENT	continent_as	OVERLAP	CHN,SGP
+sinitic_world	ACHIEVEMENT	continent_eu	DISJOINT	
+sinitic_world	ACHIEVEMENT	continent_na	DISJOINT	
+sinitic_world	ACHIEVEMENT	continent_sa	DISJOINT	
+sinitic_world	ACHIEVEMENT	continent_oc	DISJOINT	
 sinitic_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 sinitic_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 sinitic_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -2997,6 +4477,26 @@ papiamento_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 papiamento_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 papiamento_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 papiamento_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+papiamento_world	ACHIEVEMENT	continent_af	DISJOINT	
+papiamento_world	ACHIEVEMENT	continent_as	DISJOINT	
+papiamento_world	ACHIEVEMENT	continent_eu	DISJOINT	
+papiamento_world	ACHIEVEMENT	continent_na	DISJOINT	
+papiamento_world	ACHIEVEMENT	continent_sa	DISJOINT	
+papiamento_world	ACHIEVEMENT	continent_oc	DISJOINT	
 papiamento_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 papiamento_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 papiamento_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -3028,6 +4528,26 @@ chamorro_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 chamorro_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 chamorro_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 chamorro_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+chamorro_world	ACHIEVEMENT	continent_af	DISJOINT	
+chamorro_world	ACHIEVEMENT	continent_as	DISJOINT	
+chamorro_world	ACHIEVEMENT	continent_eu	DISJOINT	
+chamorro_world	ACHIEVEMENT	continent_na	DISJOINT	
+chamorro_world	ACHIEVEMENT	continent_sa	DISJOINT	
+chamorro_world	ACHIEVEMENT	continent_oc	DISJOINT	
 chamorro_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 chamorro_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 chamorro_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	
@@ -3062,6 +4582,26 @@ samoan_world	ACHIEVEMENT	best_of_both_worlds	DISTINCT_CRITERION
 samoan_world	ACHIEVEMENT	where_worlds_meet	DISTINCT_CRITERION	
 samoan_world	ACHIEVEMENT	earth_living_museum	DISTINCT_CRITERION	
 samoan_world	ACHIEVEMENT	heritage_complete	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	flight_timeline	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	airport_atlas	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	route_odyssey	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	airline_passport	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	carrier_world	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	carrier_heritage	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	carrier_choices	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	aircraft_diversity	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	aircraft_lineages	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	aircraft_makers	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	propeller_heritage	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	classic_aircraft	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	flight_calendar	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	flight_years	DISTINCT_CRITERION	
+samoan_world	ACHIEVEMENT	continent_af	DISJOINT	
+samoan_world	ACHIEVEMENT	continent_as	DISJOINT	
+samoan_world	ACHIEVEMENT	continent_eu	DISJOINT	
+samoan_world	ACHIEVEMENT	continent_na	DISJOINT	
+samoan_world	ACHIEVEMENT	continent_sa	DISJOINT	
+samoan_world	ACHIEVEMENT	continent_oc	OVERLAP	WSM
 samoan_world	CURIOSITY	INSIDE_OUT	DISJOINT	
 samoan_world	CURIOSITY	DOUBLY_LOCKED	DISJOINT	
 samoan_world	CURIOSITY	NO_RUNWAY_REQUIRED	DISJOINT	

@@ -25,9 +25,11 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
 
     private fun verifyAirlineCabinet() {
         val cabinet = page.locator("#trophy-cabinet")
-        cabinet.locator("#cabinet-domain-airlines").click()
+        val airlineDomain = cabinet.locator("#cabinet-domain-airlines")
+        airlineDomain.clickComposeInMainList()
+        assertThat(airlineDomain).hasAttribute("aria-selected", "true")
         val passport = cabinet.locator("#trophy-airline_passport-common")
-        passport.scrollIntoViewIfNeeded()
+        passport.scrollComposeInMainList()
         assertThat(passport).isVisible()
         assertThat(cabinet.locator("#trophy-flight_timeline-common")).hasCount(0)
     }

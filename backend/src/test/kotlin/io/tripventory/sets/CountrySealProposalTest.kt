@@ -1,6 +1,7 @@
 package io.tripventory.sets
 
 import io.tripventory.countries.application.CountryCategoryRules
+import io.tripventory.geography.application.ContinentCatalogLoader
 import io.tripventory.sets.application.WorldSetCatalogLoader
 import java.io.File
 import java.net.URI
@@ -169,6 +170,8 @@ class CountrySealProposalTest {
         val families = uniqueIndex(achievements.array("families"), "id").values
         val iso249 = canonical.filterValues { "ISO_3166_1_ENTITY" in CountryCategoryRules.categoryCodes(it.field("isoAlpha2")) }.keys
         val un193 = canonical.filterValues { "UN_MEMBER_STATE" in CountryCategoryRules.categoryCodes(it.field("isoAlpha2")) }.keys
+        val continents = ContinentCatalogLoader.loadResource()
+        val unByContinent = un193.groupBy { continents.assignmentOf(it)?.productContinent?.name }
         for (group in groups) {
             val slug = group.field("id")
             val codes = members(group).toSet()
@@ -195,7 +198,18 @@ class CountrySealProposalTest {
                     "UNESCO_SITES", "UNESCO_CULTURAL", "UNESCO_NATURAL", "UNESCO_MIXED", "NATIONAL_CAPITALS", "ISLANDS_AND_NATURE", "HIGH_ALTITUDE_PLACES",
                     "POLAR_AND_HEMISPHERE_MARKS", "BORDER_CROSSINGS", "WORLD_ICONS_250", "WORLD_TOP_CITIES_250",
                     "AIRPORTS_MEGA_HUB", "AIRPORTS_EXTREME_APPROACH", "AIRPORTS_REMOTE_ISLAND",
-                    "EQUATORIAL_BELT_PLACES" -> row("ACHIEVEMENT", id, "DISTINCT_CRITERION")
+                    "EQUATORIAL_BELT_PLACES",
+                    "COMPLETED_FLIGHTS", "FLOWN_AIRPORTS", "FLOWN_ROUTES", "RECORDED_CARRIERS",
+                    "CARRIER_COUNTRIES", "HISTORICAL_CARRIERS", "MULTI_CARRIER_ROUTES",
+                    "KNOWN_AIRCRAFT_TYPES", "AIRCRAFT_FAMILIES", "AIRCRAFT_MANUFACTURERS",
+                    "PROPELLER_FAMILIES", "CLASSIC_AIRCRAFT", "FLIGHT_MONTHS", "FLIGHT_YEARS" ->
+                        row("ACHIEVEMENT", id, "DISTINCT_CRITERION")
+                    "UN_CONTINENT_AF", "UN_CONTINENT_AS", "UN_CONTINENT_EU",
+                    "UN_CONTINENT_NA", "UN_CONTINENT_SA", "UN_CONTINENT_OC" -> {
+                        val continentMembers = unByContinent.getValue(setId.removePrefix("UN_CONTINENT_")).toSet()
+                        check(continentMembers.size == sets.getValue(setId).get("total").asInt())
+                        row("ACHIEVEMENT", id, relation(codes, continentMembers), codes intersect continentMembers)
+                    }
                     else -> error("Review country-seal overlap for new achievement set $setId")
                 }
             }
