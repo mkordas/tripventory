@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:787": {
-      "owner": "dot-E-0318-787-era",
-      "key": "pr:787",
-      "operation": "Replace regressive combined-query experiment with Era-only omission of redundant lifetime recursion",
-      "expectedHead": "18d6168015ca740f5b340257b233d6208b40d944",
-      "baseHead": "85e1eacba2e40d8156fec0c8a92977bacbc49df4",
-      "acquiredAt": "2026-12-23T02:21:45.582215+00:00",
-      "leaseUntil": "2026-12-23T02:31:45.582215+00:00"
-    }
-  }
+  "leases": {}
 }
