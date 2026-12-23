@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:817": {
-      "owner": "dot-F-0023-817-python39",
-      "key": "pr:817",
-      "operation": "Restore local Python 3.9 compatibility of preview guard",
-      "expectedHead": "23769f82e9506bed579a0f35dcc3212c4de720a9",
-      "baseHead": "3ed875c201e5c2339c565a9a90c887015b98c62f",
-      "acquiredAt": "2026-12-23T00:27:47.141Z",
-      "leaseUntil": "2026-12-23T00:47:47.141Z"
-    }
-  }
+  "leases": {}
 }
