@@ -107,11 +107,17 @@ class ExperienceValidatorTest(unittest.TestCase):
         path.write_text("\t".join(mod.ALTERNATIVE_HEADER) + "\n" + row, encoding="utf-8")
         report = mod.validate(root, today=datetime.date(2026, 12, 21))
         self.assertEqual(report["alternatives_total"], 1)
-        self.assertEqual(report["attractions_total"], 2)
+        self.assertEqual(report["attractions_total"], 1)
+        self.assertEqual(report["alternative_targets_without_guides"], 1)
+        for reason in mod.ALTERNATIVE_REASONS:
+            with self.subTest(reason=reason):
+                path.write_text("\t".join(mod.ALTERNATIVE_HEADER) + "\n" + row.replace("EASIER_BOOKING", reason), encoding="utf-8")
+                self.assertEqual(mod.validate(root, today=datetime.date(2026, 12, 21))["alternatives_total"], 1)
 
         invalid_rows = (
             row.replace("curated:beta", "curated:alpha"),
             row + row,
+            row.replace("EASIER_BOOKING", "UNKNOWN_REASON"),
             row.replace("\tfac.a\t", "\t\t"),
             row.replace("https://", "http://"),
         )

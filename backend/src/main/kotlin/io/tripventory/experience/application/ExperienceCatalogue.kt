@@ -204,8 +204,10 @@ class ExperienceCatalogue private constructor(
                 val beforeFactors = factorsByKey.mapValues { it.value.keys.toSet() }
                 parseProfilesShard(shard, enKeys, isKnownPlaceKey, today, profilesByKey)
                 parseFactorsShard(shard, enKeys, isKnownPlaceKey, today, factorsByKey)
-                parseAlternativesShard(shard, enKeys, isKnownPlaceKey, today, alternativesByPlace, seenAlternativePairs)
                 val usedKeys = HashSet<String>()
+                parseAlternativesShard(
+                    shard, enKeys, isKnownPlaceKey, today, alternativesByPlace, seenAlternativePairs, usedKeys,
+                )
                 profilesByKey.forEach { (pk, rec) ->
                     if (pk !in beforeProfiles) {
                         rec.signatureExperienceKey?.let(usedKeys::add)
@@ -218,9 +220,6 @@ class ExperienceCatalogue private constructor(
                     map.forEach { (code, rec) ->
                         if (code !in prev) rec.detailKey?.let(usedKeys::add)
                     }
-                }
-                alternativesByPlace.values.flatten().filter { it.shard == shard.name }.forEach { record ->
-                    usedKeys.add(record.noteKey)
                 }
                 val orphans = enKeys - usedKeys
                 require(orphans.isEmpty()) { "${shard.name}: orphan locale keys ${orphans.sorted()}" }
@@ -413,6 +412,7 @@ class ExperienceCatalogue private constructor(
             today: LocalDate,
             out: MutableMap<String, MutableList<ExperienceAlternativeRecord>>,
             seenPairs: MutableSet<Pair<String, String>>,
+            usedKeys: MutableSet<String>,
         ) {
             require(shard.alternativesTsv.toByteArray(Charsets.UTF_8).size <= MAX_SHARD_BYTES) {
                 "experience-alternatives/${shard.name}.tsv exceeds 512 KB"
@@ -446,6 +446,7 @@ class ExperienceCatalogue private constructor(
                 val pair = placeKey to alternativePlaceKey
                 require(pair !in seenPairs) { "$where: duplicate alternative for '$placeKey' -> '$alternativePlaceKey'" }
                 seenPairs.add(pair)
+                usedKeys.add(noteKey)
                 val sources = parseSources(cols[4], where)
                 val verifiedOn = parseVerifiedOn(cols[5], today, where)
                 out.getOrPut(placeKey) { mutableListOf() }.add(

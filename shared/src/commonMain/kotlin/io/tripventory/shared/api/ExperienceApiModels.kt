@@ -328,7 +328,19 @@ enum class ExperienceVariantLabel { ARENA_ACCESS, AMPHITHEATRE_ENTRY, FOUNTAIN_B
 
 /** Verified reason an attraction is offered as a smart alternative to another attraction. */
 @Serializable
-enum class AlternativeReason { LOWER_CROWDS, BETTER_VALUE, EASIER_BOOKING, OFF_SEASON_BACKUP, STEP_FREE_OPTION }
+enum class AlternativeReason {
+    LOWER_CROWDS,
+    BETTER_VALUE,
+    EASIER_BOOKING,
+    OFF_SEASON_BACKUP,
+    STEP_FREE_OPTION,
+    BETTER_PHOTOGRAPHY,
+    SIMILAR_EXPERIENCE,
+    LESS_TOURISTIC,
+    EASIER_ACCESS,
+    WEATHER_BACKUP,
+    SHORTER_VISIT,
+}
 
 @Serializable
 data class ExperienceAlternativeDto(

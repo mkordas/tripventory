@@ -136,7 +136,7 @@ class PlaceExperienceIntegrationTest {
         val expected = checkNotNull(experience.guide(colosseumId, language, today))
         val alternative = expected.alternatives.single()
         assertEquals(eiffelTowerId.toString(), alternative.targetAttractionId)
-        assertEquals("Eiffel Tower", alternative.targetName)
+        assertEquals("Wieża Eiffla", alternative.targetName)
         val bulk = experience.guides(listOf(colosseumId, colosseumId, unseededId, missing), language, today)
         assertEquals(mapOf(colosseumId to expected), bulk)
         assertTrue(expected.proTip.orEmpty().contains("75 minut"))

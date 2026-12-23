@@ -69,6 +69,18 @@ class ExperienceCatalogueTest {
     }
 
     @Test
+    fun `alternatives expire after the inclusive 24 month boundary and never count as authored coverage`() {
+        val source = ExperienceCatalogueSource()
+        val id = UUID.fromString("a1a0a188-efdc-6a1d-2abe-b9980c45fb1c")
+        val boundary = LocalDate.of(2028, 12, 1)
+        val guide = requireNotNull(source.buildGuide(id, "en", boundary, includeAlternatives = true))
+        assertEquals(AlternativeReason.EASIER_BOOKING, guide.alternatives.single().reason)
+        assertTrue(source.buildGuide(id, "en", boundary)?.alternatives.isNullOrEmpty())
+        val expired = source.buildGuide(id, "en", boundary.plusDays(1), includeAlternatives = true)
+        assertTrue(expired?.alternatives.isNullOrEmpty())
+    }
+
+    @Test
     fun `alternative shard loads and missing shard yields no alternatives`() {
         val alternatives = ExperienceCatalogue.ALTERNATIVE_HEADER + "\n" +
             "curated:alpha\tcurated:beta\tBETTER_VALUE\talt.a\thttps://example.org/alt\t2026-12-01\n"

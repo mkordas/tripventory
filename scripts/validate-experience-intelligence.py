@@ -35,7 +35,19 @@ VARIANT_FACTOR_HEADER = EXTENDED_FACTOR_HEADER + ["variant_id"]
 ALTERNATIVE_HEADER = ["place_key", "alternative_place_key", "reason", "note_key", "source", "verified_on"]
 VARIANT_KINDS = {"EXTERIOR_VIEW", "STANDARD_ENTRY", "SUMMIT_OR_CLIMB", "SPECIAL_ACCESS", "EXTENDED_ROUTE"}
 VARIANT_LABELS = {"ARENA_ACCESS", "AMPHITHEATRE_ENTRY", "FOUNTAIN_BASIN_ENTRY", "PUBLIC_SQUARE_VIEW"}
-ALTERNATIVE_REASONS = {"LOWER_CROWDS", "BETTER_VALUE", "EASIER_BOOKING", "OFF_SEASON_BACKUP", "STEP_FREE_OPTION"}
+ALTERNATIVE_REASONS = {
+    "LOWER_CROWDS",
+    "BETTER_VALUE",
+    "EASIER_BOOKING",
+    "OFF_SEASON_BACKUP",
+    "STEP_FREE_OPTION",
+    "BETTER_PHOTOGRAPHY",
+    "SIMILAR_EXPERIENCE",
+    "LESS_TOURISTIC",
+    "EASIER_ACCESS",
+    "WEATHER_BACKUP",
+    "SHORTER_VISIT",
+}
 ALTERNATIVE_FRESHNESS_MONTHS = 24
 IDENTITIES_HEADER = ["place_key", "geo_entity_id"]
 
@@ -440,12 +452,12 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
     if not shard_names:
         raise ExperienceError("No experience shards found")
 
+    seen_alternatives: set[tuple[str, str]] = set()
     key_owners: dict[str, str] = {}
     seen_profiles: set[str] = set()
     seen_factors: set[tuple[str, str]] = set()
     variant_profiles: set[str] = set()
     variant_factors: set[str] = set()
-    seen_alternatives: set[tuple[str, str]] = set()
     factor_counts: dict[str, int] = {}
     fresh_places: set[str] = set()
     local_copy_places: set[str] = set()
@@ -591,7 +603,7 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                 where = f"experience-alternatives/{shard}.tsv:{idx}"
                 pk, target, reason, note, src, ver = row
                 if pk not in bindings or target not in bindings:
-                    raise ExperienceError(f"{where}: unbound place_key '{pk or target}'")
+                    raise ExperienceError(f"{where}: unbound place_key '{pk if pk not in bindings else target}'")
                 if pk == target:
                     raise ExperienceError(f"{where}: alternative cannot link to itself")
                 if reason not in ALTERNATIVE_REASONS:
@@ -603,7 +615,6 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                     raise ExperienceError(f"{where}: duplicate alternative ({pk}, {target})")
                 seen_alternatives.add(pair)
                 used_keys.add(note)
-                local_copy_places.add(pk)
                 check_sources(src, where)
                 verified = check_date(ver, today, where)
                 total_alternatives += 1
@@ -612,8 +623,6 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                     "factor": "ALTERNATIVE",
                     "expires": add_months(verified, ALTERNATIVE_FRESHNESS_MONTHS).isoformat(),
                 })
-                if verified >= subtract_months(today, ALTERNATIVE_FRESHNESS_MONTHS):
-                    fresh_places.add(pk)
 
         orphans = sorted(en_keys - used_keys)
         if orphans:
@@ -622,9 +631,9 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
     if variant_factors - variant_profiles:
         raise ExperienceError("Variant factor without matching variant profile")
     recorded = {key.split('#')[0] for key in seen_profiles | {pk for pk, _ in seen_factors}}
-    recorded.update(pk for pk, target in seen_alternatives for pk in (pk, target))
-    if recorded != set(bindings):
-        missing = sorted(set(bindings) - recorded)
+    referenced = {key for pair in seen_alternatives for key in pair}
+    missing = sorted(set(bindings) - recorded - referenced)
+    if missing:
         raise ExperienceError(f"Unreferenced bindings in experience-identities.tsv: {', '.join(missing)}")
 
     place_continents, place_categories = load_continent_index(catalogue_root)
@@ -651,6 +660,7 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
         "profiles_fresh": fresh_profiles,
         "factors_total": total_factors,
         "alternatives_total": total_alternatives,
+        "alternative_targets_without_guides": len({target for _, target in seen_alternatives} - recorded),
         "factors_fresh": fresh_factors,
         "by_continent": by_continent,
         "by_category": by_category,
