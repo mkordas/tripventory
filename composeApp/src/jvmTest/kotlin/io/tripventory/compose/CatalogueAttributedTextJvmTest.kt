@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.settings.SettingsAboutSection
 import io.tripventory.shared.resources.AttributedCatalogueText
 import io.tripventory.shared.resources.GoogleTranslateAttribution
 import io.tripventory.shared.resources.TranslationMethod
@@ -43,6 +44,31 @@ class CatalogueAttributedTextJvmTest {
     @AfterTest
     fun cleanupSkiko() {
         clearSkikoComposeImplementation()
+    }
+
+    @Test
+    fun `public About keeps translation disclosure without a developer fixture`() {
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        val scene = ImageComposeScene(width = 390, height = 844, density = Density(1f)) {
+            TripventoryTheme {
+                CompositionLocalProvider(
+                    LocalUiStrings provides strings,
+                    LocalUriHandler provides object : UriHandler { override fun openUri(uri: String) = Unit }
+                ) {
+                    SettingsAboutSection(showAttributionFixture = false)
+                }
+            }
+        }
+        try {
+            scene.render(0L).close()
+            scene.render(32_000_000L).close()
+            val tags = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+                .mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }
+            assertTrue("settings-about-cloud-translation-link" in tags)
+            assertFalse("catalogue-attribution-sample" in tags)
+        } finally {
+            scene.close()
+        }
     }
 
     @Test

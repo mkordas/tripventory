@@ -29,6 +29,7 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.OfflineCatalogueAttributionFixtureCard
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextSettings
+import io.tripventory.compose.platformIsDevEnvironment
 import io.tripventory.compose.resources.readBundledResourceBytes
 import io.tripventory.shared.resources.GoogleTranslateAttribution
 import kotlinx.serialization.Serializable
@@ -63,7 +64,8 @@ internal fun parseAttributionsJson(raw: String): List<LegalAttributionSource> =
 @Composable
 internal fun SettingsAboutSection(
     appVersion: String = APP_VERSION,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showAttributionFixture: Boolean = platformIsDevEnvironment(),
 ) {
     val strings = LocalUiStrings.current
     val uriHandler = LocalUriHandler.current
@@ -148,7 +150,10 @@ internal fun SettingsAboutSection(
             }
         }
 
-        OfflineCatalogueAttributionFixtureCard(strings = strings)
+        // Reproducible mixed attribution evidence belongs in local/preview builds, not the public About page.
+        if (showAttributionFixture) {
+            OfflineCatalogueAttributionFixtureCard(strings = strings)
+        }
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
