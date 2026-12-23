@@ -59,17 +59,19 @@ private val dayparts = listOf(
 )
 
 /**
- * Qualitative positions for explicit solar phases. Opening is an event, not a phase or clock time.
- * Dawn/night and morning/afternoon mirror around the midday zenith.
+ * Symmetrical qualitative positions along the celestial arc (`null` only for `ANY`).
+ * Mirror pairs satisfy `dawn + night == 1`, `opening + golden_hour == 1`, `morning + afternoon == 1`,
+ * with `midday` dead-center at the zenith `0.50`.
  */
 internal fun daypartWayfinderPosition(timing: VisitTimeOfDay): Float? = when (timing) {
     VisitTimeOfDay.DAWN -> 0.04f
+    VisitTimeOfDay.OPENING -> 0.18f
     VisitTimeOfDay.MORNING -> 0.28f
     VisitTimeOfDay.MIDDAY -> 0.50f
     VisitTimeOfDay.AFTERNOON -> 0.72f
     VisitTimeOfDay.GOLDEN_HOUR -> 0.82f
     VisitTimeOfDay.NIGHT -> 0.96f
-    VisitTimeOfDay.OPENING, VisitTimeOfDay.ANY -> null
+    VisitTimeOfDay.ANY -> null
 }
 
 private data class CelestialStyle(
@@ -94,8 +96,8 @@ private fun celestialStyle(timing: VisitTimeOfDay, position: Float?, gold: Color
             rim = rim,
             horizonSun = true,
             isNight = false,
-            bandStart = 0.00f,
-            bandEnd = 0.14f,
+            bandStart = if (timing == VisitTimeOfDay.OPENING) 0.02f else 0.00f,
+            bandEnd = if (timing == VisitTimeOfDay.OPENING) 0.30f else 0.14f,
             bandColors = listOf(rim, accent, gold),
         )
     }
@@ -184,9 +186,9 @@ private fun crescentMoonPath(center: Offset, radius: Float): Path = Path().apply
 }
 
 /**
- * Qualitative celestial horizon arc (not a local clock or solar prediction). Every solar phase uses
- * a shared celestial design language. `OPENING` keeps its emblem in the event badge without putting
- * it on the time axis; `NIGHT` renders a crescent moon, and `ANY` illuminates the full arc.
+ * Qualitative celestial horizon arc (not a local clock or solar prediction). Every specific phase
+ * pairs a celestial orb (or crescent moon for `NIGHT`) with a sculpted compass-dart wayfinder
+ * pointer in exact mirror symmetry between sunrise (`OPENING`/`DAWN`) and sunset (`GOLDEN_HOUR`).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -328,7 +330,6 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
                         val phaseTag = when {
                             wayfinderT != null -> "experience-solar-phase-${timing.name.lowercase()}"
                             allDay -> "experience-solar-all-day"
-                            isOpening -> "experience-solar-opening-event"
                             else -> "experience-solar-neutral"
                         }
                         Canvas(
@@ -400,11 +401,7 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
                                     }
                                     drawCircle(
                                         brush = Brush.radialGradient(
-                                            listOf(
-                                                style.rim.copy(alpha = 0.34f),
-                                                style.accent.copy(alpha = 0.16f),
-                                                Color.Transparent,
-                                            ),
+                                            listOf(style.rim.copy(alpha = 0.34f), style.accent.copy(alpha = 0.16f), Color.Transparent),
                                             center = Offset(point.x, base),
                                             radius = bloomR,
                                         ),
@@ -419,104 +416,85 @@ internal fun ExperienceDaypartChart(timing: VisitTimeOfDay) {
                                             pointAt(t).let { lineTo(it.x, it.y) }
                                         }
                                     }
+                                    drawPath(activeBand, style.accent.copy(alpha = 0.28f), style = Stroke(10.dp.toPx(), cap = StrokeCap.Round))
                                     drawPath(
                                         activeBand,
-                                        style.accent.copy(alpha = 0.28f),
-                                        style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round),
+                                        Brush.horizontalGradient(style.bandColors, startX = pointAt(style.bandStart).x, endX = pointAt(style.bandEnd).x),
+                                        style = Stroke(3.4.dp.toPx(), cap = StrokeCap.Round),
                                     )
-                                    drawPath(
-                                        activeBand,
-                                        Brush.horizontalGradient(
-                                            style.bandColors,
-                                            startX = pointAt(style.bandStart).x,
-                                            endX = pointAt(style.bandEnd).x,
-                                        ),
-                                        style = Stroke(width = 3.4.dp.toPx(), cap = StrokeCap.Round),
-                                    )
-                                    // Subtle vertical shimmer to the horizon.
                                     drawLine(style.accent.copy(alpha = 0.42f), point, Offset(point.x, base), 1.dp.toPx())
+                                    val coronaR = 17.dp.toPx()
+                                    drawCircle(
+                                        Brush.radialGradient(listOf(style.accent.copy(alpha = 0.54f), Color.Transparent), center = point, radius = coronaR),
+                                        radius = coronaR,
+                                        center = point,
+                                    )
                                     if (style.isNight) {
-                                        val coronaR = 18.dp.toPx()
-                                        drawCircle(
-                                            Brush.radialGradient(
-                                                listOf(style.accent.copy(alpha = 0.46f), Color.Transparent),
-                                                center = point,
-                                                radius = coronaR,
-                                            ),
-                                            radius = coronaR,
-                                            center = point,
-                                        )
-                                        drawPath(crescentMoonPath(point, 6.5.dp.toPx()), style.core)
-                                        // Two subtle starlight glints near the moon.
+                                        drawPath(crescentMoonPath(point, 5.6.dp.toPx()), style.core)
                                         drawCircle(style.core.copy(alpha = 0.85f), 1.2.dp.toPx(), point + Offset(-13.dp.toPx(), -9.dp.toPx()))
                                         drawCircle(style.core.copy(alpha = 0.65f), 0.9.dp.toPx(), point + Offset(-20.dp.toPx(), -2.dp.toPx()))
                                     } else {
-                                        // Gossamer tapered sunburst rays.
+                                        // Framing sunburst rays with a clean corridor directly above for the pointer.
                                         val rayAngles = when {
-                                            style.horizonSun -> listOf(-165f, -146f, -127f, -108f, -90f, -72f, -53f, -34f, -15f)
-                                            timing == VisitTimeOfDay.MIDDAY -> (0 until 12).map { it * 30f }
-                                            else -> (0 until 8).map { it * 45f }
+                                            style.horizonSun -> listOf(-165f, -142f, -120f, -60f, -38f, -15f)
+                                            timing == VisitTimeOfDay.MIDDAY -> (0 until 12).map { it * 30f }.filter { it != 270f }
+                                            else -> (0 until 8).map { it * 45f }.filter { it != 270f }
                                         }
-                                        val rayStartR = if (style.horizonSun || timing == VisitTimeOfDay.MIDDAY) 8.5.dp.toPx() else 8.dp.toPx()
+                                        val rayStartR = 7.dp.toPx()
                                         rayAngles.forEachIndexed { idx, deg ->
                                             val rad = deg * (PI / 180.0)
                                             val rayEndR = when {
-                                                style.horizonSun -> if (idx % 2 == 0) 22.dp.toPx() else 15.dp.toPx()
-                                                timing == VisitTimeOfDay.MIDDAY -> if (idx % 2 == 0) 16.dp.toPx() else 11.5.dp.toPx()
-                                                else -> if (idx % 2 == 0) 14.5.dp.toPx() else 11.dp.toPx()
+                                                style.horizonSun -> if (idx == 0 || idx == 5 || idx == 1 || idx == 4) 18.dp.toPx() else 13.dp.toPx()
+                                                timing == VisitTimeOfDay.MIDDAY -> if (idx % 2 == 0) 15.dp.toPx() else 11.dp.toPx()
+                                                else -> if (idx % 2 == 0) 14.dp.toPx() else 10.5.dp.toPx()
                                             }
-                                            val start = Offset(
-                                                point.x + (cos(rad) * rayStartR).toFloat(),
-                                                point.y + (sin(rad) * rayStartR).toFloat(),
-                                            )
-                                            val end = Offset(
-                                                point.x + (cos(rad) * rayEndR).toFloat(),
-                                                point.y + (sin(rad) * rayEndR).toFloat(),
-                                            )
+                                            val start = Offset(point.x + (cos(rad) * rayStartR).toFloat(), point.y + (sin(rad) * rayStartR).toFloat())
+                                            val end = Offset(point.x + (cos(rad) * rayEndR).toFloat(), point.y + (sin(rad) * rayEndR).toFloat())
                                             drawLine(
-                                                brush = Brush.linearGradient(
-                                                    colors = listOf(
-                                                        style.core.copy(alpha = 0.65f),
-                                                        style.accent.copy(alpha = 0.24f),
-                                                        Color.Transparent,
-                                                    ),
-                                                    start = start,
-                                                    end = end,
+                                                Brush.linearGradient(
+                                                    listOf(style.core.copy(alpha = 0.65f), style.accent.copy(alpha = 0.24f), Color.Transparent),
+                                                    start = start, end = end,
                                                 ),
-                                                start = start,
-                                                end = end,
-                                                strokeWidth = if (idx % 2 == 0) 1.25.dp.toPx() else 0.95.dp.toPx(),
+                                                start = start, end = end,
+                                                strokeWidth = if (idx % 2 == 0) 1.2.dp.toPx() else 0.9.dp.toPx(),
                                                 cap = StrokeCap.Round,
                                             )
                                         }
-                                        // Radiant sun disc & incandescent rim.
-                                        val coronaR = 19.dp.toPx()
+                                        val orbR = if (style.horizonSun || timing == VisitTimeOfDay.MIDDAY) 5.2.dp.toPx() else 4.8.dp.toPx()
                                         drawCircle(
-                                            brush = Brush.radialGradient(
-                                                listOf(style.accent.copy(alpha = 0.56f), Color.Transparent),
-                                                center = point,
-                                                radius = coronaR,
-                                            ),
-                                            radius = coronaR,
-                                            center = point,
+                                            Brush.radialGradient(listOf(style.core, style.accent, style.rim.copy(alpha = 0.92f)), center = point, radius = orbR),
+                                            radius = orbR, center = point,
                                         )
-                                        val orbR = if (style.horizonSun || timing == VisitTimeOfDay.MIDDAY) 6.8.dp.toPx() else 6.2.dp.toPx()
-                                        drawCircle(
-                                            brush = Brush.radialGradient(
-                                                listOf(style.core, style.accent, style.rim.copy(alpha = 0.92f)),
-                                                center = point,
-                                                radius = orbR,
-                                            ),
-                                            radius = orbR,
-                                            center = point,
-                                        )
-                                        drawCircle(
-                                            color = style.core.copy(alpha = 0.85f),
-                                            radius = orbR,
-                                            center = point,
-                                            style = Stroke(1.dp.toPx()),
-                                        )
+                                        drawCircle(style.core.copy(alpha = 0.88f), orbR, point, style = Stroke(1.dp.toPx()))
                                     }
+                                    // Sculpted horological compass-dart pointer above the celestial orb.
+                                    val tip = point - Offset(0f, 6.2.dp.toPx())
+                                    val shaftTop = tip.y - 18.dp.toPx()
+                                    val wingY = tip.y - 8.5.dp.toPx()
+                                    val shoulderY = tip.y - 6.5.dp.toPx()
+                                    val pointer = Path().apply {
+                                        moveTo(tip.x, tip.y)
+                                        lineTo(tip.x - 6.5.dp.toPx(), wingY)
+                                        lineTo(tip.x - 2.0.dp.toPx(), shoulderY)
+                                        lineTo(tip.x - 1.4.dp.toPx(), shaftTop)
+                                        lineTo(tip.x + 1.4.dp.toPx(), shaftTop)
+                                        lineTo(tip.x + 2.0.dp.toPx(), shoulderY)
+                                        lineTo(tip.x + 6.5.dp.toPx(), wingY)
+                                        close()
+                                    }
+                                    drawPath(pointer, style.accent.copy(alpha = 0.24f), style = Stroke(5.5.dp.toPx(), join = StrokeJoin.Round))
+                                    drawPath(
+                                        pointer,
+                                        Brush.verticalGradient(listOf(style.rim.copy(alpha = 0.34f), style.accent, style.core), startY = shaftTop, endY = tip.y),
+                                    )
+                                    drawLine(
+                                        Brush.verticalGradient(listOf(Color.Transparent, style.core.copy(alpha = 0.92f)), startY = shaftTop + 2.dp.toPx(), endY = tip.y - 1.8.dp.toPx()),
+                                        start = Offset(tip.x, shaftTop + 2.dp.toPx()),
+                                        end = Offset(tip.x, tip.y - 1.8.dp.toPx()),
+                                        strokeWidth = 0.9.dp.toPx(),
+                                        cap = StrokeCap.Round,
+                                    )
+                                    drawPath(pointer, style.core.copy(alpha = 0.72f), style = Stroke(0.85.dp.toPx(), join = StrokeJoin.Round))
                                 }
                                 // Horizon reflection gleam directly on the baseline.
                                 val gleamHalf = 18.dp.toPx()

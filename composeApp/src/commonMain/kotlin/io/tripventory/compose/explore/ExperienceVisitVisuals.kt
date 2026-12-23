@@ -653,7 +653,7 @@ internal fun PersonalFitGaugeCard(
                         Text("/10", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Column(Modifier.align(Alignment.CenterVertically), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     if (!compactGauge) {
                         Text(accessibleScore, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
