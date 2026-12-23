@@ -10,6 +10,8 @@ interface CountryCatalogRepository {
     /** The user's saved counting options, or null when none were ever stored (defaults apply). */
     fun findCountingOptions(userId: UUID): CountryCountingOptions?
     fun findFlightLandings(userId: UUID, thresholdMinutes: Int, includeIata: Boolean = true): List<FlightLanding>
+    fun findFlightLanding(userId: UUID, flightId: UUID, thresholdMinutes: Int): FlightLanding? =
+        findFlightLandings(userId, thresholdMinutes).firstOrNull { it.flightId == flightId }
     fun findFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview
     /** Eligible endpoint contacts of landed flights (`TV-340`); one read, no history scan beyond the user's flights. */
     fun findAirportContacts(userId: UUID, thresholdMinutes: Int): List<AirportContactRead>
@@ -21,7 +23,7 @@ interface CountryCatalogRepository {
     fun findCountries(userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>): List<CountryItem>
     fun findOverviewCountries(
         userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>,
-        candidateIds: Set<UUID>, includeStoredVisits: Boolean
+        candidateIds: Set<UUID>, includeStoredVisits: Boolean, readLifetimeLastVisit: Boolean = true
     ): OverviewCountryCatalog
     fun findFirstTimeWinners(
         userId: UUID, includedCodes: List<String>, options: CountryCountingOptions, language: LanguagePreferences

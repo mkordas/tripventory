@@ -172,6 +172,14 @@ class OverviewStatsIntegrationTest {
         assertEquals(1, stats.stats(userId, "UTC", 2021, "en").countries.first { it.geoEntityId == germany }.visits)
         assertEquals(1, stats.stats(userId, "UTC", null, "en", through = 2021).countries.first { it.geoEntityId == germany }.visits)
 
+        // A later city visit must not leak into the earlier Era's country date.
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.EXACT_DAY, LocalDate.of(2023, 5, 5),
+            LocalDate.of(2023, 5, 5), UUID.randomUUID()))
+        val earlierEra = stats.stats(userId, "UTC", null, "en", through = 2021)
+        assertEquals("2021-02-03", earlierEra.countries.first { it.geoEntityId == germany }.lastVisitedOn)
+        assertEquals("2023-05-05", stats.stats(userId, "UTC", null, "en").countries.first { it.geoEntityId == germany }.lastVisitedOn)
+        assertEquals(through2021.totalCountries, earlierEra.totalCountries)
+
         assertFailsWith<IllegalArgumentException> { stats.stats(userId, "UTC", 2020, "en", through = 2020) }
     }
 

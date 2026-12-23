@@ -102,6 +102,11 @@ class CountryCatalogService(private val repository: CountryCatalogRepository) : 
         return repository.findFlightLandings(userId, threshold)
     }
 
+    /** Project only the requested owned landing, keeping the complete onward-flight context. */
+    @Transactional(readOnly = true)
+    fun flightLanding(userId: UUID, flightId: UUID): FlightLanding? =
+        repository.findFlightLanding(userId, flightId, loadCountingOptions(userId).transitThresholdMinutes)
+
     /** Whether the user may mark a country as visited by hand (profile setting, off by default). */
     fun allowsManualCountryMarking(userId: UUID): Boolean = loadCountingOptions(userId).allowManualCountryMarking
 
@@ -169,9 +174,9 @@ class CountryCatalogService(private val repository: CountryCatalogRepository) : 
 
     fun overviewCountries(
         userId: UUID, acceptLanguage: String?, options: CountryCountingOptions, landings: List<FlightLanding>,
-        candidateIds: Set<UUID>, includeStoredVisits: Boolean
+        candidateIds: Set<UUID>, includeStoredVisits: Boolean, readLifetimeLastVisit: Boolean = true
     ): OverviewCountryCatalog = repository.findOverviewCountries(
-        userId, options, LanguagePreferences.fromAcceptLanguage(acceptLanguage), landings, candidateIds, includeStoredVisits
+        userId, options, LanguagePreferences.fromAcceptLanguage(acceptLanguage), landings, candidateIds, includeStoredVisits, readLifetimeLastVisit
     )
 
     private fun progress(
