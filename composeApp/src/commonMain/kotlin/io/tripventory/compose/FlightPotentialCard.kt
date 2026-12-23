@@ -26,6 +26,7 @@ import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.ScreenStateNotice
 import io.tripventory.compose.common.UserFacingError
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.FlightPotentialDto
 import io.tripventory.shared.api.FlightPotentialSetProgressDto
 import io.tripventory.shared.api.FlightPotentialVariantDto
@@ -36,6 +37,9 @@ import kotlinx.coroutines.ensureActive
 internal enum class FlightPotentialRowKind { COUNTRY, AIRPORT, SET_PROGRESS }
 
 internal data class FlightPotentialAirportChange(
+    val airportId: String,
+    val iataCode: String?,
+    val name: String?,
     val beforeStates: List<String>,
     val afterStates: List<String>,
 )
@@ -64,7 +68,7 @@ internal fun flightPotentialRows(variant: FlightPotentialVariantDto): List<Fligh
         add(
             FlightPotentialRow(
                 kind = FlightPotentialRowKind.AIRPORT,
-                airports = variant.airports.map { FlightPotentialAirportChange(it.beforeStates, it.afterStates) },
+                airports = variant.airports.map { FlightPotentialAirportChange(it.airportId, it.iataCode, it.name, it.beforeStates, it.afterStates) },
             )
         )
     }
@@ -97,7 +101,12 @@ private fun setOutline(progress: FlightPotentialSetProgressDto) = FlightPotentia
 )
 
 @Composable
-internal fun FlightPotentialCard(flight: SavedFlightOption, api: FlightApi, strings: UiStrings) {
+internal fun FlightPotentialCard(
+    flight: SavedFlightOption,
+    api: FlightApi,
+    strings: UiStrings,
+    airports: Map<String, AirportSnapshotEntryDto>,
+) {
     if (flight.status != "PLANNED") return
     var potential by remember(flight.id, flight.rowVersion) { mutableStateOf<FlightPotentialDto?>(null) }
     var unavailable by remember(flight.id, flight.rowVersion) { mutableStateOf(false) }
@@ -120,6 +129,18 @@ internal fun FlightPotentialCard(flight: SavedFlightOption, api: FlightApi, stri
             stale = response != null
         }
         loading = false
+    }
+
+    val missingAirportIds = remember(potential) {
+        potential?.variants.orEmpty().flatMap { it.airports }
+            .filter { it.iataCode.isNullOrBlank() || it.name.isNullOrBlank() }
+            .map { it.airportId }.toSet()
+    }
+    // Older servers omit optional labels. Only fall back to the already-loaded local snapshot,
+    // resolving all missing identities together; never request individual airports.
+    val fallbackAirports = remember(missingAirportIds, airports) {
+        if (missingAirportIds.isEmpty()) emptyMap() else airports.values.asSequence()
+            .filter { it.geoEntityId in missingAirportIds }.associateBy { it.geoEntityId }
     }
 
     Card(
@@ -175,7 +196,7 @@ internal fun FlightPotentialCard(flight: SavedFlightOption, api: FlightApi, stri
                                 modifier = Modifier.testTag("flight-potential-assumption-${variant.assumption.lowercase()}")
                             )
                             flightPotentialRows(variant).forEach { row ->
-                                FlightPotentialRowView(row, strings)
+                                FlightPotentialRowView(row, strings, fallbackAirports)
                             }
                         }
                     }
@@ -192,7 +213,11 @@ internal fun FlightPotentialCard(flight: SavedFlightOption, api: FlightApi, stri
 }
 
 @Composable
-private fun FlightPotentialRowView(row: FlightPotentialRow, strings: UiStrings) {
+private fun FlightPotentialRowView(
+    row: FlightPotentialRow,
+    strings: UiStrings,
+    fallbackAirports: Map<String, AirportSnapshotEntryDto>,
+) {
     val tag = when (row.kind) {
         FlightPotentialRowKind.COUNTRY -> "country"
         FlightPotentialRowKind.AIRPORT -> "airport"
@@ -226,6 +251,7 @@ private fun FlightPotentialRowView(row: FlightPotentialRow, strings: UiStrings) 
                 Text(
                     strings.text(
                         UiTextAviation.FLIGHTD_POTENTIAL_AIRPORT_LINE,
+                        flightPotentialAirportLabel(change, fallbackAirports[change.airportId], strings),
                         airportStates(change.beforeStates, strings),
                         airportStates(change.afterStates, strings)
                     ),
@@ -270,11 +296,25 @@ private fun assumptionText(assumption: String, strings: UiStrings) = when (assum
     else -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_UNAVAILABLE)
 }
 
-private fun airportStates(states: List<String>, strings: UiStrings) = states.joinToString(" / ") { state ->
-    when (state) {
-        "FLOWN_GATEWAY" -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_STATE_FLOWN_GATEWAY)
-        "FLOWN_TRANSIT" -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_STATE_FLOWN_TRANSIT)
-        "GROUND_VISITED" -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_STATE_GROUND_VISITED)
-        else -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_UNAVAILABLE)
-    }
+internal fun flightPotentialAirportLabel(
+    change: FlightPotentialAirportChange,
+    fallback: AirportSnapshotEntryDto?,
+    strings: UiStrings,
+): String {
+    val exactFallback = fallback?.takeIf { it.geoEntityId == change.airportId }
+    val code = change.iataCode?.takeIf { it.isNotBlank() } ?: exactFallback?.iataCode
+    val name = change.name?.takeIf { it.isNotBlank() } ?: exactFallback?.name
+    return listOfNotNull(code, name?.takeUnless { it.equals(code, ignoreCase = true) })
+        .joinToString(" · ").ifEmpty { strings.text(UiTextAviation.FLIGHTD_POTENTIAL_AIRPORT_UNKNOWN) }
 }
+
+internal fun airportStates(states: List<String>, strings: UiStrings): String =
+    if (states.isEmpty()) strings.text(UiTextAviation.FLIGHTD_POTENTIAL_STATE_NOT_RECORDED)
+    else states.joinToString(" / ") { state ->
+        when (state) {
+            "FLOWN_GATEWAY" -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_STATE_FLOWN_GATEWAY)
+            "FLOWN_TRANSIT" -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_STATE_FLOWN_TRANSIT)
+            "GROUND_VISITED" -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_STATE_GROUND_VISITED)
+            else -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_UNAVAILABLE)
+        }
+    }

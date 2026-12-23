@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.FlightPotentialAirportDto
 import io.tripventory.shared.api.FlightPotentialCountryDto
 import io.tripventory.shared.api.FlightPotentialDto
@@ -22,6 +23,8 @@ class FlightPotentialPresentationTest {
             airports = listOf(
                 FlightPotentialAirportDto(
                     airportId = "airport",
+                    iataCode = "KRK",
+                    name = "Krakow Airport",
                     beforeStates = listOf("GROUND_VISITED"),
                     afterStates = listOf("GROUND_VISITED", "FLOWN_GATEWAY"),
                 )
@@ -48,6 +51,9 @@ class FlightPotentialPresentationTest {
         assertEquals(1, rows[0].gainedCountries)
         assertEquals(1, rows[0].lostCountries)
         val airport = rows[1].airports.single()
+        assertEquals("airport", airport.airportId)
+        assertEquals("KRK", airport.iataCode)
+        assertEquals("Krakow Airport", airport.name)
         assertEquals(listOf("GROUND_VISITED"), airport.beforeStates)
         assertEquals(listOf("GROUND_VISITED", "FLOWN_GATEWAY"), airport.afterStates)
         assertEquals(0, rows[2].setProgress.single().beforeCollected)
@@ -99,6 +105,21 @@ class FlightPotentialPresentationTest {
     }
 
     @Test
+    fun `airport labels use exact identities never raw ids and empty state is explicit`() {
+        val strings = UiStrings(UiLanguages.supported.first { it.code == "en" })
+        val change = FlightPotentialAirportChange("uuid-a", "KRK", "Krakow Airport", emptyList(), listOf("FLOWN_GATEWAY"))
+        assertEquals("KRK · Krakow Airport", flightPotentialAirportLabel(change, null, strings))
+        val fallback = AirportSnapshotEntryDto("uuid-a", "KRK", name = "Krakow Airport", lifecycleStatus = "OPEN")
+        val legacy = change.copy(iataCode = null, name = null)
+        assertEquals("KRK · Krakow Airport", flightPotentialAirportLabel(legacy, fallback, strings))
+        assertEquals("Airport name unavailable", flightPotentialAirportLabel(legacy, fallback.copy(geoEntityId = "uuid-b"), strings))
+        assertEquals("Airport name unavailable", flightPotentialAirportLabel(legacy, null, strings))
+        assertEquals("Not recorded", airportStates(emptyList(), strings))
+        assertEquals("Flown gateway", airportStates(change.afterStates, strings))
+        assertEquals("New countries: 1", strings.text(UiTextAviation.FLIGHTD_POTENTIAL_COUNTRY_NEW, "1"))
+    }
+
+    @Test
     fun `potential copy exists in all seven locales`() {
         val keys = listOf(
             UiTextAviation.FLIGHTD_POTENTIAL_TITLE,
@@ -116,6 +137,8 @@ class FlightPotentialPresentationTest {
             UiTextAviation.FLIGHTD_POTENTIAL_COUNTRY_LOSE,
             UiTextAviation.FLIGHTD_POTENTIAL_AIRPORT_TITLE,
             UiTextAviation.FLIGHTD_POTENTIAL_AIRPORT_LINE,
+            UiTextAviation.FLIGHTD_POTENTIAL_AIRPORT_UNKNOWN,
+            UiTextAviation.FLIGHTD_POTENTIAL_STATE_NOT_RECORDED,
             UiTextAviation.FLIGHTD_POTENTIAL_SET_TITLE,
             UiTextAviation.FLIGHTD_POTENTIAL_SET_UNNAMED,
             UiTextAviation.FLIGHTD_POTENTIAL_SET_LINE,

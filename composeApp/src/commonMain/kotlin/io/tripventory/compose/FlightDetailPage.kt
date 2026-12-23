@@ -210,7 +210,7 @@ internal fun FlightDetailPage(
                     }
                     Column(Modifier.width(secondaryWidth).testTag("flight-detail-secondary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         if (shouldLoadFlightPotential(flight.status, potentialHistoryAvailability)) {
-                            FlightPotentialCard(flight, api, strings)
+                            FlightPotentialCard(flight, api, strings, airports)
                         }
                         FlightCountryStayCard(flight, api, strings, stayRevision, onStayChanged, compactDesktop = heroWide)
                         FlightTimeZoneCard(flight, strings)

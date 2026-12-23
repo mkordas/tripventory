@@ -349,6 +349,8 @@ object UiTextAviation {
     const val FLIGHTD_POTENTIAL_COUNTRY_LOSE = "flightd.potential_country_lose"
     const val FLIGHTD_POTENTIAL_AIRPORT_TITLE = "flightd.potential_airport_title"
     const val FLIGHTD_POTENTIAL_AIRPORT_LINE = "flightd.potential_airport_line"
+    const val FLIGHTD_POTENTIAL_AIRPORT_UNKNOWN = "flightd.potential_airport_unknown"
+    const val FLIGHTD_POTENTIAL_STATE_NOT_RECORDED = "flightd.potential_state_not_recorded"
     const val FLIGHTD_POTENTIAL_SET_TITLE = "flightd.potential_set_title"
     const val FLIGHTD_POTENTIAL_SET_UNNAMED = "flightd.potential_set_unnamed"
     const val FLIGHTD_POTENTIAL_SET_LINE = "flightd.potential_set_line"

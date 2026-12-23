@@ -676,6 +676,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#flight-potential-loading")).hasCount(0)
         assertThat(page.locator("#flight-potential-unavailable")).hasCount(0)
         assertThat(page.locator("#flight-potential-stale")).hasCount(0)
+        val upgrades = page.locator("#flight-potential-row-airport")
+        assertThat(upgrades.first()).containsText("KRK")
+        assertThat(upgrades.first()).containsText("FRA")
+        assertThat(upgrades.first()).containsText("Not recorded")
         captureResponsiveEvidence("flight-potential-wide", "flight-potential-phone", potential, phoneBottomInset = 104.0)
         if (evidenceRequested("flight-potential-wide") || evidenceRequested("flight-potential-phone")) {
             page.locator("#flight-detail-header").scrollComposeIntoView()

@@ -3,17 +3,22 @@ package io.tripventory.aviation.api
 import io.tripventory.aviation.application.FlightCountryImpactService
 import io.tripventory.aviation.application.FlightExtrasService
 import io.tripventory.aviation.application.FlightPotential
+import io.tripventory.aviation.application.FlightPotentialAirport
 import io.tripventory.aviation.application.FlightPotentialAssumption
 import io.tripventory.aviation.application.FlightPotentialService
 import io.tripventory.aviation.application.FlightPotentialVariant
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.common.UnauthorizedException
+import io.tripventory.geography.application.AirportSnapshotService
+import io.tripventory.geography.domain.Airport
 import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.shared.domain.footprint.AirportState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.`when`
 import java.util.UUID
@@ -24,10 +29,11 @@ class FlightPotentialControllerTest {
     private val impact = mock(FlightCountryImpactService::class.java)
     private val extras = mock(FlightExtrasService::class.java)
     private val potentialService = mock(FlightPotentialService::class.java)
+    private val airportSnapshot = mock(AirportSnapshotService::class.java)
     private val currentUser = object : CurrentUserProvider {
         override fun requireUserId(): UUID = userId
     }
-    private val controller = FlightExtrasController(impact, extras, potentialService, currentUser)
+    private val controller = FlightExtrasController(impact, extras, potentialService, currentUser, airportSnapshot)
 
     @Test
     fun `potential is private non-cacheable and returns the saved plan version`() {
@@ -54,6 +60,40 @@ class FlightPotentialControllerTest {
         assertEquals(flightId.toString(), response.body!!.flightId)
         assertEquals(12, response.body!!.version)
         assertEquals("CALCULATED", response.body!!.variants.single().assumption)
+        verifyNoInteractions(airportSnapshot)
+    }
+
+    @Test
+    fun `potential resolves touched airport identities once across variants without dropping unknowns`() {
+        val knownId = UUID.randomUUID()
+        val missingId = UUID.randomUUID()
+        val airports = listOf(
+            FlightPotentialAirport(knownId.toString(), emptySet(), setOf(AirportState.FLOWN_GATEWAY)),
+            FlightPotentialAirport(missingId.toString(), emptySet(), setOf(AirportState.FLOWN_TRANSIT)),
+        )
+        val result = FlightPotential(flightId, 12, listOf(
+            FlightPotentialVariant(FlightPotentialAssumption.TRANSIT_ASSUMED, emptyList(), airports, emptyList(), emptyList(), false),
+            FlightPotentialVariant(FlightPotentialAssumption.STAY_ASSUMED, emptyList(), airports.reversed(), emptyList(), emptyList(), false),
+        ))
+        `when`(potentialService.evaluate(userId, flightId)).thenReturn(result)
+        `when`(airportSnapshot.airportsByIds(setOf(knownId, missingId))).thenReturn(listOf(
+            Airport(knownId, "KRK", "EPKK", "Krakow Airport", null, null, null, null, "OPEN")
+        ))
+
+        val response = controller.potential(flightId).body!!
+
+        verify(airportSnapshot).airportsByIds(setOf(knownId, missingId))
+        for (variant in response.variants) {
+            assertEquals(2, variant.airports.size)
+            val known = variant.airports.single { it.airportId == knownId.toString() }
+            assertEquals("KRK", known.iataCode)
+            assertEquals("Krakow Airport", known.name)
+            assertEquals(listOf("FLOWN_GATEWAY"), known.afterStates)
+            val missing = variant.airports.single { it.airportId == missingId.toString() }
+            assertEquals(null, missing.iataCode)
+            assertEquals(null, missing.name)
+            assertEquals(listOf("FLOWN_TRANSIT"), missing.afterStates)
+        }
     }
 
     @Test
@@ -65,10 +105,11 @@ class FlightPotentialControllerTest {
             object : CurrentUserProvider {
                 override fun requireUserId(): UUID = throw UnauthorizedException("Authentication required")
             },
+            airportSnapshot,
         )
 
         assertThrows(UnauthorizedException::class.java) { unauthenticated.potential(flightId) }
-        verifyNoInteractions(potentialService)
+        verifyNoInteractions(potentialService, airportSnapshot)
     }
 
     @Test
