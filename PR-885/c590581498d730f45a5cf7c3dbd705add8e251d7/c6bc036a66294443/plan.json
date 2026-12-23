@@ -1,0 +1,49 @@
+{
+  "pr": 885,
+  "head": "c590581498d730f45a5cf7c3dbd705add8e251d7",
+  "revision": "c590581498d730f45a5cf7c3dbd705add8e251d7",
+  "spec": "auto",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "catalogue-attribution-wide",
+    "catalogue-attribution-phone",
+    "settings-phone",
+    "settings-wide",
+    "settings-privacy-phone",
+    "settings-privacy-wide",
+    "sight-parts-wide",
+    "sight-parts-phone",
+    "sight-sibling-wide"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/composeResources/drawable/google_translate_powered_by_white.png",
+    "composeApp/src/commonMain/composeResources/files/catalogue/attribution-fixture-i18n/de.properties",
+    "composeApp/src/commonMain/composeResources/files/catalogue/attribution-fixture-i18n/en.properties",
+    "composeApp/src/commonMain/composeResources/files/catalogue/attribution-fixture-i18n/es.properties",
+    "composeApp/src/commonMain/composeResources/files/catalogue/attribution-fixture-i18n/fr.properties",
+    "composeApp/src/commonMain/composeResources/files/catalogue/attribution-fixture-i18n/it.properties",
+    "composeApp/src/commonMain/composeResources/files/catalogue/attribution-fixture-i18n/pl.properties",
+    "composeApp/src/commonMain/composeResources/files/catalogue/attribution-fixture-i18n/pt.properties",
+    "composeApp/src/commonMain/composeResources/files/catalogue/attribution-fixture-i18n/translation-policy.json",
+    "composeApp/src/commonMain/composeResources/files/catalogue/attribution-fixture-i18n/translation-state.tsv",
+    "composeApp/src/commonMain/composeResources/files/legal/attributions.json",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "catalogue-attribution-wide": "desktop",
+    "catalogue-attribution-phone": "mobile",
+    "settings-phone": "mobile",
+    "settings-wide": "desktop",
+    "settings-privacy-phone": "mobile",
+    "settings-privacy-wide": "desktop",
+    "sight-parts-wide": "desktop",
+    "sight-parts-phone": "mobile",
+    "sight-sibling-wide": "desktop"
+  },
+  "key": "c6bc036a66294443"
+}
