@@ -331,7 +331,7 @@ class StoryDraftService(
     }
 
     /**
-     * Marks a recording session ready to edit/reconstruct ONLY once zero chunks remain `PENDING`.
+     * Marks a recording session ready to edit/reconstruct only when every known chunk is complete.
      * Deterministically rebuilds the transcript in `chunk_index ASC` order when chunks exist.
      */
     @Transactional
@@ -346,6 +346,9 @@ class StoryDraftService(
         val stats = loadChunkStats(userId, draftId)
         if (stats.pending > 0) {
             throw ConflictException("Still transcribing ${stats.pending} audio segment(s). Wait a moment before finishing.")
+        }
+        if (stats.failedIndices.isNotEmpty() || stats.completed != stats.nextIndex) {
+            throw ConflictException("Resolve unsynced audio segments before finishing.")
         }
         if (stats.completed > 0) {
             val (stitched, totalSecs) = rebuildOrderedTranscript(userId, draftId)
@@ -369,6 +372,9 @@ class StoryDraftService(
         val draft = get(userId, draftId)
         if (draft.pendingChunksCount > 0) {
             throw ConflictException("Still transcribing ${draft.pendingChunksCount} audio segment(s). Wait before reconstructing.")
+        }
+        if (draft.failedChunksCount > 0 || draft.completedChunksCount != draft.nextChunkIndex) {
+            throw ConflictException("Resolve unsynced audio segments before reconstructing.")
         }
         require(draft.transcript.isNotBlank()) { "Record or write your story before reconstructing" }
         val result = reconstruction.parse(

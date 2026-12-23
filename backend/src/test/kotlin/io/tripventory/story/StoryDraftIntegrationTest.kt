@@ -218,6 +218,8 @@ class StoryDraftIntegrationTest {
                 durationSeconds = 30
             )
         )
+        assertFailsWith<io.tripventory.common.ConflictException> { drafts.finalize(userId, draftId) }
+        assertFailsWith<io.tripventory.common.ConflictException> { drafts.parseDraft(userId, draftId) }
         drafts.uploadChunk(
             userId, draftId,
             UploadStoryAudioChunkRequestDto(
@@ -240,6 +242,7 @@ class StoryDraftIntegrationTest {
         assertTrue(pos0 in 0 until pos1 && pos1 < pos2, "Transcript must follow chunk_index order: ${last.fullTranscript}")
         assertEquals(3, drafts.get(userId, draftId).nextChunkIndex)
         assertEquals(90, last.totalDurationSeconds)
+        assertEquals(last.fullTranscript, drafts.finalize(userId, draftId).transcript)
     }
 
     @Test
@@ -276,6 +279,9 @@ class StoryDraftIntegrationTest {
             "SELECT used_seconds FROM story_audio_quota_user_daily WHERE user_id = ?",
             Int::class.java, userId
         )
+
+        assertFailsWith<io.tripventory.common.ConflictException> { drafts.finalize(userId, draftId) }
+        assertFailsWith<io.tripventory.common.ConflictException> { drafts.parseDraft(userId, draftId) }
 
         // Retry succeeds, NULLs encrypted audio, does NOT double-charge quota.
         val retried = drafts.retryChunk(userId, draftId, 0)

@@ -60,6 +60,7 @@ internal fun StoryRecordingScreen(
     completedChunksCount: Int = 0,
     failedChunkIndices: List<Int> = emptyList(),
     finalizing: Boolean = false,
+    syncError: String? = null,
     onRetryFailedChunk: (Int) -> Unit = {},
     onPause: () -> Unit,
     onResume: () -> Unit,
@@ -169,6 +170,7 @@ internal fun StoryRecordingScreen(
                     )
                     Button(
                         onClick = { focus.clearFocus(force = true); onPasteInstead() },
+                        enabled = !finalizing && pendingUploadsCount == 0 && failedChunkIndices.isEmpty(),
                         colors = ButtonDefaults.buttonColors(containerColor = StoryPalette.BrandBlue, contentColor = StoryPalette.Background),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("story-record-paste-instead")
                     ) {
@@ -198,6 +200,11 @@ internal fun StoryRecordingScreen(
             }
         }
 
+        if (syncError != null) {
+            Text(syncError, color = StoryPalette.Warning, style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth().testTag("story-record-sync-error"))
+        }
+
         if (failedChunkIndices.isNotEmpty()) {
             Surface(
                 shape = RoundedCornerShape(14.dp),
@@ -206,11 +213,6 @@ internal fun StoryRecordingScreen(
                 modifier = Modifier.fillMaxWidth().testTag("story-record-failed-chunks")
             ) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = "${failedChunkIndices.size} audio segment(s) kept encrypted for retry.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = StoryPalette.Warning
-                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         failedChunkIndices.forEach { idx ->
                             OutlinedButton(
@@ -272,11 +274,13 @@ internal fun StoryRecordingScreen(
         ) {
             TextButton(
                 onClick = { focus.clearFocus(force = true); showDiscardDialog = true },
+                enabled = !finalizing,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("story-record-discard")
             ) { Text(strings.text(UiTextStory.RECORD_DISCARD), color = MaterialTheme.colorScheme.onSurfaceVariant) }
 
             TextButton(
                 onClick = { focus.clearFocus(force = true); onPasteInstead() },
+                enabled = !finalizing && pendingUploadsCount == 0 && failedChunkIndices.isEmpty(),
                 modifier = Modifier.heightIn(min = 48.dp)
             ) { Text(strings.text(UiTextStory.RECORD_PASTE_INSTEAD), color = StoryPalette.BrandBlue) }
         }

@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.imports.WorldRevealModal
 import io.tripventory.compose.platform.createPlatformStoryAudioSession
 import io.tripventory.compose.platform.platformStoryAudioSupported
@@ -26,6 +27,7 @@ import io.tripventory.shared.api.UpdateJourneyRequestDto
 import io.tripventory.shared.api.UpdateStoryDraftRequestDto
 import io.tripventory.shared.api.UploadStoryAudioChunkRequestDto
 import io.tripventory.shared.domain.AppRoute
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.joinAll
@@ -84,6 +86,7 @@ private fun TravelStoryFlow(
     onSavedRefresh: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val strings = LocalUiStrings.current
     val audioSession = remember { createPlatformStoryAudioSession() }
     val recState by audioSession.state.collectAsState()
     val elapsed by audioSession.elapsedSeconds.collectAsState()
@@ -141,7 +144,7 @@ private fun TravelStoryFlow(
         } else {
             runCatching { api.getActiveDraft() }.getOrNull()
         }
-        if (existing != null) {
+        if (existing != null && stage == StoryStage.WRITE && !finalizing) {
             activeDraftId = existing.id
             nextChunkIndex = existing.nextChunkIndex
             completedChunksCount = existing.completedChunksCount
@@ -171,6 +174,7 @@ private fun TravelStoryFlow(
                         transcript = res.fullTranscript
                         nextChunkIndex = maxOf(nextChunkIndex, res.nextChunkIndex)
                         failedChunkIndices = failedChunkIndices - chunkIndex
+                        if (failedChunkIndices.isEmpty()) errorMsg = null
                         completedChunksCount++
                     }
                 }
@@ -188,27 +192,41 @@ private fun TravelStoryFlow(
     }
 
     fun startRecordingSession() {
+        if (finalizing) return
         stage = StoryStage.RECORD
+        finalizing = true
         errorMsg = null
         val gen = draftGeneration
         scope.launch {
-            val draft = if (activeDraftId != null) {
-                runCatching { api.getDraft(activeDraftId!!) }.getOrNull()
-            } else {
-                runCatching { api.createDraft(CreateStoryDraftRequestDto(transcript = transcript, optedIn = true)) }.getOrNull()
+            // No microphone until the server confirms the draft identity. A failed
+            // request must never leave the user recording into an unsavable session.
+            val draft = try {
+                val id = activeDraftId
+                if (id != null) api.getDraft(id)
+                else (if (transcript.isBlank()) api.getActiveDraft() else null)
+                    ?: api.createDraft(CreateStoryDraftRequestDto(transcript = transcript, optedIn = true))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (err: Exception) {
+                if (gen == draftGeneration) {
+                    finalizing = false
+                    stage = StoryStage.WRITE
+                    errorMsg = err.message ?: strings.text(UiTextStory.INPUT_AI_UNAVAILABLE)
+                }
+                return@launch
             }
             if (gen != draftGeneration) return@launch
-            val draftId = draft?.id
-            if (draft != null) {
-                activeDraftId = draft.id
-                nextChunkIndex = draft.nextChunkIndex
-                completedChunksCount = draft.completedChunksCount
-                failedChunkIndices = draft.failedChunkIndices
-            }
+            val draftId = draft.id
+            activeDraftId = draft.id
+            nextChunkIndex = draft.nextChunkIndex
+            completedChunksCount = draft.completedChunksCount
+            failedChunkIndices = draft.failedChunkIndices
+            if (transcript.isBlank()) transcript = draft.transcript
+            finalizing = false
             audioSession.start(
                 initialChunkIndex = nextChunkIndex,
                 onChunk = { chunk ->
-                    if (draftId != null && gen == draftGeneration && draftId == activeDraftId) {
+                    if (gen == draftGeneration && draftId == activeDraftId) {
                         nextChunkIndex = maxOf(nextChunkIndex, chunk.chunkIndex + 1)
                         pendingUploadsCount++
                         val job = scope.launch {
@@ -333,6 +351,7 @@ private fun TravelStoryFlow(
             completedChunksCount = completedChunksCount,
             failedChunkIndices = failedChunkIndices,
             finalizing = finalizing,
+            syncError = errorMsg,
             onRetryFailedChunk = ::handleRetryFailedChunk,
             onPause = { audioSession.pause() },
             onResume = { audioSession.resume() },
@@ -348,24 +367,27 @@ private fun TravelStoryFlow(
                             finalizing = false
                             return@launch
                         }
+                        if (failedChunkIndices.isNotEmpty()) {
+                            finalizing = false
+                            return@launch
+                        }
                         if (dId != null && dId == activeDraftId) {
                             runCatching { api.finalizeDraft(dId) }
                                 .onSuccess { finalized ->
                                     if (gen == draftGeneration && dId == activeDraftId) {
-                                        if (finalized.transcript.isNotBlank()) transcript = finalized.transcript
+                                        transcript = finalized.transcript
                                         nextChunkIndex = finalized.nextChunkIndex
                                         completedChunksCount = finalized.completedChunksCount
                                         failedChunkIndices = finalized.failedChunkIndices
+                                        errorMsg = null
+                                        stage = StoryStage.WRITE
                                     }
                                 }
                                 .onFailure { err ->
                                     if (gen == draftGeneration) errorMsg = err.message
                                 }
                         }
-                        if (gen == draftGeneration) {
-                            finalizing = false
-                            stage = StoryStage.WRITE
-                        }
+                        if (gen == draftGeneration) finalizing = false
                     }
                 }
             },
@@ -386,8 +408,10 @@ private fun TravelStoryFlow(
                 stage = StoryStage.WRITE
             },
             onPasteInstead = {
-                audioSession.pause()
-                stage = StoryStage.WRITE
+                if (!finalizing && pendingUploadsCount == 0 && failedChunkIndices.isEmpty()) {
+                    audioSession.pause()
+                    stage = StoryStage.WRITE
+                }
             }
         )
 
