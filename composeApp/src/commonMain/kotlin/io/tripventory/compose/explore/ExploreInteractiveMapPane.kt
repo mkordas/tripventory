@@ -355,7 +355,7 @@ internal fun ExploreInteractiveMapPane(
                 PlacePreview(
                     selectedPlace,
                     Modifier.align(Alignment.CenterHorizontally)
-                        .heightIn(max = if (selectedPlace.componentCount > 1) 160.dp else 116.dp)
+                        .heightIn(max = 160.dp)
                         .widthIn(max = 420.dp),
                 )
             }

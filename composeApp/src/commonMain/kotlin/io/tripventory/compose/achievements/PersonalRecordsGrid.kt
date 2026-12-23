@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -276,7 +277,7 @@ private fun String?.toRarityTier(): RarityTier? =
 @Composable
 internal fun PersonalRecordsGrid(records: PersonalRecords, strings: UiStrings, onOpenEntity: ((AppRoute.EntityCard) -> Unit)? = null) {
     val tiles = recordTiles(records, strings)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.focusGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         recordTileRows(tiles).forEach { pair ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { RecordTile(it, Modifier.weight(1f).fillMaxHeight(), onOpenEntity) }

@@ -2,9 +2,11 @@ package io.tripventory.compose.explore
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntOffset
+import io.tripventory.shared.api.DetourWorthiness
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.EntityRefDto
 import io.tripventory.shared.api.EntitySetDto
+import io.tripventory.shared.api.ExperienceSummaryDto
 import io.tripventory.shared.explore.AutoVisitMode
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.GeoBounds
@@ -79,6 +81,57 @@ class ExplorePlacePreviewTest {
 
         val distance = assertNotNull(previewDistanceKm(GeoPoint(50.0, 20.0), place, bounds))
         assertTrue(distance > 10.0 && distance < 20.0)
+    }
+
+    @Test
+    fun `experience preview pills hide when null or empty and cap at two prioritized pills`() {
+        assertEquals(emptyList(), resolveExploreExperiencePills(null, currentUtcMonth = 12))
+        assertEquals(emptyList(), resolveExploreExperiencePills(ExperienceSummaryDto(), currentUtcMonth = 12))
+        assertEquals(
+            emptyList(),
+            resolveExploreExperiencePills(
+                ExperienceSummaryDto(
+                    detourWorthiness = DetourWorthiness.IF_PASSING_BY,
+                    advanceBookingRequired = false,
+                    highCrowdRisk = false,
+                    bestMonthsMask = 1 shl 5,
+                ),
+                currentUtcMonth = 12,
+            ),
+        )
+        assertEquals(
+            listOf(ExploreExperiencePillKind.WORLD_JOURNEY, ExploreExperiencePillKind.BOOK_AHEAD),
+            resolveExploreExperiencePills(
+                ExperienceSummaryDto(
+                    detourWorthiness = DetourWorthiness.WORLD_JOURNEY,
+                    advanceBookingRequired = true,
+                    highCrowdRisk = true,
+                    bestMonthsMask = 1 shl 11,
+                ),
+                currentUtcMonth = 12,
+            ),
+        )
+        assertEquals(
+            listOf(ExploreExperiencePillKind.MAJOR_DETOUR, ExploreExperiencePillKind.BEST_NOW),
+            resolveExploreExperiencePills(
+                ExperienceSummaryDto(
+                    detourWorthiness = DetourWorthiness.MAJOR_DETOUR,
+                    bestMonthsMask = 1 shl 11,
+                ),
+                currentUtcMonth = 12,
+            ),
+        )
+        assertEquals(
+            listOf(ExploreExperiencePillKind.CROWDED_PEAK, ExploreExperiencePillKind.BEST_NOW),
+            resolveExploreExperiencePills(
+                ExperienceSummaryDto(
+                    detourWorthiness = DetourWorthiness.WORTH_A_STOP,
+                    highCrowdRisk = true,
+                    bestMonthsMask = 1 shl 11,
+                ),
+                currentUtcMonth = 12,
+            ),
+        )
     }
 
     private fun place(
