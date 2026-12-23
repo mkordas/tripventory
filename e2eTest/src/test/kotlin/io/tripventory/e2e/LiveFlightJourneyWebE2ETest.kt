@@ -161,6 +161,17 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
             val bounds = checkNotNull(panel.boundingBox())
             assertTrue(bounds.y >= list.y - 1 && bounds.y + bounds.height <= list.y + list.height + 1,
                 "Flight mode controls, nearby sight and solar times must fit above navigation")
+            for (id in listOf("flight-window-close", "flight-window-follow", "flight-window-side-both",
+                "flight-window-side-left", "flight-window-side-right")) {
+                val control = checkNotNull(panel.locator("#$id").boundingBox())
+                assertTrue(control.x >= bounds.x - 1 && control.x + control.width <= bounds.x + bounds.width + 1,
+                    "$id must be fully visible inside the window controls")
+            }
+            val follow = panel.locator("#flight-window-follow")
+            follow.clickComposeInMainList()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(follow).containsText("Follow me")
+            follow.clickComposeInMainList()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(follow).containsText("Explore freely")
             captureEvidence("flight-journey-window-phone-dark")
         }
         panel.getByText("Close", com.microsoft.playwright.Locator.GetByTextOptions().setExact(true)).clickCompose()

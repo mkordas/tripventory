@@ -1,9 +1,7 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -67,6 +65,7 @@ internal fun canReacquire(error: io.tripventory.compose.DeviceLocationError?): B
 
 private fun DeviceLocationSample.timeMs() = runCatching { Instant.parse(recordedAt).toEpochMilliseconds() }.getOrNull()
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WindowPanel(
     session: WindowSession, request: OneShotLocationRequest, cache: OfflineReadCache, index: ExploreIndex?,
@@ -156,18 +155,26 @@ internal fun WindowPanel(
     }
     ElevatedCard(modifier = Modifier.fillMaxWidth().testTag("flight-window-panel")) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                TextButton(onClick = close) { Text(label("close")) }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                TextButton(onClick = close, modifier = Modifier.testTag("flight-window-close")) { Text(label("close")) }
                 if (session.needsFix) {
                     TextButton(onClick = { retry++ }) { Text(label("retry")) }
                 }
                 if (point != null) {
-                    listOf(null, WindowSide.LEFT, WindowSide.RIGHT).forEach { side ->
-                        FilterChip(enabled = side == null || session.course != null, selected = preferred.takeIf { session.course != null } == side, onClick = { preferred = side },
-                            label = { Text(label(side?.name?.lowercase() ?: "both")) })
-                    }
-                    TextButton(onClick = { session.following = !session.following }) {
+                    TextButton(onClick = { session.following = !session.following },
+                        modifier = Modifier.testTag("flight-window-follow")) {
                         Text(label(if (session.following) "free_map" else "center"))
+                    }
+                    listOf(null, WindowSide.LEFT, WindowSide.RIGHT).forEach { side ->
+                        val key = side?.name?.lowercase() ?: "both"
+                        FilterChip(enabled = side == null || session.course != null,
+                            selected = preferred.takeIf { session.course != null } == side,
+                            onClick = { preferred = side }, modifier = Modifier.testTag("flight-window-side-$key"),
+                            label = { Text(label(key)) })
                     }
                 }
             }

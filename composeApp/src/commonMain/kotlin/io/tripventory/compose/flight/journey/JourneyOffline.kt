@@ -158,7 +158,8 @@ internal fun JourneyOfflineActions(
     var managePack by remember(cache, flight.flightId) { mutableStateOf(false) }
     // Re-read after the parent invalidates a stale itinerary, including on an authoritative edit.
     var stored by remember(cache, flight.flightId, flight.scheduledDepartureUtc, flight.scheduledArrivalUtc, flight.archiveState,
-        flight.status, flight.origin?.iataCode, flight.destination?.iataCode, flight.flightNumber) {
+        flight.status, flight.origin, flight.destination, flight.actualDestination, flight.flightNumber,
+        flight.actualDepartureUtc, flight.actualArrivalUtc) {
         mutableStateOf(cache.preparedJourney(flight.flightId))
     }
     val scope = rememberCoroutineScope()

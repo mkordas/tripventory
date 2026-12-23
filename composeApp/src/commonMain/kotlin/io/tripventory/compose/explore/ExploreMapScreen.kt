@@ -379,6 +379,9 @@ internal fun ExploreMapScreen(
     }
 
     var flightWindow by remember(accountNamespace) { mutableStateOf<WindowSession?>(null) }
+    LaunchedEffect(placeCatalogue, active, flightWindow != null, uiState.catalogue?.version) {
+        if (active && flightWindow != null) viewModel.loadCityLayer(placeCatalogue, forWindow = true)
+    }
     val openFlightMode: () -> Unit = {
         aroundMeSession = null
         focusManager.clearFocus(force = true)
@@ -1138,7 +1141,7 @@ private fun ExploreInteractiveMapPane(
 
             ExploreMap(
                 camera = viewModel.camera,
-                nodes = uiState.nodes,
+                nodes = if (windowMode == null) uiState.nodes else emptyList(),
                 selectedId = uiState.selectedPlaceId,
                 basemap = requestedBasemap,
                 osmBasemapContent = osmTiles?.let { tiles ->
@@ -1151,7 +1154,7 @@ private fun ExploreInteractiveMapPane(
                 // This is the dedicated map screen, not an inline map in a scrolling page.
                 wheelZoomRequiresModifier = false,
                 clusterBadgeObstruction = mapControlsBounds,
-                contextLayer = if (uiState.cityLayerVisible) {
+                contextLayer = if (uiState.cityLayerVisible || windowMode != null) {
                     { _, layerModifier -> ExploreCityLayer(viewModel.camera, uiState.cityLayerPoints, layerModifier) }
                 } else {
                     null
