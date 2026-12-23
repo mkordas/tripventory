@@ -94,17 +94,22 @@ class JdbcAirportConnectionsRepository(private val jdbc: JdbcTemplate) : Airport
     private companion object {
         // Params: user id, airport id (twice). `legs` holds one row per distinct eligible leg touching the airport.
         const val LEGS = """legs AS (
-            SELECT DISTINCT ON (f.origin_airport_id, dest_id, COALESCE(f.actual_departure_at, f.scheduled_departure_at, f.scheduled_departure_date::timestamp::timestamptz))
+            SELECT DISTINCT ON (f.origin_airport_id, dest_id,
+                   CASE WHEN f.time_precision IN ('MONTH', 'YEAR') THEN a.id::text
+                        ELSE COALESCE(f.actual_departure_at, f.scheduled_departure_at, f.scheduled_departure_date::timestamp::timestamptz)::text END)
                    a.id, f.flight_number, f.flight_status, f.origin_airport_id AS origin_id, dest_id,
                    COALESCE(f.actual_departure_at, f.scheduled_departure_at) AS dep_instant,
-                   COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date) AS dep_date
+                   COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date, f.departure_span_start) AS dep_date
               FROM activity a
               JOIN flight_activity f ON f.activity_id = a.id
               CROSS JOIN LATERAL (SELECT CASE WHEN f.flight_status = 'DIVERTED' THEN f.actual_destination_airport_id ELSE f.destination_airport_id END AS dest_id) d
              WHERE a.user_id = ? AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
                AND f.flight_status IN ('COMPLETED', 'DIVERTED')
                AND (f.origin_airport_id = ?::uuid OR dest_id = ?::uuid)
-             ORDER BY f.origin_airport_id, dest_id, COALESCE(f.actual_departure_at, f.scheduled_departure_at, f.scheduled_departure_date::timestamp::timestamptz), a.created_at, a.id
+             ORDER BY f.origin_airport_id, dest_id,
+                      CASE WHEN f.time_precision IN ('MONTH', 'YEAR') THEN a.id::text
+                           ELSE COALESCE(f.actual_departure_at, f.scheduled_departure_at, f.scheduled_departure_date::timestamp::timestamptz)::text END,
+                      a.created_at, a.id
         )"""
     }
 }

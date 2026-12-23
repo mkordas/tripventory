@@ -91,11 +91,18 @@ esac
 # Apply the model's research and vision ceiling before selection and claim.
 if [[ -n "$tier" && "$(model_for "$tier")" == glm-5.3 ]]; then
   typeset -a usable_caps=()
-  for capability in "${(@s:,:)TRIPVENTORY_CAPS}"; do
-    compact_capability="${capability//[[:space:]]/}"
-    case "${compact_capability:l}" in web|vision|web-research) continue ;; esac
-    usable_caps+=("$capability")
-  done
+  # The owner has verified known-URL fetching on this route. Explicit none opts out.
+  [[ "${TRIPVENTORY_CAPS:l}" == none ]] || usable_caps+=(web)
+  # zsh's quoted split of an empty scalar yields one empty element. Only skip
+  # the loop when the entire declaration is empty; malformed comma fields still
+  # reach the strict validator, instead of silently granting extra capabilities.
+  if [[ -n "${TRIPVENTORY_CAPS//[[:space:]]/}" ]]; then
+    for capability in "${(@s:,:)TRIPVENTORY_CAPS}"; do
+      compact_capability="${capability//[[:space:]]/}"
+      case "${compact_capability:l}" in web|vision|web-research) continue ;; esac
+      usable_caps+=("$capability")
+    done
+  fi
   export TRIPVENTORY_CAPS="${(j:,:)usable_caps}"
 fi
 # Selection and claim see only tickets that recommend this tier's pinned model.

@@ -81,6 +81,20 @@ class HistoricalAirportResolverTest {
     }
 
     @Test
+    fun `coarse month and year spanning an IATA transfer require a physical airport choice`() {
+        val julyStart = LocalDate.parse("1998-07-01")
+        val julyEnd = LocalDate.parse("1998-07-31")
+        val error = assertThrows<IllegalArgumentException> { resolver.resolveCoarse("HKG", julyStart, julyEnd, "Origin") }
+        assertTrue("VHHX" in error.message!! && "VHHH" in error.message!!)
+        assertThrows<IllegalArgumentException> {
+            resolver.resolveCoarse("HKG", LocalDate.parse("1998-01-01"), LocalDate.parse("1998-12-31"), "Origin")
+        }
+        assertEquals(kaiTak.geoEntityId, resolver.resolveCoarse("VHHX", julyStart, julyEnd, "Origin").airport.geoEntityId)
+        assertEquals(chekLapKok.geoEntityId, resolver.resolveCoarse("HKG", LocalDate.parse("1998-08-01"), LocalDate.parse("1998-08-31"), "Origin").airport.geoEntityId)
+        assertEquals(krk.geoEntityId, resolver.resolveCoarse("KRK", julyStart, julyEnd, "Origin").airport.geoEntityId)
+    }
+
+    @Test
     fun `the cutover day is ambiguous and the ICAO code disambiguates it`() {
         val error = assertThrows<IllegalArgumentException> { resolve("HKG", "1998-07-06") }
         assertTrue("VHHX" in error.message!! && "VHHH" in error.message!! && "ICAO" in error.message!!)

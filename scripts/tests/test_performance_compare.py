@@ -125,6 +125,9 @@ class ScopeTest(unittest.TestCase):
             "scripts/ci-failures.py",
             "scripts/tests/test_ci_failures.py",
             "scripts/tests/test_local_country_fixture_ids.py",
+            "scripts/tests/test_privacy_scan.py",
+            "scripts/test-claim-integration.sh",
+            "scripts/tests/test_next_packet.py",
         ]
         for path in paths:
             with self.subTest(path=path):

@@ -109,25 +109,32 @@ internal fun FlightActivityDto.toSavedOption() = SavedFlightOption(
     firstTimeAirport = firstTimeAirport
 )
 
-/** A date-only flight as a list row: the dates stay plain `YYYY-MM-DD`, so no clock time or zone is ever shown or invented. */
+/** A historical untimed flight (`DATE_ONLY`, `MONTH` or `YEAR`) as a list row: no clock time, zone or synthetic day is ever invented. */
 internal fun DateOnlyFlightDto.toSavedOption() = SavedFlightOption(
     id = id,
     flightNumber = flightNumber.orEmpty(),
-    routeLabel = "$originIata → $destinationIata",
+    routeLabel = "$originIata → ${actualDestinationIata?.takeIf { status == "DIVERTED" } ?: destinationIata}",
     status = status,
+    rowVersion = rowVersion,
     departureZone = "",
     arrivalZone = "",
+    actualDestinationIata = actualDestinationIata,
     scheduledDepartureLocal = departureDate,
     scheduledArrivalLocal = arrivalDate,
     scheduledDestinationIata = destinationIata,
     originIata = originIata,
     destinationIata = destinationIata,
     carrierCode = carrierCode,
-    dateOnly = true
+    dateOnly = true,
+    timePrecision = timePrecision,
+    departureSpanStart = departureSpanStart,
+    departureSpanEnd = departureSpanEnd,
 )
 
-/** Timed and date-only flights in one list, newest departure date first; ties keep the server order (timed flights are already newest first). */
+/** Timed and untimed historical flights in one list, newest departure span key first; ties keep the server order. */
 internal fun mergeSavedFlights(timed: List<FlightActivityDto>, dateOnly: List<DateOnlyFlightDto>): List<SavedFlightOption> {
     val all = timed.map { it.toSavedOption() } + dateOnly.map { it.toSavedOption() }
-    return if (dateOnly.isEmpty()) all else all.sortedByDescending { (it.actualDepartureLocal ?: it.scheduledDepartureLocal).orEmpty().take(10) }
+    return if (dateOnly.isEmpty()) all else all.sortedByDescending {
+        (it.actualDepartureLocal ?: it.scheduledDepartureLocal ?: it.departureSpanStart).orEmpty().take(10)
+    }
 }

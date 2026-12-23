@@ -355,7 +355,8 @@ fun App(
     fun navigate(target: AppRoute) {
         clearCapture()
         if (route.destination() == target.destination() && route != target &&
-            (route is AppRoute.EntityCard || target is AppRoute.EntityCard)
+            (route is AppRoute.EntityCard || target is AppRoute.EntityCard ||
+                (route is AppRoute.Explore && target is AppRoute.Explore))
         ) {
             mainListState.requestScrollToItem(0)
         }

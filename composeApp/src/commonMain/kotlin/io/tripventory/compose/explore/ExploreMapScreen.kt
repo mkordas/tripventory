@@ -1,7 +1,6 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -21,20 +19,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -56,69 +50,35 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.layout.boundsInParent
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
-import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.lens.AroundMeLensChip
 import io.tripventory.compose.explore.lens.AroundMeResults
-import io.tripventory.compose.explore.lens.AroundMeRing
 import io.tripventory.compose.explore.lens.AroundMeSession
 import io.tripventory.compose.explore.lens.HuntLensBackLink
 import io.tripventory.compose.explore.lens.huntLensCounts
 import io.tripventory.compose.explore.lens.SurpriseMe
-import io.tripventory.compose.explore.lens.aroundMeRadiiMeters
 import io.tripventory.compose.explore.lens.aroundMeZoom
 import io.tripventory.compose.explore.lens.uncollectedPlaceIds
 import io.tripventory.compose.OneShotLocationResult
 import io.tripventory.compose.rememberOneShotLocation
 import io.tripventory.compose.explore.lens.DreamMapLens
-import io.tripventory.compose.explore.map.Basemap
-import io.tripventory.compose.explore.map.ExploreMap
-import io.tripventory.compose.explore.map.OsmAttribution
-import io.tripventory.compose.explore.map.OsmBasemap
-import io.tripventory.compose.explore.map.resolveEffectiveBasemap
-import io.tripventory.compose.explore.map.rememberOsmTileController
-import io.tripventory.compose.explore.map.MapCameraState
-import io.tripventory.compose.explore.map.MapNodeMetadata
-import io.tripventory.compose.explore.map.hitsSerialComponent
 import io.tripventory.shared.api.CountryProgressDto
-import io.tripventory.shared.explore.ExploreSort
 import io.tripventory.shared.explore.GeoPoint
-import io.tripventory.shared.api.EntityDetailDto
-import io.tripventory.shared.explore.ExplorePlace
-import io.tripventory.shared.explore.InkState
-import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.math.roundToInt
-
-private const val SERIAL_COMPONENT_MIN_ZOOM = 10.0
-/** Map camera offsets are physical pixels; compose the marker at their physical centre. */
-internal fun componentMarkerOffset(center: Offset, radiusPx: Float): IntOffset =
-    IntOffset((center.x - radiusPx).roundToInt(), (center.y - radiusPx).roundToInt())
 
 /**
  * Primary map-first Explore experience (`TV-808`):
@@ -358,6 +318,28 @@ internal fun ExploreMapScreen(
         }
     }
 
+    val activeFilterCount = listOf(
+        uiState.query.filter.status != io.tripventory.shared.explore.ExploreStatusFilter.ALL,
+        uiState.query.filter.unescoKinds.isNotEmpty(),
+        uiState.query.filter.categories.isNotEmpty(),
+        uiState.query.filter.rarities.isNotEmpty(),
+        uiState.query.filter.setCodes.isNotEmpty(),
+        uiState.query.filter.countryIso3.isNotEmpty(),
+        uiState.query.filter.continentCodes.isNotEmpty(),
+        uiState.query.filter.minimumScoreHundredths != null,
+        uiState.query.filter.topScoreCount != null,
+        uiState.query.filter.ids.isNotEmpty(),
+        !uiState.query.filter.queryText.isNullOrBlank(),
+    ).count { it }
+    val phoneBadgeCount = explorePhoneControlBadgeCount(
+        activeFilterCount = activeFilterCount,
+        sort = uiState.query.sort,
+        mapHidden = uiState.mapHidden,
+        cityLayerVisible = uiState.cityLayerVisible,
+        dreamMapActive = uiState.dreamMapActive,
+        timeMachineActive = uiState.timeMachineActive,
+    )
+
     val lensActions: @Composable (Boolean) -> Unit = { compact ->
         AroundMeLensChip(
             selected = aroundMeSession != null,
@@ -380,44 +362,13 @@ internal fun ExploreMapScreen(
         )
     }
 
-    val toolbarChips: @Composable (Boolean) -> Unit = { compact ->
+    val foldedControls: @Composable (Boolean) -> Unit = { includeTimeMachine ->
         ExploreSortMenu(
             selected = uiState.query.sort,
             onSelect = viewModel::setSort,
             expanded = sortMenuExpanded,
             onExpandedChange = { sortMenuExpanded = it },
             hasPublishedScores = hasPublishedScores,
-        )
-        if (!compact) {
-            lensActions(false)
-            FilterChip(
-                selected = uiState.dreamMapActive,
-                onClick = toggleDreamMap,
-                label = { Text(dreamMapLabel) },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("explore-dream-map-toggle"),
-            )
-        }
-        val activeFilterCount = listOf(
-            uiState.query.filter.status != io.tripventory.shared.explore.ExploreStatusFilter.ALL,
-            uiState.query.filter.unescoKinds.isNotEmpty(),
-            uiState.query.filter.categories.isNotEmpty(),
-            uiState.query.filter.rarities.isNotEmpty(),
-            uiState.query.filter.setCodes.isNotEmpty(),
-            uiState.query.filter.countryIso3.isNotEmpty(),
-            uiState.query.filter.continentCodes.isNotEmpty(),
-            uiState.query.filter.minimumScoreHundredths != null,
-            uiState.query.filter.topScoreCount != null,
-            uiState.query.filter.ids.isNotEmpty(),
-            !uiState.query.filter.queryText.isNullOrBlank(),
-        ).count { it }
-        ExploreFilterToggle(
-            activeCount = activeFilterCount,
-            expanded = filterBarVisible,
-            onToggle = {
-                filterToggleFocus.requestFocus()
-                filterBarVisible = !filterBarVisible
-            },
-            modifier = Modifier.focusRequester(filterToggleFocus),
         )
         FilterChip(
             selected = uiState.mapHidden,
@@ -447,14 +398,21 @@ internal fun ExploreMapScreen(
             cityLayerVisible = uiState.cityLayerVisible,
             onToggleCities = viewModel::setCityLayerVisible,
         )
-        if (compact) {
-            IconToggleButton(
-                checked = uiState.dreamMapActive,
-                onCheckedChange = { toggleDreamMap() },
-                modifier = Modifier.size(48.dp).testTag("explore-dream-map-toggle"),
-            ) {
-                Icon(imageVector = Icons.Filled.Star, contentDescription = dreamMapLabel)
-            }
+        FilterChip(
+            selected = uiState.dreamMapActive,
+            onClick = toggleDreamMap,
+            label = { Text(dreamMapLabel) },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-dream-map-toggle"),
+        )
+        if (includeTimeMachine) {
+            ExploreTimeMachineToggle(
+                active = uiState.timeMachineActive,
+                compact = false,
+                onToggle = {
+                    focusManager.clearFocus(force = true)
+                    viewModel.setTimeMachineActive(!uiState.timeMachineActive)
+                },
+            )
         }
         onOpenCandidatePreview?.let { openPreview ->
             TextButton(
@@ -466,18 +424,63 @@ internal fun ExploreMapScreen(
         }
     }
 
+    val toolbarChips: @Composable (Boolean) -> Unit = { compact ->
+        if (!compact) lensActions(false)
+        ExploreFilterToggle(
+            activeCount = activeFilterCount,
+            expanded = filterBarVisible,
+            onToggle = {
+                filterToggleFocus.requestFocus()
+                filterBarVisible = !filterBarVisible
+            },
+            modifier = Modifier.focusRequester(filterToggleFocus),
+        )
+        foldedControls(false)
+    }
+
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     Column(
         modifier = Modifier.fillMaxWidth().testTag("explore-map-screen"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             // The additional labelled Time Machine chip consumes roughly 130 dp at default scale.
-            // Switch to the two-row layout before it squeezes the search editor out of the toolbar.
+            // Switch to the two-row desktop layout before it squeezes the search editor out of the toolbar.
             val wideToolbar = if (onOpenCandidatePreview == null) 1100.dp else 1260.dp
-            // A wrapped toolbar may still have enough room for the full hint.
+            val phoneChrome = maxWidth < 840.dp
+            // A narrow toolbar may still have enough room for the full hint.
             val shortSearchHint = maxWidth < 520.dp * fontScale
-            if (maxWidth >= wideToolbar * fontScale) {
+            if (phoneChrome) {
+                // Single phone chrome row above the map: search, locate, shuffle and folded controls (TV-1022 D3).
+                Row(
+                    modifier = Modifier.fillMaxWidth().testTag("explore-phone-toolbar"),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    searchField(Modifier.weight(1f), true, shortSearchHint)
+                    AroundMeLensChip(
+                        selected = aroundMeSession != null,
+                        compact = true,
+                        onToggle = { toggleAroundMeLens() },
+                    )
+                    SurpriseMe(
+                        candidateIds = surpriseCandidates,
+                        seed = surpriseSeed,
+                        compact = true,
+                        onSelectPlace = { id -> viewModel.selectPlaceAndCenter(id) },
+                    )
+                    ExploreFilterToggle(
+                        activeCount = phoneBadgeCount,
+                        expanded = filterBarVisible,
+                        compact = true,
+                        onToggle = {
+                            filterToggleFocus.requestFocus()
+                            filterBarVisible = !filterBarVisible
+                        },
+                        modifier = Modifier.focusRequester(filterToggleFocus),
+                    )
+                }
+            } else if (maxWidth >= wideToolbar * fontScale) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -491,7 +494,6 @@ internal fun ExploreMapScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    // Keep the map and first filtered result above navigation on narrow screens.
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -557,6 +559,15 @@ internal fun ExploreMapScreen(
                 val compactFilters = maxWidth < 840.dp
                 if (filterBarVisible) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (compactFilters) {
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth().testTag("explore-phone-filter-sheet-controls"),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                foldedControls(true)
+                            }
+                        }
                         if (editorial.loading && !editorial.loaded) {
                             Text(strings.text(UiTextWorld.SIGHT_SCORE_LOADING), modifier = Modifier.testTag("editorial-sights-loading"))
                         }
@@ -842,10 +853,10 @@ private fun PhoneExploreSheetLayout(
             val mapHeight = when {
                 // Keep a useful map viewport even when the serial card is docked directly below it.
                 dockSerialPreview -> 368.dp
-                uiState.sheetStop == ExploreSheetStop.PEEK -> 340.dp
                 uiState.selectedPlaceId != null -> 224.dp
                 uiState.unescoBarVisible || filterBarVisible -> 152.dp
-                else -> 192.dp
+                // Give the Explore map >= 55% of the first 390x844 phone viewport (TV-1022 D3).
+                else -> 504.dp
             }
             ExploreInteractiveMapPane(
                 viewModel = viewModel,
@@ -1010,296 +1021,6 @@ private fun PhoneExploreSheetLayout(
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ExploreInteractiveMapPane(
-    viewModel: ExploreViewModel,
-    uiState: ExploreUiState,
-    api: TravelDataApi,
-    active: Boolean,
-    onOpenEntity: (String) -> Unit,
-    aroundMeSession: AroundMeSession?,
-    modifier: Modifier = Modifier,
-    dockPreview: Boolean = false,
-) {
-    val strings = LocalUiStrings.current
-    val index = uiState.catalogue?.index
-    val state = uiState.effectiveExploreState
-    val metadata: (MapNode) -> MapNodeMetadata? = remember(index, state) {
-        { node ->
-            val id = when (node) {
-                is MapNode.Place -> node.id
-                is MapNode.Cluster -> node.topPlaceId
-            }
-            index?.findById(id)?.let { place ->
-                MapNodeMetadata(
-                    name = place.name,
-                    prominence = place.prominence,
-                    inkState = state.inkStateOf(id),
-                    artKey = place.artKey,
-                    categoryCode = place.categoryCode,
-                )
-            }
-        }
-    }
-
-    val selectedPlace = uiState.selectedPlaceId?.let { placeId -> index?.findById(placeId) }
-    val requestedId = uiState.selectedPlaceId
-    var previewDetail by remember(api, active, requestedId, strings.language.code) { mutableStateOf<EntityDetailDto?>(null) }
-    var previewFailed by remember(api, active, requestedId) { mutableStateOf(false) }
-
-    var previewAttempt by remember(api, active, requestedId) { mutableStateOf(0) }
-
-    LaunchedEffect(api, active, requestedId, selectedPlace?.canRecordVisit, strings.language.code, previewAttempt) {
-        if (!active || requestedId == null) return@LaunchedEffect
-
-        if (selectedPlace?.canRecordVisit != true) return@LaunchedEffect
-        cancellableRunCatching { api.entityDetail(requestedId) }
-            .onSuccess { detail ->
-                if (viewModel.uiState.value.selectedPlaceId == requestedId) {
-                    previewDetail = detail
-                    previewFailed = detail == null
-                }
-            }
-            .onFailure {
-                if (viewModel.uiState.value.selectedPlaceId == requestedId) {
-                    previewFailed = true
-                }
-            }
-    }
-
-    val componentHitRadiusPx = with(LocalDensity.current) { 14.dp.toPx() }
-    val componentPoints = if (selectedPlace != null && selectedPlace.componentCount > 1 &&
-        viewModel.camera.zoom >= SERIAL_COMPONENT_MIN_ZOOM
-    ) {
-        previewDetail?.geometry?.components.orEmpty().mapIndexedNotNull { componentIndex, component ->
-            val point = GeoPoint(component.latitude, component.longitude)
-            if (point.isValid) componentIndex to point else null
-        }
-    } else emptyList()
-
-    @Composable
-    fun PlacePreview(place: ExplorePlace, previewModifier: Modifier) {
-        ExplorePlacePreview(
-            place = place,
-            detail = previewDetail,
-            snapshot = if (uiState.timeMachineActive) {
-                uiState.stateSnapshot.copy(state = uiState.effectiveExploreState)
-            } else uiState.stateSnapshot,
-            countryNamesByIso3 = uiState.countryNamesByIso3,
-            distanceKm = if (uiState.query.sort == ExploreSort.DISTANCE) {
-                previewDistanceKm(viewModel.camera.center, place, uiState.query.bounds)
-            } else null,
-            onOpenCollection = { code ->
-                if (viewModel.applySystemSetScope(code)) viewModel.selectPlace(null)
-            },
-            onRetryDetail = if (previewFailed) {
-                {
-                    if (previewFailed && viewModel.uiState.value.selectedPlaceId == place.id) {
-                        previewFailed = false
-                        previewAttempt++
-                    }
-                }
-            } else null,
-            onOpen = { onOpenEntity(place.id) },
-            onClose = { viewModel.selectPlace(null) },
-            modifier = previewModifier,
-        )
-    }
-
-    val osmTiles = rememberOsmTileController()
-    val requestedBasemap = if (osmTiles != null) Basemap.OSM else Basemap.ATLAS
-    val showRasterAttribution = resolveEffectiveBasemap(
-        requested = requestedBasemap,
-        zoom = viewModel.camera.zoom,
-        osmAvailable = osmTiles != null,
-    ) == Basemap.OSM
-
-    @Composable
-    fun MapViewport(viewportModifier: Modifier) {
-        BoxWithConstraints(modifier = viewportModifier.clip(RoundedCornerShape(20.dp))) {
-            val widthDp = maxWidth.value
-            var mapControlsBounds by remember { mutableStateOf<Rect?>(null) }
-            LaunchedEffect(viewModel.camera.viewportSize, widthDp) {
-                if (viewModel.camera.viewportSize.width > 0 && viewModel.camera.viewportSize.height > 0) {
-                    viewModel.onViewportMeasured(widthDp)
-                }
-            }
-
-            ExploreMap(
-                camera = viewModel.camera,
-                nodes = uiState.nodes,
-                selectedId = uiState.selectedPlaceId,
-                basemap = requestedBasemap,
-                osmBasemapContent = osmTiles?.let { tiles ->
-                    { cam, tileModifier -> OsmBasemap(cam, tiles, tileModifier) }
-                },
-                visitedCountryKeys = uiState.visitedCountryKeys,
-                territoryOptions = uiState.territoryOptions,
-                anchorLookup = viewModel::anchorFor,
-                nodeMetadata = metadata,
-                // This is the dedicated map screen, not an inline map in a scrolling page.
-                wheelZoomRequiresModifier = false,
-                clusterBadgeObstruction = mapControlsBounds,
-                contextLayer = if (uiState.cityLayerVisible) {
-                    { _, layerModifier -> ExploreCityLayer(viewModel.camera, uiState.cityLayerPoints, layerModifier) }
-                } else {
-                    null
-                },
-                showSinglePlaceLabel = !uiState.query.filter.queryText.isNullOrBlank() && uiState.viewportResult.mappedIds.size == 1,
-                onSettled = viewModel::onMapSettled,
-                onTap = { node ->
-                    when (val outcome = viewModel.onMapNodeTapped(node)) {
-                        is ExploreNodeTapOutcome.ShowPreview -> Unit
-                        is ExploreNodeTapOutcome.ShowOverlap, ExploreNodeTapOutcome.ZoomedCluster -> Unit
-                    }
-                },
-                onAuxiliaryTap = { tap ->
-                    val hit = selectedPlace != null &&
-                        hitsSerialComponent(tap, componentPoints, viewModel.camera, componentHitRadiusPx)
-                    if (hit) viewModel.selectPlace(selectedPlace?.id)
-                    hit
-                },
-                modifier = Modifier.fillMaxSize().testTag("explore-sight-map"),
-            )
-
-            aroundMeSession?.let { session ->
-                AroundMeRing(
-                    origin = session.origin,
-                    radiusMeters = aroundMeRadiiMeters[session.radiusIndex.coerceIn(0, aroundMeRadiiMeters.lastIndex)],
-                    camera = viewModel.camera,
-                    modifier = Modifier.matchParentSize(),
-                )
-            }
-
-            val compactControls = maxWidth < 520.dp
-            if (selectedPlace != null && componentPoints.isNotEmpty()) {
-                val componentColor = when (state.inkStateOf(selectedPlace.id)) {
-                    InkState.WANT -> MaterialTheme.colorScheme.tertiary
-                    InkState.INKED, InkState.GO_AGAIN -> MaterialTheme.colorScheme.primary
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                }
-                Box(Modifier.fillMaxSize()) {
-                    componentPoints.forEach { (componentIndex, point) ->
-                        val position = viewModel.camera.project(point)
-                        if (position.x < -componentHitRadiusPx ||
-                            position.x > viewModel.camera.viewportSize.width + componentHitRadiusPx ||
-                            position.y < -componentHitRadiusPx ||
-                            position.y > viewModel.camera.viewportSize.height + componentHitRadiusPx
-                        ) return@forEach
-                        Box(
-                            modifier = Modifier
-                                .absoluteOffset { componentMarkerOffset(position, componentHitRadiusPx) }
-                                .size(28.dp)
-                                .testTag("explore-component-${selectedPlace.id}-$componentIndex")
-                                .semantics {
-                                    // Touch is arbitrated by ExploreMap; this is the accessibility action only.
-                                    onClick {
-                                        viewModel.selectPlace(selectedPlace.id)
-                                        true
-                                    }
-                                    contentDescription = strings.text(
-                                        UiTextWorld.EXPLORE_COMPONENT_POSITION,
-                                        selectedPlace.name, componentIndex + 1, selectedPlace.componentCount,
-                                    )
-                                },
-                        ) {
-                            Canvas(Modifier.fillMaxSize()) {
-                                drawCircle(componentColor.copy(alpha = 0.28f), 12.dp.toPx(), center)
-                                drawCircle(componentColor, 5.dp.toPx(), center, style = Stroke(width = 2.dp.toPx()))
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (!dockPreview && selectedPlace != null) {
-                PlacePreview(
-                    selectedPlace,
-                    Modifier.align(Alignment.BottomStart)
-                        .padding(6.dp)
-                        .widthIn(max = if (compactControls) maxWidth - 64.dp else 340.dp),
-                )
-            }
-
-            // The selected marker's caption occupies the lower half of a short phone map.
-            val shortDock = dockPreview && selectedPlace != null && selectedPlace.componentCount <= 1
-            val controlsAlignment = if (compactControls && !shortDock) Alignment.BottomEnd else Alignment.TopEnd
-            Box(
-                Modifier.align(controlsAlignment).padding(6.dp).onGloballyPositioned { coordinates ->
-                    mapControlsBounds = coordinates.boundsInParent()
-                }
-            ) {
-                val controlFace: @Composable (ImageVector, Boolean) -> Unit = { icon, enabled ->
-                    Surface(
-                        modifier = Modifier.size(32.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.55f),
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
-                }
-                val controls: @Composable () -> Unit = {
-                    IconButton(
-                        onClick = viewModel::zoomIn,
-                        enabled = viewModel.camera.zoom < MapCameraState.MAX_ZOOM,
-                        modifier = Modifier.size(48.dp)
-                            .semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN) }
-                            .testTag("explore-map-zoom-in"),
-                    ) { controlFace(Icons.Filled.Add, viewModel.camera.zoom < MapCameraState.MAX_ZOOM) }
-                    IconButton(
-                        onClick = viewModel::zoomOut,
-                        enabled = viewModel.camera.zoom > viewModel.camera.minimumZoom + 0.000001,
-                        modifier = Modifier.size(48.dp)
-                            .semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT) }
-                            .testTag("explore-map-zoom-out"),
-                    ) { controlFace(TripventoryIcons.Remove, viewModel.camera.zoom > viewModel.camera.minimumZoom + 0.000001) }
-                    IconButton(
-                        onClick = viewModel::resetCamera,
-                        modifier = Modifier.size(48.dp)
-                            .semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET) }
-                            .testTag("explore-map-reset"),
-                    ) { controlFace(TripventoryIcons.CenterFocusStrong, true) }
-                }
-                // Keep the map centre clear for component pins on the taller serial map.
-                if (compactControls && (selectedPlace == null || shortDock)) {
-                    Row { controls() }
-                } else Column { controls() }
-            }
-        }
-    }
-
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
-        modifier = modifier,
-    ) {
-        Column(Modifier.fillMaxSize()) {
-            // Credits belong to this map card, but not its projected viewport: a marker can
-            // appear beneath any in-map corner after a pan, and must keep its hit target.
-            MapViewport(Modifier.weight(1f).fillMaxWidth())
-            // Loading tiles must not push the map's origin down under the mouse pointer.
-            if (showRasterAttribution) OsmAttribution(Modifier.align(Alignment.Start))
-            if (dockPreview && selectedPlace != null) {
-                PlacePreview(
-                    selectedPlace,
-                    Modifier.align(Alignment.CenterHorizontally)
-                        .heightIn(max = if (selectedPlace.componentCount > 1) 160.dp else 116.dp)
-                        .widthIn(max = 420.dp),
-                )
             }
         }
     }

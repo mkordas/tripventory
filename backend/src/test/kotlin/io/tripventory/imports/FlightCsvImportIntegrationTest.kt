@@ -31,6 +31,7 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.security.MessageDigest
 import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.Callable
@@ -38,6 +39,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -54,13 +56,16 @@ class FlightCsvImportIntegrationTest {
 
     private val http = HttpClient.newHttpClient()
     private val userId: UUID = UUID.fromString("77777777-7777-4777-8777-777777777777")
+    private val otherUserId: UUID = UUID.fromString("77777777-7777-4777-8777-777777777778")
     private val header =
         "flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone,scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset"
 
     @BeforeEach
     fun reset() {
         jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", userId)
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", otherUserId)
         jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", otherUserId)
         jdbc.update("DELETE FROM flight_country_stay_override WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_booking_detail WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_change_audit WHERE user_id = ?", userId)
@@ -199,6 +204,31 @@ class FlightCsvImportIntegrationTest {
         // Resetting or reviewing an already-committed batch is rejected with 409 Conflict
         assertFailsWith<ConflictException> { imports.resetReview(userId, preview.batchId) }
         assertFailsWith<ConflictException> { imports.review(userId, preview.batchId, decisions) }
+    }
+
+    @Test
+    fun `same file is isolated by user and never reuses an older unfinished batch after a newer commit`() {
+        val csv = listOf(
+            header,
+            "LO501,KRK,FRA,2025-07-01T08:00,Europe/Warsaw,+02:00,2025-07-01T09:40,Europe/Berlin,+02:00"
+        ).joinToString("\n")
+
+        val firstUserBatch = imports.stagePreview(userId, csv).batchId
+        val secondUserBatch = imports.stagePreview(otherUserId, csv).batchId
+        assertNotEquals(firstUserBatch, secondUserBatch)
+        assertEquals(firstUserBatch, imports.stagePreview(userId, csv).batchId)
+        assertEquals(secondUserBatch, imports.stagePreview(otherUserId, csv).batchId)
+
+        val digest = MessageDigest.getInstance("SHA-256").digest(csv.toByteArray()).joinToString("") { "%02x".format(it) }
+        jdbc.update(
+            """INSERT INTO csv_import_batch(id, user_id, original_csv, content_sha256, status, source_schema)
+               VALUES (?, ?, ?, ?, 'COMMITTED', 'NATIVE')""".trimIndent(),
+            UUID.randomUUID(),
+            userId,
+            csv,
+            digest,
+        )
+        assertNotEquals(firstUserBatch, imports.stagePreview(userId, csv).batchId)
     }
 
     @Test

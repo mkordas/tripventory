@@ -49,8 +49,10 @@ object ConflictResolution {
 
     /** The values *Edit Times* starts from; null when the mutation has no editable times. */
     fun timesDraft(mutation: PendingMutation): ConflictTimesDraft? = when (mutation.mutationType) {
-        "FLIGHT_MANUAL_CREATE" -> manualFlight(mutation)?.takeIf { it.timePrecision != "DATE_ONLY" }?.let {
-            ConflictTimesDraft(true, it.departure.localDateTime, it.departure.utcOffset.orEmpty(), it.arrival.localDateTime, it.arrival.utcOffset.orEmpty())
+        "FLIGHT_MANUAL_CREATE" -> manualFlight(mutation)?.takeIf { it.timePrecision == "EXACT_INSTANT" }?.let { flight ->
+            val dep = flight.departure ?: return@let null
+            val arr = flight.arrival ?: return@let null
+            ConflictTimesDraft(true, dep.localDateTime, dep.utcOffset.orEmpty(), arr.localDateTime, arr.utcOffset.orEmpty())
         }
         "TRIP_HISTORICAL_UPSERT" -> trip(mutation)?.takeIf { it.startTime != null || it.endTime != null }?.let {
             ConflictTimesDraft(
@@ -129,11 +131,13 @@ object ConflictResolution {
 
     /** The payload that keeps the dates and drops the times, or null when the mutation has no time to drop. */
     fun dateOnlyPayload(mutation: PendingMutation): String? = when (mutation.mutationType) {
-        "FLIGHT_MANUAL_CREATE" -> manualFlight(mutation)?.takeIf { it.timePrecision != "DATE_ONLY" && it.status.uppercase() == "COMPLETED" }?.let {
-            val dateOnly = it.copy(
-                flightNumber = it.flightNumber?.takeIf(String::isNotBlank),
-                departure = ManualFlightMomentDto(it.departure.localDateTime.take(10)),
-                arrival = ManualFlightMomentDto(it.arrival.localDateTime.take(10)),
+        "FLIGHT_MANUAL_CREATE" -> manualFlight(mutation)?.takeIf { it.timePrecision == "EXACT_INSTANT" && it.status.uppercase() == "COMPLETED" }?.let { flight ->
+            val dep = flight.departure ?: return@let null
+            val arr = flight.arrival ?: return@let null
+            val dateOnly = flight.copy(
+                flightNumber = flight.flightNumber?.takeIf(String::isNotBlank),
+                departure = ManualFlightMomentDto(dep.localDateTime.take(10)),
+                arrival = ManualFlightMomentDto(arr.localDateTime.take(10)),
                 timePrecision = "DATE_ONLY"
             )
             val root = json.parseToJsonElement(mutation.payloadJson).jsonObject

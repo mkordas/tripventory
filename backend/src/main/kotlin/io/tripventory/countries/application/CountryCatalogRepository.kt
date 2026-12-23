@@ -23,7 +23,7 @@ interface CountryCatalogRepository {
     fun findCountries(userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>): List<CountryItem>
     fun findOverviewCountries(
         userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>,
-        candidateIds: Set<UUID>, includeStoredVisits: Boolean
+        candidateIds: Set<UUID>, includeStoredVisits: Boolean, readLifetimeLastVisit: Boolean = true
     ): OverviewCountryCatalog
     fun findFirstTimeWinners(
         userId: UUID, includedCodes: List<String>, options: CountryCountingOptions, language: LanguagePreferences
@@ -75,6 +75,14 @@ data class OverviewFlightRead(
     val destination: FlightAirportRead?,
     val carrier: String?,
     val scheduledDepartureDate: LocalDate,
+    /** Explicit flight precision (`EXACT_INSTANT`, `DATE_ONLY`, `MONTH`, `YEAR`; TV-1141 -> TV-1136). */
+    val timePrecision: String = "EXACT_INSTANT",
+    /** Closed inclusive span for `MONTH`/`YEAR` flights; null for exact-day/timed flights. */
+    val departureSpanStart: LocalDate? = null,
+    val departureSpanEnd: LocalDate? = null,
+    val flightId: UUID? = null,
+    val flightNumber: String? = null,
+    val diverted: Boolean = false,
 )
 
 data class OverviewCountryCatalog(val totalCount: Int, val countries: List<CountryItem>)

@@ -53,6 +53,13 @@ def prices(text):
     return found
 
 
+def price_for(table, model):
+    """A versioned Sonnet ID on an older claim is priced by the single Sonnet row."""
+    if model not in table and re.fullmatch(r"claude-sonnet(-[0-9]+)+", model):
+        model = "claude-sonnet"
+    return table.get(model)
+
+
 def profiles(text):
     """Ticket -> Run profile from the backlog, so results group by the recommendation they test."""
     found, current = {}, None
@@ -182,7 +189,7 @@ def collect(repo, since, price_of):
             if result is None:
                 skipped += 1  # missing claim or merged history without decisive post-claim CI
                 continue
-            rows.append(outcome(pr, claim, result[0], result[1], price_of.get(claim["model"])))
+            rows.append(outcome(pr, claim, result[0], result[1], price_for(price_of, claim["model"])))
         if len(batch) < 100 or datetime.fromisoformat(batch[-1]["updated_at"].replace("Z", "+00:00")) < since:
             break
     return rows, skipped

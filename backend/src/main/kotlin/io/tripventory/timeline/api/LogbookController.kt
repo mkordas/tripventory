@@ -54,7 +54,8 @@ private fun LogbookPage.toDto() = LogbookPageDto(
             relations = entry.relations.map {
                 LogbookRelationDto(it.relationType, it.relatedActivityId.toString(), it.relatedKind, it.relatedTitle)
             },
-            targetId = entry.targetId?.toString()
+            targetId = entry.targetId?.toString(),
+            datePrecision = entry.datePrecision,
         )
     },
     nextCursor = nextCursor, eras = eras.map { LogbookEraDto(it.year, it.items, it.cumulativeItems) }

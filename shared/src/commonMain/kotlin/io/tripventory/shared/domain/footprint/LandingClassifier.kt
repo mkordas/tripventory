@@ -15,7 +15,10 @@ data class LandingDecision(val landingClass: LandingClass, val stayMillis: Long?
  * same-date departures.
  */
 class LandingClassifier(candidates: List<FlightSegmentFact>, private val transitThresholdMinutes: Int) {
-    private val sorted = candidates.sortedWith(onwardOrder)
+    // Coarse MONTH/YEAR flights have no exact day or clock time, so they never act as onward-departure evidence.
+    private val sorted = candidates
+        .filter { it.precision == FlightPrecision.TIMED || it.precision == FlightPrecision.DATE_ONLY }
+        .sortedWith(onwardOrder)
 
     fun classify(f: FlightSegmentFact): LandingClass = decide(f).landingClass
 
@@ -30,6 +33,10 @@ class LandingClassifier(candidates: List<FlightSegmentFact>, private val transit
     }
 
     private fun naturalDecision(f: FlightSegmentFact): LandingDecision {
+        // Coarse historical flights (MONTH/YEAR) credit their airports, never a country without an explicit COUNT override or other qualifying stay evidence.
+        if (f.precision == FlightPrecision.MONTH || f.precision == FlightPrecision.YEAR) {
+            return LandingDecision(LandingClass.TRANSIT, stayMillis = null)
+        }
         val start = firstOnOrAfter(f.arriveLocalDate)
         val onward = (start until sorted.size).asSequence().map { sorted[it] }
             .firstOrNull { it.id != f.id && !leavesBefore(it, f) } ?: return LandingDecision(LandingClass.STAY)
