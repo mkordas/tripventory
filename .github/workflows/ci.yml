@@ -116,6 +116,20 @@ jobs:
       - name: Main cumulative workflow lint contract v1
         if: github.event_name == 'push'
         run: "true"
+      - name: Decide whether CI tooling self-tests are needed
+        id: tooling
+        env:
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
+        run: |
+          # Skip only when every changed file is in a tree these tests never read.
+          needed=true
+          if [[ -n "$BASE_SHA" ]]; then
+            changed="$(git diff --name-only --no-renames "$BASE_SHA"...HEAD)"
+            if [[ -n "$changed" ]] && ! grep -Evq '^(backend/src|composeApp/src|shared/src|androidApp/src|iosApp|catalogue-art|docs/implementation)/' <<< "$changed"; then
+              needed=false
+            fi
+          fi
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
       - name: Ensure YAML parser for workflow scope
         run: |
           if ! python3 -c 'import yaml'; then
@@ -123,6 +137,7 @@ jobs:
             echo "PYTHONPATH=$RUNNER_TEMP/ci-python" >> "$GITHUB_ENV"
           fi
       - name: Verify path-rule table and screenshot selection tests
+        if: steps.tooling.outputs.needed == 'true'
         run: |
           # The CLI workflow fixtures own isolated temporary repositories. Split just
           # that suite; all other screenshot tests still run once in the first group.
@@ -146,6 +161,7 @@ jobs:
           cat "$work/path.log" "$work/screenshot-0.log" "$work/screenshot-1.log"
           exit "$rc"
       - name: Test E2E run metrics and smoke shard contract
+        if: steps.tooling.outputs.needed == 'true'
         run: |
           python3 - <<'PY'
           import unittest
@@ -159,6 +175,7 @@ jobs:
                   raise SystemExit(f"Required tests failed or were all skipped: {pattern}")
           PY
       - name: Verify art-shard path-rule table test
+        if: steps.tooling.outputs.needed == 'true'
         run: bash scripts/test-ci-art-shards.sh
       - name: Protect pinned art ownership against PR base
         if: github.event_name == 'pull_request'
@@ -226,22 +243,6 @@ jobs:
             if grep -Eq '(^composeApp/src/commonMain/composeResources/files/catalogue/airline-|/FlightAirline(Artwork|Brand|Identities)\.kt$|/AirlineArtworkAuditWebE2ETest\.kt$)' <<< "$changed"; then enabled=true; fi
           fi
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
-      # Formerly a separate job; it runs last so job flags are computed first.
-      - name: Verify agent context digest is current
-        run: bash scripts/check-digest.sh
-      - name: Observe privacy findings on the PR head
-        if: ${{ github.event_name == 'pull_request' && !cancelled() }}
-        env:
-          PRIVACY_HEAD: ${{ github.event.pull_request.head.sha }}
-          PRIVACY_BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          git fetch --no-tags origin "$PRIVACY_BASE" "$PRIVACY_HEAD"
-          worktree="$(mktemp -d "$RUNNER_TEMP/privacy-head-XXXXXX")"
-          rmdir "$worktree"
-          cleanup() { git worktree remove --force "$worktree" || true; }
-          trap cleanup EXIT
-          git worktree add --quiet --detach "$worktree" "$PRIVACY_HEAD"
-          bash scripts/check-privacy-diff.sh "$worktree" "$PRIVACY_BASE"
 
   verify-jvm-profiled:
     name: JVM, shared, Compose and profiled backend packages

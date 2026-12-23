@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCANNER_PATH = "scripts/privacy-scan.py"
 EXCEPTIONS_PATH = "scripts/privacy-exceptions.json"
 # Files that decide what is detected. A change to them is reported on every run: it takes effect after merge.
-ENFORCEMENT_PATHS = (SCANNER_PATH, EXCEPTIONS_PATH, "scripts/check-digest.sh", "scripts/check-privacy-diff.sh", "scripts/tests/test_privacy_scan.py", ".github/workflows/ci.yml")
+ENFORCEMENT_PATHS = (SCANNER_PATH, EXCEPTIONS_PATH, "scripts/check-digest.sh", "scripts/check-privacy-diff.sh", "scripts/tests/test_privacy_scan.py", ".github/workflows/ci.yml", ".github/workflows/pr-checks.yml")
 # Repository metadata that looks personal but is not (platform noreply addresses) is built in.
 PLATFORM = re.compile(r"noreply@(?:anthropic\.com|github\.com)|\d+\+[\w.-]+@users\.noreply\.github\.com")
 

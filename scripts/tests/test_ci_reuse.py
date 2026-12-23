@@ -18,7 +18,10 @@ def run(run_id, head=HEAD, base="main", number=7):
 def jobs(conclusions, merge=MERGE):
     marker = {"name": f"Tested PR merge [sha={merge}]", "conclusion": "success"}
     result = [{"name": "Select jobs for this change", "conclusion": "success", "steps": [marker]}]
-    result += [{"name": name, "conclusion": value} for name, value in conclusions.items()]
+    steps = {name: required for lane in ci_reuse.LANES.values() for name, required in lane.items()}
+    result += [{"name": name, "conclusion": value,
+                "steps": [{"name": step, "conclusion": value} for step in steps[name]]}
+               for name, value in conclusions.items()]
     return {"total_count": len(result), "jobs": result}
 
 
@@ -41,8 +44,8 @@ class ReuseTest(unittest.TestCase):
 
     def test_one_missing_or_cancelled_job_keeps_the_lane_running(self):
         partial = lanes(web="success")
-        partial[ci_reuse.LANES["web"][0]] = "cancelled"
-        partial[ci_reuse.LANES["jvm"][0]] = "success"
+        partial[list(ci_reuse.LANES["web"])[0]] = "cancelled"
+        partial[list(ci_reuse.LANES["jvm"])[0]] = "success"
         self.assertEqual({}, find([run(1)], {1: jobs(partial)}))
 
     def test_newer_failure_beats_older_success(self):
@@ -64,12 +67,32 @@ class ReuseTest(unittest.TestCase):
         payload["jobs"][0]["steps"] = []
         self.assertEqual({}, find([run(1)], {1: payload}))
 
-    def test_lane_names_match_the_workflow(self):
+    def test_a_green_job_whose_test_step_did_not_run_is_not_evidence(self):
+        for mutation in ("missing", "skipped"):
+            payload = jobs(lanes(android="success"))
+            steps = payload["jobs"][1]["steps"]
+            if mutation == "missing":
+                steps.pop()
+            else:
+                steps[-1]["conclusion"] = "skipped"
+            self.assertEqual({}, find([run(1)], {1: payload}), mutation)
+
+    def test_duplicate_job_names_are_not_evidence(self):
+        payload = jobs(lanes(android="success"))
+        payload["jobs"].append(payload["jobs"][1])
+        payload["total_count"] += 1
+        self.assertEqual({}, find([run(1)], {1: payload}))
+
+    def test_job_and_step_names_match_the_workflow(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-        for name in ci_reuse.LANES["jvm"] + ci_reuse.LANES["android"] + ci_reuse.LANES["ios"]:
-            self.assertIn(f"name: {name}\n", workflow)
-        for name in ci_reuse.LANES["web"]:
-            self.assertIn('"label":"%s"' % name.split("(", 1)[1][:-1], workflow)
+        for required in ci_reuse.LANES.values():
+            for name, steps in required.items():
+                if name.startswith("Web E2E ("):
+                    self.assertIn('"label":"%s"' % name.split("(", 1)[1][:-1], workflow)
+                else:
+                    self.assertIn(f"name: {name}\n", workflow)
+                for step in steps:
+                    self.assertIn(f"name: {step}\n", workflow)
 
 
 if __name__ == "__main__":

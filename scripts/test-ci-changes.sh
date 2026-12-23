@@ -336,6 +336,27 @@ workflow_edit 'name: Run PostGIS-backed web E2E' 'name: Verify browser'
 git_run commit -qam altered-proof-gate-step
 check_git "git: existing unexpected fixture proof gate fails safe" "true true true true false"
 git_run reset -q --hard "$original_base"
+for lane in jvm web; do
+  case "$lane" in
+    jvm) job=verify-jvm-profiled; before='name: Run JVM verification'; after='name: Verify JVM' ;;
+    web) job=build-web-e2e; before='name: Run PostGIS-backed web E2E'; after='name: Verify browser' ;;
+  esac
+  python3 - "$tmp/.github/workflows/ci.yml" "$job" "$lane" <<'PY'
+from pathlib import Path
+import sys
+path, job, lane = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+text = path.read_text()
+old = f"needs.changes.outputs.reuse_{lane} != 'true'"
+at = text.index(old, text.index(f"  {job}:\n"))
+path.write_text(text[:at] + text[at:].replace(old, old.replace("!=", "=="), 1))
+PY
+  git_run commit -qam "altered-reuse-$lane"
+  base="$(git_run rev-parse HEAD)"
+  workflow_edit "$before" "$after"
+  git_run commit -qam "altered-reuse-step-$lane"
+  check_git "git: altered $lane reuse predicate fails safe" "true true true true false"
+  git_run reset -q --hard "$original_base"
+done
 base="$original_base"
 
 check_lint() {

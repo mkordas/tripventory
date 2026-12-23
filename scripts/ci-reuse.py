@@ -14,13 +14,18 @@ import re
 import subprocess
 import sys
 
+# Per lane: the jobs that must pass, each with the steps that prove tests really ran.
+_JVM_TESTS = {"JVM, shared, Compose and profiled backend packages": ("Run JVM verification",),
+              "JVM backend tests (remaining packages)": ("Run remaining backend tests",)}
+_WEB_SHARDS = {f"Web E2E (chromium / {shard})": ("Run PostGIS-backed web E2E",)
+               for shard in ("explore", "journeys", "discovery")}
 LANES = {
-    "jvm": ("JVM, shared, Compose and profiled backend packages",
-            "JVM backend tests (remaining packages)"),
-    "web": ("Web E2E (chromium / explore)", "Web E2E (chromium / journeys)",
-            "Web E2E (chromium / discovery)"),
-    "android": ("Android build and instrumentation",),
-    "ios": ("iOS Simulator framework and XCUITest",),
+    "jvm": _JVM_TESTS,
+    "web": {"Build web E2E bundle": ("Build backend JAR and production Compose Wasm distribution",),
+            **_WEB_SHARDS},
+    "android": {"Android build and instrumentation": (
+        "Build Android debug and instrumentation APKs", "Run Android instrumentation tests")},
+    "ios": {"iOS Simulator framework and XCUITest": ("Build framework, Xcode app, and run XCUITest",)},
 }
 MARKER = re.compile(r"Tested PR merge \[sha=([a-f0-9]{40})\]")
 
@@ -29,13 +34,20 @@ def gh(endpoint):
     return json.loads(subprocess.check_output(["gh", "api", endpoint], text=True, timeout=30))
 
 
-def lane_verdict(jobs, names):
-    """True: every job passed. False: one failed. None: no verdict in this run."""
-    found = {job["name"]: job.get("conclusion") for job in jobs}
-    results = [found.get(name) for name in names]
+def lane_verdict(jobs, required):
+    """True: every job passed its test steps. False: one failed. None: no usable verdict."""
+    results, proven = [], True
+    for name, steps in required.items():
+        matching = [job for job in jobs if job["name"] == name]
+        if len(matching) != 1:
+            results.append(None)
+            continue
+        results.append(matching[0].get("conclusion"))
+        passed = [step["name"] for step in matching[0].get("steps") or [] if step.get("conclusion") == "success"]
+        proven = proven and all(passed.count(step) == 1 for step in steps)
     if any(result in ("failure", "timed_out") for result in results):
         return False
-    return True if all(result == "success" for result in results) else None
+    return True if proven and all(result == "success" for result in results) else None
 
 
 def tested_merge(jobs):
@@ -61,10 +73,10 @@ def find(api, repo, number, head, base_ref, current_run):
         if payload["total_count"] != len(jobs):
             break
         merge = tested_merge(jobs)
-        for lane, names in LANES.items():
+        for lane, required in LANES.items():
             if lane in decided:
                 continue
-            verdict = lane_verdict(jobs, names)
+            verdict = lane_verdict(jobs, required)
             if verdict is None:
                 continue
             decided.add(lane)

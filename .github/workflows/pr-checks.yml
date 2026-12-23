@@ -61,9 +61,23 @@ jobs:
           printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
           bash scripts/test-check-pr-body.sh
           bash scripts/check-pr-body.sh "$RUNNER_TEMP/body.md" "$BASE" --head "$PR_HEAD"
-      - name: Dispatcher regression tests
+      # Runs here, not in Tripventory CI, so no test job waits for it. Includes the dispatcher tests.
+      - name: Verify agent context digest is current
         if: ${{ !cancelled() }}
-        run: bash scripts/test-backlog-item.sh
+        run: bash scripts/check-digest.sh
+      - name: Observe privacy findings on the PR head
+        if: ${{ github.event_name == 'pull_request' && !cancelled() }}
+        env:
+          PRIVACY_HEAD: ${{ github.event.pull_request.head.sha }}
+          PRIVACY_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags origin "$PRIVACY_BASE" "$PRIVACY_HEAD"
+          worktree="$(mktemp -d "$RUNNER_TEMP/privacy-head-XXXXXX")"
+          rmdir "$worktree"
+          cleanup() { git worktree remove --force "$worktree" || true; }
+          trap cleanup EXIT
+          git worktree add --quiet --detach "$worktree" "$PRIVACY_HEAD"
+          bash scripts/check-privacy-diff.sh "$worktree" "$PRIVACY_BASE"
       - name: Owner decision consistency and regression tests
         if: ${{ !cancelled() }}
         run: python3 scripts/owner-decision-doctor.py --self-test
