@@ -1,7 +1,10 @@
 package io.tripventory.story
 
 import io.tripventory.archive.application.PersonalArchiveService
+import io.tripventory.backend.LocalE2eSupportController
+import io.tripventory.backend.LocalStoryStubState
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.shared.api.DismissInferredBaseRequestDto
 import io.tripventory.shared.api.TravelBaseDto
 import io.tripventory.shared.api.UpdateTravelContextRequestDto
@@ -123,6 +126,35 @@ class TravelContextIntegrationTest {
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM user_travel_base WHERE user_id = ?", Int::class.java, userId))
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM user_rejected_base_inference WHERE user_id = ?", Int::class.java, userId))
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM user_travel_context WHERE user_id = ?", Int::class.java, userId))
+    }
+
+    @Test
+    fun `local E2E reset clears real story context tables for only the requested account`() {
+        val other = UUID.randomUUID()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", other)
+        try {
+            for (id in listOf(userId, other)) {
+                context.updateBirth(id, UpdateTravelContextRequestDto(birthYear = 1984))
+                jdbc.update(
+                    "INSERT INTO user_rejected_base_inference(user_id, geo_entity_id, trip_count_at_rejection) VALUES (?, ?, ?)",
+                    id, polandId, 3
+                )
+            }
+            val stub = LocalStoryStubState().apply { aiAvailable.set(false); failNextCommitOnce.set(true) }
+            val reset = LocalE2eSupportController(jdbc, object : CurrentUserProvider {
+                override fun requireUserId(): UUID = userId
+            }, stub)
+            reset.resetCurrentUserTravelData()
+            reset.resetCurrentUserTravelData()
+            for (table in listOf("user_rejected_base_inference", "user_travel_context")) {
+                assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM $table WHERE user_id = ?", Int::class.java, userId))
+                assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM $table WHERE user_id = ?", Int::class.java, other))
+            }
+            assertTrue(stub.aiAvailable.get())
+            assertTrue(!stub.failNextCommitOnce.get())
+        } finally {
+            archive.eraseAccount(other)
+        }
     }
 
     private fun findOrInsertCountry(name: String, alpha2: String, alpha3: String): UUID {
