@@ -6,7 +6,7 @@
 # Names are English/GeoNames-style place names. TV-234 must resolve each row to exactly one GeoNames populated-place record within its ISO territory.
 # Do not use fuzzy name-only merging as canonical identity; persist/verify the resolved GeoNames geonameid.
 # Columns: ISO 3166-1 alpha-3 territorial code, populated-place name, then pinned GeoNames id.
-# Rows 1-125 (TV-1016) and 126-250 (TV-1017) are resolved; ambiguous PENDING rows have review entries.
+# All 250 rows (TV-1016, TV-1017) carry verified pinned GeoNames ids.
 iso3	city	geoname_id
 GBR	London	2643743
 GBR	Edinburgh	2650225
@@ -166,7 +166,7 @@ IND	Agra	1279259
 IND	Varanasi	1253405
 IND	Kolkata	1275004
 IND	Kochi	1273874
-IND	Udaipur	PENDING
+IND	Udaipur	1253986
 IND	Chennai	1264527
 IND	Hyderabad	1269843
 IND	Bengaluru	1277333
@@ -176,7 +176,7 @@ GEO	Tbilisi	611717
 ARM	Yerevan	616052
 AZE	Baku	587084
 IRN	Isfahan	418863
-IRN	Shiraz	PENDING
+IRN	Shiraz	115019
 IRQ	Erbil	95446
 ISR	Jerusalem	281184
 ISR	Tel Aviv	293397
@@ -186,14 +186,14 @@ USA	New York City	5128581
 USA	Los Angeles	5368361
 USA	San Francisco	5391959
 USA	Chicago	4887398
-USA	Las Vegas	PENDING
-USA	Miami	PENDING
+USA	Las Vegas	5506956
+USA	Miami	4164138
 USA	New Orleans	4335045
 USA	Seattle	5809844
 USA	Honolulu	5856195
 USA	Washington, D.C.	4140963
-USA	Boston	PENDING
-USA	Philadelphia	PENDING
+USA	Boston	4930956
+USA	Philadelphia	4560349
 CAN	Toronto	6167865
 CAN	Vancouver	6173331
 CAN	Montreal	6077243
@@ -201,11 +201,11 @@ CAN	Quebec City	6325494
 MEX	Mexico City	3530597
 MEX	Oaxaca	3522507
 MEX	Guadalajara	4005539
-MEX	Merida	PENDING
+MEX	Merida	3523349
 MEX	Cancun	3531673
 GTM	Antigua Guatemala	3599699
 PAN	Panama City	3703443
-CRI	San Jose	PENDING
+CRI	San Jose	3621849
 CUB	Havana	3553478
 CUB	Santiago de Cuba	3536729
 JAM	Kingston	3489854
@@ -223,7 +223,7 @@ COL	Medellin	3674962
 ECU	Quito	3652462
 ECU	Cuenca	3658666
 PER	Lima	3936456
-PER	Cusco	PENDING
+PER	Cusco	3941584
 PER	Arequipa	3947322
 BOL	La Paz	3911925
 CHL	Santiago	3871336
@@ -237,7 +237,7 @@ BRA	Salvador	3450554
 AUS	Sydney	2147714
 AUS	Melbourne	2158177
 AUS	Brisbane	2174003
-AUS	Perth	PENDING
+AUS	Perth	2063523
 AUS	Adelaide	2078025
 AUS	Hobart	2163355
 AUS	Darwin	2073124
