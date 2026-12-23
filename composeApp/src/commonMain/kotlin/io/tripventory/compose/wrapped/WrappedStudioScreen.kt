@@ -46,6 +46,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
@@ -223,13 +224,17 @@ internal fun WrappedStudioScreen(
     Column(
         // The key handler sits before (outside) focusable(), so it also sees keys while the Column itself holds the focus.
         Modifier.fillMaxWidth().testTag("wrapped-studio")
-            .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                if (event.key == Key.Escape && (sharingMenuExpanded || shareLinkPanelVisible)) {
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown && event.key == Key.Escape &&
+                    (sharingMenuExpanded || shareLinkPanelVisible)
+                ) {
                     sharingMenuExpanded = false
                     shareLinkPanelVisible = false
-                    return@onKeyEvent true
-                }
+                    true
+                } else false
+            }
+            .onKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                 if (typing) return@onKeyEvent false
                 if (studioTab == WrappedStudioTab.VIDEO) return@onKeyEvent false
                 if (slides.isEmpty()) return@onKeyEvent false
@@ -419,7 +424,13 @@ internal fun WrappedStudioScreen(
                                 ) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
                                 if (webBaseUrl != null && !rangeMode) {
                                     OutlinedButton(
-                                        onClick = { sharingMenuExpanded = false; shareLinkPanelVisible = true },
+                                        onClick = {
+                                            // The focused menu item disappears when the inline panel opens.
+                                            // Move focus to the Studio before removing it so Escape has a target.
+                                            focus.requestFocus()
+                                            sharingMenuExpanded = false
+                                            shareLinkPanelVisible = true
+                                        },
                                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("wrapped-share-by-link"),
                                     ) { Text(strings.text(UiTextWrapped.SHARE_BY_LINK)) }
                                 }
