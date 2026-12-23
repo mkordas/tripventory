@@ -44,7 +44,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -88,7 +87,6 @@ import io.tripventory.compose.explore.lens.aroundMeZoom
 import io.tripventory.compose.explore.lens.uncollectedPlaceIds
 import io.tripventory.compose.OneShotLocationResult
 import io.tripventory.compose.rememberOneShotLocation
-import io.tripventory.compose.explore.lens.DreamMapLens
 import io.tripventory.compose.explore.map.Basemap
 import io.tripventory.compose.explore.map.ExploreMap
 import io.tripventory.compose.explore.map.OsmAttribution
@@ -778,42 +776,6 @@ internal fun ExploreMapScreen(
         }
         }
     }
-    }
-}
-
-@Composable
-private fun ExploreSynchronizedList(
-    uiState: ExploreUiState,
-    viewModel: ExploreViewModel,
-    onOpenEntity: (String) -> Unit,
-    onRetryCatalogue: () -> Unit,
-    onClearFilters: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (uiState.dreamMapActive) {
-        DreamMapLens(
-            uiState = uiState,
-            origin = viewModel.camera.center,
-            onOpenPlace = onOpenEntity,
-            onRetryCatalogue = onRetryCatalogue,
-            modifier = modifier,
-        )
-    } else {
-        // A new semantic query has a different result set and starts its own list.
-        // Keep the existing lazy list during camera-only moves, but do not retain
-        // its subcomposition or scroll anchor across filter/sort changes.
-        key(uiState.query.filter, uiState.query.sort) {
-            ExplorePlaceList(
-                uiState = uiState,
-                onSelectAndCenter = viewModel::selectPlaceAndCenter,
-                onOpenPlace = onOpenEntity,
-                onRetryCatalogue = onRetryCatalogue,
-                onDismissOverlap = viewModel::dismissOverlap,
-                onClearFilters = onClearFilters,
-                onSearchEverywhere = viewModel::searchEverywhere,
-                modifier = modifier,
-            )
-        }
     }
 }
 
