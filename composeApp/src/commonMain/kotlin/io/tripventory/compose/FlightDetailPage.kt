@@ -122,6 +122,7 @@ internal fun FlightDetailPage(
     onVisitsChanged: () -> Unit = {},
     onAddAirportTrip: ((List<PlaceDto>) -> Unit)? = null,
     onHistoricalUpdated: () -> Unit = {},
+    onOpenJourney: ((String) -> Unit)? = null
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -186,6 +187,7 @@ internal fun FlightDetailPage(
                     // the height of the comparison/editor before their next panel can begin.
                     Column(Modifier.width(primaryWidth).testTag("flight-detail-primary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination")
+                        io.tripventory.compose.flight.journey.FlightJourneyEntryButton(flight.id, strings, onOpenJourney)
                         FlightDetailPanel(
                             Modifier.testTag("flight-detail-comparison-panel"), title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE), icon = TripventoryIcons.Flight,
                             headerAction = { FlightDetailProvenance(flight, strings) }

@@ -1199,6 +1199,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         resetDemoTravelData()
         page.setViewportSize(1440, 1000)
         val markerPreview = openMatterhornMarkerPreview()
+        assertMatterhornExperiencePills(markerPreview, checkList = true)
         captureEvidence("explore-marker-preview-wide-dark")
         page.locator("[id^='explore-preview-close-']").clickCompose()
         markerPreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
@@ -1231,6 +1232,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#unesco-kind-cultural")).hasCount(0)
         page.setViewportSize(390, 844)
         val phonePreview = openMatterhornMarkerPreview()
+        assertMatterhornExperiencePills(phonePreview, checkList = false)
         val zoom = page.locator("#explore-map-zoom-in")
         page.waitForCondition {
             val card = phonePreview.boundingBox() ?: return@waitForCondition false
@@ -1372,6 +1374,29 @@ class OverviewWebE2ETest : WebE2ESupport() {
             assertTrue(page.url().endsWith("#/explore"))
         } finally {
             page.unroute(detailRoute)
+        }
+    }
+
+    private fun assertMatterhornExperiencePills(preview: Locator, checkList: Boolean) {
+        // The real catalogue uses the canonical GeoEntity ID, not the artwork key
+        // (e.g. sight:matterhorn). Match the selected preview and list row by identity.
+        val id = checkNotNull(preview.getAttribute("id")).removePrefix("explore-marker-preview-")
+        assertTrue(id.isNotBlank())
+        val pills = preview.locator("[id^='explore-preview-experience-$id-pill-']")
+        val journey = preview.locator("[id='explore-preview-experience-$id-pill-world_journey']")
+        assertThat(journey).isVisible()
+        assertTrue(pills.count() in 1..2)
+        if (checkList) {
+            val row = page.locator("#explore-place-list [id='explore-result-$id'], #explore-place-list [id^='explore-result-$id-art-ready-']")
+            assertThat(row).containsText("Matterhorn")
+            // The clickable result row merges its descendants into one accessible node.
+            // Compare the actual rendered pill vocabulary with the independently tagged marker pills.
+            val labels = listOf("Worth a journey", "Major detour", "Book ahead", "Crowded peak", "Best now")
+            val markerCopy = listOfNotNull(preview.textContent(), preview.getAttribute("aria-label")).joinToString(" ")
+            val rowCopy = listOfNotNull(row.textContent(), row.getAttribute("aria-label")).joinToString(" ")
+            val markerLabels = labels.filter { it in markerCopy }
+            assertTrue(markerLabels.size in 1..2 && "Worth a journey" in markerLabels)
+            assertEquals(markerLabels, labels.filter { it in rowCopy }, "List and marker must expose identical compact experience pills")
         }
     }
 

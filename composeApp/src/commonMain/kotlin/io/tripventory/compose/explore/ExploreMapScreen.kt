@@ -38,7 +38,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -132,8 +131,12 @@ internal fun ExploreMapScreen(
         }
     }
 
-    LaunchedEffect(placeCatalogue, active, uiState.cityLayerVisible, uiState.catalogue?.version) {
-        if (active && uiState.cityLayerVisible) viewModel.loadCityLayer(placeCatalogue)
+    var flightWindow by remember(accountNamespace) { mutableStateOf<WindowSession?>(null) }
+    val inFlightWindow = flightWindow != null
+    LaunchedEffect(placeCatalogue, active, uiState.cityLayerVisible, inFlightWindow, uiState.catalogue?.version) {
+        if (active && (uiState.cityLayerVisible || inFlightWindow)) {
+            viewModel.loadCityLayer(placeCatalogue, forWindow = inFlightWindow)
+        }
     }
 
     LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version) {
@@ -362,6 +365,16 @@ internal fun ExploreMapScreen(
         )
     }
 
+    val openFlightMode: () -> Unit = {
+        aroundMeSession = null
+        focusManager.clearFocus(force = true)
+        viewModel.setMapHidden(false)
+        viewModel.setSheetStop(ExploreSheetStop.PEEK)
+        if (uiState.timeMachineActive) viewModel.setTimeMachineActive(false)
+        if (uiState.dreamMapActive) viewModel.toggleDreamMapLens()
+        filterBarVisible = false
+        flightWindow = WindowSession()
+    }
     val foldedControls: @Composable (Boolean) -> Unit = { includeTimeMachine ->
         ExploreSortMenu(
             selected = uiState.query.sort,
@@ -439,11 +452,18 @@ internal fun ExploreMapScreen(
     }
 
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    androidx.compose.runtime.CompositionLocalProvider(LocalWindow provides flightWindow) {
     Column(
         modifier = Modifier.fillMaxWidth().testTag("explore-map-screen"),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val window = flightWindow
+        if (window != null && active) {
+            WindowPanel(window, oneShotLocation, readCache, uiState.catalogue?.index, { point ->
+                viewModel.camera.frameWindow(point, window.selected?.hit?.matchedPoint)
+                viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
+            }, openEntity, { flightWindow = null })
+        } else BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             // The additional labelled Time Machine chip consumes roughly 130 dp at default scale.
             // Switch to the two-row desktop layout before it squeezes the search editor out of the toolbar.
             val wideToolbar = if (onOpenCandidatePreview == null) 1100.dp else 1260.dp
@@ -525,6 +545,7 @@ internal fun ExploreMapScreen(
             )
         }
 
+        aroundMeSession?.takeIf { it.locationResolved }?.origin?.let { SolarStrip(it) }
         if (uiState.timeMachineActive) {
             ExploreTimeMachineBar(
                 uiState = uiState,
@@ -709,6 +730,7 @@ internal fun ExploreMapScreen(
                                 active = active,
                                 onOpenEntity = openEntity,
                                 aroundMeSession = aroundMeSession,
+                                onOpenFlightMode = openFlightMode,
                                 dockPreview = (uiState.selectedPlaceId?.let { id ->
                                     uiState.catalogue?.index?.findById(id)?.componentCount
                                 } ?: 0) > 1,
@@ -779,46 +801,12 @@ internal fun ExploreMapScreen(
                     filterBarVisible = filterBarVisible,
                     aroundMeSession = aroundMeSession,
                     onAroundMeRadiusChange = { setAroundMeRadius(it) },
+                    onOpenFlightMode = openFlightMode,
                 )
             }
         }
         }
     }
-}
-
-@Composable
-private fun ExploreSynchronizedList(
-    uiState: ExploreUiState,
-    viewModel: ExploreViewModel,
-    onOpenEntity: (String) -> Unit,
-    onRetryCatalogue: () -> Unit,
-    onClearFilters: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (uiState.dreamMapActive) {
-        DreamMapLens(
-            uiState = uiState,
-            origin = viewModel.camera.center,
-            onOpenPlace = onOpenEntity,
-            onRetryCatalogue = onRetryCatalogue,
-            modifier = modifier,
-        )
-    } else {
-        // A new semantic query has a different result set and starts its own list.
-        // Keep the existing lazy list during camera-only moves, but do not retain
-        // its subcomposition or scroll anchor across filter/sort changes.
-        key(uiState.query.filter, uiState.query.sort) {
-            ExplorePlaceList(
-                uiState = uiState,
-                onSelectAndCenter = viewModel::selectPlaceAndCenter,
-                onOpenPlace = onOpenEntity,
-                onRetryCatalogue = onRetryCatalogue,
-                onDismissOverlap = viewModel::dismissOverlap,
-                onClearFilters = onClearFilters,
-                onSearchEverywhere = viewModel::searchEverywhere,
-                modifier = modifier,
-            )
-        }
     }
 }
 
@@ -834,6 +822,7 @@ private fun PhoneExploreSheetLayout(
     filterBarVisible: Boolean,
     aroundMeSession: AroundMeSession?,
     onAroundMeRadiusChange: (Int) -> Unit,
+    onOpenFlightMode: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -853,7 +842,7 @@ private fun PhoneExploreSheetLayout(
             val mapHeight = when {
                 // Keep a useful map viewport even when the serial card is docked directly below it.
                 dockSerialPreview -> 368.dp
-                uiState.selectedPlaceId != null -> 224.dp
+                uiState.selectedPlaceId != null -> 272.dp
                 uiState.unescoBarVisible || filterBarVisible -> 152.dp
                 // Give the Explore map >= 55% of the first 390x844 phone viewport (TV-1022 D3).
                 else -> 504.dp
@@ -865,6 +854,7 @@ private fun PhoneExploreSheetLayout(
                 active = active,
                 onOpenEntity = onOpenEntity,
                 aroundMeSession = aroundMeSession,
+                onOpenFlightMode = onOpenFlightMode,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(mapHeight),
