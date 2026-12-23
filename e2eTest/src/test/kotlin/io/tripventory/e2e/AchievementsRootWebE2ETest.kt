@@ -17,6 +17,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         openLoadedAchievements()
         captureEvidence("achievements-phone")
         verifyAirlineCabinet(touch = true)
+        captureEvidence("achievements-airlines-phone", stable = true)
     }
 
     @Test
@@ -25,6 +26,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         openLoadedAchievements()
         captureEvidence("achievements-wide")
         verifyAirlineCabinet(touch = false)
+        captureEvidence("achievements-airlines-wide", stable = true)
     }
 
     private fun verifyAirlineCabinet(touch: Boolean) {
@@ -42,7 +44,6 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         passport.scrollComposeInMainList()
         assertThat(passport).isVisible()
         assertThat(cabinet.locator("#trophy-flight_timeline-common")).hasCount(0)
-        captureEvidence(if (touch) "achievements-airlines-phone" else "achievements-airlines-wide", stable = true)
     }
 
     /** The domain chips form a horizontal Compose scroller, not the vertical main list. */
