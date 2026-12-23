@@ -1198,12 +1198,32 @@ class ExploreViewModelTest {
         assertEquals(setOf("p-eiffel", "p-colosseum"), nodeIds.toSet())
         assertNotEquals(previousCamera, vm.camera.center to vm.camera.zoom)
 
-        vm.closeHuntLens()
+        assertEquals("Fjord", vm.closeHuntLens())
         val restored = vm.uiState.value
         assertEquals(previousFilter, restored.query.filter)
         assertEquals(previousCamera, vm.camera.center to vm.camera.zoom)
         assertTrue(restored.unescoBarVisible)
         assertFalse(restored.query.filter.ids.isNotEmpty())
+    }
+
+    @Test
+    fun `new hunt after clearing does not reuse an old return state`() = runTest {
+        val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        val vm = ExploreViewModel("acct-hunt-new-return")
+        vm.camera.updateViewport(IntSize(900, 560), 1f)
+        vm.onViewportMeasured(900f)
+        vm.loadCatalogue(cat, "en")
+        vm.setQueryText("Fjord")
+        vm.openHuntLens(setOf("p-eiffel"))
+        vm.clearFilters()
+        vm.setQueryText("Colosseum")
+        val previous = vm.uiState.value.query.filter
+        vm.setSheetStop(ExploreSheetStop.PEEK)
+        vm.openHuntLens(setOf("p-eiffel"))
+        assertEquals("Colosseum", vm.closeHuntLens())
+        assertEquals(previous, vm.uiState.value.query.filter)
+        assertEquals(ExploreSheetStop.PEEK, vm.uiState.value.sheetStop)
+        assertFalse(vm.uiState.value.canUndoFilterClear)
     }
 
     @Test

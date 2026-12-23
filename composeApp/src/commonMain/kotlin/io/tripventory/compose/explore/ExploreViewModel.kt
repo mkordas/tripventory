@@ -164,6 +164,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     private data class HuntLensReturn(
         val filter: ExploreFilter,
+        val sheetStop: ExploreSheetStop,
         val camera: CameraBookmark,
         val mapHidden: Boolean,
         val showUnmapped: Boolean,
@@ -600,8 +601,9 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val exactIds = ids.mapNotNull { id -> id.trim().takeIf(String::isNotEmpty) }.toSet()
         if (exactIds.isEmpty()) return
         val current = _uiState.value
-        huntLensReturn = huntLensReturn ?: HuntLensReturn(
+        if (!current.huntLensActive || huntLensReturn == null) huntLensReturn = HuntLensReturn(
             filter = current.query.filter,
+            sheetStop = current.sheetStop,
             camera = cameraBookmark(),
             mapHidden = current.mapHidden,
             showUnmapped = current.showUnmapped,
@@ -619,9 +621,11 @@ internal class ExploreViewModel(val accountNamespace: String) {
     }
 
     /** Restores the exact filter, list mode and camera that preceded the hunt lens. */
-    fun closeHuntLens() {
-        val previous = huntLensReturn ?: return
+    fun closeHuntLens(): String? {
+        val previous = huntLensReturn ?: return null
+        if (!_uiState.value.huntLensActive) return null
         huntLensReturn = null
+        clearedFilters = null
         preFilterCamera = previous.preFilterCamera
         preSearchCamera = previous.preSearchCamera
         pendingFilterFit = previous.pendingFilterFit
@@ -630,6 +634,8 @@ internal class ExploreViewModel(val accountNamespace: String) {
             copy(
                 query = query.copy(filter = previous.filter, bounds = camera.visibleBounds),
                 mapHidden = previous.mapHidden,
+                sheetStop = previous.sheetStop,
+                canUndoFilterClear = false,
                 showUnmapped = previous.showUnmapped,
                 systemSetScope = previous.systemSetScope,
                 systemSetMemberFilter = previous.systemSetMemberFilter,
@@ -638,6 +644,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
                 overlapCluster = null,
             )
         }
+        return previous.filter.queryText.orEmpty()
     }
 
     /** Clears active filters and remembers one previous filter state for an explicit undo. */
