@@ -82,6 +82,7 @@ internal fun StoryDestinationHero(
     leadCategory: CollectibleCategory,
     stopsCount: Int,
     flightsCount: Int,
+    showChronologyHint: Boolean = true,
     trailingAction: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -90,6 +91,7 @@ internal fun StoryDestinationHero(
     val accentColor = if (confirmed) TripventorySemanticColors.success else scheme.primary
     val periodText = formatStoryPeriod(time, strings)
     val semanticsHint = when {
+        !showChronologyHint -> null
         time.needsBirthYear -> strings.text(UiTextStory.REVIEW_ASK_BIRTH_TITLE)
         orderMode == "UNORDERED" && stopsCount > 1 -> strings.text(UiTextStory.REVIEW_UNORDERED_NOTE)
         orderMode == "PARTIAL" -> strings.text(UiTextStory.EDITOR_ORDER_PARTIAL)
@@ -356,26 +358,47 @@ internal fun StoryJourneyMap(
                     }
                 }
 
-                // Screen-space place labels (alternated above/below).
+                // Screen-space place labels with concise names and collision avoidance.
                 if (pins.size <= 14) {
+                    val placedBoxes = mutableListOf<androidx.compose.ui.geometry.Rect>()
+                    val padX = 5.dp.toPx()
+                    val padY = 2.dp.toPx()
+                    val gap = 10.dp.toPx()
+                    val legendReserve = 34.dp.toPx()
+                    val rightControlsReserve = 52.dp.toPx()
                     pinOffsets.forEachIndexed { idx, pt ->
-                        val label = pins[idx].label
-                        if (label.isBlank()) return@forEachIndexed
+                        val raw = pins[idx].label
+                        if (raw.isBlank()) return@forEachIndexed
+                        val label = shortStoryMapLabel(raw)
                         val layout = textMeasurer.measure(
                             label, labelStyle, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            constraints = Constraints(maxWidth = (size.width * 0.42f).toInt().coerceAtLeast(1))
+                            constraints = Constraints(maxWidth = (size.width * 0.40f).toInt().coerceAtLeast(1))
                         )
-                        val gap = 10.dp.toPx()
-                        val lx = (pt.x - layout.size.width / 2f).coerceIn(6f, (size.width - layout.size.width - 6f).coerceAtLeast(6f))
-                        val ly = (if (idx % 2 == 0) pt.y - gap - layout.size.height else pt.y + gap)
-                            .coerceIn(4f, (size.height - layout.size.height - 4f).coerceAtLeast(4f))
+                        val w = layout.size.width + padX * 2f
+                        val h = layout.size.height + padY * 2f
+                        val maxX = (size.width - w - 6f).coerceAtLeast(6f)
+                        val maxY = (size.height - h - legendReserve).coerceAtLeast(4f)
+                        val candidates = listOf(
+                            Offset((pt.x - w / 2f).coerceIn(6f, maxX), (pt.y - gap - h).coerceIn(4f, maxY)),
+                            Offset((pt.x - w / 2f).coerceIn(6f, maxX), (pt.y + gap).coerceIn(4f, maxY)),
+                            Offset((pt.x - gap - w).coerceIn(6f, maxX), (pt.y - h / 2f).coerceIn(4f, maxY)),
+                            Offset((pt.x + gap).coerceIn(6f, maxX), (pt.y - h / 2f).coerceIn(4f, maxY)),
+                            Offset((pt.x - w / 2f).coerceIn(6f, maxX), (pt.y - gap - h * 2.2f).coerceIn(4f, maxY)),
+                            Offset((pt.x - w / 2f).coerceIn(6f, maxX), (pt.y + gap + h * 1.2f).coerceIn(4f, maxY))
+                        )
+                        val chosen = candidates.firstOrNull { cand ->
+                            val rect = androidx.compose.ui.geometry.Rect(cand.x, cand.y, cand.x + w, cand.y + h)
+                            val hitsRightControls = cand.x + w > size.width - rightControlsReserve && cand.y < 140.dp.toPx()
+                            !hitsRightControls && placedBoxes.none { it.overlaps(rect) }
+                        } ?: candidates.first()
+                        placedBoxes += androidx.compose.ui.geometry.Rect(chosen.x, chosen.y, chosen.x + w, chosen.y + h)
                         drawRoundRect(
                             color = labelBg,
-                            topLeft = Offset(lx - 5.dp.toPx(), ly - 2.dp.toPx()),
-                            size = Size(layout.size.width + 10.dp.toPx(), layout.size.height + 4.dp.toPx()),
+                            topLeft = chosen,
+                            size = Size(w, h),
                             cornerRadius = CornerRadius(6.dp.toPx())
                         )
-                        drawText(layout, topLeft = Offset(lx, ly))
+                        drawText(layout, topLeft = Offset(chosen.x + padX, chosen.y + padY))
                     }
                 }
             }
@@ -413,4 +436,17 @@ private fun DrawScope.drawArcLine(start: Offset, end: Offset, bend: Float, color
             pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())) else null
         )
     )
+}
+
+/** Concise map pin label keeping the recognizable core name (full official title stays on place cards). */
+internal fun shortStoryMapLabel(raw: String): String {
+    var s = raw.trim()
+    for (prefix in listOf("Historic Centre of ", "Historic Center of ", "Historic City of ", "Old Town of ")) {
+        if (s.startsWith(prefix, ignoreCase = true) && s.length > prefix.length) {
+            s = s.substring(prefix.length).trim()
+            break
+        }
+    }
+    s = s.substringBefore(',').substringBefore(" and its ").substringBefore(" (").trim()
+    return if (s.length <= 20) s else s.take(19).trimEnd() + "…"
 }

@@ -99,6 +99,7 @@ internal fun JourneyDetailScreen(
             leadCategory = storyArtCategoryFor(lead?.entityType, null, lead?.displayName),
             stopsCount = visitMembers.size,
             flightsCount = flightMembers.size,
+            showChronologyHint = false,
             trailingAction = {
                 TextButton(
                     onClick = { editing = !editing },

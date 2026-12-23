@@ -147,7 +147,11 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         val titleField = page.locator("#story-editor-title")
         titleField.waitFor()
         page.fillCompose("Title", "Tuscany 1994 Edited", testTagOverride = "story-editor-title")
-        page.locator("#story-editor-apply").clickCompose()
+        val updatedResp = page.waitForResponse({ response ->
+            response.request().method() == "PUT" && response.url().contains("/api/v1/journeys/")
+        }) { page.locator("#story-editor-apply").clickComposeInMainList() }
+        check(updatedResp.status() in 200..299) { "Journey edit PUT failed: HTTP ${updatedResp.status()}" }
+        assertThat(page.locator("#story-inline-journey-editor")).isHidden()
         assertThat(detail).containsText("Tuscany 1994 Edited")
         page.reload()
         detail.waitFor()
@@ -157,7 +161,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/trips")
         val cyclingTile = page.locator("text=Cycling to Italy").first()
         cyclingTile.waitFor()
-        cyclingTile.clickCompose()
+        cyclingTile.clickComposeInMainList()
         detail.waitFor()
         assertThat(page.locator("#story-partial-order-diagram")).isVisible()
         assertThat(page.locator("#story-journey-map-partial")).isVisible()
