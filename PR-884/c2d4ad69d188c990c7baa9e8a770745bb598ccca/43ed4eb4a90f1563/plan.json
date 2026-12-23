@@ -1,0 +1,39 @@
+{
+  "pr": 884,
+  "head": "c2d4ad69d188c990c7baa9e8a770745bb598ccca",
+  "revision": "c2d4ad69d188c990c7baa9e8a770745bb598ccca",
+  "spec": "auto",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "sightach-prep-hint-phone",
+    "sightach-prep-hint-wide",
+    "sightach-no-prep-hint-phone",
+    "sightach-no-prep-hint-wide",
+    "explore-wide",
+    "explore-phone",
+    "explore-country-filter-phone",
+    "explore-country-search-empty-phone",
+    "explore-country-search-empty-wide"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextSightAchievements.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "explore-wide": "desktop",
+    "explore-phone": "mobile",
+    "explore-country-filter-phone": "mobile",
+    "explore-country-search-empty-phone": "mobile",
+    "explore-country-search-empty-wide": "desktop",
+    "sightach-prep-hint-phone": "mobile",
+    "sightach-prep-hint-wide": "desktop",
+    "sightach-no-prep-hint-phone": "mobile",
+    "sightach-no-prep-hint-wide": "desktop"
+  },
+  "key": "43ed4eb4a90f1563"
+}
