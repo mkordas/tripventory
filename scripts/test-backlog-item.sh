@@ -886,23 +886,23 @@ research_route() {
   BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" TRIPVENTORY_CAPS="$1" \
     TRIPVENTORY_MODELS="$2" bash "$root/scripts/backlog-item.sh" --wave low
 }
-[[ "$(research_route web claude-sonnet-5-5)" != *TV-210* ]]
+[[ "$(research_route web claude-sonnet)" != *TV-210* ]]
 [[ "$(research_route web-research glm-5.3)" != *TV-210* ]]
-[[ "$(research_route web-research claude-sonnet-5-5)" == *TV-210* ]]
+[[ "$(research_route web-research claude-sonnet)" == *TV-210* ]]
 research_metadata() {
   BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" TRIPVENTORY_CAPS="$1" \
-    TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium \
+    TRIPVENTORY_CLAIM_MODEL=claude-sonnet TRIPVENTORY_CLAIM_REASONING_EFFORT=medium \
     bash "$root/scripts/backlog-item.sh" --claim-metadata TV-210 --direct
 }
 if research_metadata web >"$rules/out" 2>&1; then echo "FAIL metadata let plain web through"; exit 1; fi
 grep -Fq 'web-research' "$rules/out"
 research_metadata web-research >"$rules/out"
-grep -Fxq -- '- model: `claude-sonnet-5-5`' "$rules/out"
+grep -Fxq -- '- model: `claude-sonnet`' "$rules/out"
 rm -f "$rules/status/TV-211.md"
-wave="$(research_route web-research claude-sonnet-5-5)"
+wave="$(research_route web-research claude-sonnet)"
 [[ "$wave" == *TV-210* && "$wave" != *TV-211* ]] || { echo "FAIL shared identity lane offered two writers"; exit 1; }
 if BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="TV-210 - Airport research fixture" \
-    TRIPVENTORY_CAPS=web-research TRIPVENTORY_MODELS=claude-sonnet-5-5 \
+    TRIPVENTORY_CAPS=web-research TRIPVENTORY_MODELS=claude-sonnet \
     bash "$root/scripts/backlog-item.sh" --claimable TV-211 >"$rules/out" 2>&1; then
   echo "FAIL shared identity lane allowed a second claim"; exit 1
 fi
