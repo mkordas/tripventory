@@ -1,0 +1,26 @@
+{
+  "pr": 802,
+  "head": "bea13deaf37ecea06c2206c550905841eaa908c3",
+  "revision": "bea13deaf37ecea06c2206c550905841eaa908c3",
+  "spec": "flight-journey-wide-dark, flight-journey-replay-wide-dark, flight-journey-phone-dark, flight-journey-phone-360-dark, flight-journey-offline-phone-dark, flight-journey-archive-unavailable-wide, flight-journey-window-phone-dark",
+  "views": [
+    "flight-journey-wide-dark",
+    "flight-journey-replay-wide-dark",
+    "flight-journey-phone-dark",
+    "flight-journey-phone-360-dark",
+    "flight-journey-offline-phone-dark",
+    "flight-journey-archive-unavailable-wide",
+    "flight-journey-window-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-journey-wide-dark": "desktop",
+    "flight-journey-replay-wide-dark": "desktop",
+    "flight-journey-phone-dark": "mobile",
+    "flight-journey-phone-360-dark": "mobile-compact",
+    "flight-journey-offline-phone-dark": "mobile",
+    "flight-journey-window-phone-dark": "mobile",
+    "flight-journey-archive-unavailable-wide": "desktop"
+  },
+  "key": "c9a40685e28fad5a"
+}
