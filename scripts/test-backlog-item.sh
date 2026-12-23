@@ -423,7 +423,7 @@ GIT
     [[ ! -e docs/implementation/status/TV-900.md ]]
 )
 
-# Sprint policy: auto-select only in scope; direct claims retain existing rules.
+# Sprint policy: priority, not a claim gate; direct claims retain existing rules.
 (
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -446,14 +446,58 @@ cp "$tmp/tickets.md" "$BACKLOG_FILE"
 { echo '<!-- active-sprint-next: TV-991 -->'; cat "$tmp/tickets.md"; } >"$BACKLOG_FILE"
 [[ "$(dispatch --next med)" == *TV-991* ]]
 wave="$(dispatch --wave med)"
-[[ "$wave" == "TV-991 "* && "$wave" != *$'\n'* ]]
+[[ "$wave" == "TV-991 "* && "$wave" == *$'\nTV-990 '* ]]
 [[ "$(dispatch --ready med)" == *TV-990* ]]
 dispatch --claimable TV-990
-if OPEN_PRS_TEXT='#42 example (TV-991)' dispatch --next med >"$tmp/blocked" 2>&1; then
-    echo 'Must not fall back outside the sprint'; exit 1
+[[ "$(OPEN_PRS_TEXT='#42 example (TV-991)' dispatch --next med)" == *TV-990* ]]
+[[ "$(OPEN_PRS_TEXT='#42 example (TV-991)' dispatch --wave med)" == "TV-990 "* ]]
+# A non-sprint candidate sharing a sprint lane cannot displace it in a wave.
+cat >>"$BACKLOG_FILE" <<'EOT'
+### TV-992 - Competing non-sprint feature
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: feature/focus
+- **Run:** code · Why: fixture.
+
+### TV-993 - Deferred ticket
+**DEFERRED** · Med · S · P0 · Depends: none · Lanes: feature/deferred
+- **Run:** code · Why: fixture.
+
+### TV-994 - Missing dependency
+**PLANNED** · Med · S · P0 · Depends: TV-993 · Lanes: feature/dependent
+- **Run:** code · Why: fixture.
+EOT
+wave="$(dispatch --wave med)"
+[[ "$wave" == "TV-991 "* && "$wave" == *$'\nTV-990 '* && "$wave" != *TV-992* && "$wave" != *TV-993* && "$wave" != *TV-994* ]]
+# When all dispatchable lanes are busy, there truly is no fallback.
+if OPEN_PRS_TEXT=$'#42 example (TV-991)\n#43 example (TV-990)' dispatch --next med >"$tmp/blocked" 2>&1; then
+    echo 'No eligible ticket should remain'; exit 1
 fi
-grep -Fq 'No ready unclaimed tickets for med in the active sprint' "$tmp/blocked"
-[[ -z "$(OPEN_PRS_TEXT='#42 example (TV-991)' dispatch --wave med)" ]]
+grep -Fq 'No ready unclaimed tickets for med.' "$tmp/blocked"
+[[ -z "$(OPEN_PRS_TEXT=$'#42 example (TV-991)\n#43 example (TV-990)' dispatch --wave med)" ]]
+
+# Sprint capacity wins even when two narrower non-sprint tickets could yield a larger wave.
+cat >"$BACKLOG_FILE" <<'EOT'
+<!-- active-sprint-next: TV-995 -->
+### TV-995 - Sprint spanning two lanes
+**PLANNED** · Med · S · P1 · Depends: none · Lanes: feature/a, feature/b
+- **Run:** code · Why: fixture.
+
+### TV-996 - Non-sprint A
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: feature/a
+- **Run:** code · Why: fixture.
+
+### TV-997 - Non-sprint B
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: feature/b
+- **Run:** code · Why: fixture.
+
+### TV-998 - Disjoint non-sprint C
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: feature/c
+- **Run:** code · Why: fixture.
+EOT
+wave="$(dispatch --wave med)"
+[[ "$wave" == "TV-995 "* && "$wave" == *$'\nTV-998 '* && "$wave" != *TV-996* && "$wave" != *TV-997* ]]
+[[ "$(dispatch --next med)" == *TV-995* ]]
+# If the sprint claim occupies both lanes, C remains eligible.
+[[ "$(OPEN_PRS_TEXT='#42 example (TV-995)' dispatch --wave med)" == "TV-998 "* ]]
 for invalid in '<!-- active-sprint-next: TV-999 -->' '<!-- active-sprint-next: TV-991, TV-991 -->' '<!-- active-sprint-next: -->'; do
     { echo "$invalid"; cat "$tmp/tickets.md"; } >"$BACKLOG_FILE"
     if dispatch --doctor >"$tmp/blocked" 2>&1; then echo 'Invalid sprint list accepted'; exit 1; else [[ "$?" == 2 ]]; fi
