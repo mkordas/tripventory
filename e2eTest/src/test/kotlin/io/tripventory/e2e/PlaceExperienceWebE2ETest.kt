@@ -266,11 +266,18 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
             val navBounds = checkNotNull(navigation.boundingBox())
             requireNotNull(page.viewportSize()).height - navBounds.y + 8.0
         } else 0.0
+        // The collections hub may insert rows as the actual catalogue settles. Require its
+        // loaded layout before targeting the calendar; a visible semantics mirror alone is insufficient.
+        page.locator("#explore-world-collections-title").waitFor()
+        page.locator("#explore-sets-loading").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         val toggle = page.locator("#experience-wow-calendar-toggle")
         val opened = page.locator("#experience-unvisited")
         assertThat(opened).hasCount(0)
         val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
-            toggle.clickComposeInMainList(browserBottomInset = bottomInset)
+            // A prior scroll can still be animated after three consecutive frames on a phone.
+            // Wait for continuous geometric stability, then deliver exactly one real click.
+            toggle.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = if (phone) 350L else 0L)
             assertThat(opened).isVisible()
         }
         assertTrue(response.ok(), "Calendar request failed with HTTP ${response.status()}")
