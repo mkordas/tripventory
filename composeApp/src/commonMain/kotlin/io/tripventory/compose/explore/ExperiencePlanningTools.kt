@@ -414,10 +414,10 @@ internal fun ExperienceInterestGrid(
 internal fun toggleExperienceInterest(
     current: Set<TravelerInterestPreset>,
     preset: TravelerInterestPreset,
-    focus: androidx.compose.ui.focus.FocusManager,
+    focus: androidx.compose.ui.focus.FocusManager?,
     exploreStore: ExploreStateStore?,
 ): Set<TravelerInterestPreset> {
-    if (preset in current) focus.clearFocus(force = true)
+    if (preset in current) focus?.clearFocus(force = true)
     val updated = if (preset in current) current - preset else current + preset
     exploreStore?.saveExperienceInterests(updated)
     return updated

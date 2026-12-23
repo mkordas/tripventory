@@ -594,7 +594,6 @@ internal fun EntityDetailPage(
                         }
                     }
                     EntitySection(strings.text(UiTextWorld.SIGHT_SCORE_TITLE), trailing = unrankedTotal) {
-                        val fitFocus = androidx.compose.ui.platform.LocalFocusManager.current
                         val detailInterests = exploreStore?.personalInterests?.collectAsState()?.value.orEmpty()
                         val detailCurrency = exploreStore?.personalConstraints?.collectAsState()?.value?.admissionCurrency
                         SightScoreProfile(
@@ -608,7 +607,7 @@ internal fun EntityDetailPage(
                             personalInterests = detailInterests,
                             preferredCurrency = detailCurrency,
                             onTogglePersonalInterest = if (exploreStore != null) { preset ->
-                                toggleExperienceInterest(exploreStore.personalInterests.value, preset, fitFocus, exploreStore)
+                                toggleExperienceInterest(exploreStore.personalInterests.value, preset, null, exploreStore)
                             } else null,
                         )
                         if (card.entityType == "ATTRACTION") SightScoreShareCard(card.name, card.artKey, published)

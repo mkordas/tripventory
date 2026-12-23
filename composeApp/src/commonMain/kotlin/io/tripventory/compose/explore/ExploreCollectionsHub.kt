@@ -537,7 +537,7 @@ internal fun ExploreCollectionsHub(
                                 personalInterests = if (summary.id == "unesco-sights") personalInterests else emptySet(),
                                 preferredCurrency = if (summary.id == "unesco-sights") preferredCurrency else null,
                                 onTogglePersonalInterest = if (summary.id == "unesco-sights") { preset ->
-                                    personalInterests = toggleExperienceInterest(personalInterests, preset, focusManager, exploreStore)
+                                    personalInterests = toggleExperienceInterest(personalInterests, preset, null, exploreStore)
                                 } else null,
                             )
                         }

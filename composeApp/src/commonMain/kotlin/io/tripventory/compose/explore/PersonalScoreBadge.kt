@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -230,104 +231,111 @@ internal fun PersonalFitDetailDialog(
     onDismiss: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
-    val focus = LocalFocusManager.current
     val openSettings = LocalOpenPersonalFitSettings.current
     val fit = remember(personalInterests, score) {
         if (personalInterests.isEmpty() || score == null) null
         else ExperienceFitEvaluator.evaluateCombined(personalInterests, score, null)
     }
-    AlertDialog(
-        onDismissRequest = { focus.clearFocus(force = true); onDismiss() },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        title = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(
-                    PersonalFitEmblem.Mark,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    title ?: strings.text(UiTextSettings.GROUP_PERSONAL_FIT),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth().testTag("personal-fit-detail-dialog"),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (score != null) {
-                    fit?.personalScoreTenths?.let { personalTenths ->
-                        val rawWeights = (0..4).map { index ->
-                            (personalInterests.sumOf { it.rawImportance[index] } * 2 + personalInterests.size) /
-                                (2 * personalInterests.size)
-                        }
-                        PersonalFitGaugeCard(personalTenths, score, PersonalSightWeights.normalize(rawWeights))
-                    }
-                    Surface(
-                        modifier = Modifier.fillMaxWidth().testTag("personal-fit-universal-score"),
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                strings.text(UiTextExperience.SCORE_UNIVERSAL),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                score.display(strings),
-                                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+    // The app-wide SelectionContainer must never register selectable text in a separate dialog root.
+    DisableSelection {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            title = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        PersonalFitEmblem.Mark,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        title ?: strings.text(UiTextSettings.GROUP_PERSONAL_FIT),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
-                Text(
-                    strings.text(UiTextExperience.SCORE_ADJUST),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                ExperienceInterestGrid(personalInterests, onToggleInterest)
-                val currencyLabel = preferredCurrency?.let {
-                    "${strings.text(UiTextSettings.PERSONAL_FIT_CURRENCY)}: $it · ${strings.text(UiTextExperience.CURRENCY_IN_SETTINGS)}"
-                } ?: strings.text(UiTextExperience.CURRENCY_IN_SETTINGS)
-                Text(
-                    currencyLabel,
-                    modifier = Modifier
-                        .let {
-                            if (openSettings != null) it.clickable(role = Role.Button) {
-                                focus.clearFocus(force = true)
-                                onDismiss()
-                                openSettings()
-                            } else it
+            },
+            text = {
+                val dialogFocus = LocalFocusManager.current
+                Column(
+                    modifier = Modifier.fillMaxWidth().testTag("personal-fit-detail-dialog"),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (score != null) {
+                        fit?.personalScoreTenths?.let { personalTenths ->
+                            val rawWeights = (0..4).map { index ->
+                                (personalInterests.sumOf { it.rawImportance[index] } * 2 + personalInterests.size) /
+                                    (2 * personalInterests.size)
+                            }
+                            PersonalFitGaugeCard(personalTenths, score, PersonalSightWeights.normalize(rawWeights))
                         }
-                        .testTag("personal-fit-dialog-settings-link"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (openSettings != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { focus.clearFocus(force = true); onDismiss() },
-                modifier = Modifier.testTag("personal-fit-dialog-done"),
-            ) {
-                Text(strings.text(UiText.DONE))
-            }
-        },
-    )
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().testTag("personal-fit-universal-score"),
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    strings.text(UiTextExperience.SCORE_UNIVERSAL),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    score.display(strings),
+                                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                    }
+                    Text(
+                        strings.text(UiTextExperience.SCORE_ADJUST),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    ExperienceInterestGrid(personalInterests) { preset ->
+                        if (preset in personalInterests) dialogFocus.clearFocus(force = true)
+                        onToggleInterest(preset)
+                    }
+                    val currencyLabel = preferredCurrency?.let {
+                        "${strings.text(UiTextSettings.PERSONAL_FIT_CURRENCY)}: $it · ${strings.text(UiTextExperience.CURRENCY_IN_SETTINGS)}"
+                    } ?: strings.text(UiTextExperience.CURRENCY_IN_SETTINGS)
+                    Text(
+                        currencyLabel,
+                        modifier = Modifier
+                            .let {
+                                if (openSettings != null) it.clickable(role = Role.Button) {
+                                    dialogFocus.clearFocus(force = true)
+                                    onDismiss()
+                                    openSettings()
+                                } else it
+                            }
+                            .testTag("personal-fit-dialog-settings-link"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (openSettings != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            confirmButton = {
+                val dialogFocus = LocalFocusManager.current
+                TextButton(
+                    onClick = { dialogFocus.clearFocus(force = true); onDismiss() },
+                    modifier = Modifier.testTag("personal-fit-dialog-done"),
+                ) {
+                    Text(strings.text(UiText.DONE))
+                }
+            },
+        )
+    }
 }
