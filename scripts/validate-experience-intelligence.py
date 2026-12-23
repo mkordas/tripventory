@@ -621,8 +621,8 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
 
     if variant_factors - variant_profiles:
         raise ExperienceError("Variant factor without matching variant profile")
-    recorded = {key.split('#')[0] for key in seen_profiles | {pk for pk, _ in seen_factors} |
-                {pk for pk, target in seen_alternatives for pk in (pk, target)}
+    recorded = {key.split('#')[0] for key in seen_profiles | {pk for pk, _ in seen_factors}}
+    recorded.update(pk for pk, target in seen_alternatives for pk in (pk, target))
     if recorded != set(bindings):
         missing = sorted(set(bindings) - recorded)
         raise ExperienceError(f"Unreferenced bindings in experience-identities.tsv: {', '.join(missing)}")
