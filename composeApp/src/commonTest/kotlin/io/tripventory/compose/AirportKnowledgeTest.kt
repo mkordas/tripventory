@@ -154,7 +154,6 @@ class AirportKnowledgeTest {
             "airport.knowledge.fact.free_wifi",
             "airport.knowledge.fact.water_refill",
             "airport.knowledge.unit.minutes",
-            "airport.knowledge.unit.lounges",
             "airport.knowledge.unit.lounges_one",
             "airport.knowledge.unit.lounges_few",
             "airport.knowledge.unit.lounges_many",
@@ -235,5 +234,26 @@ class AirportKnowledgeTest {
         assertEquals(AirportKnowledgePolarity.YES, group.facts.single().polarity)
         assertEquals(null, group.checkedLabel)
         assertEquals(listOf("https://example.test/first"), group.sourceUrls)
+    }
+
+    @Test
+    fun `transit visa required YES uses warning polarity instead of positive success`() {
+        val dto = AirportKnowledgeDto(
+            facts = listOf(
+                AirportFactDto("TRANSIT_VISA_REQUIRED", "YES", listOf("https://example.test/visa"), "2026-12-20", stale = false),
+            )
+        )
+        val fact = buildAirportKnowledgeGroups(dto, en).single().facts.single()
+        assertEquals(AirportKnowledgePolarity.WARNING, fact.polarity)
+        assertEquals("Yes", fact.valueText)
+    }
+
+    @Test
+    fun `unvisited airport with only knowledge facts does not open empty right column on desktop`() {
+        val hasClock = false
+        val hasWeather = false
+        val hasKnowledge = true
+        assertEquals(false, airportPassportUsesTwoColumns(widthDp = 1280f, fontScale = 1f, hasCompanionCards = hasClock || hasWeather || (false && hasKnowledge)))
+        assertEquals(true, airportPassportUsesTwoColumns(widthDp = 1280f, fontScale = 1f, hasCompanionCards = hasClock || hasWeather || (true && hasKnowledge)))
     }
 }

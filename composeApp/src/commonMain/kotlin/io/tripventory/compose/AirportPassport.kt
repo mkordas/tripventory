@@ -173,7 +173,7 @@ internal fun AirportPassport(
         rememberAirportWeatherSource(), strings, "airport-passport-weather"
     ) { weather, _ ->
         BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-passport")) {
-            val wide = airportPassportUsesTwoColumns(maxWidth.value, LocalDensity.current.fontScale, hasClock || weather != null || hasKnowledge)
+            val wide = airportPassportUsesTwoColumns(maxWidth.value, LocalDensity.current.fontScale, hasClock || weather != null || (hasVisits && hasKnowledge))
             val identity: @Composable () -> Unit = {
                 AirportPassportHeader(profile, data)
                 AirportPassportVisits(data, onOpenFlights)
@@ -626,6 +626,7 @@ internal fun AirportDisclosure(
     textStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.titleSmall,
     textColor: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
     iconTint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
+    chevronTint: androidx.compose.ui.graphics.Color = androidx.compose.material3.LocalContentColor.current,
     iconSize: androidx.compose.ui.unit.Dp = 20.dp,
     chevronSize: androidx.compose.ui.unit.Dp = 20.dp,
     horizontalPadding: androidx.compose.ui.unit.Dp = 16.dp,
@@ -660,7 +661,7 @@ internal fun AirportDisclosure(
             Icons.Filled.KeyboardArrowDown,
             null,
             Modifier.size(chevronSize).rotate(if (open) 180f else 0f),
-            tint = iconTint,
+            tint = chevronTint,
         )
     }
 }

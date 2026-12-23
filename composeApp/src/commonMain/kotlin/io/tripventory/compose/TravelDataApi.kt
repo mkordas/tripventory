@@ -17,6 +17,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
+import io.ktor.http.encodeURLPathPart
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.AccountErasureResponseDto
 import io.tripventory.shared.api.AirportContactPageDto
@@ -384,7 +385,7 @@ class KtorTravelDataApi(
 
     override suspend fun airportKnowledge(iata: String, requestedLanguage: String?): AirportKnowledgeDto? = call { token ->
         try {
-            val response = http.get("$baseUrl/api/v1/airports/$iata/knowledge") {
+            val response = http.get("$baseUrl/api/v1/airports/${iata.encodeURLPathPart()}/knowledge") {
                 auth(token, requestedLanguage?.takeIf { it.isNotBlank() } ?: languageTag)
             }
             if (response.status == HttpStatusCode.NoContent) null else response.body<AirportKnowledgeDto>()

@@ -160,7 +160,7 @@ fun AirportExplorerPanel(
         if (knowledgeAirport != null && profileAirportId != null && travelDataApi != null) {
             val result = cancellableRunCatching { travelDataApi.airportKnowledge(knowledgeAirport, language) }
             if (latestSelected?.geoEntityId == profileAirportId) {
-                knowledge = result.getOrNull()?.takeIf { it.airportId == profileAirportId }
+                knowledge = result.getOrNull()?.takeIf { it.airportId == null || it.airportId == profileAirportId }
             }
         }
     }

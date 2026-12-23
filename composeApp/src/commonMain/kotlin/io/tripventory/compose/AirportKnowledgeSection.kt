@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -51,6 +53,7 @@ internal enum class AirportKnowledgeGroupKey(val key: String) {
 internal enum class AirportKnowledgePolarity {
     YES,
     NO,
+    WARNING,
     NEUTRAL,
 }
 
@@ -123,6 +126,7 @@ internal fun buildAirportKnowledgeGroups(
             renderedDtos += fact
             val polarity = when {
                 spec.kind != AirportKnowledgeValueKind.YES_NO -> AirportKnowledgePolarity.NEUTRAL
+                fact.value?.trim() == "YES" && spec.code == "TRANSIT_VISA_REQUIRED" -> AirportKnowledgePolarity.WARNING
                 fact.value?.trim() == "YES" -> AirportKnowledgePolarity.YES
                 fact.value?.trim() == "NO" -> AirportKnowledgePolarity.NO
                 else -> AirportKnowledgePolarity.NEUTRAL
@@ -191,8 +195,6 @@ private fun formatFactValue(
     }
 }
 
-internal fun airportKnowledgeSourceLabel(url: String): String = urlHostLabel(url)
-
 internal fun airportKnowledgeSourceLabels(urls: List<String>): List<Pair<String, String>> {
     val hosts = urls.map(::urlHostLabel)
     val hostCounts = hosts.groupingBy { it }.eachCount()
@@ -212,15 +214,6 @@ private fun groupIcon(group: AirportKnowledgeGroupKey): ImageVector = when (grou
     AirportKnowledgeGroupKey.PRACTICAL -> StatIcons.CheckCircle
 }
 
-private fun groupAccent(group: AirportKnowledgeGroupKey, primary: Color, success: Color, achievement: Color): Color = when (group) {
-    AirportKnowledgeGroupKey.TRANSIT -> primary
-    AirportKnowledgeGroupKey.REST -> primary
-    AirportKnowledgeGroupKey.LOUNGES -> achievement
-    AirportKnowledgeGroupKey.GETTING_THERE -> primary
-    AirportKnowledgeGroupKey.HIGHLIGHTS -> achievement
-    AirportKnowledgeGroupKey.PRACTICAL -> success
-}
-
 @Composable
 internal fun AirportPassportKnowledge(
     groups: List<AirportKnowledgeGroupModel>,
@@ -231,9 +224,7 @@ internal fun AirportPassportKnowledge(
 
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
-    val primary = MaterialTheme.colorScheme.primary
-    val success = TripventorySemanticColors.success
-    val achievement = TripventorySemanticColors.achievement
+    val accent = MaterialTheme.colorScheme.primary
 
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("airport-passport-knowledge"),
@@ -248,7 +239,6 @@ internal fun AirportPassportKnowledge(
                 if (index > 0) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                 }
-                val accent = groupAccent(group.group, primary, success, achievement)
                 Column(
                     modifier = Modifier.fillMaxWidth().testTag("airport-knowledge-group-${group.group.key}"),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -298,18 +288,35 @@ internal fun AirportPassportKnowledge(
                                     )
                                 }
                             } else {
-                                Row(
-                                    Modifier.fillMaxWidth().then(tag),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        fact.label,
-                                        modifier = Modifier.weight(1f).padding(end = 12.dp),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    AirportKnowledgeValueBadge(fact)
+                                BoxWithConstraints(Modifier.fillMaxWidth().then(tag)) {
+                                    val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+                                    if (effectiveWidth >= 260f) {
+                                        Row(
+                                            Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Text(
+                                                fact.label,
+                                                modifier = Modifier.weight(1f).padding(end = 12.dp),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                            AirportKnowledgeValueBadge(fact)
+                                        }
+                                    } else {
+                                        Column(
+                                            Modifier.fillMaxWidth(),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        ) {
+                                            Text(
+                                                fact.label,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                            AirportKnowledgeValueBadge(fact)
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -327,6 +334,7 @@ internal fun AirportPassportKnowledge(
                                 textStyle = MaterialTheme.typography.labelMedium,
                                 textColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                chevronTint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 iconSize = 15.dp,
                                 chevronSize = 18.dp,
                                 horizontalPadding = 0.dp,
@@ -368,6 +376,7 @@ internal fun AirportPassportKnowledge(
                                         ) {
                                             Text(
                                                 label,
+                                                modifier = Modifier.weight(1f, fill = false),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 fontWeight = FontWeight.Medium,
@@ -393,6 +402,7 @@ internal fun AirportPassportKnowledge(
 @Composable
 private fun AirportKnowledgeValueBadge(fact: AirportKnowledgeFactModel) {
     val success = TripventorySemanticColors.success
+    val warning = TripventorySemanticColors.warning
     when (fact.polarity) {
         AirportKnowledgePolarity.YES -> {
             Row(
@@ -413,6 +423,29 @@ private fun AirportKnowledgeValueBadge(fact: AirportKnowledgeFactModel) {
                     fact.valueText,
                     style = MaterialTheme.typography.labelMedium,
                     color = success,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+        AirportKnowledgePolarity.WARNING -> {
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(warning.copy(alpha = 0.14f))
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Icon(
+                    StatIcons.Info,
+                    contentDescription = null,
+                    modifier = Modifier.size(13.dp),
+                    tint = warning,
+                )
+                Text(
+                    fact.valueText,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = warning,
                     fontWeight = FontWeight.SemiBold,
                 )
             }

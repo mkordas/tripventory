@@ -373,10 +373,8 @@ abstract class WebE2ESupport {
     ) {
         require(browserBottomInset.isFinite() && browserBottomInset >= 0.0 && minimumStableMillis >= 0L)
         require(minimumTargetHeight.isFinite() && minimumTargetHeight >= 0.0)
-        settleInMainList(
-            verticalInset = verticalInset, browserBottomInset = browserBottomInset,
-            minimumStableMillis = minimumStableMillis, minimumTargetHeight = minimumTargetHeight,
-        )
+        settleInMainList(verticalInset = verticalInset, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis,
+            minimumTargetHeight = minimumTargetHeight)
     }
 
     private fun Locator.settleInMainList(
@@ -414,9 +412,6 @@ abstract class WebE2ESupport {
                 val clickX = target.x + target.width * horizontalFraction
                 lastBounds = "target=(x=${target.x}, y=${target.y}, w=${target.width}, h=${target.height}), " +
                     "list=(x=${viewport.x}, y=${viewport.y}, w=${viewport.width}, h=${viewport.height}), bottomInset=$verticalInset"
-                // Compose semantics can report only the clipped portion of a row.
-                // For evidence callers that know the full minimum height, keep
-                // scrolling until the complete target can fit in the viewport.
                 if (target.width > 0 && target.height > 0 && target.height >= minimumTargetHeight &&
                     target.y >= top && target.y + target.height <= bottom &&
                     clickX >= viewport.x && clickX < viewport.x + viewport.width

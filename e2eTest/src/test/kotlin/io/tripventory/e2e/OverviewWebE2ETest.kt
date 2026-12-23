@@ -415,10 +415,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 last.y + last.height <= minOf(viewport.y + viewport.height, fab.y - 8.0)
         }
         val dockInset = requireNotNull(page.viewportSize()).height - checkNotNull(capture.boundingBox()).y + 8.0
-        rows.last().scrollComposeInMainList(
-            verticalInset = 12.0, browserBottomInset = dockInset, minimumStableMillis = 350L,
-            minimumTargetHeight = 87.0,
-        )
+        rows.last().scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = dockInset, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
         page.waitForCondition { lastTrophyEntirelyVisible() }
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         assertTrue(lastTrophyEntirelyVisible(), "The whole last trophy must settle above the mobile dock")

@@ -387,7 +387,6 @@ object UiTextAviation {
     const val AIRPORT_KNOWLEDGE_GROUP_PREFIX = "airport.knowledge.group."
     const val AIRPORT_KNOWLEDGE_FACT_PREFIX = "airport.knowledge.fact."
     const val AIRPORT_KNOWLEDGE_UNIT_MINUTES = "airport.knowledge.unit.minutes"
-    const val AIRPORT_KNOWLEDGE_UNIT_LOUNGES = "airport.knowledge.unit.lounges"
     const val AIRPORT_KNOWLEDGE_UNIT_LOUNGES_ONE = "airport.knowledge.unit.lounges_one"
     const val AIRPORT_KNOWLEDGE_UNIT_LOUNGES_FEW = "airport.knowledge.unit.lounges_few"
     const val AIRPORT_KNOWLEDGE_UNIT_LOUNGES_MANY = "airport.knowledge.unit.lounges_many"
