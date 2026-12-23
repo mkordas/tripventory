@@ -67,7 +67,7 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `phone Explore tabs fit compact widths and navigate all four destinations`() = withFailureArtifact {
         for (width in listOf(390, 360)) {
-            page.setViewportSize(width, 844)
+            page.setViewportSize(width, if (width == 360) 800 else 844)
             page.navigate("$webBaseUrl/#/explore/map")
             page.locator("#explore-phone-header").waitFor()
             page.locator("[id^='explore-result-']").first().waitFor()
@@ -92,6 +92,37 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
                 control.clickComposeInMainList(minimumStableMillis = 350L)
                 page.waitForCondition { page.url().endsWith(if (route.isEmpty()) "#/explore" else "#/explore/$route") }
                 page.locator("#explore-tab-$tab[aria-selected=true]").waitFor()
+                if (tab == "collections") {
+                    page.locator("#explore-hub").waitFor()
+                    // A legacy deep-link scroll used to jump below the tabs after 300 ms.
+                    // Observe the actual canvas bounds across that interval; a normal tab
+                    // opening must leave the next tab reachable without scrolling back.
+                    val start = System.nanoTime()
+                    val visits = page.locator("#explore-tab-visits")
+                    val list = page.locator("#main-scroll-list")
+                    page.waitForCondition {
+                        val next = visits.boundingBox()
+                        val visible = list.boundingBox()
+                        assertTrue(next != null && visible != null && next.y >= visible.y &&
+                            next.y + next.height <= visible.y + visible.height,
+                            "Collections tab auto-scrolled the navigation offscreen at $width dp")
+                        System.nanoTime() - start >= 800_000_000L
+                    }
+                    if (width == 390) captureEvidence("explore-collections-entry-phone")
+                    else captureEvidence("explore-collections-entry-360-phone")
+                }
+            }
+        }
+
+        for (segment in listOf("collections", "countries")) {
+            page.navigate("$webBaseUrl/#/explore/$segment")
+            val anchor = page.locator("#explore-section-$segment")
+            val viewport = page.locator("#main-scroll-list")
+            page.waitForCondition {
+                val box = anchor.boundingBox()
+                val list = viewport.boundingBox()
+                box != null && list != null && box.y >= list.y - 1.0 &&
+                    box.y + box.height <= list.y + list.height + 1.0
             }
         }
     }

@@ -65,10 +65,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `desktop Records shows signed personal elevation extremes`() = withFailureArtifact {
         val sight = openPersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
+        // Reach the record by real keyboard traversal before moving the viewport for evidence.
+        // Scrolling a giant lazy item while the disclosure holds focus can discard that focus.
+        tabTo("record-observed-highest")
+        framePersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
+        assertThat(page.locator("#record-observed-highest-focused")).isVisible()
         captureEvidence("personal-records-elevation-wide")
-        tabAndEnter("record-observed-highest")
+        page.keyboard().press("Enter")
         assertRecordSource(sight)
-        tabAndEnter("entity-back")
+        // The Records destination restores keyboard focus to its back action after navigation.
+        assertThat(page.locator("#entity-back-focused")).isVisible()
+        page.keyboard().press("Enter")
         assertReturnedToFlights()
     }
 
@@ -86,6 +93,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     private fun tabAndEnter(tag: String) {
+        tabTo(tag)
+        page.keyboard().press("Enter")
+    }
+
+    private fun tabTo(tag: String) {
         // Compose owns focus on the canvas. Wait for its semantics after each real Tab.
         val focused = page.locator("#$tag-focused")
         repeat(48) {
@@ -95,7 +107,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
             } catch (_: TimeoutError) {
                 return@repeat
             }
-            page.keyboard().press("Enter")
             return
         }
         // Airport Tools intentionally includes the offline form. It is not the separate flight editor.
@@ -164,11 +175,22 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val records = page.locator("#personal-records")
         val highest = records.locator("#record-observed-highest")
         val lowest = records.locator("#record-observed-lowest")
-        revealBelow(records)
+        if (keyboardTools) {
+            // Records now has its own lazy item directly after the disclosure.
+            records.waitFor()
+        } else revealBelow(records)
         assertThat(highest).containsText("Highest you recorded")
         assertThat(highest).containsText("0 m · recorded by you")
         assertThat(lowest).containsText("Lowest you recorded")
         assertThat(lowest).containsText("-430 m · recorded by you")
+        if (!keyboardTools) framePersonalElevationRecords(bottomInset)
+        return sight
+    }
+
+    private fun framePersonalElevationRecords(bottomInset: Double, keyboardTools: Boolean = false) {
+        val records = page.locator("#personal-records")
+        val highest = records.locator("#record-observed-highest")
+        val lowest = records.locator("#record-observed-lowest")
         lowest.scrollComposeIntoView(bottomInset = bottomInset)
         if (keyboardTools) {
             // Grouped Personal Records are ~360 dp shorter than before TV-1025; frame the
@@ -179,7 +201,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val viewport = requireNotNull(page.viewportSize())
         assertTrue(frames.all { it.y >= 0.0 && it.y + it.height <= viewport.height - bottomInset },
             "Both personal elevation tiles must be visible above navigation: $frames")
-        return sight
     }
 
     @Test
@@ -1678,6 +1699,81 @@ class FlightsWebE2ETest : WebE2ESupport() {
             assertThat(page.locator("#airport-search")).isVisible()
             assertThat(passport).hasCount(0)
             assertThat(unvisited).isVisible()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop airport knowledge shows verified SIN facts and their sources`() = withFailureArtifact {
+        verifyAirportKnowledge(touch = false, device = "wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `phone airport knowledge shows verified SIN facts and their sources`() = withFailureArtifact {
+        verifyAirportKnowledge(touch = true, device = "phone")
+    }
+
+    private fun verifyAirportKnowledge(touch: Boolean, device: String) {
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-history-header").waitFor()
+        assertThat(page.locator("#flight-history-total")).isVisible()
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.locator("#airport-search").scrollComposeInMainList()
+        page.fillCompose("Search airports", "SIN")
+        val response = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/SIN/knowledge") },
+            { page.locator("#airport-result-SIN").clickComposeInMainList() },
+        )
+        assertEquals(200, response.status(), "The real SIN knowledge catalogue must load")
+        val facts = JsonParser.parseString(response.text()).asJsonObject.getAsJsonArray("facts")
+            .associate { it.asJsonObject.get("code").asString to it.asJsonObject }
+        val anchors = listOf(
+            Triple("PAY_PER_USE_LOUNGE", "Pay-per-use lounge", "lounges"),
+            Triple("CITY_RAIL_LINK", "Rail link to city centre", "getting_there"),
+        )
+        for ((code, label, group) in anchors) {
+            val fact = requireNotNull(facts[code]) { "Missing real SIN catalogue fact: $code" }
+            assertEquals("YES", fact.get("value").asString)
+            assertEquals(false, fact.get("stale").asBoolean)
+            assertEquals("2026-12-20", fact.get("verifiedOn").asString)
+            val expectedSource = if (group == "lounges") {
+                "https://www.changiairport.com/en/at-changi/facilities-and-services-directory/shower-and-spa-services.html"
+            } else {
+                "https://www.changiairport.com/en/at-changi/transport-and-directions/leaving-the-airport.html"
+            }
+            assertTrue(fact.getAsJsonArray("sourceUrls").any { it.asString == expectedSource })
+            val row = page.locator("#airport-knowledge-fact-${code.lowercase()}")
+            revealBelow(row, frame = false)
+            assertThat(row).containsText(label)
+            assertThat(row).containsText("Yes")
+            val toggle = page.locator("#airport-knowledge-sources-toggle-$group")
+            val sources = page.locator("#airport-knowledge-sources-$group")
+            assertThat(sources).hasCount(0)
+            if (touch) toggle.tapComposeInMainList() else toggle.clickComposeInMainList()
+            assertThat(sources).containsText("Checked December 2026")
+            assertThat(sources.getByText("changiairport.com", Locator.GetByTextOptions().setExact(true))).isVisible()
+            val section = page.locator("#airport-knowledge-group-$group")
+            section.scrollComposeIntoView(bottomInset = if (touch) 104.0 else 10.0)
+            page.waitForCondition {
+                val bounds = section.boundingBox() ?: return@waitForCondition false
+                val viewport = requireNotNull(page.viewportSize())
+                val bottom = if (touch) page.locator("#navigation-flights").boundingBox()?.y
+                    ?: return@waitForCondition false else viewport.height.toDouble()
+                bounds.x >= 0 && bounds.x + bounds.width <= viewport.width &&
+                    bounds.y >= 0 && bounds.y + bounds.height <= bottom - 8
+            }
+            if (group == "lounges") {
+                if (device == "wide") captureEvidence("airport-knowledge-lounges-wide")
+                else captureEvidence("airport-knowledge-lounges-phone")
+            } else {
+                if (device == "wide") captureEvidence("airport-knowledge-rail-wide")
+                else captureEvidence("airport-knowledge-rail-phone")
+            }
+            if (touch) toggle.tapComposeInMainList() else toggle.clickComposeInMainList()
+            assertThat(sources).hasCount(0)
         }
     }
 
