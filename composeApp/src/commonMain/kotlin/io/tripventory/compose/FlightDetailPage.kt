@@ -124,8 +124,9 @@ internal fun FlightDetailPage(
     onVisitsChanged: () -> Unit = {},
     onAddAirportTrip: ((List<PlaceDto>) -> Unit)? = null,
     onHistoricalUpdated: () -> Unit = {},
+    compactDetail: Boolean = false,
 ) {
-    Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = onBack, modifier = Modifier.weight(1f, fill = false).heightIn(min = 48.dp).testTag("flight-detail-back"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {

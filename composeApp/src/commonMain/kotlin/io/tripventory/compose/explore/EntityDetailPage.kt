@@ -112,6 +112,7 @@ internal fun EntityDetailPage(
     exploreStore: ExploreStateStore? = null,
     refreshOfflineQueue: suspend () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    compactDetail: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val inkInMoment = LocalInkInMoment.current
@@ -176,7 +177,7 @@ internal fun EntityDetailPage(
         }
     }
 
-    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 14.dp)) {
         var backFocused by remember { mutableStateOf(false) }
         Box(Modifier.testTag("entity-back")) {
             // Keep the stable container ID separate from the actual focused button.

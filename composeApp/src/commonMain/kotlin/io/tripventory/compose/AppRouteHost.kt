@@ -468,6 +468,7 @@ internal fun AppRouteHost(
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
                         FlightDetailPage(
+                            compactDetail = chrome.focusedNarrowDetail,
                             flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
                             airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
                             onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.Flights)) },
@@ -679,6 +680,7 @@ internal fun AppRouteHost(
                                 onBack = { navigate(AppRoute.Explore()) },
                             )
                         } else io.tripventory.compose.explore.EntityDetailPage(
+                            compactDetail = chrome.focusedNarrowDetail,
                             api = entityDetailApi, entityId = card.entityId,
                             exploreStore = exploreStore,
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
