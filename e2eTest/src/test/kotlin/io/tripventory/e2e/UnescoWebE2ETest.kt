@@ -241,6 +241,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         heritageTrigger.clickCompose(bottomInset = 112.0)
         val phoneTrigger = requireNotNull(heritageTrigger.boundingBox())
         assertTrue(phoneTrigger.height >= 48.0 && phoneTrigger.width >= 48.0)
+        val phoneMemberBounds = requireNotNull(fallsRow.boundingBox())
+        assertTrue(phoneMemberBounds.y + phoneMemberBounds.height <= phoneTrigger.y + 1.0,
+            "The narrow UNESCO disclosure must be a separate target beneath its member")
         assertThat(heritageDetails).containsText("Iguaçu National Park · Brazil")
         if (evidenceRequested("collections-related-unesco-phone")) {
             heritageDetails.scrollComposeIntoView(bottomInset = 112.0)
