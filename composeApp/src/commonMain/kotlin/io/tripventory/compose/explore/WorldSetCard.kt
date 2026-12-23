@@ -69,6 +69,8 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.CountryFlag
 import io.tripventory.shared.api.CountryItemDto
 import kotlin.math.roundToInt
+import io.tripventory.compose.StatIcons
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextExperience
 import io.tripventory.compose.UiTextWorld
@@ -356,13 +358,38 @@ internal fun WorldSetCard(
                         color = MaterialTheme.colorScheme.surfaceContainer,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
                     ) {
-                        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(
-                                strings.text(UiTextExperience.PERSONAL_FIT),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    StatIcons.Favorite,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(15.dp),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                                Text(
+                                    strings.text(UiTextExperience.PERSONAL_FIT),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                if (personalInterests.isNotEmpty()) {
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                                    ) {
+                                        Text(
+                                            personalInterests.size.toString(),
+                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp),
+                                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                }
+                            }
                             ExperienceInterestGrid(personalInterests, onTogglePersonalInterest)
                         }
                     }
@@ -439,82 +466,125 @@ private fun WorldSetMemberRow(
     val status = strings.text(if (member.visited) UiText.VISITED else UiText.NOT_VISITED)
     var published by remember(member.artKey) { mutableStateOf(false) }
     val relatedKind = member.relatedUnescoKind.takeIf { memberId != null && member.unescoKind == null && member.relatedUnescoRefs.isNotEmpty() }
-    Row(
+    BoxWithConstraints(
         modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
             .background(if (member.visited) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
                 else MaterialTheme.colorScheme.surfaceContainer),
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.weight(1f).heightIn(min = 64.dp)
-                .let {
-                    if (memberId != null && onOpenMember != null) {
-                        it.clickable(role = Role.Button) { focus.clearFocus(force = true); onOpenMember(memberId) }
-                            .testTag("world-set-member-${summary.id}-$memberId${if (published) "-published" else ""}")
-                    } else it
-                }.semantics { stateDescription = status }.padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind ?: member.relatedUnescoKind, member.visited,
-                member.entityType, summary.category, onPublishedArt = { published = it },
-                thumbnailCategoryCode = member.thumbnailCategoryCode)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = member.label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium
-                )
-                val kindLabel = member.unescoKind?.let {
-                    if (summary.id == "unesco-heritage") strings.text(it.labelKey())
-                    else "UNESCO · ${strings.text(it.labelKey())}"
-                }
-                CollectionMemberMetadata(
-                    detail = listOfNotNull(member.detail, kindLabel).joinToString(" · ").ifBlank { null },
-                    countryName = member.countryName,
-                    countriesByName = countriesByName
-                )
-                member.score?.let { score ->
-                    CollectionSightScore(score)
-                    if (personalInterests.isNotEmpty()) {
-                        val personalTenths = remember(personalInterests, score) {
-                            ExperienceFitEvaluator.evaluateCombined(personalInterests, score, null).personalScoreTenths
+        val stackRelated = relatedKind != null && maxWidth < 460.dp
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f).heightIn(min = 64.dp)
+                        .let {
+                            if (memberId != null && onOpenMember != null) {
+                                it.clickable(role = Role.Button) { focus.clearFocus(force = true); onOpenMember(memberId) }
+                                    .testTag("world-set-member-${summary.id}-$memberId${if (published) "-published" else ""}")
+                            } else it
+                        }.semantics { stateDescription = status }.padding(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CollectionArtwork(member.artKey, member.categoryCode, member.unescoKind ?: member.relatedUnescoKind, member.visited,
+                        member.entityType, summary.category, onPublishedArt = { published = it },
+                        thumbnailCategoryCode = member.thumbnailCategoryCode)
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = member.label,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium
+                        )
+                        val kindLabel = member.unescoKind?.let {
+                            if (summary.id == "unesco-heritage") strings.text(it.labelKey())
+                            else "UNESCO · ${strings.text(it.labelKey())}"
                         }
-                        personalTenths?.let { tenths ->
-                            Text(
-                                "${strings.text(UiTextExperience.PERSONAL_FIT)} · ${strings.decimal(tenths / 10.0, 1)}",
-                                modifier = Modifier.testTag("world-set-member-personal-fit-${memberId ?: member.label}"),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
+                        CollectionMemberMetadata(
+                            detail = listOfNotNull(member.detail, kindLabel).joinToString(" · ").ifBlank { null },
+                            countryName = member.countryName,
+                            countriesByName = countriesByName
+                        )
+                        member.score?.let { score ->
+                            CollectionSightScore(score)
+                            if (personalInterests.isNotEmpty()) {
+                                val personalTenths = remember(personalInterests, score) {
+                                    ExperienceFitEvaluator.evaluateCombined(personalInterests, score, null).personalScoreTenths
+                                }
+                                personalTenths?.let { tenths ->
+                                    val deltaTenths = tenths - score.displayedTenths()
+                                    Surface(
+                                        modifier = Modifier.padding(top = 2.dp)
+                                            .testTag("world-set-member-personal-fit-${memberId ?: member.label}"),
+                                        shape = RoundedCornerShape(50),
+                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Text(
+                                                "${strings.text(UiTextExperience.PERSONAL_FIT)}\u00A0·\u00A0${strings.decimal(tenths / 10.0, 1)}",
+                                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.primary,
+                                            )
+                                            if (deltaTenths != 0) {
+                                                val sign = if (deltaTenths > 0) "+" else ""
+                                                Text(
+                                                    "$sign${strings.decimal(deltaTenths / 10.0, 1)}",
+                                                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (deltaTenths > 0) TripventorySemanticColors.success else TripventorySemanticColors.warning,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        // Cross-listed sets belong on the full entity card; keep metadata here only without a detail destination.
+                        if (memberId == null || onOpenMember == null) member.unescoKind?.let {
+                            UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
+                                member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
                         }
                     }
-                }
-                // Cross-listed sets belong on the full entity card; keep metadata here only without a detail destination.
-                if (memberId == null || onOpenMember == null) member.unescoKind?.let {
-                    UnescoAttractionMetadata(member.categoryCode?.takeUnless { code -> code == "LANDMARK" },
-                        member.worldSetCodes.filterNot { code -> summary.id == "unesco-sights" && code == "WORLD_ICONS_250" })
-                }
-            }
-            if (member.rank != null || member.visited) {
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    member.rank?.let { rank ->
-                        Text("#$rank", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.Medium)
+                    if (member.rank != null || member.visited) {
+                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            member.rank?.let { rank ->
+                                Text("#$rank", style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontWeight = FontWeight.Medium)
+                            }
+                            if (member.visited) CollectionVisitMark()
+                        }
+                    } else if (relatedKind == null && memberId != null && onOpenMember != null) {
+                        Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                     }
-                    if (member.visited) CollectionVisitMark()
                 }
-            } else if (relatedKind == null && memberId != null && onOpenMember != null) {
-                Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                if (!stackRelated) {
+                    relatedKind?.let { kind ->
+                        RelatedUnescoLabel(kind, member.relatedUnescoRefs, relatedExpanded,
+                            "world-${summary.id}-$memberId", onToggleRelated,
+                            modifier = Modifier.padding(end = 8.dp, top = 4.dp, bottom = 4.dp).widthIn(max = 112.dp))
+                    }
+                }
             }
-        }
-        relatedKind?.let { kind ->
-            RelatedUnescoLabel(kind, member.relatedUnescoRefs, relatedExpanded,
-                "world-${summary.id}-$memberId", onToggleRelated,
-                modifier = Modifier.padding(end = 8.dp, top = 4.dp, bottom = 4.dp).widthIn(max = 112.dp))
+            if (stackRelated) {
+                relatedKind?.let { kind ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(start = 66.dp, end = 8.dp, bottom = 6.dp),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        RelatedUnescoLabel(kind, member.relatedUnescoRefs, relatedExpanded,
+                            "world-${summary.id}-$memberId", onToggleRelated)
+                    }
+                }
+            }
         }
     }
 }

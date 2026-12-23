@@ -113,7 +113,7 @@ internal fun ChoicePill(
 @Composable
 private fun Segments(
     options: List<Pair<String, String>>, selected: String?, prefix: String,
-    minimum: Int = 64, choose: (String) -> Unit,
+    minimum: Int = 64, enabled: Boolean = true, choose: (String) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -121,10 +121,20 @@ private fun Segments(
         val columns = if (capacity == 2 && options.size == 3) 1 else capacity
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             options.chunked(columns).forEach { line ->
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (enabled) 1f else 0.45f),
+                ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
                         line.forEach { (id, label) ->
-                            ChoicePill(label, selected == id, "$prefix-$id", Modifier.weight(1f), segmented = true) { choose(id) }
+                            ChoicePill(
+                                label = label,
+                                chosen = selected == id,
+                                tag = "$prefix-$id",
+                                modifier = Modifier.weight(1f),
+                                segmented = true,
+                                enabled = enabled,
+                            ) { choose(id) }
                         }
                     }
                 }
@@ -440,28 +450,28 @@ private fun ExperienceFitConstraintsSection(
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             VisitColumns(
                 first = {
-                    Text(
-                        strings.text(UiTextExperience.AVAILABLE_TIME),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    FlowRow(
+                    Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        timeOptions.forEach { minutes ->
-                            val selected = constraints.maxMinutes == minutes
-                            ChoicePill(
-                                label = strings.text(UiTextExperience.DURATION_HOURS, minutes / 60),
-                                chosen = selected,
-                                tag = "experience-fit-time-$minutes",
-                                icon = StatIcons.Timer,
-                            ) {
-                                if (selected) focus.clearFocus(force = true)
-                                onUpdate(constraints.copy(maxMinutes = if (selected) null else minutes))
-                            }
-                        }
+                        Icon(StatIcons.Timer, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            strings.text(UiTextExperience.AVAILABLE_TIME),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Segments(
+                        options = timeOptions.map { it.toString() to strings.text(UiTextExperience.DURATION_HOURS, it / 60) },
+                        selected = constraints.maxMinutes?.toString(),
+                        prefix = "experience-fit-time",
+                        minimum = 56,
+                    ) { raw ->
+                        val minutes = raw.toInt()
+                        val selected = constraints.maxMinutes == minutes
+                        if (selected) focus.clearFocus(force = true)
+                        onUpdate(constraints.copy(maxMinutes = if (selected) null else minutes))
                     }
                     constraints.maxMinutes?.let { maxMinutes ->
                         ConstraintFitStatusLine(
@@ -492,27 +502,20 @@ private fun ExperienceFitConstraintsSection(
                             onUpdate(constraints.copy(admissionCurrency = code))
                         }
                     }
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        budgetOptions.forEach { amount ->
-                            val selected = activeCurrency != null && budget == amount
-                            val label = formatBudgetAmount(amount, activeCurrency)
-                            ChoicePill(
-                                label = label,
-                                chosen = selected,
-                                enabled = activeCurrency != null,
-                                tag = "experience-fit-budget-$amount",
-                                accessibilityLabel = if (activeCurrency != null) "$amount $activeCurrency" else label,
-                            ) {
-                                if (selected) {
-                                    focus.clearFocus(force = true)
-                                    onUpdate(constraints.copy(admissionBudgetMajor = null))
-                                } else {
-                                    onUpdate(constraints.copy(admissionBudgetMajor = amount))
-                                }
-                            }
+                    Segments(
+                        options = budgetOptions.map { it.toString() to formatBudgetAmount(it, activeCurrency) },
+                        selected = if (activeCurrency != null) budget?.toString() else null,
+                        prefix = "experience-fit-budget",
+                        minimum = 56,
+                        enabled = activeCurrency != null,
+                    ) { raw ->
+                        val amount = raw.toLong()
+                        val selected = activeCurrency != null && budget == amount
+                        if (selected) {
+                            focus.clearFocus(force = true)
+                            onUpdate(constraints.copy(admissionBudgetMajor = null))
+                        } else {
+                            onUpdate(constraints.copy(admissionBudgetMajor = amount))
                         }
                     }
                     if (budget != null && activeCurrency != null) {

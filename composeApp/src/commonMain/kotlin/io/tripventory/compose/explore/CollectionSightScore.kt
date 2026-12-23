@@ -25,9 +25,9 @@ internal fun collectionSightScores(entries: List<PlaceSnapshotEntryDto>): Map<St
 internal fun CollectionSightScore(score: SightScore) {
     val strings = LocalUiStrings.current
     Text(
-        "${strings.text(UiTextWorld.SIGHT_SCORE_TITLE)} · ${score.display(strings)}",
+        "${strings.text(UiTextWorld.SIGHT_SCORE_TITLE)}\u00A0·\u00A0${score.display(strings)}",
         modifier = Modifier.testTag("collection-sight-score"),
-        style = MaterialTheme.typography.labelSmall,
+        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
