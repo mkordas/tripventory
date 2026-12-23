@@ -264,7 +264,7 @@ private fun FlightHeaderCard(
         modifier = Modifier.fillMaxWidth().testTag("flight-detail-header")
     ) {
         // The hero tag measures the visible card surface, not its padded inner content.
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = if (heroWide) 20.dp else 16.dp, top = if (heroWide) 20.dp else 16.dp, end = if (heroWide) 20.dp else 16.dp, bottom = if (heroWide) 20.dp else 10.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = if (heroWide) 20.dp else 16.dp, top = if (heroWide) 20.dp else 16.dp, end = if (heroWide) 20.dp else 16.dp, bottom = if (heroWide) 20.dp else 10.dp).testTag("flight-detail-header-content")) {
             val infoWidth = if (heroWide) (maxWidth - 21.dp) * 0.56f else maxWidth
             val mapWidth = maxWidth - infoWidth - 21.dp
             // Explicit region widths keep the nested responsive route free of intrinsic measurement.

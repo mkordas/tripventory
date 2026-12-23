@@ -14,8 +14,9 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
 
     private fun cancelCheckIn() {
         val entityUrl = page.url()
-        // The inline form can extend behind the phone navigation while Compose scrolls.
-        page.locator("#checkin-cancel").clickComposeInMainList()
+        // The inline date editor can still expand and move Cancel after its semantics appear.
+        // Wait for real canvas geometry to settle, then perform exactly one user click.
+        page.locator("#checkin-cancel").clickComposeInMainList(minimumStableMillis = 300L)
         assertThat(page.locator("#checkin-sheet")).isHidden()
         assertThat(page).hasURL(entityUrl)
         assertThat(page.locator("#entity-name")).isVisible()

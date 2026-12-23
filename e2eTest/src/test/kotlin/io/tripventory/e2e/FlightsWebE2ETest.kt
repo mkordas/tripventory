@@ -353,7 +353,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-map-label-FRA").waitFor()
         val mapBounds = map.boundingBox()!!
         assertTrue(headerBounds.width >= 1100, "Wide flight detail should use the available desktop canvas")
-        assertTrue(headerBounds.height <= 300, "Combined route and map must fit a compact hero: ${headerBounds.height}")
+        // Preserve the original content-height budget. The surface includes explicit 20 dp
+        // top and bottom padding on wide screens; measure both, not the inner tag alone.
+        val headerContent = checkNotNull(page.locator("#flight-detail-header-content").boundingBox())
+        assertTrue(headerContent.height <= 300, "Combined route and map content must fit 300 dp: ${headerContent.height}")
+        assertTrue(headerBounds.height <= 340, "Whole wide hero including 40 dp outer padding must fit 340 dp: ${headerBounds.height}")
+        assertTrue(headerContent.y >= headerBounds.y && headerContent.y + headerContent.height <= headerBounds.y + headerBounds.height + 1,
+            "The padded route and map content must remain inside the actual card surface")
         assertTrue(routeBounds.x + routeBounds.width <= mapBounds.x, "Map belongs beside the route")
         assertTrue(mapBounds.width >= 400 && mapBounds.height <= 260, "Map must use a meaningful horizontal area")
         assertTrue(bookingBounds.x + bookingBounds.width <= mapBounds.x, "Booking remains a secondary action within the route region")

@@ -21,7 +21,8 @@ class ExperienceValidatorTest(unittest.TestCase):
         (root / "experience-factors").mkdir()
         (root / "experience-i18n/sample").mkdir(parents=True)
         (root / "experience-identities.tsv").write_text(
-            "place_key\tgeo_entity_id\ncurated:alpha\tfbe5a584-a7a9-588d-a1c2-5680fb690f2f\n",
+            "place_key\tgeo_entity_id\n"
+            "curated:alpha\tfbe5a584-a7a9-588d-a1c2-5680fb690f2f\n",
             encoding="utf-8",
         )
         (root / "experience/sample.tsv").write_text(
@@ -91,6 +92,40 @@ class ExperienceValidatorTest(unittest.TestCase):
         report = mod.validate(root, today=datetime.date(2026, 12, 21))
         self.assertEqual(report["attractions_total"], 1)
         self.assertEqual(report["factors_fresh"], 1)
+
+    def test_alternative_schema_and_rejections(self):
+        root = self._make_fixture()
+        (root / "experience-identities.tsv").write_text(
+            "place_key\tgeo_entity_id\n"
+            "curated:alpha\tfbe5a584-a7a9-588d-a1c2-5680fb690f2f\n"
+            "curated:beta\t2961ce22-cab2-cd1a-d086-3ae7d5ad3b60\n",
+            encoding="utf-8",
+        )
+        (root / "experience-alternatives").mkdir()
+        path = root / "experience-alternatives/sample.tsv"
+        row = "curated:alpha\tcurated:beta\tEASIER_BOOKING\tfac.a\thttps://example.org/alt\t2026-12-01\n"
+        path.write_text("\t".join(mod.ALTERNATIVE_HEADER) + "\n" + row, encoding="utf-8")
+        report = mod.validate(root, today=datetime.date(2026, 12, 21))
+        self.assertEqual(report["alternatives_total"], 1)
+        self.assertEqual(report["attractions_total"], 1)
+        self.assertEqual(report["alternative_targets_without_guides"], 1)
+        for reason in mod.ALTERNATIVE_REASONS:
+            with self.subTest(reason=reason):
+                path.write_text("\t".join(mod.ALTERNATIVE_HEADER) + "\n" + row.replace("EASIER_BOOKING", reason), encoding="utf-8")
+                self.assertEqual(mod.validate(root, today=datetime.date(2026, 12, 21))["alternatives_total"], 1)
+
+        invalid_rows = (
+            row.replace("curated:beta", "curated:alpha"),
+            row + row,
+            row.replace("EASIER_BOOKING", "UNKNOWN_REASON"),
+            row.replace("\tfac.a\t", "\t\t"),
+            row.replace("https://", "http://"),
+        )
+        for invalid in invalid_rows:
+            with self.subTest(invalid=invalid):
+                path.write_text("\t".join(mod.ALTERNATIVE_HEADER) + "\n" + invalid, encoding="utf-8")
+                with self.assertRaisesRegex(mod.ExperienceError, "alternative|https source"):
+                    mod.validate(root, today=datetime.date(2026, 12, 21))
 
     def test_structured_only_shard_needs_no_locale_files(self):
         root = self._make_fixture()

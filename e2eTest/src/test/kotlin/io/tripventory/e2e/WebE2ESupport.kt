@@ -368,9 +368,12 @@ abstract class WebE2ESupport {
         verticalInset: Double = 8.0,
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
+        minimumTargetHeight: Double = 0.0,
     ) {
         require(browserBottomInset.isFinite() && browserBottomInset >= 0.0 && minimumStableMillis >= 0L)
-        settleInMainList(verticalInset = verticalInset, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis)
+        require(minimumTargetHeight.isFinite() && minimumTargetHeight >= 0.0)
+        settleInMainList(verticalInset = verticalInset, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis,
+            minimumTargetHeight = minimumTargetHeight)
     }
 
     private fun Locator.settleInMainList(
@@ -378,6 +381,7 @@ abstract class WebE2ESupport {
         verticalInset: Double = 8.0,
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
+        minimumTargetHeight: Double = 0.0,
     ): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
@@ -407,7 +411,7 @@ abstract class WebE2ESupport {
                 val clickX = target.x + target.width * horizontalFraction
                 lastBounds = "target=(x=${target.x}, y=${target.y}, w=${target.width}, h=${target.height}), " +
                     "list=(x=${viewport.x}, y=${viewport.y}, w=${viewport.width}, h=${viewport.height}), bottomInset=$verticalInset"
-                if (target.width > 0 && target.height > 0 &&
+                if (target.width > 0 && target.height > 0 && target.height >= minimumTargetHeight &&
                     target.y >= top && target.y + target.height <= bottom &&
                     clickX >= viewport.x && clickX < viewport.x + viewport.width
                 ) {
@@ -510,9 +514,14 @@ abstract class WebE2ESupport {
      * `<tag>-year-N`, `<tag>-month-N`, `<tag>-day-N` and `<tag>-end-<iso>`. Years outside the recent chips go through *Earlier* and their decade.
      * Assumes the field does not already hold a date in the same year (tapping a chosen value clears it).
      */
-    protected fun Page.selectDate(tag: String, isoDate: String, until: String? = null, closesOnEndSelection: Boolean = false) {
+    protected fun Page.selectDate(
+        tag: String, isoDate: String, until: String? = null, closesOnEndSelection: Boolean = false,
+        openFromMainList: Boolean = false,
+    ) {
         val (year, month, day) = isoDate.split("-").map { it.toInt() }
-        locator("#$tag").clickCompose()
+        val field = locator("#$tag")
+        if (openFromMainList) field.clickComposeInMainList(minimumStableMillis = 200L)
+        else field.clickCompose()
         locator("#$tag-step-year").clickCompose()
         val yearChip = locator("#$tag-year-$year")
         locator("#$tag-earlier").waitFor()
