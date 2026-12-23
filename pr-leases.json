@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:849": {
-      "owner": "dot-C-0008-849-audio",
-      "key": "pr:849",
-      "operation": "Fail closed on audio draft initialization and incomplete recording",
-      "expectedHead": "f47b0733194ba6957aac4c74257272de80d76733",
-      "baseHead": "0189dbf553a87e8f3817097e3ef4087bca17102e",
-      "acquiredAt": "2026-12-23T00:11:35.195Z",
-      "leaseUntil": "2026-12-23T00:31:35.195Z"
-    }
-  }
+  "leases": {}
 }
