@@ -50,6 +50,7 @@ class TrashWebE2ETest : WebE2ESupport() {
                 // In the real entry path a pointer interaction activates the Compose keyboard surface.
                 page.navigate("$webBaseUrl/#/overview")
                 page.locator("#navigation-options").clickCompose()
+                page.locator("#settings-group-data").clickCompose()
                 page.locator("#open-trash").clickCompose()
                 page.waitForCondition { page.url().endsWith("#/trash") }
             } else {

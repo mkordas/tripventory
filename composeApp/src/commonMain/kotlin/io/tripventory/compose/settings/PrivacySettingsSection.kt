@@ -1,11 +1,13 @@
 package io.tripventory.compose.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -26,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
@@ -147,64 +150,93 @@ fun PrivacySettingsSection(
                 )
             }
 
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedButton(
-                    onClick = {
-                        if (busy) return@OutlinedButton
-                        busy = true
-                        errorMessage = null
-                        scope.launch {
-                            runCatching {
-                                api.createRedactedSnapshot(
-                                    CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.WRAPPED_SUMMARY)
-                                )
-                            }.onSuccess { created ->
-                                newlyCreated = created
-                                runCatching { api.getPrivacySettings() }.onSuccess { settings = it }
-                            }.onFailure {
-                                errorMessage = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
+            // D23: both share-link buttons use the same shape and stay single-line (stacked on narrow screens, side-by-side on wide).
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val stackActions = maxWidth < 460.dp
+                val buttonShape = MaterialTheme.shapes.small
+                val wrappedAction: @Composable (Modifier) -> Unit = { buttonModifier ->
+                    OutlinedButton(
+                        onClick = {
+                            if (busy) return@OutlinedButton
+                            busy = true
+                            errorMessage = null
+                            scope.launch {
+                                runCatching {
+                                    api.createRedactedSnapshot(
+                                        CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.WRAPPED_SUMMARY)
+                                    )
+                                }.onSuccess { created ->
+                                    newlyCreated = created
+                                    runCatching { api.getPrivacySettings() }.onSuccess { settings = it }
+                                }.onFailure {
+                                    errorMessage = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
+                                }
+                                busy = false
                             }
-                            busy = false
-                        }
-                    },
-                    enabled = !busy,
-                    modifier = Modifier.testTag("privacy-create-wrapped-link")
-                ) {
-                    Text(
-                        if (busy) strings.text(UiTextPrivacy.CREATING_LINK)
-                        else strings.text(UiTextPrivacy.CREATE_WRAPPED_LINK)
-                    )
+                        },
+                        enabled = !busy,
+                        shape = buttonShape,
+                        modifier = buttonModifier.heightIn(min = 48.dp).testTag("privacy-create-wrapped-link")
+                    ) {
+                        Text(
+                            text = if (busy) strings.text(UiTextPrivacy.CREATING_LINK)
+                            else strings.text(UiTextPrivacy.CREATE_WRAPPED_LINK),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
-                OutlinedButton(
-                    onClick = {
-                        if (busy) return@OutlinedButton
-                        busy = true
-                        errorMessage = null
-                        scope.launch {
-                            runCatching {
-                                api.createRedactedSnapshot(
-                                    CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.TROPHY_CABINET)
-                                )
-                            }.onSuccess { created ->
-                                newlyCreated = created
-                                runCatching { api.getPrivacySettings() }.onSuccess { settings = it }
-                            }.onFailure {
-                                errorMessage = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
+                val trophyAction: @Composable (Modifier) -> Unit = { buttonModifier ->
+                    OutlinedButton(
+                        onClick = {
+                            if (busy) return@OutlinedButton
+                            busy = true
+                            errorMessage = null
+                            scope.launch {
+                                runCatching {
+                                    api.createRedactedSnapshot(
+                                        CreateRedactedSnapshotRequestDto(scope = PrivacyScopeDto.TROPHY_CABINET)
+                                    )
+                                }.onSuccess { created ->
+                                    newlyCreated = created
+                                    runCatching { api.getPrivacySettings() }.onSuccess { settings = it }
+                                }.onFailure {
+                                    errorMessage = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
+                                }
+                                busy = false
                             }
-                            busy = false
-                        }
-                    },
-                    enabled = !busy,
-                    modifier = Modifier.testTag("privacy-create-trophy-link")
-                ) {
-                    Text(
-                        if (busy) strings.text(UiTextPrivacy.CREATING_LINK)
-                        else strings.text(UiTextPrivacy.CREATE_TROPHY_LINK)
-                    )
+                        },
+                        enabled = !busy,
+                        shape = buttonShape,
+                        modifier = buttonModifier.heightIn(min = 48.dp).testTag("privacy-create-trophy-link")
+                    ) {
+                        Text(
+                            text = if (busy) strings.text(UiTextPrivacy.CREATING_LINK)
+                            else strings.text(UiTextPrivacy.CREATE_TROPHY_LINK),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                if (stackActions) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        wrappedAction(Modifier.fillMaxWidth())
+                        trophyAction(Modifier.fillMaxWidth())
+                    }
+                } else {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        wrappedAction(Modifier)
+                        trophyAction(Modifier)
+                    }
                 }
             }
 

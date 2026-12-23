@@ -1,0 +1,30 @@
+package io.tripventory.compose
+
+/** Localization keys for the full-screen Settings destination (TV-1021). */
+object UiTextSettings {
+    const val GROUP_ACCOUNT = "settings.group.account"
+    const val GROUP_ACCOUNT_PURPOSE = "settings.group.account.purpose"
+    const val ACCOUNT_LOCAL_SESSION = "settings.account.local_session"
+    const val GROUP_TRAVEL_COUNTING = "settings.group.travel_counting"
+    const val GROUP_TRAVEL_COUNTING_PURPOSE = "settings.group.travel_counting.purpose"
+    const val TRAVEL_COUNTING_UNIVERSE_LABEL = "settings.travel_counting.universe_label"
+    const val TRAVEL_COUNTING_UNIVERSE_VALUE = "settings.travel_counting.universe_value"
+    const val GROUP_PRIVACY = "settings.group.privacy"
+    const val GROUP_PRIVACY_PURPOSE = "settings.group.privacy.purpose"
+    const val GROUP_LANGUAGE = "settings.group.language"
+    const val GROUP_LANGUAGE_PURPOSE = "settings.group.language.purpose"
+    const val GROUP_DATA = "settings.group.data"
+    const val GROUP_DATA_PURPOSE = "settings.group.data.purpose"
+    const val DATA_VALUE = "settings.data.value"
+    const val DATA_TRASH_DESC = "settings.data.trash_desc"
+    const val GROUP_ABOUT = "settings.group.about"
+    const val GROUP_ABOUT_PURPOSE = "settings.group.about.purpose"
+    const val ABOUT_VERSION_LABEL = "settings.about.version_label"
+    const val ABOUT_LICENCES_TITLE = "settings.about.licences_title"
+    const val ABOUT_LICENCES_INTRO = "settings.about.licences_intro"
+    const val ABOUT_LICENCES_EMPTY = "settings.about.licences_empty"
+    const val GROUP_DANGER_ZONE = "settings.group.danger_zone"
+    const val GROUP_DANGER_ZONE_PURPOSE = "settings.group.danger_zone.purpose"
+    const val DANGER_ZONE_VALUE = "settings.danger_zone.value"
+    const val BACK_TO_GROUPS = "settings.back_to_groups"
+}

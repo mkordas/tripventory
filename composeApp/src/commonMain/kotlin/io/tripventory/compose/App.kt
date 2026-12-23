@@ -162,8 +162,6 @@ fun App(
     val strings = uiStrings
     val latestStrings by rememberUpdatedState(strings)
     val scope = rememberCoroutineScope()
-    val showOptionsDialogState = remember { mutableStateOf(false) }
-    var showOptionsDialog by showOptionsDialogState
     val showQuickCaptureState = remember { mutableStateOf(false) }
     var showQuickCapture by showQuickCaptureState
     val showConflictDrawerState = remember { mutableStateOf(false) }
@@ -306,6 +304,8 @@ fun App(
     var flightFilter by flightFilterState
     val routeState = remember { mutableStateOf(AppRoutes.parse(platformRouteHash())) }
     var route by routeState
+    val settingsOriginRouteState = remember(accountNamespace) { mutableStateOf<AppRoute?>(null) }
+    var settingsOriginRoute by settingsOriginRouteState
     var capturePending by remember(accountNamespace) { mutableStateOf<QuickCaptureTarget?>(null) }
     val captureFocusState = remember(accountNamespace) { mutableStateOf<QuickCaptureTarget?>(null) }
     var captureFocus by captureFocusState
@@ -343,7 +343,12 @@ fun App(
         refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, overviewFindReload)
     )
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
-    val destinationScroll = androidx.compose.runtime.saveable.rememberSaveable(selectedDestination, saver = LazyListState.Saver) { LazyListState() }
+    val scrollDestination = if (route is AppRoute.Settings) {
+        settingsOriginRoute?.destination() ?: AppDestination.OVERVIEW
+    } else {
+        selectedDestination
+    }
+    val destinationScroll = androidx.compose.runtime.saveable.rememberSaveable(scrollDestination, saver = LazyListState.Saver) { LazyListState() }
     val overviewScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
     val flightHistoryScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
     val mainListState = when {
@@ -354,6 +359,9 @@ fun App(
     }
     fun navigate(target: AppRoute) {
         clearCapture()
+        if (route !is AppRoute.Settings && target is AppRoute.Settings) {
+            settingsOriginRoute = route
+        }
         if (route.destination() == target.destination() && route != target &&
             (route is AppRoute.EntityCard || target is AppRoute.EntityCard)
         ) {
@@ -391,6 +399,9 @@ fun App(
             val current = AppRoutes.parse(raw)
             if (current != route) {
                 clearCapture()
+                if (route !is AppRoute.Settings && current is AppRoute.Settings) {
+                    settingsOriginRoute = route
+                }
                 if (route.destination() == current.destination() &&
                     (route is AppRoute.EntityCard || current is AppRoute.EntityCard)
                 ) {
@@ -494,6 +505,7 @@ fun App(
         weatherSource = weatherSource,
         navigate = ::navigate,
         navigateTo = ::navigateTo,
+        onLeaveSettings = { navigate(settingsOriginRoute ?: AppRoute.Overview) },
         openCapture = ::openCapture,
         reloadsAfterFlightChange = ::reloadsAfterFlightChange,
         captureCheckInSearch = captureCheckInSearch,
@@ -513,7 +525,6 @@ fun App(
         showConflictDrawerState = showConflictDrawerState,
         showFlightEditorState = showFlightEditorState,
         showFlightToolsState = showFlightToolsState,
-        showOptionsDialogState = showOptionsDialogState,
         showQuickCaptureState = showQuickCaptureState,
         wrappedStudioOpenState = wrappedStudioOpenState
     )

@@ -23,9 +23,10 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
 
     private fun prepareConnectOff() {
         page.navigate("$webBaseUrl/#/overview")
+        page.locator("#navigation-options").clickCompose()
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/connect/assistants") },
-            { page.locator("#navigation-options").clickCompose() },
+            { page.locator("#settings-group-privacy").clickCompose() },
         )
         check(response.ok()) { "Connect management API returned HTTP ${response.status()}" }
         val payload = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
@@ -39,10 +40,10 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#connect-active-empty")).hasCount(0)
         assertThat(page.locator("#connect-intro")).hasCount(0)
         assertThat(page.locator("#connect-privacy-note")).hasCount(0)
-        status.scrollComposeIntoView(bottomInset = 220.0)
+        status.scrollComposeIntoView(bottomInset = 24.0)
         page.waitForCondition {
             val bounds = status.boundingBox()
-            bounds != null && bounds.y >= 0.0 && bounds.y + bounds.height <= requireNotNull(page.viewportSize()).height - 220.0
+            bounds != null && bounds.y >= 0.0 && bounds.y + bounds.height <= requireNotNull(page.viewportSize()).height - 24.0
         }
     }
 }
