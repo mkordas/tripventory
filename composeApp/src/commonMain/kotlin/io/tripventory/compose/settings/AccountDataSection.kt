@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -42,6 +43,24 @@ fun AccountDataSection(
     onAccountErased: suspend () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    Column(
+        modifier = modifier.fillMaxWidth().testTag("account-data-section"),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        FirstNameSetting(api = api)
+        HorizontalDivider()
+        AccountExportSection(api = api)
+        HorizontalDivider()
+        AccountDangerZoneSection(api = api, onAccountErased = onAccountErased)
+    }
+}
+
+/** Personal archive JSON export and round-trip archive validator (Settings -> Your data). */
+@Composable
+fun AccountExportSection(
+    api: TravelDataApi,
+    modifier: Modifier = Modifier
+) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val saveTextFile = rememberSaveTextFile()
@@ -56,13 +75,8 @@ fun AccountDataSection(
     var validationResult by remember { mutableStateOf<ArchiveValidationResultDto?>(null) }
     var validationError by remember { mutableStateOf<String?>(null) }
 
-    var showDeleteDialog by remember { mutableStateOf(false) }
-    var confirmPhrase by remember { mutableStateOf("") }
-    var deleting by remember { mutableStateOf(false) }
-    var deleteError by remember { mutableStateOf<String?>(null) }
-
     Column(
-        modifier = modifier.fillMaxWidth().testTag("account-data-section"),
+        modifier = modifier.fillMaxWidth().testTag("account-export-section"),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
@@ -75,9 +89,6 @@ fun AccountDataSection(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-
-        FirstNameSetting(api = api)
-        HorizontalDivider()
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
@@ -107,8 +118,9 @@ fun AccountDataSection(
                         exporting = false
                     }
                 },
-                enabled = !exporting && !deleting,
-                modifier = Modifier.testTag("account-export-json")
+                enabled = !exporting,
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("account-export-json")
             ) {
                 Text(if (exporting) strings.text(UiTextAccount.EXPORTING) else strings.text(UiTextAccount.EXPORT_JSON))
             }
@@ -123,7 +135,7 @@ fun AccountDataSection(
 
         TextButton(
             onClick = { showValidator = !showValidator },
-            modifier = Modifier.testTag("account-validate-toggle")
+            modifier = Modifier.heightIn(min = 48.dp).testTag("account-validate-toggle")
         ) {
             Text(strings.text(UiTextAccount.VALIDATE_TOGGLE))
         }
@@ -154,7 +166,8 @@ fun AccountDataSection(
                     }
                 },
                 enabled = !validating && archiveInput.isNotBlank(),
-                modifier = Modifier.testTag("account-validate-submit")
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("account-validate-submit")
             ) {
                 Text(if (validating) strings.text(UiTextAccount.VALIDATING) else strings.text(UiTextAccount.VALIDATE_ACTION))
             }
@@ -199,12 +212,31 @@ fun AccountDataSection(
                 }
             }
         }
+    }
+}
 
-        HorizontalDivider()
+/** Destructive account erasure with explicit two-step confirmation (Settings -> Danger zone). */
+@Composable
+fun AccountDangerZoneSection(
+    api: TravelDataApi,
+    onAccountErased: suspend () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val strings = LocalUiStrings.current
+    val scope = rememberCoroutineScope()
 
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var confirmPhrase by remember { mutableStateOf("") }
+    var deleting by remember { mutableStateOf(false) }
+    var deleteError by remember { mutableStateOf<String?>(null) }
+
+    Column(
+        modifier = modifier.fillMaxWidth().testTag("account-danger-zone-section"),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
         Text(
             text = strings.text(UiTextAccount.DELETE_TITLE),
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.error,
             fontWeight = FontWeight.SemiBold
         )
@@ -220,8 +252,9 @@ fun AccountDataSection(
                 showDeleteDialog = true
             },
             enabled = !deleting,
+            shape = MaterialTheme.shapes.small,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            modifier = Modifier.testTag("account-delete-open")
+            modifier = Modifier.heightIn(min = 48.dp).testTag("account-delete-open")
         ) {
             Text(strings.text(UiTextAccount.DELETE_ACTION))
         }
