@@ -71,29 +71,39 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         val birthYear1984 = page.locator("#birth-year-1984")
         birthYear1984.waitFor()
         birthYear1984.clickCompose()
+        // The birth-year response removes the follow-up card and moves the next hit target.
+        // Wait for that real server-backed transition before interacting with the next control.
+        assertThat(page.locator("#story-followup-ask-birth-year")).isHidden()
+        val save = page.locator("#story-save-btn")
+        assertThat(save).isEnabled()
 
         // 4. Open Signature Places sheet and verify catalogue-backed suggestions render & can close cleanly.
         val suggestionsBanner = page.locator("#story-suggestions-banner")
         suggestionsBanner.waitFor()
         assertThat(suggestionsBanner).isVisible()
-        suggestionsBanner.clickCompose()
+        suggestionsBanner.clickComposeInMainList()
         val sheet = page.locator("#signature-places-sheet")
         sheet.waitFor()
         assertThat(sheet).isVisible()
         captureEvidence("travel-story-suggestions-phone")
         page.locator("#signature-done").clickCompose()
+        assertThat(sheet).isHidden()
 
         // 5. Toggle OD-64 "Just the town" on Siena (journey-1-v-1) -> REAL recompute!
         val justTown = page.locator("#story-just-town-journey-1-v-1")
         justTown.waitFor()
         assertThat(justTown).isVisible()
-        justTown.clickCompose()
+        assertThat(justTown).containsText("Just the town")
+        justTown.clickComposeInMainList()
+        assertThat(justTown).containsText("Show attraction")
+        assertThat(save).isEnabled()
         // Flip back to attraction so real PostGIS save links Siena -> Historic Centre of Siena.
-        justTown.clickCompose()
+        justTown.clickComposeInMainList()
+        assertThat(justTown).containsText("Just the town")
+        assertThat(save).isEnabled()
 
         // 6. Trigger real backend HTTP 503 on first save -> verify error shown & edits preserved.
         configureStoryStub(failNextCommitOnce = true)
-        val save = page.locator("#story-save-btn")
         // The latest server recompute must finish before the user can commit;
         // never force-click an old optimistic review snapshot.
         assertThat(save).isEnabled()
