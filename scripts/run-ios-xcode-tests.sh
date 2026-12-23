@@ -32,10 +32,6 @@ command -v xcodebuild >/dev/null 2>&1 || {
   echo "Xcode 27 is required to run the iOS simulator UI tests." >&2
   exit 1
 }
-command -v xcrun >/dev/null 2>&1 || {
-  echo "xcrun is required to discover an iOS Simulator." >&2
-  exit 1
-}
 
 XCODE_VERSION="$(xcodebuild -version | awk '/^Xcode / { version = $2 } END { print version }')"
 [[ "$XCODE_VERSION" == "27.2" ]] || {
@@ -53,48 +49,6 @@ if [[ "${CI:-}" == "true" ]]; then
   XCODE_PROJECT_ARGS+=(-disableAutomaticPackageResolution)
 fi
 
-SIMULATOR_ID="${TRIPVENTORY_IOS_SIMULATOR_ID:-}"
-SIMULATOR_DESC=""
-if [[ -z "$SIMULATOR_ID" ]]; then
-  # Prefer an available iPhone on the runtime matching Xcode (e.g. iOS 27.2), favoring a lighter
-  # non-Pro/Max model when available to avoid older-runtime boot stalls; fall back to any iPhone.
-  # Do not exit awk early: with pipefail, that closes xcrun's pipe and makes simctl exit with SIGPIPE (141).
-  SIMULATOR_LINE="$(xcrun simctl list devices available | awk -v target="iOS $XCODE_VERSION" '
-    /^-- / {
-      runtime = $0
-      gsub(/^-- | --$/, "", runtime)
-      next
-    }
-    /iPhone/ && match($0, /\([A-F0-9-]{36}\)/) {
-      id = substr($0, RSTART + 1, RLENGTH - 2)
-      name = $0
-      sub(/^[[:space:]]+/, "", name)
-      sub(/[[:space:]]+\([A-F0-9-]{36}\).*/, "", name)
-      entry = id "|" runtime "|" name
-      if (any_iphone == "") any_iphone = entry
-      if (runtime == target) {
-        if (target_any == "" && name !~ /(Duo|Fold)/) target_any = entry
-        if (target_light == "" && name !~ /(Pro|Max|Duo|Fold)/) target_light = entry
-      }
-    }
-    END {
-      if (target_light != "") print target_light
-      else if (target_any != "") print target_any
-      else if (any_iphone != "") print any_iphone
-    }
-  ')"
-  IFS='|' read -r SIMULATOR_ID SIMULATOR_RUNTIME SIMULATOR_NAME <<< "$SIMULATOR_LINE"
-  if [[ -n "$SIMULATOR_ID" ]]; then
-    SIMULATOR_DESC="$SIMULATOR_NAME ($SIMULATOR_RUNTIME, $SIMULATOR_ID)"
-  fi
-else
-  SIMULATOR_DESC="$SIMULATOR_ID"
-fi
-[[ -n "$SIMULATOR_ID" ]] || {
-  echo "No available iPhone Simulator was found. The xcode-27 runner must include an iOS 27 simulator runtime, or set TRIPVENTORY_IOS_SIMULATOR_ID." >&2
-  exit 1
-}
-printf 'Selected iOS Simulator: %s\n' "$SIMULATOR_DESC"
 
 BUILD_DIR="$ROOT_DIR/iosApp/build"
 DERIVED_DATA="$BUILD_DIR/DerivedData"
@@ -111,8 +65,19 @@ framework_outputs_present() {
     find "$COMPOSE_RESOURCES_CACHE" -type f -size +0c -print | awk 'NR == 1 { found = 1 } END { exit !found }'
 }
 
+framework_manifest() {
+  # Compare full byte-level contents, not merely the existence of a binary and one resource.
+  # Paths are relative to the checkout so the same exact cache works on another runner.
+  find "${FRAMEWORK_BIN%/ComposeApp}" "$COMPOSE_RESOURCES_CACHE" -type f -print |
+    LC_ALL=C sort |
+    while IFS= read -r file; do
+      shasum -a 256 "${file#"$ROOT_DIR"/}" || exit 1
+    done
+}
+
 framework_ready() {
-  [[ -f "$FRAMEWORK_MARKER" ]] && framework_outputs_present
+  [[ -s "$FRAMEWORK_MARKER" ]] && framework_outputs_present &&
+    framework_manifest | cmp -s "$FRAMEWORK_MARKER" -
 }
 
 if [[ "$VERIFY_FRAMEWORK" == "true" ]]; then
@@ -182,7 +147,7 @@ if [[ "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
     rm -rf "$COMPOSE_RESOURCES_CACHE"
     cp -R "$APP_COMPOSE_RESOURCES" "$COMPOSE_RESOURCES_CACHE"
     if framework_outputs_present; then
-      touch "$FRAMEWORK_MARKER"
+      framework_manifest > "$FRAMEWORK_MARKER"
     fi
   fi
 
@@ -200,6 +165,54 @@ if [[ "$FRAMEWORK_ONLY" == "true" ]]; then
   printf 'Verified iOS framework and Compose resources; Xcode tests have not run.\n'
   exit 0
 fi
+
+command -v xcrun >/dev/null 2>&1 || {
+  echo "xcrun is required to discover an iOS Simulator." >&2
+  exit 1
+}
+
+SIMULATOR_ID="${TRIPVENTORY_IOS_SIMULATOR_ID:-}"
+SIMULATOR_DESC=""
+if [[ -z "$SIMULATOR_ID" ]]; then
+  # Prefer an available iPhone on the runtime matching Xcode (e.g. iOS 27.2), favoring a lighter
+  # non-Pro/Max model when available to avoid older-runtime boot stalls; fall back to any iPhone.
+  # Do not exit awk early: with pipefail, that closes xcrun's pipe and makes simctl exit with SIGPIPE (141).
+  SIMULATOR_LINE="$(xcrun simctl list devices available | awk -v target="iOS $XCODE_VERSION" '
+    /^-- / {
+      runtime = $0
+      gsub(/^-- | --$/, "", runtime)
+      next
+    }
+    /iPhone/ && match($0, /\([A-F0-9-]{36}\)/) {
+      id = substr($0, RSTART + 1, RLENGTH - 2)
+      name = $0
+      sub(/^[[:space:]]+/, "", name)
+      sub(/[[:space:]]+\([A-F0-9-]{36}\).*/, "", name)
+      entry = id "|" runtime "|" name
+      if (any_iphone == "") any_iphone = entry
+      if (runtime == target) {
+        if (target_any == "" && name !~ /(Duo|Fold)/) target_any = entry
+        if (target_light == "" && name !~ /(Pro|Max|Duo|Fold)/) target_light = entry
+      }
+    }
+    END {
+      if (target_light != "") print target_light
+      else if (target_any != "") print target_any
+      else if (any_iphone != "") print any_iphone
+    }
+  ')"
+  IFS='|' read -r SIMULATOR_ID SIMULATOR_RUNTIME SIMULATOR_NAME <<< "$SIMULATOR_LINE"
+  if [[ -n "$SIMULATOR_ID" ]]; then
+    SIMULATOR_DESC="$SIMULATOR_NAME ($SIMULATOR_RUNTIME, $SIMULATOR_ID)"
+  fi
+else
+  SIMULATOR_DESC="$SIMULATOR_ID"
+fi
+[[ -n "$SIMULATOR_ID" ]] || {
+  echo "No available iPhone Simulator was found. The xcode-27 runner must include an iOS 27 simulator runtime, or set TRIPVENTORY_IOS_SIMULATOR_ID." >&2
+  exit 1
+}
+printf 'Selected iOS Simulator: %s\n' "$SIMULATOR_DESC"
 
 # When SwiftPM intermediates are cached, start booting the iOS Simulator in the background while
 # xcodebuild compiles our two Swift files and links. On a cold DerivedData build, let xcodebuild

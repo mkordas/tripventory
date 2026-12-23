@@ -69,6 +69,10 @@ class IosRunnerArgumentsTest(unittest.TestCase):
                 resources = root / "composeApp/build/compose-resources-cache"
                 resources.mkdir()
                 (resources / "stale.txt").write_text("stale cached resources", encoding="utf-8")
+                # DerivedData is independently cached; prove old app resources are cleared too.
+                old_app = root / "iosApp/build/DerivedData/Build/Products/Debug-iphonesimulator/Tripventory.app/compose-resources"
+                old_app.mkdir(parents=True)
+                (old_app / "old-app.txt").write_text("stale DerivedData resources", encoding="utf-8")
                 stubs = {
                     "xcodebuild": 'if [[ "$*" != "-version" ]]; then exit 90; fi\necho Xcode 27.2\n',
                     "xcrun": "exit 91\n",  # No simulator action before early cache publication.
@@ -93,7 +97,7 @@ class IosRunnerArgumentsTest(unittest.TestCase):
                     "CI": "true",
                     "CALLS": str(calls),
                     "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
-                    "TRIPVENTORY_IOS_SIMULATOR_ID": "fixture",
+                    "TRIPVENTORY_IOS_SIMULATOR_ID": "",  # verify/prepare must work with no simulator discovery
                     "TRIPVENTORY_IOS_PREBUILT_FRAMEWORK": "false",
                     "TRIPVENTORY_IOS_REQUIRE_PREBUILT_FRAMEWORK": "false",
                     "OUTCOME": outcome,
@@ -111,6 +115,17 @@ class IosRunnerArgumentsTest(unittest.TestCase):
                 if outcome == "complete":
                     self.assertEqual("fresh-binary", binary.read_text(encoding="utf-8").strip())
                     self.assertFalse((resources / "stale.txt").exists())
+                    self.assertFalse((resources / "old-app.txt").exists())
+                    # Nonempty corruption must not pass a cache readiness marker.
+                    (resources / "fixture.txt").write_text("corrupted resource", encoding="utf-8")
+                    corrupt = subprocess.run(["bash", runner, "--verify-framework"],
+                                             capture_output=True, text=True, timeout=5, env=env)
+                    self.assertEqual(1, corrupt.returncode)
+                    (resources / "fixture.txt").write_text("resource\n", encoding="utf-8")
+                    binary.write_text("corrupted framework", encoding="utf-8")
+                    corrupt = subprocess.run(["bash", runner, "--verify-framework"],
+                                             capture_output=True, text=True, timeout=5, env=env)
+                    self.assertEqual(1, corrupt.returncode)
                 self.assertIn(":composeApp:embedAndSignAppleFrameworkForXcode", calls.read_text(encoding="utf-8"))
 
     def test_workflow_saves_only_verified_framework_before_running_full_xcuitest(self):
