@@ -1,14 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:755": {
-      "owner": "dot-E-0018-755-scroll",
-      "key": "pr:755",
-      "operation": "Repair real responsive scroll test on rarest trophy",
-      "expectedHead": "c78c6d6f2c19a0c38d62e335f90d9234396dd7c4",
-      "baseHead": "3ed875c201e5c2339c565a9a90c887015b98c62f",
-      "acquiredAt": "2026-12-23T00:20:35.542Z",
-      "leaseUntil": "2026-12-23T00:40:35.542Z"
-    }
-  }
+  "leases": {}
 }
