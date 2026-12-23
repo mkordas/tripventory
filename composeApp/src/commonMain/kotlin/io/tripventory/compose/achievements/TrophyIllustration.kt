@@ -33,6 +33,26 @@ import io.tripventory.compose.resources.trophy_unesco
 import io.tripventory.compose.resources.trophy_vaulted_time_traveller
 import io.tripventory.compose.resources.trophy_where_worlds_meet
 import io.tripventory.compose.resources.trophy_world_icons
+import io.tripventory.compose.resources.trophy_flight_timeline
+import io.tripventory.compose.resources.trophy_airport_atlas
+import io.tripventory.compose.resources.trophy_route_odyssey
+import io.tripventory.compose.resources.trophy_airline_passport
+import io.tripventory.compose.resources.trophy_carrier_world
+import io.tripventory.compose.resources.trophy_carrier_heritage
+import io.tripventory.compose.resources.trophy_carrier_choices
+import io.tripventory.compose.resources.trophy_aircraft_diversity
+import io.tripventory.compose.resources.trophy_aircraft_lineages
+import io.tripventory.compose.resources.trophy_aircraft_makers
+import io.tripventory.compose.resources.trophy_propeller_heritage
+import io.tripventory.compose.resources.trophy_classic_aircraft
+import io.tripventory.compose.resources.trophy_flight_calendar
+import io.tripventory.compose.resources.trophy_flight_years
+import io.tripventory.compose.resources.trophy_continent_af
+import io.tripventory.compose.resources.trophy_continent_as
+import io.tripventory.compose.resources.trophy_continent_eu
+import io.tripventory.compose.resources.trophy_continent_na
+import io.tripventory.compose.resources.trophy_continent_sa
+import io.tripventory.compose.resources.trophy_continent_oc
 import org.jetbrains.compose.resources.painterResource
 
 /** Family artwork is decorative and independent of the places actually collected. */
@@ -63,6 +83,26 @@ internal fun TrophyIllustration(familyId: String) {
         "vaulted_time_traveller" -> Res.drawable.trophy_vaulted_time_traveller
         "where_worlds_meet" -> Res.drawable.trophy_where_worlds_meet
         "world_icons" -> Res.drawable.trophy_world_icons
+        "flight_timeline" -> Res.drawable.trophy_flight_timeline
+        "airport_atlas" -> Res.drawable.trophy_airport_atlas
+        "route_odyssey" -> Res.drawable.trophy_route_odyssey
+        "airline_passport" -> Res.drawable.trophy_airline_passport
+        "carrier_world" -> Res.drawable.trophy_carrier_world
+        "carrier_heritage" -> Res.drawable.trophy_carrier_heritage
+        "carrier_choices" -> Res.drawable.trophy_carrier_choices
+        "aircraft_diversity" -> Res.drawable.trophy_aircraft_diversity
+        "aircraft_lineages" -> Res.drawable.trophy_aircraft_lineages
+        "aircraft_makers" -> Res.drawable.trophy_aircraft_makers
+        "propeller_heritage" -> Res.drawable.trophy_propeller_heritage
+        "classic_aircraft" -> Res.drawable.trophy_classic_aircraft
+        "flight_calendar" -> Res.drawable.trophy_flight_calendar
+        "flight_years" -> Res.drawable.trophy_flight_years
+        "continent_af" -> Res.drawable.trophy_continent_af
+        "continent_as" -> Res.drawable.trophy_continent_as
+        "continent_eu" -> Res.drawable.trophy_continent_eu
+        "continent_na" -> Res.drawable.trophy_continent_na
+        "continent_sa" -> Res.drawable.trophy_continent_sa
+        "continent_oc" -> Res.drawable.trophy_continent_oc
         else -> Res.drawable.trophy_extended_atlas
     }
     Image(

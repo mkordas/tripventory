@@ -11,7 +11,9 @@ internal enum class VaultDomain(val labelKey: String) {
     AIRPORTS(UiTextAchievements.DOMAIN_AIRPORTS),
     LANDMARKS(UiTextAchievements.DOMAIN_LANDMARKS),
     CAPITALS(UiTextAchievements.DOMAIN_CAPITALS),
-    AIRCRAFT(UiTextAchievements.DOMAIN_AIRCRAFT)
+    AIRCRAFT(UiTextAchievements.DOMAIN_AIRCRAFT),
+    FLIGHTS("achievements.domain_flights"),
+    AIRLINES("achievements.domain_airlines")
 }
 
 /** One trophy: a tier of one Achievement family. */
@@ -42,7 +44,27 @@ internal object AchievementsLogic {
         "unesco" to VaultDomain.LANDMARKS, "world_icons" to VaultDomain.LANDMARKS, "islands_nature" to VaultDomain.LANDMARKS,
         "high_altitude" to VaultDomain.LANDMARKS, "equatorial_belt" to VaultDomain.LANDMARKS,
         "capitals" to VaultDomain.CAPITALS, "top_cities" to VaultDomain.CAPITALS,
-        "fleet_collector" to VaultDomain.AIRCRAFT
+        "fleet_collector" to VaultDomain.AIRCRAFT,
+        "flight_timeline" to VaultDomain.FLIGHTS,
+        "airport_atlas" to VaultDomain.AIRPORTS,
+        "route_odyssey" to VaultDomain.FLIGHTS,
+        "airline_passport" to VaultDomain.AIRLINES,
+        "carrier_world" to VaultDomain.AIRLINES,
+        "carrier_heritage" to VaultDomain.AIRLINES,
+        "carrier_choices" to VaultDomain.AIRLINES,
+        "aircraft_diversity" to VaultDomain.AIRCRAFT,
+        "aircraft_lineages" to VaultDomain.AIRCRAFT,
+        "aircraft_makers" to VaultDomain.AIRCRAFT,
+        "propeller_heritage" to VaultDomain.AIRCRAFT,
+        "classic_aircraft" to VaultDomain.AIRCRAFT,
+        "flight_calendar" to VaultDomain.FLIGHTS,
+        "flight_years" to VaultDomain.FLIGHTS,
+        "continent_af" to VaultDomain.COUNTRIES,
+        "continent_as" to VaultDomain.COUNTRIES,
+        "continent_eu" to VaultDomain.COUNTRIES,
+        "continent_na" to VaultDomain.COUNTRIES,
+        "continent_sa" to VaultDomain.COUNTRIES,
+        "continent_oc" to VaultDomain.COUNTRIES
     )
 
     fun unlockKey(familyId: String, tier: RarityTier): String = "$familyId:${tier.name}"

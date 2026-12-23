@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "sets": [
     {
       "id": "UN_193_COUNTRIES",
@@ -95,6 +95,93 @@
       "id": "UNESCO_MIXED",
       "description": "Official mixed UNESCO World Heritage properties in the pinned edition",
       "total": 42
+    },
+    {
+      "id": "COMPLETED_FLIGHTS",
+      "description": "Distinct completed or diverted flight segments"
+    },
+    {
+      "id": "FLOWN_AIRPORTS",
+      "description": "Distinct canonical flown airport endpoints (not ground visits)"
+    },
+    {
+      "id": "FLOWN_ROUTES",
+      "description": "Distinct unordered actual airport pairs; return flights count once"
+    },
+    {
+      "id": "RECORDED_CARRIERS",
+      "description": "Distinct date-resolved recorded carriers; operating preferred, otherwise recorded marketing carrier"
+    },
+    {
+      "id": "CARRIER_COUNTRIES",
+      "description": "Distinct catalogue countries of date-resolved recorded carriers; not country visits"
+    },
+    {
+      "id": "HISTORICAL_CARRIERS",
+      "description": "Distinct recorded carriers with a catalogue end-of-operation year"
+    },
+    {
+      "id": "MULTI_CARRIER_ROUTES",
+      "description": "Distinct unordered airport pairs flown with two or more explicitly recorded resolved operating carriers"
+    },
+    {
+      "id": "KNOWN_AIRCRAFT_TYPES",
+      "description": "Distinct known ICAO aircraft types including common types"
+    },
+    {
+      "id": "AIRCRAFT_FAMILIES",
+      "description": "Distinct aircraft manufacturer and catalogue family combinations"
+    },
+    {
+      "id": "AIRCRAFT_MANUFACTURERS",
+      "description": "Distinct verified aircraft manufacturers"
+    },
+    {
+      "id": "PROPELLER_FAMILIES",
+      "description": "Distinct piston or turboprop aircraft families"
+    },
+    {
+      "id": "CLASSIC_AIRCRAFT",
+      "description": "Distinct catalogue aircraft marked retired classic"
+    },
+    {
+      "id": "FLIGHT_MONTHS",
+      "description": "Distinct known calendar months with recorded departures across all years",
+      "total": 12
+    },
+    {
+      "id": "FLIGHT_YEARS",
+      "description": "Distinct known years with recorded departures"
+    },
+    {
+      "id": "UN_CONTINENT_AF",
+      "description": "All 54 UN-193 countries in product continent AF, pinned M49 edition",
+      "total": 54
+    },
+    {
+      "id": "UN_CONTINENT_AS",
+      "description": "All 47 UN-193 countries in product continent AS, pinned M49 edition",
+      "total": 47
+    },
+    {
+      "id": "UN_CONTINENT_EU",
+      "description": "All 43 UN-193 countries in product continent EU, pinned M49 edition",
+      "total": 43
+    },
+    {
+      "id": "UN_CONTINENT_NA",
+      "description": "All 23 UN-193 countries in product continent NA, pinned M49 edition",
+      "total": 23
+    },
+    {
+      "id": "UN_CONTINENT_SA",
+      "description": "All 12 UN-193 countries in product continent SA, pinned M49 edition",
+      "total": 12
+    },
+    {
+      "id": "UN_CONTINENT_OC",
+      "description": "All 14 UN-193 countries in product continent OC, pinned M49 edition",
+      "total": 14
     }
   ],
   "families": [
@@ -724,6 +811,512 @@
         {
           "tier": "MYTHIC",
           "threshold": 1273
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "flight_timeline",
+      "titleKey": "achievement.family.flight_timeline.title",
+      "setId": "COMPLETED_FLIGHTS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 10
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 30
+        },
+        {
+          "tier": "RARE",
+          "threshold": 75
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 150
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 350
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 750
+        }
+      ]
+    },
+    {
+      "id": "airport_atlas",
+      "titleKey": "achievement.family.airport_atlas.title",
+      "setId": "FLOWN_AIRPORTS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 10
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 30
+        },
+        {
+          "tier": "RARE",
+          "threshold": 75
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 150
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 300
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 600
+        }
+      ]
+    },
+    {
+      "id": "route_odyssey",
+      "titleKey": "achievement.family.route_odyssey.title",
+      "setId": "FLOWN_ROUTES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 10
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 25
+        },
+        {
+          "tier": "RARE",
+          "threshold": 60
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 125
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 250
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 500
+        }
+      ]
+    },
+    {
+      "id": "airline_passport",
+      "titleKey": "achievement.family.airline_passport.title",
+      "setId": "RECORDED_CARRIERS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 10
+        },
+        {
+          "tier": "RARE",
+          "threshold": 20
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 40
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 70
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 100
+        }
+      ]
+    },
+    {
+      "id": "carrier_world",
+      "titleKey": "achievement.family.carrier_world.title",
+      "setId": "CARRIER_COUNTRIES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 7
+        },
+        {
+          "tier": "RARE",
+          "threshold": 12
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 20
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 35
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 50
+        }
+      ]
+    },
+    {
+      "id": "carrier_heritage",
+      "titleKey": "achievement.family.carrier_heritage.title",
+      "setId": "HISTORICAL_CARRIERS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 5
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 8
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 12
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 20
+        }
+      ]
+    },
+    {
+      "id": "carrier_choices",
+      "titleKey": "achievement.family.carrier_choices.title",
+      "setId": "MULTI_CARRIER_ROUTES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 5
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 10
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 20
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 40
+        }
+      ]
+    },
+    {
+      "id": "aircraft_diversity",
+      "titleKey": "achievement.family.aircraft_diversity.title",
+      "setId": "KNOWN_AIRCRAFT_TYPES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 12
+        },
+        {
+          "tier": "RARE",
+          "threshold": 25
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 45
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 75
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 110
+        }
+      ]
+    },
+    {
+      "id": "aircraft_lineages",
+      "titleKey": "achievement.family.aircraft_lineages.title",
+      "setId": "AIRCRAFT_FAMILIES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 8
+        },
+        {
+          "tier": "RARE",
+          "threshold": 15
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 25
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 40
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 65
+        }
+      ]
+    },
+    {
+      "id": "aircraft_makers",
+      "titleKey": "achievement.family.aircraft_makers.title",
+      "setId": "AIRCRAFT_MANUFACTURERS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 4
+        },
+        {
+          "tier": "RARE",
+          "threshold": 7
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 12
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 18
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 25
+        }
+      ]
+    },
+    {
+      "id": "propeller_heritage",
+      "titleKey": "achievement.family.propeller_heritage.title",
+      "setId": "PROPELLER_FAMILIES",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 5
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 8
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 12
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 20
+        }
+      ]
+    },
+    {
+      "id": "classic_aircraft",
+      "titleKey": "achievement.family.classic_aircraft.title",
+      "setId": "CLASSIC_AIRCRAFT",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 5
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 10
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 15
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 25
+        }
+      ]
+    },
+    {
+      "id": "flight_calendar",
+      "titleKey": "achievement.family.flight_calendar.title",
+      "setId": "FLIGHT_MONTHS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 4
+        },
+        {
+          "tier": "RARE",
+          "threshold": 6
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 8
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 10
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 12
+        }
+      ]
+    },
+    {
+      "id": "flight_years",
+      "titleKey": "achievement.family.flight_years.title",
+      "setId": "FLIGHT_YEARS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 4
+        },
+        {
+          "tier": "RARE",
+          "threshold": 7
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 12
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 20
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 30
+        }
+      ]
+    },
+    {
+      "id": "continent_af",
+      "titleKey": "achievement.family.continent_af.title",
+      "setId": "UN_CONTINENT_AF",
+      "tiers": [
+        {
+          "tier": "LEGENDARY",
+          "threshold": 54
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "continent_as",
+      "titleKey": "achievement.family.continent_as.title",
+      "setId": "UN_CONTINENT_AS",
+      "tiers": [
+        {
+          "tier": "LEGENDARY",
+          "threshold": 47
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "continent_eu",
+      "titleKey": "achievement.family.continent_eu.title",
+      "setId": "UN_CONTINENT_EU",
+      "tiers": [
+        {
+          "tier": "LEGENDARY",
+          "threshold": 43
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "continent_na",
+      "titleKey": "achievement.family.continent_na.title",
+      "setId": "UN_CONTINENT_NA",
+      "tiers": [
+        {
+          "tier": "LEGENDARY",
+          "threshold": 23
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "continent_sa",
+      "titleKey": "achievement.family.continent_sa.title",
+      "setId": "UN_CONTINENT_SA",
+      "tiers": [
+        {
+          "tier": "EPIC",
+          "threshold": 12
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "continent_oc",
+      "titleKey": "achievement.family.continent_oc.title",
+      "setId": "UN_CONTINENT_OC",
+      "tiers": [
+        {
+          "tier": "EPIC",
+          "threshold": 14
         }
       ],
       "oneShot": true

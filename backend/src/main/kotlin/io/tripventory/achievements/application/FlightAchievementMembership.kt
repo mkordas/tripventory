@@ -16,11 +16,13 @@ class FlightAchievementMembership(
     private val aircraft: AircraftTypeService,
 ) {
     private val aircraftByIcao by lazy { aircraft.all().associateBy { it.icao.uppercase() } }
+    private val collector by lazy { AviationCollectorMembership.fromCatalogue(aircraft.catalogueEntries()) }
 
     /** The touched airports (eligible flown endpoints) and aircraft types of the user's completed flights. */
     fun load(userId: UUID): AchievementInputs {
         val facts = flights.completedFlights(userId)
         return AchievementInputs(
+            completedFlightFacts = facts,
             airportIds = facts.flatMapTo(linkedSetOf()) { listOf(it.originAirportId, it.destinationAirportId) },
             aircraftTypeIds = facts.mapNotNullTo(linkedSetOf()) { it.aircraftTypeCode?.trim()?.uppercase()?.ifEmpty { null } },
         )
@@ -61,12 +63,12 @@ class FlightAchievementMembership(
                 "AIRPORTS_RARE_OR_BETTER" to rareOrBetter,
                 "AIRPORTS_VAULTED" to vaulted,
                 "AIRCRAFT_RARE_OR_BETTER" to rareAircraft,
-            ),
+            ) + collector.resolve(inputs),
             tpEntities = entities,
         )
     }
 
-    fun resolvedSets(): Set<String> = RESOLVED
+    fun resolvedSets(): Set<String> = RESOLVED + AviationCollectorMembership.SET_IDS
 
     companion object {
         val RESOLVED = setOf("AIRPORTS_RARE_OR_BETTER", "AIRPORTS_VAULTED", "AIRCRAFT_RARE_OR_BETTER")

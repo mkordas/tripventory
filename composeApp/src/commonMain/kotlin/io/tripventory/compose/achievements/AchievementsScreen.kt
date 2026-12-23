@@ -228,7 +228,12 @@ private fun TpBanner(dto: AchievementsDto, preparingWrapped: Boolean, openWrappe
 private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (RarityTier?) -> Unit) {
     val strings = LocalUiStrings.current
     var progress by remember { mutableStateOf(CabinetProgress.ALL) }
-    val trophies = remember(dto.families, filter, progress) { AchievementsLogic.cabinet(dto.families, filter, progress) }
+    var domain by remember { mutableStateOf<VaultDomain?>(null) }
+    var visibleCount by remember(domain, filter, progress) { mutableStateOf(24) }
+    val trophies = remember(dto.families, filter, progress, domain) {
+        AchievementsLogic.cabinet(dto.families, filter, progress)
+            .filter { domain == null || AchievementsLogic.domainOf(it.family.familyId) == domain }
+    }
     Column(Modifier.fillMaxWidth().testTag("trophy-cabinet"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(strings.text(UiTextAchievements.CABINET_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -238,6 +243,16 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (
                     label = { Text(strings.text(phase.labelKey)) },
                     modifier = Modifier.testTag("cabinet-filter-${phase.name.lowercase()}")
                 )
+            }
+        }
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = domain == null, onClick = { domain = null },
+                label = { Text(strings.text(UiTextAchievements.FILTER_ALL)) },
+                modifier = Modifier.testTag("cabinet-domain-all"))
+            VaultDomain.entries.forEach { choice ->
+                FilterChip(selected = domain == choice, onClick = { domain = choice },
+                    label = { Text(strings.text(choice.labelKey)) },
+                    modifier = Modifier.testTag("cabinet-domain-${choice.name.lowercase()}"))
             }
         }
         CardDetailsDisclosure(
@@ -270,10 +285,15 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     maxItemsInEachRow = if (twoColumns) 2 else 1,
                 ) {
-                    trophies.forEach { trophy ->
+                    trophies.take(visibleCount).forEach { trophy ->
                         key(trophy.key) { TrophyCard(trophy, Modifier.width(width)) }
                     }
                 }
+            }
+        }
+        if (trophies.size > visibleCount) {
+            TextButton(onClick = { visibleCount += 24 }, modifier = Modifier.testTag("cabinet-more")) {
+                Text(strings.text("explore.set_show_more", trophies.size - visibleCount))
             }
         }
         val untracked = AchievementsLogic.untrackedCount(dto.families)

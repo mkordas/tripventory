@@ -1,5 +1,6 @@
 package io.tripventory.achievements.infrastructure
 
+import io.tripventory.achievements.application.ContinentalAchievementMembership
 import io.tripventory.achievements.application.AchievementInputs
 import io.tripventory.achievements.application.AchievementMembershipSource
 import io.tripventory.achievements.application.FlightAchievementMembership
@@ -39,20 +40,22 @@ class AchievementConfiguration {
 class CountryAchievementMembership(
     private val countries: CountryCatalogService,
 ) {
+    private val continents by lazy { ContinentalAchievementMembership() }
+
     fun load(userId: UUID): Set<UUID> = countries.visitedCountryIds(userId)
 
     fun resolve(countryIds: Set<UUID>): ResolvedMembership {
         val members = countries.countryMembers(countryIds) // one lookup per request
         fun ids(category: String) = members.filter { category in it.categoryCodes }.mapTo(linkedSetOf()) { it.geoEntityId.toString() }
         return ResolvedMembership(
-            collected = mapOf(UN_SET to ids("UN_MEMBER_STATE"), ISO_SET to ids("ISO_3166_1_ENTITY")),
+            collected = mapOf(UN_SET to ids("UN_MEMBER_STATE"), ISO_SET to ids("ISO_3166_1_ENTITY")) + continents.resolve(members),
             tpEntities = members.filter { "ISO_3166_1_ENTITY" in it.categoryCodes }.mapNotNull { item ->
                 CountryRarity.of(item.annualVisitors)?.let { CanonicalTpEntity(item.geoEntityId.toString(), it.tier) }
             },
         )
     }
 
-    fun resolvedSets(): Set<String> = setOf(UN_SET, ISO_SET)
+    fun resolvedSets(): Set<String> = setOf(UN_SET, ISO_SET) + ContinentalAchievementMembership.SET_IDS
 
     private companion object {
         const val UN_SET = "UN_193_COUNTRIES"

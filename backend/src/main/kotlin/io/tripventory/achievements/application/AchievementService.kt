@@ -41,6 +41,8 @@ data class AchievementInputs(
     val airportIds: Set<UUID> = emptySet(),
     val aircraftTypeIds: Set<String> = emptySet(),
     val placeIds: Set<UUID> = emptySet(),
+    /** Null means an ID-only projection cannot infer flight-event achievements. */
+    val completedFlightFacts: List<CompletedFlightFact>? = null,
 )
 
 data class ResolvedMembership(

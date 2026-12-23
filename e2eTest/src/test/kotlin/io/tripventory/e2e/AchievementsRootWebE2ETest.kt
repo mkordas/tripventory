@@ -12,6 +12,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
     fun `achievements root shows its page on a phone`() = withFailureArtifact {
         openLoadedAchievements()
         captureEvidence("achievements-phone")
+        verifyAirlineCabinet()
     }
 
     @Test
@@ -19,6 +20,16 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
     fun `achievements root shows its page on a wide screen`() = withFailureArtifact {
         openLoadedAchievements()
         captureEvidence("achievements-wide")
+        verifyAirlineCabinet()
+    }
+
+    private fun verifyAirlineCabinet() {
+        val cabinet = page.locator("#trophy-cabinet")
+        cabinet.locator("#cabinet-domain-airlines").click()
+        val passport = cabinet.locator("#trophy-airline_passport-common")
+        passport.scrollIntoViewIfNeeded()
+        assertThat(passport).isVisible()
+        assertThat(cabinet.locator("#trophy-flight_timeline-common")).hasCount(0)
     }
 
     private fun openLoadedAchievements() {

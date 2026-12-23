@@ -17,9 +17,9 @@ class AchievementCatalogueTest {
         get() = AchievementManifest.parse(File(catalogueDir, "achievements.json").readText())
 
     @Test
-    fun shippedManifestParsesWithExistingLaddersAndSixUnescoMilestones() {
-        assertEquals(18, manifest.families.count { !it.oneShot })
-        assertEquals(6, manifest.families.count { it.oneShot })
+    fun shippedManifestParsesWithCollectorLaddersAndCompletionMilestones() {
+        assertEquals(32, manifest.families.count { !it.oneShot })
+        assertEquals(12, manifest.families.count { it.oneShot })
         manifest.families.forEach { family ->
             if (family.oneShot) assertEquals(1, family.tiers.size)
             else assertEquals(RarityTier.entries, family.tiers.map { it.tier }, "family ${family.id}")

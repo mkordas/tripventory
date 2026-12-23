@@ -10,11 +10,15 @@ import java.util.UUID
 class JdbcFlightAchievementFacts(private val jdbc: JdbcTemplate) : FlightAchievementFacts {
     override fun completedFlights(userId: UUID): List<CompletedFlightFact> = jdbc.query(
         """
-            SELECT f.origin_airport_id,
+            SELECT f.activity_id, f.origin_airport_id,
                    CASE WHEN f.flight_status = 'DIVERTED'
                         THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id)
                         ELSE f.destination_airport_id END AS destination_airport_id,
-                   f.aircraft_type_code
+                   f.aircraft_type_code, f.operating_carrier_code, f.marketing_carrier_code,
+                   f.time_precision,
+                   (f.flight_status <> 'DIVERTED' OR f.actual_destination_airport_id IS NOT NULL) AS actual_endpoint_known,
+                   COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date,
+                            f.scheduled_departure_date) AS departure_date
               FROM activity a
               JOIN flight_activity f ON f.activity_id = a.id
              WHERE a.user_id = ?
@@ -27,6 +31,13 @@ class JdbcFlightAchievementFacts(private val jdbc: JdbcTemplate) : FlightAchieve
                 originAirportId = rs.getObject("origin_airport_id", UUID::class.java),
                 destinationAirportId = rs.getObject("destination_airport_id", UUID::class.java),
                 aircraftTypeCode = rs.getString("aircraft_type_code"),
+                segmentId = rs.getString("activity_id"),
+                operatingCarrierCode = rs.getString("operating_carrier_code"),
+                marketingCarrierCode = rs.getString("marketing_carrier_code"),
+                actualEndpointKnown = rs.getBoolean("actual_endpoint_known"),
+                departureYear = rs.getDate("departure_date")?.toLocalDate()?.year,
+                departureMonth = rs.getDate("departure_date")?.toLocalDate()?.monthValue
+                    ?.takeIf { rs.getString("time_precision") in setOf("EXACT_INSTANT", "DATE_ONLY", "MONTH") },
             )
         },
         userId,

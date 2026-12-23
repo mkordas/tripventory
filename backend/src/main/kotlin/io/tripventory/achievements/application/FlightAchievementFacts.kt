@@ -8,6 +8,12 @@ data class CompletedFlightFact(
     /** The actual destination when the flight was diverted, otherwise the scheduled one. */
     val destinationAirportId: UUID,
     val aircraftTypeCode: String?,
+    val segmentId: String? = null,
+    val operatingCarrierCode: String? = null,
+    val marketingCarrierCode: String? = null,
+    val departureYear: Int? = null,
+    val departureMonth: Int? = null,
+    val actualEndpointKnown: Boolean = true,
 )
 
 /** Port for the user's completed flights (`O(U)`: only that user's rows, by index). Completed and diverted flights count; planned, cancelled and unconfirmed ones never do. */

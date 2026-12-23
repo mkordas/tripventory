@@ -1,5 +1,7 @@
 package io.tripventory.imports.application
 
+import io.tripventory.achievements.application.CompletedFlightFact
+import io.tripventory.achievements.application.FlightAchievementFacts
 import io.tripventory.achievements.application.AchievementInputs
 import io.tripventory.achievements.application.AchievementMembershipSource
 import io.tripventory.aviation.application.AircraftTypeService
@@ -93,7 +95,8 @@ class ImportRevealService(
     private val revealRepository: ImportRevealRepository,
     private val manifest: AchievementManifest,
     private val membership: AchievementMembershipSource,
-    private val aircraftTypeService: AircraftTypeService
+    private val aircraftTypeService: AircraftTypeService,
+    private val flightAchievementFacts: FlightAchievementFacts? = null,
 ) {
     @Transactional(readOnly = true)
     fun reveal(userId: UUID, batchId: UUID, languageTag: String = "en"): ImportRevealDto {
@@ -241,8 +244,10 @@ class ImportRevealService(
 
         // 6. Retroactively unlocked 6-tier Trophies + TP delta.
         // Same TV-330 membership the cabinet uses, fed with the pre/post touched IDs (never reveal-local scoring).
-        val preMembership = membership.resolve(achievementInputs(preFootprint, preFleet))
-        val postMembership = membership.resolve(achievementInputs(postFootprint, postFleet))
+        val eventFacts = flightAchievementFacts?.completedFlights(userId)
+        val batchIds = batchFlights.mapTo(hashSetOf()) { it.segment.id }
+        val preMembership = membership.resolve(achievementInputs(preFootprint, preFleet, eventFacts?.filter { it.segmentId !in batchIds }))
+        val postMembership = membership.resolve(achievementInputs(postFootprint, postFleet, eventFacts))
         val preProgress = AchievementEvaluator.evaluate(manifest, preMembership.collected)
         val postProgress = AchievementEvaluator.evaluate(manifest, postMembership.collected)
 
@@ -293,7 +298,8 @@ class ImportRevealService(
         (footprint.cities.keys + footprint.territorialUnits.keys + footprint.places.keys +
             footprint.airports.filterValues { it.states.isNotEmpty() }.keys).mapTo(linkedSetOf(), UUID::fromString)
 
-    private fun achievementInputs(footprint: FootprintResult, fleet: List<FleetEntry>) = AchievementInputs(
+    private fun achievementInputs(footprint: FootprintResult, fleet: List<FleetEntry>, events: List<CompletedFlightFact>?) = AchievementInputs(
+        completedFlightFacts = events,
         countryIds = footprint.countedCountries.mapTo(linkedSetOf(), UUID::fromString),
         // Flown endpoints only (as the cabinet): ground-visit-only airports are not flight achievements.
         airportIds = footprint.airports.filterValues { it.flownTakeoffs + it.qualifyingStayLandings + it.transitLandings > 0 }
