@@ -1,0 +1,32 @@
+{
+  "pr": 866,
+  "head": "6e2538b23601b6e5560d8d9aa9ad60f54e9fcf5c",
+  "revision": "6e2538b23601b6e5560d8d9aa9ad60f54e9fcf5c",
+  "spec": "achievements-patterns-phone, achievements-patterns-wide, achievements-cabin-50-phone, achievements-cabin-50-wide, achievements-cabin-5-phone, achievements-cabin-5-wide, achievements-cabin-detail-50-phone, achievements-cabin-detail-50-wide, wrapped-studio-closest-phone, wrapped-studio-closest-wide",
+  "views": [
+    "achievements-patterns-phone",
+    "achievements-patterns-wide",
+    "achievements-cabin-50-phone",
+    "achievements-cabin-50-wide",
+    "achievements-cabin-5-phone",
+    "achievements-cabin-5-wide",
+    "achievements-cabin-detail-50-phone",
+    "achievements-cabin-detail-50-wide",
+    "wrapped-studio-closest-phone",
+    "wrapped-studio-closest-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "achievements-patterns-phone": "mobile",
+    "achievements-patterns-wide": "desktop",
+    "achievements-cabin-50-phone": "mobile",
+    "achievements-cabin-50-wide": "desktop",
+    "achievements-cabin-5-phone": "mobile",
+    "achievements-cabin-5-wide": "desktop",
+    "achievements-cabin-detail-50-phone": "mobile",
+    "achievements-cabin-detail-50-wide": "desktop",
+    "wrapped-studio-closest-wide": "desktop",
+    "wrapped-studio-closest-phone": "mobile"
+  },
+  "key": "61f9918c0399e2b9"
+}
