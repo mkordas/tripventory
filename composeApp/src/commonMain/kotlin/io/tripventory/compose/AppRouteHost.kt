@@ -601,6 +601,7 @@ internal fun AppRouteHost(
                             flightApi = activeFlightApi,
                             airports = airportsByIata,
                             travelApi = activeTravelDataApi,
+                            placeCatalogue = placeCatalogue,
                             onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
                             onVisitsChanged = {
                                 overviewVisitRevision++

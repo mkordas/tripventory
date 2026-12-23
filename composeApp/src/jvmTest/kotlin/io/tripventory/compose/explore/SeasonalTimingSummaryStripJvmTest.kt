@@ -1,0 +1,128 @@
+package io.tripventory.compose.explore
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.clearSkikoComposeImplementation
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventoryTheme
+import io.tripventory.compose.UiLanguages
+import io.tripventory.compose.UiStrings
+import io.tripventory.shared.api.ExperienceSummaryDto
+import io.tripventory.shared.experience.MonthWindow
+import io.tripventory.shared.experience.TripTimingAdvisor
+import io.tripventory.shared.experience.TripTimingPlace
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
+class SeasonalTimingSummaryStripJvmTest {
+    @BeforeTest
+    fun initSkiko() {
+        registerSkikoComposeImplementation()
+    }
+
+    @AfterTest
+    fun cleanupSkiko() {
+        clearSkikoComposeImplementation()
+    }
+
+    @Test
+    fun rendersNothingWhenAllPlacesLackExperienceSummaries() {
+        val advice = TripTimingAdvisor.assess(
+            places = listOf(
+                TripTimingPlace("p1", "Place 1", null),
+                TripTimingPlace("p2", "Place 2", ExperienceSummaryDto()),
+            ),
+            selectedMonth = 5,
+        )
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        val scene = ImageComposeScene(width = 390, height = 400, density = Density(1f)) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalUiStrings provides strings) {
+                    SeasonalTimingSummaryStrip(advice = advice, tagPrefix = "collection")
+                }
+            }
+        }
+        try {
+            scene.render()
+            val root = scene.roots.first().semanticsOwner.unmergedRootSemanticsNode
+            assertNull(findByTag(root, "collection-timing-strip"))
+        } finally {
+            scene.close()
+        }
+    }
+
+    @Test
+    fun rendersWarningsHighlightsAndUnknownCountAt200PercentScale() {
+        fun summary(best: String, avoid: String) = ExperienceSummaryDto(
+            bestMonthsMask = MonthWindow.toBitmask(MonthWindow.parseRanges(best)),
+            avoidMonthsMask = MonthWindow.toBitmask(MonthWindow.parseRanges(avoid)),
+        )
+
+        val advice = TripTimingAdvisor.assess(
+            places = listOf(
+                TripTimingPlace("a", "Colosseum", summary("4-5", "7-8")),
+                TripTimingPlace("b", "Death Valley", summary("11-3", "5-9")),
+                TripTimingPlace("c", "Kyoto", summary("4", "5")),
+                TripTimingPlace("d", "Mystery", null),
+            ),
+            visitMonths = setOf(4, 5),
+        )
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        val scene = ImageComposeScene(width = 390, height = 800, density = Density(1f, fontScale = 2f)) {
+            TripventoryTheme {
+                CompositionLocalProvider(
+                    LocalUiStrings provides strings,
+                    LocalDensity provides Density(1f, fontScale = 2f),
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        SeasonalTimingSummaryStrip(
+                            advice = advice,
+                            tagPrefix = "collection",
+                            selectedMonth = 5,
+                            onSelectMonth = {},
+                        )
+                    }
+                }
+            }
+        }
+        try {
+            scene.render()
+            val root = scene.roots.first().semanticsOwner.unmergedRootSemanticsNode
+            val strip = assertNotNull(findByTag(root, "collection-timing-strip"))
+            assertTrue(strip.boundsInRoot.width > 0f && strip.boundsInRoot.height > 0f)
+            assertNotNull(findByTag(root, "collection-timing-overlap"))
+            assertNotNull(findByTag(root, "collection-timing-avoid"))
+            assertNotNull(findByTag(root, "collection-timing-mixed"))
+            assertNotNull(findByTag(root, "collection-timing-peak"))
+            assertNotNull(findByTag(root, "collection-timing-unknown"))
+        } finally {
+            scene.close()
+        }
+    }
+
+    private fun findByTag(node: SemanticsNode, tag: String): SemanticsNode? {
+        if (node.config.getOrNull(SemanticsProperties.TestTag) == tag) return node
+        for (child in node.children) {
+            findByTag(child, tag)?.let { return it }
+        }
+        return null
+    }
+}

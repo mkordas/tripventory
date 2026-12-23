@@ -78,6 +78,13 @@ import io.tripventory.compose.explore.CollectionPageControls
 import io.tripventory.compose.explore.CollectionVisitMark
 import io.tripventory.compose.explore.RelatedUnescoLabel
 import io.tripventory.compose.explore.RelatedUnescoDetails
+import io.tripventory.compose.explore.SeasonalTimingSummaryStrip
+import io.tripventory.shared.api.ExperienceSummaryDto
+import io.tripventory.shared.experience.TripTimingAdvisor
+import io.tripventory.shared.experience.TripTimingPlace
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
+import kotlin.time.Clock
 import io.tripventory.compose.explore.WorldSetProgressBar
 import io.tripventory.compose.explore.WORLD_SET_PAGE_SIZE
 import io.tripventory.compose.explore.labelKey
@@ -220,6 +227,9 @@ internal fun CollectionsCard(
     var memberLoadError by remember(accountNamespace, selectedCollection) { mutableStateOf(false) }
     var memberLoadVersion by remember(accountNamespace, selectedCollection) { mutableStateOf(0) }
     var collectionsLoadVersion by remember(accountNamespace) { mutableStateOf(0) }
+    var memberSummaries by remember(accountNamespace, selectedCollection) { mutableStateOf<Map<String, ExperienceSummaryDto?>>(emptyMap()) }
+    val defaultTimingMonth = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()).monthNumber }
+    var selectedTimingMonth by remember(accountNamespace, selectedCollection) { mutableStateOf<Int?>(defaultTimingMonth) }
     LaunchedEffect(strings.language.code) { message = null }
 
     suspend fun refreshCollections() {
@@ -246,6 +256,15 @@ internal fun CollectionsCard(
     }
 
     LaunchedEffect(api, active) { if (active) refreshCollections() }
+    LaunchedEffect(members, placeCatalogue) {
+        val catalogue = placeCatalogue
+        if (catalogue == null || members.isEmpty()) {
+            memberSummaries = emptyMap()
+        } else {
+            val entries = runCatching { catalogue.findByIds(members.map { it.geoEntityId }.toSet()) }.getOrDefault(emptyList())
+            memberSummaries = entries.associate { it.geoEntityId to it.experience }
+        }
+    }
     LaunchedEffect(api, active, selected?.id, memberFilter, memberPageCursors, memberReload, strings.language.code) {
         val id = selected?.id ?: return@LaunchedEffect
         if (!active) return@LaunchedEffect
@@ -458,6 +477,20 @@ internal fun CollectionsCard(
                     strings.text(UiText.STATE_EMPTY), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (membersLoaded && !memberLoadError && members.isNotEmpty()) {
+                    val timingAdvice = remember(members, memberSummaries, selectedTimingMonth) {
+                        TripTimingAdvisor.assess(
+                            places = members.map { TripTimingPlace(it.geoEntityId, it.name, memberSummaries[it.geoEntityId]) },
+                            selectedMonth = selectedTimingMonth,
+                        )
+                    }
+                    SeasonalTimingSummaryStrip(
+                        advice = timingAdvice,
+                        tagPrefix = "collection",
+                        selectedMonth = selectedTimingMonth,
+                        onSelectMonth = { selectedTimingMonth = it },
+                    )
+                }
                 if (membersLoaded && (memberPageCursors.size > 1 || memberNextCursor != null)) {
                     CollectionPageControls(
                         offset = (memberPageCursors.size - 1) * WORLD_SET_PAGE_SIZE,
