@@ -6,12 +6,6 @@
       "expectedHead": "4309bef3a1005919fc05e940298b4ba3da8fbb01",
       "baseHead": "faf46f6f44d2357a80fe8b1ad255e2f6c821070c",
       "leaseUntil": "2026-12-23T09:29:22.610474Z"
-    },
-    "merge:main": {
-      "owner": "dot-A-resume-2592f6bde75d",
-      "expectedHead": "4309bef3a1005919fc05e940298b4ba3da8fbb01",
-      "baseHead": "faf46f6f44d2357a80fe8b1ad255e2f6c821070c",
-      "leaseUntil": "2026-12-23T09:29:22.610474Z"
     }
   }
 }
