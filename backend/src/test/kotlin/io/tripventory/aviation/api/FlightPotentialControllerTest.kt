@@ -24,7 +24,9 @@ class FlightPotentialControllerTest {
     private val impact = mock(FlightCountryImpactService::class.java)
     private val extras = mock(FlightExtrasService::class.java)
     private val potentialService = mock(FlightPotentialService::class.java)
-    private val currentUser = CurrentUserProvider { userId }
+    private val currentUser = object : CurrentUserProvider {
+        override fun requireUserId(): UUID = userId
+    }
     private val controller = FlightExtrasController(impact, extras, potentialService, currentUser)
 
     @Test
@@ -60,7 +62,9 @@ class FlightPotentialControllerTest {
             impact,
             extras,
             potentialService,
-            CurrentUserProvider { throw UnauthorizedException("Authentication required") },
+            object : CurrentUserProvider {
+                override fun requireUserId(): UUID = throw UnauthorizedException("Authentication required")
+            },
         )
 
         assertThrows(UnauthorizedException::class.java) { unauthenticated.potential(flightId) }
