@@ -122,6 +122,19 @@ class WorldSetCatalogTest {
     }
 
     @Test
+    fun `explicitly unresolved top cities never get name-only membership`() {
+        val unresolved = listOf("ESP" to "San Sebastian", "CHN" to "Xi'an", "CHN" to "Guilin")
+        unresolved.forEach { (iso3, name) ->
+            assertTrue((iso3 to name) in catalog.unresolvedIdentityReviews)
+            assertFalse(catalog.isTopCity(setOf(iso3), emptySet(), setOf(name)))
+        }
+        // A later reviewed stable identity may qualify; still never infer it by name.
+        val approved = catalog.copy(topCities = listOf(WorldSetEntry("ESP", "San Sebastian", 3110044)))
+        assertTrue(approved.isTopCity(setOf("ESP"), setOf(3110044L), setOf("other spelling")))
+        assertFalse(approved.isTopCity(setOf("ESP"), setOf(2511230L), setOf("San Sebastian")))
+    }
+
+    @Test
     fun `capitals tsv parser requires geoname id column`() {
         assertThrows<IllegalArgumentException> {
             WorldSetCatalogLoader.parseCapitalsTsv("iso3\tcapital\tgeoname_id\nPOL\tWarsaw\n")

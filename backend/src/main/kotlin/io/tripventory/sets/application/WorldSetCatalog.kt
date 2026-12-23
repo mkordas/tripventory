@@ -19,21 +19,22 @@ data class WorldSetCatalog(
     val capitals: List<WorldSetEntry>,
     val topCities: List<WorldSetEntry>,
     val microstates: List<MicrostateEntry>,
-    val labelsByLanguage: Map<String, Map<String, String>>
+    val labelsByLanguage: Map<String, Map<String, String>>,
+    val unresolvedIdentityReviews: Set<Pair<String, String>> = emptySet(),
 ) {
     private val capitalIdsByCountry = capitals.mapNotNull { entry -> entry.geonameId?.let { entry.iso3 to it } }.toMap()
     private val topCityIdsByCountry = topCities
         .groupBy({ it.iso3 }, { it.geonameId })
         .mapValues { (_, ids) -> ids.filterNotNull().toSet() }
     private val pendingTopCityNamesByCountry = topCities
-        .filter { it.geonameId == null }
+        .filter { it.geonameId == null && (it.iso3 to it.name) !in unresolvedIdentityReviews }
         .groupBy({ it.iso3 }, { PlaceSearchIndex.fold(it.name) })
 
     /** Capital membership is a country-and-source identity match, independent of display names. */
     fun isNationalCapital(countryIso3s: Collection<String>, geoNamesIds: Set<Long>): Boolean =
         countryIso3s.any { iso3 -> capitalIdsByCountry[iso3]?.let(geoNamesIds::contains) == true }
 
-    /** Resolved Top Cities use country-and-source identity; pending shards retain the name fallback. */
+    /** Resolved Top Cities use country-and-source identity; only unprocessed pending rows retain the legacy name fallback. */
     fun isTopCity(countryIso3s: Collection<String>, geoNamesIds: Set<Long>, names: Set<String>): Boolean =
         countryIso3s.any { iso3 ->
             topCityIdsByCountry[iso3].orEmpty().any(geoNamesIds::contains) ||
@@ -67,6 +68,11 @@ data class WorldSetCatalog(
             if (entry.iso3 !in territoryIso3) errors += "Unknown country ${entry.iso3} for '${entry.name}'"
             if (entry.name.isBlank()) errors += "Blank name for ${entry.iso3}"
             if (entry.geonameId == null || entry.geonameId <= 0) errors += "Missing GeoNames id for capital ${entry.iso3}"
+        }
+        topCities.take(125).filter { it.geonameId == null }.forEach { entry ->
+            if ((entry.iso3 to entry.name) !in unresolvedIdentityReviews) {
+                errors += "Processed top city lacks an identity review: ${entry.iso3} ${entry.name}"
+            }
         }
         topCities.forEach { entry ->
             if (entry.iso3 !in territoryIso3) errors += "Unknown country ${entry.iso3} for '${entry.name}'"
@@ -119,6 +125,7 @@ class WorldSetCatalogLoader {
         private const val CapitalsResource = "catalogue/sets/world-capitals.tsv"
         private const val TopCitiesResource = "catalogue/sets/top-cities.tsv"
         private const val MicrostatesResource = "catalogue/sets/microstates.json"
+        private const val IdentityReviewResource = "catalogue/sets/city-identity-review.tsv"
 
         /** Parses `iso3<TAB>capital<TAB>geoname_id` for national capitals. */
         fun parseCapitalsTsv(text: String): List<WorldSetEntry> {
@@ -166,6 +173,29 @@ class WorldSetCatalogLoader {
                 }
                 .toList()
 
+        /** Only unresolved review rows are quarantined. A pinned reviewed identity stays usable. */
+        fun parseUnresolvedIdentityReviews(text: String): Set<Pair<String, String>> {
+            val lines = text.lineSequence().map { it.trimEnd('\r') }
+                .filter { it.isNotBlank() && !it.startsWith("#") }.iterator()
+            require(lines.hasNext() && lines.next() ==
+                "iso3\tcapital\tstatus\tchosen_geoname_id\tcandidate_geoname_ids\trule\tsnapshot") {
+                "Invalid city identity review header"
+            }
+            return lines.asSequence().mapNotNull { line ->
+                val fields = line.split('\t')
+                require(fields.size == 7) { "Invalid city identity review row: $line" }
+                val status = fields[2].trim()
+                val chosen = fields[3].trim()
+                if (status in setOf("ambiguous", "unmatched")) {
+                    require(chosen.isEmpty()) { "Unresolved city review cannot select an identity: $line" }
+                    fields[0].trim() to fields[1].trim()
+                } else {
+                    require(chosen.toLongOrNull()?.let { it > 0 } == true) { "Resolved city review lacks an identity: $line" }
+                    null
+                }
+            }.toSet()
+        }
+
         fun parseMicrostates(json: String): List<MicrostateEntry> {
             val root = jacksonObjectMapper().readTree(json)
             val entries = mutableListOf<MicrostateEntry>()
@@ -194,6 +224,7 @@ class WorldSetCatalogLoader {
             capitals = parseCapitalsTsv(readResource(CapitalsResource)),
             topCities = parseTopCitiesTsv(readResource(TopCitiesResource)),
             microstates = parseMicrostates(readResource(MicrostatesResource)),
+            unresolvedIdentityReviews = parseUnresolvedIdentityReviews(readResource(IdentityReviewResource)),
             labelsByLanguage = SUPPORTED_LOCALES.associateWith { lang ->
                 Utf8Properties.parseStrict(readResource("catalogue/sets-i18n/$lang.properties"))
             }

@@ -399,7 +399,10 @@ def audit(root, as_of):
     top_city_rows = top_cities[:125]
     top_city_ids = [row.get("geoname_id", "").strip() for row in top_city_rows]
     top_city_ids = ["" if geoname_id == "PENDING" else geoname_id for geoname_id in top_city_ids]
-    review_keys = {(row["iso3"], row["capital"]) for row in review_rows}
+    review_keys = {
+        (row["iso3"], row["capital"]) for row in review_rows
+        if row["status"] in {"ambiguous", "unmatched"} and not row["chosen_geoname_id"].strip()
+    }
     invalid_top_city_ids = [
         (row["iso3"], row["city"])
         for row, geoname_id in zip(top_cities[:125], top_city_ids)
