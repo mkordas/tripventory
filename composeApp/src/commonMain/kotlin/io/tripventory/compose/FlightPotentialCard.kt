@@ -22,8 +22,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.ScreenStateNotice
+import io.tripventory.compose.common.UserFacingError
 import io.tripventory.shared.api.FlightPotentialDto
 import io.tripventory.shared.api.FlightPotentialSetProgressDto
 import io.tripventory.shared.api.FlightPotentialVariantDto
