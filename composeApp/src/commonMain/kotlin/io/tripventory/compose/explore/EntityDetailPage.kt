@@ -222,32 +222,61 @@ internal fun EntityDetailPage(
                         val latitude = card.latitude
                         val longitude = card.longitude
                         if (regionLine != null || (latitude != null && longitude != null)) {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (regionLine != null) {
-                                    Text(
-                                        regionLine,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.testTag("entity-region-line"),
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        Icon(
+                                            StatIcons.Place,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        Text(
+                                            regionLine,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.testTag("entity-region-line"),
+                                        )
+                                    }
                                 }
                                 if (latitude != null && longitude != null) {
                                     val canCopy = canCopyCatalogueCoordinate(card.entityType, card.lifecycleStatus)
                                     FlowRow(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         // Tapping opens the exact point in a map app via MapLinks (system chooser on Android).
-                                        Row(
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
-                                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
-                                                .then(Modifier.heightIn(min = 48.dp))
-                                                .padding(vertical = 4.dp).testTag("entity-location")
+                                        Surface(
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
+                                                .heightIn(min = 48.dp)
+                                                .testTag("entity-location"),
                                         ) {
-                                            Icon(StatIcons.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                                            Text(
-                                                strings.text(UiTextEntity.OPEN_IN_MAPS),
-                                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline
-                                            )
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Icon(
+                                                    StatIcons.Place,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp),
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                )
+                                                Text(
+                                                    strings.text(UiTextEntity.OPEN_IN_MAPS),
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                )
+                                            }
                                         }
                                         if (canCopy) {
                                             PlaceCoordinateCopy(card.id, latitude, longitude)

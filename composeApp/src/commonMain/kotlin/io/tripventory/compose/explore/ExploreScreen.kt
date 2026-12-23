@@ -158,6 +158,13 @@ internal fun ExploreScreen(
                     containerColor = MaterialTheme.colorScheme.background,
                     edgePadding = 0.dp,
                     minTabWidth = if (compactTabs) 48.dp else 90.dp,
+                    divider = {
+                        if (!compactHeader) {
+                            androidx.compose.material3.HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     ExploreSection.entries.forEach { tab ->
@@ -179,9 +186,7 @@ internal fun ExploreScreen(
                             ) {
                                 Text(
                                     label,
-                                    // Keep the entire last 48 dp target inside the 360 dp
-                                    // compact row, not just its visible label.
-                                    modifier = Modifier.padding(horizontal = 3.dp),
+                                    modifier = Modifier.padding(horizontal = 6.dp),
                                     style = MaterialTheme.typography.labelMedium,
                                     maxLines = 1,
                                     softWrap = false,
@@ -200,27 +205,32 @@ internal fun ExploreScreen(
             }
         }
         if (compactHeader) {
-            Row(
-                modifier = Modifier.fillMaxWidth().testTag("explore-phone-header"),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                tabsRow(Modifier.weight(1f))
-                onQuickCapture?.let { capture ->
-                    IconButton(
-                        onClick = capture,
-                        modifier = Modifier.size(48.dp).testTag("global-quick-capture"),
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().testTag("explore-phone-header"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    tabsRow(Modifier.weight(1f))
+                    onQuickCapture?.let { capture ->
+                        IconButton(
+                            onClick = capture,
+                            modifier = Modifier.size(48.dp).testTag("global-quick-capture"),
+                        ) {
+                            Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                        }
+                    }
+                    onOpenSettings?.let { openSettings ->
+                        IconButton(
+                            onClick = openSettings,
+                            modifier = Modifier.size(48.dp).testTag("navigation-options"),
+                        ) {
+                            Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+                        }
                     }
                 }
-                onOpenSettings?.let { openSettings ->
-                    IconButton(
-                        onClick = openSettings,
-                        modifier = Modifier.size(48.dp).testTag("navigation-options"),
-                    ) {
-                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
-                    }
-                }
+                androidx.compose.material3.HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
             }
         } else {
             tabsRow(Modifier.fillMaxWidth())

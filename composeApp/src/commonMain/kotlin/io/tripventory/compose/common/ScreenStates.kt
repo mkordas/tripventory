@@ -70,12 +70,21 @@ fun LoadingState(modifier: Modifier = Modifier, tag: String = "screen-state-load
  * Empty state. [unknown] = true says the value has not been counted yet, so the screen does not claim zero.
  */
 @Composable
-fun EmptyState(modifier: Modifier = Modifier, unknown: Boolean = false, message: String? = null) {
+fun EmptyState(
+    modifier: Modifier = Modifier,
+    unknown: Boolean = false,
+    message: String? = null,
+    centered: Boolean = false,
+) {
     val strings = LocalUiStrings.current
     Text(
         message ?: strings.text(if (unknown) UiText.STATE_UNKNOWN else UiText.STATE_EMPTY),
-        style = MaterialTheme.typography.bodyMedium,
-        modifier = modifier.fillMaxWidth().padding(16.dp).testTag(if (unknown) "screen-state-unknown" else "screen-state-empty"),
+        style = if (centered) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
+        textAlign = if (centered) androidx.compose.ui.text.style.TextAlign.Center else null,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(if (centered) 4.dp else 16.dp)
+            .testTag(if (unknown) "screen-state-unknown" else "screen-state-empty"),
     )
 }
 

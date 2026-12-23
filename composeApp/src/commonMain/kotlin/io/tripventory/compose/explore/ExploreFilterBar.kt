@@ -87,18 +87,19 @@ internal fun ExploreFilterToggle(
     val active = expanded || activeCount > 0
     if (compact) {
         val description = if (activeCount > 0) "$label · $activeCount" else label
+        val chipShape = MaterialTheme.shapes.small
         Surface(
-            shape = RoundedCornerShape(14.dp),
-            color = if (active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = chipShape,
+            color = if (active) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
             border = BorderStroke(
                 1.dp,
                 if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                else MaterialTheme.colorScheme.outlineVariant,
             ),
             modifier = modifier
                 .heightIn(min = 48.dp)
                 .widthIn(min = 48.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(chipShape)
                 .semantics {
                     contentDescription = description
                     selected = active
@@ -118,7 +119,7 @@ internal fun ExploreFilterToggle(
                         imageVector = TripventoryIcons.Tune,
                         contentDescription = null,
                         tint = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(20.dp),
                     )
                     if (activeCount > 0) {
                         Text(

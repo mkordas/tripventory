@@ -197,33 +197,56 @@ internal fun ExplorePlaceList(
                 )
             }
             ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN -> {
-                EmptyState(
-                    unknown = screenState == ScreenStateKind.UNKNOWN,
-                    message = if (screenState == ScreenStateKind.EMPTY && uiState.hasActiveFilters) {
-                        strings.text(UiTextWorld.EXPLORE_FILTER_NO_MATCH)
-                    } else null,
-                )
-                if (catalogue != null && (screenState == ScreenStateKind.EMPTY || uiState.statusFilterPending)) {
-                    if (uiState.hasActiveFilters) {
-                        TextButton(
-                            onClick = {
-                                focusManager.clearFocus(force = true)
-                                onClearFilters()
-                            },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("explore-empty-clear-filters"),
-                        ) {
-                            Text(strings.text(UiTextWorld.EXPLORE_FILTER_CLEAR))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Surface(
+                        shape = androidx.compose.foundation.shape.CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.size(44.dp),
+                    ) {
+                        androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = io.tripventory.compose.TripventoryIcons.Tune,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(22.dp),
+                            )
                         }
                     }
-                    if (!isGlobal && !uiState.statusFilterPending) {
-                        TextButton(
-                            onClick = {
-                                focusManager.clearFocus(force = true)
-                                onSearchEverywhere()
-                            },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("explore-empty-search-everywhere"),
-                        ) {
-                            Text(strings.text(UiTextWorld.EXPLORE_SEARCH_EVERYWHERE))
+                    EmptyState(
+                        unknown = screenState == ScreenStateKind.UNKNOWN,
+                        message = if (screenState == ScreenStateKind.EMPTY && uiState.hasActiveFilters) {
+                            strings.text(UiTextWorld.EXPLORE_FILTER_NO_MATCH)
+                        } else null,
+                        centered = true,
+                    )
+                    if (catalogue != null && (screenState == ScreenStateKind.EMPTY || uiState.statusFilterPending)) {
+                        if (uiState.hasActiveFilters) {
+                            androidx.compose.material3.FilledTonalButton(
+                                onClick = {
+                                    focusManager.clearFocus(force = true)
+                                    onClearFilters()
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("explore-empty-clear-filters"),
+                            ) {
+                                Text(strings.text(UiTextWorld.EXPLORE_FILTER_CLEAR))
+                            }
+                        }
+                        if (!isGlobal && !uiState.statusFilterPending) {
+                            TextButton(
+                                onClick = {
+                                    focusManager.clearFocus(force = true)
+                                    onSearchEverywhere()
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("explore-empty-search-everywhere"),
+                            ) {
+                                Text(strings.text(UiTextWorld.EXPLORE_SEARCH_EVERYWHERE))
+                            }
                         }
                     }
                 }
