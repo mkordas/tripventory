@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "merge:main": {
+      "owner": "dot-1798051725938",
+      "expectedHead": "71f03a528ad888f53c70f0dd8156c3027b85ca42",
+      "baseHead": "5dbcba1e96f2934aa3bd3e5001183cba6f90ac54",
+      "leaseUntil": "2026-12-23T18:56:45.938Z"
+    }
+  }
 }
