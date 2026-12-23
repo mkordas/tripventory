@@ -1,5 +1,6 @@
 package io.tripventory.experience.application
 
+import io.tripventory.shared.api.AlternativeReason
 import io.tripventory.shared.api.ExperienceFactorCode
 import io.tripventory.shared.api.ExperienceVariantLabel
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -25,7 +26,8 @@ class ExperienceCatalogueTest {
         factors: String = "${ExperienceCatalogue.FACTOR_HEADER}\n" +
             "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\tfac.a\thttps://example.org/a\t2026-12-01\n",
         localePacks: Map<String, Map<String, String>> = locales,
-    ) = ExperienceShardInput(name, profiles, factors, localePacks)
+        alternatives: String = ExperienceCatalogue.ALTERNATIVE_HEADER + "\n",
+    ) = ExperienceShardInput(name, profiles, factors, localePacks, alternatives)
 
     @Test
     fun `shipped anchors shard loads cleanly and serves localized EN and PL guides`() {
@@ -63,6 +65,54 @@ class ExperienceCatalogueTest {
                 { it == "curated:alpha" },
                 today,
             )
+        }
+    }
+
+    @Test
+    fun `alternative shard loads and missing shard yields no alternatives`() {
+        val alternatives = ExperienceCatalogue.ALTERNATIVE_HEADER + "\n" +
+            "curated:alpha\tcurated:beta\tBETTER_VALUE\talt.a\thttps://example.org/alt\t2026-12-01\n"
+        val localePacks = locales.mapValues { (loc, entries) -> entries + ("alt.a" to "Alternative $loc") }
+        val catalogue = ExperienceCatalogue.parse(
+            listOf(shard(localePacks = localePacks, alternatives = alternatives)),
+            { it == "curated:alpha" || it == "curated:beta" },
+            today,
+        )
+        val record = catalogue.alternativesOf("curated:alpha").single()
+        assertEquals("curated:beta", record.alternativePlaceKey)
+        assertEquals(AlternativeReason.BETTER_VALUE, record.reason)
+        assertTrue(catalogue.alternativesOf("curated:beta").isEmpty())
+
+        val withoutAlternatives = ExperienceCatalogue.parse(
+            listOf(shard()),
+            { it == "curated:alpha" },
+            today,
+        )
+        assertTrue(withoutAlternatives.alternativesOf("curated:alpha").isEmpty())
+    }
+
+    @Test
+    fun `alternative parser rejects self-links duplicates missing notes and insecure sources`() {
+        fun parse(row: String) = ExperienceCatalogue.parse(
+            listOf(shard(alternatives = ExperienceCatalogue.ALTERNATIVE_HEADER + "\n" + row)),
+            { it == "curated:alpha" || it == "curated:beta" },
+            today,
+        )
+
+        assertThrows(IllegalArgumentException::class.java) {
+            parse("curated:alpha\tcurated:alpha\tBETTER_VALUE\tfac.a\thttps://example.org/alt\t2026-12-01\n")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            parse(
+                "curated:alpha\tcurated:beta\tBETTER_VALUE\tfac.a\thttps://example.org/alt\t2026-12-01\n" +
+                    "curated:alpha\tcurated:beta\tLOWER_CROWDS\tfac.a\thttps://example.org/alt\t2026-12-01\n",
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            parse("curated:alpha\tcurated:beta\tBETTER_VALUE\t\thttps://example.org/alt\t2026-12-01\n")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            parse("curated:alpha\tcurated:beta\tBETTER_VALUE\tfac.a\thttp://insecure.example.org\t2026-12-01\n")
         }
     }
 

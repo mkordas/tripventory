@@ -3,6 +3,7 @@ package io.tripventory.experience.application
 import io.tripventory.explore.application.ExploreIdentity
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.shared.api.ExperienceAlternativeDto
 import io.tripventory.shared.api.ExperienceCalendarEntryDto
 import io.tripventory.shared.api.ExperienceCoverageDto
 import io.tripventory.shared.api.ExperienceVariantSeasonDto
@@ -91,6 +92,7 @@ class ExperienceCatalogueSource {
         val discovered = listOf(
             "classpath*:catalogue/experience/*.tsv",
             "classpath*:catalogue/experience-factors/*.tsv",
+            "classpath*:catalogue/experience-alternatives/*.tsv",
         ).flatMap { pattern ->
             resolver.getResources(pattern).mapNotNull { it.filename?.removeSuffix(".tsv") }
         }
@@ -122,6 +124,24 @@ class ExperienceCatalogueSource {
             )
         }
         val factors = factorsFor()
+        val alternatives = cat.alternativesOf(placeKey).map { record ->
+            val stale = isStaleExperienceDate(
+                record.verifiedOn,
+                ExperienceCatalogue.ALTERNATIVE_FRESHNESS_MONTHS,
+                today,
+            )
+            ExperienceAlternativeDto(
+                targetAttractionId = requireNotNull(bindings[record.alternativePlaceKey]) {
+                    "Missing binding for alternative '${record.alternativePlaceKey}'"
+                },
+                targetName = null,
+                reason = record.reason,
+                note = if (stale) null else cat.localizedText(record.shard, record.noteKey, languageTag),
+                sourceUrls = record.sourceUrls,
+                verifiedOn = record.verifiedOn.toString(),
+                stale = stale,
+            )
+        }
         val variants = cat.variantsOf(placeKey).filterNot {
             isStaleExperienceDate(it.verifiedOn, ExperienceCatalogue.PROFILE_FRESHNESS_MONTHS, today)
         }.map { variant ->
@@ -152,6 +172,7 @@ class ExperienceCatalogueSource {
                 stale = profileStale,
                 factors = factors,
                 variants = variants,
+                alternatives = alternatives,
             )
         } else {
             ExperienceGuideDto(
@@ -170,6 +191,7 @@ class ExperienceCatalogueSource {
                 stale = false,
                 factors = factors,
                 variants = variants,
+                alternatives = alternatives,
             )
         }
         return dto.takeIf { it.hasFreshContent }
@@ -205,17 +227,55 @@ class ExperienceService(
             )
         }
 
+    private fun activeAttractionNames(attractionIds: Collection<UUID>): Map<UUID, String> =
+        attractionIds.distinct().chunked(500).flatMap { ids ->
+            val marks = ids.joinToString(",") { "?" }
+            jdbc.query(
+                "SELECT e.id, e.canonical_name FROM geo_entity e WHERE ${ExploreIdentity.PUBLISHED} AND e.id IN ($marks)",
+                { rs, _ -> rs.getObject("id", UUID::class.java) to rs.getString("canonical_name") },
+                *ids.toTypedArray(),
+            )
+        }.toMap()
+
+    private fun resolveAlternatives(
+        guide: ExperienceGuideDto,
+        targetNames: Map<UUID, String>,
+    ): ExperienceGuideDto = guide.copy(
+        alternatives = guide.alternatives.mapNotNull { alternative ->
+            val targetId = UUID.fromString(alternative.targetAttractionId)
+            targetNames[targetId]?.let { name -> alternative.copy(targetName = name) }
+        },
+    )
+
+    private fun buildResolvedGuide(
+        attractionId: UUID,
+        languageTag: String,
+        today: LocalDate,
+    ): ExperienceGuideDto? {
+        val guide = source.buildGuide(attractionId, languageTag, today) ?: return null
+        return resolveAlternatives(
+            guide,
+            activeAttractionNames(guide.alternatives.map { UUID.fromString(it.targetAttractionId) }),
+        )
+    }
+
     override fun guides(
         attractionIds: Collection<UUID>,
         language: LanguagePreferences,
         today: LocalDate,
-    ): Map<UUID, ExperienceGuideDto> = activeBoundIds(attractionIds).mapNotNull { id ->
-        source.buildGuide(id, language.baseTag, today)?.let { id to it }
-    }.toMap()
+    ): Map<UUID, ExperienceGuideDto> {
+        val rawGuides = activeBoundIds(attractionIds).mapNotNull { id ->
+            source.buildGuide(id, language.baseTag, today)?.let { id to it }
+        }
+        val targetNames = activeAttractionNames(
+            rawGuides.flatMap { (_, guide) -> guide.alternatives.map { UUID.fromString(it.targetAttractionId) } },
+        )
+        return rawGuides.associate { (id, guide) -> id to resolveAlternatives(guide, targetNames) }
+    }
 
     override fun calendar(today: LocalDate): List<ExperienceCalendarEntryDto> =
         activeBoundIds().mapNotNull { id ->
-            val guide = source.buildGuide(id, "en", today) ?: return@mapNotNull null
+            val guide = buildResolvedGuide(id, "en", today) ?: return@mapNotNull null
             val summary = guide.toCompactSummary() ?: return@mapNotNull null
             val variantSeasons = guide.variants.filter { it.bestMonths.isNotEmpty() }.map {
                 ExperienceVariantSeasonDto(
@@ -232,7 +292,7 @@ class ExperienceService(
             "SELECT count(*) FROM geo_entity e WHERE ${ExploreIdentity.PUBLISHED}",
             Long::class.java,
         ) ?: 0L
-        val guides = activeBoundIds().mapNotNull { source.buildGuide(it, "en", today) }
+        val guides = activeBoundIds().mapNotNull { buildResolvedGuide(it, "en", today) }
         val factorCoverage = mutableMapOf<String, Int>()
         guides.forEach { guide ->
             (guide.freshFactors() + guide.variants.flatMap { it.factors })
@@ -257,6 +317,6 @@ class ExperienceService(
         ).firstOrNull() ?: throw NotFoundException("Place not found")
 
         if (!row) return null
-        return source.buildGuide(attractionId, language.baseTag, today)
+        return buildResolvedGuide(attractionId, language.baseTag, today)
     }
 }

@@ -1,5 +1,6 @@
 package io.tripventory.experience.application
 
+import io.tripventory.shared.api.AlternativeReason
 import io.tripventory.shared.api.DetourWorthiness
 import io.tripventory.shared.api.DurationRangeDto
 import io.tripventory.shared.api.ExperienceFactorCode
@@ -55,6 +56,17 @@ data class ExperienceFactorRecord(
     val measurement: ExperienceMeasurementDto? = null,
 )
 
+/** Parsed attraction-to-attraction alternative row. */
+data class ExperienceAlternativeRecord(
+    val placeKey: String,
+    val shard: String,
+    val alternativePlaceKey: String,
+    val reason: AlternativeReason,
+    val noteKey: String,
+    val sourceUrls: List<String>,
+    val verifiedOn: LocalDate,
+)
+
 /** Packaged-content error for invalid or missing shipped Experience Intelligence files. */
 class ExperienceContentException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
 
@@ -64,6 +76,7 @@ data class ExperienceShardInput(
     val profilesTsv: String,
     val factorsTsv: String,
     val locales: Map<String, Map<String, String>>,
+    val alternativesTsv: String = ExperienceCatalogue.ALTERNATIVE_HEADER,
 )
 
 /**
@@ -74,10 +87,13 @@ data class ExperienceShardInput(
 class ExperienceCatalogue private constructor(
     private val profilesByKey: Map<String, ExperienceProfileRecord>,
     private val factorsByKey: Map<String, Map<ExperienceFactorCode, ExperienceFactorRecord>>,
+    private val alternativesByPlace: Map<String, List<ExperienceAlternativeRecord>>,
     private val localesByShard: Map<String, Map<String, Map<String, String>>>,
 ) {
     internal val recordedPlaceKeys: Set<String>
-        get() = (profilesByKey.keys + factorsByKey.keys).map { it.substringBefore('#') }.toSet()
+        get() = (profilesByKey.keys + factorsByKey.keys + alternativesByPlace.keys +
+            alternativesByPlace.values.flatMap { records -> records.map { it.alternativePlaceKey } })
+            .map { it.substringBefore('#') }.toSet()
 
     fun profileOf(placeKey: String): ExperienceProfileRecord? = profilesByKey[placeKey]
 
@@ -88,6 +104,9 @@ class ExperienceCatalogue private constructor(
 
     fun factorsOf(placeKey: String, variantId: String? = null): List<ExperienceFactorRecord> =
         factorsByKey[variantKey(placeKey, variantId)].orEmpty().values.sortedBy { it.code.ordinal }
+
+    fun alternativesOf(placeKey: String): List<ExperienceAlternativeRecord> =
+        alternativesByPlace[placeKey].orEmpty()
 
     /** Resolves [key] in [shard] for [languageTag] with fallback to English; null if key is null or absent. */
     fun localizedText(shard: String, key: String?, languageTag: String): String? {
@@ -107,10 +126,13 @@ class ExperienceCatalogue private constructor(
             "place_key\tfactor\tpolarity\tseverity\tdetail_key\tsource\tverified_on"
         const val EXTENDED_FACTOR_HEADER = "$FACTOR_HEADER\tfact_state\tmeasurement"
         const val VARIANT_FACTOR_HEADER = "$EXTENDED_FACTOR_HEADER\tvariant_id"
+        const val ALTERNATIVE_HEADER =
+            "place_key\talternative_place_key\treason\tnote_key\tsource\tverified_on"
         const val IDENTITIES_HEADER = "place_key\tgeo_entity_id"
         const val MAX_SHARD_BYTES = 512 * 1024
         const val MAX_TEXT_CODE_POINTS = 140
         const val PROFILE_FRESHNESS_MONTHS = 12L
+        const val ALTERNATIVE_FRESHNESS_MONTHS = 24L
 
         val SHIPPED_SHARDS = listOf("anchors")
         val SHIPPED_LOCALES = listOf("de", "en", "es", "fr", "it", "pl", "pt")
@@ -165,8 +187,10 @@ class ExperienceCatalogue private constructor(
         ): ExperienceCatalogue {
             val profilesByKey = LinkedHashMap<String, ExperienceProfileRecord>()
             val factorsByKey = LinkedHashMap<String, MutableMap<ExperienceFactorCode, ExperienceFactorRecord>>()
+            val alternativesByPlace = LinkedHashMap<String, MutableList<ExperienceAlternativeRecord>>()
             val localesByShard = LinkedHashMap<String, Map<String, Map<String, String>>>()
             val keyOwners = HashMap<String, String>()
+            val seenAlternativePairs = HashSet<Pair<String, String>>()
 
             for (shard in shards.sortedBy { it.name }) {
                 val enKeys = requireLocaleParityAndCaps(shard.name, shard.locales)
@@ -180,6 +204,7 @@ class ExperienceCatalogue private constructor(
                 val beforeFactors = factorsByKey.mapValues { it.value.keys.toSet() }
                 parseProfilesShard(shard, enKeys, isKnownPlaceKey, today, profilesByKey)
                 parseFactorsShard(shard, enKeys, isKnownPlaceKey, today, factorsByKey)
+                parseAlternativesShard(shard, enKeys, isKnownPlaceKey, today, alternativesByPlace, seenAlternativePairs)
                 val usedKeys = HashSet<String>()
                 profilesByKey.forEach { (pk, rec) ->
                     if (pk !in beforeProfiles) {
@@ -194,11 +219,14 @@ class ExperienceCatalogue private constructor(
                         if (code !in prev) rec.detailKey?.let(usedKeys::add)
                     }
                 }
+                alternativesByPlace.values.flatten().forEach { record ->
+                    usedKeys.add(record.noteKey)
+                }
                 val orphans = enKeys - usedKeys
                 require(orphans.isEmpty()) { "${shard.name}: orphan locale keys ${orphans.sorted()}" }
             }
             require(factorsByKey.keys.filter { '#' in it }.all { it in profilesByKey }) { "Variant factor without matching variant profile" }
-            return ExperienceCatalogue(profilesByKey, factorsByKey, localesByShard)
+            return ExperienceCatalogue(profilesByKey, factorsByKey, alternativesByPlace, localesByShard)
         }
 
         private fun requireLocaleParityAndCaps(shard: String, locales: Map<String, Map<String, String>>): Set<String> {
@@ -378,6 +406,62 @@ class ExperienceCatalogue private constructor(
             }
         }
 
+        private fun parseAlternativesShard(
+            shard: ExperienceShardInput,
+            enKeys: Set<String>,
+            isKnownPlaceKey: (String) -> Boolean,
+            today: LocalDate,
+            out: MutableMap<String, MutableList<ExperienceAlternativeRecord>>,
+            seenPairs: MutableSet<Pair<String, String>>,
+        ) {
+            require(shard.alternativesTsv.toByteArray(Charsets.UTF_8).size <= MAX_SHARD_BYTES) {
+                "experience-alternatives/${shard.name}.tsv exceeds 512 KB"
+            }
+            val lines = shard.alternativesTsv.removePrefix("\uFEFF").split('\n').map { it.removeSuffix("\r") }
+            require(lines.firstOrNull() == ALTERNATIVE_HEADER) {
+                "experience-alternatives/${shard.name}.tsv header must be exactly: $ALTERNATIVE_HEADER"
+            }
+            lines.forEachIndexed { index, line ->
+                if (index == 0 || line.isEmpty() || line.startsWith("#")) return@forEachIndexed
+                val where = "experience-alternatives/${shard.name}.tsv line ${index + 1}"
+                val cols = line.split('\t')
+                require(cols.size == 6) { "$where: incorrect number of alternative columns" }
+                val placeKey = cols[0]
+                val alternativePlaceKey = cols[1]
+                require(PLACE_KEY_REGEX.matches(placeKey)) { "$where: invalid place_key '$placeKey'" }
+                require(PLACE_KEY_REGEX.matches(alternativePlaceKey)) {
+                    "$where: invalid alternative_place_key '$alternativePlaceKey'"
+                }
+                require(isKnownPlaceKey(placeKey)) { "$where: unknown place_key '$placeKey'" }
+                require(isKnownPlaceKey(alternativePlaceKey)) {
+                    "$where: unknown alternative_place_key '$alternativePlaceKey'"
+                }
+                require(placeKey != alternativePlaceKey) { "$where: alternative cannot link to itself" }
+                val reason = AlternativeReason.entries.firstOrNull { it.name == cols[2] }
+                    ?: throw IllegalArgumentException("$where: unknown alternative reason '${cols[2]}'")
+                val noteKey = cols[3]
+                require(noteKey.isNotBlank()) { "$where: note_key is required" }
+                require(LOCALIZED_KEY_REGEX.matches(noteKey)) { "$where: invalid note_key '$noteKey'" }
+                require(noteKey in enKeys) { "$where: missing locale key '$noteKey' in shard" }
+                val pair = placeKey to alternativePlaceKey
+                require(pair !in seenPairs) { "$where: duplicate alternative for '$placeKey' -> '$alternativePlaceKey'" }
+                seenPairs.add(pair)
+                val sources = parseSources(cols[4], where)
+                val verifiedOn = parseVerifiedOn(cols[5], today, where)
+                out.getOrPut(placeKey) { mutableListOf() }.add(
+                    ExperienceAlternativeRecord(
+                        placeKey = placeKey,
+                        shard = shard.name,
+                        alternativePlaceKey = alternativePlaceKey,
+                        reason = reason,
+                        noteKey = noteKey,
+                        sourceUrls = sources,
+                        verifiedOn = verifiedOn,
+                    ),
+                )
+            }
+        }
+
         private fun parseMeasurement(raw: String, where: String): ExperienceMeasurementDto {
             val parts = raw.split(':')
             require(parts.size == 3 || parts.size == 5) { "$where: expected UNIT:min:max[:currency:scale]" }
@@ -440,7 +524,8 @@ class ExperienceCatalogue private constructor(
                 val inputs = orderedShards.map { shard ->
                     val profilesRaw = read("catalogue/experience/$shard.tsv")
                     val factorsRaw = read("catalogue/experience-factors/$shard.tsv")
-                    if (profilesRaw == null && factorsRaw == null) {
+                    val alternativesRaw = read("catalogue/experience-alternatives/$shard.tsv")
+                    if (profilesRaw == null && factorsRaw == null && alternativesRaw == null) {
                         throw ExperienceContentException("Missing catalogue/experience/$shard.tsv")
                     }
                     val locales = SHIPPED_LOCALES.mapNotNull { locale ->
@@ -451,6 +536,7 @@ class ExperienceCatalogue private constructor(
                         profilesTsv = profilesRaw ?: PROFILE_HEADER,
                         factorsTsv = factorsRaw ?: FACTOR_HEADER,
                         locales = locales,
+                        alternativesTsv = alternativesRaw ?: ALTERNATIVE_HEADER,
                     )
                 }
                 parse(inputs, checkedKey, today)

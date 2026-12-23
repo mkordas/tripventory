@@ -92,6 +92,28 @@ class ExperienceValidatorTest(unittest.TestCase):
         self.assertEqual(report["attractions_total"], 1)
         self.assertEqual(report["factors_fresh"], 1)
 
+    def test_alternative_schema_and_rejections(self):
+        root = self._make_fixture()
+        (root / "experience-alternatives").mkdir()
+        path = root / "experience-alternatives/sample.tsv"
+        row = "curated:alpha\tcurated:eiffel-tower\tEASIER_BOOKING\tfac.a\thttps://example.org/alt\t2026-12-01\n"
+        path.write_text("\t".join(mod.ALTERNATIVE_HEADER) + "\n" + row, encoding="utf-8")
+        report = mod.validate(root, today=datetime.date(2026, 12, 21))
+        self.assertEqual(report["alternatives_total"], 1)
+        self.assertEqual(report["attractions_total"], 2)
+
+        invalid_rows = (
+            row.replace("curated:eiffel-tower", "curated:alpha"),
+            row + row,
+            row.replace("\tfac.a\t", "\t\t"),
+            row.replace("https://", "http://"),
+        )
+        for invalid in invalid_rows:
+            with self.subTest(invalid=invalid):
+                path.write_text("\t".join(mod.ALTERNATIVE_HEADER) + "\n" + invalid, encoding="utf-8")
+                with self.assertRaisesRegex(mod.ExperienceError, "alternative|https source"):
+                    mod.validate(root, today=datetime.date(2026, 12, 21))
+
     def test_structured_only_shard_needs_no_locale_files(self):
         root = self._make_fixture()
         shutil.rmtree(root / "experience-i18n/sample")
