@@ -64,6 +64,53 @@ class HistoricalFlightPrecisionIntegrationTest {
     }
 
     @Test
+    fun `refining a year without a diversion persists the month and leaves destination provenance absent`() {
+        val flight = manualFlights.create(
+            userId,
+            ManualFlightCommand(
+                clientMutationId = UUID.randomUUID(),
+                flightNumber = null,
+                originIata = "KRK",
+                destinationIata = "FRA",
+                status = FlightStatus.COMPLETED,
+                timePrecision = FlightTimePrecision.YEAR,
+                departureSpanStart = "2024-01-01",
+                departureSpanEnd = "2024-12-31",
+            )
+        ).dateOnly!!
+        val original = selection.listDateOnly(userId).single()
+        corrections.correct(
+            userId,
+            flight.id,
+            FlightCorrectionCommand(
+                expectedVersion = original.rowVersion,
+                timePrecision = FlightTimePrecision.MONTH,
+                departureSpanStart = "2024-03-01",
+                departureSpanEnd = "2024-03-31",
+            )
+        )
+        val updated = selection.listDateOnly(userId).single()
+        assertEquals(FlightTimePrecision.MONTH, updated.timePrecision)
+        assertEquals(LocalDate.of(2024, 3, 1), updated.departureSpanStart)
+        assertEquals(LocalDate.of(2024, 3, 31), updated.departureSpanEnd)
+        assertNull(updated.departureDate)
+        assertNull(updated.arrivalDate)
+        assertNull(updated.actualDestinationIata)
+        assertEquals(original.rowVersion + 1, updated.rowVersion)
+        val persisted = jdbc.queryForMap(
+            """SELECT f.actual_destination_airport_id, f.actual_destination_source,
+                      a.occupied_start_at, a.occupied_end_at
+                 FROM flight_activity f JOIN activity a ON a.id = f.activity_id
+                WHERE f.activity_id = ? AND f.user_id = ?""",
+            flight.id, userId,
+        )
+        assertNull(persisted["actual_destination_airport_id"])
+        assertNull(persisted["actual_destination_source"])
+        assertNull(persisted["occupied_start_at"])
+        assertNull(persisted["occupied_end_at"])
+    }
+
+    @Test
     fun `month and year flights persist, round-trip, edit, soft-delete, restore, and respect explicit country credit`() {
         val monthFlight = manualFlights.create(
             userId,

@@ -311,7 +311,7 @@ class FlightCorrectionService(
                   actual_aircraft_registration = COALESCE(?, actual_aircraft_registration),
                   aircraft_source = CASE WHEN ? THEN 'MANUAL_USER' ELSE aircraft_source END,
                   actual_destination_airport_id = ?,
-                  actual_destination_source = CASE WHEN ? THEN 'MANUAL_USER' WHEN ? IS NULL THEN NULL ELSE actual_destination_source END,
+                  actual_destination_source = CASE WHEN ? THEN 'MANUAL_USER' WHEN ? THEN NULL ELSE actual_destination_source END,
                   manual_correction_at = now()
                 WHERE activity_id = ? AND user_id = ?""".trimIndent(),
             requestedStatus.name, targetPrecision.name,
@@ -320,7 +320,7 @@ class FlightCorrectionService(
             nextNumber, nextCarrier,
             command.actualAircraftRegistration?.trim(), command.actualAircraftRegistration != null,
             resultingDestination,
-            destinationAirport != null, resultingDestination,
+            destinationAirport != null, resultingDestination == null,
             flightId, userId
         )
         jdbc.update(
