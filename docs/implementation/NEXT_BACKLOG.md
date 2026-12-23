@@ -3947,7 +3947,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Contract:** [Airport scores](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033); [rating guide v0.4 — airports](../research/top-1000/RATING_GUIDE.md#airports). Keys, weights and scale are unchanged. Depends on the implemented TV-902 score schema on `main`, reached through TV-1092; the lane itself is not a completion signal.
 - **Spec:**
   - `V1033__airport_scores.sql` adds `airport_score` and `current_airport_score` exactly as the contract states. The view ranks only `repository_managed IS TRUE` rows.
-  - `approved-airport-score-seeds.tsv` holds the Changi anchor (`airport:SIN`, 860/880/750/760/820, total 8.24).
+  - `approved-airport-score-seeds.tsv` holds the current v0.4 Changi anchor (`airport:SIN`, 920/920/860/940/910, total 9.10; TV-1048 supersedes the earlier 8.24).
   - `ApprovedAirportScoreSeedRunner` mirrors the TV-1092 attraction runner. In one transaction it upserts the seed rows and deletes repository rows absent from the file.
   - `JdbcPublishedAirportScores` reads `current_airport_score` for a set of airport IDs. Nothing calls it yet: TV-1097 exposes airport scores after TV-1096 publishes them, so no airport shows a ranking of one.
   - The attraction table and view are unchanged.

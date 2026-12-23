@@ -141,7 +141,11 @@ class OverviewStatsService(
         }
         val sourceCountryIds = sourceVisits.filterValues { it > 0 }.keys
         val candidateIds = if (allTime) sourceCountryIds else sourceCountryIds + flightVisits.keys
-        val (total, visited) = countries.overviewCountries(userId, acceptLanguage, countryOptions, landings, candidateIds, allTime)
+        val (total, visited) = countries.overviewCountries(
+            userId, acceptLanguage, countryOptions, landings, candidateIds, allTime,
+            // Era already computes the latest in-period dates from canonical sources below.
+            readLifetimeLastVisit = through == null,
+        )
         // In the Era view the last visit is the latest one up to the chosen year.
         if (through != null) sources.forEach { (id, list) ->
             list.asSequence().filterNotNull().filter { inPeriod(it.year) }.maxOrNull()?.let { date ->

@@ -174,9 +174,9 @@ class CountryCatalogService(private val repository: CountryCatalogRepository) : 
 
     fun overviewCountries(
         userId: UUID, acceptLanguage: String?, options: CountryCountingOptions, landings: List<FlightLanding>,
-        candidateIds: Set<UUID>, includeStoredVisits: Boolean
+        candidateIds: Set<UUID>, includeStoredVisits: Boolean, readLifetimeLastVisit: Boolean = true
     ): OverviewCountryCatalog = repository.findOverviewCountries(
-        userId, options, LanguagePreferences.fromAcceptLanguage(acceptLanguage), landings, candidateIds, includeStoredVisits
+        userId, options, LanguagePreferences.fromAcceptLanguage(acceptLanguage), landings, candidateIds, includeStoredVisits, readLifetimeLastVisit
     )
 
     private fun progress(

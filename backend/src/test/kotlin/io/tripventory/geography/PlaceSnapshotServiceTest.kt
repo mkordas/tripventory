@@ -269,7 +269,7 @@ class PlaceSnapshotServiceTest {
     }
 
     @Test
-    fun `cities enforce OD-11 visibility, match accented names to curated sets, deduplicate twins, and keep curated cities above cap`() {
+    fun `cities enforce OD-11 visibility, match pinned city identities, deduplicate twins, and keep curated cities above cap`() {
         val parisGeo = UUID.fromString("20000000-0000-4000-8000-000000000010")
         val parisFixture = UUID.fromString("20000000-0000-4000-8000-000000000011")
         val krakowId = UUID.fromString("20000000-0000-4000-8000-000000000012")
@@ -280,7 +280,7 @@ class PlaceSnapshotServiceTest {
             cities = listOf(
                 CitySnapshotRow(parisGeo, "Paris", "Paris", "ACTIVE", 48.8566, 2.3522, 2_100_000, geoNamesIds = setOf(2988507L), listOf(france)),
                 CitySnapshotRow(parisFixture, "Paris", "Paris", "ACTIVE", 48.8566, 2.3522, 2_100_000, geoNamesIds = emptySet(), listOf(france)),
-                CitySnapshotRow(krakowId, "Kraków", "Kraków", "ACTIVE", 50.0647, 19.9445, 779_000, geoNamesIds = emptySet(), listOf(poland)),
+                CitySnapshotRow(krakowId, "Kraków", "Kraków", "ACTIVE", 50.0647, 19.9445, 779_000, geoNamesIds = setOf(3094802L), listOf(poland)),
                 CitySnapshotRow(lodzId, "Łódź", "Łódź", "ACTIVE", 51.7592, 19.4560, 670_000, geoNamesIds = setOf(1L), listOf(poland)),
                 CitySnapshotRow(smallTownId, "Radom", "Radom", "ACTIVE", 51.4027, 21.1471, 200_000, geoNamesIds = setOf(1L), listOf(poland))
             )
@@ -330,6 +330,26 @@ class PlaceSnapshotServiceTest {
         assertTrue("NATIONAL_CAPITALS" in byId.getValue(pinned).worldSetCodes)
         assertFalse("NATIONAL_CAPITALS" in byId.getValue(homonym).worldSetCodes)
         assertFalse("NATIONAL_CAPITALS" in byId.getValue(wrongCountry).worldSetCodes)
+    }
+
+    @Test
+    fun `resolved top city classification uses the pinned identity in the correct country`() {
+        val krakowId = requireNotNull(worldSets.catalog.topCities.single { it.iso3 == "POL" && it.name == "Krakow" }.geonameId)
+        val pinned = UUID.randomUUID()
+        val homonym = UUID.randomUUID()
+        val wrongCountry = UUID.randomUUID()
+        val repo = FakeRepository(
+            cities = listOf(
+                CitySnapshotRow(pinned, "Renamed canonical city", "Kraków", "ACTIVE", 50.06, 19.94, 779_000, setOf(krakowId), listOf(poland)),
+                CitySnapshotRow(homonym, "Krakow", "Krakow", "ACTIVE", 50.06, 19.94, 300, setOf(1L), listOf(poland)),
+                CitySnapshotRow(wrongCountry, "Kraków", "Kraków", "ACTIVE", 48.8, 2.3, 300, setOf(krakowId), listOf(france))
+            )
+        )
+        val byId = PlaceSnapshotService(repo, worldSets, cacheSeconds = 0, maxCities = 3, visitProfiles = VisitProfileCatalogLoader(), transactionManager = snapshotTestTransactionManager())
+            .snapshot().places.associateBy { it.geoEntityId }
+        assertTrue("WORLD_TOP_CITIES_250" in byId.getValue(pinned).worldSetCodes)
+        assertFalse("WORLD_TOP_CITIES_250" in byId.getValue(homonym).worldSetCodes)
+        assertFalse("WORLD_TOP_CITIES_250" in byId.getValue(wrongCountry).worldSetCodes)
     }
 
 }
