@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -254,7 +255,7 @@ internal fun PartialOrderDiagram(
 }
 
 /**
- * Visual grid of visited places for **Story Review** (2 cols on phone, 3 cols on wide).
+ * Visual grid of visited places for **Story Review** (readable single-row cards on phones).
  */
 @Composable
 internal fun ReviewPlacesGrid(
@@ -269,7 +270,12 @@ internal fun ReviewPlacesGrid(
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val cols = if (maxWidth >= 560.dp) 3 else 2
+        val usableWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val cols = when {
+            usableWidth >= 840f -> 3
+            usableWidth >= 560f -> 2
+            else -> 1
+        }
         val rows = visits.chunked(cols)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             rows.forEach { rowItems ->
@@ -338,15 +344,24 @@ internal fun ReviewPlacesGrid(
                                             }
                                         }
                                     }
+                                    if (cols == 1) {
+                                        Text(
+                                            text = visit.displayName ?: visit.rawMention,
+                                            modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (visit.included) scheme.onSurface else scheme.onSurfaceVariant,
+                                        )
+                                    }
                                     Text(visit.flagEmoji ?: "·", style = MaterialTheme.typography.titleMedium)
                                 }
 
-                                Text(
+                                if (cols > 1) Text(
                                     text = visit.displayName ?: visit.rawMention,
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (visit.included) scheme.onSurface else scheme.onSurfaceVariant,
-                                    maxLines = 2,
+                                    maxLines = 3,
                                     overflow = TextOverflow.Ellipsis
                                 )
 
@@ -394,7 +409,7 @@ internal fun ReviewPlacesGrid(
                                 if (visit.mappedFromCityId != null || visit.justTheTown) {
                                     TextButton(
                                         onClick = { onToggleJustTheTown(visit.clientKey) },
-                                        modifier = Modifier.heightIn(min = 36.dp).testTag("story-just-town-${visit.clientKey}")
+                                        modifier = Modifier.heightIn(min = 48.dp).testTag("story-just-town-${visit.clientKey}")
                                     ) {
                                         Text(
                                             text = if (visit.justTheTown) strings.text(UiTextStory.REVIEW_SHOW_ATTRACTION)
@@ -410,7 +425,7 @@ internal fun ReviewPlacesGrid(
                                 if (visit.needsResolution && visit.candidates.isNotEmpty()) {
                                     TextButton(
                                         onClick = { onOpenPicker(visit) },
-                                        modifier = Modifier.heightIn(min = 36.dp).testTag("story-pick-place-${visit.clientKey}")
+                                        modifier = Modifier.heightIn(min = 48.dp).testTag("story-pick-place-${visit.clientKey}")
                                     ) {
                                         Text(
                                             strings.text(UiTextStory.REVIEW_PICK_PLACE),
@@ -428,7 +443,7 @@ internal fun ReviewPlacesGrid(
                                 ) {
                                     TextButton(
                                         onClick = { onEditVisit(visit) },
-                                        modifier = Modifier.heightIn(min = 36.dp).testTag("story-edit-visit-${visit.clientKey}")
+                                        modifier = Modifier.heightIn(min = 48.dp).testTag("story-edit-visit-${visit.clientKey}")
                                     ) {
                                         Text(
                                             strings.text(UiTextStory.REVIEW_EDIT),
@@ -438,7 +453,7 @@ internal fun ReviewPlacesGrid(
                                     }
                                     TextButton(
                                         onClick = { onToggleIncluded(visit.clientKey) },
-                                        modifier = Modifier.heightIn(min = 36.dp)
+                                        modifier = Modifier.heightIn(min = 48.dp)
                                     ) {
                                         Text(
                                             if (visit.included) strings.text(UiTextStory.REVIEW_REMOVE)
@@ -475,7 +490,12 @@ internal fun SavedPlacesGrid(
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val cols = if (maxWidth >= 560.dp) 3 else 2
+        val usableWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val cols = when {
+            usableWidth >= 840f -> 3
+            usableWidth >= 560f -> 2
+            else -> 1
+        }
         val rows = members.chunked(cols)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             rows.forEach { rowItems ->
@@ -541,15 +561,24 @@ internal fun SavedPlacesGrid(
                                             }
                                         }
                                     }
+                                    if (cols == 1) {
+                                        Text(
+                                            text = member.displayName,
+                                            modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = scheme.onSurface,
+                                        )
+                                    }
                                     Text(member.flagEmoji ?: "·", style = MaterialTheme.typography.titleMedium)
                                 }
 
-                                Text(
+                                if (cols > 1) Text(
                                     text = member.displayName,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = scheme.onSurface,
-                                    maxLines = 2,
+                                    maxLines = 3,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 val period = formatStoryPeriod(member.time, strings)

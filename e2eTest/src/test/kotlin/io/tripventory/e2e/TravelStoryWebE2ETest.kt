@@ -46,14 +46,13 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         val input = page.locator("#story-transcript-input")
         input.waitFor()
         assertThat(input).isVisible()
-        captureEvidence("travel-story-transcript-phone")
-
         page.fillCompose(
             "Your travel story",
             "In 1994 I travelled to Italy from Poland (July to September): Siena, Assisi, Florence, Pisa. " +
                 "When I was 18 I cycled via Mariacel, Venice, Assisi again and Rome, returning by coach to Poland.",
             testTagOverride = "story-transcript-input"
         )
+        captureEvidence("travel-story-transcript-phone", stable = true)
         page.locator("#story-reconstruct-btn").clickCompose()
 
         // 2. REAL POST /api/v1/stories/parse -> Story Review with 2 journeys, 8 visits, real OD-64 links.
@@ -61,6 +60,14 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         review.waitFor()
         assertThat(page.locator("#story-review-summary")).containsText("2")
         assertThat(page.locator("#story-journey-map-unordered")).isVisible()
+        val visitRows = review.locator("[id^='story-visit-row-']")
+        visitRows.nth(1).waitFor()
+        page.waitForCondition {
+            val first = visitRows.nth(0).boundingBox()
+            val second = visitRows.nth(1).boundingBox()
+            first != null && second != null && kotlin.math.abs(first.x - second.x) < 1.0 &&
+                kotlin.math.abs(first.width - second.width) < 1.0 && second.y >= first.y + first.height - 1.0
+        }
         captureEvidence("travel-story-review-phone", stable = true)
 
         // 3. Answer birth year 1984 using the tap-only picker -> REAL POST /api/v1/stories/recompute!
