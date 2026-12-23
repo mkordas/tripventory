@@ -9,6 +9,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -248,15 +249,28 @@ private fun FlightPotentialRowView(
                 }
             }
             FlightPotentialRowKind.AIRPORT -> row.airports.forEach { change ->
-                Text(
-                    strings.text(
-                        UiTextAviation.FLIGHTD_POTENTIAL_AIRPORT_LINE,
-                        flightPotentialAirportLabel(change, fallbackAirports[change.airportId], strings),
-                        airportStates(change.beforeStates, strings),
-                        airportStates(change.afterStates, strings)
-                    ),
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ) {
+                    Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(
+                            flightPotentialAirportLabel(change, fallbackAirports[change.airportId], strings),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            strings.text(
+                                UiTextAviation.FLIGHTD_POTENTIAL_AIRPORT_LINE,
+                                airportStates(change.beforeStates, strings),
+                                airportStates(change.afterStates, strings),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
             FlightPotentialRowKind.SET_PROGRESS -> row.setProgress.forEach { outline ->
                 val name = outline.systemCode ?: strings.text(UiTextAviation.FLIGHTD_POTENTIAL_SET_UNNAMED)
@@ -312,9 +326,9 @@ internal fun airportStates(states: List<String>, strings: UiStrings): String =
     if (states.isEmpty()) strings.text(UiTextAviation.FLIGHTD_POTENTIAL_STATE_NOT_RECORDED)
     else states.joinToString(" / ") { state ->
         when (state) {
-            "FLOWN_GATEWAY" -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_STATE_FLOWN_GATEWAY)
-            "FLOWN_TRANSIT" -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_STATE_FLOWN_TRANSIT)
-            "GROUND_VISITED" -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_STATE_GROUND_VISITED)
+            "FLOWN_GATEWAY" -> strings.text(UiTextAviation.AIRPORT_COLLECTOR_GATEWAY)
+            "FLOWN_TRANSIT" -> strings.text(UiTextAviation.AIRPORT_COLLECTOR_TRANSIT)
+            "GROUND_VISITED" -> strings.text(UiTextAviation.AIRPORT_COLLECTOR_GROUND)
             else -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_UNAVAILABLE)
         }
     }

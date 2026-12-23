@@ -115,7 +115,10 @@ class FlightPotentialPresentationTest {
         assertEquals("Airport name unavailable", flightPotentialAirportLabel(legacy, fallback.copy(geoEntityId = "uuid-b"), strings))
         assertEquals("Airport name unavailable", flightPotentialAirportLabel(legacy, null, strings))
         assertEquals("Not recorded", airportStates(emptyList(), strings))
-        assertEquals("Flown gateway", airportStates(change.afterStates, strings))
+        assertEquals("Visited by air", airportStates(change.afterStates, strings))
+        val pl = UiStrings(UiLanguages.supported.first { it.code == "pl" })
+        assertEquals("Odwiedzone samolotem", airportStates(listOf("FLOWN_GATEWAY"), pl))
+        assertEquals("Tylko przesiadka", airportStates(listOf("FLOWN_TRANSIT"), pl))
         assertEquals("New countries: 1", strings.text(UiTextAviation.FLIGHTD_POTENTIAL_COUNTRY_NEW, "1"))
     }
 
@@ -144,9 +147,9 @@ class FlightPotentialPresentationTest {
             UiTextAviation.FLIGHTD_POTENTIAL_SET_LINE,
             UiTextAviation.FLIGHTD_POTENTIAL_SET_LINE_UNKNOWN_TOTAL,
             UiTextAviation.FLIGHTD_POTENTIAL_SET_UNAVAILABLE,
-            UiTextAviation.FLIGHTD_POTENTIAL_STATE_FLOWN_GATEWAY,
-            UiTextAviation.FLIGHTD_POTENTIAL_STATE_FLOWN_TRANSIT,
-            UiTextAviation.FLIGHTD_POTENTIAL_STATE_GROUND_VISITED,
+            UiTextAviation.AIRPORT_COLLECTOR_GATEWAY,
+            UiTextAviation.AIRPORT_COLLECTOR_TRANSIT,
+            UiTextAviation.AIRPORT_COLLECTOR_GROUND,
         )
 
         for (language in UiLanguages.supported) {

@@ -680,6 +680,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(upgrades.first()).containsText("KRK")
         assertThat(upgrades.first()).containsText("FRA")
         assertThat(upgrades.first()).containsText("Not recorded")
+        assertThat(upgrades.first()).containsText("Transit only")
+        assertThat(upgrades.first()).containsText("Visited by air")
         captureResponsiveEvidence("flight-potential-wide", "flight-potential-phone", potential, phoneBottomInset = 104.0)
         if (evidenceRequested("flight-potential-wide") || evidenceRequested("flight-potential-phone")) {
             page.locator("#flight-detail-header").scrollComposeIntoView()
