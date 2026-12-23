@@ -1,5 +1,6 @@
 package io.tripventory.compose.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -9,10 +10,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,7 +60,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun PrivacySettingsSection(
     api: TravelDataApi,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showSectionTitle: Boolean = true
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -79,24 +88,45 @@ fun PrivacySettingsSection(
 
     Column(
         modifier = modifier.fillMaxWidth().testTag("privacy-settings-section"),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            text = strings.text(UiTextPrivacy.SECTION_TITLE),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold
-        )
+        if (showSectionTitle) {
+            Text(
+                text = strings.text(UiTextPrivacy.SECTION_TITLE),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
         Text(
             text = strings.text(UiTextPrivacy.SECTION_INTRO),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Text(
-            text = strings.text(UiTextPrivacy.DEFAULT_BADGE),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)),
             modifier = Modifier.testTag("privacy-default-badge")
-        )
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Lock,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(14.dp)
+                )
+                Text(
+                    text = strings.text(UiTextPrivacy.DEFAULT_BADGE),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+        }
 
         if (loading && settings == null) {
             Text(
@@ -117,37 +147,52 @@ fun PrivacySettingsSection(
 
         val current = settings
         if (current != null) {
-            current.scopes.forEach { scopeSetting ->
-                PrivacyScopeRow(
-                    setting = scopeSetting,
-                    enabled = !busy,
-                    onToggle = { enableShareLinks ->
-                        if (busy) return@PrivacyScopeRow
-                        busy = true
-                        errorMessage = null
-                        val target = if (enableShareLinks) {
-                            PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT
-                        } else {
-                            PrivacyVisibilityDto.ONLY_ME
-                        }
-                        scope.launch {
-                            runCatching {
-                                api.updatePrivacyScope(
-                                    scopeSetting.scope,
-                                    UpdatePrivacyScopeRequestDto(visibility = target)
-                                )
-                            }.onSuccess { updated ->
-                                settings = updated
-                                if (target == PrivacyVisibilityDto.ONLY_ME && newlyCreated?.snapshot?.scope == scopeSetting.scope) {
-                                    newlyCreated = null
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    current.scopes.forEachIndexed { index, scopeSetting ->
+                        PrivacyScopeRow(
+                            setting = scopeSetting,
+                            enabled = !busy,
+                            onToggle = { enableShareLinks ->
+                                if (busy) return@PrivacyScopeRow
+                                busy = true
+                                errorMessage = null
+                                val target = if (enableShareLinks) {
+                                    PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT
+                                } else {
+                                    PrivacyVisibilityDto.ONLY_ME
                                 }
-                            }.onFailure {
-                                errorMessage = strings.text(UiTextPrivacy.UPDATE_FAILED)
+                                scope.launch {
+                                    runCatching {
+                                        api.updatePrivacyScope(
+                                            scopeSetting.scope,
+                                            UpdatePrivacyScopeRequestDto(visibility = target)
+                                        )
+                                    }.onSuccess { updated ->
+                                        settings = updated
+                                        if (target == PrivacyVisibilityDto.ONLY_ME && newlyCreated?.snapshot?.scope == scopeSetting.scope) {
+                                            newlyCreated = null
+                                        }
+                                    }.onFailure {
+                                        errorMessage = strings.text(UiTextPrivacy.UPDATE_FAILED)
+                                    }
+                                    busy = false
+                                }
                             }
-                            busy = false
+                        )
+                        if (index < current.scopes.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 14.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                            )
                         }
                     }
-                )
+                }
             }
 
             // D23: both share-link buttons use the same shape and stay single-line (stacked on narrow screens, side-by-side on wide).
@@ -348,11 +393,14 @@ private fun PrivacyScopeRow(
     val strings = LocalUiStrings.current
     val isShareEnabled = setting.visibility == PrivacyVisibilityDto.SHARE_LINK_SNAPSHOT
     Row(
-        modifier = Modifier.fillMaxWidth().testTag("privacy-scope-${setting.scope.name.lowercase()}"),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .testTag("privacy-scope-${setting.scope.name.lowercase()}"),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = scopeLabel(setting.scope),
                 style = MaterialTheme.typography.bodyMedium,
@@ -374,6 +422,13 @@ private fun PrivacyScopeRow(
                 onCheckedChange = onToggle,
                 enabled = enabled,
                 modifier = Modifier.testTag("privacy-switch-${setting.scope.name.lowercase()}")
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Filled.Lock,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                modifier = Modifier.padding(end = 6.dp).size(18.dp)
             )
         }
     }

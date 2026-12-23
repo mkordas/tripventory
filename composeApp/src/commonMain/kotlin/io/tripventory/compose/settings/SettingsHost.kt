@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -53,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -151,9 +153,18 @@ internal fun SettingsHost(
     }.orEmpty()
 
     val activeWideGroup = selectedGroup ?: SettingsGroup.ACCOUNT
+    val focusManager = LocalFocusManager.current
     val backFocusRequester = remember { FocusRequester() }
     LaunchedEffect(selectedGroup, expandedLayout) {
         backFocusRequester.requestFocus()
+    }
+    val handleBack = {
+        focusManager.clearFocus(force = true)
+        onBack()
+    }
+    val handleSelectGroup: (SettingsGroup) -> Unit = { group ->
+        focusManager.clearFocus(force = true)
+        onSelectGroup(group)
     }
 
     Column(
@@ -179,9 +190,9 @@ internal fun SettingsHost(
             isErrorTitle = isDangerHeader,
             backContentDescription = backContentDescription,
             backFocusRequester = backFocusRequester,
-            onBack = onBack
+            onBack = handleBack
         )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 
         if (expandedLayout) {
             Row(
@@ -191,17 +202,18 @@ internal fun SettingsHost(
                     modifier = Modifier
                         .width(320.dp)
                         .fillMaxHeight()
+                        .background(MaterialTheme.colorScheme.surfaceContainerLowest)
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 12.dp, vertical = 16.dp)
                         .selectableGroup()
                         .testTag("settings-group-list"),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     SettingsGroup.entries.forEach { group ->
                         if (group == SettingsGroup.DANGER_ZONE) {
                             HorizontalDivider(
-                                modifier = Modifier.padding(vertical = 8.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant
+                                modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                             )
                         }
                         SettingsGroupRow(
@@ -212,17 +224,19 @@ internal fun SettingsHost(
                             displayLanguageCode = displayLanguage.code,
                             selected = activeWideGroup == group,
                             showChevron = false,
-                            onClick = { onSelectGroup(group) }
+                            showPurpose = false,
+                            framed = false,
+                            onClick = { handleSelectGroup(group) }
                         )
                     }
                 }
-                VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 28.dp, vertical = 24.dp)
+                        .padding(horizontal = 32.dp, vertical = 24.dp)
                         .testTag("settings-detail-pane"),
                     contentAlignment = Alignment.TopStart
                 ) {
@@ -249,43 +263,76 @@ internal fun SettingsHost(
                 }
             }
         } else if (selectedGroup == null) {
+            val coreGroups = remember {
+                listOf(
+                    SettingsGroup.TRAVEL_COUNTING,
+                    SettingsGroup.PRIVACY,
+                    SettingsGroup.LANGUAGE,
+                    SettingsGroup.DATA,
+                    SettingsGroup.ABOUT
+                )
+            }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 14.dp)
                     .testTag("settings-group-list"),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                SettingsGroup.entries.forEach { group ->
-                    if (group == SettingsGroup.DANGER_ZONE) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 6.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant
-                        )
-                    }
-                    if (group == SettingsGroup.ACCOUNT) {
-                        AccountHubHeaderCard(
-                            displayName = accountDisplayName,
-                            secondary = accountSecondary,
-                            purpose = groupPurpose(group, strings),
-                            strings = strings,
-                            onSignOut = onSignOut,
-                            onOpenAccount = { onSelectGroup(SettingsGroup.ACCOUNT) }
-                        )
-                    } else {
-                        SettingsGroupRow(
-                            group = group,
-                            title = groupTitle(group, strings),
-                            purpose = groupPurpose(group, strings),
-                            value = groupValue(group, strings, accountDisplayName, universeSummary, languageValue, appVersion),
-                            displayLanguageCode = displayLanguage.code,
-                            selected = false,
-                            showChevron = true,
-                            onClick = { onSelectGroup(group) }
-                        )
+                AccountHubHeaderCard(
+                    displayName = accountDisplayName,
+                    secondary = accountSecondary,
+                    purpose = groupPurpose(SettingsGroup.ACCOUNT, strings),
+                    strings = strings,
+                    onSignOut = onSignOut,
+                    onOpenAccount = { handleSelectGroup(SettingsGroup.ACCOUNT) }
+                )
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        coreGroups.forEachIndexed { index, group ->
+                            SettingsGroupRow(
+                                group = group,
+                                title = groupTitle(group, strings),
+                                purpose = groupPurpose(group, strings),
+                                value = groupValue(group, strings, accountDisplayName, universeSummary, languageValue, appVersion),
+                                displayLanguageCode = displayLanguage.code,
+                                selected = false,
+                                showChevron = true,
+                                showPurpose = true,
+                                framed = false,
+                                onClick = { handleSelectGroup(group) }
+                            )
+                            if (index < coreGroups.lastIndex) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(start = 64.dp, end = 14.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                                )
+                            }
+                        }
                     }
                 }
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 2.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+                SettingsGroupRow(
+                    group = SettingsGroup.DANGER_ZONE,
+                    title = groupTitle(SettingsGroup.DANGER_ZONE, strings),
+                    purpose = groupPurpose(SettingsGroup.DANGER_ZONE, strings),
+                    value = groupValue(SettingsGroup.DANGER_ZONE, strings, accountDisplayName, universeSummary, languageValue, appVersion),
+                    displayLanguageCode = displayLanguage.code,
+                    selected = false,
+                    showChevron = true,
+                    showPurpose = true,
+                    framed = true,
+                    onClick = { handleSelectGroup(SettingsGroup.DANGER_ZONE) }
+                )
             }
         } else {
             Column(
@@ -463,19 +510,25 @@ private fun SettingsGroupRow(
     displayLanguageCode: String,
     selected: Boolean,
     showChevron: Boolean,
+    showPurpose: Boolean = true,
+    framed: Boolean = true,
     onClick: () -> Unit
 ) {
     val isDanger = group == SettingsGroup.DANGER_ZONE
     val containerColor = when {
         isDanger && selected -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f)
-        selected -> MaterialTheme.colorScheme.primaryContainer
-        else -> MaterialTheme.colorScheme.surfaceContainerLow
+        isDanger && framed -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.14f)
+        selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+        framed -> MaterialTheme.colorScheme.surfaceContainerLow
+        else -> Color.Transparent
     }
-    val borderColor = when {
-        isDanger -> MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
-        selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-        else -> MaterialTheme.colorScheme.outlineVariant
+    val border = when {
+        isDanger && (framed || selected) -> BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f))
+        selected -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+        framed -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        else -> null
     }
+    val shape = if (framed || selected) MaterialTheme.shapes.medium else RoundedCornerShape(10.dp)
     val titleColor = when {
         isDanger -> MaterialTheme.colorScheme.error
         selected -> MaterialTheme.colorScheme.onPrimaryContainer
@@ -483,7 +536,7 @@ private fun SettingsGroupRow(
     }
     val valueColor = when {
         isDanger -> MaterialTheme.colorScheme.error
-        selected -> MaterialTheme.colorScheme.onPrimaryContainer
+        selected -> MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
         else -> MaterialTheme.colorScheme.primary
     }
     val purposeColor = if (selected && !isDanger) {
@@ -499,13 +552,13 @@ private fun SettingsGroupRow(
     }
 
     Surface(
-        shape = MaterialTheme.shapes.small,
+        shape = shape,
         color = containerColor,
-        border = BorderStroke(1.dp, borderColor),
+        border = border,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(MaterialTheme.shapes.small)
+            .clip(shape)
             .then(interactionModifier)
             .semantics(mergeDescendants = true) {}
             .testTag("settings-group-${group.slug}")
@@ -518,6 +571,7 @@ private fun SettingsGroupRow(
             SettingsGroupIcon(
                 group = group,
                 displayLanguageCode = displayLanguageCode,
+                selected = selected,
                 tint = titleColor
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -527,11 +581,13 @@ private fun SettingsGroupRow(
                     fontWeight = FontWeight.SemiBold,
                     color = titleColor
                 )
-                Text(
-                    text = purpose,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = purposeColor
-                )
+                if (showPurpose) {
+                    Text(
+                        text = purpose,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = purposeColor
+                    )
+                }
                 if (value.isNotEmpty()) {
                     Text(
                         text = value,
@@ -556,42 +612,54 @@ private fun SettingsGroupRow(
 private fun SettingsGroupIcon(
     group: SettingsGroup,
     displayLanguageCode: String,
+    selected: Boolean,
     tint: Color
 ) {
-    if (group == SettingsGroup.LANGUAGE) {
-        Surface(
-            shape = MaterialTheme.shapes.extraSmall,
-            color = tint.copy(alpha = 0.14f),
-            modifier = Modifier.size(28.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
+    val isDanger = group == SettingsGroup.DANGER_ZONE
+    val badgeColor = when {
+        isDanger -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
+        selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val iconTint = when {
+        isDanger -> MaterialTheme.colorScheme.error
+        selected -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.primary
+    }
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = badgeColor,
+        modifier = Modifier.size(36.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            if (group == SettingsGroup.LANGUAGE) {
                 Text(
                     text = displayLanguageCode.uppercase(),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = tint,
+                    color = iconTint,
                     maxLines = 1,
                     softWrap = false
                 )
+            } else {
+                val vector = when (group) {
+                    SettingsGroup.ACCOUNT -> Icons.Filled.Person
+                    SettingsGroup.TRAVEL_COUNTING -> TripventoryIcons.Public
+                    SettingsGroup.PRIVACY -> Icons.Filled.Lock
+                    SettingsGroup.LANGUAGE -> Icons.Filled.Info
+                    SettingsGroup.DATA -> Icons.Filled.Delete
+                    SettingsGroup.ABOUT -> Icons.Filled.Info
+                    SettingsGroup.DANGER_ZONE -> Icons.Filled.Warning
+                }
+                Icon(
+                    imageVector = vector,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
-        return
     }
-    val vector = when (group) {
-        SettingsGroup.ACCOUNT -> Icons.Filled.Person
-        SettingsGroup.TRAVEL_COUNTING -> TripventoryIcons.Public
-        SettingsGroup.PRIVACY -> Icons.Filled.Lock
-        SettingsGroup.LANGUAGE -> Icons.Filled.Info
-        SettingsGroup.DATA -> Icons.Filled.Delete
-        SettingsGroup.ABOUT -> Icons.Filled.Info
-        SettingsGroup.DANGER_ZONE -> Icons.Filled.Warning
-    }
-    Icon(
-        imageVector = vector,
-        contentDescription = null,
-        tint = tint,
-        modifier = Modifier.size(22.dp)
-    )
 }
 
 @Composable
@@ -683,13 +751,24 @@ private fun SettingsGroupDetail(
                         }
                     }
                 }
-                FirstNameSetting(api = api)
+                Card(
+                    shape = MaterialTheme.shapes.medium,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    FirstNameSetting(
+                        api = api,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
             }
 
             SettingsGroup.TRAVEL_COUNTING -> {
                 Card(
                     shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
                     modifier = Modifier.fillMaxWidth().testTag("settings-counting-universe-summary")
                 ) {
                     Row(
@@ -721,11 +800,11 @@ private fun SettingsGroupDetail(
             }
 
             SettingsGroup.PRIVACY -> {
-                PrivacySettingsSection(api = api)
+                PrivacySettingsSection(api = api, showSectionTitle = false)
                 Box(modifier = Modifier.fillMaxWidth().testTag("settings-live-sharing-slot")) {
                     liveSharingSlot()
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 ConnectSettingsSection(api = api)
             }
 
