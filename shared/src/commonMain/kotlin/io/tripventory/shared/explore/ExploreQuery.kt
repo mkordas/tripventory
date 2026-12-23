@@ -57,6 +57,8 @@ data class ExploreFilter(
     val minimumScoreHundredths: Int? = null,
     val minimumScoreDimension: SightScoreDimension? = null,
     val topScoreCount: Int? = null,
+    /** Exact canonical place IDs held by the caller; empty means no ID constraint. */
+    val ids: Set<String> = emptySet(),
     /** Calendar month `1..12` that must be a known best month; unknown places never match. */
     val bestInMonth: Int? = null,
     /** Any of these detour verdicts; unknown places never match a non-empty set. */

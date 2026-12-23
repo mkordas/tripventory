@@ -37,6 +37,7 @@ import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextEntity
+import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
@@ -55,7 +56,7 @@ import kotlinx.datetime.LocalDate
 @Composable
 internal fun MemoryHuntSection(
     api: TravelDataApi, entityId: String, destination: String, today: LocalDate, memory: SetBrowseMemory,
-    onOpenEntity: (String) -> Unit, onChanged: () -> Unit
+    onOpenEntity: (String) -> Unit, onChanged: () -> Unit, onShowOnMap: (Set<String>) -> Unit
 ) {
     val strings = LocalUiStrings.current
     val inkInMoment = LocalInkInMoment.current
@@ -135,6 +136,12 @@ internal fun MemoryHuntSection(
         Text(strings.text(UiTextEntity.HUNT_INTRO, destination), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("memory-hunt-notice")) }
         val shown = state.visible
+        if (shown.isNotEmpty()) {
+            io.tripventory.compose.explore.lens.HuntShowOnMapButton(
+                onClick = { onShowOnMap(shown.map { it.geoEntityId }.toSet()) },
+                tag = "memory-hunt-show-map",
+            )
+        }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("memory-hunt-list")) {
             shown.forEachIndexed { index, item -> key(item.geoEntityId) {
                 val id = item.geoEntityId
