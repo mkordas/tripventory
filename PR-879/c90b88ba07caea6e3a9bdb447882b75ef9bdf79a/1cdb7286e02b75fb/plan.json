@@ -1,0 +1,20 @@
+{
+  "pr": 879,
+  "head": "c90b88ba07caea6e3a9bdb447882b75ef9bdf79a",
+  "revision": "c90b88ba07caea6e3a9bdb447882b75ef9bdf79a",
+  "spec": "explore-wide, explore-phone, explore-marker-preview-wide-dark, explore-marker-preview-phone-dark",
+  "views": [
+    "explore-wide",
+    "explore-phone",
+    "explore-marker-preview-wide-dark",
+    "explore-marker-preview-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-wide": "desktop",
+    "explore-phone": "mobile",
+    "explore-marker-preview-wide-dark": "desktop",
+    "explore-marker-preview-phone-dark": "mobile"
+  },
+  "key": "1cdb7286e02b75fb"
+}
