@@ -218,6 +218,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         // The latest server recompute must finish before the user can commit;
         // never force-click an old optimistic review snapshot.
         assertThat(save).isEnabled()
+        val beforeCommitConsole = consoleErrors.size
         val failedCommit = page.waitForResponse({ response ->
             response.request().method() == "POST" && response.url().endsWith("/api/v1/stories/commit")
         }) { save.clickFocusedStoryControl() }
@@ -228,10 +229,18 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         check(serverErrorResponses.remove(expectedCommitFailure)) {
             "Expected exact one-shot commit failure '$expectedCommitFailure', got $serverErrorResponses"
         }
-        consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")
         val saveErr = page.locator("#story-save-error")
         saveErr.waitFor()
         assertThat(saveErr).isVisible()
+        // Chromium may omit the HTTP reason phrase. Consume at most the single
+        // expected console event after the verified one-shot commit response.
+        val expectedConsole = consoleErrors.indices.firstOrNull { index ->
+            index >= beforeCommitConsole && consoleErrors[index] in setOf(
+                "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+                "Failed to load resource: the server responded with a status of 503 ()",
+            )
+        }
+        expectedConsole?.let { consoleErrors.removeAt(it) }
         saveErr.scrollComposeIntoView(bottomInset = reviewBottomInset())
         assertClearAboveBottomEdge(saveErr, "Save error banner")
         check(requireNotNull(saveErr.boundingBox()).let { it.y + it.height } <=
