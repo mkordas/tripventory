@@ -16,9 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CI_PATH = ".github/workflows/ci.yml"
 CORE = {
     CI_PATH: "Tripventory CI",
-    ".github/workflows/pr-title.yml": "PR title",
-    ".github/workflows/pr-body.yml": "PR body",
-    ".github/workflows/backlog-doctor.yml": "Backlog Doctor",
+    ".github/workflows/pr-checks.yml": "PR checks",
 }
 FAILURES = {"failure", "timed_out", "action_required", "startup_failure"}
 OPTIONAL_OK = {"success", "neutral", "skipped"}
@@ -28,8 +26,8 @@ PERFORMANCE = "Continuous performance comparison"
 MERGE_BOUND = {CI_PATH, PERFORMANCE_PATH}
 MERGE_LABEL = "Tested PR merge"
 METADATA = {
-    ".github/workflows/pr-title.yml": ("title", "Check Conventional Commit title"),
-    ".github/workflows/pr-body.yml": ("body", "Check PR body"),
+    ".github/workflows/pr-checks.yml": (("title", "Check Conventional Commit title"),
+                                        ("body", "Check PR body")),
 }
 
 
@@ -106,15 +104,45 @@ def latest_runs(pages, pr=None, ready_since=""):
     return [run for _, run in latest.values()]
 
 
+def attempt_jobs(repo, run, cache):
+    identity = run["id"], run["run_attempt"], "jobs"
+    if identity not in cache:
+        endpoint = f"repos/{repo}/actions/runs/{identity[0]}/attempts/{identity[1]}/jobs?per_page=100"
+        cache[identity] = [job for page in gh(endpoint, paginate=True) for job in page["jobs"]]
+    return cache[identity]
+
+
 def executed_steps(repo, run, cache):
     identity = run["id"], run["run_attempt"]
     if identity not in cache:
-        endpoint = f"repos/{repo}/actions/runs/{identity[0]}/attempts/{identity[1]}/jobs?per_page=100"
         cache[identity] = {step["name"]
-                           for page in gh(endpoint, paginate=True) for job in page["jobs"]
+                           for job in attempt_jobs(repo, run, cache)
                            for step in (job.get("steps") or [])
                            if step.get("conclusion") in ("success", "failure")}
     return cache[identity]
+
+
+def draft_benchmark_skipped(repo, run, cache):
+    """Recognize the exact completed, conditional benchmark job, never missing evidence."""
+    try:
+        jobs = attempt_jobs(repo, run, cache)
+    except (OSError, KeyError, TypeError, ValueError, subprocess.SubprocessError):
+        return False
+    if len(jobs) != 1 or not isinstance(jobs[0], dict):
+        return False
+    job = jobs[0]
+    steps = job.get("steps")
+    if steps is None:
+        steps = []
+    return (
+        job.get("name") == "Paired JVM / PostGIS benchmarks"
+        and job.get("run_id") == run["id"]
+        and ("run_attempt" not in job or job["run_attempt"] == run["run_attempt"])
+        and job.get("status") == "completed"
+        and job.get("conclusion") == "skipped"
+        and isinstance(steps, list)
+        and all(isinstance(step, dict) and step.get("conclusion") == "skipped" for step in steps)
+    )
 
 
 def pending_job_lines(repo, pages, pr, ready_since=""):
@@ -184,8 +212,12 @@ def attested_merge_sha(repo, run, cache):
 
 
 def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=None,
-             require_performance=False, ready_in_same_second=None, merge_proof=None):
+             require_performance=False, ready_in_same_second=None, merge_proof=None,
+             skipped_benchmark=None):
     runs = latest_runs(pages, pr, ready_since)
+    # Drafts skip the benchmark job. A skipped run is neither a pass nor a failure.
+    runs = [run for run in runs
+            if not (workflow_path(run) == PERFORMANCE_PATH and run.get("conclusion") == "skipped")]
     if ready_in_same_second and ready_since:
         # GHA timestamps are only second-resolution. In a tie, don't accept a
         # detached draft run that skipped native jobs as evidence for Ready.
@@ -201,22 +233,30 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
         for run in runs:
             path = workflow_path(run)
             if path in METADATA and run.get("status") == "completed":
-                proof = metadata(run, *METADATA[path])
+                proofs = [metadata(run, *entry) for entry in METADATA[path]]
+                # Older input outranks unavailable evidence: a newer run can still attest it.
+                proof = False if False in proofs else None if None in proofs else True
                 if proof is not True:
                     missing_metadata.append(run)
                     if proof is None:
                         unavailable.append(run)
-    tested_merges = {}
+    tested_merges, draft_skips = {}, []
     if merge_proof:
         for run in runs:
             if workflow_path(run) in MERGE_BOUND and run.get("status") == "completed":
                 proof = merge_proof(run)
                 if isinstance(proof, str):
                     tested_merges[run["id"]] = proof
+                elif (proof is None and pr is not None and pr.draft and not require_performance
+                      and PERFORMANCE not in extra and workflow_path(run) == PERFORMANCE_PATH
+                      and run.get("conclusion") == "success" and skipped_benchmark
+                      and skipped_benchmark(run)):
+                    draft_skips.append(run)
                 else:
                     missing_merge[run["id"]] = run, proof
     # Do not accept a green run for old metadata or missing/ambiguous revision provenance.
-    runs = [run for run in runs if run not in missing_metadata and run["id"] not in missing_merge]
+    runs = [run for run in runs if run not in missing_metadata and run["id"] not in missing_merge
+            and run not in draft_skips]
     # Only the offline, legacy fixture format may omit workflow paths.
     names = {run.get("name") for run in runs}
     missing = {name for path, name in CORE.items()
@@ -226,6 +266,8 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
         missing.add(PERFORMANCE)
 
     lines, failed = [], []
+    for run in draft_skips:
+        lines.append(f"  completed   skipped    {PERFORMANCE} (run {run['id']}; draft only)")
     incomplete = bool(missing)
     hard_fail = False
     for run in sorted(runs, key=lambda x: (x.get("name", ""), x["id"])):
@@ -382,16 +424,19 @@ def wait(repo, opts):
                     repo, run, proofs)) if verify_metadata else None
                 return evaluate(pages, extra, not opts.no_fail_fast, pr, ready[0] if ready else "",
                                 check, require_performance=scope, ready_in_same_second=ready_proof,
-                                merge_proof=merge_proof)
+                                merge_proof=merge_proof,
+                                skipped_benchmark=(lambda run: draft_benchmark_skipped(repo, run, proofs))
+                                if verify_metadata else None)
 
             code, lines, failed = verdict()
             if code in (0, 1) and not pr.draft:
                 ready = ready_event(repo, opts.pr)
                 code, lines, failed = verdict()
             if code in (0, 1):
-                # Every PR runs the performance workflow. Its exact-tree scope step owns
+                # Every Ready PR runs the performance workflow. Its exact-tree scope step owns
                 # applicability (including explicit N/A); no REST file-list approximation.
-                code, lines, failed = verdict(True, verify_metadata=True)
+                code, lines, failed = verdict(not pr.draft or PERFORMANCE in opts.require_workflow,
+                                              verify_metadata=True)
             if code == 0 and pr.mergeable is not True:
                 code = 2
                 lines.append("Awaiting a current mergeable PR revision.")

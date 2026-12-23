@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class WebE2EAptCacheTest(unittest.TestCase):
     def test_only_web_matrix_restores_and_saves_package_downloads(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
-        browser = workflow.split("  verify-browser:\n", 1)[1].split("  verify-browser-gate:\n", 1)[0]
+        browser = workflow.split("  verify-browser:\n", 1)[1]
         self.assertEqual(workflow.count("web-e2e-apt-cache.sh"), 2)
         names = [
             "Restore Web E2E APT download cache",

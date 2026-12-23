@@ -19,13 +19,13 @@ all() { jvm=true; web=true; android=true; ios=true; }
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   case "$f" in
-    docs/agent/import-review-packets.json|scripts/import-review-packet.py|scripts/tests/test_import_review_packet.py) jvm=true ;; # verify-jvm discovers packet contract tests
-    scripts/pr-merge-matrix.py|scripts/tests/test_pr_merge_matrix.py) jvm=true ;; # its exact Python fixture runs in verify-jvm
+    docs/agent/import-review-packets.json|scripts/import-review-packet.py|scripts/tests/test_import_review_packet.py) jvm=true ;; # verify-jvm-profiled discovers packet contract tests
+    scripts/pr-merge-matrix.py|scripts/tests/test_pr_merge_matrix.py) jvm=true ;; # its exact Python fixture runs in verify-jvm-profiled
     scripts/test-claim-integration.sh) ;; # Backlog Doctor runs this fixture via test-backlog-item.sh
     scripts/tests/test_release_graph.py) ;; # the required agent context digest runs the exact release graph suite
-    scripts/model-outcomes.py|scripts/tests/test_model_outcomes.py) jvm=true ;; # verify-jvm runs their exact Python suite; no product inputs
+    scripts/model-outcomes.py|scripts/tests/test_model_outcomes.py) jvm=true ;; # verify-jvm-profiled runs their exact Python suite; no product inputs
     docs/*|*.md|.github/*TEMPLATE*) ;;                                  # digest check only
-    .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml|.github/workflows/performance.yml|.github/workflows/top-1000-research.yml|.github/workflows/preview-runtime-image.yml) ;; # own workflows only
+    .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml|.github/workflows/pr-checks.yml|.github/workflows/performance.yml|.github/workflows/top-1000-research.yml|.github/workflows/preview-runtime-image.yml) ;; # own workflows only
     scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/next-packet.py|scripts/tests/test_next_packet.py|scripts/check-digest.sh|scripts/check-flyway-versions.py|scripts/tests/test_flyway_versions.py|scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-failures.sh|scripts/ci-failures.py|scripts/tests/test_ci_failures.py|scripts/next-local.zsh|scripts/tripventory-bootstrap.sh|scripts/next-workflow.sh|scripts/tests/test_next_local.py|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/test-ci-changes.sh|scripts/test-check-changed.sh|scripts/test-release-plan.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh) ;; # checked by digest/changes/own self-tests
     .github/workflows/gcp-iac-check.yml|scripts/validate-gcp-iac.sh|scripts/test-gcp-iac.sh|scripts/generate-gcp-cost-dossier.py) ;; # dedicated GCP IaC workflow
     deploy/gcp/main.tf|deploy/gcp/variables.tf|deploy/gcp/outputs.tf|deploy/gcp/sample.tfvars|deploy/gcp/cost-inputs.json|deploy/gcp/tests/credential_free.tftest.hcl) ;; # dedicated GCP IaC workflow validates these exact inputs
@@ -38,6 +38,7 @@ while IFS= read -r f; do
     scripts/performance_compare.py|scripts/tests/test_performance_compare.py) ;;
     scripts/e2e-run-metrics.py) web=true ;; # only Web E2E invokes this runner and reporter; the required changes job tests it
     scripts/tests/test_e2e_run_metrics.py) ;; # the required changes job always runs this exact suite
+    scripts/ci-reuse.py|scripts/tests/test_ci_reuse.py) ;; # required changes job runs the dedicated suite
     scripts/ci-queue-report.py|scripts/tests/test_ci_queue_report.py) ;; # required changes job tests the standalone read-only diagnostic
     scripts/pr-head-age.py|scripts/tests/test_pr_head_age.py) ;; # the required changes job runs the dedicated suite
     scripts/release-plan.sh) ;; # release-check owns the planner and runs its real fixture
@@ -47,13 +48,13 @@ while IFS= read -r f; do
     # Screenshot plumbing is web-only; its contract tests run unconditionally in the changes job.
     scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/cancel-superseded-screenshot.sh|scripts/reuse-screenshot-bundle.sh|scripts/head-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|.github/workflows/render-pr-screenshots.yml) web=true; ui=true ;;
     scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py|scripts/screenshots.sh|scripts/screenshot-access.py|scripts/tests/test_pr_screenshot_access.py|scripts/tests/test_pr_screenshot_owner_field.py) ;; # changes job runs screenshot test modules
-    # These pure shell fixtures run via Python discovery in verify-jvm. The
+    # These pure shell fixtures run via Python discovery in verify-jvm-profiled. The
     # scripts under test keep their own JVM/Web rules below.
     scripts/test-check-help.sh|scripts/test-run-local-demo-options.sh) jvm=true ;;
     scripts/i18n/catalogue_i18n.py|scripts/i18n/google_catalogue.py) jvm=true ;; # catalogue translator; verify-jvm exercises the Python suite and catalogue checks
     scripts/import-geonames.sh|scripts/tests/test_import_geonames_cli.py) jvm=true ;; # standalone PostGIS importer, not a platform build input
-    scripts/tests/test_privacy_scan.py) ;; # mandatory Agent context digest already runs this exact suite
-    scripts/tests/test_preflight.py) ;; # mandatory Agent context digest already runs this exact suite
+    scripts/tests/test_privacy_scan.py) ;; # the mandatory context digest step already runs this exact suite
+    scripts/tests/test_preflight.py) ;; # the mandatory context digest step already runs this exact suite
     scripts/preflight.sh|scripts/preflight.py) jvm=true ;;
     scripts/owner-decision-doctor.py) ;; # Backlog Doctor runs this exact checker for every PR
     scripts/check.sh|scripts/data-doctor.py|scripts/validate-coordinate-provenance.py) jvm=true; web=true ;; # preserve the local selector’s Gradle fallback
@@ -61,7 +62,7 @@ while IFS= read -r f; do
     # The independent fixture comparator is exercised by the JVM script suite.
     scripts/compare-fixture-art.sh) jvm=true ;;
     scripts/place-art.sh|scripts/check-changed.sh|scripts/generate-art-registry.py|scripts/tests/*) jvm=true ;;
-    # Protected-main admission does not start a preview; its fixture runs in verify-jvm.
+    # Protected-main admission does not start a preview; its fixture runs in verify-jvm-profiled.
     scripts/preview-main-preflight.sh|scripts/preview-main-admission.sh) jvm=true ;;
     scripts/import-airline-extra-marks.py) jvm=true ;; # standalone maintainer importer; airline brand workflow still verifies the pack
     scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh) jvm=true; web=true ;;
