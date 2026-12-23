@@ -1,0 +1,20 @@
+{
+  "pr": 855,
+  "head": "71d1644a93808b172ed36b1d71b5158f95d0eb53",
+  "revision": "71d1644a93808b172ed36b1d71b5158f95d0eb53",
+  "spec": "explore-phone, explore-filter-no-match-phone, explore-place-phone, explore-go-again-phone",
+  "views": [
+    "explore-phone",
+    "explore-filter-no-match-phone",
+    "explore-place-phone",
+    "explore-go-again-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-phone": "mobile",
+    "explore-place-phone": "mobile",
+    "explore-go-again-phone": "mobile",
+    "explore-filter-no-match-phone": "mobile"
+  },
+  "key": "390f66e192bcdb60"
+}
