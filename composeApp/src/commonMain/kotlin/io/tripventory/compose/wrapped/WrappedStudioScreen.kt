@@ -20,8 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -225,7 +223,12 @@ internal fun WrappedStudioScreen(
         // The key handler sits before (outside) focusable(), so it also sees keys while the Column itself holds the focus.
         Modifier.fillMaxWidth().testTag("wrapped-studio")
             .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown || typing) return@onKeyEvent false
+                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                if (event.key == Key.Escape && sharingMenuExpanded) {
+                    sharingMenuExpanded = false
+                    return@onKeyEvent true
+                }
+                if (typing) return@onKeyEvent false
                 if (studioTab == WrappedStudioTab.VIDEO) return@onKeyEvent false
                 if (slides.isEmpty()) return@onKeyEvent false
                 when (event.key) {
@@ -385,33 +388,35 @@ internal fun WrappedStudioScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Button(onClick = { save(true) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
-                        Box {
-                            IconButton(
-                                onClick = { sharingMenuExpanded = true },
-                                modifier = Modifier.size(48.dp).testTag("wrapped-share-options"),
-                            ) {
-                                Icon(Icons.Filled.MoreVert, contentDescription = strings.text(UiTextWrapped.MORE_SHARING_OPTIONS))
-                            }
-                            DropdownMenu(
-                                expanded = sharingMenuExpanded,
-                                onDismissRequest = { sharingMenuExpanded = false },
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text(strings.text(UiTextWrapped.SAVE)) },
+                        IconButton(
+                            onClick = { sharingMenuExpanded = !sharingMenuExpanded },
+                            modifier = Modifier.size(48.dp).testTag("wrapped-share-options"),
+                        ) {
+                            Icon(Icons.Filled.MoreVert, contentDescription = strings.text(UiTextWrapped.MORE_SHARING_OPTIONS))
+                        }
+                    }
+                    // Inline disclosure deliberately shares the main Compose canvas. Web popup
+                    // items can be visible and hit-tested correctly yet never receive the pointer.
+                    if (sharingMenuExpanded) {
+                        Surface(
+                            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
+                            Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                OutlinedButton(
                                     onClick = { sharingMenuExpanded = false; save(false) },
-                                    modifier = Modifier.testTag("wrapped-save"),
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(strings.text(UiTextWrapped.SAVE_ALL)) },
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("wrapped-save"),
+                                ) { Text(strings.text(UiTextWrapped.SAVE)) }
+                                OutlinedButton(
                                     onClick = { sharingMenuExpanded = false; saveAll() },
-                                    modifier = Modifier.testTag("wrapped-save-all"),
-                                )
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("wrapped-save-all"),
+                                ) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
                                 if (webBaseUrl != null && !rangeMode) {
-                                    DropdownMenuItem(
-                                        text = { Text(strings.text(UiTextWrapped.SHARE_BY_LINK)) },
+                                    OutlinedButton(
                                         onClick = { sharingMenuExpanded = false; shareLinkPanelVisible = true },
-                                        modifier = Modifier.testTag("wrapped-share-by-link"),
-                                    )
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("wrapped-share-by-link"),
+                                    ) { Text(strings.text(UiTextWrapped.SHARE_BY_LINK)) }
                                 }
                             }
                         }

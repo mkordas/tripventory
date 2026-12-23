@@ -654,7 +654,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-share-options").clickComposeInMainList()
         val action = page.locator("#$tag")
         action.waitFor()
-        action.clickCompose()
+        action.clickComposeInMainList()
+        action.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
     }
 
     private fun openWrappedShareLinkPanel() {
