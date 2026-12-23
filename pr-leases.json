@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:local-low-web-routing": {
+      "owner": "dot-F-0323-local-low-routing",
+      "key": "new:local-low-web-routing",
+      "operation": "Owner requested correct LOW GLM effort, known URL web and hosted Docker routing",
+      "expectedHead": "85e1eacba2e40d8156fec0c8a92977bacbc49df4",
+      "baseHead": "85e1eacba2e40d8156fec0c8a92977bacbc49df4",
+      "acquiredAt": "2026-12-23T02:26:31.561276+00:00",
+      "leaseUntil": "2026-12-23T02:36:31.561276+00:00"
+    }
+  }
 }
