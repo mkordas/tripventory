@@ -67,6 +67,9 @@ object UiTextExperience {
     const val AVAILABLE_TIME = "experience.available_time"
     const val ADMISSION_BUDGET = "experience.admission_budget"
     const val CURRENCY_CODE = "experience.currency_code"
+    const val PREVIEW_BOOK_AHEAD = "experience.preview.book_ahead"
+    const val PREVIEW_CROWDED_PEAK = "experience.preview.crowded_peak"
+    const val PREVIEW_BEST_NOW = "experience.preview.best_now"
 
     fun constraintKey(value: io.tripventory.shared.experience.ConstraintFit): String = "experience.constraint.${value.name.lowercase()}"
     fun timingKey(value: io.tripventory.shared.experience.SeasonTimingVerdict): String = "experience.timing.${value.name.lowercase()}"
