@@ -21,6 +21,61 @@ private const val CURATED_MACHU_PICCHU_RESULT = ":is([id='explore-result-sight:m
 
 @Order(1)
 class OverviewWebE2ETest : WebE2ESupport() {
+    private fun openSightLinks(id: String, tag: String, label: String, inset: Double) {
+        page.navigate("$webBaseUrl/#/explore/$id")
+        val links = page.locator("#$tag")
+        assertThat(links).containsText(label)
+        links.scrollComposeIntoView(bottomInset = inset)
+    }
+
+    private fun followSightLink(tag: String, label: String, id: String, inset: Double) {
+        page.locator("#$tag").getByText(label, Locator.GetByTextOptions().setExact(true)).clickCompose(bottomInset = inset)
+        page.waitForCondition { page.url().contains("#/explore/$id") }
+        assertThat(page.locator("#entity-name")).hasText(label)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `sight links open independent visitor cards on wide`() = withFailureArtifact {
+        val inset = 32.0
+        openSightLinks("22f15065-3bc4-97bd-2b76-040f298ada45", "entity-children", "Upper Antelope Canyon", inset)
+        captureEvidence("sight-parts-wide")
+        assertThat(page.locator("#entity-hero-score")).hasCount(0)
+        page.locator("#entity-mark-visited").clickCompose(bottomInset = inset)
+        assertThat(page.locator("#entity-visit-choice")).containsText("Lower Antelope Canyon")
+        followSightLink("entity-visit-parts", "Upper Antelope Canyon", "77331bbe-47d2-a72f-362f-925a2e4af3d1", inset)
+        assertThat(page.locator("#entity-hero-score")).containsText("9.3")
+        val sibling = page.locator("#entity-related-sights")
+        assertThat(sibling).containsText("Lower Antelope Canyon")
+        sibling.scrollComposeIntoView(bottomInset = inset)
+        captureEvidence("sight-sibling-wide")
+        followSightLink("entity-related-sights", "Lower Antelope Canyon", "27efa3fa-b0fb-229e-efaa-4f854e54770b", inset)
+        assertThat(page.locator("#entity-hero-score")).hasCount(0)
+        assertThat(page.locator("#entity-parents")).containsText("Antelope Canyon")
+        openSightLinks("e449ff28-babc-b6e6-c98b-e74fa75afa26", "entity-related-sights", "Jungfrau", inset)
+        captureEvidence("sight-summit-wide")
+        followSightLink("entity-related-sights", "Jungfrau", "d990a8b4-894d-5b38-4fec-9b49dd6c3c81", inset)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `sight links open independent visitor cards on phone`() = withFailureArtifact {
+        val inset = 104.0
+        openSightLinks("22f15065-3bc4-97bd-2b76-040f298ada45", "entity-children", "Upper Antelope Canyon", inset)
+        captureEvidence("sight-parts-phone")
+        followSightLink("entity-children", "Upper Antelope Canyon", "77331bbe-47d2-a72f-362f-925a2e4af3d1", inset)
+        val sibling = page.locator("#entity-related-sights")
+        assertThat(sibling).containsText("Lower Antelope Canyon")
+        sibling.scrollComposeIntoView(bottomInset = inset)
+        captureEvidence("sight-sibling-phone")
+        followSightLink("entity-related-sights", "Lower Antelope Canyon", "27efa3fa-b0fb-229e-efaa-4f854e54770b", inset)
+        assertThat(page.locator("#entity-parents")).containsText("Antelope Canyon")
+        openSightLinks("e449ff28-babc-b6e6-c98b-e74fa75afa26", "entity-related-sights", "Jungfrau", inset)
+        captureEvidence("sight-summit-phone")
+        followSightLink("entity-related-sights", "Jungfrau", "d990a8b4-894d-5b38-4fec-9b49dd6c3c81", inset)
+    }
+
     @Test
     @Tag("mobile")
     fun `airport collections collapse and restore without a permanent filter panel`() = withFailureArtifact {
@@ -732,34 +787,36 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
-        page.locator("#entity-set-world_icons_250").clickCompose()
+        // The asynchronous guide sits above the set controls and changes their scroll offset.
+        page.locator("#place-experience-card").waitFor()
+        page.locator("#entity-set-world_icons_250").clickComposeInMainList()
         page.locator("#entity-set-panel").waitFor()
         // The All and Missing pages reuse the same More button. Wait for the
         // edition counts and the new page before scrolling to its pagination control.
         val missing = page.locator("#entity-set-filter-missing")
-        missing.filter(Locator.FilterOptions().setHasText("·")).clickCompose()
+        missing.filter(Locator.FilterOptions().setHasText("·")).clickComposeInMainList()
         page.locator("#entity-set-filter-missing[aria-selected=true]").waitFor()
-        page.locator("#entity-set-more:not([aria-disabled=true])").clickCompose()
+        page.locator("#entity-set-more:not([aria-disabled=true])").clickComposeInMainList()
         page.locator("#entity-set-member-list").waitFor()
         page.locator("#entity-set-member-missing").first().waitFor()
-        page.locator("#entity-set-close").clickCompose()
+        page.locator("#entity-set-close").clickComposeInMainList()
 
-        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#entity-mark-visited").clickComposeInMainList()
         page.locator("#checkin-sheet").waitFor()
         // Date pickers refine step by step (year, then month, then day); with nothing picked it saves "some time in the past".
         page.getByText("Some time in the past").waitFor()
-        page.locator("[id^='checkin-year-']").first().clickCompose()
-        page.locator("#checkin-month-1").clickCompose()
-        page.locator("#checkin-day-1").clickCompose()
+        page.locator("[id^='checkin-year-']").first().clickComposeInMainList()
+        page.locator("#checkin-month-1").clickComposeInMainList()
+        page.locator("#checkin-day-1").clickComposeInMainList()
         page.getByText(Pattern.compile("^1 Jan \\d{4}$")).waitFor()
-        page.locator("#checkin-confirm").clickCompose()
+        page.locator("#checkin-confirm").clickComposeInMainList()
         page.getByText("Marked as visited").waitFor()
         page.locator("#entity-mark-visited").waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-mark-visited")).containsText("Log another visit")
-        page.locator("#entity-set-world_icons_250").clickCompose()
-        page.locator("#entity-set-filter-collected").clickCompose()
+        page.locator("#entity-set-world_icons_250").clickComposeInMainList()
+        page.locator("#entity-set-filter-collected").clickComposeInMainList()
         page.locator("#entity-set-member-collected").filter(Locator.FilterOptions().setHasText("Colosseum")).first().waitFor()
-        page.locator("#entity-set-close").clickCompose()
+        page.locator("#entity-set-close").clickComposeInMainList()
 
         val sightId = page.url().substringAfterLast("/")
         var detailRequests = 0
@@ -1034,8 +1091,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         continueInkInMoment()
 
         // The sight's country is now collected (read-time, nothing written for it): open its card from the parents.
-        page.locator("#entity-parents").getByText("Italy", Locator.GetByTextOptions().setExact(true)).first().clickCompose()
-        page.locator("#memory-hunt-start").clickCompose()
+        page.locator("#entity-parents").getByText("Italy", Locator.GetByTextOptions().setExact(true))
+            .first().clickComposeInMainList()
+        assertThat(page.locator("#entity-name")).hasText("Italy")
+        page.locator("#memory-hunt-start").clickComposeInMainList()
         page.locator("#memory-hunt-list").waitFor()
         val rows = page.locator("[id^='memory-hunt-mark-']")
         rows.first().waitFor()
@@ -1736,9 +1795,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.navigate("$webBaseUrl/#/explore")
             page.waitForCondition { page.url().endsWith("#/explore") }
             page.locator("#explore-omni-search").waitFor()
+            val oldRow = page.locator("[id='explore-result-sight:machu-picchu']")
+            page.fillCompose("Search countries, cities, sights or airports", "Machu Picchu")
+            assertThat(oldRow).isVisible()
+            // Change the query in place so the new result must replace an already visible row.
             page.fillCompose("Search countries, cities, sights or airports", name)
             val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText(name)).first()
             row.waitFor()
+            assertThat(oldRow).hasCount(0)
             page.locator("[id^='explore-result-'][id$='-art-ready-ghost']")
                 .filter(Locator.FilterOptions().setHasText(name)).first().waitFor()
             if (key == "eiffel") captureEvidence("signature-eiffel-search-dark")

@@ -52,6 +52,38 @@ data class SightScore(
     fun displayedTenths(dimension: SightScoreDimension? = null): Int =
         (orderedValue(dimension) + 500) / 1000
 
+    /** Weighted sum of intrinsic dimensions (`wow` 30 + `uniqueness` 25 + `significance` 20), range `0..75_000`. */
+    val intrinsicNumerator: Int
+        get() = 30 * wow + 25 * uniqueness + 20 * significance
+
+    /** Weighted sum of realistic-visit dimensions (`atmosphere` 15 + `experience` 10), range `0..25_000`. */
+    val realisticNumerator: Int
+        get() = 15 * atmosphere + 10 * experience
+
+    /** Normalized intrinsic appeal on the `0..100_000` ten-thousandths scale (half-up). */
+    val intrinsicTenThousandths: Int
+        get() = (intrinsicNumerator * 4 + 1) / 3
+
+    /** Normalized realistic visit quality on the `0..100_000` ten-thousandths scale. */
+    val realisticTenThousandths: Int
+        get() = realisticNumerator * 4
+
+    /** Half-up one-decimal display value (`0..100`) for intrinsic appeal (UI only). */
+    val displayedIntrinsicTenths: Int
+        get() = (2 * intrinsicNumerator + 750) / 1500
+
+    /** Half-up one-decimal display value (`0..100`) for realistic visit quality (UI only). */
+    val displayedRealisticTenths: Int
+        get() = (realisticTenThousandths + 500) / 1000
+
+    /** Drop from intrinsic appeal to realistic visit quality in ten-thousandths (positive means friction lowers reality). */
+    val realityGapTenThousandths: Int
+        get() = intrinsicTenThousandths - realisticTenThousandths
+
+    /** True when on-site reality trails intrinsic appeal by at least 1.2 points (`12_000` ten-thousandths). */
+    val hasMaterialRealityGap: Boolean
+        get() = realityGapTenThousandths >= 12_000
+
     fun personalTotalTenThousandths(weights: List<Int>): Int {
         require(weights.size == SightScoreDimension.entries.size && weights.all { it in 0..100 } && weights.sum() == 100)
         return SightScoreDimension.entries.zip(weights).sumOf { (dimension, weight) -> criterion(dimension) * weight }

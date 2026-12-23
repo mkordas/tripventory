@@ -7,6 +7,7 @@ import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.shared.api.EntityCascadeDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.EntityRefDto
+import io.tripventory.shared.api.GeoPointDto
 import io.tripventory.shared.api.EntitySetDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.domain.PlaceRarity
@@ -108,7 +109,11 @@ class JdbcEntityDetailRepository(
             { rs, _ -> rs.getString(1) },
             id, language.exactTag, language.baseTag, language.exactTag, language.baseTag
         ).firstOrNull() else null
+        val links = if (base.type == "ATTRACTION" && base.lifecycle == "ACTIVE") sightLinks(id, language) else emptyMap()
         return EntityDetailDto(
+            sightParents = links[SightLinkKind.PARENT].orEmpty(),
+            sightParts = links[SightLinkKind.PART].orEmpty(),
+            relatedSights = links[SightLinkKind.RELATED].orEmpty(),
             id = id.toString(), entityType = base.type, name = base.name, lifecycleStatus = base.lifecycle,
             categoryCode = base.categoryCode, latitude = base.latitude, longitude = base.longitude,
             rarityTier = rarity?.tier?.name, rarityBecause = rarity?.because, rarityEstimated = rarity?.estimated == true,
@@ -124,6 +129,30 @@ class JdbcEntityDetailRepository(
             cascade = cascade, countrySides = if (countrySides.size > 1) countrySides else emptyList(),
             memoryHunt = base.lifecycle == "ACTIVE" && visited && memoryHunt.offered(id, base.type, base.canonicalName, ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.map { UUID.fromString(it.id) })
         )
+    }
+
+    private fun sightLinks(id: UUID, language: LanguagePreferences): Map<SightLinkKind, List<EntityRefDto>> {
+        val targets = SightLinks.byId[id] ?: return emptyMap()
+        val visible = jdbc.query(
+            """SELECT e.id, ${nameSql("e")} AS display_name,
+                      ST_Y(g.geom) AS lat, ST_X(g.geom) AS lon
+               FROM geo_entity e LEFT JOIN standalone_sight st ON st.geo_entity_id = e.id
+               LEFT JOIN LATERAL (
+                   SELECT geom FROM geo_entity_geometry
+                   WHERE geo_entity_id = e.id AND geometry_role = 'PRIMARY' AND ST_GeometryType(geom) = 'ST_Point'
+                   ORDER BY created_at LIMIT 1
+               ) g ON TRUE
+               WHERE e.id = ANY(?::uuid[]) AND e.entity_type = 'ATTRACTION'
+                 AND e.lifecycle_status = 'ACTIVE' AND COALESCE(st.active, TRUE)
+                 AND NOT EXISTS (SELECT 1 FROM standalone_sight WHERE geo_entity_id = ? AND NOT active)""".trimIndent(),
+            { rs, _ ->
+                val point = rs.getObject("lat")?.let { GeoPointDto(rs.getDouble("lat"), rs.getDouble("lon")) }
+                rs.getObject(1, UUID::class.java) to EntityRefDto(rs.getString(1), "ATTRACTION", rs.getString(2), point)
+            },
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag, targets.keys.toTypedArray(), id,
+        ).toMap()
+        return targets.mapNotNull { (target, kind) -> visible[target]?.let { kind to it } }
+            .groupBy({ it.first }, { it.second })
     }
 
     /** Closest first: the `WITHIN_CITY_BOUNDARY` city, then territorial units, up to three hops. */

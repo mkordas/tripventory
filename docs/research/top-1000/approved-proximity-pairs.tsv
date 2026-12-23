@@ -628,3 +628,13 @@ washington-monument	white-house	APPROVED_DISTINCT	Distinct named locations: the 
 wat-arun	wat-pho	APPROVED_DISTINCT	Distinct named locations: the reclining Buddha temple south of the Grand Palace with its own entrance and Wat Arun. No visit propagation.
 wat-arun	wat-traimit-golden-buddha	APPROVED_DISTINCT	Distinct named locations: the Golden Buddha shrine at Wat Traimit in Chinatown and Wat Arun. No visit propagation.
 wat-pho	wat-traimit-golden-buddha	APPROVED_DISTINCT	Distinct named locations: the reclining Buddha temple south of the Grand Palace with its own entrance and the Golden Buddha shrine at Wat Traimit in Chinatown. No visit propagation.
+louvre-abu-dhabi	teamlab-phenomena-abu-dhabi	APPROVED_DISTINCT	Art museum and separate immersive exhibition on Saadiyat Island.
+tokyo-disneyland	tokyo-disneysea	APPROVED_DISTINCT	Separate theme parks with distinct entrances and admissions.
+ferrari-world-abu-dhabi	warner-bros-world-abu-dhabi	APPROVED_DISTINCT	Two independently ticketed theme parks on Yas Island.
+nyhavn	tivoli-gardens-copenhagen	APPROVED_DISTINCT	Historic waterfront and separate amusement gardens.
+chureito-pagoda	fuji-q-highland	APPROVED_DISTINCT	Pagoda viewpoint and independent theme park.
+museo-soumaya-plaza-carso	national-museum-of-anthropology-mexico-city	APPROVED_DISTINCT	Separate art and anthropology museums in different districts.
+chapultepec-castle	museo-soumaya-plaza-carso	APPROVED_DISTINCT	Hilltop castle and separate art museum in Plaza Carso.
+fuji-q-highland	lake-kawaguchiko	APPROVED_DISTINCT	Theme park and lake are distinct destinations.
+ocean-park-hong-kong	tai-kwun	APPROVED_DISTINCT	Marine theme park and historic police compound in Central.
+ocean-park-hong-kong	victoria-peak	APPROVED_DISTINCT	Marine theme park and separate mountain viewpoint.

@@ -14,7 +14,31 @@ class ApprovedSightScoreSeedsTest {
     fun `official subjects retain unique identities and individual rating explanations`() {
         val entries = ApprovedSightScoreSeeds.entries
         val byResearchId = entries.associateBy { it.researchId }
-        assertEquals(321, entries.size)
+        assertEquals(322, entries.size)
+        listOf("jungfraujoch", "upper-antelope-canyon", "four-corners-monument").forEach { slug ->
+            val entry = byResearchId.getValue(slug)
+            assertEquals("curated:$slug", entry.subjectId)
+            assertEquals(slug, entry.binding?.externalId)
+        }
+        val fourCorners = byResearchId.getValue("four-corners-monument")
+        assertEquals(300, fourCorners.score.wow)
+        assertEquals("2026-12-21", fourCorners.reviewedOn)
+        assertEquals("Owner-approved standalone identity, v0.4 calibration anchor", fourCorners.reviewReference)
+        val priorities = io.tripventory.geography.infrastructure.jdbc.SightLinks.mapPriorities
+        assertEquals(
+            CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:jungfrau"),
+            priorities[CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:jungfraujoch")],
+        )
+        assertFails {
+            io.tripventory.geography.infrastructure.jdbc.SightLinks.parseMapPriorities(
+                listOf("leader_slug\tbefore_slug", "alpha\talpha"),
+            )
+        }
+        assertFails {
+            io.tripventory.geography.infrastructure.jdbc.SightLinks.parseMapPriorities(
+                listOf("leader_slug\tbefore_slug", "alpha\tbeta", "alpha\tgamma"),
+            )
+        }
         assertEquals(entries.size, byResearchId.size)
         assertEquals(entries.size, entries.map { it.subjectId }.toSet().size)
         assertTrue(entries.all { item ->

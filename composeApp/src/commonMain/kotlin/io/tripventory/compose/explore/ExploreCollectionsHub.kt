@@ -436,6 +436,7 @@ internal fun ExploreCollectionsHub(
                 (sights + unescoSights).mapNotNull { item -> item.countryName?.let { item.geoEntityId to it } }.toMap()
             }
             LastMemberShelf(rows = lastMembers, onOpen = onOpenEntity, countryNames = countryNames)
+            if (active && onOpenEntity != null) ExperienceWowCalendar(api, accountNamespace, allSights, collectionScores, onOpenEntity)
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

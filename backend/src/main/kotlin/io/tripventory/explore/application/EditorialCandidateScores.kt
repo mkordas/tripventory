@@ -88,7 +88,7 @@ class EditorialCandidateScores(
                 binding?.entityId?.takeIf { published != null },
                 PublishedSightScore(
                     ranked.score, ranked.rank, ranked.ordinal, ranking.size,
-                    published?.reviewedOn ?: ApprovedSightScoreSeeds.REVIEWED_ON,
+                    published?.reviewedOn ?: entry.reviewedOn,
                 ),
             )
         }
@@ -106,8 +106,8 @@ class EditorialCandidateScores(
             JOIN geo_entity_external_id x ON x.source_code = target.source_code AND x.external_id = target.external_id
                 AND x.geo_entity_id IN (target.expected_id, target.reconciled_id)
             JOIN geo_entity e ON e.id = x.geo_entity_id
-                AND e.entity_type = 'ATTRACTION' AND e.lifecycle_status = 'ACTIVE'
             LEFT JOIN current_sight_score s ON s.geo_entity_id = e.id
+            WHERE ${ExploreIdentity.PUBLISHED}
             """.trimIndent(),
             { row, _ ->
                 val published = row.getObject("score_id", UUID::class.java)?.let {

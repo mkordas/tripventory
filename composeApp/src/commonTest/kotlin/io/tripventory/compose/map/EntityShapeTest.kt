@@ -2,12 +2,28 @@ package io.tripventory.compose.map
 
 import io.tripventory.shared.api.EntityGeometryDto
 import io.tripventory.shared.api.GeoPointDto
+import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class EntityShapeTest {
+    @Test
+    fun `a local official component preserves city scale without borrowing the art marker`() {
+        val primary = GeoPointDto(41.8902, 12.4922)
+        val shape = EntityShape.of(EntityGeometryDto(
+            points = listOf(primary), components = listOf(GeoPointDto(41.90, 12.48)),
+        ))
+        assertNull(shape.singleLandmarkAnchor())
+        assertEquals(shape.points.single(), shape.localAnchor())
+        for ((w, h) in listOf(318f to 196f, 434f to 248f)) {
+            val view = shape.fitViewport(w, h, attractionContext = true)
+            assertFits(shape, view, w, h)
+            assertTrue(view.zoom > 400f)
+        }
+    }
+
     @Test
     fun `curated Taj Mahal and nearby official component use a single landmark anchor`() {
         val shape = EntityShape.of(EntityGeometryDto(
@@ -56,6 +72,10 @@ class EntityShapeTest {
         val close = shape.fitViewport(318f, 180f, attractionContext = false)
         assertTrue(context.zoom in 1f..25f, "Expected regional scale, got ${context.zoom}")
         assertTrue(context.zoom < close.zoom / 3)
+        // Entity cards request the local frame for compact groups. Keep every mapped component.
+        val detail = shape.fitViewport(318f, 180f, attractionContext = true, closeLinks = true)
+        assertTrue(detail.zoom > 400f)
+        assertFits(shape, detail, 318f, 180f)
         assertEquals(3, shape.all.size)
         assertFits(shape, context, 318f, 180f)
         // Nearby regional terrain must have room to appear rather than filling the card
@@ -74,6 +94,44 @@ class EntityShapeTest {
         assertNull(shape.singleLandmarkAnchor())
         assertTrue(shape.all.maxOf { it.longitude } - shape.all.minOf { it.longitude } <= 11.0)
         assertFits(shape, shape.fitViewport(318f, 180f, attractionContext = true), 318f, 180f)
+    }
+
+    @Test
+    fun `single attractions frame their local area on both card widths`() {
+        val shape = EntityShape.of(EntityGeometryDto(points = listOf(GeoPointDto(46.5475, 7.9853))))
+        for ((width, height) in listOf(318f to 168f, 430f to 248f)) {
+            val view = shape.fitViewport(width, height, attractionContext = true)
+            assertFits(shape, view, width, height)
+            fun x(lon: Double) = WorldMapProjection.projectUnwrapped(lon, 46.5475).first * width * view.zoom + view.translateX
+            assertTrue(x(8.25) in 0f..width)
+            assertTrue(x(10.0) > width)
+        }
+    }
+
+    @Test
+    fun `local labels use active neighbours on the same turn of the world`() {
+        val anchor = EntityShape.of(EntityGeometryDto(points = listOf(GeoPointDto(0.0, 179.8)))).points.single()
+        fun entry(id: String, lon: Double) = PlaceSnapshotEntryDto(id, "ATTRACTION", id, latitude = 0.0, longitude = lon)
+        val entries = listOf(entry("self", 179.8), entry("across", -179.9), entry("far", 12.0),
+            entry("old", 179.7).copy(lifecycleStatus = "RETIRED"), entry("invalid", 180.1))
+        val label = nearbyLandmarks(entries, anchor, "self").single()
+        assertEquals("across", label.name)
+        assertEquals(0.3, label.lon - anchor.longitude, 0.00001)
+    }
+
+    @Test
+    fun `close linked canyons fit on a phone without changing the primary point`() {
+        val shape = EntityShape.of(EntityGeometryDto(points = listOf(GeoPointDto(36.8578, -111.3722))))
+        val view = shape.fitViewport(318f, 168f, attractionContext = true, closeLinks = true)
+        val neighbours = EntityShape.of(EntityGeometryDto(points = listOf(
+            GeoPointDto(36.8619, -111.3743), GeoPointDto(36.903154, -111.413446),
+        )))
+        assertFits(shape, view, 318f, 168f)
+        assertFits(neighbours, view, 318f, 168f)
+        assertTrue(view.zoom > shape.fitViewport(318f, 168f, true).zoom * 3)
+        val dense = shape.fitViewport(954f, 504f, attractionContext = true, closeLinks = true)
+        assertFits(neighbours, dense, 954f, 504f)
+        assertEquals(view.zoom, dense.zoom, 0.1f, "Local framing must be independent of pixel density")
     }
 
     private fun assertFits(shape: EntityShape, viewport: FlightRouteViewport, width: Float, height: Float) {

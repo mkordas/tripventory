@@ -303,10 +303,12 @@ abstract class WebE2ESupport {
     protected fun Locator.clickComposeInMainList(
         horizontalFraction: Double = 0.5,
         browserBottomInset: Double = 0.0,
+        minimumStableMillis: Long = 0L,
     ) {
+        require(minimumStableMillis >= 0L)
         require(horizontalFraction in 0.0..1.0) { "Invalid horizontal click fraction: $horizontalFraction" }
         require(browserBottomInset.isFinite() && browserBottomInset >= 0.0)
-        val target = settleInMainList(horizontalFraction, browserBottomInset = browserBottomInset)
+        val target = settleInMainList(horizontalFraction, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis)
         check(isEnabled()) { "Compose target is disabled: $this" }
         page().mouse().click(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
     }
@@ -361,6 +363,7 @@ abstract class WebE2ESupport {
         horizontalFraction: Double = 0.5,
         verticalInset: Double = 8.0,
         browserBottomInset: Double = 0.0,
+        minimumStableMillis: Long = 0L,
     ): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
@@ -374,6 +377,7 @@ abstract class WebE2ESupport {
                 kotlin.math.abs(before.height - after.height) < 1.0
 
         var stableFrames = 0
+        var stableSinceNs = 0L
         var attempts = 0
         var lastBounds = "unavailable"
         while (System.nanoTime() < deadline) {
@@ -396,9 +400,10 @@ abstract class WebE2ESupport {
                     stableFrames = if (unchanged(previous, target) && unchanged(previousViewport, viewport)) {
                         stableFrames + 1
                     } else {
+                        stableSinceNs = System.nanoTime()
                         0
                     }
-                    if (stableFrames >= 3) return target
+                    if (stableFrames >= 3 && System.nanoTime() - stableSinceNs >= minimumStableMillis * 1_000_000L) return target
                     previous = target
                     previousViewport = viewport
                 } else {
@@ -532,7 +537,12 @@ abstract class WebE2ESupport {
      * accessibility mirror itself. Click the semantic node to focus Compose, then send
      * keyboard events through the page so focus remains on Compose's backing input.
      */
-    protected fun Page.fillCompose(label: String, value: String, testTagOverride: String? = null) {
+    protected fun Page.fillCompose(
+        label: String,
+        value: String,
+        testTagOverride: String? = null,
+        inMainList: Boolean = false,
+    ) {
         // Stable Compose testTag values render as DOM id attributes inside the shadow tree.
         val testTag = testTagOverride ?: when (label) {
             "Origin airport" -> "origin-airport-field"
@@ -559,6 +569,7 @@ abstract class WebE2ESupport {
         val expected = value.trim()
         if (field.evaluate("element => element instanceof HTMLInputElement") == true) {
             if (field.inputValue().trim() == expected) return
+            if (inMainList) field.scrollComposeInMainList()
             field.click()
             keyboard().press("ControlOrMeta+A")
             keyboard().insertText(value)
@@ -568,7 +579,7 @@ abstract class WebE2ESupport {
         val browserName = context().browser()?.browserType()?.name()
         for (attempt in 1..3) {
             if (field.textContent().orEmpty().trim() == expected) return
-            field.clickCompose()
+            if (inMainList) field.clickComposeInMainList() else field.clickCompose()
             evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             val existing = field.textContent().orEmpty()
             if (existing.isNotEmpty()) {

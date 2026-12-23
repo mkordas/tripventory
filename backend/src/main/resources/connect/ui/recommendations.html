@@ -29,16 +29,24 @@ a.btn{display:inline-block;margin-top:6px;color:var(--brand);font-size:.8rem;tex
     const d = raw && raw.structuredContent ? raw.structuredContent : (raw || {});
     const items = d.recommendations || d.places || [];
     if (!items.length) { list.appendChild(el('p', 'meta', 'No matching destinations found.')); return; }
+    const monthName = new Intl.DateTimeFormat(undefined, { month: 'short', timeZone: 'UTC' });
+    function monthRanges(ranges) {
+      if (!Array.isArray(ranges) || !ranges.length) return null;
+      const name = m => monthName.format(new Date(Date.UTC(2020, m - 1, 1)));
+      return ranges.map(r => r.startMonth === r.endMonth ? name(r.startMonth) : name(r.startMonth) + '–' + name(r.endMonth)).join(', ');
+    }
     items.slice(0, 12).forEach(function(p){
       const card = el('div', 'item');
       const top = el('div', 'top');
       top.appendChild(el('span', 'name', p.name));
       if (p.experienceScore !== undefined && p.experienceScore !== null) top.appendChild(el('span', 'score', Number(p.experienceScore).toFixed(1) + ' / 10'));
       card.appendChild(top);
-      const metaParts = [p.countryName, p.rarityTier, p.unescoKind ? 'UNESCO' : null, p.bestMonths ? 'Best: ' + p.bestMonths : null, p.avoidMonths ? 'Avoid: ' + p.avoidMonths : null].filter(Boolean);
+      const best = monthRanges(p.bestMonths), avoid = monthRanges(p.avoidMonths);
+      const metaParts = [p.countryName, p.rarityTier, p.unescoKind ? 'UNESCO' : null, best ? 'Best: ' + best : null, avoid ? 'Avoid: ' + avoid : null].filter(Boolean);
       if (metaParts.length) card.appendChild(el('div', 'meta', metaParts.join(' · ')));
       if (p.signatureExperience) card.appendChild(el('div', 'note', p.signatureExperience));
-      if (p.photoTip) card.appendChild(el('div', 'meta', 'Photo: ' + p.photoTip));
+      if (p.proTip) card.appendChild(el('div', 'meta', p.proTip));
+      if (p.bestViewpoint) card.appendChild(el('div', 'meta', 'Viewpoint: ' + p.bestViewpoint));
       if (p.deepLink) { const a = el('a', 'btn', 'Explore in Tripventory →'); a.href = p.deepLink; a.target = '_blank'; a.rel = 'noopener noreferrer'; card.appendChild(a); }
       list.appendChild(card);
     });
