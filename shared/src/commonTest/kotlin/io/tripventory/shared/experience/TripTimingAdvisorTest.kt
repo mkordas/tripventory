@@ -143,4 +143,40 @@ class TripTimingAdvisorTest {
         assertFailsWith<IllegalArgumentException> { TripTimingAdvisor.assess(emptyList(), selectedMonth = 13) }
         assertFailsWith<IllegalArgumentException> { TripTimingAdvisor.monthsInMonthRange(0, 2) }
     }
+
+    @Test
+    fun deduplicatesRepeatedPlacesInRoundTripRoutes() {
+        val places = listOf(
+            TripTimingPlace("a", "Colosseum", summary(best = "4-5", avoid = "7-8")),
+            TripTimingPlace("b", "Eiffel Tower", summary(best = "4-5", avoid = "")),
+            TripTimingPlace("a", "Colosseum", summary(best = "4-5", avoid = "7-8")),
+            TripTimingPlace("u", "Unknown Stop", null),
+            TripTimingPlace("u", "Unknown Stop", null),
+        )
+
+        val july = TripTimingAdvisor.assess(places, selectedMonth = 7)
+        assertEquals(2, july.knownTimingPlaceCount)
+        assertEquals(1, july.unknownCount)
+        assertEquals(3, july.assessments.size)
+        assertEquals(listOf("Colosseum"), july.avoidPlaces.map { it.name })
+    }
+
+    @Test
+    fun avoidOnlyPlacesInAnyMonthReturnEmptyBestOverlap() {
+        val places = listOf(
+            TripTimingPlace("a", "Monsoon Site", summary(best = "", avoid = "6-9")),
+        )
+
+        val anyMonth = TripTimingAdvisor.assess(places, selectedMonth = null)
+        assertTrue(anyMonth.hasAnyTimingData)
+        assertTrue(anyMonth.bestOverlappingMonths.isEmpty())
+        assertTrue(anyMonth.bestOverlappingRanges.isEmpty())
+        assertTrue(anyMonth.avoidPlaces.isEmpty())
+        assertTrue(anyMonth.mixedCautionPlaces.isEmpty())
+        assertTrue(anyMonth.peakPlaces.isEmpty())
+        assertEquals(0, anyMonth.unknownCount)
+
+        val july = TripTimingAdvisor.assess(places, selectedMonth = 7)
+        assertEquals(listOf("Monsoon Site"), july.avoidPlaces.map { it.name })
+    }
 }

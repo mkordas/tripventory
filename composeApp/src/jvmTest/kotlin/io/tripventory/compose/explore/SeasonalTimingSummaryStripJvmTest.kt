@@ -150,6 +150,49 @@ class SeasonalTimingSummaryStripJvmTest {
         }
     }
 
+    @Test
+    fun capsLongPlaceListsWithPlusCountAndRendersAvoidWarning() {
+        val avoidSummary = ExperienceSummaryDto(
+            bestMonthsMask = 0,
+            avoidMonthsMask = MonthWindow.toBitmask(MonthWindow.parseRanges("7")),
+        )
+        val places = (1..7).map { index -> TripTimingPlace("p$index", "Place $index", avoidSummary) }
+        val advice = TripTimingAdvisor.assess(places, selectedMonth = 7)
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        val scene = ImageComposeScene(width = 390, height = 400, density = Density(1f)) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalUiStrings provides strings) {
+                    SeasonalTimingSummaryStrip(advice = advice, tagPrefix = "collection")
+                }
+            }
+        }
+        try {
+            scene.render(0L).close()
+            scene.render(32_000_000L).close()
+            val avoidNode = assertNotNull(findByTag(scene, "collection-timing-avoid"))
+            val text = semanticText(avoidNode)
+            assertTrue(text.contains("Place 1, Place 2, Place 3, Place 4, Place 5 +2"))
+        } finally {
+            scene.close()
+        }
+
+        val anyMonthAdvice = TripTimingAdvisor.assess(places, selectedMonth = null)
+        val emptyScene = ImageComposeScene(width = 390, height = 400, density = Density(1f)) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalUiStrings provides strings) {
+                    SeasonalTimingSummaryStrip(advice = anyMonthAdvice, tagPrefix = "collection")
+                }
+            }
+        }
+        try {
+            emptyScene.render(0L).close()
+            emptyScene.render(32_000_000L).close()
+            assertNull(findByTag(emptyScene, "collection-timing-strip"))
+        } finally {
+            emptyScene.close()
+        }
+    }
+
     private fun semanticText(node: SemanticsNode): String =
         (node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text } +
             " " + node.children.joinToString(" ") { semanticText(it) }).trim()
