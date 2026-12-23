@@ -133,7 +133,7 @@ class ExperienceCatalogueSource {
             ExperienceAlternativeDto(
                 targetAttractionId = requireNotNull(bindings[record.alternativePlaceKey]) {
                     "Missing binding for alternative '${record.alternativePlaceKey}'"
-                },
+                }.toString(),
                 targetName = null,
                 reason = record.reason,
                 note = if (stale) null else cat.localizedText(record.shard, record.noteKey, languageTag),
@@ -256,7 +256,7 @@ class ExperienceService(
         return resolveAlternatives(
             guide,
             activeAttractionNames(guide.alternatives.map { UUID.fromString(it.targetAttractionId) }),
-        )
+        ).takeIf { it.hasFreshContent }
     }
 
     override fun guides(
@@ -264,18 +264,23 @@ class ExperienceService(
         language: LanguagePreferences,
         today: LocalDate,
     ): Map<UUID, ExperienceGuideDto> {
-        val rawGuides = activeBoundIds(attractionIds).mapNotNull { id ->
-            source.buildGuide(id, language.baseTag, today)?.let { id to it }
+        return resolvedGuides(activeBoundIds(attractionIds), language.baseTag, today)
+    }
+
+    private fun resolvedGuides(ids: Collection<UUID>, languageTag: String, today: LocalDate): Map<UUID, ExperienceGuideDto> {
+        val rawGuides = ids.mapNotNull { id ->
+            source.buildGuide(id, languageTag, today)?.let { id to it }
         }
         val targetNames = activeAttractionNames(
             rawGuides.flatMap { (_, guide) -> guide.alternatives.map { UUID.fromString(it.targetAttractionId) } },
         )
-        return rawGuides.associate { (id, guide) -> id to resolveAlternatives(guide, targetNames) }
+        return rawGuides.mapNotNull { (id, guide) ->
+            resolveAlternatives(guide, targetNames).takeIf { it.hasFreshContent }?.let { id to it }
+        }.toMap()
     }
 
     override fun calendar(today: LocalDate): List<ExperienceCalendarEntryDto> =
-        activeBoundIds().mapNotNull { id ->
-            val guide = buildResolvedGuide(id, "en", today) ?: return@mapNotNull null
+        resolvedGuides(activeBoundIds(), "en", today).mapNotNull { (id, guide) ->
             val summary = guide.toCompactSummary() ?: return@mapNotNull null
             val variantSeasons = guide.variants.filter { it.bestMonths.isNotEmpty() }.map {
                 ExperienceVariantSeasonDto(
@@ -292,7 +297,7 @@ class ExperienceService(
             "SELECT count(*) FROM geo_entity e WHERE ${ExploreIdentity.PUBLISHED}",
             Long::class.java,
         ) ?: 0L
-        val guides = activeBoundIds().mapNotNull { buildResolvedGuide(it, "en", today) }
+        val guides = resolvedGuides(activeBoundIds(), "en", today).values
         val factorCoverage = mutableMapOf<String, Int>()
         guides.forEach { guide ->
             (guide.freshFactors() + guide.variants.flatMap { it.factors })

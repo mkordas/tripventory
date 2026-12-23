@@ -405,8 +405,8 @@ data class ExperienceGuideDto(
 
     /** True when at least one non-stale profile field or factor exists for display. */
     val hasFreshContent: Boolean
-    get() = hasFreshProfileFields() || freshFactors().isNotEmpty() || variants.isNotEmpty() ||
-        alternatives.any { !it.stale }
+        get() = hasFreshProfileFields() || freshFactors().isNotEmpty() || variants.isNotEmpty() ||
+            alternatives.any { !it.stale }
 }
 
 private fun factorPriority(polarity: FactorPolarity): Int = when (polarity) {

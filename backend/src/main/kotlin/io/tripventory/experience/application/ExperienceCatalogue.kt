@@ -219,7 +219,7 @@ class ExperienceCatalogue private constructor(
                         if (code !in prev) rec.detailKey?.let(usedKeys::add)
                     }
                 }
-                alternativesByPlace.values.flatten().forEach { record ->
+                alternativesByPlace.values.flatten().filter { it.shard == shard.name }.forEach { record ->
                     usedKeys.add(record.noteKey)
                 }
                 val orphans = enKeys - usedKeys
