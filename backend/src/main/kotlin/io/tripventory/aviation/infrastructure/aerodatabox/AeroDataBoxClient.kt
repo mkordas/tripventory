@@ -85,17 +85,8 @@ class AeroDataBoxClient(
         uri: (UriBuilder) -> URI
     ): JsonNode? {
         if (journeyOnly && operation != Operation.LIVE_TRACKING) unavailable("journey_only")
-        if (journeyOnly) {
-            previewAdmission(operation)?.let { unavailable(it) }
-            val reserved = try {
-                journeyLegKey != null && reserveJourneyBudget?.invoke(journeyLegKey) == true
-            } catch (_: org.springframework.dao.DataAccessException) {
-                unavailable("journey_budget_unavailable")
-            }
-            if (!reserved) unavailable("journey_budget")
-        }
         val start = System.nanoTime()
-        var admission = reserveAttempt(operation)
+        var admission = reserveAttempt(operation, journeyLegKey)
         while (admission.reason == "local_rate_limit" &&
             waitForPacing &&
             !maxLocalWait.isZero) {
@@ -107,7 +98,7 @@ class AeroDataBoxClient(
                 Thread.currentThread().interrupt()
                 unavailable("interrupted")
             }
-            admission = reserveAttempt(operation)
+            admission = reserveAttempt(operation, journeyLegKey)
         }
         val attempt = admission.attempt ?: unavailable(checkNotNull(admission.reason))
         return try {
@@ -150,23 +141,7 @@ class AeroDataBoxClient(
     }
 
     @Synchronized
-    private fun previewAdmission(operation: Operation): String? {
-        val now = clock.instant()
-        if (now < backoffUntil || probeInFlight) return "backoff"
-        prune(now)
-        if (attempts.size >= quotaRequests) return "quota"
-        if ((operation == Operation.BOARD || operation == Operation.LIVE_TRACKING) &&
-            attempts.size >= quotaRequests - boardReserve
-        ) {
-            return if (operation == Operation.BOARD) "board_reserve" else "live_tracking_reserve"
-        }
-        if (inFlight >= maxInFlight) return "bulkhead"
-        if (now < nextRequestAt) return "local_rate_limit"
-        return null
-    }
-
-    @Synchronized
-    private fun reserveAttempt(operation: Operation): Admission {
+    private fun reserveAttempt(operation: Operation, journeyLegKey: String?): Admission {
         val now = clock.instant()
         if (now < backoffUntil || probeInFlight) return Admission(reason = "backoff")
         prune(now)
@@ -178,8 +153,19 @@ class AeroDataBoxClient(
         }
         if (inFlight >= maxInFlight) return Admission(reason = "bulkhead")
         if (now < nextRequestAt) return Admission(reason = "local_rate_limit", wait = Duration.between(now, nextRequestAt))
-        attempts.addLast(now)
-        nextRequestAt = now.plus(minRequestInterval)
+        // Local admission and durable reservation must be one atomic decision.
+        // Never debit durable quota for a request rejected by local pacing or capacity.
+        if (journeyOnly) {
+            val reserved = try {
+                journeyLegKey != null && reserveJourneyBudget?.invoke(journeyLegKey) == true
+            } catch (_: org.springframework.dao.DataAccessException) {
+                return Admission(reason = "journey_budget_unavailable")
+            }
+            if (!reserved) return Admission(reason = "journey_budget")
+        }
+        val admittedAt = clock.instant()
+        attempts.addLast(admittedAt)
+        nextRequestAt = admittedAt.plus(minRequestInterval)
         inFlight++
         val probe = circuitOpen
         if (probe) probeInFlight = true

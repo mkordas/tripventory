@@ -476,6 +476,49 @@ class LiveFlightJourneyIntegrationTest {
         assertEquals(true, hasOwnerIndex, "V1201 must create idx_flight_personal_track_owner_id")
     }
 
+    @Test
+    fun `hardening preserves unbound legacy observations and rejects new ambiguous tracks`() {
+        transactions.executeWithoutResult { tx ->
+            try {
+                val schema = "tv_v1201_" + UUID.randomUUID().toString().replace("-", "")
+                jdbc.execute("CREATE SCHEMA $schema")
+                jdbc.execute("SET LOCAL search_path TO $schema")
+                fun migration(name: String) {
+                    jdbc.execute(org.springframework.jdbc.core.ConnectionCallback<Unit> { connection ->
+                        org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(
+                            connection, org.springframework.core.io.ClassPathResource("db/migration/$name")
+                        )
+                    })
+                }
+                migration("V1093__live_flight_journey.sql")
+                migration("V1093_1__bind_live_flight_track_to_scheduled_departure.sql")
+                migration("V1093_4__isolate_live_tracking_by_provider.sql")
+                jdbc.execute("CREATE TABLE flight_personal_track (owner_id UUID, source TEXT)")
+                jdbc.execute("ALTER TABLE flight_personal_track ADD CONSTRAINT flight_personal_track_source_check CHECK (source IS NOT NULL) NOT VALID")
+                val first = UUID.randomUUID()
+                val second = UUID.randomUUID()
+                fun insert(id: UUID, departure: String?) {
+                    jdbc.update(
+                        """INSERT INTO flight_live_track(id,flight_number,departure_date_utc,origin_iata,destination_iata,provider_code,phase,last_polled_at,scheduled_departure_at)
+                            VALUES (?, 'TEST1', DATE '2026-12-22', 'KRK', 'FRA', 'TEST', 'CRUISE', now(), CAST(? AS timestamptz))""",
+                        id, departure
+                    )
+                }
+                insert(first, null)
+                insert(second, null)
+                jdbc.update("INSERT INTO flight_track_point(track_id,recorded_at,latitude,longitude) VALUES (?,now(),50,19),(?,now(),51,20)", first, second)
+                migration("V1201__live_flight_journey_hardening.sql")
+                assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM flight_live_track", Int::class.java))
+                assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM flight_track_point", Int::class.java))
+                assertEquals(listOf(50.0, 51.0), jdbc.queryForList("SELECT latitude FROM flight_track_point ORDER BY latitude", Double::class.java))
+                insert(UUID.randomUUID(), "2026-12-22T10:00:00Z")
+                assertThrows<org.springframework.dao.DataIntegrityViolationException> { insert(UUID.randomUUID(), null) }
+            } finally {
+                tx.setRollbackOnly()
+            }
+        }
+    }
+
     private fun insertFlight(
         id: UUID, userId: UUID, originId: UUID, destId: UUID, number: String, dep: Instant, arr: Instant, status: String
     ) {

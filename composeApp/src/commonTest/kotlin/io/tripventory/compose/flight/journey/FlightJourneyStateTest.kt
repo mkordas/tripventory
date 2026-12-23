@@ -95,6 +95,25 @@ class FlightJourneyStateTest {
     }
 
     @Test
+    fun `prepared flight follows revised and actual time instead of original schedule`() {
+        val flight = FlightJourneyDto(
+            flightId = "test", status = "PLANNED", positionSource = "ESTIMATED", phase = "SCHEDULED",
+            scheduledDepartureUtc = "2026-12-22T10:00:00Z", scheduledArrivalUtc = "2026-12-22T12:00:00Z",
+            revisedDepartureUtc = "2026-12-22T11:00:00Z", revisedArrivalUtc = "2026-12-22T13:00:00Z",
+            evaluatedAtUtc = "2026-12-22T10:00:00Z", progress = FlightJourneyProgressDto(distanceBasis = "SCHEDULE_ESTIMATE"),
+        )
+        fun at(value: String) = kotlin.time.Instant.parse("2026-12-22T" + value + ":00Z")
+        assertFalse(flight.isActivePreparedEstimate(at("10:30")))
+        assertTrue(flight.isActivePreparedEstimate(at("12:30")))
+        assertFalse(flight.isActivePreparedEstimate(at("13:00")))
+        val actual = flight.copy(actualDepartureUtc = "2026-12-22T11:30:00Z")
+        assertFalse(actual.isActivePreparedEstimate(at("11:15")))
+        assertTrue(actual.isActivePreparedEstimate(at("11:30")))
+        assertFalse(actual.copy(status = "COMPLETED").isActivePreparedEstimate(at("12:00")))
+        assertFalse(actual.copy(actualArrivalUtc = "2026-12-22T12:00:00Z").isActivePreparedEstimate(at("12:00")))
+    }
+
+    @Test
     fun `offline preparation rejects stale flight identity but accepts new telemetry`() {
         val requested = FlightJourneyDto(
             flightId = "test", flightNumber = "LO123", status = "PLANNED", positionSource = "ESTIMATED", phase = "SCHEDULED",

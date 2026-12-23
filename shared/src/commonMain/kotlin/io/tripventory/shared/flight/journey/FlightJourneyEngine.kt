@@ -192,6 +192,8 @@ object FlightJourneyEngine {
     /**
      * Computes traveled, remaining, and total distance from an observed aircraft coordinate
      * and optional recorded track points. Uses actual destination when diverted.
+     * Recorded-track basis includes estimated endpoint legs, excludes known gaps, and
+     * totals only the accounted distance plus estimated remaining distance.
      */
     fun computeProgressFromObserved(
         origin: GeoCoordinate,
@@ -200,7 +202,6 @@ object FlightJourneyEngine {
         flownTrack: List<FlightTrackPointDto>,
         gaps: Set<Int> = emptySet()
     ): ObservedProgressResult {
-        val directTotalKm = FlightDistanceCalculator.greatCircleKm(origin, destination)
         val remainingKm = FlightDistanceCalculator.greatCircleKm(observed, destination)
 
         val validEntries = flownTrack.mapIndexedNotNull { rawIdx, pt ->
@@ -212,7 +213,7 @@ object FlightJourneyEngine {
             var sum = FlightDistanceCalculator.greatCircleKm(origin, validEntries.first().third)
             for (i in 1 until validEntries.size) {
                 val rawIdx = validEntries[i].first
-                if (rawIdx in gaps) continue
+                if ((validEntries[i - 1].first + 1..rawIdx).any { it in gaps }) continue
                 sum += FlightDistanceCalculator.greatCircleKm(validEntries[i - 1].third, validEntries[i].third)
             }
             val tailGap = FlightDistanceCalculator.greatCircleKm(validEntries.last().third, observed)
@@ -223,13 +224,11 @@ object FlightJourneyEngine {
             fromOrigin to DistanceBasis.GREAT_CIRCLE_FROM_OBSERVED
         }
 
-        val effectiveTotal = max(directTotalKm, traveledKm + remainingKm)
-        val fraction = if (directTotalKm < 1e-6) {
-            1.0
-        } else if (traveledKm + remainingKm > 0.0) {
-            (traveledKm / (traveledKm + remainingKm)).coerceIn(0.0, 1.0)
+        val effectiveTotal = traveledKm + remainingKm
+        val fraction = if (effectiveTotal > 1e-6) {
+            (traveledKm / effectiveTotal).coerceIn(0.0, 1.0)
         } else {
-            0.0
+            1.0
         }
         return ObservedProgressResult(
             distanceTraveledKm = traveledKm,

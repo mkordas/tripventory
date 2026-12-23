@@ -38,13 +38,16 @@ private val packs = ListSerializer(FlightJourneyDto.serializer())
 
 internal fun OfflineReadCache.currentPreparedFlight(): FlightJourneyDto? {
     val now = Clock.System.now()
-    return load(OfflineReadCache.KEY_FLIGHT_PACKS, packs).orEmpty().singleOrNull { flight ->
-        flight.positionSource == "ESTIMATED" && runCatching {
-            now >= Instant.parse(flight.scheduledDepartureUtc.orEmpty()) &&
-                now < Instant.parse(flight.scheduledArrivalUtc.orEmpty())
-        }.getOrDefault(false)
-    }
+    return load(OfflineReadCache.KEY_FLIGHT_PACKS, packs).orEmpty().singleOrNull { it.isActivePreparedEstimate(now) }
 }
+
+internal fun FlightJourneyDto.isActivePreparedEstimate(now: Instant): Boolean =
+    positionSource == "ESTIMATED" && status !in setOf("CANCELLED", "COMPLETED", "DIVERTED") &&
+        runCatching {
+            val departure = Instant.parse((actualDepartureUtc ?: revisedDepartureUtc ?: scheduledDepartureUtc).orEmpty())
+            val arrival = Instant.parse((actualArrivalUtc ?: revisedArrivalUtc ?: scheduledArrivalUtc).orEmpty())
+            now >= departure && now < arrival
+        }.getOrDefault(false)
 
 internal fun OfflineReadCache.preparedJourney(id: String): FlightJourneyDto? =
     load(OfflineReadCache.KEY_FLIGHT_PACKS, packs)?.firstOrNull { it.flightId == id }

@@ -82,6 +82,13 @@ class FlightJourneyEngineTest {
 
         val gapped = FlightJourneyEngine.computeProgressFromObserved(jfk, altDest, observed, track, gaps = setOf(1))
         assertTrue(gapped.distanceTraveledKm < result.distanceTraveledKm - 500.0, "Gap segment must be excluded from traveled distance")
+        val invalidCoordinate = track[1].copy(latitude = 999.0)
+        val acrossInvalid = FlightJourneyEngine.computeProgressFromObserved(
+            jfk, altDest, observed, listOf(track[0], invalidCoordinate, track[1], track[2]), gaps = setOf(1)
+        )
+        assertEquals(gapped, acrossInvalid, "Filtering an invalid point must not hide a gap")
+        assertEquals(gapped.distanceTraveledKm + gapped.distanceRemainingKm, gapped.totalDistanceKm, 1e-6)
+        assertEquals(gapped.distanceTraveledKm / gapped.totalDistanceKm, gapped.progressFraction, 1e-6)
     }
 
     @Test

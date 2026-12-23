@@ -9,18 +9,9 @@ CREATE INDEX IF NOT EXISTS idx_flight_personal_track_owner_id
 -- 3. Drop unused polling index on flight_live_track.
 DROP INDEX IF EXISTS idx_flight_live_track_poll_due;
 
--- 4. Prevent duplicate NULL scheduled_departure_at rows under uq_flight_live_track_key.
-DELETE FROM flight_live_track a
- USING flight_live_track b
- WHERE a.scheduled_departure_at IS NULL
-   AND b.scheduled_departure_at IS NULL
-   AND a.flight_number = b.flight_number
-   AND a.departure_date_utc = b.departure_date_utc
-   AND a.origin_iata = b.origin_iata
-   AND a.destination_iata = b.destination_iata
-   AND a.provider_code = b.provider_code
-   AND (a.last_polled_at, a.id) < (b.last_polled_at, b.id);
-
-ALTER TABLE flight_live_track DROP CONSTRAINT uq_flight_live_track_key;
-ALTER TABLE flight_live_track ADD CONSTRAINT uq_flight_live_track_key
-    UNIQUE NULLS NOT DISTINCT (flight_number, departure_date_utc, origin_iata, destination_iata, scheduled_departure_at, provider_code);
+-- 4. Every newly admitted track must have a proven scheduled departure.
+-- Preserve legacy NULL rows and their observations: those rows need not belong to
+-- the same aircraft or leg. V1093_1 intentionally excluded them from exact lookups.
+-- Existing UNIQUE already protects the complete provider/leg key for new rows.
+ALTER TABLE flight_live_track ADD CONSTRAINT ck_flight_live_track_proven_departure
+    CHECK (scheduled_departure_at IS NOT NULL) NOT VALID;

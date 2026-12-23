@@ -318,6 +318,59 @@ class AeroDataBoxClientTest {
         server.verify()
     }
 
+    @Test
+    fun `concurrent journey requests cannot debit two reservations for one local slot`() {
+        val calls = java.util.concurrent.atomic.AtomicInteger()
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val racingDebit = CountDownLatch(1)
+        val safe = AeroDataBoxClient(builder.build(), AeroDataBoxProperties().apply {
+            quotaRequests = 1
+            quotaWindow = Duration.ofMinutes(1)
+            boardReserveRequests = 0
+            minRequestInterval = Duration.ofSeconds(1)
+            journeyOnly = true
+        }, metrics, clock, reserveJourneyBudget = {
+            if (calls.incrementAndGet() == 1) {
+                entered.countDown()
+                check(release.await(10, TimeUnit.SECONDS))
+            } else {
+                racingDebit.countDown()
+            }
+            true
+        })
+        server.expect(requestTo("$base/live")).andRespond(withNoContent())
+        val pool = Executors.newSingleThreadExecutor()
+        val first = pool.submit<Boolean> {
+            runCatching { safe.get(AeroDataBoxClient.Operation.LIVE_TRACKING, journeyLegKey = "A") { it.path("/live").build() } }.isSuccess
+        }
+        val secondResult = AtomicReference<Boolean>()
+        val second = Thread {
+            secondResult.set(runCatching {
+                safe.get(AeroDataBoxClient.Operation.LIVE_TRACKING, journeyLegKey = "B") { it.path("/live").build() }
+            }.isSuccess)
+        }
+        try {
+            check(entered.await(5, TimeUnit.SECONDS))
+            second.start()
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3)
+            while (second.state != Thread.State.BLOCKED && racingDebit.count != 0L && System.nanoTime() < deadline) {
+                Thread.sleep(1)
+            }
+            check(second.state == Thread.State.BLOCKED || racingDebit.count == 0L)
+            release.countDown()
+            second.join(5000)
+            assertEquals(1, calls.get())
+            assertEquals(true, first.get(5, TimeUnit.SECONDS))
+            assertEquals(false, secondResult.get())
+            server.verify()
+        } finally {
+            release.countDown()
+            second.join(5000)
+            pool.shutdownNow()
+        }
+    }
+
     private fun request(path: String) = client.get { it.path(path).build() }
 
     private fun errors(kind: String) =
