@@ -61,9 +61,9 @@ class SeasonalTimingSummaryStripJvmTest {
             }
         }
         try {
-            scene.render()
-            val root = scene.roots.first().semanticsOwner.unmergedRootSemanticsNode
-            assertNull(findByTag(root, "collection-timing-strip"))
+            scene.render(0L).close()
+            scene.render(32_000_000L).close()
+            assertNull(findByTag(scene, "collection-timing-strip"))
         } finally {
             scene.close()
         }
@@ -104,19 +104,22 @@ class SeasonalTimingSummaryStripJvmTest {
             }
         }
         try {
-            scene.render()
-            val root = scene.roots.first().semanticsOwner.unmergedRootSemanticsNode
-            val strip = assertNotNull(findByTag(root, "collection-timing-strip"))
+            scene.render(0L).close()
+            scene.render(32_000_000L).close()
+            val strip = assertNotNull(findByTag(scene, "collection-timing-strip"))
             assertTrue(strip.boundsInRoot.width > 0f && strip.boundsInRoot.height > 0f)
-            assertNotNull(findByTag(root, "collection-timing-overlap"))
-            assertNotNull(findByTag(root, "collection-timing-avoid"))
-            assertNotNull(findByTag(root, "collection-timing-mixed"))
-            assertNotNull(findByTag(root, "collection-timing-peak"))
-            assertNotNull(findByTag(root, "collection-timing-unknown"))
+            assertNotNull(findByTag(scene, "collection-timing-overlap"))
+            assertNotNull(findByTag(scene, "collection-timing-avoid"))
+            assertNotNull(findByTag(scene, "collection-timing-mixed"))
+            assertNotNull(findByTag(scene, "collection-timing-peak"))
+            assertNotNull(findByTag(scene, "collection-timing-unknown"))
         } finally {
             scene.close()
         }
     }
+
+    private fun findByTag(scene: ImageComposeScene, tag: String): SemanticsNode? =
+        scene.semanticsOwners.firstNotNullOfOrNull { findByTag(it.unmergedRootSemanticsNode, tag) }
 
     private fun findByTag(node: SemanticsNode, tag: String): SemanticsNode? {
         if (node.config.getOrNull(SemanticsProperties.TestTag) == tag) return node
