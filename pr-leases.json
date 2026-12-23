@@ -1,4 +1,29 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:852": {
+      "owner": "dot-engineering-20261223-0651-prepared",
+      "expectedHead": "036353df1f191adf33fcca5b3d445fab68d409c5",
+      "baseHead": "7d942402273016711cba2640eb96b97f9d532fe6",
+      "leaseUntil": "2026-12-23T05:59:06.803124Z"
+    },
+    "pr:866": {
+      "owner": "dot-engineering-20261223-0651-prepared",
+      "expectedHead": "9ad4a19b2dda3fc18987c65b5d9d3d19e3d4d7fa",
+      "baseHead": "7d942402273016711cba2640eb96b97f9d532fe6",
+      "leaseUntil": "2026-12-23T05:59:06.803124Z"
+    },
+    "pr:860": {
+      "owner": "dot-engineering-20261223-0651-prepared",
+      "expectedHead": "470396874f6a12afc582af23efb4507b5313d0f8",
+      "baseHead": "7d942402273016711cba2640eb96b97f9d532fe6",
+      "leaseUntil": "2026-12-23T05:59:06.803124Z"
+    },
+    "pr:802": {
+      "owner": "dot-engineering-20261223-0651-prepared",
+      "expectedHead": "509c8d6f441bbd165f7ddef45c85a70799519598",
+      "baseHead": "7d942402273016711cba2640eb96b97f9d532fe6",
+      "leaseUntil": "2026-12-23T05:59:06.803124Z"
+    }
+  }
 }
