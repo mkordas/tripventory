@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:849": {
+      "owner": "dot-C-0238-story-integrity",
+      "key": "pr:849",
+      "operation": "Fix exact Story modal failure and audio integrity race with real regression tests",
+      "expectedHead": "c9204150edb6e7df11c82df0f977deb0a1bf8c9c",
+      "baseHead": "dc335f989276d5288c394f75972b4c75a9f03318",
+      "acquiredAt": "2026-12-23T01:39:58.967Z",
+      "leaseUntil": "2026-12-23T01:59:58.967Z"
+    }
+  }
 }
