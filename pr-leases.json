@@ -1,4 +1,14 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:827": {
+      "owner": "dot-E-0218-framework827",
+      "key": "pr:827",
+      "operation": "Verify exact framework/resources cache via content manifest and avoid simulator discovery during framework-only phase; five test methods passed",
+      "expectedHead": "49c4facb963c6fad155646cf73f0fea14883a29c",
+      "baseHead": "dc335f989276d5288c394f75972b4c75a9f03318",
+      "acquiredAt": "2026-12-23T01:19:05.928Z",
+      "leaseUntil": "2026-12-23T01:39:05.928Z"
+    }
+  }
 }
