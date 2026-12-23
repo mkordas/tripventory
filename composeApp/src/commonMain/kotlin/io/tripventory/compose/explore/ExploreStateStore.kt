@@ -92,7 +92,20 @@ data class ExperienceFitConstraints(
     val maxMinutes: Int? = null,
     val admissionBudgetMajor: Long? = null,
     val admissionCurrency: String? = null,
-)
+) {
+    /** Drops out-of-range or orphaned budget fields so corrupted cache values cannot fail domain checks. */
+    fun sanitized(): ExperienceFitConstraints {
+        val safeMinutes = maxMinutes?.takeIf { it > 0 }
+        val safeCurrency = admissionCurrency?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+        val safeBudget = admissionBudgetMajor
+            ?.takeIf { it in 0..1_000_000_000 && safeCurrency != null }
+        return ExperienceFitConstraints(
+            maxMinutes = safeMinutes,
+            admissionBudgetMajor = safeBudget,
+            admissionCurrency = safeCurrency,
+        )
+    }
+}
 
 class ExploreStateStore(
     val accountNamespace: String,
@@ -460,11 +473,11 @@ class ExploreStateStore(
 
     /** Account-local time and currency-specific admission budget for Personal Experience Fit. */
     fun experienceFitConstraints(): ExperienceFitConstraints =
-        readCache.load(OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS, ExperienceFitConstraints.serializer())
-            ?: ExperienceFitConstraints()
+        (readCache.load(OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS, ExperienceFitConstraints.serializer())
+            ?: ExperienceFitConstraints()).sanitized()
 
     fun saveExperienceFitConstraints(constraints: ExperienceFitConstraints) {
-        readCache.save(OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS, ExperienceFitConstraints.serializer(), constraints)
+        readCache.save(OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS, ExperienceFitConstraints.serializer(), constraints.sanitized())
     }
 
     /** Clears all private Explore state from memory and the account's local cache (e.g. on sign-out). */

@@ -532,9 +532,7 @@ internal fun ExploreCollectionsHub(
                                 } else null,
                                 personalInterests = if (summary.id == "unesco-sights") personalInterests else emptySet(),
                                 onTogglePersonalInterest = if (summary.id == "unesco-sights") { preset ->
-                                    if (preset in personalInterests) focusManager.clearFocus(force = true)
-                                    personalInterests = if (preset in personalInterests) personalInterests - preset else personalInterests + preset
-                                    exploreStore.saveExperienceInterests(personalInterests)
+                                    personalInterests = toggleExperienceInterest(personalInterests, preset, focusManager, exploreStore)
                                 } else null,
                             )
                         }

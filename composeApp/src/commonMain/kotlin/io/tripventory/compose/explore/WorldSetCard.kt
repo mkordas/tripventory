@@ -349,7 +349,7 @@ internal fun WorldSetCard(
 
             if (expanded && summary.members.isNotEmpty()) {
                 if (!hasActions) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-                if (summary.id == "unesco-sights" && onTogglePersonalInterest != null) {
+                if (onTogglePersonalInterest != null) {
                     Surface(
                         modifier = Modifier.fillMaxWidth().testTag("world-set-personal-fit-${summary.id}"),
                         shape = RoundedCornerShape(12.dp),
@@ -381,7 +381,7 @@ internal fun WorldSetCard(
                                             relatedExpanded = member.entityId != null && member.entityId == relatedExpandedId,
                                             onToggleRelated = { member.entityId?.let(toggleRelated) },
                                             countriesByName = countriesByName,
-                                            personalInterests = if (summary.id == "unesco-sights") personalInterests else emptySet(),
+                                            personalInterests = personalInterests,
                                         )
                                     }
                                 }
@@ -477,16 +477,18 @@ private fun WorldSetMemberRow(
                 member.score?.let { score ->
                     CollectionSightScore(score)
                     if (personalInterests.isNotEmpty()) {
-                        ExperienceFitEvaluator.evaluateCombined(personalInterests, score, null)
-                            .personalScoreTenths?.let { personalTenths ->
-                                Text(
-                                    "${strings.text(UiTextExperience.PERSONAL_FIT)} · ${strings.decimal(personalTenths / 10.0, 1)}",
-                                    modifier = Modifier.testTag("world-set-member-personal-fit-${memberId ?: member.label}"),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            }
+                        val personalTenths = remember(personalInterests, score) {
+                            ExperienceFitEvaluator.evaluateCombined(personalInterests, score, null).personalScoreTenths
+                        }
+                        personalTenths?.let { tenths ->
+                            Text(
+                                "${strings.text(UiTextExperience.PERSONAL_FIT)} · ${strings.decimal(tenths / 10.0, 1)}",
+                                modifier = Modifier.testTag("world-set-member-personal-fit-${memberId ?: member.label}"),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                     }
                 }
                 // Cross-listed sets belong on the full entity card; keep metadata here only without a detail destination.

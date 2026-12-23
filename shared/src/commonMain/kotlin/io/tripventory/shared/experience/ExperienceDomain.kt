@@ -368,6 +368,7 @@ fun ExperienceGuideDto.durationFit(maxMinutes: Int): ConstraintFit {
 /** Comparisons only use matching currencies and explicit, fresh scoped admission prices. */
 fun ExperienceGuideDto.admissionFit(budgetMajor: Long, currency: String): ConstraintFit {
     require(budgetMajor in 0..1_000_000_000)
+    if (stale) return ConstraintFit.UNKNOWN
     val fresh = freshFactors()
     val admission = fresh.firstOrNull { it.code == ExperienceFactorCode.ADMISSION_PRICE }
     if (admission == null && fresh.any { it.code == ExperienceFactorCode.FREE_ENTRY && it.factState == FactorFactState.PRESENT }) return ConstraintFit.WITHIN

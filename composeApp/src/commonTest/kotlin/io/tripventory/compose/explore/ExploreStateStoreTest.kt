@@ -155,6 +155,26 @@ class ExploreStateStoreTest {
         store("a").clearPrivateState()
         assertEquals(ExperienceFitConstraints(), store("a").experienceFitConstraints())
     }
+
+    @Test
+    fun experienceFitConstraintsSanitizeInvalidAndOrphanedValues() = runTest {
+        val storage = TestCacheStorage()
+        val settings = MapSettingsFake()
+        val cache = OfflineReadCache(storage, "a")
+        val store = ExploreStateStore("a", FakeExploreApi(), cache, OfflineOutbox(settings, "a"))
+        cache.save(
+            OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS,
+            ExperienceFitConstraints.serializer(),
+            ExperienceFitConstraints(maxMinutes = 0, admissionBudgetMajor = 30L, admissionCurrency = null),
+        )
+        assertEquals(ExperienceFitConstraints(), store.experienceFitConstraints())
+        cache.save(
+            OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS,
+            ExperienceFitConstraints.serializer(),
+            ExperienceFitConstraints(maxMinutes = -15, admissionBudgetMajor = -5L, admissionCurrency = " eur "),
+        )
+        assertEquals(ExperienceFitConstraints(admissionCurrency = "EUR"), store.experienceFitConstraints())
+    }
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
     @Test

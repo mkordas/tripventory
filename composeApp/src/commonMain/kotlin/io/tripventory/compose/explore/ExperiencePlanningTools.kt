@@ -45,12 +45,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 internal fun ChoicePill(
     label: String, chosen: Boolean, tag: String, modifier: Modifier = Modifier,
     segmented: Boolean = false, fill: Boolean = false, accessibilityLabel: String? = null,
-    icon: ImageVector? = null, onPick: () -> Unit,
+    icon: ImageVector? = null, enabled: Boolean = true, onPick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val compactText = LocalDensity.current.fontScale <= 1.3f
     Surface(
-        selected = chosen, onClick = onPick,
+        selected = chosen, enabled = enabled, onClick = onPick,
         modifier = modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).testTag(tag)
             .semantics { accessibilityLabel?.let { contentDescription = it } },
         color = Color.Transparent, shape = RoundedCornerShape(50),
@@ -59,13 +59,18 @@ internal fun ChoicePill(
             Surface(
                 shape = RoundedCornerShape(50),
                 color = when {
+                    !enabled -> scheme.surfaceContainerLow.copy(alpha = 0.45f)
                     chosen && segmented -> scheme.primaryContainer
                     chosen -> scheme.primary.copy(alpha = 0.22f)
                     segmented -> Color.Transparent
                     else -> scheme.surfaceContainerLow
                 },
                 border = if (segmented && !chosen) null else androidx.compose.foundation.BorderStroke(
-                    1.dp, if (chosen) scheme.primary.copy(alpha = 0.72f) else scheme.outlineVariant.copy(alpha = 0.45f)),
+                    1.dp, when {
+                        !enabled -> scheme.outlineVariant.copy(alpha = 0.22f)
+                        chosen -> scheme.primary.copy(alpha = 0.72f)
+                        else -> scheme.outlineVariant.copy(alpha = 0.45f)
+                    }),
                 modifier = if (segmented || fill) Modifier.fillMaxWidth() else Modifier,
             ) {
                 Row(
@@ -78,7 +83,11 @@ internal fun ChoicePill(
                             if (chosen) StatIcons.Check else requireNotNull(icon),
                             null,
                             Modifier.size(14.dp),
-                            tint = if (chosen) scheme.primary else scheme.onSurfaceVariant,
+                            tint = when {
+                                !enabled -> scheme.onSurfaceVariant.copy(alpha = 0.42f)
+                                chosen -> scheme.primary
+                                else -> scheme.onSurfaceVariant
+                            },
                         )
                         Spacer(Modifier.width(5.dp))
                     }
@@ -87,7 +96,11 @@ internal fun ChoicePill(
                         style = MaterialTheme.typography.labelMedium,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium,
-                        color = if (chosen) scheme.onSurface else scheme.onSurfaceVariant,
+                        color = when {
+                            !enabled -> scheme.onSurfaceVariant.copy(alpha = 0.42f)
+                            chosen -> scheme.onSurface
+                            else -> scheme.onSurfaceVariant
+                        },
                         maxLines = if (compactText) 1 else Int.MAX_VALUE,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -249,9 +262,7 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
             val fit = if (interests.isEmpty()) null else ExperienceFitEvaluator.evaluateCombined(interests, score, scoped)
             Column(Modifier.fillMaxWidth().testTag("experience-fit-summary"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ExperienceInterestGrid(interests) { preset ->
-                    if (preset in interests) focus.clearFocus(force = true)
-                    interests = if (preset in interests) interests - preset else interests + preset
-                    exploreStore?.saveExperienceInterests(interests)
+                    interests = toggleExperienceInterest(interests, preset, focus, exploreStore)
                 }
                 fit?.personalScoreTenths?.let {
                     val rawWeights = (0..4).map { index ->
@@ -386,6 +397,25 @@ internal fun ExperienceInterestGrid(
     }
 }
 
+internal fun toggleExperienceInterest(
+    current: Set<TravelerInterestPreset>,
+    preset: TravelerInterestPreset,
+    focus: androidx.compose.ui.focus.FocusManager,
+    exploreStore: ExploreStateStore?,
+): Set<TravelerInterestPreset> {
+    if (preset in current) focus.clearFocus(force = true)
+    val updated = if (preset in current) current - preset else current + preset
+    exploreStore?.saveExperienceInterests(updated)
+    return updated
+}
+
+private fun formatBudgetAmount(amount: Long, currency: String?): String = when (currency) {
+    "USD" -> "$$amount"
+    "EUR" -> "€$amount"
+    "GBP" -> "£$amount"
+    else -> amount.toString()
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExperienceFitConstraintsSection(
@@ -399,109 +429,107 @@ private fun ExperienceFitConstraintsSection(
     val currencies = listOf("USD", "EUR", "GBP")
     val budgetOptions = listOf(0L, 15L, 30L, 60L)
     val activeCurrency = constraints.admissionCurrency
+    val budget = constraints.admissionBudgetMajor?.takeIf { activeCurrency != null }
+
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("experience-fit-constraints"),
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
     ) {
-        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                strings.text(UiTextExperience.AVAILABLE_TIME),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                timeOptions.forEach { minutes ->
-                    val selected = constraints.maxMinutes == minutes
-                    ChoicePill(
-                        label = strings.text(UiTextExperience.DURATION_HOURS, minutes / 60),
-                        chosen = selected,
-                        tag = "experience-fit-time-$minutes",
-                        icon = StatIcons.Timer,
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            VisitColumns(
+                first = {
+                    Text(
+                        strings.text(UiTextExperience.AVAILABLE_TIME),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
-                        if (selected) focus.clearFocus(force = true)
-                        onUpdate(constraints.copy(maxMinutes = if (selected) null else minutes))
-                    }
-                }
-            }
-            constraints.maxMinutes?.let { maxMinutes ->
-                ConstraintFitStatusLine(
-                    icon = StatIcons.Timer,
-                    label = strings.text(UiTextExperience.DURATION_HOURS, maxMinutes / 60),
-                    fit = guide.durationFit(maxMinutes),
-                    tag = "experience-fit-time-status",
-                )
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-
-            Text(
-                strings.text(UiTextExperience.ADMISSION_BUDGET),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                currencies.forEach { currency ->
-                    val selected = activeCurrency == currency
-                    ChoicePill(
-                        label = currency,
-                        chosen = selected,
-                        tag = "experience-fit-currency-${currency.lowercase()}",
-                    ) {
-                        if (selected) focus.clearFocus(force = true)
-                        onUpdate(constraints.copy(admissionCurrency = if (selected) null else currency))
-                    }
-                }
-            }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                budgetOptions.forEach { amount ->
-                    val selected = constraints.admissionBudgetMajor == amount
-                    val label = if (activeCurrency != null) "$amount $activeCurrency" else amount.toString()
-                    ChoicePill(
-                        label = label,
-                        chosen = selected,
-                        tag = "experience-fit-budget-$amount",
-                    ) {
-                        if (selected) {
-                            focus.clearFocus(force = true)
-                            onUpdate(constraints.copy(admissionBudgetMajor = null))
-                        } else {
-                            onUpdate(constraints.copy(
-                                admissionBudgetMajor = amount,
-                                admissionCurrency = activeCurrency ?: "USD",
-                            ))
+                        timeOptions.forEach { minutes ->
+                            val selected = constraints.maxMinutes == minutes
+                            ChoicePill(
+                                label = strings.text(UiTextExperience.DURATION_HOURS, minutes / 60),
+                                chosen = selected,
+                                tag = "experience-fit-time-$minutes",
+                                icon = StatIcons.Timer,
+                            ) {
+                                if (selected) focus.clearFocus(force = true)
+                                onUpdate(constraints.copy(maxMinutes = if (selected) null else minutes))
+                            }
                         }
                     }
-                }
-            }
-            val budget = constraints.admissionBudgetMajor
-            if (budget != null && activeCurrency != null) {
-                ConstraintFitStatusLine(
-                    icon = StatIcons.Info,
-                    label = "$budget $activeCurrency",
-                    fit = guide.admissionFit(budget, activeCurrency),
-                    tag = "experience-fit-budget-status",
-                )
-            }
+                    constraints.maxMinutes?.let { maxMinutes ->
+                        ConstraintFitStatusLine(
+                            label = strings.text(UiTextExperience.DURATION_HOURS, maxMinutes / 60),
+                            fit = guide.durationFit(maxMinutes),
+                            tag = "experience-fit-time-status",
+                        )
+                    }
+                },
+                second = {
+                    Text(
+                        strings.text(UiTextExperience.ADMISSION_BUDGET),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Segments(
+                        options = currencies.map { it.lowercase() to it },
+                        selected = activeCurrency?.lowercase(),
+                        prefix = "experience-fit-currency",
+                        minimum = 56,
+                    ) { currency ->
+                        val code = currency.uppercase()
+                        if (activeCurrency == code) {
+                            focus.clearFocus(force = true)
+                            onUpdate(constraints.copy(admissionCurrency = null, admissionBudgetMajor = null))
+                        } else {
+                            onUpdate(constraints.copy(admissionCurrency = code))
+                        }
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        budgetOptions.forEach { amount ->
+                            val selected = activeCurrency != null && budget == amount
+                            val label = formatBudgetAmount(amount, activeCurrency)
+                            ChoicePill(
+                                label = label,
+                                chosen = selected,
+                                enabled = activeCurrency != null,
+                                tag = "experience-fit-budget-$amount",
+                                accessibilityLabel = if (activeCurrency != null) "$amount $activeCurrency" else label,
+                            ) {
+                                if (selected) {
+                                    focus.clearFocus(force = true)
+                                    onUpdate(constraints.copy(admissionBudgetMajor = null))
+                                } else {
+                                    onUpdate(constraints.copy(admissionBudgetMajor = amount))
+                                }
+                            }
+                        }
+                    }
+                    if (budget != null && activeCurrency != null) {
+                        ConstraintFitStatusLine(
+                            label = formatBudgetAmount(budget, activeCurrency),
+                            fit = guide.admissionFit(budget, activeCurrency),
+                            tag = "experience-fit-budget-status",
+                        )
+                    }
+                },
+            )
         }
     }
 }
 
 @Composable
 private fun ConstraintFitStatusLine(
-    icon: ImageVector,
     label: String,
     fit: ConstraintFit,
     tag: String,
@@ -515,27 +543,39 @@ private fun ConstraintFitStatusLine(
     }
     val statusIcon = when (fit) {
         ConstraintFit.WITHIN -> StatIcons.CheckCircle
-        ConstraintFit.MAY_EXCEED, ConstraintFit.EXCEEDS -> StatIcons.Info
-        ConstraintFit.UNKNOWN -> icon
+        ConstraintFit.MAY_EXCEED -> StatIcons.Timer
+        ConstraintFit.EXCEEDS -> StatIcons.Close
+        ConstraintFit.UNKNOWN -> StatIcons.Info
     }
     Row(
         Modifier.fillMaxWidth().testTag(tag),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(statusIcon, null, Modifier.size(16.dp), tint = accent)
         Text(
             label,
             style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        Text(
-            strings.text(UiTextExperience.constraintKey(fit)),
-            Modifier.weight(1f),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = accent,
-            textAlign = androidx.compose.ui.text.style.TextAlign.End,
-        )
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = accent.copy(alpha = 0.14f),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
+        ) {
+            Row(
+                Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(statusIcon, null, Modifier.size(13.dp), tint = accent)
+                Text(
+                    strings.text(UiTextExperience.constraintKey(fit)),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = accent,
+                )
+            }
+        }
     }
 }

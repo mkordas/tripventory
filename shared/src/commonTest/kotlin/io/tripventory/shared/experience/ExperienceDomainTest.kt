@@ -183,6 +183,13 @@ class ExperienceDomainTest {
         val staleGuide = priced.copy(stale = true, factors = listOf(price.copy(stale = true)))
         assertEquals(ConstraintFit.UNKNOWN, staleGuide.durationFit(180))
         assertEquals(ConstraintFit.UNKNOWN, staleGuide.admissionFit(30, "EUR"))
+        val guideOnlyStale = priced.copy(stale = true)
+        assertEquals(ConstraintFit.UNKNOWN, guideOnlyStale.admissionFit(30, "EUR"))
+        val freeEntry = guide.copy(factors = listOf(
+            ExperienceFactorDto(ExperienceFactorCode.FREE_ENTRY, FactorPolarity.ENHANCES, FactorSeverity.LOW,
+                verifiedOn = "2026-12-21", factState = FactorFactState.PRESENT)))
+        assertEquals(ConstraintFit.WITHIN, freeEntry.admissionFit(0, "EUR"))
+        assertEquals(ConstraintFit.EXCEEDS, priced.admissionFit(0, "EUR"))
     }
 
     @Test
