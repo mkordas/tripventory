@@ -129,6 +129,9 @@ class StorySessionControllerTest {
         var recomputeHandler: suspend (StoryRecomputeRequestDto) -> StoryReconstructionDto = { req ->
             StoryReconstructionDto(draftId = req.draftId, journeys = req.journeys, suggestions = req.suggestions)
         }
+        var commitHandler: suspend (StoryCommitRequestDto) -> StoryCommitResponseDto = { request ->
+            StoryCommitResponseDto(operationId = request.operationId)
+        }
         var commitCount = 0
         var lastAllowPartialOnParse: Boolean? = null
         var lastAllowPartialOnFinalize: Boolean? = null
@@ -141,7 +144,7 @@ class StorySessionControllerTest {
         override suspend fun recompute(request: StoryRecomputeRequestDto) = recomputeHandler(request)
         override suspend fun commit(request: StoryCommitRequestDto): StoryCommitResponseDto {
             commitCount++
-            return StoryCommitResponseDto(operationId = request.operationId)
+            return commitHandler(request)
         }
         var createDraftCalls = mutableListOf<CreateStoryDraftRequestDto>()
         override suspend fun createDraft(request: CreateStoryDraftRequestDto): StoryDraftDto {
@@ -389,6 +392,35 @@ class StorySessionControllerTest {
         advanceUntilIdle()
         assertEquals("hello first second", controller.state.value.transcript)
         assertEquals(3L, controller.state.value.draftRowVersion)
+        controller.dispose()
+    }
+
+    @Test
+    fun `a stalled commit releases Saving and retries the same operation`() = runTest {
+        val api = FakeStoryApi()
+        val audio = FakeAudioSession()
+        val operations = mutableListOf<String>()
+        val gate = CompletableDeferred<StoryCommitResponseDto>()
+        api.commitHandler = { req ->
+            operations += req.operationId
+            if (operations.size == 1) gate.await() else StoryCommitResponseDto(operationId = req.operationId)
+        }
+        val controller = StorySessionController(this, api, audio, audioSupported = true, saveTimeoutMs = 100L)
+        controller.onTranscriptChanged("New text")
+        controller.reconstruct()
+        advanceUntilIdle()
+        val before = controller.state.value.reconstruction
+        controller.commit()
+        advanceUntilIdle()
+        assertFalse(controller.state.value.saving)
+        assertTrue(controller.state.value.saveError != null)
+        assertEquals(before, controller.state.value.reconstruction)
+        controller.commit()
+        advanceUntilIdle()
+        assertEquals(2, operations.size)
+        assertEquals(operations.first(), operations.last())
+        assertFalse(controller.state.value.saving)
+        assertTrue(controller.state.value.commitReveal != null)
         controller.dispose()
     }
 

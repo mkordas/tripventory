@@ -1,4 +1,4 @@
-# Travel Story Speech-to-Text Architecture & Benchmark (`TV-1170`, §7)
+# Travel Story Speech-to-Text Architecture & Benchmark (`TV-1187`, §7)
 
 **Live audio benchmark status:** **PENDING** (no provider API credentials or recorded multilingual audio fixture pack are present in this environment; zero synthetic or invented accuracy figures are claimed).
 

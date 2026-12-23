@@ -217,7 +217,7 @@ These directives were stated explicitly in the owner's strategic brief, so they 
 
 ## Owner decisions — Travel Story (2026-12-22)
 
-Approved by the product owner on 2026-12-22 for the Travel Story initiative (`TV-1170`). These narrowly amend earlier product prose only within the stated scope; all other locked invariants remain in force.
+Approved by the product owner on 2026-12-22 for the Travel Story initiative (`TV-1187`). These narrowly amend earlier product prose only within the stated scope; all other locked invariants remain in force.
 
 | ID | Area | Binding decision | Implementation boundary |
 |---|---|---|---|

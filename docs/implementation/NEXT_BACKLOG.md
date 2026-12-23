@@ -4964,7 +4964,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Accept:** Human override wins, stale or absent automatic text falls back to reviewed EN, absent public copy hides only the explanation. Keep source links, ratings and ordering unchanged. No translation request at read time or in CI.
 - **Verify:** Seed and snapshot parity, offline locale switching, and independent phone/wide review of the expanded explanation.
 
-### TV-1170 - Travel Story end-to-end reconstruction
+### TV-1187 - Travel Story end-to-end reconstruction
 **IN_PROGRESS** · High · XL · P1 · Depends: TV-264, TV-297, TV-298, TV-328, TV-331, TV-354, TV-378, TV-700, TV-701 · Lanes: shared-domain/story, backend-intelligence/story, backend-visits/story, backend-roadtrips/story, backend-aviation/story, backend-identity/travel-context, backend-archive/story, compose-ui/story, data/signature-places
 - **Contract:** Owner decisions `OD-59`–`OD-64` (2026-12-22), `PRODUCT_PRINCIPLES.md` §3–§5, `DESIGN_SYSTEM.md`, `TRAVEL_ANALYTICS.md`.
 - **Scope:** End-to-end Travel Story across shared, backend and Compose Multiplatform (Android, iOS, Web/Wasm): honest time/order/transport/journey grouping/repeat visits and atomic idempotent commit; narrative extraction with `pg_trgm` candidate resolution, flights, Story Review and Journey Detail; private Travel Context and deterministic base inference; 30+ min chunked resumable voice sessions with encrypted 7-day drafts, separated STT abstraction and benchmark harness; curated global Signature Places and OD-64 city-becomes-attraction with `WITHIN_CITY_BOUNDARY` links and "Just the town" toggle; empty-atlas entry and World Reveal evolution.

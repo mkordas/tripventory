@@ -108,7 +108,11 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         // The latest server recompute must finish before the user can commit;
         // never force-click an old optimistic review snapshot.
         assertThat(save).isEnabled()
-        save.clickCompose()
+        val failedCommit = page.waitForResponse({ response ->
+            response.request().method() == "POST" && response.url().endsWith("/api/v1/stories/commit")
+        }) { save.clickComposeInMainList() }
+        assertThat(save).isEnabled()
+        check(failedCommit.status() == 503) { "Expected the real one-shot 503, got ${failedCommit.status()}" }
         val saveErr = page.locator("#story-save-error")
         saveErr.waitFor()
         assertThat(saveErr).isVisible()
@@ -116,7 +120,10 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
 
         // 7. Retry save -> REAL atomic PostGIS commit + REAL World Reveal diff!
         assertThat(save).isEnabled()
-        save.clickCompose()
+        val committed = page.waitForResponse({ response ->
+            response.request().method() == "POST" && response.url().endsWith("/api/v1/stories/commit")
+        }) { save.clickComposeInMainList() }
+        check(committed.status() in 200..299) { "Retry must persist the actual commit" }
         val reveal = page.locator("#world-reveal-modal")
         reveal.waitFor()
         assertThat(page.locator("#world-reveal-repeat-note")).isVisible()

@@ -10,7 +10,7 @@ Tripventory applies durable AI parse quotas in PostgreSQL and process-local per-
 
 Environment overrides: `TRIPVENTORY_AI_PARSE_USER_DAILY`, `TRIPVENTORY_AI_PARSE_GLOBAL_DAILY`.
 
-## Travel Story audio & reconstruction quotas (TV-1170)
+## Travel Story audio & reconstruction quotas (TV-1187)
 
 Chunked long voice recordings consume dedicated **audio-minute** quotas, never the AI parse quota per internal chunk. One logical story reconstruction consumes one story-parse call when explicitly requested by the user.
 

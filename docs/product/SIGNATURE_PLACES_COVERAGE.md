@@ -1,4 +1,4 @@
-# Signature Places & City-Attraction Equivalents Coverage (`TV-1170`, `OD-62`, `OD-64`)
+# Signature Places & City-Attraction Equivalents Coverage (`TV-1187`, `OD-62`, `OD-64`)
 
 ## Purpose & Honesty Rules
 

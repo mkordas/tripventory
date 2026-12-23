@@ -161,9 +161,13 @@ class LocalStoryCommitFaultFilter(
             request.requestURI == "/api/v1/stories/commit" &&
             state.failNextCommitOnce.compareAndSet(true, false)
         ) {
+            val body = """{"title":"Temporarily unavailable","status":503,"detail":"Could not save your story. Your edits are still here — try again."}"""
+                .toByteArray(Charsets.UTF_8)
             response.status = HttpServletResponse.SC_SERVICE_UNAVAILABLE
-            response.contentType = MediaType.APPLICATION_JSON_VALUE
-            response.writer.write("""{"title":"Temporarily unavailable"}""")
+            response.contentType = MediaType.APPLICATION_PROBLEM_JSON_VALUE
+            response.setContentLength(body.size)
+            response.outputStream.write(body)
+            response.flushBuffer()
             return
         }
         filterChain.doFilter(request, response)

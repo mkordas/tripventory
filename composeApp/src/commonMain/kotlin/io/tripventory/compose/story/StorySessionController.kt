@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -81,6 +82,7 @@ internal class StorySessionController(
     initialDraftId: String? = null,
     startVoice: Boolean = false,
     private val debounceMs: Long = 1200L,
+    private val saveTimeoutMs: Long = 25_000L,
     private val onSavedRefresh: () -> Unit = {}
 ) {
     private val _state = MutableStateFlow(
@@ -763,17 +765,19 @@ internal class StorySessionController(
         val gen = draftGeneration
         scope.launch {
             try {
-                val res = api.commit(
-                    StoryCommitRequestDto(
-                        operationId = snapshot.commitOpId,
-                        draftId = current.draftId ?: snapshot.activeDraftId,
-                        journeys = current.journeys,
-                        standaloneVisits = current.standaloneVisits,
-                        standaloneFlights = current.standaloneFlights,
-                        acceptedSuggestions = current.suggestions.filter { it.selected && !it.rejected },
-                        passengerNameMatches = snapshot.passengerMatches
+                val res = withTimeoutOrNull(saveTimeoutMs) {
+                    api.commit(
+                        StoryCommitRequestDto(
+                            operationId = snapshot.commitOpId,
+                            draftId = current.draftId ?: snapshot.activeDraftId,
+                            journeys = current.journeys,
+                            standaloneVisits = current.standaloneVisits,
+                            standaloneFlights = current.standaloneFlights,
+                            acceptedSuggestions = current.suggestions.filter { it.selected && !it.rejected },
+                            passengerNameMatches = snapshot.passengerMatches
+                        )
                     )
-                )
+                } ?: throw ApiCallException(408, "") // Preserve edits and the idempotent operation ID for retry.
                 if (gen == draftGeneration) {
                     _state.update { it.copy(commitReveal = res, activeDraftId = null, saving = false) }
                     onSavedRefresh()
@@ -784,6 +788,8 @@ internal class StorySessionController(
                 if (gen == draftGeneration) {
                     _state.update { it.copy(saveError = err.message ?: "", saving = false) }
                 }
+            } finally {
+                if (gen == draftGeneration) _state.update { it.copy(saving = false) }
             }
         }
     }
