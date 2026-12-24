@@ -153,6 +153,19 @@ class MotionDoctorPreflightTest {
     }
 
     @Test
+    fun duplicateModeFindingsMergeContiguousRangesAndPreserveGaps() {
+        var measurements = 0
+        val report = preflight(script) { _, _, reduced ->
+            val frame = measurements++ / 2
+            glyph(overflow = frame in 0..2 || (frame in 5..7 && reduced))
+        }
+        val overflow = report.findings.filter { it.ruleCode == "MD-LAYOUT-GLYPH_OVERFLOW" }
+        assertEquals(listOf(0 to 2, 5 to 7), overflow.map { it.frameStart to it.frameEnd })
+        assertEquals(1200, measurements)
+        assertEquals(MotionDoctorPreflightStatus.BLOCKED, report.status)
+    }
+
+    @Test
     fun intentionalBackingIsLegalButSteadyOcclusionIsAdvisory() {
         val behind = MotionNode(
             "backing", MotionNodeContent.Shape(MotionGeometry.Rect(), io.tripventory.shared.domain.motion.MotionColor.ACCENT),
@@ -174,19 +187,21 @@ class MotionDoctorPreflightTest {
     fun midAnimationCollisionIsDetectedAndProfileMismatchesBlock() {
         val moving = MotionNode(
             "mover", MotionNodeContent.Shape(MotionGeometry.Rect(), io.tripventory.shared.domain.motion.MotionColor.ACCENT),
-            placement = MotionPlacement(200, 200, x = 850, y = 300), z = 1,
+            placement = MotionPlacement(80, 200, x = 920, y = 300), z = 1,
         )
         val track = MotionTrack(
             "mover", MotionTrackProperty.TRANSLATION,
             listOf(
                 MotionKeyframe(0, MotionTrackValue.Point(MotionPoint(0, 0))),
                 MotionKeyframe(300, MotionTrackValue.Point(MotionPoint(-780, 0))),
+                MotionKeyframe(599, MotionTrackValue.Point(MotionPoint(0, 0))),
             ),
         )
         val movingScene = scene(nodes = listOf(title, moving), tracks = listOf(track))
         val report = preflight(script.copy(scenes = listOf(movingScene))) { _, _, _ -> glyph() }
         val finding = report.findings.single { it.ruleCode == "MD-LAYOUT-POSSIBLE_OCCLUSION" }
-        assertTrue(finding.frameStart!! < finding.frameEnd!!)
+        assertTrue(finding.frameStart!! in 1 until finding.frameEnd!!)
+        assertTrue(finding.frameEnd!! < 599)
 
         val mismatch = preflight(script, profile = MotionOutputProfile.native(MotionFormat.PORTRAIT_4_5)) { _, _, _ -> glyph() }
         assertEquals(MotionDoctorPreflightStatus.BLOCKED, mismatch.status)

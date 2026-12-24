@@ -546,13 +546,16 @@ class MotionDoctorPreflight private constructor(
         parameters: Map<String, String>,
         family: MotionDoctorPreflightFamily,
     ) {
-        val previousKey = FindingKey(code, path, sceneId, nodeId, frame - 1, parameters)
+        val key = FindingKey(code, path, sceneId, nodeId, frame, parameters)
+        // Standard and reduced-motion passes can report the same finding for one output frame.
+        // Do not replace an already merged range with a new one-frame finding.
+        if (findings.containsKey(key)) return
+        val previousKey = key.copy(lastFrame = frame - 1)
         val existing = findings[previousKey]
         if (existing != null && existing.frameEnd == frame - 1) {
             findings.remove(previousKey)
-            findings[previousKey.copy(lastFrame = frame)] = existing.copy(frameEnd = frame)
+            findings[key] = existing.copy(frameEnd = frame)
         } else {
-            val key = FindingKey(code, path, sceneId, nodeId, frame, parameters)
             findings[key] = MotionDoctorPreflightFinding(
                 code, 1, severity, family, path,
                 "motion.doctor.${code.lowercase()}", "motion.doctor.repair.${code.lowercase()}",

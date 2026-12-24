@@ -184,7 +184,7 @@ internal class MotionCompositionRegistry(
                 supportedFormats,
                 supportedTransitions,
                 supportedTracks,
-                supportedNodes.map { it.name },
+                supportedNodes.mapTo(linkedSetOf()) { it.name },
                 rendererVersion,
             ),
             MotionCompositionBindings(assets = assetBindings),
