@@ -20,6 +20,7 @@ import io.tripventory.shared.api.FactorSeverity
 import io.tripventory.shared.api.MonthRangeDto
 import io.tripventory.shared.api.VisitTimeOfDay
 import kotlin.test.Test
+import kotlin.test.assertNull
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -188,12 +189,19 @@ class PlaceExperienceFormattingTest {
             verifiedOn = "2020-01-01",
             stale = true,
         )
-        val guide = ExperienceGuideDto(attractionId = "a1", alternatives = listOf(fresh, stale))
+        val unnamed = fresh.copy(targetAttractionId = "unnamed-id", targetName = null)
+        val blank = fresh.copy(targetAttractionId = "blank-id", targetName = "   ")
+        val guide = ExperienceGuideDto(attractionId = "a1", alternatives = listOf(fresh, stale, unnamed, blank))
         val visible = freshExperienceAlternatives(guide)
         assertEquals(listOf(fresh), visible)
         assertEquals("Eiffel Tower", alternativeChipTitle(fresh))
-        assertEquals("stale-id", alternativeChipTitle(stale))
+        assertEquals("Eiffel Tower", alternativeChipTitle(fresh.copy(targetName = " Eiffel Tower ")))
+        assertNull(alternativeChipTitle(stale))
+        assertNull(alternativeChipTitle(unnamed))
+        assertNull(alternativeChipTitle(blank))
         assertTrue(freshExperienceAlternatives(ExperienceGuideDto(attractionId = "a2")).isEmpty())
+        val onlyUnnamed = ExperienceGuideDto(attractionId = "a3", alternatives = listOf(unnamed, blank))
+        assertFalse(onlyUnnamed.copy(alternatives = freshExperienceAlternatives(onlyUnnamed)).hasFreshContent)
     }
 
     @Test

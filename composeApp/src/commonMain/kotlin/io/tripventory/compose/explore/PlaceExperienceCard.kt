@@ -214,10 +214,10 @@ internal fun experienceFactorReadout(factor: ExperienceFactorDto, strings: UiStr
 }
 
 internal fun freshExperienceAlternatives(guide: ExperienceGuideDto): List<ExperienceAlternativeDto> =
-    guide.alternatives.filterNot { it.stale }
+    guide.alternatives.filter { !it.stale && alternativeChipTitle(it) != null }
 
-internal fun alternativeChipTitle(alternative: ExperienceAlternativeDto): String =
-    alternative.targetName?.trim()?.takeIf { it.isNotEmpty() } ?: alternative.targetAttractionId
+internal fun alternativeChipTitle(alternative: ExperienceAlternativeDto): String? =
+    alternative.targetName?.trim()?.takeIf { it.isNotEmpty() }
 
 internal fun experienceVariantTitle(variant: ExperienceVariantDto, strings: UiStrings): String =
     strings.text(variant.label?.let(UiTextExperience::variantLabelKey) ?: UiTextExperience.variantKey(variant.kind))
@@ -233,7 +233,10 @@ internal fun PlaceExperienceCard(
     exploreStore: ExploreStateStore? = null,
     onOpenEntity: ((String) -> Unit)? = null,
 ) {
-    if (!guide.hasFreshContent) return
+    // An unresolved name (for example an older cached API response) is not
+    // displayable content. Never expose a canonical UUID as the place title.
+    val freshAlternatives = remember(guide.alternatives) { freshExperienceAlternatives(guide) }
+    if (!guide.copy(alternatives = freshAlternatives).hasFreshContent) return
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     var showAllFactors by remember(guide.attractionId) { mutableStateOf(false) }
@@ -245,7 +248,6 @@ internal fun PlaceExperienceCard(
     val resolvedPrice = remember(guide, strings.language.code) { resolveAdmissionPriceTier(guide, strings) }
     val allFactors = guide.freshFactors()
     val shownFactors = visibleExperienceFactors(guide, showAllFactors)
-    val freshAlternatives = remember(guide.alternatives) { freshExperienceAlternatives(guide) }
     val sources = remember(guide) {
         buildList {
             if (freshProfile) addAll(guide.sourceUrls)
@@ -560,7 +562,7 @@ private fun SmartAlternativesSection(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             alternatives.forEach { alternative ->
-                val title = alternativeChipTitle(alternative)
+                val title = alternativeChipTitle(alternative) ?: return@forEach
                 val reasonLabel = strings.text(UiTextExperience.alternativeReasonKey(alternative.reason))
                 val note = alternative.note?.trim()?.takeIf { it.isNotEmpty() }
                 val a11yLabel = listOfNotNull(title, reasonLabel, note).joinToString(" · ")
