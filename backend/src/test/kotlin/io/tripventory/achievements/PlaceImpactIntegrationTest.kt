@@ -1,16 +1,13 @@
 package io.tripventory.achievements
 
-import io.tripventory.achievements.application.AchievementInputs
 import io.tripventory.achievements.application.AchievementService
 import io.tripventory.achievements.application.PlaceImpactSelection
 import io.tripventory.achievements.application.PlaceImpactService
 import io.tripventory.backend.TripventoryApplication
-import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.testing.SharedPostgisContainer
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.visits.domain.VisitDatePrecision
-import java.time.LocalDate
 import java.util.UUID
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -35,7 +32,6 @@ class PlaceImpactIntegrationTest {
     @MockitoSpyBean private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var impact: PlaceImpactService
     @Autowired private lateinit var visits: VisitEpisodeService
-    @Autowired private lateinit var footprint: UserFootprintService
     @Autowired private lateinit var achievements: AchievementService
 
     private val userId = UUID.fromString("77777777-7777-4777-8777-777777777777")
@@ -72,9 +68,7 @@ class PlaceImpactIntegrationTest {
                 userId,
                 CreateVisitCommand(
                     geoEntityId = place,
-                    precision = VisitDatePrecision.EXACT_DAY,
-                    startsOn = LocalDate.of(2026, 12, 24),
-                    endsOn = LocalDate.of(2026, 12, 24),
+                    precision = VisitDatePrecision.UNKNOWN,
                 ),
             )
             val afterActual = actualTotal()
@@ -166,17 +160,7 @@ class PlaceImpactIntegrationTest {
         }
     }
 
-    private fun actualTotal(): Int {
-        val projection = footprint.projection(userId)
-        val view = achievements.achievements(
-            AchievementInputs(
-                countryIds = projection.result.countedCountries.map(UUID::fromString).toSet(),
-                airportIds = projection.result.airports.keys.map(UUID::fromString).toSet(),
-                placeIds = projection.result.places.keys.map(UUID::fromString).toSet(),
-            )
-        )
-        return view.totalTp.total
-    }
+    private fun actualTotal(): Int = achievements.achievements(userId).totalTp.total
 
     companion object {
         @JvmStatic

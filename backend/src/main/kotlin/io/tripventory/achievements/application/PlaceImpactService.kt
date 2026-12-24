@@ -111,22 +111,22 @@ class PlaceImpactService(
 
         val after = if (newVisits.isEmpty()) baseline else
             footprint.projection(userId, baseline.facts.copy(visits = baseline.facts.visits + newVisits))
-        val aircraftTypeIds = flightAchievementFacts.completedFlights(userId)
-            .mapNotNullTo(linkedSetOf()) { it.aircraftTypeCode?.trim()?.uppercase()?.ifEmpty { null } }
-        val beforeMembership = achievementMembership.resolve(achievementInputs(baseline.result, aircraftTypeIds))
+        val completedFlights = flightAchievementFacts.completedFlights(userId)
+        val aircraftTypeIds = completedFlights.mapNotNullTo(linkedSetOf()) { it.aircraftTypeCode?.trim()?.uppercase()?.ifEmpty { null } }
+        val beforeMembership = achievementMembership.resolve(achievementInputs(baseline.result, aircraftTypeIds, completedFlights))
         // An already collected or unresolved selection has no new visits. Reuse the
         // evaluated membership instead of repeating its grouped catalogue lookups.
         val afterMembership = if (newVisits.isEmpty()) beforeMembership
-            else achievementMembership.resolve(achievementInputs(after.result, aircraftTypeIds))
+            else achievementMembership.resolve(achievementInputs(after.result, aircraftTypeIds, completedFlights))
         val fallbackResolvedSets by lazy { achievementMembership.resolvedSets() }
         val resolvedSets = (beforeMembership.resolvedSets ?: fallbackResolvedSets)
             .intersect(afterMembership.resolvedSets ?: fallbackResolvedSets)
         val resolvedFamilyIds = achievementManifest.families
             .filter { it.setId in resolvedSets }
             .mapTo(linkedSetOf()) { it.id }
-        val beforeProgress = AchievementEvaluator.evaluate(achievementManifest, beforeMembership.collected)
+        val beforeProgress = AchievementEvaluator.evaluate(achievementManifest, beforeMembership.collected, beforeMembership.measuredCounts.filterKeys { it in resolvedSets })
             .filter { it.familyId in resolvedFamilyIds }
-        val afterProgress = AchievementEvaluator.evaluate(achievementManifest, afterMembership.collected)
+        val afterProgress = AchievementEvaluator.evaluate(achievementManifest, afterMembership.collected, afterMembership.measuredCounts.filterKeys { it in resolvedSets })
             .filter { it.familyId in resolvedFamilyIds }
         val beforeTp = TpScoreCalculator.score(beforeMembership.tpEntities, beforeProgress)
         val afterTp = if (sideSelectionComplete) TpScoreCalculator.score(afterMembership.tpEntities, afterProgress) else beforeTp
@@ -191,11 +191,16 @@ class PlaceImpactService(
         }.sortedBy { it.collectionId }
     }
 
-    private fun achievementInputs(result: FootprintResult, aircraftTypeIds: Set<String>) = AchievementInputs(
+    private fun achievementInputs(
+        result: FootprintResult,
+        aircraftTypeIds: Set<String>,
+        completedFlights: List<CompletedFlightFact>,
+    ) = AchievementInputs(
+        completedFlightFacts = completedFlights,
+        countryPresenceYears = result.countryPresenceYears(),
+        footprint = result,
         countryIds = result.countedCountries.mapTo(linkedSetOf(), UUID::fromString),
-        airportIds = result.airports
-            .filterValues { it.flownTakeoffs + it.qualifyingStayLandings + it.transitLandings > 0 }
-            .keys.mapTo(linkedSetOf(), UUID::fromString),
+        airportIds = completedFlights.flatMapTo(linkedSetOf()) { listOf(it.originAirportId, it.destinationAirportId) },
         aircraftTypeIds = aircraftTypeIds,
         placeIds = result.places.keys.mapTo(linkedSetOf(), UUID::fromString),
     )

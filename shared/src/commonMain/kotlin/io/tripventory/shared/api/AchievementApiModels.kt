@@ -27,6 +27,8 @@ data class AchievementFamilyDto(
     val highest: RarityTier? = null,
     val next: RarityTier? = null,
     val tiers: List<AchievementTierDto> = emptyList(),
+    /** Best qualifying calendar year, only for period-based milestones. */
+    val periodYear: Int? = null,
 )
 
 @Serializable

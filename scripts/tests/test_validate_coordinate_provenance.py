@@ -427,5 +427,20 @@ class CoordinateProvenanceValidatorTest(unittest.TestCase):
         self.assertTrue(any("must match elevationSemantics" in error for error in errors))
 
 
+class ExistingCandidateHistoryTest(unittest.TestCase):
+    def test_existing_candidates_survive_new_coordinate_audits(self):
+        ledger = json.loads((SCRIPT.parent / "data/coordinate-provenance.json").read_text(encoding="utf-8"))
+        expected = {
+            "arches": {("US_CENSUS_TIGERWEB", "BAS27_OID_110481139348")},
+            "death-valley": {("NOAA_GHCND", "USC00042319"), ("NPS_PLANYOURVISIT", "NPS_EVENT_3F4F957C-0CF3-EDA5-4DF512A6E1726764")},
+            "denali-national-park": {("US_CENSUS_TIGERWEB", "BAS27_OID_1103617746547")},
+            "everglades": {("US_CENSUS_TIGERWEB", "BAS27_OID_1104762276822")},
+        }
+        for slug, required in expected.items():
+            with self.subTest(slug=slug):
+                actual = {(c["system"], c["featureId"]) for c in ledger["records"][slug]["candidateSources"]}
+                self.assertTrue(required <= actual)
+
+
 if __name__ == "__main__":
     unittest.main()

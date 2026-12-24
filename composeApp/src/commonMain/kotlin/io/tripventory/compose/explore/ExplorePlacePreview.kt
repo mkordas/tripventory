@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -116,6 +118,7 @@ internal fun ExplorePlacePreview(
     place: ExplorePlace,
     detail: EntityDetailDto?,
     impact: PlaceImpactDto?,
+    impactEligible: Boolean,
     selectedCountrySideIds: Set<String>,
     snapshot: ExploreStoreSnapshot,
     countryNamesByIso3: Map<String, String>,
@@ -280,6 +283,7 @@ internal fun ExplorePlacePreview(
                     place = place,
                     detail = detail,
                     impact = impact,
+                    impactEligible = impactEligible,
                     selectedCountrySideIds = selectedCountrySideIds,
                     onToggleCountrySide = onToggleCountrySide,
                     onRetryImpact = onRetryImpact,
@@ -360,14 +364,16 @@ private fun PlaceImpactSection(
     place: ExplorePlace,
     detail: EntityDetailDto?,
     impact: PlaceImpactDto?,
+    impactEligible: Boolean,
     selectedCountrySideIds: Set<String>,
     onToggleCountrySide: (String) -> Unit,
     onRetryImpact: (() -> Unit)?,
 ) {
     val strings = LocalUiStrings.current
-    var showDetails by remember(place.id) { mutableStateOf(false) }
+    var showDetails by remember(place.id, impactEligible) { mutableStateOf(false) }
     val actualImpact = impact?.takeIf { response -> response.places.any { it.placeId == place.id } }
-    if (actualImpact == null && !showDetails && onRetryImpact == null) return
+    if (!impactEligible) return
+    // Keep the bottom-anchored card's disclosure footprint stable as the asynchronous result arrives.
     val sameSelection = placeImpactMatchesSelection(actualImpact, place.id, selectedCountrySideIds)
     val delta = actualImpact?.travelPoints?.totalDelta?.takeIf {
         sameSelection && !placeImpactAlreadyBeen(actualImpact, place.id) && !placeImpactRequiresCountrySide(actualImpact, place.id)
@@ -377,6 +383,7 @@ private fun PlaceImpactSection(
     // scrollable dialog instead of squeezing the map or making a nested list.
     TextButton(
         onClick = { showDetails = true },
+        enabled = actualImpact != null || onRetryImpact != null,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("explore-preview-impact-${place.id}"),
     ) {
         Row(
@@ -389,11 +396,17 @@ private fun PlaceImpactSection(
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.weight(1f)
             )
-            if (delta != null) {
-                Text(
-                    text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TP, delta),
-                    style = MaterialTheme.typography.labelMedium,
-                )
+            // Reserve the same width before and after the prediction; neither the
+            // title nor the adjacent navigation control may jump when TP appears.
+            Box(Modifier.width(72.dp), contentAlignment = Alignment.CenterEnd) {
+                if (delta != null) {
+                    Text(
+                        text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TP, delta),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(18.dp))
         }

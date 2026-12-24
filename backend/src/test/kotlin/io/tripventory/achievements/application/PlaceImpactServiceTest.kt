@@ -71,6 +71,37 @@ class PlaceImpactServiceTest {
     }
 
     @Test
+    fun `what if preserves actual flight facts and measured cabinet counts`() {
+        val facts = UserFootprintFacts(emptyList(), emptyList(), emptyList(), 360)
+        val flight = CompletedFlightFact(UUID.randomUUID(), UUID.randomUUID(), "A320", distanceKm = 150.0)
+        val base = membership(setOf("TEST_SET", "MISSING_SET", "DISTANCE_SET"))
+        val inputsSeen = mutableListOf<AchievementInputs>()
+        val source = object : AchievementMembershipSource by base {
+            override fun resolve(inputs: AchievementInputs): ResolvedMembership {
+                inputsSeen += inputs
+                return base.resolve(inputs).copy(measuredCounts = mapOf("DISTANCE_SET" to 150))
+            }
+        }
+        val realManifest = manifest().let {
+            it.copy(
+                sets = it.sets + AchievementSet("DISTANCE_SET", "Distance", null,
+                    io.tripventory.shared.domain.achievements.AchievementMeasure.DISTANCE_KM),
+                families = it.families + AchievementFamily(
+                    id = "distance-family", titleKey = "test.distance", setId = "DISTANCE_SET",
+                    tiers = listOf(AchievementTier(RarityTier.COMMON, 100)), oneShot = true,
+                ),
+            )
+        }
+        val predicted = service(facts, membershipSource = source, achievementManifest = realManifest, flights = listOf(flight))
+            .evaluate(userId, listOf(PlaceImpactSelection(place)))
+        assertEquals(2, inputsSeen.size)
+        assertTrue(inputsSeen.all { it.completedFlightFacts == listOf(flight) && it.footprint != null && it.countryPresenceYears != null })
+        assertTrue(inputsSeen.all { it.airportIds == setOf(flight.originAirportId, flight.destinationAirportId) })
+        assertEquals(RarityTier.COMMON.trophyBonusTp, predicted.travelPoints.beforeTotal)
+        assertEquals(listOf(PlaceImpactTrophyTier("test-family", "test.family", RarityTier.COMMON)), predicted.newlyUnlockedTrophyTiers)
+    }
+
+    @Test
     fun `an already collected place predicts no change and needs no side selection`() {
         val facts = UserFootprintFacts(
             emptyList(), emptyList(),
@@ -183,6 +214,8 @@ class PlaceImpactServiceTest {
         resolvedSets: Set<String> = setOf("TEST_SET", "MISSING_SET"),
         unknownBefore: Boolean = false,
         membershipSource: AchievementMembershipSource = membership(resolvedSets),
+        achievementManifest: AchievementManifest = manifest(),
+        flights: List<CompletedFlightFact> = emptyList(),
     ): PlaceImpactService {
         val repository = repository(facts, nodes)
         val reader = mock(CollectionProgressReader::class.java)
@@ -207,9 +240,9 @@ class PlaceImpactServiceTest {
         return PlaceImpactService(
             footprint = UserFootprintService(repository),
             collectionProgress = reader,
-            achievementManifest = manifest(),
+            achievementManifest = achievementManifest,
             achievementMembership = membershipSource,
-            flightAchievementFacts = { emptyList() },
+            flightAchievementFacts = { flights },
         )
     }
 
