@@ -1,5 +1,11 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.autovisit.AutoVisitAuthProvider
+import io.tripventory.compose.autovisit.AutoVisitRuntime
+import io.tripventory.compose.autovisit.AutoVisitSessionEffects
+import io.tripventory.compose.autovisit.AutoVisitTrigger
+import io.tripventory.compose.autovisit.AutoVisitTripRecorder
+import io.tripventory.compose.autovisit.LocalAutoVisitEngine
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
 import androidx.compose.foundation.layout.Arrangement
@@ -267,9 +273,18 @@ fun App(
     val entityDetailApi = remember(activeTravelDataApi, readCache) {
         activeTravelDataApi.invalidateObservedElevationsAfterAchievementWrites(readCache)
     }
-    val offlineTransport = remember(tokenProvider, offlineOutbox) {
-        KtorOfflineMutationTransport.create(tokenProvider) { mutation, body ->
+    val autoVisit = remember(accountNamespace) { AutoVisitRuntime.bind(accountNamespace, placeCatalogue, readCache, offlineOutbox) }
+    val tripRecorder = remember(locationRecorder, autoVisit) {
+        locationRecorder?.let { recorder ->
+            AutoVisitTripRecorder(recorder, onStopped = { autoVisit.closeSession(AutoVisitTrigger.TRIP_RECORDING) }) {
+                autoVisit.offer(it, AutoVisitTrigger.TRIP_RECORDING)
+            }
+        }
+    }
+    val offlineTransport = remember(tokenProvider, offlineOutbox, autoVisit) {
+        KtorOfflineMutationTransport.create(tokenProvider, onAutomaticDiscarded = autoVisit::onMutationDiscarded) { mutation, body ->
             io.tripventory.compose.explore.ExploreStateStore.onWantMutationApplied(offlineOutbox, mutation, body)
+            autoVisit.onMutationApplied(mutation, body)
         }
     }
     val offlineSync = remember(offlineOutbox, offlineTransport) { OfflineSyncEngine(offlineOutbox, offlineTransport) }
@@ -463,6 +478,13 @@ fun App(
 
     LaunchedEffect(selectedDestination, controller) { controller.loadForDestination(selectedDestination) }
 
+    AutoVisitSessionEffects(autoVisit, route) {
+        exploreStore.syncAndRefresh(refreshUnloaded = false)
+        controller.refreshPendingMutations()
+    }
+
+    val signOutProvider = remember(googleAuthProvider) { googleAuthProvider?.let(::AutoVisitAuthProvider) }
+    CompositionLocalProvider(LocalAutoVisitEngine provides autoVisit) {
     AppRouteHost(
         accountNamespace = accountNamespace,
         activeAircraftTypeApi = activeAircraftTypeApi,
@@ -484,8 +506,8 @@ fun App(
         displayLanguage = displayLanguage,
         exploreStore = exploreStore,
         flightHistoryAvailability = flightHistoryAvailability,
-        googleAuthProvider = googleAuthProvider,
-        locationRecorder = locationRecorder,
+        googleAuthProvider = signOutProvider,
+        locationRecorder = tripRecorder,
         logbookMemory = logbookMemory,
         mainListState = mainListState,
         offlineCopyStatus = offlineCopyStatus,
@@ -529,4 +551,5 @@ fun App(
         showQuickCaptureState = showQuickCaptureState,
         wrappedStudioOpenState = wrappedStudioOpenState
     )
+    }
 }

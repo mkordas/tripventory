@@ -24,17 +24,25 @@ val OFFLINE_MUTATION_TYPES: Set<String> = setOf(
     "ACTIVITY_RESTORE",
     "COLLECTION_MEMBER_TOGGLE",
     "WANT_MUTATE",
+    AUTO_VISIT_CONSENT_MUTATION,
 )
+
+/** Registers, narrows or revokes the consent epoch that automatic receipts refer to (`docs/api/AUTO_VISITS.md`). */
+const val AUTO_VISIT_CONSENT_MUTATION = "AUTO_VISIT_CONSENT_UPSERT"
+
+private const val AUTOMATIC_VISIT_SOURCE = "GPS_AUTOMATIC"
 
 /**
  * A causal FIFO stream: mutations inside one stream are applied strictly in order, while a conflict or
- * failure in one stream never blocks another. Streams: `TIMELINE`, `TRIP_TRACK:<tripId>`, `ENTITY:<geoEntityId>`, `PREFS`.
+ * failure in one stream never blocks another. Streams: `TIMELINE`, `TRIP_TRACK:<tripId>`, `ENTITY:<geoEntityId>`, `PREFS`,
+ * `AUTO_VISIT` (consent epochs and the automatic receipts that depend on them).
  */
 @JvmInline
 value class MutationStream(val key: String) {
     companion object {
         val TIMELINE = MutationStream("TIMELINE")
         val PREFS = MutationStream("PREFS")
+        val AUTO_VISIT = MutationStream("AUTO_VISIT")
         fun tripTrack(tripId: String) = MutationStream("TRIP_TRACK:$tripId")
         fun entity(geoEntityId: String) = MutationStream("ENTITY:$geoEntityId")
     }
@@ -62,6 +70,8 @@ fun streamOf(mutation: PendingMutation): MutationStream {
         ?: return MutationStream.TIMELINE
     return when (mutation.mutationType) {
         "COUNTRY_PREFERENCES_UPDATE" -> MutationStream.PREFS
+        AUTO_VISIT_CONSENT_MUTATION -> MutationStream.AUTO_VISIT
+        "VISIT_CREATE" -> if (payload.text("visit", "source") == AUTOMATIC_VISIT_SOURCE) MutationStream.AUTO_VISIT else MutationStream.TIMELINE
         "ROAD_TRIP_TRACK_APPEND" -> payload.text("roadTripTrackAppend", "tripId")?.let(MutationStream::tripTrack) ?: MutationStream.TIMELINE
         "VISIT_UPDATE" -> payload.text("visitUpdate", "geoEntityId")?.let(MutationStream::entity) ?: MutationStream.TIMELINE
         "COLLECTION_MEMBER_TOGGLE" -> payload.text("collectionMember", "geoEntityId")?.let(MutationStream::entity) ?: MutationStream.TIMELINE
@@ -69,6 +79,9 @@ fun streamOf(mutation: PendingMutation): MutationStream {
         else -> MutationStream.TIMELINE
     }
 }
+
+/** Consent epochs and automatic receipts: queued by the device, never an edit the user typed or can correct. */
+fun isAutomaticVisitMutation(mutation: PendingMutation): Boolean = streamOf(mutation) == MutationStream.AUTO_VISIT
 
 /** `PUT`-style historical road trip: [tripId] null creates, otherwise replaces the trip's editable fields. */
 @Serializable

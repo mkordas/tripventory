@@ -189,6 +189,7 @@ internal fun AppRouteHost(
     TripventoryTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             io.tripventory.compose.explore.InkInMomentHost(accountNamespace, route, activeTravelDataApi, exploreStore) {
+            io.tripventory.compose.autovisit.AutoVisitArrivalEffect(placeCatalogue, activeLanguageTag)
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val expandedLayout = maxWidth >= 840.dp
                 val railWidth = if (expandedLayout) 96.dp else 0.dp
@@ -304,6 +305,7 @@ internal fun AppRouteHost(
                     },
                     onCountryPreferencesChanged = { countryPrefsVersion++ },
                     onAccountErased = {
+                        io.tripventory.compose.autovisit.AutoVisitRuntime.erase()
                         readCache.clearAll()
                         for (mutation in offlineOutbox.pending()) {
                             offlineOutbox.remove(mutation.clientMutationId)

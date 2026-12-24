@@ -58,7 +58,9 @@ class OfflineOutbox(
     private val settings: Settings = Settings(),
     namespace: String = "local"
 ) : PendingMutationStore {
-    private val mutex = Mutex()
+    // One lock per process, not per instance: a background Travel Mode burst and the open app each hold an outbox
+    // for the same account, and every write replaces the whole queue.
+    private val mutex get() = processMutex
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
     // Recent receipts support session Undo after the corresponding cache refresh.
     private val wantReceipts = LinkedHashMap<String, WantMutationResultDto>()
@@ -104,6 +106,20 @@ class OfflineOutbox(
         val all = byId + added.associateBy { it.clientMutationId }
         items.map { all.getValue(it.clientMutationId) }
     }
+
+    /**
+     * Drops queued items matching [drop] and appends [items] in ONE durable write, so a revocation can never be
+     * stored while the receipts it cancels stay queued. Returns the dropped items.
+     */
+    suspend fun replaceMatching(items: List<PendingMutation>, drop: (PendingMutation) -> Boolean): List<PendingMutation> =
+        mutex.withLock {
+            val (dropped, kept) = read().partition { it.acknowledgement == null && drop(it) }
+            val ids = kept.mapTo(hashSetOf()) { it.clientMutationId }
+            val next = kept + items.filter { ids.add(it.clientMutationId) }
+            require(next.size <= MAX_PENDING_MUTATIONS || next.size <= kept.size + dropped.size) { "The offline edit queue is full." }
+            if (dropped.isNotEmpty() || next.size != kept.size) write(next)
+            dropped
+        }
 
     /**
      * Keeps one queued command per [clientMutationId] while a form is still being edited: a still-pending
@@ -282,6 +298,10 @@ class OfflineOutbox(
         chars[19] = hex[(Random.nextInt(4) + 8)]
         return chars.concatToString()
     }
+
+    private companion object {
+        val processMutex = Mutex()
+    }
 }
 
 internal const val MAX_PENDING_MUTATIONS = 10_000
@@ -306,13 +326,18 @@ sealed interface MutationSendResult {
     data object Applied : MutationSendResult
     data class Conflict(val message: String) : MutationSendResult
     data class RetryableFailure(val message: String) : MutationSendResult
+    /** Not acceptable yet: this stream waits for a later sync while every other stream continues. */
+    data class Deferred(val message: String) : MutationSendResult
+    /** The server refused automatic evidence. It is dropped without an award; there is no user edit to resolve. */
+    data class Discarded(val message: String) : MutationSendResult
 }
 
 fun interface MutationTransport {
     suspend fun send(mutation: PendingMutation): MutationSendResult
 }
 
-data class SyncSummary(val applied: Int, val conflicts: Int, val remaining: Int)
+/** [discarded] counts refused automatic receipts: their optimistic projection must be recomputed. */
+data class SyncSummary(val applied: Int, val conflicts: Int, val remaining: Int, val discarded: Int = 0)
 
 /**
  * Per-stream FIFO sync (see [MutationStream]). Inside a stream it stops at the first conflict or transient
@@ -325,6 +350,7 @@ class OfflineSyncEngine(private val outbox: PendingMutationStore, private val tr
     suspend fun syncOnce(): SyncSummary = syncMutex.withLock {
         var applied = 0
         var conflicts = 0
+        var discarded = 0
         val blocked = mutableSetOf<MutationStream>()
         for (mutation in outbox.pending()) {
             val stream = streamOf(mutation)
@@ -338,9 +364,11 @@ class OfflineSyncEngine(private val outbox: PendingMutationStore, private val tr
                     conflicts++
                     blocked += stream
                 }
+                is MutationSendResult.Discarded -> { outbox.remove(current.clientMutationId); discarded++ }
+                is MutationSendResult.Deferred -> blocked += stream
                 is MutationSendResult.RetryableFailure -> break
             }
         }
-        SyncSummary(applied, conflicts, outbox.pending().size)
+        SyncSummary(applied, conflicts, outbox.pending().size, discarded)
     }
 }

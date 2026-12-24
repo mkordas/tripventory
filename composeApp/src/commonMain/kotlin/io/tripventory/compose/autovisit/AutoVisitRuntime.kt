@@ -1,0 +1,83 @@
+package io.tripventory.compose.autovisit
+
+import com.russhwolf.settings.Settings
+import io.tripventory.compose.UiLanguages
+import io.tripventory.compose.UiStrings
+import io.tripventory.compose.platformLanguageTag
+import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.SettingsCacheStorage
+import io.tripventory.shared.offline.places.PlaceCatalogSync
+import io.tripventory.shared.offline.places.PlaceLocalStore
+import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
+import io.tripventory.shared.offline.store.OfflineStorageProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+
+/**
+ * The single engine of this process, shared by the open app and by Travel Mode wakeups that run without any UI.
+ * Confined to the main thread.
+ */
+object AutoVisitRuntime {
+    /** Installed by the platform host before the engine is used; absent on platforms without support. */
+    var foregroundSource: LocationSource? = null
+    var travelMode: TravelModePlatform? = null
+
+    private const val ACTIVE_ACCOUNT_KEY = "tripventory.autovisit.active-account"
+    private val settings by lazy { Settings() }
+    private var current: AutoVisitEngine? = null
+
+    /** The engine of the signed-in account. Switching accounts first stops everything of the previous one. */
+    fun bind(
+        accountNamespace: String,
+        places: PlaceOfflineCatalogue,
+        readCache: OfflineReadCache,
+        outbox: OfflineOutbox,
+    ): AutoVisitEngine {
+        current?.let { if (it.accountNamespace == accountNamespace) return it else it.release() }
+        settings.putString(ACTIVE_ACCOUNT_KEY, accountNamespace)
+        return create(accountNamespace, places, readCache, outbox)
+    }
+
+    /** For a wakeup without UI: the account that was signed in last, or null after sign-out. */
+    fun headless(): AutoVisitEngine? {
+        current?.let { return it }
+        val account = settings.getStringOrNull(ACTIVE_ACCOUNT_KEY) ?: return null
+        val store = PlaceLocalStore(OfflineStorageProvider.cacheStorage(SettingsCacheStorage(settings)))
+        // Detection never needs the network: a wakeup only reads the verified local edition.
+        val places = PlaceOfflineCatalogue(store, PlaceCatalogSync({ error("Travel Mode reads local copies only") }, store))
+        return create(account, places, OfflineReadCache(namespace = account), OfflineOutbox(namespace = account))
+    }
+
+    /** Notification texts in the language chosen in the app, also without any UI. */
+    fun uiStrings(): UiStrings =
+        UiStrings(UiLanguages.fromCode(settings.getStringOrNull("tripventory.ui.language") ?: UiLanguages.SYSTEM, platformLanguageTag()))
+
+    /** Back in front: refreshes monitoring, for example after a force-stop or a permission change. */
+    fun hostStarted() {
+        current?.requestResume()
+    }
+
+    /** Account erasure on this device, before the queue and caches are cleared. */
+    suspend fun erase() {
+        current?.erase()
+    }
+
+    fun signedOut() {
+        settings.remove(ACTIVE_ACCOUNT_KEY)
+        current?.release() ?: travelMode?.apply(null)
+        current = null
+    }
+
+    private fun create(
+        account: String, places: PlaceOfflineCatalogue, readCache: OfflineReadCache, outbox: OfflineOutbox,
+    ) = AutoVisitEngine(
+        accountNamespace = account,
+        settings = settings,
+        outbox = outbox,
+        context = OfflineAutoVisitContextSource(places, readCache, outbox),
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+        travelMode = { travelMode },
+    ).also { current = it }
+}
