@@ -20,72 +20,960 @@
     },
     {
       "id": "t5",
-      "name": "Terminal 5 (International)",
+      "name": "Terminal 5",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-ord-hilton-t2",
+      "id": "p-ord-t1-walk",
       "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
-      "terminal": "t2",
-      "gateOrLandmark": "Hilton Chicago O'Hare Airport Hotel (near T2)",
-      "flow": "MIXED",
-      "securitySide": "LANDSIDE",
-      "borderSide": "POST_IMMIGRATION"
+      "gateOrLandmark": "Secure pedestrian connection to Terminals 1–3",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
     },
     {
-      "id": "p-ord-blue-line",
+      "id": "p-ord-t1-ats",
       "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
-      "terminal": "t2",
-      "gateOrLandmark": "CTA Blue Line station (underground, connected to T1-T3)",
+      "gateOrLandmark": "Airport Transit System station",
+      "flow": "TRANSIT",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-ord-t1-cta",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Lower-level concourse; CTA Trains / Trains to City signs",
       "flow": "ARRIVALS",
       "securitySide": "LANDSIDE",
-      "borderSide": "POST_IMMIGRATION"
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-ord-t2-walk",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Secure pedestrian connection to Terminals 1–3",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-ord-t2-ats",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Airport Transit System station",
+      "flow": "TRANSIT",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-ord-t2-cta",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Lower-level concourse; CTA Trains / Trains to City signs",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-ord-t3-walk",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Secure pedestrian connection to Terminals 1–3",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-ord-t3-ats",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Airport Transit System station",
+      "flow": "TRANSIT",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-ord-t3-cta",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Lower-level concourse; CTA Trains / Trains to City signs",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-ord-t5-ats",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Airport Transit System station",
+      "flow": "TRANSIT",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t5"
+    },
+    {
+      "id": "p-ord-t5-cta",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "ATS to Terminal 2, then follow CTA signs",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t5"
+    },
+    {
+      "id": "p-ord-ttb-c18b",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate C18B",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-ord-ttb-g17",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate G17",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-ord-ttb-k20",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate K20",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-ord-ttb-m13",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate M13",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t5"
+    },
+    {
+      "id": "p-ord-wifi",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "All active terminals, before and after security",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ord-lounge-af",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate M17",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t5"
+    },
+    {
+      "id": "p-ord-lounge-aa-g8",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate G8",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-ord-lounge-aa-l2a",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate L2A",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-ord-lounge-aa-h6",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate H6/K6",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-ord-lounge-flagship",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate H6/K6",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-ord-lounge-delta",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate M13",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t5"
+    },
+    {
+      "id": "p-ord-lounge-lot",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate M18",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t5"
+    },
+    {
+      "id": "p-ord-lounge-wingtips",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate M19",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t5"
+    },
+    {
+      "id": "p-ord-lounge-united-b6",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate B6",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-ord-lounge-united-b18",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate B18",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-ord-lounge-united-c10",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate C10",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-ord-lounge-united-e7",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate E7",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-ord-lounge-united-f9",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate F9",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-ord-lounge-polaris",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Gate C18",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-ord-hotel",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Across from Terminals 1–3; underground links, ATS from T5",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ord-water",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Designated refill stations after security, individual gates not established",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ord-family",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "gateOrLandmark": "Main hall near F1, beyond security",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
     }
   ],
   "services": [
     {
-      "id": "svc-ord-hilton",
-      "placeId": "p-ord-hilton-t2",
-      "category": "HOTEL_LANDSIDE",
-      "operator": "Hilton Chicago O'Hare Airport",
-      "instructionKey": "ord.hotel.landside"
+      "id": "svc-ord-wifi",
+      "placeId": "p-ord-wifi",
+      "category": "WIFI",
+      "operator": "ORD / Boingo",
+      "instructionKey": "ord.wifi",
+      "amenities": [
+        "Boingo Hotspot",
+        "_Free_ORD _Wi-Fi"
+      ],
+      "eligibility": "Both public and secure areas; advertising-supported access."
+    },
+    {
+      "id": "svc-ord-lounge-af",
+      "placeId": "p-ord-lounge-af",
+      "category": "LOUNGE",
+      "operator": "Air France lounge",
+      "instructionKey": "ord.lounge-af",
+      "eligibility": "Eligible business, frequent-flyer and partner travellers; confirm access"
+    },
+    {
+      "id": "svc-ord-lounge-aa-g8",
+      "placeId": "p-ord-lounge-aa-g8",
+      "category": "LOUNGE",
+      "operator": "American Admirals Club",
+      "instructionKey": "ord.lounge-aa-g8",
+      "eligibility": "Confirm day-pass or membership and access requirements"
+    },
+    {
+      "id": "svc-ord-lounge-aa-l2a",
+      "placeId": "p-ord-lounge-aa-l2a",
+      "category": "LOUNGE",
+      "operator": "American Admirals Club",
+      "instructionKey": "ord.lounge-aa-l2a",
+      "eligibility": "Confirm day-pass or membership and access requirements"
+    },
+    {
+      "id": "svc-ord-lounge-aa-h6",
+      "placeId": "p-ord-lounge-aa-h6",
+      "category": "LOUNGE",
+      "operator": "American Admirals Club",
+      "instructionKey": "ord.lounge-aa-h6",
+      "eligibility": "Confirm day-pass or membership and access requirements"
+    },
+    {
+      "id": "svc-ord-lounge-flagship",
+      "placeId": "p-ord-lounge-flagship",
+      "category": "LOUNGE",
+      "operator": "American Flagship Lounge",
+      "instructionKey": "ord.lounge-flagship",
+      "eligibility": "Confirm qualifying premium itinerary or access"
+    },
+    {
+      "id": "svc-ord-lounge-delta",
+      "placeId": "p-ord-lounge-delta",
+      "category": "LOUNGE",
+      "operator": "Delta Sky Club",
+      "instructionKey": "ord.lounge-delta",
+      "eligibility": "Confirm qualifying ticket and membership"
+    },
+    {
+      "id": "svc-ord-lounge-lot",
+      "placeId": "p-ord-lounge-lot",
+      "category": "LOUNGE",
+      "operator": "LOT Business Lounge",
+      "instructionKey": "ord.lounge-lot",
+      "eligibility": "Eligible partner business-class and membership travellers"
+    },
+    {
+      "id": "svc-ord-lounge-wingtips",
+      "placeId": "p-ord-lounge-wingtips",
+      "category": "LOUNGE",
+      "operator": "Wingtips Lounge",
+      "instructionKey": "ord.lounge-wingtips",
+      "eligibility": "Confirm partner airline or programme access"
+    },
+    {
+      "id": "svc-ord-lounge-united-b6",
+      "placeId": "p-ord-lounge-united-b6",
+      "category": "LOUNGE",
+      "operator": "United Club",
+      "instructionKey": "ord.lounge-united-b6",
+      "eligibility": "Confirm eligibility and day-pass availability"
+    },
+    {
+      "id": "svc-ord-lounge-united-b18",
+      "placeId": "p-ord-lounge-united-b18",
+      "category": "LOUNGE",
+      "operator": "United Club",
+      "instructionKey": "ord.lounge-united-b18",
+      "eligibility": "Confirm eligibility and day-pass availability"
+    },
+    {
+      "id": "svc-ord-lounge-united-c10",
+      "placeId": "p-ord-lounge-united-c10",
+      "category": "LOUNGE",
+      "operator": "United Club",
+      "instructionKey": "ord.lounge-united-c10",
+      "eligibility": "Confirm eligibility and day-pass availability"
+    },
+    {
+      "id": "svc-ord-lounge-united-e7",
+      "placeId": "p-ord-lounge-united-e7",
+      "category": "LOUNGE",
+      "operator": "United Club",
+      "instructionKey": "ord.lounge-united-e7",
+      "eligibility": "Confirm eligibility and day-pass availability"
+    },
+    {
+      "id": "svc-ord-lounge-united-f9",
+      "placeId": "p-ord-lounge-united-f9",
+      "category": "LOUNGE",
+      "operator": "United Club",
+      "instructionKey": "ord.lounge-united-f9",
+      "eligibility": "Confirm eligibility and day-pass availability"
+    },
+    {
+      "id": "svc-ord-lounge-polaris",
+      "placeId": "p-ord-lounge-polaris",
+      "category": "LOUNGE",
+      "operator": "United Polaris Lounge",
+      "instructionKey": "ord.lounge-polaris",
+      "eligibility": "International first/business class only per directory; confirm qualifying itinerary"
+    },
+    {
+      "id": "svc-ord-hotel",
+      "placeId": "p-ord-hotel",
+      "category": "HOTEL",
+      "operator": "Hilton Chicago O’Hare Airport",
+      "instructionKey": "ord.hotel",
+      "eligibility": "Landside access required; not an airside transit hotel"
+    },
+    {
+      "id": "svc-ord-water",
+      "placeId": "p-ord-water",
+      "category": "WATER_REFILL",
+      "operator": "Chicago Department of Aviation",
+      "instructionKey": "ord.water"
+    },
+    {
+      "id": "svc-ord-family",
+      "placeId": "p-ord-family",
+      "category": "REST_AREA",
+      "operator": "ORD Family Lounge",
+      "instructionKey": "ord.family",
+      "eligibility": "Families with children; no overnight permission asserted."
     }
   ],
   "journeys": [
     {
-      "id": "jrn-ord-cta-blue",
-      "origin": "p-ord-blue-line",
-      "destination": "Downtown Chicago (Loop)",
+      "id": "jrn-ord-t1-walk",
+      "origin": "p-ord-t1-walk",
+      "destination": "Other core terminals (1–3)",
+      "modes": [
+        "WALK"
+      ],
+      "legs": [
+        {
+          "line": "Secure pedestrian passage",
+          "direction": "Follow connections signs"
+        }
+      ],
+      "instructionKey": "ord.t1-walk"
+    },
+    {
+      "id": "jrn-ord-t1-ats",
+      "origin": "p-ord-t1-ats",
+      "destination": "Other terminals 1, 2, 3, 5 or Multi-Modal Facility",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "CTA Blue Line",
-          "direction": "Inbound to Loop"
+          "line": "ATS",
+          "direction": "Required terminal or MMF"
         }
       ],
-      "instructionKey": "ord.rail.cta_blue"
+      "instructionKey": "ord.t1-ats",
+      "frequency": "3–5 min at peak",
+      "calendar": "24 hours daily"
+    },
+    {
+      "id": "jrn-ord-t1-cta",
+      "origin": "p-ord-t1-cta",
+      "destination": "Downtown Chicago (Blue Line)",
+      "modes": [
+        "RAIL",
+        "WALK"
+      ],
+      "legs": [
+        {
+          "line": "Pedestrian concourse",
+          "direction": "O’Hare CTA station"
+        },
+        {
+          "line": "CTA Blue Line",
+          "direction": "Downtown / Forest Park or UIC-Halsted",
+          "rideMinutesMin": 40,
+          "rideMinutesMax": 45
+        }
+      ],
+      "instructionKey": "ord.t1-cta",
+      "calendar": "24 hours daily under normal service",
+      "ticketRules": "Adult airport-entry fare $5; same-day unlimited 24-hour pass $5 when purchased/loaded as a pass; same payment medium for eligible transfers."
+    },
+    {
+      "id": "jrn-ord-t2-walk",
+      "origin": "p-ord-t2-walk",
+      "destination": "Other core terminals (1–3)",
+      "modes": [
+        "WALK"
+      ],
+      "legs": [
+        {
+          "line": "Secure pedestrian passage",
+          "direction": "Follow connections signs"
+        }
+      ],
+      "instructionKey": "ord.t2-walk"
+    },
+    {
+      "id": "jrn-ord-t2-ats",
+      "origin": "p-ord-t2-ats",
+      "destination": "Other terminals 1, 2, 3, 5 or Multi-Modal Facility",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "ATS",
+          "direction": "Required terminal or MMF"
+        }
+      ],
+      "instructionKey": "ord.t2-ats",
+      "frequency": "3–5 min at peak",
+      "calendar": "24 hours daily"
+    },
+    {
+      "id": "jrn-ord-t2-cta",
+      "origin": "p-ord-t2-cta",
+      "destination": "Downtown Chicago (Blue Line)",
+      "modes": [
+        "RAIL",
+        "WALK"
+      ],
+      "legs": [
+        {
+          "line": "Pedestrian concourse",
+          "direction": "O’Hare CTA station"
+        },
+        {
+          "line": "CTA Blue Line",
+          "direction": "Downtown / Forest Park or UIC-Halsted",
+          "rideMinutesMin": 40,
+          "rideMinutesMax": 45
+        }
+      ],
+      "instructionKey": "ord.t2-cta",
+      "calendar": "24 hours daily under normal service",
+      "ticketRules": "Adult airport-entry fare $5; same-day unlimited 24-hour pass $5 when purchased/loaded as a pass; same payment medium for eligible transfers."
+    },
+    {
+      "id": "jrn-ord-t3-walk",
+      "origin": "p-ord-t3-walk",
+      "destination": "Other core terminals (1–3)",
+      "modes": [
+        "WALK"
+      ],
+      "legs": [
+        {
+          "line": "Secure pedestrian passage",
+          "direction": "Follow connections signs"
+        }
+      ],
+      "instructionKey": "ord.t3-walk"
+    },
+    {
+      "id": "jrn-ord-t3-ats",
+      "origin": "p-ord-t3-ats",
+      "destination": "Other terminals 1, 2, 3, 5 or Multi-Modal Facility",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "ATS",
+          "direction": "Required terminal or MMF"
+        }
+      ],
+      "instructionKey": "ord.t3-ats",
+      "frequency": "3–5 min at peak",
+      "calendar": "24 hours daily"
+    },
+    {
+      "id": "jrn-ord-t3-cta",
+      "origin": "p-ord-t3-cta",
+      "destination": "Downtown Chicago (Blue Line)",
+      "modes": [
+        "RAIL",
+        "WALK"
+      ],
+      "legs": [
+        {
+          "line": "Pedestrian concourse",
+          "direction": "O’Hare CTA station"
+        },
+        {
+          "line": "CTA Blue Line",
+          "direction": "Downtown / Forest Park or UIC-Halsted",
+          "rideMinutesMin": 40,
+          "rideMinutesMax": 45
+        }
+      ],
+      "instructionKey": "ord.t3-cta",
+      "calendar": "24 hours daily under normal service",
+      "ticketRules": "Adult airport-entry fare $5; same-day unlimited 24-hour pass $5 when purchased/loaded as a pass; same payment medium for eligible transfers."
+    },
+    {
+      "id": "jrn-ord-t5-ats",
+      "origin": "p-ord-t5-ats",
+      "destination": "Other terminals 1, 2, 3, 5 or Multi-Modal Facility",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "ATS",
+          "direction": "Required terminal or MMF"
+        }
+      ],
+      "instructionKey": "ord.t5-ats",
+      "frequency": "3–5 min at peak",
+      "calendar": "24 hours daily"
+    },
+    {
+      "id": "jrn-ord-t5-cta",
+      "origin": "p-ord-t5-cta",
+      "destination": "Downtown Chicago (Blue Line)",
+      "modes": [
+        "RAIL",
+        "WALK"
+      ],
+      "legs": [
+        {
+          "line": "ATS",
+          "direction": "Terminal 2"
+        },
+        {
+          "line": "CTA Blue Line",
+          "direction": "Downtown / Forest Park or UIC-Halsted",
+          "rideMinutesMin": 40,
+          "rideMinutesMax": 45
+        }
+      ],
+      "instructionKey": "ord.t5-cta",
+      "calendar": "24 hours daily under normal service",
+      "ticketRules": "Adult airport-entry fare $5; same-day unlimited 24-hour pass $5 when purchased/loaded as a pass; same payment medium for eligible transfers."
+    },
+    {
+      "id": "jrn-ord-ttb-c18b",
+      "origin": "p-ord-ttb-c18b",
+      "destination": "Terminal 5",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Terminal Transfer Bus",
+          "direction": "Terminal 5"
+        }
+      ],
+      "instructionKey": "ord.ttb-c18b",
+      "frequency": "Every 15 min during operation",
+      "calendar": "Daily 11:30–21:30 local",
+      "ticketRules": "Same-day onward boarding pass required."
+    },
+    {
+      "id": "jrn-ord-ttb-g17",
+      "origin": "p-ord-ttb-g17",
+      "destination": "Terminal 5",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Terminal Transfer Bus",
+          "direction": "Terminal 5"
+        }
+      ],
+      "instructionKey": "ord.ttb-g17",
+      "frequency": "Every 15 min during operation",
+      "calendar": "Daily 11:30–21:30 local",
+      "ticketRules": "Same-day onward boarding pass required."
+    },
+    {
+      "id": "jrn-ord-ttb-k20",
+      "origin": "p-ord-ttb-k20",
+      "destination": "Terminal 5",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Terminal Transfer Bus",
+          "direction": "Terminal 5"
+        }
+      ],
+      "instructionKey": "ord.ttb-k20",
+      "frequency": "Every 15 min during operation",
+      "calendar": "Daily 11:30–21:30 local",
+      "ticketRules": "Same-day onward boarding pass required."
+    },
+    {
+      "id": "jrn-ord-ttb-m13",
+      "origin": "p-ord-ttb-m13",
+      "destination": "Terminals 1 or 3",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Terminal Transfer Bus",
+          "direction": "Terminals 1 or 3"
+        }
+      ],
+      "instructionKey": "ord.ttb-m13",
+      "frequency": "Every 15 min during operation",
+      "calendar": "Daily 11:30–21:30 local",
+      "ticketRules": "Same-day onward boarding pass required."
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "id": "off-ord-t1-ats",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Landside airport shuttle.",
+      "journeyId": "jrn-ord-t1-ats",
+      "amount": "0.00",
+      "currency": "USD"
+    },
+    {
+      "id": "off-ord-t1-cta",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Full adult rail fare entering O’Hare station; valid unlimited pass incurs no additional entry charge.",
+      "journeyId": "jrn-ord-t1-cta",
+      "amount": "5.00",
+      "currency": "USD"
+    },
+    {
+      "id": "off-ord-t1-cta-pass",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Optional 24-hour CTA/Pace unlimited pass; buy or load pass before boarding.",
+      "journeyId": "jrn-ord-t1-cta",
+      "amount": "5.00",
+      "currency": "USD"
+    },
+    {
+      "id": "off-ord-t2-ats",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Landside airport shuttle.",
+      "journeyId": "jrn-ord-t2-ats",
+      "amount": "0.00",
+      "currency": "USD"
+    },
+    {
+      "id": "off-ord-t2-cta",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Full adult rail fare entering O’Hare station; valid unlimited pass incurs no additional entry charge.",
+      "journeyId": "jrn-ord-t2-cta",
+      "amount": "5.00",
+      "currency": "USD"
+    },
+    {
+      "id": "off-ord-t2-cta-pass",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Optional 24-hour CTA/Pace unlimited pass; buy or load pass before boarding.",
+      "journeyId": "jrn-ord-t2-cta",
+      "amount": "5.00",
+      "currency": "USD"
+    },
+    {
+      "id": "off-ord-t3-ats",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Landside airport shuttle.",
+      "journeyId": "jrn-ord-t3-ats",
+      "amount": "0.00",
+      "currency": "USD"
+    },
+    {
+      "id": "off-ord-t3-cta",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Full adult rail fare entering O’Hare station; valid unlimited pass incurs no additional entry charge.",
+      "journeyId": "jrn-ord-t3-cta",
+      "amount": "5.00",
+      "currency": "USD"
+    },
+    {
+      "id": "off-ord-t3-cta-pass",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Optional 24-hour CTA/Pace unlimited pass; buy or load pass before boarding.",
+      "journeyId": "jrn-ord-t3-cta",
+      "amount": "5.00",
+      "currency": "USD"
+    },
+    {
+      "id": "off-ord-t5-ats",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Landside airport shuttle.",
+      "journeyId": "jrn-ord-t5-ats",
+      "amount": "0.00",
+      "currency": "USD"
+    },
+    {
+      "id": "off-ord-t5-cta",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Full adult rail fare entering O’Hare station; valid unlimited pass incurs no additional entry charge.",
+      "journeyId": "jrn-ord-t5-cta",
+      "amount": "5.00",
+      "currency": "USD"
+    },
+    {
+      "id": "off-ord-t5-cta-pass",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Optional 24-hour CTA/Pace unlimited pass; buy or load pass before boarding.",
+      "journeyId": "jrn-ord-t5-cta",
+      "amount": "5.00",
+      "currency": "USD"
+    },
+    {
+      "id": "off-ord-wifi",
+      "priceType": "FREE",
+      "unit": "PER_USE",
+      "conditions": "Unlimited free airport Wi-Fi per the operator; follow sign-in instructions.",
+      "serviceId": "svc-ord-wifi",
+      "amount": "0.00",
+      "currency": "USD"
+    },
+    {
+      "id": "off-ord-hotel",
+      "priceType": "UNKNOWN",
+      "unit": "PER_ROOM",
+      "conditions": "Room rate and availability depend on date and are not verified.",
+      "serviceId": "svc-ord-hotel"
+    }
+  ],
   "evidence": [
     {
-      "id": "ev-ord-transit",
-      "url": "https://www.flychicago.com/ohare/tofrom/publictransit/Pages/default.aspx",
+      "id": "ev-ord-transfer",
+      "url": "https://www.flychicago.com/ohare/tofrom/connecting/pages/default.aspx",
       "publisher": "Chicago Department of Aviation",
-      "locator": "Public Transit — CTA Blue Line",
+      "locator": "Domestic and international connections; current pickup locations",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-01-23"
+      "reviewDue": "2027-01-05"
+    },
+    {
+      "id": "ev-ord-ttb",
+      "url": "https://www.flychicago.com/ohare/ServicesAmenities/services/Pages/tbt.aspx/about",
+      "publisher": "Chicago Department of Aviation",
+      "locator": "Terminal Transfer Bus routes, eligibility and operating hours",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-05"
+    },
+    {
+      "id": "ev-ord-international",
+      "url": "https://www.flychicago.com/ohare/myflight/International/pages/default.aspx",
+      "publisher": "Chicago Department of Aviation",
+      "locator": "Arrival process, baggage recheck and security; preclearance exception",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-ord-ats",
+      "url": "https://www.flychicago.com/ohare/ServicesAmenities/services/Pages/transitupdate.aspx/contact.html",
+      "publisher": "Chicago Department of Aviation",
+      "locator": "Airport Transit System stations and peak frequency",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-ord-cta",
+      "url": "https://www.transitchicago.com/airports/",
+      "publisher": "Chicago Transit Authority",
+      "locator": "O’Hare Blue Line station, terminal directions and usual travel time",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-05"
+    },
+    {
+      "id": "ev-ord-fare",
+      "url": "https://www.transitchicago.com/fares/default.aspx",
+      "publisher": "Chicago Transit Authority",
+      "locator": "Full adult fare from O’Hare and unlimited passes",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-05"
+    },
+    {
+      "id": "ev-ord-wifi",
+      "url": "https://www.flychicago.com/ohare/servicesamenities/services/Pages/technology.aspx",
+      "publisher": "Chicago Department of Aviation",
+      "locator": "Wi-Fi network and connection instructions",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-ord-lounge",
+      "url": "https://www.flychicago.com/ohare/ServicesAmenities/services/Pages/lounges.aspx",
+      "publisher": "Chicago Department of Aviation",
+      "locator": "Current lounge directory, terminal and gate",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-05"
     },
     {
       "id": "ev-ord-hotel",
       "url": "https://www.flychicago.com/ohare/ServicesAmenities/amenities/Pages/hotel.aspx",
       "publisher": "Chicago Department of Aviation",
-      "locator": "On-Site Hotel",
+      "locator": "On-site hotel, walking access and ATS",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-ord-water",
+      "url": "https://www.flychicago.com/community/environment/waterrefillstations/pages/default.aspx",
+      "publisher": "Chicago Department of Aviation",
+      "locator": "Designated post-screening refill stations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-ord-family",
+      "url": "https://www.flychicago.com/ohare/ServicesAmenities/services/Pages/children.aspx",
+      "publisher": "Chicago Department of Aviation",
+      "locator": "Family lounge and artworks",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
@@ -93,29 +981,1156 @@
   ],
   "claims": [
     {
-      "subjectId": "svc-ord-hilton",
+      "subjectId": "p-ord-t1-walk",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-transfer",
+        "ev-ord-ttb"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-t1-walk",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey"
+      ],
+      "evidenceIds": [
+        "ev-ord-transfer",
+        "ev-ord-ttb"
+      ]
+    },
+    {
+      "subjectId": "p-ord-t1-ats",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-ats",
+        "ev-ord-transfer"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-t1-ats",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "frequency",
+        "calendar"
+      ],
+      "evidenceIds": [
+        "ev-ord-ats",
+        "ev-ord-transfer",
+        "ev-ord-international"
+      ]
+    },
+    {
+      "subjectId": "off-ord-t1-ats",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-ord-transfer",
+        "ev-ord-ats"
+      ]
+    },
+    {
+      "subjectId": "p-ord-t1-cta",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-cta"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-t1-cta",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-ord-cta",
+        "ev-ord-fare"
+      ]
+    },
+    {
+      "subjectId": "off-ord-t1-cta",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-ord-fare"
+      ]
+    },
+    {
+      "subjectId": "off-ord-t1-cta-pass",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-ord-fare"
+      ]
+    },
+    {
+      "subjectId": "p-ord-t2-walk",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-transfer",
+        "ev-ord-ttb"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-t2-walk",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey"
+      ],
+      "evidenceIds": [
+        "ev-ord-transfer",
+        "ev-ord-ttb"
+      ]
+    },
+    {
+      "subjectId": "p-ord-t2-ats",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-ats",
+        "ev-ord-transfer"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-t2-ats",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "frequency",
+        "calendar"
+      ],
+      "evidenceIds": [
+        "ev-ord-ats",
+        "ev-ord-transfer",
+        "ev-ord-international"
+      ]
+    },
+    {
+      "subjectId": "off-ord-t2-ats",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-ord-transfer",
+        "ev-ord-ats"
+      ]
+    },
+    {
+      "subjectId": "p-ord-t2-cta",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-cta"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-t2-cta",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-ord-cta",
+        "ev-ord-fare"
+      ]
+    },
+    {
+      "subjectId": "off-ord-t2-cta",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-ord-fare"
+      ]
+    },
+    {
+      "subjectId": "off-ord-t2-cta-pass",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-ord-fare"
+      ]
+    },
+    {
+      "subjectId": "p-ord-t3-walk",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-transfer",
+        "ev-ord-ttb"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-t3-walk",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey"
+      ],
+      "evidenceIds": [
+        "ev-ord-transfer",
+        "ev-ord-ttb"
+      ]
+    },
+    {
+      "subjectId": "p-ord-t3-ats",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-ats",
+        "ev-ord-transfer"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-t3-ats",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "frequency",
+        "calendar"
+      ],
+      "evidenceIds": [
+        "ev-ord-ats",
+        "ev-ord-transfer",
+        "ev-ord-international"
+      ]
+    },
+    {
+      "subjectId": "off-ord-t3-ats",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-ord-transfer",
+        "ev-ord-ats"
+      ]
+    },
+    {
+      "subjectId": "p-ord-t3-cta",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-cta"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-t3-cta",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-ord-cta",
+        "ev-ord-fare"
+      ]
+    },
+    {
+      "subjectId": "off-ord-t3-cta",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-ord-fare"
+      ]
+    },
+    {
+      "subjectId": "off-ord-t3-cta-pass",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-ord-fare"
+      ]
+    },
+    {
+      "subjectId": "p-ord-t5-ats",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-ats",
+        "ev-ord-transfer"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-t5-ats",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "frequency",
+        "calendar"
+      ],
+      "evidenceIds": [
+        "ev-ord-ats",
+        "ev-ord-transfer",
+        "ev-ord-international"
+      ]
+    },
+    {
+      "subjectId": "off-ord-t5-ats",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-ord-transfer",
+        "ev-ord-ats"
+      ]
+    },
+    {
+      "subjectId": "p-ord-t5-cta",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-cta"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-t5-cta",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-ord-cta",
+        "ev-ord-fare"
+      ]
+    },
+    {
+      "subjectId": "off-ord-t5-cta",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-ord-fare"
+      ]
+    },
+    {
+      "subjectId": "off-ord-t5-cta-pass",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-ord-fare"
+      ]
+    },
+    {
+      "subjectId": "p-ord-ttb-c18b",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-ttb",
+        "ev-ord-transfer"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-ttb-c18b",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "frequency",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-ord-transfer",
+        "ev-ord-ttb",
+        "ev-ord-international"
+      ]
+    },
+    {
+      "subjectId": "p-ord-ttb-g17",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-ttb",
+        "ev-ord-transfer"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-ttb-g17",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "frequency",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-ord-transfer",
+        "ev-ord-ttb",
+        "ev-ord-international"
+      ]
+    },
+    {
+      "subjectId": "p-ord-ttb-k20",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-ttb",
+        "ev-ord-transfer"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-ttb-k20",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "frequency",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-ord-transfer",
+        "ev-ord-ttb",
+        "ev-ord-international"
+      ]
+    },
+    {
+      "subjectId": "p-ord-ttb-m13",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-ttb",
+        "ev-ord-transfer"
+      ]
+    },
+    {
+      "subjectId": "jrn-ord-ttb-m13",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "frequency",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-ord-transfer",
+        "ev-ord-ttb",
+        "ev-ord-international"
+      ]
+    },
+    {
+      "subjectId": "p-ord-wifi",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-ord-wifi"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-wifi",
       "fields": [
         "placeId",
-        "operator"
+        "category",
+        "operator",
+        "instructionKey",
+        "amenities",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-wifi"
+      ]
+    },
+    {
+      "subjectId": "off-ord-wifi",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-ord-wifi"
+      ]
+    },
+    {
+      "subjectId": "p-ord-lounge-af",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-lounge-af",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "p-ord-lounge-aa-g8",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-lounge-aa-g8",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "p-ord-lounge-aa-l2a",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-lounge-aa-l2a",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "p-ord-lounge-aa-h6",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-lounge-aa-h6",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "p-ord-lounge-flagship",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-lounge-flagship",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "p-ord-lounge-delta",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-lounge-delta",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "p-ord-lounge-lot",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-lounge-lot",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "p-ord-lounge-wingtips",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-lounge-wingtips",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "p-ord-lounge-united-b6",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-lounge-united-b6",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "p-ord-lounge-united-b18",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-lounge-united-b18",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "p-ord-lounge-united-c10",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-lounge-united-c10",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "p-ord-lounge-united-e7",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-lounge-united-e7",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "p-ord-lounge-united-f9",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-lounge-united-f9",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "p-ord-lounge-polaris",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-lounge-polaris",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-lounge"
+      ]
+    },
+    {
+      "subjectId": "p-ord-hotel",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-ord-hotel",
+        "ev-ord-ats"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-hotel",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
       ],
       "evidenceIds": [
         "ev-ord-hotel"
       ]
     },
     {
-      "subjectId": "jrn-ord-cta-blue",
+      "subjectId": "off-ord-hotel",
       "fields": [
-        "modes",
-        "legs"
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId"
       ],
       "evidenceIds": [
-        "ev-ord-transit"
+        "ev-ord-hotel"
+      ]
+    },
+    {
+      "subjectId": "p-ord-water",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-ord-water"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-water",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey"
+      ],
+      "evidenceIds": [
+        "ev-ord-water"
+      ]
+    },
+    {
+      "subjectId": "p-ord-family",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-ord-family"
+      ]
+    },
+    {
+      "subjectId": "svc-ord-family",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ord-family"
       ]
     }
   ],
   "copyEn": {
-    "ord.hotel.landside": "Hilton Chicago O'Hare Airport Hotel is landside near Terminal 2 (not airside transit).",
-    "ord.rail.cta_blue": "CTA Blue Line provides train service between O'Hare and downtown Chicago."
+    "ord.t1-walk": "If you are already in the secure area, walk between the core terminals; ask your airline about baggage on separate tickets.",
+    "ord.t1-ats": "Use the free landside people mover; allow for another security check when connecting. International arrivals without preclearance must complete CBP and baggage collection/recheck first.",
+    "ord.t1-cta": "Take the Blue Line into Chicago. Train time from the airport station is normally 40–45 minutes, excluding the terminal transfer and waiting. From T5 use ATS to T2 first; from T1–3 access the lower concourse on foot.",
+    "ord.t2-walk": "If you are already in the secure area, walk between the core terminals; ask your airline about baggage on separate tickets.",
+    "ord.t2-ats": "Use the free landside people mover; allow for another security check when connecting. International arrivals without preclearance must complete CBP and baggage collection/recheck first.",
+    "ord.t2-cta": "Take the Blue Line into Chicago. Train time from the airport station is normally 40–45 minutes, excluding the terminal transfer and waiting. From T5 use ATS to T2 first; from T1–3 access the lower concourse on foot.",
+    "ord.t3-walk": "If you are already in the secure area, walk between the core terminals; ask your airline about baggage on separate tickets.",
+    "ord.t3-ats": "Use the free landside people mover; allow for another security check when connecting. International arrivals without preclearance must complete CBP and baggage collection/recheck first.",
+    "ord.t3-cta": "Take the Blue Line into Chicago. Train time from the airport station is normally 40–45 minutes, excluding the terminal transfer and waiting. From T5 use ATS to T2 first; from T1–3 access the lower concourse on foot.",
+    "ord.t5-ats": "Use the free landside people mover; allow for another security check when connecting. International arrivals without preclearance must complete CBP and baggage collection/recheck first.",
+    "ord.t5-cta": "Take the Blue Line into Chicago. Train time from the airport station is normally 40–45 minutes, excluding the terminal transfer and waiting. From T5 use ATS to T2 first; from T1–3 access the lower concourse on foot.",
+    "ord.ttb-c18b": "Secure bus for passengers with a same-day onward boarding pass from the destination terminal. T1 access moved from B1 to C18B during construction. Outside service hours use landside ATS and re-clear security. Arriving without US preclearance requires immigration, baggage and screening first.",
+    "ord.ttb-g17": "Secure bus for passengers with a same-day onward boarding pass from the destination terminal. T1 access moved from B1 to C18B during construction. Outside service hours use landside ATS and re-clear security. Arriving without US preclearance requires immigration, baggage and screening first.",
+    "ord.ttb-k20": "Secure bus for passengers with a same-day onward boarding pass from the destination terminal. T1 access moved from B1 to C18B during construction. Outside service hours use landside ATS and re-clear security. Arriving without US preclearance requires immigration, baggage and screening first.",
+    "ord.ttb-m13": "Secure bus for passengers with a same-day onward boarding pass from the destination terminal. T1 access moved from B1 to C18B during construction. Outside service hours use landside ATS and re-clear security. Arriving without US preclearance requires immigration, baggage and screening first.",
+    "ord.wifi": "Choose Boingo Hotspot or the airport free ORD network and follow the advertising-supported sign-in page.",
+    "ord.lounge-af": "Air France lounge at M17. Eligible business, frequent-flyer and partner travellers; confirm access. Current hours and admission price not verified.",
+    "ord.lounge-aa-g8": "American Admirals Club at G8. Confirm day-pass or membership and access requirements. Current hours and admission price not verified.",
+    "ord.lounge-aa-l2a": "American Admirals Club at L2A. Confirm day-pass or membership and access requirements. Current hours and admission price not verified.",
+    "ord.lounge-aa-h6": "American Admirals Club at H6/K6. Confirm day-pass or membership and access requirements. Current hours and admission price not verified.",
+    "ord.lounge-flagship": "American Flagship Lounge at H6/K6. Confirm qualifying premium itinerary or access. Current hours and admission price not verified.",
+    "ord.lounge-delta": "Delta Sky Club at M13. Confirm qualifying ticket and membership. Current hours and admission price not verified.",
+    "ord.lounge-lot": "LOT Business Lounge at M18. Eligible partner business-class and membership travellers. Current hours and admission price not verified.",
+    "ord.lounge-wingtips": "Wingtips Lounge at M19. Confirm partner airline or programme access. Current hours and admission price not verified.",
+    "ord.lounge-united-b6": "United Club at B6. Confirm eligibility and day-pass availability. Current hours and admission price not verified.",
+    "ord.lounge-united-b18": "United Club at B18. Confirm eligibility and day-pass availability. Current hours and admission price not verified.",
+    "ord.lounge-united-c10": "United Club at C10. Confirm eligibility and day-pass availability. Current hours and admission price not verified.",
+    "ord.lounge-united-e7": "United Club at E7. Confirm eligibility and day-pass availability. Current hours and admission price not verified.",
+    "ord.lounge-united-f9": "United Club at F9. Confirm eligibility and day-pass availability. Current hours and admission price not verified.",
+    "ord.lounge-polaris": "United Polaris Lounge at C18. International first/business class only per directory; confirm qualifying itinerary. Current hours and admission price not verified.",
+    "ord.hotel": "The on-site hotel is outside security. Walk from the core terminals or use ATS from T5; check room availability and price before booking.",
+    "ord.water": "Refill your bottle at a designated post-screening station. Check the nearest marked station; exact terminal locations and hours remain unverified.",
+    "ord.family": "Family seating and children’s play area near F1, not an overnight sleeping area."
   },
   "coverage": [
     {
@@ -126,25 +2141,67 @@
         "t5"
       ],
       "scenarios": [
-        "city_arrival"
+        "transit"
       ],
       "topics": [
-        "rail_to_city"
+        "terminal_transfer"
       ],
       "status": "PARTIAL",
-      "note": "CTA Blue Line confirmed; fare/headway and T5 ATS connection pending."
+      "note": "Verified secure walking, the two TTB routes and landside ATS; preclearance and onward boarding-pass conditions explicit. Terminal 1 temporary stop must be refreshed."
     },
     {
       "terminals": [
-        "t2"
+        "t1",
+        "t2",
+        "t3",
+        "t5"
       ],
       "scenarios": [
+        "city_arrival",
         "overnight"
       ],
       "topics": [
-        "hotel_landside"
+        "rail_to_city",
+        "wifi"
       ],
-      "status": "VERIFIED"
+      "status": "PARTIAL",
+      "note": "Blue Line 24h and airport entry fare verified; no real-time service or guaranteed connection. Wi-Fi terms can change."
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3",
+        "t5"
+      ],
+      "scenarios": [
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "lounges",
+        "rest_area",
+        "water_refill"
+      ],
+      "status": "PARTIAL",
+      "note": "14 lounge positions and landside Hilton verified. Actual lounge hours, public shower availability, exact refill locations, free overnight resting rules remain unknown."
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3",
+        "t5"
+      ],
+      "scenarios": [
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "shower"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "No verified standalone public shower or exact access price. Do not infer shower access from lounge or hotel presence."
     }
   ]
 }
