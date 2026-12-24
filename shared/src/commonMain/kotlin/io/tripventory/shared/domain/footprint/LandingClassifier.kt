@@ -38,8 +38,12 @@ class LandingClassifier(candidates: List<FlightSegmentFact>, private val transit
             return LandingDecision(LandingClass.TRANSIT, stayMillis = null)
         }
         val start = firstOnOrAfter(f.arriveLocalDate)
-        val onward = (start until sorted.size).asSequence().map { sorted[it] }
-            .firstOrNull { it.id != f.id && !leavesBefore(it, f) } ?: return LandingDecision(LandingClass.STAY)
+        // This is a per-flight hot path: skip the same ordered candidates without
+        // allocating a range sequence, mapper and iterator for each landing.
+        var next = start
+        while (next < sorted.size && (sorted[next].id == f.id || leavesBefore(sorted[next], f))) next++
+        if (next == sorted.size) return LandingDecision(LandingClass.STAY)
+        val onward = sorted[next]
         val arrive = f.arriveInstant()
         val depart = onward.departInstant()
         if (arrive != null && depart != null) {
