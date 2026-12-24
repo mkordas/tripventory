@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:all-google-rating": {
-      "owner": "F-2026-12-24T10:23Z",
-      "expectedHead": "fcc81c491258db46c5814552bb9202be9fe229da",
-      "baseHead": "fcc81c491258db46c5814552bb9202be9fe229da",
-      "leaseUntil": "2026-12-24T10:27:43.390Z"
-    }
-  }
+  "leases": {}
 }
