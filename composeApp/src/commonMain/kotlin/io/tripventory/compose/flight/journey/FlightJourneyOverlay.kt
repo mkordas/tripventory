@@ -72,6 +72,7 @@ internal fun FlightJourneyTopBar(
     journey: FlightJourneyDto,
     sourcePresentation: JourneySourcePresentation,
     phase: FlightJourneyPhase,
+    isReplaying: Boolean,
     strings: UiStrings,
     onBack: () -> Unit,
     offlineActions: @Composable () -> Unit = {},
@@ -118,11 +119,12 @@ internal fun FlightJourneyTopBar(
                         modifier = Modifier.testTag("flight-journey-title")
                     )
                     Text(
-                        text = strings.text(phaseLabelKey(phase)),
+                        text = strings.text(journeyHeaderLabelKey(phase, isReplaying)),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("flight-journey-phase")
                     )
                 }
                 Surface(
