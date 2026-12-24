@@ -1,6 +1,7 @@
 package io.tripventory.compose.autovisit
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -262,7 +263,9 @@ class AutoVisitWithdrawalTest {
             before.forEach { assertTrue(world.engine.maySendAutomatic(it)) }
             val next = AutoVisitWorld(backgroundScope, settings = world.settings)
             assertFalse(next.engine.maySendAutomatic(leftover), "also after a restart")
+            val changes = next.engine.queuedChanges.value
             next.engine.resume()
+            assertTrue(next.engine.queuedChanges.value > changes, "visits behind it can be sent now")
             assertEquals(before, next.outbox.pending())
             assertEquals(running, next.active())
             if (running) {
@@ -270,6 +273,42 @@ class AutoVisitWithdrawalTest {
                 assertTrue(next.consents().last().epochRevision > next.consents().first().epochRevision)
             }
         }
+    }
+
+    @Test
+    fun aDamagedJournalDoesNotHideAnInterruptedRevokeFromTheServer() = runTest {
+        val key = "tripventory.autovisit.v1.account-a"
+        val world = AutoVisitWorld(backgroundScope)
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        world.settings.failedStringWrites = { it != key && it != "$key.safety" } // Ends before the revoke is queued.
+        assertFailsWith<IllegalStateException> { world.engine.revoke() }
+        world.settings.failedStringWrites = { false }
+        world.settings.putString("$key.safety", "damaged")
+        world.engine = world.newEngine()
+        world.engine.resume()
+        assertNull(world.engine.snapshot.value.consent)
+        assertNotNull(world.consents().single().revokedAt)
+    }
+
+    @Test
+    fun aTurnOffDuringAFailingWakeupIsNotReportedAsRunning() = runTest {
+        val settings = MapSettings()
+        val first = AutoVisitWorld(backgroundScope, settings = settings)
+        first.engine.setForegroundEnabled(true)
+        first.engine.startTravelMode(TravelModeDuration.WEEK)
+        settings.putLong("tripventory.autovisit.v1.account-a.requested.foreground", first.now)
+        val world = AutoVisitWorld(backgroundScope, settings = settings)
+        var tapped = false
+        settings.failedStringWrites = {
+            if (!tapped) { // The tap comes while the wakeup holds the engine.
+                tapped = true
+                launch(start = CoroutineStart.UNDISPATCHED) { runCatching { world.engine.stopTravelMode() } }
+            }
+            true
+        }
+        val remaining = world.engine.finishWithdrawals()
+        assertNotNull(remaining)
+        assertFalse(remaining.travelModeActive(world.now))
     }
 
     @Test

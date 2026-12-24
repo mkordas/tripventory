@@ -273,8 +273,9 @@ class AutoVisitEngine(
 
     private suspend fun undoStartLocked() {
         if (local.starting == null) return
-        outbox.replaceMatching(emptyList(), ::isUnfinishedStart)
+        val removed = outbox.replaceMatching(emptyList(), ::isUnfinishedStart)
         persistLocked(local.copy(starting = null))
+        if (removed.isNotEmpty()) queuedLocked() // Visits behind it can be sent now.
     }
 
     // --- Lifecycle ----------------------------------------------------------------------------------------------
@@ -319,7 +320,7 @@ class AutoVisitEngine(
         } catch (cancelled: CancellationException) {
             throw cancelled // Out of time: nothing is changed on the platform and the next wakeup tries again.
         } catch (_: Exception) {
-            local.consent
+            local.consent?.after(requests.value)
         }
     }
 

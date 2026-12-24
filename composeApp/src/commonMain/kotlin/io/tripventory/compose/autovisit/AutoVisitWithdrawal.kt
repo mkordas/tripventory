@@ -45,8 +45,9 @@ internal fun AutoVisitLocalState.withdrawn(
     }
     WithdrawalKind.ALL -> {
         val mutation = registered()?.let { AutoVisitMutations.consent(newId(), it, atMs, revoked = true) }
-            // A failed prior revoke already holds the only durable epoch ID. Never overwrite it with null.
-            ?: pendingSafety.lastOrNull { it.revoke }?.mutation
+            // A failed prior revoke already holds the only durable epoch ID. Never overwrite it with null, also not
+            // with the empty command that a damaged journal adds behind it.
+            ?: pendingSafety.lastOrNull { it.revoke && it.mutation != null }?.mutation
         copy(consent = null, needsRenewal = false, suggestions = emptyList(), pendingSafety = emptyList(), foregroundStartedAtMs = 0) to
             AutoVisitSafetyCommand(mutation, revoke = true)
     }
