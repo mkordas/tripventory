@@ -118,12 +118,23 @@ class PlaceImpactServiceTest {
         assertTrue(unresolved.setProgress.isEmpty())
         assertTrue(unresolved.newlyUnlockedTrophyTiers.isEmpty())
 
+        val oneSide = service.evaluate(
+            userId,
+            listOf(PlaceImpactSelection(transboundary, setOf(country))),
+        )
+        assertEquals(false, oneSide.places.single().requiresCountrySide)
+        assertEquals(listOf(country), oneSide.places.single().selectedCountrySideIds)
+        assertEquals(RarityTier.COMMON.entityTp, oneSide.travelPoints.entityDelta)
+
         val resolved = service.evaluate(
             userId,
             listOf(PlaceImpactSelection(transboundary, setOf(country, secondCountry))),
         )
         assertEquals(false, resolved.places.single().requiresCountrySide)
-        assertEquals(2, resolved.travelPoints.entityDelta)
+        assertEquals(setOf(country, secondCountry), resolved.places.single().selectedCountrySideIds.toSet())
+        // The fixture awards TP for countries, not a count of country sides.
+        assertEquals(2 * RarityTier.COMMON.entityTp, resolved.travelPoints.entityDelta)
+        assertEquals(RarityTier.COMMON.entityTp, resolved.travelPoints.entityDelta!! - oneSide.travelPoints.entityDelta!!)
     }
 
     @Test
