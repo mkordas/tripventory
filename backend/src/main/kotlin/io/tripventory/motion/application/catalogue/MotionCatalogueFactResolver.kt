@@ -16,6 +16,7 @@ import io.tripventory.shared.domain.motion.MotionLimits
 import io.tripventory.shared.domain.motion.MotionPrivacyPolicy
 import io.tripventory.shared.domain.motion.MotionPrivacyPreset
 import io.tripventory.shared.domain.motion.MotionPurpose
+import io.tripventory.shared.domain.motion.authoring.MotionAuthoringTextPolicy
 import java.net.URI
 import java.time.Clock
 import java.time.LocalDate
@@ -99,7 +100,10 @@ class MotionCatalogueFactResolver(
                 )
                 // Each candidate must pass the shared contract on its own; a malformed row is excluded, never fatal.
                 val single = MotionFactSnapshot(MotionFactLimits.SCHEMA_VERSION, MotionPurpose.EDITORIAL_PUBLIC, request.locale, PRIVACY, listOf(fact))
-                if (MotionFactValidator.validate(single).isNotEmpty()) { excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.INVALID); continue }
+                if (fact.label?.let { !MotionAuthoringTextPolicy.isInertPlainText(it) } == true || MotionFactValidator.validate(single).isNotEmpty()) {
+                    excluded += ExcludedFact(r.subject, r.attribute, PublicFactExclusion.INVALID)
+                    continue
+                }
                 asset?.let { geometry[id] = it; geometryPoints += pointCount }
                 facts += fact to PublicFactAttribution(id, r.sourceName, r.sourceUrl, r.license, r.credit, r.asOf, r.rightsEvidenceUrl, r.methodology, r.reviewReference, r.rightsNotes, methodLabel)
             }
