@@ -101,6 +101,21 @@ class SightScoreRepositoryPublicationTest {
     }
 
     @Test
+    @Transactional
+    fun `historical persisted review is not relabelled as current methodology`() {
+        val subject = ApprovedSightScoreSeeds.entries.single { it.researchId == "matterhorn" }
+        val id = requireNotNull(subject.binding).expectedId
+        assertEquals("0.4", editorialScores.forCanonicalEntities(listOf(id)).getValue(id).score.methodology)
+        assertEquals(1, jdbc.update("UPDATE sight_score SET review_reference = ? WHERE geo_entity_id = ? AND repository_managed IS TRUE",
+            "TV-902 historical editorial review", id))
+        assertEquals("0.3", editorialScores.forCanonicalEntities(listOf(id)).getValue(id).score.methodology)
+        assertEquals("0.4", PublishedScoreMethodology.forReviewReference("TV-1033 current Changi calibration anchor v0.4 (TV-1048)"))
+        assertEquals("0.4", PublishedScoreMethodology.forReviewReference("TV-1034 rating guide v0.4 re-score"))
+        assertEquals("0.4", PublishedScoreMethodology.forReviewReference("Owner-approved standalone identity, v0.4 calibration anchor"))
+        assertEquals("0.3", PublishedScoreMethodology.forReviewReference("Unverified v0.4 claim"))
+    }
+
+    @Test
     fun `publishing a subset leaves unrelated repository scores in storage and ranking`() {
         val before = jdbc.queryForObject("SELECT count(*) FROM current_sight_score", Int::class.java)
         val bound = ApprovedSightScoreSeeds.publicationTargets(unescoCatalogue.curatedLinks).size
