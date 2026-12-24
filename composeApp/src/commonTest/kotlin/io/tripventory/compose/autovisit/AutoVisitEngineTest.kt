@@ -238,6 +238,18 @@ class AutoVisitEngineTest {
     }
 
     @Test
+    fun revokeAlsoCancelsReceiptsAfterAnotherDeviceTookOver() = runTest {
+        val world = world()
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        world.stay(AutoVisitTrigger.GEOFENCE)
+        world.engine.onMutationDiscarded(world.outbox.pending().first())
+        assertTrue(world.engine.snapshot.value.needsRenewal)
+        world.engine.revoke()
+        assertTrue(world.receipts().isEmpty())
+        assertFalse(world.engine.snapshot.value.needsRenewal)
+    }
+
+    @Test
     fun revokingInTheMiddleOfAStayLeavesNoEvidenceBehind() = runTest {
         val world = world()
         world.engine.setForegroundEnabled(true)

@@ -124,11 +124,10 @@ class AutoVisitEngine(
     suspend fun revoke() {
         mutex.withLock {
             endSessionsLocked()
-            val current = local.consent ?: return@withLock
             val now = clockMs()
-            outbox.replaceMatching(
-                listOf(AutoVisitMutations.consent(outbox.newClientMutationId(), current, now, revoked = true))
-            ) { AutoVisitMutations.receiptOf(it) != null }
+            // Receipts are cancelled even when another device already displaced this consent.
+            val withdrawal = local.consent?.let { AutoVisitMutations.consent(outbox.newClientMutationId(), it, now, revoked = true) }
+            outbox.replaceMatching(listOfNotNull(withdrawal)) { AutoVisitMutations.receiptOf(it) != null }
             persistLocked(local.copy(consent = null, needsRenewal = false, suggestions = emptyList()))
             queuedLocked()
         }
