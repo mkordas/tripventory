@@ -149,8 +149,9 @@ data class PreviewInput(
         }
 
         private fun revisedOrScheduledBounds(journey: FlightJourneyDto): PreviewUtcBounds? {
-            val revised = instantBounds(journey.revisedDepartureUtc, journey.revisedArrivalUtc)
-            if (revised != null) return revised
+            if (journey.revisedDepartureUtc != null && journey.revisedArrivalUtc != null) {
+                return instantBounds(journey.revisedDepartureUtc, journey.revisedArrivalUtc)
+            }
             return instantBounds(journey.scheduledDepartureUtc, journey.scheduledArrivalUtc)
         }
 

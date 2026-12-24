@@ -122,6 +122,29 @@ class PreviewInputTest {
     }
 
     @Test
+    fun `bad revised times never fall back to scheduled times`() {
+        val reversed = readyInput(
+            journey(
+                scheduledDepartureUtc = "2026-12-24T07:00:00Z",
+                scheduledArrivalUtc = "2026-12-24T09:00:00Z",
+                revisedDepartureUtc = "2026-12-24T10:00:00Z",
+                revisedArrivalUtc = "2026-12-24T08:00:00Z",
+            ),
+        )
+        val malformed = readyInput(
+            journey(
+                scheduledDepartureUtc = "2026-12-24T07:00:00Z",
+                scheduledArrivalUtc = "2026-12-24T09:00:00Z",
+                revisedDepartureUtc = "not-an-instant",
+                revisedArrivalUtc = "2026-12-24T10:00:00Z",
+            ),
+        )
+
+        assertNull(reversed.utcBounds)
+        assertNull(malformed.utcBounds)
+    }
+
+    @Test
     fun `missing destination is reported without coordinates or geometry`() {
         assertEquals(
             PreviewInputResult.MissingEndpoint,
