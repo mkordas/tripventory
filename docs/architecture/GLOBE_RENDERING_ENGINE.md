@@ -1,6 +1,6 @@
 # Globe Rendering Engine
 
-> **Status:** Built for Flight Journey (TV-1191). Checked in JVM tests and desktop Chromium with software rendering. The iOS source has not been compiled at the time of writing, and no physical phone has been measured; TV-1192 is the release gate.
+> **Status:** Built for Flight Journey (TV-1191). Checked in JVM tests and desktop Chromium with software rendering. The iOS Kotlin source compiles, but the app has not been linked or run on iOS, and no physical phone has been measured; TV-1192 is the release gate.
 
 ## Decision
 

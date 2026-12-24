@@ -400,6 +400,7 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     fun `desktop globe answers keyboard wheel and drag and stays still when left alone`() = withFailureArtifact {
         val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
         fulfilRecordedAtlantic(id)
