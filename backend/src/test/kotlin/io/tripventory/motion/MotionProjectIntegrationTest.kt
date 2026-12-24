@@ -9,14 +9,21 @@ import io.tripventory.backend.TripventoryApplication
 import io.tripventory.common.ConflictException
 import io.tripventory.common.InvalidDocumentException
 import io.tripventory.common.NotFoundException
+import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.motion.application.MotionExportFactsService
 import io.tripventory.motion.application.MotionProjectService
 import io.tripventory.shared.api.MotionProjectRevisionDto
 import io.tripventory.shared.api.MotionProjectsResponseDto
 import io.tripventory.shared.api.MotionRevisionStatus
 import io.tripventory.shared.api.MotionScriptValidationDto
+import io.tripventory.shared.domain.motion.MotionCanonical
 import io.tripventory.shared.domain.motion.MotionFormat
 import io.tripventory.shared.domain.motion.MotionProjectManifest
+import io.tripventory.shared.domain.motion.StoryContext
+import io.tripventory.shared.domain.motion.StoryContextKind
+import io.tripventory.shared.domain.motion.story.MotionStoryPlanner
+import io.tripventory.shared.domain.motion.story.StoryPlanRequest
+import io.tripventory.shared.domain.motion.story.StoryPlanResult
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -63,6 +70,7 @@ class MotionProjectIntegrationTest {
     @Autowired private lateinit var facts: MotionExportFactsService
     @Autowired private lateinit var flights: ManualFlightService
     @Autowired private lateinit var archive: PersonalArchiveService
+    @Autowired private lateinit var countries: CountryCatalogService
     @Autowired private lateinit var mapper: ObjectMapper
     private val http: HttpClient = HttpClient.newHttpClient()
     private val local: UUID = UUID.fromString("11111111-1111-4111-8111-111111111111")
@@ -102,7 +110,7 @@ class MotionProjectIntegrationTest {
         assertNull(old.manifestHash)
         assertEquals(created.script, old.script, "revisions do not change")
         val expected = MotionProjectManifest.hash(
-            revised.projectId, 2, revised.scriptHash, approval.privacySnapshotHash, approval.timeZonePolicy,
+            revised.projectId, 2, revised.scriptHash, revised.factsHash, approval.privacySnapshotHash, approval.timeZonePolicy,
             approval.rulesVersion, approval.catalogueVersion, MotionFormat.STORY_9_16,
         )
         assertEquals(expected, call("GET", path).revision().manifestHash)
@@ -133,7 +141,14 @@ class MotionProjectIntegrationTest {
         assertEquals("$.scenes[0].nodes[0].content", raw.at("/errors/0/path").stringValue())
         val wrongType = create(good.replace("\"STORY_9_16\"", "\"SYNTH_SECRET_PROMPT\""))
         assertEquals(422, wrongType.statusCode())
-        listOf(invalid, wrongType).forEach { assertFalse("SYNTH_SECRET_PROMPT" in it.body(), it.body()) }
+        val property = create(good.replaceFirst("{", "{\"SYNTH_SECRET_PROMPT\":1,"))
+        val duplicate = call("POST", "/validate", mapOf("script" to """{"SYNTH_SECRET_PROMPT":1,"SYNTH_SECRET_PROMPT":2}""", "approvedFactsHash" to hash))
+        assertEquals("$", mapper.readTree(property.body()).at("/errors/0/path").stringValue())
+        assertEquals("DUPLICATE_KEY", mapper.readTree(duplicate.body()).at("/errors/0/code").stringValue())
+        val requestId = create(good, request = "SYNTH_SECRET_PROMPT-a-b-c-d")
+        assertEquals(listOf(422, 200, 400), listOf(property, duplicate, requestId).map { it.statusCode() })
+        assertEquals(400, create(good, request = "1-1-1-1-1").statusCode())
+        listOf(invalid, wrongType, property, duplicate, requestId).forEach { assertFalse("SYNTH_SECRET_PROMPT" in it.body(), it.body()) }
         assertEquals(422, create("x".repeat(300_000)).statusCode())
         assertEquals(422, create(script("f" + "0".repeat(20))).statusCode())
 
@@ -208,6 +223,36 @@ class MotionProjectIntegrationTest {
         }
         jdbc.update("UPDATE motion_project_revision SET script_json = replace(script_json, '\"seed\":1', '\"seed\":5') WHERE project_id = ?", id)
         assertEquals(MotionRevisionStatus.RULES_CHANGED, projects.read(owner, id).status, "an altered script is never authorized")
+    }
+
+    @Test
+    fun `a planned lifetime story is saved and changed country rules withdraw it`() {
+        val owner = user()
+        val approval = facts.preview(owner, null, "pl")
+        val plan = MotionStoryPlanner.plan(StoryPlanRequest(snapshot = approval.snapshot, context = StoryContext(StoryContextKind.LIFETIME), seed = 1))
+        val script = MotionCanonical.toCanonicalJson((plan as StoryPlanResult.Planned).plan.script)
+        val request = UUID.randomUUID()
+        val saved = projects.create(owner, request, script, approval.privacySnapshotHash)
+        assertEquals(MotionRevisionStatus.CURRENT, saved.status)
+
+        countries.updateIncludedCategories(owner, emptySet(), null, "pl")
+        val replayed = projects.create(owner, request, script, approval.privacySnapshotHash)
+        assertEquals(saved.copy(status = MotionRevisionStatus.FACTS_CHANGED, manifestHash = null), replayed, "a retry reports the change")
+        assertFailsWith<ConflictException> { projects.create(owner, UUID.randomUUID(), script, approval.privacySnapshotHash) }
+    }
+
+    @Test
+    fun `erasure during parallel saves leaves nothing behind`() {
+        repeat(5) {
+            val owner = user()
+            val approval = facts.preview(owner, 2021, "en")
+            val results = parallel(6) {
+                if (it == 3) archive.eraseAccount(owner)
+                else projects.create(owner, UUID.randomUUID(), script(approval.flightFact(), seed = it), approval.privacySnapshotHash)
+            }
+            assertTrue(results[3].isSuccess, "${results[3].exceptionOrNull()}")
+            assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM motion_project WHERE user_id = ?", Int::class.java, owner))
+        }
     }
 
     @Test
@@ -303,14 +348,14 @@ class MotionProjectIntegrationTest {
 
     private fun script(factId: String, seed: Int = 1, scenes: Int = 1): String {
         val nodes = (1..scenes.coerceAtMost(60)).joinToString(",") {
-            """{"id":"n$it","placement":{"width":800,"height":200},"content":{"type":"TEXT","spans":[{"type":"FACT","factId":"$factId","kind":"COUNT"}]}}"""
+            """{"id":"node$it","placement":{"width":800,"height":200},"content":{"type":"TEXT","spans":[{"type":"FACT","factId":"$factId","kind":"COUNT"}]}}"""
         }
-        val list = (1..((scenes + 59) / 60)).joinToString(",") { """{"id":"s$it","frames":600,"nodes":[$nodes]}""" }
+        val list = (1..((scenes + 59) / 60)).joinToString(",") { """{"id":"scene$it","frames":600,"nodes":[$nodes]}""" }
         return document(list, seed)
     }
 
     private fun counterScript(unit: String?): String = document(
-        """{"id":"s","frames":600,"nodes":[{"id":"n","placement":{"width":800,"height":200},"content":{"type":"COUNTER","value":{"amount":999,"startFrame":0,"durationFrames":60${unit?.let { ""","unit":"$it"""" }.orEmpty()}}}}]}""",
+        """{"id":"scene1","frames":600,"nodes":[{"id":"node1","placement":{"width":800,"height":200},"content":{"type":"COUNTER","value":{"amount":999,"startFrame":0,"durationFrames":60${unit?.let { ""","unit":"$it"""" }.orEmpty()}}}}]}""",
         1,
     )
 

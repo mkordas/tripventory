@@ -13,7 +13,6 @@ import io.tripventory.shared.api.MotionProjectsResponseDto
 import io.tripventory.shared.api.MotionRevisionStatus
 import io.tripventory.shared.api.MotionScriptErrorDto
 import io.tripventory.shared.api.MotionScriptValidationDto
-import io.tripventory.shared.domain.motion.MotionError
 import io.tripventory.shared.domain.motion.MotionFactValidator
 import io.tripventory.shared.domain.motion.MotionFormat
 import io.tripventory.shared.domain.motion.MotionProjectManifest
@@ -139,7 +138,7 @@ class MotionProjectService(
         is MotionProjectScriptResult.Invalid -> throw InvalidDocumentException(
             "The Motion script is not valid.",
             // Path and code only: details can repeat parts of the submitted script.
-            result.errors.map { error: MotionError -> InvalidDocumentException.Issue(error.path.take(MAX_PATH_CHARS), error.code.name) },
+            result.errors.map { InvalidDocumentException.Issue(it.path, it.code.name) },
         )
     }
 
@@ -161,7 +160,7 @@ class MotionProjectService(
             facts = stored.facts, factsHash = stored.factsHash, approvedFactsHash = stored.approvedFactsHash,
             timeZonePolicy = stored.timeZonePolicy, rulesVersion = stored.rulesVersion, catalogueVersion = stored.catalogueVersion,
             manifestHash = if (status != MotionRevisionStatus.CURRENT) null else MotionProjectManifest.hash(
-                project.id.toString(), stored.revision, stored.scriptHash, stored.approvedFactsHash, stored.timeZonePolicy,
+                project.id.toString(), stored.revision, stored.scriptHash, stored.factsHash, stored.approvedFactsHash, stored.timeZonePolicy,
                 stored.rulesVersion, stored.catalogueVersion, MotionFormat.valueOf(stored.format),
             ),
         )
@@ -187,8 +186,4 @@ class MotionProjectService(
     private fun missing() = NotFoundException("Motion project was not found")
     private fun stale() = ConflictException("The project has a newer revision. Load it before saving.", "motion_revision_stale")
     private fun quota(message: String) = ConflictException(message, "motion_quota_reached")
-
-    private companion object {
-        const val MAX_PATH_CHARS = 200
-    }
 }

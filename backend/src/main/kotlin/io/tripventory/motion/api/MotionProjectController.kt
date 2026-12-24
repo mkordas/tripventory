@@ -33,7 +33,7 @@ class MotionProjectController(
 
     @PostMapping
     fun create(@RequestBody request: CreateMotionProjectRequestDto): ResponseEntity<MotionProjectRevisionDto> = noStore(
-        projects.create(currentUser.requireUserId(), UUID.fromString(request.requestId), request.script, request.approvedFactsHash),
+        projects.create(currentUser.requireUserId(), requestId(request.requestId), request.script, request.approvedFactsHash),
         HttpStatus.CREATED,
     )
 
@@ -62,6 +62,11 @@ class MotionProjectController(
     @DeleteMapping("/{projectId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(@PathVariable projectId: UUID) = projects.delete(currentUser.requireUserId(), projectId)
+
+    /** `UUID.fromString` accepts short forms and repeats the input in its message. */
+    private fun requestId(value: String): UUID =
+        runCatching { UUID.fromString(value) }.getOrNull()?.takeIf { it.toString().equals(value, ignoreCase = true) }
+            ?: throw IllegalArgumentException("requestId must be a UUID")
 
     private fun <T : Any> noStore(body: T, status: HttpStatus = HttpStatus.OK): ResponseEntity<T> =
         ResponseEntity.status(status).cacheControl(CacheControl.noStore()).body(body)

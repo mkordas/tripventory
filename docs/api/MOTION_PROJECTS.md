@@ -18,9 +18,9 @@ Private Motion projects with immutable revisions (TV-513). Every endpoint works 
 2. After the owner confirms, send the script as JSON text with the `privacySnapshotHash` as `approvedFactsHash`.
 3. The server reads the period and locale from the script, resolves the facts again and compares the hash. It stores the canonical script, the facts, all hashes and the policy, rules and catalogue versions.
 
-Schema 1 and schema 2 scripts are accepted. A personal project allows only the `LIFETIME` and `YEAR` contexts, and every figure must be a reference to an approved, known fact. Figures, ranks, countries, coordinates and texts typed into the script are refused. So are assets, because none is approved for personal projects yet. Editorial scripts belong to TV-1267. `MotionProjectRules` in the shared module applies the same rules on a device.
+Schema 1 and schema 2 scripts are accepted. A personal project allows only the `LIFETIME` and `YEAR` contexts, and every figure must be a reference to an approved, known fact. Figures, ranks, countries, coordinates and texts typed into the script are refused. Text keys must belong to the story frame or to a fact shown in the same scene. Ids are a role such as `scene2` or `node1`. A progress bar must end at the approved figure. So are assets, because none is approved for personal projects yet. Editorial scripts belong to TV-1267. `MotionProjectRules` in the shared module applies the same rules on a device.
 
-Repeating a request is safe. The same `requestId` with the same content returns the existing project, and repeating a save adds no second identical revision.
+Repeating a request is safe. The same `requestId` with the same content returns the existing project, and repeating a save adds no second identical revision. Check `status` even after a 201: if the facts changed since the first attempt, the repeated answer is `FACTS_CHANGED`. Deleting a project also forgets its `requestId`, so stop retrying a create before you delete; a late retry would save the project again.
 
 ## Reading and export
 
@@ -33,18 +33,18 @@ Repeating a request is safe. The same `requestId` with the same content returns 
 | `RULES_CHANGED` | The stored script does not pass the current rules or does not match its hash. |
 | `SUPERSEDED` | A newer revision exists. |
 
-Only `CURRENT` carries a `manifestHash`. A device must recompute it with `MotionProjectManifest.hash` and must not export without it. It pins the project, revision, script, approved facts, policy, rules and catalogue versions, and the native output profile. The renderer version and the accepted legacy resampling are known only on the device, so TV-515 adds them there. The server never changes a stored revision.
+Only `CURRENT` carries a `manifestHash`. A device must hash the received `script` and `facts`, compare both, recompute the manifest with `MotionProjectManifest.hash`, and not export without it. Read the project again right before an export, because travel data can change at any time. The manifest pins the project, revision, script, facts, approval, policy, rules and catalogue versions, and the native output profile. The renderer version and the accepted legacy resampling are known only on the device, so TV-515 adds them there. The server never changes a stored revision.
 
 ## Errors
 
-The usual problem envelope with a `detail` in the language of `Accept-Language`.
+The usual problem envelope with a `detail` in the language of `Accept-Language`. As everywhere in this API, a badly formed path or a missing number is answered by the framework with a plain 400.
 
 | HTTP | When |
 |---|---|
 | 400 | Malformed request, id or hash. |
 | 404 | Unknown, deleted or foreign project or revision; these look the same. |
 | 409 | `conflict` is `motion_facts_changed`, `motion_revision_stale`, `motion_request_reused` or `motion_quota_reached`. |
-| 422 | Invalid script. `errors` lists `path` and `code`, never the submitted values. |
+| 422 | Invalid script. `errors` lists `path` and `code`, never submitted values or property names. |
 
 Quotas are 409 and not 429, because waiting does not help: 50 projects per account, 100 revisions per project and 16 MiB per account. Change them with `tripventory.motion.projects.max-per-user`, `max-revisions` and `max-bytes-per-user`.
 

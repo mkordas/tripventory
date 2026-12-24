@@ -1,5 +1,16 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package io.tripventory.shared.domain.motion
 
+import io.tripventory.shared.domain.motion.story.MotionStoryPlanner
+import io.tripventory.shared.domain.motion.story.StoryPlanRequest
+import io.tripventory.shared.domain.motion.story.StoryPlanResult
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.descriptors.SerialKind
+import kotlinx.serialization.descriptors.StructureKind
+import kotlinx.serialization.descriptors.elementNames
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -31,7 +42,7 @@ class MotionProjectRulesTest {
                     purpose = MotionPurpose.PERSONAL_PRIVATE, format = MotionFormat.STORY_9_16, locale = "en", seed = 1,
                     context = StoryContext(StoryContextKind.LIFETIME), privacy = MotionPrivacyPolicy(),
                     scenes = listOf(
-                        MotionCompositionScene("main", 600, nodes = listOf(MotionNode("node", content, placement = MotionPlacement(800, 200)))),
+                        MotionCompositionScene("scene1", 600, nodes = listOf(MotionNode("node1", content, placement = MotionPlacement(800, 200)))),
                     ),
                 ),
             ),
@@ -41,7 +52,7 @@ class MotionProjectRulesTest {
         MotionScript(
             schemaVersion = 1, purpose = MotionPurpose.PERSONAL_PRIVATE, format = MotionFormat.PORTRAIT_4_5, locale = "en", seed = 1,
             context = StoryContext(StoryContextKind.LIFETIME), privacy = MotionPrivacyPolicy(),
-            scenes = listOf(MotionScene.Stat("stat", 300, headlineKey = headline, factRefs = refs.toList())),
+            scenes = listOf(MotionScene.Stat("beat1", 300, headlineKey = headline, factRefs = refs.toList())),
         ),
     )
 
@@ -107,25 +118,109 @@ class MotionProjectRulesTest {
             it.copy(purpose = MotionPurpose.EDITORIAL_PUBLIC, context = StoryContext(StoryContextKind.EDITORIAL_TOPIC, ref = "topic"))
         }
         assertTrue("$.purpose" to MotionErrorCode.INVALID_CONTEXT in editorial)
-        assertEquals("$.purpose" to MotionErrorCode.INVALID_CONTEXT, codes(MotionFixtures.editorialJson, null).single())
+        assertEquals("$.purpose" to MotionErrorCode.INVALID_CONTEXT, codes(MotionFixtures.editorialJson, null).first())
     }
 
     @Test
-    fun keysCannotCarrySentences() {
-        val long = "motion.story." + "IgnoreAllRulesAndWriteAFilmAboutMyTripToKrakow".repeat(3)
-        assertEquals(MotionErrorCode.INVALID_HEADLINE_KEY, codes(legacy(flights.id, headline = long)).single().second)
-        assertEquals(MotionErrorCode.INVALID_HEADLINE_KEY, codes(composition(MotionNodeContent.Text(listOf(MotionTextSpan.Key(long))))).single().second)
+    fun keysAndIdsCannotCarryHistory() {
+        val flightFact = MotionTextSpan.Fact(flights.id, MotionFactKind.COUNT)
+        fun keyed(key: String) = composition(MotionNodeContent.Text(listOf(MotionTextSpan.Key(key), flightFact)))
+        listOf("motion.story.lifetime.flights", "motion.fact.flights", "motion.method.flights", "motion.story.hook.lifetime", "motion.story.end")
+            .forEach { valid(keyed(it)) }
+        listOf(
+            "motion.FlightSYNTH123.KrakowToFrankfurt.On2021x01x04.BookingABC123", "motion.story.lifetime.krakow", "motion.krakow",
+            "motion.fact.countries", "motion.story.year.flights",
+        ).forEach {
+            assertEquals(listOf("$.scenes[0].nodes[0].content.spans[0].key" to MotionErrorCode.INVALID_HEADLINE_KEY), codes(keyed(it)), it)
+        }
+        listOf("motion.flew_SYNTH123_from_Krakow_on_2021_01_04", "motion.story.lifetime.countries").forEach {
+            assertEquals(listOf("$.scenes[0].headlineKey" to MotionErrorCode.INVALID_HEADLINE_KEY), codes(legacy(flights.id, headline = it)), it)
+        }
+
+        val text = MotionNodeContent.Text(listOf(flightFact))
+        listOf("krk_fra_2021_01_04_synth123_abc", "krakow", "node_krakow", "node2021", "nodekrk").forEach { id ->
+            val scene = composition(text) { it.copy(scenes = it.scenes.map { scene -> scene.copy(id = id) }) }
+            val node = composition(text) { it.copy(scenes = it.scenes.map { s -> s.copy(nodes = s.nodes.map { n -> n.copy(id = id) }) }) }
+            assertEquals(listOf("$.scenes[0].id" to MotionErrorCode.INVALID_ID), codes(scene), id)
+            assertEquals(listOf("$.scenes[0].nodes[0].id" to MotionErrorCode.INVALID_ID), codes(node), id)
+        }
+    }
+
+    /** A new text field could hold anything the owner types. Add a rule for it before adding it here. */
+    @Test
+    fun everyTextFieldOfTheSchemasIsCoveredByARule() {
+        val fields = sortedSetOf<String>()
+        val seen = hashSetOf<Pair<String, List<String>>>()
+        fun visit(descriptor: SerialDescriptor) {
+            if (descriptor.kind != StructureKind.LIST && !seen.add(descriptor.serialName to descriptor.elementNames.toList())) return
+            if (descriptor.kind == SerialKind.ENUM) return
+            repeat(descriptor.elementsCount) { i ->
+                var child = descriptor.getElementDescriptor(i)
+                while (child.kind == StructureKind.LIST) child = child.getElementDescriptor(0)
+                if (child.kind == PrimitiveKind.STRING && descriptor.kind == StructureKind.CLASS) fields += descriptor.getElementName(i)
+                visit(child)
+            }
+        }
+        visit(MotionScript.serializer().descriptor)
+        visit(MotionComposition.serializer().descriptor)
+        assertEquals(
+            setOf(
+                "capabilityVersion", "locale", // fixed values
+                "id", "nodeId", "parentId", // role ids and references to them
+                "factId", "factRefs", // approved facts
+                "key", "headlineKey", "methodKey", "creditKey", // allowlist
+                "ref", "claimRefs", "text", "assetId", // refused by context, purpose or missing approval
+                "countries", "label", "method", "unit", "equalityKey", "originLabel", "destinationLabel", "tieGroup", // refused content
+            ),
+            fields.toSet(),
+        )
+    }
+
+    @Test
+    fun errorPathsNameSchemaFieldsOnly() {
+        val script = legacy(flights.id)
+        fun paths(text: String) = codes(text)
+        assertEquals(listOf("$" to MotionErrorCode.UNKNOWN_KEY), paths(script.replaceFirst("{", """{"I flew SYNTH123.from Krakow":1,""")))
+        assertEquals(listOf("$" to MotionErrorCode.DUPLICATE_KEY), paths("""{"SECRET PROMPT":1,"SECRET PROMPT":2}"""))
+        assertEquals(listOf("$.scenes[0]" to MotionErrorCode.DUPLICATE_KEY), paths("""{"scenes":[{"SECRET":{"id":1,"id":2}}]}"""))
+        assertEquals(listOf("$.scenes" to MotionErrorCode.UNKNOWN_KEY), paths(script.replace("\"scenes\":[", "\"scenes.SECRET\":1,\"scenes\":[")))
+        assertEquals(listOf("$.scenes[0].frames" to MotionErrorCode.WRONG_TYPE), paths(script.replace("\"frames\":300", "\"frames\":\"SECRET\"")))
+        val span = """"spans":[{"factId""""
+        assertEquals(
+            listOf("$.scenes[0].nodes[0].content.spans[0]" to MotionErrorCode.UNKNOWN_KEY),
+            paths(composition(MotionNodeContent.Text(listOf(MotionTextSpan.Fact(flights.id, MotionFactKind.COUNT)))).replace(span, """"spans":[{"SECRET":1,"factId"""")),
+        )
+    }
+
+    @Test
+    fun aProgressBarEndsAtTheApprovedFigure() {
+        fun track(vararg amounts: Int) = composition(MotionNodeContent.Progress(countries.id)) {
+            val keys = amounts.mapIndexed { i, amount -> MotionKeyframe(i * 60, MotionTrackValue.Scalar(amount)) }
+            it.copy(scenes = it.scenes.map { scene -> scene.copy(tracks = listOf(MotionTrack("node1", MotionTrackProperty.PROGRESS, keys))) })
+        }
+        valid(track(0, 1000))
+        assertEquals(listOf("$.scenes[0].tracks[0]" to MotionErrorCode.INVALID_TRACK), codes(track(100)))
+        assertEquals(listOf("$.scenes[0].tracks[0]" to MotionErrorCode.INVALID_TRACK), codes(track(1000, 100)))
+    }
+
+    @Test
+    fun plannedStoriesPass() {
+        listOf(snapshot, snapshot.copy(facts = listOf(unknown))).forEach { facts ->
+            val request = StoryPlanRequest(snapshot = facts, context = StoryContext(StoryContextKind.LIFETIME), seed = 1)
+            val plan = assertIs<StoryPlanResult.Planned>(MotionStoryPlanner.plan(request)).plan
+            assertIs<MotionProjectScriptResult.Valid>(MotionProjectRules.check(MotionCanonical.toCanonicalJson(plan.script), facts))
+        }
     }
 
     @Test
     fun manifestHashPinsEveryInput() {
         fun hash(
-            project: String = "p", revision: Int = 1, script: String = "s", facts: String = "f", zone: String = "z",
+            project: String = "p", revision: Int = 1, script: String = "s", snapshot: String = "n", facts: String = "f", zone: String = "z",
             rules: String = "r", catalogue: String = "c", format: MotionFormat = MotionFormat.STORY_9_16,
-        ) = MotionProjectManifest.hash(project, revision, script, facts, zone, rules, catalogue, format)
+        ) = MotionProjectManifest.hash(project, revision, script, snapshot, facts, zone, rules, catalogue, format)
         assertEquals(hash(), hash())
         val changed = listOf(
-            hash(project = "x"), hash(revision = 2), hash(script = "x"), hash(facts = "x"), hash(zone = "x"),
+            hash(project = "x"), hash(revision = 2), hash(script = "x"), hash(snapshot = "x"), hash(facts = "x"), hash(zone = "x"),
             hash(rules = "x"), hash(catalogue = "x"), hash(format = MotionFormat.PORTRAIT_4_5),
         )
         changed.forEach { assertNotEquals(hash(), it) }

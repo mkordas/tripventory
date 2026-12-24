@@ -1,4 +1,14 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package io.tripventory.shared.domain.motion
+
+import io.tripventory.shared.domain.motion.story.MotionStoryKeys
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.descriptors.SerialKind
+import kotlinx.serialization.descriptors.StructureKind
+import kotlinx.serialization.descriptors.elementDescriptors
+import kotlinx.serialization.descriptors.elementNames
 
 /** What a stored project needs to know about a script, whichever schema version it uses. */
 class MotionProjectScript internal constructor(
@@ -20,21 +30,46 @@ sealed interface MotionProjectScriptResult {
  * Rules for a script saved in a personal project (TV-513), on top of [MotionScriptDecoder].
  *
  * The decoder already refuses literal text in personal scripts. It still accepts figures, ranks, countries and
- * coordinates typed straight into a v2 scene. In a personal film these would look like the owner's verified history,
- * so here every figure has to be a reference to an approved fact. No asset is approved for personal projects yet.
+ * coordinates typed straight into a v2 scene, and any words shaped like a text key or an id. Here every figure has to be
+ * a reference to an approved fact, every text key has to belong to the story frame or to a fact of the same scene, and
+ * ids only say what a scene or node is. No asset is approved for personal projects yet.
  */
 object MotionProjectRules {
-    /** Longer than any catalogue key; keeps a key from carrying a sentence. */
-    const val MAX_KEY_CHARS = 96
+    private val roles = listOf("hook", "beat", "scene", "end", "group", "node", "title", "label", "value", "bar", "shape", "text")
+    private val idPattern = Regex("(${roles.joinToString("|")})[0-9]{0,3}")
+    private const val FULL_PROGRESS = 1000
 
     /** [snapshot] is the approved facts. Without it only the rules that do not depend on facts are checked. */
     fun check(text: String, snapshot: MotionFactSnapshot? = null): MotionProjectScriptResult {
-        val kinds = snapshot?.facts?.filter { it.value != MotionFactValue.Unknown }?.associate { it.id to it.kind }
+        val facts = snapshot?.facts?.filter { it.value != MotionFactValue.Unknown }?.associateBy { it.id }
+        val bindings = MotionCompositionBindings(facts = facts?.mapValues { it.value.kind })
+        val found = Findings(facts)
+        val script = when (val decoded = MotionScriptDecoder.decodeVersioned(text, facts?.keys, bindings)) {
+            is MotionDocumentResult.Failure -> return MotionProjectScriptResult.Invalid(decoded.errors.map(::withSchemaPath))
+            is MotionDocumentResult.Legacy -> with(decoded.result.script) {
+                found.checkHeader(purpose, context, locale, privacy, snapshot)
+                scenes.forEachIndexed { i, scene -> found.checkScene(scene, "$.scenes[$i]") }
+                MotionProjectScript(schemaVersion, format, locale, context.year, decoded.result.canonicalJson, decoded.result.hash)
+            }
+            is MotionDocumentResult.Composition -> with(decoded.script) {
+                found.checkHeader(purpose, context, locale, privacy, snapshot)
+                scenes.forEachIndexed { i, scene -> found.checkScene(scene, "$.scenes[$i]") }
+                MotionProjectScript(schemaVersion, format, locale, context.year, decoded.canonicalJson, decoded.hash)
+            }
+        }
+        return if (found.errors.isEmpty()) MotionProjectScriptResult.Valid(script) else MotionProjectScriptResult.Invalid(found.errors)
+    }
+
+    private class Findings(private val facts: Map<String, MotionFact>?) {
         val errors = ArrayList<MotionError>()
-        fun err(path: String, code: MotionErrorCode, detail: String) {
+
+        private fun err(path: String, code: MotionErrorCode, detail: String) {
             if (errors.size < MotionLimits.MAX_ERRORS) errors += MotionError(path, code, detail)
         }
-        fun shared(purpose: MotionPurpose, context: StoryContext, locale: String, privacy: MotionPrivacyPolicy) {
+
+        fun checkHeader(
+            purpose: MotionPurpose, context: StoryContext, locale: String, privacy: MotionPrivacyPolicy, snapshot: MotionFactSnapshot?,
+        ) {
             if (purpose != MotionPurpose.PERSONAL_PRIVATE) {
                 err("$.purpose", MotionErrorCode.INVALID_CONTEXT, "personal projects only")
             } else if (context.kind != StoryContextKind.LIFETIME && context.kind != StoryContextKind.YEAR) {
@@ -45,44 +80,92 @@ object MotionProjectRules {
             if (privacy != snapshot.privacy) err("$.privacy", MotionErrorCode.PRIVACY_VIOLATION, "approved facts use another policy")
         }
 
-        val script = when (val decoded = MotionScriptDecoder.decodeVersioned(text, kinds?.keys, MotionCompositionBindings(facts = kinds))) {
-            is MotionDocumentResult.Failure -> return MotionProjectScriptResult.Invalid(decoded.errors)
-            is MotionDocumentResult.Legacy -> with(decoded.result.script) {
-                shared(purpose, context, locale, privacy)
-                scenes.forEachIndexed { i, scene ->
-                    val keys = listOfNotNull(
-                        scene.headlineKeyOrNull,
-                        (scene as? MotionScene.Comparison)?.methodKey,
-                        (scene as? MotionScene.FlagGrid)?.creditKey,
-                    )
-                    if (keys.any { it.length > MAX_KEY_CHARS }) err("$.scenes[$i]", MotionErrorCode.INVALID_HEADLINE_KEY, "key too long")
+        fun checkScene(scene: MotionScene, path: String) {
+            checkId(scene.id, path)
+            val keys = allowedKeys(scene.factRefList)
+            checkKey(scene.headlineKeyOrNull, keys, "$path.headlineKey")
+            if (scene is MotionScene.Comparison) checkKey(scene.methodKey, keys, "$path.methodKey")
+            if (scene is MotionScene.FlagGrid) checkKey(scene.creditKey, keys, "$path.creditKey")
+        }
+
+        fun checkScene(scene: MotionCompositionScene, path: String) {
+            checkId(scene.id, path)
+            val shown = scene.nodes.flatMap { node ->
+                when (val content = node.content) {
+                    is MotionNodeContent.Text -> content.spans.mapNotNull { (it as? MotionTextSpan.Fact)?.factId }
+                    is MotionNodeContent.Progress -> listOf(content.factId)
+                    else -> emptyList()
                 }
-                MotionProjectScript(schemaVersion, format, locale, context.year, decoded.result.canonicalJson, decoded.result.hash)
             }
-            is MotionDocumentResult.Composition -> with(decoded.script) {
-                shared(purpose, context, locale, privacy)
-                scenes.forEachIndexed { i, scene ->
-                    scene.nodes.forEachIndexed { j, node -> checkNode(node.content, "$.scenes[$i].nodes[$j].content", ::err) }
-                }
-                MotionProjectScript(schemaVersion, format, locale, context.year, decoded.canonicalJson, decoded.hash)
+            val keys = allowedKeys(shown)
+            scene.nodes.forEachIndexed { i, node ->
+                checkId(node.id, "$path.nodes[$i]")
+                checkNode(node.content, keys, "$path.nodes[$i].content")
+            }
+            scene.tracks.forEachIndexed { i, track ->
+                // A bar may fill up over time, but it has to arrive at the approved figure.
+                if (track.property == MotionTrackProperty.PROGRESS &&
+                    track.keyframes.last().value != MotionTrackValue.Scalar(FULL_PROGRESS)
+                ) err("$path.tracks[$i]", MotionErrorCode.INVALID_TRACK, "must end at $FULL_PROGRESS")
             }
         }
-        return if (errors.isEmpty()) MotionProjectScriptResult.Valid(script) else MotionProjectScriptResult.Invalid(errors)
+
+        /** No `else`: a new kind of content must be classified here before a personal project can store it. */
+        private fun checkNode(content: MotionNodeContent, keys: Set<String>?, path: String) = when (content) {
+            is MotionNodeContent.Counter, is MotionNodeContent.Comparison, is MotionNodeContent.RankBadge,
+            is MotionNodeContent.StatCard, is MotionNodeContent.MapBackground, is MotionNodeContent.RankedRouteMap ->
+                err(path, MotionErrorCode.PRIVACY_VIOLATION, "personal figures and places must come from approved facts")
+            is MotionNodeContent.Asset, is MotionNodeContent.FlagLabel ->
+                err(path, MotionErrorCode.UNKNOWN_ASSET_REF, "no asset is approved for personal projects")
+            is MotionNodeContent.Text -> content.spans.forEachIndexed { i, span ->
+                if (span is MotionTextSpan.Key) checkKey(span.key, keys, "$path.spans[$i].key")
+            }
+            is MotionNodeContent.Group, is MotionNodeContent.Shape, is MotionNodeContent.Progress -> Unit
+        }
+
+        /** Null while the facts are not known yet. A key that describes a fact needs that fact in the same scene. */
+        private fun allowedKeys(factIds: List<String>): Set<String>? = facts?.let { known ->
+            MotionStoryKeys.framing + factIds.mapNotNull(known::get).flatMap(MotionStoryKeys::describing)
+        }
+
+        private fun checkKey(key: String?, allowed: Set<String>?, path: String) {
+            if (key != null && allowed != null && key !in allowed) {
+                err(path, MotionErrorCode.INVALID_HEADLINE_KEY, "story key or key of a fact in this scene required")
+            }
+        }
+
+        private fun checkId(id: String, path: String) {
+            if (!idPattern.matches(id)) err("$path.id", MotionErrorCode.INVALID_ID, "one of $roles with an optional number")
+        }
     }
 
-    /** No `else`: a new kind of content must be classified here before a personal project can store it. */
-    private fun checkNode(content: MotionNodeContent, path: String, err: (String, MotionErrorCode, String) -> Unit) = when (content) {
-        is MotionNodeContent.Counter, is MotionNodeContent.Comparison, is MotionNodeContent.RankBadge,
-        is MotionNodeContent.StatCard, is MotionNodeContent.MapBackground, is MotionNodeContent.RankedRouteMap ->
-            err(path, MotionErrorCode.PRIVACY_VIOLATION, "personal figures and places must come from approved facts")
-        is MotionNodeContent.Asset, is MotionNodeContent.FlagLabel ->
-            err(path, MotionErrorCode.UNKNOWN_ASSET_REF, "no asset is approved for personal projects")
-        is MotionNodeContent.Text -> content.spans.forEachIndexed { i, span ->
-            if (span is MotionTextSpan.Key && span.key.length > MAX_KEY_CHARS) {
-                err("$path.spans[$i].key", MotionErrorCode.INVALID_HEADLINE_KEY, "key too long")
-            }
+    /** The decoder puts submitted property names into the path. Keep the path only as far as it names schema fields. */
+    private fun withSchemaPath(error: MotionError): MotionError {
+        var end = 1
+        while (end < error.path.length) {
+            val step = pathStep.matchAt(error.path, end) ?: break
+            val field = step.groupValues[1]
+            if (field.isNotEmpty() && field !in schemaFields) break
+            end = step.range.last + 1
         }
-        is MotionNodeContent.Group, is MotionNodeContent.Shape, is MotionNodeContent.Progress -> Unit
+        return MotionError(error.path.take(end), error.code)
+    }
+
+    private val pathStep = Regex("""\.([A-Za-z]+)(?=[.\[]|$)|\[[0-9]{1,6}]""")
+
+    private val schemaFields: Set<String> by lazy {
+        buildSet {
+            add("type")
+            // Names alone are not unique: a v1 scene and a v2 node are both called COMPARISON.
+            val seen = hashSetOf<Pair<String, List<String>>>()
+            fun visit(descriptor: SerialDescriptor) {
+                if (!seen.add(descriptor.serialName to descriptor.elementNames.toList()) && descriptor.kind != StructureKind.LIST) return
+                if (descriptor.kind == StructureKind.CLASS) addAll(descriptor.elementNames)
+                if (descriptor.kind != SerialKind.ENUM) descriptor.elementDescriptors.forEach(::visit)
+            }
+            visit(MotionScript.serializer().descriptor)
+            visit(MotionComposition.serializer().descriptor)
+        }
     }
 }
 
@@ -92,6 +175,7 @@ object MotionProjectManifest {
         projectId: String,
         revision: Int,
         scriptHash: String,
+        factsHash: String,
         approvedFactsHash: String,
         timeZonePolicy: String,
         rulesVersion: String,
@@ -99,7 +183,7 @@ object MotionProjectManifest {
         format: MotionFormat,
     ): String = Sha256.hex(
         listOf(
-            "tripventory.motion.project", projectId, revision, scriptHash, approvedFactsHash,
+            "tripventory.motion.project", projectId, revision, scriptHash, factsHash, approvedFactsHash,
             timeZonePolicy, rulesVersion, catalogueVersion, MotionOutputProfile.native(format).pinHash(),
         ).joinToString("|").encodeToByteArray(),
     )
