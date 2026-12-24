@@ -29,7 +29,7 @@ Use these same names in each GitHub environment, with different values. This is 
 | GCP_RELEASE_SERVICE_ACCOUNT | variable | Least-privilege release service account |
 | RELEASE_HEALTH_URL | variable | Target-specific HTTPS health base/endpoint |
 
-Never put secret values in Git, chat, logs or job summaries. TV-275 must configure project/region, Artifact Registry, Cloud Run, Cloud SQL, database secrets, OAuth client audiences and issuers, CORS origins, application URLs, monitoring, budget alerts and store publishing authorization. Use keyless workload identity; do not introduce service-account JSON keys. Scope OIDC token permission to the deployment job only when approved.
+The disabled hosted preflight only checks the presence of `ANDROID_KEYSTORE_B64`. A future authorized signing step must decode it to a restricted temporary file, pass `ANDROID_KEYSTORE_FILE` to Gradle, and clean it up; do not materialize signing material for the current preflight. Never put secret values in Git, chat, logs or job summaries. TV-275 must configure project/region, Artifact Registry, Cloud Run, Cloud SQL, database secrets, OAuth client audiences and issuers, CORS origins, application URLs, monitoring, budget alerts and store publishing authorization. Use keyless workload identity; do not introduce service-account JSON keys. Scope OIDC token permission to the deployment job only when approved.
 
 ## 3. Dry run and verification
 

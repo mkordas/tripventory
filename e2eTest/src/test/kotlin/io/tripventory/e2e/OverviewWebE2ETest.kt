@@ -120,22 +120,41 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/achievements")
         val trophy = page.locator("#trophy-world_icons-rare")
         val locked = page.locator("#trophy-world_icons-epic")
-        locked.waitFor()
-        locked.locator("#trophy-art-world_icons").waitFor()
+        val family = page.locator("#trophy-family-world_icons")
+        trophy.waitFor()
+        assertThat(family.locator("#trophy-world_icons-rare")).hasCount(1)
+        assertThat(locked).hasCount(0)
         trophy.locator("#trophy-art-world_icons").waitFor()
-        locked.locator("#trophy-progress-world_icons-epic").waitFor()
-        assertThat(locked).containsText("2 / 3")
+        val openTrophy = trophy.locator("#trophy-open-world_icons-rare")
+        assertThat(openTrophy).hasAttribute("role", "button")
+        openTrophy.clickComposeInMainList(minimumStableMillis = 350L)
+        val dialog = page.locator("#trophy-detail-dialog")
+        assertThat(dialog).isVisible()
+        assertThat(dialog.locator("#trophy-detail-title")).containsText("World icons")
+        val milestones = dialog.locator("#trophy-detail-milestones")
+        assertThat(milestones).isVisible()
+        val earnedMilestone = milestones.locator("#trophy-detail-milestone-rare-earned")
+        val lockedMilestone = milestones.locator("#trophy-detail-milestone-epic-locked")
+        assertThat(earnedMilestone).containsText("Rare")
+        assertThat(earnedMilestone).containsText("2")
+        assertThat(lockedMilestone).containsText("Epic")
+        assertThat(lockedMilestone).containsText("3")
+        dialog.locator("#trophy-detail-close").clickCompose(requireWholeBounds = true)
+        assertThat(dialog).hasCount(0)
         assertEquals(0, trophy.locator("[id^='trophy-progress-']").count())
-        assertEquals(0, locked.locator("[id^='trophy-member-art-']").count(), "A locked trophy must not show a collected strip")
         assertEquals(0, page.locator("#cabinet-filter-rare").count(), "Rarity belongs in the secondary disclosure")
         page.locator("#cabinet-filter-in_progress").clickComposeInMainList()
         locked.waitFor()
+        locked.locator("#trophy-art-world_icons").waitFor()
+        locked.locator("#trophy-progress-world_icons-epic").waitFor()
+        assertThat(locked).containsText("2 / 3")
+        assertEquals(0, locked.locator("[id^='trophy-member-art-']").count(), "A locked trophy must not show a collected strip")
         trophy.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#cabinet-filter-earned").clickComposeInMainList()
         trophy.waitFor()
         locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#cabinet-filter-all").clickComposeInMainList()
-        locked.waitFor()
+        assertThat(locked).hasCount(0)
         page.locator("#cabinet-rarity-toggle").clickComposeInMainList()
         val rare = page.locator("#cabinet-filter-rare")
         rare.clickComposeInMainList()
@@ -148,12 +167,32 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     assertEquals("Collected place: $name", it.getAttribute("aria-label"))
                 }
             }
-            trophy.getByText("Unlocked", Locator.GetByTextOptions().setExact(true)).waitFor()
-            trophy.scrollComposeIntoView(bottomInset = 110.0)
-            val bounds = checkNotNull(trophy.boundingBox())
+            // The redesigned tile displays earned/total tiers, not a textual rarity
+            // pill. Verify the actual tier and unlocked fixture via its accessible
+            // action, numeric progress, earned milestone and named collected art.
+            assertThat(trophy.locator("#trophy-tier-count-world_icons")).hasText("1/2")
+            assertThat(trophy.locator("#trophy-open-world_icons-rare"))
+                .hasAttribute("aria-label", "World icons · Rare")
+            assertThat(trophy.locator("#trophy-progress-world_icons-rare")).hasCount(0)
             val viewport = checkNotNull(page.viewportSize())
+            // setViewportSize updates Playwright immediately, but the Compose canvas/semantics
+            // grid still has to reflow. Await the actual horizontal bounds before scrolling.
+            page.waitForCondition {
+                trophy.boundingBox()?.let { box ->
+                    box.width > 0 && box.x >= 0 && box.x + box.width <= viewport.width
+                } == true
+            }
+            trophy.scrollComposeIntoView(bottomInset = 110.0)
+            page.waitForCondition {
+                trophy.boundingBox()?.let { box ->
+                    box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width &&
+                        box.y + box.height <= viewport.height - 110.0
+                } == true
+            }
+            val bounds = checkNotNull(trophy.boundingBox())
             assertTrue(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width &&
-                bounds.y + bounds.height <= viewport.height, "The entire trophy must be on-screen before capture")
+                bounds.y + bounds.height <= viewport.height - 110.0,
+                "The entire trophy must be above the bottom navigation before capture: $bounds, $viewport")
             for (miniature in art) {
                 val image = checkNotNull(miniature.boundingBox())
                 assertTrue(image.width > 0 && image.height > 0 &&

@@ -18,7 +18,7 @@ has accepted a written waiver. `PENDING` is not a pass. TV-1070 records the evid
 | R6 | Premium design | An independent design verdict, from a reviewer with vision, for Settings, Explore root, Overview and mobile detail screens. Every defect in the [defect register](DESIGN_AUDIT_2026-12-19.md#defect-register) is fixed in its registered capture. Phone and wide captures exist for every root destination. 200 % text and reduced motion are verified. | TV-1002, TV-1003, TV-1021, TV-1022, TV-1023, TV-1025, TV-1026, TV-1043, TV-894 |
 | R7 | Honest numbers | No unknown value is rendered as zero. Partial values say so. Ratings come only from merged, calibrated data. TV-902 is on `main`; TV-1092 is therefore required for release, so no operator import path ships. Annual, cumulative and lifetime figures follow the [travel analytics](../architecture/TRAVEL_ANALYTICS.md) contract: Overview, Wrapped and the first-time star read one projection, day-, month- and year-precision flights count at their recorded precision, first-time means New in dated recorded history with uncertainty explicit, and the annual-statistics qualification (TV-1140) passes on the release commit. | TV-1024, TV-377, TV-1092, TV-1135, TV-1141, TV-1136, TV-1137, TV-1138, TV-1139, TV-1140 |
 | R8 | Performance | Existing query budgets and Explore budgets (TV-836) met on the release commit. | TV-836 |
-| R9 | Mobile release | Signed Android and iOS builds install on real devices. Store forms are backed by evidence. Auto-visits are either field-qualified (TV-825) or shipped switched off. | TV-1010, TV-825 |
+| R9 | Mobile release | Signed Android and iOS builds install on real devices and actual store forms are validated against evidence on the release revision. TV-1010 prepares credential-free configuration, disclosures and checklist; TV-1070 records the later authorized account/device evidence before R9 PASS. Auto-visits are either field-qualified (TV-825) or shipped switched off. | TV-1010, TV-825 |
 | R10 | Accessibility and locales | Seven-locale parity checks green. Screen-state coverage (empty, loading, error, offline) complete. First-session discovery and recovery pass with a keyboard and a screen reader (TV-355). | TV-377, TV-355 |
 | R11 | Explore release | Featured art edition gate (TV-817) and Explore qualification (TV-836) PASS. | TV-817, TV-836 |
 | R12 | Sign-off | Independent release review (TV-1070) with no PENDING item, followed by owner sign-off. | TV-1070 |
@@ -33,7 +33,7 @@ These are optional for the first release. `scripts/tests/test_release_graph.py` 
 - Re-scoring, the single published ranking and the worldwide rating roadmap (TV-1030–TV-1034, TV-1091, TV-1093–TV-1095, TV-1101–TV-1134).
 - CI speed-ups and import refactors (TV-1004, TV-1073–TV-1078, TV-1087, TV-1088). They make the release cheaper to reach, but a slow CI does not block it.
 - Art shards beyond the featured edition.
-- Motion and video.
+- Motion and video (including TV-1189 physical mobile playback qualification; optional for the first product release).
 - Every `DEFERRED` ticket.
 
 ### Active P0 work outside the release

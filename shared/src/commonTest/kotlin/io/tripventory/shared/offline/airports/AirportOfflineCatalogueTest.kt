@@ -84,6 +84,26 @@ class AirportOfflineCatalogueTest {
     }
 
     @Test
+    fun `unchanged server version invalidates a stale in memory index after persistence`() = runTest {
+        val storage = MapStorage()
+        val c = catalogue(storage, { AirportSnapshotFetch.NotModified }, dispatcher = StandardTestDispatcher(testScheduler))
+        assertTrue(c.all().isEmpty())
+
+        // Simulates persistence completing before an earlier refresh could publish invalidation.
+        assertTrue(AirportLocalStore(storage).save(snapshot("v1", airport("KRK"))))
+        assertEquals(AirportRefreshResult.Unchanged("v1"), c.refresh())
+        assertEquals(1L, c.revision.value)
+        assertEquals("KRK", c.search("krk").single().iataCode)
+        assertEquals(AirportRefreshResult.Unchanged("v1"), c.refresh())
+        assertEquals(1L, c.revision.value)
+
+        assertTrue(AirportLocalStore(storage).save(snapshot("v2", airport("FRA"))))
+        assertEquals(AirportRefreshResult.Unchanged("v2"), c.refresh())
+        assertEquals(2L, c.revision.value)
+        assertEquals(listOf("FRA"), c.all().map { it.iataCode })
+    }
+
+    @Test
     fun `loading and searching a nine thousand airport copy is fast`() = runTest {
         val storage = MapStorage().also { AirportLocalStore(it).save(bigSnapshot("all", 9_000)) }
         val c = catalogue(storage, { AirportSnapshotFetch.NotModified }, dispatcher = StandardTestDispatcher(testScheduler))
