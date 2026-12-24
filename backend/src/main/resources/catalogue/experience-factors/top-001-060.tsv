@@ -5,16 +5,11 @@ curated:machu-picchu	SEASONAL_VARIABILITY	CONDITION	MODERATE		https://www.machup
 curated:machu-picchu	ALTITUDE_EXPOSURE	CONDITION	MODERATE		https://www.machupicchu.gob.pe/circuits-and-routes/?lang=en	2026-12-24	PRESENT	
 curated:machu-picchu	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-8E-RM-207-2024-MC.pdf	2026-12-24	PRESENT	
 curated:machu-picchu	TIME_LIMIT_INSIDE	CONDITION	HIGH		https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-8A-RM-528-2023-MC.pdf	2026-12-24	PRESENT	
-curated:petra	HEAT_EXPOSURE	CONDITION	HIGH		https://whc.unesco.org/en/list/326/	2026-12-24	PRESENT	
-curated:petra	WEATHER_SENSITIVE	CONDITION	MODERATE		https://whc.unesco.org/en/list/326/	2026-12-24	PRESENT	
-curated:petra	CROWD_PRESSURE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/326/	2026-12-24	PRESENT	
-curated:petra	PHYSICAL_DEMAND	CONDITION	MODERATE		https://whc.unesco.org/en/list/326/	2026-12-24	PRESENT	
+curated:petra	PHYSICAL_DEMAND	CONDITION	MODERATE		https://www.visitpetra.jo/PDF/Trails_2025.pdf	2026-12-24	PRESENT	
 curated:angkor-wat	ADMISSION_PRICE	CONDITION	MODERATE		https://www.angkorenterprise.gov.kh/en/available-tickets	2026-12-24	PRESENT	CURRENCY_MINOR:3700:3700:USD:2
-curated:iguazu-falls	TIMED_ENTRY_REQUIRED	CONDITION	MODERATE		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24	PRESENT	
-curated:iguazu-falls	CAR_FREE_ZONE	CONDITION	LOW		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24	PRESENT	
-curated:iguazu-falls	WHEELCHAIR_MOBILITY	ENHANCES	MODERATE		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24	PRESENT	
-curated:iguazu-falls	PET_POLICY	CONDITION	LOW		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24	PRESENT	
-curated:iguazu-falls	BAG_POLICY	CONDITION	LOW		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24	PRESENT	
+curated:iguazu-falls	WEATHER_ACCESS_LIMITED	CONDITION	MODERATE		https://iguazuargentina.com/planifica-tu-visita/faqs/	2026-12-24	PRESENT	
+curated:iguazu-falls	PARTIAL_STEP_FREE_ACCESS	CONDITION	MODERATE		https://iguazuargentina.com/planifica-tu-visita/faqs/	2026-12-24	PRESENT	
+curated:iguazu-falls	WHEELCHAIR_MOBILITY	ENHANCES	LOW		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24	PRESENT	
 curated:grand-canyon	ADMISSION_PRICE	CONDITION	LOW		https://www.nps.gov/grca/planyourvisit/fees.htm	2026-12-24	PRESENT	
 curated:grand-canyon	TOURIST_PRICING	DIMINISHES	HIGH		https://www.nps.gov/grca/planyourvisit/fees.htm	2026-12-24	PRESENT	
 curated:grand-canyon	FREE_SHUTTLE	ENHANCES	MODERATE		https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24	PRESENT	
@@ -29,6 +24,7 @@ curated:great-wall	SEASONAL_VARIABILITY	CONDITION	MODERATE		https://en.mutianyug
 curated:great-wall	TIMED_ENTRY_REQUIRED	CONDITION	MODERATE		https://en.mutianyugreatwall.com/	2026-12-24	PRESENT	
 curated:pyramids-giza	TOURIST_PRICING	CONDITION	HIGH		https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau/	2026-12-24	PRESENT	
 curated:pyramids-giza	PAID_EXTRAS	CONDITION	MODERATE		https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau/	2026-12-24	PRESENT	
+curated:pyramids-giza	ADMISSION_PRICE	CONDITION	MODERATE		https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau/	2026-12-24	PRESENT	
 curated:torres-del-paine	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24	PRESENT	
 curated:torres-del-paine	PERMIT_REQUIRED	CONDITION	HIGH		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24	PRESENT	
 curated:torres-del-paine	GUIDE_REQUIRED	CONDITION	MODERATE		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24	PRESENT	
@@ -40,7 +36,12 @@ curated:ha-long-bay	FIXED_ROUTE	CONDITION	MODERATE		https://halongbay.com.vn/en/
 curated:ha-long-bay	PAID_EXTRAS	CONDITION	MODERATE		https://halongbay.com.vn/en/p/58-muc-phi-tham-quan-vinh-ha-long	2026-12-24	PRESENT	
 curated:big-ben	CROWD_PRESSURE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/426/	2026-12-24	PRESENT	
 curated:big-ben	TRAFFIC_NOISE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/426/	2026-12-24	PRESENT	
-curated:tower-of-london	VIEW_OBSTRUCTION	DIMINISHES	LOW		https://whc.unesco.org/en/list/488/	2026-12-24	PRESENT	
+curated:tower-of-london	QUEUE_TIME	CONDITION	MODERATE		https://www.hrp.org.uk/tower-of-london/visit/faqs/	2026-12-24	PRESENT	
+curated:tower-of-london	BAG_POLICY	CONDITION	LOW		https://www.hrp.org.uk/tower-of-london/visit/faqs/	2026-12-24	PRESENT	
+curated:tower-of-london	PHOTO_RESTRICTED	CONDITION	MODERATE		https://www.hrp.org.uk/tower-of-london/visit/faqs/	2026-12-24	PRESENT	
+curated:tower-of-london	TRIPOD_PROHIBITED	CONDITION	LOW		https://www.hrp.org.uk/tower-of-london/visit/faqs/	2026-12-24	PRESENT	
+curated:tower-of-london	FLASH_PROHIBITED	CONDITION	LOW		https://www.hrp.org.uk/tower-of-london/visit/faqs/	2026-12-24	PRESENT	
+curated:tower-of-london	GUIDE_OPTIONAL	ENHANCES	LOW		https://www.hrp.org.uk/tower-of-london/visit/faqs/	2026-12-24	PRESENT	
 curated:stonehenge	FREE_SHUTTLE	ENHANCES	MODERATE		https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/	2026-12-24	PRESENT	
 curated:stonehenge	FIXED_ROUTE	CONDITION	MODERATE		https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/	2026-12-24	PRESENT	
 curated:stonehenge	BAG_POLICY	CONDITION	LOW		https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/	2026-12-24	PRESENT	

@@ -1,15 +1,15 @@
 place_key	best_months	avoid_months	best_time_of_day	typical_duration_min	reliability	detour_worthiness	signature_experience	pro_tip	best_viewpoint	source	verified_on
 curated:machu-picchu			OPENING		WEATHER_DEPENDENT	WORLD_JOURNEY				https://www.machupicchu.gob.pe/circuits-and-routes/?lang=en|https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-8A-RM-528-2023-MC.pdf|https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-8E-RM-207-2024-MC.pdf	2026-12-24
-curated:petra			OPENING	240-480	CONSISTENT	WORLD_JOURNEY				https://whc.unesco.org/en/list/326/	2026-12-24
+curated:petra					CONSISTENT	WORLD_JOURNEY				https://www.visitpetra.jo/PDF/Trails_2025.pdf	2026-12-24
 curated:angkor-wat			OPENING	180-360	CONSISTENT	WORLD_JOURNEY				https://www.angkorenterprise.gov.kh/en/available-tickets	2026-12-24
-curated:iguazu-falls	1-12		OPENING	120-240	CONSISTENT	WORLD_JOURNEY				https://iguazuargentina.com/planifica-tu-visita/faqs/|https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24
+curated:iguazu-falls			OPENING		WEATHER_DEPENDENT	WORLD_JOURNEY				https://iguazuargentina.com/planifica-tu-visita/faqs/|https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24
 curated:grand-canyon	1-12		GOLDEN_HOUR	180-360	CONSISTENT	WORLD_JOURNEY				https://www.nps.gov/grca/planyourvisit/fees.htm|https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24
 curated:great-wall	1-12		MORNING	180-300	SEASONAL	WORLD_JOURNEY				https://en.mutianyugreatwall.com/	2026-12-24
-curated:pyramids-giza	1-12		OPENING	120-240	CONSISTENT	WORLD_JOURNEY				https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau/	2026-12-24
+curated:pyramids-giza			OPENING		CONSISTENT	WORLD_JOURNEY				https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau/	2026-12-24
 curated:torres-del-paine	10-4	6-7	MORNING	240-720	WEATHER_DEPENDENT	WORLD_JOURNEY				https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24
 curated:ha-long-bay	1-12		MORNING	240-480	WEATHER_DEPENDENT	WORLD_JOURNEY				https://halongbay.com.vn/en/p/58-muc-phi-tham-quan-vinh-ha-long	2026-12-24
 curated:big-ben			GOLDEN_HOUR	30-90	CONSISTENT	WORTH_A_STOP				https://whc.unesco.org/en/list/426/	2026-12-24
-curated:tower-of-london			OPENING	150-240	CONSISTENT	MAJOR_DETOUR				https://whc.unesco.org/en/list/488/	2026-12-24
+curated:tower-of-london			AFTERNOON	120-180	CONSISTENT	MAJOR_DETOUR				https://www.hrp.org.uk/tower-of-london/visit/faqs/|https://www.hrp.org.uk/tower-of-london/visit/opening-and-closing-times/	2026-12-24
 curated:stonehenge	1-12		OPENING	90-150	WEATHER_DEPENDENT	WORTH_A_STOP				https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/|https://www.english-heritage.org.uk/visit/places/stonehenge/prices-and-opening-times	2026-12-24
 curated:louvre	1-12		MORNING	180-360	CONSISTENT	WORLD_JOURNEY				https://www.louvre.fr/en/visit/hours-admission	2026-12-24
 curated:notre-dame-paris			MORNING	45-90	CONSISTENT	MAJOR_DETOUR				https://whc.unesco.org/en/list/600/	2026-12-24
