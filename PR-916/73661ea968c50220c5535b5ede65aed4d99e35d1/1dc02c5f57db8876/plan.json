@@ -1,0 +1,16 @@
+{
+  "pr": 916,
+  "head": "73661ea968c50220c5535b5ede65aed4d99e35d1",
+  "revision": "73661ea968c50220c5535b5ede65aed4d99e35d1",
+  "spec": "account-cleanup-unverified-phone, account-cleanup-unverified-wide",
+  "views": [
+    "account-cleanup-unverified-phone",
+    "account-cleanup-unverified-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "account-cleanup-unverified-phone": "mobile",
+    "account-cleanup-unverified-wide": "desktop"
+  },
+  "key": "1dc02c5f57db8876"
+}
