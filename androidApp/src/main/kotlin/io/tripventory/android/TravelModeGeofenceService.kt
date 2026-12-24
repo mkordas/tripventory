@@ -137,7 +137,7 @@ class TravelModeGeofenceService : Service() {
             if (outcome.remaining > 0) lastUsefulAtMs = System.currentTimeMillis()
             if (outcome.sealed + outcome.suggested > 0) {
                 // A finished place must not wake the phone again on every return.
-                AndroidTravelMode.replan()
+                AndroidTravelMode.startReplan().join()
                 if (outcome.remaining == 0 && sameBurst()) finish()
             }
         }

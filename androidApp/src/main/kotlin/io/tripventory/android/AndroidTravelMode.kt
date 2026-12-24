@@ -75,6 +75,7 @@ internal object AndroidTravelMode : TravelModePlatform {
     private var armJob: Job? = null
     private var armedFor: AutoVisitConsent? = null
     private var armedAtMs = 0L
+    private var armedCount = 0
 
     /** Needed by every entry point, because a wakeup may start the process without the activity. */
     fun install(context: Context) {
@@ -142,10 +143,14 @@ internal object AndroidTravelMode : TravelModePlatform {
         }
     }
 
+    /** Outlives the caller: the end of a burst must not cut the planning short and leave a wrong "paused". */
+    fun startReplan(): Job = scope.launch { replan() }
+
     /** Runs from a wakeup and returns when monitoring has been re-planned. */
     suspend fun replan() {
         val engine = AutoVisitRuntime.headless() ?: return disarm()
         val consent = engine.snapshot.value.consent?.takeIf { it.travelModeActive(System.currentTimeMillis()) } ?: return disarm()
+        val armedBefore = armedCount
         var finished = false
         try {
             withTimeoutOrNull(REPLAN_TIMEOUT_MS) {
@@ -155,7 +160,9 @@ internal object AndroidTravelMode : TravelModePlatform {
         } finally {
             // Out of time, also when a slow start used up the receiver's own limit: the spent re-arm region cannot
             // fire again and a restart removed every alert, so say so instead of claiming to be on or showing nothing.
-            if (!finished && AutoVisitRuntime.stillWanted(engine, consent)) {
+            // Another planning for the same consent may have succeeded meanwhile; then monitoring is really on.
+            val armedMeanwhile = armedCount != armedBefore && armedFor == consent
+            if (!finished && !armedMeanwhile && AutoVisitRuntime.stillWanted(engine, consent)) {
                 armedFor = null
                 showStatus(consent, TravelModeStatus.REOPEN_APP)
                 scope.launch { engine.reportTravelMode(TravelModeStatus.REOPEN_APP) }
@@ -166,7 +173,10 @@ internal object AndroidTravelMode : TravelModePlatform {
     /** Registering an alert again fires it again when already inside, so opening the app repeatedly must not re-arm. */
     private suspend fun arm(engine: AutoVisitEngine, consent: AutoVisitConsent, force: Boolean) {
         if (!AutoVisitRuntime.stillWanted(engine, consent)) return
-        if (!ensureWakeBinding(engine, consent)) return
+        if (!ensureWakeBinding(engine, consent)) { // The token could not be stored: nothing can be watched, so say so.
+            report(engine, consent, TravelModeStatus.REOPEN_APP)
+            return
+        }
         setMonitoring(true)
         scheduleAlarms(consent) // Also while blocked: expiry and reminders apply to the visible status too.
         val blocked = blockedStatus()
@@ -202,6 +212,7 @@ internal object AndroidTravelMode : TravelModePlatform {
         if (armed) {
             armedFor = consent
             armedAtMs = System.currentTimeMillis()
+            armedCount++
         }
         report(engine, consent, if (armed) TravelModeStatus.ACTIVE else TravelModeStatus.REOPEN_APP)
     }
