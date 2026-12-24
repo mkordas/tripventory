@@ -770,17 +770,22 @@ class ExploreViewModelTest {
         )
         assertEquals(ExploreFreshness.STALE_OFFLINE, vm.uiState.value.stateSnapshot.freshness)
 
-        // Switching account namespace replaces the snapshot even when uninitialized.
+        // A delayed other-account snapshot cannot hydrate this immutable account-scoped VM.
         vm.updateExploreSnapshot(
             ExploreStoreSnapshot(
                 accountNamespace = "acct-other",
-                state = uninitializedProjection.state,
-                serverRevision = null,
-                freshness = ExploreFreshness.STALE_OFFLINE,
+                state = ExploreState(footprintBeenIds = setOf("other-private-place")),
+                serverRevision = "other-revision",
+                freshness = ExploreFreshness.FRESH,
             )
         )
-        assertEquals("acct-other", vm.uiState.value.stateSnapshot.accountNamespace)
-        assertNull(vm.uiState.value.stateSnapshot.serverRevision)
+        assertEquals("acct-remount-guard", vm.uiState.value.stateSnapshot.accountNamespace)
+        assertEquals("rev-42", vm.uiState.value.stateSnapshot.serverRevision)
+        assertEquals(setOf("p-colosseum"), vm.uiState.value.stateSnapshot.state.footprintBeenIds)
+        // Account switching creates a new VM, never repurposes the old instance.
+        val other = ExploreViewModel("acct-other")
+        assertEquals("acct-other", other.uiState.value.stateSnapshot.accountNamespace)
+        assertNull(other.uiState.value.stateSnapshot.serverRevision)
     }
 
     @Test

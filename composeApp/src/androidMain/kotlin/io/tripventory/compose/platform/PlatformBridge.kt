@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import java.io.File
+import java.util.UUID
 
 // Native hosts keep the route in memory only (no address bar).
 private var memoryHash: String = ""
@@ -56,6 +57,22 @@ actual fun initializePlatformWebBaseUrl(url: String?) {
     configuredWebBaseUrl = url?.trim()?.takeIf(String::isNotEmpty)
 }
 
+/** Each handoff receives a new URI. Reusing the basename must never overwrite a previously granted file. */
+private fun newShareDirectory(cacheDir: File): File {
+    val root = File(cacheDir, "shared").apply { mkdirs() }
+    // Keep a conservative handoff window; never reuse an old granted URI.
+    runCatching {
+        val now = System.currentTimeMillis()
+        root.listFiles()?.filter {
+            it.isDirectory && it.canonicalFile == File(root.canonicalFile, it.name) &&
+                ShareCachePolicy.expired(it.name, it.lastModified(), now)
+        }?.forEach { it.deleteRecursively() }
+    }
+    val directory = File(root, "export-${UUID.randomUUID()}")
+    check(directory.mkdir()) { "Could not create isolated share cache directory" }
+    return directory
+}
+
 /** Writes the file to the app cache and opens the system share sheet (calendar apps accept `text/calendar`). */
 @Composable
 actual fun rememberSaveTextFile(): (String, String, String) -> Boolean {
@@ -63,7 +80,7 @@ actual fun rememberSaveTextFile(): (String, String, String) -> Boolean {
     return remember(context) {
         { fileName: String, mimeType: String, content: String ->
             runCatching {
-                val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+                val directory = newShareDirectory(context.cacheDir)
                 val file = File(directory, fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")).apply { writeText(content) }
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
                 val send = Intent(Intent.ACTION_SEND).apply {
@@ -90,7 +107,7 @@ actual fun rememberSaveBinaryFile(): (String, String, ByteArray, Boolean) -> Boo
     return remember(context) {
         { fileName: String, mimeType: String, bytes: ByteArray, _: Boolean ->
             runCatching {
-                val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+                val directory = newShareDirectory(context.cacheDir)
                 val file = File(directory, fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")).apply { writeBytes(bytes) }
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
                 val send = Intent(Intent.ACTION_SEND).apply {
@@ -113,9 +130,7 @@ actual fun rememberSaveBinaryFiles(): (List<io.tripventory.compose.BinaryFile>, 
         { files: List<io.tripventory.compose.BinaryFile>, mimeType: String, _: String ->
             runCatching {
                 if (files.isEmpty()) return@runCatching false
-                val directory = File(context.cacheDir, "shared").apply { mkdirs() }
-                // Drop the files of earlier batches so repeated "save all" taps do not pile up in the cache.
-                directory.listFiles()?.forEach { it.delete() }
+                val directory = newShareDirectory(context.cacheDir)
                 val names = io.tripventory.compose.ZipArchive.uniqueNames(files.map { it.name.replace(Regex("[^A-Za-z0-9._-]"), "_") })
                 val uris = ArrayList<android.net.Uri>(files.size)
                 files.forEachIndexed { i, f ->
