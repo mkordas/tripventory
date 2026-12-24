@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:place-rating-model-routing": {
+      "owner": "C-2026-12-24T10:08Z",
+      "expectedHead": "c4ad3a6205aa8b358d798393a255c8a8a20fc00c",
+      "baseHead": "c4ad3a6205aa8b358d798393a255c8a8a20fc00c",
+      "leaseUntil": "2026-12-24T10:14:48.402Z"
+    }
+  }
 }
