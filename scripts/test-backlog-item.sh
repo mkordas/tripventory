@@ -877,8 +877,14 @@ EOT
   if TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-961 --direct >/dev/null 2>&1; then echo 'GLM direct rating claim accepted'; exit 1; fi
   [[ "$(dispatch --run-model TV-962)" == 'glm-5.3 medium' ]]
   export TRIPVENTORY_MODELS=gemini-helium TRIPVENTORY_CAPS=web-research,vision
-  if dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'Helium assigned rating'; exit 1; fi
   [[ "$(dispatch --run-model TV-963)" == 'gemini-helium medium' ]]
+  for google_model in gemini-4-hydrogen gemini-4-neon gemini-4-carbon gemini-4-argon gemini-helium gemini-3.8-flash; do
+    export TRIPVENTORY_MODELS="$google_model"
+    [[ "$(dispatch --run-model TV-961)" == "$google_model high" ]]
+    TRIPVENTORY_CLAIM_MODEL="$google_model" TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-961 --direct >/dev/null
+    if TRIPVENTORY_CAPS=web,vision dispatch --claimable TV-961 >/dev/null 2>&1; then echo "$google_model rating accepted without source discovery"; exit 1; fi
+    if TRIPVENTORY_CLAIM_MODEL="$google_model" TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-961 --direct >/dev/null 2>&1; then echo "$google_model rating accepted with medium effort"; exit 1; fi
+  done
   export TRIPVENTORY_MODELS=claude-sonnet TRIPVENTORY_CAPS=web-research,vision
   [[ "$(dispatch --run-model TV-961)" == 'claude-sonnet high' ]]
   if TRIPVENTORY_CAPS=web,vision dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'rating accepted without discovery'; exit 1; fi
