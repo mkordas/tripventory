@@ -767,8 +767,8 @@ internal fun AppRouteHost(
                     }
                 }
                 if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
-                    val exploreSection = when (route) {
-                        is AppRoute.Explore -> route.section
+                    val exploreSection = when (val currentRoute = route) {
+                        is AppRoute.Explore -> currentRoute.section
                         is AppRoute.StampAlbum -> "album"
                         else -> null
                     }

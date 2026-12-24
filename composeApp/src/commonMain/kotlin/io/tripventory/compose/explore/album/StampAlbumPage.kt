@@ -146,7 +146,7 @@ internal fun StampAlbumPage(
             return@LaunchedEffect
         }
         selectedDetail = null
-        selectedDetail = cancellableRunCatching { api.getEntityDetail(id) }.getOrNull()
+        selectedDetail = cancellableRunCatching { api.entityDetail(id) }.getOrNull()
     }
 
     Column(
@@ -703,7 +703,7 @@ private fun StampMiniatureTile(
                     maxLines = 1,
                 )
                 item.isInked -> Text(
-                    text = strings.text(UiTextWorld.EXPLORE_STATE_BEEN),
+                    text = strings.text(UiTextWorld.EXPLORE_STATE_INKED),
                     style = MaterialTheme.typography.labelSmall,
                     color = TripventorySemanticColors.success,
                     maxLines = 1,
@@ -797,7 +797,7 @@ private fun StampListRow(
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 val stateLabel = when (item.inkState) {
-                    InkState.INKED -> item.postmarkDate ?: strings.text(UiTextWorld.EXPLORE_STATE_BEEN)
+                    InkState.INKED -> item.postmarkDate ?: strings.text(UiTextWorld.EXPLORE_STATE_INKED)
                     InkState.GO_AGAIN -> item.postmarkDate ?: strings.text(UiTextWorld.EXPLORE_STATE_GO_AGAIN)
                     InkState.WANT -> strings.text(UiTextWorld.EXPLORE_STATE_WANT)
                     InkState.GHOST -> strings.text(UiTextEntity.SET_FILTER_MISSING)

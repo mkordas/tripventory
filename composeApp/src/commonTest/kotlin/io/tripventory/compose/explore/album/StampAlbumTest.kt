@@ -118,7 +118,7 @@ class StampAlbumTest {
     }
 
     private fun sampleState(): ExploreState = ExploreState(
-        visitedIds = setOf(eiffelId, matterhornId),
+        footprintBeenIds = setOf(eiffelId, matterhornId),
         evidencesByPlace = mapOf(
             eiffelId to listOf(
                 PlaceEvidence(
