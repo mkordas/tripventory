@@ -36,13 +36,20 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
         assertTrue(linkText.contains("#/explore?lat="), "Public area link should encode camera coordinates: $linkText")
         assertFalse(linkText.contains("status=", ignoreCase = true), "Public area link must not leak status")
 
-        page.locator("#explore-share-tab-export").click()
+        // The visible semantics tree mirrors the Wasm canvas; Playwright's DOM
+        // actionability can stall on this dialog even when the real chip is framed.
+        val exportTab = page.locator("#explore-share-tab-export")
+        exportTab.clickCompose(requireWholeBounds = true)
+        assertThat(exportTab).hasAttribute("aria-selected", "true")
         assertThat(page.locator("#explore-export-preview")).isVisible()
-        page.locator("#explore-export-format-geojson").click()
+        val geoJson = page.locator("#explore-export-format-geojson")
+        geoJson.clickCompose(requireWholeBounds = true)
+        assertThat(geoJson).hasAttribute("aria-selected", "true")
         assertThat(page.locator("#explore-export-preview")).isVisible()
+        assertThat(page.locator("#explore-export-toggle-dates")).hasAttribute("aria-checked", "false")
         captureEvidence("explore-share-menu-phone")
 
-        page.locator("#explore-share-cancel").click()
+        page.locator("#explore-share-cancel").clickCompose(requireWholeBounds = true)
         assertThat(dialog).hasCount(0)
     }
 
@@ -67,11 +74,11 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
         assertThat(confirm).hasAttribute("aria-checked", "false")
         assertThat(copy).isDisabled()
         assertThat(page.locator("#explore-share-link-preview")).hasCount(0)
-        confirm.click()
+        confirm.clickCompose(requireWholeBounds = true)
         assertThat(confirm).hasAttribute("aria-checked", "true")
         assertThat(copy).isEnabled()
         assertThat(page.locator("#explore-share-link-preview")).isVisible()
-        page.locator("#explore-share-cancel").click()
+        page.locator("#explore-share-cancel").clickCompose(requireWholeBounds = true)
     }
 
     @Test
@@ -83,14 +90,14 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
 
         val shareToggle = page.locator("#explore-share-toggle")
         assertThat(shareToggle).isVisible()
-        shareToggle.click()
+        shareToggle.clickComposeInMainList()
 
         val dialog = page.locator("#explore-share-dialog")
         assertThat(dialog).isVisible()
         assertThat(page.locator("#explore-share-link-preview")).isVisible()
         captureEvidence("explore-share-menu-wide")
 
-        page.locator("#explore-share-cancel").click()
+        page.locator("#explore-share-cancel").clickCompose(requireWholeBounds = true)
         assertThat(dialog).hasCount(0)
     }
 }
