@@ -756,10 +756,18 @@ class UnescoWebE2ETest : WebE2ESupport() {
         captureEvidence("explore-density-airports-wide")
 
         page.setViewportSize(390, 844)
-        // The responsive layout replaces the wide toolbar's accessibility nodes.
-        // Wait for both *new* real bounds together, not a transient visible node
-        // followed by a nullable boundingBox during Compose recomposition.
+        val phoneToolbar = page.locator("#explore-phone-toolbar")
+        phoneToolbar.waitFor()
+        val filterToggle = page.locator("#explore-filter-toggle")
+        assertThat(filterToggle).hasAccessibleName("Filters · 2")
+        // Compact phone chrome intentionally folds the layer chips into the filter
+        // controls. Open that real control instead of searching for hidden desktop nodes.
+        assertThat(density).isHidden()
+        assertThat(airports).isHidden()
+        filterToggle.clickComposeInMainList()
+        page.locator("#explore-phone-filter-sheet-controls").waitFor()
         fun controlsFramed(): Boolean {
+            if (density.count() == 0 || airports.count() == 0) return false
             val densityBox = density.boundingBox() ?: return false
             val airportBox = airports.boundingBox() ?: return false
             return listOf(densityBox, airportBox).all {
@@ -768,12 +776,54 @@ class UnescoWebE2ETest : WebE2ESupport() {
             }
         }
         page.waitForCondition { controlsFramed() }
-        assertThat(density).isVisible()
-        assertThat(airports).isVisible()
+        assertThat(density).hasAttribute("aria-selected", "true")
+        assertThat(airports).hasAttribute("aria-selected", "true")
+        // Re-enable both using genuine phone interactions. The filter panel changes
+        // map bounds itself, so compare list/count only within a settled panel state.
+        fun settledPhoneResults(): Pair<String?, List<String>> {
+            val map = page.locator("#explore-sight-map")
+            var snapshot: Triple<String?, List<String>, Pair<Double, Double>>? = null
+            var unchangedSince = 0L
+            page.waitForCondition {
+                val rows = resultIdentities()
+                val box = if (map.count() > 0) map.boundingBox() else null
+                if (rows.isEmpty() || box == null) {
+                    snapshot = null
+                    false
+                } else {
+                    val current = Triple(counter.textContent(), rows, box.width to box.height)
+                    if (current != snapshot) {
+                        snapshot = current
+                        unchangedSince = System.nanoTime()
+                    }
+                    System.nanoTime() - unchangedSince >= 350_000_000L
+                }
+            }
+            return requireNotNull(snapshot).let { it.first to it.second }
+        }
+        val phoneResults = settledPhoneResults()
+        density.clickComposeInMainList()
+        assertThat(density).not().hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#explore-density-layer")).isHidden()
+        assertThat(filterToggle).hasAccessibleName("Filters · 1")
+        airports.clickComposeInMainList()
+        assertThat(airports).not().hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#explore-airport-layer")).isHidden()
+        density.clickComposeInMainList()
+        assertThat(density).hasAttribute("aria-selected", "true")
+        airports.clickComposeInMainList()
+        assertThat(airports).hasAttribute("aria-selected", "true")
+        assertThat(filterToggle).hasAccessibleName("Filters · 2")
+        assertEquals(phoneResults, settledPhoneResults())
+        page.waitForCondition { controlsFramed() }
+        assertTrue(controlsFramed(), "Both active layers must remain above phone navigation with controls open")
+        filterToggle.clickComposeInMainList()
+        assertThat(density).isHidden()
+        assertThat(airports).isHidden()
         assertThat(page.locator("#explore-density-layer")).isVisible()
         assertThat(page.locator("#explore-airport-layer")).isVisible()
+        assertThat(filterToggle).hasAccessibleName("Filters · 2")
         captureEvidence("explore-density-airports-phone", stable = true)
-        assertTrue(controlsFramed(), "Both active layers must remain fully above phone navigation")
     }
 
     @Test

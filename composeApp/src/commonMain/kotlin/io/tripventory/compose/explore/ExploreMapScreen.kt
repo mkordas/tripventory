@@ -351,6 +351,8 @@ internal fun ExploreMapScreen(
         sort = uiState.query.sort,
         mapHidden = uiState.mapHidden,
         cityLayerVisible = uiState.cityLayerVisible,
+        densityVisible = uiState.densityVisible,
+        airportLayerVisible = uiState.airportLayerVisible,
         dreamMapActive = uiState.dreamMapActive,
         timeMachineActive = uiState.timeMachineActive,
     )
