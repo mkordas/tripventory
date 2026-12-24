@@ -1,5 +1,6 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -347,16 +348,20 @@ internal fun ExperienceDisclosure(
         shape = RoundedCornerShape(14.dp),
         color = if (expanded) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent,
     ) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(icon, null, Modifier.size(18.dp), tint = tint)
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-            if (summary != null && !expanded && LocalDensity.current.fontScale < 1.5f) {
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
-                    Text(summary, Modifier.padding(horizontal = 8.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall)
+        // This is an action, not selectable body text. The main scroll area has
+        // SelectionContainer; repeated clicks on this title must toggle disclosure, not select words.
+        DisableSelection {
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(icon, null, Modifier.size(18.dp), tint = tint)
+                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                if (summary != null && !expanded && LocalDensity.current.fontScale < 1.5f) {
+                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                        Text(summary, Modifier.padding(horizontal = 8.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall)
+                    }
                 }
+                Icon(if (expanded) ExperienceGlyphs.ChevronUp else ExperienceGlyphs.ChevronDown, null, Modifier.size(16.dp))
             }
-            Icon(if (expanded) ExperienceGlyphs.ChevronUp else ExperienceGlyphs.ChevronDown, null, Modifier.size(16.dp))
         }
     }
 }
