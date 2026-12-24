@@ -23,6 +23,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
+import java.net.Socket
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -141,17 +142,36 @@ class FunnelMetricsIngestionIntegrationTest {
         )
         assertEquals(400, cookieResp.statusCode())
 
-        // 400 for unsolicited Proxy-Authorization with no-store
-        val proxyAuthResp = http.send(
-            HttpRequest.newBuilder(ingestUri())
-                .header("Content-Type", "application/json")
-                .header("Proxy-Authorization", "Basic synth-proxy-token")
-                .POST(HttpRequest.BodyPublishers.ofString("""{"event":"onboarding_shown"}"""))
-                .build(),
-            HttpResponse.BodyHandlers.ofString(),
-        )
-        assertEquals(400, proxyAuthResp.statusCode())
-        assertTrue(proxyAuthResp.headers().firstValue("Cache-Control").orElse("").contains("no-store"))
+        // JDK HttpClient removes Proxy-Authorization on direct connections, even when present in
+        // the request builder. Exercise the actual listener using an explicit HTTP/1.1 wire request.
+        val body = """{"event":"onboarding_shown"}""".toByteArray(Charsets.US_ASCII)
+        Socket("localhost", port).use { socket ->
+            socket.soTimeout = 5_000
+            val headers = listOf(
+                "POST /api/v1/telemetry/funnels HTTP/1.1",
+                "Host: localhost:$port",
+                "Content-Type: application/json",
+                "Proxy-Authorization: Basic synth-proxy-token",
+                "Content-Length: ${body.size}",
+                "Connection: close",
+                "",
+                "",
+            ).joinToString("\r\n")
+            socket.getOutputStream().apply {
+                write(headers.toByteArray(Charsets.US_ASCII))
+                write(body)
+                flush()
+            }
+            val response = socket.getInputStream().bufferedReader(Charsets.US_ASCII)
+            val status = requireNotNull(response.readLine())
+            assertEquals("400", status.split(' ').getOrNull(1), status)
+            val responseHeaders = generateSequence { response.readLine() }.takeWhile { it.isNotEmpty() }.toList()
+            assertTrue(responseHeaders.any {
+                it.substringBefore(':').equals("Cache-Control", ignoreCase = true) &&
+                    it.substringAfter(':').contains("no-store")
+            })
+        }
+        assertEquals(0L, jdbc.queryForObject("SELECT count(*) FROM funnel_counter", Long::class.java))
 
         // 415 for compressed body
         val gzipResp = http.send(
