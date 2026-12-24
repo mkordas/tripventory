@@ -44,9 +44,6 @@ class PreviewPath(private val part: PreviewPathPart) {
         if (target == 0.0) {
             segmentIndex = 0
         }
-        while (segmentIndex > 0 && segmentDistances[segmentIndex] == 0.0) {
-            segmentIndex--
-        }
         if (target < totalDistanceMeters && found >= 0) {
             while (segmentIndex < points.lastIndex - 1 && segmentDistances[segmentIndex] == 0.0) {
                 segmentIndex++

@@ -30,18 +30,40 @@ class PreviewEncountersTest {
         val input = PreviewInput(
             flightId = "SYNTHETIC-FLIGHT",
             origin = PreviewAirport("AAA", GeoPoint(0.0, 0.0)),
-            destination = PreviewAirport("BBB", GeoPoint(0.0, 4.0)),
+            destination = PreviewAirport("BBB", GeoPoint(0.0, 6.0)),
             geometry = listOf(
                 PreviewPathPart(listOf(GeoPoint(0.0, 0.0), GeoPoint(0.0, 1.0))),
-                PreviewPathPart(listOf(GeoPoint(0.0, 3.0), GeoPoint(0.0, 4.0))),
+                PreviewPathPart(listOf(GeoPoint(0.0, 1.2), GeoPoint(0.0, 2.2))),
+                PreviewPathPart(listOf(GeoPoint(0.0, 5.0), GeoPoint(0.0, 6.0))),
             ),
             pathKind = PreviewPathKind.GREAT_CIRCLE,
         )
 
-        val encounters = PreviewEncounters(ExploreIndex(listOf(place("gap", 2.5), place("close", 3.1))))
+        val encounters = PreviewEncounters(
+            ExploreIndex(listOf(place("gap", 3.6), place("multi", 1.1), place("close", 5.1))),
+        ).closestPasses(input)
+
+        assertEquals(setOf("close", "multi"), encounters.map { it.pass.placeId }.toSet())
+        val multi = encounters.single { it.pass.placeId == "multi" }
+        assertEquals(0, multi.pathPartIndex)
+    }
+
+    @Test
+    fun aLargeGapHasNoBridgingPass() {
+        val input = PreviewInput(
+            flightId = "SYNTHETIC-FLIGHT",
+            origin = PreviewAirport("AAA", GeoPoint(0.0, 0.0)),
+            destination = PreviewAirport("BBB", GeoPoint(0.0, 6.0)),
+            geometry = listOf(
+                PreviewPathPart(listOf(GeoPoint(0.0, 0.0), GeoPoint(0.0, 1.0))),
+                PreviewPathPart(listOf(GeoPoint(0.0, 5.0), GeoPoint(0.0, 6.0))),
+            ),
+            pathKind = PreviewPathKind.GREAT_CIRCLE,
+        )
+
+        val encounters = PreviewEncounters(ExploreIndex(listOf(place("gap", 3.0))))
             .closestPasses(input)
 
-        assertEquals(listOf("close"), encounters.map { it.pass.placeId })
-        assertEquals(1, encounters.single().pathPartIndex)
+        assertEquals(emptyList(), encounters)
     }
 }

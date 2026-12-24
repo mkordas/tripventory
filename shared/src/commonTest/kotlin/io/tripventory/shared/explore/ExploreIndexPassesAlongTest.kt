@@ -72,21 +72,15 @@ class ExploreIndexPassesAlongTest {
         ).single()
         assertTrue(datelineHit.isInterior)
 
-        val polarPoint = Geodesic.closestPointOnSegment(
-            GeoPoint(89.0, 0.0),
-            GeoPoint(60.0, -80.0),
-            GeoPoint(60.0, 80.0),
-        ).first
-        val polar = place("polar", polarPoint.lat, polarPoint.lon)
-        assertEquals(
-            listOf("polar"),
-            ExploreIndex(listOf(polar)).passesAlong(
-                listOf(GeoPoint(60.0, -80.0), GeoPoint(60.0, 80.0)),
-                130_000.0,
-            ).map { it.placeId },
-        )
+        val polarHit = ExploreIndex(listOf(place("polar", 89.0, 0.0))).passesAlong(
+            listOf(GeoPoint(60.0, -80.0), GeoPoint(60.0, 80.0)),
+            130_000.0,
+        ).single()
+        assertEquals("polar", polarHit.placeId)
+        assertTrue(polarHit.distanceMeters < 130_000.0)
+        assertTrue(polarHit.isInterior)
 
-        val curvedIndex = ExploreIndex(listOf(place("left", 0.1, 0.5), place("right", 0.5, 1.1)))
+        val curvedIndex = ExploreIndex(listOf(place("left", 0.1, 0.5), place("right", 1.1, 0.5)))
         val curvedHits = curvedIndex.passesAlong(
             listOf(GeoPoint(0.0, 0.0), GeoPoint(1.0, 0.0), GeoPoint(1.0, 1.0)),
             130_000.0,

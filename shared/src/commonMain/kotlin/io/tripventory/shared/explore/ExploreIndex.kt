@@ -5,6 +5,7 @@ import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.experience.isPeakIn
 import io.tripventory.shared.flight.journey.FlightJourneyEngine
 import kotlin.math.PI
+import kotlin.math.asin
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
@@ -613,6 +614,8 @@ class ExploreIndex(
             val course = localCourse(validPath, segmentDistances, segmentIndex, from)
             val bearing = Geodesic.initialBearingDegrees(from, matched)
             val relative = FlightJourneyEngine.signedAngleDelta(course, bearing)
+            val angularDistance = bestDistance / Geodesic.EARTH_RADIUS_M
+            val crossTrack = sin(angularDistance) * sin(relative * PI / 180.0)
                 hits.add(
                     PassHit(
                         placeId = entry.place.id,
@@ -620,7 +623,8 @@ class ExploreIndex(
                         initialBearingDegrees = bearing,
                         matchedPoint = matched,
                         distanceAlongMeters = distanceAlong,
-                        sideOffsetMeters = bestDistance * sin(relative * PI / 180.0),
+                        sideOffsetMeters = Geodesic.EARTH_RADIUS_M *
+                            asin(crossTrack.coerceIn(-1.0, 1.0)),
                         isInterior = !isPathEndpoint(validPath.first(), from) &&
                             !isPathEndpoint(validPath.last(), from),
                     )
@@ -680,11 +684,10 @@ class ExploreIndex(
         ).second
 
     private fun isPathEndpoint(endpoint: GeoPoint, point: GeoPoint): Boolean =
-        endpoint.lat == point.lat &&
-            Geodesic.normalizeLonHalfOpen(endpoint.lon) == Geodesic.normalizeLonHalfOpen(point.lon)
+        Geodesic.distanceMeters(endpoint, point) < 1e-9
 
     private fun samePoint(a: GeoPoint, b: GeoPoint): Boolean =
-        a.lat == b.lat && Geodesic.normalizeLonHalfOpen(a.lon) == Geodesic.normalizeLonHalfOpen(b.lon)
+        Geodesic.distanceMeters(a, b) < 1e-9
 
     private fun appendExtraComponents(
         entry: Entry,
