@@ -326,11 +326,38 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         }
     }
 
+    /** Compose popup semantics can precede its animated canvas content. Wait for
+     * the real item pixels as well as geometry, then send exactly one pointer action. */
+    private fun awaitPaintedMenuItem(item: com.microsoft.playwright.Locator) {
+        item.waitFor()
+        var previous: ByteArray? = null
+        var stable = 0
+        var stableSince = 0L
+        page.waitForCondition {
+            val box = item.boundingBox()
+            if (box == null || box.width <= 0 || box.height <= 0) {
+                previous = null
+                stable = 0
+                stableSince = 0L
+                false
+            } else {
+                val frame = page.screenshot(com.microsoft.playwright.Page.ScreenshotOptions()
+                    .setClip(box.x, box.y, box.width, box.height))
+                if (previous?.contentEquals(frame) == true) stable++ else {
+                    stable = 0
+                    stableSince = System.nanoTime()
+                }
+                previous = frame
+                stable >= 2 && System.nanoTime() - stableSince >= 200_000_000L
+            }
+        }
+    }
+
     private fun selectGlobeCamera(mode: String, mobile: Boolean = false) {
         val button = page.locator("#journey-control-camera")
         if (mobile) button.tapCompose(bottomInset = 10.0) else button.clickCompose()
         val item = page.locator("#journey-control-$mode")
-        item.waitFor()
+        awaitPaintedMenuItem(item)
         if (mobile) item.tapCompose(bottomInset = 10.0) else item.clickCompose()
         item.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
             com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
@@ -340,7 +367,7 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         val button = page.locator("#journey-control-style")
         if (mobile) button.tapCompose(bottomInset = 10.0) else button.clickCompose()
         val item = page.locator("#journey-style-$mode")
-        item.waitFor()
+        awaitPaintedMenuItem(item)
         if (mobile) item.tapCompose(bottomInset = 10.0) else item.clickCompose()
         item.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
             com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
@@ -437,6 +464,8 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         seekReplay(0.6)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-journey-phase")).containsText("Replay")
         selectGlobeCamera("overview")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#journey-control-camera"))
+            .hasAttribute("aria-label", "Whole Earth")
         waitForStillGlobe()
         captureEvidence("flight-journey-globe-wide-dark")
 
