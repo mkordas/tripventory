@@ -146,12 +146,20 @@ internal object AndroidTravelMode : TravelModePlatform {
     suspend fun replan() {
         val engine = AutoVisitRuntime.headless() ?: return disarm()
         val consent = engine.snapshot.value.consent?.takeIf { it.travelModeActive(System.currentTimeMillis()) } ?: return disarm()
-        val finished = withTimeoutOrNull(REPLAN_TIMEOUT_MS) { arm(engine, consent, force = true); true }
-        if (finished == null && AutoVisitRuntime.stillWanted(engine, consent)) {
-            // Out of time: the spent re-arm region cannot fire again, so say so instead of claiming to be on.
-            armedFor = null
-            showStatus(consent, TravelModeStatus.REOPEN_APP)
-            scope.launch { engine.reportTravelMode(TravelModeStatus.REOPEN_APP) }
+        var finished = false
+        try {
+            withTimeoutOrNull(REPLAN_TIMEOUT_MS) {
+                arm(engine, consent, force = true)
+                finished = true
+            }
+        } finally {
+            // Out of time, also when a slow start used up the receiver's own limit: the spent re-arm region cannot
+            // fire again and a restart removed every alert, so say so instead of claiming to be on or showing nothing.
+            if (!finished && AutoVisitRuntime.stillWanted(engine, consent)) {
+                armedFor = null
+                showStatus(consent, TravelModeStatus.REOPEN_APP)
+                scope.launch { engine.reportTravelMode(TravelModeStatus.REOPEN_APP) }
+            }
         }
     }
 
