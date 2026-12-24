@@ -106,11 +106,41 @@ final class TripventoryLaunchTests: XCTestCase {
         let switchAccount = app.descendants(matching: .any)["mobile-motion-switch-account"].firstMatch
         XCTAssertTrue(switchAccount.waitForExistence(timeout: 10))
         guard reveal(switchAccount, in: app, scrollingUp: false) else { return }
+        // The scroll reveal can report hittable while deceleration is moving the button.
+        // Wait for a stable, real hit target before tapping; then prove the account actually
+        // changed, rather than accepting the old player's naturally completed playback.
+        var previousFrame: CGRect?
+        let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard switchAccount.exists, switchAccount.isHittable else {
+                previousFrame = nil
+                return false
+            }
+            let frame = switchAccount.frame
+            let stable = previousFrame == frame && !frame.isEmpty
+            previousFrame = frame
+            return stable
+        }, object: nil)
+        guard XCTWaiter.wait(for: [settled], timeout: 10) == .completed else {
+            XCTFail("Account switch did not settle into a hittable position")
+            return
+        }
+        XCTAssertTrue(switchAccount.label.contains("account-a"), "Expected the original account before switching")
         switchAccount.tap()
+        let switched = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "account-b"), object: switchAccount
+        )
+        guard XCTWaiter.wait(for: [switched], timeout: 10) == .completed else {
+            XCTFail("Account switch did not select account-b; current label: \(switchAccount.label)")
+            return
+        }
         XCTAssertTrue(v2Play.waitForExistence(timeout: 10), "Account switch must stop active playback")
         let counter = app.descendants(matching: .any)["motion-counter"].firstMatch
         XCTAssertTrue(counter.waitForExistence(timeout: 10))
-        XCTAssertTrue(counter.label.hasPrefix("0:00"), "Account switch must reset timeline counter to 0:00, got: \(counter.label)")
+        let reset = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label BEGINSWITH %@", "0:00"), object: counter
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [reset], timeout: 10), .completed,
+                       "Account switch must reset timeline counter to 0:00, got: \(counter.label)")
     }
 
     /// Compose exposes a scrollable host; use bounded screen gestures without tapping obscured elements.
