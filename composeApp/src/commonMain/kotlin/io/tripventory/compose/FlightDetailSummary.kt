@@ -441,6 +441,7 @@ private fun UiStrings.flightSourceLabel(source: String): String =
 private fun sourceKey(source: String): String? = when (source) {
     "PROVIDER" -> UiTextAviation.FLIGHT_SOURCE_PROVIDER
     "CSV_IMPORT" -> UiTextAviation.FLIGHT_SOURCE_CSV_IMPORT
+    "USER_LIVE_LANDED" -> UiTextAviation.FLIGHT_SOURCE_USER_LIVE_LANDED
     else -> null
 }
 

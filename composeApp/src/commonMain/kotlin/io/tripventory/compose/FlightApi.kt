@@ -130,6 +130,12 @@ interface FlightApi {
     suspend fun registerDiscoveryVisit(request: io.tripventory.shared.api.CreateVisitRequestDto) {
         throw UnsupportedOperationException("Registering visits is not supported by this FlightApi")
     }
+    /** Live flight state update (`POST /api/v1/flights/{id}/live-state`, TV-1060). */
+    suspend fun recordFlightLiveState(
+        flightId: String,
+        request: io.tripventory.shared.api.FlightLiveStateRequestDto,
+    ): io.tripventory.shared.api.FlightLiveStateResponseDto =
+        throw UnsupportedOperationException("Live flight state is not supported by this FlightApi")
 }
 
 fun interface AccessTokenProvider {
@@ -457,6 +463,17 @@ class KtorFlightApi(
         }.body<io.tripventory.shared.api.VisitEpisodeDto>()
         check(saved.geoEntityId == request.geoEntityId) { "Unexpected visit response" }
         Unit
+    }
+
+    override suspend fun recordFlightLiveState(
+        flightId: String,
+        request: io.tripventory.shared.api.FlightLiveStateRequestDto,
+    ): io.tripventory.shared.api.FlightLiveStateResponseDto = call { token ->
+        http.post("$baseUrl/api/v1/flights/$flightId/live-state") {
+            authed(token)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.authed(token: String?) {

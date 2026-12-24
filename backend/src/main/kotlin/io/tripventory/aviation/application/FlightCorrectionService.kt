@@ -17,6 +17,7 @@ import io.tripventory.shared.domain.TimelineValidator
 import io.tripventory.shared.domain.UserId
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import java.sql.Timestamp
 import java.time.Instant
@@ -59,6 +60,16 @@ internal data class CurrentFlight(
     val scheduledArrivalLocal: LocalDateTime? = null,
     val actualDepartureLocal: LocalDateTime? = null,
     val actualArrivalLocal: LocalDateTime? = null,
+    val scheduledArrivalZone: String? = null,
+    val actualArrivalSource: String? = null,
+)
+
+data class LiveLandingResult(
+    val status: FlightStatus,
+    val rowVersion: Long,
+    val completed: Boolean,
+    val actualArrivalAt: Instant?,
+    val actualArrivalSource: String?,
 )
 
 internal data class AppliedFlightCorrection(
@@ -360,13 +371,81 @@ class FlightCorrectionService(
         throw IllegalArgumentException("$label must use the format YYYY-MM-DD")
     }
 
+    /**
+     * Completes a timed `PLANNED` segment once from a live `LANDED` action (`docs/architecture/LIVE_MOMENTS.md`, TV-1060).
+     *
+     * Runs inside the caller's transaction while the user's timeline lock is held.
+     * - When [writeActualArrival] is true and no actual arrival is stored yet, writes `observedAt` rounded to the
+     *   nearest minute in the arrival airport's IANA zone with provenance `USER_LIVE_LANDED`.
+     * - When a segment already has an actual arrival, or [writeActualArrival] is false (TV-1066 landing question),
+     *   keeps the existing arrival untouched.
+     * - When the segment is already `COMPLETED`, performs no mutation and returns `completed = false`.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    fun completeFromLiveLanding(
+        userId: UUID,
+        flightId: UUID,
+        observedAt: Instant,
+        writeActualArrival: Boolean,
+    ): LiveLandingResult {
+        val current = loadCurrent(userId, flightId)
+        if (current.status == FlightStatus.COMPLETED) {
+            return LiveLandingResult(
+                status = FlightStatus.COMPLETED,
+                rowVersion = current.version,
+                completed = false,
+                actualArrivalAt = current.actualArrival,
+                actualArrivalSource = current.actualArrivalSource,
+            )
+        }
+        if (current.status != FlightStatus.PLANNED) {
+            throw ConflictException("Live state updates apply only to planned or completed flights.")
+        }
+        val roundedArrival = if (writeActualArrival && current.actualArrival == null) {
+            observedAt.plusSeconds(30).truncatedTo(ChronoUnit.MINUTES)
+        } else null
+        val arrivalInput = roundedArrival?.let { instant ->
+            val zone = ZoneId.of(requireNotNull(current.scheduledArrivalZone) { "Scheduled arrival zone missing" })
+            val zoned = instant.atZone(zone)
+            FlightMomentInput(
+                localDateTime = zoned.toLocalDateTime().toString(),
+                timeZoneId = zone.id,
+                utcOffset = zoned.offset.id,
+            )
+        }
+        val applied = applyLocked(
+            userId = userId,
+            flightId = flightId,
+            command = FlightCorrectionCommand(
+                expectedVersion = current.version,
+                status = FlightStatus.COMPLETED,
+                actualArrival = arrivalInput,
+            ),
+            current = current,
+            existing = flightRepository.findActiveTimelineIntervals(userId).filterNot { it.id.value == flightId.toString() },
+            relations = flightRepository.findRelationsForUser(userId),
+            changeSource = USER_LIVE_LANDED,
+            timeSource = USER_LIVE_LANDED,
+            allowLiveLandingActuals = true,
+            retractOnDateChange = false,
+        )
+        return LiveLandingResult(
+            status = applied.status,
+            rowVersion = current.version + 1,
+            completed = true,
+            actualArrivalAt = roundedArrival ?: current.actualArrival,
+            actualArrivalSource = if (roundedArrival != null) USER_LIVE_LANDED else current.actualArrivalSource,
+        )
+    }
+
     internal fun loadCurrent(userId: UUID, flightId: UUID): CurrentFlight = jdbc.query(
         """SELECT f.flight_status, f.actual_departure_at, f.actual_arrival_at,
                   f.actual_aircraft_registration, f.actual_destination_airport_id,
                   destination.current_iata_code AS scheduled_destination_iata,
                   a.row_version, f.scheduled_departure_at, f.scheduled_arrival_at,
                   f.scheduled_departure_local, f.scheduled_arrival_local,
-                  f.actual_departure_local, f.actual_arrival_local
+                  f.actual_departure_local, f.actual_arrival_local,
+                  f.scheduled_arrival_zone, f.actual_arrival_source
              FROM flight_activity f
              JOIN activity a ON a.id = f.activity_id
              JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
@@ -386,6 +465,8 @@ class FlightCorrectionService(
             rs.getObject("scheduled_arrival_local", LocalDateTime::class.java),
             rs.getObject("actual_departure_local", LocalDateTime::class.java),
             rs.getObject("actual_arrival_local", LocalDateTime::class.java),
+            rs.getString("scheduled_arrival_zone"),
+            rs.getString("actual_arrival_source"),
         ) }, flightId, userId
     ).firstOrNull() ?: throw NotFoundException("Flight was not found")
 
@@ -398,6 +479,8 @@ class FlightCorrectionService(
         relations: List<ActivityRelation>,
         changeSource: String,
         timeSource: String,
+        allowLiveLandingActuals: Boolean = false,
+        retractOnDateChange: Boolean = true,
     ): AppliedFlightCorrection {
         if (current.version != command.expectedVersion) {
             throw ConflictException("Flight changed on another device. Refresh it before applying this correction.")
@@ -424,7 +507,7 @@ class FlightCorrectionService(
         }
         val destination = destinationAirport?.geoEntityId
         val resultingDestination = destination ?: current.actualDestinationAirportId
-        if (requestedStatus == FlightStatus.COMPLETED) {
+        if (requestedStatus == FlightStatus.COMPLETED && !allowLiveLandingActuals && current.status != FlightStatus.COMPLETED) {
             require((departure?.instant ?: current.actualDeparture) != null && (arrival?.instant ?: current.actualArrival) != null) {
                 "A completed flight needs both actual departure and actual arrival times"
             }
@@ -441,7 +524,12 @@ class FlightCorrectionService(
 
         val effectiveStart = departure?.instant ?: current.actualDeparture ?: current.scheduledDeparture
         val effectiveEnd = arrival?.instant ?: current.actualArrival ?: current.scheduledArrival
-        require(effectiveStart.isBefore(effectiveEnd)) { "The resulting flight interval is invalid" }
+        if (!effectiveStart.isBefore(effectiveEnd)) {
+            if (allowLiveLandingActuals) {
+                throw ConflictException("Landing time must be after departure.")
+            }
+            throw IllegalArgumentException("The resulting flight interval is invalid")
+        }
         var candidate: ActivityInterval? = null
         if (requestedStatus != FlightStatus.CANCELLED) {
             val candidateInterval = ActivityInterval(
@@ -523,8 +611,10 @@ class FlightCorrectionService(
             ?: departure?.let { (current.actualDeparture ?: current.scheduledDeparture).atZone(it.zoneId).toLocalDate() }
         val previousArrivalDate = (current.actualArrivalLocal ?: current.scheduledArrivalLocal)?.toLocalDate()
             ?: arrival?.let { (current.actualArrival ?: current.scheduledArrival).atZone(it.zoneId).toLocalDate() }
-        val dateChanged = (departure != null && departure.localDateTime.toLocalDate() != previousDepartureDate) ||
-            (arrival != null && arrival.localDateTime.toLocalDate() != previousArrivalDate)
+        val dateChanged = retractOnDateChange && (
+            (departure != null && departure.localDateTime.toLocalDate() != previousDepartureDate) ||
+                (arrival != null && arrival.localDateTime.toLocalDate() != previousArrivalDate)
+            )
         if (statusRetracted || routeChanged || dateChanged) {
             liveMoments.retract(userId, flightId.toString())
         }
@@ -575,6 +665,7 @@ class FlightCorrectionService(
     private data class PersistedMoment(val instant: Instant, val localDateTime: LocalDateTime, val zoneId: ZoneId, val offset: ZoneOffset)
 
     companion object {
+        const val USER_LIVE_LANDED = "USER_LIVE_LANDED"
         private val CARRIER_CODE_PATTERN = Regex("[A-Z0-9]{2,3}")
         private val FLIGHT_NUMBER_PATTERN = Regex("[A-Z0-9]{2,3}\\d{1,4}[A-Z]?")
     }

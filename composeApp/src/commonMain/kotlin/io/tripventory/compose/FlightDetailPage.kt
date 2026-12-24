@@ -129,6 +129,7 @@ internal fun FlightDetailPage(
     briefingReadCache: io.tripventory.shared.offline.OfflineReadCache? = null,
     briefingBlockedByPendingCorrection: Boolean = false,
     canReadBriefing: () -> Boolean = { true },
+    onFlightLiveUpdated: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -187,6 +188,7 @@ internal fun FlightDetailPage(
             val heroWide = contentWidth >= 900.dp * scale && routeMap.routes.isNotEmpty()
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlightHeaderCard(flight, origin, shownDestination, departureLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
+                io.tripventory.compose.live.FlightLiveStateCard(flight, api, strings, onFlightLiveUpdated)
                 val wide = contentWidth >= 900.dp * scale
                 // Measure the columns directly: weighted FlowRow children can request intrinsics
                 // from nested BoxWithConstraints (SubcomposeLayout does not support intrinsics).

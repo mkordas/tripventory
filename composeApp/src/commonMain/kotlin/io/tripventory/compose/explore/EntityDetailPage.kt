@@ -118,6 +118,7 @@ internal fun EntityDetailPage(
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     compactDetail: Boolean = false,
     focusBackOnArrival: Boolean = false,
+    onOpenLiveSharingSettings: (() -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val inkInMoment = LocalInkInMoment.current
@@ -447,6 +448,17 @@ internal fun EntityDetailPage(
                                                             onClick = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
                                                         )
                                                     }
+                                                    io.tripventory.compose.live.PlaceHereNowBar(
+                                                        entity = card,
+                                                        api = api,
+                                                        reloadKey = reload,
+                                                        onCaptured = {
+                                                            scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
+                                                            reload++
+                                                            onChanged()
+                                                        },
+                                                        onOpenLiveSharingSettings = onOpenLiveSharingSettings,
+                                                    )
                                                 }
                                             }
                                         }

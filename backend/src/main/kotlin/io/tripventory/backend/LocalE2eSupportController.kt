@@ -60,6 +60,12 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
+        // Live moments and sharing circles (TV-1051, TV-1060, TV-1061).
+        jdbc.update("DELETE FROM live_moment_outbox WHERE moment_id IN (SELECT id FROM live_moment WHERE user_id = ?)", userId)
+        jdbc.update("DELETE FROM live_moment WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM live_moment_suppression WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM circle_consent WHERE circle_id IN (SELECT id FROM sharing_circle WHERE user_id = ?)", userId)
+        jdbc.update("DELETE FROM sharing_circle WHERE user_id = ?", userId)
         // Counting options back to their defaults too (manual country marking off, transit limit 6 h).
         jdbc.update("DELETE FROM user_country_counting_options WHERE user_id = ?", userId)
     }

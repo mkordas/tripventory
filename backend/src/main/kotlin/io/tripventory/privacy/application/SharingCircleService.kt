@@ -98,6 +98,14 @@ class SharingCircleService(
     @Transactional(readOnly = true)
     fun consentedKinds(userId: UUID): Set<LiveConsentKind> = activeConsents(userId).mapTo(mutableSetOf()) { it.kind }
 
+    /** Active non-deleted circle names that hold an active consent for [kind], in display order. */
+    @Transactional(readOnly = true)
+    fun consentedCircleNames(userId: UUID, kind: LiveConsentKind): List<String> {
+        val eligibleIds = activeConsents(userId).filter { it.kind == kind }.mapTo(mutableSetOf()) { it.circleId }
+        if (eligibleIds.isEmpty()) return emptyList()
+        return repository.listCircles(userId).filter { it.id in eligibleIds }.map { it.name }
+    }
+
     /** The gate for one moment and one circle: consent is active now and already was when the moment happened. */
     @Transactional(readOnly = true)
     fun mayReachCircle(userId: UUID, circleId: UUID, moment: LiveMomentKind, occurredAt: Instant): Boolean {
