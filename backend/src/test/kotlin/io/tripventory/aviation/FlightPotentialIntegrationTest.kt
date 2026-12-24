@@ -22,6 +22,7 @@ import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
+import java.time.Instant
 import java.util.UUID
 
 /** TV-337: the saved-plan endpoint is a deterministic, zero-write read-only scenario. */
@@ -62,10 +63,16 @@ class FlightPotentialIntegrationTest {
             userId,
         )
 
+        val beforeFirst = Instant.now()
         val first = potential.evaluate(userId, planned)
+        val betweenEvaluations = Instant.now()
         val second = potential.evaluate(userId, planned)
+        val afterSecond = Instant.now()
 
-        assertEquals(first, second)
+        // The briefing timestamp describes the current read, not the underlying saved plan.
+        assertTrue(first.briefing.loadedAt >= beforeFirst && first.briefing.loadedAt <= betweenEvaluations)
+        assertTrue(second.briefing.loadedAt >= betweenEvaluations && second.briefing.loadedAt <= afterSecond)
+        assertEquals(first, second.copy(briefing = second.briefing.copy(loadedAt = first.briefing.loadedAt)))
         assertEquals(planned, first.flightId)
         assertEquals(beforeVersion, first.version)
         assertEquals(beforeFootprint, footprint.footprint(userId))

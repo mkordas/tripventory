@@ -5,6 +5,7 @@ import io.tripventory.aviation.application.FlightCountryImpact
 import io.tripventory.aviation.application.FlightCountryImpactService
 import io.tripventory.aviation.application.FlightExtrasService
 import io.tripventory.aviation.application.FlightPotential
+import io.tripventory.aviation.application.FlightPotentialBriefingValue
 import io.tripventory.aviation.application.FlightPotentialAirport
 import io.tripventory.aviation.application.FlightPotentialCountry
 import io.tripventory.aviation.application.FlightPotentialService
@@ -16,6 +17,8 @@ import io.tripventory.geography.application.AirportSnapshotService
 import io.tripventory.geography.domain.Airport
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.shared.api.FlightPotentialAirportDto
+import io.tripventory.shared.api.FlightPotentialBriefingDto
+import io.tripventory.shared.api.FlightPotentialBriefingValueDto
 import io.tripventory.shared.api.FlightPotentialCountryDto
 import io.tripventory.shared.api.FlightPotentialDto
 import io.tripventory.shared.api.FlightPotentialSetProgressDto
@@ -109,7 +112,25 @@ private fun FlightPotential.toDto(airports: Map<String, Airport>) = FlightPotent
             truncated = variant.truncated,
         )
     },
+    briefing = FlightPotentialBriefingDto(
+        loadedAt = briefing.loadedAt.toString(),
+        distanceKilometers = briefing.distanceKilometers.toDto(),
+        distanceEarthSharePercent = briefing.distanceEarthSharePercent.toDto(),
+        scheduledDurationMinutes = briefing.scheduledDurationMinutes.toDto(),
+        clockChangeMinutes = briefing.clockChangeMinutes.toDto(),
+        crossesEquator = briefing.crossesEquator.toDto(),
+        crossesDateLine = briefing.crossesDateLine.toDto(),
+        destinationRarityTier = briefing.destinationRarityTier.toDto(),
+        destinationAnnualPassengers = briefing.destinationAnnualPassengers.toDto(),
+        destinationSpecialApproach = briefing.destinationSpecialApproach.toDto(),
+        firstAircraftType = briefing.firstAircraftType.toDto(),
+        firstCountry = briefing.firstCountry.toDto(),
+        firstAirport = briefing.firstAirport.toDto(),
+    ),
 )
+
+private fun <T> FlightPotentialBriefingValue<T>.toDto() =
+    FlightPotentialBriefingValueDto(state = state.name, value = value)
 
 private fun FlightPotentialCountry.toDto() = FlightPotentialCountryDto(countryId, beforeCounted, afterCounted)
 

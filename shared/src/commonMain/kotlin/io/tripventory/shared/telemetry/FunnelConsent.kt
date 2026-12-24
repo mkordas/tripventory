@@ -21,10 +21,12 @@ data class FunnelConsentState(
     val choice: FunnelConsentChoice = FunnelConsentChoice.UNDECIDED,
     /** Session-only diagnostic; never serialized or transmitted. A failed local store is not consent. */
     val storageUnavailable: Boolean = false,
+    /** A restored choice is informational until explicitly confirmed in this running app. */
+    val reconfirmationRequired: Boolean = false,
 ) {
     /** True only when the persisted schema matches the current version and the user explicitly opted in. */
     val isOptedIn: Boolean
-        get() = !storageUnavailable && schemaVersion == FUNNEL_CONSENT_SCHEMA_VERSION && choice == FunnelConsentChoice.OPTED_IN
+        get() = !storageUnavailable && !reconfirmationRequired && schemaVersion == FUNNEL_CONSENT_SCHEMA_VERSION && choice == FunnelConsentChoice.OPTED_IN
 
     /** True when the user has not yet made a choice for the current consent schema version. */
     val needsOnboardingPrompt: Boolean

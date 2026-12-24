@@ -304,6 +304,8 @@ class FunnelTelemetryModelTest {
             transport = { sent += it; FunnelSendOutcome.ACCEPTED },
             scope = this,
         )
+        assertFalse(controller.isSendingActive)
+        controller.optIn()
         assertTrue(controller.isSendingActive)
         controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_EXPLORE)
         // The already queued send is cancelled before a failed persistent opt-out.
@@ -329,6 +331,41 @@ class FunnelTelemetryModelTest {
         assertFalse(controller.consentState.value.storageUnavailable)
         assertEquals(FunnelConsentChoice.DECLINED, store.state.choice)
         assertFalse(controller.isSendingActive)
+    }
+
+    @Test
+    fun `stale opt in after failed withdrawal or account reset stays inactive after restart`() = runTest {
+        val store = FailingConsentStore()
+        val sent = mutableListOf<FunnelEvent>()
+        fun restart() = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true), consentStore = store,
+            transport = { sent += it; FunnelSendOutcome.ACCEPTED }, scope = this,
+        )
+        val first = restart()
+        assertFalse(first.isSendingActive)
+        assertFalse(first.consentState.value.needsOnboardingPrompt)
+        first.optIn()
+        assertTrue(first.isSendingActive)
+        store.failSave = true
+        store.failClear = true
+        first.withdrawConsent()
+        assertEquals(FunnelConsentChoice.OPTED_IN, store.state.choice)
+        val restored = restart()
+        assertFalse(restored.isSendingActive)
+        assertTrue(restored.consentState.value.reconfirmationRequired)
+        assertFalse(restored.consentState.value.needsOnboardingPrompt)
+        restored.onFeatureEntered(FunnelEvent.FEATURE_OPENED_EXPLORE)
+        restored.resetForAccountBoundary()
+        val nextAccount = restart()
+        nextAccount.onFeatureEntered(FunnelEvent.FEATURE_OPENED_FLIGHTS)
+        advanceUntilIdle()
+        assertTrue(sent.isEmpty())
+        store.failSave = false
+        nextAccount.optIn()
+        assertTrue(nextAccount.isSendingActive)
+        nextAccount.onFeatureEntered(FunnelEvent.FEATURE_OPENED_SETS)
+        advanceUntilIdle()
+        assertEquals(listOf(FunnelEvent.FEATURE_OPENED_SETS), sent)
     }
 
     @Test

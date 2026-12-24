@@ -154,13 +154,29 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
 | arch | High: cross-module semantics still to decide, concurrency, algorithms without a pinned contract | — | GPT-6.2 Sol | medium | GLM-5.3 · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; Gemini 4 Argon · high; Claude Sonnet · high; Grok 4.7 · high; Grok 4.6 · high; GPT-6.1 Sol · high; GPT-6 Sol · high; Claude Opus 5.5 · high; GPT-6.2 Astra · medium; GPT-6 Astra · high; Claude Fable 5.2 · high; Muse Wonder · high; Claude Opus 5.6 · high | GPT-6.3 Astra · medium |
 | secure | Med or High: auth, privacy, share tokens, deletion, abuse limits, location requiring unresolved security judgement or especially sensitive changes | — | GPT-6.2 Sol | high | Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high; Claude Opus 5.6 · high | GPT-6.3 Astra · high |
 | secure-pinned | Med: owner-approved normative security/privacy contract, fixed data boundaries and explicit adversarial acceptance (TV-717, TV-833, TV-1050) | — | Gemini 4 Neon | medium | GPT-6.2 Sol · high; Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high; Claude Opus 5.6 · high | GPT-6.3 Astra · high |
-| research | Any tier: sourced editorial judgement (ratings, guidance) | web | Claude Sonnet | medium | GLM-5.3 · high; GPT-6.1 Terra · high; Gemini Helium · medium; Gemini 4 Hydrogen · high; Gemini 4 Neon · medium; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Grok 4.7 · high; Grok 4.6 · high; Claude Opus 5.6 · high | Claude Opus 5.5 · high |
+| research | Any tier: sourced editorial judgement (guidance, not place ratings) | web | Claude Sonnet | medium | GPT-6.1 Terra · high; Gemini Helium · medium; Gemini 4 Hydrogen · high; Gemini 4 Neon · medium; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Grok 4.7 · high; Grok 4.6 · high; Claude Opus 5.6 · high | Claude Opus 5.5 · high |
+| place-rating | Med or High: individual attraction/airport scores, global calibration and editorial re-scoring; independent evidence and visual judgement | web-research, vision | Claude Sonnet | high | GPT-6.2 Sol · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; Gemini 4 Argon · high; Gemini 4 Hydrogen · high; Gemini Helium · high; Gemini 3.8 Flash · high; Claude Opus 5.6 · high; Claude Opus 5.5 · high; GPT-6.3 Astra · high | Claude Fable 5.2 · high |
 | verify | Low: look up one listed fact per record in a named primary source, or record it as unknown; no editorial judgement | web | GLM-5.3 | medium | GPT-6 Luna · high; Claude Haiku 5.5 · high; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; GPT-6.1 Terra · medium; Gemini Helium · medium; Gemini 4 Hydrogen · medium; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium | Claude Sonnet · medium |
 | source-research | Any tier: discover and verify official sources across unrelated sites; no editorial scoring | web-research | Claude Sonnet | medium | Gemini Helium · medium; Gemini 4 Hydrogen · high; Gemini 4 Neon · medium; Claude Opus 5.6 · high | Claude Opus 5.5 · high |
 | art | Original SVG place art against the golden set | vision, render | Claude Sonnet | high | Gemini 4 Hydrogen · high; Gemini Helium · high; GPT-6.1 Terra · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; Claude Fable 5.2 · high; Muse Wonder · high; Claude Opus 5.6 · high | Claude Opus 5.5 · high |
 | ops | Med: CI, workflows, release scripts, screenshot generation without judging images | — | GLM-5.3 | high | GPT-6 Luna · high; Claude Haiku 5.5 · high; Composer 2.5 · fixed; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; Gemini Helium · high; Gemini 4 Hydrogen · high; GPT-6.1 Terra · high; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet · medium; GPT-6.1 Sol · medium; GPT-6 Sol · medium; Gemini 4 Neon · medium | GPT-6.2 Sol · medium |
 | review | Review, UI included; see AGENTS.md Independent review | vision | GPT-6.2 Sol | medium | Gemini 4 Neon · medium; Gemini 4 Carbon · high; Gemini 4 Argon · high; Claude Sonnet · high; GPT-6.1 Terra · high; GPT-6.1 Sol · high; GPT-6 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Claude Fable 5.2 · high; Muse Wonder · high; Claude Opus 5.6 · high | Claude Opus 5.5 · high |
 <!-- profiles:end -->
+
+### Place rating quality gate
+
+Place rating and re-calibration are not mechanical data entry. GLM is never eligible for assigning,
+revising, calibrating or signing off editorial place ratings, including an explicit model override.
+Use `place-rating` for rating lanes (`data/ratings/attractions-*`, `data/ratings/airports-*`,
+`data/sight-scores/reseed-*`); each needs real source discovery and image understanding.
+Sonnet high or GPT-6.2 Sol high is the default quality/cost route. All six registered Gemini models
+are eligible at high effort with full source discovery and vision, including Helium and Flash.
+Use Opus 5.6 high or Astra 6.3 high for difficult calibration and independent adversarial review.
+Helium remains eligible for lower-effort fact gathering using `source-research`.
+Preserve cheap mechanical validation and already-approved row publication.
+Claims using a model below this explicit allowlist fail closed; an unavailable premium model means
+wait for a qualified worker, not silent fallback to GLM. No benchmark specifically validates place
+ratings: use the same blinded anchor sample and independent global calibration to evaluate models.
 
 ### Why these defaults
 

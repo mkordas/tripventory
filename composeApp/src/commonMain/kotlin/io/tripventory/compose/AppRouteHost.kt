@@ -106,6 +106,8 @@ internal fun AppRouteHost(
     exploreStore: ExploreStateStore,
     flightHistoryAvailability: FlightHistoryAvailability,
     funnelTelemetry: FunnelTelemetryController,
+    briefingAccessAllowed: Boolean,
+    briefingMutations: Set<String>,
     googleAuthProvider: GoogleAuthProvider?,
     locationRecorder: DeviceLocationRecorder?,
     logbookMemory: LogbookMemoryNavigation,
@@ -510,11 +512,16 @@ internal fun AppRouteHost(
                             compactDetail = chrome.focusedNarrowDetail,
                             flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
                             potentialHistoryAvailability = flightHistoryAvailability,
+                            briefingReadCache = readCache,
+                            briefingBlockedByPendingCorrection = !briefingAccessAllowed || detail.flightId in briefingMutations ||
+                                hasPendingBriefingCorrection(pendingMutations, detail.flightId),
+                            canReadBriefing = { controller.canReadFlightBriefing(detail.flightId) },
                             airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
                             onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.Flights)) },
                             backLabel = logbookMemory.backLabel(detail, strings),
                             onComplete = controller::saveFlightCorrection, onCancel = controller::cancelFlight,
                             onRemoved = {
+                                forgetFlightBriefing(readCache, detail.flightId)
                                 io.tripventory.compose.flight.journey.removePreparedJourney(readCache, detail.flightId)
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 navigate(logbookMemory.backFrom(detail, AppRoute.Flights))
@@ -794,6 +801,12 @@ internal fun AppRouteHost(
                     }
                 }
                 if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
+                    val exploreSection = when (val currentRoute = route) {
+                        is AppRoute.Explore -> currentRoute.section
+                        is AppRoute.StampAlbum -> "album"
+                        else -> null
+                    }
+                    val albumRoute = route as? AppRoute.StampAlbum
                     item {
                         io.tripventory.compose.explore.ExploreScreen(
                             api = activeTravelDataApi,
@@ -805,8 +818,11 @@ internal fun AppRouteHost(
                             onOpenRoadTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
-                            section = (route as? AppRoute.Explore)?.section,
-                            onSectionChanged = { navigate(AppRoute.Explore(it)) },
+                            section = exploreSection,
+                            onSectionChanged = { sec ->
+                                if (sec == "album") navigate(AppRoute.StampAlbum())
+                                else navigate(AppRoute.Explore(sec))
+                            },
                             onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
                             exploreStore = exploreStore,
                             onCheckInPlace = { id ->
@@ -824,6 +840,10 @@ internal fun AppRouteHost(
                             placeCatalogue = placeCatalogue,
                             onQuickCapture = if (isExploreMapPhone) ({ showQuickCapture = true }) else null,
                             onOpenSettings = if (isExploreMapPhone) ({ navigate(AppRoute.Settings()) }) else null,
+                            albumKind = albumRoute?.kind,
+                            albumCode = albumRoute?.code,
+                            onAlbumRouteChanged = { kind, code -> navigate(AppRoute.StampAlbum(kind, code)) },
+                            onOpenPrivacySettings = { navigate(AppRoute.Settings("privacy")) },
                         ) { controller.refreshPendingMutations() }
                     }
                 }

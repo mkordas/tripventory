@@ -55,7 +55,12 @@ class FunnelTelemetryController(
     private val maxInFlight: Int = DEFAULT_MAX_IN_FLIGHT,
 ) {
     private val _consentState = MutableStateFlow(
-        runCatching { consentStore.load() }.getOrElse {
+        runCatching {
+            val saved = consentStore.load()
+            // A stale local opt-in may survive a failed withdrawal, account boundary,
+            // or backup restore. Preserve the choice but never resume dispatch from it.
+            if (saved.isOptedIn) saved.copy(reconfirmationRequired = true) else saved
+        }.getOrElse {
             FunnelConsentState.DEFAULT_OFF.copy(storageUnavailable = true)
         },
     )
