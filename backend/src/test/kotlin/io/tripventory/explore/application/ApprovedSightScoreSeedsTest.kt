@@ -56,6 +56,18 @@ class ApprovedSightScoreSeedsTest {
     }
 
     @Test
+    fun `reviewed unknown keeps precise visitor geometry without publishing a score`() {
+        val subject = "sight:st-stanislaus-church-altos-de-chavon"
+        assertTrue(subject in OfficialSightPoints.explicitlyUnscoredSubjects)
+        assertTrue(ApprovedSightScoreSeeds.entries.none { it.subjectId == subject || it.researchId == "altos-de-chavon" })
+        val point = OfficialSightPoints.bySubjectId.getValue(subject)
+        assertEquals(18.42220, point.latitude)
+        assertEquals(-68.89005, point.longitude)
+        assertNull(point.canonicalIdentity)
+        assertNull(point.score)
+    }
+
+    @Test
     fun `exact curated UNESCO mapping binds by official ref without absorbing a narrower attraction`() {
         val rows = ApprovedSightScoreSeeds.parse(listOf(seedHeader,
             "unesco:404\tacropolis" + scoreFixture,
@@ -171,9 +183,13 @@ class ApprovedSightScoreSeedsTest {
         for ((previousId, change) in replacement) {
             val subject = change.subjectId
             assertTrue(previousId !in activeIds, "Old broad subject still rated: $previousId")
-            val target = bySubject.getValue(subject)
+            val target = bySubject[subject]
             val point = OfficialSightPoints.bySubjectId[subject]
-            val countries = if (target.binding == null) {
+            if (target == null) {
+                assertTrue(subject in OfficialSightPoints.explicitlyUnscoredSubjects,
+                    "Missing reviewed replacement without explicit UNKNOWN: $subject")
+            }
+            val countries = if (target == null || target.binding == null) {
                 checkNotNull(point) { "Independent replacement for $previousId has no explicit visitor pin" }.countries.toSet()
             } else {
                 central[target.researchId].orEmpty()
