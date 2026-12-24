@@ -49,7 +49,7 @@ class MotionCompositionDoctorTest {
     }
     private val fixtureText = mapOf(
         "motion.fixture.title" to "Scenic route",
-        "motion.fixture.long" to "A very long localized route label that must remain readable in the protected safe area",
+        "motion.fixture.long" to "Bardzo długa zlokalizowana nazwa trasy do sprawdzenia w chronionym obszarze bezpieczeństwa i czytelności, obejmująca wiele słów oraz format liczbowy, aby wymusić zawijanie i przepełnienie ramki tekstowej.",
     )
 
     @BeforeTest fun backend() = registerSkikoComposeImplementation()
@@ -81,7 +81,7 @@ class MotionCompositionDoctorTest {
             },
         )
         assertTrue(report.status == MotionDoctorPreflightStatus.BLOCKED || report.status == MotionDoctorPreflightStatus.WARN)
-        assertFalse(report.toString().contains("localized route"))
+        assertFalse(report.toString().contains("zlokalizowana"))
     }
 
     @Test
@@ -107,7 +107,9 @@ class MotionCompositionDoctorTest {
                 nodes = listOf(
                     MotionNode(
                         "title", MotionNodeContent.Text(listOf(MotionTextSpan.Key(key))),
-                        placement = MotionPlacement(800, 200, x = 100, y = 300),
+                        placement = MotionPlacement(
+                            800, if (key == "motion.fixture.long") 40 else 200, x = 100, y = 300,
+                        ),
                     )
                 ),
             )

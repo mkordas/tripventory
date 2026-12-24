@@ -9,11 +9,12 @@ encoding, an LLM, or the network.
 
 `cacheKey` is a SHA-256 pin over, in order:
 
-1. the preflight ruleset (`motion-doctor-frame-1`);
-2. the canonical document/manifest hash;
-3. the output profile pin hash;
-4. the renderer version;
-5. every `assetId:assetVersion` pair, deterministically sorted.
+1. the frame preflight ruleset (`motion-doctor-frame-1`);
+2. the embedded TV-536 static ruleset (`motion-doctor-static-1`);
+3. the canonical document/manifest hash;
+4. the output profile pin hash;
+5. the renderer version;
+6. every `assetId:assetVersion` pair, deterministically sorted.
 
 A consumer must discard a cached report whenever any listed input changes. The report
 also carries `manifestHash` and `profileHash` separately for audit and cross-checks.
@@ -33,6 +34,17 @@ The API models are `MotionDoctorPreflightReport`, `MotionDoctorPreflightCoverage
   "manifestHash": "6d5f...",
   "profileHash": "5e0c...",
   "status": "WARN",
+  "staticReport": {
+    "reportVersion": 1,
+    "rulesetVersion": "motion-doctor-static-1",
+    "manifestHash": "6d5f...",
+    "status": "INCOMPLETE",
+    "coverage": [],
+    "findings": [],
+    "omittedFindings": 0,
+    "errorCount": 0,
+    "warnCount": 0
+  },
   "coverage": [
     {
       "check": "layout.glyphBounds",
@@ -88,6 +100,7 @@ personal text or facts.
 - `render.complexity`: active-node budget and the versioned static resource budgets.
 - `data.rights`: always explicit `NOT_CHECKED`; the server authority performs fact, rights, and approval validation.
 
-Possible statuses are `PASS`, `WARN`, `BLOCKED`, and `INCOMPLETE`. Cancellation, missing
-glyph measurement, a profile mismatch, or unchecked rights produce explicit incomplete
-coverage rather than a fabricated pass.
+Possible statuses are `PASS`, `WARN`, `BLOCKED`, and `INCOMPLETE`. A completed check can
+still report findings; `NOT_CHECKED` means evaluation did not complete. Cancellation,
+missing glyph measurement, a profile mismatch, or unchecked rights produce explicit
+incomplete coverage rather than a fabricated pass.

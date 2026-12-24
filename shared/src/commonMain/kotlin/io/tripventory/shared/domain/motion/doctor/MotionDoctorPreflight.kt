@@ -212,15 +212,15 @@ class MotionDoctorPreflight private constructor(
             }
             checkFrame(frame, document.timeline.frameStateAt(frame, reducedMotion = false), reducedMotion = false)
             checkFrame(frame, document.timeline.frameStateAt(frame, reducedMotion = true), reducedMotion = true)
-            checkedFrames++
+            checkedFrames += 2
         }
         val staticReport = MotionDoctorStatic.analyze(MotionCanonical.toCanonicalJson(script), bindings)
-        val complete = !cancelled && checkedFrames == outputFrames && !measurementMissing &&
+        val complete = !cancelled && checkedFrames == outputFrames * 2 && !measurementMissing &&
             profile.format == script.format && profile.fps == script.fps
         val coverage = categories.map { (name, category) ->
             MotionDoctorPreflightCoverage(
                 name,
-                if (complete && category.failed == 0) MotionDoctorPreflightCoverageState.CHECKED
+                if (complete) MotionDoctorPreflightCoverageState.CHECKED
                 else MotionDoctorPreflightCoverageState.NOT_CHECKED,
                 coverageReason(name, category),
                 category.checkedFrames,
@@ -272,7 +272,7 @@ class MotionDoctorPreflight private constructor(
         cancelled -> "cancelled before all output frames were checked"
         measurementMissing -> "glyph measurement was unavailable"
         profile.format != script.format || profile.fps != script.fps -> "profile does not match document"
-        category.failed > 0 -> "checks failed on at least one mandatory frame"
+        category.failed > 0 -> "checks completed with findings"
         else -> ""
     }.let { reason -> if (reason.isEmpty() && name == "layout.occlusion") "advisory overlap checks completed" else reason }
 
@@ -289,6 +289,13 @@ class MotionDoctorPreflight private constructor(
             addError(
                 "MD-CAP-PROFILE_DOCUMENT_MISMATCH", "$.profile", null, null, 0,
                 "format" to script.format.name, "fps" to "${script.fps}",
+            )
+            categories.getValue("render.capability").failed++
+        }
+        if (script.format !in capabilities.formats) {
+            addError(
+                "MD-CAP-FORMAT", "$.format", null, null, 0,
+                "format" to script.format.name,
             )
             categories.getValue("render.capability").failed++
         }
@@ -441,7 +448,7 @@ class MotionDoctorPreflight private constructor(
                 val local = transform(head, box0)
                 val matrix = if (local == null) parent else parent.compose(local)
                 val box = transformedBounds(box0, matrix)
-                val nextClips = clips + if (clipBoxes[scene.sceneId to head.id] == true) listOf(box0) else emptyList()
+                val nextClips = clips + if (clipBoxes[scene.sceneId to head.id] == true) listOf(box) else emptyList()
                 active.add(
                     FlatNode(
                         head, scene.sceneId, paths[scene.sceneId to head.id].orEmpty(), zById[scene.sceneId to head.id] ?: 0,
@@ -542,19 +549,18 @@ class MotionDoctorPreflight private constructor(
         parameters: Map<String, String>,
         family: MotionDoctorPreflightFamily,
     ) {
-        val key = FindingKey(code, path, sceneId, nodeId, frame, parameters)
-        val existing = findings[key]
+        val previousKey = FindingKey(code, path, sceneId, nodeId, frame - 1, parameters)
+        val existing = findings[previousKey]
         if (existing != null && existing.frameEnd == frame - 1) {
-            findings.remove(key)
-            findings[key.copy(lastFrame = frame)] = existing.copy(frameEnd = frame)
+            findings.remove(previousKey)
+            findings[previousKey.copy(lastFrame = frame)] = existing.copy(frameEnd = frame)
         } else {
+            val key = FindingKey(code, path, sceneId, nodeId, frame, parameters)
             findings[key] = MotionDoctorPreflightFinding(
                 code, 1, severity, family, path,
                 "motion.doctor.${code.lowercase()}", "motion.doctor.repair.${code.lowercase()}",
                 parameters, sceneId, nodeId, frame, frame,
             )
-        } else {
-            findings[key] = existing.copy(frameEnd = frame)
         }
     }
 
@@ -577,7 +583,8 @@ class MotionDoctorPreflight private constructor(
         return Sha256.hex(
             listOf(
                 "tripventory.motion.doctor.preflight",
-                RULESET_VERSION, document.hash, profile.pinHash(), capabilities.rendererVersion, assets,
+                RULESET_VERSION, MotionDoctorStatic.RULESET_VERSION, document.hash,
+                profile.pinHash(), capabilities.rendererVersion, assets,
             ).joinToString("|").encodeToByteArray(),
         )
     }

@@ -5,6 +5,7 @@ import io.tripventory.shared.domain.motion.MotionComposition
 import io.tripventory.shared.domain.motion.MotionCompositionBindings
 import io.tripventory.shared.domain.motion.MotionCompositionLimits
 import io.tripventory.shared.domain.motion.MotionCompositionScene
+import io.tripventory.shared.domain.motion.MotionAssetKind
 import io.tripventory.shared.domain.motion.MotionDocumentResult
 import io.tripventory.shared.domain.motion.MotionFormat
 import io.tripventory.shared.domain.motion.MotionGeometry
@@ -76,9 +77,22 @@ class MotionDoctorPreflightTest {
             script,
             capabilities = capabilities.copy(rendererVersion = "test-renderer-2"),
         ) { _, _, _ -> glyph() }.cacheKey
+        val asset = MotionNode(
+            "icon", MotionNodeContent.Asset(MotionAssetKind.ICON, "icon"),
+            placement = MotionPlacement(100, 100, x = 450, y = 300),
+        )
+        val assetSource = composition(nodes = listOf(asset))
+        val assetBindings = MotionCompositionBindings(assets = mapOf("icon" to MotionAssetKind.ICON))
+        val baseAsset = preflight(
+            assetSource, bindings = assetBindings, assetVersions = mapOf("icon" to "1"),
+        ) { _, _, _ -> glyph() }.cacheKey
+        val changedAsset = preflight(
+            assetSource, bindings = assetBindings, assetVersions = mapOf("icon" to "2"),
+        ) { _, _, _ -> glyph() }.cacheKey
         assertTrue(base != changedManifest)
         assertTrue(base != changedProfile)
         assertTrue(base != changedRenderer)
+        assertTrue(baseAsset != changedAsset)
     }
 
     @Test
@@ -86,7 +100,7 @@ class MotionDoctorPreflightTest {
         var calls = 0
         val cancelled = preflight(script, shouldContinue = { _, _ -> calls++ < 10 }) { _, _, _ -> glyph() }
         assertEquals(MotionDoctorPreflightStatus.INCOMPLETE, cancelled.status)
-        assertEquals(10, cancelled.checkedFrames)
+        assertEquals(20, cancelled.checkedFrames)
         assertEquals("cancelled before all output frames were checked", cancelled.coverage.single { it.check == "layout.glyphBounds" }.reason)
 
         val missing = preflight(script) { _, _, _ -> null }
@@ -100,7 +114,12 @@ class MotionDoctorPreflightTest {
 
     @Test
     fun longLocaleOverflowBlocksAndFrameRangesAreCollapsed() {
-        val source = script.copy(locale = "pl")
+        val longTitle = title.copy(
+            content = MotionNodeContent.Text(
+                listOf(MotionTextSpan.Editorial("Bardzo długa zlokalizowana nazwa trasy do sprawdzenia"))
+            )
+        )
+        val source = composition(nodes = listOf(longTitle)).copy(locale = "pl")
         val report = preflight(source) { _, _, _ -> glyph(overflow = true) }
         assertEquals(MotionDoctorPreflightStatus.BLOCKED, report.status)
         val finding = report.findings.single { it.ruleCode == "MD-LAYOUT-GLYPH_OVERFLOW" }
@@ -109,6 +128,11 @@ class MotionDoctorPreflightTest {
         assertEquals("$.scenes[0].nodes[0]", finding.path)
         assertEquals("scene", finding.sceneId)
         assertEquals("title", finding.nodeId)
+        assertEquals(
+            MotionDoctorPreflightCoverageState.CHECKED,
+            report.coverage.single { it.check == "layout.glyphBounds" }.state,
+        )
+        assertEquals("checks completed with findings", report.coverage.single { it.check == "layout.glyphBounds" }.reason)
         assertFalse(report.toString().contains("secret"))
     }
 
@@ -153,6 +177,47 @@ class MotionDoctorPreflightTest {
         assertTrue(mismatch.findings.any { it.ruleCode == "MD-CAP-PROFILE_DOCUMENT_MISMATCH" })
     }
 
+    @Test
+    fun transformedClipDoesNotCreateALayoutFalsePositive() {
+        val clip = MotionNode(
+            "clip", MotionNodeContent.Group(clip = true),
+            placement = MotionPlacement(800, 200, x = 100, y = 300),
+        )
+        val child = title.copy(parentId = clip.id, placement = MotionPlacement(1000, 1000))
+        val translation = MotionTrack(
+            clip.id, MotionTrackProperty.TRANSLATION,
+            listOf(MotionKeyframe(0, MotionTrackValue.Point(MotionPoint(40, 0)))),
+        )
+        val report = preflight(
+            script.copy(scenes = listOf(scene(nodes = listOf(clip, child), tracks = listOf(translation))))
+        ) { _, _, _ -> glyph() }
+        assertEquals(MotionDoctorPreflightStatus.PASS, report.status, report.toString())
+        assertFalse(report.findings.any { it.ruleCode.startsWith("MD-LAYOUT-TEXT_SAFE_AREA") })
+    }
+
+    @Test
+    fun legalResourceUseDoesNotTriggerTheActiveNodeBudget() {
+        val nodes = (0 until MotionCompositionLimits.MAX_NODES_PER_SCENE).map { index ->
+            MotionNode(
+                "shape$index", MotionNodeContent.Shape(MotionGeometry.Rect(), io.tripventory.shared.domain.motion.MotionColor.ACCENT),
+                placement = MotionPlacement(50, 50, x = (index % 8) * 110, y = (index / 8) * 110),
+            )
+        }
+        val report = preflight(composition(nodes = nodes)) { _, _, _ -> glyph() }
+        assertTrue(report.findings.any { it.parameters["budget"] == "nodesPerScene" })
+        assertFalse(report.findings.any { it.ruleCode.startsWith("MD-RENDER-ACTIVE_NODE_BUDGET") })
+    }
+
+    @Test
+    fun unsupportedRendererFormatBlocks() {
+        val report = preflight(
+            script,
+            capabilities = capabilities.copy(formats = setOf(MotionFormat.PORTRAIT_4_5)),
+        ) { _, _, _ -> glyph() }
+        assertEquals(MotionDoctorPreflightStatus.BLOCKED, report.status)
+        assertTrue(report.findings.any { it.ruleCode == "MD-CAP-FORMAT" })
+    }
+
     private fun glyph(overflow: Boolean = false) = MotionDoctorGlyphLayout(
         width = if (overflow) 900 else 800, height = 100, visualOverflow = overflow, contrastRatioPermille = 7000,
     )
@@ -176,19 +241,22 @@ class MotionDoctorPreflightTest {
         source: MotionComposition,
         profile: MotionOutputProfile = MotionOutputProfile.native(source.format),
         capabilities: MotionDoctorRenderCapabilities = this.capabilities,
+        bindings: MotionCompositionBindings = MotionCompositionBindings(),
+        assetVersions: Map<String, String> = emptyMap(),
         shouldContinue: (frame: Int, checkedFrames: Int) -> Boolean = { _, _ -> true },
         measure: (String, String, Boolean) -> MotionDoctorGlyphLayout?,
     ) = MotionDoctorPreflight.analyze(
         decode(source),
         profile,
-        emptyMap(),
+        assetVersions,
         capabilities,
+        bindings,
         measureGlyph = { scene, node, reduced -> measure(scene.sceneId, node.id, reduced) },
         shouldContinue,
     )
 
-    private fun decode(source: MotionComposition): MotionDocumentResult.Composition =
+    private fun decode(source: MotionComposition, bindings: MotionCompositionBindings): MotionDocumentResult.Composition =
         kotlin.test.assertIs<MotionDocumentResult.Composition>(
-            MotionScriptDecoder.decodeVersioned(MotionCanonical.toCanonicalJson(source), bindings = MotionCompositionBindings()),
+            MotionScriptDecoder.decodeVersioned(MotionCanonical.toCanonicalJson(source), bindings = bindings),
         )
 }

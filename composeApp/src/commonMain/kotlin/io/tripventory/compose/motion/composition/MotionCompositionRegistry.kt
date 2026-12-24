@@ -33,6 +33,7 @@ internal sealed interface MotionCompositionPreparation {
     data class Ready(
         val renderer: MotionCompositionRenderer,
         val content: Map<Pair<String, String>, CompositionContent>,
+        val env: MotionSceneEnvironment,
     ) : MotionCompositionPreparation
     data class Unsupported(val path: String, val detail: String) : MotionCompositionPreparation
 }
@@ -165,7 +166,7 @@ internal class MotionCompositionRegistry(
                 content[scene.id to node.id] = resolved
             }
         }
-        return MotionCompositionPreparation.Ready(MotionCompositionRenderer(document, env, content), content)
+        return MotionCompositionPreparation.Ready(MotionCompositionRenderer(document, env, content), content, env)
     }
 
     fun preflight(
@@ -175,7 +176,7 @@ internal class MotionCompositionRegistry(
         rendererVersion: String = MotionCompositionDoctor.RENDERER_VERSION,
         shouldContinue: (frame: Int, checkedFrames: Int) -> Boolean = { _, _ -> true },
     ): MotionDoctorPreflightReport {
-        val doctor = MotionCompositionDoctor(ready, env)
+        val doctor = MotionCompositionDoctor(ready, ready.env)
         return doctor.analyze(
             profile,
             assetVersions,
