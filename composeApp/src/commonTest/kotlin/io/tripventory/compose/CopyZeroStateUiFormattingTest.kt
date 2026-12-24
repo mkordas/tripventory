@@ -19,22 +19,26 @@ class CopyZeroStateUiFormattingTest {
     @Test
     fun `unknown road distance is honest in every locale`() {
         val zeroSummaries = mapOf(
-            "en" to "3 countries · Distance unknown",
+            "en" to "Countries: 3 · Distance unavailable",
             "pl" to "Kraje: 3 · dystans nieznany",
-            "de" to "3 Länder · Entfernung unbekannt",
-            "es" to "3 países · distancia desconocida",
-            "fr" to "3 pays · distance inconnue",
-            "it" to "3 paesi · distanza sconosciuta",
-            "pt" to "3 países · distância desconhecida",
+            "de" to "Länder: 3 · Entfernung unbekannt",
+            "es" to "Países: 3 · distancia desconocida",
+            "fr" to "Pays : 3 · distance inconnue",
+            "it" to "Paesi: 3 · distanza sconosciuta",
+            "pt" to "Países: 3 · distância desconhecida",
         )
         assertEquals(UiLanguages.supported.map { it.code }.toSet(), zeroSummaries.keys)
         UiLanguages.supported.forEach { language ->
             assertEquals(zeroSummaries.getValue(language.code),
                 roadTripTravelStatsSummary(3, null, UiStrings(language)), language.code)
         }
-        assertEquals("3 countries · 12 km", roadTripTravelStatsSummary(3, 12.0, english))
-        assertEquals("3 countries · 0 km", roadTripTravelStatsSummary(3, 0.0, english))
-        assertEquals("3 countries · 12 km (measured portion)", roadTripTravelStatsSummary(3, 12.0, english, partial = true))
+        assertEquals("Countries: 1 · Distance unavailable", roadTripTravelStatsSummary(1, null, english))
+        assertEquals("Countries: 0 · Distance unavailable", roadTripTravelStatsSummary(0, null, english))
+        assertEquals("Countries: 1 · 12 km", roadTripTravelStatsSummary(1, 12.0, english))
+        assertEquals("Most used", english.text(UiTextWorld.ROAD_HL_MODE))
+        assertEquals("Countries: 3 · 12 km", roadTripTravelStatsSummary(3, 12.0, english))
+        assertEquals("Countries: 3 · 0 km", roadTripTravelStatsSummary(3, 0.0, english))
+        assertEquals("Countries: 3 · 12 km (measured portion)", roadTripTravelStatsSummary(3, 12.0, english, partial = true))
     }
 
     @Test

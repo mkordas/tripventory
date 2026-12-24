@@ -35,7 +35,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByText("France, Germany", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("477.9 km", Page.GetByTextOptions().setExact(true)).waitFor()
         stats.waitFor()
-        page.getByText("2 countries · 478 km").waitFor()
+        page.getByText("Countries: 2 · 478 km").waitFor()
     }
 
     @Test
@@ -82,6 +82,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
                     dateDone.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
                         com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
                 }
+                page.getByText("Countries: 1 · Distance unavailable", Page.GetByTextOptions().setExact(true)).waitFor()
+                page.getByText("Most used", Page.GetByTextOptions().setExact(true)).waitFor()
                 captureResponsiveEvidence("road-trip-equivalent-wide", "road-trip-equivalent-phone", banner,
                     phoneBottomInset = 156.0, phoneFrame = page.locator("#road-trip-done"))
             } else {
