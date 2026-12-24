@@ -1,0 +1,44 @@
+{
+  "pr": 916,
+  "head": "29fa9ef887d182cc6d2466f6de2b3b076c3a9cd3",
+  "revision": "29fa9ef887d182cc6d2466f6de2b3b076c3a9cd3",
+  "spec": "auto",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "overview-empty-phone",
+    "overview-collected-emblem-wide-dark",
+    "flight-list-wide",
+    "flight-list-phone",
+    "visits-wide",
+    "visits-phone",
+    "visits-filled-wide"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppSessionController.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/DeviceLocationRecorder.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/OfflineSync.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextAccount.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextWorld.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-empty-phone": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop",
+    "visits-wide": "desktop",
+    "visits-phone": "mobile",
+    "visits-filled-wide": "desktop"
+  },
+  "key": "939cd379875c8a0c"
+}
