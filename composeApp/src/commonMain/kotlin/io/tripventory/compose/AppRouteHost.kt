@@ -325,6 +325,7 @@ internal fun AppRouteHost(
                     placeCatalogue = placeCatalogue,
                     api = activeFlightApi,
                     strings = strings,
+                    airportsByIata = airportsByIata,
                     onBack = { navigate(AppRoute.FlightDetail(journeyRoute.flightId)) },
                     modifier = Modifier.fillMaxSize()
                 )
@@ -778,8 +779,12 @@ internal fun AppRouteHost(
                             onOpenRoadTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
-                            section = (route as? AppRoute.Explore)?.section,
-                            onSectionChanged = { navigate(AppRoute.Explore(it)) },
+                            section = exploreSection,
+                            areaLink = (route as? AppRoute.Explore)?.areaLink,
+                            onSectionChanged = { sec ->
+                                if (sec == "album") navigate(AppRoute.StampAlbum())
+                                else navigate(AppRoute.Explore(sec))
+                            },
                             onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
                             exploreStore = exploreStore,
                             onCheckInPlace = { id ->

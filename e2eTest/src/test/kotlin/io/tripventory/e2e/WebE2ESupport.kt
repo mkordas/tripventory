@@ -241,15 +241,26 @@ abstract class WebE2ESupport {
      * forced clicks to miss on slower runners. Wheel-scrolling the canvas instead updates Compose
      * first and flushes the overlay coordinates afterward, keeping canvas and overlay aligned.
      */
-    protected fun Locator.scrollComposeIntoView(bottomInset: Double = 10.0) {
-        settleComposeTarget(bottomInset, requireWholeBounds = true)
+    protected fun Locator.scrollComposeIntoView(bottomInset: Double = 10.0, minimumStableMillis: Long = 0L) {
+        settleComposeTarget(bottomInset, requireWholeBounds = true, minimumStableMillis = minimumStableMillis)
     }
 
-    private fun Locator.settleComposeTarget(bottomInset: Double, requireWholeBounds: Boolean): com.microsoft.playwright.options.BoundingBox {
+    private fun Locator.settleComposeTarget(
+        bottomInset: Double,
+        requireWholeBounds: Boolean,
+        minimumStableMillis: Long = 0L,
+    ): com.microsoft.playwright.options.BoundingBox {
+        require(minimumStableMillis >= 0L)
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
         var lastBounds = "unavailable"
         var attempts = 0
+        var stableAnchor: com.microsoft.playwright.options.BoundingBox? = null
+        var stableSinceNs = 0L
+        fun unchanged(before: com.microsoft.playwright.options.BoundingBox, after: com.microsoft.playwright.options.BoundingBox) =
+            kotlin.math.abs(after.y - before.y) < 1.0 && kotlin.math.abs(after.x - before.x) < 1.0 &&
+                kotlin.math.abs(after.width - before.width) < 1.0 && kotlin.math.abs(after.height - before.height) < 1.0
+
         fun fits(box: com.microsoft.playwright.options.BoundingBox): Boolean {
             val viewport = requireNotNull(page().viewportSize())
             val bottom = viewport.height - bottomInset
@@ -264,16 +275,29 @@ abstract class WebE2ESupport {
             page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             val viewport = requireNotNull(page().viewportSize())
             val bottom = viewport.height - bottomInset
-            val box = boundingBox() ?: continue
+            val box = boundingBox()
+            if (box == null) {
+                stableAnchor = null
+                continue
+            }
             lastBounds = "x=${box.x}, y=${box.y}, w=${box.width}, h=${box.height}, viewport=${viewport.width}x${viewport.height}"
             if (fits(box)) {
                 page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
                 val settled = boundingBox()
-                if (settled != null && fits(settled) &&
-                    kotlin.math.abs(settled.y - box.y) < 1.0 && kotlin.math.abs(settled.x - box.x) < 1.0 &&
-                    kotlin.math.abs(settled.width - box.width) < 1.0 && kotlin.math.abs(settled.height - box.height) < 1.0) return settled
+                if (settled != null && fits(settled) && unchanged(box, settled)) {
+                    // Comparing consecutive frames alone can accept an overlay before wheel
+                    // inertia finishes. Keep a fixed anchor throughout the requested interval.
+                    if (stableAnchor?.let { unchanged(it, settled) } != true) {
+                        stableAnchor = settled
+                        stableSinceNs = System.nanoTime()
+                    }
+                    if (System.nanoTime() - stableSinceNs >= minimumStableMillis * 1_000_000L) return settled
+                } else {
+                    stableAnchor = null
+                }
                 continue
             }
+            stableAnchor = null
             val targetY = box.y + minOf(box.height / 2.0, bottom / 2.0)
             val delta = (targetY - bottom / 2.0).coerceIn(-viewport.height.toDouble(), viewport.height.toDouble())
             // The center of a page may be a zoomable map or a nested scroller. Start near the
@@ -457,8 +481,8 @@ abstract class WebE2ESupport {
         error("Compose control never settled inside the main scroll viewport: $this, last bounds=$lastBounds")
     }
 
-    protected fun Locator.tapCompose(bottomInset: Double) {
-        val box = settleComposeTarget(bottomInset, requireWholeBounds = true)
+    protected fun Locator.tapCompose(bottomInset: Double, minimumStableMillis: Long = 0L) {
+        val box = settleComposeTarget(bottomInset, requireWholeBounds = true, minimumStableMillis = minimumStableMillis)
         page().touchscreen().tap(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 

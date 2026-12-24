@@ -24,9 +24,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -81,7 +84,7 @@ internal object GlobeGeography {
  * @param insets area covered by overlays; framing keeps the subject out of it.
  * @param style falls back to Atlas while pictures load and on devices that cannot draw them.
  * @param onStyleUnavailable the pictures could not be loaded, for example offline on Web before their first use.
- * @param script pose for [GlobeCameraMode.SCRIPT], read once per frame.
+ * @param scriptPose precomputed pose for [GlobeCameraMode.SCRIPT].
  */
 @Composable
 internal fun GlobeCanvas(
@@ -96,7 +99,7 @@ internal fun GlobeCanvas(
     onStyleUnavailable: () -> Unit = {},
     reducedMotion: Boolean = false,
     easeAircraft: Boolean = true,
-    script: (() -> GlobeCameraPose?)? = null,
+    scriptPose: GlobeCameraPose? = null,
     onUserMove: () -> Unit = {},
 ) {
     val palette = remember { globePalette() }
@@ -109,7 +112,11 @@ internal fun GlobeCanvas(
     var imagery by remember { mutableStateOf<GlobeImagery?>(null) }
     val latestOnStyleUnavailable by rememberUpdatedState(onStyleUnavailable)
     LaunchedEffect(style) {
-        if (style == GlobeStyle.ATLAS || imagery != null || !renderer.usesShaders) return@LaunchedEffect
+        if (style == GlobeStyle.ATLAS || imagery != null) return@LaunchedEffect
+        if (!GlobeShaders.isSupported) {
+            latestOnStyleUnavailable()
+            return@LaunchedEffect
+        }
         imagery = GlobeImagery.load()
         if (imagery == null) latestOnStyleUnavailable()
     }
@@ -125,18 +132,19 @@ internal fun GlobeCanvas(
                 full.width - insets.calculateEndPadding(direction).toPx(), full.height - insets.calculateBottomPadding().toPx(),
             )
         }
-        camera.updateViewport(GlobeViewport(full, if (safe.width > full.width * 0.4f && safe.height > full.height * 0.35f) safe else Rect(Offset.Zero, full)))
+        camera.updateViewport(GlobeViewport(full, if (safe.width > full.width * 0.4f && safe.height > full.height * 0.18f) safe else Rect(Offset.Zero, full)))
     }
     LaunchedEffect(mode, camera) { camera.select(mode) }
 
     val latestScene by rememberUpdatedState(scene)
     val latestFocus by rememberUpdatedState(focus)
-    val latestScript by rememberUpdatedState(script)
+    val latestScript by rememberUpdatedState(scriptPose)
     val latestReduced by rememberUpdatedState(reducedMotion)
     val latestEase by rememberUpdatedState(easeAircraft)
     val latestOnUserMove by rememberUpdatedState(onUserMove)
-    LaunchedEffect(scene.aircraft, focus, reducedMotion, camera) { camera.wake() }
+    LaunchedEffect(scene.aircraft, focus, reducedMotion, camera, scriptPose) { camera.wake() }
     val keyboard = remember { FocusRequester() }
+    var focused by remember { mutableStateOf(false) }
     val pace = remember { GlobePace() }
     LaunchedEffect(camera) {
         while (true) {
@@ -146,9 +154,10 @@ internal fun GlobeCanvas(
             while (camera.isMoving) {
                 val now = withFrameNanos { it }
                 // After a pause in the background, continue smoothly instead of jumping ahead.
-                val seconds = ((now - last) / 1e9).coerceIn(0.0, 0.25)
+                val elapsed = ((now - last) / 1e9).coerceAtLeast(0.0)
+                val seconds = elapsed.coerceAtMost(0.25)
                 last = now
-                pace.record(seconds)
+                pace.record(elapsed)
                 advance(camera, seconds, latestScene, latestFocus, latestReduced, latestEase, latestScript)
             }
         }
@@ -176,6 +185,7 @@ internal fun GlobeCanvas(
                 true
             }
             .focusRequester(keyboard)
+            .onFocusChanged { focused = it.isFocused }
             .focusable()
             .semantics { contentDescription = description }
             .pointerInput(camera) {
@@ -229,6 +239,7 @@ internal fun GlobeCanvas(
         with(renderer) {
             draw(viewport.view(camera.pose), frame, palette, if (camera.isMoving) pace.detail else GlobeDetail.FINE, text, viewport.safe, style, imagery)
         }
+        if (focused) drawRect(palette.brand.copy(alpha = 0.75f), style = Stroke(1.dp.toPx()))
     }
 }
 
@@ -241,7 +252,7 @@ internal class GlobePace {
 
     fun record(seconds: Double) {
         // Long pauses come from the background or a loading screen, not from drawing.
-        if (detail == GlobeDetail.ECONOMY || seconds > 0.2) return
+        if (detail == GlobeDetail.ECONOMY || seconds <= 0.0 || seconds > 1.0) return
         total += seconds
         if (++frames < WINDOW) return
         if (total / frames > SLOW_FRAME_SECONDS) detail = GlobeDetail.ECONOMY
@@ -263,8 +274,8 @@ private fun advance(
     focus: List<GlobeVector>,
     reducedMotion: Boolean,
     easeAircraft: Boolean,
-    script: (() -> GlobeCameraPose?)?,
-) = camera.step(seconds, scene.aircraft, focus, reducedMotion, easeAircraft, script?.invoke())
+    script: GlobeCameraPose?,
+) = camera.step(seconds, scene.aircraft, focus, reducedMotion, easeAircraft, script)
 
 private const val FIRST_FRAME_SECONDS = 1.0 / 60
 private const val KEY_STEP_DP = 56f

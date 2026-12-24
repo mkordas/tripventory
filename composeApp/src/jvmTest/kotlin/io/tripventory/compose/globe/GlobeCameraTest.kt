@@ -227,4 +227,33 @@ class GlobeCameraTest {
         val slow = GlobePace().apply { repeat(GlobePace.WINDOW) { record(0.06) } }
         assertEquals(GlobeDetail.ECONOMY, slow.detail)
     }
+
+    @Test
+    fun verySlowMovingFramesActuallyReduceDetail() {
+        val pace = GlobePace()
+        repeat(GlobePace.WINDOW) { pace.record(0.25) }
+        assertEquals(GlobeDetail.ECONOMY, pace.detail)
+    }
+
+    @Test
+    fun missingCoordinatesStillShowAnInteractiveEarth() {
+        val camera = GlobeCameraState()
+        camera.updateViewport(phone)
+        camera.step(0.016, null, emptyList(), reducedMotion = true)
+        assertTrue(camera.isReady)
+        assertEquals(GlobeCameraPose.OVERVIEW_RANGE, camera.pose.range)
+    }
+
+    @Test
+    fun overviewShowsFullDiscAndManualMovementLeavesOverview() {
+        val camera = GlobeCameraState()
+        val focus = listOf(GlobeVector.of(50.0, 19.0), GlobeVector.of(49.0, 2.0))
+        camera.updateViewport(phone)
+        camera.select(GlobeCameraMode.OVERVIEW)
+        camera.step(0.016, null, focus, reducedMotion = true)
+        assertEquals(GlobeCameraPose.OVERVIEW_RANGE, camera.pose.range)
+        assertEquals(0.0, camera.pose.tiltDegrees)
+        assertTrue(camera.drag(20f, 0f))
+        assertEquals(GlobeCameraMode.FREE, camera.mode)
+    }
 }

@@ -3,6 +3,8 @@ package io.tripventory.shared.flight.journey
 import io.tripventory.shared.api.FlightTrackPointDto
 import io.tripventory.shared.domain.FlightDistanceCalculator
 import io.tripventory.shared.domain.GeoCoordinate
+import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.Geodesic
 import io.tripventory.shared.flight.FlightRouteGeometry
 import kotlin.math.PI
 import kotlin.math.abs
@@ -55,7 +57,7 @@ data class ReplayFrame(
 
 /**
  * Pure-KMP deterministic math engine for Live Flight Journey.
- * Reuses [FlightDistanceCalculator] (Haversine `R = 6371.0088 km`) and [FlightRouteGeometry].
+ * Reuses [FlightDistanceCalculator] (Haversine `R = 6371.0088 km`), [Geodesic], and [FlightRouteGeometry].
  * Handles antimeridian crossings, polar/long-haul arcs, holding-pattern detection,
  * historical trajectory replay, and solar terminator illumination geometry.
  */
@@ -68,13 +70,10 @@ object FlightJourneyEngine {
     /** Initial great-circle bearing from [from] to [to] in `[0.0, 360.0)` degrees clockwise from true north. */
     fun bearingDegrees(from: GeoCoordinate, to: GeoCoordinate): Double {
         if (from == to) return 0.0
-        val lat1 = from.latitude.toRadians()
-        val lat2 = to.latitude.toRadians()
-        val dLon = (to.longitude - from.longitude).toRadians()
-        val y = sin(dLon) * cos(lat2)
-        val x = cos(lat1) * sin(lat2) - sin(lat1) * cos(lat2) * cos(dLon)
-        val deg = atan2(y, x).toDegrees()
-        return normalizeBearing(deg)
+        return Geodesic.initialBearingDegrees(
+            GeoPoint(from.latitude, from.longitude),
+            GeoPoint(to.latitude, to.longitude)
+        )
     }
 
     /** Normalizes any finite degree angle to `[0.0, 360.0)`. */
@@ -100,7 +99,7 @@ object FlightJourneyEngine {
 
     /**
      * Great-circle position and forward true heading at [fraction] in `[0.0, 1.0]`
-     * from [origin] to [destination]. Safe across the antimeridian (±180°).
+     * from [origin] to [destination]. Safe across the antimeridian (±180°) and antipodes.
      */
     fun interpolateGreatCircle(
         origin: GeoCoordinate,
@@ -114,7 +113,12 @@ object FlightJourneyEngine {
         val dot = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]).coerceIn(-1.0, 1.0)
         val angle = acos(dot)
         if (angle < 1e-9) return origin to 0.0
-        if (f <= 0.0) return origin to bearingDegrees(origin, destination)
+        if (f <= 0.0) {
+            return if (PI - angle < 1e-6) {
+                val next = interpolatePoint(a, b, angle, 0.001)
+                origin to bearingDegrees(origin, next)
+            } else origin to bearingDegrees(origin, destination)
+        }
         if (f >= 1.0) {
             val prev = interpolatePoint(a, b, angle, 0.999)
             return destination to bearingDegrees(prev, destination)
@@ -163,7 +167,7 @@ object FlightJourneyEngine {
         )
     }
 
-    /** Sums Haversine distances across consecutive valid points in a trajectory. */
+    /** Returns indices of track points that follow a missing/invalid/large (>10 min) timestamp gap. */
     fun gapIndices(points: List<FlightTrackPointDto>): Set<Int> = buildSet {
         var previous: Long? = null
         points.forEachIndexed { index, point ->
@@ -188,24 +192,31 @@ object FlightJourneyEngine {
     /**
      * Computes traveled, remaining, and total distance from an observed aircraft coordinate
      * and optional recorded track points. Uses actual destination when diverted.
+     * Recorded-track basis includes estimated endpoint legs, excludes known gaps, and
+     * totals only the accounted distance plus estimated remaining distance.
      */
     fun computeProgressFromObserved(
         origin: GeoCoordinate,
         destination: GeoCoordinate,
         observed: GeoCoordinate,
-        flownTrack: List<FlightTrackPointDto>
+        flownTrack: List<FlightTrackPointDto>,
+        gaps: Set<Int> = emptySet()
     ): ObservedProgressResult {
-        val directTotalKm = FlightDistanceCalculator.greatCircleKm(origin, destination)
         val remainingKm = FlightDistanceCalculator.greatCircleKm(observed, destination)
 
-        val validTrack = flownTrack.mapNotNull { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
-        val (traveledKm, basis) = if (validTrack.size >= 2) {
-            var sum = FlightDistanceCalculator.greatCircleKm(origin, validTrack.first())
-                .takeIf { it < 200.0 } ?: 0.0
-            for (i in 1 until validTrack.size) {
-                sum += FlightDistanceCalculator.greatCircleKm(validTrack[i - 1], validTrack[i])
+        val validEntries = flownTrack.mapIndexedNotNull { rawIdx, pt ->
+            GeoCoordinate.fromNullable(pt.latitude, pt.longitude)?.let { Triple(rawIdx, pt, it) }
+        }
+        val (traveledKm, basis) = if (validEntries.size >= 2) {
+            // Always credit the unrecorded great-circle leg from origin to first track point so
+            // distanceTraveledKm never plummets when tracking starts >= 200 km offshore/en route.
+            var sum = FlightDistanceCalculator.greatCircleKm(origin, validEntries.first().third)
+            for (i in 1 until validEntries.size) {
+                val rawIdx = validEntries[i].first
+                if ((validEntries[i - 1].first + 1..rawIdx).any { it in gaps }) continue
+                sum += FlightDistanceCalculator.greatCircleKm(validEntries[i - 1].third, validEntries[i].third)
             }
-            val tailGap = FlightDistanceCalculator.greatCircleKm(validTrack.last(), observed)
+            val tailGap = FlightDistanceCalculator.greatCircleKm(validEntries.last().third, observed)
             sum += tailGap
             sum to DistanceBasis.RECORDED_TRACK
         } else {
@@ -213,13 +224,11 @@ object FlightJourneyEngine {
             fromOrigin to DistanceBasis.GREAT_CIRCLE_FROM_OBSERVED
         }
 
-        val effectiveTotal = max(directTotalKm, traveledKm + remainingKm)
-        val fraction = if (directTotalKm < 1e-6) {
-            1.0
-        } else if (traveledKm + remainingKm > 0.0) {
-            (traveledKm / (traveledKm + remainingKm)).coerceIn(0.0, 1.0)
+        val effectiveTotal = traveledKm + remainingKm
+        val fraction = if (effectiveTotal > 1e-6) {
+            (traveledKm / effectiveTotal).coerceIn(0.0, 1.0)
         } else {
-            0.0
+            1.0
         }
         return ObservedProgressResult(
             distanceTraveledKm = traveledKm,
@@ -291,14 +300,23 @@ object FlightJourneyEngine {
         gaps: Set<Int> = emptySet()
     ): (Double) -> ReplayFrame? {
         if (track.size >= 2) {
-            val coords = track.mapNotNull { pt ->
-                GeoCoordinate.fromNullable(pt.latitude, pt.longitude)?.let { pt to it }
+            val rawIndexed = track.mapIndexedNotNull { rawIdx, pt ->
+                GeoCoordinate.fromNullable(pt.latitude, pt.longitude)?.let { Triple(rawIdx, pt, it) }
             }
-            if (coords.size >= 2) {
+            if (rawIndexed.size >= 2) {
+                // Remap caller-supplied gap indices from raw track positions onto filtered valid coordinates.
+                val alignedGaps = buildSet {
+                    for (i in 1 until rawIndexed.size) {
+                        val prevRaw = rawIndexed[i - 1].first
+                        val currRaw = rawIndexed[i].first
+                        if (((prevRaw + 1)..currRaw).any { it in gaps }) add(i)
+                    }
+                }
+                val coords = rawIndexed.map { it.second to it.third }
                 val cumulativeKm = DoubleArray(coords.size)
                 for (i in 1 until coords.size) {
                     cumulativeKm[i] = cumulativeKm[i - 1] +
-                        if (i in gaps) 0.0 else FlightDistanceCalculator.greatCircleKm(coords[i - 1].second, coords[i].second)
+                        if (i in alignedGaps) 0.0 else FlightDistanceCalculator.greatCircleKm(coords[i - 1].second, coords[i].second)
                 }
                 val totalKm = cumulativeKm.last()
                 val targetTimes = coords.mapNotNull { runCatching { Instant.parse(it.first.recordedAtUtc).toEpochMilliseconds() }.getOrNull() }
@@ -325,7 +343,7 @@ object FlightJourneyEngine {
                     val (segIdx, localF) = idxAndLocal
                     val (aDto, aCoord) = coords[segIdx]
                     val (bDto, bCoord) = coords[segIdx + 1]
-                    val missing = segIdx + 1 in gaps
+                    val missing = segIdx + 1 in alignedGaps
                     val inGap = missing && localF > 0 && localF < 1
                     val at = if (missing && localF < 1) 0.0 else localF
                     val (pos, gcHeading) = interpolateGreatCircle(aCoord, bCoord, at)
@@ -347,7 +365,7 @@ object FlightJourneyEngine {
                         verticalSpeedMps = if (inGap) null else lerpDouble(aDto.verticalSpeedMps, bDto.verticalSpeedMps, localF),
                         recordedAtUtc = if (hasValidTimes) {
                             Instant.fromEpochMilliseconds(targetTimes.first() + ((targetTimes.last() - targetTimes.first()) * f).toLong()).toString()
-                        } else aDto.recordedAtUtc,
+                        } else null, // Distance-weighted replay has no trustworthy instant.
                         fromRecordedTrack = true,
                         inGap = inGap,
                         segmentIndex = segIdx
@@ -406,26 +424,25 @@ object FlightJourneyEngine {
         require(stepDegrees in 1..30) { "stepDegrees must be in 1..30" }
         val sun = subsolarPoint(utcEpochMs)
         val decRad = sun.latitude.toRadians()
+        val tanDec = tanApprox(decRad)
+        fun latitudeAt(lonDeg: Double): Double {
+            val hourAngle = (lonDeg - sun.longitude).toRadians()
+            return if (abs(tanDec) < 1e-4) {
+                // Match atan(-cos(hourAngle) / tanDec) polarity so nightIsNorth = (sun.latitude < 0) stays consistent.
+                val dayPole = if (decRad >= 0.0) -85.0 else 85.0
+                if (cos(hourAngle) >= 0.0) dayPole else -dayPole
+            } else {
+                atan(-cos(hourAngle) / tanDec).toDegrees().coerceIn(-85.0, 85.0)
+            }
+        }
         val points = mutableListOf<GeoCoordinate>()
         var lon = -180
         while (lon <= 180) {
-            val hourAngle = (lon - sun.longitude).toRadians()
-            val lat = if (abs(tanApprox(decRad)) < 1e-4) {
-                if (cos(hourAngle) >= 0.0) 85.0 else -85.0
-            } else {
-                atan(-cos(hourAngle) / tanApprox(decRad)).toDegrees().coerceIn(-85.0, 85.0)
-            }
-            points.add(GeoCoordinate(lat, lon.toDouble()))
+            points.add(GeoCoordinate(latitudeAt(lon.toDouble()), lon.toDouble()))
             lon += stepDegrees
         }
         if (points.last().longitude < 180.0) {
-            val hourAngle = (180.0 - sun.longitude).toRadians()
-            val lat = if (abs(tanApprox(decRad)) < 1e-4) {
-                if (cos(hourAngle) >= 0.0) 85.0 else -85.0
-            } else {
-                atan(-cos(hourAngle) / tanApprox(decRad)).toDegrees().coerceIn(-85.0, 85.0)
-            }
-            points.add(GeoCoordinate(lat, 180.0))
+            points.add(GeoCoordinate(latitudeAt(180.0), 180.0))
         }
         return points
     }
@@ -435,12 +452,33 @@ object FlightJourneyEngine {
         FlightRouteGeometry.segments(origin, destination, maxStepDegrees)
 
     private fun interpolatePoint(a: DoubleArray, b: DoubleArray, angle: Double, f: Double): GeoCoordinate {
-        val sinAngle = sin(angle)
-        val wa = sin((1.0 - f) * angle) / sinAngle
-        val wb = sin(f * angle) / sinAngle
-        val x = wa * a[0] + wb * b[0]
-        val y = wa * a[1] + wb * b[1]
-        val z = wa * a[2] + wb * b[2]
+        val x: Double
+        val y: Double
+        val z: Double
+        if (PI - angle < 1e-6) {
+            // Antipodal points: pick a deterministic unit vector orthogonal to [a] and slerp through it.
+            val ax = a[0]; val ay = a[1]; val az = a[2]
+            val rx = if (abs(ax) < 0.9) 1.0 else 0.0
+            val ry = if (abs(ax) < 0.9) 0.0 else 1.0
+            val rz = 0.0
+            var ox = ay * rz - az * ry
+            var oy = az * rx - ax * rz
+            var oz = ax * ry - ay * rx
+            val olen = sqrt(ox * ox + oy * oy + oz * oz).coerceAtLeast(1e-12)
+            ox /= olen; oy /= olen; oz /= olen
+            val theta = f * PI
+            val c = cos(theta); val s = sin(theta)
+            x = ax * c + ox * s
+            y = ay * c + oy * s
+            z = az * c + oz * s
+        } else {
+            val sinAngle = sin(angle)
+            val wa = sin((1.0 - f) * angle) / sinAngle
+            val wb = sin(f * angle) / sinAngle
+            x = wa * a[0] + wb * b[0]
+            y = wa * a[1] + wb * b[1]
+            z = wa * a[2] + wb * b[2]
+        }
         return GeoCoordinate(
             atan2(z, sqrt(x * x + y * y)).toDegrees().coerceIn(-90.0, 90.0),
             atan2(y, x).toDegrees().coerceIn(-180.0, 180.0)

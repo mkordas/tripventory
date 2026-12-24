@@ -48,14 +48,16 @@ internal enum class ExploreSection(val routeSegment: String?) {
     MAP(null),
     LEDGER("ledger"),
     COLLECTIONS("collections"),
-    VISITS("visits");
+    VISITS("visits"),
+    ALBUM("album");
 
     companion object {
-        /** `countries` and `collections` open Collections; `ledger` opens Ledger; `visits` opens Visits; null or `map` opens the Map. */
+        /** `countries` and `collections` open Collections; `ledger` opens Ledger; `visits` opens Visits; `album` opens Stamp Album; null or `map` opens the Map. */
         fun fromSegment(segment: String?): ExploreSection = when (segment?.lowercase()) {
             "ledger" -> LEDGER
             "collections", "countries" -> COLLECTIONS
             "visits" -> VISITS
+            "album" -> ALBUM
             else -> MAP
         }
     }
@@ -84,6 +86,7 @@ internal fun ExploreScreen(
     onOpenFlight: ((String) -> Unit)? = null,
     /** Route segment: `collections`/`countries` open Collections, `visits` opens Visits, null opens Map. */
     section: String? = null,
+    areaLink: io.tripventory.shared.explore.ExploreAreaLink? = null,
     onSectionChanged: ((String?) -> Unit)? = null,
     /** Opens the Collectible Entity Card (`#/explore/<id>`) for a place. */
     onOpenEntity: ((String) -> Unit)? = null,
@@ -97,6 +100,10 @@ internal fun ExploreScreen(
     allowCandidatePreview: Boolean = platformIsDevEnvironment(),
     onQuickCapture: (() -> Unit)? = null,
     onOpenSettings: (() -> Unit)? = null,
+    albumKind: String? = null,
+    albumCode: String? = null,
+    onAlbumRouteChanged: ((String?, String?) -> Unit)? = null,
+    onOpenPrivacySettings: (() -> Unit)? = null,
     refreshOfflineQueue: suspend () -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -180,6 +187,7 @@ internal fun ExploreScreen(
                             ExploreSection.LEDGER -> strings.text(UiTextWorld.EXPLORE_TAB_LEDGER)
                             ExploreSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
                             ExploreSection.VISITS -> strings.text(UiTextWorld.VISIT_HISTORY)
+                            ExploreSection.ALBUM -> strings.text(UiTextWorld.EXPLORE_TAB_ALBUM)
                         }
                         val tag = Modifier.testTag("explore-tab-${tab.name.lowercase()}")
                         if (compactTabs) {
@@ -283,6 +291,7 @@ internal fun ExploreScreen(
                 accountNamespace = accountNamespace,
                 countryPrefsVersion = countryPrefsVersion,
                 active = true,
+                initialAreaLink = areaLink,
                 searchEditorObscured = searchEditorObscured,
                 onOpenEntity = { id -> onOpenEntity?.invoke(id) },
                 onCheckIn = { id -> (onCheckInPlace ?: onOpenEntity)?.invoke(id) },
@@ -358,6 +367,35 @@ internal fun ExploreScreen(
                                     active = tab == selectedSection,
                                     placeCatalogue = placeCatalogue,
                                     refreshOfflineQueue = refreshOfflineQueue,
+                                )
+                                ExploreSection.ALBUM -> io.tripventory.compose.explore.album.StampAlbumScreen(
+                                    viewModel = exploreViewModel,
+                                    api = api,
+                                    placeCatalogue = placeCatalogue,
+                                    readCache = readCache,
+                                    offlineOutbox = offlineOutbox,
+                                    accountNamespace = accountNamespace,
+                                    countryPrefsVersion = countryPrefsVersion,
+                                    active = tab == selectedSection,
+                                    albumKind = albumKind,
+                                    albumCode = albumCode,
+                                    sharedStore = exploreStore,
+                                    onAlbumRouteChanged = { kind, code ->
+                                        onAlbumRouteChanged?.invoke(kind, code)
+                                    },
+                                    onOpenEntity = { id -> onOpenEntity?.invoke(id) },
+                                    onOpenMapWithFilter = { scope, memberFilter ->
+                                        when (scope.kind) {
+                                            io.tripventory.compose.explore.album.AlbumScopeKind.SET ->
+                                                exploreViewModel.applySystemSetScope(scope.normalizedCode, memberFilter)
+                                            io.tripventory.compose.explore.album.AlbumScopeKind.COUNTRY ->
+                                                exploreViewModel.applyAlbumCountryScope(scope.normalizedCode, memberFilter)
+                                            io.tripventory.compose.explore.album.AlbumScopeKind.CONTINENT ->
+                                                exploreViewModel.applyAlbumContinentScope(scope.normalizedCode, memberFilter)
+                                        }
+                                        selectSection(ExploreSection.MAP)
+                                    },
+                                    onOpenPrivacySettings = onOpenPrivacySettings,
                                 )
                                 ExploreSection.MAP -> Unit
                             }

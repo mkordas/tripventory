@@ -4,17 +4,32 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,7 +43,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.globe.GlobeStyle
 
@@ -39,38 +56,97 @@ internal enum class JourneyView { MAP, GLOBE }
  * How the journey is shown, kept together above the map. Day and night and the film join only on the globe; the flat
  * map keeps its own controls.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun JourneyViewOptions(
     view: JourneyView,
     onView: (JourneyView) -> Unit,
-    /** Null when this device can only draw the Atlas. */
     style: GlobeStyle?,
-    onNextStyle: () -> Unit,
+    onStyle: (GlobeStyle) -> Unit,
     showDayNight: Boolean,
+    dayNightAvailable: Boolean,
     onToggleDayNight: () -> Unit,
     filming: Boolean,
     onPlayFilm: (() -> Unit)?,
     strings: UiStrings,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.clip(CircleShape).background(ControlSurface).selectableGroup().testTag("journey-view")) {
             Segment("2D", strings.text(UiTextFlightJourney.VIEW_MAP), "journey-view-map", view == JourneyView.MAP) { onView(JourneyView.MAP) }
             Segment("3D", strings.text(UiTextFlightJourney.VIEW_GLOBE), "journey-view-globe", view == JourneyView.GLOBE) { onView(JourneyView.GLOBE) }
         }
         if (view == JourneyView.GLOBE) {
             if (style != null) {
-                val name = when (style) {
-                    GlobeStyle.ATLAS -> UiTextFlightJourney.STYLE_ATLAS
-                    GlobeStyle.SATELLITE -> UiTextFlightJourney.STYLE_SATELLITE
-                    GlobeStyle.NIGHT -> UiTextFlightJourney.STYLE_NIGHT
+                var expanded by remember { mutableStateOf(false) }
+                Box {
+                    GlobeMenuButton(
+                        icon = JourneyGlobeIcons.Style,
+                        label = strings.text(style.shortKey()),
+                        description = strings.text(style.labelKey()),
+                        tag = "journey-control-style",
+                        expanded = expanded,
+                        onClick = { expanded = true },
+                    )
+                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                        GlobeStyle.entries.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(strings.text(option.shortKey())) },
+                                onClick = { expanded = false; onStyle(option) },
+                                modifier = Modifier.testTag("journey-style-${option.name.lowercase()}")
+                                    .semantics { selected = style == option },
+                                leadingIcon = {
+                                    Icon(JourneyGlobeIcons.Style, null,
+                                        tint = if (style == option) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                                },
+                                trailingIcon = if (style == option) ({ Text("✓", color = MaterialTheme.colorScheme.primary) }) else null,
+                            )
+                        }
+                    }
                 }
-                GlobeControl(JourneyGlobeIcons.Style, strings.text(name), "journey-control-style", style != GlobeStyle.ATLAS, onNextStyle)
             }
-            // City lights are shown everywhere in the night style, so the Sun has nothing to change there.
-            if (style != GlobeStyle.NIGHT) GlobeControl(JourneyIcons.DayNight, strings.text(UiTextFlightJourney.DAY_NIGHT), "journey-control-day-night", showDayNight, onToggleDayNight)
+            if (style != GlobeStyle.NIGHT && dayNightAvailable) GlobeControl(TripventoryIcons.DayNight,
+                strings.text(UiTextFlightJourney.DAY_NIGHT), "journey-control-day-night", showDayNight, onToggleDayNight)
             onPlayFilm?.let { GlobeControl(JourneyGlobeIcons.Film, strings.text(UiTextFlightJourney.CINEMATIC), "journey-control-cinematic", filming, it) }
         }
+    }
+}
+
+private fun GlobeStyle.labelKey() = when (this) {
+    GlobeStyle.ATLAS -> UiTextFlightJourney.STYLE_ATLAS
+    GlobeStyle.SATELLITE -> UiTextFlightJourney.STYLE_SATELLITE
+    GlobeStyle.NIGHT -> UiTextFlightJourney.STYLE_NIGHT
+}
+
+private fun GlobeStyle.shortKey() = when (this) {
+    GlobeStyle.ATLAS -> UiTextFlightJourney.STYLE_SHORT_ATLAS
+    GlobeStyle.SATELLITE -> UiTextFlightJourney.STYLE_SHORT_SATELLITE
+    GlobeStyle.NIGHT -> UiTextFlightJourney.STYLE_SHORT_NIGHT
+}
+
+@Composable
+internal fun GlobeMenuButton(
+    icon: ImageVector,
+    label: String,
+    description: String,
+    tag: String,
+    expanded: Boolean,
+    onClick: () -> Unit,
+) {
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier.heightIn(min = 48.dp).widthIn(max = 120.dp).testTag(tag)
+            .semantics { contentDescription = description; selected = expanded },
+        shape = CircleShape,
+        colors = ButtonDefaults.textButtonColors(containerColor = ControlSurface,
+            contentColor = MaterialTheme.colorScheme.onSurface),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+        Text(label, modifier = Modifier.padding(start = 4.dp).weight(1f, fill = false),
+            style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(Icons.Filled.ArrowDropDown, contentDescription = null, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -91,7 +167,7 @@ private fun Segment(label: String, description: String, tag: String, selected: B
             label,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -103,7 +179,7 @@ internal fun GlobeControl(icon: ImageVector, description: String, tag: String, a
         modifier = Modifier.size(48.dp).testTag(tag).semantics { selected = active },
         colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = if (active) MaterialTheme.colorScheme.primaryContainer else ControlSurface,
-            contentColor = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            contentColor = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
         ),
     ) {
         Icon(icon, contentDescription = description, modifier = Modifier.size(20.dp))
@@ -114,6 +190,21 @@ internal fun GlobeControl(icon: ImageVector, description: String, tag: String, a
 private val ControlSurface = Color(0xD90E1626)
 
 internal object JourneyGlobeIcons {
+    val Earth: ImageVector by lazy {
+        ImageVector.Builder("JourneyEarth", 24.dp, 24.dp, 24f, 24f).path(fill = SolidColor(Color.White)) {
+            moveTo(12f, 2f); curveTo(6.48f, 2f, 2f, 6.48f, 2f, 12f); curveTo(2f, 17.52f, 6.48f, 22f, 12f, 22f)
+            curveTo(17.52f, 22f, 22f, 17.52f, 22f, 12f); curveTo(22f, 6.48f, 17.52f, 2f, 12f, 2f); close()
+            moveTo(12f, 4f); curveTo(16.42f, 4f, 20f, 7.58f, 20f, 12f); curveTo(20f, 16.42f, 16.42f, 20f, 12f, 20f)
+            curveTo(7.58f, 20f, 4f, 16.42f, 4f, 12f); curveTo(4f, 7.58f, 7.58f, 4f, 12f, 4f); close()
+            // Meridians and equator.
+            moveTo(11f, 4f); curveTo(7f, 8f, 7f, 16f, 11f, 20f); lineTo(12.5f, 19.5f)
+            curveTo(9f, 15.5f, 9f, 8.5f, 12.5f, 4.5f); close()
+            moveTo(13f, 4f); curveTo(17f, 8f, 17f, 16f, 13f, 20f); lineTo(11.5f, 19.5f)
+            curveTo(15f, 15.5f, 15f, 8.5f, 11.5f, 4.5f); close()
+            moveTo(4f, 11f); lineTo(20f, 11f); lineTo(20f, 13f); lineTo(4f, 13f); close()
+        }.build()
+    }
+
     /** Aircraft from behind above a curved horizon. */
     val Chase: ImageVector by lazy {
         ImageVector.Builder("JourneyChase", 24.dp, 24.dp, 24f, 24f).path(fill = SolidColor(Color.White)) {

@@ -378,13 +378,39 @@ def load_guide(path):
 
 profiles, models, guide_errors = load_guide(os.environ.get("MODEL_GUIDE_FILE", ""))
 
+# Rating authoring/review is an editorial decision, not a cheap mechanical task.
+# Require the explicit profile for known rating lanes; guard all overrides and even legacy claims.
+PLACE_RATING_MODELS = {
+    "claude-sonnet", "gpt-6.2-sol", "gemini-4-neon", "gemini-4-carbon",
+    "claude-opus-5-6", "claude-opus-5-5", "gpt-6.3-astra", "claude-fable-5-2",
+    "gemini-4-argon", "gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash",
+}
+
+def place_rating_lane(it):
+    return any(lane.startswith(("data/ratings/attractions-", "data/ratings/airports-",
+                                "data/sight-scores/reseed-")) for lane in it["lanes"])
+
+def place_rating(it):
+    return it["profile"] == "place-rating" or place_rating_lane(it)
+
 def model_slots(it):
     # Escalation order. A per-ticket Model: override replaces the profile's primary for that ticket only.
     p = (profiles or {}).get(it["profile"])
     slots = list(p["slots"]) if p else []
     if it.get("override"):
         slots = [("override", it["override"][0], it["override"][1])] + [s for s in slots if s[0] != "primary"]
+    if place_rating(it):
+        slots = [slot for slot in slots if slot[1]["id"] in PLACE_RATING_MODELS and
+                 slot[2] in ("high", "xhigh", "max")]
     return slots
+
+EFFORT_RANK = {e: i for i, e in enumerate(("none", "minimal", "low", "medium", "high", "xhigh", "max"))}
+
+def effort_at_least(actual, floor):
+    # Fixed internal reasoning is not equivalent to a selectable reasoning budget.
+    if "fixed" in (actual, floor):
+        return actual == floor
+    return actual in EFFORT_RANK and floor in EFFORT_RANK and EFFORT_RANK[actual] >= EFFORT_RANK[floor]
 
 # LOW fresh claims use bounded economical models only. Premium fallbacks stay
 # in the guide for escalation of already-claimed work, never initial dispatch.
@@ -408,17 +434,24 @@ def fresh_model_slots(it):
 
 def effective_needs(it):
     p = (profiles or {}).get(it["profile"])
-    return sorted(set(it["needs"]) | (p["requires"] if p else set()))
+    return sorted(set(it["needs"]) | (p["requires"] if p else set()) |
+                  ({"web-research", "vision"} if place_rating(it) else set()))
 
 def parse_run(it):
     it["profile"], it["needs"], it["model"], it["why"], it["run_errors"] = "", [], "", "", []
     it["override"] = None
     if not it["run_lines"]:
+        if place_rating_lane(it):
+            it["run_errors"].append("editorial place rating requires place-rating profile")
         return
     if len(it["run_lines"]) > 1:
         it["run_errors"].append("more than one Run: line")
     parts = [p.strip() for p in it["run_lines"][0].split("·")]
     it["profile"] = parts[0].lower()
+    if place_rating_lane(it) and it["profile"] != "place-rating":
+        it["run_errors"].append("editorial place rating requires place-rating profile")
+    if it["profile"] == "place-rating" and it["tier"] == "low":
+        it["run_errors"].append("place-rating requires MED or HIGH tier")
     if it["profile"] == "secure-pinned" and it["tier"] != "med":
         it["run_errors"].append("secure-pinned requires MED tier")
     if it["profile"] == "secure" and it["tier"] == "low":
@@ -463,6 +496,13 @@ def parse_run(it):
             it["why"] = value
         else:
             it["run_errors"].append(f"unknown Run: clause {key or part}")
+    if place_rating(it) and it["override"] and (
+            it["override"][0]["id"] not in PLACE_RATING_MODELS or
+            it["override"][1] not in ("high", "xhigh", "max")):
+        it["run_errors"].append("place-rating override requires an approved strong model at high effort")
+    if it["tier"] == "low" and it["override"] and not low_model_effort_ok(
+            it["override"][0]["id"], it["override"][1]):
+        it["run_errors"].append("LOW Model: override exceeds the approved economical model/effort ceiling")
     if not it["why"]:
         it["run_errors"].append("Run: needs a Why: clause")
     # Every recommended model must be able to do the work: a text-only model never gets vision work.
@@ -554,14 +594,6 @@ def caps_for(it):
     if route == route_research and route_research:
         return research_caps
     return visual_caps if route == route_visual else base_caps
-EFFORT_RANK = {e: i for i, e in enumerate(("none", "minimal", "low", "medium", "high", "xhigh", "max"))}
-
-def effort_at_least(actual, floor):
-    # Fixed internal reasoning is not equivalent to a selectable reasoning budget.
-    if "fixed" in (actual, floor):
-        return actual == floor
-    return actual in EFFORT_RANK and floor in EFFORT_RANK and EFFORT_RANK[actual] >= EFFORT_RANK[floor]
-
 raw_fixed_effort = os.environ.get("TRIPVENTORY_FIXED_EFFORT")
 fixed_effort_model = os.environ.get("TRIPVENTORY_FIXED_EFFORT_MODEL")
 fixed_effort = claim_label("reasoning_effort", raw_fixed_effort) if raw_fixed_effort is not None else None
@@ -614,7 +646,11 @@ def model_ok(it):
 
 def claim_gate(it, claim_model, claim_effort):
     """Why this run may not claim a profiled ticket, or None. Legacy tickets without Run: keep explicit claims."""
+    if place_rating(it) and claim_model not in PLACE_RATING_MODELS:
+        return "editorial place ratings require an approved strong model; GLM and non-allowlisted models are forbidden"
     if not it["run_lines"]:
+        if place_rating_lane(it):
+            return "editorial place rating requires place-rating profile"
         if it["tier"] == "low" and not low_model_effort_ok(claim_model, claim_effort):
             return "explicit LOW claims require a known approved economical model and effort"
         return None

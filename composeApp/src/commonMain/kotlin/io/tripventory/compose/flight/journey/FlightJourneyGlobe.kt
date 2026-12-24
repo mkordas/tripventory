@@ -1,12 +1,14 @@
 package io.tripventory.compose.flight.journey
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +18,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiStrings
@@ -54,6 +58,8 @@ internal class JourneyGlobeInput(
     val inGap: Boolean,
     /** From [journeyGlobeInstant]; null when day and night are switched off or the instant is unknown. */
     val sunEpochMs: Long?,
+    val flownSource: PositionSource = source,
+    val replaying: Boolean = false,
 )
 
 private fun FlightJourneyAirportDto?.vector(): GlobeVector? =
@@ -66,12 +72,9 @@ private fun FlightJourneyAirportDto?.vector(): GlobeVector? =
 internal fun journeyGlobeInstant(journey: FlightJourneyDto, replayRecordedAtUtc: String?, replayProgress: Double?, ageSeconds: Long): Long? {
     fun millis(value: String?) = value?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() }
     millis(replayRecordedAtUtc)?.let { return it }
-    val departure = millis(journey.actualDepartureUtc ?: journey.revisedDepartureUtc ?: journey.scheduledDepartureUtc)
     val arrival = millis(journey.actualArrivalUtc ?: journey.revisedArrivalUtc ?: journey.scheduledArrivalUtc)
-    if (replayProgress != null) {
-        if (departure == null || arrival == null || arrival <= departure) return null
-        return departure + ((arrival - departure) * replayProgress.coerceIn(0.0, 1.0)).toLong()
-    }
+    // No reliable frame time: never present a guessed terminator as historical evidence.
+    if (replayProgress != null) return null
     val finished = parseJourneyPhase(journey.phase) == FlightJourneyPhase.LANDED ||
         parsePositionSource(journey.positionSource) in setOf(PositionSource.RECORDED_TRAJECTORY, PositionSource.ESTIMATED_HISTORICAL_ROUTE)
     return if (finished) arrival else millis(journey.evaluatedAtUtc)?.plus(ageSeconds * 1000)
@@ -91,7 +94,7 @@ internal fun journeyGlobeScene(input: JourneyGlobeInput, territoryNames: Map<Str
     val planned = journey.destination.vector()
     val destination = effectiveDestination(journey).vector()
     val diverted = journey.actualDestination != null && planned != null && destination != planned
-    val kind = journeyFlownKind(input.source, input.isSynthetic)
+    val kind = journeyFlownKind(input.flownSource, input.isSynthetic)
     fun arc(from: GeoCoordinate, to: GeoCoordinate) = FlightRouteGeometry.greatCircle(from, to, maxStepDegrees = 2.0).map(GlobeVector::of)
 
     val routes = buildList {
@@ -101,7 +104,7 @@ internal fun journeyGlobeScene(input: JourneyGlobeInput, territoryNames: Map<Str
         // The straight link across missing telemetry says only that both ends belong to the same flight.
         flown.zipWithNext { before, after -> add(GlobeRoute(listOf(GlobeVector.of(before.last()), GlobeVector.of(after.first())), GlobeRouteKind.MISSING_TELEMETRY)) }
         val here = input.aircraftPosition ?: origin?.toCoordinate()?.takeIf { flown.isEmpty() }
-        if (!input.inGap && here != null && destination != null) {
+        if (!input.inGap && (input.replaying || parseJourneyPhase(journey.phase) != FlightJourneyPhase.LANDED) && here != null && destination != null) {
             val rest = arc(here, destination.toCoordinate())
             if (rest.size > 1 && GlobeVector.angle(rest.first(), rest.last()) > 1e-4) add(GlobeRoute(rest, GlobeRouteKind.REMAINING))
         }
@@ -114,9 +117,9 @@ internal fun journeyGlobeScene(input: JourneyGlobeInput, territoryNames: Map<Str
     val aircraft = input.aircraftPosition?.let { at ->
         val position = GlobeVector.of(at)
         // Without a reported heading the nose follows the way to the destination, as on the flat map's route.
-        val heading = input.aircraftHeading ?: destination?.takeIf { GlobeVector.angle(position, it) > 1e-4 }
+        val heading = input.aircraftHeading?.takeIf { it.isFinite() }?.let(FlightJourneyEngine::normalizeBearing) ?: destination?.takeIf { GlobeVector.angle(position, it) > 1e-4 }
             ?.let { FlightJourneyEngine.interpolateGreatCircle(at, it.toCoordinate(), 0.0).second } ?: 0.0
-        GlobeAircraft(position, heading, GlobeAircraftShape.forIcao(journey.aircraftTypeCode), kind == GlobeRouteKind.LIVE)
+        GlobeAircraft(position, heading, GlobeAircraftShape.forIcao(journey.aircraftTypeCode), journeyFlownKind(input.source, input.isSynthetic) == GlobeRouteKind.LIVE)
     }
     return GlobeScene(
         routes, markers, aircraft,
@@ -148,6 +151,7 @@ internal fun FlightJourneyGlobe(
     description: String,
     strings: UiStrings,
     modifier: Modifier = Modifier,
+    insets: PaddingValues = OVERLAY_INSETS,
 ) {
     var names by remember(strings.language) { mutableStateOf(emptyMap<String, String>()) }
     LaunchedEffect(strings.language) {
@@ -155,11 +159,22 @@ internal fun FlightJourneyGlobe(
         names = TerritoryNames.allFor(strings.language)
     }
     val scene = remember(input, names) { journeyGlobeScene(input, names) }
-    val focus = remember(input.journey.origin, input.journey.destination, input.journey.actualDestination, route, track) {
+    val routeFocus = remember(input.journey.origin, input.journey.destination, input.journey.actualDestination, route, track) {
         journeyGlobeFocus(input.journey, route, track)
     }
+    val fallbackFocus = remember(scene.aircraft?.position.takeIf { routeFocus.isEmpty() }) {
+        listOfNotNull(scene.aircraft?.position.takeIf { routeFocus.isEmpty() })
+    }
+    val focus = routeFocus.ifEmpty { fallbackFocus }
     val filming = cameraMode == JourneyCameraMode.CINEMATIC && replayProgress != null && scene.aircraft != null
     val radians = remember(route) { route.zipWithNext { a, b -> GlobeVector.angle(GlobeVector.of(a), GlobeVector.of(b)) }.sum() }
+
+    // Fit only when the itinerary/viewport changes, not for each cinematic frame.
+    val filmOverview = remember(focus, camera.viewport, filming) { if (filming && camera.viewport.isUsable) GlobeFraming.fit(focus, camera.viewport) else null }
+    val film = remember(filmOverview, radians) { filmOverview?.let { GlobeRouteFilm(it, radians) } }
+    val filmPose = remember(film, replayProgress, scene.aircraft, filming) {
+        if (filming) scene.aircraft?.let { film?.poseAt(replayProgress ?: 0.0, it.position, it.headingDegrees) } else null
+    }
 
     Box(modifier.fillMaxSize()) {
         GlobeCanvas(
@@ -168,38 +183,61 @@ internal fun FlightJourneyGlobe(
             mode = when (cameraMode) {
                 JourneyCameraMode.FREE_EXPLORE -> GlobeCameraMode.FREE
                 JourneyCameraMode.FIT_ROUTE -> GlobeCameraMode.FIT
+                JourneyCameraMode.OVERVIEW -> GlobeCameraMode.OVERVIEW
                 JourneyCameraMode.FOLLOW_AIRCRAFT -> GlobeCameraMode.FOLLOW
                 JourneyCameraMode.CHASE_AIRCRAFT -> GlobeCameraMode.CHASE
                 JourneyCameraMode.CINEMATIC -> if (filming) GlobeCameraMode.SCRIPT else GlobeCameraMode.FIT
             },
             focus = focus,
             description = description,
-            insets = OVERLAY_INSETS,
+            insets = insets,
             style = style,
             onStyleUnavailable = onStyleUnavailable,
             reducedMotion = reducedMotion,
             easeAircraft = replayProgress == null,
-            script = if (!filming) null else ({
-                val aircraft = camera.aircraft ?: scene.aircraft
-                GlobeFraming.fit(focus, camera.viewport)?.let { overview ->
-                    aircraft?.let { GlobeRouteFilm(overview, radians).poseAt(replayProgress ?: 0.0, it.position, it.headingDegrees) }
-                }
-            }),
+            scriptPose = filmPose,
             onUserMove = { onCameraMode(JourneyCameraMode.FREE_EXPLORE) },
             modifier = Modifier.testTag("flight-journey-map"),
         )
-        Column(
-            Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (input.aircraftPosition != null) {
-                GlobeControl(JourneyGlobeIcons.Chase, strings.text(UiTextFlightJourney.CHASE), "journey-control-chase",
-                    cameraMode == JourneyCameraMode.CHASE_AIRCRAFT) { onCameraMode(JourneyCameraMode.CHASE_AIRCRAFT) }
-                GlobeControl(TripventoryIcons.MyLocation, strings.text(UiTextFlightJourney.FOLLOW), "journey-control-follow",
-                    cameraMode == JourneyCameraMode.FOLLOW_AIRCRAFT) { onCameraMode(JourneyCameraMode.FOLLOW_AIRCRAFT) }
+        var cameraMenuOpen by remember { mutableStateOf(false) }
+        val presentMode = cameraMode
+        val label = when (presentMode) {
+            JourneyCameraMode.CHASE_AIRCRAFT -> UiTextFlightJourney.CHASE
+            JourneyCameraMode.FOLLOW_AIRCRAFT -> UiTextFlightJourney.FOLLOW
+            JourneyCameraMode.OVERVIEW -> UiTextFlightJourney.WHOLE_EARTH
+            JourneyCameraMode.CINEMATIC -> UiTextFlightJourney.CINEMATIC
+            JourneyCameraMode.FREE_EXPLORE -> UiTextFlightJourney.FREE_CAMERA
+            JourneyCameraMode.FIT_ROUTE -> UiTextFlightJourney.FIT_ROUTE
+        }
+        val cameraIcon = when (presentMode) {
+            JourneyCameraMode.CHASE_AIRCRAFT -> JourneyGlobeIcons.Chase
+            JourneyCameraMode.FOLLOW_AIRCRAFT -> TripventoryIcons.MyLocation
+            JourneyCameraMode.OVERVIEW -> JourneyGlobeIcons.Earth
+            JourneyCameraMode.CINEMATIC -> JourneyGlobeIcons.Film
+            else -> TripventoryIcons.CenterFocusStrong
+        }
+        Box(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 12.dp)) {
+            GlobeMenuButton(cameraIcon, strings.text(label), strings.text(label), "journey-control-camera",
+                cameraMenuOpen, onClick = { cameraMenuOpen = true })
+            DropdownMenu(expanded = cameraMenuOpen, onDismissRequest = { cameraMenuOpen = false }) {
+                @Composable
+                fun ModeItem(mode: JourneyCameraMode, tag: String, key: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+                    DropdownMenuItem(
+                        text = { Text(strings.text(key)) },
+                        onClick = { cameraMenuOpen = false; onCameraMode(mode) },
+                        modifier = Modifier.testTag("journey-control-$tag").semantics { selected = presentMode == mode },
+                        leadingIcon = { Icon(icon, null, tint = if (presentMode == mode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) },
+                        trailingIcon = if (presentMode == mode) ({ Text("✓", color = MaterialTheme.colorScheme.primary) }) else null,
+                    )
+                }
+                ModeItem(JourneyCameraMode.FIT_ROUTE, "fit-route", UiTextFlightJourney.FIT_ROUTE, TripventoryIcons.CenterFocusStrong)
+                ModeItem(JourneyCameraMode.OVERVIEW, "overview", UiTextFlightJourney.WHOLE_EARTH, JourneyGlobeIcons.Earth)
+                if (input.aircraftPosition != null) {
+                    ModeItem(JourneyCameraMode.FOLLOW_AIRCRAFT, "follow", UiTextFlightJourney.FOLLOW, TripventoryIcons.MyLocation)
+                    ModeItem(JourneyCameraMode.CHASE_AIRCRAFT, "chase", UiTextFlightJourney.CHASE, JourneyGlobeIcons.Chase)
+                }
+                ModeItem(JourneyCameraMode.FREE_EXPLORE, "free", UiTextFlightJourney.FREE_CAMERA, TripventoryIcons.CenterFocusStrong)
             }
-            GlobeControl(TripventoryIcons.CenterFocusStrong, strings.text(UiTextFlightJourney.FIT_ROUTE), "journey-control-fit-route",
-                cameraMode == JourneyCameraMode.FIT_ROUTE) { onCameraMode(JourneyCameraMode.FIT_ROUTE) }
         }
     }
 }

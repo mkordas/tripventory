@@ -72,6 +72,8 @@ internal class GlobeRenderer(
     private val fineGraticule = Path()
     private val scratch = Path()
     private var geographyKey: Any? = null
+    private var routeKey: List<GlobeRoute>? = null
+    private var preparedRoutes: List<GlobeRoute> = emptyList()
 
     /** Outline vertices in the current geography; reported by the benchmark. */
     var geographyVertices = 0
@@ -84,7 +86,7 @@ internal class GlobeRenderer(
         drawRect(palette.space)
         projector.begin(view)
         drawStars(view, palette)
-        prepareGeography(view, scene, detail)
+        prepareGeography(view, scene, detail, pictured != null)
 
         val limb = Path().also(projector::appendLimb)
         if (pictured != null) {
@@ -117,7 +119,7 @@ internal class GlobeRenderer(
         }
 
         val aircraftPx = scene.aircraft?.let { aircraftSizePx(view, it) } ?: 0f
-        drawRoutes(scene, palette)
+        drawRoutes(scene, palette, detail)
         drawMarkers(view, scene, palette)
         scene.aircraft?.let { drawAircraft(view, scene, it, aircraftPx, palette) }
         if (text != null) drawLabels(view, scene, aircraftPx, palette, text, free, pictured != null)
@@ -174,12 +176,12 @@ internal class GlobeRenderer(
         uniform("${name}Blend", (level - near).toFloat())
     }
 
-    private fun prepareGeography(view: GlobeView, scene: GlobeScene, detail: GlobeDetail) {
-        val key = listOf(view.pose, view.size, view.opticalCenter, view.focalPx, detail, scene.visitedKeys)
+    private fun prepareGeography(view: GlobeView, scene: GlobeScene, detail: GlobeDetail, pictured: Boolean) {
+        val key = listOf(view.pose, view.size, view.opticalCenter, view.focalPx, detail, scene.visitedKeys, pictured)
         if (key == geographyKey) return
         geographyKey = key
         listOf(land, visited, visitedEnclaves, borders, coastGlow, graticule, fineGraticule).forEach(Path::reset)
-        for (line in GRATICULE) projector.appendLine(line, graticule)
+        if (!pictured) for (line in GRATICULE) projector.appendLine(line, graticule)
         if (detail != GlobeDetail.ECONOMY && fineGraticuleAlpha(view) > 0f) for (line in FINE_GRATICULE) projector.appendLine(line, fineGraticule)
         for (ring in rings) {
             val isVisited = ring.key in scene.visitedKeys
@@ -192,7 +194,7 @@ internal class GlobeRenderer(
         }
         geographyVertices = projector.emittedVertices
         // A glow several pixels wide does not need every fjord, and wide strokes are the most expensive thing here.
-        if (detail != GlobeDetail.ECONOMY) for (ring in rings) projector.appendRing(ring, scratch, coastGlow, GLOW_TOLERANCE_PX)
+        if (!pictured && detail != GlobeDetail.ECONOMY) for (ring in rings) projector.appendRing(ring, scratch, coastGlow, GLOW_TOLERANCE_PX)
     }
 
     /** A five-degree grid fades in close to the ground, where open ocean would otherwise give no sense of movement. */
@@ -252,10 +254,17 @@ internal class GlobeRenderer(
     // endregion
     // region Journey
 
-    private fun DrawScope.drawRoutes(scene: GlobeScene, palette: GlobePalette) {
-        for (route in scene.routes.sortedBy { ROUTE_ORDER.indexOf(it.kind) }) {
+    private fun DrawScope.drawRoutes(scene: GlobeScene, palette: GlobePalette, detail: GlobeDetail) {
+        // Rotation/zoom should reproject, not subdivide a previously prepared route again.
+        if (routeKey != scene.routes) {
+            routeKey = scene.routes
+            preparedRoutes = scene.routes.sortedBy { ROUTE_ORDER.indexOf(it.kind) }
+                .map { it.copy(points = smooth(it.points)) }
+        }
+        val glow = if (detail == GlobeDetail.ECONOMY) GLOW.takeLast(1) else GLOW
+        for (route in preparedRoutes) {
             scratch.reset()
-            if (!projector.appendLine(smooth(route.points), scratch)) continue
+            if (!projector.appendLine(route.points, scratch)) continue
             fun line(color: Color, width: Float, dash: PathEffect? = null) =
                 drawPath(scratch, color, style = Stroke(width.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = dash))
             fun dash(on: Float, off: Float) = PathEffect.dashPathEffect(floatArrayOf(on.dp.toPx(), off.dp.toPx()))
@@ -267,11 +276,11 @@ internal class GlobeRenderer(
                     line(palette.brand.copy(alpha = 0.85f), 1.8f, dash(5f, 6f))
                 }
                 GlobeRouteKind.ESTIMATED -> {
-                    for ((width, alpha) in GLOW) line(palette.brand.copy(alpha = alpha * 0.7f), width)
+                    for ((width, alpha) in glow) line(palette.brand.copy(alpha = alpha * 0.7f), width)
                     line(lerp(palette.brand, palette.ink, 0.35f), 2.4f, dash(10f, 5f))
                 }
                 GlobeRouteKind.RECORDED, GlobeRouteKind.LIVE -> {
-                    for ((width, alpha) in GLOW) line(palette.brand.copy(alpha = alpha), width)
+                    for ((width, alpha) in glow) line(palette.brand.copy(alpha = alpha), width)
                     line(if (route.kind == GlobeRouteKind.LIVE) palette.live else palette.ink, 2.3f)
                 }
             }
@@ -301,7 +310,7 @@ internal class GlobeRenderer(
     private fun DrawScope.aircraftSizePx(view: GlobeView, aircraft: GlobeAircraft): Float {
         val lean = (view.pose.tiltDegrees / GlobeFraming.CHASE_TILT).coerceIn(0.0, 1.0)
         val near = (1 - view.pose.range / 1.2).coerceIn(0.0, 1.0)
-        val dp = 34 + 14 * near + 58 * lean.pow(2.2) * near
+        val dp = 32 + 12 * near + 44 * lean.pow(2.0) * near
         return (dp * aircraft.shape.relativeSize).toFloat().dp.toPx()
     }
 
@@ -323,18 +332,8 @@ internal class GlobeRenderer(
         val lifted = ground * (1 + scale * 0.16)
         fun world(p: GlobeVector, base: GlobeVector, k: Double) = base + (right * p.x + forward * p.y + ground * p.z) * (scale * k)
         val mesh = GlobeAircraftMesh.of(aircraft.shape)
-        for ((grow, alpha) in SHADOW) {
-            scratch.reset()
-            for (face in mesh.faces) {
-                if (face.normal.z < 0.25 || face.material == GlobeAircraftMaterial.PROPELLER) continue
-                face.corners.forEachIndexed { i, c ->
-                    val p = view.project(world(GlobeVector(c.x, c.y, 0.0), ground, grow)) ?: return
-                    if (i == 0) scratch.moveTo(p.x, p.y) else scratch.lineTo(p.x, p.y)
-                }
-                scratch.close()
-            }
-            drawPath(scratch, palette.space.copy(alpha = alpha))
-        }
+        // A small neutral contact marker, not a fabricated ground-projected aircraft shadow.
+        drawCircle(palette.space.copy(alpha = 0.24f), sizePx * 0.13f, at)
 
         val sun = scene.subsolarPoint
         val sunHeight = sun?.let { it dot ground } ?: 0.0
@@ -407,9 +406,11 @@ internal class GlobeRenderer(
                 Offset(at.x + gap, at.y - box.height / 2), Offset(at.x - gap - box.width, at.y - box.height / 2),
             ).map { Rect(it, box) }
             val best = options.minBy { rect ->
-                val outside = rect.left < 4 || rect.top < 4 || rect.right > size.width - 4 || rect.bottom > size.height - 4
+                val area = free ?: Rect(0f, 0f, size.width, size.height)
+                val outside = rect.left < area.left || rect.top < area.top || rect.right > area.right || rect.bottom > area.bottom
                 (if (outside) 1000 else 0) + taken.count { it.overlaps(rect) } * 100 + routeDots.count { rect.inflate(gap / 3).contains(it) }
             }
+            if (free != null && (best.left < free.left || best.top < free.top || best.right > free.right || best.bottom > free.bottom)) continue
             if (taken.any { it.overlaps(best) } && marker.kind == GlobeMarkerKind.ABANDONED) continue
             drawRoundRect(palette.space.copy(alpha = 0.82f), best.topLeft, best.size, CornerRadius(8.dp.toPx()))
             drawText(measured, topLeft = best.topLeft + pads)
@@ -444,7 +445,6 @@ internal class GlobeRenderer(
         const val GLOW_TOLERANCE_PX = 2.0
         val SHALLOWS = listOf(9f to 0.16f, 4.5f to 0.30f)
         val GLOW = listOf(15f to 0.05f, 11.5f to 0.07f, 8.5f to 0.10f, 6f to 0.15f, 4f to 0.25f)
-        val SHADOW = listOf(1.10 to 0.16f, 1.0 to 0.30f)
         val ROUTE_ORDER = listOf(
             GlobeRouteKind.ORIGINAL_PLAN, GlobeRouteKind.MISSING_TELEMETRY, GlobeRouteKind.REMAINING,
             GlobeRouteKind.ESTIMATED, GlobeRouteKind.RECORDED, GlobeRouteKind.LIVE,

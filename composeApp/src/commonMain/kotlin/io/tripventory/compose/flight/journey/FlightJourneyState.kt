@@ -12,12 +12,27 @@ import io.tripventory.shared.marginalia.DistanceUnit
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.time.Instant
 
 /** Direct estimate for the scheduled itinerary; never use flown-track or diversion distance here. */
 internal fun plannedJourneyDistanceKm(journey: FlightJourneyDto): Double? = FlightDistanceCalculator.tryGreatCircleKm(
     journey.origin?.latitude, journey.origin?.longitude,
     journey.destination?.latitude, journey.destination?.longitude,
 )
+
+/** Historical illumination is based only on a trustworthy replay timestamp, not today's clock. */
+internal fun journeySolarEpochMillis(
+    replaying: Boolean,
+    replayRecordedAtUtc: String?,
+    evaluatedAtUtc: String,
+    ageSinceFetchSeconds: Long,
+): Long? {
+    fun parsed(value: String?): Long? = value?.let {
+        runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull()
+    }
+    return if (replaying) parsed(replayRecordedAtUtc)
+    else parsed(evaluatedAtUtc)?.plus(ageSinceFetchSeconds * 1000)
+}
 
 /** Camera behavior on the Live Flight Journey map. */
 enum class JourneyCameraMode {
@@ -27,13 +42,15 @@ enum class JourneyCameraMode {
     /** Globe only: behind and above the aircraft. */
     CHASE_AIRCRAFT,
     /** Globe only: scripted replay. */
-    CINEMATIC
+    CINEMATIC,
+    /** Globe only: show the complete Earth disc. */
+    OVERVIEW
 }
 
 /** The flat map has no camera behind the aircraft; it keeps the closest equivalent when the view changes. */
 internal fun JourneyCameraMode.onFlatMap(): JourneyCameraMode = when (this) {
     JourneyCameraMode.CHASE_AIRCRAFT -> JourneyCameraMode.FOLLOW_AIRCRAFT
-    JourneyCameraMode.CINEMATIC -> JourneyCameraMode.FIT_ROUTE
+    JourneyCameraMode.CINEMATIC, JourneyCameraMode.OVERVIEW -> JourneyCameraMode.FIT_ROUTE
     else -> this
 }
 
@@ -152,9 +169,11 @@ internal fun phaseLabelKey(phase: FlightJourneyPhase): String = when (phase) {
     FlightJourneyPhase.UNKNOWN -> UiTextFlightJourney.PHASE_UNKNOWN
 }
 
-/** Transitions camera to FREE_EXPLORE on manual user gesture without fighting the user. */
+/** Transitions camera to FREE_EXPLORE on manual user gesture so FIT_ROUTE and FOLLOW_AIRCRAFT never fight the user. */
 internal fun cameraModeAfterUserGesture(current: JourneyCameraMode): JourneyCameraMode =
-    if (current == JourneyCameraMode.FOLLOW_AIRCRAFT) JourneyCameraMode.FREE_EXPLORE else current
+    if (current == JourneyCameraMode.FOLLOW_AIRCRAFT || current == JourneyCameraMode.FIT_ROUTE) {
+        JourneyCameraMode.FREE_EXPLORE
+    } else current
 
 /** Advances replay progress smoothly using real elapsed frame ms and speed multiplier. */
 internal fun advanceReplayProgress(
@@ -168,35 +187,83 @@ internal fun advanceReplayProgress(
     return (currentProgress + delta).coerceIn(0.0, 1.0)
 }
 
-/** Formats distance cleanly with tabular-friendly grouping and unit preference. */
-internal fun formatJourneyDistance(km: Double, unit: DistanceUnit): String = when (unit) {
-    DistanceUnit.KILOMETERS -> "${formatGroupedInt(km.roundToInt())} km"
-    DistanceUnit.MILES -> "${formatGroupedInt((km * 0.621371192).roundToInt())} mi"
+/**
+ * Rounds flown and remaining distances consistently against [totalKm] when they share the same
+ * route total so displayed `Flown + Remaining` always equals `Total` without off-by-1 rounding drift.
+ */
+internal fun reconciledJourneyDistances(
+    traveledKm: Double?,
+    remainingKm: Double?,
+    totalKm: Double?,
+    unit: DistanceUnit
+): Pair<Double?, Double?> {
+    if (traveledKm == null || remainingKm == null) return traveledKm to remainingKm
+    val factor = if (unit == DistanceUnit.MILES) 1.0 / io.tripventory.shared.marginalia.MarginaliaFormatter.KM_PER_MILE else 1.0
+    val refTotal = totalKm?.takeIf { abs((traveledKm + remainingKm) - it) <= 1.5 } ?: (traveledKm + remainingKm)
+    val totalRounded = (refTotal * factor).roundToInt()
+    val traveledRounded = (traveledKm * factor).roundToInt().coerceIn(0, totalRounded)
+    val remainingRounded = (totalRounded - traveledRounded).coerceAtLeast(0)
+    return (traveledRounded / factor) to (remainingRounded / factor)
 }
 
-/** Formats ground speed without false precision. */
-internal fun formatJourneySpeed(kmh: Int, unit: DistanceUnit): String = when (unit) {
-    DistanceUnit.KILOMETERS -> "${formatGroupedInt(kmh)} km/h"
-    DistanceUnit.MILES -> "${formatGroupedInt((kmh * 0.621371192).roundToInt())} mph"
+private fun kmToUnitInt(km: Double, unit: DistanceUnit): Int = when (unit) {
+    DistanceUnit.KILOMETERS -> km.roundToInt()
+    DistanceUnit.MILES -> (km / io.tripventory.shared.marginalia.MarginaliaFormatter.KM_PER_MILE).roundToInt()
 }
 
-/** Formats altitude cleanly in meters or feet. */
-internal fun formatJourneyAltitude(meters: Int, unit: DistanceUnit): String = when (unit) {
-    DistanceUnit.KILOMETERS -> "${formatGroupedInt(meters)} m"
-    DistanceUnit.MILES -> "${formatGroupedInt((meters * 3.28084).roundToInt())} ft"
-}
-
-/** Formats age in compact human-readable form ("<1m", "2m", "1h"). */
-internal fun formatFreshnessAge(freshnessSeconds: Long): String {
-    val s = freshnessSeconds.coerceAtLeast(0L)
-    return when {
-        s < 60L -> "<1m"
-        s < 3600L -> "${s / 60L}m"
-        else -> "${s / 3600L}h"
+/** Formats distance cleanly with locale-aware grouping and localized unit labels. */
+internal fun formatJourneyDistance(km: Double, unit: DistanceUnit, strings: UiStrings? = null): String {
+    val value = kmToUnitInt(km, unit)
+    val formatted = strings?.integer(value.toLong()) ?: formatGroupedInt(value)
+    return when (unit) {
+        DistanceUnit.KILOMETERS -> strings?.text(UiTextFlightJourney.UNIT_KM, formatted) ?: "$formatted km"
+        DistanceUnit.MILES -> strings?.text(UiTextFlightJourney.UNIT_MI, formatted) ?: "$formatted mi"
     }
 }
 
-/** Formats integer with thin space thousands grouping for crisp tabular alignment. */
+/** Formats ground speed without false precision. */
+internal fun formatJourneySpeed(kmh: Int, unit: DistanceUnit, strings: UiStrings? = null): String {
+    val value = when (unit) {
+        DistanceUnit.KILOMETERS -> kmh
+        DistanceUnit.MILES -> (kmh / io.tripventory.shared.marginalia.MarginaliaFormatter.KM_PER_MILE).roundToInt()
+    }
+    val formatted = strings?.integer(value.toLong()) ?: formatGroupedInt(value)
+    return when (unit) {
+        DistanceUnit.KILOMETERS -> strings?.text(UiTextFlightJourney.UNIT_KMH, formatted) ?: "$formatted km/h"
+        DistanceUnit.MILES -> strings?.text(UiTextFlightJourney.UNIT_MPH, formatted) ?: "$formatted mph"
+    }
+}
+
+/** Formats altitude cleanly in meters or feet. */
+internal fun formatJourneyAltitude(meters: Int, unit: DistanceUnit, strings: UiStrings? = null): String {
+    val value = when (unit) {
+        DistanceUnit.KILOMETERS -> meters
+        DistanceUnit.MILES -> (meters * 3.28084).roundToInt()
+    }
+    val formatted = strings?.integer(value.toLong()) ?: formatGroupedInt(value)
+    return when (unit) {
+        DistanceUnit.KILOMETERS -> strings?.text(UiTextFlightJourney.UNIT_M, formatted) ?: "$formatted m"
+        DistanceUnit.MILES -> strings?.text(UiTextFlightJourney.UNIT_FT, formatted) ?: "$formatted ft"
+    }
+}
+
+/** Formats age in compact localized form ("<1 min", "2 min", "1 h"). */
+internal fun formatFreshnessAge(freshnessSeconds: Long, strings: UiStrings? = null): String {
+    val s = freshnessSeconds.coerceAtLeast(0L)
+    return when {
+        s < 60L -> strings?.text(UiTextFlightJourney.AGE_LT_MIN) ?: "<1m"
+        s < 3600L -> {
+            val mins = (s / 60L).toString()
+            strings?.text(UiTextFlightJourney.AGE_MIN, mins) ?: "${mins}m"
+        }
+        else -> {
+            val hours = (s / 3600L).toString()
+            strings?.text(UiTextFlightJourney.AGE_HOUR, hours) ?: "${hours}h"
+        }
+    }
+}
+
+/** Formats integer with thin space thousands grouping for unit-test fallback without UiStrings. */
 private fun formatGroupedInt(value: Int): String {
     val sign = if (value < 0) "-" else ""
     val digits = abs(value.toLong()).toString()
@@ -213,9 +280,9 @@ private fun formatGroupedInt(value: Int): String {
 
 /**
  * Formats an ISO UTC instant as local `HH:mm` in [timeZoneId] when available;
- * appends `" UTC"` when no timezone is known so local city names never show misleading raw UTC times.
+ * appends localized `"UTC"` when no timezone is known so local city names never show misleading raw UTC times.
  */
-internal fun formatJourneyClockTime(iso: String?, timeZoneId: String? = null): String? {
+internal fun formatJourneyClockTime(iso: String?, timeZoneId: String? = null, strings: UiStrings? = null): String? {
     if (iso.isNullOrBlank()) return null
     val instant = runCatching { kotlin.time.Instant.parse(iso) }.getOrNull()
     if (instant != null && !timeZoneId.isNullOrBlank()) {
@@ -229,7 +296,7 @@ internal fun formatJourneyClockTime(iso: String?, timeZoneId: String? = null): S
     if (t.length < 5) return null
     val hhmm = t.substring(0, 5)
     return hhmm.takeIf { it[2] == ':' && it[0].isDigit() && it[1].isDigit() && it[3].isDigit() && it[4].isDigit() }
-        ?.let { if (iso.endsWith("Z")) "$it UTC" else it }
+        ?.let { if (iso.endsWith("Z")) (strings?.text(UiTextFlightJourney.UTC_SUFFIX, it) ?: "$it UTC") else it }
 }
 
 /** Formats a clean flight journey subtitle combining origin and effective destination. */

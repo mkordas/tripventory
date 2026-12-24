@@ -33,7 +33,7 @@ class FlightJourneyGlobeTest {
         journey: FlightJourneyDto = journey(), source: PositionSource = PositionSource.RECORDED_TRAJECTORY, synthetic: Boolean = false,
         at: GeoCoordinate? = east.last(), heading: Double? = 262.0, segments: List<List<GeoCoordinate>> = listOf(west, east), inGap: Boolean = false,
         sun: Long? = null,
-    ) = JourneyGlobeInput(journey, source, synthetic, at, heading, segments, inGap, sun)
+    ) = JourneyGlobeInput(journey, source, synthetic, at, heading, segments, inGap, sun, replaying = true)
 
     @Test
     fun onlyObservedPositionsLookObserved() {
@@ -102,7 +102,7 @@ class FlightJourneyGlobeTest {
         fun at(iso: String) = kotlin.time.Instant.parse(iso).toEpochMilliseconds()
         val flown = journey().copy(scheduledDepartureUtc = "2025-06-15T06:00:00Z", scheduledArrivalUtc = "2025-06-15T08:00:00Z")
         assertEquals(at("2025-06-15T08:00:00Z"), journeyGlobeInstant(flown, null, null, 0), "Not the day the page was opened.")
-        assertEquals(at("2025-06-15T07:00:00Z"), journeyGlobeInstant(flown, null, 0.5, 0))
+        assertNull(journeyGlobeInstant(flown, null, 0.5, 0), "No trustworthy replay instant for an estimated route.")
         assertEquals(at("2025-06-15T06:20:00Z"), journeyGlobeInstant(flown, "2025-06-15T06:20:00Z", 0.5, 0), "A recorded time wins.")
         assertNull(journeyGlobeInstant(journey(), null, 0.5, 0), "A date-only flight has no time of day.")
         val airborne = flown.copy(phase = "CRUISING", positionSource = "LIVE_OBSERVED")
@@ -114,6 +114,54 @@ class FlightJourneyGlobeTest {
     fun globeOnlyCamerasHaveAFlatEquivalent() {
         assertEquals(JourneyCameraMode.FOLLOW_AIRCRAFT, JourneyCameraMode.CHASE_AIRCRAFT.onFlatMap())
         assertEquals(JourneyCameraMode.FIT_ROUTE, JourneyCameraMode.CINEMATIC.onFlatMap())
+        assertEquals(JourneyCameraMode.FIT_ROUTE, JourneyCameraMode.OVERVIEW.onFlatMap())
         assertEquals(JourneyCameraMode.FREE_EXPLORE, JourneyCameraMode.FREE_EXPLORE.onFlatMap())
+    }
+
+    @Test
+    fun liveFixDoesNotTurnAnEstimatedRouteIntoTelemetry() {
+        val path = journeyDisplayedPath(emptyList(), west + east, emptySet(),
+            PositionSource.LIVE_OBSERVED, false, false, null, 0.5)
+        assertEquals(PositionSource.ESTIMATED, path.source)
+        val scene = journeyGlobeScene(input(source = PositionSource.LIVE_OBSERVED, segments = path.segments)
+            .let { JourneyGlobeInput(it.journey, it.source, false, it.aircraftPosition, it.aircraftHeading,
+                it.flownSegments, false, null, flownSource = path.source, replaying = true) })
+        assertTrue(scene.aircraft!!.live)
+        assertTrue(scene.routes.any { it.kind == GlobeRouteKind.ESTIMATED })
+        assertTrue(scene.routes.none { it.kind == GlobeRouteKind.LIVE || it.kind == GlobeRouteKind.RECORDED })
+    }
+
+    @Test
+    fun missingTelemetryAtExactReplayBoundaryNeverConnectsObservedSegments() {
+        val track = west + east
+        val frame = io.tripventory.shared.flight.journey.ReplayFrame(
+            position = east.first(), headingDegrees = 90.0, progressFraction = 0.5,
+            distanceTraveledKm = 100.0, distanceRemainingKm = 100.0,
+            fromRecordedTrack = true, segmentIndex = 1,
+        )
+        val path = journeyDisplayedPath(track, track, setOf(2), PositionSource.RECORDED_TRAJECTORY,
+            false, true, frame, 0.5)
+        assertEquals(listOf(west, listOf(east.first())), path.segments)
+        val scene = journeyGlobeScene(input(segments = path.segments))
+        assertEquals(1, scene.routes.count { it.kind == GlobeRouteKind.RECORDED })
+        assertEquals(1, scene.routes.count { it.kind == GlobeRouteKind.MISSING_TELEMETRY })
+    }
+
+    @Test
+    fun landedIncompleteTrackNeverSuggestsThatRemainingLegIsStillToFly() {
+        val scene = journeyGlobeScene(JourneyGlobeInput(journey(), PositionSource.RECORDED_TRAJECTORY,
+            false, west.last(), 90.0, listOf(west), false, null))
+        assertTrue(scene.routes.none { it.kind == GlobeRouteKind.REMAINING })
+    }
+
+    @Test
+    fun replayFallbackWithCurrentLiveStateIsStillEstimated() {
+        val route = west + east
+        val frame = FlightJourneyEngine.prepareReplay(emptyList(), route)(0.5)
+        assertNotNull(frame)
+        val path = journeyDisplayedPath(emptyList(), route, emptySet(), PositionSource.LIVE_OBSERVED,
+            false, true, frame, 0.5)
+        assertEquals(PositionSource.ESTIMATED_HISTORICAL_ROUTE, path.source)
+        assertTrue(GlobeVector.angle(GlobeVector.of(frame.position), GlobeVector.of(path.segments.single().last())) < 1e-6)
     }
 }

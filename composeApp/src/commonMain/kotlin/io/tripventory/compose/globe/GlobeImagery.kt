@@ -33,15 +33,14 @@ internal class GlobeImagery(val day: List<ImageBitmap>, val lights: List<ImageBi
 
     companion object {
         private const val LEVELS = 4
-        private var loaded: GlobeImagery? = null
 
-        /** Loaded only when an imagery style is first chosen, then kept. Null when the device cannot decode it: Atlas stays. */
-        suspend fun load(): GlobeImagery? = loaded ?: try {
+        /** Loaded only when an imagery style is first chosen, then owned by the active globe. Null when the device cannot decode it: Atlas stays. */
+        suspend fun load(): GlobeImagery? = try {
             val day = readBundledResourceBytes("files/globe/blue-marble.webp")
             val lights = readBundledResourceBytes("files/globe/city-lights.webp")
             withContext(Dispatchers.Default) {
                 GlobeImagery(levels(day.decodeToImageBitmap()), levels(lightness(lights.decodeToImageBitmap())))
-            }.also { loaded = it }
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Throwable) {

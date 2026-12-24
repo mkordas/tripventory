@@ -18,7 +18,10 @@ internal expect fun createGlobeShaderProgram(source: String): GlobeShaderProgram
 
 internal object GlobeShaders {
     /** Whether this device runs fragment programs; without them only the Atlas can be drawn. */
-    val isSupported: Boolean by lazy { createGlobeShaderProgram(LIGHT) != null }
+    val isSupported: Boolean by lazy {
+        createGlobeShaderProgram(SURFACE) != null && createGlobeShaderProgram(LIGHT) != null &&
+            createGlobeShaderProgram(IMAGERY) != null
+    }
 
     /** Camera ray against the unit sphere with an analytic, resolution-independent limb. */
     private const val RAY = """
@@ -69,7 +72,7 @@ half4 main(float2 p) {
     float3 closest = normalize(uEye + d * max(-b, 0.0));
     float s = uSunlit > 0.5 ? dot(closest, uSun) : 1.0;
     float lit = smoothstep(-0.30, 0.25, s);
-    float thickness = 0.020 * uScale;
+    float thickness = 0.015 * uScale;
     float air = 0.62 * exp(-altitude / thickness) + 0.20 * exp(-altitude / (thickness * 3.6));
     float3 glow = airColor(s) * air * mix(0.10, 1.0, lit);
 

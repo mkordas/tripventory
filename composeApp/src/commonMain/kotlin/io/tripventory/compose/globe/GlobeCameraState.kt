@@ -19,6 +19,7 @@ internal enum class GlobeCameraMode {
     FREE,
     /** The whole subject in view. */
     FIT,
+    OVERVIEW,
     FOLLOW,
     CHASE,
     /** A deterministic script decides the pose for every instant. */
@@ -148,7 +149,7 @@ internal class GlobeCameraState(initial: GlobeCameraPose = GlobeCameraPose(Globe
                 if (t >= 1.0) from = null
                 false
             }
-            mode == GlobeCameraMode.FIT || mode == GlobeCameraMode.SCRIPT -> { pose = goal; true }
+            mode == GlobeCameraMode.FIT || mode == GlobeCameraMode.SCRIPT || mode == GlobeCameraMode.OVERVIEW -> { pose = goal; true }
             else -> {
                 val next = GlobeCameraPose.approach(pose, goal, seconds, TRACKING_HALF_LIFE)
                 val close = next.isCloseTo(goal, viewport.view(next).focalPx)
@@ -168,6 +169,7 @@ internal class GlobeCameraState(initial: GlobeCameraPose = GlobeCameraPose(Globe
             GlobeCameraMode.CHASE -> if (subject == null) fit(focus) else
                 GlobeFraming.chase(subject.position, subject.headingDegrees, orbit, chaseTilt, chaseRange)
             GlobeCameraMode.FIT -> fit(focus)
+            GlobeCameraMode.OVERVIEW -> fit(focus)?.copy(range = GlobeCameraPose.OVERVIEW_RANGE, tiltDegrees = 0.0, headingDegrees = 0.0)
         }
     }
 
@@ -175,7 +177,7 @@ internal class GlobeCameraState(initial: GlobeCameraPose = GlobeCameraPose(Globe
         val key = focus to viewport
         if (key != fitKey) {
             fitKey = key
-            fitted = GlobeFraming.fit(focus, viewport)
+            fitted = GlobeFraming.fit(focus, viewport) ?: GlobeCameraPose(pose.target, GlobeCameraPose.OVERVIEW_RANGE)
         }
         return fitted
     }

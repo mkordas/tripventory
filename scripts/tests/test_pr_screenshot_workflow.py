@@ -664,7 +664,9 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("queue: max", caller.split("jobs:\n", 1)[1])  # serialized writes, never cancel publisher
         self.assertLess(caller.index("name: pr-head-plan"), caller.index("name: Cancel superseded screenshot run"))
         self.assertIn("needs.request.outputs.capture != 'true' && 'pr-head-plan'", caller)
-        self.assertEqual(renderer.count("uses: actions/cache/restore@v5"), 2)
+        self.assertEqual(renderer.count("uses: actions/cache/restore@v5"), 3)
+        self.assertIn('bash engine/scripts/web-e2e-apt-cache.sh restore', renderer)
+        self.assertNotIn('web-e2e-apt-cache.sh save', renderer)
         self.assertNotIn("uses: actions/cache/save", renderer)
         self.assertIn("cache-disabled: true", renderer)
         self.assertIn("needs.request.outputs.capture == 'true'", caller.split("  render-head:\n", 1)[1].split("  publish:\n", 1)[0])
