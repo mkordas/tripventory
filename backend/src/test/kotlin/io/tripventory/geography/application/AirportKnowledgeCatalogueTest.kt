@@ -79,6 +79,26 @@ class AirportKnowledgeCatalogueTest {
     }
 
     @Test
+    fun `top fifty facts cover the reviewed passenger ranking snapshot without extra airports`() {
+        // Freeze the research shard membership rather than silently reranking the historical shard
+        // whenever independently maintained annual passenger figures change.
+        val expected = setOf(
+            "ATL", "DXB", "HND", "DFW", "PVG", "ORD", "LHR", "IST", "CAN", "DEN",
+            "DEL", "ICN", "LAX", "CDG", "PEK", "SIN", "AMS", "MAD", "SZX", "KUL",
+            "FRA", "BKK", "JFK", "HKG", "MCO", "BCN", "TFU", "BOM", "MIA", "LAS",
+            "CGK", "SFO", "DOH", "PKX", "CLT", "JED", "SEA", "MNL", "PHX", "FCO",
+            "HGH", "SHA", "CKG", "KMG", "XIY", "SAW", "IAH", "TPE", "GRU", "EWR",
+        )
+        val anchor = AirportKnowledgeShard("anchors", checkNotNull(classpath("catalogue/airport-knowledge/anchors.tsv")))
+        val top = AirportKnowledgeShard("top-001-050", checkNotNull(classpath("catalogue/airport-knowledge/top-001-050.tsv")))
+        val catalogue = AirportKnowledgeCatalogue.parse(
+            listOf(anchor, top), { it in shippedBindings }, { _, _ -> true }, today = AS_OF,
+        )
+        assertEquals(50, expected.size)
+        assertEquals(expected, catalogue.recordedIataCodes)
+    }
+
+    @Test
     fun `a missing locale file fails the shipped load as a server fault`() {
         val read: (String) -> String? = { path ->
             if (path.endsWith("top-051-100/fr.properties")) null else classpath(path)
