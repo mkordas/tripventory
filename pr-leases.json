@@ -1,4 +1,47 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:900": {
+      "owner": "F-2026-12-24T03:53Z",
+      "expectedHead": "f51d15f73cf7f4b5660b0065b9a23253c73e7690",
+      "baseHead": "24d7c5d9180644444deb8bb67f9ae0f935a6d1c4",
+      "leaseUntil": "2026-12-24T03:59:58.218Z"
+    },
+    "pr:904": {
+      "owner": "F-2026-12-24T03:53Z",
+      "expectedHead": "ebcaafecfd6a7eabfc5bf5373c26733a8f588b26",
+      "baseHead": "24d7c5d9180644444deb8bb67f9ae0f935a6d1c4",
+      "leaseUntil": "2026-12-24T03:59:58.218Z"
+    },
+    "pr:907": {
+      "owner": "F-2026-12-24T03:53Z",
+      "expectedHead": "466a142c72659498dfe7421af6d4e865da8599cc",
+      "baseHead": "24d7c5d9180644444deb8bb67f9ae0f935a6d1c4",
+      "leaseUntil": "2026-12-24T03:59:58.218Z"
+    },
+    "pr:910": {
+      "owner": "F-2026-12-24T03:53Z",
+      "expectedHead": "8dfe50c1066817c4e7d883ac7e682a2fc2466549",
+      "baseHead": "24d7c5d9180644444deb8bb67f9ae0f935a6d1c4",
+      "leaseUntil": "2026-12-24T03:59:58.218Z"
+    },
+    "pr:912": {
+      "owner": "F-2026-12-24T03:53Z",
+      "expectedHead": "2b2bc3e30b4c86df6c303213d1ce0ad919201637",
+      "baseHead": "24d7c5d9180644444deb8bb67f9ae0f935a6d1c4",
+      "leaseUntil": "2026-12-24T03:59:58.218Z"
+    },
+    "pr:916": {
+      "owner": "F-2026-12-24T03:53Z",
+      "expectedHead": "601739f423c5df7986cdba959ced1b819d38273d",
+      "baseHead": "24d7c5d9180644444deb8bb67f9ae0f935a6d1c4",
+      "leaseUntil": "2026-12-24T03:59:58.218Z"
+    },
+    "pr:898": {
+      "owner": "F-2026-12-24T03:53Z",
+      "expectedHead": "ded844762c77f05b3a5c1b6ada1312b8701e2bf7",
+      "baseHead": "24d7c5d9180644444deb8bb67f9ae0f935a6d1c4",
+      "leaseUntil": "2026-12-24T03:59:58.218Z"
+    }
+  }
 }
