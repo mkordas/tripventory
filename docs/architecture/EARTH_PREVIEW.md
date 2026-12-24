@@ -25,7 +25,7 @@ Main is authoritative. PR #921 owns the globe, its device qualification, side ca
 
 The globe camera orbits a point on the surface, no closer than about 250 km and tilted at most 78°. A true view from a seat at cruise height is therefore not possible. The side camera is a raised view, always labelled as simulated.
 
-PR #887 owns live controls, archive integrity and gaps. It also changes the side returned by `windowViews` and the horizon constant, so TV-1203 starts only after it lands. TV-1201, TV-1204 and TV-1205 do not touch its files. Reuse WindowDiscovery, FlightMode, WindowSide, SolarStrip and the current map controls. Never start GPS, a live lookup or a tracker from preview. No dependency on #849 or on constructing a journey from raw story text. Use only confirmed saved journeys, preserve partial ordering. PR #908 supplies candidate airport facts, not permission to publish. Keep TV-834 as the single region download manager. Read [map decision](EXPLORE_MAP_DECISION.md), [storage](STATIC_DATA_STORAGE.md), [owner decisions](OWNER_DECISIONS.md) and [local export](MOTION_LOCAL_EXPORT.md).
+PR #887 owns live controls, archive integrity and gaps. It also changes the side returned by `windowViews` and the horizon constant. The pure daylight helper (TV-1203) is independent: create a new file using the existing main predicate and fixed fixtures, without editing `WindowDiscovery.kt`. TV-1208 and the Best window card can ship while #887 remains held. TV-1268 is the only behaviour-preserving live-wrapper reconciliation, deferred until #887 lands or closes; keep the two paths identical until that adapter is delivered. TV-1201, TV-1203, TV-1204 and TV-1205 do not touch its files. Reuse WindowDiscovery, FlightMode, WindowSide, SolarStrip and the current map controls. Never start GPS, a live lookup or a tracker from preview. No dependency on #849 or on constructing a journey from raw story text. Use only confirmed saved journeys, preserve partial ordering. PR #908 supplies candidate airport facts, not permission to publish. Keep TV-834 as the single region download manager. Read [map decision](EXPLORE_MAP_DECISION.md), [storage](STATIC_DATA_STORAGE.md), [owner decisions](OWNER_DECISIONS.md) and [local export](MOTION_LOCAL_EXPORT.md).
 
 ## Flight
 
@@ -52,15 +52,15 @@ The second source makes advice work offline for a flight the user never prepared
 
 **Side score.** Each eligible sight scores `weight × (1 − distance / range)`. Weight is 3 for `prominence` ≤ 250 (World Icons), 2 for < 1000 and 1 otherwise. A side's score is the sum of its best five sights, ordered by score, then distance along the path, then ID. When the clock is known, only sights where the Sun is up at the time of the pass count. List the others separately as passed in the dark. Without a clock count all and say that daylight is unknown.
 
-**Verdict.** Both scores zero: no sights. Gap ≤ 15% of the larger score: comparable. Otherwise the larger side leads, and its certainty comes from repeating the score with the whole route moved 10 km left and 10 km right, keeping `h` and range fixed:
+**Verdict.** Both scores zero: no daylight recommendation. If the dark list is nonempty with known UTC bounds, distinguish known sights passed in darkness from a genuinely empty catalogue. Gap ≤ 15% of the larger score: comparable. Otherwise the larger side leads, and its certainty comes from repeating the score with the whole route moved 10 km left and 10 km right, keeping `h` and range fixed:
 
 | Moved routes | Verdict | Wording |
 |---|---|---|
-| Same side leads in both | `FIRM` | "Sit on the right" |
+| Same side leads in both | `FIRM` | "Estimated route: right side" |
 | The other side leads in at least one | `DEPENDS` | "Depends on the route flown", with the best sights of both sides |
-| Anything else | `LIKELY` | "Right is probably better" |
+| Anything else | `LIKELY` | "Estimated route: probably right" |
 
-Never show the score or a percentage. Name up to three sights, approximate times when known, the assumed great-circle route and the assumed height. This is a sightseeing heuristic, never a probability or an official place rating.
+A verdict’s strength describes stability under the model’s ±10 km shifts, never confidence in the actual future flight path. Put the provenance in the verdict itself (estimated route, or planned route when filed geometry is available); do not bury it in a note. Separately test a wider synthetic reroute that reverses a side, even when the nominal model is FIRM. Never show the score or a percentage. Name up to three sights, approximate times when known, the assumed great-circle route and the assumed height. This is a sightseeing heuristic, never a probability or an official place rating.
 
 **Golden fixture.** ZRH (47.4647, 8.5492) to NCE (43.6584, 7.2159) with only these eight places, computed with the repository's `Geodesic` on 2026-12-24. Tolerance 0.01 for scores and 100 m for offsets.
 
@@ -77,7 +77,7 @@ Never show the score or a percentage. Name up to three sights, approximate times
 
 Left 0.48, right 8.44. Moved 10 km left 0.70 / 7.44, moved 10 km right 1.36 / 3.80. Verdict: right, `FIRM`. The reverse flight gives left with the same numbers. These coordinates belong to the fixture; a catalogue correction does not change it.
 
-**Sun.** Extract one daylight test from `horizonEvents` and use it for both the live view and the preview. A sight is in daylight when the Sun is up at the sight at the time of its pass. For sunrise and sunset seen from the aircraft, evaluate the moving position and assumed height every 5 minutes, then bisect each change to ≤ 1 minute. Return the approximate time and the side of the Sun. Report glare on a side while the Sun is 0–25° high there. Suppress all clock labels without valid UTC bounds. No weather or visibility guarantees.
+**Sun.** TV-1203 establishes the pure daylight predicate from the existing `horizonEvents` formula; TV-1208 consumes it immediately and TV-1268 switches the live wrapper to the same helper only after its owning branch is resolved. A sight is in daylight when the Sun is up at the sight at the time of its pass (ground horizon, not the aircraft altitude); invalid coordinates are unknown, not darkness. For sunrise and sunset seen from the aircraft, evaluate the moving position and assumed height every 5 minutes, then bisect each change to ≤ 1 minute. Return the approximate time and the side of the Sun. Report glare on a side while the Sun is 0–25° high there. Suppress all clock labels without valid UTC bounds. No weather or visibility guarantees.
 
 **Terrain.** For qualified surface data only, compare line-of-sight height to sampled surface with Earth curvature and common vertical datum. Unknown heights, voids or missing datum give unknown occlusion. No aviation navigation, safety or clearance use.
 

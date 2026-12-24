@@ -2343,7 +2343,7 @@ This extends dispatch priority only. No new R0 release dependencies. For the exi
 [Owner direction](../architecture/OWNER_DECISIONS.md) · [Shared contract, data candidates, algorithm and acceptance](../architecture/EARTH_PREVIEW.md).
 The first user outcome is the offline Best window card on the flight page. The globe preview with both windows follows. P0 computation, P1 free imagery and P1 E8 owner desktop work can proceed independently. No paid acquisition, new service, navigation advice, automatic publishing or new mobile export. Verify on synthetic inputs before any live source. Keep active sprint reservations intact.
 
-**Build order.** Now, in parallel: TV-1201 → TV-1204 → TV-1205, TV-1212, TV-1220–TV-1224. After #887: TV-1203 → TV-1208 → TV-1262 (first release) → TV-1263, TV-1264. After #921: TV-1200 → TV-1206 → TV-1209 → TV-1211 → TV-1255.
+**Build order.** Now, in parallel: TV-1201 → TV-1204 → TV-1205; TV-1203 → TV-1208; TV-1212; TV-1220–TV-1224. Once TV-1205 and TV-1208 pass, TV-1262 (first release) → TV-1263, TV-1264. TV-1268 reconciles the live wrapper only after #887 lands or closes; neither it nor #887 gates the first release. After #921: TV-1200 → TV-1206 → TV-1209 → TV-1211 → TV-1255.
 
 **Merged tickets.** The removed IDs stay retired: TV-1202 → TV-1204, TV-1207 → TV-1208, TV-1210 → TV-1206, TV-1228 → TV-1227, TV-1230 → TV-1229, TV-1261 → TV-1245.
 
@@ -2368,15 +2368,24 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Accept:** Tests cover both builders giving equal geometry for one flight, revised over scheduled times, date-only, month and year precision without a clock, reversed time, missing destination, same airport, cancelled and NaN coordinates.
 - **Verify:** Run scripts/check.sh shared '*PreviewInput*'.
 
-### TV-1203 - Share the horizon and daylight test
-**DEFERRED** · Low · S · P0 · Depends: TV-1204 · Lanes: shared-domain/explore/window, file/window-discovery
-- **Run:** code-low · Why: behaviour-preserving extraction of two pure functions.
-- **Deferred:** Only until #887 lands or closes, because it changes `windowViews` and `horizonEvents`. Then change this ticket to PLANNED. TV-1201, TV-1204 and TV-1205 do not wait for it.
+### TV-1203 - Establish the pure daylight predicate
+**PLANNED** · Low · S · P0 · Depends: none · Lanes: shared-domain/flight-preview/sun-predicate
+- **Run:** code-low · Why: existing pure formula, fixed input and parity fixtures; no live code change.
 - **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
-- **Touch:** `shared/.../explore/WindowDiscovery.kt`, `shared/.../explore/SunLight.kt` (new) and their tests.
-- **Spec:** Extract `isSunUp(point, epochMs, heightMeters)` from the private threshold in `horizonEvents`. Make `windowViews` and `horizonEvents` use it and `Geodesic.horizonMeters` from TV-1204. Change no result, side, order or time.
-- **Accept:** Before the extraction, add golden results from main for `windowViews` (date line, below 1500 m, missing heading, 600 s boundary) and `horizonEvents` (equator, polar day, polar night). They pass unchanged afterwards.
-- **Verify:** Run scripts/check.sh shared '*WindowDiscovery*'.
+- **Touch:** `shared/.../explore/SunLight.kt` and `SunLightTest.kt` (new); read `WindowDiscovery.kt` solely as the reference.
+- **Spec:** Define `isSunUp(point, epochMs, heightMeters): Boolean?` using the current main `horizonEvents` threshold (-0.833° plus height-dependent horizon depression), `FlightJourneyEngine.subsolarPoint`, and the same valid 0–20,000 m height range/default 0 m. Invalid coordinates return unknown (null), never darkness. Do not edit any live wrapper, side, horizon range or held PR. TV-1208 uses this helper; TV-1268 later replaces the inline live predicate.
+- **Accept:** Pin reference results for equator, date line, polar day/night, exact threshold, altitude 0/10,500 m, invalid and unknown input. Compare fixed-coordinate crossings with main's existing `horizonEvents` within its existing bisection precision. No change to live code, no dependency on #887.
+- **Verify:** Run scripts/check.sh shared '*SunLight*'.
+
+### TV-1268 - Reconcile the live window wrappers with shared daylight and horizon helpers
+**DEFERRED** · Low · S · P1 · Depends: TV-1203, TV-1204 · Lanes: shared-domain/explore/window, file/window-discovery
+- **Run:** code-low · Why: behavior-preserving delegation to tested existing pure functions only.
+- **Deferred:** Until #887 lands or closes; never merge, unblock or modify it to satisfy this ticket. Change to PLANNED only after its final contract is on main. The offline Best window card does not depend on this adapter.
+- **Contract:** [Integration](../architecture/EARTH_PREVIEW.md#integration-with-open-branches).
+- **Touch:** `shared/.../explore/WindowDiscovery.kt` and its existing regression tests.
+- **Spec:** Make the final live `horizonEvents` and `windowViews` wrappers delegate to TV-1203 and TV-1204 pure helpers only where their formulas and semantics match. If #887 changes a threshold, first preserve the final approved live behavior in a fixture and explicitly distinguish the two contracts rather than silently changing the preview or live result.
+- **Accept:** Capture the final live baseline before extracting: date line, below 1500 m, missing heading, 600 s boundary, equator, polar day/night and altitude. All results, side, order and times remain unchanged after delegation. No data or provider changes.
+- **Verify:** Run scripts/check.sh shared '*WindowDiscovery*' and '*SunLight*'.
 
 ### TV-1204 - Find the closest pass of each sight along the route
 **PLANNED** · Low · M · P0 · Depends: TV-1201, TV-805 · Lanes: shared-domain/flight-preview/encounters, shared-domain/explore/index
@@ -2393,7 +2402,7 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
 - **Touch:** `shared/.../flight/preview/WindowAdvice.kt` and `WindowAdviceTest.kt` (new).
 - **Spec:** Implement the contract's assumed height, range table, eligibility, side score, 15% tie rule and moved-route check as one pure function over TV-1204 passes. Take an optional `inDaylight(pass)` input, which TV-1208 supplies; without it the result says that daylight is unknown. Return the verdict (`FIRM`, `LIKELY`, `DEPENDS`, `COMPARABLE`, `NO_SIGHTS`), side, ordered left, right, below and dark lists, and the reason. Keep scores internal.
-- **Accept:** The golden fixture gives right and `FIRM`, with the listed scores; its reverse gives left. On a long synthetic route at full height: one weight-3 peak 40 km to each side → `COMPARABLE`; one weight-1 natural site 12 km right → `LIKELY` right; the same plus one 60 km left → `DEPENDS`; a sight at 9 km → below. Test exactly 15%, all sights dark, and permuted catalogue input giving the same result.
+- **Accept:** The golden fixture gives right and `FIRM`, with the listed scores; its reverse gives left. On a long synthetic route at full height: one weight-3 peak 40 km to each side → `COMPARABLE`; one weight-1 natural site 12 km right → `LIKELY` right; the same plus one 60 km left → `DEPENDS`; a sight at 9 km → below. Test exactly 15%, all sights dark, and permuted catalogue input giving the same result. Include a synthetic 45 km lateral corridor variant that reverses a side stable at ±10 km; FIRM describes model sensitivity, not actual routing.
 - **Verify:** Run scripts/check.sh shared '*WindowAdvice*'.
 
 ### TV-1262 - Show the best window side on the flight page
@@ -2403,13 +2412,13 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Touch:** `composeApp/.../flight/preview/BestWindowCard.kt` (new), `composeApp/.../FlightDetailPage.kt`, seven locale files, `scripts/screenshot-views/flight-best-window.json` (new).
 - **Spec:** Add one card in `flight-detail-primary-column`, directly after `FlightJourneyEntryButton`, for flights that have not departed: status is not cancelled or completed, and the revised or scheduled departure is in the future (for a date-only flight, until that day or period ends). Build the input on `Dispatchers.Default` from the prepared journey or the cached flight and airport snapshot, plus the installed Explore catalogue. Make no request. Use the existing panel style, no new colours. Content, in order:
   1. Title "Best window".
-  2. Verdict: `FIRM` "Sit on the right"; `LIKELY` "Right is probably better"; `DEPENDS` "Depends on the route flown"; `COMPARABLE` "Both sides are similar"; `NO_SIGHTS` "No known sights near this route".
+  2. Verdict for great-circle geometry: `FIRM` "Estimated route: right side"; `LIKELY` "Estimated route: probably right"; use "Planned route" instead for filed geometry. `DEPENDS` "Depends on the route flown"; `COMPARABLE` "Both sides are similar"; `NO_SIGHTS` "No known sights near this route", or "Known sights pass in darkness" when the dark list is nonempty and the clock is known.
   3. Up to three sights of the better side, each with name, distance to the side and approximate time. All times on the card use the departure airport's time zone and say so. `DEPENDS` and `COMPARABLE` show the best two of each side under "Left" and "Right". Tapping a sight opens its place card.
   4. Sunrise or sunset when known: "Sunset on the left around 18:40".
   5. Note: "Based on the shortest route and typical cruise height. Clouds may hide the view."
 - **States:** No card for cancelled, departed or completed flights, or without both airports. Without a catalogue, show the existing `flight_journey.no_catalogue` text. Without a clock, show no times and add "Flight time unknown, so some sights may pass in the dark."
 - **Test tags:** `flight-best-window`, `flight-best-window-verdict`, `flight-best-window-sight-<placeId>`, `flight-best-window-sun`, `flight-best-window-note`.
-- **Accept:** Works in airplane mode for a cached flight that was never prepared. Compose tests cover all five verdicts, every state above, a place tap and switching flights while computing. The verdict reads as one sentence in a screen reader and does not rely on colour. Capture ZRH–NCE and one `DEPENDS` route at 360 dp, 412 dp, wide, and 200% text in German. No visit, archive write or added request.
+- **Accept:** Works in airplane mode for a cached flight that was never prepared. Compose tests cover all five verdicts, every state above, a place tap and switching flights while computing. The verdict reads as one sentence including route provenance in a screen reader and does not rely on colour. Add a synthetic winter-evening route entirely in darkness, then the same geometry without UTC bounds: the timed case must not recommend daylight sightseeing, while date-only shows daylight unknown and no clock labels. Capture ZRH–NCE and one `DEPENDS` route at 360 dp, 412 dp, wide, and 200% text in German. No visit, archive write or added request.
 - **Verify:** Run scripts/check.sh composeApp '*BestWindow*'.
 
 ### TV-1263 - Mark Want-list sights in window advice
