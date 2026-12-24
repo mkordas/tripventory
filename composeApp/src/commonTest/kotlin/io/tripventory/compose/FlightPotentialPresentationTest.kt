@@ -155,7 +155,7 @@ class FlightPotentialPresentationTest {
         assertTrue(canUseBriefingFallback(ApiCallException(408, "timeout")))
         assertTrue(canUseBriefingFallback(ApiCallException(429, "rate limit")))
         assertTrue(hasPendingBriefingCorrection(listOf(
-            io.tripventory.shared.offline.PendingMutation("mutation", "FLIGHT_MANUAL_CORRECTION", "invalid", createdAtEpochMillis = 1)
+            io.tripventory.shared.offline.PendingMutation("123e4567-e89b-42d3-a456-426614174000", "FLIGHT_MANUAL_CORRECTION", "invalid", createdAtEpochMillis = 1)
         ), "flight"))
         for (index in 1..21) {
             val next = flight.copy(id = "f-$index")
