@@ -1,0 +1,21 @@
+{
+  "pr": 922,
+  "head": "6361a41eed1200e950e065e59a6d557488230d49",
+  "revision": "6361a41eed1200e950e065e59a6d557488230d49",
+  "spec": "explore-density-airports-wide, explore-density-airports-phone",
+  "views": [
+    "explore-density-airports-wide",
+    "explore-density-airports-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-density-airports-wide": "desktop",
+    "explore-density-airports-phone": "mobile"
+  },
+  "merge": {
+    "revision": "52c3efb429623c8f61dc9acaf507fb26c6013eae",
+    "base": "80a2f7847806dd397f33976c0d8b2ab0918079ab",
+    "run": 51586694265
+  },
+  "key": "f8e014de4292d05b"
+}
