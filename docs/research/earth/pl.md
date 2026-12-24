@@ -27,7 +27,7 @@ Per [EARTH_PREVIEW.md](../../architecture/EARTH_PREVIEW.md#imagery), absent expl
 | `https://www.geoportal.gov.pl/pl/usluga/uslugi-przegladania-wms-i-wmts/` | GUGiK WMS/WMTS service catalogue | Lists `StandardResolution`, `HighResolution`, `StandardResolutionTime`, `TrueOrtho`, `SkorowidzeWgAktualnosci`, `SkorowidzeWgRozdzielczosci`, `SkorowidzePrawdziwejOrtofotomapy`. |
 | `https://www.geoportal.gov.pl/pl/o-geoportalu/regulamin/` | Geoportal Terms (effective 2024-07-08) | § 3(1) cites art. 4 ust. 2 of the Polish Copyright Act (excluded from copyright protection). § 3(2) allows publication of Service materials provided the source of origin is stated (*"pod warunkiem umieszczenia informacji o źródle pochodzenia"*). § 3(3)–(4), § 4(4) disclaim accuracy and liability. § 4(2) allows unilateral amendment without notice. |
 | `https://www.gov.pl/web/gugik/dane-udostepniane-bez-platnie-do-pobrania-z-serwisu-wwwgeoportalgovpl` | GUGiK open-data notice | Orthophotomap (ORTO) is provided free of charge without submitting an application, pursuant to art. 40a ust. 2 of *Prawo geodezyjne i kartograficzne*. |
-| `https://eli.gov.pl/api/acts/DU/2024/1151/text.html` | Statutory consolidated text (*Prawo geodezyjne i kartograficzne*) | Art. 40a ust. 2 pkt 1 lit. e exempts orthophotomap datasets from fees; no licence is issued for materials under art. 40a ust. 2 pkt 1. |
+| `https://eli.gov.pl/api/acts/DU/2026/1389/text.pdf` | Current statutory consolidated text (*Prawo geodezyjne i kartograficzne*, Dz.U. 2026 poz. 1389, legal status 2026-09-17) | Art. 40a ust. 2 pkt 1 lit. e exempts orthophotomap datasets from fees (p. 33); art. 40c ust. 5 exempts these materials from licence issuance and ust. 3 requires source credit in published works (p. 35). |
 | `https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities` | Live WMTS GetCapabilities | Layer `ORTOFOTOMAPA`, `image/jpeg`, `EPSG:3857` (20 matrices `0`–`19`, 256×256), `EPSG:2180`, `EPSG:4326` (512×512). `WGS84BoundingBox`: `13.800 48.800` → `24.400 55.000`. |
 | `https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/HighResolution?SERVICE=WMTS&REQUEST=GetCapabilities` | Live WMTS GetCapabilities | Layer `ORTOFOTOMAPA`, `image/jpeg`, `EPSG:2180` and `EPSG:4326` only (512×512). **No `EPSG:3857`.** Explicitly bans harvesting. |
 | `https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?SERVICE=WMS&REQUEST=GetCapabilities` | Live WMS GetCapabilities | Layer `Raster`, supports `EPSG:3857`, `EPSG:2180`, `EPSG:4326`, `CRS:84`, `EPSG:2176`–`2179`. Explicitly bans harvesting. |
@@ -41,7 +41,7 @@ Per [EARTH_PREVIEW.md](../../architecture/EARTH_PREVIEW.md#imagery), absent expl
 |---|---|---|
 | Legal basis | *Prawo geodezyjne i kartograficzne* art. 40a ust. 2 pkt 1 lit. e (no fee, no licence issued) | Geoportal Regulamin (2024-07-08) + per-service `GetCapabilities` `Fees` / `AccessConstraints` |
 | Harvesting / bulk fetch | Direct per-sheet open-data download is the intended distribution path | **Explicitly prohibited** in `WMTS/HighResolution` and `WMS/StandardResolution` `AccessConstraints` (*"z wyłączeniem automatycznego pobierania i kolekcjonowania obrazów … (tzw. harvesting)"*). `WMTS/StandardResolution` states `brak ograniczeń` in XML but binds users to the Regulamin. |
-| Required credit | Source attribution required when publishing materials (*Regulamin* § 3(2)): e.g. `Źródło: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl)` | Same source attribution (*Regulamin* § 3(2)). Exact verbatim format is not mandated (**unknown**). |
+| Required credit | Source attribution required when publishing materials (art. 40c ust. 3; *Regulamin* § 3(2)): e.g. `Źródło: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl)` | Same source attribution (*Regulamin* § 3(2)). Exact verbatim format is not mandated (**unknown**). |
 | CORS (`Origin: https://example.com`) | **Absent** (no `Access-Control-Allow-Origin` header; `Content-Disposition: attachment`) | `WMTS/StandardResolution`: `*` · `WMTS/HighResolution`: `*` · `WMS/StandardResolution`: `*` + `Access-Control-Allow-Credentials: true` · `WMS/TrueOrtho`: `*` · `WFS/Skorowidze`: **absent** |
 | Cookies / WAF headers | Sets `TS01a5e83e` cookie on `.opendata.geoportal.gov.pl` | Sets `gahLaQu1eeYooCu` (`HttpOnly; Secure`) and `TS017e0801` on `.mapy.geoportal.gov.pl`. Clients must not forward cookies, user IDs, or account headers. |
 | Rate limits | **Unknown** (not published) | **Unknown** (not published) |
@@ -71,6 +71,8 @@ Per [EARTH_PREVIEW.md](../../architecture/EARTH_PREVIEW.md#imagery), absent expl
 ## Sheet-index inspection (real footprints and unavailable cases)
 
 Inspected on **2026-12-24** via `WFS/Skorowidze` (`WFS 2.0.0 GetFeature`) and `WMS/SkorowidzeWgAktualnosci` (`WMS 1.1.1 GetFeatureInfo` for exact `aktualnosc` / `dt_pzgik` dates and `EPSG:4326` bounding boxes).
+
+Coordinate order matters: the documented EPSG:4326 footprint boxes use **longitude, latitude**, as returned by the WMS 1.1.1 inspection, while the WFS 2.0.0 query with `urn:ogc:def:crs:EPSG::4326` below uses **latitude, longitude** in BBOX. EPSG:2180 envelopes below use **northing (x), easting (y)** in metres, as defined for PL-1992 in the [Polish spatial reference system regulation (consolidated 2024)](https://eli.gov.pl/api/acts/DU/2024/342/text.html). Convert deliberately when handing these to a conventional GIS easting/northing API; do not transpose the recorded metadata itself. See also [OGC WMS 1.3.0 §6.7.3](https://docs.ogc.org/is/06-042/06-042.pdf) for CRS axis order.
 
 ### 1. Real footprint — KRK (Kraków John Paul II International Airport, Balice)
 
@@ -141,7 +143,7 @@ All probes used bounded read-only metadata/header requests (no GeoTIFF downloads
 curl -sS -D - -o /dev/null --max-time 15 -H "Origin: https://example.com" \
   "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities"
 
-# Sheet index WFS query for KRK (2025)
+# Sheet index WFS query for KRK (2025): BBOX south,west,north,east (lat,lon)
 curl -sS --max-time 20 \
   "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WFS/Skorowidze?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=gugik:SkorowidzOrtofomapy2025&BBOX=50.0772,19.7843,50.0782,19.7853,urn:ogc:def:crs:EPSG::4326&COUNT=5"
 
