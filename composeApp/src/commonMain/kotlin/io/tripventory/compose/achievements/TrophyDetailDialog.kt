@@ -122,11 +122,15 @@ internal fun TrophyDetailDialog(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
+                        val inProgress = !primaryTier.unlocked && (count ?: 0) > 0
+                        val (artFilter, artAlpha) = trophyArtFilter(primaryTier.unlocked, inProgress)
                         TrophyIllustration(
                             familyId = family.familyId,
                             width = 96.dp,
                             height = 77.dp,
                             cornerRadius = 16.dp,
+                            colorFilter = artFilter,
+                            alpha = artAlpha,
                         )
                         Text(
                             text = formatTrophyTitle(family, strings),

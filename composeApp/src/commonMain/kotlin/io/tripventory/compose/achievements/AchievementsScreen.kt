@@ -316,46 +316,40 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (
             Text(strings.text("achievements.filter_empty"), style = MaterialTheme.typography.bodySmall)
         } else {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val twoColumns = maxWidth >= 720.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val scaledWidth = maxWidth / LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val columns = when {
+                    scaledWidth >= 1040.dp -> 6
+                    scaledWidth >= 760.dp -> 5
+                    scaledWidth >= 560.dp -> 4
+                    scaledWidth >= 340.dp -> 3
+                    scaledWidth >= 250.dp -> 2
+                    else -> 1
+                }
+                val gap = if (columns >= 4) 10.dp else 8.dp
                 val shown = groups.take(visibleCount)
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(gap),
                 ) {
-                    if (twoColumns) {
-                        shown.chunked(2).forEach { pair ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                pair.forEach { group ->
-                                    val familyId = group.primary.family.familyId
-                                    key(familyId) {
-                                        Column(Modifier.weight(1f).testTag("trophy-family-$familyId")) {
-                                            TrophyCard(
-                                                trophy = group.primary,
-                                                modifier = Modifier.fillMaxWidth(),
-                                                onClick = { selectedFamilyId = familyId },
-                                            )
-                                        }
+                    shown.chunked(columns).forEach { rowGroups ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(gap),
+                        ) {
+                            rowGroups.forEach { group ->
+                                val familyId = group.primary.family.familyId
+                                key(familyId) {
+                                    Column(Modifier.weight(1f).testTag("trophy-family-$familyId")) {
+                                        TrophyCard(
+                                            trophy = group.primary,
+                                            modifier = Modifier.fillMaxWidth(),
+                                            onClick = { selectedFamilyId = familyId },
+                                        )
                                     }
                                 }
-                                if (pair.size == 1) {
-                                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                                }
                             }
-                        }
-                    } else {
-                        shown.forEach { group ->
-                            val familyId = group.primary.family.familyId
-                            key(familyId) {
-                                Column(Modifier.fillMaxWidth().testTag("trophy-family-$familyId")) {
-                                    TrophyCard(
-                                        trophy = group.primary,
-                                        modifier = Modifier.fillMaxWidth(),
-                                        onClick = { selectedFamilyId = familyId },
-                                    )
-                                }
+                            repeat(columns - rowGroups.size) {
+                                androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                             }
                         }
                     }

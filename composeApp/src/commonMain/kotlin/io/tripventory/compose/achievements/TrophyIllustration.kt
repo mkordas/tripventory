@@ -78,6 +78,7 @@ import io.tripventory.compose.resources.trophy_cabin_under_100
 import io.tripventory.compose.resources.trophy_cabin_under_25
 import io.tripventory.compose.resources.trophy_cabin_under_15
 import io.tripventory.compose.resources.trophy_cabin_under_5
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.Dp
 import org.jetbrains.compose.resources.painterResource
 
@@ -88,6 +89,8 @@ internal fun TrophyIllustration(
     width: Dp = 54.dp,
     height: Dp = 43.dp,
     cornerRadius: Dp = 10.dp,
+    colorFilter: ColorFilter? = null,
+    alpha: Float = 1f,
 ) {
     val art = when (familyId) {
         "airport_rarity" -> Res.drawable.trophy_airport_rarity
@@ -164,6 +167,8 @@ internal fun TrophyIllustration(
     Image(
         painter = painterResource(art),
         contentDescription = null,
+        colorFilter = colorFilter,
+        alpha = alpha,
         modifier = Modifier.size(width, height).clip(RoundedCornerShape(cornerRadius))
             .testTag("trophy-art-$familyId"),
     )
