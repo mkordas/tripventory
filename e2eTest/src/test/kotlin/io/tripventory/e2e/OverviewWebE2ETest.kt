@@ -1236,6 +1236,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Tag("touch")
     fun `Explore shows the selected marker and serial parent in wide and phone layouts`() = withFailureArtifact {
         resetDemoTravelData()
+        var impactWrites = 0
+        page.onRequest { request ->
+            if (request.method() == "POST" && (request.url().endsWith("/api/v1/sync/mutations") ||
+                    request.url().endsWith("/api/v1/visits"))) impactWrites++
+        }
         page.setViewportSize(1440, 1000)
         val markerPreview = openMatterhornMarkerPreview()
         assertMatterhornExperiencePills(markerPreview, checkList = true)
@@ -1289,7 +1294,61 @@ class OverviewWebE2ETest : WebE2ESupport() {
             row.height > 0.0 && row.y >= frame.y - 1.0 &&
                 row.y + row.height <= minOf(frame.y + frame.height, nav.y) + 1.0
         }
+        val placeId = checkNotNull(phonePreview.getAttribute("id")).removePrefix("explore-marker-preview-")
+        val disclosure = phonePreview.locator("[id='explore-preview-impact-$placeId']")
+        disclosure.waitFor()
+        page.waitForCondition {
+            val card = phonePreview.boundingBox() ?: return@waitForCondition false
+            val button = disclosure.boundingBox() ?: return@waitForCondition false
+            val nav = navigation.boundingBox() ?: return@waitForCondition false
+            button.y >= card.y - 1.0 &&
+                button.y + button.height <= minOf(card.y + card.height, nav.y) + 1.0
+        }
         captureEvidence("explore-marker-preview-phone-dark")
+        val navTop = checkNotNull(navigation.boundingBox()).y
+        disclosure.clickCompose(bottomInset = requireNotNull(page.viewportSize()).height - navTop + 1.0, requireWholeBounds = true)
+        val impactDialog = page.locator("[id='explore-preview-impact-dialog-$placeId']")
+        assertThat(impactDialog).isVisible()
+        val sides = impactDialog.locator("[id^='checkin-side-']")
+        val italy = sides.filter(Locator.FilterOptions().setHasText("Italy"))
+        italy.waitFor()
+        assertTrue(sides.count() >= 2, "A transboundary attraction must show individual country sides")
+        val sideId = checkNotNull(italy.getAttribute("id")).removePrefix("checkin-side-")
+        val prediction = page.waitForResponse({ response ->
+            response.ok() && response.request().method() == "POST" &&
+                response.url().endsWith("/api/v1/achievements/place-impact") &&
+                response.request().postData()?.contains(sideId) == true
+        }) { italy.clickCompose(requireWholeBounds = true) }
+        val payload = com.google.gson.JsonParser.parseString(prediction.text()).asJsonObject
+        val selected = payload.getAsJsonArray("places").single().asJsonObject
+        assertEquals(placeId, selected.get("placeId").asString)
+        assertEquals(listOf(sideId), selected.getAsJsonArray("selectedCountrySideIds").map { it.asString })
+        assertThat(italy).hasAttribute("aria-checked", "true")
+        val delta = payload.getAsJsonObject("travelPoints").get("totalDelta")
+        if (delta != null && !delta.isJsonNull) {
+            assertThat(impactDialog.locator("[id='explore-preview-impact-tp-$placeId']")).hasText("+${delta.asInt} TP")
+        } else {
+            assertThat(impactDialog).containsText("Some rewards can’t be estimated yet")
+            val known = payload.getAsJsonObject("travelPoints").get("entityDelta")
+            if (known != null && !known.isJsonNull) {
+                assertThat(impactDialog.locator("[id='explore-preview-impact-tp-$placeId']")).hasText("+${known.asInt} TP (without trophies)")
+            }
+        }
+        val trophies = payload.getAsJsonArray("newlyUnlockedTrophyTiers")
+        assertTrue(trophies.size() > 0, "The fixture must exercise the unlocked trophy presentation")
+        trophies.forEach { entry ->
+            val trophy = entry.asJsonObject
+            val family = trophy.get("familyId").asString
+            val tier = trophy.get("tier").asString
+            val row = impactDialog.locator("[id='explore-preview-impact-trophy-$family-$tier']")
+            assertThat(row).isVisible()
+            assertThat(row.locator("[id='rarity-badge-${tier.lowercase()}']")).hasCount(1)
+            assertTrue(!row.innerText().contains(" · "), "Rarity should be represented by its accessible glyph, not a trailing text label")
+        }
+        captureEvidence("explore-place-impact-phone-dark", stable = true)
+        impactDialog.locator("[id='explore-preview-impact-close-$placeId']").clickCompose(requireWholeBounds = true)
+        assertThat(impactDialog).hasCount(0)
+        assertEquals(0, impactWrites, "Hypothetical impact must never record a visit")
         page.locator("[id^='explore-preview-close-']").clickCompose()
         phonePreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         openGaudiComponents()
@@ -1425,6 +1484,20 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertTrue(id.isNotBlank())
         val pills = preview.locator("[id^='explore-preview-experience-$id-pill-']")
         val journey = preview.locator("[id='explore-preview-experience-$id-pill-world_journey']")
+        if (!checkList) {
+            // The new impact disclosure is intentionally above supplementary
+            // pills in the bounded phone marker card. Scroll its actual content,
+            // not the map or outer list, then return to the disclosure.
+            val card = checkNotNull(preview.boundingBox())
+            page.mouse().move(card.x + card.width / 2.0, card.y + card.height * 0.75)
+            page.mouse().wheel(0.0, 180.0)
+            page.waitForCondition {
+                val box = if (journey.count() > 0) journey.boundingBox() else null
+                val frame = preview.boundingBox()
+                box != null && frame != null && box.y >= frame.y - 1.0 &&
+                    box.y + box.height <= frame.y + frame.height + 1.0
+            }
+        }
         assertThat(journey).isVisible()
         assertTrue(pills.count() in 1..2)
         if (checkList) {
@@ -1438,6 +1511,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
             val markerLabels = labels.filter { it in markerCopy }
             assertTrue(markerLabels.size in 1..2 && "Worth a journey" in markerLabels)
             assertEquals(markerLabels, labels.filter { it in rowCopy }, "List and marker must expose identical compact experience pills")
+        } else {
+            val frame = checkNotNull(preview.boundingBox())
+            page.mouse().move(frame.x + frame.width / 2.0, frame.y + frame.height * 0.75)
+            page.mouse().wheel(0.0, -600.0)
         }
     }
 
