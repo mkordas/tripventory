@@ -153,7 +153,7 @@ private fun AccountAchievementsScreen(
         toasts.firstOrNull()?.let { trophy ->
             Card(
                 Modifier.fillMaxWidth().testTag("achievement-toast"),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer)
             ) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -199,13 +199,17 @@ private fun AccountAchievementsScreen(
 @Composable
 private fun TpBanner(dto: AchievementsDto, preparingWrapped: Boolean, openWrapped: () -> Unit) {
     val strings = LocalUiStrings.current
-    Card(Modifier.fillMaxWidth().testTag("achievements-banner"), shape = RoundedCornerShape(14.dp)) {
+    Card(Modifier.fillMaxWidth().testTag("achievements-banner"), shape = RoundedCornerShape(16.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.padding(end = 8.dp)) {
                     Text(strings.text(UiTextAchievements.TP_LABEL), style = MaterialTheme.typography.labelLarge)
-                    Text(dto.totalTp.total.toString(), style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.Black, modifier = Modifier.testTag("achievements-tp"))
+                    Text(
+                        strings.integer(dto.totalTp.total.toLong()),
+                        style = tabularStyle(MaterialTheme.typography.displaySmall),
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier.testTag("achievements-tp"),
+                    )
                 }
                 WrappedOpenAction(
                     title = strings.text(if (preparingWrapped) UiTextWrapped.LOADING else UiTextWrapped.OPEN),
@@ -213,7 +217,14 @@ private fun TpBanner(dto: AchievementsDto, preparingWrapped: Boolean, openWrappe
                     modifier = Modifier.testTag("wrapped-open"),
                 )
             }
-            Text(strings.text(UiTextAchievements.TP_BREAKDOWN, dto.totalTp.entityTp, dto.totalTp.trophyTp), style = MaterialTheme.typography.bodySmall)
+            Text(
+                strings.text(
+                    UiTextAchievements.TP_BREAKDOWN,
+                    strings.integer(dto.totalTp.entityTp.toLong()),
+                    strings.integer(dto.totalTp.trophyTp.toLong()),
+                ),
+                style = tabularStyle(MaterialTheme.typography.bodySmall),
+            )
             // The rank comes from total TP (OD-14); with no TP there is no rank yet.
             Text(
                 dto.explorerRank?.let { strings.text(UiTextAchievements.RANK, strings.text(UiTextAchievements.rankName(it))) } ?: strings.text(UiTextAchievements.RANK_PENDING),
@@ -223,20 +234,62 @@ private fun TpBanner(dto: AchievementsDto, preparingWrapped: Boolean, openWrappe
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (RarityTier?) -> Unit) {
     val strings = LocalUiStrings.current
     var progress by remember { mutableStateOf(CabinetProgress.ALL) }
-    val trophies = remember(dto.families, filter, progress) { AchievementsLogic.cabinet(dto.families, filter, progress) }
-    Column(Modifier.fillMaxWidth().testTag("trophy-cabinet"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    var domain by remember { mutableStateOf<VaultDomain?>(null) }
+    var visibleCount by remember(domain, filter, progress) { mutableStateOf(24) }
+    var selectedFamilyId by remember { mutableStateOf<String?>(null) }
+    val groups = remember(dto.families, filter, progress, domain) {
+        AchievementsLogic.cabinetGroups(
+            AchievementsLogic.cabinet(dto.families, filter, progress)
+                .filter { domain == null || AchievementsLogic.domainOf(it.family.familyId) == domain }
+        )
+    }
+    val selectedGroup = selectedFamilyId?.let { id -> groups.firstOrNull { it.primary.family.familyId == id } }
+    if (selectedGroup != null) {
+        TrophyDetailDialog(
+            group = selectedGroup,
+            onDismiss = { selectedFamilyId = null },
+        )
+    }
+
+    Column(Modifier.fillMaxWidth().testTag("trophy-cabinet"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(strings.text(UiTextAchievements.CABINET_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Compact segmented progress selector
+        Row(
+            modifier = Modifier
+                .horizontalScroll(rememberScrollState())
+                .padding(vertical = 1.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             CabinetProgress.entries.forEach { phase ->
                 FilterChip(
-                    selected = progress == phase, onClick = { progress = phase },
-                    label = { Text(strings.text(phase.labelKey)) },
-                    modifier = Modifier.testTag("cabinet-filter-${phase.name.lowercase()}")
+                    selected = progress == phase,
+                    onClick = { progress = phase },
+                    label = { Text(strings.text(phase.labelKey), style = MaterialTheme.typography.labelMedium) },
+                    modifier = Modifier.testTag("cabinet-filter-${phase.name.lowercase()}"),
+                )
+            }
+        }
+        // Compact domain filter pills
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            FilterChip(
+                selected = domain == null,
+                onClick = { domain = null },
+                label = { Text(strings.text(UiTextAchievements.FILTER_ALL), style = MaterialTheme.typography.labelMedium) },
+                modifier = Modifier.testTag("cabinet-domain-all"),
+            )
+            VaultDomain.entries.forEach { choice ->
+                FilterChip(
+                    selected = domain == choice,
+                    onClick = { domain = choice },
+                    label = { Text(strings.text(choice.labelKey), style = MaterialTheme.typography.labelMedium) },
+                    modifier = Modifier.testTag("cabinet-domain-${choice.name.lowercase()}"),
                 )
             }
         }
@@ -244,39 +297,80 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (
             "cabinet-rarity", "cabinet-rarity-toggle",
             filter?.let { strings.text(it.labelKey()) } ?: strings.text("achievements.filter_rarity")
         ) {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(
                     selected = filter == null, onClick = { onFilter(null) },
-                    label = { Text(strings.text("achievements.filter_any_rarity")) },
+                    label = { Text(strings.text("achievements.filter_any_rarity"), style = MaterialTheme.typography.labelMedium) },
                     modifier = Modifier.testTag("cabinet-filter-any-rarity")
                 )
                 RarityTier.entries.forEach { tier ->
                     FilterChip(
                         selected = filter == tier, onClick = { onFilter(tier) },
-                        label = { Text(strings.text(tier.labelKey())) },
+                        label = { Text(strings.text(tier.labelKey()), style = MaterialTheme.typography.labelMedium) },
                         modifier = Modifier.testTag("cabinet-filter-${tier.name.lowercase()}")
                     )
                 }
             }
         }
-        if (trophies.isEmpty()) Text(strings.text("achievements.filter_empty"), style = MaterialTheme.typography.bodySmall)
-        if (trophies.isNotEmpty()) {
+        if (groups.isEmpty()) {
+            Text(strings.text("achievements.filter_empty"), style = MaterialTheme.typography.bodySmall)
+        } else {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val twoColumns = maxWidth >= 720.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
-                val width = if (twoColumns) (maxWidth - 12.dp) / 2f else maxWidth
-                FlowRow(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    maxItemsInEachRow = if (twoColumns) 2 else 1,
+                val scaledWidth = maxWidth / LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val columns = when {
+                    scaledWidth >= 1040.dp -> 6
+                    scaledWidth >= 760.dp -> 5
+                    scaledWidth >= 560.dp -> 4
+                    scaledWidth >= 340.dp -> 3
+                    scaledWidth >= 250.dp -> 2
+                    else -> 1
+                }
+                val gap = if (columns >= 4) 10.dp else 8.dp
+                val shown = groups.take(visibleCount)
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(gap),
                 ) {
-                    trophies.forEach { trophy ->
-                        key(trophy.key) { TrophyCard(trophy, Modifier.width(width)) }
+                    shown.chunked(columns).forEach { rowGroups ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(gap),
+                        ) {
+                            rowGroups.forEach { group ->
+                                val familyId = group.primary.family.familyId
+                                key(familyId) {
+                                    Column(Modifier.weight(1f).testTag("trophy-family-$familyId")) {
+                                        TrophyCard(
+                                            trophy = group.primary,
+                                            modifier = Modifier.fillMaxWidth(),
+                                            onClick = { selectedFamilyId = familyId },
+                                        )
+                                    }
+                                }
+                            }
+                            repeat(columns - rowGroups.size) {
+                                androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                            }
+                        }
                     }
                 }
             }
         }
-        val untracked = AchievementsLogic.untrackedCount(dto.families)
-        if (untracked > 0) Text(strings.text(UiTextAchievements.UNTRACKED, untracked), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("cabinet-untracked"))
+        if (groups.size > visibleCount) {
+            TextButton(onClick = { visibleCount += 24 }, modifier = Modifier.testTag("cabinet-more")) {
+                Text(strings.text("explore.set_show_more", groups.size - visibleCount))
+            }
+        }
+        if (domain == null && filter == null && progress == CabinetProgress.ALL) {
+            val untracked = AchievementsLogic.untrackedCount(dto.families)
+            if (untracked > 0) {
+                Text(
+                    strings.text(UiTextAchievements.UNTRACKED, untracked),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("cabinet-untracked"),
+                )
+            }
+        }
     }
 }

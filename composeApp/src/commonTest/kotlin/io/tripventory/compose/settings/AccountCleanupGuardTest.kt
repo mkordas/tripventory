@@ -55,8 +55,8 @@ class AccountCleanupGuardTest {
 
     @Test
     fun theNextStartFinishesAnInterruptedCleanupOfThatAccountOnly() = runTest {
-        val erased = OfflineOutbox(settings, "account-a").also { it.enqueue("place.want", "{}", createdAtEpochMillis = 1L) }
-        val other = OfflineOutbox(settings, "account-b").also { it.enqueue("place.want", "{}", createdAtEpochMillis = 1L) }
+        val erased = OfflineOutbox(settings, "account-a").also { it.enqueue("WANT_MUTATE", "{}", createdAtEpochMillis = 1L) }
+        val other = OfflineOutbox(settings, "account-b").also { it.enqueue("WANT_MUTATE", "{}", createdAtEpochMillis = 1L) }
         guard.setBlocked(true, "account-a") // The process ended here.
 
         AutoVisitRuntime.settingsOverride = settings

@@ -11,7 +11,9 @@ internal enum class VaultDomain(val labelKey: String) {
     AIRPORTS(UiTextAchievements.DOMAIN_AIRPORTS),
     LANDMARKS(UiTextAchievements.DOMAIN_LANDMARKS),
     CAPITALS(UiTextAchievements.DOMAIN_CAPITALS),
-    AIRCRAFT(UiTextAchievements.DOMAIN_AIRCRAFT)
+    AIRCRAFT(UiTextAchievements.DOMAIN_AIRCRAFT),
+    FLIGHTS(UiTextAchievements.DOMAIN_FLIGHTS),
+    AIRLINES(UiTextAchievements.DOMAIN_AIRLINES)
 }
 
 /** One trophy: a tier of one Achievement family. */
@@ -20,6 +22,8 @@ internal data class Trophy(val family: AchievementFamilyDto, val tier: Achieveme
 }
 
 /** A Vault highlight: the best unlocked tier of a family, or a family holding the `VAULTED` mark. */
+internal data class TrophyFamilyGroup(val primary: Trophy, val others: List<Trophy>)
+
 internal data class VaultEntry(val family: AchievementFamilyDto, val tier: RarityTier, val vaulted: Boolean)
 
 internal enum class CabinetProgress(val labelKey: String) {
@@ -42,7 +46,52 @@ internal object AchievementsLogic {
         "unesco" to VaultDomain.LANDMARKS, "world_icons" to VaultDomain.LANDMARKS, "islands_nature" to VaultDomain.LANDMARKS,
         "high_altitude" to VaultDomain.LANDMARKS, "equatorial_belt" to VaultDomain.LANDMARKS,
         "capitals" to VaultDomain.CAPITALS, "top_cities" to VaultDomain.CAPITALS,
-        "fleet_collector" to VaultDomain.AIRCRAFT
+        "fleet_collector" to VaultDomain.AIRCRAFT,
+        "flight_timeline" to VaultDomain.FLIGHTS,
+        "airport_atlas" to VaultDomain.AIRPORTS,
+        "route_odyssey" to VaultDomain.FLIGHTS,
+        "airline_passport" to VaultDomain.AIRLINES,
+        "carrier_world" to VaultDomain.AIRLINES,
+        "carrier_heritage" to VaultDomain.AIRLINES,
+        "carrier_choices" to VaultDomain.AIRLINES,
+        "aircraft_diversity" to VaultDomain.AIRCRAFT,
+        "aircraft_lineages" to VaultDomain.AIRCRAFT,
+        "aircraft_makers" to VaultDomain.AIRCRAFT,
+        "propeller_heritage" to VaultDomain.AIRCRAFT,
+        "classic_aircraft" to VaultDomain.AIRCRAFT,
+        "flight_calendar" to VaultDomain.FLIGHTS,
+        "flight_years" to VaultDomain.FLIGHTS,
+        "continent_af" to VaultDomain.COUNTRIES,
+        "continent_as" to VaultDomain.COUNTRIES,
+        "continent_eu" to VaultDomain.COUNTRIES,
+        "continent_na" to VaultDomain.COUNTRIES,
+        "continent_sa" to VaultDomain.COUNTRIES,
+        "continent_oc" to VaultDomain.COUNTRIES,
+        "airport_completion_pl" to VaultDomain.AIRPORTS,
+        "airport_completion_nl" to VaultDomain.AIRPORTS,
+        "metro_explorer" to VaultDomain.AIRPORTS,
+        "flight_distance" to VaultDomain.FLIGHTS,
+        "year_of_discovery" to VaultDomain.COUNTRIES,
+        "continental_weave" to VaultDomain.FLIGHTS,
+        "domestic_window" to VaultDomain.FLIGHTS,
+        "parallel_paths" to VaultDomain.FLIGHTS,
+        "thread_of_years" to VaultDomain.COUNTRIES,
+        "decades_of_discovery" to VaultDomain.COUNTRIES,
+        "country_portrait" to VaultDomain.COUNTRIES,
+        "beyond_the_capital" to VaultDomain.COUNTRIES,
+        "four_chapters" to VaultDomain.LANDMARKS,
+        "local_lens" to VaultDomain.LANDMARKS,
+        "many_doors" to VaultDomain.COUNTRIES,
+        "islands_by_sea" to VaultDomain.LANDMARKS,
+        "sky_secrets" to VaultDomain.LANDMARKS,
+        "waymarked_world" to VaultDomain.LANDMARKS,
+        "roads_with_a_name" to VaultDomain.LANDMARKS,
+        "gateway_constellation" to VaultDomain.AIRPORTS,
+        "cabin_under_50" to VaultDomain.AIRCRAFT,
+        "cabin_under_100" to VaultDomain.AIRCRAFT,
+        "cabin_under_25" to VaultDomain.AIRCRAFT,
+        "cabin_under_15" to VaultDomain.AIRCRAFT,
+        "cabin_under_5" to VaultDomain.AIRCRAFT,
     )
 
     fun unlockKey(familyId: String, tier: RarityTier): String = "$familyId:${tier.name}"
@@ -72,6 +121,28 @@ internal object AchievementsLogic {
                 }
             }
             .sortedWith(compareByDescending<Trophy> { it.tier.unlocked }.thenByDescending { it.tier.tier.ordinal })
+
+    /** Keep every filtered tier reachable; display the highest earned tier or the next unearned milestone first, sorted closest-to-unlock. */
+    fun cabinetGroups(trophies: List<Trophy>): List<TrophyFamilyGroup> = trophies
+        .groupBy { it.family.familyId }
+        .values.map { tiers ->
+            val primary = tiers.filter { it.tier.unlocked }.maxByOrNull { it.tier.tier.ordinal }
+                ?: tiers.minWithOrNull(compareBy<Trophy> { it.tier.threshold }.thenBy { it.tier.tier.ordinal })!!
+            TrophyFamilyGroup(primary, tiers.filterNot { it.key == primary.key }.sortedBy { it.tier.tier.ordinal })
+        }
+        .sortedWith(
+            compareByDescending<TrophyFamilyGroup> { it.primary.tier.unlocked }
+                .thenByDescending { group ->
+                    if (group.primary.tier.unlocked) group.primary.tier.tier.ordinal.toDouble()
+                    else {
+                        val collected = group.primary.family.collected ?: 0
+                        val threshold = group.primary.tier.threshold
+                        if (threshold > 0) (collected.toDouble() / threshold).coerceIn(0.0, 1.0) else 0.0
+                    }
+                }
+                .thenBy { it.primary.tier.threshold }
+                .thenBy { it.primary.family.familyId }
+        )
 
     fun untrackedCount(families: List<AchievementFamilyDto>): Int = families.count { !it.resolved }
 

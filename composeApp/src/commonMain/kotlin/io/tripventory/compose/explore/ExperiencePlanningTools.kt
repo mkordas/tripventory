@@ -51,7 +51,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 internal fun ChoicePill(
     label: String, chosen: Boolean, tag: String, modifier: Modifier = Modifier,
     segmented: Boolean = false, fill: Boolean = false, accessibilityLabel: String? = null,
-    icon: ImageVector? = null, enabled: Boolean = true, onPick: () -> Unit,
+    icon: ImageVector? = null, enabled: Boolean = true,
+    stableSelectionLayout: Boolean = false, onPick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val compactText = LocalDensity.current.fontScale <= 1.3f
@@ -95,9 +96,9 @@ internal fun ChoicePill(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (!segmented && (chosen || icon != null)) {
+                if (!segmented && ((!stableSelectionLayout && chosen) || icon != null)) {
                     Icon(
-                        if (chosen) StatIcons.Check else requireNotNull(icon),
+                        if (chosen && !stableSelectionLayout) StatIcons.Check else requireNotNull(icon),
                         null,
                         Modifier.size(14.dp),
                         tint = when {
@@ -112,7 +113,7 @@ internal fun ChoicePill(
                     label,
                     style = MaterialTheme.typography.labelMedium,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium,
+                    fontWeight = if (chosen && !stableSelectionLayout) FontWeight.Bold else FontWeight.Medium,
                     color = when {
                         !enabled -> scheme.onSurfaceVariant.copy(alpha = 0.42f)
                         chosen -> scheme.onSurface

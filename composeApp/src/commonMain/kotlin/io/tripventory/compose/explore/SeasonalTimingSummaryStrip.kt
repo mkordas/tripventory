@@ -6,16 +6,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +21,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -31,11 +36,17 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import io.tripventory.compose.CardDetailsDisclosure
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
@@ -110,32 +121,40 @@ internal fun SeasonalTimingSummaryStrip(
             }
 
             if (onSelectMonth != null) {
-                val monthListState = rememberLazyListState(
-                    initialFirstVisibleItemIndex = (selectedMonth ?: 1).coerceIn(1, 12) - 1,
-                )
-                LaunchedEffect(selectedMonth) {
-                    val targetIndex = (selectedMonth ?: 1).coerceIn(1, 12) - 1
-                    val layout = monthListState.layoutInfo
-                    val alreadyVisible = layout.visibleItemsInfo.any { item ->
-                        item.index == targetIndex && item.offset >= layout.viewportStartOffset &&
-                            item.offset + item.size <= layout.viewportEndOffset
-                    }
-                    if (!alreadyVisible) monthListState.animateScrollToItem(targetIndex)
+                // Twelve fixed controls do not need lazy subcomposition. Selection is observed in
+                // each actual pill, even when BoxWithConstraints retains its content lambda on Wasm.
+                val liveSelection = rememberUpdatedState(selectedMonth)
+                val railScroll = rememberScrollState()
+                val monthBounds = remember { mutableStateMapOf<Int, IntRange>() }
+                var railWidth by remember { mutableIntStateOf(0) }
+                val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                val activeBounds = monthBounds[(selectedMonth ?: 1).coerceIn(1, 12)]
+                LaunchedEffect(selectedMonth, activeBounds, railWidth, rtl) {
+                    val bounds = activeBounds ?: return@LaunchedEffect
+                    if (railWidth <= 0) return@LaunchedEffect
+                    val current = railScroll.value
+                    val target = when {
+                        bounds.first < current -> bounds.first
+                        bounds.last > current + railWidth -> bounds.last - railWidth
+                        else -> current
+                    }.coerceIn(0, railScroll.maxValue)
+                    if (target != current) railScroll.animateScrollTo(target)
                 }
                 val allMonths: @Composable () -> Unit = {
                     ChoicePill(
                         label = strings.text(UiTextExperience.TIMING_ASSISTANT_MONTH_ALL),
-                        chosen = selectedMonth == null,
+                        chosen = liveSelection.value == null,
                         tag = "$tagPrefix-timing-month-all",
+                        stableSelectionLayout = true,
                         onPick = { onSelectMonth(null) },
                     )
                 }
                 val monthPills: @Composable (Modifier) -> Unit = { rowModifier ->
                     Box(
-                        modifier = rowModifier.drawWithContent {
+                        modifier = rowModifier.onSizeChanged { railWidth = it.width }.drawWithContent {
                             drawContent()
                             val fadeWidth = 14.dp.toPx().coerceAtMost(size.width / 2f)
-                            if (monthListState.canScrollBackward && fadeWidth > 0f) {
+                            if (railScroll.canScrollBackward && fadeWidth > 0f) {
                                 drawRect(
                                     brush = Brush.horizontalGradient(
                                         colors = listOf(surfaceColor, Color.Transparent),
@@ -146,7 +165,7 @@ internal fun SeasonalTimingSummaryStrip(
                                     size = Size(fadeWidth, size.height),
                                 )
                             }
-                            if (monthListState.canScrollForward && fadeWidth > 0f) {
+                            if (railScroll.canScrollForward && fadeWidth > 0f) {
                                 drawRect(
                                     brush = Brush.horizontalGradient(
                                         colors = listOf(Color.Transparent, surfaceColor),
@@ -159,19 +178,32 @@ internal fun SeasonalTimingSummaryStrip(
                             }
                         },
                     ) {
-                        LazyRow(
-                            state = monthListState,
-                            modifier = Modifier.fillMaxWidth().testTag("$tagPrefix-timing-months"),
-                            contentPadding = PaddingValues(horizontal = 2.dp),
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .testTag("$tagPrefix-timing-months")
+                                .horizontalScroll(railScroll)
+                                .padding(horizontal = 2.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            items((1..12).toList()) { month ->
-                                ChoicePill(
-                                    label = strings.shortMonthName(month),
-                                    chosen = selectedMonth == month,
-                                    tag = "$tagPrefix-timing-month-$month",
-                                    onPick = { onSelectMonth(month) },
-                                )
+                            // Keep each real focusable control present and keyed across selection changes.
+                            (1..12).forEach { month ->
+                                key(month) {
+                                    ChoicePill(
+                                        label = strings.shortMonthName(month),
+                                        chosen = liveSelection.value == month,
+                                        tag = "$tagPrefix-timing-month-$month",
+                                        modifier = Modifier.onGloballyPositioned { coordinates ->
+                                            val parentWidth = coordinates.parentLayoutCoordinates?.size?.width
+                                                ?: return@onGloballyPositioned
+                                            val left = coordinates.positionInParent().x.roundToInt()
+                                            val width = coordinates.size.width
+                                            val start = if (rtl) parentWidth - left - width else left
+                                            monthBounds[month] = start..(start + width)
+                                        },
+                                        stableSelectionLayout = true,
+                                        onPick = { onSelectMonth(month) },
+                                    )
+                                }
                             }
                         }
                     }
