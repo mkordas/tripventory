@@ -276,6 +276,35 @@ class AutoVisitWithdrawalTest {
     }
 
     @Test
+    fun removingAnInterruptedStartSignalsTheQueueEvenWhenStateSavingFails() = runTest {
+        val key = "tripventory.autovisit.v1.account-a"
+        val world = AutoVisitWorld(backgroundScope)
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        world.stay(AutoVisitTrigger.GEOFENCE)
+        val before = world.outbox.pending()
+        assertTrue(world.receipts().isNotEmpty())
+        world.now += 1_000
+        var writes = 0
+        world.settings.failedStringWrites = { if (it == key) writes++; writes > 1 }
+        assertFailsWith<IllegalStateException> { world.engine.setForegroundEnabled(true) }
+        world.settings.failedStringWrites = { false }
+        val leftover = (world.outbox.pending() - before.toSet()).single()
+        val next = AutoVisitWorld(backgroundScope, settings = world.settings)
+        assertFalse(next.engine.maySendAutomatic(leftover))
+        val signal = next.engine.queuedChanges.value
+        // The queue is writable, but clearing the unfinished local marker fails.
+        next.settings.failedStringWrites = { it == key }
+        assertFailsWith<IllegalStateException> { next.engine.resume() }
+        assertEquals(before, next.outbox.pending())
+        assertTrue(next.engine.queuedChanges.value > signal)
+        assertFalse(next.engine.maySendAutomatic(leftover))
+        next.settings.failedStringWrites = { false }
+        next.engine.resume()
+        assertEquals(before, next.outbox.pending())
+        before.forEach { assertTrue(next.engine.maySendAutomatic(it)) }
+    }
+
+    @Test
     fun aDamagedJournalDoesNotHideAnInterruptedRevokeFromTheServer() = runTest {
         val key = "tripventory.autovisit.v1.account-a"
         val world = AutoVisitWorld(backgroundScope)

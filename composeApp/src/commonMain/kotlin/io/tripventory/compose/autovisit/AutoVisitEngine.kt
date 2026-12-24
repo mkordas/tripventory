@@ -274,8 +274,10 @@ class AutoVisitEngine(
     private suspend fun undoStartLocked() {
         if (local.starting == null) return
         val removed = outbox.replaceMatching(emptyList(), ::isUnfinishedStart)
+        // The outbox removal is durable even if saving the local state fails.
+        // Signal the queue while holding the mutex so existing visits can proceed.
+        if (removed.isNotEmpty()) queuedLocked()
         persistLocked(local.copy(starting = null))
-        if (removed.isNotEmpty()) queuedLocked() // Visits behind it can be sent now.
     }
 
     // --- Lifecycle ----------------------------------------------------------------------------------------------
