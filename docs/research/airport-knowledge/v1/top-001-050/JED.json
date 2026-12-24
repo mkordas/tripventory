@@ -4,55 +4,55 @@
   "iata": "JED",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t1",
+      "name": "Terminal 1 (King Abdulaziz International Airport)",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-jed-terminal-unspecified",
+      "id": "p-jed-hhr-kaia",
       "airportId": "cc703cb6-751d-3362-a1fb-db9c7ad77039",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
+      "terminal": "t1",
+      "gateOrLandmark": "Haramain High-Speed Railway (HHR) KAIA station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
       "borderSide": "UNKNOWN"
     }
   ],
   "services": [],
   "journeys": [
     {
-      "id": "jrn-jed-city-rail",
-      "origin": "p-jed-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-jed-hhr",
+      "origin": "p-jed-hhr-kaia",
+      "destination": "Jeddah (17 km) / Makkah (77 km from Jeddah) / KAEC / Madinah",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "Haramain High-Speed Railway (HHR, 300 km/h electric rail)",
+          "direction": "Makkah <-> Jeddah <-> KAIA <-> KAEC <-> Madinah"
         }
       ],
-      "instructionKey": "jed.rail.city_link"
+      "instructionKey": "jed.rail.hhr"
     }
   ],
   "offers": [
     {
-      "id": "off-jed-rail-unknown",
-      "journeyId": "jrn-jed-city-rail",
+      "id": "off-jed-hhr-unknown",
+      "journeyId": "jrn-jed-hhr",
       "priceType": "UNKNOWN",
       "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "conditions": "Dynamic Economy (304 seats) and Business (113 seats) fares; check sar.hhr.sa."
     }
   ],
   "evidence": [
     {
-      "id": "ev-jed-1",
+      "id": "ev-jed-hhr",
       "url": "https://sar.hhr.sa/about-hhr/about-us",
-      "publisher": "sar.hhr.sa",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "publisher": "Haramain High-Speed Railway (SAR)",
+      "locator": "About HHR (KAIA station, 450 km route, 300 km/h)",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
@@ -60,65 +60,28 @@
   ],
   "claims": [
     {
-      "subjectId": "jrn-jed-city-rail",
-      "fields": [
-        "modes",
-        "legs"
-      ],
-      "evidenceIds": [
-        "ev-jed-1"
-      ]
+      "subjectId": "jrn-jed-hhr",
+      "fields": ["origin", "destination", "modes", "legs"],
+      "evidenceIds": ["ev-jed-hhr"]
     }
   ],
   "copyEn": {
-    "jed.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "jed.rail.hhr": "Haramain High-Speed Railway connects KAIA directly to Jeddah (17 km), Makkah, KAEC (94 km) and Madinah (261 km) along a 450 km electric line (up to 300 km/h). Fares vary by date/class."
   },
   "coverage": [
     {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "rail_to_city"
-      ],
+      "terminals": ["t1"],
+      "scenarios": ["city_arrival"],
+      "topics": ["rail_to_city"],
       "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+      "note": "Official HHR portal confirms KAIA station, route and distances; exact timetables and dynamic fares pending."
     },
     {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "shower",
-        "rest_area",
-        "lounges",
-        "terminal_transfer"
-      ],
+      "terminals": ["t1"],
+      "scenarios": ["city_arrival", "transit", "overnight"],
+      "topics": ["water_refill", "shower", "rest_area", "lounges", "terminal_transfer", "last_service"],
       "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "note": "Airport operator pages not yet accessible for amenity verification."
     }
   ]
 }

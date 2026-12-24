@@ -4,18 +4,41 @@
   "iata": "HGH",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    },
+    {
+      "id": "t4",
+      "name": "Terminal 4",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-hgh-terminal-unspecified",
+      "id": "p-hgh-shower-t4-dom",
       "airportId": "74e42f5c-8a67-3767-a686-0170920d0bda",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
+      "terminal": "t4",
+      "gateOrLandmark": "Opposite Domestic Transfer Counter (2 Men's, 2 Women's shower rooms)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-hgh-shower-t4-intl",
+      "airportId": "74e42f5c-8a67-3767-a686-0170920d0bda",
+      "terminal": "t4",
+      "gateOrLandmark": "Corridor leading to Gates 474-481, International Departures (4 Men's, 7 Women's shower rooms)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-hgh-shower-t4-arr",
+      "airportId": "74e42f5c-8a67-3767-a686-0170920d0bda",
+      "terminal": "t4",
+      "gateOrLandmark": "International Arrivals (1 Men's, 1 Women's shower room)",
+      "flow": "ARRIVALS",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
     },
@@ -23,25 +46,16 @@
       "id": "p-hgh-water_refill",
       "airportId": "74e42f5c-8a67-3767-a686-0170920d0bda",
       "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "gateOrLandmark": "Self-service water dispensers across passenger areas",
       "flow": "MIXED",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-hgh-shower",
-      "airportId": "74e42f5c-8a67-3767-a686-0170920d0bda",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "TRANSIT",
-      "securitySide": "AIRSIDE",
-      "borderSide": "INTERNATIONAL_TRANSIT"
-    },
-    {
       "id": "p-hgh-wifi",
       "airportId": "74e42f5c-8a67-3767-a686-0170920d0bda",
       "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "gateOrLandmark": "Terminal-wide free Wi-Fi (SSID: \"HIA Free WiFi\")",
       "flow": "MIXED",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
@@ -49,38 +63,67 @@
   ],
   "services": [
     {
+      "id": "svc-hgh-shower-t4-dom",
+      "placeId": "p-hgh-shower-t4-dom",
+      "category": "SHOWER",
+      "operator": "Hangzhou Xiaoshan International Airport",
+      "instructionKey": "hgh.shower.t4"
+    },
+    {
+      "id": "svc-hgh-shower-t4-intl",
+      "placeId": "p-hgh-shower-t4-intl",
+      "category": "SHOWER",
+      "operator": "Hangzhou Xiaoshan International Airport",
+      "instructionKey": "hgh.shower.t4"
+    },
+    {
+      "id": "svc-hgh-shower-t4-arr",
+      "placeId": "p-hgh-shower-t4-arr",
+      "category": "SHOWER",
+      "operator": "Hangzhou Xiaoshan International Airport",
+      "instructionKey": "hgh.shower.t4"
+    },
+    {
       "id": "svc-hgh-water",
       "placeId": "p-hgh-water_refill",
       "category": "WATER_REFILL",
-      "operator": "HGH official source",
+      "operator": "Hangzhou Xiaoshan International Airport",
       "instructionKey": "hgh.water_refill.v1"
-    },
-    {
-      "id": "svc-hgh-shower",
-      "placeId": "p-hgh-shower",
-      "category": "SHOWER",
-      "operator": "HGH official source",
-      "instructionKey": "hgh.shower.v1"
     },
     {
       "id": "svc-hgh-wifi",
       "placeId": "p-hgh-wifi",
       "category": "WIFI",
-      "operator": "HGH official source",
+      "operator": "Hangzhou Xiaoshan International Airport",
       "instructionKey": "hgh.wifi.v1"
     }
   ],
   "journeys": [
     {
+      "id": "jrn-hgh-t3-t4-shuttle",
+      "origin": "p-hgh-water_refill",
+      "destination": "p-hgh-shower-t4-dom",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "T3-T4 Inter-Terminal Free Shuttle Bus",
+          "direction": "Between T3 and T4"
+        }
+      ],
+      "instructionKey": "hgh.transfer.shuttle"
+    },
+    {
       "id": "jrn-hgh-city-rail",
-      "origin": "p-hgh-terminal-unspecified",
+      "origin": "p-hgh-water_refill",
       "destination": "City centre (exact station pending detailed pass)",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
+          "line": "Hangzhou Metro (official link confirmed)",
           "direction": "To city centre"
         }
       ],
@@ -88,6 +131,13 @@
     }
   ],
   "offers": [
+    {
+      "id": "off-hgh-shuttle-free",
+      "journeyId": "jrn-hgh-t3-t4-shuttle",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Free inter-terminal shuttle between T3 and T4."
+    },
     {
       "id": "off-hgh-rail-unknown",
       "journeyId": "jrn-hgh-city-rail",
@@ -98,18 +148,18 @@
   ],
   "evidence": [
     {
-      "id": "ev-hgh-1",
-      "url": "https://www.hzairport.com/en/ride/service.html",
-      "publisher": "www.hzairport.com",
-      "locator": "v1 fact source (WATER_REFILL)",
+      "id": "ev-hgh-service",
+      "url": "https://www.hzairport.com/Emobile/ride/service.html",
+      "publisher": "Hangzhou Xiaoshan International Airport",
+      "locator": "T4 shower rooms, Wi-Fi SSID, free T3-T4 shuttle, water dispensers",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-hgh-2",
+      "id": "ev-hgh-metro",
       "url": "https://www.hzairport.com/en/guide/metro.html",
-      "publisher": "www.hzairport.com",
+      "publisher": "Hangzhou Xiaoshan International Airport",
       "locator": "v1 fact source (CITY_RAIL_LINK)",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
@@ -118,99 +168,67 @@
   ],
   "claims": [
     {
-      "subjectId": "svc-hgh-water",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-hgh-1"
-      ]
+      "subjectId": "svc-hgh-shower-t4-dom",
+      "fields": ["placeId"],
+      "evidenceIds": ["ev-hgh-service"]
     },
     {
-      "subjectId": "svc-hgh-shower",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-hgh-1"
-      ]
+      "subjectId": "svc-hgh-shower-t4-intl",
+      "fields": ["placeId"],
+      "evidenceIds": ["ev-hgh-service"]
+    },
+    {
+      "subjectId": "svc-hgh-shower-t4-arr",
+      "fields": ["placeId"],
+      "evidenceIds": ["ev-hgh-service"]
+    },
+    {
+      "subjectId": "svc-hgh-water",
+      "fields": ["category"],
+      "evidenceIds": ["ev-hgh-service"]
     },
     {
       "subjectId": "svc-hgh-wifi",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-hgh-1"
-      ]
+      "fields": ["category"],
+      "evidenceIds": ["ev-hgh-service"]
+    },
+    {
+      "subjectId": "jrn-hgh-t3-t4-shuttle",
+      "fields": ["modes", "legs"],
+      "evidenceIds": ["ev-hgh-service"]
+    },
+    {
+      "subjectId": "off-hgh-shuttle-free",
+      "fields": ["priceType", "conditions"],
+      "evidenceIds": ["ev-hgh-service"]
     },
     {
       "subjectId": "jrn-hgh-city-rail",
-      "fields": [
-        "modes",
-        "legs"
-      ],
-      "evidenceIds": [
-        "ev-hgh-2"
-      ]
+      "fields": ["modes", "legs"],
+      "evidenceIds": ["ev-hgh-metro"]
     }
   ],
   "copyEn": {
-    "hgh.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
-    "hgh.shower.v1": "Airside showers confirmed by official source; fee and exact gate position pending detailed pass.",
-    "hgh.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "hgh.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "hgh.shower.t4": "Shower rooms located in Terminal 4 (opposite Domestic Transfer Counter, corridor to Gates 474-481, and International Arrivals). Fee/free status pending.",
+    "hgh.water_refill.v1": "Self-service drinking-water dispensers located across passenger areas.",
+    "hgh.wifi.v1": "Free airport Wi-Fi (SSID: \"HIA Free WiFi\"); authenticate via SMS, ID document or kiosk (valid 15 days without re-auth).",
+    "hgh.transfer.shuttle": "Free inter-terminal shuttle bus service between T3 and T4.",
+    "hgh.rail.city_link": "City rail link confirmed by official source. Exact fares and last train pending."
   },
   "coverage": [
     {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "shower",
-        "wifi",
-        "rail_to_city"
-      ],
+      "terminals": ["t3", "t4"],
+      "scenarios": ["transit"],
+      "topics": ["shower", "wifi", "terminal_transfer"],
       "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+      "note": "Official HGH mobile services page confirms exact T4 shower room locations, HIA Free WiFi SSID and free T3-T4 shuttle; shower pricing and metro timetable pending."
     },
     {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "rest_area",
-        "lounges",
-        "terminal_transfer"
-      ],
+      "terminals": ["t3", "t4"],
+      "scenarios": ["city_arrival", "overnight"],
+      "topics": ["water_refill", "rest_area", "lounges", "rail_to_city", "last_service"],
       "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "note": "Overnight rest area is listed by operator without location/hours yet; metro fare/last train pending."
     }
   ]
 }

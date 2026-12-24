@@ -4,26 +4,40 @@
   "iata": "SZX",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t3",
+      "name": "Terminal 3 (T3)",
+      "active": true
+    },
+    {
+      "id": "sat",
+      "name": "Satellite Hall",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-szx-terminal-unspecified",
+      "id": "p-szx-metro-11",
       "airportId": "62def7c1-70cd-3feb-8ed7-093983eebc86",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
+      "terminal": "t3",
+      "gateOrLandmark": "Metro Line 11 Airport Station (GTC concourse, via 4 elevators & 2 escalators)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-szx-night-bus",
+      "airportId": "62def7c1-70cd-3feb-8ed7-093983eebc86",
+      "terminal": "t3",
+      "gateOrLandmark": "GTC West Platform / Shenzhen Airport Express counter next to Gate 17",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
       "borderSide": "UNKNOWN"
     },
     {
       "id": "p-szx-shower",
       "airportId": "62def7c1-70cd-3feb-8ed7-093983eebc86",
       "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "gateOrLandmark": "Airside showers (exact gate pending English confirmation)",
       "flow": "TRANSIT",
       "securitySide": "AIRSIDE",
       "borderSide": "INTERNATIONAL_TRANSIT"
@@ -32,9 +46,27 @@
       "id": "p-szx-wifi",
       "airportId": "62def7c1-70cd-3feb-8ed7-093983eebc86",
       "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "gateOrLandmark": "Terminal-wide free Wi-Fi",
       "flow": "MIXED",
       "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-szx-nursery-t3",
+      "airportId": "62def7c1-70cd-3feb-8ed7-093983eebc86",
+      "terminal": "t3",
+      "gateOrLandmark": "Flagship mother-baby room beside Gate 28 (3F domestic departures)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-szx-kids-sat",
+      "airportId": "62def7c1-70cd-3feb-8ed7-093983eebc86",
+      "terminal": "sat",
+      "gateOrLandmark": "Children's playgrounds next to Gates 503, 524, 546 and 562",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
       "borderSide": "UNKNOWN"
     }
   ],
@@ -43,156 +75,196 @@
       "id": "svc-szx-shower",
       "placeId": "p-szx-shower",
       "category": "SHOWER",
-      "operator": "SZX official source",
+      "operator": "Shenzhen Airport",
       "instructionKey": "szx.shower.v1"
     },
     {
       "id": "svc-szx-wifi",
       "placeId": "p-szx-wifi",
       "category": "WIFI",
-      "operator": "SZX official source",
+      "operator": "Shenzhen Airport",
       "instructionKey": "szx.wifi.v1"
+    },
+    {
+      "id": "svc-szx-nursery-t3",
+      "placeId": "p-szx-nursery-t3",
+      "category": "FAMILY",
+      "operator": "Shenzhen Airport",
+      "instructionKey": "szx.family.nursery"
+    },
+    {
+      "id": "svc-szx-kids-sat",
+      "placeId": "p-szx-kids-sat",
+      "category": "FAMILY",
+      "operator": "Shenzhen Airport",
+      "instructionKey": "szx.family.playground"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-szx-city-rail",
-      "origin": "p-szx-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-szx-metro-11",
+      "origin": "p-szx-metro-11",
+      "destination": "Gangxia North / Futian (Metro Line 11 Airport Express)",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "Shenzhen Metro Line 11 (Airport Express)",
+          "direction": "To Gangxia North (05:52-00:02) or Bitou (06:30-00:04)"
         }
       ],
-      "instructionKey": "szx.rail.city_link"
+      "lastService": "00:02",
+      "instructionKey": "szx.rail.line11"
+    },
+    {
+      "id": "jrn-szx-night-na11",
+      "origin": "p-szx-night-bus",
+      "destination": "Pingzhou Metro Station (overnight NA11 bus)",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "NA11 Bao'an Xixiang Line",
+          "direction": "Overnight 00:00-04:00 (every 30-60 min)"
+        }
+      ],
+      "instructionKey": "szx.bus.na11"
     }
   ],
   "offers": [
     {
-      "id": "off-szx-rail-unknown",
-      "journeyId": "jrn-szx-city-rail",
-      "priceType": "UNKNOWN",
+      "id": "off-szx-line11-ordinary",
+      "journeyId": "jrn-szx-metro-11",
+      "priceType": "RANGE",
+      "amount": "2.00",
+      "amountMax": "10.00",
+      "currency": "CNY",
       "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "conditions": "Ordinary carriage CNY 2-10 one way (business carriage CNY 6-30)."
+    },
+    {
+      "id": "off-szx-na11",
+      "journeyId": "jrn-szx-night-na11",
+      "priceType": "FIXED",
+      "amount": "10.00",
+      "currency": "CNY",
+      "unit": "PER_PERSON",
+      "conditions": "Overnight airport bus 00:00-04:00; tickets at counter next to Gate 17."
     }
   ],
   "evidence": [
     {
-      "id": "ev-szx-1",
-      "url": "https://www.szairport.com/szairport/kgxw/202505/898f31146975460681f3c5fd9255db77.shtml",
-      "publisher": "www.szairport.com",
-      "locator": "v1 fact source (AIRSIDE_SHOWERS)",
-      "sourceLanguage": "en",
-      "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
-    },
-    {
-      "id": "ev-szx-2",
-      "url": "https://www.szairport.com/szairport/blss/202008/5076165e1ef5412b900f3bbe85f8fe82.shtml",
-      "publisher": "www.szairport.com",
-      "locator": "v1 fact source (FREE_WIFI)",
-      "sourceLanguage": "en",
-      "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
-    },
-    {
-      "id": "ev-szx-3",
+      "id": "ev-szx-metro",
       "url": "https://www.szairport.com/szairporten/lwszsq/tiaoz.shtml",
-      "publisher": "www.szairport.com",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "publisher": "Shenzhen Bao'an International Airport",
+      "locator": "Metro Line 11 schedule & fares",
       "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-szx-bus",
+      "url": "https://www.szairport.com/szairporten/jcdb/zlm_tt.shtml",
+      "publisher": "Shenzhen Bao'an International Airport",
+      "locator": "Airport bus NA11 overnight schedule & fare",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-szx-gov",
+      "url": "https://www.sz.gov.cn/en_szgov/news/infocus/SZCitywalk/Explore/Plan/content/post_11908152.html",
+      "publisher": "Shenzhen Government Online",
+      "locator": "T3/Satellite Hall GTC access, mother-baby rooms & playgrounds",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-szx-shower",
+      "url": "https://www.szairport.com/szairport/kgxw/202505/898f31146975460681f3c5fd9255db77.shtml",
+      "publisher": "Shenzhen Bao'an International Airport",
+      "locator": "v1 fact source (AIRSIDE_SHOWERS)",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-szx-wifi",
+      "url": "https://www.szairport.com/szairport/blss/202008/5076165e1ef5412b900f3bbe85f8fe82.shtml",
+      "publisher": "Shenzhen Bao'an International Airport",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "zh",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     }
   ],
   "claims": [
     {
+      "subjectId": "jrn-szx-metro-11",
+      "fields": ["origin", "destination", "modes", "legs", "lastService"],
+      "evidenceIds": ["ev-szx-metro", "ev-szx-gov"]
+    },
+    {
+      "subjectId": "off-szx-line11-ordinary",
+      "fields": ["priceType", "amount", "amountMax", "currency"],
+      "evidenceIds": ["ev-szx-metro"]
+    },
+    {
+      "subjectId": "jrn-szx-night-na11",
+      "fields": ["origin", "modes", "legs"],
+      "evidenceIds": ["ev-szx-bus"]
+    },
+    {
+      "subjectId": "off-szx-na11",
+      "fields": ["priceType", "amount", "currency"],
+      "evidenceIds": ["ev-szx-bus"]
+    },
+    {
+      "subjectId": "svc-szx-nursery-t3",
+      "fields": ["placeId"],
+      "evidenceIds": ["ev-szx-gov"]
+    },
+    {
+      "subjectId": "svc-szx-kids-sat",
+      "fields": ["placeId"],
+      "evidenceIds": ["ev-szx-gov"]
+    },
+    {
       "subjectId": "svc-szx-shower",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-szx-1"
-      ]
+      "fields": ["category"],
+      "evidenceIds": ["ev-szx-shower"]
     },
     {
       "subjectId": "svc-szx-wifi",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-szx-2"
-      ]
-    },
-    {
-      "subjectId": "jrn-szx-city-rail",
-      "fields": [
-        "modes",
-        "legs"
-      ],
-      "evidenceIds": [
-        "ev-szx-3"
-      ]
+      "fields": ["category"],
+      "evidenceIds": ["ev-szx-wifi"]
     }
   ],
   "copyEn": {
     "szx.shower.v1": "Airside showers confirmed by official source; fee and exact gate position pending detailed pass.",
-    "szx.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "szx.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "szx.wifi.v1": "Free airport Wi-Fi confirmed by official source.",
+    "szx.rail.line11": "Metro Line 11 (GTC concourse) runs to Gangxia North (05:52-00:02) and Bitou (06:30-00:04). Ordinary CNY 2-10, business CNY 6-30.",
+    "szx.bus.na11": "Overnight bus NA11 runs 00:00-04:00 (every 30-60 min, CNY 10) from GTC West Platform; buy tickets at counter next to Gate 17.",
+    "szx.family.nursery": "Flagship mother-baby rooms beside Gate 28 (T3 domestic departures) and opposite Gates 561 & 521 (Satellite Hall).",
+    "szx.family.playground": "Four children's playgrounds in Satellite Hall next to Gates 503, 524, 546 and 562."
   },
   "coverage": [
     {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "shower",
-        "wifi",
-        "rail_to_city"
-      ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+      "terminals": ["t3", "sat"],
+      "scenarios": ["city_arrival", "overnight", "transit"],
+      "topics": ["rail_to_city", "last_service", "family"],
+      "status": "VERIFIED",
+      "note": "Official Shenzhen Airport & Government pages confirm Metro Line 11 hours/fares, overnight NA11 bus, GTC access and T3/Satellite Hall family facilities."
     },
     {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "rest_area",
-        "lounges",
-        "terminal_transfer"
-      ],
+      "terminals": ["t3", "sat"],
+      "scenarios": ["city_arrival", "transit"],
+      "topics": ["water_refill", "rest_area", "lounges"],
       "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "note": "Not yet verified in official English pages."
     }
   ]
 }
