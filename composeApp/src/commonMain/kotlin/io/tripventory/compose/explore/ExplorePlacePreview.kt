@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.KeyboardArrowRight
@@ -274,6 +275,16 @@ internal fun ExplorePlacePreview(
                     }
                 }
 
+                // Show the actionable visit impact before supplementary catalogue badges.
+                PlaceImpactSection(
+                    place = place,
+                    detail = detail,
+                    impact = impact,
+                    selectedCountrySideIds = selectedCountrySideIds,
+                    onToggleCountrySide = onToggleCountrySide,
+                    onRetryImpact = onRetryImpact,
+                )
+
                 val rarity = place.rarity
                 val hasBadges = place.unescoKind != null || rarity != null || place.publishedScore != null
                 if (hasBadges || collectionCode != null) {
@@ -305,14 +316,6 @@ internal fun ExplorePlacePreview(
                     currentUtcMonth = utcMonth,
                     tagPrefix = "explore-preview-experience-${place.id}",
                     modifier = Modifier.padding(top = 2.dp).testTag("explore-preview-experience-pills-${place.id}"),
-                )
-                PlaceImpactSection(
-                    place = place,
-                    detail = detail,
-                    impact = impact,
-                    selectedCountrySideIds = selectedCountrySideIds,
-                    onToggleCountrySide = onToggleCountrySide,
-                    onRetryImpact = onRetryImpact,
                 )
                 if (onRetryDetail != null) {
                     Text(
@@ -362,39 +365,87 @@ private fun PlaceImpactSection(
     onRetryImpact: (() -> Unit)?,
 ) {
     val strings = LocalUiStrings.current
-    if (impact == null) {
-        if (onRetryImpact != null) {
-            Text(
-                text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_UNAVAILABLE),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            TextButton(
-                onClick = onRetryImpact,
-                modifier = Modifier.testTag("explore-preview-impact-retry-${place.id}"),
-            ) { Text(strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_RETRY)) }
-        }
-        return
+    var showDetails by remember(place.id) { mutableStateOf(false) }
+    val actualImpact = impact?.takeIf { response -> response.places.any { it.placeId == place.id } }
+    if (actualImpact == null && !showDetails && onRetryImpact == null) return
+    val sameSelection = placeImpactMatchesSelection(actualImpact, place.id, selectedCountrySideIds)
+    val delta = actualImpact?.travelPoints?.totalDelta?.takeIf {
+        sameSelection && !placeImpactAlreadyBeen(actualImpact, place.id) && !placeImpactRequiresCountrySide(actualImpact, place.id)
     }
-    val placeImpact = impact.places.firstOrNull { it.placeId == place.id } ?: return
-
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().testTag("explore-preview-impact-${place.id}"),
+    // A compact 48dp disclosure stays within the docked marker card. The
+    // potentially long country/collection/trophy preview belongs in a dedicated,
+    // scrollable dialog instead of squeezing the map or making a nested list.
+    TextButton(
+        onClick = { showDetails = true },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("explore-preview-impact-${place.id}"),
     ) {
-        Text(
-            text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TITLE),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_HYPOTHETICAL),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TITLE),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.weight(1f)
+            )
+            if (delta != null) {
+                Text(
+                    text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TP, delta),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+            Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(18.dp))
+        }
     }
 
+    if (showDetails) {
+        AlertDialog(
+            onDismissRequest = { showDetails = false },
+            modifier = Modifier.testTag("explore-preview-impact-dialog-${place.id}"),
+            title = { Text(strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TITLE)) },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_HYPOTHETICAL),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (actualImpact != null) {
+                        PlaceImpactDetails(place, detail, actualImpact, selectedCountrySideIds, onToggleCountrySide, onRetryImpact)
+                    } else if (onRetryImpact != null) {
+                        Text(strings.text(UiTextEntity.LOAD_FAILED), style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = onRetryImpact, modifier = Modifier.testTag("explore-preview-impact-retry-${place.id}")) {
+                            Text(strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_RETRY))
+                        }
+                    } else {
+                        Text(strings.text(UiText.STATE_LOADING), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showDetails = false }, modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-impact-close-${place.id}")) {
+                    Text(strings.text(UiText.DISMISS))
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun PlaceImpactDetails(
+    place: ExplorePlace,
+    detail: EntityDetailDto?,
+    impact: PlaceImpactDto,
+    selectedCountrySideIds: Set<String>,
+    onToggleCountrySide: (String) -> Unit,
+    onRetryImpact: (() -> Unit)?,
+) {
+    val strings = LocalUiStrings.current
+    val placeImpact = impact.places.firstOrNull { it.placeId == place.id } ?: return
     if (placeImpactAlreadyBeen(impact, place.id)) {
         Text(
             text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_ALREADY_BEEN),
@@ -433,6 +484,7 @@ private fun PlaceImpactSection(
             text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TP, delta),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.testTag("explore-preview-impact-tp-${place.id}"),
         )
     }
     impact.setProgress.forEach { set ->
