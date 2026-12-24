@@ -200,15 +200,15 @@ class LiveFlightJourneyIntegrationTest {
                 jdbc.execute("ALTER TABLE flight_live_track ADD CONSTRAINT ck_flight_live_track_proven_departure CHECK (scheduled_departure_at IS NOT NULL) NOT VALID")
                 assertNull(tracks.findByKey(key, true), "A legacy null-departure row cannot satisfy an exact key")
                 addPrior(demoId, "DEMO_SYNTHETIC", key.scheduledDepartureAt, 48.0)
-                val first = tracks.upsert(header(key), emptyList(), false)
+                val first = tracks.upsert(header(key), emptyList())
                 assertTrue(first.id != demoId)
                 assertTrue(first.points.isEmpty())
                 assertNull(first.aircraftRegistration)
                 assertNull(first.actualDestinationIata)
                 val firstMove = TrackPointSnapshot(key.scheduledDepartureAt, 49.0, 17.0, null, null, null)
                 val laterMove = TrackPointSnapshot(later.scheduledDepartureAt, 50.0, 17.0, null, null, null)
-                assertEquals(first.id, tracks.upsert(header(key), listOf(firstMove), false).id)
-                assertTrue(tracks.upsert(header(later), listOf(laterMove), false).id != first.id)
+                assertEquals(first.id, tracks.upsert(header(key), listOf(firstMove)).id)
+                assertTrue(tracks.upsert(header(later), listOf(laterMove)).id != first.id)
                 assertEquals(listOf(49.0), tracks.findByKey(key, true)?.points?.map { it.latitude })
                 assertEquals(listOf(50.0), tracks.findByKey(later, true)?.points?.map { it.latitude })
                 assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, legacyId))
@@ -327,20 +327,20 @@ class LiveFlightJourneyIntegrationTest {
             val alternate = tracks.upsert(cached.copy(
                 id = UUID.randomUUID(), providerCode = "OTHER_REAL", providerRetainedFrom = null,
                 aircraftRegistration = "OTHER", runwayArrivalAt = null
-            ), listOf(TrackPointSnapshot(departure, 49.0, 17.0)), false)
+            ), listOf(TrackPointSnapshot(departure, 49.0, 17.0)))
             assertTrue(alternate.id != cached.id)
             assertEquals("OUTDATED", tracks.findProviderByKey(key, "AERODATABOX", true)?.aircraftRegistration)
             jdbc.update("UPDATE flight_live_track SET provider_retained_from = now() - interval '168 hours' WHERE id = ?", id)
             AeroDataBoxTrackingRetention(jdbc).purgeExpired()
             assertNull(tracks.deferPoll(cached, departure.plusSeconds(1800), false))
             assertThrows<ExpiredLiveFlightTrackException> {
-                tracks.upsert(cached.copy(observedAt = departure), listOf(TrackPointSnapshot(departure, 50.0, 17.0)), false)
+                tracks.upsert(cached.copy(observedAt = departure), listOf(TrackPointSnapshot(departure, 50.0, 17.0)))
             }
             assertNull(tracks.findProviderByKey(key, "AERODATABOX", true))
             val fresh = tracks.upsert(cached.copy(
                 id = UUID.randomUUID(), providerRetainedFrom = null, phase = "CRUISING",
                 aircraftRegistration = null, runwayArrivalAt = null, observedAt = departure
-            ), listOf(TrackPointSnapshot(departure, 51.0, 17.0)), false)
+            ), listOf(TrackPointSnapshot(departure, 51.0, 17.0)))
             assertNull(fresh.runwayArrivalAt)
             assertNull(fresh.aircraftRegistration)
             assertEquals(listOf(51.0), fresh.points.map { it.latitude })
@@ -512,6 +512,11 @@ class LiveFlightJourneyIntegrationTest {
             assertEquals(true, laterResponse.trackingStopped)
             assertNull(laterResponse.nextPollAfter)
             assertEquals(listOf(tEarlier, tLive), laterResponse.points.map { it.recordedAt })
+            val partial = tracks.upsert(
+                initial.copy(lastPolledAt = tLive.plusSeconds(50)),
+                listOf(TrackPointSnapshot(tLive, 50.1, 14.2, 10500, 820, 270.0))
+            )
+            assertEquals(listOf(tEarlier, tLive), partial.points.map { it.recordedAt })
         } finally {
             jdbc.update("DELETE FROM flight_live_track WHERE provider_code = 'TEST_MONO'")
         }

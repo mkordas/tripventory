@@ -115,7 +115,6 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
     override fun upsert(
         track: StoredLiveFlightTrack,
         newPoints: List<TrackPointSnapshot>,
-        replacePoints: Boolean
     ): StoredLiveFlightTrack {
         require(track.providerCode != "DEMO_SYNTHETIC") { "Demo tracking must not be persisted in the shared store" }
         if (track.providerCode == "AERODATABOX") {
@@ -189,17 +188,14 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
         ) ?: track.id
 
         if (newPoints.isNotEmpty()) {
-            if (replacePoints) {
-                jdbc.update("DELETE FROM flight_track_point WHERE track_id = ?", id)
-            }
-            var existingCount = if (replacePoints) 0 else {
-                jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, id) ?: 0
-            }
-            val earliestExisting = if (replacePoints) null else jdbc.query(
+            // An upstream response is additive evidence, never authority to replace
+            // an existing recorded trajectory. Retention and point-cap policies are separate.
+            var existingCount = jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, id) ?: 0
+            val earliestExisting = jdbc.query(
                 "SELECT recorded_at FROM flight_track_point WHERE track_id = ? ORDER BY recorded_at ASC LIMIT 1",
                 { rs, _ -> rs.getTimestamp(1).toInstant() }, id
             ).firstOrNull()
-            var lastPoint = if (replacePoints) null else jdbc.query(
+            var lastPoint = jdbc.query(
                 """SELECT recorded_at, latitude, longitude, altitude_meters, ground_speed_kmh, heading_degrees, vertical_speed_mps
                      FROM flight_track_point WHERE track_id = ? ORDER BY recorded_at DESC LIMIT 1""",
                 { rs, _ -> mapPoint(rs) }, id

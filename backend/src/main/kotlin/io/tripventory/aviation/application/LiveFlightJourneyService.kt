@@ -45,7 +45,6 @@ interface LiveFlightTrackStore {
     fun upsert(
         track: StoredLiveFlightTrack,
         newPoints: List<TrackPointSnapshot>,
-        replacePoints: Boolean = false
     ): StoredLiveFlightTrack
 }
 

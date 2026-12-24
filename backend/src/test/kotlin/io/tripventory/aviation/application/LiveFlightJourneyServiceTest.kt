@@ -94,9 +94,8 @@ class LiveFlightJourneyServiceTest {
         override fun upsert(
             track: StoredLiveFlightTrack,
             newPoints: List<TrackPointSnapshot>,
-            replacePoints: Boolean
         ): StoredLiveFlightTrack {
-            val prev = if (replacePoints) null else rows[track.key.cacheKey()]
+            val prev = rows[track.key.cacheKey()]
             val mergedPts = (prev?.points.orEmpty() + newPoints).distinctBy { it.recordedAt }.sortedBy { it.recordedAt }
             val stored = track.copy(points = mergedPts)
             rows[track.key.cacheKey()] = stored
