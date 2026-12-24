@@ -150,10 +150,18 @@ class PlaceImpactServiceTest {
         assertTrue(error?.message?.contains("at most 20") == true)
     }
 
+    @Test
+    fun `unknown collection progress is not reported as zero`() {
+        val facts = UserFootprintFacts(emptyList(), emptyList(), emptyList(), 360)
+        val result = service(facts, unknownBefore = true).evaluate(userId, listOf(PlaceImpactSelection(place)))
+        assertTrue(result.setProgress.isEmpty())
+    }
+
     private fun service(
         facts: UserFootprintFacts,
         nodes: Map<String, GeoNode> = this.nodes,
         resolvedSets: Set<String> = setOf("TEST_SET", "MISSING_SET"),
+        unknownBefore: Boolean = false,
     ): PlaceImpactService {
         val repository = repository(facts, nodes)
         val reader = mock(CollectionProgressReader::class.java)
@@ -169,8 +177,8 @@ class PlaceImpactServiceTest {
                         systemCode = "TEST_SET",
                         editionToken = 1,
                         total = 2,
-                        collected = collected.count { it == place || it == secondPlace },
-                        state = SetState.AVAILABLE,
+                        collected = if (unknownBefore && collected.isEmpty()) null else collected.count { it == place || it == secondPlace },
+                        state = if (unknownBefore && collected.isEmpty()) SetState.UNAVAILABLE else SetState.AVAILABLE,
                     )
                 )
             }

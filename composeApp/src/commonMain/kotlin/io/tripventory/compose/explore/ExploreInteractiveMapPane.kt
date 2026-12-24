@@ -114,10 +114,10 @@ internal fun ExploreInteractiveMapPane(
     var previewFailed by remember(api, active, requestedId) { mutableStateOf(false) }
 
     var previewAttempt by remember(api, active, requestedId) { mutableStateOf(0) }
-    var previewImpact by remember(api, active, requestedId) { mutableStateOf<PlaceImpactDto?>(null) }
-    var previewImpactFailed by remember(api, active, requestedId) { mutableStateOf(false) }
+    var previewImpact by remember(api, active, requestedId, uiState.timeMachineActive) { mutableStateOf<PlaceImpactDto?>(null) }
+    var previewImpactFailed by remember(api, active, requestedId, uiState.timeMachineActive) { mutableStateOf(false) }
     var previewImpactAttempt by remember(api, active, requestedId) { mutableStateOf(0) }
-    var previewSideIds by remember(api, active, requestedId) { mutableStateOf(setOf<String>()) }
+    var previewSideIds by remember(api, active, requestedId, uiState.timeMachineActive) { mutableStateOf(setOf<String>()) }
 
     LaunchedEffect(api, active, requestedId, selectedPlace?.canRecordVisit, strings.language.code, previewAttempt) {
         if (!active || requestedId == null) return@LaunchedEffect
@@ -137,17 +137,18 @@ internal fun ExploreInteractiveMapPane(
             }
     }
 
-    LaunchedEffect(api, active, requestedId, selectedPlace?.canRecordVisit, previewSideIds, previewImpactAttempt) {
-        if (!active || requestedId == null || selectedPlace?.canRecordVisit != true) return@LaunchedEffect
-        cancellableRunCatching { api.placeImpact(requestedId, previewSideIds) }
+    LaunchedEffect(api, active, requestedId, selectedPlace?.canRecordVisit, uiState.timeMachineActive, previewSideIds, previewImpactAttempt) {
+        if (!active || requestedId == null || selectedPlace?.canRecordVisit != true || uiState.timeMachineActive) return@LaunchedEffect
+        val requestedSides = previewSideIds
+        cancellableRunCatching { api.placeImpact(requestedId, requestedSides) }
             .onSuccess { impact ->
-                if (viewModel.uiState.value.selectedPlaceId == requestedId) {
+                if (viewModel.uiState.value.selectedPlaceId == requestedId && previewSideIds == requestedSides && !viewModel.uiState.value.timeMachineActive) {
                     previewImpact = impact
                     previewImpactFailed = impact == null
                 }
             }
             .onFailure {
-                if (viewModel.uiState.value.selectedPlaceId == requestedId) {
+                if (viewModel.uiState.value.selectedPlaceId == requestedId && previewSideIds == requestedSides && !viewModel.uiState.value.timeMachineActive) {
                     previewImpact = null
                     previewImpactFailed = true
                 }
@@ -169,7 +170,7 @@ internal fun ExploreInteractiveMapPane(
         ExplorePlacePreview(
             place = place,
             detail = previewDetail,
-            impact = previewImpact,
+            impact = previewImpact.takeUnless { uiState.timeMachineActive },
             selectedCountrySideIds = previewSideIds,
             snapshot = if (uiState.timeMachineActive) {
                 uiState.stateSnapshot.copy(state = uiState.effectiveExploreState)
@@ -194,7 +195,7 @@ internal fun ExploreInteractiveMapPane(
                     previewSideIds = if (sideId in previewSideIds) previewSideIds - sideId else previewSideIds + sideId
                 }
             },
-            onRetryImpact = if (previewImpactFailed) {
+            onRetryImpact = if (previewImpactFailed && !uiState.timeMachineActive) {
                 {
                     if (previewImpactFailed && viewModel.uiState.value.selectedPlaceId == place.id) {
                         previewImpactFailed = false

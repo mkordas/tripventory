@@ -95,6 +95,12 @@ internal fun previewDistanceKm(
 internal fun placeImpactRequiresCountrySide(impact: PlaceImpactDto?, placeId: String): Boolean =
     impact?.places.orEmpty().any { it.placeId == placeId && it.requiresCountrySide && it.selectedCountrySideIds.isEmpty() }
 
+internal fun placeImpactMatchesSelection(impact: PlaceImpactDto?, placeId: String, selectedIds: Set<String>): Boolean =
+    impact?.places.orEmpty().any { it.placeId == placeId && it.selectedCountrySideIds.toSet() == selectedIds }
+
+internal fun placeImpactAllowsCountrySides(impact: PlaceImpactDto?, placeId: String): Boolean =
+    impact?.places.orEmpty().any { it.placeId == placeId && !it.alreadyBeen && it.availableCountrySideIds.size > 1 }
+
 internal fun placeImpactAlreadyBeen(impact: PlaceImpactDto?, placeId: String): Boolean =
     impact?.places.orEmpty().any { it.placeId == placeId && it.alreadyBeen }
 
@@ -397,17 +403,24 @@ private fun PlaceImpactSection(
         )
         return
     }
-    if (placeImpactRequiresCountrySide(impact, place.id)) {
+    if (placeImpactAllowsCountrySides(impact, place.id)) {
         Text(
             text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_SELECT_SIDES),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        detail?.countrySides?.takeIf { it.size > 1 }?.let { sides ->
-            CountrySideTicks(sides, selectedCountrySideIds, onToggleCountrySide)
-        }
+        detail?.countrySides?.filter { it.id in placeImpact.availableCountrySideIds }
+            ?.takeIf { it.size > 1 }?.let { sides ->
+                CountrySideTicks(sides, selectedCountrySideIds, onToggleCountrySide)
+            }
+    }
+    // Keep side choices available across requests, but never render a prediction for the old choice.
+    if (!placeImpactMatchesSelection(impact, place.id, selectedCountrySideIds)) {
+        Text(strings.text(UiText.STATE_LOADING), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
+    if (placeImpactRequiresCountrySide(impact, place.id)) return
     if (placeImpactShowsUnavailableFamilies(impact, place.id)) {
         Text(
             text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_UNAVAILABLE),
@@ -424,11 +437,12 @@ private fun PlaceImpactSection(
     }
     impact.setProgress.forEach { set ->
         val total = set.total
-        if (total != null && set.afterCollected != set.beforeCollected) {
+        val code = set.systemCode
+        if (total != null && code != null && set.afterCollected != set.beforeCollected) {
             Text(
                 text = strings.text(
                     UiTextWorld.EXPLORE_PLACE_IMPACT_SET,
-                    set.systemCode ?: set.collectionId,
+                    setDisplayName(code),
                     set.beforeCollected,
                     set.afterCollected,
                     total,

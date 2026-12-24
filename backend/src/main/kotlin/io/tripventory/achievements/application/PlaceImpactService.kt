@@ -172,12 +172,16 @@ class PlaceImpactService(
         return affectedSets.mapNotNull { set ->
             val beforeSet = before[set.collectionId] ?: return@mapNotNull null
             val afterSet = after[set.collectionId] ?: return@mapNotNull null
+            val edition = set.editionToken ?: return@mapNotNull null
+            if (beforeSet.editionToken != edition || afterSet.editionToken != edition) return@mapNotNull null
+            val beforeCount = beforeSet.collected ?: return@mapNotNull null
+            val afterCount = afterSet.collected ?: return@mapNotNull null
             PlaceImpactSetProgress(
                 collectionId = set.collectionId,
                 systemCode = set.systemCode,
-                editionToken = set.editionToken ?: beforeSet.editionToken ?: afterSet.editionToken ?: 0,
-                beforeCollected = beforeSet.collected ?: 0,
-                afterCollected = afterSet.collected ?: 0,
+                editionToken = edition,
+                beforeCollected = beforeCount,
+                afterCollected = afterCount,
                 total = set.total,
             )
         }.sortedBy { it.collectionId }

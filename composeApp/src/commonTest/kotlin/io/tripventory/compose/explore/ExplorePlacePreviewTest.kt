@@ -153,6 +153,13 @@ class ExplorePlacePreviewTest {
             resolved = true,
         )
 
+        assertEquals(true, placeImpactAllowsCountrySides(unresolved, placeId))
+        assertEquals(true, placeImpactAllowsCountrySides(resolved, placeId))
+        assertEquals(false, placeImpactAllowsCountrySides(alreadyBeen, placeId))
+        assertEquals(true, placeImpactMatchesSelection(resolved, placeId, setOf("c1")))
+        assertEquals(false, placeImpactMatchesSelection(resolved, placeId, setOf("c1", "c2")))
+        assertEquals(false, placeImpactMatchesSelection(resolved, placeId, emptySet()))
+        assertEquals(false, placeImpactMatchesSelection(resolved, "other", setOf("c1")))
         assertEquals(true, placeImpactRequiresCountrySide(unresolved, placeId))
         assertEquals(false, placeImpactShowsUnavailableFamilies(unresolved, placeId))
         assertEquals(false, placeImpactRequiresCountrySide(resolved, placeId))
