@@ -43,6 +43,17 @@ class ScoreRadarWebE2ETest : WebE2ESupport() {
         page.mouse().dblclick(box.centerX, box.centerY)
         assertArrayEquals(rest, settledPixels(box), "Double click must restore the exact resting view")
 
+        // No Tab or programmatic DOM focus: the chart itself must focus after a real mouse click.
+        page.mouse().click(box.centerX, box.centerY)
+        page.keyboard().press("ArrowRight")
+        val keyTurn = settledPixels(box)
+        assertFalse(rest.contentEquals(keyTurn), "Arrow key did not turn the chart after click")
+        page.keyboard().press("Equal")
+        assertFalse(keyTurn.contentEquals(settledPixels(box)), "Plus key did not magnify the chart")
+        page.keyboard().press("Home")
+        assertArrayEquals(rest, settledPixels(box), "Home must restore the exact resting view")
+        assertInPlace(box)
+
         page.mouse().wheel(0.0, 60.0)
         page.waitForCondition { bounds().y < box.y - 20 }
     }

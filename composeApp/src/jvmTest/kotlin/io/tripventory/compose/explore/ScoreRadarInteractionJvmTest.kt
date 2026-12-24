@@ -20,6 +20,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.pointer.PointerButtons
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
@@ -314,26 +317,54 @@ class ScoreRadarInteractionJvmTest {
     }
 
     @Test
+    fun `a primary mouse click focuses the chart for subsequent keyboard input`() = page {
+        send(PointerEventType.Press, center, PointerType.Mouse, buttons = PointerButtons(isPrimaryPressed = true))
+        send(PointerEventType.Release, center, PointerType.Mouse, buttons = PointerButtons())
+        settle()
+        assertTrue(camera.focused)
+        fun press(key: Key) {
+            scene.sendKeyEvent(KeyEvent(key, KeyEventType.KeyDown))
+            scene.sendKeyEvent(KeyEvent(key, KeyEventType.KeyUp))
+            settle()
+        }
+        press(Key.DirectionRight)
+        assertTrue(camera.yaw > RadarCamera.DEFAULT_YAW)
+        press(Key.Equals)
+        assertTrue(camera.zoom > 1f)
+        press(Key.MoveHome)
+        assertTrue(camera.isCanonical)
+        assertFalse(scene.hasInvalidations())
+    }
+
+    @Test
     fun `paired chart CPU-render diagnostic and idle regression guard`() {
         // Same Compose page, viewport, scores and deterministic scroll sequence, flat fallback vs 3D.
-        // This is a CPU Skiko diagnostic, not native GPU presentation FPS or a timing gate on shared CI.
-        fun report(name: String, samples: List<Long>) {
+        // Alternate order after warming both modes so neither benefits solely from later JVM/Skia warm-up.
+        // CPU Skiko timings are diagnostic, not native presentation FPS or a timing gate on shared CI.
+        val scrollSamples = mapOf(false to mutableListOf<Long>(), true to mutableListOf<Long>())
+        val initialSamples = mapOf(false to mutableListOf<Long>(), true to mutableListOf<Long>())
+        val activeSamples = mutableListOf<Long>()
+        fun percentile(samples: List<Long>, fraction: Double): Double {
             val sorted = samples.sorted()
-            fun percentile(fraction: Double) = sorted[((sorted.lastIndex * fraction).toInt())] / 1e6
-            println("ScoreRadar $name: n=${samples.size} p50=${percentile(0.50)}ms " +
-                "p95=${percentile(0.95)}ms p99=${percentile(0.99)}ms")
+            return sorted[(sorted.lastIndex * fraction).toInt()] / 1e6
         }
-        for (sculpture in listOf(false, true)) Page(allowSculpture = sculpture).use { page ->
-            val mode = if (sculpture) "3d" else "flat"
+        fun report(name: String, samples: List<Long>) {
+            println("ScoreRadar $name: n=${samples.size} p50=${percentile(samples, 0.50)}ms " +
+                "p95=${percentile(samples, 0.95)}ms p99=${percentile(samples, 0.99)}ms")
+        }
+        fun run(sculpture: Boolean, record: Boolean) = Page(allowSculpture = sculpture).use { page ->
             val initial = measureNanoTime { page.frame(); page.settle() }
-            println("ScoreRadar $mode initial frame plus settle: ${initial / 1e6}ms")
+            if (record) initialSamples.getValue(sculpture).add(initial)
             assertFalse(page.scene.hasInvalidations())
             fun scroll(frame: Int) {
                 page.list.requestScrollToItem(0, frame % 12 * 8)
                 page.frame()
             }
             repeat(24) { scroll(it) }
-            report("$mode scroll", List(60) { frame -> measureNanoTime { scroll(frame) } })
+            repeat(60) { frame ->
+                val nanos = measureNanoTime { scroll(frame) }
+                if (record) scrollSamples.getValue(sculpture).add(nanos)
+            }
             page.list.requestScrollToItem(0)
             page.frame()
             page.settle()
@@ -344,10 +375,30 @@ class ScoreRadarInteractionJvmTest {
                     page.frame()
                 }
                 repeat(24) { rotate(it) }
-                report("3d active", List(60) { frame -> measureNanoTime { rotate(frame) } })
+                repeat(60) { frame ->
+                    val nanos = measureNanoTime { rotate(frame) }
+                    if (record) activeSamples.add(nanos)
+                }
                 page.settle()
                 assertFalse(page.scene.hasInvalidations())
             }
+        }
+        run(false, record = false)
+        run(true, record = false)
+        repeat(4) { round ->
+            run(round % 2 != 0, record = true)
+            run(round % 2 == 0, record = true)
+        }
+        val flat = scrollSamples.getValue(false)
+        val sculpture = scrollSamples.getValue(true)
+        report("flat scroll", flat)
+        report("3d scroll", sculpture)
+        report("3d active", activeSamples)
+        println("ScoreRadar scroll p95 delta: ${percentile(sculpture, 0.95) - percentile(flat, 0.95)}ms")
+        // Four warm scene starts per mode are enough to compare the median, not a meaningful p99.
+        for ((mode, samples) in initialSamples) {
+            println("ScoreRadar ${if (mode) "3d" else "flat"} warm initial plus settle: " +
+                "n=${samples.size} p50=${percentile(samples, 0.50)}ms")
         }
     }
 

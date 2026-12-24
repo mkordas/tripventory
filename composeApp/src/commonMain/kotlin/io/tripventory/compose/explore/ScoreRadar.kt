@@ -14,6 +14,8 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -103,9 +105,11 @@ internal fun ScoreRadar(
     }
     val interaction = if (interactive) {
         val foreground = rememberMotionAppLifecycle()
+        val keyboard = remember { FocusRequester() }
         val description = LocalUiStrings.current.text(UiTextWorld.SIGHT_SCORE_TITLE)
         Modifier.semantics { contentDescription = description }
-            .scoreRadarGestures(camera, labelRadius, foreground)
+            .scoreRadarGestures(camera, labelRadius, foreground, keyboard)
+            .focusRequester(keyboard)
             .onFocusChanged { camera.focused = it.isFocused }
             .focusable()
     } else Modifier
@@ -114,7 +118,8 @@ internal fun ScoreRadar(
             .then(if (allowSculpture) Modifier.onSizeChanged { measured = it } else Modifier)
             .then(interaction)
             // An ordinary layer (no offscreen buffer): camera frames re-record this chart only.
-            .graphicsLayer()
+            // The flat fallback needs neither a layer nor camera-related invalidation.
+            .then(if (interactive) Modifier.graphicsLayer() else Modifier)
             .drawWithCache {
                 val viewport = RadarViewport(size.width, size.height, labelRadius, this.density)
                 if (allowSculpture && viewport.supportsSculpture(this)) {

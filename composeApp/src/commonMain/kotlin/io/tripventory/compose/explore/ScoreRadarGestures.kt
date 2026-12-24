@@ -9,6 +9,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -48,17 +49,18 @@ import kotlinx.coroutines.launch
 
 /** Turns, magnifies and resets [camera] in place, leaving ordinary scrolling to the page. */
 internal fun Modifier.scoreRadarGestures(
-    camera: RadarCamera, labelRadius: Float, foreground: MotionForegroundState,
-): Modifier = this then ScoreRadarGestureElement(camera, labelRadius, foreground)
+    camera: RadarCamera, labelRadius: Float, foreground: MotionForegroundState, keyboard: FocusRequester,
+): Modifier = this then ScoreRadarGestureElement(camera, labelRadius, foreground, keyboard)
 
 private data class ScoreRadarGestureElement(
     private val camera: RadarCamera,
     private val labelRadius: Float,
     private val foreground: MotionForegroundState,
+    private val keyboard: FocusRequester,
 ) : ModifierNodeElement<ScoreRadarGestureNode>() {
-    override fun create() = ScoreRadarGestureNode(camera, labelRadius, foreground)
+    override fun create() = ScoreRadarGestureNode(camera, labelRadius, foreground, keyboard)
 
-    override fun update(node: ScoreRadarGestureNode) = node.update(camera, labelRadius, foreground)
+    override fun update(node: ScoreRadarGestureNode) = node.update(camera, labelRadius, foreground, keyboard)
 
     override fun InspectorInfo.inspectableProperties() {
         name = "scoreRadarGestures"
@@ -109,6 +111,7 @@ private class ScoreRadarGestureNode(
     private var camera: RadarCamera,
     private var labelRadius: Float,
     private var foreground: MotionForegroundState,
+    private var keyboard: FocusRequester,
 ) : DelegatingNode(), KeyInputModifierNode {
     /** The only frame-clock user. It exists for less than half a second after a flick or a reset. */
     private var settling: Job? = null
@@ -116,7 +119,7 @@ private class ScoreRadarGestureNode(
     private val drag = delegate(SuspendingPointerInputModifierNode { detectDragPinchAndDoubleTap() })
     private val wheel = delegate(SuspendingPointerInputModifierNode { detectModifiedWheel() })
 
-    fun update(camera: RadarCamera, labelRadius: Float, foreground: MotionForegroundState) {
+    fun update(camera: RadarCamera, labelRadius: Float, foreground: MotionForegroundState, keyboard: FocusRequester) {
         if (camera !== this.camera || foreground !== this.foreground) {
             stopSettling()
             drag.resetPointerInputHandler()
@@ -125,6 +128,7 @@ private class ScoreRadarGestureNode(
         this.camera = camera
         this.labelRadius = labelRadius
         this.foreground = foreground
+        this.keyboard = keyboard
     }
 
     override fun onDetach() = stopSettling()
@@ -192,6 +196,8 @@ private class ScoreRadarGestureNode(
                 val pointers = event.changes.count { it.pressed }
                 if (pointers == 0) {
                     val up = event.changes.first()
+                    // Web clears focus during a mouse press; request it after release, as the globe does.
+                    if (mouse) keyboard.requestFocus()
                     if (owned) {
                         up.consume()
                         velocity.addPointerInputChange(up)
