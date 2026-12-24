@@ -379,9 +379,13 @@ internal fun AppRouteHost(
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = horizontalPadding, top = topPadding, end = horizontalPadding, bottom = bottomPadding),
                 verticalArrangement = Arrangement.spacedBy(if (route == AppRoute.Flights || isExploreMapPhone || chrome.focusedNarrowDetail || isFirstRunOverview) 8.dp else 16.dp)
             ) {
-                if (chrome.showGlobalHeader) item {
+                // The first-run and normal header have different lazy content insets.
+                // Recreate the header's semantics with the actual layout instead of retaining
+                // a stale accessibility target when the welcome screen is dismissed.
+                if (chrome.showGlobalHeader) item(key = if (isFirstRunOverview) "first-atlas-header" else "global-header") {
                     Column(
-                        modifier = if (isFirstRunOverview) Modifier.padding(horizontal = 20.dp) else Modifier,
+                        modifier = (if (isFirstRunOverview) Modifier.padding(horizontal = 20.dp) else Modifier)
+                            .testTag(if (isFirstRunOverview) "first-atlas-header" else "global-header"),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Row(
