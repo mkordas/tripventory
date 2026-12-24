@@ -220,18 +220,19 @@ internal object AndroidTravelMode : TravelModePlatform {
 
     suspend fun report(engine: AutoVisitEngine, consent: AutoVisitConsent, status: TravelModeStatus) {
         engine.reportTravelMode(status)
-        showStatus(consent, status)
+        // Turned off or signed out while waiting: the notification must not come back.
+        if (stillWanted(engine, consent)) showStatus(consent, status)
     }
 
     /** Only cleans up when something was set up, so people who never use Travel Mode pay nothing at each start. */
     fun disarm() {
+        app.getSystemService(NotificationManager::class.java).cancel(STATUS_NOTIFICATION_ID)
         if (!state().getBoolean(KEY_MONITORING, false)) return
         removeAlerts()
         val alarms = app.getSystemService(AlarmManager::class.java)
         for (action in listOf(TravelModeEventReceiver.ACTION_EXPIRED, TravelModeEventReceiver.ACTION_REMINDER)) {
             alarms.cancel(broadcast(action, 0))
         }
-        app.getSystemService(NotificationManager::class.java).cancel(STATUS_NOTIFICATION_ID)
         TravelModeGeofenceService.finishRunning()
         setMonitoring(false)
     }

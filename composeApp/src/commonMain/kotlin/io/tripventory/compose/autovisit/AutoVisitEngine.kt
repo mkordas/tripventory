@@ -388,6 +388,11 @@ class AutoVisitEngine(
         endSession(AutoVisitTrigger.GEOFENCE)
     }
 
+    /** A refused start waits briefly for its one retry; after that another region hint may try. */
+    suspend fun holdBurstForRetry() = holdBurst(clockMs() + TravelModePolicy.BURST_RETRY_MS)
+
+    suspend fun holdBurst(untilMs: Long) = mutex.withLock { burstRunsUntilMs = untilMs }
+
     fun closeBurst() {
         scope.launch { endBurst() }
     }

@@ -28,13 +28,21 @@ class TravelModeEventReceiver : BroadcastReceiver() {
                 if (rearm && !entering) AndroidTravelMode.replan()
                 if (rearm || !entering || AndroidTravelMode.blockedStatus() != null) return
                 val endsAt = engine.tryStartBurst() ?: return
-                if (!AndroidTravelMode.startBurst(endsAt) && !AndroidTravelMode.requestStartRetry(endsAt)) startDenied()
+                if (AndroidTravelMode.startBurst(endsAt)) return
+                // Shown as paused until the retry succeeds, because its location may never arrive.
+                val waiting = AndroidTravelMode.requestStartRetry(endsAt)
+                startDenied()
+                if (waiting) engine.holdBurstForRetry()
             }
             ACTION_RETRY -> {
                 val endsAt = intent.getLongExtra(AndroidTravelMode.EXTRA_BURST_ENDS_AT, 0L)
                 if (AndroidTravelMode.blockedStatus() != null) return engine.endBurst()
-                val active = engine.snapshot.value.consent?.travelModeActive(System.currentTimeMillis()) == true
-                if (active && endsAt > System.currentTimeMillis() && !AndroidTravelMode.startBurst(endsAt)) startDenied()
+                val consent = engine.snapshot.value.consent?.takeIf { it.travelModeActive(System.currentTimeMillis()) } ?: return
+                if (endsAt <= System.currentTimeMillis()) return
+                if (AndroidTravelMode.startBurst(endsAt)) {
+                    engine.holdBurst(endsAt)
+                    AndroidTravelMode.report(engine, consent, TravelModeStatus.ACTIVE)
+                } else startDenied()
             }
             ACTION_EXPIRED -> engine.resume()
             ACTION_TURN_OFF -> engine.stopTravelMode()

@@ -23,6 +23,7 @@ object TravelModePolicy {
     const val BURST_INTERVAL_MS = 10_000L
     /** Without an eligible place nearby for this long, a burst ends early. */
     const val BURST_IDLE_MS = 60_000L
+    const val BURST_RETRY_MS = 60_000L
     const val MAX_BURSTS_PER_HOUR = 3
     /**
      * Oldest position a plan may be built on. A region reports leaving only after the device was seen inside it, so

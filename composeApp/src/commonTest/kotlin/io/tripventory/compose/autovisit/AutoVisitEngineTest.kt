@@ -375,6 +375,17 @@ class AutoVisitEngineTest {
     }
 
     @Test
+    fun aRetryThatNeverArrivesBlocksOtherRegionsOnlyBriefly() = runTest {
+        val world = world()
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        assertNotNull(world.engine.tryStartBurst())
+        world.engine.holdBurstForRetry()
+        assertNull(world.engine.tryStartBurst())
+        world.now += TravelModePolicy.BURST_RETRY_MS
+        assertNotNull(world.engine.tryStartBurst())
+    }
+
+    @Test
     fun platformRestrictionsAreShownWhileForegroundDetectionContinues() = runTest {
         val world = world()
         world.engine.setForegroundEnabled(true)

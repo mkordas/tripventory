@@ -99,7 +99,8 @@ class TravelModeGeofenceService : Service() {
     override fun onDestroy() {
         updates?.stop()
         updates = null
-        AutoVisitRuntime.headless()?.closeBurst()
+        // After finish() the reservation may already belong to the next burst.
+        if (burst != null) AutoVisitRuntime.headless()?.closeBurst()
         scope.cancel()
         if (running === this) running = null
         super.onDestroy()
