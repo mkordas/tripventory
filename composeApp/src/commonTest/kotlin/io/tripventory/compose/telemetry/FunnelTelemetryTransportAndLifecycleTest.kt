@@ -12,8 +12,11 @@ import io.tripventory.shared.telemetry.FunnelEvent
 import io.tripventory.shared.telemetry.FunnelSendOutcome
 import io.tripventory.shared.telemetry.FunnelTelemetryController
 import io.tripventory.shared.telemetry.InMemoryFunnelConsentStore
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -96,26 +99,35 @@ class FunnelTelemetryTransportAndLifecycleTest {
             requests += (req.body as? TextContent)?.text.orEmpty()
             respond("", status = HttpStatusCode.NotFound)
         }
-        val transport = KtorFunnelTransport(
-            baseUrl = "https://api.example.test",
-            http = HttpClient(engine) {
-                followRedirects = false
-                expectSuccess = false
-            },
-        )
+        val http = HttpClient(engine) {
+            followRedirects = false
+            expectSuccess = false
+        }
+        val transport = KtorFunnelTransport(baseUrl = "https://api.example.test", http = http)
+        // MockEngine has its own dispatcher. Advancing virtual time alone can
+        // return before Ktor has delivered the 404 to the controller.
+        val sends = SupervisorJob(coroutineContext[Job])
         val controller = FunnelTelemetryController(
             capability = FunnelCapability(enabled = true),
             consentStore = InMemoryFunnelConsentStore(),
             transport = transport,
-            scope = this,
+            scope = CoroutineScope(coroutineContext + sends),
         )
-        controller.optIn()
-        controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_EXPLORE)
-        advanceUntilIdle()
-        controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_FLIGHTS)
-        advanceUntilIdle()
+        try {
+            controller.optIn()
+            controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_EXPLORE)
+            sends.children.toList().joinAll()
+            assertEquals(listOf("""{"event":"feature_opened_explore"}"""), requests)
+            assertTrue(!controller.isSendingActive, "The 404 must disable dispatch before another entry")
 
-        assertEquals(listOf("""{"event":"feature_opened_explore"}"""), requests)
-        assertTrue(!controller.isSendingActive)
+            controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_FLIGHTS)
+            sends.children.toList().joinAll()
+            assertEquals(listOf("""{"event":"feature_opened_explore"}"""), requests)
+            assertTrue(!controller.isSendingActive)
+        } finally {
+            sends.cancel()
+            http.close()
+            engine.close()
+        }
     }
 }
