@@ -1,5 +1,5 @@
 place_key	best_months	avoid_months	best_time_of_day	typical_duration_min	reliability	detour_worthiness	signature_experience	pro_tip	best_viewpoint	source	verified_on
-curated:machu-picchu			OPENING	180-240	WEATHER_DEPENDENT	WORLD_JOURNEY				https://www.machupicchu.gob.pe/circuits-and-routes/?lang=en	2026-12-24
+curated:machu-picchu			OPENING		WEATHER_DEPENDENT	WORLD_JOURNEY				https://www.machupicchu.gob.pe/circuits-and-routes/?lang=en|https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-8A-RM-528-2023-MC.pdf|https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-8E-RM-207-2024-MC.pdf	2026-12-24
 curated:petra			OPENING	240-480	CONSISTENT	WORLD_JOURNEY				https://whc.unesco.org/en/list/326/	2026-12-24
 curated:angkor-wat			OPENING	180-360	CONSISTENT	WORLD_JOURNEY				https://www.angkorenterprise.gov.kh/en/available-tickets	2026-12-24
 curated:iguazu-falls	1-12		OPENING	120-240	CONSISTENT	WORLD_JOURNEY				https://iguazuargentina.com/planifica-tu-visita/faqs/|https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24
@@ -10,23 +10,23 @@ curated:torres-del-paine	10-4	6-7	MORNING	240-720	WEATHER_DEPENDENT	WORLD_JOURNE
 curated:ha-long-bay	1-12		MORNING	240-480	WEATHER_DEPENDENT	WORLD_JOURNEY				https://halongbay.com.vn/en/p/58-muc-phi-tham-quan-vinh-ha-long	2026-12-24
 curated:big-ben			GOLDEN_HOUR	30-90	CONSISTENT	WORTH_A_STOP				https://whc.unesco.org/en/list/426/	2026-12-24
 curated:tower-of-london			OPENING	150-240	CONSISTENT	MAJOR_DETOUR				https://whc.unesco.org/en/list/488/	2026-12-24
-curated:stonehenge	1-12		OPENING	90-150	WEATHER_DEPENDENT	WORTH_A_STOP				https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/	2026-12-24
+curated:stonehenge	1-12		OPENING	90-150	WEATHER_DEPENDENT	WORTH_A_STOP				https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/|https://www.english-heritage.org.uk/visit/places/stonehenge/prices-and-opening-times	2026-12-24
 curated:louvre	1-12		MORNING	180-360	CONSISTENT	WORLD_JOURNEY				https://www.louvre.fr/en/visit/hours-admission	2026-12-24
 curated:notre-dame-paris			MORNING	45-90	CONSISTENT	MAJOR_DETOUR				https://whc.unesco.org/en/list/600/	2026-12-24
 curated:mont-saint-michel	1-12		MORNING	180-300	WEATHER_DEPENDENT	WORLD_JOURNEY				https://www.ot-montsaintmichel.com/en/mount-news/	2026-12-24
 curated:versailles	1-12		OPENING	240-480	CONSISTENT	MAJOR_DETOUR				https://en.chateauversailles.fr/rules-visit	2026-12-24
 curated:brandenburg-gate	1-12		GOLDEN_HOUR	15-45	CONSISTENT	WORTH_A_STOP				https://www.visitberlin.de/en/berlins-top-10-attractions	2026-12-24
 curated:neuschwanstein	1-12		OPENING	60-120	SEASONAL	MAJOR_DETOUR				https://neuschwanstein.de/englisch/tourist/opening.htm	2026-12-24
-curated:cologne-cathedral	1-12		MORNING	60-120	CONSISTENT	MAJOR_DETOUR				https://www.koelner-dom.de/en	2026-12-24
+curated:cologne-cathedral	1-12		MORNING	60-120	CONSISTENT	MAJOR_DETOUR				https://www.koelner-dom.de/en|https://tickets.koelner-dom.de/en/turmbesteigung	2026-12-24
 curated:st-peters-basilica	1-12		OPENING	90-180	CONSISTENT	WORLD_JOURNEY				https://www.basilicasanpietro.va/en/visits	2026-12-24
 curated:leaning-tower-pisa	1-12		MORNING	30-60	CONSISTENT	WORTH_A_STOP				https://www.opapisa.it/en/informations/faq/	2026-12-24
-curated:pompeii	1-12		OPENING	180-360	CONSISTENT	WORLD_JOURNEY				https://pompeiisites.org/en/visiting-info/timetables-and-tickets/	2026-12-24
+curated:pompeii	1-12		OPENING	180-360	CONSISTENT	WORLD_JOURNEY				https://pompeiisites.org/en/visiting-info/timetables-and-tickets/|https://pompeiisites.org/en/visiting-info/regulations-for-visitors/	2026-12-24
 curated:doges-palace	1-12		MORNING	90-150	CONSISTENT	MAJOR_DETOUR				https://palazzoducale.visitmuve.it/en/visitor-information/	2026-12-24
 curated:duomo-florence			MORNING	60-120	CONSISTENT	WORLD_JOURNEY				https://whc.unesco.org/en/list/174/	2026-12-24
 curated:alhambra	1-12		OPENING	180-240	CONSISTENT	WORLD_JOURNEY				https://www.alhambra-patronato.es/en/visit/opening-hours-and-prices	2026-12-24
 curated:park-guell	1-12		OPENING	60-120	CONSISTENT	MAJOR_DETOUR				https://parkguell.barcelona/en/planning-your-visit/prices-and-times	2026-12-24
 curated:mezquita-cordoba	1-12		OPENING	60-120	CONSISTENT	MAJOR_DETOUR				https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/normativa/	2026-12-24
-curated:belem-tower	1-12		MORNING	45-90	CONSISTENT	WORTH_A_STOP				https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno	2026-12-24
+curated:belem-tower	1-12		MORNING	45-90	CONSISTENT	WORTH_A_STOP				https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno|https://mosteirojeronimos.torrebelem.gov.pt/en/visitar	2026-12-24
 curated:pena-palace	1-12		AFTERNOON	120-240	SEASONAL	MAJOR_DETOUR				https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena/	2026-12-24
 curated:hagia-sophia			OPENING	60-120	CONSISTENT	WORLD_JOURNEY				https://whc.unesco.org/en/list/356/	2026-12-24
 curated:blue-mosque			MORNING	45-90	CONSISTENT	MAJOR_DETOUR				https://whc.unesco.org/en/list/356/	2026-12-24
