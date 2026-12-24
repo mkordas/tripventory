@@ -64,15 +64,16 @@ curated:pyramids-giza	TOURIST_PRICING	CONDITION	HIGH		https://egymonuments.gov.e
 curated:pyramids-giza	TRANSPORT_COST	CONDITION	LOW		https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau/	2026-12-24	PRESENT		
 curated:pyramids-giza	ADMISSION_PRICE	CONDITION	MODERATE		https://egymonuments.gov.eg/en/monuments/the-great-pyramid	2026-12-24	PRESENT		great-pyramid-interior
 curated:torres-del-paine	ADMISSION_PRICE	CONDITION	MODERATE		https://www.conaf.cl/el-1-de-mayo-entra-en-vigencia-nuevo-sistema-tarifario-para-el-parque-nacional-torres-del-paine/	2026-12-24	PRESENT		
-curated:torres-del-paine	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://chile.travel/en/blog/torres-del-paine-how-to-get-there-and-where-to-stay-to-enjoy-its-landscapes/	2026-12-24	PRESENT		
 curated:torres-del-paine	COLD_EXPOSURE	CONDITION	MODERATE		https://www.conaf.cl/parque_nacionales/parque-nacional-torres-del-paine/	2026-12-24	PRESENT		
 curated:torres-del-paine	CROWD_PRESSURE	DIMINISHES	MODERATE		https://chile.travel/en/blog/torres-del-paine-how-to-get-there-and-where-to-stay-to-enjoy-its-landscapes/	2026-12-24	PRESENT		
 curated:torres-del-paine	FIXED_ROUTE	CONDITION	HIGH		https://www.conaf.cl/parque_nacionales/parque-nacional-torres-del-paine/	2026-12-24	PRESENT		
 curated:torres-del-paine	LIMITED_RESCUE_ACCESS	CONDITION	HIGH		https://www.conaf.cl/parque_nacionales/parque-nacional-torres-del-paine/	2026-12-24	PRESENT		
 curated:torres-del-paine	PET_POLICY	CONDITION	MODERATE		https://www.conaf.cl/parque_nacionales/parque-nacional-torres-del-paine/	2026-12-24	PRESENT		
+curated:torres-del-paine	RESERVATION_DEMAND	CONDITION	HIGH		https://chile.travel/en/blog/torres-del-paine-how-to-get-there-and-where-to-stay-to-enjoy-its-landscapes/|https://www.conaf.cl/nuevos-totems-y-dispositivos-portatiles-para-mejorar-venta-presencial-de-entradas-a-los-parques-nacionales/?term=region-de-aysen	2026-12-24	PRESENT		
 curated:torres-del-paine	SEASONAL_VARIABILITY	CONDITION	MODERATE		https://www.conaf.cl/conaf-no-exigira-guia-a-partir-del-16-de-septiembre-y-mantiene-medidas-de-seguridad-en-senderos/	2026-12-24	PRESENT		
 curated:torres-del-paine	WEATHER_ACCESS_LIMITED	CONDITION	HIGH		https://www.conaf.cl/conaf-levanta-obligacion-de-guia-para-circuito-macizo-paine-e-implementa-nuevo-protocolo-de-seguridad/	2026-12-24	PRESENT		
 curated:torres-del-paine	WIND_RISK	CONDITION	HIGH		https://chile.travel/en/blog/torres-del-paine-how-to-get-there-and-where-to-stay-to-enjoy-its-landscapes/	2026-12-24	PRESENT		
+curated:torres-del-paine	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://chile.travel/en/blog/torres-del-paine-how-to-get-there-and-where-to-stay-to-enjoy-its-landscapes/	2026-12-24	PRESENT		multi-day-circuit
 curated:ha-long-bay	ADMISSION_PRICE	CONDITION	MODERATE		https://halongbay.com.vn/en/p/206-trien-khai-thu-phi-tham-quan-doi-voi-03-hanh-trinh-tham-quan-tren-vinh-ha-long	2026-12-24	PRESENT		
 curated:ha-long-bay	CROWD_PRESSURE	DIMINISHES	MODERATE		https://halongbay.com.vn/en/p/138-bo-tui-kinh-nghiem-du-lich-de-kham-pha-tron-ven-vinh-ha-long	2026-12-24	PRESENT		
 curated:ha-long-bay	FIXED_ROUTE	CONDITION	MODERATE		https://halongbay.com.vn/en/p/58-muc-phi-tham-quan-vinh-ha-long	2026-12-24	PRESENT		
@@ -316,8 +317,8 @@ curated:hagia-sophia	FIXED_ROUTE	CONDITION	MODERATE		https://basin.ktb.gov.tr/TR
 curated:hagia-sophia	PARTIAL_RENOVATION	CONDITION	MODERATE		https://goturkiye.com/ar/branding/press-releases/hagia-sophias-iconic-dome-goes-under-restoration-to-withstand-the-centuries	2026-12-24	PRESENT		
 curated:hagia-sophia	TOURIST_PRICING	CONDITION	MODERATE		https://basin.ktb.gov.tr/TR-364045/ayasofya-i-kebir-camiinde-yeni-duzenleme-15-ocakta-basliyor.html	2026-12-24	PRESENT		
 curated:blue-mosque	DRESS_CODE	CONDITION	HIGH		https://hukukmusavirligi.diyanet.gov.tr/Documents/DinHizmetleriUygulamaGenelgesi.pdf	2026-12-24	PRESENT		
-curated:blue-mosque	LIGHT_TIMING_SENSITIVITY	ENHANCES	MODERATE		https://goturkiye.com/istanbul/blue-mosque	2026-12-24	PRESENT		
 curated:blue-mosque	PARTIAL_ACCESS	CONDITION	MODERATE		https://hukukmusavirligi.diyanet.gov.tr/Documents/DinHizmetleriUygulamaGenelgesi.pdf	2026-12-24	PRESENT		
+curated:blue-mosque	LIGHT_TIMING_SENSITIVITY	ENHANCES	MODERATE		https://goturkiye.com/istanbul/blue-mosque	2026-12-24	PRESENT		illuminated-exterior
 curated:ephesus	ADMISSION_PRICE	CONDITION	MODERATE		https://muze.gov.tr/muze-detay?DistId=EFS&SectionId=EFS01&lang=en	2026-12-24	PRESENT		
 curated:ephesus	PAID_EXTRAS	CONDITION	MODERATE		https://muze.gov.tr/muze-detay?DistId=EFS&SectionId=EFS02&lang=en	2026-12-24	PRESENT		
 curated:ephesus	TOURIST_PRICING	CONDITION	MODERATE		https://muze.gov.tr/muze-detay?DistId=EFS&SectionId=EFS03&lang=en	2026-12-24	PRESENT		

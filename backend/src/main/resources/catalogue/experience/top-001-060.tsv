@@ -12,6 +12,7 @@ curated:great-wall			OPENING	180-240	WEATHER_DEPENDENT	WORLD_JOURNEY				https://
 curated:pyramids-giza					CONSISTENT	WORLD_JOURNEY				https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau/	2026-12-24		
 curated:pyramids-giza					CONSISTENT					https://egymonuments.gov.eg/en/monuments/the-great-pyramid	2026-12-24	great-pyramid-interior	SPECIAL_ACCESS
 curated:torres-del-paine	12-2				WEATHER_DEPENDENT	WORLD_JOURNEY				https://www.conaf.cl/parque_nacionales/parque-nacional-torres-del-paine/|https://www.conaf.cl/conaf-levanta-obligacion-de-guia-para-circuito-macizo-paine-e-implementa-nuevo-protocolo-de-seguridad/|https://www.conaf.cl/el-1-de-mayo-entra-en-vigencia-nuevo-sistema-tarifario-para-el-parque-nacional-torres-del-paine/|https://www.conaf.cl/conaf-no-exigira-guia-a-partir-del-16-de-septiembre-y-mantiene-medidas-de-seguridad-en-senderos/|https://chile.travel/en/blog/3-amazing-destinations-to-visit-from-the-puq-airport/	2026-12-24		
+curated:torres-del-paine	12-2				WEATHER_DEPENDENT					https://chile.travel/en/blog/torres-del-paine-how-to-get-there-and-where-to-stay-to-enjoy-its-landscapes/	2026-12-24	multi-day-circuit	EXTENDED_ROUTE
 curated:ha-long-bay	4-6,9-10	7-8			WEATHER_DEPENDENT	WORLD_JOURNEY				https://halongbay.com.vn/en/p/58-muc-phi-tham-quan-vinh-ha-long|https://vietnam.travel/things-to-do/weather-and-climate-vietnam/	2026-12-24		
 curated:big-ben					CONSISTENT	WORTH_A_STOP				https://www.parliament.uk/visiting/visiting-and-tours/big-ben-tour/|https://www.parliament.uk/visiting/visiting-and-tours/big-ben-tour/getting-ready/	2026-12-24		
 curated:big-ben				90-90						https://www.parliament.uk/visiting/visiting-and-tours/big-ben-tour/	2026-12-24	tower-tour	SUMMIT_OR_CLIMB
@@ -46,7 +47,8 @@ curated:pena-palace			AFTERNOON		WEATHER_DEPENDENT	MAJOR_DETOUR				https://www.p
 curated:pena-palace			AFTERNOON							https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena/	2026-12-24	palace-interior	STANDARD_ENTRY
 curated:pena-palace					WEATHER_DEPENDENT					https://www.parquesdesintra.pt/en/parks-monuments/park-and-national-palace-of-pena/visit-to-the-park/	2026-12-24	park-terraces	EXTERIOR_VIEW
 curated:hagia-sophia					CONSISTENT	WORLD_JOURNEY				https://basin.ktb.gov.tr/TR-364045/ayasofya-i-kebir-camiinde-yeni-duzenleme-15-ocakta-basliyor.html	2026-12-24		
-curated:blue-mosque			NIGHT		CONSISTENT	MAJOR_DETOUR				https://goturkiye.com/istanbul/blue-mosque	2026-12-24		
+curated:blue-mosque					CONSISTENT	MAJOR_DETOUR				https://goturkiye.com/istanbul/blue-mosque	2026-12-24		
+curated:blue-mosque			NIGHT							https://goturkiye.com/istanbul/blue-mosque	2026-12-24	illuminated-exterior	EXTERIOR_VIEW
 curated:ephesus					CONSISTENT	MAJOR_DETOUR				https://muze.gov.tr/muze-detay?DistId=EFS&SectionId=EFS01&lang=en	2026-12-24		
 curated:ephesus					CONSISTENT					https://muze.gov.tr/muze-detay?DistId=EFS&SectionId=EFS02&lang=en	2026-12-24	terrace-houses	SPECIAL_ACCESS
 curated:cappadocia-fairy-chimneys	9-10				SEASONAL	WORLD_JOURNEY				https://goturkiye.com/branding/press-releases/autumn-brings-out-the-best-of-cappadocia	2026-12-24		
