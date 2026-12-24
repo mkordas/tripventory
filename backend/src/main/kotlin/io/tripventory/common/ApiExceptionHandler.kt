@@ -31,7 +31,15 @@ class ApiExceptionHandler {
 
     @ExceptionHandler(ConflictException::class)
     fun conflict(error: ConflictException, request: HttpServletRequest?) =
-        problem(HttpStatus.CONFLICT, ApiErrorCode.CONFLICT, request, error.message)
+        problem(HttpStatus.CONFLICT, ApiErrorCode.CONFLICT, request, error.message).apply {
+            error.kind?.let { setProperty("conflict", it) }
+        }
+
+    @ExceptionHandler(InvalidDocumentException::class)
+    fun invalidDocument(error: InvalidDocumentException, request: HttpServletRequest?) =
+        problem(HttpStatus.UNPROCESSABLE_CONTENT, ApiErrorCode.VALIDATION, request, error.message).apply {
+            setProperty("errors", error.errors)
+        }
 
     @ExceptionHandler(UnauthorizedException::class)
     fun unauthorized(error: UnauthorizedException, request: HttpServletRequest?) =

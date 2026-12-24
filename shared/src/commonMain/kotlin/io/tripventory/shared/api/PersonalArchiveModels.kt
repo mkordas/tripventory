@@ -29,7 +29,9 @@ data class PersonalArchiveDto(
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val journeys: List<SavedJourneyDto> = emptyList(),
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val travelContext: PersonalArchiveTravelContextDto? = null
+    val travelContext: PersonalArchiveTravelContextDto? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val motionProjects: List<ArchiveMotionProjectDto> = emptyList()
 ) {
     companion object {
         const val CURRENT_SCHEMA_VERSION: Int = 1
@@ -76,7 +78,32 @@ data class ArchiveCountsDto(
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val attractionAchievements: Int = 0,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val wantEpisodes: Int = 0
+    val wantEpisodes: Int = 0,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val motionProjects: Int = 0
+)
+
+/** A saved Motion project with every revision (TV-513). Scripts and facts are redacted JSON text; no video is archived. */
+@Serializable
+data class ArchiveMotionProjectDto(
+    val projectId: String,
+    val createdAt: String,
+    val updatedAt: String,
+    val revisions: List<ArchiveMotionRevisionDto>
+)
+
+@Serializable
+data class ArchiveMotionRevisionDto(
+    val revision: Int,
+    val createdAt: String,
+    val script: String,
+    val scriptHash: String,
+    val facts: String,
+    val factsHash: String,
+    val approvedFactsHash: String,
+    val timeZonePolicy: String,
+    val rulesVersion: String,
+    val catalogueVersion: String
 )
 
 @Serializable

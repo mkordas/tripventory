@@ -58,7 +58,7 @@ class MotionExportFactsService(
         }
         val resolved = resolve(ownerId, year, locale)
         if (resolved.privacySnapshotHash != approvedHash) {
-            throw ConflictException("Motion facts changed. Preview and confirm the current facts again.")
+            throw ConflictException("Motion facts changed. Preview and confirm the current facts again.", "motion_facts_changed")
         }
         val eligible = resolved.snapshot.facts.filter { it.value != MotionFactValue.Unknown }.mapTo(hashSetOf()) { it.id }
         require(eligible.containsAll(factIds)) { "Motion fact is unknown or not approved for personal export" }
