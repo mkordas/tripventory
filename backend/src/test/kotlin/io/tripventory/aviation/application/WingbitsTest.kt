@@ -59,43 +59,4 @@ class WingbitsTest {
         assertNull(provider.fetch(context.copy(boundAircraft = "a12bcd", origin = hel, destination = bcn)))
         server.verify()
     }
-
-    @Test
-    fun resolveAircraftAcceptsSmallClockSkewAndRejectsStaleOrMismatchedFlight() {
-        val metrics = io.micrometer.core.instrument.simple.SimpleMeterRegistry()
-        val metered = Wingbits(builder.build(), Clock.fixed(day.plusSeconds(18000), ZoneOffset.UTC), metrics)
-        // Register all expectations before sending any request (MockRestServiceServer requirement).
-        server.expect(requestTo("https://example.org/api/flights/search?query=AY1")).andRespond(
-            withSuccess("""{"flight":{"h":"A12BCD","ra":"2026-12-22T15:00:15Z","origin":"BCN","destination":"HEL"}}""", MediaType.APPLICATION_JSON)
-        )
-        server.expect(requestTo("https://example.org/api/flights/search?query=AY1")).andRespond(
-            withSuccess("""{"flight":{"h":"A12BCD","ra":"2026-12-22T14:50:00Z"}}""", MediaType.APPLICATION_JSON)
-        )
-        server.expect(requestTo("https://example.org/api/flights/search?query=AY1")).andRespond(
-            withSuccess("""{"flight":{"h":"A12BCD","ra":"2026-12-22T14:59:30Z","origin":"WAW","destination":"JFK"}}""", MediaType.APPLICATION_JSON)
-        )
-        server.expect(requestTo("https://example.org/api/flights/search?query=AY1")).andRespond(
-            org.springframework.test.web.client.response.MockRestResponseCreators.withServerError()
-        )
-        assertEquals("a12bcd", metered.resolveAircraft(context.key))
-        assertNull(metered.resolveAircraft(context.key))
-        assertNull(metered.resolveAircraft(context.key))
-        assertNull(metered.resolveAircraft(context.key))
-        assertEquals(
-            1.0,
-            metrics.counter("tripventory.flight.provider.errors", "provider", "WINGBITS", "operation", "search", "kind", "http_500").count()
-        )
-        server.verify()
-    }
-
-    @Test
-    fun thinTrackPointsPreservesEndpointsAndCapsSize() {
-        val raw = (0 until 2500).toList()
-        val thinned = io.tripventory.aviation.infrastructure.jdbc.PersonalFlightArchive.thinTrackPoints(
-            raw, io.tripventory.aviation.infrastructure.jdbc.PersonalFlightArchive.MAX_ARCHIVE_POINTS
-        )
-        assertEquals(2000, thinned.size)
-        assertEquals(0, thinned.first())
-        assertEquals(2499, thinned.last())
-    }
 }

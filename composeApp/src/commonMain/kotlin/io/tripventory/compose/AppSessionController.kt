@@ -79,6 +79,14 @@ internal class AppSessionController(
     private var dateOnlyHistoryKnown = cachedDateOnlyFlightsOrNull() != null
     private val historyLoadMutex = Mutex()
     private val _flightHistoryAvailability = MutableStateFlow(cachedHistoryAvailability())
+    private val _briefingAccessAllowed = MutableStateFlow(false)
+    private var briefingHistoryResolved = false
+    private var briefingPendingHydrated = false
+    private var briefingHistoryDenied = briefingHistoryWasDenied(readCache)
+    private fun updateBriefingAccess() {
+        _briefingAccessAllowed.value = briefingHistoryResolved && briefingPendingHydrated && !briefingHistoryDenied
+    }
+    private val _briefingMutations = MutableStateFlow<Set<String>>(emptySet())
     private val _state = MutableStateFlow(initialFlightState())
     private val _dashboard = MutableStateFlow(initialDashboard())
     private val _flightStats = MutableStateFlow(initialFlightStats())
@@ -88,6 +96,11 @@ internal class AppSessionController(
 
     val state: StateFlow<AddFlightState> = _state.asStateFlow()
     val flightHistoryAvailability: StateFlow<FlightHistoryAvailability> = _flightHistoryAvailability.asStateFlow()
+    val briefingAccessAllowed = _briefingAccessAllowed.asStateFlow()
+    val briefingMutations = _briefingMutations.asStateFlow()
+    fun canReadFlightBriefing(flightId: String): Boolean =
+        _briefingAccessAllowed.value && flightId !in _briefingMutations.value &&
+            !hasPendingBriefingCorrection(_pendingMutations.value, flightId)
     val dashboard: StateFlow<DashboardUiState> = _dashboard.asStateFlow()
     val flightStats: StateFlow<FlightStatisticsUiState> = _flightStats.asStateFlow()
     val pendingMutations: StateFlow<List<PendingMutation>> = _pendingMutations.asStateFlow()
@@ -143,6 +156,10 @@ internal class AppSessionController(
      */
     suspend fun start() = coroutineScope {
         close() // searches started under the previous user's token
+        briefingHistoryResolved = false
+        briefingPendingHydrated = false
+        briefingHistoryDenied = briefingHistoryWasDenied(readCache)
+        updateBriefingAccess()
         timedHistoryKnown = cachedFlightsOrNull() != null
         dateOnlyHistoryKnown = cachedDateOnlyFlightsOrNull() != null
         _flightHistoryAvailability.value = cachedHistoryAvailability()
@@ -240,9 +257,17 @@ internal class AppSessionController(
         }
         // Each source is independent; a failed refresh must not erase the other source or its cached rows.
         val timed = runCatching { flightApi.myFlights() }.onFailure { if (it is CancellationException) throw it }
+        // An authoritative rejection must take effect before the independent date-only source returns.
+        val historyError = timed.exceptionOrNull()
+        if (historyError != null && !isRetryableForOffline(historyError)) {
+            briefingHistoryDenied = true
+            updateBriefingAccess()
+            persistBriefingHistoryDenial(readCache)
+        }
         val dates = runCatching { flightApi.myDateOnlyFlights() }.onFailure { if (it is CancellationException) throw it }
         timed.getOrNull()?.let { flights ->
             readCache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), flights)
+            pruneFlightBriefings(readCache, flights)
             timedHistoryKnown = true
         }
         dates.getOrNull()?.let { flights ->
@@ -257,6 +282,12 @@ internal class AppSessionController(
             }
             AddFlightReducer.reduce(current, FlightsLoaded(rows))
         }
+        if (timed.isSuccess) {
+            briefingHistoryDenied = false
+            setBriefingHistoryDenied(readCache, false)
+        }
+        briefingHistoryResolved = true
+        updateBriefingAccess()
         _flightHistoryAvailability.value = when {
             timed.isSuccess && dates.isSuccess -> FlightHistoryAvailability.READY
             timedHistoryKnown && dateOnlyHistoryKnown -> FlightHistoryAvailability.CACHED
@@ -393,6 +424,8 @@ internal class AppSessionController(
 
     suspend fun refreshPendingMutations() {
         _pendingMutations.value = outbox.pending()
+        briefingPendingHydrated = true
+        updateBriefingAccess()
     }
 
     suspend fun performOfflineSync() {
@@ -404,6 +437,9 @@ internal class AppSessionController(
     }
 
     fun saveFlightCorrection(flight: SavedFlightOption, input: FlightCompletionInput) {
+        if (flight.id in _briefingMutations.value) return
+        _briefingMutations.update { it + flight.id }
+        forgetFlightBriefing(readCache, flight.id)
         val status = if (input.actualDestinationIata.isBlank()) "COMPLETED" else "DIVERTED"
         val request = FlightCorrectionRequestDto(
             expectedVersion = flight.rowVersion,
@@ -414,45 +450,58 @@ internal class AppSessionController(
             actualDestinationIata = input.actualDestinationIata.takeIf(String::isNotBlank)
         )
         scope.launch {
-            runCatching { flightApi.correctFlight(flight.id, request) }
-                .onSuccess {
-                    _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CORRECTION_SAVED), errorMessage = null)
-                    runLoads(reloadsAfterFlightChange())
-                }
-                .onFailure { error ->
-                    val isRetryable = error !is ApiCallException || error.statusCode == 429 || error.statusCode >= 500
-                    if (isRetryable) {
-                        val payload = FlightCorrectionSyncPayload(flight.id, request)
-                        outbox.enqueue(
-                            mutationType = "FLIGHT_MANUAL_CORRECTION",
-                            payloadJson = Json.encodeToString(payload),
-                            createdAtEpochMillis = Clock.System.now().toEpochMilliseconds(),
-                            baseVersion = flight.rowVersion
-                        )
-                        refreshPendingMutations()
-                        _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CORRECTION_QUEUED), errorMessage = null)
-                    } else dispatchFailure(error)
-                }
+            try {
+                runCatching { flightApi.correctFlight(flight.id, request) }
+                    .onSuccess {
+                        _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CORRECTION_SAVED), errorMessage = null)
+                        runLoads(reloadsAfterFlightChange())
+                    }
+                    .onFailure { error ->
+                        val isRetryable = error !is ApiCallException || error.statusCode == 429 || error.statusCode >= 500
+                        if (isRetryable) {
+                            val payload = FlightCorrectionSyncPayload(flight.id, request)
+                            outbox.enqueue(
+                                mutationType = "FLIGHT_MANUAL_CORRECTION",
+                                payloadJson = Json.encodeToString(payload),
+                                createdAtEpochMillis = Clock.System.now().toEpochMilliseconds(),
+                                baseVersion = flight.rowVersion
+                            )
+                            refreshPendingMutations()
+                            _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CORRECTION_QUEUED), errorMessage = null)
+                        } else dispatchFailure(error)
+                    }
+            } finally {
+                forgetFlightBriefing(readCache, flight.id)
+                _briefingMutations.update { it - flight.id }
+            }
         }
     }
 
     fun cancelFlight(flight: SavedFlightOption) {
+        if (flight.id in _briefingMutations.value) return
+        _briefingMutations.update { it + flight.id }
+        forgetFlightBriefing(readCache, flight.id)
         val request = FlightCorrectionRequestDto(expectedVersion = flight.rowVersion, status = "CANCELLED")
         scope.launch {
-            runCatching { flightApi.correctFlight(flight.id, request) }
-                .onSuccess {
-                    runLoads(reloadsAfterFlightChange())
-                    _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CANCELLED), errorMessage = null)
-                }
-                .onFailure { error ->
-                    val isRetryable = error !is ApiCallException || error.statusCode == 429 || error.statusCode >= 500
-                    if (isRetryable) {
-                        val payload = FlightCorrectionSyncPayload(flight.id, request)
-                        outbox.enqueue("FLIGHT_MANUAL_CORRECTION", Json.encodeToString(payload), Clock.System.now().toEpochMilliseconds(), flight.rowVersion)
-                        refreshPendingMutations()
-                        _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CANCELLATION_QUEUED), errorMessage = null)
-                    } else dispatchFailure(error)
-                }
+            try {
+                runCatching { flightApi.correctFlight(flight.id, request) }
+                    .onSuccess {
+                        runLoads(reloadsAfterFlightChange())
+                        _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CANCELLED), errorMessage = null)
+                    }
+                    .onFailure { error ->
+                        val isRetryable = error !is ApiCallException || error.statusCode == 429 || error.statusCode >= 500
+                        if (isRetryable) {
+                            val payload = FlightCorrectionSyncPayload(flight.id, request)
+                            outbox.enqueue("FLIGHT_MANUAL_CORRECTION", Json.encodeToString(payload), Clock.System.now().toEpochMilliseconds(), flight.rowVersion)
+                            refreshPendingMutations()
+                            _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CANCELLATION_QUEUED), errorMessage = null)
+                        } else dispatchFailure(error)
+                    }
+            } finally {
+                forgetFlightBriefing(readCache, flight.id)
+                _briefingMutations.update { it - flight.id }
+            }
         }
     }
 }

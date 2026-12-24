@@ -20,7 +20,7 @@ class AeroDataBoxLiveFlightTrackingProvider(
     override val enabled: Boolean = true
 
     override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation? {
-        val number = context.key.flightNumber.filterNot(Char::isWhitespace)
+        val number = context.key.flightNumber
         val date = context.departureLocalDate
         val response = client.get(
             operation = AeroDataBoxClient.Operation.LIVE_TRACKING,

@@ -1,6 +1,6 @@
 # Globe Rendering Engine
 
-> **Status:** Built for Flight Journey (TV-1191). The original implementation was checked in JVM tests and desktop Chromium with software rendering; the integrated review follow-up requires fresh CI and visual evidence. The iOS Kotlin source compiles, but the app has not been linked or run on iOS, and no physical phone has been measured; TV-1192 is the release gate.
+> **Status:** Built for Flight Journey (TV-1191). Checked in JVM tests and desktop Chromium with software rendering. The iOS Kotlin source compiles, but the app has not been linked or run on iOS, and no physical phone has been measured; TV-1192 is the release gate.
 
 ## Decision
 
@@ -52,7 +52,7 @@ Scores are the implementer's judgement on a 0–10 scale, not measurements. A an
 | Dots | No telemetry between two recorded stretches |
 | Faint grey dashes | Itinerary abandoned by a diversion |
 
-- A finished flight is lit at its available arrival instant. Replay uses only a valid frame timestamp; an estimated or untimed replay has neutral light and no day/night toggle. The route evidence and the aircraft fix are classified independently.
+- A finished flight is lit as it was then. If the instant is unknown, light is neutral and shows no day or night.
 - The aircraft has no invented pitch, roll or altitude. Its small lift only separates it from its shadow. It has no livery. Unknown types use a generic jet.
 - The Satellite style shows July land colours in every season. No clouds or weather are drawn.
 
@@ -62,7 +62,7 @@ Scores are the implementer's judgement on a 0–10 scale, not measurements. A an
 
 ## Bundled imagery
 
-Loaded only when the Satellite or City lights style is first chosen. Atlas is the default and the fallback. The active globe owns its decoded images and mip levels; closing 3D releases the references rather than retaining decoded textures in a process singleton. Nothing is downloaded from NASA at runtime.
+Loaded only when the Satellite or City lights style is first chosen. Atlas is the default and the fallback. Nothing is downloaded from NASA at runtime.
 
 | | Blue Marble Next Generation, July 2004 | Black Marble 2016 |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ Loaded only when the Satellite or City lights style is first chosen. Atlas is th
 
 ## Performance
 
-Original implementation, measured on 2026-12-24 in a 4-core container without a GPU, production Wasm build, Chromium with SwiftShader. These numbers compare modes; they do **not** predict a phone.
+Measured on 2026-12-24 in a 4-core container without a GPU, production Wasm build, Chromium with SwiftShader. These numbers compare modes; they do **not** predict a phone.
 
 | Median / p95 time between frames | Phone 390 × 844 at 2× | Desktop 1440 × 900 at 1× |
 | --- | ---: | ---: |
@@ -94,7 +94,6 @@ Original implementation, measured on 2026-12-24 in a 4-core container without a 
 - **Three.js** on the same software renderer took 262 ms median at 980 × 800 at 1.5×. The canvas sizes differ, so this is not a ranking.
 - **Slow devices:** after 20 moving frames slower than 37 ms on average, moving frames drop the coast glow, the fine grid and small outline detail. The resting frame keeps full detail.
 - **Package:** against the same `main` revision, the optimised Web app grew by 135,815 B (45 KB gzip). The two pictures add 533,544 B and are fetched on Web only when first chosen.
-- **Review improvements:** cinematic route fitting is cached by route and viewport, smoothed route geometry is reused across camera-only frames, Satellite/Night skip unused Atlas glow and graticule projection, slow moving frames over 200 ms contribute to adaptive detail, and decoded pictures are scoped to a mounted globe. The 2D and 3D renderers consume the same path evidence. These changes are not a new measured FPS result.
 - **Targets:** 60 FPS, at least 30 FPS. Neither is proven yet (TV-1192).
 
 ## Known limits
@@ -102,4 +101,4 @@ Original implementation, measured on 2026-12-24 in a 4-core container without a 
 - Pictures have about 10 km per pixel and look soft in chase view and on short routes. A relief style is not built (TV-1197).
 - Android 12 and older draw the Atlas fallback and are not offered the picture styles.
 - On Web the pictures need a connection the first time; without one the control returns to Atlas. Phones carry them in the package.
-- The review follow-up adds visible keyboard focus and the explicit camera menu with full-Earth overview. Current screenshots, keyboard/touch tests and native performance are still required.
+- The globe has no visible keyboard focus ring; arrow keys and plus or minus were tested after a mouse click only.

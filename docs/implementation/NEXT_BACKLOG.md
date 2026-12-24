@@ -3869,7 +3869,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1030 - Re-score approved seeds 1–107 under rating guide v0.4
 **PLANNED** · Med · M · P1 · Depends: TV-1000, TV-902 · Lanes: data/sight-scores/reseed-01
-- **Run:** research · Why: realistic-experience evidence per place, with sources.
+- **Run:** place-rating · Why: realistic-experience evidence per place, with sources.
 - **Waits for:** TV-1000 supplies the approved guide and TV-902 supplies the actual seed file on `main`. Closing #344 without merging it does not unblock this ticket.
 - **Contract:** [Rating guide v0.4](../research/top-1000/RATING_GUIDE.md) and its anchors; `seed:<seed key>` rows 1–107 of the seed file, in file order.
 - **Catalogue copy:** Write only the EN research note. Never send it to Google. TV-1164 localizes the separate reviewed public explanation through the cache.
@@ -3884,7 +3884,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1031 - Re-score approved seeds 108–214 under rating guide v0.4
 **PLANNED** · Med · M · P1 · Depends: TV-1000, TV-902 · Lanes: data/sight-scores/reseed-02
-- **Run:** research · Why: realistic-experience evidence per place, with sources.
+- **Run:** place-rating · Why: realistic-experience evidence per place, with sources.
 - **Waits for:** TV-1000 supplies the approved guide and TV-902 supplies the actual seed file on `main`. Closing #344 without merging it does not unblock this ticket.
 - **Contract:** [Rating guide v0.4](../research/top-1000/RATING_GUIDE.md) and its anchors; `seed:<seed key>` rows 108–214 of the seed file, in file order.
 - **Catalogue copy:** Write only the EN research note. Never send it to Google. TV-1164 localizes the separate reviewed public explanation through the cache.
@@ -3899,7 +3899,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1032 - Re-score approved seeds 215–321 under rating guide v0.4
 **PLANNED** · Med · M · P1 · Depends: TV-1000, TV-902 · Lanes: data/sight-scores/reseed-03
-- **Run:** research · Why: realistic-experience evidence per place, with sources.
+- **Run:** place-rating · Why: realistic-experience evidence per place, with sources.
 - **Waits for:** TV-1000 supplies the approved guide and TV-902 supplies the actual seed file on `main`. Closing #344 without merging it does not unblock this ticket.
 - **Contract:** [Rating guide v0.4](../research/top-1000/RATING_GUIDE.md) and its anchors; `seed:<seed key>` rows 215–321 of the seed file, in file order.
 - **Catalogue copy:** Write only the EN research note. Never send it to Google. TV-1164 localizes the separate reviewed public explanation through the cache.
@@ -4391,7 +4391,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1047 - Rate the nominated Crown Jewels candidate airports
 **PLANNED** · Med · M · P2 · Depends: TV-1046 · Lanes: data/ratings/airports-02
-- **Run:** research · Needs: web-research · Why: verify the nominated experience, airport identity and ordinary access for actual ratings; the nomination citation alone is not a full rating.
+- **Run:** place-rating · Why: verify the nominated experience, airport identity and ordinary access for actual ratings; the nomination citation alone is not a full rating.
 - **Catalogue copy:** Write only the EN research note. Never send it to Google. TV-1164 localizes the separate reviewed public explanation through the cache.
 - **Spec:** Rate every `airports-02` manifest row into `ratings/airports-02.tsv` under the [airport reading](../research/top-1000/RATING_GUIDE.md#airports) and the batch rules. Compare each with Changi and Lukla. The night and opening-hours rule applies.
 - **Evidence:** Pass the full web-research capability preflight before claiming. Reuse the nomination evidence for the claim it supports, then research any unevidenced category and time/access condition. Keep unsupported ratings unresolved under the existing batch rules.
@@ -4400,7 +4400,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1048 - Rate the 100 busiest airports as benchmarks
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/airports-01
-- **Run:** research · Why: sourced ratings for the airports users meet most.
+- **Run:** place-rating · Why: sourced ratings for the airports users meet most.
 - **Catalogue copy:** Write only the EN research note. Never send it to Google. TV-1164 localizes the separate reviewed public explanation through the cache.
 - **Spec:** Rate every `airports-01` manifest row (the 100 airports with the most passengers) into `ratings/airports-01.tsv`. Use the airport reading and the night and opening-hours rule. Changi copies its anchor (8.24).
 - **Accept:** Validator green; `validate_ratings.py --rank airport` stays refused until every airport batch is complete, so no partial airport ranking is published; the reviewer spot-checks five rows.
@@ -4747,7 +4747,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1101 - Rate attraction batch 01 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-01
-- **Run:** research · Why: sourced realistic-experience evidence per place.
+- **Run:** place-rating · Why: sourced realistic-experience evidence per place.
 - **Catalogue copy:** For all 34 attraction batches, write research notes once in EN. Never translate evidence, UNKNOWN reasons or alias notes. Only TV-1164 public explanations use the Google cache.
 - **Scope:** `attractions-01`: 95 landmarks, AFG–BGD.
 - **Spec:** Rate every `attractions-01` manifest row into `docs/research/top-1000/ratings/attractions-01.tsv` under the [batch rules](../research/top-1000/RATING_GUIDE.md#research-rules-for-batches):
@@ -4761,7 +4761,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1102 - Rate attraction batch 02 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-02
-- **Run:** research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-02`: 95 landmarks, BGD–CHN.
 - **Spec:** TV-1101 rules for `attractions-02`.
 - **Accept:** As TV-1101.
@@ -4769,7 +4769,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1103 - Rate attraction batch 03 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-03
-- **Run:** research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-03`: 95 landmarks, CHN–DOM.
 - **Spec:** TV-1101 rules for `attractions-03`.
 - **Accept:** As TV-1101.
@@ -4777,7 +4777,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1104 - Rate attraction batch 04 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-04
-- **Run:** research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-04`: 95 landmarks, DOM–FRA.
 - **Spec:** TV-1101 rules for `attractions-04`.
 - **Accept:** As TV-1101.
@@ -4785,7 +4785,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1105 - Rate attraction batch 05 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-05
-- **Run:** research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-05`: 95 landmarks, FRA–GBR.
 - **Spec:** TV-1101 rules for `attractions-05`.
 - **Accept:** As TV-1101.
@@ -4793,7 +4793,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1106 - Rate attraction batch 06 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-06
-- **Run:** research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-06`: 95 landmarks, GBR–IDN.
 - **Spec:** TV-1101 rules for `attractions-06`.
 - **Accept:** As TV-1101.
@@ -4801,7 +4801,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1107 - Rate attraction batch 07 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-07
-- **Run:** research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-07`: 95 landmarks, IDN–IRN.
 - **Spec:** TV-1101 rules for `attractions-07`.
 - **Accept:** As TV-1101.
@@ -4809,7 +4809,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1108 - Rate attraction batch 08 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-08
-- **Run:** research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-08`: 95 landmarks, IRN–JOR.
 - **Spec:** TV-1101 rules for `attractions-08`.
 - **Accept:** As TV-1101.
@@ -4817,7 +4817,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1109 - Rate attraction batch 09 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-09
-- **Run:** research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-09`: 95 landmarks, JOR–KOR.
 - **Spec:** TV-1101 rules for `attractions-09`.
 - **Accept:** As TV-1101.
@@ -4825,7 +4825,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1110 - Rate attraction batch 10 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-10
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-10`: 95 landmarks, KOR–MLT.
 - **Spec:** TV-1101 rules for `attractions-10`.
 - **Accept:** As TV-1101.
@@ -4833,7 +4833,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1111 - Rate attraction batch 11 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-11
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-11`: 95 landmarks, MLT–PAK.
 - **Spec:** TV-1101 rules for `attractions-11`.
 - **Accept:** As TV-1101.
@@ -4841,7 +4841,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1112 - Rate attraction batch 12 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-12
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-12`: 95 landmarks, PAK–ROU.
 - **Spec:** TV-1101 rules for `attractions-12`.
 - **Accept:** As TV-1101.
@@ -4849,7 +4849,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1113 - Rate attraction batch 13 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-13
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-13`: 95 landmarks, ROU–TJK.
 - **Spec:** TV-1101 rules for `attractions-13`.
 - **Accept:** As TV-1101.
@@ -4857,7 +4857,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1114 - Rate attraction batch 14 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-14
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-14`: 95 landmarks, TJK–USA.
 - **Spec:** TV-1101 rules for `attractions-14`.
 - **Accept:** As TV-1101.
@@ -4865,7 +4865,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1115 - Rate attraction batch 15 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-15
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-15`: 95 landmarks, USA–ZWE.
 - **Spec:** TV-1101 rules for `attractions-15`.
 - **Accept:** As TV-1101.
@@ -4873,7 +4873,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1116 - Rate attraction batch 16 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-16
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-16`: 98 natural sites, ABW–AUT.
 - **Spec:** TV-1101 rules for `attractions-16`.
 - **Accept:** As TV-1101.
@@ -4881,7 +4881,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1117 - Rate attraction batch 17 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-17
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-17`: 98 natural sites, AUT–CAN.
 - **Spec:** TV-1101 rules for `attractions-17`.
 - **Accept:** As TV-1101.
@@ -4889,7 +4889,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1118 - Rate attraction batch 18 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-18
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-18`: 98 natural sites, CAN–CYM.
 - **Spec:** TV-1101 rules for `attractions-18`.
 - **Accept:** As TV-1101.
@@ -4897,7 +4897,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1119 - Rate attraction batch 19 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-19
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-19`: 98 natural sites, CYP–GBR.
 - **Spec:** TV-1101 rules for `attractions-19`.
 - **Accept:** As TV-1101.
@@ -4905,7 +4905,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1120 - Rate attraction batch 20 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-20
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-20`: 98 natural sites, GBR–IDN.
 - **Spec:** TV-1101 rules for `attractions-20`.
 - **Accept:** As TV-1101.
@@ -4913,7 +4913,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1121 - Rate attraction batch 21 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-21
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-21`: 98 natural sites, IDN–JPN.
 - **Spec:** TV-1101 rules for `attractions-21`.
 - **Accept:** As TV-1101.
@@ -4921,7 +4921,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1122 - Rate attraction batch 22 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-22
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-22`: 98 natural sites, JPN–MEX.
 - **Spec:** TV-1101 rules for `attractions-22`.
 - **Accept:** As TV-1101.
@@ -4929,7 +4929,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1123 - Rate attraction batch 23 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-23
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-23`: 98 natural sites, MEX–NZL.
 - **Spec:** TV-1101 rules for `attractions-23`.
 - **Accept:** As TV-1101.
@@ -4937,7 +4937,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1124 - Rate attraction batch 24 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-24
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-24`: 98 natural sites, NZL–PRK.
 - **Spec:** TV-1101 rules for `attractions-24`.
 - **Accept:** As TV-1101.
@@ -4945,7 +4945,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1125 - Rate attraction batch 25 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-25
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-25`: 97 natural sites, PRK–SWZ.
 - **Spec:** TV-1101 rules for `attractions-25`.
 - **Accept:** As TV-1101.
@@ -4953,7 +4953,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1126 - Rate attraction batch 26 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-26
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-26`: 97 natural sites, SWZ–USA.
 - **Spec:** TV-1101 rules for `attractions-26`.
 - **Accept:** As TV-1101.
@@ -4961,7 +4961,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1127 - Rate attraction batch 27 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-27
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-27`: 97 natural sites, USA–ZWE.
 - **Spec:** TV-1101 rules for `attractions-27`.
 - **Accept:** As TV-1101.
@@ -4969,7 +4969,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1128 - Rate attraction batch 28 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-28
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-28`: 91 canyon, cave, ALB–GTM.
 - **Spec:** TV-1101 rules for `attractions-28`.
 - **Accept:** As TV-1101.
@@ -4977,7 +4977,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1129 - Rate attraction batch 29 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-29
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-29`: 91 cave, desert, island, mixed site, IDN–GRC.
 - **Spec:** TV-1101 rules for `attractions-29`.
 - **Accept:** As TV-1101.
@@ -4985,7 +4985,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1130 - Rate attraction batch 30 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-30
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-30`: 91 mixed site, park, JAM–ESP.
 - **Spec:** TV-1101 rules for `attractions-30`.
 - **Accept:** As TV-1101.
@@ -4993,7 +4993,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1131 - Rate attraction batch 31 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-31
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-31`: 90 parks, ESP–SEN.
 - **Spec:** TV-1101 rules for `attractions-31`.
 - **Accept:** As TV-1101.
@@ -5001,7 +5001,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1132 - Rate attraction batch 32 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-32
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-32`: 90 park, peak, SLV–NPL.
 - **Spec:** TV-1101 rules for `attractions-32`.
 - **Accept:** As TV-1101.
@@ -5009,7 +5009,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1133 - Rate attraction batch 33 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-33
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-33`: 90 peak, volcano, waterfall, NPL–CAN.
 - **Spec:** TV-1101 rules for `attractions-33`.
 - **Accept:** As TV-1101.
@@ -5017,7 +5017,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1134 - Rate attraction batch 34 under rating guide v0.4
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/attractions-34
-- **Run:** research · Needs: web-research · Why: as TV-1101.
+- **Run:** place-rating · Why: as TV-1101.
 - **Scope:** `attractions-34`: 90 waterfalls, CAN–ZMB.
 - **Spec:** TV-1101 rules for `attractions-34`.
 - **Accept:** As TV-1101.

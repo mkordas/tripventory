@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    [
+      "place-experience-alternatives-wide",
+      "desktop"
+    ],
+    [
+      "place-experience-alternatives-phone",
+      "mobile"
+    ]
+  ],
+  "paths": []
+}

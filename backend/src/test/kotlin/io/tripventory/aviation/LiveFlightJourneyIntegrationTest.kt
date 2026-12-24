@@ -190,32 +190,25 @@ class LiveFlightJourneyIntegrationTest {
             revisedArrivalAt = null, runwayDepartureAt = null, runwayArrivalAt = null, actualDestinationIata = null,
             aircraftRegistration = null, lastPolledAt = k.scheduledDepartureAt, nextPollAfter = null, trackingStopped = false
         )
-        transactions.executeWithoutResult { tx ->
-            // Recreate a pre-V1201 legacy row in this test's isolated database
-            // transaction, then restore the actual NOT VALID constraint before
-            // exercising the real repository. Rollback restores schema and data.
-            try {
-                jdbc.execute("ALTER TABLE flight_live_track DROP CONSTRAINT ck_flight_live_track_proven_departure")
-                addPrior(legacyId, "REAL_TEST", null, 47.0)
-                jdbc.execute("ALTER TABLE flight_live_track ADD CONSTRAINT ck_flight_live_track_proven_departure CHECK (scheduled_departure_at IS NOT NULL) NOT VALID")
-                assertNull(tracks.findByKey(key, true), "A legacy null-departure row cannot satisfy an exact key")
-                addPrior(demoId, "DEMO_SYNTHETIC", key.scheduledDepartureAt, 48.0)
-                val first = tracks.upsert(header(key), emptyList(), false)
-                assertTrue(first.id != demoId)
-                assertTrue(first.points.isEmpty())
-                assertNull(first.aircraftRegistration)
-                assertNull(first.actualDestinationIata)
-                val firstMove = TrackPointSnapshot(key.scheduledDepartureAt, 49.0, 17.0, null, null, null)
-                val laterMove = TrackPointSnapshot(later.scheduledDepartureAt, 50.0, 17.0, null, null, null)
-                assertEquals(first.id, tracks.upsert(header(key), listOf(firstMove), false).id)
-                assertTrue(tracks.upsert(header(later), listOf(laterMove), false).id != first.id)
-                assertEquals(listOf(49.0), tracks.findByKey(key, true)?.points?.map { it.latitude })
-                assertEquals(listOf(50.0), tracks.findByKey(later, true)?.points?.map { it.latitude })
-                assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, legacyId))
-                assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, demoId))
-            } finally {
-                tx.setRollbackOnly()
-            }
+        try {
+            addPrior(legacyId, "REAL_TEST", null, 47.0)
+            assertNull(tracks.findByKey(key, true), "A legacy null-departure row cannot satisfy an exact key")
+            addPrior(demoId, "DEMO_SYNTHETIC", key.scheduledDepartureAt, 48.0)
+            val first = tracks.upsert(header(key), emptyList(), false)
+            assertTrue(first.id != demoId)
+            assertTrue(first.points.isEmpty())
+            assertNull(first.aircraftRegistration)
+            assertNull(first.actualDestinationIata)
+            val firstMove = TrackPointSnapshot(key.scheduledDepartureAt, 49.0, 17.0, null, null, null)
+            val laterMove = TrackPointSnapshot(later.scheduledDepartureAt, 50.0, 17.0, null, null, null)
+            assertEquals(first.id, tracks.upsert(header(key), listOf(firstMove), false).id)
+            assertTrue(tracks.upsert(header(later), listOf(laterMove), false).id != first.id)
+            assertEquals(listOf(49.0), tracks.findByKey(key, true)?.points?.map { it.latitude })
+            assertEquals(listOf(50.0), tracks.findByKey(later, true)?.points?.map { it.latitude })
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, legacyId))
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, demoId))
+        } finally {
+            jdbc.update("DELETE FROM flight_live_track WHERE flight_number = ? AND departure_date_utc = ?", key.flightNumber, day)
         }
     }
 
@@ -409,167 +402,6 @@ class LiveFlightJourneyIntegrationTest {
             for (leg in listOf("bind|$key", "$key|")) {
                 val hash = java.security.MessageDigest.getInstance("SHA-256").digest(leg.toByteArray())
                 jdbc.update("DELETE FROM flight_archive_attempt WHERE leg_key=?", java.util.HexFormat.of().formatHex(hash))
-            }
-        }
-    }
-
-    @Test
-    fun `identify endpoint enforces owner isolation via HTTP 404`() {
-        val otherUser = UUID.randomUUID()
-        val flightId = UUID.randomUUID()
-        val dep = Instant.parse("2026-06-12T08:00:00Z")
-        val arr = Instant.parse("2026-06-12T10:00:00Z")
-        val origin = checkNotNull(airportCatalog.findByIataCode("KRK"))
-        val dest = checkNotNull(airportCatalog.findByIataCode("FRA"))
-        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", otherUser)
-        insertFlight(flightId, otherUser, origin.geoEntityId, dest.geoEntityId, "TV9803", dep, arr, "PLANNED")
-        try {
-            val response = HttpClient.newHttpClient().send(
-                HttpRequest.newBuilder(URI("http://127.0.0.1:$port/api/v1/flights/$flightId/journey/identify"))
-                    .POST(HttpRequest.BodyPublishers.noBody()).build(),
-                HttpResponse.BodyHandlers.ofString()
-            )
-            assertEquals(404, response.statusCode())
-        } finally {
-            jdbc.update("DELETE FROM flight_activity WHERE activity_id=?", flightId)
-            jdbc.update("DELETE FROM activity WHERE id=?", flightId)
-            jdbc.update("DELETE FROM app_user WHERE id=?", otherUser)
-        }
-    }
-
-    @Test
-    fun `upsert preserves fresher coordinates against concurrent stub writes and backfills earlier track points`() {
-        val key = LiveFlightKey("TV9804", LocalDate.parse("2026-12-22"), "KRK", "FRA", Instant.parse("2026-12-22T10:00:00Z"))
-        val tLive = Instant.parse("2026-12-22T11:00:00Z")
-        val tEarlier = Instant.parse("2026-12-22T10:20:00Z")
-        val trackId = UUID.randomUUID()
-        try {
-            val initial = StoredLiveFlightTrack(
-                id = trackId, key = key, providerCode = "TEST_MONO", operationalStatus = "ENROUTE", phase = "CRUISING",
-                latitude = 50.1, longitude = 14.2, altitudeMeters = 10500, groundSpeedKmh = 820, headingDegrees = 270.0,
-                verticalSpeedMps = 0.0, observedAt = tLive, revisedDepartureAt = null, revisedArrivalAt = null,
-                runwayDepartureAt = null, runwayArrivalAt = null, actualDestinationIata = null, aircraftRegistration = null,
-                lastPolledAt = tLive, nextPollAfter = tLive.plusSeconds(60), trackingStopped = false
-            )
-            tracks.upsert(initial, listOf(TrackPointSnapshot(tLive, 50.1, 14.2, 10500, 820, 270.0)))
-
-            // Stub write with null telemetry must NOT wipe live coordinates or observed_at.
-            val stub = initial.copy(
-                id = UUID.randomUUID(), operationalStatus = null, latitude = null, longitude = null,
-                altitudeMeters = null, groundSpeedKmh = null, headingDegrees = null, observedAt = null,
-                lastPolledAt = tLive.plusSeconds(10)
-            )
-            val afterStub = tracks.upsert(stub, listOf(TrackPointSnapshot(tEarlier, 50.08, 18.0, 6000, 650, 270.0)))
-            assertEquals(50.1, afterStub.latitude)
-            assertEquals(14.2, afterStub.longitude)
-            assertEquals(tLive, afterStub.observedAt)
-            assertEquals("CRUISING", afterStub.phase)
-            assertEquals(listOf(tEarlier, tLive), afterStub.points.map { it.recordedAt })
-
-            // Out-of-order older observation must NOT regress phase or telemetry.
-            val stale = initial.copy(
-                id = UUID.randomUUID(), operationalStatus = "SCHEDULED", phase = "CLIMBING", latitude = 50.05, longitude = 19.0,
-                altitudeMeters = 4500, groundSpeedKmh = 540, observedAt = tEarlier, lastPolledAt = tEarlier,
-                nextPollAfter = tEarlier.plusSeconds(60), trackingStopped = true, aircraftRegistration = "STALE"
-            )
-            val afterStale = tracks.upsert(stale, emptyList())
-            assertEquals("CRUISING", afterStale.phase)
-            assertEquals(50.1, afterStale.latitude)
-            assertEquals(14.2, afterStale.longitude)
-            assertEquals(tLive, afterStale.observedAt)
-            assertEquals("ENROUTE", afterStale.operationalStatus)
-            assertEquals(afterStub.lastPolledAt, afterStale.lastPolledAt)
-            assertEquals(afterStub.nextPollAfter, afterStale.nextPollAfter)
-            assertEquals(false, afterStale.trackingStopped)
-            assertNull(afterStale.aircraftRegistration)
-            val sameTimestamp = tracks.upsert(stale.copy(observedAt = tLive), emptyList())
-            assertEquals(50.1, sameTimestamp.latitude)
-            assertEquals(14.2, sameTimestamp.longitude)
-            assertEquals("CRUISING", sameTimestamp.phase)
-
-            val backedOff = checkNotNull(tracks.deferPoll(
-                afterStale, tLive.plusSeconds(1800), false, attemptedAt = tLive.plusSeconds(20)
-            ))
-            assertEquals(tLive.plusSeconds(20), backedOff.lastPolledAt)
-            val lateSuccess = tracks.upsert(
-                afterStale.copy(lastPolledAt = tLive.plusSeconds(15), nextPollAfter = tLive.plusSeconds(90)),
-                emptyList()
-            )
-            assertEquals(backedOff.lastPolledAt, lateSuccess.lastPolledAt)
-            assertEquals(backedOff.nextPollAfter, lateSuccess.nextPollAfter)
-
-            val stopped = tracks.upsert(
-                lateSuccess.copy(lastPolledAt = tLive.plusSeconds(30), trackingStopped = true, nextPollAfter = null),
-                emptyList()
-            )
-            val deferred = checkNotNull(tracks.deferPoll(afterStale, tLive.plusSeconds(60), false))
-            assertEquals(true, deferred.trackingStopped)
-            assertNull(deferred.nextPollAfter)
-            val laterResponse = tracks.upsert(
-                stopped.copy(lastPolledAt = tLive.plusSeconds(40), trackingStopped = false, nextPollAfter = tLive.plusSeconds(90)),
-                emptyList()
-            )
-            assertEquals(true, laterResponse.trackingStopped)
-            assertNull(laterResponse.nextPollAfter)
-            assertEquals(listOf(tEarlier, tLive), laterResponse.points.map { it.recordedAt })
-        } finally {
-            jdbc.update("DELETE FROM flight_live_track WHERE provider_code = 'TEST_MONO'")
-        }
-    }
-
-    @Test
-    fun `flight_personal_track source constraint is validated and owner_id index exists`() {
-        val validated = jdbc.queryForObject(
-            "SELECT convalidated FROM pg_constraint WHERE conname = 'flight_personal_track_source_check'",
-            Boolean::class.java
-        )
-        assertEquals(true, validated, "V1201 must validate flight_personal_track_source_check")
-        val hasOwnerIndex = jdbc.queryForObject(
-            "SELECT EXISTS(SELECT 1 FROM pg_indexes WHERE tablename = 'flight_personal_track' AND indexname = 'idx_flight_personal_track_owner_id')",
-            Boolean::class.java
-        )
-        assertEquals(true, hasOwnerIndex, "V1201 must create idx_flight_personal_track_owner_id")
-    }
-
-    @Test
-    fun `hardening preserves unbound legacy observations and rejects new ambiguous tracks`() {
-        transactions.executeWithoutResult { tx ->
-            try {
-                val schema = "tv_v1201_" + UUID.randomUUID().toString().replace("-", "")
-                jdbc.execute("CREATE SCHEMA $schema")
-                jdbc.execute("SET LOCAL search_path TO $schema")
-                fun migration(name: String) {
-                    jdbc.execute(org.springframework.jdbc.core.ConnectionCallback<Unit> { connection ->
-                        org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(
-                            connection, org.springframework.core.io.ClassPathResource("db/migration/$name")
-                        )
-                    })
-                }
-                migration("V1093__live_flight_journey.sql")
-                migration("V1093_1__bind_live_flight_track_to_scheduled_departure.sql")
-                migration("V1093_4__isolate_live_tracking_by_provider.sql")
-                jdbc.execute("CREATE TABLE flight_personal_track (owner_id UUID, source TEXT)")
-                jdbc.execute("ALTER TABLE flight_personal_track ADD CONSTRAINT flight_personal_track_source_check CHECK (source IS NOT NULL) NOT VALID")
-                val first = UUID.randomUUID()
-                val second = UUID.randomUUID()
-                fun insert(id: UUID, departure: String?) {
-                    jdbc.update(
-                        """INSERT INTO flight_live_track(id,flight_number,departure_date_utc,origin_iata,destination_iata,provider_code,phase,last_polled_at,scheduled_departure_at)
-                            VALUES (?, 'TEST1', DATE '2026-12-22', 'KRK', 'FRA', 'TEST', 'CRUISE', now(), CAST(? AS timestamptz))""",
-                        id, departure
-                    )
-                }
-                insert(first, null)
-                insert(second, null)
-                jdbc.update("INSERT INTO flight_track_point(track_id,recorded_at,latitude,longitude) VALUES (?,now(),50,19),(?,now(),51,20)", first, second)
-                migration("V1201__live_flight_journey_hardening.sql")
-                assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM flight_live_track", Int::class.java))
-                assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM flight_track_point", Int::class.java))
-                assertEquals(listOf(50.0, 51.0), jdbc.queryForList("SELECT latitude FROM flight_track_point ORDER BY latitude", Double::class.java))
-                insert(UUID.randomUUID(), "2026-12-22T10:00:00Z")
-                assertThrows<org.springframework.dao.DataIntegrityViolationException> { insert(UUID.randomUUID(), null) }
-            } finally {
-                tx.setRollbackOnly()
             }
         }
     }

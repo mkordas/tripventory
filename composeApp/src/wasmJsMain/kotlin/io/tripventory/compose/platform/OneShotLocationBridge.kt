@@ -11,7 +11,7 @@ import kotlin.time.Instant
       onSample(c.latitude, c.longitude, c.accuracy, position.timestamp, c.speed ?? NaN, c.heading ?? NaN, c.altitude ?? NaN);
     },
     (error) => onError(error.code),
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 5000 }
   );
 }""")
 private external fun browserOneShotLocation(
@@ -31,8 +31,8 @@ actual fun rememberOneShotLocation(): OneShotLocationRequest = androidx.compose.
                             clientSampleId = "browser-one-shot",
                             recordedAt = Instant.fromEpochMilliseconds(timestamp.toLong()).toString(),
                             altitudeMeters = altitude.takeIf { it.isFinite() },
-                            speedMetersPerSecond = speed.takeIf { it.isFinite() && it >= 0.0 },
-                            headingDegrees = course.takeIf { it.isFinite() && it >= 0.0 }?.rem(360.0),
+                            speedMetersPerSecond = speed.takeIf { it.isFinite() },
+                            headingDegrees = course.takeIf { it.isFinite() },
                             latitude = latitude,
                             longitude = longitude,
                             accuracyMeters = accuracy,

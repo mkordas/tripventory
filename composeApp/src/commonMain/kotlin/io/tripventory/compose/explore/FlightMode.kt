@@ -1,49 +1,31 @@
 package io.tripventory.compose.explore
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.tripventory.compose.DeviceLocationError
 import io.tripventory.compose.DeviceLocationSample
 import io.tripventory.compose.LocalUiStrings
-import io.tripventory.compose.OneShotLocationRequest
-import io.tripventory.compose.OneShotLocationResult
-import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.explore.map.AtlasBasemap
 import io.tripventory.compose.explore.map.AtlasTerritoryOptions
-import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.rememberMapCameraState
-import io.tripventory.compose.flight.journey.UiTextFlightJourney
 import io.tripventory.compose.flight.journey.currentPreparedFlight
 import io.tripventory.compose.flight.journey.restoreEstimate
-import io.tripventory.shared.explore.*
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.compose.OneShotLocationRequest
+import io.tripventory.compose.OneShotLocationResult
+import io.tripventory.shared.explore.*
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -75,7 +57,8 @@ internal fun FlightModeEntry(open: () -> Unit, content: @Composable () -> Unit) 
     )
 }
 
-internal fun MapCameraState.frameWindow(point: GeoPoint, sight: GeoPoint?) {
+
+internal fun io.tripventory.compose.explore.map.MapCameraState.frameWindow(point: GeoPoint, sight: GeoPoint?) {
     if (sight == null || Geodesic.distanceMeters(point, sight) < 100) {
         moveTo(point, 7.0)
     } else {
@@ -86,8 +69,8 @@ internal fun MapCameraState.frameWindow(point: GeoPoint, sight: GeoPoint?) {
     }
 }
 
-internal fun canReacquire(error: DeviceLocationError?): Boolean =
-    error == null || error == DeviceLocationError.GPS_PROVIDER_UNAVAILABLE
+internal fun canReacquire(error: io.tripventory.compose.DeviceLocationError?): Boolean =
+    error == null || error == io.tripventory.compose.DeviceLocationError.GPS_PROVIDER_UNAVAILABLE
 
 private fun DeviceLocationSample.timeMs() = runCatching { Instant.parse(recordedAt).toEpochMilliseconds() }.getOrNull()
 
@@ -98,22 +81,17 @@ internal fun WindowPanel(
     move: (GeoPoint) -> Unit, open: (String) -> Unit, close: () -> Unit
 ) {
     val strings = LocalUiStrings.current
-    val focusManager = LocalFocusManager.current
     fun label(key: String) = strings.text("flight_journey." + key)
     var preferred by remember(session) { mutableStateOf<WindowSide?>(null) }
     var retry by remember(session) { mutableIntStateOf(0) }
     LaunchedEffect(session, retry) {
         var previous: DeviceLocationSample? = null
         var hadFix = false
-        var firstAttempt = true
         session.needsFix = false
         while (true) {
             val pending = CompletableDeferred<OneShotLocationResult>()
             val cancel = request { pending.complete(it) }
-            // Give the first call generous time for OS permission prompts before timing out.
-            val timeoutMs = if (firstAttempt) 60_000L else 12_000L
-            firstAttempt = false
-            val result = try { withTimeoutOrNull(timeoutMs) { pending.await() } } finally { cancel() }
+            val result = try { withTimeoutOrNull(12_000L) { pending.await() } } finally { cancel() }
             val sample = result?.sample
             val point = sample?.let { GeoPoint(it.latitude, it.longitude) }
             val stamp = sample?.timeMs()
@@ -135,12 +113,8 @@ internal fun WindowPanel(
                     delay(15_000L)
                     continue
                 }
-                val arrival = itinerary?.let {
-                    (it.revisedArrivalUtc ?: it.scheduledArrivalUtc)
-                        ?.takeIf(String::isNotBlank)
-                        ?.let { iso -> runCatching { Instant.parse(iso) }.getOrNull() }
-                }
-                if (itinerary != null && estimate != null && arrival != null) {
+                if (itinerary != null && estimate != null) {
+                    val arrival = Instant.parse(itinerary.scheduledArrivalUtc.orEmpty())
                     while (Clock.System.now() < arrival) {
                         delay(15_000L)
                         val next = cache.currentPreparedFlight()?.takeIf { it.flightId == itinerary.flightId }
@@ -153,17 +127,11 @@ internal fun WindowPanel(
                 }
                 break
             }
-            val prior = previous
-            val priorStamp = prior?.timeMs()
-            val dt = if (priorStamp != null) (stamp - priorStamp) / 1000.0 else 0.0
-            // Ignore out-of-order cached fixes older than or identical to the previous accepted sample.
-            if (prior != null && priorStamp != null && dt <= 0.0) {
-                delay(10_000L)
-                continue
-            }
             session.needsFix = false
             hadFix = true
+            val prior = previous
             val priorPoint = prior?.let { GeoPoint(it.latitude, it.longitude) }
+            val dt = (stamp - (prior?.timeMs() ?: stamp)) / 1000.0
             val distance = priorPoint?.let { Geodesic.distanceMeters(it, point) } ?: 0.0
             val derived = if (priorPoint != null && dt in 3.0..90.0 &&
                 distance > sample.accuracyMeters + prior.accuracyMeters && distance / dt in 30.0..380.0
@@ -190,229 +158,65 @@ internal fun WindowPanel(
     }
     var page by remember(preferred) { mutableIntStateOf(0) }
     val choice = choices.getOrNull(page) ?: choices.firstOrNull()
-    LaunchedEffect(choice) { session.selected = choice }
+    SideEffect { session.selected = choice }
     LaunchedEffect(point, choice?.hit?.matchedPoint, session.following) {
         if (session.following && point != null) move(point)
     }
-
-    Surface(
-        modifier = Modifier.fillMaxWidth().testTag("flight-window-panel"),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            // Row 1: Unified cohesive header (Flight mode title + Follow toggle + Close icon).
-            Row(
+    ElevatedCard(modifier = Modifier.fillMaxWidth().testTag("flight-window-panel")) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Icon(
-                    TripventoryIcons.Flight,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    label("flight_mode"),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
+                TextButton(onClick = close, modifier = Modifier.testTag("flight-window-close")) { Text(label("close")) }
                 if (session.needsFix) {
-                    TextButton(
-                        onClick = { focusManager.clearFocus(force = true); retry++ },
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) { Text(label("retry")) }
+                    TextButton(onClick = { retry++ }) { Text(label("retry")) }
                 }
                 if (point != null) {
-                    val followColor = if (session.following) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
-                    val followInk = if (session.following) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                    Surface(
-                        shape = RoundedCornerShape(999.dp),
-                        color = followColor,
-                        border = BorderStroke(1.dp, if (session.following) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier
-                            .heightIn(min = 40.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                            .clickable { session.following = !session.following }
-                            .semantics { selected = session.following }
-                            .testTag("flight-window-follow")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(TripventoryIcons.MyLocation, contentDescription = null, modifier = Modifier.size(14.dp), tint = followInk)
-                            Text(
-                                label(if (session.following) "free_map" else "center"),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Medium,
-                                color = followInk,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                    TextButton(onClick = { session.following = !session.following },
+                        modifier = Modifier.testTag("flight-window-follow")) {
+                        Text(label(if (session.following) "free_map" else "center"))
                     }
-                }
-                IconButton(
-                    onClick = { focusManager.clearFocus(force = true); close() },
-                    modifier = Modifier.size(48.dp).testTag("flight-window-close")
-                ) {
-                    Icon(Icons.Filled.Close, contentDescription = label("close"), modifier = Modifier.size(20.dp))
-                }
-            }
-
-            // Row 2: Unified segmented side selector (DESIGN_SYSTEM.md §61).
-            if (point != null) {
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(3.dp),
-                        horizontalArrangement = Arrangement.spacedBy(3.dp)
-                    ) {
-                        listOf(null, WindowSide.LEFT, WindowSide.RIGHT).forEach { side ->
-                            val key = side?.name?.lowercase() ?: "both"
-                            val enabled = side == null || session.course != null
-                            val isSelected = preferred.takeIf { session.course != null } == side
-                            val segBg = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
-                            val segInk = when {
-                                !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                                isSelected -> MaterialTheme.colorScheme.primary
-                                else -> MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 38.dp)
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(segBg)
-                                    .clickable(enabled = enabled) { preferred = side }
-                                    .semantics { selected = isSelected }
-                                    .testTag("flight-window-side-$key")
-                                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    label(key),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                                    color = segInk,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
+                    listOf(null, WindowSide.LEFT, WindowSide.RIGHT).forEach { side ->
+                        val key = side?.name?.lowercase() ?: "both"
+                        FilterChip(enabled = side == null || session.course != null,
+                            selected = preferred.takeIf { session.course != null } == side,
+                            onClick = { preferred = side }, modifier = Modifier.testTag("flight-window-side-$key"),
+                            label = { Text(label(key)) })
                     }
                 }
             }
-
-            if (session.estimated) {
-                Text(
-                    label("source_estimated"),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            // Primary landmark card.
+            if (session.estimated) Text(label("source_estimated"), style = MaterialTheme.typography.labelLarge)
             when {
-                point == null -> Text(
-                    label(if (session.needsFix) "no_fix" else "locating"),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 4.dp)
-                )
-                choice == null -> Text(
-                    label(if (index == null) "no_catalogue" else "no_sights"),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 4.dp)
-                )
+                point == null -> Text(label(if (session.needsFix) "no_fix" else "locating"))
+                choice == null -> Text(label(if (index == null) "no_catalogue" else "no_sights"))
                 else -> {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 48.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable { open(choice.place.id) }
-                                    .padding(vertical = 4.dp)
-                                    .testTag("flight-window-sight"),
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                val minutes = choice.secondsToClosest?.takeIf { it in 60..600 }?.let { (it / 60.0).roundToInt() }
-                                val distText = strings.text(UiTextFlightJourney.UNIT_KM, strings.decimal(choice.hit.distanceMeters / 1000, 0))
-                                val etaText = minutes?.let { " · " + strings.text(UiTextFlightJourney.ETA_MINUTES, it.toString()) }.orEmpty()
-                                Text(
-                                    choice.place.name,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    "${label(choice.side.name.lowercase())} · $distText$etaText",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            if (choices.size > 1) {
-                                Surface(
-                                    shape = RoundedCornerShape(999.dp),
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    modifier = Modifier
-                                        .heightIn(min = 48.dp)
-                                        .clip(RoundedCornerShape(999.dp))
-                                        .clickable { page = (page + 1) % choices.size }
-                                ) {
-                                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 12.dp)) {
-                                        Text(
-                                            "${choices.indexOf(choice) + 1}/${choices.size} ${label("next")}",
-                                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                }
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        TextButton(onClick = { open(choice.place.id) }, modifier = Modifier.weight(1f).testTag("flight-window-sight")) {
+                            val minutes = choice.secondsToClosest?.takeIf { it in 60..600 }?.let { (it / 60.0).roundToInt() }
+                            val eta = minutes?.let { " · ≈" + it + " min" }.orEmpty()
+                            Column(Modifier.fillMaxWidth()) {
+                                Text(choice.place.name, style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                Text(label(choice.side.name.lowercase()) + " · " +
+                                    strings.decimal(choice.hit.distanceMeters / 1000, 0) + " km" + eta,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
+                        if (choices.size > 1) TextButton(onClick = { page = (page + 1) % choices.size }) {
+                            Text("${choices.indexOf(choice) + 1}/${choices.size}  " + label("next"))
+                        }
                     }
-                    Text(
-                        label("visibility"),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Text(label("visibility"), style = MaterialTheme.typography.labelSmall)
                 }
             }
-
             if (point != null) SolarStrip(point, session.height)
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SolarStrip(point: GeoPoint, height: Double? = null) {
     val strings = LocalUiStrings.current
@@ -424,51 +228,13 @@ internal fun SolarStrip(point: GeoPoint, height: Double? = null) {
         }
     }
     val events = remember(point, height, minute) { horizonEvents(point, minute * 60000, height) }
-    if (events.isEmpty()) {
-        Text(
-            strings.text("flight_journey.no_sun"),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("explore-solar-events")
-        )
-    } else {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.fillMaxWidth().testTag("explore-solar-events")
-        ) {
-            events.forEach { event ->
-                val hhmm = Instant.fromEpochMilliseconds(event.epochMs).toString().substring(11, 16)
-                val timeText = strings.text(UiTextFlightJourney.UTC_SUFFIX, hhmm)
-                val bearing = (event.bearing.roundToInt() % 360 + 360) % 360
-                val evLabel = strings.text(if (event.rising) "flight_journey.sunrise" else "flight_journey.sunset")
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Icon(
-                            TripventoryIcons.DayNight,
-                            contentDescription = null,
-                            modifier = Modifier.size(13.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            "$evLabel $timeText · $bearing°",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
-        }
+    val text = events.joinToString("   ·   ") {
+        strings.text(if (it.rising) "flight_journey.sunrise" else "flight_journey.sunset") +
+            " " + Instant.fromEpochMilliseconds(it.epochMs).toString().substring(11, 16) +
+            " UTC · " + it.bearing.roundToInt() + "°"
     }
+    Text(text.ifEmpty { strings.text("flight_journey.no_sun") }, style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.testTag("explore-solar-events"))
 }
 
 /** Independent, zero-network locator: local detail stays at the fitted scale while
@@ -483,16 +249,14 @@ internal fun WindowLocatorInset(
     val position = session.position ?: return
     val camera = rememberMapCameraState(position, 3.0)
     val density = LocalDensity.current.density
-    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     val strings = LocalUiStrings.current
     val accent = MaterialTheme.colorScheme.primary
     val outline = MaterialTheme.colorScheme.surface
     val country = session.selected?.place?.countryIso3.orEmpty().mapNotNull { countryNamesByIso3[it] }.joinToString(" · ")
     LaunchedEffect(position) { camera.moveTo(position, 3.0) }
     Surface(
-        modifier = modifier.widthIn(max = (146f * fontScale.coerceAtMost(1.45f)).dp).testTag("flight-window-regional-map"),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier.widthIn(max = 146.dp).testTag("flight-window-regional-map"),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(12.dp),
     ) {
         Column(Modifier.padding(6.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -506,66 +270,44 @@ internal fun WindowLocatorInset(
                 }
             }
             Text(strings.text("flight_journey.window_regional_map"), style = MaterialTheme.typography.labelSmall)
-            if (country.isNotBlank()) Text(
-                country,
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (country.isNotBlank()) Text(country, style = MaterialTheme.typography.labelMedium,
+                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
 }
 
 @Composable
 internal fun WindowMarker(
-    session: WindowSession, camera: MapCameraState, modifier: Modifier
+    session: WindowSession, camera: io.tripventory.compose.explore.map.MapCameraState, modifier: Modifier
 ) {
     val point = session.position ?: return
     val accent = MaterialTheme.colorScheme.primary
     val outline = MaterialTheme.colorScheme.surface
     val attraction = MaterialTheme.colorScheme.tertiary
-    val ringColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val dash = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 8f)) }
-    val ringDash = remember { PathEffect.dashPathEffect(floatArrayOf(5f, 7f)) }
-    val arrow = remember { Path() }
     Canvas(modifier) {
         val project = camera.projector()
         val here = project(point)
-        // Screen-space radar guides (not a distance scale) remain visible over inland flat polygons.
-        val radii = listOf(48.dp.toPx(), 108.dp.toPx(), 176.dp.toPx())
-        radii.forEachIndexed { idx, r ->
-            drawCircle(
-                color = ringColor.copy(alpha = if (idx == 0) 0.36f else 0.25f),
-                radius = r,
-                center = here,
-                style = Stroke(width = 1.dp.toPx(), pathEffect = if (idx == 1) ringDash else null)
-            )
-        }
-        val cross = radii.last()
-        drawLine(ringColor.copy(alpha = 0.22f), Offset(here.x - cross, here.y), Offset(here.x + cross, here.y), 1.dp.toPx())
-        drawLine(ringColor.copy(alpha = 0.18f), Offset(here.x, here.y - cross), Offset(here.x, here.y + cross), 1.dp.toPx())
-
         session.selected?.let {
             val there = project(it.hit.matchedPoint)
-            drawLine(accent.copy(alpha = 0.85f), here, there, 2.2.dp.toPx(), pathEffect = dash)
-            drawCircle(attraction.copy(alpha = 0.22f), 14.dp.toPx(), there)
+            drawLine(accent, here, there, 2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 6f)))
             drawCircle(outline, 8.dp.toPx(), there)
-            drawCircle(attraction, 5.5.dp.toPx(), there)
+            drawCircle(attraction, 6.dp.toPx(), there)
         }
-        drawCircle(accent.copy(alpha = 0.20f), 20.dp.toPx(), here)
+        drawCircle(accent.copy(alpha = 0.2f), 18.dp.toPx(), here)
         val course = session.course
         if (course == null) {
             drawCircle(outline, 10.dp.toPx(), here)
             drawCircle(accent, 7.dp.toPx(), here)
         } else rotate(course.toFloat(), here) {
             val r = 14.dp.toPx()
-            arrow.reset()
-            arrow.moveTo(here.x, here.y - r)
-            arrow.lineTo(here.x + r * 0.72f, here.y + r * 0.8f)
-            arrow.lineTo(here.x, here.y + r * 0.48f)
-            arrow.lineTo(here.x - r * 0.72f, here.y + r * 0.8f)
-            arrow.close()
-            drawPath(arrow, outline, style = Stroke(4.dp.toPx()))
+            val arrow = Path().apply {
+                moveTo(here.x, here.y - r)
+                lineTo(here.x + r * 0.72f, here.y + r * 0.8f)
+                lineTo(here.x, here.y + r * 0.48f)
+                lineTo(here.x - r * 0.72f, here.y + r * 0.8f)
+                close()
+            }
+            drawPath(arrow, outline, style = androidx.compose.ui.graphics.drawscope.Stroke(4.dp.toPx()))
             drawPath(arrow, accent)
         }
     }
