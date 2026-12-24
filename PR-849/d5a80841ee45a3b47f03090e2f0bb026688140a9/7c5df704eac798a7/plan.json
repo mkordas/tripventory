@@ -1,7 +1,7 @@
 {
   "pr": 849,
-  "head": "58249448f83be7a1b2458157b4992f678e291674",
-  "revision": "58249448f83be7a1b2458157b4992f678e291674",
+  "head": "d5a80841ee45a3b47f03090e2f0bb026688140a9",
+  "revision": "d5a80841ee45a3b47f03090e2f0bb026688140a9",
   "spec": "travel-story-entry-phone, travel-story-recording-phone, travel-story-transcript-phone, travel-story-review-phone, travel-story-review-wide, travel-story-reveal-phone, manual-equivalent-wide, manual-equivalent-phone, manual-checkin-equivalent-wide, manual-checkin-equivalent-phone, road-trip-equivalent-wide, road-trip-equivalent-phone",
   "views": [
     "travel-story-entry-phone",
@@ -32,5 +32,5 @@
     "manual-checkin-equivalent-wide": "desktop",
     "manual-checkin-equivalent-phone": "mobile"
   },
-  "key": "0663e0627009544c"
+  "key": "7c5df704eac798a7"
 }
