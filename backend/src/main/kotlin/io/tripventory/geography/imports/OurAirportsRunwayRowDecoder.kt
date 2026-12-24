@@ -1,7 +1,6 @@
 package io.tripventory.geography.imports
 
 import io.tripventory.imports.domain.Rfc4180Parser
-import kotlin.math.isFinite
 
 data class OurAirportsRunwayCoordinates(
     val latitudeDegrees: Double,
@@ -50,7 +49,9 @@ object OurAirportsRunwayRowDecoder {
             record.values.getOrNull(index[key] ?: -1)?.trim().orEmpty()
 
         fun feetToMeters(value: String): Double? =
-            value.toDoubleOrNull()?.takeIf(Double::isFinite)?.times(0.3048)
+            value.toDoubleOrNull()
+                ?.takeIf { !it.isInfinite() && !it.isNaN() }
+                ?.times(0.3048)
 
         fun boolean(value: String): Boolean? = when (value) {
             "0" -> false
@@ -59,11 +60,16 @@ object OurAirportsRunwayRowDecoder {
         }
 
         fun heading(value: String): Double? =
-            value.toDoubleOrNull()?.takeIf { it.isFinite() && it in 0.0..360.0 }
+            value.toDoubleOrNull()
+                ?.takeIf { !it.isInfinite() && !it.isNaN() && it in 0.0..360.0 }
 
         fun coordinates(latitude: String, longitude: String): OurAirportsRunwayCoordinates? {
-            val lat = latitude.toDoubleOrNull()?.takeIf { it.isFinite() && it in -90.0..90.0 } ?: return null
-            val lon = longitude.toDoubleOrNull()?.takeIf { it.isFinite() && it in -180.0..180.0 } ?: return null
+            val lat = latitude.toDoubleOrNull()
+                ?.takeIf { !it.isInfinite() && !it.isNaN() && it in -90.0..90.0 }
+                ?: return null
+            val lon = longitude.toDoubleOrNull()
+                ?.takeIf { !it.isInfinite() && !it.isNaN() && it in -180.0..180.0 }
+                ?: return null
             return OurAirportsRunwayCoordinates(lat, lon)
         }
 
