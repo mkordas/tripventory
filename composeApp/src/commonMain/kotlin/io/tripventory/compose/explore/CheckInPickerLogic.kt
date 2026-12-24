@@ -54,10 +54,10 @@ internal fun lastSelectableDay(year: Int, month: Int, today: LocalDate): Int =
 /** Years shown as one-tap chips, newest first. */
 internal fun recentYears(today: LocalDate, count: Int = 8): List<Int> = (today.year downTo today.year - count + 1).toList()
 
-/** Decades offered under *Earlier*, newest first, for years older than the recent chips (never before 1930; the API takes 1900+). */
+/** Decades offered under *Earlier*, newest first, for years older than the recent chips (covers 1900+ birth years and childhood trips). */
 internal fun earlierDecades(today: LocalDate, recentCount: Int = 8): List<Int> {
     val newestEarlier = today.year - recentCount
-    return (newestEarlier / 10 * 10 downTo 1930 step 10).toList()
+    return (newestEarlier / 10 * 10 downTo 1900 step 10).toList()
 }
 
 internal fun yearsOfDecade(decade: Int, today: LocalDate, recentCount: Int = 8): List<Int> =

@@ -143,6 +143,11 @@ internal object TripventoryIcons {
         fromPath("Other", "M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z")
     }
 
+    /** Question mark: the transport mode was not recorded, rather than a known other mode. */
+    val UnknownTransport: ImageVector by lazy {
+        fromPath("UnknownTransport", "M11 18h2v2h-2zM12 4c-3.31 0-5.5 2.1-5.5 5h2.2c0-1.7 1.3-2.8 3.3-2.8 1.8 0 3 1 3 2.5 0 1.2-.7 1.9-2 2.8-1.5 1-2 2.3-2 4.5h2c0-1.6.4-2.3 1.7-3.2 1.7-1.2 2.5-2.4 2.5-4.1C17.2 6 15.1 4 12 4z")
+    }
+
     val DirectionsCar: ImageVector by lazy { fromPath("DirectionsCar", "M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z") }
 
     val DirectionsBus: ImageVector by lazy { fromPath("DirectionsBus", "M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z") }

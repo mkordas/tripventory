@@ -11,6 +11,7 @@ import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import io.tripventory.backend.abuse.AiParseGlobalLimitException
 import io.tripventory.backend.abuse.TooManyRequestsException
+import io.tripventory.story.application.StoryAudioGlobalLimitException
 import org.springframework.web.ErrorResponse
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -43,6 +44,12 @@ class ApiExceptionHandler {
     @ExceptionHandler(TooManyRequestsException::class)
     fun tooManyRequests(error: TooManyRequestsException, request: HttpServletRequest?) =
         tooManyRequests(error.retryAfterSeconds, request, error.message)
+
+    @ExceptionHandler(StoryAudioGlobalLimitException::class)
+    fun storyAudioGlobalLimit(error: StoryAudioGlobalLimitException, request: HttpServletRequest?): ResponseEntity<ProblemDetail> =
+        ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+            .header(HttpHeaders.RETRY_AFTER, error.retryAfterSeconds.coerceAtLeast(1L).toString())
+            .body(problem(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.UNAVAILABLE, request, error.message))
 
     @ExceptionHandler(AiParseGlobalLimitException::class)
     fun aiParseGlobalLimit(request: HttpServletRequest?): ResponseEntity<ProblemDetail> =

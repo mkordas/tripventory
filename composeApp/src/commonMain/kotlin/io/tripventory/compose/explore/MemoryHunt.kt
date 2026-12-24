@@ -55,7 +55,7 @@ import kotlinx.datetime.LocalDate
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MemoryHuntSection(
-    api: TravelDataApi, entityId: String, destination: String, today: LocalDate, memory: SetBrowseMemory,
+    api: TravelDataApi, accountNamespace: String, entityId: String, destination: String, today: LocalDate, memory: SetBrowseMemory,
     onOpenEntity: (String) -> Unit, onChanged: () -> Unit, onShowOnMap: (Set<String>) -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -220,23 +220,23 @@ internal fun MemoryHuntSection(
                         }
                         val target = marking
                         if (target != null && target.id == id) HumanCheckInSheet(
-                            entity = target, today = today, busy = saving, failedMessage = saveFailed,
+                            api = api, accountNamespace = accountNamespace, entity = target, today = today, busy = saving, failedMessage = saveFailed,
                             onDismiss = { if (!saving) marking = null },
-                            onConfirm = { dates, countryIds ->
+                            onConfirm = { confirmedTarget, dates, countryIds ->
                                 if (!saving) {
                                     saving = true
                                     saveFailed = null
                                     scope.launch {
                                         try {
-                                            val visit = api.createVisit(CreateVisitRequestDto(id, dates.precision, dates.startsOn, dates.endsOn,
+                                            val visit = api.createVisit(CreateVisitRequestDto(confirmedTarget.id, dates.precision, dates.startsOn, dates.endsOn,
                                                 countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() }, firstVisitOnly = true))
                                             enqueueInkInMoment(
                                                 controller = inkInMoment,
-                                                entityType = target.entityType,
-                                                placeId = target.id,
-                                                placeName = target.name,
-                                                artKey = target.artKey,
-                                                categoryCode = target.categoryCode,
+                                                entityType = confirmedTarget.entityType,
+                                                placeId = confirmedTarget.id,
+                                                placeName = confirmedTarget.name,
+                                                artKey = confirmedTarget.artKey,
+                                                categoryCode = confirmedTarget.categoryCode,
                                                 visit = visit,
                                                 dates = CheckInDates(dates.precision, dates.startsOn, dates.endsOn),
                                                 wasVisited = false,
@@ -252,7 +252,7 @@ internal fun MemoryHuntSection(
                                             )
                                             state = state.confirm(id)
                                             marking = null
-                                            notice = strings.text(UiTextEntity.HUNT_SAVED, target.name)
+                                            notice = strings.text(UiTextEntity.HUNT_SAVED, confirmedTarget.name)
                                             onChanged()
                                         } catch (cancelled: CancellationException) {
                                             throw cancelled
@@ -261,7 +261,7 @@ internal fun MemoryHuntSection(
                                                 // The place already has a different live visit: nothing was changed, and the user is told so.
                                                 state = state.confirm(id)
                                                 marking = null
-                                                notice = strings.text(UiTextEntity.HUNT_ALREADY, target.name)
+                                                notice = strings.text(UiTextEntity.HUNT_ALREADY, confirmedTarget.name)
                                                 onChanged()
                                             } else saveFailed = strings.text(UiTextEntity.CHECKIN_FAILED)
                                         } catch (_: Exception) {

@@ -2,6 +2,12 @@ package io.tripventory.compose.map
 
 import io.tripventory.compose.resources.readBundledResourceBytes
 import io.tripventory.compose.resources.readBundledResourceBytesSyncOrNull
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.jetbrains.compose.resources.MissingResourceException
 
 /**
  * Detailed Natural Earth 1:10m world territory outlines loaded from the bundled binary resource
@@ -22,6 +28,15 @@ internal data class WorldMapRing(
 ) {
     val spanDegrees: Float
         get() = maxOf(maxLon - minLon, maxLat - minLat)
+}
+
+/** Retry one transient resource-loader miss; persistent missing assets and corrupt bytes still fail. */
+internal suspend fun readWorldMapAsset(read: suspend () -> ByteArray): ByteArray = try {
+    read()
+} catch (_: MissingResourceException) {
+    currentCoroutineContext().ensureActive()
+    delay(150)
+    read()
 }
 
 internal object WorldMapData {
@@ -68,6 +83,7 @@ internal object WorldMapData {
 
     internal val SUBUNIT_KEYS: Set<String> = UK_CONSTITUENT_KEYS + ISO_EXPANDED_KEYS
 
+    private val loadMutex = Mutex()
     private var cachedRings: List<WorldMapRing>? = null
     private var cachedSelectableKeys: Set<String>? = null
     private var cachedMicroKeys: Set<String>? = null
@@ -103,8 +119,9 @@ internal object WorldMapData {
 
     suspend fun ensureLoaded(): List<WorldMapRing> {
         cachedRings?.let { return it }
-        val bytes = readBundledResourceBytes(RESOURCE_PATH)
-        return cacheDecoded(decodeBinary(bytes))
+        return loadMutex.withLock {
+            cachedRings ?: cacheDecoded(decodeBinary(readWorldMapAsset { readBundledResourceBytes(RESOURCE_PATH) }))
+        }
     }
 
     /**

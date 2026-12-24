@@ -27,6 +27,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             val loading = page.getByText("Airport sets appear once the offline catalogue loads.", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
             val empty = page.getByText("No airport sets yet", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
             page.waitForCondition { pending != null }
+            dismissFirstAtlasForEmptyAccount()
             assertThat(loading).isVisible()
             assertThat(empty).hasCount(0)
 
@@ -383,7 +384,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         val response = page.waitForResponse({ candidate ->
             candidate.request().method() == "GET" &&
                 candidate.url().substringBefore('?').endsWith("/api/v1/flights/$flightId/country-stay")
-        }, { retry.tapCompose(bottomInset = 90.0, minimumStableMillis = 400) })
+        }, { retry.tapComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 400L) })
         assertEquals(200, response.status(), "A single real retry must reload the seeded flight country stay")
         page.locator("#flight-detail-stay-counted").waitFor()
     }

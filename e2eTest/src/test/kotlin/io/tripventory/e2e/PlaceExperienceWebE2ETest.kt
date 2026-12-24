@@ -419,7 +419,12 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
 
     private fun openPlace(search: String, key: String) {
         page.navigate(webBaseUrl)
-        page.locator("#navigation-explore").clickCompose()
+        page.locator("#first-atlas-entry").waitFor()
+        if (java.net.URI.create(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
+            page.locator("#dev-build-badge").waitFor()
+        }
+        page.locator("#navigation-explore").clickCompose(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/explore") }
         page.fillCompose("Search countries, cities, sights or airports", search)
         val row = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:$key'])")
             .filter(Locator.FilterOptions().setHasText(search))

@@ -184,6 +184,7 @@ object UiTextWorld {
     const val GPS_NOTIFICATION_TITLE = "road.gps_notification_title"
     const val GPS_NOTIFICATION_TEXT = "road.gps_notification_text"
     const val COUNTRY_FLAG = "country.flag"
+    const val COUNTRY_CODE = "country.code"
     const val COUNTRY_LOG = "country.title"
     const val COUNTRY_INTRO = "country.intro"
     const val COUNTRY_TOTAL = "country.total"

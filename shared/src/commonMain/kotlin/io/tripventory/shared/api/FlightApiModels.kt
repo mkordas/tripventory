@@ -347,7 +347,9 @@ data class HistoricalCityStopRequestDto(
     val departureOn: String? = null,
     val note: String? = null,
     /** Just passing through: the stop stays on the trip but its country is not counted. */
-    val transit: Boolean = false
+    val transit: Boolean = false,
+    val stopId: String? = null,
+    val visitTargetId: String? = null
 )
 
 @Serializable
@@ -400,7 +402,8 @@ data class RoadTripCityStopDto(
     val countryNames: List<String> = emptyList(),
     val transit: Boolean = false,
     val latitude: Double? = null,
-    val longitude: Double? = null
+    val longitude: Double? = null,
+    val visitTargetId: String? = null
 )
 
 @Serializable

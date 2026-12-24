@@ -468,13 +468,16 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(len(logbook), 2)
         self.assertTrue(all(name.startswith("io.tripventory.e2e.LogbookWebE2ETest.") for name in logbook))
         self.assertEqual(screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/timeline/LifeLogbookPanel.kt"]), ([name for name, _ in screens.VIEWS["logbook"]], []))
-        visits = ["visits-wide", "visits-phone", "visits-filled-wide", "visits-filled-phone"]
+        visits = ["visits-wide", "visits-phone", "visits-filled-wide", "visits-filled-phone", "manual-equivalent-wide", "manual-equivalent-phone", "manual-checkin-equivalent-wide", "manual-checkin-equivalent-phone"]
         self.assertEqual(screens.select("visits", [])[0], visits)
         self.assertEqual(
             resolve(visits),
             [
                 "io.tripventory.e2e.OverviewWebE2ETest.overview is the default screen and each section keeps its address after a refresh",
                 "io.tripventory.e2e.CountriesWebE2ETest.visits capture keeps year precision and shows a populated history",
+                "io.tripventory.e2e.CountriesWebE2ETest.manual visit uses one reviewed attraction or the explicit town",
+                "io.tripventory.e2e.OverviewWebE2ETest.quick city check in saves one explicitly reviewed attraction",
+                "io.tripventory.e2e.OverviewWebE2ETest.phone quick city check in saves one explicitly reviewed attraction",
             ],
         )
         quick = ["quick-capture-wide", "quick-capture-phone", "quick-story-wide", "quick-story-phone"]

@@ -2,6 +2,7 @@ package io.tripventory.roadtrips.application
 
 import io.tripventory.common.UserTimelineLock
 import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.shared.api.RoadTripDistanceMethodology
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -49,11 +50,43 @@ class RoadTripDistanceQueryTest {
         verify(repository).findGpsDistanceKm(userId, tripId)
     }
 
-    private fun stubTrip(captureMode: String, points: Long) {
+    @Test
+    fun `unordered historical story never invents route distance`() {
+        stubTrip("HISTORICAL_CITIES", 2L, "UNORDERED")
+        stubTwoStops()
+
+        val details = service.get(userId, tripId, includePoints = false)
+        assertNull(details.distanceKm)
+        assertEquals(RoadTripDistanceMethodology.UNAVAILABLE, details.distanceMethodology)
+        verify(repository, never()).findGpsDistanceKm(userId, tripId)
+        verify(repository, never()).findStraightLineKm(userId, tripId, 2)
+    }
+
+    @Test
+    fun `ordered historical story keeps estimated route distance without GPS query`() {
+        stubTrip("HISTORICAL_CITIES", 2L)
+        stubTwoStops()
+        `when`(repository.findStraightLineKm(userId, tripId, 2)).thenReturn(12.5)
+
+        val details = service.get(userId, tripId, includePoints = false)
+        assertEquals(12.5, requireNotNull(details.distanceKm), 0.0)
+        assertEquals(RoadTripDistanceMethodology.HAVERSINE, details.distanceMethodology)
+        verify(repository, never()).findGpsDistanceKm(userId, tripId)
+        verify(repository).findStraightLineKm(userId, tripId, 2)
+    }
+
+    private fun stubTwoStops() {
+        val stops = (1..2).map { ordinal ->
+            RoadTripCityStop(UUID.randomUUID(), ordinal, UUID.randomUUID(), "City $ordinal", null, null, null, emptyList())
+        }
+        `when`(repository.findCityStops(userId, tripId, "en", "en")).thenReturn(stops)
+    }
+
+    private fun stubTrip(captureMode: String, points: Long, orderMode: String = "ORDERED") {
         `when`(repository.findTrip(userId, tripId)).thenReturn(
             RoadTripRow(
                 tripId, UUID.randomUUID(), "Trip", captureMode, "CAR", "COMPLETED",
-                null, null, null, null, null, null, null, null, 0L, Instant.EPOCH, true
+                null, null, null, null, null, null, null, null, 0L, Instant.EPOCH, true, orderMode = orderMode
             )
         )
         `when`(repository.findCityStops(userId, tripId, "en", "en")).thenReturn(emptyList())

@@ -29,6 +29,10 @@ sealed interface AppRoute {
     data object WrappedWorldmark : AppRoute
     /** Deleted activities kept for 30 days, each with *Restore* (TV-217). */
     data object Trash : AppRoute
+    /** Travel Story workspace, recording and reconstruction review (`#/story`, `#/story/<draftId>`, `#/story?mode=voice`). */
+    data class TravelStory(val draftId: String? = null, val startVoice: Boolean = false) : AppRoute
+    /** Saved Travel Story journey detail (`#/journeys/<id>`). */
+    data class JourneyDetail(val journeyId: String) : AppRoute
     /** Full-screen Settings destination (`#/settings` or `#/settings/<group>`, TV-1021). */
     data class Settings(val group: String? = null) : AppRoute
     /** Public read-only shared snapshot card (`#/s/<token>`, TV-376); needs no sign-in and loads no account data. */
@@ -36,7 +40,7 @@ sealed interface AppRoute {
 }
 
 /**
- * Maps routes to URL fragments (`#/overview`, `#/flights`, `#/flights/import`, `#/flights/<id>`, `#/trips`, `#/trips/<id>`, `#/explore`, `#/explore/<entity id>`, `#/achievements`, `#/trash`, `#/settings`, `#/settings/<group>`).
+ * Maps routes to URL fragments, including Settings, Travel Story and saved journey detail.
  * Legacy `#/places/...` fragments redirect to `#/explore/...` (and `#/places/import` to `#/flights/import`).
  * Fragments work on any static host without a server-side fallback. Unknown or empty input opens the Overview, the default screen.
  */
@@ -78,6 +82,8 @@ object AppRoutes {
         is AppRoute.WrappedJourney -> "#/achievements?wrapped=${route.from}..${route.to}"
         AppRoute.WrappedWorldmark -> "#/achievements?wrapped=worldmark"
         AppRoute.Trash -> "#/trash"
+        is AppRoute.TravelStory -> "#/story" + (route.draftId?.let { "/$it" } ?: "") + (if (route.startVoice) "?mode=voice" else "")
+        is AppRoute.JourneyDetail -> "#/journeys/${route.journeyId}"
         is AppRoute.Settings -> "#/settings" + (route.group?.let { "/$it" } ?: "")
         is AppRoute.SharedSnapshot -> "#/s/${route.token}"
     }
@@ -135,6 +141,11 @@ object AppRoutes {
                 ?.takeIf { it.size == 2 && isIsoDay(it[0]) && isIsoDay(it[1]) && it[0] <= it[1] }?.let { AppRoute.WrappedJourney(it[0], it[1]) }
                 ?: AppRoute.Achievements
             "trash" -> AppRoute.Trash
+            "story" -> AppRoute.TravelStory(
+                draftId = segments.getOrNull(1)?.takeIf(::isSafeId),
+                startVoice = "mode=voice" in query.split('&')
+            )
+            "journeys" -> segments.getOrNull(1)?.takeIf(::isSafeId)?.let(AppRoute::JourneyDetail) ?: AppRoute.RoadTrips
             "settings" -> AppRoute.Settings(segments.getOrNull(1)?.lowercase()?.takeIf { it in SETTINGS_GROUPS })
             "s" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::SharedSnapshot) ?: DEFAULT
             else -> DEFAULT

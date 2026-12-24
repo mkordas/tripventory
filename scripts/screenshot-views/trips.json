@@ -7,6 +7,14 @@
     [
       "trips-phone",
       "mobile"
+    ],
+    [
+      "road-trip-equivalent-wide",
+      "desktop"
+    ],
+    [
+      "road-trip-equivalent-phone",
+      "mobile"
     ]
   ],
   "paths": [],

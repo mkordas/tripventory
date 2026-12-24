@@ -21,6 +21,65 @@ private const val CURATED_MACHU_PICCHU_RESULT = ":is([id='explore-result-sight:m
 
 @Order(2)
 class OverviewWebE2ETest : WebE2ESupport() {
+
+    @Test
+    @Tag("smoke")
+    fun `quick city check in saves one explicitly reviewed attraction`() = withFailureArtifact {
+        verifyReviewedCityCheckIn { banner ->
+            banner.scrollComposeInMainList()
+            captureEvidence("manual-checkin-equivalent-wide")
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone quick city check in saves one explicitly reviewed attraction`() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        verifyReviewedCityCheckIn { banner ->
+            banner.scrollComposeInMainList(browserBottomInset = 10.0, minimumStableMillis = 300)
+            captureEvidence("manual-checkin-equivalent-phone")
+        }
+    }
+
+    private fun verifyReviewedCityCheckIn(capture: (Locator) -> Unit) {
+        val lookup = httpClient.send(backendRequest("/api/v1/places?query=Siena&type=CITY").GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, lookup.statusCode())
+        val cityId = com.google.gson.JsonParser.parseString(lookup.body()).asJsonArray
+            .map { it.asJsonObject }.single { it.get("name").asString == "Siena" }.get("geoEntityId").asString
+        page.navigate("$webBaseUrl/#/explore/$cityId")
+        assertThat(page.locator("#entity-name")).hasText("Siena")
+        val writes = mutableListOf<String>()
+        page.onRequest { request ->
+            if (request.method() == "POST" && request.url().endsWith("/api/v1/visits")) writes += request.postData().orEmpty()
+        }
+        val equivalentResponse = page.waitForResponse({ response ->
+            response.url().contains("/api/v1/places/city-equivalents") && response.url().contains(cityId)
+        }) { page.locator("#entity-mark-visited").clickComposeInMainList() }
+        assertTrue(equivalentResponse.ok())
+        val equivalent = com.google.gson.JsonParser.parseString(equivalentResponse.text()).asJsonArray.single().asJsonObject
+        assertEquals("717", equivalent.get("unescoRef").asString)
+        val attractionId = equivalent.get("attractionGeoEntityId").asString
+        val sheet = page.locator("#checkin-sheet")
+        assertThat(sheet).containsText(equivalent.get("attractionName").asString)
+        val toggle = sheet.locator("#city-equivalent-toggle-$cityId")
+        toggle.clickComposeInMainList()
+        assertThat(toggle).containsText("Show attraction")
+        toggle.clickComposeInMainList()
+        assertThat(toggle).containsText("Just the town")
+        assertTrue(writes.isEmpty(), "Preview and opt-out changes must not save any visit")
+        capture(sheet.locator("#city-equivalent-$cityId"))
+        val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+            sheet.locator("#checkin-confirm").clickComposeInMainList()
+        }
+        assertTrue(response.ok(), "Visit create failed: ${response.status()} ${response.text()}")
+        val body = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
+        assertEquals(attractionId, body.get("geoEntityId").asString)
+        assertEquals("UNKNOWN", body.get("precision").asString)
+        page.getByText("Marked as visited").waitFor()
+        assertEquals(1, writes.size, "One exact attraction visit, never a second explicit city visit")
+    }
+
     private fun openSightLinks(id: String, tag: String, label: String, inset: Double) {
         page.navigate("$webBaseUrl/#/explore/$id")
         val links = page.locator("#$tag")
@@ -490,6 +549,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `overview is the default screen and each section keeps its address after a refresh`() = withFailureArtifact {
         page.navigate(webBaseUrl)
+        dismissFirstAtlasForEmptyAccount()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { page.url().endsWith("#/overview") }
         // WebE2ESupport deliberately starts with a light system preference.
@@ -657,6 +717,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         page.navigate(webBaseUrl)
         page.locator("#first-atlas-entry").waitFor()
+        dismissFirstAtlasForEmptyAccount()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { catalogueResponses > 0 }
         page.locator("#home-sights-browse-all").waitFor()
@@ -680,6 +741,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             """.trimIndent()
         )
         page.navigate(webBaseUrl)
+        dismissFirstAtlasForEmptyAccount()
         val warning = page.getByText("Offline copy not updated: device storage is full.")
         val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
         val exact = Page.GetByTextOptions().setExact(true)

@@ -3,6 +3,9 @@ package io.tripventory.compose
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +40,7 @@ internal fun CountryFlag(item: CountryItemDto, modifier: Modifier = Modifier, em
             text = item.flagEmoji ?: "🌍",
             modifier = modifier.semantics { contentDescription = flagDescription },
             fontSize = emojiSize,
+            fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
             maxLines = 1
         )
     }
@@ -47,7 +51,7 @@ internal val CUSTOM_FLAGS = setOf(
     "ABKHAZIA", "SOUTH_OSSETIA", "WESTERN_SAHARA",
     "ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND",
     "BONAIRE", "SINT_EUSTATIUS", "GUERNSEY", "JERSEY", "ISLE_OF_MAN", "ALDERNEY", "SARK", "SAINT_HELENA", "NORWAY",
-    "TRISTAN_DA_CUNHA", "ASCENSION_ISLAND"
+    "TRISTAN_DA_CUNHA", "ASCENSION_ISLAND", "ITA", "AUT", "POL"
 )
 
 internal val OWN_ENSIGNS = setOf("TRISTAN_DA_CUNHA", "ASCENSION_ISLAND")
@@ -62,6 +66,19 @@ internal fun DrawScope.drawCustomFlag(key: String) {
     val w = size.width
     val h = size.height
     when (key) {
+        "ITA" -> {
+            drawRect(Color.White)
+            drawRect(Color(0xFF009246), size = androidx.compose.ui.geometry.Size(w / 3, h))
+            drawRect(Color(0xFFCE2B37), topLeft = Offset(w * 2 / 3, 0f), size = androidx.compose.ui.geometry.Size(w / 3, h))
+        }
+        "AUT" -> {
+            drawRect(Color(0xFFED2939))
+            drawRect(Color.White, topLeft = Offset(0f, h / 3), size = androidx.compose.ui.geometry.Size(w, h / 3))
+        }
+        "POL" -> {
+            drawRect(Color.White)
+            drawRect(Color(0xFFDC143C), topLeft = Offset(0f, h / 2), size = androidx.compose.ui.geometry.Size(w, h / 2))
+        }
         "TRANSNISTRIA" -> {
             drawRect(Color(0xFFB91C2B)); drawRect(Color(0xFF16834A), topLeft = Offset(0f, h / 3), size = androidx.compose.ui.geometry.Size(w, h / 3))
             val gold = Color(0xFFFFD34D)
@@ -368,18 +385,81 @@ private fun DrawScope.drawStar(center: Offset, radius: Float, color: Color) {
 /**
  * The flags of a trip's countries in one row. A token is an emoji, or "asset:KEY" for a territory without an emoji
  * (Transnistria, Kosovo...), which is drawn with the same vector flags as the country list.
+ * Explicitly uses [androidx.compose.ui.text.font.FontFamily.Default] so Skiko/WasmJS delegates regional-indicator
+ * glyphs to the platform emoji font fallback (note: headless Chromium may race on first-frame emoji load).
  */
+/** Decode only a complete pair of Unicode regional indicators (not arbitrary text or one indicator). */
+internal fun regionalFlagIso2(token: String): String? {
+    if (token.length != 4) return null
+    fun letter(i: Int): Char? {
+        if (token[i].code != 0xD83C || token[i + 1].code !in 0xDDE6..0xDDFF) return null
+        return ('A'.code + token[i + 1].code - 0xDDE6).toChar()
+    }
+    return "${letter(0) ?: return null}${letter(2) ?: return null}"
+}
+
+internal fun tripFlagArtworkKey(token: String): String? {
+    if (token.startsWith("asset:")) return token.removePrefix("asset:").takeIf { it in CUSTOM_FLAGS }
+    return when (regionalFlagIso2(token)) {
+        "IT" -> "ITA"
+        "AT" -> "AUT"
+        "PL" -> "POL"
+        "NO" -> "NORWAY"
+        "GG" -> "GUERNSEY"
+        "JE" -> "JERSEY"
+        "IM" -> "ISLE_OF_MAN"
+        "SH" -> "SAINT_HELENA"
+        "EH" -> "WESTERN_SAHARA"
+        "XK" -> "KOSOVO"
+        else -> null
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TripFlagRow(flags: List<String>, modifier: Modifier = Modifier) {
-    androidx.compose.foundation.layout.Row(modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        flags.forEach { token ->
-            val key = token.removePrefix("asset:")
-            when {
-                token.startsWith("asset:") && key in CUSTOM_FLAGS ->
-                    Canvas(Modifier.size(width = 24.dp, height = 16.dp).clip(RoundedCornerShape(3.dp)).background(Color.White)) { drawCustomFlag(key) }
-                token.startsWith("asset:") -> Text("🌍", fontSize = 18.sp, maxLines = 1)
-                else -> Text(token, fontSize = 20.sp, maxLines = 1)
-            }
+internal fun TripFlagRow(
+    flags: List<String>,
+    modifier: Modifier = Modifier,
+    preferStableCountryCodes: Boolean = false,
+    emojiSize: TextUnit = 20.sp
+) {
+    val clean = flags.filter { it.isNotBlank() }
+    if (preferStableCountryCodes) {
+        FlowRow(
+            modifier,
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
+        ) {
+            clean.forEach { TripFlagToken(it, true, emojiSize) }
         }
+    } else {
+        androidx.compose.foundation.layout.Row(
+            modifier,
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            clean.forEach { TripFlagToken(it, false, emojiSize) }
+        }
+    }
+}
+
+@Composable
+private fun TripFlagToken(token: String, preferStableCountryCodes: Boolean, emojiSize: TextUnit) {
+    val strings = LocalUiStrings.current
+    val iso2 = regionalFlagIso2(token)
+    val key = tripFlagArtworkKey(token)
+    val hDp = (emojiSize.value * 0.8f).coerceAtLeast(10f).dp
+    val wDp = (hDp.value * 1.5f).dp
+    when {
+        key != null -> Canvas(Modifier.size(width = wDp, height = hDp).clip(RoundedCornerShape(3.dp))
+            .background(Color.White).testTag("trip-flag-$key").semantics {
+                contentDescription = strings.text(UiTextWorld.COUNTRY_FLAG, iso2 ?: key)
+            }) { drawCustomFlag(key) }
+        preferStableCountryCodes && iso2 != null -> Text(iso2, modifier = Modifier.testTag("trip-flag-code-$iso2").semantics {
+            contentDescription = strings.text(UiTextWorld.COUNTRY_CODE, iso2)
+        }, fontSize = 12.sp, maxLines = 1)
+        preferStableCountryCodes -> Unit  // No invented flag or unrecognised glyph.
+        token.startsWith("asset:") -> Text("🌍", fontSize = (emojiSize.value - 2f).coerceAtLeast(10f).sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Default, maxLines = 1)
+        else -> Text(token, fontSize = emojiSize, fontFamily = androidx.compose.ui.text.font.FontFamily.Default, maxLines = 1)
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,7 +38,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -56,7 +56,7 @@ private class HighlightTile(
 )
 
 /**
- * The achievements strip under the totals: longest trip, favourite mode and best year as Material tonal cards.
+ * The achievements strip under the totals: longest trip, most-used mode and best year as Material tonal cards.
  * Each card slides in one after another and its number counts up from zero.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -111,24 +111,24 @@ private fun HighlightCard(tile: HighlightTile, strings: UiStrings, index: Int, m
     AnimatedVisibility(shown, modifier, enter = fadeIn(tween(350)) + slideInVertically(tween(450, easing = FastOutSlowInEasing)) { it / 3 }) {
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = tile.container.copy(alpha = 0.55f),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier.fillMaxWidth().testTag(tile.tag)
         ) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(Modifier.size(36.dp).background(tile.container, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(tile.icon, contentDescription = null, tint = tile.content, modifier = Modifier.size(20.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.size(28.dp).background(tile.container, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(tile.icon, contentDescription = null, tint = tile.content, modifier = Modifier.size(16.dp))
                     }
                     Text(
-                        tile.label, style = MaterialTheme.typography.labelLarge, color = tile.content,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                        tile.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
                     )
                 }
                 val value = tile.number?.let { strings.decimal((it * progress.value).roundToInt().toDouble(), 0) + tile.numberSuffix } ?: tile.text
-                Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = tile.content, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Text(
-                    tile.caption, style = MaterialTheme.typography.bodySmall, color = tile.content.copy(alpha = 0.8f),
-                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                    tile.caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

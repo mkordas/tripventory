@@ -118,6 +118,8 @@ abstract class WebE2ESupport {
 
     /** Console fragments a test deliberately provokes (e.g. a blocked third-party host); API failures stay fatal. */
     protected val allowedConsoleErrorFragments = mutableSetOf<String>()
+    /** Server 5xx fragments a test deliberately provokes (e.g. a one-shot 503 save-retry test). */
+    protected val allowedServerErrorFragments = mutableSetOf<String>()
     protected val expectedNotFoundResourceUrls = mutableSetOf<String>()
 
     @BeforeEach
@@ -136,6 +138,7 @@ abstract class WebE2ESupport {
         apiConflicts.clear()
         allowExpectedConflictConsoleError = false
         allowedConsoleErrorFragments.clear()
+        allowedServerErrorFragments.clear()
         expectedNotFoundResourceUrls.clear()
         val hiDpi = "hidpi" in testInfo.tags
         val narrowMobile = "narrow-mobile" in testInfo.tags
@@ -188,9 +191,13 @@ abstract class WebE2ESupport {
             allowedConsoleErrorFragments.any { fragment -> it.contains(fragment) }
     }
 
+    private fun unexpectedServerErrors(): List<String> = serverErrorResponses.filterNot {
+        allowedServerErrorFragments.any { fragment -> it.contains(fragment) }
+    }
+
     private fun hasBrowserErrors(): Boolean =
         pageErrors.isNotEmpty() || unexpectedConsoleErrors().isNotEmpty() ||
-            failedApiRequests.isNotEmpty() || serverErrorResponses.isNotEmpty()
+            failedApiRequests.isNotEmpty() || unexpectedServerErrors().isNotEmpty()
 
     @AfterEach
     fun closeBrowserContext() {
@@ -223,7 +230,8 @@ abstract class WebE2ESupport {
                 "Browser console errors: ${unexpected.joinToString(" | ")}${apiConflicts.suffix()}",
             )
             assertTrue(failedApiRequests.isEmpty(), "Failed API requests: ${failedApiRequests.joinToString(" | ")}")
-            assertTrue(serverErrorResponses.isEmpty(), "API 5xx responses: ${serverErrorResponses.joinToString(" | ")}")
+            val unexpected5xx = unexpectedServerErrors()
+            assertTrue(unexpected5xx.isEmpty(), "API 5xx responses: ${unexpected5xx.joinToString(" | ")}")
             if (!evidence.retain(failed)) {
                 bestEffortCapture { Files.deleteIfExists(tracePath) }
             }
@@ -347,9 +355,14 @@ abstract class WebE2ESupport {
     }
 
     /** Touch the stable canvas coordinate without substituting a desktop mouse click. */
-    protected fun Locator.tapComposeInMainList(horizontalFraction: Double = 0.5) {
+    protected fun Locator.tapComposeInMainList(
+        horizontalFraction: Double = 0.5,
+        browserBottomInset: Double = 0.0,
+        minimumStableMillis: Long = 0L,
+    ) {
         require(horizontalFraction in 0.0..1.0) { "Invalid horizontal tap fraction: $horizontalFraction" }
-        val target = settleInMainList(horizontalFraction)
+        require(browserBottomInset.isFinite() && browserBottomInset >= 0.0 && minimumStableMillis >= 0L)
+        val target = settleInMainList(horizontalFraction, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis)
         check(isEnabled()) { "Compose target is disabled: $this" }
         page().touchscreen().tap(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
     }
@@ -486,11 +499,26 @@ abstract class WebE2ESupport {
         page().touchscreen().tap(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
-    protected fun Locator.clickCompose(bottomInset: Double = 10.0, requireWholeBounds: Boolean = false) {
-        val box = settleComposeTarget(bottomInset, requireWholeBounds)
+    protected fun Locator.clickCompose(
+        bottomInset: Double = 10.0,
+        requireWholeBounds: Boolean = false,
+        minimumStableMillis: Long = 0L,
+    ) {
+        val box = settleComposeTarget(bottomInset, requireWholeBounds, minimumStableMillis)
         check(isEnabled()) { "Compose target is disabled: $this" }
         // The semantic DOM mirrors the canvas; send pointer input to the validated canvas location.
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+    }
+
+    /** A reset account lands on the real first-atlas entry. Skip using its actual control,
+     * then wait for the standard Overview; never inject preferences or hidden navigation.
+     */
+    protected fun dismissFirstAtlasForEmptyAccount() {
+        val entry = page.locator("#first-atlas-entry")
+        entry.waitFor()
+        page.locator("#first-atlas-skip").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        entry.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#overview-stats").waitFor()
     }
 
     /**
@@ -825,6 +853,7 @@ abstract class WebE2ESupport {
         ready: Locator,
         phoneBottomInset: Double = 10.0,
         restoreListGeometry: Boolean = true,
+        phoneFrame: Locator = ready,
     ) {
         if (evidenceRequested(wide)) {
             ready.scrollComposeIntoView()
@@ -845,7 +874,16 @@ abstract class WebE2ESupport {
                     bounds != null && bounds.width <= 391.0
                 }
             }
-            ready.scrollComposeIntoView(bottomInset = phoneBottomInset)
+            phoneFrame.scrollComposeIntoView(bottomInset = phoneBottomInset)
+            if (phoneFrame != ready) {
+                val visibleBottom = requireNotNull(page.viewportSize()).height.toDouble() - phoneBottomInset
+                for (target in listOf(ready, phoneFrame)) {
+                    val frame = requireNotNull(target.boundingBox())
+                    check(frame.y >= 0.0 && frame.y + frame.height <= visibleBottom + 1.0) {
+                        "Both the selected place and final action must be fully visible above the phone dock: $frame"
+                    }
+                }
+            }
             captureEvidence(phone)
             page.setViewportSize(viewport.width, viewport.height)
             ready.waitFor()

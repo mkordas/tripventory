@@ -35,12 +35,12 @@ interface UserFootprintRepository {
     fun loadNodes(userId: UUID, entityIds: Set<String>): Map<String, GeoNode>
 
     /**
-     * Only the visits and achievement confirmations whose own subject is in [entityIds] (no flights, no trip stops).
+     * Only visits, reviewed trip-stop targets, and achievement confirmations whose own subject is in [entityIds] (no flights).
      * Candidate-scoped: it must not read the rest of the user's facts. Default filters [loadFacts]; JDBC narrows in SQL.
      */
     fun loadFactsAbout(userId: UUID, entityIds: Set<String>): UserFootprintFacts = loadFacts(userId).let { all ->
         all.copy(
-            flights = emptyList(), stops = emptyList(),
+            flights = emptyList(), stops = all.stops.filter { stop -> stop.visitEntityId?.let { it in entityIds } == true },
             visits = all.visits.filter { it.entityId in entityIds },
             achievements = all.achievements.filter { it.parentAttractionId in entityIds },
         )
@@ -75,7 +75,7 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
 
     /**
      * Which of [candidates] (attractions or transport hubs) are in the footprint, from the facts about those places alone.
-     * Exact for places, whose presence comes only from their own visits and confirmations; never use it for cities or
+     * Exact for places, whose presence comes from their own visits, reviewed trip-stop targets and confirmations; never use it for cities or
      * countries, which also depend on propagation and flights. Cost is bounded by the candidates, not by the whole footprint.
      */
     fun presentAmong(userId: UUID, candidates: Collection<UUID>): Set<UUID> {
@@ -104,7 +104,7 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
         evaluate(userId, repository.loadFacts(userId), presenceOnly)
 
     private fun evaluate(userId: UUID, facts: UserFootprintFacts, presenceOnly: Boolean): FootprintResult {
-        val stops = if (presenceOnly) facts.stops.distinctBy { it.entityId to it.selectedTerritorialUnitId } else facts.stops
+        val stops = if (presenceOnly) facts.stops.distinctBy { Triple(it.entityId, it.selectedTerritorialUnitId, it.visitEntityId) } else facts.stops
         val visits = if (presenceOnly) facts.visits.distinctBy { it.entityId to it.allSelectedTerritorialUnitIds } else facts.visits
         val achievements = if (presenceOnly) facts.achievements.distinctBy { it.parentAttractionId } else facts.achievements
         val airports = buildSet {
@@ -119,7 +119,7 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
     private fun nodes(userId: UUID, stops: List<TripStopFact>, visits: List<DirectVisitFact>, airports: Set<String>): Map<String, GeoNode> {
         val touched = buildSet {
             addAll(airports)
-            stops.forEach { add(it.entityId); it.selectedTerritorialUnitId?.let(::add) }
+            stops.forEach { add(it.entityId); it.selectedTerritorialUnitId?.let(::add); it.visitEntityId?.let(::add) }
             visits.forEach { add(it.entityId); addAll(it.allSelectedTerritorialUnitIds) }
         }
         return if (touched.isEmpty()) emptyMap() else repository.loadNodes(userId, touched)
@@ -144,7 +144,7 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
     fun nonFlightCountryDates(userId: UUID, airportIds: Set<String>): Map<String, List<LocalDate?>> {
         val facts = repository.loadNonFlightFacts(userId, airportIds)
         val datesBySource = mutableMapOf<String, List<Pair<String, LocalDate?>>>()
-        val stops = facts.stops.groupBy { it.entityId to it.selectedTerritorialUnitId }.values.mapIndexed { index, group ->
+        val stops = facts.stops.groupBy { Triple(it.entityId, it.selectedTerritorialUnitId, it.visitEntityId) }.values.mapIndexed { index, group ->
             val representative = group.first().copy(id = "stop:$index")
             datesBySource[representative.id] = group.map { it.id to it.occurredOn }
             representative
