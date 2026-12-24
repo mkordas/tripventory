@@ -573,6 +573,7 @@ internal fun EntityDetailPage(
                         score = card.publishedScore?.score,
                         currentMonth = today.monthNumber,
                         exploreStore = exploreStore,
+                        onOpenEntity = onOpenEntity,
                     )
                 }
                 if (card.memoryHunt) MemoryHuntSection(

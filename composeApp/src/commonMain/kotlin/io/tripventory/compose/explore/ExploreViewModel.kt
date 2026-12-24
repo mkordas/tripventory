@@ -684,6 +684,34 @@ internal class ExploreViewModel(val accountNamespace: String) {
         }
     }
 
+    /** Applies a Stamp Album country scope to Map mode (TV-828 -> TV-810). */
+    fun applyAlbumCountryScope(iso3: String, memberFilter: SetMemberFilter = SetMemberFilter.ALL) {
+        val code = iso3.trim().uppercase()
+        if (code.isEmpty()) return
+        val status = when (memberFilter) {
+            SetMemberFilter.ALL -> ExploreStatusFilter.ALL
+            SetMemberFilter.COLLECTED -> ExploreStatusFilter.BEEN
+            SetMemberFilter.MISSING -> ExploreStatusFilter.NOT_BEEN
+        }
+        applyFilter({ ExploreFilter(countryIso3 = setOf(code), status = status) }) {
+            copy(systemSetScope = null, systemSetMemberFilter = SetMemberFilter.ALL, unescoBarVisible = false, mapHidden = false)
+        }
+    }
+
+    /** Applies a Stamp Album continent scope to Map mode (TV-828 -> TV-810). */
+    fun applyAlbumContinentScope(continentCode: String, memberFilter: SetMemberFilter = SetMemberFilter.ALL) {
+        val code = continentCode.trim().uppercase()
+        if (code.isEmpty()) return
+        val status = when (memberFilter) {
+            SetMemberFilter.ALL -> ExploreStatusFilter.ALL
+            SetMemberFilter.COLLECTED -> ExploreStatusFilter.BEEN
+            SetMemberFilter.MISSING -> ExploreStatusFilter.NOT_BEEN
+        }
+        applyFilter({ ExploreFilter(continentCodes = setOf(code), status = status) }) {
+            copy(systemSetScope = null, systemSetMemberFilter = SetMemberFilter.ALL, unescoBarVisible = false, mapHidden = false)
+        }
+    }
+
     /** Opens the exact client-held hunt IDs without putting private IDs in the route or URL. */
     fun openHuntLens(ids: Set<String>) {
         val exactIds = ids.mapNotNull { id -> id.trim().takeIf(String::isNotEmpty) }.toSet()

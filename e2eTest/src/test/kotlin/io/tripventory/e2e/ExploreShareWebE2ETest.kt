@@ -94,6 +94,29 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
         val fixture = com.google.gson.JsonParser.parseString(catalogue.body()).asJsonArray
             .map { it.asJsonObject }.single { it.get("name").asString == "Matterhorn" }
         val placeId = fixture.get("geoEntityId").asString
+        // Prove the local test reset clears real prior Wants for this worker,
+        // not just visits. Otherwise discovery shard test order changes exports.
+        val priorId = com.google.gson.JsonParser.parseString(catalogue.body()).asJsonArray
+            .map { it.asJsonObject }.single { it.get("name").asString == "Taj Mahal" }
+            .get("geoEntityId").asString
+        fun getExploreState(): com.google.gson.JsonArray {
+            val state = httpClient.send(backendRequest("/api/v1/explore/state").GET().build(),
+                java.net.http.HttpResponse.BodyHandlers.ofString())
+            org.junit.jupiter.api.Assertions.assertEquals(200, state.statusCode())
+            return com.google.gson.JsonParser.parseString(state.body()).asJsonObject.getAsJsonArray("places")
+        }
+        val revision = getExploreState().map { it.asJsonObject }
+            .singleOrNull { it.get("geoEntityId").asString == priorId }?.get("intentRevision")?.asString ?: "0"
+        val prior = httpClient.send(backendRequest("/api/v1/explore/want/$priorId")
+            .header("Content-Type", "application/json")
+            .PUT(java.net.http.HttpRequest.BodyPublishers.ofString(
+                """{"operationId":"${java.util.UUID.randomUUID()}","expectedIntentRevision":"$revision","action":"SET","clientOccurredAt":"2025-01-10T12:00:00Z"}"""
+            )).build(), java.net.http.HttpResponse.BodyHandlers.ofString())
+        org.junit.jupiter.api.Assertions.assertEquals(200, prior.statusCode())
+        assertTrue(getExploreState().map { it.asJsonObject }.any { it.get("geoEntityId").asString == priorId && it.get("status").asString == "WANT" })
+        resetDemoTravelData()
+        assertTrue(getExploreState().map { it.asJsonObject }.none { it.get("status").asString in setOf("WANT", "GO_AGAIN") },
+            "Local test reset must remove prior Dream Map evidence")
         page.navigate("$webBaseUrl/#/explore/$placeId")
         assertThat(page.locator("#entity-name")).hasText("Matterhorn")
         val want = page.locator("#explore-want-$placeId")

@@ -11,12 +11,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.KeyboardArrowRight
@@ -51,6 +55,8 @@ import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.rememberOpenMapPoint
 import io.tripventory.compose.art.InkState as ArtInkState
 import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.PlaceImpactDto
+import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
@@ -91,16 +97,38 @@ internal fun previewDistanceKm(
     return Geodesic.distanceMeters(origin, anchor) / 1_000.0
 }
 
+internal fun placeImpactRequiresCountrySide(impact: PlaceImpactDto?, placeId: String): Boolean =
+    impact?.places.orEmpty().any { it.placeId == placeId && it.requiresCountrySide && it.selectedCountrySideIds.isEmpty() }
+
+internal fun placeImpactMatchesSelection(impact: PlaceImpactDto?, placeId: String, selectedIds: Set<String>): Boolean =
+    impact?.places.orEmpty().any { it.placeId == placeId && it.selectedCountrySideIds.toSet() == selectedIds }
+
+internal fun placeImpactAllowsCountrySides(impact: PlaceImpactDto?, placeId: String): Boolean =
+    impact?.places.orEmpty().any { it.placeId == placeId && !it.alreadyBeen && it.availableCountrySideIds.size > 1 }
+
+internal fun placeImpactAlreadyBeen(impact: PlaceImpactDto?, placeId: String): Boolean =
+    impact?.places.orEmpty().any { it.placeId == placeId && it.alreadyBeen }
+
+internal fun placeImpactShowsUnavailableFamilies(impact: PlaceImpactDto?, placeId: String): Boolean =
+    impact?.places.orEmpty().any { it.placeId == placeId && !it.alreadyBeen } &&
+        impact?.travelPoints?.resolved == false &&
+        !placeImpactRequiresCountrySide(impact, placeId)
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ExplorePlacePreview(
     place: ExplorePlace,
     detail: EntityDetailDto?,
+    impact: PlaceImpactDto?,
+    impactEligible: Boolean,
+    selectedCountrySideIds: Set<String>,
     snapshot: ExploreStoreSnapshot,
     countryNamesByIso3: Map<String, String>,
     distanceKm: Double?,
     onOpenCollection: (String) -> Unit,
     onRetryDetail: (() -> Unit)?,
+    onToggleCountrySide: (String) -> Unit,
+    onRetryImpact: (() -> Unit)?,
     onOpen: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -254,6 +282,17 @@ internal fun ExplorePlacePreview(
                     }
                 }
 
+                // Show the actionable visit impact before supplementary catalogue badges.
+                PlaceImpactSection(
+                    place = place,
+                    detail = detail,
+                    impact = impact,
+                    impactEligible = impactEligible,
+                    selectedCountrySideIds = selectedCountrySideIds,
+                    onToggleCountrySide = onToggleCountrySide,
+                    onRetryImpact = onRetryImpact,
+                )
+
                 val rarity = place.rarity
                 val hasBadges = place.unescoKind != null || rarity != null || place.publishedScore != null
                 if (hasBadges || collectionCode != null) {
@@ -281,7 +320,7 @@ internal fun ExplorePlacePreview(
                         mapPoint?.let { point ->
                             TextButton(
                                 onClick = { openMap(point.lat, point.lon, place.name) },
-                                modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-open-maps-${place.id}"),
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-map-link-${place.id}"),
                             ) {
                                 Icon(
                                     imageVector = StatIcons.Place,
@@ -295,7 +334,7 @@ internal fun ExplorePlacePreview(
                 } else if (mapPoint != null) {
                     TextButton(
                         onClick = { openMap(mapPoint.lat, mapPoint.lon, place.name) },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-open-maps-${place.id}"),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-map-link-${place.id}"),
                     ) {
                         Icon(
                             imageVector = StatIcons.Place,
@@ -346,5 +385,192 @@ internal fun ExplorePlacePreview(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PlaceImpactSection(
+    place: ExplorePlace,
+    detail: EntityDetailDto?,
+    impact: PlaceImpactDto?,
+    impactEligible: Boolean,
+    selectedCountrySideIds: Set<String>,
+    onToggleCountrySide: (String) -> Unit,
+    onRetryImpact: (() -> Unit)?,
+) {
+    val strings = LocalUiStrings.current
+    var showDetails by remember(place.id, impactEligible) { mutableStateOf(false) }
+    val actualImpact = impact?.takeIf { response -> response.places.any { it.placeId == place.id } }
+    if (!impactEligible) return
+    // Keep the bottom-anchored card's disclosure footprint stable as the asynchronous result arrives.
+    val sameSelection = placeImpactMatchesSelection(actualImpact, place.id, selectedCountrySideIds)
+    val delta = actualImpact?.travelPoints?.totalDelta?.takeIf {
+        sameSelection && !placeImpactAlreadyBeen(actualImpact, place.id) && !placeImpactRequiresCountrySide(actualImpact, place.id)
+    }
+    // A compact 48dp disclosure stays within the docked marker card. The
+    // potentially long country/collection/trophy preview belongs in a dedicated,
+    // scrollable dialog instead of squeezing the map or making a nested list.
+    TextButton(
+        onClick = { showDetails = true },
+        enabled = actualImpact != null || onRetryImpact != null,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("explore-preview-impact-${place.id}"),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TITLE),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.weight(1f)
+            )
+            // Reserve the same width before and after the prediction; neither the
+            // title nor the adjacent navigation control may jump when TP appears.
+            Box(Modifier.width(72.dp), contentAlignment = Alignment.CenterEnd) {
+                if (delta != null) {
+                    Text(
+                        text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TP, delta),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(18.dp))
+        }
+    }
+
+    if (showDetails) {
+        // The global selection container belongs to the underlying canvas, not this dialog root.
+        DisableSelection {
+            AlertDialog(
+                onDismissRequest = { showDetails = false },
+                modifier = Modifier.testTag("explore-preview-impact-dialog-${place.id}"),
+                title = { Text(strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TITLE)) },
+                text = {
+                    Column(
+                        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_HYPOTHETICAL),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (actualImpact != null) {
+                            PlaceImpactDetails(place, detail, actualImpact, selectedCountrySideIds, onToggleCountrySide, onRetryImpact)
+                        } else if (onRetryImpact != null) {
+                            Text(strings.text(UiTextEntity.LOAD_FAILED), style = MaterialTheme.typography.bodySmall)
+                            TextButton(onClick = onRetryImpact, modifier = Modifier.testTag("explore-preview-impact-retry-${place.id}")) {
+                                Text(strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_RETRY))
+                            }
+                        } else {
+                            Text(strings.text(UiText.STATE_LOADING), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showDetails = false }, modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-impact-close-${place.id}")) {
+                        Text(strings.text(UiText.DISMISS))
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlaceImpactDetails(
+    place: ExplorePlace,
+    detail: EntityDetailDto?,
+    impact: PlaceImpactDto,
+    selectedCountrySideIds: Set<String>,
+    onToggleCountrySide: (String) -> Unit,
+    onRetryImpact: (() -> Unit)?,
+) {
+    val strings = LocalUiStrings.current
+    val placeImpact = impact.places.firstOrNull { it.placeId == place.id } ?: return
+    if (placeImpactAlreadyBeen(impact, place.id)) {
+        Text(
+            text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_ALREADY_BEEN),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    if (placeImpactAllowsCountrySides(impact, place.id)) {
+        Text(
+            text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_SELECT_SIDES),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        detail?.countrySides?.filter { it.id in placeImpact.availableCountrySideIds }
+            ?.takeIf { it.size > 1 }?.let { sides ->
+                CountrySideTicks(sides, selectedCountrySideIds, onToggleCountrySide)
+            }
+    }
+    // Keep side choices available across requests, but never render a prediction for the old choice.
+    if (!placeImpactMatchesSelection(impact, place.id, selectedCountrySideIds)) {
+        Text(strings.text(UiText.STATE_LOADING), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
+    if (placeImpactRequiresCountrySide(impact, place.id)) return
+    if (placeImpactShowsUnavailableFamilies(impact, place.id)) {
+        Text(
+            text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_UNAVAILABLE),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    val totalDelta = impact.travelPoints.totalDelta
+    val knownEntityDelta = impact.travelPoints.entityDelta
+    if (totalDelta != null || knownEntityDelta != null) {
+        Text(
+            text = if (totalDelta != null) strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TP, totalDelta)
+            else strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_ENTITY_TP, requireNotNull(knownEntityDelta)),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.testTag("explore-preview-impact-tp-${place.id}"),
+        )
+    }
+    impact.setProgress.forEach { set ->
+        val total = set.total
+        val code = set.systemCode
+        if (total != null && code != null && set.afterCollected != set.beforeCollected) {
+            Text(
+                text = strings.text(
+                    UiTextWorld.EXPLORE_PLACE_IMPACT_SET,
+                    setDisplayName(code),
+                    set.beforeCollected,
+                    set.afterCollected,
+                    total,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+    impact.newlyUnlockedTrophyTiers.forEach { trophy ->
+        Row(
+            modifier = Modifier.fillMaxWidth().testTag("explore-preview-impact-trophy-${trophy.familyId}-${trophy.tier}"),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RarityTier.entries.firstOrNull { it.name == trophy.tier }?.let { RarityBadge(it) }
+            Text(
+                text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TROPHY, strings.text(trophy.titleKey)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+    if (onRetryImpact != null) {
+        TextButton(
+            onClick = onRetryImpact,
+            modifier = Modifier.testTag("explore-preview-impact-retry-${place.id}"),
+        ) { Text(strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_RETRY)) }
     }
 }

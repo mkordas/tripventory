@@ -3,6 +3,9 @@ package io.tripventory.aviation.api
 import io.tripventory.aviation.application.FlightCountryImpactService
 import io.tripventory.aviation.application.FlightExtrasService
 import io.tripventory.aviation.application.FlightPotential
+import io.tripventory.aviation.application.FlightPotentialBriefing
+import io.tripventory.aviation.application.FlightPotentialBriefingState
+import io.tripventory.aviation.application.FlightPotentialBriefingValue
 import io.tripventory.aviation.application.FlightPotentialAirport
 import io.tripventory.aviation.application.FlightPotentialAssumption
 import io.tripventory.aviation.application.FlightPotentialService
@@ -21,6 +24,7 @@ import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.`when`
+import java.time.Instant
 import java.util.UUID
 
 class FlightPotentialControllerTest {
@@ -50,6 +54,9 @@ class FlightPotentialControllerTest {
                     truncated = false,
                 )
             ),
+            briefing = briefing(
+                firstAircraftType = FlightPotentialBriefingValue(FlightPotentialBriefingState.KNOWN, true),
+            ),
         )
         `when`(potentialService.evaluate(userId, flightId)).thenReturn(result)
 
@@ -60,6 +67,8 @@ class FlightPotentialControllerTest {
         assertEquals(flightId.toString(), response.body!!.flightId)
         assertEquals(12, response.body!!.version)
         assertEquals("CALCULATED", response.body!!.variants.single().assumption)
+        assertEquals("KNOWN", response.body!!.briefing!!.firstAircraftType.state)
+        assertEquals(true, response.body!!.briefing!!.firstAircraftType.value)
         verifyNoInteractions(airportSnapshot)
     }
 
@@ -74,7 +83,7 @@ class FlightPotentialControllerTest {
         val result = FlightPotential(flightId, 12, listOf(
             FlightPotentialVariant(FlightPotentialAssumption.TRANSIT_ASSUMED, emptyList(), airports, emptyList(), emptyList(), false),
             FlightPotentialVariant(FlightPotentialAssumption.STAY_ASSUMED, emptyList(), airports.reversed(), emptyList(), emptyList(), false),
-        ))
+        ), briefing())
         `when`(potentialService.evaluate(userId, flightId)).thenReturn(result)
         `when`(airportSnapshot.airportsByIds(setOf(knownId, missingId))).thenReturn(listOf(
             Airport(knownId, "KRK", "EPKK", "Krakow Airport", null, null, null, null, "OPEN")
@@ -128,4 +137,33 @@ class FlightPotentialControllerTest {
 
         assertThrows(ConflictException::class.java) { controller.potential(flightId) }
     }
+
+    @Test
+    fun `cancelled plans conflict before any briefing is returned`() {
+        `when`(potentialService.evaluate(userId, flightId)).thenThrow(ConflictException("Only planned flights can be evaluated"))
+
+        val response = assertThrows(ConflictException::class.java) { controller.potential(flightId) }
+
+        assertEquals("Only planned flights can be evaluated", response.message)
+        verifyNoInteractions(airportSnapshot)
+    }
+
+    private fun briefing(
+        firstAircraftType: FlightPotentialBriefingValue<Boolean> =
+            FlightPotentialBriefingValue(FlightPotentialBriefingState.UNKNOWN),
+    ) = FlightPotentialBriefing(
+        loadedAt = Instant.parse("2026-12-24T12:00:00Z"),
+        distanceKilometers = FlightPotentialBriefingValue(FlightPotentialBriefingState.UNKNOWN),
+        distanceEarthSharePercent = FlightPotentialBriefingValue(FlightPotentialBriefingState.UNKNOWN),
+        scheduledDurationMinutes = FlightPotentialBriefingValue(FlightPotentialBriefingState.UNKNOWN),
+        clockChangeMinutes = FlightPotentialBriefingValue(FlightPotentialBriefingState.NOT_APPLICABLE),
+        crossesEquator = FlightPotentialBriefingValue(FlightPotentialBriefingState.UNKNOWN),
+        crossesDateLine = FlightPotentialBriefingValue(FlightPotentialBriefingState.UNKNOWN),
+        destinationRarityTier = FlightPotentialBriefingValue(FlightPotentialBriefingState.UNKNOWN),
+        destinationAnnualPassengers = FlightPotentialBriefingValue(FlightPotentialBriefingState.NOT_APPLICABLE),
+        destinationSpecialApproach = FlightPotentialBriefingValue(FlightPotentialBriefingState.UNKNOWN),
+        firstAircraftType = firstAircraftType,
+        firstCountry = FlightPotentialBriefingValue(FlightPotentialBriefingState.CONDITIONAL, true),
+        firstAirport = FlightPotentialBriefingValue(FlightPotentialBriefingState.KNOWN, true),
+    )
 }
