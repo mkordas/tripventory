@@ -1,6 +1,8 @@
 package io.tripventory.shared.telemetry
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -186,6 +188,9 @@ class FunnelTelemetryModelTest {
         controller.onImportCommitSucceeded(a1, acceptedNewRecords = 1)
         controller.onImportPreviewAbandoned(a1, explicitUserDismissal = true)
 
+        // Let attempt 1 finish; this test targets state transitions, not the separate bounded saturation contract.
+        advanceUntilIdle()
+
         // Attempt 2: preview shown -> non-explicit dismiss ignored -> explicit dismiss emitted once.
         val a2 = controller.beginImportAttempt()
         controller.onImportPreviewShown(a2, hasReviewableRows = true)
@@ -205,6 +210,21 @@ class FunnelTelemetryModelTest {
             ),
             sent,
         )
+    }
+
+    @Test
+    fun `synchronous transport releases its registered in-flight slot`() = runTest {
+        val sent = mutableListOf<FunnelEvent>()
+        val controller = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true),
+            consentStore = InMemoryFunnelConsentStore(),
+            transport = { sent += it; FunnelSendOutcome.ACCEPTED },
+            scope = CoroutineScope(coroutineContext + UnconfinedTestDispatcher(testScheduler)),
+            maxInFlight = 1,
+        )
+        controller.optIn()
+        repeat(5) { assertTrue(controller.dispatch(FunnelEvent.FEATURE_OPENED_EXPLORE)) }
+        assertEquals(5, sent.size)
     }
 
     @Test

@@ -13,6 +13,7 @@ import io.tripventory.telemetry.domain.SealedWeekStatus
 import io.tripventory.telemetry.infrastructure.jdbc.JdbcFunnelCounterRepository
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -38,7 +39,7 @@ import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @ActiveProfiles("local")
 class FunnelMetricsRetentionAndReportIntegrationTest {
 
@@ -194,7 +195,7 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
             properties = FunnelTelemetryProperties(enabled = true, minReportCountK = 20L),
             repository = repository,
             metrics = SimpleMeterRegistry(),
-            clock = Clock.fixed(now, ZoneOffset.UTC),
+            clock = Clock.fixed(now.plusSeconds(60), ZoneOffset.UTC),
         )
         val report = service.getFinalizedWeeklyReport(closedWeekMonday)
         assertNotNull(report)
@@ -221,6 +222,35 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
         // Disclosure withholding hides the entire week.
         service.withholdWeekForDisclosure(closedWeekMonday)
         assertNull(service.getFinalizedWeeklyReport(closedWeekMonday))
+    }
+
+    @Test
+    fun `kill switch does not stop purge of previously retained data`() {
+        val now = Instant.parse("2026-12-24T12:00:00Z")
+        val properties = FunnelTelemetryProperties(enabled = false)
+        val service = FunnelTelemetryService(properties, repository, SimpleMeterRegistry(), Clock.fixed(now, ZoneOffset.UTC))
+        assertFalse(service.maintenanceNeeded())
+        jdbc.update("INSERT INTO funnel_counter VALUES ('DAY', DATE '2026-10-01', 'import_started', 1)")
+        assertTrue(service.maintenanceNeeded())
+        io.tripventory.telemetry.api.FunnelMaintenanceLifecycle(properties, service).scheduledDailyMaintenance()
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM funnel_counter", Int::class.java))
+        assertEquals(FunnelIngestOutcome.DISABLED, service.ingest(FunnelEvent.IMPORT_STARTED))
+    }
+
+    @Test
+    fun `missing successful retention maintenance fails closed before startup or after restore`() {
+        val now = Instant.parse("2026-12-24T12:00:00Z")
+        val service = FunnelTelemetryService(
+            properties = FunnelTelemetryProperties(enabled = true),
+            repository = repository,
+            metrics = SimpleMeterRegistry(),
+            clock = Clock.fixed(now, ZoneOffset.UTC),
+        )
+        assertFalse(service.isRetentionSlaHealthy())
+        assertEquals(FunnelIngestOutcome.UNAVAILABLE, service.ingest(FunnelEvent.FEATURE_OPENED_EXPLORE))
+        assertNull(service.getFinalizedWeeklyReport(LocalDate.of(2026, 12, 14)))
+        service.runDailyMaintenance()
+        assertTrue(service.isRetentionSlaHealthy())
     }
 
     @Test

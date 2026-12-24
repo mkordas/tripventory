@@ -37,13 +37,11 @@ class FunnelMaintenanceLifecycle(
 ) {
     @EventListener(ApplicationReadyEvent::class)
     fun onApplicationReady() {
-        if (!properties.enabled) return
-        runCatching { service.runDailyMaintenance() }
+        runCatching { if (service.maintenanceNeeded()) service.runDailyMaintenance() }
     }
 
     @Scheduled(cron = "0 5 0 * * *", zone = "UTC")
     fun scheduledDailyMaintenance() {
-        if (!properties.enabled) return
-        runCatching { service.runDailyMaintenance() }
+        runCatching { if (service.maintenanceNeeded()) service.runDailyMaintenance() }
     }
 }

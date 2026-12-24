@@ -2,6 +2,7 @@ package io.tripventory.compose.telemetry
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -27,6 +28,7 @@ class KtorFunnelTransport(
         if (trimmedBase.isEmpty()) return FunnelSendOutcome.DROPPED
         return try {
             val response = http.post("$trimmedBase$INGEST_PATH") {
+                applyFunnelPrivacy()
                 contentType(ContentType.Application.Json)
                 setBody(event.toStrictPayloadJson())
             }
@@ -57,3 +59,6 @@ class KtorFunnelTransport(
         }
     }
 }
+
+/** Browser-specific privacy policies must be applied to every actual Fetch request. */
+internal expect fun HttpRequestBuilder.applyFunnelPrivacy()

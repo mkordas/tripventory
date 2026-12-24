@@ -3,7 +3,8 @@ package io.tripventory.telemetry.application
 import io.tripventory.telemetry.domain.FunnelTelemetryProperties
 import java.security.MessageDigest
 import java.security.SecureRandom
-import java.util.concurrent.ConcurrentHashMap
+import org.springframework.scheduling.annotation.Scheduled
+import java.util.LinkedHashMap
 import java.util.concurrent.Semaphore
 import kotlin.math.min
 
@@ -20,7 +21,7 @@ class FunnelAbuseLimiter(
     private val nanoClock: () -> Long = System::nanoTime,
 ) {
     private val ephemeralSalt: ByteArray = ByteArray(16).also { SecureRandom().nextBytes(it) }
-    private val sourceBuckets = ConcurrentHashMap<String, Bucket>()
+    private val sourceBuckets = LinkedHashMap<String, Bucket>(16, 0.75f, true)
     private val serviceBucket = Bucket(properties.servicePerMinute.toDouble(), nanoClock(), nanoClock())
     private val concurrencyPermits = Semaphore(properties.maxConcurrentIngests)
 
@@ -38,20 +39,18 @@ class FunnelAbuseLimiter(
         if (sourceIdentity.isNullOrBlank()) return true
 
         val key = ephemeralHash(sourceIdentity)
-        val ttlNanos = properties.sourceKeyTtl.toNanos()
-        if (sourceBuckets.size >= properties.maxSourceKeys && !sourceBuckets.containsKey(key)) {
-            evictStaleOrBound(now, ttlNanos)
-            // Fail closed on key-churn saturation if capacity is still full after eviction.
-            if (sourceBuckets.size >= properties.maxSourceKeys) {
-                return false
+        return synchronized(sourceBuckets) {
+            // Take the clock inside the lock so last-access order and timestamps agree.
+            val sourceNow = nanoClock()
+            evictExpiredLocked(sourceNow)
+            val bucket = sourceBuckets[key] ?: run {
+                // Capacity test and insertion are one critical section.
+                if (sourceBuckets.size >= properties.maxSourceKeys) return@synchronized false
+                Bucket(properties.perSourcePerMinute.toDouble(), sourceNow, sourceNow).also { sourceBuckets[key] = it }
             }
+            bucket.lastSeenNanos = sourceNow
+            consumeFromBucket(bucket, properties.perSourcePerMinute, sourceNow)
         }
-        val bucket = sourceBuckets.compute(key) { _, existing ->
-            val current = existing ?: Bucket(properties.perSourcePerMinute.toDouble(), now, now)
-            current.lastSeenNanos = now
-            current
-        } ?: return false
-        return consumeFromBucket(bucket, properties.perSourcePerMinute, now)
     }
 
     fun tryAcquireConcurrencyPermit(): Boolean = concurrencyPermits.tryAcquire()
@@ -60,15 +59,21 @@ class FunnelAbuseLimiter(
         concurrencyPermits.release()
     }
 
-    internal fun trackedSourceKeyCount(): Int = sourceBuckets.size
+    internal fun trackedSourceKeyCount(): Int = synchronized(sourceBuckets) { sourceBuckets.size }
 
-    private fun evictStaleOrBound(now: Long, ttlNanos: Long) {
+    /** Evict even if no subsequent traffic arrives; order by last access to avoid scanning live keys. */
+    @Scheduled(fixedDelay = 1_000L)
+    fun purgeExpiredSourceKeys() {
+        synchronized(sourceBuckets) { evictExpiredLocked(nanoClock()) }
+    }
+
+    private fun evictExpiredLocked(now: Long) {
+        val ttlNanos = properties.sourceKeyTtl.toNanos()
         val iterator = sourceBuckets.entries.iterator()
         while (iterator.hasNext()) {
             val entry = iterator.next()
-            if (now - entry.value.lastSeenNanos >= ttlNanos) {
-                iterator.remove()
-            }
+            if (now - entry.value.lastSeenNanos < ttlNanos) break
+            iterator.remove()
         }
     }
 

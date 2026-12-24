@@ -53,11 +53,15 @@ class FunnelTelemetryService(
      * Fails closed when maintenance has previously failed or is stale beyond [FunnelTelemetryProperties.maintenanceStaleThreshold].
      */
     fun isRetentionSlaHealthy(): Boolean {
-        val status = repository.loadMaintenanceStatus() ?: return true
+        val status = try {
+            repository.loadMaintenanceStatus()
+        } catch (_: Exception) {
+            return false
+        } ?: return false
         if (status.lastStatus == "FAILED") return false
-        val lastOk = status.lastSuccessfulRunAt ?: return true
+        val lastOk = status.lastSuccessfulRunAt ?: return false
         val age = Duration.between(lastOk, clock.instant())
-        return age <= properties.maintenanceStaleThreshold
+        return !age.isNegative && age <= properties.maintenanceStaleThreshold
     }
 
     /** Atomically increments the server-UTC-day aggregate counter for an already validated allowlisted [event]. */
@@ -94,6 +98,9 @@ class FunnelTelemetryService(
             }
         }
     }
+
+    /** A collection kill switch must not prevent purge of previously retained counters. */
+    fun maintenanceNeeded(): Boolean = properties.enabled || repository.hasRetainedData()
 
     /** Runs the transactional daily retention purge and completed ISO week closure. */
     fun runDailyMaintenance(): FunnelMaintenanceStatus {

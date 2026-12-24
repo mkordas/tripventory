@@ -28,9 +28,9 @@ data class FunnelTelemetryProperties(
         require(perSourcePerMinute in 1..10_000) { "perSourcePerMinute must be in 1..10_000" }
         require(servicePerMinute in 1..100_000) { "servicePerMinute must be in 1..100_000" }
         require(maxSourceKeys in 1..100_000) { "maxSourceKeys must be in 1..100_000" }
-        require(!sourceKeyTtl.isNegative && !sourceKeyTtl.isZero) { "sourceKeyTtl must be positive" }
+        require(sourceKeyTtl > Duration.ZERO && sourceKeyTtl <= Duration.ofMinutes(5)) { "sourceKeyTtl must be positive and at most five minutes" }
         require(maxConcurrentIngests in 1..1_024) { "maxConcurrentIngests must be in 1..1_024" }
-        require(minReportCountK >= 1L) { "minReportCountK must be >= 1" }
+        require(minReportCountK >= 20L) { "minReportCountK must be >= 20" }
         require(dailyRetentionDays in 7..35) { "dailyRetentionDays must be in 7..35" }
         require(weeklyRetentionMonths in 1L..13L) { "weeklyRetentionMonths must be in 1..13" }
         require(!maintenanceStaleThreshold.isNegative && !maintenanceStaleThreshold.isZero) {

@@ -42,6 +42,9 @@ class FunnelMetricsIngestionIntegrationTest {
     @Autowired
     private lateinit var meterRegistry: MeterRegistry
 
+    @Autowired
+    private lateinit var funnelService: FunnelTelemetryService
+
     private val http: HttpClient = HttpClient.newBuilder()
         .followRedirects(HttpClient.Redirect.NEVER)
         .build()
@@ -51,6 +54,7 @@ class FunnelMetricsIngestionIntegrationTest {
         jdbc.update("DELETE FROM funnel_counter")
         jdbc.update("DELETE FROM funnel_sealed_week")
         jdbc.update("DELETE FROM funnel_maintenance_state")
+        funnelService.runDailyMaintenance()
     }
 
     private fun ingestUri(): URI = URI.create("http://localhost:$port/api/v1/telemetry/funnels")

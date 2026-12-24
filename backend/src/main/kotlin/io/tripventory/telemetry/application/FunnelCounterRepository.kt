@@ -36,6 +36,9 @@ interface FunnelCounterRepository {
     /** Reads finalized weekly counts for a single completed, non-expired ISO week, or null if unavailable/withheld/expired. */
     fun loadFinalizedWeekCounts(weekStart: LocalDate, todayUtc: LocalDate, weeklyRetentionMonths: Long): Map<FunnelEvent, Long>?
 
+    /** True when prior counters or retention metadata need maintenance even with collection disabled. */
+    fun hasRetainedData(): Boolean
+
     /** Reads the fixed operational maintenance checkpoint (no event data). */
     fun loadMaintenanceStatus(): FunnelMaintenanceStatus?
 

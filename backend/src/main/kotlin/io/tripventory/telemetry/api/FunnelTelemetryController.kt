@@ -152,8 +152,10 @@ class FunnelTelemetryController(
     private fun resolveTrustedSourceIdentity(request: HttpServletRequest): String? {
         val remote = request.remoteAddr?.trim().orEmpty()
         if (remote.isEmpty()) return null
-        val forwarded = request.getHeader("X-Forwarded-For")?.substringBefore(',')?.trim().orEmpty()
-        return if (properties.trustedProxies.contains(remote) && forwarded.isNotEmpty()) forwarded else remote
+        // Until TV-718 verifies a sanitized forwarding chain at the actual ingress,
+        // never trust a caller-supplied forwarding header. A trusted proxy shares a
+        // conservative bucket; do not exchange privacy or abuse safety for reach.
+        return remote
     }
 
     private fun response(status: HttpStatus): ResponseEntity<Void> =

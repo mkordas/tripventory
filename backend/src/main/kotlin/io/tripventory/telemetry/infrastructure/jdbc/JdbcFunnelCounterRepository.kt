@@ -238,6 +238,11 @@ class JdbcFunnelCounterRepository(
         return result
     }
 
+    override fun hasRetainedData(): Boolean = jdbc.queryForObject(
+        "SELECT EXISTS (SELECT 1 FROM funnel_counter) OR EXISTS (SELECT 1 FROM funnel_sealed_week) OR EXISTS (SELECT 1 FROM funnel_maintenance_state)",
+        Boolean::class.java,
+    ) == true
+
     override fun loadMaintenanceStatus(): FunnelMaintenanceStatus? = jdbc.query(
         """
         SELECT last_successful_run_at, last_attempted_run_at, last_status, last_purged_before_day, last_purged_before_week

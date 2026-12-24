@@ -2,6 +2,7 @@ package io.tripventory.shared.telemetry
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -231,7 +232,7 @@ class FunnelTelemetryController(
         if (inFlightJobs.size >= maxInFlight) return false
         val capturedEpoch = epoch
         lateinit var job: Job
-        job = scope.launch {
+        job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 // Re-check consent and epoch immediately before network dispatch.
                 if (epoch != capturedEpoch || !canSend(event)) return@launch
@@ -249,8 +250,11 @@ class FunnelTelemetryController(
                 inFlightJobs.remove(job)
             }
         }
-        if (job.isActive) {
-            inFlightJobs.add(job)
+        // Register before launch: a Main.immediate or unconfined send can complete synchronously.
+        inFlightJobs.add(job)
+        if (!job.start()) {
+            inFlightJobs.remove(job)
+            return false
         }
         return true
     }

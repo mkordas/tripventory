@@ -98,4 +98,36 @@ class FunnelMetricsParserAndAbuseTest {
         limiter.releaseConcurrencyPermit()
         limiter.releaseConcurrencyPermit()
     }
+    @Test
+    fun `expired source keys are removed by scheduled purge even without new traffic`() {
+        var now = 0L
+        val limiter = FunnelAbuseLimiter(FunnelTelemetryProperties(sourceKeyTtl = Duration.ofSeconds(10))) { now }
+        assertTrue(limiter.tryAcquireRateLimit("198.51.100.1"))
+        assertEquals(1, limiter.trackedSourceKeyCount())
+        now += Duration.ofSeconds(10).toNanos()
+        limiter.purgeExpiredSourceKeys()
+        assertEquals(0, limiter.trackedSourceKeyCount())
+    }
+
+    @Test
+    fun `privacy configuration cannot lower suppression or extend ephemeral key retention`() {
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+            FunnelTelemetryProperties(minReportCountK = 19L)
+        }
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+            FunnelTelemetryProperties(sourceKeyTtl = Duration.ofMinutes(6))
+        }
+    }
+
+    @Test
+    fun `unavailable maintenance state fails closed without exposing repository errors`() {
+        val repository = org.mockito.Mockito.mock(io.tripventory.telemetry.application.FunnelCounterRepository::class.java)
+        org.mockito.Mockito.`when`(repository.loadMaintenanceStatus()).thenThrow(IllegalStateException("synthetic outage"))
+        val service = io.tripventory.telemetry.application.FunnelTelemetryService(
+            FunnelTelemetryProperties(enabled = true), repository, io.micrometer.core.instrument.simple.SimpleMeterRegistry(), java.time.Clock.systemUTC(),
+        )
+        assertFalse(service.isRetentionSlaHealthy())
+        assertEquals(io.tripventory.telemetry.application.FunnelIngestOutcome.UNAVAILABLE, service.ingest(FunnelEvent.IMPORT_STARTED))
+    }
+
 }
