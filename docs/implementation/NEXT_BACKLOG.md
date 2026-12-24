@@ -1716,7 +1716,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh shared '*Motion*'
 
 ### TV-540 - Qualify local desktop FFmpeg at native 4K/60
-**PLANNED** · Med · M · P1 · Depends: TV-501, TV-539 · Lanes: compose-ui/motion/desktop-qualification
+**PLANNED** · Med · M · P0 · Depends: TV-501, TV-539 · Lanes: compose-ui/motion/desktop-qualification
 - **Run:** ops · Needs: docker · Why: the remaining isolated benchmark needs a Docker daemon and the pinned image.
 - **Resume:** Preserve [completed host measurements](https://github.com/mkordas/tripventory/blob/752cdf47a0d61f4d1bb277b19b19632f10d0ddb6/docs/implementation/status/TV-540.md). Run the remaining isolated Debian 30/60 s matrix, retain exact probe results and compare peak RSS per process. Do not mark complete from the Ubuntu sample alone.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
