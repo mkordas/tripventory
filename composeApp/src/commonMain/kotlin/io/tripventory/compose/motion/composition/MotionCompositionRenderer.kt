@@ -56,7 +56,7 @@ internal data class MotionTranscriptLine(val sceneId: String, val nodeId: String
  * to one drawing context. Its caches are bounded by the validated document, independent of frame order.
  */
 internal class MotionCompositionRenderer(
-    private val document: MotionDocumentResult.Composition,
+    val document: MotionDocumentResult.Composition,
     private val env: MotionSceneEnvironment,
     private val content: Map<Pair<String, String>, CompositionContent>,
 ) {

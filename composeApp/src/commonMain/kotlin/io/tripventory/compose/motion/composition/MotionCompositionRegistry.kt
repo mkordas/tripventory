@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import io.tripventory.compose.motion.scenes.MotionNumberFormat
 import io.tripventory.compose.motion.scenes.MotionSceneEnvironment
 import io.tripventory.shared.domain.motion.MotionAssetKind
+import io.tripventory.shared.domain.motion.MotionCompositionBindings
 import io.tripventory.shared.domain.motion.MotionDocumentResult
 import io.tripventory.shared.domain.motion.MotionFactKind
 import io.tripventory.shared.domain.motion.MotionFactSnapshot
@@ -12,10 +13,13 @@ import io.tripventory.shared.domain.motion.MotionFactValidator
 import io.tripventory.shared.domain.motion.MotionFactValue
 import io.tripventory.shared.domain.motion.MotionFormat
 import io.tripventory.shared.domain.motion.MotionNodeContent
+import io.tripventory.shared.domain.motion.MotionOutputProfile
 import io.tripventory.shared.domain.motion.MotionTextSpan
 import io.tripventory.shared.domain.motion.MotionTextStyle
 import io.tripventory.shared.domain.motion.MotionTrackProperty
 import io.tripventory.shared.domain.motion.MotionTransition
+import io.tripventory.shared.domain.motion.doctor.MotionDoctorPreflightReport
+import io.tripventory.shared.domain.motion.doctor.MotionDoctorRenderCapabilities
 
 internal enum class CompositionNodeKind {
     GROUP, TEXT, SHAPE, ASSET, PROGRESS, MAP_BACKGROUND, RANKED_ROUTE_MAP,
@@ -26,7 +30,10 @@ internal enum class CompositionNodeKind {
 internal class MotionVectorAsset(val kind: MotionAssetKind, val draw: DrawScope.(Rect) -> Unit)
 
 internal sealed interface MotionCompositionPreparation {
-    data class Ready(val renderer: MotionCompositionRenderer) : MotionCompositionPreparation
+    data class Ready(
+        val renderer: MotionCompositionRenderer,
+        val content: Map<Pair<String, String>, CompositionContent>,
+    ) : MotionCompositionPreparation
     data class Unsupported(val path: String, val detail: String) : MotionCompositionPreparation
 }
 
@@ -158,7 +165,30 @@ internal class MotionCompositionRegistry(
                 content[scene.id to node.id] = resolved
             }
         }
-        return MotionCompositionPreparation.Ready(MotionCompositionRenderer(document, env, content))
+        return MotionCompositionPreparation.Ready(MotionCompositionRenderer(document, env, content), content)
+    }
+
+    fun preflight(
+        ready: MotionCompositionPreparation.Ready,
+        profile: MotionOutputProfile,
+        assetVersions: Map<String, String>,
+        rendererVersion: String = MotionCompositionDoctor.RENDERER_VERSION,
+        shouldContinue: (frame: Int, checkedFrames: Int) -> Boolean = { _, _ -> true },
+    ): MotionDoctorPreflightReport {
+        val doctor = MotionCompositionDoctor(ready, env)
+        return doctor.analyze(
+            profile,
+            assetVersions,
+            MotionDoctorRenderCapabilities(
+                supportedFormats,
+                supportedTransitions,
+                supportedTracks,
+                supportedNodes.map { it.name },
+                rendererVersion,
+            ),
+            MotionCompositionBindings(assets = assetBindings),
+            shouldContinue,
+        )
     }
 
     private companion object {
