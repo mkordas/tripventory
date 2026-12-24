@@ -4505,30 +4505,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "REPRESENTATIVE_POINT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q373567",
-          "url": "https://www.wikidata.org/wiki/Q373567",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-24",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "48.7550000",
-            "longitude": "-113.8000000"
-          },
-          "matchToleranceMeters": 1082,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q373567 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-24",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1019)",
-        "reviewNote": "Wikidata Q373567 (Glacier National Park, national park in Flathead and Glacier counties in Montana, United States) lists P625 coordinate 48.7550000, -113.8000000. Great-circle separation from catalogue point 48.7596, -113.787 is 1081.6 m (within 1082 m match tolerance). Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "Flagged for review in TV-1019: Wikidata Q373567 P625 is 1081.6 m from the catalogue point, but retained UNVERIFIED pending TIGERweb BAS27 point-role/datum review. Both sources recorded under candidateSources."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -4561,6 +4543,27 @@
             "shareAlike": false
           },
           "note": "Published INTPTLAT/INTPTLON for the named park area (OID 1103682459996), not the centroid fields CENTLAT/CENTLON. This is a statistical internal point, not a validated visitor/check-in anchor. Do not replace the editorial point without point-role and datum review."
+        },
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q373567",
+          "url": "https://www.wikidata.org/wiki/Q373567",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-24",
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinates": {
+            "latitude": "48.7550000",
+            "longitude": "-113.8000000"
+          },
+          "distanceMetersFromCatalogue": 1081.6,
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q373567 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "note": "Wikidata Q373567 (Glacier National Park, national park in Flathead and Glacier counties in Montana, United States) lists P625 coordinate 48.7550000, -113.8000000. Great-circle separation from catalogue point 48.7596, -113.787 is 1081.6 m (within 1082 m match tolerance). Source match only, pending final human reviewer sign-off. Retained as UNVERIFIED because this US National Park also carries a TIGERweb BAS27 candidate requiring point-role/datum review (scripts/import-tigerweb-park-coordinates.py invariant)."
         }
       ]
     },
@@ -4805,30 +4808,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "REPRESENTATIVE_POINT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q118841",
-          "url": "https://www.wikidata.org/wiki/Q118841",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-24",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "36.0975000",
-            "longitude": "-112.0952778"
-          },
-          "matchToleranceMeters": 1898,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q118841 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-24",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1019)",
-        "reviewNote": "Wikidata Q118841 (Grand Canyon, steep-sided canyon carved by the Colorado River in Arizona, United States) lists P625 coordinate 36.0975000, -112.0952778. Great-circle separation from catalogue point 36.1069, -112.1129 is 1897.1 m (within 1898 m match tolerance). Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "Flagged for review in TV-1019: Wikidata Q118841 P625 is 1897.1 m from the catalogue point, but retained UNVERIFIED pending TIGERweb BAS27 point-role/datum review. Both sources recorded under candidateSources."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -4861,6 +4846,27 @@
             "shareAlike": false
           },
           "note": "Published INTPTLAT/INTPTLON for the named park area (OID 1101845963264), not the centroid fields CENTLAT/CENTLON. This is a statistical internal point, not a validated visitor/check-in anchor. Do not replace the editorial point without point-role and datum review."
+        },
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q118841",
+          "url": "https://www.wikidata.org/wiki/Q118841",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-24",
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "coordinates": {
+            "latitude": "36.0975000",
+            "longitude": "-112.0952778"
+          },
+          "distanceMetersFromCatalogue": 1897.1,
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q118841 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "note": "Wikidata Q118841 (Grand Canyon, steep-sided canyon carved by the Colorado River in Arizona, United States) lists P625 coordinate 36.0975000, -112.0952778. Great-circle separation from catalogue point 36.1069, -112.1129 is 1897.1 m (within 1898 m match tolerance). Source match only, pending final human reviewer sign-off. Retained as UNVERIFIED because this US National Park also carries a TIGERweb BAS27 candidate requiring point-role/datum review (scripts/import-tigerweb-park-coordinates.py invariant)."
         }
       ]
     },
