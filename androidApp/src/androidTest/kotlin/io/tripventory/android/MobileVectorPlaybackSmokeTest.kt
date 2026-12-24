@@ -11,11 +11,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.tripventory.compose.motion.LocalMotionAppInForeground
 import io.tripventory.compose.motion.LocalMotionForegroundState
@@ -78,7 +81,7 @@ class MobileVectorPlaybackSmokeTest {
 
     private fun assertPausedAndFrameStable() {
         composeRule.mainClock.advanceTimeBy(96)
-        composeRule.onNodeWithTag("motion-play").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("motion-play").assertExists()
         val before = composeRule.onNodeWithTag("motion-counter").fetchSemanticsNode()
             .config[SemanticsProperties.Text].map { it.text }
         composeRule.mainClock.advanceTimeBy(1_500)
@@ -86,6 +89,28 @@ class MobileVectorPlaybackSmokeTest {
             .config[SemanticsProperties.Text].map { it.text }
         org.junit.Assert.assertEquals(before, after)
         composeRule.mainClock.autoAdvance = true
+        composeRule.onNodeWithTag("motion-play").performScrollTo().assertIsDisplayed()
+    }
+
+    /** Scroll physically while the test clock remains manual; performScrollTo requires auto-advance. */
+    private fun switchAccountWhilePlaying() {
+        val account = composeRule.onNodeWithTag("mobile-motion-switch-account")
+        repeat(5) {
+            if (!account.isDisplayed()) {
+                composeRule.onNodeWithTag("mobile-motion-smoke-host").performTouchInput { swipeDown() }
+                composeRule.mainClock.advanceTimeBy(200)
+            }
+        }
+        account.assertIsDisplayed()
+        composeRule.onNodeWithTag("motion-pause").assertExists()
+        account.performClick()
+        composeRule.mainClock.advanceTimeBy(96)
+        composeRule.onNodeWithTag("motion-play").assertExists()
+        composeRule.onNodeWithTag("motion-counter").assertTextContains("0:00", substring = true)
+        composeRule.mainClock.advanceTimeBy(1_500)
+        composeRule.onNodeWithTag("motion-counter").assertTextContains("0:00", substring = true)
+        composeRule.mainClock.autoAdvance = true
+        composeRule.onNodeWithTag("motion-play").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -120,11 +145,7 @@ class MobileVectorPlaybackSmokeTest {
         startAndAdvance("motion-replay")
 
         // Account switch resets active playback state.
-        composeRule.onNodeWithTag("mobile-motion-switch-account").performScrollTo().performClick()
-        composeRule.mainClock.advanceTimeBy(96)
-        composeRule.onNodeWithTag("motion-play").performScrollTo().assertIsDisplayed()
-        composeRule.mainClock.autoAdvance = true
-        composeRule.onNodeWithTag("motion-counter").assertTextContains("0:00", substring = true)
+        switchAccountWhilePlaying()
 
         // No mobile export or video download button in TV-541.
         composeRule.onNodeWithText("Export MP4", ignoreCase = true).assertDoesNotExist()
@@ -185,11 +206,7 @@ class MobileVectorPlaybackSmokeTest {
         startAndAdvance("motion-replay")
 
         // Account switch resets active playback state and counter.
-        composeRule.onNodeWithTag("mobile-motion-switch-account").performScrollTo().performClick()
-        composeRule.mainClock.advanceTimeBy(96)
-        composeRule.onNodeWithTag("motion-play").performScrollTo().assertIsDisplayed()
-        composeRule.mainClock.autoAdvance = true
-        composeRule.onNodeWithTag("motion-counter").assertTextContains("0:00", substring = true)
+        switchAccountWhilePlaying()
 
         composeRule.onNodeWithText("Export MP4", ignoreCase = true).assertDoesNotExist()
         composeRule.onNodeWithText("Download video", ignoreCase = true).assertDoesNotExist()
