@@ -1,5 +1,8 @@
 package io.tripventory.shared.domain
 
+import io.tripventory.shared.explore.ExploreAreaLink
+import io.tripventory.shared.explore.ExploreLinkCodec
+
 /** A place in the app that has its own address, so a refresh or a shared link returns to the same screen. */
 sealed interface AppRoute {
     data object Overview : AppRoute
@@ -13,7 +16,7 @@ sealed interface AppRoute {
     /** Life Logbook: flights, trips and visits in one stream (`#/trips?view=logbook`). */
     data object Logbook : AppRoute
     /** Explore destination (`#/explore`); [section] is `collections`, `countries`, or `visits`; null (or `#/explore/map`) opens the Explore map by default. */
-    data class Explore(val section: String? = null) : AppRoute
+    data class Explore(val section: String? = null, val areaLink: ExploreAreaLink? = null) : AppRoute
     /** Collectible Entity Card of one place (`#/explore/<entity id>`, TV-235). */
     data class EntityCard(val entityId: String, val overviewRoot: String? = null, val fromFlightRecords: Boolean = false) : AppRoute
     /** Achievements destination (`#/achievements`, TV-242): `TP` banner, Rarity Vault and the Trophy Cabinet. */
@@ -49,7 +52,11 @@ object AppRoutes {
         AppRoute.RoadTrips -> "#/trips"
         is AppRoute.RoadTripDetail -> "#/trips/${route.tripId}"
         AppRoute.Logbook -> "#/trips?view=logbook"
-        is AppRoute.Explore -> "#/explore" + (route.section?.let { "/$it" } ?: "")
+        is AppRoute.Explore -> if (route.section == null && route.areaLink != null) {
+            ExploreLinkCodec.encodeHash(route.areaLink)
+        } else {
+            "#/explore" + (route.section?.let { "/$it" } ?: "")
+        }
         is AppRoute.EntityCard -> "#/explore/${route.entityId}" + when {
             route.overviewRoot != null -> "?overviewRoot=${route.overviewRoot}"
             route.fromFlightRecords -> "?from=flight-records"
@@ -94,7 +101,13 @@ object AppRoutes {
                     AppRoute.EntityCard(second.lowercase(), root, root == null && "from=flight-records" in query.split('&'))
                 }
                 else if (second != null && isEditorialSubject(second) && segments.size == 2) AppRoute.EntityCard(second)
-                else AppRoute.Explore(second?.lowercase()?.takeIf { it in EXPLORE_SECTIONS })
+                else {
+                    val section = second?.lowercase()?.takeIf { it in EXPLORE_SECTIONS }
+                    val areaLink = if (section == null && (second == null || second.equals("map", ignoreCase = true)) && query.isNotEmpty()) {
+                        ExploreLinkCodec.parseQuery(query)
+                    } else null
+                    AppRoute.Explore(section, areaLink)
+                }
             }
             "places" -> when (val second = segments.getOrNull(1)?.lowercase()) {
                 "import" -> AppRoute.FlightImport

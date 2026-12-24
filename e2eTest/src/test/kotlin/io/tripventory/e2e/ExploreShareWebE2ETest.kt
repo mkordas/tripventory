@@ -1,0 +1,68 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+
+/** Public area link sharing and local Dream Map / Been export menu in Explore (TV-833). */
+class ExploreShareWebE2ETest : WebE2ESupport() {
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone share and local export preview opens above nav and cancels cleanly`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-sight-map").waitFor()
+        page.locator("[id^='explore-result-']").first().waitFor()
+
+        val navBox = checkNotNull(page.locator("#navigation-explore").boundingBox())
+        val bottomInset = requireNotNull(page.viewportSize()).height - navBox.y + 8.0
+
+        page.locator("#explore-filter-toggle").clickComposeInMainList(browserBottomInset = bottomInset)
+        val shareToggle = page.locator("#explore-share-toggle")
+        assertThat(shareToggle).isVisible()
+        val toggleBox = checkNotNull(shareToggle.boundingBox())
+        assertTrue(toggleBox.height >= 47.0, "Share button must keep a 48 dp touch target")
+        assertTrue(toggleBox.y + toggleBox.height <= navBox.y + 1.0, "Share button must clear mobile navigation")
+
+        shareToggle.clickComposeInMainList(browserBottomInset = bottomInset)
+        val dialog = page.locator("#explore-share-dialog")
+        assertThat(dialog).isVisible()
+        val linkPreview = page.locator("#explore-share-link-preview")
+        assertThat(linkPreview).isVisible()
+        val linkText = linkPreview.innerText()
+        assertTrue(linkText.contains("#/explore?lat="), "Public area link should encode camera coordinates: $linkText")
+        assertFalse(linkText.contains("status=", ignoreCase = true), "Public area link must not leak status")
+
+        page.locator("#explore-share-tab-export").click()
+        assertThat(page.locator("#explore-export-preview")).isVisible()
+        page.locator("#explore-export-format-geojson").click()
+        assertThat(page.locator("#explore-export-preview")).isVisible()
+        captureEvidence("explore-share-menu-phone")
+
+        page.locator("#explore-share-cancel").click()
+        assertThat(dialog).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop share area link dialog opens and cancels cleanly`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-sight-map").waitFor()
+        page.locator("[id^='explore-result-']").first().waitFor()
+
+        val shareToggle = page.locator("#explore-share-toggle")
+        assertThat(shareToggle).isVisible()
+        shareToggle.click()
+
+        val dialog = page.locator("#explore-share-dialog")
+        assertThat(dialog).isVisible()
+        assertThat(page.locator("#explore-share-link-preview")).isVisible()
+        captureEvidence("explore-share-menu-wide")
+
+        page.locator("#explore-share-cancel").click()
+        assertThat(dialog).hasCount(0)
+    }
+}

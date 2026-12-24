@@ -779,6 +779,7 @@ internal fun AppRouteHost(
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
                             section = (route as? AppRoute.Explore)?.section,
+                            areaLink = (route as? AppRoute.Explore)?.areaLink,
                             onSectionChanged = { navigate(AppRoute.Explore(it)) },
                             onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
                             exploreStore = exploreStore,

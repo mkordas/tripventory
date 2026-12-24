@@ -91,6 +91,14 @@
     [
       "explore-experience-filters",
       "mobile"
+    ],
+    [
+      "explore-share-menu-phone",
+      "mobile"
+    ],
+    [
+      "explore-share-menu-wide",
+      "desktop"
     ]
   ],
   "paths": [],

@@ -9,9 +9,11 @@ import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.shared.api.EditorialSightDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.explore.Counts
+import io.tripventory.shared.explore.ExploreAreaLink
 import io.tripventory.shared.explore.ExploreCatalogue
 import io.tripventory.shared.explore.ExploreFilter
 import io.tripventory.shared.explore.ExploreIndex
+import io.tripventory.shared.explore.ExploreLinkCodec
 import io.tripventory.shared.explore.ExploreQuery
 import io.tripventory.shared.explore.ExploreResult
 import io.tripventory.shared.explore.ExploreStatusFilter
@@ -631,6 +633,38 @@ internal class ExploreViewModel(val accountNamespace: String) {
             copy(systemSetScope = code, systemSetMemberFilter = memberFilter, unescoBarVisible = false, mapHidden = false)
         }
         return true
+    }
+
+    /** Applies a validated public area link (`#/explore?lat=...&lon=...&z=...`), stripping any private state. */
+    fun applyAreaLink(link: ExploreAreaLink) {
+        val cleanFilter = ExploreLinkCodec.sanitizeFilter(link.filter)
+        val cleanSort = ExploreLinkCodec.sanitizeSort(link.sort)
+        huntLensReturn = null
+        clearedFilters = null
+        preFilterCamera = null
+        preSearchCamera = null
+        pendingFilterFit = false
+        hasUserCameraPosition = true
+        camera.moveTo(link.center, link.zoom)
+        updateState {
+            copy(
+                query = ExploreQuery(
+                    bounds = camera.visibleBounds,
+                    filter = cleanFilter,
+                    sort = cleanSort,
+                ),
+                zoom = camera.integerZoom,
+                dreamMapPreviousStatus = null,
+                systemSetScope = null,
+                systemSetMemberFilter = SetMemberFilter.ALL,
+                unescoBarVisible = cleanFilter.unescoKinds.isNotEmpty(),
+                mapHidden = false,
+                showUnmapped = false,
+                selectedPlaceId = null,
+                overlapCluster = null,
+                canUndoFilterClear = false,
+            )
+        }
     }
 
     /** Opens the exact client-held hunt IDs without putting private IDs in the route or URL. */
