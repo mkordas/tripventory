@@ -15,6 +15,10 @@ run_case() { # name expected files
 }
 
 #        name                 jvm   web   android ios   ui
+run_case "Experience validator only" "true false false false false" $'scripts/validate-experience-intelligence.py\nscripts/tests/test_validate_experience_intelligence.py'
+run_case "Experience validator plus backend" "true true false false false" $'scripts/validate-experience-intelligence.py\nbackend/src/main/kotlin/A.kt'
+run_case "Experience validator plus iOS" "true false false true false" $'scripts/tests/test_validate_experience_intelligence.py\niosApp/App.swift'
+run_case "Experience validator unknown neighbor" "true true true true false" $'scripts/validate-experience-intelligence.py\nscripts/new-experience-tool.py'
 run_case "Google catalogue translation tooling" "true false false false false" $'scripts/i18n/google_catalogue.py\nscripts/tests/test_catalogue_i18n_google.py'
 run_case "catalogue translation tooling only" "true false false false false" $'scripts/i18n/catalogue_i18n.py\nscripts/tests/test_catalogue_i18n.py'
 run_case "catalogue translation tooling with native input keeps native build" "true false false true false" $'scripts/i18n/catalogue_i18n.py\niosApp/App.swift'

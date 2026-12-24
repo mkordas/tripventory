@@ -398,6 +398,8 @@ def parse_run(it):
         it["run_errors"].append("more than one Run: line")
     parts = [p.strip() for p in it["run_lines"][0].split("·")]
     it["profile"] = parts[0].lower()
+    if it["profile"] == "secure-pinned" and it["tier"] != "med":
+        it["run_errors"].append("secure-pinned requires MED tier")
     if not re.fullmatch(r"[a-z][a-z0-9-]*", it["profile"]):
         it["run_errors"].append("Run: must start with a profile name")
     elif profiles is not None and it["profile"] not in profiles:
@@ -503,7 +505,14 @@ def routed_model(it):
     if not route_enabled:
         return None
     needs = set(effective_needs(it))
-    return route_visual if "vision" in needs and "web-research" not in needs else route_base
+    if "web-research" in needs:
+        return route_base
+    # Ultra's MED Neon route is also approved for pinned security contracts.
+    # Neither a generic security profile nor an unrelated text ticket gets this exception.
+    if "vision" in needs or (it["tier"] == "med" and it["profile"] == "secure-pinned"
+                             and route_visual == "gemini-4-neon"):
+        return route_visual
+    return route_base
 
 def caps_for(it):
     if not route_enabled:

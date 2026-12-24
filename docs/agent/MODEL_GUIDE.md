@@ -43,7 +43,7 @@ accessibility and independent design verdict gate; a vision-capable reviewer ins
 tested revision. Missing/failed evidence stays PENDING/FAIL; never mark an uninspected view passed or
 Ready. `render` is separate and only required at selection when the implementation itself needs
 a rendering path (CI may supply it); automatic downstream CI captures alone do not require local
-render capability. Privacy/security, owner, device and source-evidence requirements are unchanged.
+render capability. Privacy/security and source-evidence requirements are unchanged. Device and owner evidence needed only after useful implementation belong to the acceptance or release gate, not to dispatch.
 
 ## Capability vocabulary (`Needs:`)
 
@@ -57,13 +57,10 @@ prerequisites. An agent that lacks one must stop before claiming the ticket.
 | `vision` | The **model** opens and judges PNG/JPEG screenshots or renders | Reading test names, alt text, hashes, or a text-only model whose client can download images |
 | `render` | The **environment** can produce current rendered UI: `scripts/screenshots.sh <PR>`, a CI capture or a running demo | A passing CI job or an old PR's images |
 | `docker` | Local Docker for Testcontainers/PostGIS | CI-only verification (then use CI and say so) |
-| `device` | Android emulator/device or macOS with Xcode | Web-only checks |
+| `device` | Native device/emulator/Xcode access indispensable before any meaningful work can begin | Web-only checks for native evidence; CI native checks need not be local |
 | `owner` | An owner decision, credential or participation needed **before meaningful agent work can proceed** | Agent judgement or a later review of an agent-produced proposal |
 
-A proposal, calibration, audit or draft that can be prepared without an owner decision should not require
-`owner` for dispatch. Record the later approval explicitly in its acceptance/release gate, or in the
-separate approval ticket. The agent may prepare evidence, but must keep unresolved approvals, authorizations
-and release gates pending; never change protected versions, identities or policies without required approval.
+A proposal, implementation, calibration, audit or draft that can be prepared without an owner decision or local device must not require `owner` or `device` for dispatch. Start the independent work, obtain native CI evidence where appropriate, and ask for the smallest concrete missing input when actually needed. Record later owner approval, account authorization or actual hardware evidence explicitly in acceptance or a separate release/qualification gate. Pure field/credential-dependent work with no useful independent preparation may retain the hard need. Do not waive evidence, change protected versions/identities/policies, publish, spend, or access credentials without authorization. Keep partial work draft and incomplete when its own acceptance is still blocked; a complete preparation ticket can merge with its separate release gate pending.
 
 `render` is screenshot **generation**; `vision` is visual **inspection**. A CI or registry ticket that only
 produces captures needs `render`. Any ticket whose acceptance depends on judging pixels (layout, hierarchy,
@@ -154,7 +151,8 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
 | ui | Med: Compose UI against a pinned design reference, judged on screenshots | vision, render | Claude Sonnet | medium | Gemini 4 Hydrogen · medium; Gemini Helium · high; GPT-6.1 Terra · high; Composer 2.5 · fixed; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Gemini 4 Neon · medium; Gemini 4 Carbon · medium | Claude Opus 5.5 · high |
 | design | High: unresolved visual direction, signature screens, art direction | vision, render | Claude Opus 5.5 | high | Claude Sonnet · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; Gemini 4 Argon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Muse Wonder · high | Claude Fable 5.2 · high |
 | arch | High: cross-module semantics still to decide, concurrency, algorithms without a pinned contract | — | GPT-6.2 Sol | medium | GLM-5.3 · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; Gemini 4 Argon · high; Claude Sonnet · high; Grok 4.7 · high; Grok 4.6 · high; GPT-6.1 Sol · high; GPT-6 Sol · high; Claude Opus 5.5 · high; GPT-6.2 Astra · medium; GPT-6 Astra · high; Claude Fable 5.2 · high; Muse Wonder · high | GPT-6.3 Astra · medium |
-| secure | Any tier: auth, privacy, share tokens, deletion, abuse limits, location | — | GPT-6.2 Sol | high | Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high | GPT-6.3 Astra · high |
+| secure | Any tier: auth, privacy, share tokens, deletion, abuse limits, location requiring unresolved security judgement or especially sensitive changes | — | GPT-6.2 Sol | high | Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high | GPT-6.3 Astra · high |
+| secure-pinned | Med: owner-approved normative security/privacy contract, fixed data boundaries and explicit adversarial acceptance (TV-717, TV-833) | — | Gemini 4 Neon | medium | GPT-6.2 Sol · high; Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high | GPT-6.3 Astra · high |
 | research | Med: sourced editorial judgement (ratings, guidance) | web | Claude Sonnet | medium | GLM-5.3 · high; GPT-6.1 Terra · high; Gemini Helium · high; Gemini 4 Hydrogen · high; Gemini 4 Neon · medium; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Grok 4.7 · high; Grok 4.6 · high | Claude Opus 5.5 · high |
 | verify | Low: look up one listed fact per record in a named primary source, or record it as unknown; no editorial judgement | web | GLM-5.3 | medium | GPT-6 Luna · high; Claude Haiku 5.5 · high; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; GPT-6.1 Terra · medium; Gemini Helium · medium; Gemini 4 Hydrogen · medium; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium | Claude Sonnet · medium |
 | source-research | Low or Med: discover and verify official sources across unrelated sites; no editorial scoring | web-research | Claude Sonnet | medium | Gemini 4 Hydrogen · high; Gemini 4 Neon · medium | Claude Opus 5.5 · high |
@@ -173,7 +171,7 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
   inspection, so it is routed to text profiles only. GLM-5.3 remains text-only.
 - Sol, Sonnet, Neon and Carbon cover architecture, complex UI and review as appropriate (see AGENTS.md Independent review).
   Use premium Astra, Opus, Fable, Argon or Wonder only for demanding work, not mechanical edits.
-  Security alternatives are limited to strong models at high effort; the review mode rules in AGENTS.md Independent review still apply.
+  Open-ended security alternatives remain limited to strong models at high effort. The owner explicitly approves Neon Medium for the new secure-pinned MED profile only; no existing secure primary changes. Require a separate risk-based security/privacy review of the exact PR head and adversarial tests before readiness, preferably independently. Escalate unresolved security policy or material correctness risk rather than guessing; follow AGENTS.md review modes.
 - The owner already has GLM via OpenCode Go; don't remove that route. Existing primary changes require
   the outcome evidence rule below. Superseded, niche/API-only models and unidentifiable automatic
   routers are not new routes: use the actual named model shown by the client.
@@ -212,10 +210,10 @@ is left to a direct client that runs a recommended model.
 For an operator with a verified Google AI Ultra OpenCode login, the Mac launcher can opt into a separate
 visual route via the owner-owned regular file
 `~/Library/Application Support/Tripventory CLI/google-ai-ultra.enabled`.
-Install OpenCode and authenticate the subscription before enabling it. Visual-only tickets (effective
+Install OpenCode and authenticate the subscription before enabling it. Visual tickets (effective
 `vision`, without `web-research`) use Hydrogen for Low, Neon for Med, and Carbon for High.
-The eligible ticket must still recommend that model and effort. This does not change text-only routing
-or grant research capabilities: the selector evaluates each ticket against its own routed model and
+MED secure-pinned tickets without `web-research` use the same authorized Neon route at Medium even without vision as a ticket need. This is a narrow profile exception, not an unrestricted text fallback; generic secure remains unchanged.
+The eligible ticket must still recommend that model and effort. This does not grant research capabilities: the selector evaluates each ticket against its own routed model and
 capability set, and the launcher checks the stored subscription and exact model catalog before claiming. `/check` verifies the saved provider account and catalogue IDs without inference; it does not prove current quota or token refresh. Known public URLs may be
 opened; source discovery must be dispatched elsewhere. The [Google AI Ultra pilot](https://opencode.ai/docs/providers/#google) sends prompts, code, tool calls and outputs to Google under unpaid service terms and may include human review. Use only public repository material, synthetic fixtures and non-sensitive screenshots. The visual session selects the dedicated `tripventory-visual` OpenCode agent from `.opencode/agents/tripventory-visual.md`, whose reviewed rules deny native web search and delegation (no implicit second paid model or research agent). These rules assume the trusted local OpenCode configuration; they do not disable network access. Other OpenCode agents are unaffected. The visual session runs in the same scoped Git
 sandbox with additional exact OpenCode state and screenshot cache directories; the shared global configuration remains read-only. No unrestricted HOME write access. The local OpenCode run is one-shot; `/resume` retains the pinned model and continues from

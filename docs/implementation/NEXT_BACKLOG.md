@@ -959,7 +959,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*MotionTools*'; auth, capability mismatch, malformed input, idempotency and abuse fixtures; UI TV-529.
 
 ### TV-531 - Qualify owner prompt-to-vector-to-local-video creator workflow
-**DEFERRED** · High · M · P1 · Depends: TV-518, TV-549, TV-541 · Lanes: tests/motion-release
+**DEFERRED** · High · M · P1 · Depends: TV-518, TV-549, TV-541 · ReleaseRequires: TV-1189 · Lanes: tests/motion-release
 - **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** creator verification fixtures and device runbook.
@@ -1700,14 +1700,22 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*MotionRenderer*'
 
 ### TV-541 - Qualify initial mobile vector playback independently of video export
-**PLANNED** · Med · M · P1 · Depends: TV-511, TV-527 · Lanes: compose-ui/motion/mobile-playback
-- **Run:** ui · Needs: device · Why: playback qualification on real devices.
-- **Tier:** Med, because playback scope and exclusions are pinned; device evidence is still required.
+**PLANNED** · Med · M · P1 · Depends: TV-511, TV-527 · ReleaseRequires: TV-1189 · Lanes: compose-ui/motion/mobile-playback
+- **Run:** ui · Why: fixed mobile playback behavior, native CI and visual acceptance; actual-device publication qualification is TV-1189.
+- **Tier:** Med, because playback scope and exclusions are pinned; native CI covers implementation and TV-1189 preserves real-device evidence before mobile publication.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** Android/iOS common vector player and platform lifecycle tests.
 - **Spec:** Show live vector scenes in app, responsive layout, adaptive display cadence, play/pause/scrub/replay, reduced motion and semantic transcript; no encoding, native MP4 APIs, video download or mobile export button in this ticket. TV-550–554 cover later personal Wrapped sharing. Verify foreground/background and account switching.
 - **Accept:** Android and iOS playback with representative v1/v2 scenes, no MP4 fetch, no codec dependency, correct seek/timing and memory/lifecycle; independent of desktop release.
-- **Verify:** scripts/check.sh composeApp '*Motion*'; Android/iOS smoke
+- **Verify:** scripts/check.sh composeApp '*Motion*'; Android emulator and iOS simulator smoke on the exact PR revision, registered visual evidence and a reproducible physical-device checklist for TV-1189. No local device required to claim; do not mark playback production-qualified here.
+
+### TV-1189 - Qualify initial vector playback on physical mobile devices
+**PLANNED** · Med · S · P1 · Depends: TV-541 · Lanes: tests/motion-mobile-device, docs/motion-mobile-qualification
+- **Run:** ops · Needs: device · Why: the checklist and implementation are already prepared by TV-541; physical-device evidence is the purpose of this qualification.
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md) and [local Motion release gate](../architecture/MOTION_LOCAL_EXPORT.md#release-gate).
+- **Spec:** Execute the TV-541 checklist on a real Android and a real iOS device at the intended release revision; record device/OS/build, v1/v2 playback, play/pause/scrub/replay, accessibility/reduced motion, foreground/background, account switch, cadence/memory and no MP4 dependency. Ask for access or an operator-assisted run only when actual device evidence cannot be obtained. Use sanitized evidence; no personal history or credentials.
+- **Accept:** Both platforms pass and evidence is recorded; otherwise this ticket stays incomplete and the affected mobile playback release stays off. Independent of desktop export, mobile encoding and the first product release where Motion is excluded.
+- **Verify:** Real device runs on the applicable release revision; no emulator result claimed as a physical run.
 
 ### TV-543 - Evaluate optional local browser encoding capability
 **DEFERRED** · Med · S · P2 · Depends: TV-539 · Lanes: compose-ui/motion/web-qualification
@@ -2054,7 +2062,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 
 ### TV-717 - Implement allowlisted anonymous aggregate funnel metrics
 **PLANNED** · Med · M · P1 · Depends: TV-716 · Lanes: backend-telemetry, compose-ui/telemetry
-- **Run:** secure · Why: implements the normative anonymous-funnel contract.
+- **Run:** secure-pinned · Why: implements the normative anonymous-funnel contract.
 - **Tier:** Med, because [ANONYMOUS_FUNNELS](../architecture/ANONYMOUS_FUNNELS.md) (TV-716) is the normative contract: the closed 14-event allowlist, counters, suppression and retention.
 - **Contract:** [Anonymous funnels](../architecture/ANONYMOUS_FUNNELS.md) (normative, TV-716) · [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** first-party aggregation interface and fake tests.
@@ -2528,7 +2536,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-822 - Detect visits while the app is open and in Android Travel Mode
 **PLANNED** · High · M · P0 · Depends: TV-820, TV-821, TV-807 · Lanes: platform/location-android, compose-ui/auto-visit/engine
-- **Run:** arch · Needs: device · Why: Android background behaviour.
+- **Run:** arch · Why: Android background behavior implementation can start with pinned contract and native CI; actual device evidence remains required for completion.
 - **Contract:** [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
 - **Touch:** New `composeApp/.../autovisit/{AutoVisitEngine,LocationSource}.kt` (common), `androidApp/.../{TravelModeGeofenceService,TravelModeBootReceiver}.kt`, `AndroidManifest.xml`; reuse `AndroidGpsLocationRecorder`.
 - **Spec:** Wire shared engine and Android foreground/Travel Mode location via reviewed profile bundle and existing outbox; region hints wake bounded verification bursts, expiry/stop/revoke distinct, account partitioned queued coordinate-free receipts, no raw disk samples. Verify actual OS APIs/dependency approval; foreground fallback on restrictions.
@@ -2538,7 +2546,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-823 - Add iOS Travel Mode with region monitoring
 **PLANNED** · High · M · P0 · Depends: TV-822 · Lanes: platform/location-ios
-- **Run:** arch · Needs: device · Why: iOS region monitoring.
+- **Run:** arch · Why: iOS region monitoring implementation can start with pinned contract and native CI; real-device evidence remains required for completion.
 - **Contract:** [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
 - **Touch:** `composeApp/src/iosMain/.../IosTravelModeMonitor.kt`, `IosDeviceLocationRecorder.kt`, `Info.plist` usage strings (7 locales).
 - **Spec:** Implement iOS region monitoring under actual supported permission/OS lifecycle, ≤18 plus reserved rearm; bounded burst, expiry/revocation, foreground fallback, no Swift product code. Explicitly document force-quit/OS wake limits.
@@ -2557,7 +2565,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-825 - Qualify automatic visits in the field on Android and iOS
 **PLANNED** · Med · M · P0 · Depends: TV-823, TV-824 · Lanes: tests/auto-visit, docs/auto-visit-qualification
-- **Run:** ops · Needs: device, owner · Why: field qualification on the owner's phones.
+- **Run:** ops · Why: prepare the protocol, deterministic fixtures and field checklist first; real per-platform device samples and operator participation remain mandatory for completion.
 - **Tier:** Med, because sample sizes, targets and the fallback (narrow the scope or ship switched off) are pinned.
 - **Contract:** [Detector](../architecture/EXPLORE_ARCHITECTURE.md#detector) · [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
 - **Touch:** New `docs/testing/AUTO_VISIT_QUALIFICATION.md`; calibrated values back into `EXPLORE_ARCHITECTURE.md` and the profile files; feature flag default off.
@@ -2623,7 +2631,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-833 - Share an area, export your Dream Map and open a place in maps
 **PLANNED** · Med · S · P1 · Depends: TV-826 · Lanes: compose-ui/explore/share, shared-domain/explore-export
-- **Run:** secure · Why: public area links and local exports.
+- **Run:** secure-pinned · Why: public area links and local exports.
 - **Tier:** Med, because the formats, privacy stripping and the no-hosted-export rule are pinned.
 - **Contract:** [Finding places](../product/EXPLORE_LIVING_ATLAS.md#finding-places)
 - **Touch:** New `shared/.../explore/ExploreLink.kt`, `composeApp/.../explore/ExploreShareMenu.kt`; reuse `journey/GpxCodec.kt`, `MapLinks.kt`.
@@ -2688,7 +2696,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-884 - Ink places in while a road trip is being recorded
 **PLANNED** · Med · S · P1 · Depends: TV-822 · Lanes: compose-ui/auto-visit/trip-recording
-- **Run:** code · Needs: device · Why: hooks recording into existing ink moments.
+- **Run:** code · Why: hooks recording into existing ink moments; use synthetic fixes and native CI before actual platform qualification.
 - **Contract:** [Platform, trip recording source](../architecture/EXPLORE_ARCHITECTURE.md#platform)
 - **Touch:** `RoadTripPanel.kt` recording path, `autovisit/LocationSource.kt`.
 - **Spec:** Feed separately consented live trip recorder samples when auto consent is valid. Existing track upload is explicitly separate from coordinate-free auto receipts; imported GPX never feeds detector. Dedup stops/visits and define deletion provenance: standalone direct evidence survives unrelated track deletion unless explicitly dependent; explicit dependent evidence is invalidated/reviewed.
@@ -2697,7 +2705,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-883 - Alert about wanted places nearby and recap the day
 **PLANNED** · Med · S · P1 · Depends: TV-824 · Lanes: compose-ui/auto-visit/alerts
-- **Run:** secure · Needs: device · Why: location-based alerts.
+- **Run:** secure · Why: location-based alert code and native tests can start before device qualification; actual behavior is verified before production enablement.
 - **Contract:** [Automatic visits, Nearby alerts and day recap](../product/EXPLORE_LIVING_ATLAS.md#automatic-visits)
 - **Touch:** New `composeApp/.../autovisit/{NearbyAlerts,DayRecapCard}.kt`, platform notification adapters, 7 locales.
 - **Spec:** Optional nearby alerts and evening recap within enabled Travel Mode; notification toggles default off until separately enabled, caps and quiet hours, permission denied in-app only. Recap uses actual qualified day evidence; share through existing redacted Studio path (TV-892).
@@ -2731,7 +2739,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-836 - Qualify Explore and hand off the owner-only Web build
 **PLANNED** · High · M · P0 · Depends: TV-802, TV-803, TV-810, TV-809, TV-897, TV-817, TV-881 · ReleaseRequires: TV-888, TV-802, TV-803, TV-810, TV-809, TV-897, TV-817, TV-881 · Lanes: tests/explore-release, ops/explore-release
-- **Run:** review · Needs: vision, render, owner · Why: independent Explore qualification and owner handoff.
+- **Run:** review · Needs: vision, render · Why: independent Explore qualification first; owner-only live handoff remains an acceptance gate.
 - **Contract:** [Release gates](../product/EXPLORE_LIVING_ATLAS.md#release-gates) · [Testing](../architecture/EXPLORE_ARCHITECTURE.md#testing)
 - **Touch:** New `docs/testing/EXPLORE_QUALIFICATION.md`, `e2eTest/.../ExploreWebE2ETest.kt`, owner-only handoff evidence; keep wider release flags off.
 - **Spec:** Qualify on reference Android, iOS and the browser matrix: gestures, map/list parity, Been/Want, offline first run and reconnect, tile failure, low memory, seven locales, 200 % text, screen reader, keyboard, dark UI regardless of system preference, attribution. Measure the pinned budgets with the real catalogue and a 20,000-place stress fixture. Automatic visits (TV-889) and P1 lenses stay separately flagged. First usable delivery is the existing private owner-only Web environment from protected main, not a public release or a change to supported platforms. Reuse the existing environment; do not provision another. Verify owner authentication, exact protected-main revision, private HTTPS, provider-qualified host-restricted key, privacy notice, quota controls, attribution and offline/error fallback; fail closed if any prerequisite is missing. Keep live credentials out of PR workflows, shared Codespaces, Git, logs and artifacts. Record safe evidence and negative access/ref/origin checks; use synthetic fixtures in CI.
@@ -3191,11 +3199,11 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1010 - Prepare Android and iOS store submission evidence
 **PLANNED** · Med · M · P0 · Depends: none · Lanes: androidApp/release, iosApp/release
-- **Run:** ops · Needs: device, owner · Why: signing and store forms need the owner's accounts.
-- **Tier:** Med, because the checklist is fixed, and only the owner-held accounts remain.
+- **Run:** ops · Why: signing preparation, privacy metadata, native CI and evidence checklist can proceed without store accounts or local devices.
+- **Tier:** Med, because the checklist is fixed; authenticated signing, physical installation and actual store forms are later TV-1070/R9 release evidence.
 - **Spec:** Android: release signing config without committed secrets, Data safety answers derived from TV-1009, target SDK check. iOS: `PrivacyInfo.xcprivacy` with required-reason APIs, location usage strings for OD-40 auto-visits, export compliance. One checklist in `docs/ops/STORE_READINESS.md`.
-- **Accept:** A release build installs on one Android device and one iOS device; the checklist has evidence links; no secret in Git.
-- **Verify:** CI native jobs; owner-run store validation.
+- **Accept:** Non-secret signing/configuration and applicable credential-free native CI build/smoke checks pass; privacy manifest, draft store answers with code/evidence references, unresolved questions and exact operator/authorized-assistant handoff steps are recorded. Do not claim real signing or store validation. TV-1070/R9 requires actual signed Android and iOS builds installed on physical devices, verified store forms and evidence before release.
+- **Verify:** CI native jobs with no production credentials; checklist and privacy review. Use owner-held credentials only later in the authorized secure account/secret flow; no secret in Git, model prompts, logs or artifacts; no automatic submission, enrollment or release.
 
 ### TV-1011 - Verify low-passenger airport outliers, IATA A–F
 **PLANNED** · Low · M · P0 · Depends: none · Lanes: data/airport-passengers/a-f, file/airport-passengers
@@ -3906,7 +3914,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1095 - Make published world sights visit-capable canonical attractions
 **PLANNED** · Med · L · P2 · Depends: TV-1094, TV-1079 · Lanes: backend-places/world-sights/identity, data/world-sights/identity, file/sight-score-seeds
-- **Run:** code · Needs: owner · Why: reviewed identity rows through the existing standalone-sight path; merging the PR is the owner's approval of the list.
+- **Run:** code · Why: prepare reviewed identity rows through the existing standalone-sight path; owner approval of the exact list is required at merge, not before claim.
 - **Contract:**
   - [Catalogue capacity and nested collections (owner-approved direction)](../research/top-1000/README.md#catalogue-capacity-and-nested-collections-owner-approved-direction): one stable entity ID per place, with visits counted once across nested collections.
   - Publication rules (same README): reconcile identities, use verified coordinates and licences, and never create runtime entities automatically from staging data.
@@ -4495,7 +4503,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1066 - Detect landings on the device for opted-in landing moments
 **PLANNED** · Med · M · P2 · Depends: TV-1060, TV-823, TV-1054 · Lanes: shared-domain/landing-detector, compose-ui/flights/announce-landings, backend-aviation/live-state
-- **Run:** secure · Needs: device · Why: location on the device; the contract pins the fence, the window and the opt-in.
+- **Run:** secure · Why: pinned detector, fence, window and opt-in can be implemented first; real flight field log remains mandatory for completion.
 - **Contract:** [Path to automatic arrival moments](../architecture/LIVE_MOMENTS.md#path-to-automatic-arrival-moments), step 3.
 - **Spec:**
   - Add a pure `LandingDetector` in `shared` with the contract's arming, fence-fix and evidence rules. Its inputs are the segment (status, airports and their points, scheduled times), location fixes, and whether "Departed" was tapped. It returns `Announce(observedAt)`, `Ask(observedAt)` or `None`, at most once per segment.
@@ -4628,7 +4636,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1070 - Qualify the production release candidate
 **PLANNED** · High · M · P0 · Depends: TV-1006, TV-1005, TV-1009, TV-1008, TV-1021, TV-1011, TV-1012, TV-1013, TV-1014, TV-275, TV-1007, TV-1071, TV-1072, TV-1022, TV-1026, TV-894, TV-1024, TV-1140, TV-377, TV-1092, TV-836, TV-1010, TV-1025, TV-1043, TV-354, TV-355 · Lanes: release/r0-qualification
-- **Run:** review · Needs: device, render, vision, owner · Why: an independent release judgement against written criteria.
+- **Run:** review · Needs: render, vision · Why: independently review available evidence first; actual device results and owner sign-off remain hard release evidence.
 - **Contract:** [Production readiness](../product/PRODUCTION_READINESS.md) release criteria R1–R12.
 - **Release map:** every criterion has implementation tickets. Depends lists only the edges that are not already implied through another dependency.
   - R1 Security and abuse: TV-1006, TV-1005
@@ -4639,7 +4647,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - R6 Premium design: TV-1002, TV-1003, TV-1021, TV-1022, TV-1023, TV-1025, TV-1026, TV-1043, TV-894
   - R7 Honest numbers: TV-1024, TV-377, TV-1092, TV-1135, TV-1141, TV-1136, TV-1137, TV-1138, TV-1139, TV-1140
   - R8 Performance: TV-836
-  - R9 Mobile release: TV-1010
+  - R9 Mobile release: TV-1010 preparation plus signed installs on physical Android/iOS and validated store forms on the actual release revision; record positive evidence here before PASS.
   - R10 Accessibility and locales: TV-377, TV-355
   - R11 Explore release: TV-817, TV-836
   - R12 Sign-off: this ticket.
