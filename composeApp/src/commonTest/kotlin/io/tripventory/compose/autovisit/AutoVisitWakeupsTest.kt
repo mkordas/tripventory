@@ -197,15 +197,24 @@ class AutoVisitWakeupsTest {
     }
 
     @Test
-    fun turnOffIsRefusedOnlyForTheStatusOfAnotherAccount() = runTest {
+    fun turnOffStopsTheAccountOfTheStatus() = runTest {
         val engine = engine()
-        assertFalse(engine.stopFromStatus("account-b"))
-        assertNotNull(engine.tryStartBurst(), "still on")
-        assertTrue(engine.stopFromStatus("account-a"))
+        assertFalse(AutoVisitRuntime.turnOffFromStatus("account-b"))
+        assertNotNull(engine.tryStartBurst(), "the current account goes on")
+        assertTrue(settings.keys.none { "account-b" in it }, "nothing is stored for an account without automatic visits")
+        assertTrue(AutoVisitRuntime.turnOffFromStatus("account-a"))
         assertNull(engine.tryStartBurst())
         engine.startTravelMode(TravelModeDuration.WEEK)
-        assertTrue(engine.stopFromStatus(null), "a status without an account stops")
+        assertTrue(AutoVisitRuntime.turnOffFromStatus(null), "a status without an account stops")
         assertNull(engine.tryStartBurst())
+    }
+
+    @Test
+    fun aLateTurnOffAfterSignOutHoldsAtTheNextSignIn() = runTest {
+        engine()
+        AutoVisitRuntime.signedOut()
+        assertFalse(AutoVisitRuntime.turnOffFromStatus("account-a"))
+        assertNull(bind().tryStartBurst())
     }
 
     /** A new engine that knows only what was stored. */

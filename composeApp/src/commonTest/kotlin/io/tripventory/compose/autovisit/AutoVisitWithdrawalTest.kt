@@ -1,5 +1,7 @@
 package io.tripventory.compose.autovisit
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -7,14 +9,16 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 /** Switching off while the engine is busy, for example loading the catalogue on a slow phone. */
 class AutoVisitWithdrawalTest {
-    private val stopKey = "tripventory.autovisit.v1.account-a.stop-requested"
+    private val stopKey = "tripventory.autovisit.v1.account-a.requested.travel_mode"
 
     private suspend fun TestScope.busyWorld(settings: MapSettings = MapSettings()): AutoVisitWorld {
         val world = AutoVisitWorld(backgroundScope, settings = settings)
@@ -73,14 +77,139 @@ class AutoVisitWithdrawalTest {
     }
 
     @Test
-    fun aRevokeFromAClosedScreenIsStillCarriedOut() = runTest {
+    fun aRevokeTakesEffectAtOnceAndOutlivesItsScreen() = runTest {
         val world = busyWorld()
         val screen = launch { world.engine.revoke() }
         delay(100)
         screen.cancel()
+        assertNull(world.engine.snapshot.value.consent)
+        assertNull(world.travel.applied.last())
         delay(30_000)
         assertNull(world.engine.snapshot.value.consent)
         assertNotNull(world.consents().last().revokedAt)
         assertNull(world.travel.applied.last())
+    }
+
+    @Test
+    fun everyInterruptedWithdrawalIsFinishedAtTheNextStart() = runTest {
+        val settings = MapSettings()
+        val world = AutoVisitWorld(backgroundScope, settings = settings)
+        world.engine.setForegroundEnabled(true)
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        world.context.beforeExploreState = { delay(20_000) }
+        launch { world.engine.planTravelMode(POINT_A.first, POINT_A.second) }
+        delay(100)
+
+        launch { world.engine.setForegroundEnabled(false) }
+        delay(100)
+        assertEquals(false, world.engine.snapshot.value.consent?.foreground)
+        assertTrue(world.active(), "Travel Mode is a separate consent")
+        val withoutExplore = AutoVisitWorld(backgroundScope, settings = MapSettings().also { it.map.putAll(settings.map) })
+        withoutExplore.engine.resume()
+        assertEquals(false, withoutExplore.engine.snapshot.value.consent?.foreground)
+        assertTrue(withoutExplore.active())
+        assertFalse(withoutExplore.consents().last().standingForeground)
+
+        launch { world.engine.revoke() }
+        delay(100)
+        val revoked = AutoVisitWorld(backgroundScope, settings = MapSettings().also { it.map.putAll(settings.map) })
+        assertNull(revoked.engine.snapshot.value.consent)
+        revoked.engine.resume()
+        assertNull(revoked.travel.applied.last())
+        assertNotNull(revoked.consents().last().revokedAt)
+        assertTrue(revoked.settings.keys.none { ".requested." in it })
+    }
+
+    @Test
+    fun aSecondTapKeepsTheOnlyStoredStop() = runTest {
+        val key = "tripventory.autovisit.v1.account-a"
+        val world = AutoVisitWorld(backgroundScope)
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        world.settings.failedStringWrites = { it == key || it == "$key.safety" }
+        repeat(2) { assertFailsWith<IllegalStateException> { world.engine.stopTravelMode() } }
+        world.settings.failedStringWrites = { false }
+        world.engine = world.newEngine()
+        assertFalse(world.active())
+        world.engine.resume()
+        assertFalse(world.active())
+        assertFalse(world.settings.hasKey(stopKey))
+    }
+
+    @Test
+    fun anInterruptedStopEndsAtTheTimeOfTheTap() = runTest {
+        val settings = MapSettings()
+        val world = busyWorld(settings)
+        val tap = world.now
+        withTimeoutOrNull(9_000) { world.engine.stopTravelMode() }
+        val next = AutoVisitWorld(backgroundScope, settings = MapSettings().also { it.map.putAll(settings.map) })
+        next.now = tap + 3 * TravelModePolicy.DAY_MS
+        next.engine = next.newEngine()
+        next.engine.resume()
+        assertEquals(Instant.fromEpochMilliseconds(tap).toString(), next.consents().last().backgroundEndsAt)
+    }
+
+    @Test
+    fun aReleasedEngineNeitherWritesNorTouchesThePlatformOfTheNextOne() = runTest {
+        val scope = CoroutineScope(backgroundScope.coroutineContext + Job())
+        val old = AutoVisitWorld(scope)
+        old.engine.startTravelMode(TravelModeDuration.WEEK)
+        old.context.beforeExploreState = { delay(20_000) }
+        launch { runCatching { old.engine.planTravelMode(POINT_A.first, POINT_A.second) } }
+        delay(100)
+        launch { old.engine.resume() } // Waits for the lock and would then apply the consent again.
+        launch { old.engine.stopTravelMode() }
+        delay(100)
+        old.engine.release()
+        old.settings.clear() // The account was erased through its next engine.
+        val applied = old.travel.applied.size
+        delay(60_000)
+        assertEquals(applied, old.travel.applied.size)
+        assertTrue(old.settings.keys.isEmpty(), old.settings.keys.toString())
+    }
+
+    @Test
+    fun aLateResultOfAReleasedEngineDoesNotReachThePlatform() = runTest {
+        val scope = CoroutineScope(backgroundScope.coroutineContext + Job())
+        val old = AutoVisitWorld(scope)
+        old.engine.startTravelMode(TravelModeDuration.WEEK)
+        old.context.beforeExploreState = { delay(20_000) }
+        // Resuming runs after the first slow read; its result for the platform then waits for the second one.
+        repeat(2) {
+            launch { old.engine.planTravelMode(POINT_A.first, POINT_A.second) }
+            delay(100)
+            if (it == 0) launch { old.engine.resume() }
+            delay(100)
+        }
+        delay(25_000)
+        old.engine.release()
+        val applied = old.travel.applied.size
+        delay(60_000)
+        assertEquals(applied, old.travel.applied.size)
+    }
+
+    @Test
+    fun aFullQueueKeepsTheConsentOfAWaitingVisit() {
+        fun consent(epoch: String, revision: Long, revoked: Boolean = false) =
+            AutoVisitMutations.consent("11111111-1111-4111-8111-111111111111", AutoVisitConsent(epoch, revision), 1L, revoked)
+        assertTrue(isSupersededConsent(consent("e", 1), "e", setOf(2)))
+        assertFalse(isSupersededConsent(consent("e", 2), "e", setOf(2)), "a queued visit needs it")
+        assertFalse(isSupersededConsent(consent("other", 1), "e", emptySet()))
+        assertFalse(isSupersededConsent(consent("e", 1, revoked = true), "e", emptySet()))
+    }
+
+    @Test
+    fun aTravelModeStopDoesNotEndExploreDetection() = runTest {
+        val world = AutoVisitWorld(backgroundScope)
+        world.engine.setForegroundEnabled(true)
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        val capture = world.engine.snapshot.value.consent
+        world.engine.stopTravelMode()
+        assertTrue(world.engine.snapshot.value.consent.sameForegroundGrant(capture))
+        assertEquals(1, world.stay(AutoVisitTrigger.FOREGROUND))
+        world.engine.setForegroundEnabled(false)
+        assertFalse(world.engine.snapshot.value.consent.sameForegroundGrant(capture))
+        world.now += 1_000
+        world.engine.setForegroundEnabled(true)
+        assertFalse(world.engine.snapshot.value.consent.sameForegroundGrant(capture), "a new permission needs a new capture")
     }
 }

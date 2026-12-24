@@ -57,7 +57,7 @@ internal fun AutoVisitSessionEffects(engine: AutoVisitEngine, route: AppRoute, o
         val active = MutableStateFlow(detecting)
         if (detecting) source?.start { sample, sourceAllowed ->
             engine.offer(sample, AutoVisitTrigger.FOREGROUND) {
-                sourceAllowed() && active.value && engine.snapshot.value.consent == captureConsent
+                sourceAllowed() && active.value && engine.snapshot.value.consent.sameForegroundGrant(captureConsent)
             }
         }
         onDispose {

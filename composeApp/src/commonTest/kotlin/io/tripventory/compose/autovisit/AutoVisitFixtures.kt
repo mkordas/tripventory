@@ -29,6 +29,7 @@ internal val POINT_B = 49.123456 to -30.654321
 internal class MapSettings : Settings {
     val map = linkedMapOf<String, Any>()
     var failedStringWriteKey: String? = null
+    var failedStringWrites: (String) -> Boolean = { false }
     override val keys: Set<String> get() = map.keys.toSet()
     override val size: Int get() = map.size
     override fun clear() { map.clear() }
@@ -41,7 +42,7 @@ internal class MapSettings : Settings {
     override fun getLong(key: String, defaultValue: Long): Long = map[key] as? Long ?: defaultValue
     override fun getLongOrNull(key: String): Long? = map[key] as? Long
     override fun putString(key: String, value: String) {
-        check(key != failedStringWriteKey) { "synthetic storage write failure" }
+        check(key != failedStringWriteKey && !failedStringWrites(key)) { "synthetic storage write failure" }
         map[key] = value
     }
     override fun getString(key: String, defaultValue: String): String = map[key] as? String ?: defaultValue

@@ -41,7 +41,7 @@ internal data class AutoVisitSafetyCommand(val mutation: PendingMutation?, val r
 internal class AutoVisitStore(private val settings: Settings, namespace: String) {
     private val key = "tripventory.autovisit.v1.$namespace"
     private val safetyKey = "$key.safety"
-    private val stopKey = "$key.stop-requested"
+    private fun requestKey(kind: WithdrawalKind) = "$key.requested.${kind.name.lowercase()}"
     private val json = Json { ignoreUnknownKeys = true }
 
     private fun decode(raw: String): AutoVisitLocalState? =
@@ -69,16 +69,21 @@ internal class AutoVisitStore(private val settings: Settings, namespace: String)
     /** Only after the primary state and exact queued command have both been persisted. */
     fun clearSafety() = settings.remove(safetyKey)
 
-    /** Written before the engine is free to commit the stop, so a process that ends meanwhile cannot lose it. */
-    fun requestStop(atMs: Long) = settings.putLong(stopKey, atMs)
+    /** Written before the engine is free to commit it, so a process that ends meanwhile cannot lose a withdrawal. */
+    fun request(kind: WithdrawalKind, atMs: Long) = settings.putLong(requestKey(kind), atMs)
 
-    fun stopRequested(): Boolean = settings.hasKey(stopKey)
+    /** Left behind by an earlier process or engine; [WithdrawalKind.ALL] comes last because it includes the others. */
+    fun requests(): List<WithdrawalRequest> =
+        WithdrawalKind.entries.mapNotNull { kind -> settings.getLongOrNull(requestKey(kind))?.let { WithdrawalRequest(kind, it) } }
 
-    fun clearStopRequest() = settings.remove(stopKey)
+    fun clearRequests(except: Set<WithdrawalKind> = emptySet()) =
+        WithdrawalKind.entries.filter { it !in except }.forEach { settings.remove(requestKey(it)) }
+
+    fun hasState(): Boolean = settings.hasKey(key)
 
     fun clear() {
         settings.remove(key)
-        clearStopRequest()
+        clearRequests()
         clearSafety()
     }
 }

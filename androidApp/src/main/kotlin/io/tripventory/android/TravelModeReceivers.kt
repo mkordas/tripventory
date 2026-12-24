@@ -19,15 +19,16 @@ class TravelModeEventReceiver : BroadcastReceiver() {
     }
 
     private suspend fun handle(intent: Intent) {
-        // Signed out: whatever still wakes up is a leftover.
-        val engine = AutoVisitRuntime.headless() ?: return AndroidTravelMode.disarm()
         // Switching off must always work: without a token, from a status that an interrupted change left behind, and when
-        // the queue cannot be written. Only a late tap on another account's status is refused; that status is replaced.
+        // the queue cannot be written. A late tap on another account's status stops that one; the platform is then matched
+        // to the current account.
         if (intent.action == ACTION_TURN_OFF) {
-            val refused = runCatching { !engine.stopFromStatus(intent.getStringExtra(AndroidTravelMode.EXTRA_ACCOUNT)) }.getOrDefault(false)
-            if (refused) AndroidTravelMode.replan()
+            val stopped = runCatching { AutoVisitRuntime.turnOffFromStatus(intent.getStringExtra(AndroidTravelMode.EXTRA_ACCOUNT)) }
+            if (stopped.getOrNull() == false) AndroidTravelMode.replan()
             return
         }
+        // Signed out: whatever still wakes up is a leftover.
+        val engine = AutoVisitRuntime.headless() ?: return AndroidTravelMode.disarm()
         val token = AndroidTravelMode.wakeTokenOf(intent) ?: return
         if (!AndroidTravelMode.acceptsWake(engine, token)) {
             if (AndroidTravelMode.isLeftover(token)) AndroidTravelMode.replan() // Matches the platform to the stored consent.

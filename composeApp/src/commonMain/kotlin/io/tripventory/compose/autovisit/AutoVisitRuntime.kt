@@ -15,6 +15,7 @@ import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlin.time.Clock
 
 /**
  * The single engine of this process, shared by the open app and by Travel Mode wakeups that run without any UI.
@@ -80,6 +81,21 @@ object AutoVisitRuntime {
     /** Invalidate an active foreground capture even when Compose stays mounted behind the activity. */
     fun foregroundStopped() {
         current?.closeSession(AutoVisitTrigger.FOREGROUND)
+    }
+
+    /**
+     * "Turn off" in the status notification, which names the account it was shown for; unknown means the current one.
+     * False when it belonged to another account: that one is stopped before its next sign-in, the current one goes on.
+     */
+    suspend fun turnOffFromStatus(statusAccount: String?): Boolean {
+        val engine = headless()
+        if (statusAccount != null && statusAccount != engine?.accountNamespace) {
+            val store = AutoVisitStore(settings, statusAccount)
+            if (store.hasState()) store.request(WithdrawalKind.TRAVEL_MODE, Clock.System.now().toEpochMilliseconds())
+            return false
+        }
+        engine?.stopTravelMode()
+        return engine != null
     }
 
     /** Account erasure on this device, before the queue and caches are cleared. Works without a bound engine too. */
