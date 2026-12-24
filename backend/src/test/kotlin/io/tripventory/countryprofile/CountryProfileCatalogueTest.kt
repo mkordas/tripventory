@@ -28,11 +28,7 @@ class CountryProfileCatalogueTest {
             assertEquals(12, entry.seasonality.size, "Expected 12 seasonality months for $key")
             if (key !in uninhabited) {
                 assertTrue(entry.essentials.phrases.size >= 4, "Missing phrases for inhabited $key")
-                val em = entry.essentials.emergency
-                assertTrue(
-                    listOf(em.general, em.police, em.ambulance, em.fire).any { !it.isNullOrBlank() },
-                    "Missing emergency numbers for inhabited $key",
-                )
+
             }
         }
         assertEquals("ISL", catalogue.resolveKey("is"))
@@ -40,6 +36,24 @@ class CountryProfileCatalogueTest {
         assertEquals("JPN", catalogue.resolveKey("JP"))
         assertEquals("NORTHERN_CYPRUS", catalogue.resolveKey("northern_cyprus"))
         assertNull(catalogue.resolveKey("🇮🇸"))
+    }
+
+    @Test
+    fun `emergency contacts require their own official service evidence`() {
+        val verified = catalogue.byMapKey.values.map { it.essentials.emergency }
+            .filter { it.provenance?.state == FactState.VERIFIED }
+        assertEquals(39, verified.size)
+        assertTrue(verified.all { it.provenance?.sourceUrl?.startsWith("https://") == true && it.reviewDue != null })
+        assertEquals("112", catalogue.byMapKey["POL"]!!.essentials.emergency.general)
+        assertEquals("999", catalogue.byMapKey["BGD"]!!.essentials.emergency.general)
+        val japan = catalogue.byMapKey["JPN"]!!.essentials.emergency
+        assertNull(japan.general)
+        assertEquals("110", japan.police)
+        assertEquals("119", japan.fire)
+        assertEquals("119", japan.ambulance)
+        val unknown = catalogue.byMapKey["FJI"]!!.essentials.emergency
+        assertEquals(FactState.UNKNOWN, unknown.provenance?.state)
+        assertTrue(listOf(unknown.general, unknown.police, unknown.fire, unknown.ambulance).all { it == null })
     }
 
     @Test

@@ -222,6 +222,7 @@ data class EmergencyNumbersDto(
     val healthNotes: String? = null,
     val altitudeHazard: String? = null,
     val provenance: FactProvenance? = null,
+    val reviewDue: String? = null,
 )
 
 @Serializable

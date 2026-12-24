@@ -486,14 +486,7 @@ private fun CountryLandingView(
                     fontWeight = FontWeight.SemiBold,
                 )
             }
-            val nums = listOfNotNull(
-                ess.emergency.general?.let { "${strings.text("cp.emergency.general")} $it" },
-                ess.emergency.police?.takeIf { it != ess.emergency.general }?.let { "${strings.text("cp.emergency.police")} $it" },
-                ess.emergency.ambulance?.takeIf { it != ess.emergency.general }?.let { "${strings.text("cp.emergency.ambulance")} $it" },
-            )
-            if (nums.isNotEmpty()) {
-                Text(nums.joinToString("  ·  "), style = MaterialTheme.typography.bodyMedium, color = Color(0xFFFFB96D))
-            }
+            EmergencyNumbersSummary(ess.emergency)
             ess.phrases.firstOrNull()?.let { ph ->
                 Text(ph.nativeText, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 ph.transliteration?.let {

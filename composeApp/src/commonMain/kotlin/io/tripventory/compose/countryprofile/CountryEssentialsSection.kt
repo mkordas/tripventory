@@ -305,44 +305,32 @@ internal fun CountryEssentialsSection(
         }
 
         // Key phrases + emergency numbers
-        if (ess.phrases.isNotEmpty() || ess.emergency.general != null || ess.emergency.police != null) {
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = strings.text(UiTextCountryProfile.EMERGENCY_TITLE),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                EmergencyNumbersSummary(ess.emergency)
+                if (ess.phrases.isNotEmpty()) {
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
                     Text(
-                        text = strings.text(UiTextCountryProfile.EMERGENCY_TITLE),
+                        text = strings.text(UiTextCountryProfile.PHRASES_TITLE),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
-                    val nums = listOfNotNull(
-                        ess.emergency.general?.let { "${strings.text("cp.emergency.general")}: $it" },
-                        ess.emergency.police?.takeIf { it != ess.emergency.general }?.let { "${strings.text("cp.emergency.police")}: $it" },
-                        ess.emergency.ambulance?.takeIf { it != ess.emergency.general }?.let { "${strings.text("cp.emergency.ambulance")}: $it" },
-                        ess.emergency.fire?.takeIf { it != ess.emergency.general }?.let { "${strings.text("cp.emergency.fire")}: $it" },
-                    )
-                    Text(
-                        text = if (nums.isNotEmpty()) nums.joinToString("  ·  ") else strings.text(UiTextCountryProfile.UNKNOWN),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (nums.isNotEmpty()) Color(0xFFFFB96D) else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (ess.phrases.isNotEmpty()) {
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
-                        Text(
-                            text = strings.text(UiTextCountryProfile.PHRASES_TITLE),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        ess.phrases.forEach { ph ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(ph.nativeText, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                                Text(ph.transliteration ?: "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
+                    ess.phrases.forEach { ph ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(ph.nativeText, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(ph.transliteration ?: "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -532,4 +520,32 @@ private fun entryLabel(o: EntryOutcome, strings: io.tripventory.compose.UiString
     EntryOutcome.RESTRICTED_OR_SPECIAL_PERMIT -> strings.text(UiTextCountryProfile.ENTRY_PERMIT)
     EntryOutcome.UNSUPPORTED_CITIZENSHIP -> strings.text(UiTextCountryProfile.ENTRY_UNSUPPORTED)
     EntryOutcome.UNKNOWN -> strings.text(UiTextCountryProfile.ENTRY_UNKNOWN)
+}
+
+
+/** Both the guide and offline landing view use the same fail-closed contacts. */
+@Composable
+internal fun EmergencyNumbersSummary(raw: EmergencyNumbersDto) {
+    val strings = LocalUiStrings.current
+    val uriHandler = LocalUriHandler.current
+    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+    val numbers = CountryEssentialsEvaluators.emergencyNumbers(raw, today)
+    val entries = listOfNotNull(
+        numbers.general?.let { "${strings.text("cp.emergency.general")}: $it" },
+        numbers.police?.takeIf { it != numbers.general }?.let { "${strings.text("cp.emergency.police")}: $it" },
+        numbers.ambulance?.takeIf { it != numbers.general }?.let { "${strings.text("cp.emergency.ambulance")}: $it" },
+        numbers.fire?.takeIf { it != numbers.general }?.let { "${strings.text("cp.emergency.fire")}: $it" },
+    )
+    Column(Modifier.fillMaxWidth().testTag("cp-emergency-numbers")) {
+        Text(
+            text = if (entries.isEmpty()) strings.text("cp.emergency.unverified") else entries.joinToString("  ·  "),
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (entries.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFFFFB96D),
+        )
+        numbers.provenance?.sourceUrl?.let { source ->
+            TextButton(onClick = { uriHandler.openUri(source) }) {
+                Text(strings.text("cp.emergency.source"))
+            }
+        }
+    }
 }

@@ -51,6 +51,33 @@ REVIEWED_AT = "2026-12-24"
 MFA_BASE_URL = "https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych"
 REF_SOURCE_TAG = "IANA tzdb / ISO 4217 / UN / official refs (2026-12)"
 
+# Only publish numbers whose service and jurisdiction were checked directly.
+# Legacy seed numbers remain in the research references, not a verified hotline.
+EU_EMERGENCY = frozenset("""
+AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX
+MLT NLD POL PRT ROU SVK SVN ESP SWE
+""".split())
+UK_EMERGENCY = frozenset({"GBR", "ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND"})
+EMERGENCY_EVIDENCE = {
+    **{key: ("112", "", "", "", "https://digital-strategy.ec.europa.eu/en/policies/112") for key in EU_EMERGENCY},
+    **{key: ("999", "", "", "", "https://www.gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers") for key in UK_EMERGENCY},
+    "ISL": ("112", "", "", "", "https://www.112.is/en/112"),
+    "JPN": ("", "110", "119", "119", "https://www.japan.travel/en/plan/hotline/"),
+    "BGD": ("999", "", "", "", "https://telecom-police.portal.gov.bd/pages/static-pages/695e3b0cc4774958d7b72321"),
+    "USA": ("911", "", "", "", "https://www.911.gov/calling-911/"),
+    "NZL": ("111", "", "", "", "https://www.police.govt.nz/call-111"),
+    "AUS": ("000", "", "", "", "https://kids.triplezero.gov.au/about/"),
+    "SGP": ("", "999", "995", "995", "https://www.gov.sg/contact-us/"),
+}
+
+def authoritative_emergency(key: str) -> tuple[str, ...]:
+    value = EMERGENCY_EVIDENCE.get(key)
+    if value:
+        return (*value, "2026-12-24", "2027-12-24", "VERIFIED")
+    state = "NOT_APPLICABLE" if key in UNINHABITED_OR_NON_CIVILIAN else "UNKNOWN"
+    return ("", "", "", "", "", "", "", state)
+
+
 HEADLINES_FACTS_216 = {**HEADLINES_FACTS_A_L, **HEADLINES_FACTS_M_Z}
 SCORES_216 = {**SCORES_A_L, **SCORES_M_Z}
 
@@ -497,6 +524,10 @@ def main() -> None:
         else:
             essentials_rows[-1][-1:-1] = ["", ""]
         bump(field_stats, "power_verified", "VERIFIED" if power else "UNKNOWN")
+        em_gen, em_pol, em_amb, em_fire, em_url, em_reviewed, em_due, em_state = authoritative_emergency(key)
+        essentials_rows[-1][37:41] = [em_gen, em_pol, em_amb, em_fire]
+        essentials_rows[-1][-1:-1] = [em_url, em_reviewed, em_due, em_state]
+
 
         entry_row = authoritative_entry_row(key)
         entry_rows.append(entry_row)
@@ -533,7 +564,7 @@ def main() -> None:
         bump(field_stats, "time_zone_iana", tz_primary)
         bump(field_stats, "currency_iso4217", cc)
         bump(field_stats, "calling_prefix", prefix_v or ("NOT_APPLICABLE" if is_uninhabited else ""))
-        bump(field_stats, "emergency_numbers", em_gen or em_pol or em_amb or em_fire or ("NOT_APPLICABLE" if is_uninhabited else ""))
+        bump(field_stats, "emergency_numbers", em_state)
         bump(field_stats, "atlas_area", area_v)
         bump(field_stats, "atlas_highest_point", high_m_v)
         bump(field_stats, "headlines_facts", headline_v if (headline_v and fact_v) else "")
@@ -560,7 +591,7 @@ def main() -> None:
         "unit_overall", "unit_distance", "unit_speed", "unit_temp", "unit_length", "unit_weight", "unit_fuel",
         "emergency_general", "emergency_police", "emergency_ambulance", "emergency_fire",
         "calling_prefix", "esim_supported", "drone_note", "weekend_days",
-        "headline", "state", "source_name", "tap_water_source_url", "tap_water_review_due", "frequency_alt_hz", "power_source_url", "reviewed_at",
+        "headline", "state", "source_name", "tap_water_source_url", "tap_water_review_due", "frequency_alt_hz", "power_source_url", "emergency_source_url", "emergency_reviewed_at", "emergency_review_due", "emergency_state", "reviewed_at",
     ], essentials_rows)
 
     write_tsv(OUT / "entry-pl.tsv", [
@@ -621,7 +652,7 @@ def main() -> None:
         ("time_zone_iana", "IANA time zones (`zone1970.tab` + curated)"),
         ("currency_iso4217", "Currency (ISO 4217)"),
         ("calling_prefix", "Calling prefix (ITU E.164)"),
-        ("emergency_numbers", "Emergency numbers (ITU / national)"),
+        ("emergency_numbers", "Emergency numbers (direct official service evidence)"),
         ("atlas_area", "Atlas total area (km²)"),
         ("atlas_highest_point", "Atlas highest point (m)"),
         ("headlines_facts", "Editorial headline & sourced fact"),

@@ -35,6 +35,8 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         page.locator("#cp-open-landing").clickCompose()
         page.waitForCondition { page.url().endsWith("#/country/ISL/landing") }
         assertThat(page.locator("#cp-landing-view")).isVisible()
+        assertThat(page.locator("#cp-emergency-numbers")).containsText("112")
+        assertThat(page.locator("#cp-emergency-numbers")).containsText("Official emergency guidance")
         captureEvidence("country-profile-landing-phone")
 
         // Navigate to non-Latin / left-driving Japan profile
@@ -42,6 +44,12 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#country-profile-screen")).containsText("Japan")
         assertThat(page.locator("#cp-score-value")).isVisible()
         captureEvidence("country-profile-jpn-phone")
+        page.locator("#cp-tab-essentials").clickCompose()
+        val emergency = page.locator("#cp-emergency-numbers")
+        emergency.scrollComposeIntoView(bottomInset = 32.0)
+        assertThat(emergency).containsText("Police: 110")
+        assertThat(emergency).containsText("Ambulance: 119")
+        assertThat(emergency).containsText("Fire: 119")
 
         // Conditional entry details must be visible, not hidden behind the link.
         page.navigate("$webBaseUrl/#/country/BGD")

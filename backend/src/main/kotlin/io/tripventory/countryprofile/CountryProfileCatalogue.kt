@@ -199,7 +199,13 @@ class CountryProfileCatalogue {
                     police = er["emergency_police"]?.takeIf { it.isNotEmpty() },
                     ambulance = er["emergency_ambulance"]?.takeIf { it.isNotEmpty() },
                     fire = er["emergency_fire"]?.takeIf { it.isNotEmpty() },
-                    provenance = prov,
+                    reviewDue = er["emergency_review_due"]?.takeIf { it.isNotEmpty() },
+                    provenance = FactProvenance(
+                        sourceName = "Official emergency service guidance",
+                        sourceUrl = er["emergency_source_url"]?.takeIf { it.isNotEmpty() },
+                        reviewedAt = er["emergency_reviewed_at"]?.takeIf { it.isNotEmpty() },
+                        state = runCatching { FactState.valueOf(er["emergency_state"] ?: "UNKNOWN") }.getOrDefault(FactState.UNKNOWN),
+                    ),
                 ),
                 connectivity = ConnectivityInfoDto(
                     callingPrefix = er["calling_prefix"]?.takeIf { it.isNotEmpty() },

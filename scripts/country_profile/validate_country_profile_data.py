@@ -51,7 +51,7 @@ def main() -> int:
             if fname == "essentials-core.tsv":
                 all_keys = set(keys)
 
-    from build_country_profile_data import POWER_EVIDENCE, authoritative_entry_row, authoritative_water
+    from build_country_profile_data import POWER_EVIDENCE, authoritative_entry_row, authoritative_water, authoritative_emergency
     # Verify essentials-core.tsv completeness & anti-fabrication rules
     with (DATA / "essentials-core.tsv").open("r", encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t"):
@@ -73,8 +73,10 @@ def main() -> int:
                 errors.append(f"{key} missing currency_code")
             if not r["headline"]:
                 errors.append(f"{key} missing headline")
-            if key not in UNINHABITED and not any((r["emergency_general"], r["emergency_police"], r["emergency_ambulance"], r["emergency_fire"])):
-                errors.append(f"{key} (inhabited) missing emergency numbers")
+            actual_emergency = tuple(r[name] for name in ("emergency_general", "emergency_police",
+                "emergency_ambulance", "emergency_fire", "emergency_source_url", "emergency_reviewed_at", "emergency_review_due", "emergency_state"))
+            if actual_emergency != authoritative_emergency(key):
+                errors.append(f"{key} emergency numbers do not match reviewed service authority")
             if r["card_cash_band"] != "MEASURED" and r["measured_card_pct"]:
                 errors.append(f"{key} has measured_card_pct without MEASURED band")
             if key in UNINHABITED and r["tap_water_verdict"] == "SAFE_TO_DRINK":

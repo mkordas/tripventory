@@ -42,6 +42,21 @@ class DestinationScoreAndEnginesTest {
     }
 
     @Test
+    fun `emergency contacts fail closed for legacy cache and invalid or expired provenance`() {
+        val valid = EmergencyNumbersDto(
+            general = "112", provenance = FactProvenance("Official", sourceUrl = "https://example.org/emergency",
+                reviewedAt = "2026-12-24"), reviewDue = "2027-12-24",
+        )
+        assertEquals("112", CountryEssentialsEvaluators.emergencyNumbers(valid, "2026-12-24").general)
+        for (invalid in listOf(valid.copy(reviewDue = null), valid.copy(reviewDue = "2026-01-01"),
+            valid.copy(provenance = FactProvenance("Legacy")), valid.copy(provenance = null))) {
+            assertNull(CountryEssentialsEvaluators.emergencyNumbers(invalid, "2026-12-24").general)
+        }
+        assertNull(CountryEssentialsEvaluators.emergencyNumbers(valid, "invalid").general)
+        assertNull(CountryEssentialsEvaluators.emergencyNumbers(valid, "2026-12-23").general)
+    }
+
+    @Test
     fun `essentials evaluators enforce safety rules`() {
         // Water expiry & warning override
         val expiredWater = TapWaterInfoDto(TapWaterVerdict.SAFE_TO_DRINK, validUntil = "2026-01-01")

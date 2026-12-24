@@ -134,6 +134,22 @@ object CountryEssentialsEvaluators {
         return info.verdict
     }
 
+    /** Legacy snapshots and expired or unsupported numbers must not look verified. */
+    fun emergencyNumbers(info: EmergencyNumbersDto, todayIso: String): EmergencyNumbersDto {
+        val today = runCatching { LocalDate.parse(todayIso) }.getOrNull()
+        val reviewed = runCatching { LocalDate.parse(info.provenance?.reviewedAt.orEmpty()) }.getOrNull()
+        val due = runCatching { LocalDate.parse(info.reviewDue.orEmpty()) }.getOrNull()
+        val verified = info.provenance?.state == FactState.VERIFIED &&
+            info.provenance?.sourceUrl?.startsWith("https://") == true &&
+            today != null && reviewed != null && due != null && reviewed <= today && today <= due
+        return if (verified) info else EmergencyNumbersDto(
+            provenance = FactProvenance(
+                sourceName = "Emergency service guidance",
+                state = if (info.provenance?.state == FactState.NOT_APPLICABLE) FactState.NOT_APPLICABLE else FactState.UNKNOWN,
+            ),
+        )
+    }
+
     /**
      * Resolves entry rules strictly keyed by citizenship.
      * Polish citizen rules are returned ONLY when `citizenshipIso2 == "PL"`.

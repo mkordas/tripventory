@@ -12,7 +12,7 @@ Epistemic policy: **Verified**, **Not Applicable**, and **Unknown (Gap)** are tr
 | IANA time zones (`zone1970.tab` + curated) | 270 | 0 | 0 | 100.0% |
 | Currency (ISO 4217) | 270 | 0 | 0 | 100.0% |
 | Calling prefix (ITU E.164) | 266 | 4 | 0 | 100.0% |
-| Emergency numbers (ITU / national) | 263 | 7 | 0 | 100.0% |
+| Emergency numbers (direct official service evidence) | 39 | 7 | 224 | 17.0% |
 | Atlas total area (km²) | 270 | 0 | 0 | 100.0% |
 | Atlas highest point (m) | 270 | 0 | 0 | 100.0% |
 | Editorial headline & sourced fact | 270 | 0 | 0 | 100.0% |
