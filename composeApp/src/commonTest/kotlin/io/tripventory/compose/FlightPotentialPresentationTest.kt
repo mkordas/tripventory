@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.domain.RarityTier
+
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.FlightPotentialAirportDto
 import io.tripventory.shared.api.FlightPotentialBriefingDto
@@ -137,7 +139,8 @@ class FlightPotentialPresentationTest {
             rows.map { it.kind },
         )
         assertEquals("No clock change", rows.single { it.kind == FlightPotentialBriefingRowKind.CLOCK_CHANGE }.text)
-        assertEquals("Epic", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_RARITY }.text)
+        assertEquals("Destination rarity", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_RARITY }.text)
+        assertEquals(RarityTier.EPIC, rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_RARITY }.rarity)
         assertEquals("Annual passengers: 300,000", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_PASSENGERS }.text)
         assertEquals("Steep mountain strip", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH }.text)
         assertEquals("First flight on A388: Yes", rows.single { it.kind == FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE }.text)
@@ -158,10 +161,11 @@ class FlightPotentialPresentationTest {
 
         val rows = flightPotentialBriefingRows(briefing, strings, null)
 
-        assertEquals("Unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.DISTANCE }.text)
+        assertEquals("Great-circle distance: Unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.DISTANCE }.text)
         assertEquals("No clock change", rows.single { it.kind == FlightPotentialBriefingRowKind.CLOCK_CHANGE }.text)
-        assertEquals("Unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_PASSENGERS }.text)
-        assertEquals("Unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH }.text)
+        assertEquals("Annual passengers: Unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_PASSENGERS }.text)
+        assertEquals("Special approach: Unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH }.text)
+        assertTrue(rows.none { it.text == "Unknown" })
         assertEquals("Aircraft type unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE }.text)
     }
 
