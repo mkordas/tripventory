@@ -47,8 +47,10 @@ class SharingCircleServiceUnitTest {
             check(consents.values.none { it.id !in revoked && it.circleId == consent.circleId && it.kind == consent.kind })
             consents[consent.id] = consent
         }
-        override fun updateConsentExpiry(consentId: UUID, expiresAt: Instant) {
-            consents[consentId] = consents.getValue(consentId).copy(expiresAt = expiresAt)
+        override fun updateConsentExpiry(userId: UUID, consentId: UUID, expiresAt: Instant): Boolean {
+            val open = openConsents(userId).firstOrNull { it.id == consentId } ?: return false
+            consents[consentId] = open.copy(expiresAt = expiresAt)
+            return true
         }
         override fun revokeConsents(userId: UUID, revokedAt: Instant, circleId: UUID?, kind: LiveConsentKind?): Int {
             val owned = circles.filter { it.userId == userId }.map { it.id }.toSet()
@@ -112,6 +114,8 @@ class SharingCircleServiceUnitTest {
         val id = circle()
         fun grant(expiresAt: String?) = service.grantConsent(user, id, LiveConsentKind.PLACES, expiresAt).expiresAt
         assertEquals(days(14).toString(), grant(null))
+        assertEquals(days(3).toString(), grant(days(3).toString()))
+        assertEquals(days(3).toString(), grant(null), "a repeated request keeps what the owner chose")
         assertEquals(days(30).toString(), grant(days(30).toString()))
         assertEquals(days(30).toString(), grant(days(30).plusSeconds(120).toString()), "a fast device clock is clamped")
         listOf(days(30).plusSeconds(301).toString(), start.toString(), days(-1).toString(), "tomorrow", "").forEach {

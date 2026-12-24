@@ -2,6 +2,7 @@ package io.tripventory.privacy
 
 import io.tripventory.archive.application.PersonalArchiveService
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.common.UserTimelineLock
 import io.tripventory.privacy.application.SharingCircleService
 import io.tripventory.shared.api.CircleConsentDto
 import io.tripventory.shared.api.SharingCircleDto
@@ -23,6 +24,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import org.springframework.transaction.support.TransactionTemplate
 import org.testcontainers.junit.jupiter.Testcontainers
 import tools.jackson.databind.ObjectMapper
 import java.net.URI
@@ -31,7 +33,11 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /** TV-1051: circle and consent endpoints against the real schema. */
 @Testcontainers(disabledWithoutDocker = true)
@@ -43,6 +49,8 @@ class SharingCircleIntegrationTest {
     @Autowired private lateinit var archive: PersonalArchiveService
     @Autowired private lateinit var service: SharingCircleService
     @Autowired private lateinit var mapper: ObjectMapper
+    @Autowired private lateinit var transactions: TransactionTemplate
+    @Autowired private lateinit var lock: UserTimelineLock
     private val http: HttpClient = HttpClient.newHttpClient()
     private val user: UUID = UUID.fromString("11111111-1111-4111-8111-111111111111")
 
@@ -89,7 +97,13 @@ class SharingCircleIntegrationTest {
         }
         val expiry = Instant.now().plus(Duration.ofDays(3)).toString()
         assertEquals(200, call("PUT", "/circles/${friends.id}/consents/PLACES", """{"expiresAt":"$expiry"}""").statusCode())
-        assertEquals(200, call("PUT", "/circles/${friends.id}/consents/PLACES").statusCode())
+        val repeated = call("PUT", "/circles/${friends.id}/consents/PLACES")
+        assertEquals(200, repeated.statusCode())
+        assertEquals(
+            Instant.parse(expiry).truncatedTo(ChronoUnit.MILLIS),
+            Instant.parse(mapper.readValue(repeated.body(), CircleConsentDto::class.java).expiresAt),
+            "a repeated request keeps the chosen expiry",
+        )
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM circle_consent WHERE circle_id = ?", Int::class.java, UUID.fromString(friends.id)))
         assertEquals(LiveConsentKind.entries, circles().circles.single { it.id == family.id }.consents.map { it.kind })
 
@@ -136,12 +150,55 @@ class SharingCircleIntegrationTest {
     fun `invalid input is a 400`() {
         val circle = create("Family")
         val tooLate = Instant.now().plus(Duration.ofDays(31)).toString()
-        assertEquals(400, call("POST", "/circles", """{"name":"  "}""").statusCode())
+        listOf("""{"name":"  "}""", """{"name":null}""", "{}", "{").forEach {
+            assertEquals(400, call("POST", "/circles", it).statusCode(), it)
+        }
         assertEquals(400, call("PUT", "/circles/${circle.id}/consents/PLACES", """{"expiresAt":"$tooLate"}""").statusCode())
         assertEquals(400, call("PUT", "/circles/${circle.id}/consents/PLACES", """{"expiresAt":"2020-01-01T00:00:00Z"}""").statusCode())
         assertEquals(400, call("PUT", "/circles/${circle.id}/consents/EVERYTHING").statusCode())
         assertEquals(400, call("DELETE", "/circles/not-a-uuid").statusCode())
         assertTrue(circles().circles.single().consents.isEmpty())
+        val bodiless = http.send(
+            HttpRequest.newBuilder(URI.create("http://localhost:$port/api/v1/sharing/circles/${circle.id}/consents/PLACES"))
+                .PUT(HttpRequest.BodyPublishers.noBody()).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, bodiless.statusCode(), "a grant needs neither body nor content type")
+    }
+
+    @Test
+    fun `parallel grants keep one open consent and none survives a waiting revoke-all`() {
+        val id = UUID.fromString(create("Family").id)
+        val pool = Executors.newFixedThreadPool(8)
+        try {
+            val grants = (1..16).map { pool.submit { service.grantConsent(user, id, LiveConsentKind.PLACES, null) } }
+            grants.forEach { it.get(30, TimeUnit.SECONDS) }
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM circle_consent WHERE circle_id = ?", Int::class.java, id))
+
+            // While another transaction holds the user's lock, neither a grant nor a revoke may pass it.
+            val held = CountDownLatch(1)
+            val release = CountDownLatch(1)
+            val holder = pool.submit {
+                transactions.executeWithoutResult {
+                    lock.lock(user)
+                    held.countDown()
+                    release.await(30, TimeUnit.SECONDS)
+                }
+            }
+            assertTrue(held.await(30, TimeUnit.SECONDS))
+            val waiting = listOf(
+                pool.submit { service.grantConsent(user, id, LiveConsentKind.FLIGHTS, null) },
+                pool.submit { service.revokeAll(user) },
+            )
+            Thread.sleep(300)
+            assertTrue(waiting.none { it.isDone }, "both wait for the lock")
+            release.countDown()
+            (waiting + holder).forEach { it.get(30, TimeUnit.SECONDS) }
+            service.revokeAll(user)
+            assertTrue(service.consentedKinds(user).isEmpty())
+        } finally {
+            pool.shutdownNow()
+        }
     }
 
     @Test
@@ -159,6 +216,12 @@ class SharingCircleIntegrationTest {
         assertEquals(404, call("PUT", "/circles/$foreign/consents/FLIGHTS").statusCode())
         assertEquals(404, call("DELETE", "/circles/$foreign/consents/PLACES").statusCode())
         assertEquals(404, call("DELETE", "/circles/$foreign").statusCode())
+        val gone = create("Gone").id.also { assertEquals(204, call("DELETE", "/circles/$it").statusCode()) }
+        listOf(gone, UUID.randomUUID().toString()).forEach {
+            assertEquals(404, call("PUT", "/circles/$it/consents/PLACES").statusCode())
+            assertEquals(404, call("DELETE", "/circles/$it/consents/PLACES").statusCode())
+            assertEquals(404, call("DELETE", "/circles/$it").statusCode())
+        }
         assertEquals(204, call("POST", "/revoke-all").statusCode())
         assertEquals(setOf(LiveConsentKind.PLACES), service.consentedKinds(other), "still theirs")
         assertFalse(circles().circles.any { it.id == foreign.toString() })

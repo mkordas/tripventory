@@ -58,7 +58,8 @@ class SharingCircleService(
     }
 
     /**
-     * Grants one kind, or changes the expiry of a consent that is still active. After an expiry or a revoke a new
+     * Grants one kind, or changes the expiry of a consent that is still active; without [expiresAt] an active consent
+     * stays as it is, so a repeated request never lengthens or shortens what the owner chose. After an expiry or a revoke a new
      * window starts, so what happened in between is never shared.
      */
     @Transactional
@@ -66,14 +67,15 @@ class SharingCircleService(
         repository.lockSharing(userId)
         requireCircle(userId, circleId)
         val now = now()
-        val expiry = resolveExpiry(expiresAt, now)
+        val requested = expiresAt?.let { parseExpiry(it, now) }
         val current = activeConsents(userId).firstOrNull { it.circleId == circleId && it.kind == kind }
         if (current != null) {
-            repository.updateConsentExpiry(current.id, expiry)
-            return toDto(current.copy(expiresAt = expiry))
+            if (requested == null) return toDto(current)
+            check(repository.updateConsentExpiry(userId, current.id, requested)) { "The consent changed under the sharing lock" }
+            return toDto(current.copy(expiresAt = requested))
         }
         repository.revokeConsents(userId, now, circleId, kind) // Closes an expired row, if there is one.
-        val granted = CircleConsentRecord(UUID.randomUUID(), circleId, kind, now, expiry)
+        val granted = CircleConsentRecord(UUID.randomUUID(), circleId, kind, now, requested ?: now.plus(DEFAULT_CONSENT))
         repository.insertConsent(granted)
         return toDto(granted)
     }
@@ -110,8 +112,7 @@ class SharingCircleService(
         return repository.openConsents(userId).filter { it.expiresAt.isAfter(now) }
     }
 
-    private fun resolveExpiry(requested: String?, now: Instant): Instant {
-        if (requested == null) return now.plus(DEFAULT_CONSENT)
+    private fun parseExpiry(requested: String, now: Instant): Instant {
         val expiry = try {
             Instant.parse(requested.trim()).truncatedTo(ChronoUnit.MILLIS)
         } catch (_: DateTimeParseException) {

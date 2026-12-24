@@ -29,6 +29,7 @@ Tripventory is a signed-in personal travel record and world catalogue. The app s
 | GPS track points (when you record) | Ordered samples for a transport activity | Mobile GPS capture; README § offline edits |
 | Offline outbox mutations | Sync with idempotency | `sync/` package; README |
 | Privacy scopes and share settings | ONLY_ME and related visibility | `privacy/` package; OD-07 in owner decisions |
+| Sharing circles: the names you give them, and which kinds of live moments each may see, from when until when | Your consent for live sharing (not offered in the app yet). Deleted circles and ended consents are kept until you delete the account | `SharingCircleService`; Flyway `V1051__sharing_circles.sql` |
 
 ### Imports and attachments
 

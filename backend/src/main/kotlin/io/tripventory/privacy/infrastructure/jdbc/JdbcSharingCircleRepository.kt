@@ -23,7 +23,7 @@ interface SharingCircleRepository {
     /** Consents that are not revoked, including expired ones that no later grant has closed yet. */
     fun openConsents(userId: UUID): List<CircleConsentRecord>
     fun insertConsent(consent: CircleConsentRecord)
-    fun updateConsentExpiry(consentId: UUID, expiresAt: Instant)
+    fun updateConsentExpiry(userId: UUID, consentId: UUID, expiresAt: Instant): Boolean
 
     /** Closes open consents of the user, limited to one circle and one kind when these are given. */
     fun revokeConsents(userId: UUID, revokedAt: Instant, circleId: UUID? = null, kind: LiveConsentKind? = null): Int
@@ -87,9 +87,13 @@ class JdbcSharingCircleRepository(
         )
     }
 
-    override fun updateConsentExpiry(consentId: UUID, expiresAt: Instant) {
-        jdbc.update("UPDATE circle_consent SET expires_at = ? WHERE id = ?", Timestamp.from(expiresAt), consentId)
-    }
+    override fun updateConsentExpiry(userId: UUID, consentId: UUID, expiresAt: Instant): Boolean = jdbc.update(
+        """UPDATE circle_consent k
+              SET expires_at = ?
+             FROM sharing_circle c
+            WHERE k.id = ? AND k.revoked_at IS NULL AND c.id = k.circle_id AND c.user_id = ?""",
+        Timestamp.from(expiresAt), consentId, userId,
+    ) == 1
 
     override fun revokeConsents(userId: UUID, revokedAt: Instant, circleId: UUID?, kind: LiveConsentKind?): Int {
         val filters = StringBuilder()
