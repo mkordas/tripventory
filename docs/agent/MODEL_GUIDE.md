@@ -257,8 +257,6 @@ The catalogue/login check is model-free and does not prove quota or token refres
 `/resume` retains provider, model, effort and capability route for compatible already-pinned work;
 do not silently switch an existing claim. Older unattempted claims must pass current selection and claim checks.
 
-**Research preclaim preparation.** A bounded public entry sample and exact permitted catalogue paths are supplied before search; denied broad discovery is not evidence that the provider is unavailable.
-
 **Research route.** With the Google AI Ultra marker enabled, opt into Exa public search
 by creating an owner-owned regular file `~/Library/Application Support/Tripventory CLI/helium-research.enabled`
 containing exactly `exa` (the established filename now authorizes both Helium and Neon).
@@ -274,6 +272,12 @@ discovery without disabling Helium/Neon visual or known-URL work.
 The model catalogue/login check does not prove discovery. Before a claim the launcher runs a bounded,
 read-only `tripventory-research-probe` with the exact selected model/effort, no pre-supplied URLs, and demands
 actual completed websearch/webfetch events and verbatim facts from three distinct source pages (airport shards require distinct operator hosts).
+For coordinate shards TV-1018–1020 the launcher supplies up to eight unresolved public place slugs from the
+exact assigned range; the probe must choose three distinct subjects, bind each opened URL to an earlier
+search with that subject's slug words, and need not read the repository. Other probes use only
+concrete permitted catalogue paths, never a repository-wide glob. Failure categories distinguish provider
+transport, timeouts, permission denial, source access, missing entries and insufficient evidence without
+printing provider logs. No permission, provider or evidence gate is relaxed.
 A failed or unsupported trace, timeout, empty range or insufficient source evidence leaves the candidate
 unclaimed; no inference of capability from a model name. Save and use the recorded evidence in the
 PR, independently review its source authority and in-scope relevance, and keep inaccessible fields unknown.

@@ -75,6 +75,7 @@ need_e2e_compile=false
 need_digest=false
 need_script_tests=false
 need_local_next_tests=false
+need_research_preflight_tests=false
 need_ci_failure_tests=false
 need_preflight_tests=false
 need_screenshot_tests=false
@@ -121,6 +122,9 @@ while IFS= read -r f; do
       ;;
     scripts/next-local.zsh|scripts/tripventory-bootstrap.sh|scripts/tests/test_next_local.py)
       need_local_next_tests=true
+      ;;
+    .opencode/opencode.jsonc|scripts/research-preflight.py|scripts/tests/test_research_preflight.py)
+      need_research_preflight_tests=true
       ;;
     scripts/preflight.sh|scripts/preflight.py|scripts/tests/test_preflight.py)
       need_preflight_tests=true
@@ -265,6 +269,9 @@ if ! $digest_already_passed && $need_ci_failure_tests; then
 fi
 if ! $digest_already_passed && $need_local_next_tests; then
     steps+=("python3 -m unittest discover -s scripts/tests -p test_next_local.py")
+fi
+if ! $digest_already_passed && $need_research_preflight_tests; then
+    steps+=("python3 -m unittest discover -s scripts/tests -p test_research_preflight.py")
 fi
 if ! $digest_already_passed && $need_preflight_tests; then
   steps+=("python3 -m unittest discover -s scripts/tests -p test_preflight.py")

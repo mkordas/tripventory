@@ -704,8 +704,17 @@ if is_google_model "$local_model"; then
   if is_research_route; then agent_name=tripventory-research; fi
   # The exact provider/effort was pinned before claim. Resume the worktree, not an
   # unrelated OpenCode conversation. The durable branch/status is the source of truth.
-  "$cli" "${probe_args[@]}" -- "$opencode_bin" run --standalone --agent "$agent_name" --model "google-ai-plan/$local_model#$local_effort" -- "$prompt"
-  exit $?
+  if "$cli" "${probe_args[@]}" -- "$opencode_bin" run --standalone --agent "$agent_name" --model "google-ai-plan/$local_model#$local_effort" -- "$prompt"; then
+    exit 0
+  else
+    run_status=$?
+    # A provider/transport failure can happen after the atomic claim. Do not
+    # retry an ambiguous execution or select another ticket; the existing
+    # worktree and its pinned model/effort are the recovery boundary.
+    printf '\nTripventory: uruchomienie modelu przerwane (status %s). Claim %s i worktree zachowane; nie tworzę kolejnego PR-a.\n' "$run_status" "$ticket" >&2
+    printf 'Wznów ten sam claim: tripventory /resume %s %q\n' "$tier" "$worktree" >&2
+    exit "$run_status"
+  fi
 fi
 if [[ "$cmd" == /resume && -z "${fresh_claim-}" ]]; then
   # --last is scoped to the current worktree; never use --all.
