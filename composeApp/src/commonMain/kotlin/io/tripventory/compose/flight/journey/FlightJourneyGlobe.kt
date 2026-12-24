@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -230,13 +231,17 @@ internal fun FlightJourneyGlobe(
                         trailingIcon = if (presentMode == mode) ({ Text("✓", color = MaterialTheme.colorScheme.primary) }) else null,
                     )
                 }
-                ModeItem(JourneyCameraMode.FIT_ROUTE, "fit-route", UiTextFlightJourney.FIT_ROUTE, TripventoryIcons.CenterFocusStrong)
-                ModeItem(JourneyCameraMode.OVERVIEW, "overview", UiTextFlightJourney.WHOLE_EARTH, JourneyGlobeIcons.Earth)
-                if (input.aircraftPosition != null) {
-                    ModeItem(JourneyCameraMode.FOLLOW_AIRCRAFT, "follow", UiTextFlightJourney.FOLLOW, TripventoryIcons.MyLocation)
-                    ModeItem(JourneyCameraMode.CHASE_AIRCRAFT, "chase", UiTextFlightJourney.CHASE, JourneyGlobeIcons.Chase)
+                // The popup has its own layout root; its labels must stay out of the app-wide SelectionContainer,
+                // otherwise a mouse press on Web hangs the menu.
+                DisableSelection {
+                    ModeItem(JourneyCameraMode.FIT_ROUTE, "fit-route", UiTextFlightJourney.FIT_ROUTE, TripventoryIcons.CenterFocusStrong)
+                    ModeItem(JourneyCameraMode.OVERVIEW, "overview", UiTextFlightJourney.WHOLE_EARTH, JourneyGlobeIcons.Earth)
+                    if (input.aircraftPosition != null) {
+                        ModeItem(JourneyCameraMode.FOLLOW_AIRCRAFT, "follow", UiTextFlightJourney.FOLLOW, TripventoryIcons.MyLocation)
+                        ModeItem(JourneyCameraMode.CHASE_AIRCRAFT, "chase", UiTextFlightJourney.CHASE, JourneyGlobeIcons.Chase)
+                    }
+                    ModeItem(JourneyCameraMode.FREE_EXPLORE, "free", UiTextFlightJourney.FREE_CAMERA, TripventoryIcons.CenterFocusStrong)
                 }
-                ModeItem(JourneyCameraMode.FREE_EXPLORE, "free", UiTextFlightJourney.FREE_CAMERA, TripventoryIcons.CenterFocusStrong)
             }
         }
     }

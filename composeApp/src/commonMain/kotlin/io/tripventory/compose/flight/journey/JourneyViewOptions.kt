@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -90,18 +91,22 @@ internal fun JourneyViewOptions(
                         onClick = { expanded = true },
                     )
                     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                        GlobeStyle.entries.forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(strings.text(option.shortKey())) },
-                                onClick = { expanded = false; onStyle(option) },
-                                modifier = Modifier.testTag("journey-style-${option.name.lowercase()}")
-                                    .semantics { selected = style == option },
-                                leadingIcon = {
-                                    Icon(JourneyGlobeIcons.Style, null,
-                                        tint = if (style == option) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                                },
-                                trailingIcon = if (style == option) ({ Text("✓", color = MaterialTheme.colorScheme.primary) }) else null,
-                            )
+                        // The popup has its own layout root; its labels must stay out of the app-wide SelectionContainer,
+                        // otherwise a mouse press on Web hangs the menu.
+                        DisableSelection {
+                            GlobeStyle.entries.forEach { option ->
+                                DropdownMenuItem(
+                                    text = { Text(strings.text(option.shortKey())) },
+                                    onClick = { expanded = false; onStyle(option) },
+                                    modifier = Modifier.testTag("journey-style-${option.name.lowercase()}")
+                                        .semantics { selected = style == option },
+                                    leadingIcon = {
+                                        Icon(JourneyGlobeIcons.Style, null,
+                                            tint = if (style == option) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                                    },
+                                    trailingIcon = if (style == option) ({ Text("✓", color = MaterialTheme.colorScheme.primary) }) else null,
+                                )
+                            }
                         }
                     }
                 }
