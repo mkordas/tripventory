@@ -41,6 +41,7 @@ internal data class AutoVisitSafetyCommand(val mutation: PendingMutation?, val r
 internal class AutoVisitStore(private val settings: Settings, namespace: String) {
     private val key = "tripventory.autovisit.v1.$namespace"
     private val safetyKey = "$key.safety"
+    private val stopKey = "$key.stop-requested"
     private val json = Json { ignoreUnknownKeys = true }
 
     private fun decode(raw: String): AutoVisitLocalState? =
@@ -68,8 +69,16 @@ internal class AutoVisitStore(private val settings: Settings, namespace: String)
     /** Only after the primary state and exact queued command have both been persisted. */
     fun clearSafety() = settings.remove(safetyKey)
 
+    /** Written before the engine is free to commit the stop, so a process that ends meanwhile cannot lose it. */
+    fun requestStop(atMs: Long) = settings.putLong(stopKey, atMs)
+
+    fun stopRequested(): Boolean = settings.hasKey(stopKey)
+
+    fun clearStopRequest() = settings.remove(stopKey)
+
     fun clear() {
         settings.remove(key)
+        clearStopRequest()
         clearSafety()
     }
 }

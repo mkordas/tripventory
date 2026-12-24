@@ -4,6 +4,7 @@ import com.russhwolf.settings.Settings
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.platformLanguageTag
+import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.SettingsCacheStorage
@@ -27,11 +28,12 @@ object AutoVisitRuntime {
     private const val ACTIVE_ACCOUNT_KEY = "tripventory.autovisit.active-account"
     /** Replaced only by tests. */
     internal var settingsOverride: Settings? = null
+    internal var storageOverride: OfflineCacheStorage? = null
     private val defaultSettings by lazy { Settings() }
     private val settings get() = settingsOverride ?: defaultSettings
     private var current: AutoVisitEngine? = null
     // A failed persistent sign-out must not resurrect the account in this process.
-    private var headlessBlocked = false
+    internal var headlessBlocked = false
 
     /** The engine of the signed-in account. Switching accounts first stops everything of the previous one. */
     fun bind(
@@ -52,7 +54,7 @@ object AutoVisitRuntime {
         if (headlessBlocked) return null
         val account = settings.getStringOrNull(ACTIVE_ACCOUNT_KEY) ?: return null
         // The same platform store the app writes to. Settings alone would hide the account's visited places.
-        val storage = OfflineStorageProvider.cacheStorage(SettingsCacheStorage(settings))
+        val storage = storageOverride ?: OfflineStorageProvider.cacheStorage(SettingsCacheStorage(settings))
         val store = PlaceLocalStore(storage)
         // Detection never needs the network: a wakeup only reads the verified local edition.
         val places = PlaceOfflineCatalogue(store, PlaceCatalogSync({ error("Travel Mode reads local copies only") }, store))

@@ -24,7 +24,6 @@ import io.tripventory.compose.autovisit.AutoVisitConsent
 import io.tripventory.compose.autovisit.AutoVisitEngine
 import io.tripventory.compose.autovisit.AutoVisitRuntime
 import io.tripventory.compose.autovisit.TravelModeAccess
-import io.tripventory.compose.autovisit.TravelModeBinding
 import io.tripventory.compose.autovisit.TravelModeHost
 import io.tripventory.compose.autovisit.TravelModePlatform
 import io.tripventory.compose.autovisit.TravelModePolicy
@@ -54,6 +53,7 @@ import kotlin.coroutines.resume
 internal object AndroidTravelMode : TravelModePlatform {
     const val EXTRA_BURST_ENDS_AT = "io.tripventory.extra.BURST_ENDS_AT"
     const val EXTRA_SLOT = "io.tripventory.extra.SLOT"
+    const val EXTRA_ACCOUNT = "io.tripventory.extra.ACCOUNT"
     const val REARM_SLOT = TravelModePolicy.MAX_REGIONS
     private const val OUTER_REARM_SLOT = REARM_SLOT + 1
     const val BURST_NOTIFICATION_ID = 6420
@@ -272,7 +272,7 @@ internal object AndroidTravelMode : TravelModePlatform {
     }
 
     private fun binding(engine: AutoVisitEngine, consent: AutoVisitConsent) =
-        TravelModeBinding(engine.accountNamespace, consent).encoded()
+        "${engine.accountNamespace}:${consent.epochId}:${consent.revision}:${consent.backgroundEndsAtMs}"
 
     private fun wakeToken() = state().getString(KEY_WAKE_TOKEN, null)
     private fun wakeUri(token: String?) = token?.let { Uri.parse("tripventory-travel://wake/$it") }
@@ -284,9 +284,6 @@ internal object AndroidTravelMode : TravelModePlatform {
         return token != null && token == wakeToken() && AutoVisitRuntime.isCurrent(engine) &&
             state().getString(KEY_BINDING, null) == binding(engine, consent)
     }
-
-    fun acceptsTurnOff(engine: AutoVisitEngine, token: String?): Boolean =
-        TravelModeBinding.mayTurnOff(engine.accountNamespace, token, wakeToken(), state().getString(KEY_BINDING, null))
 
     /** Still the registered token, although the stored consent has moved on: the process ended between the two. */
     fun isLeftover(token: String?): Boolean = token != null && token == wakeToken()
@@ -342,6 +339,14 @@ internal object AndroidTravelMode : TravelModePlatform {
 
     private fun broadcast(action: String, requestCode: Int, token: String? = wakeToken()): PendingIntent = PendingIntent.getBroadcast(
         app, requestCode, Intent(app, TravelModeEventReceiver::class.java).setAction(action).setData(wakeUri(token)),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    /** Names the account of the status, so a late tap cannot stop another one. Extras are readable by this app only. */
+    private fun turnOffIntent(): PendingIntent = PendingIntent.getBroadcast(
+        app, 0,
+        Intent(app, TravelModeEventReceiver::class.java).setAction(TravelModeEventReceiver.ACTION_TURN_OFF).setData(wakeUri(wakeToken()))
+            .putExtra(EXTRA_ACCOUNT, AutoVisitRuntime.headless()?.accountNamespace),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
@@ -421,7 +426,7 @@ internal object AndroidTravelMode : TravelModePlatform {
             )
         }
         val turnOff = Notification.Action.Builder(
-            null, strings.text(UiTextWorld.TRAVEL_MODE_TURN_OFF), broadcast(TravelModeEventReceiver.ACTION_TURN_OFF, 0),
+            null, strings.text(UiTextWorld.TRAVEL_MODE_TURN_OFF), turnOffIntent(),
         ).build()
         val notification = builder(title, text).setOngoing(true).setOnlyAlertOnce(!reminder).addAction(turnOff)
             .setDeleteIntent(broadcast(TravelModeEventReceiver.ACTION_STATUS_DISMISSED, 0)).build()

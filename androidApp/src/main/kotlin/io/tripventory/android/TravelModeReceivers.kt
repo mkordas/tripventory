@@ -21,15 +21,11 @@ class TravelModeEventReceiver : BroadcastReceiver() {
     private suspend fun handle(intent: Intent) {
         // Signed out: whatever still wakes up is a leftover.
         val engine = AutoVisitRuntime.headless() ?: return AndroidTravelMode.disarm()
-        // Switching off must always work, also without a token or from a status that an interrupted change left behind.
-        // Only a delayed tap from another account is refused, so it cannot stop the new one.
+        // Switching off must always work: without a token, from a status that an interrupted change left behind, and when
+        // the queue cannot be written. Only a late tap on another account's status is refused; that status is replaced.
         if (intent.action == ACTION_TURN_OFF) {
-            val token = AndroidTravelMode.wakeTokenOf(intent)
-            if (AndroidTravelMode.acceptsTurnOff(engine, token)) {
-                runCatching { engine.stopTravelMode() }
-            } else if (AndroidTravelMode.isLeftover(token)) {
-                AndroidTravelMode.replan()
-            }
+            val refused = runCatching { !engine.stopFromStatus(intent.getStringExtra(AndroidTravelMode.EXTRA_ACCOUNT)) }.getOrDefault(false)
+            if (refused) AndroidTravelMode.replan()
             return
         }
         val token = AndroidTravelMode.wakeTokenOf(intent) ?: return

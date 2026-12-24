@@ -197,17 +197,15 @@ class AutoVisitWakeupsTest {
     }
 
     @Test
-    fun turningOffWorksForTheSameAccountAlsoFromAnEarlierConsent() {
-        val account = "google:account-a"
-        val earlier = TravelModeBinding(account, AutoVisitConsent("epoch-1", 1, backgroundEndsAtMs = 5)).encoded()
-        fun allowed(by: String, token: String?, binding: String? = earlier) = TravelModeBinding.mayTurnOff(by, token, "token", binding)
-        assertTrue(allowed(account, "token"), "the stored consent may already be a later one")
-        assertTrue(allowed(account, null) && allowed(account, ""), "a status without a token")
-        assertTrue(allowed(account, "token", TravelModeBinding(account, AutoVisitConsent("epoch-1", 1)).encoded()))
-        assertFalse(allowed("google:account-b", "token"))
-        assertFalse(allowed("google", "token"), "one account name may start another")
-        assertFalse(allowed(account, "older-token"))
-        assertFalse(allowed(account, "token", null))
+    fun turnOffIsRefusedOnlyForTheStatusOfAnotherAccount() = runTest {
+        val engine = engine()
+        assertFalse(engine.stopFromStatus("account-b"))
+        assertNotNull(engine.tryStartBurst(), "still on")
+        assertTrue(engine.stopFromStatus("account-a"))
+        assertNull(engine.tryStartBurst())
+        engine.startTravelMode(TravelModeDuration.WEEK)
+        assertTrue(engine.stopFromStatus(null), "a status without an account stops")
+        assertNull(engine.tryStartBurst())
     }
 
     /** A new engine that knows only what was stored. */

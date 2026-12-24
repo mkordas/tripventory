@@ -4,6 +4,7 @@ import com.russhwolf.settings.Settings
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -70,19 +71,23 @@ class AutoVisitOutboxTest {
         val stop3 = item(uuid(20_003), AUTO_VISIT_CONSENT_MUTATION, """{"autoVisitConsent":{"epochId":"e","epochRevision":3}}""")
         val revoke = item(uuid(20_004), AUTO_VISIT_CONSENT_MUTATION, """{"autoVisitConsent":{"epochId":"e","epochRevision":4,"revokedAt":"2026-12-24T00:00:00Z"}}""")
 
-        val supersedeSameEpochNonRevoke: (PendingMutation) -> Boolean = { existing ->
-            existing.mutationType == AUTO_VISIT_CONSENT_MUTATION &&
-                "\"epochId\":\"e\"" in existing.payloadJson &&
-                "\"revokedAt\"" !in existing.payloadJson
+        val sameEpochNotRevoked: (PendingMutation) -> Boolean = { existing ->
+            "\"epochId\":\"e\"" in existing.payloadJson && "\"revokedAt\"" !in existing.payloadJson
         }
-        outbox.enqueueAutomaticConsentSafety(stop1, supersedeSameEpochNonRevoke)
-        outbox.enqueueAutomaticConsentSafety(stop2, supersedeSameEpochNonRevoke)
-        outbox.enqueueAutomaticConsentSafety(stop3, supersedeSameEpochNonRevoke)
-        outbox.enqueueAutomaticConsentSafety(revoke, supersedeSameEpochNonRevoke)
+        suspend fun enqueue(item: PendingMutation) = outbox.enqueueAutomaticConsentSafety(item, drop = { false }, dropWhenFull = sameEpochNotRevoked)
+        suspend fun safetyIds() = outbox.pending().drop(MAX_PENDING_MUTATIONS).map { it.clientMutationId }
 
-        val pending = outbox.pending()
-        assertEquals(MAX_PENDING_MUTATIONS + 1, pending.size)
-        assertEquals(revoke.clientMutationId, pending.last().clientMutationId)
-        assertTrue(pending.none { it.clientMutationId in setOf(stop1.clientMutationId, stop2.clientMutationId, stop3.clientMutationId) })
+        enqueue(stop1)
+        enqueue(stop2)
+        assertEquals(listOf(stop1, stop2).map { it.clientMutationId }, safetyIds(), "nothing is dropped while there is room")
+        enqueue(stop3)
+        assertEquals(listOf(stop3.clientMutationId), safetyIds())
+        val other = item(uuid(20_005), AUTO_VISIT_CONSENT_MUTATION, """{"autoVisitConsent":{"epochId":"other","epochRevision":1}}""")
+        enqueue(other)
+        enqueue(revoke)
+        assertEquals(listOf(other, revoke).map { it.clientMutationId }, safetyIds(), "another consent stays")
+        assertFailsWith<IllegalArgumentException> { enqueue(stop1) }
+        assertEquals(listOf(other, revoke).map { it.clientMutationId }, safetyIds(), "a refused item changes nothing")
+        assertEquals(MAX_PENDING_MUTATIONS + 2, outbox.pending().size)
     }
 }

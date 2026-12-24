@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -51,7 +52,7 @@ class AutoVisitEngine(
     val accountNamespace: String,
     settings: Settings,
     private val outbox: OfflineOutbox,
-    private val context: AutoVisitContextSource,
+    internal val context: AutoVisitContextSource,
     private val scope: CoroutineScope,
     private val travelMode: () -> TravelModePlatform? = { null },
     private val clockMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
@@ -65,7 +66,9 @@ class AutoVisitEngine(
 
     private val mutex = Mutex()
     private val store = AutoVisitStore(settings, accountNamespace)
-    private var local = store.load()
+    /** A stop that was asked for but not committed yet. Nothing may run, plan or be captured in Travel Mode meanwhile. */
+    private val stopRequestedAtMs = MutableStateFlow<Long?>(null)
+    private var local = store.load().withInterruptedStop()
     private var edition: AutoVisitCatalogue? = null
     private val sessions = mutableMapOf<AutoVisitTrigger, Session>()
     private var trimJob: Job? = null
@@ -97,21 +100,33 @@ class AutoVisitEngine(
 
     /** Explore while open, and road trips the owner records explicitly. Switching it off keeps finished receipts. */
     suspend fun setForegroundEnabled(enabled: Boolean) {
+        if (!enabled) return withdraw {
+            val current = local.consent?.takeIf { it.foreground } ?: return@withdraw
+            val now = clockMs()
+            val stopped = current.copy(foreground = false, revision = maxOf(local.lastRevision + 1, now))
+            val change = AutoVisitSafetyCommand(AutoVisitMutations.consent(outbox.newClientMutationId(), stopped, now))
+            commitSafetyLocked(local.copy(consent = stopped, lastRevision = stopped.revision, foregroundStartedAtMs = 0), change)
+        }
         try {
             mutex.withLock {
-                val current = local.consent
-                if ((current?.foreground ?: false) == enabled) return@withLock
-                if (enabled) {
-                    flushSafetyLocked()
-                    changeConsentLocked((current ?: newEpoch()).copy(foreground = true))
-                } else if (current != null) {
-                    val now = clockMs()
-                    val stopped = current.copy(foreground = false, revision = maxOf(local.lastRevision + 1, now))
-                    val change = AutoVisitSafetyCommand(AutoVisitMutations.consent(outbox.newClientMutationId(), stopped, now))
-                    commitSafetyLocked(local.copy(consent = stopped, lastRevision = stopped.revision, foregroundStartedAtMs = 0), change)
-                }
+                if (local.consent?.foreground == true) return@withLock
+                flushSafetyLocked()
+                changeConsentLocked((local.consent ?: newEpoch()).copy(foreground = true))
             }
         } finally { withContext(NonCancellable) { applyTravelMode() } }
+    }
+
+    /** Runs to its end even when the caller gives up (a closed screen, the time limit of a wakeup) or the engine is released. */
+    private suspend fun withdraw(change: suspend () -> Unit) {
+        scope.async(NonCancellable) {
+            runCatching {
+                try {
+                    mutex.withLock { change() }
+                } finally {
+                    applyTravelMode()
+                }
+            }
+        }.await().getOrThrow()
     }
 
     /** Starts Travel Mode, or extends it while it is running. Foreground consent is not changed. */
@@ -134,28 +149,60 @@ class AutoVisitEngine(
 
     /** A normal stop: monitoring ends now, visits already detected still synchronize. */
     suspend fun stopTravelMode() {
-        try {
-            mutex.withLock {
-                val now = clockMs()
-                val current = local.consent?.takeIf { it.travelModeActive(now) } ?: return@withLock
-                val stopped = current.copy(backgroundEndsAtMs = now, untilOff = false)
-                val change = AutoVisitSafetyCommand(AutoVisitMutations.consent(outbox.newClientMutationId(), stopped, now))
-                commitSafetyLocked(local.copy(consent = stopped), change)
-            }
-        } finally { withContext(NonCancellable) { applyTravelMode() } }
+        requestStop()
+        withdraw {
+            stopRequestedAtMs.value = null
+            val next = local.withStop(clockMs())
+            if (next == null) store.clearStopRequest() else commitSafetyLocked(next.first, next.second)
+        }
     }
 
+    /**
+     * "Turn off" in the status notification, which names the account it was shown for. Only a late tap that certainly
+     * belongs to another account is refused (false); in every doubt it stops.
+     */
+    suspend fun stopFromStatus(statusAccount: String?): Boolean {
+        if (statusAccount != null && statusAccount != accountNamespace) return false
+        stopTravelMode()
+        return true
+    }
+
+    /** Takes effect before the lock, which loading the catalogue can hold for longer than a wakeup may run. */
+    private fun requestStop() {
+        val now = clockMs()
+        stopRequestedAtMs.value = now
+        runCatching { store.requestStop(now) }
+        retireTrigger(AutoVisitTrigger.GEOFENCE)
+        _snapshot.update { it.copy(consent = it.consent?.stoppedAt(now), travelMode = TravelModeStatus.OFF) }
+        if (scope.isActive) travelMode()?.apply(null)
+    }
+
+    private fun AutoVisitConsent.stoppedAt(atMs: Long) = if (travelModeActive(atMs)) copy(backgroundEndsAtMs = atMs, untilOff = false) else this
+
+    /** The stopped state and its command for the server, or null when Travel Mode is not running. */
+    private fun AutoVisitLocalState.withStop(now: Long): Pair<AutoVisitLocalState, AutoVisitSafetyCommand>? {
+        val stopped = consent?.takeIf { it.travelModeActive(now) }?.stoppedAt(now) ?: return null
+        return copy(consent = stopped) to AutoVisitSafetyCommand(AutoVisitMutations.consent(outbox.newClientMutationId(), stopped, now))
+    }
+
+    /** The process ended between a requested stop and its commit: the new engine starts stopped and tells the server later. */
+    private fun AutoVisitLocalState.withInterruptedStop(): AutoVisitLocalState {
+        if (!store.stopRequested()) return this
+        val (stopped, command) = withStop(clockMs()) ?: return this
+        return stopped.copy(startRefused = false, pendingSafety = stopped.pendingSafety + command, safetyVersion = safetyVersion + 1)
+    }
+
+    /** Travel Mode consent that may be acted on now. */
+    private fun travelConsentLocked(now: Long): AutoVisitConsent? =
+        local.consent?.takeIf { stopRequestedAtMs.value == null && local.pendingSafety.isEmpty() && it.travelModeActive(now) }
+
     /** Withdraws consent immediately, even when the offline queue cannot be written. */
-    suspend fun revoke() {
-        try {
-            mutex.withLock {
-                val now = clockMs()
-                val withdrawal = local.consent?.let { AutoVisitMutations.consent(outbox.newClientMutationId(), it, now, revoked = true) }
-                // A failed prior revoke already holds the only durable epoch ID. Never overwrite it with null.
-                val change = AutoVisitSafetyCommand(withdrawal ?: local.pendingSafety.lastOrNull { it.revoke }?.mutation, revoke = true)
-                commitSafetyLocked(local.copy(consent = null, needsRenewal = false, suggestions = emptyList(), pendingSafety = emptyList(), foregroundStartedAtMs = 0), change)
-            }
-        } finally { withContext(NonCancellable) { applyTravelMode() } }
+    suspend fun revoke() = withdraw {
+        val now = clockMs()
+        val withdrawal = local.consent?.let { AutoVisitMutations.consent(outbox.newClientMutationId(), it, now, revoked = true) }
+        // A failed prior revoke already holds the only durable epoch ID. Never overwrite it with null.
+        val change = AutoVisitSafetyCommand(withdrawal ?: local.pendingSafety.lastOrNull { it.revoke }?.mutation, revoke = true)
+        commitSafetyLocked(local.copy(consent = null, needsRenewal = false, suggestions = emptyList(), pendingSafety = emptyList(), foregroundStartedAtMs = 0), change)
     }
 
     /** Assign the stopped state before any fallible disk operation. A pending stop blocks detection and transport. */
@@ -193,6 +240,8 @@ class AutoVisitEngine(
                 }
             } else {
                 val epoch = AutoVisitMutations.consentOf(consentMutation)?.epochId
+                // The server refuses a visit whose consent it never saw, so that consent stays ahead of it in the queue.
+                val needed = outbox.pending().mapNotNull { AutoVisitMutations.receiptOf(it)?.autoVisitReceipt?.consentEpochRevision }.toSet()
                 outbox.enqueueAutomaticConsentSafety(
                     mutation = consentMutation,
                     drop = { mutation ->
@@ -203,7 +252,8 @@ class AutoVisitEngine(
                     },
                     dropWhenFull = { mutation ->
                         val existing = AutoVisitMutations.consentOf(mutation)
-                        !command.revoke && existing != null && existing.revokedAt == null && existing.epochId == epoch
+                        !command.revoke && existing != null && existing.revokedAt == null && existing.epochId == epoch &&
+                            existing.epochRevision !in needed
                     },
                 )
             }
@@ -211,6 +261,7 @@ class AutoVisitEngine(
             persistLocked(local.copy(pendingSafety = local.pendingSafety.drop(1)))
         }
         store.clearSafety()
+        if (stopRequestedAtMs.value == null) store.clearStopRequest()
     }
 
     /** Check the live queue immediately before sending, not an earlier sync snapshot. */
@@ -276,7 +327,7 @@ class AutoVisitEngine(
     private suspend fun applyTravelMode() = applyMutex.withLock {
         if (!scope.isActive) return@withLock
         val active = mutex.withLock {
-            val consent = local.consent?.takeIf { local.pendingSafety.isEmpty() && it.travelModeActive(clockMs()) }
+            val consent = travelConsentLocked(clockMs())
             val status = when {
                 consent == null -> TravelModeStatus.OFF
                 travelMode() == null -> TravelModeStatus.UNSUPPORTED
@@ -290,7 +341,7 @@ class AutoVisitEngine(
 
     /** The platform reports what actually happened; a late report cannot revive a mode that has ended. */
     suspend fun reportTravelMode(status: TravelModeStatus) = mutex.withLock {
-        val active = local.pendingSafety.isEmpty() && local.consent?.travelModeActive(clockMs()) == true
+        val active = travelConsentLocked(clockMs()) != null
         // Registering the regions again does not prove that a start is allowed now, so a refusal outlives it.
         val next = if (status == TravelModeStatus.BACKGROUND_START_DENIED) local.copy(startRefused = true) else local.copy(monitoring = status)
         if (active && next != local) persistLocked(next)
@@ -357,7 +408,7 @@ class AutoVisitEngine(
             return@withLock AutoVisitFixOutcome()
         }
         val now = clockMs()
-        val consent = local.consent
+        val consent = if (trigger == AutoVisitTrigger.GEOFENCE) travelConsentLocked(now) else local.consent
         if (!scope.isActive || local.pendingSafety.isNotEmpty() || consent == null || !consent.permits(trigger, now) || !consent.permits(trigger, sample.sampleEpochMs)) {
             sessions.remove(trigger)?.detector?.reset()
             return@withLock AutoVisitFixOutcome()
@@ -521,7 +572,7 @@ class AutoVisitEngine(
      * Null when Travel Mode is not active.
      */
     suspend fun planTravelMode(latitude: Double, longitude: Double): TravelModePlan? = mutex.withLock {
-        if (!scope.isActive || local.pendingSafety.isNotEmpty() || local.consent?.travelModeActive(clockMs()) != true) return@withLock null
+        if (!scope.isActive || travelConsentLocked(clockMs()) == null) return@withLock null
         val ready = context.catalogue() ?: return@withLock null
         val history = context.exploreState()
         val withoutWants = ExploreState(footprintBeenIds = history.footprintBeenIds, evidencesByPlace = history.evidencesByPlace)
@@ -581,10 +632,10 @@ class AutoVisitEngine(
     suspend fun tryStartBurst(stillAllowed: () -> Boolean = { true }): Long? = mutex.withLock {
         if (!stillAllowed()) return@withLock null
         val now = clockMs()
-        val consent = local.consent
+        val consent = travelConsentLocked(now)
         // Overlapping regions report together: one burst covers them all and costs one slot.
         if (now < burstRunsUntilMs) return@withLock null
-        if (!scope.isActive || local.pendingSafety.isNotEmpty() || consent == null || !TravelModePolicy.mayStartBurst(consent, local.burstStartsMs, now)) return@withLock null
+        if (!scope.isActive || consent == null || !TravelModePolicy.mayStartBurst(consent, local.burstStartsMs, now)) return@withLock null
         persistLocked(local.copy(burstStartsMs = (local.burstStartsMs + now).takeLast(TravelModePolicy.MAX_BURSTS_PER_HOUR)))
         TravelModePolicy.burstEndsAt(consent, now).also { burstRunsUntilMs = it }
     }
@@ -673,11 +724,13 @@ class AutoVisitEngine(
         const val MAX_ANNOUNCED = 200
         const val TRIM_INTERVAL_MS = 60_000L
     }
-}
 
-private fun AutoVisitSnapshot.withLocal(local: AutoVisitLocalState) = copy(
-    consent = local.consent.takeIf { local.pendingSafety.isEmpty() },
-    needsRenewal = local.needsRenewal,
-    suggestions = local.suggestions,
-    suppressedPlaceIds = local.suppressedPlaceIds,
-)
+    private fun AutoVisitSnapshot.withLocal(local: AutoVisitLocalState) = copy(
+        consent = local.consent.takeIf { local.pendingSafety.isEmpty() }?.let { consent ->
+            stopRequestedAtMs.value?.let { consent.stoppedAt(it) } ?: consent
+        },
+        needsRenewal = local.needsRenewal,
+        suggestions = local.suggestions,
+        suppressedPlaceIds = local.suppressedPlaceIds,
+    )
+}

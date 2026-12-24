@@ -2,6 +2,7 @@ package io.tripventory.compose.autovisit
 
 import io.tripventory.compose.GoogleAccount
 import io.tripventory.compose.GoogleAuthProvider
+import io.tripventory.shared.api.ExploreStateDto
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.SettingsCacheStorage
@@ -20,6 +21,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 /** The process-wide wiring: which account is watched, and that signing out always ends it. */
 class AutoVisitRuntimeTest {
@@ -37,6 +39,7 @@ class AutoVisitRuntimeTest {
     fun uninstall() {
         AutoVisitRuntime.signedOut()
         AutoVisitRuntime.settingsOverride = null
+        AutoVisitRuntime.storageOverride = null
         AutoVisitRuntime.travelMode = null
     }
 
@@ -82,6 +85,28 @@ class AutoVisitRuntimeTest {
         assertNull(first.tryStartBurst())
         assertNull(second.snapshot.value.consent)
         assertSame(second, AutoVisitRuntime.headless())
+    }
+
+    @Test
+    fun aWakeupWithoutUiReadsTheHistoryFromTheStoreTheAppWritesTo() = runTest {
+        val files = SettingsCacheStorage(MapSettings()) // The platform store, apart from the settings.
+        AutoVisitRuntime.storageOverride = files
+        AutoVisitRuntime.headlessBlocked = false // A new process.
+        settings.putString("tripventory.autovisit.active-account", "account-a")
+        OfflineReadCache(files, "account-a")
+            .save(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer(), ExploreStateDto("edition-7", "1", emptyList()))
+        assertEquals("edition-7", assertNotNull(AutoVisitRuntime.headless()).context.exploreState().catalogueEdition)
+    }
+
+    @Test
+    fun erasingOneAccountLeavesTheConsentOfAnotherAlone() = runTest {
+        bind("account-a").startTravelMode(TravelModeDuration.WEEK)
+        val other = bind("account-b")
+        other.startTravelMode(TravelModeDuration.WEEK)
+        AutoVisitRuntime.erase("account-a")
+        assertTrue(settings.keys.none { it.startsWith("tripventory.autovisit.v1.account-a") })
+        assertNull(travel.applied.last(), "monitoring pauses until the other account is bound again")
+        assertNotNull(bind("account-b").snapshot.value.consent)
     }
 
     @Test
