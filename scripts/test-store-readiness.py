@@ -27,7 +27,17 @@ def main() -> None:
     require("error(\"Android release signing requires" in android_build, "Partial signing input must fail closed")
     release_plan = (ROOT / "scripts/release-plan.sh").read_text(encoding="utf-8")
     require(":androidApp:bundleRelease" in release_plan, "Release graph must include Android bundle")
-    require("required=(ANDROID_KEYSTORE_FILE" in release_plan, "Release preflight and Gradle signing inputs must match")
+    # The disabled hosted preflight checks presence of the existing encrypted secret;
+    # only a future authorized signing step may materialize it as a local file.
+    hosted_names = (signing_names - {"ANDROID_KEYSTORE_FILE"}) | {"ANDROID_KEYSTORE_B64"}
+    match = re.search(r"required=\(([^)]*)\)", release_plan)
+    require(match is not None, "Missing provisional release configuration list")
+    release_names = set(match.group(1).split())
+    workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+    exported = {name for name, secret in re.findall(r"^\s+(ANDROID_[A-Z0-9_]+):\s*\$\{\{ secrets\.([A-Z0-9_]+) \}\}$", workflow, re.M) if name == secret}
+    require({name for name in release_names if name.startswith("ANDROID_")} == hosted_names == exported,
+            "Hosted preflight must match workflow secret names; local signing uses a file instead")
+    require("ANDROID_KEYSTORE_FILE" not in release_names, "Disabled hosted preflight must not require a materialized key")
 
     with (ROOT / "iosApp/Tripventory/PrivacyInfo.xcprivacy").open("rb") as manifest_file:
         manifest = plistlib.load(manifest_file)
