@@ -216,3 +216,10 @@ These directives were stated explicitly in the owner's strategic brief, so they 
 - **Architecture.** Stay unified: no Kafka, no microservices.
 - **Statistics.** Personal statistics must not mislead.
 - **Process.** Agents do not merge their own PRs.
+
+## Owner decisions — unblock independent implementation (2026-12-24)
+
+- **Security implementation:** Gemini 4 Neon Medium is authorized for MED `secure-pinned` work when the normative security/privacy contract and adversarial acceptance are already fixed (TV-717, TV-833). Separate exact-head security/privacy review remains required; no new security policy or weakening of existing protections is authorized. Open-ended security retains the `secure` profile.
+- **Device qualification:** Start implementation without local hardware when the contract and platform CI make useful progress possible. TV-541 merges only after applicable Android emulator and iOS simulator checks and visual review; real Android and iOS playback qualification (TV-1189) remains an independent pre-publication gate. No production enablement on simulated evidence alone.
+- **Store readiness:** TV-1010 prepares non-secret signing configuration, privacy declarations, evidence-backed draft answers, native CI and a handoff checklist. The operator or an explicitly authorized assistant may later complete store account forms and signing using the approved secure credential flow; never put key/password material in Git, prompts, logs or artifacts. Actual signed builds installed on real devices, store validation and owner release authorization remain TV-1070/R9 and R12 gates. No live credentials, paid enrollment, submission or release is authorized by this preparation decision alone.
+- **Dispatch:** Do meaningful independent work first. Ask the owner only for the specific decision, permission or evidence when it is actually required. Retain a claim-time `Needs: device/owner` only for work that cannot meaningfully start without it. Preserve all hard dependency, lane, privacy, security, rights and release gates; never claim a pending gate passed.
