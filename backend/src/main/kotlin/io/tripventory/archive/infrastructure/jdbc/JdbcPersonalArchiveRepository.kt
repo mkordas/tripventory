@@ -569,6 +569,12 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
             userId
         )
         counts["sharing_circle"] = jdbc.update("DELETE FROM sharing_circle WHERE user_id = ?", userId)
+        counts["live_moment_outbox"] = jdbc.update(
+            "DELETE FROM live_moment_outbox WHERE moment_id IN (SELECT id FROM live_moment WHERE user_id = ?)",
+            userId
+        )
+        counts["live_moment"] = jdbc.update("DELETE FROM live_moment WHERE user_id = ?", userId)
+        counts["live_moment_suppression"] = jdbc.update("DELETE FROM live_moment_suppression WHERE user_id = ?", userId)
 
         counts["auth_access_token"] = jdbc.update("DELETE FROM auth_access_token WHERE user_id = ?", userId)
         counts["auth_refresh_token"] = jdbc.update(

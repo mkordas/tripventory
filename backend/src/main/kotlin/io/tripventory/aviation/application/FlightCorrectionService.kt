@@ -6,6 +6,7 @@ import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.application.AirportCatalogService
+import io.tripventory.privacy.application.LiveMomentRecorder
 import io.tripventory.shared.domain.ActivityId
 import io.tripventory.shared.domain.ActivityInterval
 import io.tripventory.shared.domain.ActivityKind
@@ -53,7 +54,11 @@ internal data class CurrentFlight(
     val scheduledDestinationIata: String?,
     val version: Long,
     val scheduledDeparture: Instant,
-    val scheduledArrival: Instant
+    val scheduledArrival: Instant,
+    val scheduledDepartureLocal: LocalDateTime? = null,
+    val scheduledArrivalLocal: LocalDateTime? = null,
+    val actualDepartureLocal: LocalDateTime? = null,
+    val actualArrivalLocal: LocalDateTime? = null,
 )
 
 internal data class AppliedFlightCorrection(
@@ -67,7 +72,8 @@ class FlightCorrectionService(
     private val jdbc: JdbcTemplate,
     private val airports: AirportCatalogService,
     private val objectMapper: ObjectMapper,
-    private val flightRepository: FlightActivityRepository
+    private val flightRepository: FlightActivityRepository,
+    private val liveMoments: LiveMomentRecorder,
 ) {
     @Transactional
     fun correct(userId: UUID, flightId: UUID, command: FlightCorrectionCommand): Map<String, Any?> {
@@ -329,6 +335,16 @@ class FlightCorrectionService(
             UUID.randomUUID(), userId, flightId,
             objectMapper.writeValueAsString(changed.keys), objectMapper.writeValueAsString(previous), objectMapper.writeValueAsString(changed)
         )
+        val statusRetracted = requestedStatus == FlightStatus.CANCELLED || requestedStatus == FlightStatus.DIVERTED
+        val routeChanged = resultingDestination != current.actualDestinationAirportId
+        val dateChanged = targetPrecision != current.timePrecision ||
+            nextDepDate != current.departureDate ||
+            nextArrDate != current.arrivalDate ||
+            nextSpanStart != current.departureSpanStart ||
+            nextSpanEnd != current.departureSpanEnd
+        if (statusRetracted || routeChanged || dateChanged) {
+            liveMoments.retract(userId, flightId.toString())
+        }
         return mapOf(
             "id" to flightId,
             "status" to requestedStatus.name,
@@ -348,7 +364,9 @@ class FlightCorrectionService(
         """SELECT f.flight_status, f.actual_departure_at, f.actual_arrival_at,
                   f.actual_aircraft_registration, f.actual_destination_airport_id,
                   destination.current_iata_code AS scheduled_destination_iata,
-                  a.row_version, f.scheduled_departure_at, f.scheduled_arrival_at
+                  a.row_version, f.scheduled_departure_at, f.scheduled_arrival_at,
+                  f.scheduled_departure_local, f.scheduled_arrival_local,
+                  f.actual_departure_local, f.actual_arrival_local
              FROM flight_activity f
              JOIN activity a ON a.id = f.activity_id
              JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
@@ -363,7 +381,11 @@ class FlightCorrectionService(
             rs.getString("scheduled_destination_iata")?.trim(),
             rs.getLong("row_version"),
             rs.getTimestamp("scheduled_departure_at").toInstant(),
-            rs.getTimestamp("scheduled_arrival_at").toInstant()
+            rs.getTimestamp("scheduled_arrival_at").toInstant(),
+            rs.getObject("scheduled_departure_local", LocalDateTime::class.java),
+            rs.getObject("scheduled_arrival_local", LocalDateTime::class.java),
+            rs.getObject("actual_departure_local", LocalDateTime::class.java),
+            rs.getObject("actual_arrival_local", LocalDateTime::class.java),
         ) }, flightId, userId
     ).firstOrNull() ?: throw NotFoundException("Flight was not found")
 
@@ -495,6 +517,17 @@ class FlightCorrectionService(
             changeSource,
             objectMapper.writeValueAsString(changed.keys), objectMapper.writeValueAsString(previous), objectMapper.writeValueAsString(changed)
         )
+        val statusRetracted = requestedStatus == FlightStatus.CANCELLED || requestedStatus == FlightStatus.DIVERTED
+        val routeChanged = resultingDestination != current.actualDestinationAirportId
+        val previousDepartureDate = (current.actualDepartureLocal ?: current.scheduledDepartureLocal)?.toLocalDate()
+            ?: departure?.let { (current.actualDeparture ?: current.scheduledDeparture).atZone(it.zoneId).toLocalDate() }
+        val previousArrivalDate = (current.actualArrivalLocal ?: current.scheduledArrivalLocal)?.toLocalDate()
+            ?: arrival?.let { (current.actualArrival ?: current.scheduledArrival).atZone(it.zoneId).toLocalDate() }
+        val dateChanged = (departure != null && departure.localDateTime.toLocalDate() != previousDepartureDate) ||
+            (arrival != null && arrival.localDateTime.toLocalDate() != previousArrivalDate)
+        if (statusRetracted || routeChanged || dateChanged) {
+            liveMoments.retract(userId, flightId.toString())
+        }
         return AppliedFlightCorrection(requestedStatus, candidate, changed)
     }
 
