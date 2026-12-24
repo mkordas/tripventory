@@ -187,6 +187,7 @@ internal fun AppRouteHost(
         accountNamespace = accountNamespace,
         refreshKey = showQuickCapture
     )
+    val storyVoiceCapability = remember { io.tripventory.compose.platform.platformStoryVoiceCapability() }
 
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
@@ -215,6 +216,7 @@ internal fun AppRouteHost(
                     else -> 1040.dp
                 }
                 val bodyWidth = maxWidth - railWidth
+                val viewportHeight = maxHeight
                 val hasSyncConflicts = pendingMutations.any { it.state == io.tripventory.shared.offline.MutationState.CONFLICT }
                 val inWrappedStudio = selectedDestination == AppDestination.ACHIEVEMENTS && wrappedStudioOpen
                 val chrome = resolveAppChromeLayout(
@@ -494,8 +496,11 @@ internal fun AppRouteHost(
                   firstAtlasDismissed = true
                   preferences.putBoolean("tripventory.first_atlas.dismissed.$accountNamespace", true)
                 },
-                onStartVoiceStory = { navigate(AppRoute.TravelStory(startVoice = true)) },
-                onStartTextStory = { navigate(AppRoute.TravelStory()) }
+                onStartVoiceStory = if (storyVoiceCapability.offersVoiceEntry) {
+                  { navigate(AppRoute.TravelStory(startVoice = true)) }
+                } else null,
+                onStartTextStory = { navigate(AppRoute.TravelStory()) },
+                viewportHeight = viewportHeight
               )
             }
           }

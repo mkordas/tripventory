@@ -62,6 +62,25 @@ interface StoryAudioSession {
     fun clearForAccountSwitch()
 }
 
+/**
+ * Non-prompting voice recording capability state so entry UI never requests microphone
+ * permission on initial render and cleanly distinguishes unsupported browsers/hardware
+ * from permission or transient availability states.
+ */
+enum class StoryVoiceCapability {
+    PERMISSION_NOT_REQUESTED,
+    PERMISSION_GRANTED,
+    PERMISSION_DENIED,
+    PERMANENTLY_UNAVAILABLE,
+    UNSUPPORTED,
+    TEMPORARILY_UNAVAILABLE;
+
+    val offersVoiceEntry: Boolean
+        get() = this != UNSUPPORTED && this != PERMANENTLY_UNAVAILABLE
+}
+
+expect fun platformStoryVoiceCapability(): StoryVoiceCapability
+
 expect fun platformStoryAudioSupported(): Boolean
 
 expect fun createPlatformStoryAudioSession(): StoryAudioSession

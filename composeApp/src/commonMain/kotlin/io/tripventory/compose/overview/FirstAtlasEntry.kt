@@ -6,6 +6,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -49,12 +50,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -93,12 +97,13 @@ internal fun firstAtlasEntryVisible(state: DashboardUiState, dismissed: Boolean)
     !dismissed && state.displayState == DashboardDisplayState.EMPTY
 
 /**
- * Night-flight first-run Travel Story entry (PR #849 redesign Part A).
+ * Night-flight first-run Travel Story entry (PR #849).
  *
- * Edge-to-edge composition directly on the app canvas: static orthographic Earth horizon,
- * single headline (`Collect the world.`), dominant circular lavender microphone control
- * (or promoted fallback when voice is unavailable), two balanced alternative tiles,
- * and quiet manual/dismiss rows. All existing callbacks and test tags are preserved.
+ * Edge-to-edge composition directly on Tripventory's sole dark canvas: static orbital Earth horizon,
+ * single headline, signature circular primary control (microphone when supported, writing icon when
+ * voice is genuinely unavailable), balanced alternative tiles, and quiet manual/dismiss actions.
+ * Adapts intentionally to both width and [viewportHeight] (including short phones, split-screen,
+ * landscape, tablets, desktop, and 200% font scale) without shrinking touch targets below 48 dp.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,6 +114,7 @@ internal fun FirstAtlasEntry(
     onSkip: () -> Unit,
     onStartVoiceStory: (() -> Unit)? = null,
     onStartTextStory: (() -> Unit)? = null,
+    viewportHeight: Dp = 844.dp,
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
@@ -128,32 +134,49 @@ internal fun FirstAtlasEntry(
     ) {
         val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
         val effectiveWidth = maxWidth.value / fontScale
-        val wide = maxWidth >= 840.dp && effectiveWidth >= 700f
+        val effectiveHeight = viewportHeight.value / fontScale.coerceAtMost(1.35f)
+
+        val landscapeSplit = maxWidth >= 600.dp && viewportHeight < 520.dp && effectiveWidth >= 500f
+        val wide = landscapeSplit || (maxWidth >= 840.dp && effectiveWidth >= 700f)
         val compact = effectiveWidth < 360f
+        val shortScreen = viewportHeight < 700.dp || effectiveHeight < 640f
         val stackTiles = effectiveWidth < 340f || fontScale >= 1.3f
 
+        // Reduce decorative Earth height first on shorter viewports; keep primary actions prominent.
         val heroHeight: Dp = when {
-            wide -> 300.dp
-            effectiveWidth < 360f -> 128.dp
-            effectiveWidth < 390f -> 152.dp
-            effectiveWidth < 413f -> 174.dp
-            else -> 208.dp
+            landscapeSplit -> 118.dp
+            wide && viewportHeight < 720.dp -> 200.dp
+            wide -> 286.dp
+            viewportHeight <= 650.dp -> 108.dp
+            fontScale >= 1.8f -> 100.dp
+            shortScreen -> 134.dp
+            compact -> 148.dp
+            effectiveWidth < 390f -> 166.dp
+            effectiveWidth < 413f -> 186.dp
+            else -> 210.dp
         }
-        val micSize: Dp = if (compact) 72.dp else 80.dp
+        val micSize: Dp = if (viewportHeight <= 650.dp) 68.dp else if (compact || shortScreen) 76.dp else 82.dp
         val sidePad: Dp = if (compact) 16.dp else 20.dp
+        val sectionGap: Dp = when {
+            viewportHeight <= 650.dp -> 10.dp
+            shortScreen -> 14.dp
+            else -> 22.dp
+        }
 
         val headlineBlock: @Composable () -> Unit = {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = sidePad),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(if (shortScreen) 3.dp else 6.dp)
             ) {
                 Text(
                     text = strings.text(UiText.APP_TAGLINE),
                     style = when {
+                        landscapeSplit -> MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.3).sp)
                         wide -> MaterialTheme.typography.displaySmall.copy(fontSize = 38.sp, lineHeight = 44.sp, letterSpacing = (-0.5).sp)
-                        compact -> MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.3).sp)
-                        else -> MaterialTheme.typography.displaySmall.copy(fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-0.4).sp)
+                        compact || viewportHeight <= 650.dp -> MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp, lineHeight = 32.sp, letterSpacing = (-0.3).sp)
+                        shortScreen -> MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.3).sp)
+                        else -> MaterialTheme.typography.displaySmall.copy(fontSize = 35.sp, lineHeight = 41.sp, letterSpacing = (-0.45).sp)
                     },
                     fontWeight = FontWeight.Bold,
                     color = scheme.onBackground,
@@ -165,7 +188,10 @@ internal fun FirstAtlasEntry(
                         if (onStartVoiceStory != null || onStartTextStory != null) UiTextStory.ENTRY_INVITE
                         else UiTextFirstAtlas.BODY
                     ),
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 22.sp),
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontSize = if (shortScreen) 14.sp else 16.sp,
+                        lineHeight = if (shortScreen) 20.sp else 23.sp
+                    ),
                     color = scheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     maxLines = 2
@@ -180,7 +206,8 @@ internal fun FirstAtlasEntry(
             ) {
                 when {
                     onStartVoiceStory != null -> {
-                        MicrophoneHeroAction(
+                        SignatureHeroCircleAction(
+                            icon = QuickCaptureIcons.Mic,
                             label = strings.text(UiTextStory.ENTRY_START_VOICE),
                             hint = strings.text(UiTextStory.ENTRY_REVIEW_HINT),
                             size = micSize,
@@ -188,10 +215,11 @@ internal fun FirstAtlasEntry(
                             onClick = onStartVoiceStory,
                             modifier = Modifier.testTag("first-atlas-story-voice")
                         )
-                        Spacer(Modifier.height(22.dp))
+                        Spacer(Modifier.height(sectionGap))
                         AlternativeActions(
                             stackVertically = stackTiles,
                             showTextTile = onStartTextStory != null,
+                            shortScreen = shortScreen,
                             textLabel = strings.text(UiTextStory.ENTRY_WRITE_TILE),
                             importLabel = strings.text(UiTextFirstAtlas.IMPORT),
                             onTextClick = onStartTextStory ?: {},
@@ -200,42 +228,29 @@ internal fun FirstAtlasEntry(
                     }
 
                     onStartTextStory != null -> {
-                        // Voice unavailable: promote Write or paste directly with zero dead mic.
-                        Button(
+                        // Voice genuinely unsupported: promote writing into the same signature circular hero
+                        // action with zero duplicate text tile, keeping composition equally elevated.
+                        SignatureHeroCircleAction(
+                            icon = Icons.Filled.Edit,
+                            label = strings.text(UiTextStory.ENTRY_WRITE_TILE),
+                            hint = strings.text(UiTextStory.ENTRY_REVIEW_HINT),
+                            size = micSize,
+                            reducedMotion = reducedMotion,
                             onClick = onStartTextStory,
-                            shape = RoundedCornerShape(18.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 56.dp)
-                                .testTag("first-atlas-story-text")
-                        ) {
-                            Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.size(10.dp))
-                            Text(
-                                text = strings.text(UiTextStory.ENTRY_WRITE_TILE),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = strings.text(UiTextStory.ENTRY_REVIEW_HINT),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
+                            modifier = Modifier.testTag("first-atlas-story-text")
                         )
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(sectionGap))
                         AlternativeTile(
                             icon = TripventoryIcons.Flight,
                             label = strings.text(UiTextFirstAtlas.IMPORT),
                             onClick = onImportFlights,
                             fullRow = true,
+                            shortScreen = shortScreen,
                             modifier = Modifier.fillMaxWidth().testTag("first-atlas-import")
                         )
                     }
 
                     else -> {
-                        // Neither voice nor text Story enabled: promote Import flights directly.
                         Button(
                             onClick = onImportFlights,
                             shape = RoundedCornerShape(18.dp),
@@ -262,7 +277,7 @@ internal fun FirstAtlasEntry(
                     }
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(if (shortScreen) 2.dp else 10.dp))
                 TextButton(
                     onClick = { showManualSheet = true },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("first-atlas-add-manual")
@@ -293,36 +308,39 @@ internal fun FirstAtlasEntry(
             }
         }
 
+        val veryShortScreen = viewportHeight <= 650.dp
         if (wide) {
+            val minContentHeight = if (landscapeSplit) 0.dp else (viewportHeight - 110.dp).coerceAtLeast(0.dp)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 32.dp, vertical = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally),
+                    .heightIn(min = minContentHeight)
+                    .padding(horizontal = if (landscapeSplit) 24.dp else 36.dp, vertical = if (landscapeSplit) 12.dp else 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (landscapeSplit) 28.dp else 52.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(
-                    modifier = Modifier.weight(1f).widthIn(max = 520.dp),
+                    modifier = Modifier.weight(1f).widthIn(max = 540.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(if (landscapeSplit) 8.dp else 14.dp)
                 ) {
                     EarthHorizonArt(height = heroHeight, modifier = Modifier.fillMaxWidth())
                     headlineBlock()
                 }
-                actionsBlock(Modifier.widthIn(min = 360.dp, max = 420.dp))
+                actionsBlock(Modifier.widthIn(min = 320.dp, max = 420.dp))
             }
         } else {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 12.dp),
+                    .padding(bottom = if (shortScreen) 4.dp else 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 EarthHorizonArt(height = heroHeight, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(if (veryShortScreen) 2.dp else if (shortScreen) 6.dp else 10.dp))
                 headlineBlock()
-                Spacer(Modifier.height(22.dp))
-                actionsBlock(Modifier.fillMaxWidth().widthIn(max = 440.dp))
+                Spacer(Modifier.height(if (veryShortScreen) 6.dp else sectionGap))
+                actionsBlock(Modifier.widthIn(max = 440.dp).fillMaxWidth())
             }
         }
     }
@@ -337,6 +355,7 @@ internal fun FirstAtlasEntry(
         ) {
             Column(
                 modifier = Modifier
+                    .widthIn(max = 480.dp)
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 8.dp)
                     .padding(bottom = 24.dp),
@@ -358,7 +377,7 @@ internal fun FirstAtlasEntry(
                     },
                     testTag = "first-atlas-add-flight"
                 )
-                HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.6f))
+                HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.45f))
                 ManualOptionRow(
                     icon = Icons.Filled.Place,
                     title = strings.text(UiTextFirstAtlas.MARK_PLACE),
@@ -369,7 +388,7 @@ internal fun FirstAtlasEntry(
                     },
                     testTag = "first-atlas-mark-place"
                 )
-                HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.6f))
+                HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.45f))
                 ManualOptionRow(
                     icon = Icons.Filled.Add,
                     title = strings.text(UiTextFirstAtlas.IMPORT),
@@ -387,7 +406,8 @@ internal fun FirstAtlasEntry(
 }
 
 @Composable
-private fun MicrophoneHeroAction(
+private fun SignatureHeroCircleAction(
+    icon: ImageVector,
     label: String,
     hint: String,
     size: Dp,
@@ -396,29 +416,43 @@ private fun MicrophoneHeroAction(
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
+    val haptics = LocalHapticFeedback.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = if (pressed && !reducedMotion) 0.97f else 1f,
-        animationSpec = tween(durationMillis = if (pressed) 90 else 150)
+        animationSpec = tween(durationMillis = if (pressed) 90 else 160)
     )
-    val haloSize = size + 16.dp
-    // Gradient anchored to Tripventory's lavender primary with subtle atmospheric cyan glint.
-    val micBrush = remember {
+    val haloSize = size + 22.dp
+    // Cohesive blue-to-lavender signature surface anchored to Tripventory's dark palette.
+    val buttonBrush = remember {
         Brush.linearGradient(
-            colors = listOf(Color(0xFF7F98FF), Color(0xFFA59BFF), Color(0xFF7AD6EB))
+            colors = listOf(Color(0xFF7B98FF), Color(0xFF9C9BF8), Color(0xFF7BCFE9))
+        )
+    }
+    val ambientHalo = remember {
+        Brush.radialGradient(
+            0.0f to Color(0xFF879CF3).copy(alpha = 0.22f),
+            0.64f to Color(0xFF6DD4F8).copy(alpha = 0.08f),
+            1.0f to Color.Transparent
         )
     }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .clip(RoundedCornerShape(24.dp))
+            .onFocusChanged { focused = it.isFocused }
+            .focusable()
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 role = Role.Button,
                 onClickLabel = label,
-                onClick = onClick
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                }
             )
             .semantics(mergeDescendants = true) { contentDescription = label }
             .padding(horizontal = 16.dp, vertical = 4.dp)
@@ -427,13 +461,19 @@ private fun MicrophoneHeroAction(
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(haloSize)
         ) {
-            // Static outer halo (never pulses at idle).
+            // Soft static atmospheric halo (never pulses at idle).
             Box(
                 modifier = Modifier
                     .size(haloSize)
-                    .clip(CircleShape)
-                    .border(1.dp, Color(0xFF79D9ED).copy(alpha = 0.24f), CircleShape)
+                    .background(ambientHalo, CircleShape)
             )
+            if (focused) {
+                Box(
+                    modifier = Modifier
+                        .size(size + 10.dp)
+                        .border(2.dp, scheme.primary, CircleShape)
+                )
+            }
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -443,17 +483,24 @@ private fun MicrophoneHeroAction(
                         scaleY = scale
                     }
                     .clip(CircleShape)
-                    .background(micBrush)
+                    .background(buttonBrush)
+                    .border(
+                        width = 0.75.dp,
+                        brush = Brush.verticalGradient(
+                            colors = listOf(Color.White.copy(alpha = 0.34f), Color.Transparent)
+                        ),
+                        shape = CircleShape
+                    )
             ) {
                 Icon(
-                    imageVector = QuickCaptureIcons.Mic,
+                    imageVector = icon,
                     contentDescription = null,
-                    tint = Color(0xFF0A1020),
+                    tint = Color(0xFF0A1121),
                     modifier = Modifier.size(32.dp)
                 )
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp),
@@ -461,7 +508,7 @@ private fun MicrophoneHeroAction(
             color = scheme.onBackground,
             textAlign = TextAlign.Center
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(3.dp))
         Text(
             text = hint,
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
@@ -475,6 +522,7 @@ private fun MicrophoneHeroAction(
 private fun AlternativeActions(
     stackVertically: Boolean,
     showTextTile: Boolean,
+    shortScreen: Boolean,
     textLabel: String,
     importLabel: String,
     onTextClick: () -> Unit,
@@ -486,6 +534,7 @@ private fun AlternativeActions(
             label = importLabel,
             onClick = onImportClick,
             fullRow = true,
+            shortScreen = shortScreen,
             modifier = Modifier.fillMaxWidth().testTag("first-atlas-import")
         )
         return
@@ -500,6 +549,7 @@ private fun AlternativeActions(
                 label = textLabel,
                 onClick = onTextClick,
                 fullRow = true,
+                shortScreen = shortScreen,
                 modifier = Modifier.fillMaxWidth().testTag("first-atlas-story-text")
             )
             AlternativeTile(
@@ -507,6 +557,7 @@ private fun AlternativeActions(
                 label = importLabel,
                 onClick = onImportClick,
                 fullRow = true,
+                shortScreen = shortScreen,
                 modifier = Modifier.fillMaxWidth().testTag("first-atlas-import")
             )
         }
@@ -520,6 +571,7 @@ private fun AlternativeActions(
                 label = textLabel,
                 onClick = onTextClick,
                 fullRow = false,
+                shortScreen = shortScreen,
                 modifier = Modifier.weight(1f).fillMaxHeight().testTag("first-atlas-story-text")
             )
             AlternativeTile(
@@ -527,6 +579,7 @@ private fun AlternativeActions(
                 label = importLabel,
                 onClick = onImportClick,
                 fullRow = false,
+                shortScreen = shortScreen,
                 modifier = Modifier.weight(1f).fillMaxHeight().testTag("first-atlas-import")
             )
         }
@@ -539,6 +592,7 @@ private fun AlternativeTile(
     label: String,
     onClick: () -> Unit,
     fullRow: Boolean,
+    shortScreen: Boolean,
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -546,16 +600,16 @@ private fun AlternativeTile(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
         color = scheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.7f)),
-        modifier = modifier.heightIn(min = if (fullRow) 56.dp else 92.dp)
+        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.45f)),
+        modifier = modifier.heightIn(min = if (fullRow) { if (shortScreen) 48.dp else 56.dp } else { if (shortScreen) 80.dp else 90.dp })
     ) {
         if (fullRow) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (shortScreen) 10.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Icon(icon, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(22.dp))
+                Icon(icon, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(21.dp))
                 Text(
                     text = label,
                     style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, lineHeight = 20.sp),
@@ -566,10 +620,11 @@ private fun AlternativeTile(
         } else {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(15.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
                 horizontalAlignment = Alignment.Start
             ) {
-                Icon(icon, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(22.dp))
+                Icon(icon, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(21.dp))
+                Spacer(Modifier.height(10.dp))
                 Text(
                     text = label,
                     style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, lineHeight = 20.sp),

@@ -57,8 +57,22 @@ object AndroidStoryAudioHost {
         }
     }
 
-    internal fun supported(): Boolean =
-        activity?.packageManager?.hasSystemFeature(PackageManager.FEATURE_MICROPHONE) == true
+    internal fun capability(): StoryVoiceCapability {
+        val host = activity ?: return StoryVoiceCapability.TEMPORARILY_UNAVAILABLE
+        if (!host.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE)) {
+            return StoryVoiceCapability.PERMANENTLY_UNAVAILABLE
+        }
+        if (host.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            return StoryVoiceCapability.PERMISSION_GRANTED
+        }
+        return if (host.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
+            StoryVoiceCapability.PERMISSION_DENIED
+        } else {
+            StoryVoiceCapability.PERMISSION_NOT_REQUESTED
+        }
+    }
+
+    internal fun supported(): Boolean = capability().offersVoiceEntry
 
     internal fun requestPermission(owner: Any, callback: (Boolean) -> Unit) {
         val host = activity
@@ -93,6 +107,8 @@ object AndroidStoryAudioHost {
         activeSession = session
     }
 }
+
+actual fun platformStoryVoiceCapability(): StoryVoiceCapability = AndroidStoryAudioHost.capability()
 
 actual fun platformStoryAudioSupported(): Boolean = AndroidStoryAudioHost.supported()
 

@@ -3,6 +3,8 @@ package io.tripventory.compose.platform
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
+actual fun platformStoryVoiceCapability(): StoryVoiceCapability = StoryVoiceCapability.UNSUPPORTED
+
 actual fun platformStoryAudioSupported(): Boolean = false
 
 actual fun createPlatformStoryAudioSession(): StoryAudioSession = JvmNoOpStoryAudioSession()

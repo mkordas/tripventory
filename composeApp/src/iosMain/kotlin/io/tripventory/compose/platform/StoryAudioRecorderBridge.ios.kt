@@ -12,6 +12,8 @@ import platform.AVFAudio.AVAudioQualityMedium
 import platform.AVFAudio.AVAudioRecorder
 import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryPlayAndRecord
+import platform.AVFAudio.AVAudioSessionRecordPermissionDenied
+import platform.AVFAudio.AVAudioSessionRecordPermissionGranted
 import platform.AVFAudio.AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation
 import platform.AVFAudio.AVEncoderAudioQualityKey
 import platform.AVFAudio.AVFormatIDKey
@@ -35,7 +37,13 @@ import platform.darwin.dispatch_get_global_queue
 import platform.darwin.dispatch_get_main_queue
 import kotlin.math.pow
 
-actual fun platformStoryAudioSupported(): Boolean = true
+actual fun platformStoryVoiceCapability(): StoryVoiceCapability = when (AVAudioSession.sharedInstance().recordPermission()) {
+    AVAudioSessionRecordPermissionGranted -> StoryVoiceCapability.PERMISSION_GRANTED
+    AVAudioSessionRecordPermissionDenied -> StoryVoiceCapability.PERMISSION_DENIED
+    else -> StoryVoiceCapability.PERMISSION_NOT_REQUESTED
+}
+
+actual fun platformStoryAudioSupported(): Boolean = platformStoryVoiceCapability().offersVoiceEntry
 
 actual fun createPlatformStoryAudioSession(): StoryAudioSession = IosStoryAudioSession()
 

@@ -39,6 +39,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     fun `reviewed road trip stop preserves route city and explicit credited place`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()

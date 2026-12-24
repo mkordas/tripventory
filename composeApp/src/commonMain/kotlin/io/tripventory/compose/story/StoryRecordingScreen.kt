@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -115,18 +116,22 @@ internal fun StoryRecordingScreen(
         }
     }
 
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+    val shortRec = maxHeight < 660.dp
+    val horizonH = if (shortRec) 44.dp else 74.dp
+
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
-            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp)
+            .padding(top = if (shortRec) 8.dp else 12.dp, bottom = 24.dp)
             .testTag("story-recording-screen"),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (shortRec) 8.dp else 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -154,8 +159,13 @@ internal fun StoryRecordingScreen(
         }
 
         if (!failedBeforeRecording) {
-            EarthHorizonArt(height = 72.dp, shallow = true, modifier = Modifier.fillMaxWidth())
+            EarthHorizonArt(height = if (shortRec) 62.dp else 108.dp, shallow = true, modifier = Modifier.fillMaxWidth())
 
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(if (shortRec) 10.dp else 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
             val isRecordingNow = recordingState == StoryRecordingState.RECORDING
             Surface(
                 shape = RoundedCornerShape(50),
@@ -201,9 +211,9 @@ internal fun StoryRecordingScreen(
             // Real-amplitude waveform visualizer (static calm indicator under reduced motion)
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = scheme.surface,
-                border = BorderStroke(1.dp, scheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth().height(76.dp).testTag("story-record-waveform")
+                color = scheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth().height(if (shortRec) 64.dp else 78.dp).testTag("story-record-waveform")
             ) {
                 if (systemReduced) {
                     Box(
@@ -244,8 +254,14 @@ internal fun StoryRecordingScreen(
                     }
                 }
             }
+            }
         }
 
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         if (backgroundNotice != null) {
             Surface(
                 shape = RoundedCornerShape(14.dp),
@@ -268,36 +284,41 @@ internal fun StoryRecordingScreen(
                 border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
                 modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.testTag("story-record-error")
             ) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val messageKey = when (recorderError) {
-                        StoryRecorderError.PERMISSION_DENIED -> UiTextStory.RECORD_PERMISSION_DENIED
-                        StoryRecorderError.UNSUPPORTED_CODEC -> UiTextStory.RECORD_CODEC_ERROR
-                        StoryRecorderError.INTERRUPTED -> UiTextStory.RECORD_INTERRUPTED
-                        StoryRecorderError.BACKGROUND_LIMIT -> UiTextStory.RECORD_BACKGROUND_LIMIT
-                        StoryRecorderError.STORAGE_LIMIT -> UiTextStory.RECORD_STORAGE_LIMIT
-                        StoryRecorderError.UNAVAILABLE -> UiTextStory.RECORD_UNAVAILABLE
-                    }
-                    Text(
-                        text = strings.text(messageKey),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TripventorySemanticColors.onWarningContainer
-                    )
-                    Button(
-                        onClick = { focus.clearFocus(force = true); onPasteInstead() },
-                        enabled = pasteEnabled,
-                        colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("story-record-paste-instead")
-                    ) {
-                        Text(strings.text(UiTextStory.RECORD_PASTE_INSTEAD))
-                    }
-                    if (!pasteEnabled) {
-                        Text(
-                            text = strings.text(UiTextStory.RECORD_PASTE_DISABLED_HINT),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = TripventorySemanticColors.onWarningContainer
-                        )
-                    }
+                val messageKey = when (recorderError) {
+                    StoryRecorderError.PERMISSION_DENIED -> UiTextStory.RECORD_PERMISSION_DENIED
+                    StoryRecorderError.UNSUPPORTED_CODEC -> UiTextStory.RECORD_CODEC_ERROR
+                    StoryRecorderError.INTERRUPTED -> UiTextStory.RECORD_INTERRUPTED
+                    StoryRecorderError.BACKGROUND_LIMIT -> UiTextStory.RECORD_BACKGROUND_LIMIT
+                    StoryRecorderError.STORAGE_LIMIT -> UiTextStory.RECORD_STORAGE_LIMIT
+                    StoryRecorderError.UNAVAILABLE -> UiTextStory.RECORD_UNAVAILABLE
                 }
+                Text(
+                    text = strings.text(messageKey),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TripventorySemanticColors.onWarningContainer,
+                    modifier = Modifier.padding(14.dp)
+                )
+            }
+            Button(
+                onClick = { focus.clearFocus(force = true); onPasteInstead() },
+                enabled = pasteEnabled,
+                colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("story-record-paste-instead")
+            ) {
+                Text(
+                    strings.text(UiTextStory.RECORD_PASTE_INSTEAD),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+            if (!pasteEnabled) {
+                Text(
+                    text = strings.text(UiTextStory.RECORD_PASTE_DISABLED_HINT),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = scheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
 
@@ -448,6 +469,8 @@ internal fun StoryRecordingScreen(
                 )
             }
         }
+        }
+    }
     }
 
     if (showDiscardDialog) {

@@ -127,7 +127,7 @@ internal fun TravelStoryScreen(
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    text = strings.text(UiTextStory.ENTRY_SUBTITLE),
+                    text = strings.text(UiTextStory.ENTRY_INVITE),
                     style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant
                 )
@@ -192,6 +192,7 @@ internal fun TravelStoryScreen(
             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 TextButton(
                     onClick = { showExample = !showExample },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp, vertical = 8.dp),
                     modifier = Modifier.heightIn(min = 48.dp).testTag("story-example-toggle")
                 ) {
                     Text(
@@ -371,6 +372,7 @@ internal fun TravelStoryScreen(
         ) {
             TextButton(
                 onClick = { focus.clearFocus(force = true); onBack() },
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp, vertical = 8.dp),
                 modifier = Modifier.heightIn(min = 48.dp)
             ) { Text(strings.text(UiTextStory.ENTRY_EXPLORE_APP)) }
 

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -582,29 +583,34 @@ internal fun StoryReviewScreen(
             tonalElevation = 2.dp,
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().testTag("story-review-footer")
         ) {
-            Button(
-                onClick = { focus.clearFocus(force = true); onSave() },
-                enabled = canSave,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = scheme.primary,
-                    contentColor = scheme.onPrimary
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
-                    .heightIn(min = 52.dp)
-                    .testTag("story-save-btn")
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = when {
-                        saving -> strings.text(UiTextStory.REVIEW_SAVING)
-                        recomputing -> strings.text(UiTextStory.REVIEW_RECOMPUTING)
-                        totalToSave == 1 -> strings.text(UiTextStory.REVIEW_SAVE_ONE)
-                        else -> strings.text(UiTextStory.REVIEW_SAVE, totalToSave)
-                    },
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
+                Button(
+                    onClick = { focus.clearFocus(force = true); onSave() },
+                    enabled = canSave,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = scheme.primary,
+                        contentColor = scheme.onPrimary
+                    ),
+                    modifier = Modifier
+                        .widthIn(max = 460.dp)
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .testTag("story-save-btn")
+                ) {
+                    Text(
+                        text = when {
+                            saving -> strings.text(UiTextStory.REVIEW_SAVING)
+                            recomputing -> strings.text(UiTextStory.REVIEW_RECOMPUTING)
+                            totalToSave == 1 -> strings.text(UiTextStory.REVIEW_SAVE_ONE)
+                            else -> strings.text(UiTextStory.REVIEW_SAVE, totalToSave)
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
         }
     }
@@ -809,7 +815,8 @@ private fun JourneyOverviewTile(
             TextButton(onClick = onToggleIncluded, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(
                     if (journey.included) strings.text(UiTextStory.REVIEW_REMOVE) else strings.text(UiTextStory.REVIEW_RESTORE),
-                    style = MaterialTheme.typography.labelSmall
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (journey.included) scheme.onSurfaceVariant else scheme.primary
                 )
             }
         }
@@ -876,7 +883,7 @@ private fun StoryJourneyShowcase(
                         Text(
                             if (journey.included) strings.text(UiTextStory.REVIEW_REMOVE) else strings.text(UiTextStory.REVIEW_RESTORE),
                             style = MaterialTheme.typography.labelSmall,
-                            color = scheme.onSurfaceVariant
+                            color = if (journey.included) scheme.onSurfaceVariant else scheme.primary
                         )
                     }
                 }
@@ -885,7 +892,7 @@ private fun StoryJourneyShowcase(
                         actions()
                     }
                 } else {
-                    Column(horizontalAlignment = Alignment.End) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         actions()
                     }
                 }

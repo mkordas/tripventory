@@ -3,9 +3,26 @@ package io.tripventory.compose.platform
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-actual fun platformStoryAudioSupported(): Boolean = true
+actual fun platformStoryVoiceCapability(): StoryVoiceCapability =
+    if (browserHasSupportedStoryRecorder()) StoryVoiceCapability.PERMISSION_NOT_REQUESTED
+    else StoryVoiceCapability.UNSUPPORTED
+
+actual fun platformStoryAudioSupported(): Boolean = platformStoryVoiceCapability().offersVoiceEntry
 
 actual fun createPlatformStoryAudioSession(): StoryAudioSession = WasmStoryAudioSession()
+
+private fun browserHasSupportedStoryRecorder(): Boolean = js("""(() => {
+    try {
+        if (typeof globalThis.isSecureContext === 'boolean' && !globalThis.isSecureContext) return false;
+        if (typeof MediaRecorder === 'undefined' || !navigator || !navigator.mediaDevices ||
+            typeof navigator.mediaDevices.getUserMedia !== 'function') return false;
+        const candidates = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'];
+        if (typeof MediaRecorder.isTypeSupported !== 'function') return true;
+        return candidates.some((c) => MediaRecorder.isTypeSupported(c));
+    } catch (_) {
+        return false;
+    }
+})()""")
 
 /**
  * Web/Wasm long-session chunked audio recorder (≥ 30 min, §7).

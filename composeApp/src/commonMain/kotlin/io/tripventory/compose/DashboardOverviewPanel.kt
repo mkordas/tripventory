@@ -47,6 +47,7 @@ internal fun DashboardOverviewPanel(
     onDismissFirstAtlas: () -> Unit,
     onStartVoiceStory: (() -> Unit)? = null,
     onStartTextStory: (() -> Unit)? = null,
+    viewportHeight: androidx.compose.ui.unit.Dp = 844.dp,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -74,7 +75,8 @@ internal fun DashboardOverviewPanel(
                         onMarkPlace = onOpenPlaces,
                         onSkip = onDismissFirstAtlas,
                         onStartVoiceStory = onStartVoiceStory,
-                        onStartTextStory = onStartTextStory
+                        onStartTextStory = onStartTextStory,
+                        viewportHeight = viewportHeight
                     )
                 } else if (firstAtlasDismissed) {
                     DashboardEmptyActions(
