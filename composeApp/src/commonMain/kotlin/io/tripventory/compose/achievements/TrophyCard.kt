@@ -123,19 +123,11 @@ internal fun TrophyCard(
         else -> strings.text(UiTextAchievements.LOCKED)
     }
     val shape = RoundedCornerShape(16.dp)
-    val clickModifier = if (onClick != null) {
-        Modifier.clickable(role = Role.Button, onClick = onClick)
-    } else Modifier
-    val semanticsModifier = Modifier.semantics {
-        stateDescription = metaText
-    }
 
     Card(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .then(clickModifier)
-            .then(semanticsModifier)
             .testTag("trophy-${family.familyId}-${tier.tier.name.lowercase()}"),
         shape = shape,
         border = BorderStroke(1.dp, borderColor),
@@ -266,6 +258,19 @@ internal fun TrophyCard(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+            }
+            // Keep the full-tile action a sibling of artwork and progress semantics.
+            // A clickable ancestor merges those descendants on Web and hides named evidence.
+            if (onClick != null) {
+                Box(
+                    Modifier.matchParentSize()
+                        .clickable(role = Role.Button, onClick = onClick)
+                        .semantics {
+                            contentDescription = formatTrophyTitle(family, strings)
+                            stateDescription = metaText
+                        }
+                        .testTag("trophy-open-${family.familyId}-${tier.tier.name.lowercase()}")
+                )
             }
         }
     }
