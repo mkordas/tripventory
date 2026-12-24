@@ -428,12 +428,14 @@ internal fun FxPocketCard(
                     }
                     Text(cue, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text(
-                    text = fxHint?.symbolLabel?.takeIf { it.isNotEmpty() } ?: "—",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                fxHint?.symbolLabel?.takeIf { it.isNotBlank() }?.let { label ->
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
             }
 
             if (expanded && fxHint?.rate != null && fxHint.freshness != FxFreshness.SAME_CURRENCY) {

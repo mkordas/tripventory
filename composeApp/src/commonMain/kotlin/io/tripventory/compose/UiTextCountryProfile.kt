@@ -66,6 +66,7 @@ object UiTextCountryProfile {
     const val SETTINGS_HOME_COUNTRY = "cp.settings.home_country"
     const val SETTINGS_CURRENCY = "cp.settings.currency"
     const val SETTINGS_PASSPORT = "cp.settings.passport"
+    const val SETTINGS_PASSPORT_UNSET = "cp.settings.passport_unset"
     const val SETTINGS_PLUGS = "cp.settings.plugs"
     const val SETTINGS_SAVE = "cp.settings.save"
     const val ENGLISH_BAND_LABEL = "cp.lang.english_band"

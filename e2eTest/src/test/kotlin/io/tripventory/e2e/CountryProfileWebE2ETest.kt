@@ -47,6 +47,17 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/country/BGD")
         assertThat(page.locator("#country-profile-screen")).containsText("Bangladesh")
         page.locator("#cp-tab-essentials").clickCompose()
+        val units = page.locator("#cp-measurement-units")
+        units.scrollComposeIntoView(bottomInset = 32.0)
+        val stripBounds = checkNotNull(units.boundingBox())
+        repeat(5) { index ->
+            val unit = page.locator("#cp-unit-$index")
+            assertThat(unit).isVisible()
+            val bounds = checkNotNull(unit.boundingBox())
+            check(bounds.x >= stripBounds.x - 1 && bounds.x + bounds.width <= stripBounds.x + stripBounds.width + 1) {
+                "Unit $index overflows the measurement strip"
+            }
+        }
         val caveat = page.locator("#country-entry-caveat")
         caveat.scrollComposeIntoView(bottomInset = 32.0)
         assertThat(caveat).containsText("Dhaka")
@@ -57,6 +68,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         val traveller = page.locator("#traveller-settings-section")
         traveller.scrollComposeIntoView(bottomInset = 32.0)
         assertThat(traveller).isVisible()
+        assertThat(page.locator("#ts-passport-NONE")).containsText("Not set")
         captureEvidence("country-profile-settings-phone")
     }
 

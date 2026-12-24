@@ -105,7 +105,7 @@ internal fun TravellerSettingsSection(
                 passports.forEach { pass ->
                     val current = settings.passportNationalities.firstOrNull() ?: "NONE"
                     val active = current == pass
-                    ChoicePill(pass, active, tag = "ts-passport-$pass") {
+                    ChoicePill(if (pass == "NONE") strings.text(UiTextCountryProfile.SETTINGS_PASSPORT_UNSET) else pass, active, tag = "ts-passport-$pass") {
                         val next = if (pass == "NONE") emptyList() else listOf(pass)
                         settings = settings.copy(passportNationalities = next)
                         savedBanner = false
