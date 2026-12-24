@@ -1,0 +1,20 @@
+{
+  "pr": 914,
+  "head": "64b23a287c48f41e5bc35a2e9851f239df9e07cc",
+  "revision": "64b23a287c48f41e5bc35a2e9851f239df9e07cc",
+  "spec": "explore-share-menu-phone, explore-share-menu-wide, explore-share-location-consent-wide, explore-share-redacted-export-wide",
+  "views": [
+    "explore-share-menu-phone",
+    "explore-share-menu-wide",
+    "explore-share-location-consent-wide",
+    "explore-share-redacted-export-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-share-menu-phone": "mobile",
+    "explore-share-menu-wide": "desktop",
+    "explore-share-location-consent-wide": "desktop",
+    "explore-share-redacted-export-wide": "desktop"
+  },
+  "key": "4d67bb6e4cc94da2"
+}
