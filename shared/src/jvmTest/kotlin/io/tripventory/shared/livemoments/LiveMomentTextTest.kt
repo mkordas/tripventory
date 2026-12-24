@@ -90,19 +90,19 @@ class LiveMomentTextTest {
     @Test
     fun digestUsesTheCorrectPluralForm() {
         val expected = mapOf(
-            "en" to ("Maria · 1 new moment" to "Maria · 2 new moments"),
-            "pl" to ("Maria · 1 nowa chwila na żywo" to "Maria · 2 nowe chwile na żywo"),
-            "de" to ("Maria · 1 neuer Live-Moment" to "Maria · 2 neue Live-Momente"),
-            "es" to ("Maria · 1 momento en directo" to "Maria · 2 momentos en directo"),
-            "fr" to ("Maria · 1 nouveau moment en direct" to "Maria · 2 nouveaux moments en direct"),
-            "it" to ("Maria · 1 nuovo momento in diretta" to "Maria · 2 nuovi momenti in diretta"),
-            "pt" to ("Maria · 1 novo momento em direto" to "Maria · 2 novos momentos em direto"),
+            "en" to Triple("Maria · 1 new moment", "Maria · 2 new moments", "Maria · 5 new moments"),
+            "pl" to Triple("Maria · 1 nowa chwila na żywo", "Maria · 2 nowe chwile na żywo", "Maria · 5 nowych chwil na żywo"),
+            "de" to Triple("Maria · 1 neuer Live-Moment", "Maria · 2 neue Live-Momente", "Maria · 5 neue Live-Momente"),
+            "es" to Triple("Maria · 1 momento en directo", "Maria · 2 momentos en directo", "Maria · 5 momentos en directo"),
+            "fr" to Triple("Maria · 1 nouveau moment en direct", "Maria · 2 nouveaux moments en direct", "Maria · 5 nouveaux moments en direct"),
+            "it" to Triple("Maria · 1 nuovo momento in diretta", "Maria · 2 nuovi momenti in diretta", "Maria · 5 nuovi momenti in diretta"),
+            "pt" to Triple("Maria · 1 novo momento em direto", "Maria · 2 novos momentos em direto", "Maria · 5 novos momentos em direto"),
         )
         expected.forEach { (locale, forms) ->
-            val (one, other) = forms
+            val (one, two, five) = forms
             assertEquals(one, LiveMomentText.renderDigest(1, "Maria", templates, locale), "one in $locale")
-            assertEquals(other, LiveMomentText.renderDigest(2, "Maria", templates, locale), "two in $locale")
-            assertEquals(other, LiveMomentText.renderDigest(5, "Maria", templates, locale), "five in $locale")
+            assertEquals(two, LiveMomentText.renderDigest(2, "Maria", templates, locale), "two in $locale")
+            assertEquals(five, LiveMomentText.renderDigest(5, "Maria", templates, locale), "five in $locale")
         }
         assertEquals("Maria · 12 nowych chwil na żywo", LiveMomentText.renderDigest(12, "Maria", templates, "pl"))
         assertEquals("Maria · 22 nowe chwile na żywo", LiveMomentText.renderDigest(22, "Maria", templates, "pl"))
@@ -123,7 +123,8 @@ class LiveMomentTextTest {
         val values = LiveMomentTextValues(placeName = "Odd {place} Field", localTime = "10:30")
         assertEquals("At Odd {place} Field at 10:30", LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, values, templates, "en"))
         assertNull(LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, values.copy(localTime = null), templates, "en"))
-        assertNull(LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, values, templates - "en", "pl"))
+        assertNull(LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, values, templates - "pl", "pl"))
+        assertEquals("Na żywo w Odd {place} Field o 10:30", LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, values, templates - "en", "pl"))
     }
 
     @Test
