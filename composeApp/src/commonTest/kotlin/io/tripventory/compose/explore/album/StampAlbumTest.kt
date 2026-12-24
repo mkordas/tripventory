@@ -28,6 +28,20 @@ import kotlin.test.assertTrue
 
 class StampAlbumTest {
 
+    @Test
+    fun progressLabelsDistinguishEmptyTinyPartialAndComplete() {
+        assertEquals("0%", albumProgressLabel(0, 0))
+        assertEquals("0%", albumProgressLabel(0, 1488))
+        assertEquals("<1%", albumProgressLabel(1, 1488))
+        assertEquals("1%", albumProgressLabel(1, 100))
+        assertEquals("99%", albumProgressLabel(1487, 1488))
+        assertEquals("100%", albumProgressLabel(1488, 1488))
+        assertEquals("99%", albumProgressLabel(Int.MAX_VALUE - 1, Int.MAX_VALUE))
+        assertEquals(AlbumMilestone.ALMOST_COMPLETE, AlbumMilestone.highestFor(Int.MAX_VALUE - 1, Int.MAX_VALUE))
+        assertNull(AlbumMilestone.highestFor(1, 1488))
+    }
+
+
     private val eiffelId = "00000000-0000-0000-0000-000000000101"
     private val matterhornId = "00000000-0000-0000-0000-000000000102"
     private val tajId = "00000000-0000-0000-0000-000000000103"

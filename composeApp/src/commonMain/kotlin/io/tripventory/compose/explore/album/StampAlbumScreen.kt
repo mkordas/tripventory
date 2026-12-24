@@ -482,7 +482,7 @@ private fun AlbumSummaryCard(
                     )
                     Text(
                         text = if (summary.total == 0) strings.text(UiTextWorld.EXPLORE_ALBUM_EMPTY_PAGE)
-                            else "${strings.text(UiTextWorld.EXPLORE_ALBUM_INKED_OF, strings.integer(summary.inked.toLong()), strings.integer(summary.total.toLong()))} · ${summary.percent}%",
+                            else "${strings.text(UiTextWorld.EXPLORE_ALBUM_INKED_OF, strings.integer(summary.inked.toLong()), strings.integer(summary.total.toLong()))} · ${albumProgressLabel(summary.inked, summary.total)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (summary.isComplete) AlbumGold else MaterialTheme.colorScheme.onSurfaceVariant,
                     )

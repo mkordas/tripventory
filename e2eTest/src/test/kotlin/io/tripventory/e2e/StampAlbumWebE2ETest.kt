@@ -115,6 +115,8 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#stamp-album-page")).isVisible()
         assertThat(page.locator("#stamp-album-header")).isVisible()
         assertThat(page.locator("#stamp-album-progress")).containsText("Inked 1 of")
+        // A single collected UNESCO site is not visually reported as zero progress.
+        assertThat(page.locator("#stamp-album-progress")).containsText("<1%")
         assertThat(page.locator("#stamp-album-edition")).isVisible()
         assertThat(page.locator("#stamp-album-milestones")).isVisible()
         assertThat(page.locator("#stamp-album-grid")).isVisible()

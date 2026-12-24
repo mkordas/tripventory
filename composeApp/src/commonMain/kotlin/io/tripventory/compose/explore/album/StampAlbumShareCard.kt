@@ -329,7 +329,7 @@ internal fun renderStampAlbumShareCard(
         y = drawCenteredText(brand.uppercase(), 30, y, palette.accent, FontWeight.ExtraBold) + 18f
         y = drawCenteredText(payload.subtitle.uppercase(), 24, y, muted, FontWeight.SemiBold) + 20f
         y = drawCenteredText(payload.title, 58, y, paper, FontWeight.ExtraBold, maxLines = 2) + 20f
-        y = drawCenteredText("$progressText · ${payload.percent}%", 34, y, palette.accent, FontWeight.Bold) + 22f
+        y = drawCenteredText("$progressText · ${albumProgressLabel(payload.inked, payload.total)}", 34, y, palette.accent, FontWeight.Bold) + 22f
 
         // Progress bar
         val barW = 720f

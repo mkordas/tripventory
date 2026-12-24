@@ -464,7 +464,7 @@ private fun StampAlbumHeaderCard(
                     )
                     if (page.total > 0) {
                         Text(
-                            text = "${strings.text(UiTextWorld.EXPLORE_ALBUM_INKED_OF, strings.integer(page.inked.toLong()), strings.integer(page.total.toLong()))} · ${page.percent}%",
+                            text = "${strings.text(UiTextWorld.EXPLORE_ALBUM_INKED_OF, strings.integer(page.inked.toLong()), strings.integer(page.total.toLong()))} · ${albumProgressLabel(page.inked, page.total)}",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = if (page.isComplete) AlbumGold else MaterialTheme.colorScheme.onSurface,

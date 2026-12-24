@@ -83,7 +83,7 @@ internal enum class AlbumMilestone(val percent: Int) {
         fun highestFor(inked: Int, total: Int): AlbumMilestone? {
             if (total <= 0 || inked <= 0) return null
             if (inked >= total) return COMPLETE
-            val pct = (inked * 100) / total
+            val pct = albumProgressPercent(inked, total)
             return when {
                 pct >= 90 -> ALMOST_COMPLETE
                 pct >= 75 -> THREE_QUARTERS
@@ -118,6 +118,18 @@ internal data class AlbumCountryGroup(
     val totalCount: Int,
 )
 
+/** Floor progress without presenting any genuinely inked page as empty or almost complete as 100%. */
+internal fun albumProgressPercent(inked: Int, total: Int): Int = when {
+    total <= 0 || inked <= 0 -> 0
+    inked >= total -> 100
+    else -> ((inked.toLong() * 100) / total).toInt().coerceAtMost(99)
+}
+
+internal fun albumProgressLabel(inked: Int, total: Int): String {
+    val percent = albumProgressPercent(inked, total)
+    return if (inked > 0 && total > 0 && percent == 0) "<1%" else "$percent%"
+}
+
 /** Summary row for the Album hub and Completed Showcase. */
 internal data class AlbumPageSummary(
     val scope: AlbumScope,
@@ -129,7 +141,7 @@ internal data class AlbumPageSummary(
     val coverPlace: ExplorePlace?,
 ) {
     val fraction: Float get() = if (total <= 0) 0f else (inked.toFloat() / total).coerceIn(0f, 1f)
-    val percent: Int get() = if (total <= 0) 0 else if (inked >= total) 100 else ((inked * 100) / total).coerceAtMost(99)
+    val percent: Int get() = albumProgressPercent(inked, total)
 }
 
 /** Complete data model for one Stamp Album page, backed directly by [ExploreCatalogue.index]. */
@@ -148,7 +160,7 @@ internal data class StampAlbumPageData(
     val coverPlace: ExplorePlace?,
 ) {
     val fraction: Float get() = if (total <= 0) 0f else (inked.toFloat() / total).coerceIn(0f, 1f)
-    val percent: Int get() = if (total <= 0) 0 else if (inked >= total) 100 else ((inked * 100) / total).coerceAtMost(99)
+    val percent: Int get() = albumProgressPercent(inked, total)
 }
 
 /**
