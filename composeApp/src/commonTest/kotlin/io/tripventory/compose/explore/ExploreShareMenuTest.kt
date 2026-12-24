@@ -134,6 +134,10 @@ class ExploreShareMenuTest {
             ),
         )
         val accountBState = ExploreState.EMPTY
+        val delayedA = ExploreStoreSnapshot(accountNamespace = "acct-a", state = accountAState)
+        assertEquals(accountAState, delayedA.exportStateFor("acct-a", known = true))
+        assertEquals(null, delayedA.exportStateFor("acct-b", known = true))
+        assertEquals(null, delayedA.exportStateFor("acct-a", known = false))
 
         val menuA = ExploreShareMenuState.initial("acct-a").copy(
             confirmedLocationCenter = GeoPoint(52.2297, 21.0122),

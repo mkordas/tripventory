@@ -175,10 +175,10 @@ internal fun ExploreMapScreen(
         if (uiState.timeMachineActive) actionSession.stopSelecting()
     }
 
-    var aroundMeSession by remember { mutableStateOf<AroundMeSession?>(null) }
-    var aroundMeSessionCounter by remember { mutableIntStateOf(0) }
+    var aroundMeSession by remember(accountNamespace) { mutableStateOf<AroundMeSession?>(null) }
+    var aroundMeSessionCounter by remember(accountNamespace) { mutableIntStateOf(0) }
     val oneShotLocation = rememberOneShotLocation()
-    LaunchedEffect(active, aroundMeSession?.id) {
+    LaunchedEffect(accountNamespace, active, aroundMeSession?.id) {
         val session = aroundMeSession ?: return@LaunchedEffect
         if (!active || session.origin != null) return@LaunchedEffect
         val pending = CompletableDeferred<OneShotLocationResult>()
@@ -838,7 +838,8 @@ internal fun ExploreMapScreen(
             }
         }
         }
-        if (shareDialogOpen) {
+        if (shareDialogOpen && viewModel.accountNamespace == accountNamespace) {
+            val exportState = uiState.stateSnapshot.exportStateFor(accountNamespace, uiState.stateKnown)
             ExploreShareDialog(
                 accountNamespace = accountNamespace,
                 center = viewModel.camera.center,
@@ -847,8 +848,8 @@ internal fun ExploreMapScreen(
                 sort = uiState.query.sort,
                 isLocationDerivedCenter = uiState.locationDerivedCenter || aroundMeSession?.locationResolved == true,
                 places = uiState.catalogue?.places.orEmpty(),
-                exploreState = uiState.stateSnapshot.state,
-                stateKnown = uiState.stateKnown,
+                exploreState = exportState ?: io.tripventory.shared.explore.ExploreState.EMPTY,
+                stateKnown = exportState != null,
                 defaultTab = if (uiState.dreamMapActive) ExploreShareTab.EXPORT else ExploreShareTab.AREA,
                 onDismiss = { shareDialogOpen = false },
             )

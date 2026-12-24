@@ -65,6 +65,10 @@ import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.GeoPoint
 import kotlinx.coroutines.launch
 
+/** A retained snapshot from a previous account must never enter a local share preview. */
+internal fun ExploreStoreSnapshot.exportStateFor(namespace: String, known: Boolean): ExploreState? =
+    state.takeIf { known && accountNamespace == namespace }
+
 internal enum class ExploreShareTab { AREA, EXPORT }
 
 /** Account-scoped UI state for [ExploreShareDialog]. Reset whenever `accountNamespace` changes. */
