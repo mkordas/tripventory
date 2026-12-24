@@ -54,6 +54,34 @@ class SettingsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `phone privacy metrics disclosure is fully visible and consent remains off after withdrawal`() = withFailureArtifact {
+        var attemptedSends = 0
+        page.route("**/api/v1/telemetry/funnels") { route ->
+            attemptedSends++
+            route.abort()
+        }
+        page.navigate("$webBaseUrl/#/settings/privacy")
+        val card = page.locator("#privacy-telemetry-card")
+        // This is a real Compose nested scroll; the generic privacy frame clips this card on phones.
+        card.scrollComposeIntoView(bottomInset = 12.0)
+        assertThat(card).isVisible()
+        assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
+        assertThat(page.locator("#privacy-telemetry-inactive-note")).containsText("no events are sent")
+        captureEvidence("settings-privacy-metrics-phone")
+        val toggle = page.locator("#privacy-telemetry-switch")
+        toggle.clickCompose()
+        assertThat(page.locator("#privacy-telemetry-status")).containsText("On on this device")
+        toggle.clickCompose()
+        assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
+        page.reload()
+        card.scrollComposeIntoView(bottomInset = 12.0)
+        assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
+        assertEquals(0, attemptedSends, "Disabled preview must never attempt a telemetry request")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `wide settings shows two panes with group list on left and selected group on right`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")
         page.locator("#navigation-options").clickCompose()
