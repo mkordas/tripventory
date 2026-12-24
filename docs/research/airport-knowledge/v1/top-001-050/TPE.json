@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "1",
+  "airportId": "44aa2452-c88e-3168-8fb5-e97e75566d5e",
+  "iata": "TPE",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1 (MRT Station A12)",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2 (MRT Station A13)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-tpe-mrt-a12",
+      "airportId": "44aa2452-c88e-3168-8fb5-e97e75566d5e",
+      "terminal": "t1",
+      "gateOrLandmark": "Taoyuan Airport MRT Station A12 (Airport Terminal 1)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-tpe-mrt-a13",
+      "airportId": "44aa2452-c88e-3168-8fb5-e97e75566d5e",
+      "terminal": "t2",
+      "gateOrLandmark": "Taoyuan Airport MRT Station A13 (Airport Terminal 2)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-tpe-wifi",
+      "airportId": "44aa2452-c88e-3168-8fb5-e97e75566d5e",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal-wide free Wi-Fi",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-tpe-wifi",
+      "placeId": "p-tpe-wifi",
+      "category": "WIFI",
+      "operator": "Taoyuan International Airport",
+      "instructionKey": "tpe.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-tpe-mrt-express-t1",
+      "origin": "p-tpe-mrt-a12",
+      "destination": "Taipei Main Station (A1)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Taoyuan Airport MRT Express",
+          "direction": "To Taipei Main Station (A1)",
+          "rideMinutes": 35
+        }
+      ],
+      "instructionKey": "tpe.rail.mrt_express"
+    },
+    {
+      "id": "jrn-tpe-mrt-transfer",
+      "origin": "p-tpe-mrt-a12",
+      "destination": "p-tpe-mrt-a13",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Taoyuan Airport MRT (A12 <-> A13 <-> A14a)",
+          "direction": "Between T1 and T2"
+        }
+      ],
+      "instructionKey": "tpe.transfer.mrt"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-tpe-mrt-unknown",
+      "journeyId": "jrn-tpe-mrt-express-t1",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare table not extracted in this pass."
+    },
+    {
+      "id": "off-tpe-mrt-transfer-free",
+      "journeyId": "jrn-tpe-mrt-transfer",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Free between A12/A13/A14a with electronic ticket (06:00-23:00)."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-tpe-mrt",
+      "url": "https://www.taoyuan-airport.com/airport_mrt?lang=en",
+      "publisher": "Taoyuan International Airport",
+      "locator": "Airport MRT schedule and inter-terminal transfer",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-tpe-wifi",
+      "url": "https://www.taoyuan-airport.com/wifi?lang=en",
+      "publisher": "Taoyuan International Airport",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-tpe-mrt-express-t1",
+      "fields": ["origin", "destination", "modes", "legs"],
+      "evidenceIds": ["ev-tpe-mrt"]
+    },
+    {
+      "subjectId": "jrn-tpe-mrt-transfer",
+      "fields": ["origin", "destination", "modes", "legs"],
+      "evidenceIds": ["ev-tpe-mrt"]
+    },
+    {
+      "subjectId": "off-tpe-mrt-transfer-free",
+      "fields": ["priceType", "conditions"],
+      "evidenceIds": ["ev-tpe-mrt"]
+    },
+    {
+      "subjectId": "svc-tpe-wifi",
+      "fields": ["category"],
+      "evidenceIds": ["ev-tpe-wifi"]
+    }
+  ],
+  "copyEn": {
+    "tpe.wifi.v1": "Free airport Wi-Fi confirmed by official source.",
+    "tpe.rail.mrt_express": "Taoyuan Airport MRT connects T1 (A12) and T2 (A13) to Taipei Main Station (A12->A1 Express ~39 min; A1->A12 ~35 min). First/last to Taipei: A12 Express 05:57/22:55, Commuter 06:04/23:33; A13 Express 05:59/22:58, Commuter 06:07/23:36.",
+    "tpe.transfer.mrt": "Free MRT ride between A12 (T1), A13 (T2) and A14a (Airport Hotel) when using an electronic ticket (06:00-23:00)."
+  },
+  "coverage": [
+    {
+      "terminals": ["t1", "t2"],
+      "scenarios": ["city_arrival", "transit", "overnight"],
+      "topics": ["rail_to_city", "terminal_transfer", "last_service"],
+      "status": "PARTIAL",
+      "note": "Official Taoyuan MRT first/last trains and free electronic-ticket inter-terminal ride verified; exact single fare pending."
+    },
+    {
+      "terminals": ["t1", "t2"],
+      "scenarios": ["city_arrival", "transit"],
+      "topics": ["water_refill", "shower", "rest_area", "lounges"],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official TPE pages."
+    }
+  ]
+}

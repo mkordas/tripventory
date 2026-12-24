@@ -1,0 +1,553 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+  "iata": "HKG",
+  "terminals": [
+    { "id": "t1", "name": "Terminal 1", "active": true },
+    { "id": "t1-mfc", "name": "Terminal 1 Midfield Concourse", "active": true },
+    { "id": "t2", "name": "Terminal 2 (landside coach hall)", "active": true }
+  ],
+  "places": [
+    {
+      "id": "p-t1-arr-l5-g12",
+      "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+      "terminal": "t1",
+      "concourse": "Main",
+      "level": "L5",
+      "gateOrLandmark": "Near Gate 12",
+      "flow": "ARRIVALS",
+      "securitySide": "AIRSIDE",
+      "borderSide": "PRE_IMMIGRATION",
+      "officialMapUrl": "https://www.hongkongairport.com/en/passenger-guide/airport-facilities-services/shower-facilities"
+    },
+    {
+      "id": "p-t1-arr-l5-g43",
+      "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+      "terminal": "t1",
+      "concourse": "Main",
+      "level": "L5",
+      "gateOrLandmark": "Near Gate 43",
+      "flow": "ARRIVALS",
+      "securitySide": "AIRSIDE",
+      "borderSide": "PRE_IMMIGRATION",
+      "officialMapUrl": "https://www.hongkongairport.com/en/passenger-guide/airport-facilities-services/shower-facilities"
+    },
+    {
+      "id": "p-t1-arr-l5-water-main",
+      "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+      "terminal": "t1",
+      "concourse": "Main",
+      "level": "L5",
+      "gateOrLandmark": "Near Arrival Gates 27, 31, 41, 45, 61, 69",
+      "flow": "ARRIVALS",
+      "securitySide": "AIRSIDE",
+      "borderSide": "PRE_IMMIGRATION",
+      "officialMapUrl": "https://www.hongkongairport.com/en/passenger-guide/airport-facilities-services/drinking-water-facilities"
+    },
+    {
+      "id": "p-t1-mfc-arr-l5-g209",
+      "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+      "terminal": "t1-mfc",
+      "concourse": "Midfield",
+      "level": "L5",
+      "gateOrLandmark": "Near Arrival Gates 203, 209, 211, 215",
+      "flow": "ARRIVALS",
+      "securitySide": "AIRSIDE",
+      "borderSide": "PRE_IMMIGRATION",
+      "officialMapUrl": "https://www.hongkongairport.com/en/passenger-guide/airport-facilities-services/drinking-water-facilities"
+    },
+    {
+      "id": "p-t1-mfc-dep-l6-g209",
+      "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+      "terminal": "t1-mfc",
+      "concourse": "Midfield",
+      "level": "L6",
+      "gateOrLandmark": "Near Departure Gates 209, 212",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "officialMapUrl": "https://www.hongkongairport.com/en/passenger-guide/airport-facilities-services/drinking-water-facilities"
+    },
+    {
+      "id": "p-t1-dep-l6-g23",
+      "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+      "terminal": "t1",
+      "concourse": "Main",
+      "level": "L6",
+      "gateOrLandmark": "Near Gate 23",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-t1-dep-l7-g40",
+      "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+      "terminal": "t1",
+      "concourse": "Main",
+      "level": "L7",
+      "gateOrLandmark": "Near Gate 40",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-t1-dep-l6-g35",
+      "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+      "terminal": "t1",
+      "concourse": "Main",
+      "level": "L6",
+      "gateOrLandmark": "Near Gate 35",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-t1-dep-l6-g1",
+      "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+      "terminal": "t1",
+      "concourse": "East Hall",
+      "level": "L6",
+      "gateOrLandmark": "Near Gate 1",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-t1-dep-l7-g60",
+      "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+      "terminal": "t1",
+      "concourse": "West Hall",
+      "level": "L7",
+      "gateOrLandmark": "Near Gate 60",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-t2-arr-l3-coach",
+      "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+      "terminal": "t2",
+      "concourse": "Coach Hall",
+      "level": "L3",
+      "gateOrLandmark": "Near Coach Hall",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-t1-dep-l6-resting",
+      "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+      "terminal": "t1",
+      "concourse": "Main & Midfield",
+      "level": "L6",
+      "gateOrLandmark": "Gates 1, 5-7, 24, 26, 33, 44-48, 64-66, 69; Midfield 205, 207, 213, 215",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-t1-ael-station",
+      "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+      "terminal": "t1",
+      "concourse": "Ground Transportation",
+      "level": "L5",
+      "gateOrLandmark": "Airport Express Station (direct from Arrivals Hall)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-shower-g12",
+      "placeId": "p-t1-arr-l5-g12",
+      "category": "SHOWER",
+      "operator": "Airport Authority Hong Kong",
+      "eligibility": "Arriving and transiting passengers in restricted area",
+      "hours": "24 hours daily",
+      "amenities": ["shampoo", "bath_gel", "hair_dryer", "towel_vending_machine"],
+      "instructionKey": "hkg.shower.free_towel_vending"
+    },
+    {
+      "id": "svc-shower-g43",
+      "placeId": "p-t1-arr-l5-g43",
+      "category": "SHOWER",
+      "operator": "Airport Authority Hong Kong",
+      "eligibility": "Arriving and transiting passengers in restricted area",
+      "hours": "24 hours daily",
+      "amenities": ["shampoo", "bath_gel", "hair_dryer", "towel_vending_machine"],
+      "instructionKey": "hkg.shower.free_towel_vending"
+    },
+    {
+      "id": "svc-water-t1-arr",
+      "placeId": "p-t1-arr-l5-water-main",
+      "category": "WATER_REFILL",
+      "operator": "Airport Authority Hong Kong",
+      "eligibility": "All passengers in T1 Arrivals L5 restricted area",
+      "hours": "24 hours daily",
+      "amenities": ["drinking_fountain", "hot_water_in_restricted_area"],
+      "instructionKey": "hkg.water.confirmed_subset"
+    },
+    {
+      "id": "svc-water-mfc-arr",
+      "placeId": "p-t1-mfc-arr-l5-g209",
+      "category": "WATER_REFILL",
+      "operator": "Airport Authority Hong Kong",
+      "eligibility": "Arriving passengers at T1 Midfield Concourse L5",
+      "hours": "24 hours daily",
+      "amenities": ["drinking_fountain"],
+      "instructionKey": "hkg.water.mfc_arrivals_l5"
+    },
+    {
+      "id": "svc-water-mfc-dep",
+      "placeId": "p-t1-mfc-dep-l6-g209",
+      "category": "WATER_REFILL",
+      "operator": "Airport Authority Hong Kong",
+      "eligibility": "Departing and transiting passengers at T1 Midfield Concourse L6",
+      "hours": "24 hours daily",
+      "amenities": ["drinking_fountain"],
+      "instructionKey": "hkg.water.mfc_departures_l6"
+    },
+    {
+      "id": "svc-rest-l6",
+      "placeId": "p-t1-dep-l6-resting",
+      "category": "REST_AREA",
+      "operator": "Airport Authority Hong Kong",
+      "eligibility": "Departing and transit passengers in airside L6",
+      "hours": "24 hours (subject to gate area access)",
+      "instructionKey": "hkg.rest.airside_l6"
+    },
+    {
+      "id": "svc-lounge-kyra-g23",
+      "placeId": "p-t1-dep-l6-g23",
+      "category": "LOUNGE",
+      "operator": "Kyra Lounge",
+      "eligibility": "Pay-in / eligible programmes (departures only)",
+      "hours": "05:30-23:30",
+      "instructionKey": "hkg.lounge.departures_only"
+    },
+    {
+      "id": "svc-lounge-kyra-taste-g40",
+      "placeId": "p-t1-dep-l7-g40",
+      "category": "LOUNGE",
+      "operator": "Kyra | Taste by Priceless",
+      "eligibility": "Pay-in / eligible programmes (departures only)",
+      "hours": "06:00-23:59",
+      "instructionKey": "hkg.lounge.departures_only"
+    },
+    {
+      "id": "svc-lounge-ppf-g35",
+      "placeId": "p-t1-dep-l6-g35",
+      "category": "LOUNGE",
+      "operator": "Plaza Premium First",
+      "eligibility": "Pay-in / eligible programmes (departures only)",
+      "hours": "06:00-01:00",
+      "instructionKey": "hkg.lounge.departures_only"
+    },
+    {
+      "id": "svc-lounge-ppf-east-g1",
+      "placeId": "p-t1-dep-l6-g1",
+      "category": "LOUNGE",
+      "operator": "Plaza Premium First (East Hall)",
+      "eligibility": "Pay-in / eligible programmes (departures only)",
+      "hours": "06:30-01:00",
+      "instructionKey": "hkg.lounge.departures_only"
+    },
+    {
+      "id": "svc-lounge-ppl-g35",
+      "placeId": "p-t1-dep-l6-g35",
+      "category": "LOUNGE",
+      "operator": "Plaza Premium Lounge",
+      "eligibility": "Pay-in / eligible programmes (departures only)",
+      "hours": "06:00-01:00",
+      "instructionKey": "hkg.lounge.departures_only"
+    },
+    {
+      "id": "svc-lounge-ppl-east-g1",
+      "placeId": "p-t1-dep-l6-g1",
+      "category": "LOUNGE",
+      "operator": "Plaza Premium Lounge (East Hall)",
+      "eligibility": "Pay-in / eligible programmes (departures only)",
+      "hours": "24 hours daily",
+      "instructionKey": "hkg.lounge.departures_only"
+    },
+    {
+      "id": "svc-lounge-ppl-west-g60",
+      "placeId": "p-t1-dep-l7-g60",
+      "category": "LOUNGE",
+      "operator": "Plaza Premium Lounge (West Hall)",
+      "eligibility": "Pay-in / eligible programmes (departures only)",
+      "hours": "24 hours daily",
+      "instructionKey": "hkg.lounge.departures_only"
+    },
+    {
+      "id": "svc-lounge-ppl-rhythms-t2",
+      "placeId": "p-t2-arr-l3-coach",
+      "category": "LOUNGE",
+      "operator": "Plaza Premium Lounge – Rhythms Landside",
+      "eligibility": "Landside pay-in / eligible programmes",
+      "hours": "06:00-23:59",
+      "instructionKey": "hkg.lounge.landside_t2"
+    },
+    {
+      "id": "svc-shower-aerotel-g60",
+      "placeId": "p-t1-dep-l7-g60",
+      "category": "SHOWER",
+      "operator": "Refreshhh by Aerotel (Plaza Network)",
+      "eligibility": "Paid shower/massage/rest in departures airside",
+      "hours": "24 hours daily",
+      "instructionKey": "hkg.shower.paid_aerotel"
+    },
+    {
+      "id": "svc-lounge-centurion-g60",
+      "placeId": "p-t1-dep-l7-g60",
+      "category": "LOUNGE",
+      "operator": "American Express Centurion Lounge",
+      "eligibility": "Eligible American Express card members only (departures)",
+      "hours": "06:00-00:00",
+      "instructionKey": "hkg.lounge.amex_only"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-ael-hong-kong-station",
+      "origin": "p-t1-ael-station",
+      "destination": "Hong Kong Station (Central)",
+      "modes": ["RAIL"],
+      "legs": [
+        {
+          "line": "MTR Airport Express",
+          "direction": "To Hong Kong Station",
+          "rideMinutes": 24,
+          "transfers": 0
+        }
+      ],
+      "frequency": "Every 10 minutes",
+      "calendar": "Daily 05:50-01:15",
+      "lastService": "01:15",
+      "ticketRules": "Octopus, contactless bank card, QR code or single ticket. Free MTR connection within 1 hour when using same Octopus/contactless/QR (except Tsim Sha Tsui/East TST with contactless/QR).",
+      "boardingPoint": "Airport Express Station, Terminal 1 Arrivals Hall L5",
+      "instructionKey": "hkg.rail.ael_hong_kong"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-shower-g12-free",
+      "serviceId": "svc-shower-g12",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "HKD",
+      "unit": "PER_USE",
+      "conditions": "Free shower, shampoo, bath gel and hair dryer. Towel from vending machine (price not published)."
+    },
+    {
+      "id": "off-shower-g43-free",
+      "serviceId": "svc-shower-g43",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "HKD",
+      "unit": "PER_USE",
+      "conditions": "Free shower, shampoo, bath gel and hair dryer. Towel from vending machine (price not published)."
+    },
+    {
+      "id": "off-shower-aerotel-unknown",
+      "serviceId": "svc-shower-aerotel-g60",
+      "priceType": "UNKNOWN",
+      "unit": "PER_USE",
+      "conditions": "Paid service; exact walk-up fee not published on HKIA directory page."
+    },
+    {
+      "id": "off-ael-hong-kong-single",
+      "journeyId": "jrn-ael-hong-kong-station",
+      "priceType": "FIXED",
+      "amount": "120.00",
+      "currency": "HKD",
+      "unit": "PER_PERSON",
+      "purchaseChannel": "Octopus / QR / Online (station ticket HKD 130)",
+      "conditions": "Same-day round trip return journey is free on Octopus/contactless/QR."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-hkg-showers",
+      "url": "https://www.hongkongairport.com/en/passenger-guide/airport-facilities-services/shower-facilities",
+      "publisher": "Airport Authority Hong Kong",
+      "locator": "Complimentary Shower Facilities — Location & Details",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-hkg-water",
+      "url": "https://www.hongkongairport.com/en/passenger-guide/airport-facilities-services/drinking-water-facilities",
+      "publisher": "Airport Authority Hong Kong",
+      "locator": "Drinking Water Facilities — Location & Details",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-06-22"
+    },
+    {
+      "id": "ev-hkg-lounges",
+      "url": "https://www.hongkongairport.com/en/passenger-guide/airport-facilities-services/pay-in-corporate-lounges",
+      "publisher": "Airport Authority Hong Kong",
+      "locator": "Pay-in/Corporate Lounges — 10 entries listed",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-hkg-resting",
+      "url": "https://www.hongkongairport.com/en/passenger-guide/airport-facilities-services/resting-lounges",
+      "publisher": "Airport Authority Hong Kong",
+      "locator": "Resting Lounges — Location & Details",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-hkg-faq",
+      "url": "https://www.hongkongairport.com/en/contact-us/faq.page",
+      "publisher": "Airport Authority Hong Kong",
+      "locator": "Transfer/transit & hotel in restricted area FAQ",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-mtr-ael",
+      "url": "https://www.mtr.com.hk/digitalleaflet/en/detail.html?article=airport-express-service-guide",
+      "publisher": "MTR Corporation",
+      "locator": "Airport Express Service Guide",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-mtr-ael-fare",
+      "url": "https://www.mtr.com.hk/en/customer/services/ael-air-offer.html",
+      "publisher": "MTR Corporation",
+      "locator": "Airport Express fare table",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-shower-g12",
+      "fields": ["placeId", "hours", "amenities"],
+      "evidenceIds": ["ev-hkg-showers"]
+    },
+    {
+      "subjectId": "svc-shower-g43",
+      "fields": ["placeId", "hours", "amenities"],
+      "evidenceIds": ["ev-hkg-showers"]
+    },
+    {
+      "subjectId": "svc-water-t1-arr",
+      "fields": ["placeId", "amenities"],
+      "evidenceIds": ["ev-hkg-water"]
+    },
+    {
+      "subjectId": "svc-water-mfc-arr",
+      "fields": ["placeId", "amenities"],
+      "evidenceIds": ["ev-hkg-water"]
+    },
+    {
+      "subjectId": "svc-water-mfc-dep",
+      "fields": ["placeId", "amenities"],
+      "evidenceIds": ["ev-hkg-water"]
+    },
+    {
+      "subjectId": "svc-rest-l6",
+      "fields": ["placeId", "hours"],
+      "evidenceIds": ["ev-hkg-resting", "ev-hkg-faq"]
+    },
+    {
+      "subjectId": "svc-lounge-kyra-g23",
+      "fields": ["placeId", "operator", "hours"],
+      "evidenceIds": ["ev-hkg-lounges"]
+    },
+    {
+      "subjectId": "svc-lounge-kyra-taste-g40",
+      "fields": ["placeId", "operator", "hours"],
+      "evidenceIds": ["ev-hkg-lounges"]
+    },
+    {
+      "subjectId": "svc-lounge-ppf-g35",
+      "fields": ["placeId", "operator", "hours"],
+      "evidenceIds": ["ev-hkg-lounges"]
+    },
+    {
+      "subjectId": "svc-lounge-ppf-east-g1",
+      "fields": ["placeId", "operator", "hours"],
+      "evidenceIds": ["ev-hkg-lounges"]
+    },
+    {
+      "subjectId": "svc-lounge-ppl-g35",
+      "fields": ["placeId", "operator", "hours"],
+      "evidenceIds": ["ev-hkg-lounges"]
+    },
+    {
+      "subjectId": "svc-lounge-ppl-east-g1",
+      "fields": ["placeId", "operator", "hours"],
+      "evidenceIds": ["ev-hkg-lounges"]
+    },
+    {
+      "subjectId": "svc-lounge-ppl-west-g60",
+      "fields": ["placeId", "operator", "hours"],
+      "evidenceIds": ["ev-hkg-lounges"]
+    },
+    {
+      "subjectId": "svc-lounge-ppl-rhythms-t2",
+      "fields": ["placeId", "operator", "hours"],
+      "evidenceIds": ["ev-hkg-lounges"]
+    },
+    {
+      "subjectId": "svc-shower-aerotel-g60",
+      "fields": ["placeId", "operator", "hours"],
+      "evidenceIds": ["ev-hkg-lounges"]
+    },
+    {
+      "subjectId": "svc-lounge-centurion-g60",
+      "fields": ["placeId", "operator", "hours"],
+      "evidenceIds": ["ev-hkg-lounges"]
+    },
+    {
+      "subjectId": "jrn-ael-hong-kong-station",
+      "fields": ["legs", "frequency", "calendar", "ticketRules"],
+      "evidenceIds": ["ev-mtr-ael"]
+    },
+    {
+      "subjectId": "off-ael-hong-kong-single",
+      "fields": ["amount", "currency", "purchaseChannel"],
+      "evidenceIds": ["ev-mtr-ael-fare"]
+    },
+    {
+      "subjectId": "HKG",
+      "fields": ["noAirsideTransitHotel"],
+      "evidenceIds": ["ev-hkg-faq"]
+    }
+  ],
+  "copyEn": {
+    "hkg.shower.free_towel_vending": "Free shower with shampoo, bath gel and hair dryer. Towels are sold from a vending machine (price not published).",
+    "hkg.shower.paid_aerotel": "Paid shower, hair blow-dry rooms and resting area at Refreshhh by Aerotel (near Gate 60, Departures L7).",
+    "hkg.water.confirmed_subset": "Confirmed drinking fountains on T1 Arrivals L5 near Gates 27, 31, 41, 45, 61 and 69. Over 70 fountains exist across the terminals.",
+    "hkg.water.mfc_arrivals_l5": "Drinking fountains on Arrivals Level L5 of T1 Midfield Concourse (near Gates 203, 209, 211, 215).",
+    "hkg.water.mfc_departures_l6": "Drinking fountains on Departures Level L6 of T1 Midfield Concourse (near Gates 209, 212).",
+    "hkg.rest.airside_l6": "Airside resting lounges on Departures Level L6 for transit and departing passengers.",
+    "hkg.lounge.departures_only": "Airside departures lounge. Not recommended as a default stop when exiting to the city.",
+    "hkg.lounge.landside_t2": "Landside pay-in lounge near the T2 Coach Hall (Arrivals L3).",
+    "hkg.lounge.amex_only": "Eligible American Express card members only (departures).",
+    "hkg.rail.ael_hong_kong": "Airport Express runs every 10 minutes to Hong Kong Station (about 24 min). Last train 01:15."
+  },
+  "coverage": [
+    { "terminals": ["t1"], "scenarios": ["transit", "city_arrival"], "topics": ["shower", "water_refill"], "status": "VERIFIED" },
+    { "terminals": ["t1-mfc"], "scenarios": ["transit", "city_arrival"], "topics": ["water_refill"], "status": "VERIFIED" },
+    { "terminals": ["t1", "t2"], "scenarios": ["transit"], "topics": ["lounges"], "status": "VERIFIED", "note": "All 10 pay-in/corporate directory entries reconciled." },
+    { "terminals": ["t1"], "scenarios": ["city_arrival", "overnight"], "topics": ["rail_to_city"], "status": "VERIFIED" },
+    { "terminals": ["t1"], "scenarios": ["transit", "overnight"], "topics": ["transit_hotel"], "status": "EXPLICIT_NO", "note": "HKIA FAQ confirms no hotel in the restricted area." },
+    { "terminals": ["t1"], "scenarios": ["overnight"], "topics": ["rest_area"], "status": "PARTIAL", "note": "Resting Lounges on L6 confirmed; overnight sleeping policy not separately stated." },
+    { "terminals": ["t1"], "scenarios": ["city_arrival"], "topics": ["night_bus", "taxi_fare"], "status": "NO_PUBLIC_DETAIL", "note": "Night bus routes and metered taxi estimates deferred for next refresh." }
+  ]
+}

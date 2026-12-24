@@ -1,11 +1,37 @@
 {
   "checkpoints": [
-    ["settings-phone", "mobile"],
-    ["settings-wide", "desktop"],
-    ["settings-privacy-phone", "mobile"],
-    ["settings-privacy-wide", "desktop"],
-    ["settings-privacy-metrics-phone", "mobile"],
-    ["settings-privacy-metrics-wide", "desktop"]
+    [
+      "settings-phone",
+      "mobile"
+    ],
+    [
+      "settings-wide",
+      "desktop"
+    ],
+    [
+      "settings-privacy-phone",
+      "mobile"
+    ],
+    [
+      "settings-privacy-wide",
+      "desktop"
+    ],
+    [
+      "settings-privacy-metrics-phone",
+      "mobile"
+    ],
+    [
+      "settings-privacy-metrics-wide",
+      "desktop"
+    ],
+    [
+      "account-cleanup-unverified-phone",
+      "mobile"
+    ],
+    [
+      "account-cleanup-unverified-wide",
+      "desktop"
+    ]
   ],
   "paths": [],
   "rules": [

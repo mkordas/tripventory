@@ -1,0 +1,244 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f1b03d3d-fec0-3b5c-9fa0-de21604a0464",
+  "iata": "DXB",
+  "terminals": [
+    { "id": "t1", "name": "Terminal 1 (Concourse D)", "active": true },
+    { "id": "t2", "name": "Terminal 2 (F Gates)", "active": true },
+    { "id": "t3", "name": "Terminal 3 (Concourses A, B, C)", "active": true }
+  ],
+  "places": [
+    {
+      "id": "p-t3-b13-b19-showers",
+      "airportId": "f1b03d3d-fec0-3b5c-9fa0-de21604a0464",
+      "terminal": "t3",
+      "concourse": "B Gates",
+      "gateOrLandmark": "Between Gates B13 and B19, Departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-t1-d-sleepover",
+      "airportId": "f1b03d3d-fec0-3b5c-9fa0-de21604a0464",
+      "terminal": "t1",
+      "concourse": "D Gates",
+      "gateOrLandmark": "Sleepover Lounge, D Gates Departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-t3-a-sleepover",
+      "airportId": "f1b03d3d-fec0-3b5c-9fa0-de21604a0464",
+      "terminal": "t3",
+      "concourse": "A Gates",
+      "gateOrLandmark": "Sleepover Lounge, A Gates Departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-t3-b-sleepover",
+      "airportId": "f1b03d3d-fec0-3b5c-9fa0-de21604a0464",
+      "terminal": "t3",
+      "concourse": "B Gates",
+      "gateOrLandmark": "Sleepover Lounge, B Gates Departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-t3-c-sleepover",
+      "airportId": "f1b03d3d-fec0-3b5c-9fa0-de21604a0464",
+      "terminal": "t3",
+      "concourse": "C Gates",
+      "gateOrLandmark": "Sleepover Lounge, C Gates Departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-t3-transfer-desk",
+      "airportId": "f1b03d3d-fec0-3b5c-9fa0-de21604a0464",
+      "terminal": "t3",
+      "gateOrLandmark": "Dedicated transfer desks (airside)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-shower-t3-free",
+      "placeId": "p-t3-b13-b19-showers",
+      "category": "SHOWER",
+      "operator": "Dubai Airports",
+      "eligibility": "Passengers in T3 B Gates departures/transit airside",
+      "instructionKey": "dxb.shower.free_t3_b"
+    },
+    {
+      "id": "svc-sleepover-t1-d",
+      "placeId": "p-t1-d-sleepover",
+      "category": "REST_AREA",
+      "operator": "Sleepover (DXB)",
+      "eligibility": "Paid sleep pods/cabins (1h power nap to full night); airside departures",
+      "amenities": ["sleep_pods", "cabins", "workspace"],
+      "instructionKey": "dxb.sleepover.paid"
+    },
+    {
+      "id": "svc-sleepover-t3-a",
+      "placeId": "p-t3-a-sleepover",
+      "category": "REST_AREA",
+      "operator": "Sleepover (DXB)",
+      "eligibility": "Paid sleep pods/cabins; airside departures",
+      "amenities": ["sleep_pods", "cabins", "workspace"],
+      "instructionKey": "dxb.sleepover.paid"
+    },
+    {
+      "id": "svc-sleepover-t3-b",
+      "placeId": "p-t3-b-sleepover",
+      "category": "REST_AREA",
+      "operator": "Sleepover (DXB)",
+      "eligibility": "Paid sleep pods/cabins; airside departures",
+      "amenities": ["sleep_pods", "cabins", "workspace"],
+      "instructionKey": "dxb.sleepover.paid"
+    },
+    {
+      "id": "svc-sleepover-t3-c",
+      "placeId": "p-t3-c-sleepover",
+      "category": "REST_AREA",
+      "operator": "Sleepover (DXB)",
+      "eligibility": "Paid sleep pods/cabins; airside departures",
+      "amenities": ["sleep_pods", "cabins", "workspace"],
+      "instructionKey": "dxb.sleepover.paid"
+    },
+    {
+      "id": "svc-transfer-separate-tickets",
+      "placeId": "p-t3-transfer-desk",
+      "category": "TRANSFER_ASSISTANCE",
+      "operator": "Dubai Airports / Marhaba Services",
+      "eligibility": "Separate-ticket passengers without a Dubai visa may use paid Marhaba baggage transfer at transfer desk.",
+      "instructionKey": "dxb.transfer.separate_tickets"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-dxb-to-dwc",
+      "origin": "p-t3-transfer-desk",
+      "destination": "Al Maktoum International Airport (DWC)",
+      "modes": ["RAIL", "BUS", "TAXI"],
+      "legs": [
+        {
+          "line": "Dubai Metro (or taxi)",
+          "direction": "DXB to Ibn Battuta Station",
+          "transfers": 1
+        },
+        {
+          "line": "Dedicated bus",
+          "direction": "Ibn Battuta Station to DWC",
+          "transfers": 0
+        }
+      ],
+      "ticketRules": "Requires clearing passport control and collecting baggage (~60 km road transfer).",
+      "boardingPoint": "Landside after passport control and baggage reclaim",
+      "instructionKey": "dxb.transfer.dwc_warning"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-shower-t3-free",
+      "serviceId": "svc-shower-t3-free",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "AED",
+      "unit": "PER_USE",
+      "conditions": "Free showers between Gates B13 and B19 in T3."
+    },
+    {
+      "id": "off-sleepover-t3-b-unknown",
+      "serviceId": "svc-sleepover-t3-b",
+      "priceType": "UNKNOWN",
+      "unit": "PER_HOUR",
+      "conditions": "Paid pods/cabins; exact hourly rate not published on Dubai Airports overview page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-dxb-showers",
+      "url": "https://dubaiairports.ae/experiences/shops/details/showers",
+      "publisher": "Dubai Airports",
+      "locator": "Showers — T3 B13-B19",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-dxb-sleepover",
+      "url": "https://dubaiairports.ae/experiences/shops/details/sleepover",
+      "publisher": "Dubai Airports",
+      "locator": "Sleepover — T1 D, T3 A/B/C locations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-dxb-transfers",
+      "url": "https://dubaiairports.ae/information/transfers",
+      "publisher": "Dubai Airports",
+      "locator": "Transfers — Baggage, Reaching your gate, DXB vs DWC",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-shower-t3-free",
+      "fields": ["placeId", "eligibility"],
+      "evidenceIds": ["ev-dxb-showers"]
+    },
+    {
+      "subjectId": "svc-sleepover-t1-d",
+      "fields": ["placeId", "amenities"],
+      "evidenceIds": ["ev-dxb-sleepover"]
+    },
+    {
+      "subjectId": "svc-sleepover-t3-a",
+      "fields": ["placeId", "amenities"],
+      "evidenceIds": ["ev-dxb-sleepover"]
+    },
+    {
+      "subjectId": "svc-sleepover-t3-b",
+      "fields": ["placeId", "amenities"],
+      "evidenceIds": ["ev-dxb-sleepover"]
+    },
+    {
+      "subjectId": "svc-sleepover-t3-c",
+      "fields": ["placeId", "amenities"],
+      "evidenceIds": ["ev-dxb-sleepover"]
+    },
+    {
+      "subjectId": "svc-transfer-separate-tickets",
+      "fields": ["eligibility"],
+      "evidenceIds": ["ev-dxb-transfers"]
+    },
+    {
+      "subjectId": "jrn-dxb-to-dwc",
+      "fields": ["legs", "ticketRules"],
+      "evidenceIds": ["ev-dxb-transfers"]
+    }
+  ],
+  "copyEn": {
+    "dxb.shower.free_t3_b": "Free shower facilities in Terminal 3 Departures between Gates B13 and B19.",
+    "dxb.sleepover.paid": "Paid Sleepover lounge (sleep pods and single/double/bunk cabins) from 1-hour naps to full night stays. Showers at select locations.",
+    "dxb.transfer.separate_tickets": "Separate tickets with Dubai visa/visa-free: clear immigration, collect bags, re-check in. Without visa: paid Marhaba baggage transfer at transfer desk.",
+    "dxb.transfer.dwc_warning": "DXB and DWC are ~60 km apart: clear immigration, collect bags, take taxi or Metro to Ibn Battuta, then dedicated bus to DWC."
+  },
+  "coverage": [
+    { "terminals": ["t3"], "scenarios": ["transit", "overnight"], "topics": ["shower"], "status": "VERIFIED" },
+    { "terminals": ["t1", "t3"], "scenarios": ["transit", "overnight"], "topics": ["rest_area"], "status": "VERIFIED" },
+    { "terminals": ["t1", "t2", "t3"], "scenarios": ["transit"], "topics": ["terminal_transfer"], "status": "VERIFIED" },
+    { "terminals": ["t1", "t2", "t3"], "scenarios": ["city_arrival", "overnight"], "topics": ["rail_to_city"], "status": "NO_PUBLIC_DETAIL", "note": "Current RTA metro fare/schedule PDF needs direct parsing for Red Line T1/T3." }
+  ]
+}

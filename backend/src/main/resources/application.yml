@@ -144,6 +144,10 @@ tripventory:
       token: ${TRIPVENTORY_WINGBITS_TOKEN:}
       permanent-archive-confirmed: ${TRIPVENTORY_WINGBITS_PERMANENT_ARCHIVE_CONFIRMED:false}
       archive-attempts-per-day: ${TRIPVENTORY_WINGBITS_ARCHIVE_ATTEMPTS_PER_DAY:10}
+  motion:
+    product-owner:
+      user-ids: []
+      oidc-identities: []
 
 ---
 spring:

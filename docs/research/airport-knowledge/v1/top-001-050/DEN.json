@@ -1,0 +1,178 @@
+{
+  "schemaVersion": "1",
+  "airportId": "fae1bc0f-0ff3-3f02-9a66-b859ccd310ed",
+  "iata": "DEN",
+  "terminals": [
+    {
+      "id": "jeppesen",
+      "name": "Jeppesen Terminal (Levels 4-6)",
+      "active": true
+    },
+    {
+      "id": "concourse-a",
+      "name": "Concourse A",
+      "active": true
+    },
+    {
+      "id": "concourse-b",
+      "name": "Concourse B",
+      "active": true
+    },
+    {
+      "id": "concourse-c",
+      "name": "Concourse C",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-den-transit-center",
+      "airportId": "fae1bc0f-0ff3-3f02-9a66-b859ccd310ed",
+      "terminal": "jeppesen",
+      "level": "Ground (south end)",
+      "gateOrLandmark": "DEN Transit Center (escalator/elevator down from Level 5)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-den-water-abc",
+      "airportId": "fae1bc0f-0ff3-3f02-9a66-b859ccd310ed",
+      "terminal": "concourse-b",
+      "gateOrLandmark": "Center core & sub cores near restrooms on Concourses A, B and C",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-den-water",
+      "placeId": "p-den-water-abc",
+      "category": "WATER_REFILL",
+      "operator": "Denver International Airport",
+      "eligibility": "All passengers on Concourses A, B and C",
+      "instructionKey": "den.water.concourses"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-den-rtd-aline",
+      "origin": "p-den-transit-center",
+      "destination": "Denver Union Station",
+      "modes": [
+        "RAIL",
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "RTD A Line",
+          "direction": "To Denver Union Station"
+        }
+      ],
+      "calendar": "RTD approx. 03:30-00:00 (last bus 01:28)",
+      "boardingPoint": "DEN Transit Center, south end of Jeppesen Terminal",
+      "instructionKey": "den.rail.aline"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-den-rtd-daypass",
+      "journeyId": "jrn-den-rtd-aline",
+      "priceType": "FIXED",
+      "amount": "10.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "purchaseChannel": "RTD day pass (all RTD services)",
+      "conditions": "Official page lists USD 10 one-day pass across the RTD district."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-den-rtd",
+      "url": "https://www.flydenver.com/parking-and-transportation/to-and-from/public-bus-or-train-rtd/",
+      "publisher": "Denver International Airport",
+      "locator": "Public Bus or Train (RTD)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-den-water",
+      "url": "https://www.flydenver.com/at-the-airport/services-and-amenities/",
+      "publisher": "Denver International Airport",
+      "locator": "Water Bottle Filling Stations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-06-22"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-den-water",
+      "fields": [
+        "placeId",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-den-water"
+      ]
+    },
+    {
+      "subjectId": "jrn-den-rtd-aline",
+      "fields": [
+        "legs",
+        "calendar",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-den-rtd"
+      ]
+    },
+    {
+      "subjectId": "off-den-rtd-daypass",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-den-rtd"
+      ]
+    }
+  ],
+  "copyEn": {
+    "den.water.concourses": "Water bottle filling stations located at the center core and sub cores near restrooms on Concourses A, B and C.",
+    "den.rail.aline": "RTD A Line rail & bus routes (AB/AL/AT/104L/145X/169L) depart DEN Transit Center at south end of Jeppesen Terminal (Level 5 down to ground). One-day pass USD 10."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "concourse-a",
+        "concourse-b",
+        "concourse-c"
+      ],
+      "scenarios": [
+        "transit",
+        "city_arrival"
+      ],
+      "topics": [
+        "water_refill"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "jeppesen"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "overnight"
+      ],
+      "topics": [
+        "rail_to_city"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

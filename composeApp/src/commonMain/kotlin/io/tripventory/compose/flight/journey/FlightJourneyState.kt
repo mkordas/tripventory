@@ -38,7 +38,20 @@ internal fun journeySolarEpochMillis(
 enum class JourneyCameraMode {
     FOLLOW_AIRCRAFT,
     FREE_EXPLORE,
-    FIT_ROUTE
+    FIT_ROUTE,
+    /** Globe only: behind and above the aircraft. */
+    CHASE_AIRCRAFT,
+    /** Globe only: scripted replay. */
+    CINEMATIC,
+    /** Globe only: show the complete Earth disc. */
+    OVERVIEW
+}
+
+/** The flat map has no camera behind the aircraft; it keeps the closest equivalent when the view changes. */
+internal fun JourneyCameraMode.onFlatMap(): JourneyCameraMode = when (this) {
+    JourneyCameraMode.CHASE_AIRCRAFT -> JourneyCameraMode.FOLLOW_AIRCRAFT
+    JourneyCameraMode.CINEMATIC, JourneyCameraMode.OVERVIEW -> JourneyCameraMode.FIT_ROUTE
+    else -> this
 }
 
 /** Allowed historical replay speed multipliers. */
@@ -155,6 +168,10 @@ internal fun phaseLabelKey(phase: FlightJourneyPhase): String = when (phase) {
     FlightJourneyPhase.CANCELLED -> UiTextFlightJourney.PHASE_CANCELLED
     FlightJourneyPhase.UNKNOWN -> UiTextFlightJourney.PHASE_UNKNOWN
 }
+
+/** The header describes the current viewing mode, not the historical flight phase, during replay. */
+internal fun journeyHeaderLabelKey(phase: FlightJourneyPhase, isReplaying: Boolean): String =
+    if (isReplaying) UiTextFlightJourney.REPLAY else phaseLabelKey(phase)
 
 /** Transitions camera to FREE_EXPLORE on manual user gesture so FIT_ROUTE and FOLLOW_AIRCRAFT never fight the user. */
 internal fun cameraModeAfterUserGesture(current: JourneyCameraMode): JourneyCameraMode =
@@ -298,4 +315,13 @@ internal fun journeyProvenanceNote(journey: FlightJourneyDto, presentation: Jour
     } else {
         base
     }
+}
+
+internal fun journeyCanShowRemaining(journey: FlightJourneyDto, replaying: Boolean, inGap: Boolean): Boolean {
+    val phase = parseJourneyPhase(journey.phase)
+    if (inGap || phase == FlightJourneyPhase.CANCELLED || journey.status == "CANCELLED") return false
+    if (replaying) return true
+    val source = parsePositionSource(journey.positionSource)
+    return journey.status != "COMPLETED" && phase != FlightJourneyPhase.LANDED &&
+        source != PositionSource.RECORDED_TRAJECTORY && source != PositionSource.ESTIMATED_HISTORICAL_ROUTE
 }

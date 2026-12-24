@@ -297,16 +297,10 @@ class SyncMutationService(
             "ACTIVITY_SOFT_DELETE" -> {
                 val d = command.activitySoftDelete ?: throw IllegalArgumentException("activitySoftDelete payload is required")
                 // Idempotent: an already deleted (or foreign) activity changes nothing and reveals nothing (OD-08).
-                timelineLock.lockIfExists(userId)
-                val deleted = jdbc.update(
-                    """UPDATE activity SET status_before_delete = status, status = 'SOFT_DELETED', deleted_at = now(),
-                              updated_at = now(), row_version = row_version + 1
-                         WHERE id = ? AND user_id = ? AND status <> 'SOFT_DELETED'""".trimIndent(),
-                    d.activityId, userId
-                )
+                val deleted = activityTrash.softDelete(userId, d.activityId)
                 // Only link the idempotency row to an activity this user owns (FK on activity_id, user_id).
                 val owned = jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM activity WHERE id = ? AND user_id = ?)", Boolean::class.java, d.activityId, userId) ?: false
-                mapOf("activityId" to d.activityId, "deleted" to (deleted > 0)) to (if (owned) d.activityId else null)
+                mapOf("activityId" to d.activityId, "deleted" to deleted) to (if (owned) d.activityId else null)
             }
             "ACTIVITY_RESTORE" -> {
                 val r = command.activityRestore ?: throw IllegalArgumentException("activityRestore payload is required")

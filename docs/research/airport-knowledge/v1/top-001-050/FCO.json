@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "1",
+  "airportId": "fea1d370-2ea0-37c8-8c35-b53a9ac17133",
+  "iata": "FCO",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-fco-rail-station",
+      "airportId": "fea1d370-2ea0-37c8-8c35-b53a9ac17133",
+      "terminal": "t3",
+      "gateOrLandmark": "Fiumicino Aeroporto railway station (connected to terminals)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-fco-leonardo-express",
+      "origin": "p-fco-rail-station",
+      "destination": "Roma Termini",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Leonardo Express (Trenitalia, non-stop)",
+          "direction": "To Roma Termini",
+          "rideMinutes": 32
+        }
+      ],
+      "frequencyMinutes": 15,
+      "instructionKey": "fco.rail.leonardo_express"
+    },
+    {
+      "id": "jrn-fco-fl1",
+      "origin": "p-fco-rail-station",
+      "destination": "Roma Tiburtina (FL1 regional stops)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "FL1 regional train (Trenitalia)",
+          "direction": "To Roma Tiburtina / Orte / Fara Sabina"
+        }
+      ],
+      "instructionKey": "fco.rail.fl1"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-fco-leonardo-single",
+      "journeyId": "jrn-fco-leonardo-express",
+      "priceType": "FIXED",
+      "amount": "14.00",
+      "currency": "EUR",
+      "unit": "PER_PERSON",
+      "conditions": "One-way Trenitalia Leonardo Express fare."
+    },
+    {
+      "id": "off-fco-fl1-unknown",
+      "journeyId": "jrn-fco-fl1",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Regional fare not extracted in this pass."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-fco-train",
+      "url": "https://www.adr.it/web/aeroporti-di-roma-en/pax-fco-train",
+      "publisher": "Aeroporti di Roma",
+      "locator": "To and from Fiumicino by train",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-fco-leonardo-express",
+      "fields": ["origin", "destination", "modes", "legs"],
+      "evidenceIds": ["ev-fco-train"]
+    },
+    {
+      "subjectId": "off-fco-leonardo-single",
+      "fields": ["priceType", "amount", "currency"],
+      "evidenceIds": ["ev-fco-train"]
+    },
+    {
+      "subjectId": "jrn-fco-fl1",
+      "fields": ["origin", "destination", "modes", "legs"],
+      "evidenceIds": ["ev-fco-train"]
+    }
+  ],
+  "copyEn": {
+    "fco.rail.leonardo_express": "Leonardo Express runs non-stop to Roma Termini in 32 min every 15 min (€14 single). Typical service: from Roma Termini 04:50-23:05, from FCO 05:38-23:27.",
+    "fco.rail.fl1": "FL1 regional trains connect Fiumicino Aeroporto with other Rome stations including Roma Tiburtina."
+  },
+  "coverage": [
+    {
+      "terminals": ["t1", "t3"],
+      "scenarios": ["city_arrival", "overnight"],
+      "topics": ["rail_to_city", "last_service"],
+      "status": "VERIFIED",
+      "note": "Official ADR Leonardo Express fare, frequency, travel time and first/last service hours verified; FL1 regional fare pending."
+    },
+    {
+      "terminals": ["t1", "t3"],
+      "scenarios": ["city_arrival", "transit"],
+      "topics": ["water_refill", "shower", "rest_area", "lounges", "terminal_transfer"],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official ADR pages."
+    }
+  ]
+}

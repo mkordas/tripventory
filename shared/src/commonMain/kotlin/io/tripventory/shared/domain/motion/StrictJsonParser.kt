@@ -60,11 +60,11 @@ internal class StrictJsonParser(private val text: String, private val maxDepth: 
             skipWs()
             if (peek() != '"') fail(path, MotionErrorCode.MALFORMED_JSON, "expected key at $pos")
             val key = readString(path)
-            if (key in map) fail("$path.$key", MotionErrorCode.DUPLICATE_KEY, "duplicate key '$key'")
+            if (key in map) fail("$path.${pathName(key)}", MotionErrorCode.DUPLICATE_KEY, "duplicate key '$key'")
             skipWs()
             if (peek() != ':') fail(path, MotionErrorCode.MALFORMED_JSON, "expected ':' at $pos")
             pos++
-            map[key] = readValue("$path.$key", depth + 1)
+            map[key] = readValue("$path.${pathName(key)}", depth + 1)
             skipWs()
             when (peek()) {
                 ',' -> pos++
@@ -162,3 +162,8 @@ internal class StrictJsonParser(private val text: String, private val maxDepth: 
         return JsonPrimitive(d)
     }
 }
+
+private val plainName = Regex("[A-Za-z_][A-Za-z0-9_]{0,63}")
+
+/** One property is one path step: a name with dots, brackets or spaces must not read like several steps. */
+internal fun pathName(key: String): String = if (plainName.matches(key)) key else "?"

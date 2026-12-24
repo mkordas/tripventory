@@ -65,6 +65,24 @@ class OfflineSyncEngineTest {
         }).syncOnce(own.clientMutationId).confirmedExplicitManualFlight)
     }
 
+    @Test
+    fun `discarded automatic receipt and explicit manual confirmation are counted independently`() = runBlocking {
+        val automatic = mutation("123e4567-e89b-42d3-a456-426614174030", 1).copy(
+            mutationType = "VISIT_CREATE",
+            payloadJson = """{"visit":{"source":"GPS_AUTOMATIC"}}""",
+        )
+        val manual = mutation("123e4567-e89b-42d3-a456-426614174031", 2).copy(mutationType = "FLIGHT_MANUAL_CREATE")
+        val store = FakeStore(mutableListOf(automatic, manual))
+        val result = OfflineSyncEngine(store, MutationTransport {
+            if (it.clientMutationId == automatic.clientMutationId) MutationSendResult.Discarded("consent revoked")
+            else MutationSendResult.AppliedNewActualManualFlight
+        }).syncOnce(manual.clientMutationId)
+        assertEquals(1, result.discarded)
+        assertEquals(1, result.applied)
+        assertEquals(0, result.remaining)
+        assertEquals(true, result.confirmedExplicitManualFlight)
+    }
+
     private fun mutation(id: String, timestamp: Long) = PendingMutation(
         clientMutationId = id,
         mutationType = "ROAD_TRIP_TRACK_APPEND",

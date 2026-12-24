@@ -9,6 +9,59 @@ import org.junit.jupiter.api.Test
 
 /** Full-screen Settings destination (`#/settings` and `#/settings/<group>`, TV-1021), captured for the screenshot registry. */
 class SettingsWebE2ETest : WebE2ESupport() {
+
+    private fun openWithUnverifiableLocalStorage() {
+        // Simulate failure of one genuine browser storage read, not account deletion.
+        // A test-only session flag permits the actual app to recover on reload.
+        page.addInitScript("""
+            (() => {
+              const get = Storage.prototype.getItem;
+              Storage.prototype.getItem = function(key) {
+                if (String(key).endsWith('tripventory.account.local-cleanup-required') &&
+                    get.call(sessionStorage, 'tv-test-cleanup-recovered') !== 'yes') {
+                  throw new DOMException('Test storage read unavailable', 'SecurityError');
+                }
+                return get.call(this, key);
+              };
+            })();
+        """.trimIndent())
+        page.navigate(webBaseUrl)
+        val warning = page.locator("#account-local-cleanup-warning")
+        assertThat(warning).containsText("Tripventory could not verify your saved data on this device.")
+        assertThat(warning).not().containsText("Your account was deleted")
+        assertThat(page.locator("#navigation-overview")).hasCount(0)
+    }
+
+    private fun verifyLocalStorageRecovery() {
+        page.evaluate("sessionStorage.setItem('tv-test-cleanup-recovered', 'yes')")
+        page.reload()
+        page.locator("#navigation-overview").waitFor()
+        assertThat(page.locator("#account-local-cleanup-warning")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `unverifiable local storage blocks access without claiming account deletion on wide`() = withFailureArtifact {
+        page.setViewportSize(1440, 1000)
+        openWithUnverifiableLocalStorage()
+        val warning = checkNotNull(page.locator("#account-local-cleanup-warning").boundingBox())
+        assertTrue(warning.width <= 480 && kotlin.math.abs(warning.x + warning.width / 2 - 720) <= 24)
+        captureEvidence("account-cleanup-unverified-wide")
+        verifyLocalStorageRecovery()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `unverifiable local storage blocks access without claiming account deletion on phone`() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        openWithUnverifiableLocalStorage()
+        val warning = page.locator("#account-local-cleanup-warning")
+        val box = checkNotNull(warning.boundingBox())
+        assertTrue(box.y >= 0.0 && box.y + box.height <= 844 && box.x >= 0.0 && box.x + box.width <= 390)
+        captureEvidence("account-cleanup-unverified-phone")
+        verifyLocalStorageRecovery()
+    }
     @Test
     @Tag("smoke")
     @Tag("mobile")

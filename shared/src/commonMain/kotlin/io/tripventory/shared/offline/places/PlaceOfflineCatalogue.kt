@@ -10,6 +10,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
+/** A validated edition with the reviewed profile bundle version that receipts must name. */
+class AutoVisitCatalogue(val profileBundleVersion: String, val catalogue: ExploreCatalogue)
+
 /**
  * Offline World Sets and core cities catalogue (TV-261).
  *
@@ -54,6 +57,16 @@ class PlaceOfflineCatalogue(
     /** Map-ready edition, independently validated from legacy search rows. */
     suspend fun exploreCatalogue(locale: String, profileVersion: String? = null): ExploreCatalogue? =
         withContext(dispatcher) { store.load()?.let { ExploreCatalogue.from(it, locale, profileVersion = profileVersion) } }
+
+    /**
+     * The edition for on-device visit detection, qualified against the profile bundle named by the same snapshot.
+     * Null without a verified copy or when the snapshot names no bundle, so nothing can be detected.
+     */
+    suspend fun autoVisitCatalogue(): AutoVisitCatalogue? = withContext(dispatcher) {
+        val snapshot = store.load() ?: return@withContext null
+        val bundle = snapshot.exploreEdition?.visitProfileVersion?.takeIf { it.isNotBlank() } ?: return@withContext null
+        ExploreCatalogue.from(snapshot, locale = "en", profileVersion = bundle)?.let { AutoVisitCatalogue(bundle, it) }
+    }
 
     /** Cheap version check after refresh; the label is not a substitute for snapshot validation. */
     suspend fun storedVersion(): String? = withContext(dispatcher) { store.storedVersion() }

@@ -1,0 +1,1193 @@
+{
+  "schemaVersion": "1",
+  "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+  "iata": "DFW",
+  "terminals": [
+    {
+      "id": "t-a",
+      "name": "Terminal A",
+      "active": true
+    },
+    {
+      "id": "t-b",
+      "name": "Terminal B",
+      "active": true
+    },
+    {
+      "id": "t-c",
+      "name": "Terminal C",
+      "active": true
+    },
+    {
+      "id": "t-d",
+      "name": "Terminal D",
+      "active": true
+    },
+    {
+      "id": "t-e",
+      "name": "Terminal E",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-dfw-wifi",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "gateOrLandmark": "Public Wi-Fi across the terminal estate; individual coverage points not mapped",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dfw-a-skylink",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "t-a",
+      "gateOrLandmark": "Terminal A Skylink station; follow the current terminal signs",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dfw-b-skylink",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "t-b",
+      "gateOrLandmark": "Terminal B Skylink station; follow the current terminal signs",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dfw-c-skylink",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "t-c",
+      "gateOrLandmark": "South Skylink station only (North closed from 22 Dec 2026)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dfw-d-skylink",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "t-d",
+      "gateOrLandmark": "Terminal D Skylink station; follow the current terminal signs",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dfw-e-skylink",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "t-e",
+      "gateOrLandmark": "Terminal E Skylink station; follow the current terminal signs",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dfw-a-terminal-link",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "t-a",
+      "gateOrLandmark": "Follow the current Terminal Link tracker; DART airport directions identify lower-level access near the railway station.",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dfw-b-terminal-link",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "t-b",
+      "gateOrLandmark": "Follow the current Terminal Link tracker; DART airport directions identify lower-level access near the railway station.",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dfw-c-terminal-link",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "t-c",
+      "gateOrLandmark": "Terminal C, upper-level shuttle stop",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dfw-d-terminal-link",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "t-d",
+      "gateOrLandmark": "Terminal D, check current shuttle tracker for pickup level",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dfw-e-terminal-link",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "t-e",
+      "gateOrLandmark": "Terminal E, upper-level shuttle stop",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dfw-orange",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "t-a",
+      "gateOrLandmark": "Lower-level walkway by entrance A10",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dfw-silver",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "t-b",
+      "gateOrLandmark": "Lower-level walkway by entrance B43",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dfw-texrail",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "t-b",
+      "gateOrLandmark": "Terminal B Station; terminal access via B30",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-dfw-wifi",
+      "placeId": "p-dfw-wifi",
+      "category": "WIFI",
+      "operator": "DFW Airport / AT&T",
+      "amenities": [
+        "DFW Public 5G Wi-Fi",
+        "DFW Public 6E Wi-Fi"
+      ],
+      "instructionKey": "dfw.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-dfw-a-skylink",
+      "origin": "p-dfw-a-skylink",
+      "destination": "Other DFW terminals A–E",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Skylink",
+          "direction": "Other DFW terminals A–E",
+          "rideMinutes": 5
+        }
+      ],
+      "boardingPoint": "Terminal A Skylink station; follow the current terminal signs",
+      "instructionKey": "dfw.skylink",
+      "frequency": "About every 2 min 06:00–21:30; overnight headway not specified",
+      "calendar": "24 hours daily; check maintenance",
+      "ticketRules": "No fare or pass. Operator reports about 5 min average, up to 9 min for the longest ride."
+    },
+    {
+      "id": "jrn-dfw-b-skylink",
+      "origin": "p-dfw-b-skylink",
+      "destination": "Other DFW terminals A–E",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Skylink",
+          "direction": "Other DFW terminals A–E",
+          "rideMinutes": 5
+        }
+      ],
+      "boardingPoint": "Terminal B Skylink station; follow the current terminal signs",
+      "instructionKey": "dfw.skylink",
+      "frequency": "About every 2 min 06:00–21:30; overnight headway not specified",
+      "calendar": "24 hours daily; check maintenance",
+      "ticketRules": "No fare or pass. Operator reports about 5 min average, up to 9 min for the longest ride."
+    },
+    {
+      "id": "jrn-dfw-c-skylink",
+      "origin": "p-dfw-c-skylink",
+      "destination": "Other DFW terminals A–E",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Skylink",
+          "direction": "Other DFW terminals A–E",
+          "rideMinutes": 5
+        }
+      ],
+      "boardingPoint": "South Skylink station only (North closed from 22 Dec 2026)",
+      "instructionKey": "dfw.skylink",
+      "frequency": "About every 2 min 06:00–21:30; overnight headway not specified",
+      "calendar": "24 hours daily; check maintenance",
+      "ticketRules": "No fare or pass. Operator reports about 5 min average, up to 9 min for the longest ride."
+    },
+    {
+      "id": "jrn-dfw-d-skylink",
+      "origin": "p-dfw-d-skylink",
+      "destination": "Other DFW terminals A–E",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Skylink",
+          "direction": "Other DFW terminals A–E",
+          "rideMinutes": 5
+        }
+      ],
+      "boardingPoint": "Terminal D Skylink station; follow the current terminal signs",
+      "instructionKey": "dfw.skylink",
+      "frequency": "About every 2 min 06:00–21:30; overnight headway not specified",
+      "calendar": "24 hours daily; check maintenance",
+      "ticketRules": "No fare or pass. Operator reports about 5 min average, up to 9 min for the longest ride."
+    },
+    {
+      "id": "jrn-dfw-e-skylink",
+      "origin": "p-dfw-e-skylink",
+      "destination": "Other DFW terminals A–E",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Skylink",
+          "direction": "Other DFW terminals A–E",
+          "rideMinutes": 5
+        }
+      ],
+      "boardingPoint": "Terminal E Skylink station; follow the current terminal signs",
+      "instructionKey": "dfw.skylink",
+      "frequency": "About every 2 min 06:00–21:30; overnight headway not specified",
+      "calendar": "24 hours daily; check maintenance",
+      "ticketRules": "No fare or pass. Operator reports about 5 min average, up to 9 min for the longest ride."
+    },
+    {
+      "id": "jrn-dfw-a-terminal-link",
+      "origin": "p-dfw-a-terminal-link",
+      "destination": "Other DFW terminals A–E",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Terminal Link",
+          "direction": "Other DFW terminals A–E"
+        }
+      ],
+      "boardingPoint": "Follow the current Terminal Link tracker; DART airport directions identify lower-level access near the railway station.",
+      "instructionKey": "dfw.terminal_link",
+      "frequency": "8–10 minutes after 05:00; call before 05:00",
+      "ticketRules": "Free shuttle; typically 10–20 min depending on terminals; allow time for security re-entry."
+    },
+    {
+      "id": "jrn-dfw-b-terminal-link",
+      "origin": "p-dfw-b-terminal-link",
+      "destination": "Other DFW terminals A–E",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Terminal Link",
+          "direction": "Other DFW terminals A–E"
+        }
+      ],
+      "boardingPoint": "Follow the current Terminal Link tracker; DART airport directions identify lower-level access near the railway station.",
+      "instructionKey": "dfw.terminal_link",
+      "frequency": "8–10 minutes after 05:00; call before 05:00",
+      "ticketRules": "Free shuttle; typically 10–20 min depending on terminals; allow time for security re-entry."
+    },
+    {
+      "id": "jrn-dfw-c-terminal-link",
+      "origin": "p-dfw-c-terminal-link",
+      "destination": "Other DFW terminals A–E",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Terminal Link",
+          "direction": "Other DFW terminals A–E"
+        }
+      ],
+      "boardingPoint": "Terminal C, upper-level shuttle stop",
+      "instructionKey": "dfw.terminal_link",
+      "frequency": "8–10 minutes after 05:00; call before 05:00",
+      "ticketRules": "Free shuttle; typically 10–20 min depending on terminals; allow time for security re-entry."
+    },
+    {
+      "id": "jrn-dfw-d-terminal-link",
+      "origin": "p-dfw-d-terminal-link",
+      "destination": "Other DFW terminals A–E",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Terminal Link",
+          "direction": "Other DFW terminals A–E"
+        }
+      ],
+      "boardingPoint": "Terminal D, check current shuttle tracker for pickup level",
+      "instructionKey": "dfw.terminal_link",
+      "frequency": "8–10 minutes after 05:00; call before 05:00",
+      "ticketRules": "Free shuttle; typically 10–20 min depending on terminals; allow time for security re-entry."
+    },
+    {
+      "id": "jrn-dfw-e-terminal-link",
+      "origin": "p-dfw-e-terminal-link",
+      "destination": "Other DFW terminals A–E",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Terminal Link",
+          "direction": "Other DFW terminals A–E"
+        }
+      ],
+      "boardingPoint": "Terminal E, upper-level shuttle stop",
+      "instructionKey": "dfw.terminal_link",
+      "frequency": "8–10 minutes after 05:00; call before 05:00",
+      "ticketRules": "Free shuttle; typically 10–20 min depending on terminals; allow time for security re-entry."
+    },
+    {
+      "id": "jrn-dfw-orange",
+      "origin": "p-dfw-orange",
+      "destination": "Downtown Dallas",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "DART Orange Line",
+          "direction": "Downtown Dallas"
+        }
+      ],
+      "boardingPoint": "A10 lower-level walkway",
+      "instructionKey": "dfw.orange",
+      "ticketRules": "DART local three-hour adult pass; check day-specific timetable."
+    },
+    {
+      "id": "jrn-dfw-silver",
+      "origin": "p-dfw-silver",
+      "destination": "North Dallas suburbs / Plano",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "DART Silver Line",
+          "direction": "North Dallas suburbs / Plano"
+        }
+      ],
+      "boardingPoint": "B43 lower-level walkway",
+      "instructionKey": "dfw.silver",
+      "ticketRules": "DART local three-hour adult pass; check day-specific timetable."
+    },
+    {
+      "id": "jrn-dfw-texrail",
+      "origin": "p-dfw-texrail",
+      "destination": "Downtown Fort Worth",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Trinity Metro TEXRail",
+          "direction": "Downtown Fort Worth"
+        }
+      ],
+      "boardingPoint": "Terminal B Station, access via B30",
+      "instructionKey": "dfw.texrail",
+      "ticketRules": "Trinity Metro local one-way fare; check day-specific timetable."
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-dfw-a-skylink",
+      "journeyId": "jrn-dfw-a-skylink",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Airside passengers; no ticket."
+    },
+    {
+      "id": "off-dfw-b-skylink",
+      "journeyId": "jrn-dfw-b-skylink",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Airside passengers; no ticket."
+    },
+    {
+      "id": "off-dfw-c-skylink",
+      "journeyId": "jrn-dfw-c-skylink",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Airside passengers; no ticket."
+    },
+    {
+      "id": "off-dfw-d-skylink",
+      "journeyId": "jrn-dfw-d-skylink",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Airside passengers; no ticket."
+    },
+    {
+      "id": "off-dfw-e-skylink",
+      "journeyId": "jrn-dfw-e-skylink",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Airside passengers; no ticket."
+    },
+    {
+      "id": "off-dfw-a-terminal-link",
+      "journeyId": "jrn-dfw-a-terminal-link",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Airport shuttle; overnight on request."
+    },
+    {
+      "id": "off-dfw-b-terminal-link",
+      "journeyId": "jrn-dfw-b-terminal-link",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Airport shuttle; overnight on request."
+    },
+    {
+      "id": "off-dfw-c-terminal-link",
+      "journeyId": "jrn-dfw-c-terminal-link",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Airport shuttle; overnight on request."
+    },
+    {
+      "id": "off-dfw-d-terminal-link",
+      "journeyId": "jrn-dfw-d-terminal-link",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Airport shuttle; overnight on request."
+    },
+    {
+      "id": "off-dfw-e-terminal-link",
+      "journeyId": "jrn-dfw-e-terminal-link",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Airport shuttle; overnight on request."
+    },
+    {
+      "id": "off-dfw-orange",
+      "journeyId": "jrn-dfw-orange",
+      "priceType": "FIXED",
+      "amount": "3.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Adult 3-hour DART pass as of 15 Dec 2026."
+    },
+    {
+      "id": "off-dfw-silver",
+      "journeyId": "jrn-dfw-silver",
+      "priceType": "FIXED",
+      "amount": "3.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Adult 3-hour DART pass as of 15 Dec 2026."
+    },
+    {
+      "id": "off-dfw-texrail",
+      "journeyId": "jrn-dfw-texrail",
+      "priceType": "FIXED",
+      "amount": "2.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Adult local one-way fare per operator FAQ."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-dfw-1",
+      "url": "https://www.dfwairport.com/explore/wifi-tech/",
+      "publisher": "DFW Airport",
+      "locator": "Get Connected and Charge On The Go",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-dfw-2",
+      "url": "https://www.dfwairport.com/explore/transportation/publictransit/",
+      "publisher": "DFW Airport",
+      "locator": "Rail services by terminal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-dfw-skylink",
+      "url": "https://www.dfwairport.com/explore/plan/connect/",
+      "publisher": "DFW Airport",
+      "locator": "Get Around DFW and Skylink FAQs; Terminal C North closure effective 2026-12-22",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-07"
+    },
+    {
+      "id": "ev-dfw-terminal-link",
+      "url": "https://www.dfwairport.com/shuttles/terminal-link/",
+      "publisher": "DFW Airport",
+      "locator": "Terminal Link FAQ: locations, hours, wait and travel time",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-dfw-dart",
+      "url": "https://www.dart.org/guide/transit-and-use/rail/dart-to-dfw-airport",
+      "publisher": "DART",
+      "locator": "Orange Line A10, Silver Line B43, TRE Link at D22; baggage and security boundary",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-dfw-dart-fare",
+      "url": "https://dart.org/about/news-and-events/newsreleases/newsrelease-detail/dart-out-of-town-for-the-holidays",
+      "publisher": "DART",
+      "locator": "2026-12-15 airport rail fare: 3-hour pass",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-dfw-texrail",
+      "url": "https://ridetrinitymetro.org/about-texrail/",
+      "publisher": "Trinity Metro",
+      "locator": "TEXRail terminal access and fare FAQ",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-dfw-wifi",
+      "fields": [
+        "operator",
+        "amenities",
+        "instructionKey"
+      ],
+      "evidenceIds": [
+        "ev-dfw-1"
+      ]
+    },
+    {
+      "subjectId": "p-dfw-a-skylink",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "securitySide"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "jrn-dfw-a-skylink",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "boardingPoint",
+        "instructionKey",
+        "frequency",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "off-dfw-a-skylink",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "p-dfw-b-skylink",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "securitySide"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "jrn-dfw-b-skylink",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "boardingPoint",
+        "instructionKey",
+        "frequency",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "off-dfw-b-skylink",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "p-dfw-c-skylink",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "securitySide"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "jrn-dfw-c-skylink",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "boardingPoint",
+        "instructionKey",
+        "frequency",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "off-dfw-c-skylink",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "p-dfw-d-skylink",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "securitySide"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "jrn-dfw-d-skylink",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "boardingPoint",
+        "instructionKey",
+        "frequency",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "off-dfw-d-skylink",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "p-dfw-e-skylink",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "securitySide"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "jrn-dfw-e-skylink",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "boardingPoint",
+        "instructionKey",
+        "frequency",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "off-dfw-e-skylink",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "p-dfw-a-terminal-link",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "securitySide"
+      ],
+      "evidenceIds": [
+        "ev-dfw-terminal-link",
+        "ev-dfw-skylink",
+        "ev-dfw-dart"
+      ]
+    },
+    {
+      "subjectId": "jrn-dfw-a-terminal-link",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "boardingPoint",
+        "instructionKey",
+        "frequency",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-dfw-terminal-link",
+        "ev-dfw-dart"
+      ]
+    },
+    {
+      "subjectId": "off-dfw-a-terminal-link",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-dfw-dart",
+        "ev-dfw-terminal-link"
+      ]
+    },
+    {
+      "subjectId": "p-dfw-b-terminal-link",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "securitySide"
+      ],
+      "evidenceIds": [
+        "ev-dfw-terminal-link",
+        "ev-dfw-skylink",
+        "ev-dfw-dart"
+      ]
+    },
+    {
+      "subjectId": "jrn-dfw-b-terminal-link",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "boardingPoint",
+        "instructionKey",
+        "frequency",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-dfw-terminal-link",
+        "ev-dfw-dart"
+      ]
+    },
+    {
+      "subjectId": "off-dfw-b-terminal-link",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-dfw-dart",
+        "ev-dfw-terminal-link"
+      ]
+    },
+    {
+      "subjectId": "p-dfw-c-terminal-link",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "securitySide"
+      ],
+      "evidenceIds": [
+        "ev-dfw-terminal-link",
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "jrn-dfw-c-terminal-link",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "boardingPoint",
+        "instructionKey",
+        "frequency",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-dfw-terminal-link",
+        "ev-dfw-dart"
+      ]
+    },
+    {
+      "subjectId": "off-dfw-c-terminal-link",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-dfw-dart",
+        "ev-dfw-terminal-link"
+      ]
+    },
+    {
+      "subjectId": "p-dfw-d-terminal-link",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "securitySide"
+      ],
+      "evidenceIds": [
+        "ev-dfw-terminal-link",
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "jrn-dfw-d-terminal-link",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "boardingPoint",
+        "instructionKey",
+        "frequency",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-dfw-terminal-link",
+        "ev-dfw-dart"
+      ]
+    },
+    {
+      "subjectId": "off-dfw-d-terminal-link",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-dfw-dart",
+        "ev-dfw-terminal-link"
+      ]
+    },
+    {
+      "subjectId": "p-dfw-e-terminal-link",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "securitySide"
+      ],
+      "evidenceIds": [
+        "ev-dfw-terminal-link",
+        "ev-dfw-skylink"
+      ]
+    },
+    {
+      "subjectId": "jrn-dfw-e-terminal-link",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "boardingPoint",
+        "instructionKey",
+        "frequency",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-dfw-terminal-link",
+        "ev-dfw-dart"
+      ]
+    },
+    {
+      "subjectId": "off-dfw-e-terminal-link",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-dfw-dart",
+        "ev-dfw-terminal-link"
+      ]
+    },
+    {
+      "subjectId": "p-dfw-orange",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "securitySide"
+      ],
+      "evidenceIds": [
+        "ev-dfw-dart"
+      ]
+    },
+    {
+      "subjectId": "p-dfw-silver",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "securitySide"
+      ],
+      "evidenceIds": [
+        "ev-dfw-dart"
+      ]
+    },
+    {
+      "subjectId": "p-dfw-texrail",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "securitySide"
+      ],
+      "evidenceIds": [
+        "ev-dfw-texrail"
+      ]
+    },
+    {
+      "subjectId": "jrn-dfw-orange",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "boardingPoint",
+        "instructionKey",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-dfw-dart",
+        "ev-dfw-2"
+      ]
+    },
+    {
+      "subjectId": "off-dfw-orange",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-dfw-dart-fare"
+      ]
+    },
+    {
+      "subjectId": "jrn-dfw-silver",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "boardingPoint",
+        "instructionKey",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-dfw-dart",
+        "ev-dfw-2"
+      ]
+    },
+    {
+      "subjectId": "off-dfw-silver",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-dfw-dart-fare"
+      ]
+    },
+    {
+      "subjectId": "jrn-dfw-texrail",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "boardingPoint",
+        "instructionKey",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-dfw-texrail",
+        "ev-dfw-2"
+      ]
+    },
+    {
+      "subjectId": "off-dfw-texrail",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-dfw-texrail"
+      ]
+    }
+  ],
+  "copyEn": {
+    "dfw.wifi.v1": "Choose DFW Public 5G Wi-Fi or DFW Public 6E Wi-Fi and accept the terms. No charge; session limit is not stated.",
+    "dfw.orange": "Board Orange Line at Terminal A for downtown Dallas; West End, Akard, St. Paul or Pearl/Arts District are downtown interchange stops.",
+    "dfw.silver": "Silver Line from Terminal B serves northern suburbs; it does not serve downtown Dallas. For downtown use Orange Line at A.",
+    "dfw.texrail": "Take TEXRail at Terminal B for Fort Worth; do not confuse it with DART Silver Line at the same station.",
+    "dfw.skylink": "Stay inside security for a connection; day service has about 2-minute headways. Allow walking time. C North is shut for reconstruction; use C South.",
+    "dfw.terminal_link": "Use the orange shuttle if outside security or after baggage claim. Request overnight service by calling +1 972 574 5465 between 01:00 and 05:00."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t-a",
+        "t-b",
+        "t-c",
+        "t-d",
+        "t-e"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "terminal_transfer"
+      ],
+      "status": "PARTIAL",
+      "note": "Skylink and Terminal Link separated; C North closure and overnight shuttle conditions retained. Exact gate for some Skylink stations and shuttle pickup positions are not verified; follow the current tracker."
+    },
+    {
+      "terminals": [
+        "t-a",
+        "t-b"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "rail_to_city",
+        "wifi"
+      ],
+      "status": "PARTIAL",
+      "note": "Boarding locations, line destinations, current adult fares and Wi-Fi network names verified; date-specific last trains and travel durations are not asserted."
+    },
+    {
+      "terminals": [
+        "t-a",
+        "t-b",
+        "t-c",
+        "t-d",
+        "t-e"
+      ],
+      "scenarios": [
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "wifi",
+        "water_refill",
+        "shower",
+        "rest_area",
+        "lounges",
+        "last_service"
+      ],
+      "status": "PARTIAL",
+      "note": "Wi-Fi and overnight terminal transfers verified. Specific water, rest, shower, lounge placements and city rail first/last times remain unresearched, not negative claims."
+    }
+  ]
+}

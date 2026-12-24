@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "1",
+  "airportId": "cd105a7f-f5c2-37d3-a140-5c4c6ee0a864",
+  "iata": "SFO",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Harvey Milk Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    },
+    {
+      "id": "intl",
+      "name": "International Terminal (Boarding Areas A & G)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-sfo-intl-g-freshen",
+      "airportId": "cd105a7f-f5c2-37d3-a140-5c4c6ee0a864",
+      "terminal": "intl",
+      "concourse": "Main Hall (G side)",
+      "gateOrLandmark": "Freshen Up! (pre-security)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-sfo-bart",
+      "airportId": "cd105a7f-f5c2-37d3-a140-5c4c6ee0a864",
+      "terminal": "intl",
+      "gateOrLandmark": "Garage G / SFO BART Station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-sfo-freshen-up",
+      "placeId": "p-sfo-intl-g-freshen",
+      "category": "SHOWER",
+      "operator": "Freshen Up!",
+      "eligibility": "Pre-security (landside); fee applies",
+      "amenities": [
+        "showers",
+        "nap_rooms",
+        "laundry"
+      ],
+      "instructionKey": "sfo.shower.freshen_up"
+    },
+    {
+      "id": "svc-sfo-airtrain",
+      "placeId": "p-sfo-bart",
+      "category": "TERMINAL_TRANSFER",
+      "operator": "SFO AirTrain",
+      "eligibility": "Free automated train connecting all terminals, BART and Grand Hyatt",
+      "instructionKey": "sfo.transfer.airtrain"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-sfo-bart",
+      "origin": "p-sfo-bart",
+      "destination": "Downtown San Francisco (BART)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "BART",
+          "direction": "From International Terminal / Garage G"
+        }
+      ],
+      "instructionKey": "sfo.rail.bart"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-sfo-airtrain-free",
+      "serviceId": "svc-sfo-airtrain",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-sfo-freshen",
+      "url": "https://www.flysfo.com/passengers/shop-dine-relax/freshen",
+      "publisher": "San Francisco International Airport",
+      "locator": "Freshen Up!",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sfo-airtrain",
+      "url": "https://www.flysfo.com/passengers/ground-transportation/getting-around-sfo",
+      "publisher": "San Francisco International Airport",
+      "locator": "Getting Around SFO — AirTrain",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sfo-bart",
+      "url": "https://www.flysfo.com/to-from/public-transit",
+      "publisher": "San Francisco International Airport",
+      "locator": "Public Transit — BART",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-sfo-freshen-up",
+      "fields": [
+        "placeId",
+        "eligibility",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-sfo-freshen"
+      ]
+    },
+    {
+      "subjectId": "svc-sfo-airtrain",
+      "fields": [
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-sfo-airtrain"
+      ]
+    },
+    {
+      "subjectId": "jrn-sfo-bart",
+      "fields": [
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-sfo-bart"
+      ]
+    }
+  ],
+  "copyEn": {
+    "sfo.shower.freshen_up": "Freshen Up! offers paid showers, nap rooms and laundry in International Terminal Main Hall (pre-security/landside, near G).",
+    "sfo.transfer.airtrain": "Free AirTrain (Red & Blue lines) connects all terminals, Garage G/BART Station and Grand Hyatt.",
+    "sfo.rail.bart": "BART departs directly from the International Terminal (Garage G/BART Station)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3",
+        "intl"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "rail_to_city",
+        "terminal_transfer",
+        "shower"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

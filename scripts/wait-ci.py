@@ -368,6 +368,38 @@ def show(code, lines, failed):
         print("\n".join(lines))
 
 
+def screenshot_publication(repo, number, expected, deadline):
+    """Read the trusted publication manifest, not pull_request workflow runs.
+
+    The screenshot pipeline is pull_request_target/issue_comment/dispatch.
+    The existing access CLI validates HEAD, selector and publication without
+    downloading images; a publication is never a visual-review verdict.
+    """
+    try:
+        result = subprocess.run(
+            [sys.executable, "-I", str(ROOT / "scripts/screenshot-access.py"),
+             str(number), "--repo", repo, "--json"],
+            capture_output=True, text=True,
+            timeout=max(1, min(45, deadline - time.monotonic())))
+        data = json.loads(result.stdout)
+        if result.returncode not in (0, 2) or data.get("error") or data.get("pr") != number:
+            return "unavailable"
+        if data.get("head") != expected:
+            return "stale"
+        status = data.get("status")
+        if status == "unavailable":
+            # The automatic request may not have created its comment yet.
+            return "awaiting"
+        if status == "ready":
+            if result.returncode != 0 or data.get("previous") or not data.get("views"):
+                return "unavailable"
+        if status in {"ready", "none", "incomplete", "failed", "pending", "stale", "legacy"}:
+            return status
+    except (OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError):
+        pass
+    return "unavailable"
+
+
 def wait(repo, opts):
     deadline = time.monotonic() + opts.timeout
     interval = opts.interval
@@ -375,6 +407,7 @@ def wait(repo, opts):
     extra = [name for name in opts.require_workflow if name != PERFORMANCE]
     proofs = {}
     expected = getattr(opts, "expect_head", None)
+    visual = getattr(opts, "wait_screenshots", False)
 
     def head_status(snapshot):
         actual = live_head(snapshot)
@@ -440,9 +473,18 @@ def wait(repo, opts):
             if code == 0 and pr.mergeable is not True:
                 code = 2
                 lines.append("Awaiting a current mergeable PR revision.")
+        if visual and code not in (4, 5):
+            publication = screenshot_publication(repo, opts.pr, expected, deadline)
+            lines += [f"CI status before screenshot gate: {('PASS', 'FAIL', 'PENDING', 'EVIDENCE_UNAVAILABLE')[code]}",
+                      f"SCREENSHOTS {publication} (publication only; inspect originals separately)"]
+            if publication in {"awaiting", "pending", "stale", "legacy"}:
+                # A red CI job must not end the wait before screenshot publication.
+                code = 2
+            elif code == 0 and publication != "ready":
+                code = 3
         if code != 2 or opts.once or time.monotonic() >= deadline:
             current = get_pr(repo, opts.pr)
-            if expected and current.state == "open" and (current.head != expected or code in (0, 1)):
+            if expected and current.state == "open" and (current.head != expected or code in (0, 1) or visual):
                 head_verdict = head_status(current)
                 if head_verdict:
                     if head_verdict[0] != 2 or opts.once or time.monotonic() >= deadline:
@@ -499,11 +541,15 @@ def main():
     parser.add_argument("--timeout", type=positive, default=5400, help="maximum wait in seconds")
     parser.add_argument("--interval", type=positive, default=30, help="initial polling interval in seconds")
     parser.add_argument("--no-fail-fast", action="store_true")
+    parser.add_argument("--wait-screenshots", action="store_true",
+                        help="also await trusted exact-HEAD screenshot publication (V1–V3; no image downloads)")
     parser.add_argument("--require-workflow", action="append", default=[], metavar="NAME",
                         help="also require this path-scoped workflow by its displayed name")
     opts = parser.parse_args()
     if (opts.pr is None) == (opts.evaluate_json is None):
         parser.error("provide a PR number or --evaluate-json")
+    if opts.wait_screenshots and (not opts.expect_head or not opts.pr or opts.once):
+        parser.error("--wait-screenshots requires a live PR, --expect-head and a bounded wait (no --once)")
     if opts.evaluate_json and opts.expect_head:
         parser.error("--expect-head requires a live PR")
     if opts.evaluate_json and opts.pending_jobs:

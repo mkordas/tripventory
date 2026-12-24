@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "1",
+  "scenarios": [
+    {
+      "id": "hkg-city-arrival",
+      "iata": "HKG",
+      "context": "CITY_ARRIVAL",
+      "terminal": "t1",
+      "expectedIds": ["jrn-ael-hong-kong-station", "off-ael-hong-kong-single", "svc-water-t1-arr"],
+      "excludedIds": ["svc-lounge-kyra-g23", "svc-lounge-kyra-taste-g40", "svc-lounge-centurion-g60"],
+      "reasonEn": "Show Airport Express from T1 Arrivals L5 and pre-immigration water refill; exclude departures-only airside lounges as default city-arrival suggestions."
+    },
+    {
+      "id": "hkg-overnight-arrival",
+      "iata": "HKG",
+      "context": "OVERNIGHT_ARRIVAL",
+      "terminal": "t1",
+      "expectedIds": ["jrn-ael-hong-kong-station", "svc-lounge-ppl-rhythms-t2"],
+      "excludedIds": ["svc-lounge-kyra-g23"],
+      "reasonEn": "Surface last Airport Express service time and landside T2 lounge option; do not promise catching the last train from ETA alone or suggest departures-only airside lounges."
+    },
+    {
+      "id": "hkg-transit",
+      "iata": "HKG",
+      "context": "TRANSIT",
+      "terminal": "t1-mfc",
+      "expectedIds": ["svc-shower-g12", "svc-shower-g43", "svc-water-mfc-arr", "svc-water-mfc-dep", "svc-rest-l6"],
+      "excludedIds": [],
+      "reasonEn": "Show free 24h airside showers (with towel-vending note), resting lounges on L6, and distinguish Midfield Gate 209 L5 Arrivals water from L6 Departures water. No airside transit hotel exists."
+    },
+    {
+      "id": "lhr-city-arrival",
+      "iata": "LHR",
+      "context": "CITY_ARRIVAL",
+      "terminal": "t5",
+      "expectedIds": ["jrn-hex-t5-paddington", "jrn-elizabeth-t5-central", "off-hex-single-walkup", "off-elizabeth-zone1"],
+      "excludedIds": ["off-hex-advance-30d"],
+      "reasonEn": "From T5, use the T5-specific Heathrow Express journey (20 min total, not 15 min) and Elizabeth line; exclude the 30-day advance promo fare from same-day arrival comparisons. Note 2026-12-25..30 engineering closure."
+    },
+    {
+      "id": "lhr-overnight-arrival",
+      "iata": "LHR",
+      "context": "OVERNIGHT_ARRIVAL",
+      "terminal": "t2",
+      "expectedIds": ["jrn-elizabeth-t23-central", "jrn-hex-t23-paddington"],
+      "excludedIds": ["off-hex-advance-30d"],
+      "reasonEn": "Show published first/last train times and engineering closure notice without promising a connection based on ETA alone; hide 30-day advance fare."
+    },
+    {
+      "id": "lhr-transit",
+      "iata": "LHR",
+      "context": "TRANSIT",
+      "terminal": "t2",
+      "expectedIds": ["svc-water-all", "svc-shower-t2-ppl"],
+      "excludedIds": ["svc-shower-t3-regus"],
+      "reasonEn": "Show water fountains across all terminals and note showers are inside paid airside lounges; exclude T3 landside Regus shower from airside transit suggestions."
+    },
+    {
+      "id": "sin-city-arrival",
+      "iata": "SIN",
+      "context": "CITY_ARRIVAL",
+      "terminal": "t2",
+      "expectedIds": ["jrn-mrt-city", "jrn-taxi-city", "off-taxi-city-range", "svc-jewel-visit"],
+      "excludedIds": ["svc-snooze-t1"],
+      "reasonEn": "Show MRT and metered taxi options with airport surcharge rules; note Jewel is landside after immigration. Exclude airside snooze lounges for city arrivals."
+    },
+    {
+      "id": "sin-overnight-arrival",
+      "iata": "SIN",
+      "context": "OVERNIGHT_ARRIVAL",
+      "terminal": "t3",
+      "expectedIds": ["jrn-taxi-city", "off-taxi-city-range", "jrn-mrt-city"],
+      "excludedIds": ["svc-ambassador-t3"],
+      "reasonEn": "Surface 24h taxis with midnight surcharge notice and last MRT connection time; exclude airside transit lounge after exiting to landside."
+    },
+    {
+      "id": "sin-transit",
+      "iata": "SIN",
+      "context": "TRANSIT",
+      "terminal": "t3",
+      "expectedIds": ["svc-snooze-t3-south", "svc-ambassador-t3", "svc-ambassador-shower-t3", "off-ambassador-shower-only"],
+      "excludedIds": ["svc-jewel-visit"],
+      "reasonEn": "Show free 24h airside snooze lounge and Ambassador Transit Lounge / standalone shower; exclude landside Jewel unless passenger clears immigration with >=5h transit."
+    },
+    {
+      "id": "dxb-city-arrival",
+      "iata": "DXB",
+      "context": "CITY_ARRIVAL",
+      "terminal": "t3",
+      "expectedIds": ["jrn-dxb-to-dwc"],
+      "excludedIds": ["svc-sleepover-t3-b", "svc-shower-t3-free"],
+      "reasonEn": "Hide airside departure sleepover/shower suggestions when exiting to the city; note DXB vs DWC separation if onward flight uses DWC. Metro schedule pending RTA PDF check."
+    },
+    {
+      "id": "dxb-overnight-arrival",
+      "iata": "DXB",
+      "context": "OVERNIGHT_ARRIVAL",
+      "terminal": "t3",
+      "expectedIds": [],
+      "excludedIds": ["svc-sleepover-t3-b"],
+      "reasonEn": "Hiding airside Sleepover suggestions is the correct honest outcome for a landside overnight city arrival until landside/night-transit options are verified."
+    },
+    {
+      "id": "dxb-transit",
+      "iata": "DXB",
+      "context": "TRANSIT",
+      "terminal": "t3",
+      "expectedIds": ["svc-shower-t3-free", "svc-sleepover-t3-a", "svc-sleepover-t3-b", "svc-sleepover-t3-c", "svc-transfer-separate-tickets"],
+      "excludedIds": ["svc-sleepover-t1-d"],
+      "reasonEn": "Show free T3 B13-B19 showers, T3 Sleepover lounges, and separate-ticket baggage transfer warning; prefer same-terminal T3 options over T1 D Gates."
+    },
+    {
+      "id": "atl-city-arrival",
+      "iata": "ATL",
+      "context": "CITY_ARRIVAL",
+      "terminal": "international",
+      "expectedIds": ["jrn-marta-from-international", "svc-skytrain-rcc"],
+      "excludedIds": ["svc-plane-train"],
+      "reasonEn": "International landside arrivals cannot re-enter security to use The Plane Train; show the free 24h International Shuttle Connector (Red/Zone 3) to Domestic Terminal for MARTA."
+    },
+    {
+      "id": "atl-overnight-arrival",
+      "iata": "ATL",
+      "context": "OVERNIGHT_ARRIVAL",
+      "terminal": "domestic",
+      "expectedIds": ["jrn-marta-from-domestic", "svc-skytrain-rcc"],
+      "excludedIds": [],
+      "reasonEn": "Show MARTA Airport Station inside Domestic Terminal with published last service caveat and SkyTrain to Rental Car Center / gateway hotels."
+    },
+    {
+      "id": "atl-transit",
+      "iata": "ATL",
+      "context": "TRANSIT",
+      "terminal": "domestic",
+      "expectedIds": ["svc-plane-train"],
+      "excludedIds": ["jrn-marta-from-international"],
+      "reasonEn": "Show airside Plane Train connecting all concourses T, A, B, C, D, E, F roughly every 2 minutes; exclude landside International Shuttle Connector."
+    }
+  ]
+}

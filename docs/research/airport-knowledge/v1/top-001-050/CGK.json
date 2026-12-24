@@ -1,0 +1,785 @@
+{
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-cgk-t2-skytrain",
+      "airportId": "81fb395b-12f6-3c35-ab62-523ac2c6b4f8",
+      "gateOrLandmark": "Terminal 2E Skytrain shelter",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-cgk-t3-skytrain",
+      "airportId": "81fb395b-12f6-3c35-ab62-523ac2c6b4f8",
+      "gateOrLandmark": "Terminal 3 mezzanine curbside Skytrain shelter",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-cgk-rail",
+      "airportId": "81fb395b-12f6-3c35-ab62-523ac2c6b4f8",
+      "gateOrLandmark": "Soekarno-Hatta Airport railway station (follow airport transfer signs)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-cgk-plaza",
+      "airportId": "81fb395b-12f6-3c35-ab62-523ac2c6b4f8",
+      "gateOrLandmark": "International departures, level 2 near gate 6",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-cgk-first",
+      "airportId": "81fb395b-12f6-3c35-ab62-523ac2c6b4f8",
+      "gateOrLandmark": "International departures, level 2 near gate 6",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-cgk-shower",
+      "airportId": "81fb395b-12f6-3c35-ab62-523ac2c6b4f8",
+      "gateOrLandmark": "Saphire - Plaza Premium Lounge, international departures L2 near gate 6",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-cgk-capsule",
+      "airportId": "81fb395b-12f6-3c35-ab62-523ac2c6b4f8",
+      "gateOrLandmark": "Digital Airport Hotel, domestic area level 1",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "DOMESTIC",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-cgk-t2-hotel",
+      "airportId": "81fb395b-12f6-3c35-ab62-523ac2c6b4f8",
+      "gateOrLandmark": "Jakarta Airport Hotel, above Terminal 2 departure hall",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-cgk-historic-t2",
+      "airportId": "81fb395b-12f6-3c35-ab62-523ac2c6b4f8",
+      "gateOrLandmark": "Original Terminal 2 pavilion and garden architecture",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-cgk-plaza",
+      "placeId": "p-cgk-plaza",
+      "category": "LOUNGE",
+      "operator": "Saphire - Plaza Premium Lounge",
+      "instructionKey": "cgk.plaza",
+      "openingHours": "24 hours daily",
+      "amenities": [
+        "Shower",
+        "Seating",
+        "Wi-Fi"
+      ]
+    },
+    {
+      "id": "svc-cgk-first",
+      "placeId": "p-cgk-first",
+      "category": "LOUNGE",
+      "operator": "Saphire - Plaza Premium First",
+      "instructionKey": "cgk.first",
+      "openingHours": "10:00–00:00 daily",
+      "amenities": [
+        "Shower",
+        "Seating",
+        "Wi-Fi"
+      ]
+    },
+    {
+      "id": "svc-cgk-shower",
+      "placeId": "p-cgk-shower",
+      "category": "SHOWER",
+      "operator": "Saphire - Plaza Premium Lounge",
+      "instructionKey": "cgk.shower"
+    },
+    {
+      "id": "svc-cgk-capsule",
+      "placeId": "p-cgk-capsule",
+      "category": "HOTEL",
+      "operator": "Digital Airport Hotel",
+      "instructionKey": "cgk.capsule",
+      "amenities": [
+        "Capsule bed",
+        "Shared shower",
+        "Locker"
+      ]
+    },
+    {
+      "id": "svc-cgk-t2-hotel",
+      "placeId": "p-cgk-t2-hotel",
+      "category": "HOTEL",
+      "operator": "Jakarta Airport Hotel",
+      "instructionKey": "cgk.t2-hotel",
+      "amenities": [
+        "Private shower",
+        "Luggage storage"
+      ]
+    },
+    {
+      "id": "svc-cgk-historic-t2",
+      "placeId": "p-cgk-historic-t2",
+      "category": "ATTRACTION",
+      "operator": "Historical architecture",
+      "instructionKey": "cgk.historic-t2"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-cgk-t2-transfer",
+      "origin": "p-cgk-t2-skytrain",
+      "destination": "T3 international departures, check-in islands A–D",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Kalayang (Skytrain)",
+          "direction": "T3 international departures, check-in islands A–D"
+        }
+      ],
+      "instructionKey": "cgk.t2-transfer"
+    },
+    {
+      "id": "jrn-cgk-t3-transfer",
+      "origin": "p-cgk-t3-skytrain",
+      "destination": "T2F international departures",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Kalayang (Skytrain)",
+          "direction": "T2F international departures"
+        }
+      ],
+      "instructionKey": "cgk.t3-transfer"
+    },
+    {
+      "id": "jrn-cgk-rail",
+      "origin": "p-cgk-rail",
+      "destination": "BNI City or Manggarai, central Jakarta",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Commuter Line Basoetta",
+          "direction": "Manggarai via Batu Ceper, Rawa Buaya, Duri and BNI City"
+        }
+      ],
+      "instructionKey": "cgk.rail"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-cgk-t2-transfer",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Current Skytrain fare not independently verified; no free-fare assertion.",
+      "journeyId": "jrn-cgk-t2-transfer"
+    },
+    {
+      "id": "off-cgk-t3-transfer",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Current Skytrain fare not independently verified; no free-fare assertion.",
+      "journeyId": "jrn-cgk-t3-transfer"
+    },
+    {
+      "id": "off-cgk-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Current tariff and operating timetable not verified.",
+      "journeyId": "jrn-cgk-rail"
+    },
+    {
+      "id": "off-cgk-plaza",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Lounge access price not verified; shower charges may be separate.",
+      "serviceId": "svc-cgk-plaza"
+    },
+    {
+      "id": "off-cgk-first",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Lounge access price not verified; shower charges may be separate.",
+      "serviceId": "svc-cgk-first"
+    },
+    {
+      "id": "off-cgk-shower",
+      "priceType": "UNKNOWN",
+      "unit": "PER_USE",
+      "conditions": "Current shower price and eligibility not verified.",
+      "serviceId": "svc-cgk-shower"
+    },
+    {
+      "id": "off-cgk-capsule",
+      "priceType": "UNKNOWN",
+      "unit": "PER_USE",
+      "conditions": "Live 6-hour/overnight rate unknown; no walk-in or airside access promise.",
+      "serviceId": "svc-cgk-capsule"
+    },
+    {
+      "id": "off-cgk-t2-hotel",
+      "priceType": "UNKNOWN",
+      "unit": "PER_ROOM",
+      "conditions": "Current room rate unknown; terminal shuttle is for hotel guests.",
+      "serviceId": "svc-cgk-t2-hotel"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-cgk-airport",
+      "url": "https://soekarnohatta.injourneyairports.id/information/about",
+      "publisher": "soekarnohatta.injourneyairports.id",
+      "locator": "Airport operator history of original T1/T2 and later T3",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-cgk-transfer",
+      "url": "https://soekarnohatta.injourneyairports.id/passenger/transit-guide/70e45ecd-44ec-4ed6-986e-09b5189b6ace",
+      "publisher": "soekarnohatta.injourneyairports.id",
+      "locator": "International to international transfer guide: T2E shelter, T3 mezzanine, international re-entry, same-terminal transfer counter",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-cgk-rail",
+      "url": "https://www.kai.id/en/publikasi/artikel-berita/7518-awali-pekan-dengan-lebih-pasti-commuter-line-basoetta-layani-lebih-dari-1-juta-pelanggan-hingga-mei-2026",
+      "publisher": "www.kai.id",
+      "locator": "KAI 8 June 2026: six commuter-line airport stops, dedicated rail link to central Jakarta",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-cgk-station",
+      "url": "https://www.jakartaairporthotel.com/about-us.html",
+      "publisher": "www.jakartaairporthotel.com",
+      "locator": "Terminal 2 above departure hall, hotel shuttle terminal links, airport station and direct city train",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-cgk-plaza",
+      "url": "https://www.plazapremiumlounge.com/en-uk/find/asia/indonesia/jakarta/jakarta-soekarno-hatta-international-airport/international-departures-terminal-three",
+      "publisher": "www.plazapremiumlounge.com",
+      "locator": "Provider T3 international departures L2 near gate 6, 24-hour lounge and shower service",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-cgk-first",
+      "url": "https://www.plazapremiumlounge.com/en-uk/find/asia/indonesia/jakarta/jakarta-soekarno-hatta-international-airport/saphire-plaza-premium-first",
+      "publisher": "www.plazapremiumlounge.com",
+      "locator": "Provider T3 international departures L2 near gate 6, 10:00–00:00, shower availability/charges",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-cgk-capsule",
+      "url": "https://www.digitalairporthotel.com/",
+      "publisher": "www.digitalairporthotel.com",
+      "locator": "Provider contact at T3 domestic area first floor, 6-hour/overnight capsules with shared shower",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-cgk-architecture",
+      "url": "https://the.akdn/akdn/akdn/en/how-we-work/our-agencies/aga-khan-trust-culture/akaa/landscaping-soekarno-hatta-airport",
+      "publisher": "the.akdn",
+      "locator": "Aga Khan Award 1993–1995 cycle, original T1 and T2 Paul Andreu Javanese pavilion/garden architecture",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-12-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "t1",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-cgk-airport"
+      ]
+    },
+    {
+      "subjectId": "t2",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-cgk-airport",
+        "ev-cgk-transfer"
+      ]
+    },
+    {
+      "subjectId": "t3",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-cgk-airport",
+        "ev-cgk-transfer"
+      ]
+    },
+    {
+      "subjectId": "p-cgk-t2-skytrain",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-cgk-transfer"
+      ]
+    },
+    {
+      "subjectId": "jrn-cgk-t2-transfer",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-cgk-transfer"
+      ]
+    },
+    {
+      "subjectId": "off-cgk-t2-transfer",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId"
+      ],
+      "evidenceIds": [
+        "ev-cgk-transfer"
+      ]
+    },
+    {
+      "subjectId": "p-cgk-t3-skytrain",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-cgk-transfer"
+      ]
+    },
+    {
+      "subjectId": "jrn-cgk-t3-transfer",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-cgk-transfer"
+      ]
+    },
+    {
+      "subjectId": "off-cgk-t3-transfer",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId"
+      ],
+      "evidenceIds": [
+        "ev-cgk-transfer"
+      ]
+    },
+    {
+      "subjectId": "p-cgk-rail",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-cgk-rail",
+        "ev-cgk-station"
+      ]
+    },
+    {
+      "subjectId": "jrn-cgk-rail",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-cgk-rail",
+        "ev-cgk-station"
+      ]
+    },
+    {
+      "subjectId": "off-cgk-rail",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId"
+      ],
+      "evidenceIds": [
+        "ev-cgk-rail"
+      ]
+    },
+    {
+      "subjectId": "p-cgk-plaza",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-cgk-plaza"
+      ]
+    },
+    {
+      "subjectId": "svc-cgk-plaza",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "openingHours",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-cgk-plaza"
+      ]
+    },
+    {
+      "subjectId": "off-cgk-plaza",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId"
+      ],
+      "evidenceIds": [
+        "ev-cgk-plaza"
+      ]
+    },
+    {
+      "subjectId": "p-cgk-first",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-cgk-first"
+      ]
+    },
+    {
+      "subjectId": "svc-cgk-first",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "openingHours",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-cgk-first"
+      ]
+    },
+    {
+      "subjectId": "off-cgk-first",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId"
+      ],
+      "evidenceIds": [
+        "ev-cgk-first"
+      ]
+    },
+    {
+      "subjectId": "p-cgk-shower",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-cgk-plaza"
+      ]
+    },
+    {
+      "subjectId": "svc-cgk-shower",
+      "fields": [
+        "placeId",
+        "category",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-cgk-plaza"
+      ]
+    },
+    {
+      "subjectId": "off-cgk-shower",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId"
+      ],
+      "evidenceIds": [
+        "ev-cgk-plaza"
+      ]
+    },
+    {
+      "subjectId": "p-cgk-capsule",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-cgk-capsule"
+      ]
+    },
+    {
+      "subjectId": "svc-cgk-capsule",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-cgk-capsule"
+      ]
+    },
+    {
+      "subjectId": "off-cgk-capsule",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId"
+      ],
+      "evidenceIds": [
+        "ev-cgk-capsule"
+      ]
+    },
+    {
+      "subjectId": "p-cgk-t2-hotel",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-cgk-station"
+      ]
+    },
+    {
+      "subjectId": "svc-cgk-t2-hotel",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-cgk-station"
+      ]
+    },
+    {
+      "subjectId": "off-cgk-t2-hotel",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId"
+      ],
+      "evidenceIds": [
+        "ev-cgk-station"
+      ]
+    },
+    {
+      "subjectId": "p-cgk-historic-t2",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-cgk-architecture"
+      ]
+    },
+    {
+      "subjectId": "svc-cgk-historic-t2",
+      "fields": [
+        "placeId",
+        "category",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-cgk-architecture"
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "terminals": [
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "transit",
+        "city_arrival"
+      ],
+      "topics": [
+        "terminal_transfer",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Official airport international transfer instructions and rail operator city stations; T1 route, last trains and fares remain unknown."
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "lounges",
+        "shower",
+        "transit_hotel",
+        "rest_area"
+      ],
+      "status": "PARTIAL",
+      "note": "Two named provider lounges and charge-caveated shower, two named provider hotels; current rates, access and public rest areas unknown."
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "transit",
+        "city_arrival"
+      ],
+      "topics": [
+        "water_refill",
+        "wifi",
+        "last_service"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Current precise public water points, generic Wi-Fi login and last services not verified."
+    },
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "terminal_transfer",
+        "rest_area",
+        "lounges"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "T1 detailed routes and facilities not verified."
+    }
+  ],
+  "schemaVersion": "1",
+  "airportId": "81fb395b-12f6-3c35-ab62-523ac2c6b4f8",
+  "iata": "CGK",
+  "copyEn": {
+    "cgk.t2-transfer": "For an international connection between terminals the airport describes exiting arrivals and taking Kalayang from Terminal 2E Skytrain shelter towards T3 international departures, check-in islands A–D; plan for entry/immigration, baggage handling and fresh departure controls as applicable. Same-terminal eligible transfers instead use the airline transit counter. Check current terminal, hours and visa requirements.",
+    "cgk.t3-transfer": "For an international connection between terminals the airport describes exiting arrivals and taking Kalayang from Terminal 3 mezzanine curbside Skytrain shelter towards T2F international departures; plan for entry/immigration, baggage handling and fresh departure controls as applicable. Same-terminal eligible transfers instead use the airline transit counter. Check current terminal, hours and visa requirements.",
+    "cgk.rail": "Use the airport railway station for Commuter Line Basoetta. BNI City and Manggarai are central Jakarta transfer points; KAI lists six stations including the airport. Check today's schedule and fare with KAI; station access from your actual terminal and last service are not verified here.",
+    "cgk.plaza": "Saphire - Plaza Premium Lounge lists 24 hours daily, with seating, meals, Wi-Fi and showers. Confirm access and live booking; shower charges may apply and entry is subject to capacity.",
+    "cgk.first": "Saphire - Plaza Premium First lists 10:00–00:00 daily, with seating, meals, Wi-Fi and showers. Confirm access and live booking; shower charges may apply and entry is subject to capacity.",
+    "cgk.shower": "The provider lists showers at its 24-hour lounge, subject to availability and possible separate charge. Not a public free shower.",
+    "cgk.capsule": "The operator lists 6-hour and overnight bookings for individual capsules, with lockers and shared hot/cold showers. Confirm actual terminal access and booking requirements; no guaranteed airside transit access.",
+    "cgk.t2-hotel": "Rooms above the departure hall have private showers; hotel advertises shuttle to all airport terminals and a 24-hour reception. Hotel is not a guaranteed immigration-free transit facility; confirm access and current booking.",
+    "cgk.historic-t2": "The original Paul Andreu design interprets Javanese roofed pavilions amid tropical gardens; the landscaping won an Aga Khan Award in the 1993–1995 cycle. This is historical design evidence, not a promise of present-day garden access or that all terminal areas are unaltered."
+  }
+}

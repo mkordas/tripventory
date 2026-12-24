@@ -1,12 +1,18 @@
 package io.tripventory.e2e
 
 import com.google.gson.JsonParser
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlin.math.acos
+import kotlin.math.asin
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 
 class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
     private val localFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
@@ -319,5 +325,243 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
             "The download action must be fully usable on a compact phone")
         assertTrue(header.y + header.height <= controls.y, "Follow must not overlap the header")
         captureEvidence("flight-journey-phone-360-dark")
+    }
+
+    /** Synthetic recorded crossing: real contract, invented telemetry, no provider call. */
+    private fun fulfilRecordedAtlantic(id: String) = page.route("**/api/v1/flights/$id/journey") { route ->
+        fun point(progress: Double): Pair<Double, Double> {
+            val (a, b) = listOf(51.47 to -0.4543, 40.6413 to -73.7781).map { (lat, lon) ->
+                val y = Math.toRadians(lat); val x = Math.toRadians(lon)
+                doubleArrayOf(cos(y) * cos(x), cos(y) * sin(x), sin(y))
+            }
+            val angle = acos(a.indices.sumOf { a[it] * b[it] })
+            val p = DoubleArray(3) { (sin((1 - progress) * angle) * a[it] + sin(progress * angle) * b[it]) / sin(angle) }
+            return Math.toDegrees(asin(p[2])) to Math.toDegrees(atan2(p[1], p[0]))
+        }
+        val departure = Instant.parse("2025-10-15T16:20:00Z")
+        val track = (0..120).joinToString(",") { i ->
+            val (lat, lon) = point(i / 120.0)
+            """{"recordedAtUtc":"${departure.plusSeconds(i * 230L)}","latitude":$lat,"longitude":$lon,"altitudeMeters":11300,"groundSpeedKmh":880}"""
+        }
+        route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setContentType("application/json").setBody("""{
+            "flightId":"$id","flightNumber":"TV117","status":"COMPLETED","positionSource":"RECORDED_TRAJECTORY","phase":"LANDED",
+            "origin":{"iataCode":"LHR","name":"London Heathrow","cityName":"London","latitude":51.47,"longitude":-0.4543},
+            "destination":{"iataCode":"JFK","name":"New York JFK","cityName":"New York","latitude":40.6413,"longitude":-73.7781},
+            "currentPosition":{"latitude":40.6413,"longitude":-73.7781},"flownTrack":[$track],
+            "actualDepartureUtc":"$departure","actualArrivalUtc":"${departure.plusSeconds(27600)}",
+            "progress":{"distanceTraveledKm":5540,"distanceRemainingKm":0,"totalDistanceKm":5540,"progressFraction":1,"distanceBasis":"RECORDED_TRACK"},
+            "replayAvailable":true,"aircraftTypeCode":"B789","evaluatedAtUtc":"2025-10-16T08:00:00Z","archiveState":"SAVED"}"""))
+    }
+
+    private fun seekReplay(fraction: Double) {
+        val slider = checkNotNull(page.locator("#journey-replay-slider").boundingBox())
+        page.mouse().click(slider.x + slider.width * fraction, slider.y + slider.height / 2)
+    }
+
+    /** Software rendering in CI is slow, so wait for the picture itself to stop changing instead of a fixed time. */
+    private fun waitForStillGlobe() {
+        val box = checkNotNull(page.locator("#flight-journey-map").boundingBox())
+        val shot = com.microsoft.playwright.Page.ScreenshotOptions().setClip(box.x, box.y, box.width, box.height)
+        var previous = page.screenshot(shot)
+        var stable = 0
+        page.waitForCondition {
+            val next = page.screenshot(shot)
+            stable = if (next.contentEquals(previous)) stable + 1 else 0
+            previous = next
+            stable >= 2
+        }
+    }
+
+    /** Compose popup semantics can precede its animated canvas content. Wait for
+     * the real item pixels as well as geometry, then send exactly one pointer action. */
+    private fun awaitPaintedMenuItem(item: com.microsoft.playwright.Locator) {
+        item.waitFor()
+        var previous: ByteArray? = null
+        var stable = 0
+        var stableSince = 0L
+        page.waitForCondition {
+            val box = item.boundingBox()
+            if (box == null || box.width <= 0 || box.height <= 0) {
+                previous = null
+                stable = 0
+                stableSince = 0L
+                false
+            } else {
+                val frame = page.screenshot(com.microsoft.playwright.Page.ScreenshotOptions()
+                    .setClip(box.x, box.y, box.width, box.height))
+                if (previous?.contentEquals(frame) == true) stable++ else {
+                    stable = 0
+                    stableSince = System.nanoTime()
+                }
+                previous = frame
+                stable >= 2 && System.nanoTime() - stableSince >= 200_000_000L
+            }
+        }
+    }
+
+    private fun selectGlobeCamera(mode: String, mobile: Boolean = false) {
+        val button = page.locator("#journey-control-camera")
+        if (mobile) button.tapCompose(bottomInset = 10.0) else button.clickCompose()
+        val item = page.locator("#journey-control-$mode")
+        awaitPaintedMenuItem(item)
+        if (mobile) item.tapCompose(bottomInset = 10.0) else item.clickCompose()
+        item.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
+            com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+    }
+
+    private fun selectGlobeStyle(mode: String, mobile: Boolean = false) {
+        val button = page.locator("#journey-control-style")
+        if (mobile) button.tapCompose(bottomInset = 10.0) else button.clickCompose()
+        val item = page.locator("#journey-style-$mode")
+        awaitPaintedMenuItem(item)
+        if (mobile) item.tapCompose(bottomInset = 10.0) else item.clickCompose()
+        item.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
+            com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `phone turns the journey into a globe and flies behind the aircraft`() = withFailureArtifact {
+        val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
+        fulfilRecordedAtlantic(id)
+        // The harness asks for reduced motion when it records evidence; this test needs every control, the film included.
+        page.emulateMedia(com.microsoft.playwright.Page.EmulateMediaOptions().setReducedMotion(com.microsoft.playwright.options.ReducedMotion.NO_PREFERENCE))
+        page.navigate("$webBaseUrl/#/flights/$id/journey")
+        page.locator("#flight-journey-map").waitFor()
+        page.locator("#journey-view-globe").tapCompose(bottomInset = 10.0)
+        val cameraButton = page.locator("#journey-control-camera")
+        cameraButton.waitFor()
+        waitForStillGlobe()
+        page.locator("#flight-journey-phase").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-journey-phase")).not().containsText("Replay")
+        seekReplay(0.45)
+        waitForStillGlobe()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-journey-phase")).containsText("Replay")
+        captureEvidence("flight-journey-globe-phone-dark")
+
+        selectGlobeCamera("chase", mobile = true)
+        waitForStillGlobe()
+        captureEvidence("flight-journey-globe-chase-phone-dark")
+
+        page.setViewportSize(360, 800)
+        // The browser viewport changes synchronously, but the Compose canvas and
+        // its anchored controls re-layout asynchronously. Wait for the new layout
+        // and actual pixels before sending the single touch to open the menu.
+        page.waitForCondition {
+            val map = page.locator("#flight-journey-map").boundingBox()
+            val button = cameraButton.boundingBox()
+            map != null && button != null && map.x >= 0.0 &&
+                map.x + map.width <= 361.0 && map.width >= 350.0 &&
+                kotlin.math.abs(map.x + map.width - button.x - button.width - 12.0) <= 2.0
+        }
+        waitForStillGlobe()
+        awaitPaintedMenuItem(cameraButton)
+        selectGlobeCamera("fit-route", mobile = true)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(cameraButton)
+            .hasAttribute("aria-label", "Fit route")
+        waitForStillGlobe()
+        val header = checkNotNull(page.locator("#flight-journey-top-bar").boundingBox())
+        val options = checkNotNull(page.locator("#journey-view").boundingBox())
+        val telemetry = checkNotNull(page.locator("#flight-journey-telemetry-pill").boundingBox())
+        val speed = page.locator("#flight-journey-telemetry-speed")
+        val altitude = page.locator("#flight-journey-telemetry-altitude")
+        assertTrue(speed.getAttribute("aria-label").orEmpty().endsWith("km/h"), "Speed unit must remain available")
+        assertTrue(altitude.getAttribute("aria-label").orEmpty().endsWith(" m"), "Altitude unit must remain available")
+        for (metric in listOf(speed, altitude)) {
+            val bounds = checkNotNull(metric.boundingBox())
+            assertTrue(bounds.x >= telemetry.x - 1 && bounds.x + bounds.width <= telemetry.x + telemetry.width + 1 &&
+                bounds.y >= telemetry.y - 1 && bounds.y + bounds.height <= telemetry.y + telemetry.height + 1,
+                "Telemetry units must fit inside the pill")
+        }
+        val controls = listOf("camera", "style", "day-night", "cinematic")
+            .map { checkNotNull(page.locator("#journey-control-$it").boundingBox()) } + options
+        assertTrue(header.y + header.height <= options.y, "View options must not overlap the header")
+        assertTrue(controls.all { it.width >= 48 && it.height >= 48 && it.x >= 0 && it.x + it.width <= 360 }, "Every globe control must be a full touch target")
+        for ((i, a) in (controls + telemetry).withIndex()) for (b in (controls + telemetry).drop(i + 1)) {
+            assertTrue(a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1,
+                "Globe overlays must not overlap: ${a.x},${a.y} and ${b.x},${b.y}")
+        }
+        captureEvidence("flight-journey-globe-phone-360-dark")
+
+        // The flat map keeps its own controls and the same moment of the flight.
+        page.locator("#journey-view-map").tapCompose(bottomInset = 10.0)
+        cameraButton.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
+            com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#journey-control-day-night").waitFor()
+    }
+
+    @Test
+    @Tag("mobile")
+    @Tag("touch")
+    fun `reduced motion offers no film and offline keeps the atlas`() = withFailureArtifact {
+        val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
+        fulfilRecordedAtlantic(id)
+        page.emulateMedia(com.microsoft.playwright.Page.EmulateMediaOptions().setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE))
+        page.navigate("$webBaseUrl/#/flights/$id/journey")
+        page.locator("#flight-journey-map").waitFor()
+        page.locator("#journey-view-globe").tapCompose(bottomInset = 10.0)
+        page.locator("#journey-control-camera").waitFor()
+        waitForStillGlobe()
+        assertEquals(0, page.locator("#journey-control-cinematic").count(), "A self-moving camera must not be offered")
+
+        allowedConsoleErrorFragments += "net::ERR_INTERNET_DISCONNECTED"
+        page.context().setOffline(true)
+        try {
+            selectGlobeStyle("satellite", mobile = true)
+            // The pictures were never loaded, so the control goes back to what is really shown.
+            waitForStillGlobe()
+            page.getByLabel("Globe style: Atlas").first().waitFor()
+            page.locator("#journey-control-camera").waitFor()
+        } finally {
+            page.context().setOffline(false)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop globe answers keyboard wheel and drag and stays still when left alone`() = withFailureArtifact {
+        val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
+        fulfilRecordedAtlantic(id)
+        page.navigate("$webBaseUrl/#/flights/$id/journey")
+        page.locator("#flight-journey-map").waitFor()
+        page.locator("#journey-view-globe").clickCompose()
+        page.locator("#journey-control-camera").waitFor()
+        waitForStillGlobe()
+        page.locator("#flight-journey-phase").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-journey-phase")).not().containsText("Replay")
+        seekReplay(0.6)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-journey-phase")).containsText("Replay")
+        selectGlobeCamera("overview")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#journey-control-camera"))
+            .hasAttribute("aria-label", "Whole Earth")
+        waitForStillGlobe()
+        captureEvidence("flight-journey-globe-wide-dark")
+
+        // Pictures load only now; the journey and the camera stay where they were.
+        selectGlobeStyle("satellite")
+        page.getByLabel("Globe style: Satellite").first().waitFor()
+        waitForStillGlobe()
+        captureEvidence("flight-journey-globe-satellite-wide-dark")
+        selectGlobeStyle("night")
+        page.getByLabel("Globe style: City lights").first().waitFor()
+        selectGlobeStyle("atlas")
+        page.getByLabel("Globe style: Atlas").first().waitFor()
+        waitForStillGlobe()
+
+        val box = checkNotNull(page.locator("#flight-journey-map").boundingBox())
+        val shot = com.microsoft.playwright.Page.ScreenshotOptions().setClip(box.x, box.y, box.width, box.height)
+        val x = box.x + box.width / 2; val y = box.y + box.height * 0.7
+        fun changes(what: String, act: () -> Unit) {
+            val before = page.screenshot(shot)
+            act()
+            waitForStillGlobe()
+            assertTrue(!page.screenshot(shot).contentEquals(before), "$what must move the globe")
+        }
+        changes("Dragging") { page.mouse().move(x, y); page.mouse().down(); page.mouse().move(x + 60, y); page.mouse().move(x + 140, y + 20); page.mouse().up() }
+        changes("The wheel") { page.mouse().wheel(0.0, -240.0) }
+        changes("The keyboard") { page.keyboard().press("ArrowLeft") }
+        changes("Fitting the route") { selectGlobeCamera("fit-route") }
     }
 }

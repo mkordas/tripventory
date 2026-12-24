@@ -39,8 +39,11 @@ object GeofencePlanner {
         state: ExploreState,
         limit: Int,
         profiles: (String) -> VisitProfile? = { null },
+        /** Farthest movement before re-planning. Background monitoring raises it so an empty area causes no wakeups. */
+        maxRearmMovementM: Double = REARM_AFTER_MOVEMENT_M,
     ): GeofencePlan {
         require(limit in 1..MAX_GEOFENCES) { "limit must be in 1..$MAX_GEOFENCES" }
+        require(maxRearmMovementM in REARM_AFTER_MOVEMENT_M..MAX_REARM_RADIUS_M) { "maxRearmMovementM out of range" }
         if (!here.isValid) return GeofencePlan(emptyList(), null, reservedSlot = true)
 
         val hits = index.nearest(here, MAX_SEARCH_RADIUS_M, limit + 1) { place ->
@@ -59,10 +62,13 @@ object GeofencePlanner {
         val maxMonitoredRadius = geofences.maxOf { it.radiusM }
         val omitted = hits.getOrNull(limit)
         val rearm = if (omitted == null) {
-            RearmRegion(here, min(maxMonitoredRadius + REARM_AFTER_MOVEMENT_M, MAX_REARM_RADIUS_M), REARM_AFTER_MOVEMENT_M)
+            RearmRegion(here, min(maxMonitoredRadius + maxRearmMovementM, MAX_REARM_RADIUS_M), maxRearmMovementM)
         } else {
-            val gap = (omitted.distanceMeters - maxMonitoredRadius).coerceAtLeast(MIN_GEOFENCE_RADIUS_M)
-            RearmRegion(here, min(gap, REARM_AFTER_MOVEMENT_M), REARM_AFTER_MOVEMENT_M)
+            // Over long distances the unmonitored place's own zone can be reached first.
+            val reach = if (maxRearmMovementM <= REARM_AFTER_MOVEMENT_M) maxMonitoredRadius
+            else maxOf(maxMonitoredRadius, profileRadiusM(profiles(omitted.placeId), omitted.matchedPoint))
+            val gap = (omitted.distanceMeters - reach).coerceAtLeast(MIN_GEOFENCE_RADIUS_M)
+            RearmRegion(here, min(gap, maxRearmMovementM), maxRearmMovementM)
         }
         return GeofencePlan(geofences, rearm, reservedSlot = true)
     }

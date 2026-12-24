@@ -1,0 +1,173 @@
+{
+  "schemaVersion": "1",
+  "airportId": "966fa273-0794-33f6-b83e-37c00c7bb90a",
+  "iata": "PKX",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Main Terminal (single-building starfish terminal)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-pkx-express-station",
+      "airportId": "966fa273-0794-33f6-b83e-37c00c7bb90a",
+      "terminal": "main",
+      "gateOrLandmark": "Daxing Airport Express station (Daxing Jichang)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-pkx-rest_area",
+      "airportId": "966fa273-0794-33f6-b83e-37c00c7bb90a",
+      "terminal": "main",
+      "gateOrLandmark": "Airside transit rest area (exact gate pending)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-pkx-wifi",
+      "airportId": "966fa273-0794-33f6-b83e-37c00c7bb90a",
+      "terminal": "main",
+      "gateOrLandmark": "Terminal-wide free Wi-Fi",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-pkx-sleep",
+      "placeId": "p-pkx-rest_area",
+      "category": "REST_AREA",
+      "operator": "Beijing Daxing International Airport",
+      "instructionKey": "pkx.rest_area.v1"
+    },
+    {
+      "id": "svc-pkx-wifi",
+      "placeId": "p-pkx-wifi",
+      "category": "WIFI",
+      "operator": "Beijing Daxing International Airport",
+      "instructionKey": "pkx.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-pkx-daxing-express",
+      "origin": "p-pkx-express-station",
+      "destination": "Caoqiao Station (Beijing Subway)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Daxing Airport Express",
+          "direction": "Daxing Jichang to Caoqiao Station"
+        }
+      ],
+      "instructionKey": "pkx.rail.daxing_express"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-pkx-express-standard",
+      "journeyId": "jrn-pkx-daxing-express",
+      "priceType": "FIXED",
+      "amount": "35.00",
+      "currency": "CNY",
+      "unit": "PER_PERSON",
+      "conditions": "Normal one-way fare is CNY 35.00. Through 2026-12-31, eligible China Southern, China Eastern, Air China and Xiamen Airlines passengers may qualify for free or discounted tickets (Xiamen Airlines 20% discount: CNY 28.00 standard / CNY 40.00 business)."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-pkx-express-fare",
+      "url": "https://english.beijing.gov.cn/livinginbeijing/transportation/airport/202610/t20261027_4919736.html",
+      "publisher": "Beijing Municipal Government",
+      "locator": "Daxing Airport Express normal fare CNY 35 & airline promo through 2026-12-31 (2026-10-27)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-01"
+    },
+    {
+      "id": "ev-pkx-rest",
+      "url": "https://english.beijing.gov.cn/travellinginbeijing/essentials/inboundtourismfacilitationmeasures/202603/t20260325_4566180.html",
+      "publisher": "Beijing Municipal Government",
+      "locator": "v1 fact source (AIRSIDE_SLEEP_AREA)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-pkx-wifi",
+      "url": "https://english.beijing.gov.cn/latest/news/202512/t20251205_4322494.html",
+      "publisher": "Beijing Municipal Government",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-pkx-rail",
+      "url": "https://english.beijing.gov.cn/specials/beijingservice/pkx/trafficsix/",
+      "publisher": "Beijing Municipal Government",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-pkx-daxing-express",
+      "fields": ["origin", "destination", "modes", "legs"],
+      "evidenceIds": ["ev-pkx-rail", "ev-pkx-express-fare"]
+    },
+    {
+      "subjectId": "off-pkx-express-standard",
+      "fields": ["priceType", "amount", "currency", "conditions"],
+      "evidenceIds": ["ev-pkx-express-fare"]
+    },
+    {
+      "subjectId": "svc-pkx-sleep",
+      "fields": ["category", "placeId"],
+      "evidenceIds": ["ev-pkx-rest"]
+    },
+    {
+      "subjectId": "svc-pkx-wifi",
+      "fields": ["category", "placeId"],
+      "evidenceIds": ["ev-pkx-wifi"]
+    }
+  ],
+  "copyEn": {
+    "pkx.rest_area.v1": "Airside sleep/rest area confirmed by official source; exact location and eligibility pending detailed pass.",
+    "pkx.wifi.v1": "Free airport Wi-Fi confirmed by official source.",
+    "pkx.rail.daxing_express": "Daxing Airport Express connects Daxing Airport to Caoqiao Station (normal one-way fare CNY 35). Airline promo (free/discounted via China Southern, China Eastern, Air China, or Xiamen Airlines 20% off: CNY 28 standard / CNY 40 business) valid through 2026-12-31."
+  },
+  "coverage": [
+    {
+      "terminals": ["main"],
+      "scenarios": ["city_arrival"],
+      "topics": ["rail_to_city"],
+      "status": "PARTIAL",
+      "note": "Official Beijing Municipal Government confirms Daxing Airport Express normal one-way fare CNY 35 (plus airline promos through 2026-12-31); exact first/last train clock times pending."
+    },
+    {
+      "terminals": ["main"],
+      "scenarios": ["transit"],
+      "topics": ["rest_area", "wifi"],
+      "status": "PARTIAL",
+      "note": "Confirmed by official sources; exact gate locations pending."
+    },
+    {
+      "terminals": ["main"],
+      "scenarios": ["city_arrival", "transit", "overnight"],
+      "topics": ["water_refill", "shower", "lounges", "last_service"],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in readable official English pages."
+    }
+  ]
+}

@@ -1,0 +1,378 @@
+{
+  "schemaVersion": "1",
+  "airportId": "891e74ca-bc9d-344f-8898-033b1e356c7d",
+  "iata": "SIN",
+  "terminals": [
+    { "id": "t1", "name": "Terminal 1", "active": true },
+    { "id": "t2", "name": "Terminal 2", "active": true },
+    { "id": "t3", "name": "Terminal 3", "active": true },
+    { "id": "t4", "name": "Terminal 4", "active": true },
+    { "id": "jewel", "name": "Jewel Changi Airport (landside)", "active": true }
+  ],
+  "places": [
+    {
+      "id": "p-t1-snooze",
+      "airportId": "891e74ca-bc9d-344f-8898-033b1e356c7d",
+      "terminal": "t1",
+      "level": "L3",
+      "gateOrLandmark": "Departure Transit Hall East (beside smoking room)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-t2-snooze-north-e5",
+      "airportId": "891e74ca-bc9d-344f-8898-033b1e356c7d",
+      "terminal": "t2",
+      "level": "L2",
+      "gateOrLandmark": "Sanctuary Lounge, Departure Transit Hall North Pier (opposite E5)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-t2-snooze-north-e11",
+      "airportId": "891e74ca-bc9d-344f-8898-033b1e356c7d",
+      "terminal": "t2",
+      "level": "L2",
+      "gateOrLandmark": "Oasis Lounge, Departure Transit Hall North Pier (opposite E11)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-t2-snooze-south-f33",
+      "airportId": "891e74ca-bc9d-344f-8898-033b1e356c7d",
+      "terminal": "t2",
+      "level": "L2",
+      "gateOrLandmark": "Pavilion Lounge, Departure Transit Hall South Pier (opposite F33)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-t3-snooze-south",
+      "airportId": "891e74ca-bc9d-344f-8898-033b1e356c7d",
+      "terminal": "t3",
+      "level": "L2",
+      "gateOrLandmark": "Departure Transit Hall South (near GST refund counters)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-t3-snooze-north",
+      "airportId": "891e74ca-bc9d-344f-8898-033b1e356c7d",
+      "terminal": "t3",
+      "level": "L2",
+      "gateOrLandmark": "Departure Transit Hall North (near Playground)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-t4-snooze",
+      "airportId": "891e74ca-bc9d-344f-8898-033b1e356c7d",
+      "terminal": "t4",
+      "level": "L2M",
+      "gateOrLandmark": "Departure Transit Hall",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-t2-ambassador",
+      "airportId": "891e74ca-bc9d-344f-8898-033b1e356c7d",
+      "terminal": "t2",
+      "level": "L3",
+      "gateOrLandmark": "Ambassador Transit Lounge, Transit Level 3",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-t3-ambassador",
+      "airportId": "891e74ca-bc9d-344f-8898-033b1e356c7d",
+      "terminal": "t3",
+      "level": "L3",
+      "gateOrLandmark": "Ambassador Transit Lounge, Transit Level 3",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-jewel-landside",
+      "airportId": "891e74ca-bc9d-344f-8898-033b1e356c7d",
+      "terminal": "jewel",
+      "gateOrLandmark": "Connected to T1 Arrival Hall L1; link bridge from T2/T3 L2; free shuttle from T4",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-mrt-cg2",
+      "airportId": "891e74ca-bc9d-344f-8898-033b1e356c7d",
+      "terminal": "t2",
+      "gateOrLandmark": "Changi Airport MRT Station (CG2), serving T2 & T3",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-snooze-t1",
+      "placeId": "p-t1-snooze",
+      "category": "REST_AREA",
+      "operator": "Changi Airport Group",
+      "eligibility": "All transit/departing passengers in T1 airside",
+      "hours": "24 hours daily",
+      "amenities": ["seating", "charging", "wheelchair_accessible"],
+      "instructionKey": "sin.rest.snooze_free"
+    },
+    {
+      "id": "svc-snooze-t2-e5",
+      "placeId": "p-t2-snooze-north-e5",
+      "category": "REST_AREA",
+      "operator": "Changi Airport Group",
+      "eligibility": "All transit/departing passengers in T2 airside",
+      "hours": "24 hours daily",
+      "amenities": ["seating", "charging", "wheelchair_accessible"],
+      "instructionKey": "sin.rest.snooze_free"
+    },
+    {
+      "id": "svc-snooze-t3-south",
+      "placeId": "p-t3-snooze-south",
+      "category": "REST_AREA",
+      "operator": "Changi Airport Group",
+      "eligibility": "All transit/departing passengers in T3 airside",
+      "hours": "24 hours daily",
+      "amenities": ["seating", "charging", "wheelchair_accessible"],
+      "instructionKey": "sin.rest.snooze_free"
+    },
+    {
+      "id": "svc-snooze-t4",
+      "placeId": "p-t4-snooze",
+      "category": "REST_AREA",
+      "operator": "Changi Airport Group",
+      "eligibility": "All transit/departing passengers in T4 airside",
+      "hours": "24 hours daily",
+      "amenities": ["seating", "charging", "wheelchair_accessible"],
+      "instructionKey": "sin.rest.snooze_free"
+    },
+    {
+      "id": "svc-ambassador-t2",
+      "placeId": "p-t2-ambassador",
+      "category": "LOUNGE",
+      "operator": "Ambassador Transit Lounge (Harilela Hospitality)",
+      "eligibility": "Airside transit/departing passengers; advance booking optional",
+      "hours": "24 hours daily",
+      "amenities": ["showers", "gym", "workstations", "napping_suites"],
+      "instructionKey": "sin.lounge.ambassador"
+    },
+    {
+      "id": "svc-ambassador-t3",
+      "placeId": "p-t3-ambassador",
+      "category": "LOUNGE",
+      "operator": "Ambassador Transit Lounge (Harilela Hospitality)",
+      "eligibility": "Airside transit/departing passengers; advance booking optional",
+      "hours": "24 hours daily",
+      "amenities": ["showers", "gym", "workstations", "napping_suites"],
+      "instructionKey": "sin.lounge.ambassador"
+    },
+    {
+      "id": "svc-ambassador-shower-t3",
+      "placeId": "p-t3-ambassador",
+      "category": "SHOWER",
+      "operator": "Ambassador Transit Lounge",
+      "eligibility": "Airside transit/departing passengers",
+      "hours": "24 hours daily",
+      "amenities": ["basic_toiletries"],
+      "instructionKey": "sin.shower.ambassador"
+    },
+    {
+      "id": "svc-jewel-visit",
+      "placeId": "p-jewel-landside",
+      "category": "ATTRACTION",
+      "operator": "Jewel Changi Airport",
+      "eligibility": "Landside only. Transit passengers must clear Singapore immigration (at least 5h transit recommended).",
+      "instructionKey": "sin.jewel.landside_warning"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-mrt-city",
+      "origin": "p-mrt-cg2",
+      "destination": "Central Singapore (via Tanah Merah / Expo)",
+      "modes": ["RAIL"],
+      "legs": [
+        {
+          "line": "MRT East West Line branch (CG2)",
+          "direction": "To Tanah Merah (EW4), change for Tuas Link (EW33) or Pasir Ris (EW1)",
+          "transfers": 1
+        }
+      ],
+      "calendar": "First train Mon-Sat 05:31, Sun/PH 05:59. Last connecting to Tuas Link 23:18 daily; Pasir Ris 00:06 daily.",
+      "lastService": "23:18",
+      "ticketRules": "Contactless Mastercard/Visa/NETS, mobile wallet, EZ-Link or Singapore Tourist Pass. Admin fees apply for foreign-issued bank cards.",
+      "boardingPoint": "Changi Airport MRT Station (CG2)",
+      "instructionKey": "sin.rail.mrt_last_train"
+    },
+    {
+      "id": "jrn-taxi-city",
+      "origin": "p-jewel-landside",
+      "destination": "Singapore City Centre",
+      "modes": ["TAXI"],
+      "legs": [
+        {
+          "line": "Metered Taxi",
+          "direction": "From T1, T2, T3 or T4 Arrival taxi stands",
+          "rideMinutes": 30,
+          "transfers": 0
+        }
+      ],
+      "calendar": "24 hours daily",
+      "ticketRules": "Metered + airport surcharge (S$8 17:00-23:59 daily; S$6 other times). Midnight surcharge 50% (00:00-05:59).",
+      "boardingPoint": "Arrival taxi stands (T1-T4)",
+      "instructionKey": "sin.taxi.surcharges"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-snooze-t1-free",
+      "serviceId": "svc-snooze-t1",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "SGD",
+      "unit": "PER_USE",
+      "conditions": "Intended for short naps; keep belongings with you."
+    },
+    {
+      "id": "off-ambassador-t3-3h",
+      "serviceId": "svc-ambassador-t3",
+      "priceType": "FIXED",
+      "amount": "55.00",
+      "currency": "SGD",
+      "unit": "PER_PERSON",
+      "conditions": "Adult 3h lounge use (5h S$97, 10h S$195). Subject to local taxes & service charges."
+    },
+    {
+      "id": "off-ambassador-shower-only",
+      "serviceId": "svc-ambassador-shower-t3",
+      "priceType": "FIXED",
+      "amount": "20.00",
+      "currency": "SGD",
+      "unit": "PER_PERSON",
+      "conditions": "Shower with basic toiletries. Subject to prevailing taxes & service charges."
+    },
+    {
+      "id": "off-taxi-city-range",
+      "journeyId": "jrn-taxi-city",
+      "priceType": "RANGE",
+      "amount": "25.00",
+      "currency": "SGD",
+      "unit": "PER_VEHICLE",
+      "surcharges": "Airport surcharge S$6 (S$8 17:00-23:59); 50% midnight surcharge 00:00-05:59; 25% peak surcharge.",
+      "conditions": "Estimated metered fare S$25-S$45 before surcharges."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-sin-snooze",
+      "url": "https://www.changiairport.com/en/at-changi/facilities-and-services-directory/free-snooze-lounges-changi-airport-rest-areas.html",
+      "publisher": "Changi Airport Group",
+      "locator": "Free-to-use Rest Areas — T1 to T4 locations & FAQ",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sin-ambassador",
+      "url": "https://www.changiairport.com/en/at-changi/facilities-and-services-directory/ambassador-transit-lounge.html",
+      "publisher": "Changi Airport Group",
+      "locator": "Ambassador Transit Lounge — Lounge Rates & FAQ",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-sin-leaving",
+      "url": "https://www.changiairport.com/en/at-changi/transport-and-directions/leaving-the-airport.html",
+      "publisher": "Changi Airport Group",
+      "locator": "Leaving Changi Airport — Public Bus, Train, Taxi, GTC",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-sin-jewel-faq",
+      "url": "https://www.jewelchangiairport.com/en/faqs.html",
+      "publisher": "Jewel Changi Airport",
+      "locator": "Getting to Jewel — FAQ #2 and #3",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-snooze-t1",
+      "fields": ["placeId", "hours", "amenities"],
+      "evidenceIds": ["ev-sin-snooze"]
+    },
+    {
+      "subjectId": "svc-snooze-t2-e5",
+      "fields": ["placeId", "hours", "amenities"],
+      "evidenceIds": ["ev-sin-snooze"]
+    },
+    {
+      "subjectId": "svc-snooze-t3-south",
+      "fields": ["placeId", "hours", "amenities"],
+      "evidenceIds": ["ev-sin-snooze"]
+    },
+    {
+      "subjectId": "svc-snooze-t4",
+      "fields": ["placeId", "hours", "amenities"],
+      "evidenceIds": ["ev-sin-snooze"]
+    },
+    {
+      "subjectId": "svc-ambassador-t3",
+      "fields": ["placeId", "hours", "amenities"],
+      "evidenceIds": ["ev-sin-ambassador"]
+    },
+    {
+      "subjectId": "off-ambassador-shower-only",
+      "fields": ["amount", "currency", "conditions"],
+      "evidenceIds": ["ev-sin-ambassador"]
+    },
+    {
+      "subjectId": "svc-jewel-visit",
+      "fields": ["placeId", "eligibility"],
+      "evidenceIds": ["ev-sin-jewel-faq"]
+    },
+    {
+      "subjectId": "jrn-mrt-city",
+      "fields": ["calendar", "lastService", "ticketRules"],
+      "evidenceIds": ["ev-sin-leaving"]
+    },
+    {
+      "subjectId": "jrn-taxi-city",
+      "fields": ["legs", "ticketRules"],
+      "evidenceIds": ["ev-sin-leaving"]
+    }
+  ],
+  "copyEn": {
+    "sin.rest.snooze_free": "Free 24h airside snooze lounge with seating, charging points and wheelchair access. Intended for short naps.",
+    "sin.lounge.ambassador": "24h airside pay-per-use lounge (T2 & T3, L3). No luggage storage inside the lounge.",
+    "sin.shower.ambassador": "Shower with basic toiletries available without full lounge pass (S$20 per person plus applicable taxes/charges).",
+    "sin.jewel.landside_warning": "Jewel is LANDSIDE (public area). Transit passengers must clear immigration; allow at least 5 hours total transit.",
+    "sin.rail.mrt_last_train": "Last MRT connecting to Tuas Link (city) departs 23:18 daily; Pasir Ris 00:06 daily. Foreign bank cards carry admin fees.",
+    "sin.taxi.surcharges": "24h metered taxis from T1-T4 arrivals (~30 min). Airport surcharge S$6 (S$8 17:00-23:59) plus 50% midnight surcharge 00:00-05:59."
+  },
+  "coverage": [
+    { "terminals": ["t1", "t2", "t3", "t4"], "scenarios": ["transit", "overnight"], "topics": ["rest_area"], "status": "VERIFIED" },
+    { "terminals": ["t2", "t3"], "scenarios": ["transit", "overnight"], "topics": ["shower", "lounges"], "status": "VERIFIED" },
+    { "terminals": ["jewel"], "scenarios": ["transit", "city_arrival"], "topics": ["attraction_access"], "status": "VERIFIED", "note": "Explicitly landside; requires immigration clearance." },
+    { "terminals": ["t1", "t2", "t3", "t4"], "scenarios": ["city_arrival", "overnight"], "topics": ["rail_to_city", "taxi_fare"], "status": "VERIFIED" }
+  ]
+}

@@ -5,6 +5,7 @@ import io.tripventory.shared.api.ArchiveRoadTripDto
 import io.tripventory.shared.api.ArchiveValidationIssueDto
 import io.tripventory.shared.api.ArchiveValidationResultDto
 import io.tripventory.shared.api.PersonalArchiveDto
+import io.tripventory.shared.domain.motion.MotionTextHash
 import kotlinx.serialization.json.Json
 import kotlin.time.Instant
 
@@ -107,6 +108,7 @@ object PersonalArchiveValidator {
         validateVisits(archive, knownActivityIds, errors, warnings)
         validateCollections(archive, errors)
         validateWantEpisodes(archive, errors, warnings)
+        validateMotionProjects(archive, errors)
         validateOverrides(archive, flightActivityIds, errors, warnings)
         validateProvenance(archive, knownActivityIds, flightActivityIds, errors, warnings)
 
@@ -122,7 +124,8 @@ object PersonalArchiveValidator {
             activityRelations = archive.provenance.activityRelations.size,
             importBatches = archive.provenance.importBatches.size,
             attractionAchievements = archive.attractionAchievements.size,
-            wantEpisodes = archive.wantEpisodes.size
+            wantEpisodes = archive.wantEpisodes.size,
+            motionProjects = archive.motionProjects.size
         )
 
         if (archive.account.counts != actualCounts) {
@@ -299,6 +302,25 @@ object PersonalArchiveValidator {
             }
             if (episode.linkedEvidenceId != null && episode.linkedEvidenceId !in evidenceIds) {
                 warnings += ArchiveValidationIssueDto("MISSING_WANT_EVIDENCE", "$path.linkedEvidenceId", "The linked visit or stop is unavailable.")
+            }
+        }
+    }
+
+    /** The texts must be exactly what was hashed, and revisions must be complete: 1, 2, 3 and so on. */
+    private fun validateMotionProjects(archive: PersonalArchiveDto, errors: MutableList<ArchiveValidationIssueDto>) {
+        val projectIds = mutableSetOf<String>()
+        archive.motionProjects.forEachIndexed { index, project ->
+            val path = "$.motionProjects[$index]"
+            if (project.projectId.isBlank() || !projectIds.add(project.projectId)) {
+                errors += ArchiveValidationIssueDto("INVALID_MOTION_PROJECT", "$path.projectId", "Motion project ID is blank or duplicated.")
+            }
+            if (project.revisions.isEmpty() || project.revisions.map { it.revision } != (1..project.revisions.size).toList()) {
+                errors += ArchiveValidationIssueDto("INVALID_MOTION_REVISION", "$path.revisions", "Motion revisions must start at 1 without gaps.")
+            }
+            project.revisions.forEachIndexed { i, revision ->
+                if (!MotionTextHash.matches(revision.script, revision.scriptHash) || !MotionTextHash.matches(revision.facts, revision.factsHash)) {
+                    errors += ArchiveValidationIssueDto("MOTION_HASH_MISMATCH", "$path.revisions[$i]", "Motion script or facts do not match their hash.")
+                }
             }
         }
     }

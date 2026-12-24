@@ -74,6 +74,9 @@ class ProductionOidcSecurityIntegrationTest {
         assertEquals(401, get("/api/v1/airports/KRK").statusCode())
         assertEquals(401, get("/api/v1/sights/top-1000/progress").statusCode())
         assertEquals(401, get("/api/v1/sights/top-1000").statusCode())
+        assertEquals(401, get("/api/v1/sharing/circles").statusCode())
+        assertEquals(401, delete("/api/v1/live/moments/${UUID.randomUUID()}").statusCode())
+        assertEquals(401, delete("/api/v1/live/moments/${UUID.randomUUID()}", "wrong-issuer-token").statusCode())
 
         val wrongIssuer = get("/api/v1/flights", "wrong-issuer-token")
         assertEquals(401, wrongIssuer.statusCode())
@@ -98,6 +101,7 @@ class ProductionOidcSecurityIntegrationTest {
         assertEquals(200, second.statusCode(), second.body())
         assertEquals("[]", first.body())
         assertEquals("[]", second.body())
+        assertEquals(404, delete("/api/v1/live/moments/${UUID.randomUUID()}", "user-a-token").statusCode())
 
         val preflightAllowed = http.send(
             HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/flights/statistics"))
@@ -678,6 +682,14 @@ class ProductionOidcSecurityIntegrationTest {
         val builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path"))
             .timeout(Duration.ofSeconds(10))
             .GET()
+        token?.let { builder.header("Authorization", "Bearer $it") }
+        return http.send(builder.build(), HttpResponse.BodyHandlers.ofString())
+    }
+
+    private fun delete(path: String, token: String? = null): HttpResponse<String> {
+        val builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path"))
+            .timeout(Duration.ofSeconds(10))
+            .DELETE()
         token?.let { builder.header("Authorization", "Bearer $it") }
         return http.send(builder.build(), HttpResponse.BodyHandlers.ofString())
     }

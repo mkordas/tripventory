@@ -26,5 +26,9 @@ data class DeviceLocationSample(
     val accuracyMeters: Double,
     val altitudeMeters: Double? = null,
     val speedMetersPerSecond: Double? = null,
-    val headingDegrees: Double? = null
+    val headingDegrees: Double? = null,
+    /** Age when delivered, from the device's monotonic clock where the platform offers one. */
+    val ageMillis: Long? = null,
+    /** The platform marked this position as simulated; it may still be recorded but is never visit evidence. */
+    val isMock: Boolean = false
 )

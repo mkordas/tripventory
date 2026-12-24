@@ -1,0 +1,191 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f996ae33-2d9e-3edf-a313-ef3f4404ce14",
+  "iata": "IST",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Main Terminal (Domestic & International)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-ist-m11",
+      "airportId": "f996ae33-2d9e-3edf-a313-ef3f4404ce14",
+      "terminal": "main",
+      "gateOrLandmark": "M11 Metro Station (linked via guide paths to Departures Gate 4)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-ist-iga-lounge",
+      "airportId": "f996ae33-2d9e-3edf-a313-ef3f4404ce14",
+      "terminal": "main",
+      "gateOrLandmark": "iGA Lounge (International Departures, after passport control, left corridor)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-ist-iga-popup",
+      "airportId": "f996ae33-2d9e-3edf-a313-ef3f4404ce14",
+      "terminal": "main",
+      "gateOrLandmark": "iGA Pop-Up Lounge (opposite Gate A6A, International Departures)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-ist-iga-sleepod",
+      "airportId": "f996ae33-2d9e-3edf-a313-ef3f4404ce14",
+      "terminal": "main",
+      "gateOrLandmark": "iGA Sleepod (International Departures, before D Gates)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-ist-iga-lounge",
+      "placeId": "p-ist-iga-lounge",
+      "category": "LOUNGE",
+      "operator": "iGA Istanbul Airport",
+      "hours": "24 hours daily",
+      "instructionKey": "ist.lounge.iga"
+    },
+    {
+      "id": "svc-ist-iga-popup",
+      "placeId": "p-ist-iga-popup",
+      "category": "LOUNGE",
+      "operator": "iGA Istanbul Airport",
+      "instructionKey": "ist.lounge.popup"
+    },
+    {
+      "id": "svc-ist-sleepod",
+      "placeId": "p-ist-iga-sleepod",
+      "category": "REST_AREA",
+      "operator": "iGA Sleepod",
+      "hours": "24 hours daily",
+      "instructionKey": "ist.rest.sleepod"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-ist-m11-metro",
+      "origin": "p-ist-m11",
+      "destination": "Gayrettepe / Halkalı (M11 Metro)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "M11 Metro",
+          "direction": "To Gayrettepe or Halkalı (Halkalı-Arnavutköy opened 2026-06-20)"
+        }
+      ],
+      "boardingPoint": "Metro station linked to Departures Gate 4",
+      "instructionKey": "ist.rail.m11"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ist-transport",
+      "url": "https://www.istairport.com/havalimani/havalimani-ulasim",
+      "publisher": "iGA Istanbul Airport",
+      "locator": "M11 Metro, Havaist & IETT",
+      "sourceLanguage": "tr",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-ist-age-friendly",
+      "url": "https://www.istairport.com/ucuslar/havalimani-rehberleri/transfer-yolcu-rehberi/hizmetler/yolcu-hizmetleri/yas-dostu-havalimani",
+      "publisher": "iGA Istanbul Airport",
+      "locator": "iGA Lounge, Sleepod & accessibility",
+      "sourceLanguage": "tr",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-ist-m11-metro",
+      "fields": [
+        "legs",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-ist-transport"
+      ]
+    },
+    {
+      "subjectId": "svc-ist-iga-lounge",
+      "fields": [
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-ist-age-friendly"
+      ]
+    },
+    {
+      "subjectId": "svc-ist-iga-popup",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-ist-age-friendly"
+      ]
+    },
+    {
+      "subjectId": "svc-ist-sleepod",
+      "fields": [
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-ist-age-friendly"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ist.rail.m11": "M11 Metro connects IST to Gayrettepe and (since 2026-06-20) Halkalı. Accessible route links station to Departures Gate 4. Havaist and 5 accessible IETT bus routes also serve the city.",
+    "ist.lounge.iga": "iGA Lounge in International Departures airside (after passport control, left corridor).",
+    "ist.lounge.popup": "iGA Pop-Up Lounge opposite Gate A6A in International Departures.",
+    "ist.rest.sleepod": "iGA Sleepod in International Departures airside before D Gates (24h)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "rail_to_city"
+      ],
+      "status": "VERIFIED",
+      "note": "Includes 2026-06-20 Halkalı extension."
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "lounges",
+        "rest_area"
+      ],
+      "status": "PARTIAL",
+      "note": "Locations confirmed; walk-in fees and shower access pending check."
+    }
+  ]
+}

@@ -79,4 +79,8 @@ internal class MotionCompositionText(
             }
         }
     }
+
+    val width: Int get() = normal.size.width
+    val height: Int get() = normal.size.height
+    val hasVisualOverflow: Boolean get() = normal.hasVisualOverflow
 }
