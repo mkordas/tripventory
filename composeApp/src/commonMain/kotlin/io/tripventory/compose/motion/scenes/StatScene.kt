@@ -9,6 +9,8 @@ import io.tripventory.compose.motion.MotionFrameInput
 import io.tripventory.compose.motion.MotionSceneContribution
 import io.tripventory.compose.motion.MotionSceneKind
 import io.tripventory.shared.domain.motion.MotionFact
+import io.tripventory.shared.domain.motion.MotionFactValue
+import io.tripventory.compose.countNounForm
 import io.tripventory.shared.domain.motion.MotionScene
 
 /**
@@ -28,7 +30,7 @@ internal class StatScene(private val env: MotionSceneEnvironment) : MotionSceneC
         p.background()
         val fact = input.facts.firstOrNull() ?: return
         val h = p.bounds.height
-        val headline = env.text.resolve(scene.headlineKey, input.locale)
+        val headline = env.text.resolve(statHeadlineKey(scene.headlineKey, fact.value, input.locale), input.locale)
         val caption = label(fact, input.locale)
         val editorial = fact.methodKey in setOf("motion.method.timedFlightsLocal", "motion.method.recordedFlights",
             "motion.method.timedFlightGreatCircle", "motion.method.recordedFlightGreatCircle", "motion.method.recentCountries", "motion.method.recordedAttractions", "motion.method.completedTrips")
@@ -58,3 +60,9 @@ internal class StatScene(private val env: MotionSceneEnvironment) : MotionSceneC
 
     }
 }
+
+/** Recorded flights is a count noun, unlike comparison headlines or distance units. */
+internal fun statHeadlineKey(key: String, value: MotionFactValue, locale: String): String =
+    if (key in setOf("motion.story.year.recordedFlights", "motion.story.lifetime.recordedFlights") &&
+        value is MotionFactValue.Count && value.of == null
+    ) "wrapped.line.flights" + countNounForm(locale, value.n) else key
