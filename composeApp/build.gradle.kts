@@ -114,21 +114,18 @@ kotlin {
         if (!iosSimOnly && !jvmOnly) {
             wasmJsMain.dependencies {
             }
-            wasmJsTest.dependencies {
-                implementation(libs.kotlinx.coroutines.test)
-            }
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
         }
         if (!webOnly && !iosSimOnly) {
             named("jvmTest").dependencies {
                 implementation(libs.kotlin.test.junit5)
-                implementation(libs.kotlinx.coroutines.test)
                 implementation(libs.junit.jupiter.api)
                 runtimeOnly(libs.junit.jupiter.engine)
                 runtimeOnly(libs.junit.platform.launcher)
-                implementation(libs.ktor.client.mock)
                 implementation(libs.ktor.client.content.negotiation)
                 implementation(libs.ktor.client.serialization.json)
             }
