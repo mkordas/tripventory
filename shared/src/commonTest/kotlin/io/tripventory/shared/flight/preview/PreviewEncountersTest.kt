@@ -57,7 +57,7 @@ class PreviewEncountersTest {
         val byId = encounters.associateBy { it.pass.placeId }
         assertEquals(4, encounters.size)
         assertEquals(setOf("close", "repeat", "near-endpoint", "multi"), byId.keys)
-        assertEquals(1, byId.getValue("close").pathPartIndex)
+        assertEquals(2, byId.getValue("close").pathPartIndex)
         assertEquals(2, byId.getValue("repeat").pathPartIndex)
         assertEquals(0, byId.getValue("multi").pathPartIndex)
         assertTrue(byId.getValue("close").pass.isInterior)

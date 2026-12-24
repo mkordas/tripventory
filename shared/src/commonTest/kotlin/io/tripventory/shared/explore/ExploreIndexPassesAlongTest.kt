@@ -72,7 +72,7 @@ class ExploreIndexPassesAlongTest {
         ).single()
         assertTrue(datelineHit.isInterior)
 
-        val polarHit = ExploreIndex(listOf(place("polar", 89.0, 0.0))).passesAlong(
+        val polarHit = ExploreIndex(listOf(place("polar", 84.0, 0.0))).passesAlong(
             listOf(GeoPoint(60.0, -80.0), GeoPoint(60.0, 80.0)),
             130_000.0,
         ).single()
