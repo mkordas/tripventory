@@ -1,0 +1,18 @@
+{
+  "pr": 913,
+  "head": "e16302385d0319363511eef0c6e3e396ab7e41c4",
+  "revision": "e16302385d0319363511eef0c6e3e396ab7e41c4",
+  "spec": "settings-privacy-phone, settings-privacy-wide, settings-privacy-metrics-phone",
+  "views": [
+    "settings-privacy-phone",
+    "settings-privacy-wide",
+    "settings-privacy-metrics-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "settings-privacy-phone": "mobile",
+    "settings-privacy-wide": "desktop",
+    "settings-privacy-metrics-phone": "mobile"
+  },
+  "key": "1bf45f36dacfaabe"
+}
