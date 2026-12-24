@@ -43,7 +43,10 @@ enum class MotionRevisionStatus {
     /** Travel data, country rules or the catalogue changed. Confirm the new facts and save a new revision. */
     FACTS_CHANGED,
 
-    /** The pinned rules or time-zone policy changed, or the stored script no longer passes the current rules. */
+    /**
+     * The pinned rules or time-zone policy changed, or the stored script no longer passes the current rules.
+     * Confirm the current facts and save a new revision.
+     */
     RULES_CHANGED,
 
     /** A newer revision exists. */

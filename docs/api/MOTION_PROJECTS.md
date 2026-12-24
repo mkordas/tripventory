@@ -20,7 +20,7 @@ Private Motion projects with immutable revisions (TV-513). Every endpoint works 
 
 Schema 1 and schema 2 scripts are accepted. A personal project allows only the `LIFETIME` and `YEAR` contexts, and every figure must be a reference to an approved, known fact. Figures, ranks, countries, coordinates and texts typed into the script are refused. So are assets, because none is approved for personal projects yet. Text keys must belong to the story frame or to a fact shown with them (same text or same group). Ids are a role such as `scene2` or `node1`. A progress bar must rise to the approved figure within 60% of its visible time. Editorial scripts belong to TV-1267. `MotionProjectRules` in the shared module applies the same rules on a device.
 
-Repeating a request is safe. The same `requestId` with the same content returns the existing project, and repeating a save adds no second identical revision. Check `status` even after a 201: if the facts changed since the first attempt, the repeated answer is `FACTS_CHANGED`. Deleting a project also forgets its `requestId`, so stop retrying a create before you delete; a late retry would save the project again.
+Repeating a request is safe. The same `requestId` with the same content returns the existing project, and repeating a save adds no second identical revision. Check `status` even after a 201: if the facts or the rules changed since the first attempt, the repeated answer is `FACTS_CHANGED` or `RULES_CHANGED`. Repeating it again does not help; confirm the current facts and save a new revision. Deleting a project also forgets its `requestId`, so stop retrying a create before you delete; a late retry would save the project again.
 
 ## Reading and export
 
@@ -30,10 +30,10 @@ Repeating a request is safe. The same `requestId` with the same content returns 
 |---|---|
 | `CURRENT` | Latest revision, and its facts still match the account. |
 | `FACTS_CHANGED` | Travel data, country rules or the catalogue changed. Confirm the new facts and save a new revision. |
-| `RULES_CHANGED` | The pinned rules or time-zone policy changed, or the stored script does not pass the current rules or match its hash. |
+| `RULES_CHANGED` | The pinned rules or time-zone policy changed, or the stored script does not pass the current rules or match its hash. Request the facts again, confirm them and save a new revision; an approval given under older rules is refused. |
 | `SUPERSEDED` | A newer revision exists. |
 
-Only `CURRENT` carries a `manifestHash`. A device must hash the received `script` and `facts`, compare both, recompute the manifest with `MotionProjectManifest.hash`, and not export without it. Read the project again right before an export, because travel data can change at any time. The manifest pins the project, revision, script, facts, approval, policy, rules and catalogue versions, and the native output profile. The renderer version and the accepted legacy resampling are known only on the device, so TV-515 adds them there. The server never changes a stored revision.
+When several apply, the first of these is reported: superseded, catalogue, rules or time-zone policy, facts, script. Only `CURRENT` carries a `manifestHash`. A device must hash the received `script` and `facts`, compare both, recompute the manifest with `MotionProjectManifest.hash`, and not export without it. Read the project again right before an export, because travel data can change at any time. The manifest pins the project, revision, script, facts, approval, policy, rules and catalogue versions, and the native output profile. The renderer version and the accepted legacy resampling are known only on the device, so TV-515 adds them there. The server never changes a stored revision.
 
 ## Errors
 
