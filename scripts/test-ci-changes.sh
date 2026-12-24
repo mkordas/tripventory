@@ -22,6 +22,7 @@ run_case "catalogue translator does not exempt unknown adjacent tooling" "true t
 run_case "Wasm cache helper only" "false true false false false" $'scripts/ci-wasm-cache-key.py'
 run_case "Wasm cache helper mixed with Android" "true true true false false" $'scripts/ci-wasm-cache-key.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "Wasm cache helper mixed with iOS" "true true false true false" $'scripts/ci-wasm-cache-key.py\niosApp/App.swift'
+run_case "CI evidence reuse helper only" "false false false false false" $'scripts/ci-reuse.py\nscripts/tests/test_ci_reuse.py'
 run_case "queue diagnostic only" "false false false false false" $'scripts/ci-queue-report.py\nscripts/tests/test_ci_queue_report.py'
 run_case "queue diagnostic with Android" "true false true false false" $'scripts/ci-queue-report.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "screenshot canceller only" "false true false false true" "scripts/cancel-superseded-screenshot.sh"
@@ -260,10 +261,6 @@ workflow_edit 'name: Run remaining backend tests' 'name: Run updated remaining b
 git_run commit -qam jvm-remaining-step
 check_git "git: remaining JVM lane workflow step only" "true false false false false"
 git_run reset -q --hard "$base"
-workflow_edit 'name: Require both JVM lanes' 'name: Validate JVM aggregation'
-git_run commit -qam jvm-aggregate-step
-check_git "git: JVM aggregation workflow step fails safe" "true true true true false"
-git_run reset -q --hard "$base"
 # Publication now belongs to the separate trusted screenshot workflow.
 # The path table above covers its web/UI routing; the core CI no longer has
 # a publisher job. Fixture proof edits intentionally select all platforms.
@@ -339,6 +336,27 @@ workflow_edit 'name: Run PostGIS-backed web E2E' 'name: Verify browser'
 git_run commit -qam altered-proof-gate-step
 check_git "git: existing unexpected fixture proof gate fails safe" "true true true true false"
 git_run reset -q --hard "$original_base"
+for lane in jvm web; do
+  case "$lane" in
+    jvm) job=verify-jvm-profiled; before='name: Run JVM verification'; after='name: Verify JVM' ;;
+    web) job=build-web-e2e; before='name: Run PostGIS-backed web E2E'; after='name: Verify browser' ;;
+  esac
+  python3 - "$tmp/.github/workflows/ci.yml" "$job" "$lane" <<'PY'
+from pathlib import Path
+import sys
+path, job, lane = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+text = path.read_text()
+old = f"needs.changes.outputs.reuse_{lane} != 'true'"
+at = text.index(old, text.index(f"  {job}:\n"))
+path.write_text(text[:at] + text[at:].replace(old, old.replace("!=", "=="), 1))
+PY
+  git_run commit -qam "altered-reuse-$lane"
+  base="$(git_run rev-parse HEAD)"
+  workflow_edit "$before" "$after"
+  git_run commit -qam "altered-reuse-step-$lane"
+  check_git "git: altered $lane reuse predicate fails safe" "true true true true false"
+  git_run reset -q --hard "$original_base"
+done
 base="$original_base"
 
 check_lint() {

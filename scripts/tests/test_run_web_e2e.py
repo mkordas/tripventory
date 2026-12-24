@@ -105,6 +105,7 @@ class RunWebE2ETest(unittest.TestCase):
             self.assertTrue((evidence / "first-attempt.png").exists())
             backend_args = Path(str(calls) + ".backend").read_text()
             self.assertEqual(workers == "2", "--tripventory.local.e2e-parallel=true" in backend_args)
+            self.assertIn("--tripventory.local.e2e-knowledge-fixture=true", backend_args)
             self.assertEqual(workers == "2", "--server.address=127.0.0.1" in backend_args)
 
     def test_prebuilt_ci_preparation_can_start_before_all_successful_probes(self):

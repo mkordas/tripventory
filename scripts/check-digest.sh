@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fast repo integrity check run on every PR (`digest` job) and docs-only `check-changed.sh`:
+# Fast repo integrity check run on every PR (`PR checks` workflow) and docs-only `check-changed.sh`:
 # 1. docs/agent/CONTEXT_DIGEST.md mentions the highest TV-xxx id in NEXT_BACKLOG.md.
 # 2. No duplicate Flyway migration numeric versions (including segmented versions) exist in backend/src/main/resources/db/migration/.
 # 3. scripts/backlog-item.sh passes its parallel-routing self-test.

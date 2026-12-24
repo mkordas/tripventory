@@ -1,0 +1,89 @@
+# PR title, PR body and Backlog Doctor share one runner: each took seconds and queued for minutes.
+name: PR checks
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    name: PR title, body and backlog
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fingerprint the submitted PR title
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        id: title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          hash="$(printf '%s' "$TITLE" | sha256sum)"
+          printf 'sha=%s\n' "${hash%% *}" >> "$GITHUB_OUTPUT"
+      - name: Check Conventional Commit title [sha256=${{ steps.title.outputs.sha }}]
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: "true"
+      - name: Check Conventional Commit title
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          re='^(feat|fix|perf|refactor|test|docs|ci|build|style|chore)(\([a-z0-9,-]+\))?!?: [^ ].{0,100}$'
+          if ! [[ "$TITLE" =~ $re ]]; then
+            echo "PR title must match: <type>(<scope>): <summary> (TV-xxx) — see CONTRIBUTING.md"
+            echo "Got: $TITLE"
+            exit 1
+          fi
+      - name: Fingerprint the submitted PR body
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        id: body
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          hash="$(printf '%s' "$BODY" | sha256sum)"
+          printf 'sha=%s\n' "${hash%% *}" >> "$GITHUB_OUTPUT"
+      - name: Check PR body [sha256=${{ steps.body.outputs.sha }}]
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: "true"
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          # Claim provenance reads complete Git ancestry and selected historical blobs.
+          fetch-depth: 0
+      - name: Check PR body
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          BASE: origin/${{ github.event.pull_request.base.ref }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse --is-shallow-repository)" = false
+          printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
+          bash scripts/test-check-pr-body.sh
+          bash scripts/check-pr-body.sh "$RUNNER_TEMP/body.md" "$BASE" --head "$PR_HEAD"
+      # Runs here, not in Tripventory CI, so no test job waits for it. Includes the dispatcher tests.
+      - name: Verify agent context digest is current
+        if: ${{ !cancelled() }}
+        run: bash scripts/check-digest.sh
+      - name: Observe privacy findings on the PR head
+        if: ${{ github.event_name == 'pull_request' && !cancelled() }}
+        env:
+          PRIVACY_HEAD: ${{ github.event.pull_request.head.sha }}
+          PRIVACY_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags origin "$PRIVACY_BASE" "$PRIVACY_HEAD"
+          worktree="$(mktemp -d "$RUNNER_TEMP/privacy-head-XXXXXX")"
+          rmdir "$worktree"
+          cleanup() { git worktree remove --force "$worktree" || true; }
+          trap cleanup EXIT
+          git worktree add --quiet --detach "$worktree" "$PRIVACY_HEAD"
+          bash scripts/check-privacy-diff.sh "$worktree" "$PRIVACY_BASE"
+      - name: Owner decision consistency and regression tests
+        if: ${{ !cancelled() }}
+        run: python3 scripts/owner-decision-doctor.py --self-test
+      - name: Review policy consistency and regression tests
+        if: ${{ !cancelled() }}
+        run: python3 -m unittest discover -s scripts/tests -p test_review_policy.py
+      - name: Validate backlog graph
+        if: ${{ !cancelled() }}
+        run: SKIP_GH=1 bash scripts/backlog-item.sh --doctor

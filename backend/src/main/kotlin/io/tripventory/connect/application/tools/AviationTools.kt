@@ -218,7 +218,10 @@ class GetAirportProfileTool(
         val code = McpArgs.requireString(arguments, "code", maxLen = 12).uppercase()
         val locale = McpArgs.string(arguments, "locale", maxLen = 16) ?: "en"
         val profile = airportIntelligence.profile(code, locale)
-        val knowledge = runCatching { airportKnowledge.knowledge(code, LocalDate.now(clock)) }.getOrNull()
+        val knowledge = profile.airport.iataCode?.takeIf { profile.airport.lifecycleStatus == "ACTIVE" }?.let { iata ->
+            runCatching { airportKnowledge.knowledge(iata, LocalDate.now(clock), locale) }.getOrNull()
+                ?.takeIf { it.airportId == profile.airport.geoEntityId.toString() }
+        }
         val iata = profile.airport.iataCode ?: code
         val payload = mapOf(
             "dataAuthority" to "AUTHORITATIVE_TRIPVENTORY",

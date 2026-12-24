@@ -70,8 +70,9 @@ object TripTimingAdvisor {
     ): TripTimingAdvice {
         require(visitMonths.all { it in 1..12 }) { "All visit months must be 1..12" }
 
-        val knownPlaces = places.filter { it.summary.hasKnownTiming() }
-        val assessments = places.map { place ->
+        val uniquePlaces = places.distinctBy { it.id }
+        val knownPlaces = uniquePlaces.filter { it.summary.hasKnownTiming() }
+        val assessments = uniquePlaces.map { place ->
             val summary = place.summary
             val verdict = if (!summary.hasKnownTiming() || visitMonths.isEmpty()) {
                 SeasonTimingVerdict.UNKNOWN
@@ -87,7 +88,7 @@ object TripTimingAdvisor {
 
         val bestMonths = computeBestOverlappingMonths(knownPlaces)
         val bestRanges = compressMonthsToRanges(bestMonths)
-        val unknownCount = places.count { !it.summary.hasKnownTiming() }
+        val unknownCount = uniquePlaces.count { !it.summary.hasKnownTiming() }
 
         return TripTimingAdvice(
             evaluatedMonths = visitMonths,
