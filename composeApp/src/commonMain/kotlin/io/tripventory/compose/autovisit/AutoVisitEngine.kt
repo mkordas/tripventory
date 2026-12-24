@@ -16,6 +16,8 @@ import io.tripventory.shared.offline.PendingMutation
 import io.tripventory.shared.offline.places.AutoVisitCatalogue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
@@ -54,7 +56,7 @@ class AutoVisitEngine(
     private val clockMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) {
-    private class Session(val detector: AutoVisitDetector) {
+    private class Session(val detector: AutoVisitDetector, val triggerGeneration: Long) {
         var here: GeoPoint? = null
         var plan: GeofencePlan? = null
         var lastSampleMs = 0L
@@ -66,7 +68,18 @@ class AutoVisitEngine(
     private var edition: AutoVisitCatalogue? = null
     private val sessions = mutableMapOf<AutoVisitTrigger, Session>()
     private var trimJob: Job? = null
-    private val incoming = Channel<Pair<AutoVisitSample, AutoVisitTrigger>>(64, BufferOverflow.DROP_OLDEST)
+    /** Raw queued fixes belong only to the capture generation under which they arrived. */
+    private data class QueuedFix(
+        val sample: AutoVisitSample, val trigger: AutoVisitTrigger, val generation: Long,
+        val triggerGeneration: Long, val captureStillAllowed: () -> Boolean,
+    )
+    private val captureGeneration = MutableStateFlow(0L)
+    private val triggerGenerations = MutableStateFlow<Map<AutoVisitTrigger, Long>>(emptyMap())
+    private fun triggerGeneration(trigger: AutoVisitTrigger) = triggerGenerations.value[trigger] ?: 0L
+    private fun retireTrigger(trigger: AutoVisitTrigger) {
+        triggerGenerations.update { it + (trigger to ((it[trigger] ?: 0L) + 1)) }
+    }
+    private val incoming = Channel<QueuedFix>(64, BufferOverflow.DROP_OLDEST)
 
     private val _snapshot = MutableStateFlow(AutoVisitSnapshot().withLocal(local))
     val snapshot: StateFlow<AutoVisitSnapshot> = _snapshot.asStateFlow()
@@ -76,21 +89,34 @@ class AutoVisitEngine(
     val queuedChanges: StateFlow<Int> = _queuedChanges.asStateFlow()
 
     init {
-        scope.launch { for ((sample, trigger) in incoming) process(sample, trigger) }
+        scope.launch { for ((sample, trigger, generation, triggerGeneration, allowed) in incoming) process(sample, trigger, generation, triggerGeneration, allowed) }
     }
 
     // --- Consent -------------------------------------------------------------------------------------------------
 
     /** Explore while open, and road trips the owner records explicitly. Switching it off keeps finished receipts. */
-    suspend fun setForegroundEnabled(enabled: Boolean) = mutex.withLock {
-        val current = local.consent
-        if ((current?.foreground ?: false) == enabled) return@withLock
-        changeConsentLocked((current ?: newEpoch()).copy(foreground = enabled))
+    suspend fun setForegroundEnabled(enabled: Boolean) {
+        try {
+            mutex.withLock {
+                val current = local.consent
+                if ((current?.foreground ?: false) == enabled) return@withLock
+                if (enabled) {
+                    flushSafetyLocked()
+                    changeConsentLocked((current ?: newEpoch()).copy(foreground = true))
+                } else if (current != null) {
+                    val now = clockMs()
+                    val stopped = current.copy(foreground = false, revision = maxOf(local.lastRevision + 1, now))
+                    val change = AutoVisitSafetyCommand(AutoVisitMutations.consent(outbox.newClientMutationId(), stopped, now))
+                    commitSafetyLocked(local.copy(consent = stopped, lastRevision = stopped.revision, foregroundStartedAtMs = 0), change)
+                }
+            }
+        } finally { withContext(NonCancellable) { applyTravelMode() } }
     }
 
     /** Starts Travel Mode, or extends it while it is running. Foreground consent is not changed. */
     suspend fun startTravelMode(duration: TravelModeDuration) {
         mutex.withLock {
+            flushSafetyLocked()
             val now = clockMs()
             val current = local.consent ?: newEpoch()
             changeConsentLocked(
@@ -107,31 +133,78 @@ class AutoVisitEngine(
 
     /** A normal stop: monitoring ends now, visits already detected still synchronize. */
     suspend fun stopTravelMode() {
-        mutex.withLock {
-            val now = clockMs()
-            val current = local.consent?.takeIf { it.travelModeActive(now) } ?: return@withLock
-            // The server accepts an earlier end for the same revision, so receipts of this epoch stay valid.
-            val stopped = current.copy(backgroundEndsAtMs = now, untilOff = false)
-            outbox.replaceMatching(listOf(AutoVisitMutations.consent(outbox.newClientMutationId(), stopped, now))) { false }
-            persistLocked(local.copy(consent = stopped))
-            endSessionsLocked()
-            queuedLocked()
-        }
-        applyTravelMode()
+        try {
+            mutex.withLock {
+                val now = clockMs()
+                val current = local.consent?.takeIf { it.travelModeActive(now) } ?: return@withLock
+                val stopped = current.copy(backgroundEndsAtMs = now, untilOff = false)
+                val change = AutoVisitSafetyCommand(AutoVisitMutations.consent(outbox.newClientMutationId(), stopped, now))
+                commitSafetyLocked(local.copy(consent = stopped), change)
+            }
+        } finally { withContext(NonCancellable) { applyTravelMode() } }
     }
 
-    /** Withdraws consent: detection stops and every unsynchronized automatic receipt is cancelled in the same write. */
+    /** Withdraws consent immediately, even when the offline queue cannot be written. */
     suspend fun revoke() {
-        mutex.withLock {
-            endSessionsLocked()
-            val now = clockMs()
-            // Receipts are cancelled even when another device already displaced this consent.
-            val withdrawal = local.consent?.let { AutoVisitMutations.consent(outbox.newClientMutationId(), it, now, revoked = true) }
-            outbox.replaceMatching(listOfNotNull(withdrawal)) { AutoVisitMutations.receiptOf(it) != null }
-            persistLocked(local.copy(consent = null, needsRenewal = false, suggestions = emptyList()))
-            queuedLocked()
+        try {
+            mutex.withLock {
+                val now = clockMs()
+                val withdrawal = local.consent?.let { AutoVisitMutations.consent(outbox.newClientMutationId(), it, now, revoked = true) }
+                // A failed prior revoke already holds the only durable epoch ID. Never overwrite it with null.
+                val change = AutoVisitSafetyCommand(withdrawal ?: local.pendingSafety.lastOrNull { it.revoke }?.mutation, revoke = true)
+                commitSafetyLocked(local.copy(consent = null, needsRenewal = false, suggestions = emptyList(), pendingSafety = emptyList(), foregroundStartedAtMs = 0), change)
+            }
+        } finally { withContext(NonCancellable) { applyTravelMode() } }
+    }
+
+    /** Assign the stopped state before any fallible disk operation. A pending stop blocks detection and transport. */
+    private suspend fun commitSafetyLocked(next: AutoVisitLocalState, command: AutoVisitSafetyCommand) {
+        endSessionsLocked()
+        local = next.copy(pendingSafety = next.pendingSafety + command, safetyVersion = local.safetyVersion + 1)
+        _snapshot.update { it.withLocal(local) }
+        // Try the independent journal key first. If it fails, the primary write below
+        // is still attempted; if both fail the live engine remains disarmed.
+        runCatching { store.saveSafety(local) }
+        flushSafetyLocked()
+    }
+
+    private suspend fun flushSafetyLocked() {
+        local.recoveryConsent?.let { recoverable ->
+            // The damaged safety marker is not authority to restore collection. If the
+            // primary still identifies an epoch, revoke it on the server as well.
+            val mutation = AutoVisitMutations.consent(outbox.newClientMutationId(), recoverable, clockMs(), revoked = true)
+            local = local.copy(consent = null, recoveryConsent = null, safetyVersion = local.safetyVersion + 1,
+                pendingSafety = local.pendingSafety + AutoVisitSafetyCommand(mutation, revoke = true))
+            _snapshot.update { it.withLocal(local) }
+            runCatching { store.saveSafety(local) }
         }
-        applyTravelMode()
+        while (local.pendingSafety.isNotEmpty()) {
+            // Persist first, so a process restart retries the exact same id rather than enabling collection.
+            store.save(local)
+            val command = local.pendingSafety.first()
+            val consentMutation = command.mutation
+            if (consentMutation == null) {
+                outbox.replaceMatching(emptyList()) { mutation ->
+                    AutoVisitMutations.receiptOf(mutation) != null ||
+                        (command.revoke && AutoVisitMutations.consentOf(mutation)?.revokedAt == null &&
+                            AutoVisitMutations.consentOf(mutation) != null)
+                }
+            } else {
+                val epoch = AutoVisitMutations.consentOf(consentMutation)?.epochId
+                outbox.enqueueAutomaticConsentSafety(consentMutation) { mutation ->
+                    command.revoke && (AutoVisitMutations.receiptOf(mutation) != null ||
+                        AutoVisitMutations.consentOf(mutation)?.epochId == epoch)
+                }
+            }
+            queuedLocked()
+            persistLocked(local.copy(pendingSafety = local.pendingSafety.drop(1)))
+        }
+        store.clearSafety()
+    }
+
+    /** Check the live queue immediately before sending, not an earlier sync snapshot. */
+    suspend fun maySendAutomatic(mutation: PendingMutation): Boolean = mutex.withLock {
+        scope.isActive && local.pendingSafety.isEmpty() && outbox.pendingById(mutation.clientMutationId) == mutation
     }
 
     private fun newEpoch() = AutoVisitConsent(epochId = outbox.newClientMutationId(), revision = 0)
@@ -141,7 +214,13 @@ class AutoVisitEngine(
         val registered = next.copy(revision = maxOf(local.lastRevision + 1, now))
         // Queue first: a consent that could not be stored for the server must not enable detection.
         outbox.replaceMatching(listOf(AutoVisitMutations.consent(outbox.newClientMutationId(), registered, now))) { false }
-        persistLocked(local.copy(consent = registered, lastRevision = registered.revision, needsRenewal = false))
+        val foregroundStart = when {
+            !registered.foreground -> 0L
+            local.consent?.foreground != true -> now
+            else -> local.foregroundStartedAtMs
+        }
+        persistLocked(local.copy(consent = registered, lastRevision = registered.revision,
+            needsRenewal = false, foregroundStartedAtMs = foregroundStart))
         endSessionsLocked()
         queuedLocked()
     }
@@ -150,14 +229,16 @@ class AutoVisitEngine(
 
     /** On start, on return to the app and after a restart: drops receipts too old to award and re-plans monitoring. */
     suspend fun resume() {
-        mutex.withLock {
-            val oldest = clockMs() - MAX_RECEIPT_AGE_MS
-            val dropped = outbox.replaceMatching(emptyList()) {
-                it.createdAtEpochMillis < oldest && AutoVisitMutations.receiptOf(it) != null
+        try {
+            mutex.withLock {
+                flushSafetyLocked()
+                val oldest = clockMs() - MAX_RECEIPT_AGE_MS
+                val dropped = outbox.replaceMatching(emptyList()) {
+                    it.createdAtEpochMillis < oldest && AutoVisitMutations.receiptOf(it) != null
+                }
+                if (dropped.isNotEmpty()) queuedLocked()
             }
-            if (dropped.isNotEmpty()) queuedLocked()
-        }
-        applyTravelMode()
+        } finally { withContext(NonCancellable) { applyTravelMode() } }
     }
 
     fun requestResume() {
@@ -170,7 +251,7 @@ class AutoVisitEngine(
     private suspend fun applyTravelMode() = applyMutex.withLock {
         if (!scope.isActive) return@withLock
         val active = mutex.withLock {
-            val consent = local.consent?.takeIf { it.travelModeActive(clockMs()) }
+            val consent = local.consent?.takeIf { local.pendingSafety.isEmpty() && it.travelModeActive(clockMs()) }
             val status = when {
                 consent == null -> TravelModeStatus.OFF
                 travelMode() == null -> TravelModeStatus.UNSUPPORTED
@@ -184,45 +265,73 @@ class AutoVisitEngine(
 
     /** The platform reports what actually happened; a late report cannot revive a mode that has ended. */
     suspend fun reportTravelMode(status: TravelModeStatus) = mutex.withLock {
-        val active = local.consent?.travelModeActive(clockMs()) == true
+        val active = local.pendingSafety.isEmpty() && local.consent?.travelModeActive(clockMs()) == true
         _snapshot.update { it.copy(travelMode = if (active) status else TravelModeStatus.OFF) }
     }
 
     /** Sign-out or account switch: monitoring and evidence stop, the account's own queue and consent stay with it. */
     fun release() {
-        travelMode()?.apply(null)
-        incoming.close()
+        captureGeneration.update { it + 1 }
+        incoming.cancel()
         scope.cancel()
+        travelMode()?.apply(null)
     }
 
     /** Account erasure: nothing about automatic visits stays on this device. */
     suspend fun erase() {
-        mutex.withLock {
-            endSessionsLocked()
-            outbox.replaceMatching(emptyList(), ::isAutomatic)
-            store.clear()
-            local = AutoVisitLocalState()
-            _snapshot.value = AutoVisitSnapshot()
+        try {
+            mutex.withLock {
+                endSessionsLocked()
+                // The server erasure has already succeeded. Stop collection and transport
+                // immediately, even when local storage or queue cleanup cannot complete.
+                val erased = AutoVisitLocalState(
+                    safetyVersion = local.safetyVersion + 1,
+                    pendingSafety = listOf(AutoVisitSafetyCommand(null, revoke = true)),
+                )
+                local = erased
+                _snapshot.value = AutoVisitSnapshot().withLocal(erased)
+                runCatching { store.saveSafety(erased) }
+                store.save(erased)
+                outbox.replaceMatching(emptyList(), ::isAutomatic)
+                store.clear()
+                local = AutoVisitLocalState()
+                _snapshot.value = AutoVisitSnapshot()
+            }
+        } finally {
+            withContext(NonCancellable) { travelMode()?.apply(null) }
         }
-        travelMode()?.apply(null)
     }
 
     // --- Detection ----------------------------------------------------------------------------------------------
 
     /** Queues a live sample in arrival order; use [process] where the caller needs the outcome. */
-    fun offer(sample: AutoVisitSample, trigger: AutoVisitTrigger) {
-        incoming.trySend(sample to trigger)
+    fun offer(sample: AutoVisitSample, trigger: AutoVisitTrigger, captureStillAllowed: () -> Boolean = { true }) {
+        if (captureStillAllowed()) incoming.trySend(QueuedFix(sample, trigger, captureGeneration.value, triggerGeneration(trigger), captureStillAllowed))
     }
 
-    suspend fun process(sample: AutoVisitSample, trigger: AutoVisitTrigger): AutoVisitFixOutcome = mutex.withLock {
-        val now = clockMs()
-        val consent = local.consent
-        if (!scope.isActive || consent == null || !consent.permits(trigger, now) || !consent.permits(trigger, sample.sampleEpochMs)) {
+    suspend fun process(sample: AutoVisitSample, trigger: AutoVisitTrigger, captureStillAllowed: () -> Boolean = { true }): AutoVisitFixOutcome =
+        process(sample, trigger, captureGeneration.value, triggerGeneration(trigger), captureStillAllowed)
+
+    private suspend fun process(sample: AutoVisitSample, trigger: AutoVisitTrigger, generation: Long, epoch: Long, captureStillAllowed: () -> Boolean): AutoVisitFixOutcome = mutex.withLock {
+        if (generation != captureGeneration.value || epoch != triggerGeneration(trigger)) return@withLock AutoVisitFixOutcome()
+        if (!captureStillAllowed()) {
             sessions.remove(trigger)?.detector?.reset()
             return@withLock AutoVisitFixOutcome()
         }
-        val session = sessions[trigger] ?: openSessionLocked(trigger) ?: return@withLock AutoVisitFixOutcome()
+        val now = clockMs()
+        val consent = local.consent
+        if (!scope.isActive || local.pendingSafety.isNotEmpty() || consent == null || !consent.permits(trigger, now) || !consent.permits(trigger, sample.sampleEpochMs)) {
+            sessions.remove(trigger)?.detector?.reset()
+            return@withLock AutoVisitFixOutcome()
+        }
+        if (trigger != AutoVisitTrigger.GEOFENCE && sample.sampleEpochMs < local.foregroundStartedAtMs) return@withLock AutoVisitFixOutcome()
+        discardRetiredSessionLocked(trigger)
+        val session = sessions[trigger] ?: openSessionLocked(trigger, epoch) ?: return@withLock AutoVisitFixOutcome()
         val ready = edition ?: return@withLock AutoVisitFixOutcome()
+        if (!scope.isActive || epoch != triggerGeneration(trigger) || !captureStillAllowed()) {
+            sessions.remove(trigger)?.detector?.reset()
+            return@withLock AutoVisitFixOutcome()
+        }
         session.lastSampleMs = now
         scheduleTrimLocked()
 
@@ -243,9 +352,18 @@ class AutoVisitEngine(
         )
         var sealed = 0
         var suggested = 0
-        for (detection in detections) when (detection) {
-            is Detection.Visit -> if (sealLocked(detection.receipt, ready, consent, trigger, now)) sealed++
+        for (detection in detections) {
+            if (epoch != triggerGeneration(trigger) || !captureStillAllowed()) {
+                sessions.remove(trigger)?.detector?.reset()
+                break
+            }
+            when (detection) {
+            is Detection.Visit -> if (sealLocked(detection.receipt, ready, consent, trigger, now) {
+                scope.isActive && generation == captureGeneration.value &&
+                    epoch == triggerGeneration(trigger) && captureStillAllowed()
+            }) sealed++
             is Detection.Suggest -> if (suggestLocked(detection.placeId, now)) suggested++
+            }
         }
         if (sealed > 0) updateDetectorsLocked(context.exploreState())
         val done = local.suppressedPlaceIds + local.suggestions.map { it.placeId }
@@ -254,7 +372,7 @@ class AutoVisitEngine(
 
     private var been = ExploreState()
 
-    private suspend fun openSessionLocked(trigger: AutoVisitTrigger): Session? {
+    private suspend fun openSessionLocked(trigger: AutoVisitTrigger, epoch: Long): Session? {
         val current = context.catalogue()
         if (current?.profileBundleVersion != edition?.profileBundleVersion || current?.catalogue?.version != edition?.catalogue?.version) {
             // Evidence gathered against another edition cannot be sealed under this one.
@@ -262,7 +380,7 @@ class AutoVisitEngine(
             edition = current
         }
         val ready = current ?: return null
-        val session = Session(AutoVisitDetector(ready.catalogue::visitProfile))
+        val session = Session(AutoVisitDetector(ready.catalogue::visitProfile), epoch)
         sessions[trigger] = session
         updateDetectorsLocked(context.exploreState())
         return session
@@ -290,14 +408,15 @@ class AutoVisitEngine(
 
     private suspend fun sealLocked(
         receipt: VisitReceipt, ready: AutoVisitCatalogue, consent: AutoVisitConsent, trigger: AutoVisitTrigger, now: Long,
+        stillAllowed: () -> Boolean,
     ): Boolean {
         // The history may have changed since the window opened (a manual visit, another trigger's receipt).
-        if (context.exploreState().project(receipt.placeId).isBeen) return false
+        if (context.exploreState().project(receipt.placeId).isBeen || !stillAllowed()) return false
         val queued = outbox.pending().count { AutoVisitMutations.receiptOf(it) != null }
-        if (queued >= MAX_QUEUED_RECEIPTS) return false
+        if (queued >= MAX_QUEUED_RECEIPTS || !stillAllowed()) return false
         val detectionId = outbox.newClientMutationId()
         val mutation = AutoVisitMutations.visit(detectionId, receipt, ready.profileBundleVersion, consent, trigger, zone(), now)
-        if (runCatching { outbox.replaceMatching(listOf(mutation)) { false } }.isFailure) return false
+        if (!runCatching { outbox.enqueueAutomaticReceiptIfAllowed(mutation, stillAllowed) }.getOrDefault(false)) return false
         queuedLocked()
         return true
     }
@@ -311,15 +430,29 @@ class AutoVisitEngine(
 
     /** [endSession] for callbacks that cannot suspend. */
     fun closeSession(trigger: AutoVisitTrigger) {
-        scope.launch { endSession(trigger) }
+        retireTrigger(trigger)
+        scope.launch { mutex.withLock { discardRetiredSessionLocked(trigger) } }
     }
 
     /** Drops the evidence of one trigger, for example when Explore closes or a burst ends. */
-    suspend fun endSession(trigger: AutoVisitTrigger): Unit = mutex.withLock {
-        sessions.remove(trigger)?.detector?.reset()
+    suspend fun endSession(trigger: AutoVisitTrigger) {
+        retireTrigger(trigger)
+        mutex.withLock { discardRetiredSessionLocked(trigger) }
+    }
+
+    private fun discardRetiredSessionLocked(trigger: AutoVisitTrigger) {
+        if (sessions[trigger]?.triggerGeneration != triggerGeneration(trigger)) {
+            sessions.remove(trigger)?.detector?.reset()
+        }
+    }
+
+    private fun invalidateQueuedFixesLocked() {
+        captureGeneration.update { it + 1 }
+        while (incoming.tryReceive().isSuccess) { /* Drop raw positions from the previous capture. */ }
     }
 
     private fun endSessionsLocked() {
+        invalidateQueuedFixesLocked()
         sessions.values.forEach { it.detector.reset() }
         sessions.clear()
     }
@@ -349,7 +482,7 @@ class AutoVisitEngine(
      * alone are left out, because a wakeup there could not lead to any detection. Null when Travel Mode is not active.
      */
     suspend fun planTravelMode(latitude: Double, longitude: Double): TravelModePlan? = mutex.withLock {
-        if (!scope.isActive || local.consent?.travelModeActive(clockMs()) != true) return@withLock null
+        if (!scope.isActive || local.pendingSafety.isNotEmpty() || local.consent?.travelModeActive(clockMs()) != true) return@withLock null
         val ready = context.catalogue() ?: return@withLock null
         val history = context.exploreState()
         val withoutWants = ExploreState(footprintBeenIds = history.footprintBeenIds, evidencesByPlace = history.evidencesByPlace)
@@ -403,7 +536,7 @@ class AutoVisitEngine(
         val consent = local.consent
         // Overlapping regions report together: one burst covers them all and costs one slot.
         if (now < burstRunsUntilMs) return@withLock null
-        if (!scope.isActive || consent == null || !TravelModePolicy.mayStartBurst(consent, local.burstStartsMs, now)) return@withLock null
+        if (!scope.isActive || local.pendingSafety.isNotEmpty() || consent == null || !TravelModePolicy.mayStartBurst(consent, local.burstStartsMs, now)) return@withLock null
         persistLocked(local.copy(burstStartsMs = (local.burstStartsMs + now).takeLast(TravelModePolicy.MAX_BURSTS_PER_HOUR)))
         TravelModePolicy.burstEndsAt(consent, now).also { burstRunsUntilMs = it }
     }
@@ -495,7 +628,7 @@ class AutoVisitEngine(
 }
 
 private fun AutoVisitSnapshot.withLocal(local: AutoVisitLocalState) = copy(
-    consent = local.consent,
+    consent = local.consent.takeIf { local.pendingSafety.isEmpty() },
     needsRenewal = local.needsRenewal,
     suggestions = local.suggestions,
     suppressedPlaceIds = local.suppressedPlaceIds,

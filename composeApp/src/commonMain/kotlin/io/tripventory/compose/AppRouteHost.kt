@@ -134,6 +134,8 @@ internal fun AppRouteHost(
     firstAtlasDismissedState: MutableState<Boolean>,
     flightFilterState: MutableState<SavedFlightFilter>,
     googleAccountState: MutableState<GoogleAccount?>,
+    accountCleanupWarning: Boolean,
+    onAccountCleanupWarningChanged: (Boolean) -> Unit,
     overviewFindReloadState: MutableState<Int>,
     overviewPrefsState: MutableState<OverviewSectionPrefs>,
     overviewVisitRevisionState: MutableState<Int>,
@@ -305,18 +307,29 @@ internal fun AppRouteHost(
                     },
                     onCountryPreferencesChanged = { countryPrefsVersion++ },
                     onAccountErased = {
-                        io.tripventory.compose.autovisit.AutoVisitRuntime.erase()
-                        readCache.clearAll()
-                        for (mutation in offlineOutbox.pending()) {
-                            offlineOutbox.remove(mutation.clientMutationId)
-                        }
-                        navigate(AppRoute.Overview)
-                        if (googleAuthProvider != null) {
-                            googleAuthProvider.signOut()
-                            googleAccount = null
-                        } else {
-                            controller.start()
-                        }
+                        // Remote erasure has succeeded. Attempt each local cleanup even
+                        // if another fails; never leave the old authenticated session active.
+                        io.tripventory.compose.settings.runPostErasureCleanup(
+                            onAccountCleanupWarningChanged,
+                            { io.tripventory.compose.autovisit.AutoVisitRuntime.erase() },
+                            { readCache.clearAll() },
+                            {
+                                for (mutation in offlineOutbox.pending()) {
+                                    offlineOutbox.remove(mutation.clientMutationId)
+                                }
+                            },
+                            {
+                                navigate(AppRoute.Overview)
+                                if (googleAuthProvider != null) {
+                                    try {
+                                        googleAuthProvider.signOut()
+                                    } finally {
+                                        googleAccount = null
+                                    }
+                                }
+                            },
+                        )
+                        if (googleAuthProvider == null) controller.start()
                     }
                 )
             } else if (inFlightJourney) {
@@ -576,6 +589,10 @@ internal fun AppRouteHost(
                                 requestFocus = captureFocus == QuickCaptureTarget.FLIGHT,
                                 onFocusHandled = { captureFocus = null })
                         }
+                    }
+                    if (accountCleanupWarning) {
+                        item { Text(strings.text(UiTextAccount.DELETE_LOCAL_CLEANUP_FAILED),
+                            color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("account-local-cleanup-warning")) }
                     }
                     state.errorMessage?.let { message ->
                         item { ErrorBanner(UserFacingError(message, state.errorSupportCode)) { controller.dispatch(DismissMessage) } }

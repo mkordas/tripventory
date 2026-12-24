@@ -28,6 +28,7 @@ internal val POINT_B = 49.123456 to -30.654321
 
 internal class MapSettings : Settings {
     val map = linkedMapOf<String, Any>()
+    var failedStringWriteKey: String? = null
     override val keys: Set<String> get() = map.keys.toSet()
     override val size: Int get() = map.size
     override fun clear() { map.clear() }
@@ -39,7 +40,10 @@ internal class MapSettings : Settings {
     override fun putLong(key: String, value: Long) { map[key] = value }
     override fun getLong(key: String, defaultValue: Long): Long = map[key] as? Long ?: defaultValue
     override fun getLongOrNull(key: String): Long? = map[key] as? Long
-    override fun putString(key: String, value: String) { map[key] = value }
+    override fun putString(key: String, value: String) {
+        check(key != failedStringWriteKey) { "synthetic storage write failure" }
+        map[key] = value
+    }
     override fun getString(key: String, defaultValue: String): String = map[key] as? String ?: defaultValue
     override fun getStringOrNull(key: String): String? = map[key] as? String
     override fun putFloat(key: String, value: Float) { map[key] = value }
@@ -81,7 +85,11 @@ internal class FakeContext(private val outbox: OfflineOutbox) : AutoVisitContext
     )
 
     override suspend fun catalogue() = edition
-    override suspend fun exploreState(): ExploreState = OfflineExploreOverlay.project(null, outbox.pending()).state
+    var beforeExploreState: suspend () -> Unit = {}
+    override suspend fun exploreState(): ExploreState {
+        beforeExploreState()
+        return OfflineExploreOverlay.project(null, outbox.pending()).state
+    }
 }
 
 internal class FakeTravelMode : TravelModePlatform {

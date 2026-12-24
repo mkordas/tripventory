@@ -1,6 +1,7 @@
 package io.tripventory.compose.autovisit
 
 import com.russhwolf.settings.Settings
+import io.tripventory.shared.offline.PendingMutation
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -16,18 +17,52 @@ internal data class AutoVisitLocalState(
     val announcedDetectionIds: List<String> = emptyList(),
     /** Start times only, for the hourly budget; places are not recorded. */
     val burstStartsMs: List<Long> = emptyList(),
+    /** Durable local withdrawal commands, with stable mutation IDs for retry after restart. */
+    val pendingSafety: List<AutoVisitSafetyCommand> = emptyList(),
+    /** Local journal ordering, independent of server consent revision. */
+    val safetyVersion: Long = 0,
+    /** A delayed location sample must not predate the current foreground permission. */
+    val foregroundStartedAtMs: Long = 0,
+    /** Only when the safety marker could not be decoded: retain a recoverable epoch for revocation, never capture. */
+    val recoveryConsent: AutoVisitConsent? = null,
 )
+
+@Serializable
+internal data class AutoVisitSafetyCommand(val mutation: PendingMutation?, val revoke: Boolean = false)
 
 /** Account-scoped persistence. An unreadable value means off, never an assumed consent. */
 internal class AutoVisitStore(private val settings: Settings, namespace: String) {
     private val key = "tripventory.autovisit.v1.$namespace"
+    private val safetyKey = "$key.safety"
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun load(): AutoVisitLocalState = settings.getStringOrNull(key)
-        ?.let { raw -> runCatching { json.decodeFromString(AutoVisitLocalState.serializer(), raw) }.getOrNull() }
-        ?: AutoVisitLocalState()
+    private fun decode(raw: String): AutoVisitLocalState? =
+        runCatching { json.decodeFromString(AutoVisitLocalState.serializer(), raw) }.getOrNull()
+
+    fun load(): AutoVisitLocalState {
+        val primary = settings.getStringOrNull(key)?.let(::decode) ?: AutoVisitLocalState()
+        val safetyRaw = settings.getStringOrNull(safetyKey) ?: return primary
+        val safety = decode(safetyRaw)
+        // An unreadable stop record must never restore the older active permission.
+        if (safety == null || safety.pendingSafety.isEmpty()) return primary.copy(
+            consent = null, needsRenewal = true, foregroundStartedAtMs = 0, suggestions = emptyList(),
+            pendingSafety = primary.pendingSafety + AutoVisitSafetyCommand(null, revoke = true),
+            recoveryConsent = primary.recoveryConsent ?: primary.consent,
+        )
+        return if (primary.safetyVersion > safety.safetyVersion) primary else safety
+    }
 
     fun save(state: AutoVisitLocalState) = settings.putString(key, json.encodeToString(AutoVisitLocalState.serializer(), state))
 
-    fun clear() = settings.remove(key)
+    /** Independent durable fallback if the normal state write fails. Contains no raw locations. */
+    fun saveSafety(state: AutoVisitLocalState) =
+        settings.putString(safetyKey, json.encodeToString(AutoVisitLocalState.serializer(), state))
+
+    /** Only after the primary state and exact queued command have both been persisted. */
+    fun clearSafety() = settings.remove(safetyKey)
+
+    fun clear() {
+        settings.remove(key)
+        clearSafety()
+    }
 }

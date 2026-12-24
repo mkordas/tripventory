@@ -289,7 +289,9 @@ fun AccountDangerZoneSection(
                             runCatching { api.deleteAccount() }
                                 .onSuccess {
                                     showDeleteDialog = false
-                                    onAccountErased()
+                                    runCatching { onAccountErased() }.onFailure {
+                                        deleteError = strings.text(UiTextAccount.DELETE_LOCAL_CLEANUP_FAILED)
+                                    }
                                 }
                                 .onFailure {
                                     deleteError = strings.text(UiTextAccount.DELETE_FAILED)

@@ -121,6 +121,27 @@ class OfflineOutbox(
             dropped
         }
 
+    /** A capture may stop while awaiting the process-wide queue lock. Check the
+     * live registration inside that lock immediately before the non-suspending write. */
+    suspend fun enqueueAutomaticReceiptIfAllowed(mutation: PendingMutation, stillAllowed: () -> Boolean): Boolean = mutex.withLock {
+        require(mutation.mutationType == "VISIT_CREATE" && isAutomaticVisitMutation(mutation))
+        val current = read()
+        requirePendingQueueCapacity(current.size)
+        if (!stillAllowed()) return@withLock false
+        if (current.none { it.clientMutationId == mutation.clientMutationId }) write(current + mutation)
+        true
+    }
+
+    /** Two emergency slots are reserved only for stopping automatic collection, never ordinary edits. */
+    suspend fun enqueueAutomaticConsentSafety(mutation: PendingMutation, drop: (PendingMutation) -> Boolean) = mutex.withLock {
+        require(mutation.mutationType == AUTO_VISIT_CONSENT_MUTATION && mutation.state == MutationState.PENDING && mutation.acknowledgement == null)
+        val current = read()
+        val kept = current.filterNot { it.acknowledgement == null && isAutomaticVisitMutation(it) && drop(it) }
+        val next = if (kept.any { it.clientMutationId == mutation.clientMutationId }) kept else kept + mutation
+        require(next.size <= MAX_PENDING_MUTATIONS + 2 || next.size <= current.size) { "The offline edit queue is full." }
+        if (next != current) write(next)
+    }
+
     /**
      * Keeps one queued command per [clientMutationId] while a form is still being edited: a still-pending
      * item gets the newest payload (so autosave never queues the same trip twice). A conflicted item is

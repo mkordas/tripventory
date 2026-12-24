@@ -15,6 +15,7 @@ import android.os.SystemClock
 import io.tripventory.compose.autovisit.AutoVisitSample
 import io.tripventory.compose.autovisit.LocationSource
 import io.tripventory.compose.autovisit.TravelModePolicy
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Age from the monotonic clock: satellite time and the device clock may differ. */
 internal fun Location.ageMillis(): Long =
@@ -98,11 +99,12 @@ internal class AutoVisitUpdates(context: Context, private val precise: Boolean, 
  */
 internal class AndroidForegroundLocationSource(context: Context) : LocationSource {
     private val app = context.applicationContext
-    private var onSample: ((AutoVisitSample) -> Unit)? = null
+    private var onSample: ((AutoVisitSample, () -> Boolean) -> Unit)? = null
+    private var registration: MutableStateFlow<Boolean>? = null
     private var updates: AutoVisitUpdates? = null
     private var visible = false
 
-    override fun start(onSample: (AutoVisitSample) -> Unit) {
+    override fun start(onSample: (AutoVisitSample, () -> Boolean) -> Unit) {
         this.onSample = onSample
         refresh()
     }
@@ -118,10 +120,18 @@ internal class AndroidForegroundLocationSource(context: Context) : LocationSourc
     }
 
     private fun refresh() {
+        registration?.value = false
+        registration = null
         updates?.stop()
         updates = null
         val sink = onSample ?: return
         if (!visible) return
-        updates = AutoVisitUpdates(app, precise = false) { sink(it.toAutoVisitSample()) }.takeIf { it.start() }
+        val gate = MutableStateFlow(true)
+        registration = gate
+        val allowed = { gate.value && app.hasPermission(Manifest.permission.ACCESS_FINE_LOCATION) }
+        updates = AutoVisitUpdates(app, precise = false) { location ->
+            if (allowed()) sink(location.toAutoVisitSample(), allowed)
+        }.takeIf { it.start() }
+        if (updates == null) gate.value = false
     }
 }

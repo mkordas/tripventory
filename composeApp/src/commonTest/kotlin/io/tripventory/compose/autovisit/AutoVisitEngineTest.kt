@@ -29,6 +29,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -51,6 +52,7 @@ class AutoVisitEngineTest {
         baseUrl = "https://api.test",
         onMutationApplied = { mutation, body -> world.engine.onMutationApplied(mutation, body) },
         onAutomaticDiscarded = { world.engine.onMutationDiscarded(it) },
+        maySendAutomatic = { world.engine.maySendAutomatic(it) },
     )
 
     private val applied = """{"id":"visit-1","activityId":"activity-1","geoEntityId":"$PLACE_A","precision":"EXACT_DAY","startsOn":"2026-09-21"}"""
@@ -234,6 +236,141 @@ class AutoVisitEngineTest {
         val renewed = world.engine.snapshot.value.consent!!
         assertNotEquals(epoch.epochId, renewed.epochId)
         assertTrue(renewed.revision > epoch.revision)
+    }
+
+    @Test
+    fun fullManualQueueCannotPreventTravelModeStop() = runTest {
+        val world = world()
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        val count = 10_000 - world.outbox.pending().size
+        world.outbox.enqueueBatch(List(count) {
+            PendingMutation(world.outbox.newClientMutationId(), "VISIT_CREATE", """{"visit":{"geoEntityId":"$PLACE_B","precision":"UNDATED"}}""", createdAtEpochMillis = world.now)
+        })
+        world.engine.stopTravelMode()
+        assertEquals(10_001, world.outbox.pending().size)
+        assertEquals(count, world.outbox.pending().count { it.mutationType == "VISIT_CREATE" })
+        assertNull(world.travel.applied.last())
+        assertNull(world.engine.tryStartBurst())
+    }
+
+    @Test
+    fun failedQueueWritePersistsWithdrawalAndBlocksStaleTransportUntilRetried() = runTest {
+        val world = world()
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        world.stay(AutoVisitTrigger.GEOFENCE)
+        val receipt = world.outbox.pending().last()
+        world.settings.failedStringWriteKey = "tripventory.offline.outbox.v1.${world.account}"
+        assertFailsWith<IllegalStateException> { world.engine.revoke() }
+        assertNull(world.engine.snapshot.value.consent)
+        assertNull(world.travel.applied.last())
+        assertFalse(world.engine.maySendAutomatic(receipt))
+        assertEquals(0, world.stay(AutoVisitTrigger.GEOFENCE, point = POINT_B))
+        world.engine = world.newEngine()
+        assertFalse(world.engine.maySendAutomatic(receipt))
+        assertNull(world.engine.snapshot.value.consent)
+        world.settings.failedStringWriteKey = null
+        world.engine.resume()
+        assertTrue(world.receipts().isEmpty())
+        assertFalse(world.engine.maySendAutomatic(receipt))
+        assertNotNull(world.consents().single().revokedAt)
+    }
+
+    @Test
+    fun storageFailureCannotLeaveTheLivePlatformArmed() = runTest {
+        val world = world()
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        val consent = world.outbox.pending().single()
+        world.settings.failedStringWriteKey = "tripventory.autovisit.v1.${world.account}"
+        assertFailsWith<IllegalStateException> { world.engine.revoke() }
+        assertNull(world.engine.snapshot.value.consent)
+        assertNull(world.travel.applied.last())
+        assertFalse(world.engine.maySendAutomatic(consent))
+        // Simulate process death before the primary store recovers. The independent
+        // journal must win over the old persisted active permission.
+        world.engine = world.newEngine()
+        assertNull(world.engine.snapshot.value.consent)
+        assertFalse(world.engine.maySendAutomatic(consent))
+        assertFailsWith<IllegalStateException> { world.engine.resume() }
+        assertNull(world.travel.applied.last())
+        world.settings.failedStringWriteKey = null
+        world.engine.resume()
+        assertNotNull(world.consents().single().revokedAt)
+        assertFalse(world.settings.hasKey("tripventory.autovisit.v1.${world.account}.safety"))
+    }
+
+    @Test
+    fun primaryStoreStillPersistsRevocationWhenIndependentJournalWriteFails() = runTest {
+        val world = world()
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        world.settings.failedStringWriteKey = "tripventory.autovisit.v1.${world.account}.safety"
+        world.engine.revoke()
+        world.engine = world.newEngine()
+        assertNull(world.engine.snapshot.value.consent)
+        assertNotNull(world.consents().single().revokedAt)
+    }
+
+    @Test
+    fun staleForegroundCaptureCannotContributeAfterConsentIsReenabled() = runTest {
+        val world = world()
+        world.engine.setForegroundEnabled(true)
+        val oldConsent = world.engine.snapshot.value.consent
+        world.engine.setForegroundEnabled(false)
+        world.now += 30_000
+        world.engine.setForegroundEnabled(true)
+        // The old registration is invalid even if a platform callback arrives now.
+        world.engine.offer(world.sample(), AutoVisitTrigger.FOREGROUND) {
+            world.engine.snapshot.value.consent == oldConsent
+        }
+        testScheduler.runCurrent()
+        world.now += 10_000
+        assertEquals(0, world.stay(AutoVisitTrigger.FOREGROUND, seconds = 300))
+        assertTrue(world.receipts().isEmpty())
+    }
+
+    @Test
+    fun sensorTimestampBeforeReenabledConsentCannotExtendTripEvidence() = runTest {
+        val world = world()
+        world.engine.setForegroundEnabled(true)
+        val oldSample = world.sample()
+        world.engine.setForegroundEnabled(false)
+        world.now += 30_000
+        world.engine.setForegroundEnabled(true)
+        // A trip recorder may remain running across the consent toggle.
+        assertEquals(0, world.engine.process(oldSample, AutoVisitTrigger.TRIP_RECORDING).sealed)
+        assertEquals(0, world.stay(AutoVisitTrigger.TRIP_RECORDING, seconds = 300))
+        assertTrue(world.receipts().isEmpty())
+    }
+
+    @Test
+    fun damagedSafetyJournalRevokesRecoverableEpochWithoutRestoringCapture() = runTest {
+        val world = world()
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        val old = world.outbox.pending().single()
+        val epoch = world.consents().single().epochId
+        world.settings.putString("tripventory.autovisit.v1.${world.account}.safety", "{damaged")
+        world.engine = world.newEngine()
+        assertNull(world.engine.snapshot.value.consent)
+        assertFalse(world.engine.maySendAutomatic(old))
+        world.engine.resume()
+        assertNull(world.engine.snapshot.value.consent)
+        assertEquals(epoch, world.consents().single().epochId)
+        assertNotNull(world.consents().single().revokedAt)
+        assertNull(world.travel.applied.last())
+    }
+
+    @Test
+    fun erasureStorageFailureDisarmsImmediatelyAndSurvivesRestart() = runTest {
+        val world = world()
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        val oldConsent = world.outbox.pending().single()
+        world.settings.failedStringWriteKey = "tripventory.autovisit.v1.${world.account}"
+        assertFailsWith<IllegalStateException> { world.engine.erase() }
+        assertNull(world.engine.snapshot.value.consent)
+        assertNull(world.travel.applied.last())
+        assertFalse(world.engine.maySendAutomatic(oldConsent))
+        world.engine = world.newEngine()
+        assertNull(world.engine.snapshot.value.consent)
+        assertFalse(world.engine.maySendAutomatic(oldConsent))
     }
 
     @Test
@@ -537,9 +674,10 @@ class AutoVisitEngineTest {
             override fun stop() { stopped = true }
         }
         val offered = mutableListOf<AutoVisitSample>()
+        val permissions = mutableListOf<() -> Boolean>()
         val recorded = mutableListOf<DeviceLocationSample>()
         var ended = false
-        val wrapped = AutoVisitTripRecorder(recorder, clockMs = { 1_790_000_010_000L }, onStopped = { ended = true }) { offered += it }
+        val wrapped = AutoVisitTripRecorder(recorder, clockMs = { 1_790_000_010_000L }, onStopped = { ended = true }) { sample, allowed -> offered += sample; permissions += allowed }
         wrapped.start("en", { recorded += it }, {})
         fun sample(at: String, age: Long?, mock: Boolean = false) = DeviceLocationSample(
             clientSampleId = "s", recordedAt = at, latitude = 48.0, longitude = -30.0, accuracyMeters = 5.0, ageMillis = age, isMock = mock,
@@ -547,8 +685,12 @@ class AutoVisitEngineTest {
         recorder.emit(sample("2026-09-21T14:13:20Z", age = null))
         recorder.emit(sample("2026-09-21T14:13:20Z", age = 2_000, mock = true))
         recorder.emit(sample("not a time", age = null))
+        val oldCallback = recorder.emit
         wrapped.stop()
-        assertEquals(3, recorded.size)
+        assertTrue(permissions.none { it() }, "A queued callback must become invalid when the recording stops")
+        oldCallback(sample("2026-09-21T14:13:20Z", age = 0))
+        assertEquals(4, recorded.size)
+        assertEquals(2, offered.size, "Late callback cannot offer an automatic visit after stop")
         assertContentEquals(listOf(1_790_000_000_000L, 1_790_000_008_000L), offered.map { it.sampleEpochMs })
         assertEquals(listOf(false, true), offered.map { it.isMock })
         assertTrue(recorder.stopped && ended)
@@ -565,6 +707,36 @@ class AutoVisitEngineTest {
         }.awaitAll()
         assertEquals(40, world.outbox.pending().size)
         assertEquals(40, other.pending().size)
+    }
+
+    @Test
+    fun retiringCaptureDuringSuspendedReceiptSealPreventsQueueWrite() = runTest {
+        val world = world()
+        world.engine.setForegroundEnabled(true)
+        assertEquals(0, world.stay(AutoVisitTrigger.FOREGROUND, seconds = 300))
+        val entered = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val resumeSeal = kotlinx.coroutines.CompletableDeferred<Unit>()
+        world.context.beforeExploreState = {
+            entered.complete(Unit)
+            resumeSeal.await()
+        }
+        val sealing = async { world.engine.process(world.sample(), AutoVisitTrigger.FOREGROUND) }
+        entered.await()
+        world.engine.closeSession(AutoVisitTrigger.FOREGROUND)
+        resumeSeal.complete(Unit)
+        assertEquals(0, sealing.await().sealed)
+        assertTrue(world.receipts().isEmpty())
+    }
+
+    @Test
+    fun immediateCloseDiscardsPreviousTriggerEvidenceBeforeNewCapture() = runTest {
+        val world = world()
+        world.engine.setForegroundEnabled(true)
+        assertEquals(0, world.stay(AutoVisitTrigger.FOREGROUND, seconds = 290))
+        world.engine.closeSession(AutoVisitTrigger.FOREGROUND)
+        // Do not wait for the asynchronous cleanup. The new capture must start fresh.
+        assertEquals(0, world.stay(AutoVisitTrigger.FOREGROUND, seconds = 40))
+        assertTrue(world.receipts().isEmpty())
     }
 
     @Test

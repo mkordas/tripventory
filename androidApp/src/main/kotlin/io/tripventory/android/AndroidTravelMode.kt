@@ -13,6 +13,7 @@ import android.content.Intent
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
@@ -38,6 +39,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.lang.ref.WeakReference
 import java.text.DateFormat
 import java.util.Date
+import java.util.UUID
 import kotlin.coroutines.resume
 
 /**
@@ -57,6 +59,8 @@ internal object AndroidTravelMode : TravelModePlatform {
     private const val LOCATION_TIMEOUT_MS = 6_000L
     private const val REPLAN_TIMEOUT_MS = 8_000L
     private const val KEY_MONITORING = "monitoring"
+    private const val KEY_WAKE_TOKEN = "wake-token"
+    private const val KEY_BINDING = "wake-binding"
     private const val FRESH_LOCATION_MS = 5 * 60_000L
     private const val REARM_AFTER_MS = 30 * 60_000L
 
@@ -88,6 +92,7 @@ internal object AndroidTravelMode : TravelModePlatform {
 
     fun onActivityStop() {
         foreground?.setVisible(false)
+        AutoVisitRuntime.foregroundStopped()
     }
 
     override fun requestPermissions() {
@@ -152,11 +157,13 @@ internal object AndroidTravelMode : TravelModePlatform {
     /** Registering an alert again fires it again when already inside, so opening the app repeatedly must not re-arm. */
     private suspend fun arm(engine: AutoVisitEngine, consent: AutoVisitConsent, force: Boolean) {
         if (!stillWanted(engine, consent)) return
+        if (!ensureWakeBinding(engine, consent)) return
         setMonitoring(true)
         scheduleAlarms(consent) // Also while blocked: expiry and reminders apply to the visible status too.
         val blocked = blockedStatus()
         if (blocked != null) {
             removeAlerts()
+            armedFor = null
             report(engine, consent, blocked)
             return
         }
@@ -227,14 +234,40 @@ internal object AndroidTravelMode : TravelModePlatform {
     /** Only cleans up when something was set up, so people who never use Travel Mode pay nothing at each start. */
     fun disarm() {
         app.getSystemService(NotificationManager::class.java).cancel(STATUS_NOTIFICATION_ID)
-        if (!state().getBoolean(KEY_MONITORING, false)) return
-        removeAlerts()
-        val alarms = app.getSystemService(AlarmManager::class.java)
-        for (action in listOf(TravelModeEventReceiver.ACTION_EXPIRED, TravelModeEventReceiver.ACTION_REMINDER)) {
-            alarms.cancel(broadcast(action, 0))
+        val old = wakeToken()
+        // Invalidate before unregistering: callbacks already in Android's queue must fail closed.
+        state().edit().remove(KEY_WAKE_TOKEN).remove(KEY_BINDING).commit()
+        if (state().getBoolean(KEY_MONITORING, false) || old != null) {
+            removeAlerts(old)
+            val alarms = app.getSystemService(AlarmManager::class.java)
+            for (action in listOf(TravelModeEventReceiver.ACTION_EXPIRED, TravelModeEventReceiver.ACTION_REMINDER)) {
+                alarms.cancel(broadcast(action, 0, old))
+            }
+            runCatching { (app.getSystemService(Context.LOCATION_SERVICE) as LocationManager).removeUpdates(retryIntent(old, 0L)) }
         }
         TravelModeGeofenceService.finishRunning()
         setMonitoring(false)
+    }
+
+    private fun binding(engine: AutoVisitEngine, consent: AutoVisitConsent) =
+        "${engine.accountNamespace}:${consent.epochId}:${consent.revision}:${consent.backgroundEndsAtMs}"
+
+    private fun wakeToken() = state().getString(KEY_WAKE_TOKEN, null)
+    private fun wakeUri(token: String?) = token?.let { Uri.parse("tripventory-travel://wake/$it") }
+    fun wakeTokenOf(intent: Intent?): String? = intent?.data?.takeIf { it.scheme == "tripventory-travel" && it.host == "wake" }?.lastPathSegment
+
+    /** The token is opaque and part of PendingIntent identity, never mutable matching extras. */
+    fun acceptsWake(engine: AutoVisitEngine, token: String?): Boolean {
+        val consent = engine.snapshot.value.consent ?: return false
+        return token != null && token == wakeToken() && AutoVisitRuntime.isCurrent(engine) &&
+            state().getString(KEY_BINDING, null) == binding(engine, consent)
+    }
+
+    private fun ensureWakeBinding(engine: AutoVisitEngine, consent: AutoVisitConsent): Boolean {
+        val expected = binding(engine, consent)
+        if (state().getString(KEY_BINDING, null) == expected && wakeToken() != null) return true
+        disarm()
+        return state().edit().putString(KEY_BINDING, expected).putString(KEY_WAKE_TOKEN, UUID.randomUUID().toString()).commit()
     }
 
     private fun state() = app.getSharedPreferences("tripventory_travel_mode", Context.MODE_PRIVATE)
@@ -249,22 +282,22 @@ internal object AndroidTravelMode : TravelModePlatform {
         manager.addProximityAlert(region.latitude, region.longitude, region.radiusM.toFloat(), expiresInMs, alertIntent(slot))
     }
 
-    private fun removeAlerts() {
+    private fun removeAlerts(token: String? = wakeToken()) {
         armedFor = null
         val manager = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        for (slot in 0..REARM_SLOT) runCatching { manager.removeProximityAlert(alertIntent(slot)) }
+        for (slot in 0..REARM_SLOT) runCatching { manager.removeProximityAlert(alertIntent(slot, token)) }
     }
 
     /** Explicit target, so only this app receives it; mutable because the system adds the entering flag. */
-    private fun alertIntent(slot: Int): PendingIntent {
+    private fun alertIntent(slot: Int, token: String? = wakeToken()): PendingIntent {
         val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
         val intent = Intent(app, TravelModeEventReceiver::class.java)
-            .setAction(TravelModeEventReceiver.ACTION_REGION).putExtra(EXTRA_SLOT, slot)
+            .setAction(TravelModeEventReceiver.ACTION_REGION).setData(wakeUri(token)).putExtra(EXTRA_SLOT, slot)
         return PendingIntent.getBroadcast(app, slot, intent, PendingIntent.FLAG_UPDATE_CURRENT or mutable)
     }
 
-    private fun broadcast(action: String, requestCode: Int): PendingIntent = PendingIntent.getBroadcast(
-        app, requestCode, Intent(app, TravelModeEventReceiver::class.java).setAction(action),
+    private fun broadcast(action: String, requestCode: Int, token: String? = wakeToken()): PendingIntent = PendingIntent.getBroadcast(
+        app, requestCode, Intent(app, TravelModeEventReceiver::class.java).setAction(action).setData(wakeUri(token)),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
@@ -373,8 +406,8 @@ internal object AndroidTravelMode : TravelModePlatform {
     // --- Burst start --------------------------------------------------------------------------------------------
 
     /** Returns false when Android refuses a foreground service from the background. */
-    fun startBurst(endsAtMs: Long): Boolean = try {
-        val intent = Intent(app, TravelModeGeofenceService::class.java).putExtra(EXTRA_BURST_ENDS_AT, endsAtMs)
+    fun startBurst(endsAtMs: Long, token: String): Boolean = try {
+        val intent = Intent(app, TravelModeGeofenceService::class.java).setData(wakeUri(token)).putExtra(EXTRA_BURST_ENDS_AT, endsAtMs)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) app.startForegroundService(intent) else app.startService(intent)
         true
     } catch (_: IllegalStateException) { // ForegroundServiceStartNotAllowedException on Android 12+
@@ -385,18 +418,20 @@ internal object AndroidTravelMode : TravelModePlatform {
 
     /** One ordinary single location delivery, after which Android may allow the start; never repeated. */
     @SuppressLint("MissingPermission")
-    fun requestStartRetry(endsAtMs: Long): Boolean {
+    fun requestStartRetry(endsAtMs: Long, token: String): Boolean {
         val manager = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         val provider = manager.autoVisitProvider() ?: return false
-        val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
-        val intent = Intent(app, TravelModeEventReceiver::class.java)
-            .setAction(TravelModeEventReceiver.ACTION_RETRY).putExtra(EXTRA_BURST_ENDS_AT, endsAtMs)
-        val pending = PendingIntent.getBroadcast(
-            app, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_ONE_SHOT or mutable,
-        )
+        val pending = retryIntent(token, endsAtMs)
         return runCatching {
             @Suppress("DEPRECATION")
             manager.requestSingleUpdate(provider, pending)
         }.isSuccess
     }
+    private fun retryIntent(token: String?, endsAtMs: Long): PendingIntent {
+        val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+        val intent = Intent(app, TravelModeEventReceiver::class.java)
+            .setAction(TravelModeEventReceiver.ACTION_RETRY).setData(wakeUri(token)).putExtra(EXTRA_BURST_ENDS_AT, endsAtMs)
+        return PendingIntent.getBroadcast(app, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_ONE_SHOT or mutable)
+    }
+
 }

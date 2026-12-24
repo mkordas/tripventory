@@ -29,22 +29,26 @@ class KtorOfflineMutationTransport(
     private val baseUrl: String,
     private val accessTokens: AccessTokenProvider? = null,
     private val onAutomaticDiscarded: (suspend (PendingMutation) -> Unit)? = null,
+    private val maySendAutomatic: (suspend (PendingMutation) -> Boolean)? = null,
     private val onMutationApplied: (suspend (PendingMutation, String) -> Unit)? = null,
 ) : MutationTransport {
     companion object {
         fun create(
             accessTokens: AccessTokenProvider? = null,
             onAutomaticDiscarded: (suspend (PendingMutation) -> Unit)? = null,
+            maySendAutomatic: (suspend (PendingMutation) -> Boolean)? = null,
             onMutationApplied: (suspend (PendingMutation, String) -> Unit)? = null,
         ): KtorOfflineMutationTransport {
             val client = HttpClient {
                 expectSuccess = true
                 install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true; explicitNulls = false }) }
             }
-            return KtorOfflineMutationTransport(client, platformApiBaseUrl(), accessTokens, onAutomaticDiscarded, onMutationApplied)
+            return KtorOfflineMutationTransport(client, platformApiBaseUrl(), accessTokens, onAutomaticDiscarded, maySendAutomatic = maySendAutomatic, onMutationApplied = onMutationApplied)
         }
     }
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+
+    private class AutomaticSendDeferred : Exception()
 
     override suspend fun send(mutation: PendingMutation): MutationSendResult {
         return try {
@@ -60,6 +64,7 @@ class KtorOfflineMutationTransport(
                 }
             }
             val responseBody = withAccessTokenRetry(accessTokens) { token ->
+                if (isAutomaticVisitMutation(mutation) && maySendAutomatic?.invoke(mutation) != true) throw AutomaticSendDeferred()
                 http.post("$baseUrl/api/v1/sync/mutations") {
                     token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
                     contentType(ContentType.Application.Json)
@@ -68,6 +73,8 @@ class KtorOfflineMutationTransport(
             }
             onMutationApplied?.invoke(mutation, responseBody)
             MutationSendResult.Applied
+        } catch (_: AutomaticSendDeferred) {
+            MutationSendResult.Deferred("Automatic visit consent update pending")
         } catch (error: ClientRequestException) {
             val body = runCatching { error.response.bodyAsText() }.getOrNull().orEmpty()
             // Localized detail plus the domain reason (TV-281), e.g. which activity overlaps.
