@@ -24,6 +24,7 @@ import io.tripventory.compose.autovisit.AutoVisitConsent
 import io.tripventory.compose.autovisit.AutoVisitEngine
 import io.tripventory.compose.autovisit.AutoVisitRuntime
 import io.tripventory.compose.autovisit.TravelModeAccess
+import io.tripventory.compose.autovisit.TravelModeBinding
 import io.tripventory.compose.autovisit.TravelModeHost
 import io.tripventory.compose.autovisit.TravelModePlatform
 import io.tripventory.compose.autovisit.TravelModePolicy
@@ -271,7 +272,7 @@ internal object AndroidTravelMode : TravelModePlatform {
     }
 
     private fun binding(engine: AutoVisitEngine, consent: AutoVisitConsent) =
-        "${engine.accountNamespace}:${consent.epochId}:${consent.revision}:${consent.backgroundEndsAtMs}"
+        TravelModeBinding(engine.accountNamespace, consent).encoded()
 
     private fun wakeToken() = state().getString(KEY_WAKE_TOKEN, null)
     private fun wakeUri(token: String?) = token?.let { Uri.parse("tripventory-travel://wake/$it") }
@@ -283,6 +284,9 @@ internal object AndroidTravelMode : TravelModePlatform {
         return token != null && token == wakeToken() && AutoVisitRuntime.isCurrent(engine) &&
             state().getString(KEY_BINDING, null) == binding(engine, consent)
     }
+
+    fun acceptsTurnOff(engine: AutoVisitEngine, token: String?): Boolean =
+        TravelModeBinding.mayTurnOff(engine.accountNamespace, token, wakeToken(), state().getString(KEY_BINDING, null))
 
     /** Still the registered token, although the stored consent has moved on: the process ended between the two. */
     fun isLeftover(token: String?): Boolean = token != null && token == wakeToken()

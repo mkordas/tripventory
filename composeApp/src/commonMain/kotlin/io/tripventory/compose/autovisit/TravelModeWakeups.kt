@@ -78,3 +78,18 @@ class TravelModeWakeups(
         if (host.accepted() && AutoVisitRuntime.stillWanted(engine, consent)) host.showStatus(consent, status, reminder)
     }
 }
+
+/** What the platform registered for one consent. A process that ends during a change can leave an earlier one behind. */
+data class TravelModeBinding(val account: String, val consent: AutoVisitConsent) {
+    fun encoded() = "$account:${consent.epochId}:${consent.revision}:${consent.backgroundEndsAtMs}"
+
+    companion object {
+        /**
+         * "Turn off" stops Travel Mode whenever it belongs to [account], also when the registered consent is an earlier
+         * one: a tap must never restart monitoring. Only a late tap from another account is refused.
+         */
+        fun mayTurnOff(account: String, token: String?, registeredToken: String?, registeredBinding: String?): Boolean =
+            token.isNullOrBlank() ||
+                (token == registeredToken && registeredBinding?.split(':')?.dropLast(3)?.joinToString(":") == account)
+    }
+}

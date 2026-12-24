@@ -51,10 +51,12 @@ object AutoVisitRuntime {
         current?.let { return it }
         if (headlessBlocked) return null
         val account = settings.getStringOrNull(ACTIVE_ACCOUNT_KEY) ?: return null
-        val store = PlaceLocalStore(OfflineStorageProvider.cacheStorage(SettingsCacheStorage(settings)))
+        // The same platform store the app writes to. Settings alone would hide the account's visited places.
+        val storage = OfflineStorageProvider.cacheStorage(SettingsCacheStorage(settings))
+        val store = PlaceLocalStore(storage)
         // Detection never needs the network: a wakeup only reads the verified local edition.
         val places = PlaceOfflineCatalogue(store, PlaceCatalogSync({ error("Travel Mode reads local copies only") }, store))
-        return create(account, places, OfflineReadCache(settings, account), OfflineOutbox(settings, account))
+        return create(account, places, OfflineReadCache(storage, account), OfflineOutbox(settings, account))
     }
 
     /** False once the account signed out or changed; work that was waiting must then leave no trace. */
