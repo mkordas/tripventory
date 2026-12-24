@@ -54,7 +54,7 @@ Running the helper again also stops the app, so finish the case first and open T
 Standard Android checks these region alerts only about **every 30 minutes** ([platform source, mirror](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android14-release/services/core/java/com/android/server/location/geofence/GeofenceManager.java); an Android 14 emulator does the same). An alert can come earlier when another app asks for a position. Manufacturers may change this. So a short stay can end before the alert.
 
 - **Cases 1 and 13: leave the setting alone.** They measure what a traveller really gets. For case 1, stay until the check starts, at most 45 minutes, and record the minutes between arrival and the check.
-- **All other cases:** you may shorten the interval on the test phone, so that each arrival is noticed within about a minute:
+- **Case 3 needs the shorter interval. All other cases:** you may shorten the interval on the test phone, so that each arrival is noticed within about a minute:
 
 ```bash
 adb shell settings put global location_background_throttle_proximity_alert_interval_ms 60000
@@ -76,9 +76,9 @@ Run every case on each device unless the row says otherwise. Lock the phone and 
 
 | # | Case | Steps | Pass when |
 |---|---|---|---|
-| 1 | Arrival in the background | Prepare 400 m away, press Home, lock the phone, walk to the point and stay until the check starts (at most 45 minutes), then 6 more minutes. | A second notification ("checking") appears without touching the phone, ends by itself within 8 minutes, and the count of waiting automatic visits rises by one. **This decides whether Android lets a region alert start the location service.** |
+| 1 | Arrival in the background | Prepare 400 m away, press Home, lock the phone, walk to the point and stay until the check starts (at most 45 minutes), then 6 more minutes. **Do it twice:** once like this, and once with the app's process ended, which is its usual state after a few hours: after pressing Home run `adb shell am kill io.tripventory.app`. | Both times a second notification ("checking") appears without touching the phone, ends by itself within 8 minutes, and the count of waiting automatic visits rises by one. **This decides whether Travel Mode works in the background at all.** |
 | 2 | Refused start (only if case 1 shows "paused") | Stay another 2 minutes. | Either the single retry starts the check and "paused" disappears, or "paused" stays visible. Record which. A permanent refusal fails case 1: the design must change before release. |
-| 3 | Passing by | Prepare again, then cycle or drive through the area without stopping, clearly faster than walking (above 15 km/h). Do not walk: crossing the 100 m zone on foot takes more than a minute and correctly counts as a visit. | No visit is recorded. A short check may appear. |
+| 3 | Passing by | Use the shorter interval; with the standard one a pass is almost never noticed and proves nothing. Prepare again, then cycle or drive through the area without stopping, clearly faster than walking (above 15 km/h). Do not walk: crossing the 100 m zone on foot takes more than a minute and correctly counts as a visit. Repeat until a check appeared at least once. | At least one check started and ended, and no visit was recorded. |
 | 4 | Restart | In this order: prepare, open the app, see "Travel Mode is on", restart the phone, unlock it, do not open the app, walk to the point as in case 1. | The status returns by itself and arrival is detected, or the status asks you to open the app. It never claims to be on while nothing is monitored. |
 | 5 | Update | In this order: prepare, open the app, see "Travel Mode is on", install a newer debug build over it, do not open the app, walk to the point. | As case 4. |
 | 6 | Force stop | Force-stop the app in Android settings, walk to the point and wait as long as the positive control needed plus 5 minutes. | Nothing happens until the app is opened; then the status returns. |
@@ -87,10 +87,22 @@ Run every case on each device unless the row says otherwise. Lock the phone and 
 | 9 | Dismissed status (Android 14+) | Swipe the status away. | It returns silently while Travel Mode is on. |
 | 10 | Expiry | Start with `today` shortly before local midnight, or set the phone clock forward past the end. | The status disappears (the alarm may be late by some minutes) and arriving does nothing, also before the alarm fires. |
 | 11 | Revoke | After a detected visit that has not synchronized, run the helper with `revoke` and open the app. | The unsent automatic visit is gone; manual edits stay. |
-| 12 | Sign-out and account switch | Needs a debug build with sign-in, a network connection and two synthetic test accounts. Sign in with the first account and open Explore once. Run the helper with `week` and **no coordinates** (it uses the signed-in account and keeps the real place list). Open the app, see "Travel Mode is on", sign out, then sign in with the second account. | The status disappears within 5 seconds of signing out and stays away for the second account, also after opening the app again. |
+| 12 | Sign-out and account switch | Phone on USB, signed-in build (see below). Sign in with the first account and open Explore once. Run the helper with `week` and **no coordinates** (it uses the signed-in account and keeps the real place list). Open the app, see "Travel Mode is on", sign out, then sign in with the second account. | The status disappears within 5 seconds of signing out and stays away for the second account, also after opening the app again. |
 | 13 | A day in the pocket (one device) | Leave Travel Mode on for 24 hours of normal use with the screen mostly off. | At most 3 checks per hour, no crash or "app keeps stopping", and Android does not list the app as a heavy battery user. |
 
-**What case 12 leaves out:** signing out while a check is running. A signed-in build loads the real place list, which has no reviewed place yet, so no check can start there. The shutdown is the same as in case 8 and is covered by `AutoVisitRuntimeTest`; TV-824 repeats case 12 on a phone during a check.
+**Signed-in build for case 12.** Android builds have no fixed address for a backend on your computer that a phone can reach. Run the backend locally on port 8081 with Google sign-in set up ([README](../../README.md#google-sign-in)), then forward the port over USB. It is not opened to your network. Repeat the first command after reconnecting the cable:
+
+```bash
+adb reverse tcp:8081 tcp:8081
+```
+
+```bash
+./gradlew -Ptripventory.androidOnly=true -PtripventoryDebugApiBaseUrl=http://localhost:8081 -PgoogleWebClientId=YOUR_WEB_CLIENT_ID :androidApp:installDebug :androidApp:installDebugAndroidTest
+```
+
+The address setting exists only in debug builds. Use two Google accounts made for testing, never a traveller's account.
+
+**What case 12 leaves out:** signing out while a check is running. A signed-in build loads the real place list, which has no reviewed place yet, so no check can start there. `AutoVisitRuntimeTest` covers that signing out ends monitoring; stopping a running check uses the same path as case 8. TV-824 repeats case 12 on a phone during a check.
 
 ## Acceptance
 
