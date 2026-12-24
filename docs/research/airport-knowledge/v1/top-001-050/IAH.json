@@ -4,26 +4,82 @@
   "iata": "IAH",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "a",
+      "name": "Terminal A",
+      "active": true
+    },
+    {
+      "id": "b",
+      "name": "Terminal B",
+      "active": true
+    },
+    {
+      "id": "c",
+      "name": "Terminal C",
+      "active": true
+    },
+    {
+      "id": "d",
+      "name": "Terminal D",
+      "active": true
+    },
+    {
+      "id": "e",
+      "name": "Terminal E",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-iah-terminal-unspecified",
+      "id": "p-iah-minute-suites-c",
       "airportId": "deb7a80e-d267-3460-8bb5-43b0dab92e8c",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "terminal": "c",
+      "gateOrLandmark": "Minute Suites, Terminal C near Gate C14",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-iah-subway-a",
+      "airportId": "deb7a80e-d267-3460-8bb5-43b0dab92e8c",
+      "terminal": "a",
+      "gateOrLandmark": "Underground Subway station (Terminals A-E)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-iah-skyway-de",
+      "airportId": "deb7a80e-d267-3460-8bb5-43b0dab92e8c",
+      "terminal": "d",
+      "gateOrLandmark": "Above-ground Skyway station (Terminals A-E airside)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-iah-water-a",
+      "airportId": "deb7a80e-d267-3460-8bb5-43b0dab92e8c",
+      "terminal": "a",
+      "gateOrLandmark": "Baggage claim and near gates A1, A7, A17",
       "flow": "MIXED",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-iah-water_refill",
+      "id": "p-iah-water-c",
       "airportId": "deb7a80e-d267-3460-8bb5-43b0dab92e8c",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "terminal": "c",
+      "gateOrLandmark": "Baggage claim, security checkpoint, and near gates C1, C34",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-iah-water-de",
+      "airportId": "deb7a80e-d267-3460-8bb5-43b0dab92e8c",
+      "terminal": "d",
+      "gateOrLandmark": "Terminal D near Gate D14, D/E near Skyway, Terminal E checkpoint & intl arrivals",
       "flow": "MIXED",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
@@ -32,7 +88,7 @@
       "id": "p-iah-wifi",
       "airportId": "deb7a80e-d267-3460-8bb5-43b0dab92e8c",
       "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "gateOrLandmark": "All terminals and parking garages",
       "flow": "MIXED",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
@@ -40,28 +96,102 @@
   ],
   "services": [
     {
-      "id": "svc-iah-water",
-      "placeId": "p-iah-water_refill",
+      "id": "svc-iah-minute-suites",
+      "placeId": "p-iah-minute-suites-c",
+      "category": "REST_AREA",
+      "operator": "Minute Suites",
+      "instructionKey": "iah.rest.minute_suites"
+    },
+    {
+      "id": "svc-iah-minute-shower",
+      "placeId": "p-iah-minute-suites-c",
+      "category": "SHOWER",
+      "operator": "Minute Suites",
+      "instructionKey": "iah.shower.minute_suites"
+    },
+    {
+      "id": "svc-iah-water-a",
+      "placeId": "p-iah-water-a",
       "category": "WATER_REFILL",
-      "operator": "IAH official source",
+      "operator": "Houston Airports",
+      "instructionKey": "iah.water_refill.v1"
+    },
+    {
+      "id": "svc-iah-water-c",
+      "placeId": "p-iah-water-c",
+      "category": "WATER_REFILL",
+      "operator": "Houston Airports",
+      "instructionKey": "iah.water_refill.v1"
+    },
+    {
+      "id": "svc-iah-water-de",
+      "placeId": "p-iah-water-de",
+      "category": "WATER_REFILL",
+      "operator": "Houston Airports",
       "instructionKey": "iah.water_refill.v1"
     },
     {
       "id": "svc-iah-wifi",
       "placeId": "p-iah-wifi",
       "category": "WIFI",
-      "operator": "IAH official source",
+      "operator": "Houston Airports",
       "instructionKey": "iah.wifi.v1"
     }
   ],
-  "journeys": [],
-  "offers": [],
+  "journeys": [
+    {
+      "id": "jrn-iah-skyway",
+      "origin": "p-iah-skyway-de",
+      "destination": "p-iah-water-a",
+      "modes": [
+        "PEOPLE_MOVER"
+      ],
+      "legs": [
+        {
+          "line": "IAH Skyway (above-ground, post-security)",
+          "direction": "Connects all 5 terminals airside"
+        }
+      ],
+      "instructionKey": "iah.transfer.skyway"
+    },
+    {
+      "id": "jrn-iah-subway",
+      "origin": "p-iah-subway-a",
+      "destination": "p-iah-water-de",
+      "modes": [
+        "PEOPLE_MOVER"
+      ],
+      "legs": [
+        {
+          "line": "IAH Subway (underground, pre-security)",
+          "direction": "Connects all 5 terminals landside"
+        }
+      ],
+      "instructionKey": "iah.transfer.subway"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-iah-skyway-free",
+      "journeyId": "jrn-iah-skyway",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Free airside automated train between Terminals A, B, C, D and E."
+    },
+    {
+      "id": "off-iah-subway-free",
+      "journeyId": "jrn-iah-subway",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Free landside underground train between Terminals A, B, C, D and E."
+    }
+  ],
   "evidence": [
     {
-      "id": "ev-iah-1",
+      "id": "ev-iah-services",
       "url": "https://www.fly2houston.com/iah/visitor-information/services/",
-      "publisher": "www.fly2houston.com",
-      "locator": "v1 fact source (WATER_REFILL)",
+      "publisher": "Houston Airport System",
+      "locator": "IAH Services (Minute Suites, Showers, Water, Wi-Fi)",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
@@ -69,77 +199,68 @@
   ],
   "claims": [
     {
-      "subjectId": "svc-iah-water",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-iah-1"
-      ]
+      "subjectId": "svc-iah-minute-suites",
+      "fields": ["placeId"],
+      "evidenceIds": ["ev-iah-services"]
+    },
+    {
+      "subjectId": "svc-iah-minute-shower",
+      "fields": ["placeId"],
+      "evidenceIds": ["ev-iah-services"]
+    },
+    {
+      "subjectId": "svc-iah-water-a",
+      "fields": ["placeId", "category"],
+      "evidenceIds": ["ev-iah-services"]
+    },
+    {
+      "subjectId": "svc-iah-water-c",
+      "fields": ["placeId", "category"],
+      "evidenceIds": ["ev-iah-services"]
+    },
+    {
+      "subjectId": "svc-iah-water-de",
+      "fields": ["placeId", "category"],
+      "evidenceIds": ["ev-iah-services"]
     },
     {
       "subjectId": "svc-iah-wifi",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-iah-1"
-      ]
+      "fields": ["category"],
+      "evidenceIds": ["ev-iah-services"]
+    },
+    {
+      "subjectId": "jrn-iah-skyway",
+      "fields": ["modes", "legs"],
+      "evidenceIds": ["ev-iah-services"]
+    },
+    {
+      "subjectId": "jrn-iah-subway",
+      "fields": ["modes", "legs"],
+      "evidenceIds": ["ev-iah-services"]
     }
   ],
   "copyEn": {
-    "iah.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
-    "iah.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass."
+    "iah.rest.minute_suites": "Minute Suites post-security in Terminal C (near Gate C14) for private napping, relaxing and working.",
+    "iah.shower.minute_suites": "Paid showers available inside Minute Suites (Terminal C, post-security). Check current rate with operator.",
+    "iah.water_refill.v1": "Free hands-free water bottle filling stations across Terminals A, C, D and E.",
+    "iah.wifi.v1": "Free airport Wi-Fi across all terminals and parking garages (SSID: \"Free Airport WIFI\").",
+    "iah.transfer.skyway": "Free post-security above-ground Skyway connects all 5 terminals.",
+    "iah.transfer.subway": "Free pre-security underground Subway connects all 5 terminals."
   },
   "coverage": [
     {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "wifi"
-      ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+      "terminals": ["a", "b", "c", "d", "e"],
+      "scenarios": ["transit"],
+      "topics": ["terminal_transfer", "water_refill", "wifi", "rest_area", "shower"],
+      "status": "VERIFIED",
+      "note": "Official Houston Airports services page confirms Skyway/Subway inter-terminal links, Terminal A/C/D/E water stations, Free Airport WIFI SSID, and post-security Minute Suites."
     },
     {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "shower",
-        "rest_area",
-        "lounges",
-        "terminal_transfer",
-        "rail_to_city"
-      ],
+      "terminals": ["a", "b", "c", "d", "e"],
+      "scenarios": ["city_arrival", "overnight"],
+      "topics": ["rail_to_city", "last_service", "lounges"],
       "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "note": "Detailed lounge access list, city transit buses and overnight policy not yet verified."
     }
   ]
 }

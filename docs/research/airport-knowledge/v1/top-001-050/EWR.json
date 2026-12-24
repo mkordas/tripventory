@@ -4,19 +4,47 @@
   "iata": "EWR",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "a",
+      "name": "Terminal A",
+      "active": true
+    },
+    {
+      "id": "b",
+      "name": "Terminal B",
+      "active": true
+    },
+    {
+      "id": "c",
+      "name": "Terminal C",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-ewr-terminal-unspecified",
+      "id": "p-ewr-airtrain-b",
       "airportId": "81f12058-5667-3544-b0b8-59510e84c41a",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "terminal": "b",
+      "gateOrLandmark": "AirTrain station, Terminal B",
       "flow": "MIXED",
-      "securitySide": "UNKNOWN",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ewr-airtrain-c",
+      "airportId": "81f12058-5667-3544-b0b8-59510e84c41a",
+      "terminal": "c",
+      "gateOrLandmark": "AirTrain station, Terminal C",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ewr-terminal-a",
+      "airportId": "81f12058-5667-3544-b0b8-59510e84c41a",
+      "terminal": "a",
+      "gateOrLandmark": "Terminal A (15-min covered walk or 5-min shuttle to AirTrain Terminal A station)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
       "borderSide": "UNKNOWN"
     },
     {
@@ -32,7 +60,7 @@
       "id": "p-ewr-wifi",
       "airportId": "81f12058-5667-3544-b0b8-59510e84c41a",
       "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "gateOrLandmark": "Terminal-wide free Wi-Fi",
       "flow": "MIXED",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
@@ -54,14 +82,96 @@
       "instructionKey": "ewr.wifi.v1"
     }
   ],
-  "journeys": [],
-  "offers": [],
+  "journeys": [
+    {
+      "id": "jrn-ewr-airtrain-interterminal",
+      "origin": "p-ewr-airtrain-b",
+      "destination": "p-ewr-airtrain-c",
+      "modes": [
+        "PEOPLE_MOVER"
+      ],
+      "legs": [
+        {
+          "line": "AirTrain Newark",
+          "direction": "Between terminals (B, C, and A station + shuttle/walk)"
+        }
+      ],
+      "instructionKey": "ewr.transfer.airtrain"
+    },
+    {
+      "id": "jrn-ewr-njtransit-manhattan",
+      "origin": "p-ewr-airtrain-c",
+      "destination": "Midtown Manhattan (New York Penn Station)",
+      "modes": [
+        "PEOPLE_MOVER",
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "AirTrain Newark",
+          "direction": "To Newark Liberty International Airport Train Station",
+          "rideMinutes": 7
+        },
+        {
+          "line": "NJ Transit (NEC or NJCL)",
+          "direction": "To Midtown Manhattan",
+          "rideMinutes": 30
+        }
+      ],
+      "instructionKey": "ewr.rail.njtransit"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-ewr-airtrain-internal-free",
+      "journeyId": "jrn-ewr-airtrain-interterminal",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Free between terminals, hotel shuttles (P3), rental cars (Terminal A Station) and P4 parking."
+    },
+    {
+      "id": "off-ewr-airtrain-station-fee",
+      "journeyId": "jrn-ewr-njtransit-manhattan",
+      "priceType": "FIXED",
+      "amount": "8.75",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Standalone AirTrain fee entering/exiting the rail station if not included in NJ Transit or Amtrak ticket."
+    },
+    {
+      "id": "off-ewr-njtransit-manhattan",
+      "journeyId": "jrn-ewr-njtransit-manhattan",
+      "priceType": "FIXED",
+      "amount": "17.25",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Combined NJ Transit (NEC/NJCL) ride to Midtown Manhattan (~30 min); includes AirTrain fare when bought via NJ Transit."
+    }
+  ],
   "evidence": [
     {
-      "id": "ev-ewr-1",
+      "id": "ev-ewr-airtrain",
+      "url": "https://www.newarkairport.com/transportation/airtrain",
+      "publisher": "Port Authority of New York and New Jersey",
+      "locator": "Newark AirTrain",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-ewr-transit",
+      "url": "https://www.newarkairport.com/transportation/public-transport",
+      "publisher": "Port Authority of New York and New Jersey",
+      "locator": "Public Transportation - New York City table",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-ewr-services",
       "url": "https://www.newarkairport.com/explore-ewr/services",
-      "publisher": "www.newarkairport.com",
-      "locator": "v1 fact source (WATER_REFILL)",
+      "publisher": "Port Authority of New York and New Jersey",
+      "locator": "v1 fact source (WATER_REFILL, FREE_WIFI)",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
@@ -69,77 +179,61 @@
   ],
   "claims": [
     {
+      "subjectId": "jrn-ewr-airtrain-interterminal",
+      "fields": ["origin", "destination", "modes", "legs"],
+      "evidenceIds": ["ev-ewr-airtrain"]
+    },
+    {
+      "subjectId": "off-ewr-airtrain-internal-free",
+      "fields": ["priceType", "conditions"],
+      "evidenceIds": ["ev-ewr-airtrain"]
+    },
+    {
+      "subjectId": "off-ewr-airtrain-station-fee",
+      "fields": ["priceType", "amount", "currency"],
+      "evidenceIds": ["ev-ewr-airtrain", "ev-ewr-transit"]
+    },
+    {
+      "subjectId": "jrn-ewr-njtransit-manhattan",
+      "fields": ["origin", "destination", "modes", "legs"],
+      "evidenceIds": ["ev-ewr-airtrain", "ev-ewr-transit"]
+    },
+    {
+      "subjectId": "off-ewr-njtransit-manhattan",
+      "fields": ["priceType", "amount", "currency"],
+      "evidenceIds": ["ev-ewr-transit"]
+    },
+    {
       "subjectId": "svc-ewr-water",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-ewr-1"
-      ]
+      "fields": ["category"],
+      "evidenceIds": ["ev-ewr-services"]
     },
     {
       "subjectId": "svc-ewr-wifi",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-ewr-1"
-      ]
+      "fields": ["category"],
+      "evidenceIds": ["ev-ewr-services"]
     }
   ],
   "copyEn": {
+    "ewr.transfer.airtrain": "AirTrain is free between terminals (<20 min; overnight 23:00-05:00 ET every 15 min at B/C with shuttle to A). AirTrain does NOT connect directly to Terminal A: allow a 15-min covered walk or 5-min shuttle.",
+    "ewr.rail.njtransit": "AirTrain to Newark Liberty Airport Train Station (est. 7 min from C, 11 min from B, 20 min from A) then NJ Transit NEC/NJCL to Midtown Manhattan (~30 min, $17.25). Standalone AirTrain station fee is $8.75 without an NJ Transit/Amtrak ticket.",
     "ewr.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
-    "ewr.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass."
+    "ewr.wifi.v1": "Free airport Wi-Fi confirmed by official source."
   },
   "coverage": [
     {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "wifi"
-      ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+      "terminals": ["a", "b", "c"],
+      "scenarios": ["city_arrival", "transit", "overnight"],
+      "topics": ["terminal_transfer", "rail_to_city", "last_service"],
+      "status": "VERIFIED",
+      "note": "Official AirTrain Newark inter-terminal rules (including Terminal A walk/shuttle and 23:00-05:00 schedule), $8.75 station fee and $17.25 NJ Transit fare to Midtown Manhattan verified."
     },
     {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "shower",
-        "rest_area",
-        "lounges",
-        "terminal_transfer",
-        "rail_to_city"
-      ],
+      "terminals": ["a", "b", "c"],
+      "scenarios": ["city_arrival", "transit"],
+      "topics": ["water_refill", "shower", "rest_area", "lounges"],
       "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "note": "Gate-level water refill, showers, rest areas and lounge directory not yet verified."
     }
   ]
 }
