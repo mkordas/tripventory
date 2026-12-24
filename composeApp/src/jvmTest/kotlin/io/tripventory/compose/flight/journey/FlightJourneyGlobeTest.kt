@@ -164,4 +164,24 @@ class FlightJourneyGlobeTest {
         assertEquals(PositionSource.ESTIMATED_HISTORICAL_ROUTE, path.source)
         assertTrue(GlobeVector.angle(GlobeVector.of(frame.position), GlobeVector.of(path.segments.single().last())) < 1e-6)
     }
+
+    @Test
+    fun observedTrackSurvivesUnavailableOrEstimatedCurrentFix() {
+        for (source in listOf(PositionSource.UNAVAILABLE, PositionSource.ESTIMATED)) {
+            val path = journeyDisplayedPath(west, west + east, emptySet(), source, false, false, null, 0.5)
+            assertEquals(PositionSource.RECORDED_TRAJECTORY, path.source)
+            assertEquals(listOf(west), path.segments)
+        }
+        val cancelled = journeyDisplayedPath(west, west + east, emptySet(), PositionSource.UNAVAILABLE,
+            false, false, null, 0.5, cancelled = true)
+        assertTrue(cancelled.segments.isEmpty())
+    }
+
+    @Test
+    fun cancelledAndCompletedDiversionNeverClaimRemainingFlight() {
+        assertFalse(journeyCanShowRemaining(journey().copy(status = "CANCELLED", phase = "CANCELLED"), true, false))
+        assertFalse(journeyCanShowRemaining(journey(actual = lyon).copy(phase = "DIVERTED"), false, false))
+        assertTrue(journeyCanShowRemaining(journey(actual = lyon).copy(status = "PLANNED", phase = "DIVERTED",
+            positionSource = "LIVE_OBSERVED"), false, false))
+    }
 }

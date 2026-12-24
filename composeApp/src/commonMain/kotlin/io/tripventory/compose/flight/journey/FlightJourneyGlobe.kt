@@ -104,7 +104,7 @@ internal fun journeyGlobeScene(input: JourneyGlobeInput, territoryNames: Map<Str
         // The straight link across missing telemetry says only that both ends belong to the same flight.
         flown.zipWithNext { before, after -> add(GlobeRoute(listOf(GlobeVector.of(before.last()), GlobeVector.of(after.first())), GlobeRouteKind.MISSING_TELEMETRY)) }
         val here = input.aircraftPosition ?: origin?.toCoordinate()?.takeIf { flown.isEmpty() }
-        if (!input.inGap && (input.replaying || parseJourneyPhase(journey.phase) != FlightJourneyPhase.LANDED) && here != null && destination != null) {
+        if (journeyCanShowRemaining(journey, input.replaying, input.inGap) && here != null && destination != null) {
             val rest = arc(here, destination.toCoordinate())
             if (rest.size > 1 && GlobeVector.angle(rest.first(), rest.last()) > 1e-4) add(GlobeRoute(rest, GlobeRouteKind.REMAINING))
         }

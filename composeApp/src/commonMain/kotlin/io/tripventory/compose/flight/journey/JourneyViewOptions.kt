@@ -73,7 +73,7 @@ internal fun JourneyViewOptions(
 ) {
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(Modifier.clip(CircleShape).background(ControlSurface).selectableGroup().testTag("journey-view")) {
+        Row(Modifier.clip(CircleShape).background(controlSurface()).selectableGroup().testTag("journey-view")) {
             Segment("2D", strings.text(UiTextFlightJourney.VIEW_MAP), "journey-view-map", view == JourneyView.MAP) { onView(JourneyView.MAP) }
             Segment("3D", strings.text(UiTextFlightJourney.VIEW_GLOBE), "journey-view-globe", view == JourneyView.GLOBE) { onView(JourneyView.GLOBE) }
         }
@@ -139,7 +139,7 @@ internal fun GlobeMenuButton(
         modifier = Modifier.heightIn(min = 48.dp).widthIn(max = 120.dp).testTag(tag)
             .semantics { contentDescription = description; selected = expanded },
         shape = CircleShape,
-        colors = ButtonDefaults.textButtonColors(containerColor = ControlSurface,
+        colors = ButtonDefaults.textButtonColors(containerColor = controlSurface(),
             contentColor = MaterialTheme.colorScheme.onSurface),
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
     ) {
@@ -178,7 +178,7 @@ internal fun GlobeControl(icon: ImageVector, description: String, tag: String, a
         onClick = onClick,
         modifier = Modifier.size(48.dp).testTag(tag).semantics { selected = active },
         colors = IconButtonDefaults.filledTonalIconButtonColors(
-            containerColor = if (active) MaterialTheme.colorScheme.primaryContainer else ControlSurface,
+            containerColor = if (active) MaterialTheme.colorScheme.primaryContainer else controlSurface(),
             contentColor = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
         ),
     ) {
@@ -187,7 +187,8 @@ internal fun GlobeControl(icon: ImageVector, description: String, tag: String, a
 }
 
 /** Same translucent surface as the flat map's buttons. */
-private val ControlSurface = Color(0xD90E1626)
+@Composable
+private fun controlSurface() = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f)
 
 internal object JourneyGlobeIcons {
     val Earth: ImageVector by lazy {

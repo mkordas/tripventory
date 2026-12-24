@@ -309,9 +309,9 @@ internal fun LiveFlightJourneyScreen(
     val displayedTraveledKm = replayFrame?.distanceTraveledKm ?: currentJourney.progress.distanceTraveledKm
     val displayedRemainingKm = replayFrame?.distanceRemainingKm ?: currentJourney.progress.distanceRemainingKm
 
-    val path = remember(recordedTrackCoords, fallbackGreatCircle, displayedProgress, isReplaying, replayFrame, source, gaps, isSynthetic) {
+    val path = remember(recordedTrackCoords, fallbackGreatCircle, displayedProgress, isReplaying, replayFrame, source, gaps, isSynthetic, phase) {
         journeyDisplayedPath(recordedTrackCoords, fallbackGreatCircle, gaps, source, isSynthetic,
-            isReplaying, replayFrame, displayedProgress)
+            isReplaying, replayFrame, displayedProgress, cancelled = phase == FlightJourneyPhase.CANCELLED)
     }
     val flownSegments = path.segments
     val depictedSource = if (!isReplaying) source else when {
@@ -478,7 +478,7 @@ internal fun LiveFlightJourneyScreen(
                         routeBounds = routeBounds,
                         positionSource = depictedSource,
                         flownRouteSource = path.source,
-                        showRemaining = !inGap && (isReplaying || phase != FlightJourneyPhase.LANDED),
+                        showRemaining = journeyCanShowRemaining(currentJourney, isReplaying, inGap),
                         camera = camera,
                         cameraMode = cameraMode,
                         showDayNight = showDayNight,
@@ -570,7 +570,7 @@ internal fun LiveFlightJourneyScreen(
                         routeBounds = routeBounds,
                         positionSource = depictedSource,
                         flownRouteSource = path.source,
-                        showRemaining = !inGap && (isReplaying || phase != FlightJourneyPhase.LANDED),
+                        showRemaining = journeyCanShowRemaining(currentJourney, isReplaying, inGap),
                         camera = camera,
                         cameraMode = cameraMode,
                         showDayNight = showDayNight,

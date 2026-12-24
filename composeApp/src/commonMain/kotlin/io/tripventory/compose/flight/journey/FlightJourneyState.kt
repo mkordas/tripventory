@@ -312,3 +312,13 @@ internal fun journeyProvenanceNote(journey: FlightJourneyDto, presentation: Jour
         base
     }
 }
+
+/** A diversion can still be active. A cancelled or completed itinerary has no remaining leg. */
+internal fun journeyCanShowRemaining(journey: FlightJourneyDto, replaying: Boolean, inGap: Boolean): Boolean {
+    val phase = parseJourneyPhase(journey.phase)
+    if (inGap || phase == FlightJourneyPhase.CANCELLED || journey.status == "CANCELLED") return false
+    if (replaying) return true
+    val source = parsePositionSource(journey.positionSource)
+    return journey.status != "COMPLETED" && phase != FlightJourneyPhase.LANDED &&
+        source != PositionSource.RECORDED_TRAJECTORY && source != PositionSource.ESTIMATED_HISTORICAL_ROUTE
+}

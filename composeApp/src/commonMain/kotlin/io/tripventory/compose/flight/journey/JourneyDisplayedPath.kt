@@ -21,10 +21,10 @@ internal fun journeyDisplayedPath(
     replaying: Boolean,
     frame: ReplayFrame?,
     progress: Double?,
+    cancelled: Boolean = false,
 ): JourneyDisplayedPath {
     val estimateSource = if (replaying) PositionSource.ESTIMATED_HISTORICAL_ROUTE else PositionSource.ESTIMATED
-    if (replaying && frame == null) return JourneyDisplayedPath(emptyList(), PositionSource.UNAVAILABLE)
-    if (!replaying && positionSource == PositionSource.UNAVAILABLE) return JourneyDisplayedPath(emptyList(), positionSource)
+    if (cancelled || (replaying && frame == null)) return JourneyDisplayedPath(emptyList(), PositionSource.UNAVAILABLE)
     val usesTrack = recorded.size >= 2 && (!replaying || frame?.fromRecordedTrack == true)
     if (usesTrack) {
         val points = if (replaying && frame != null) {
@@ -38,11 +38,12 @@ internal fun journeyDisplayedPath(
             replaying -> PositionSource.RECORDED_TRAJECTORY
             positionSource == PositionSource.LIVE_OBSERVED -> PositionSource.LIVE_OBSERVED
             positionSource == PositionSource.LAST_KNOWN -> PositionSource.LAST_KNOWN
-            positionSource == PositionSource.RECORDED_TRAJECTORY -> PositionSource.RECORDED_TRAJECTORY
-            else -> estimateSource
+            // DTO track points are observed (or explicitly synthetic), even if the current fix is absent or estimated.
+            else -> PositionSource.RECORDED_TRAJECTORY
         }
         return JourneyDisplayedPath(segments, source)
     }
+    if (!replaying && positionSource == PositionSource.UNAVAILABLE) return JourneyDisplayedPath(emptyList(), positionSource)
     // Never connect a live off-route fix to a guessed route; the aircraft marker is independent.
     val fraction = progress?.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0) ?: 0.0
     if (fallback.size < 2 || fraction <= 0.0) return JourneyDisplayedPath(emptyList(), estimateSource)
