@@ -191,7 +191,7 @@ class OverviewStatsService(
     }
 
     /** Optional in-process diagnostics; normal requests do not read a clock for these phases. */
-    private inline fun <T> phase(observer: ((String, Long) -> Unit)?, name: String, block: () -> T): T {
+    private inline fun <T> phase(noinline observer: ((String, Long) -> Unit)?, name: String, block: () -> T): T {
         if (observer == null) return block()
         val start = System.nanoTime()
         return block().also { observer(name, System.nanoTime() - start) }
