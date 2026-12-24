@@ -28,7 +28,11 @@ internal data class AutoVisitLocalState(
     /** Last reported monitoring state, apart from [startRefused], so a later successful start restores it. */
     val monitoring: TravelModeStatus = TravelModeStatus.ACTIVE,
     val startRefused: Boolean = false,
-)
+) {
+    /** A missing permission or setting comes first, because the owner can act on it. */
+    fun shownStatus(): TravelModeStatus =
+        if (startRefused && monitoring == TravelModeStatus.ACTIVE) TravelModeStatus.BACKGROUND_START_DENIED else monitoring
+}
 
 @Serializable
 internal data class AutoVisitSafetyCommand(val mutation: PendingMutation?, val revoke: Boolean = false)

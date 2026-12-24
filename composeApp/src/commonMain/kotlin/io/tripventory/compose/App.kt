@@ -73,6 +73,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.width
 import io.tripventory.compose.map.TerritoryNames
+import io.tripventory.compose.settings.AccountCleanup
+import io.tripventory.compose.settings.AccountCleanupGuard
+import io.tripventory.compose.settings.cleanUpErasedAccount
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.OfflineOutbox
@@ -182,11 +185,18 @@ fun App(
     }
     var googleAuthBusy by remember { mutableStateOf(false) }
     var googleAuthError by remember { mutableStateOf<String?>(null) }
-    // This warning survives the Settings screen and sign-out. It contains no account data.
-    val cleanupGuard = remember(preferences) { io.tripventory.compose.settings.AccountCleanupGuard(preferences) }
+    // The blocker survives the Settings screen, sign-out and a restart, until the local cleanup has finished.
+    val cleanupGuard = remember(preferences) { AccountCleanupGuard(preferences) }
     var accountCleanupWarning by remember(cleanupGuard) { mutableStateOf(cleanupGuard.blocked()) }
-    fun setAccountCleanupWarning(required: Boolean) {
-        accountCleanupWarning = cleanupGuard.setBlocked(required)
+    var accountCleanupRunning by remember(cleanupGuard) { mutableStateOf(accountCleanupWarning && cleanupGuard.erasedAccount() != null) }
+    val accountCleanupText = if (accountCleanupRunning) UiTextAccount.DELETING else UiTextAccount.DELETE_LOCAL_CLEANUP_FAILED
+    fun reportAccountCleanup(account: String, state: AccountCleanup) {
+        accountCleanupWarning = cleanupGuard.setBlocked(state != AccountCleanup.NONE, account)
+        accountCleanupRunning = state == AccountCleanup.RUNNING
+    }
+    LaunchedEffect(cleanupGuard) { // An earlier cleanup failed, or the app was closed during it.
+        val account = cleanupGuard.erasedAccount()?.takeIf { accountCleanupWarning } ?: return@LaunchedEffect
+        runCatching { cleanUpErasedAccount(account, { reportAccountCleanup(account, it) }) { googleAuthProvider?.signOut() } }
     }
 
     DisposableEffect(googleAuthProvider) {
@@ -212,8 +222,9 @@ fun App(
         TripventoryTheme {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-                    Text(strings.text(UiTextAccount.DELETE_LOCAL_CLEANUP_FAILED),
-                        color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("account-local-cleanup-warning"))
+                    Text(strings.text(accountCleanupText),
+                        color = if (accountCleanupRunning) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("account-local-cleanup-warning"))
                 }
             }
         }
@@ -266,8 +277,9 @@ fun App(
                         }
                     }
                     if (accountCleanupWarning) {
-                        Text(strings.text(UiTextAccount.DELETE_LOCAL_CLEANUP_FAILED),
-                            color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("account-local-cleanup-warning"))
+                        Text(strings.text(accountCleanupText),
+                            color = if (accountCleanupRunning) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("account-local-cleanup-warning"))
                     }
                     googleAuthError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
@@ -562,7 +574,7 @@ fun App(
         flightFilterState = flightFilterState,
         googleAccountState = googleAccountState,
         accountCleanupWarning = accountCleanupWarning,
-        onAccountCleanupWarningChanged = ::setAccountCleanupWarning,
+        onAccountCleanup = { reportAccountCleanup(accountNamespace, it) },
         overviewFindReloadState = overviewFindReloadState,
         overviewPrefsState = overviewPrefsState,
         overviewVisitRevisionState = overviewVisitRevisionState,

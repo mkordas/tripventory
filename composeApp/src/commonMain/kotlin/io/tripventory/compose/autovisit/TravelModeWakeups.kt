@@ -31,21 +31,20 @@ class TravelModeWakeups(
     suspend fun onRegion(entering: Boolean, rearm: Boolean) {
         if (rearm && !entering) host.replan()
         if (rearm || !entering || host.blockedStatus() != null) return
-        val endsAt = engine.tryStartBurst() ?: return
-        if (!host.accepted()) return
+        val endsAt = engine.tryStartBurst(host::accepted) ?: return
         if (host.startBurst(endsAt)) return started()
         // Shown as paused until the retry succeeds, because its location may never arrive.
         val waiting = host.requestStartRetry(endsAt)
-        refused()
-        if (waiting && host.accepted()) engine.holdBurstForRetry()
+        onStartRefused()
+        if (waiting) engine.holdBurstForRetry(host::accepted)
     }
 
     suspend fun onRetry(endsAtMs: Long) {
         if (host.blockedStatus() != null) return engine.endBurst()
         if (activeConsent() == null || endsAtMs <= clockMs()) return
-        engine.holdBurst(endsAtMs) // Before the start: a burst that ends at once must be able to release it.
-        if (!host.accepted()) return
-        if (host.startBurst(endsAtMs)) started() else refused()
+        // Before the start: a burst that ends at once must be able to release it.
+        if (!engine.holdBurst(endsAtMs, host::accepted)) return
+        if (host.startBurst(endsAtMs)) started() else onStartRefused()
     }
 
     suspend fun onReminder() {
@@ -61,17 +60,16 @@ class TravelModeWakeups(
 
     private suspend fun started() {
         val consent = activeConsent() ?: return
-        val status = engine.statusBeforeRefusal() ?: return
-        engine.reportTravelMode(status)
-        show(consent, status)
+        show(consent, engine.reportStarted() ?: return)
     }
 
-    private suspend fun refused() {
+    /** The system refused the start, at once or when the service tried to enter the foreground. */
+    suspend fun onStartRefused() {
         if (!host.accepted()) return
         engine.endBurst()
         val consent = activeConsent() ?: return
         engine.reportTravelMode(TravelModeStatus.BACKGROUND_START_DENIED)
-        show(consent, TravelModeStatus.BACKGROUND_START_DENIED)
+        show(consent, engine.shownStatus())
     }
 
     private fun activeConsent() = engine.snapshot.value.consent?.takeIf { it.travelModeActive(clockMs()) }

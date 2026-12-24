@@ -21,8 +21,17 @@ class TravelModeEventReceiver : BroadcastReceiver() {
     private suspend fun handle(intent: Intent) {
         // Signed out: whatever still wakes up is a leftover.
         val engine = AutoVisitRuntime.headless() ?: return AndroidTravelMode.disarm()
+        // Switching off must always work, also from a status that an interrupted change left behind. Off at once even
+        // when the queue cannot be written; the withdrawal itself is kept and sent later.
+        if (intent.action == ACTION_TURN_OFF) {
+            runCatching { engine.stopTravelMode() }
+            return
+        }
         val token = AndroidTravelMode.wakeTokenOf(intent) ?: return
-        if (!AndroidTravelMode.acceptsWake(engine, token)) return
+        if (!AndroidTravelMode.acceptsWake(engine, token)) {
+            if (AndroidTravelMode.isLeftover(token)) AndroidTravelMode.replan() // Matches the platform to the stored consent.
+            return
+        }
         val wakeups = TravelModeWakeups(engine, AndroidTravelMode.wakeup(engine, token))
         when (intent.action) {
             ACTION_REGION -> wakeups.onRegion(
@@ -31,8 +40,6 @@ class TravelModeEventReceiver : BroadcastReceiver() {
             )
             ACTION_RETRY -> wakeups.onRetry(intent.getLongExtra(AndroidTravelMode.EXTRA_BURST_ENDS_AT, 0L))
             ACTION_EXPIRED -> engine.resumeOrRetryLater()
-            // Off at once even when the queue cannot be written; the withdrawal itself is kept and sent later.
-            ACTION_TURN_OFF -> runCatching { engine.stopTravelMode() }
             ACTION_REMINDER -> wakeups.onReminder()
             ACTION_STATUS_DISMISSED -> wakeups.onStatusDismissed()
         }

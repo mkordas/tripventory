@@ -1,24 +1,36 @@
 package io.tripventory.compose.settings
 
+import io.tripventory.compose.autovisit.AutoVisitRuntime
 import io.tripventory.compose.autovisit.MapSettings
+import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AccountCleanupGuardTest {
+    private val settings = MapSettings()
+    private val guard = AccountCleanupGuard(settings)
+    private val reported = mutableListOf<AccountCleanup>()
+
+    private fun report(state: AccountCleanup) {
+        reported += state
+        guard.setBlocked(state != AccountCleanup.NONE, "account-a")
+    }
+
     @Test
     fun failureKeepsPersistedBlockerAndStillTerminatesSession() = runTest {
-        val settings = MapSettings()
-        val guard = AccountCleanupGuard(settings)
         val operations = mutableListOf<String>()
         assertFailsWith<IllegalStateException> {
             runPostErasureCleanup(
-                { guard.setBlocked(it) },
+                ::report,
                 {
                     assertTrue(AccountCleanupGuard(settings).blocked())
+                    assertEquals(listOf(AccountCleanup.RUNNING), reported, "no failure is shown before one happened")
                     operations += "auto"
                     error("synthetic erase failure")
                 },
@@ -27,18 +39,35 @@ class AccountCleanupGuardTest {
             )
         }
         assertEquals(listOf("auto", "cache", "signout"), operations)
+        assertEquals(listOf(AccountCleanup.RUNNING, AccountCleanup.FAILED), reported)
         assertTrue(AccountCleanupGuard(settings).blocked())
+        assertEquals("account-a", AccountCleanupGuard(settings).erasedAccount())
     }
 
     @Test
     fun successfulCleanupClearsBlockerOnlyAfterFinalStep() = runTest {
-        val guard = AccountCleanupGuard(MapSettings())
         assertFalse(guard.blocked())
-        runPostErasureCleanup(
-            { guard.setBlocked(it) },
-            { assertTrue(guard.blocked()) },
-            { assertTrue(guard.blocked()) },
-        )
+        runPostErasureCleanup(::report, { assertTrue(guard.blocked()) }, { assertTrue(guard.blocked()) })
         assertFalse(guard.blocked())
+        assertEquals(listOf(AccountCleanup.RUNNING, AccountCleanup.NONE), reported)
+        assertNull(guard.erasedAccount(), "the erased account is not remembered")
+    }
+
+    @Test
+    fun theNextStartFinishesAnInterruptedCleanupOfThatAccountOnly() = runTest {
+        val erased = OfflineOutbox(settings, "account-a").also { it.enqueue("place.want", "{}", createdAtEpochMillis = 1L) }
+        val other = OfflineOutbox(settings, "account-b").also { it.enqueue("place.want", "{}", createdAtEpochMillis = 1L) }
+        guard.setBlocked(true, "account-a") // The process ended here.
+
+        AutoVisitRuntime.settingsOverride = settings
+        try {
+            val account = AccountCleanupGuard(settings).erasedAccount()!!
+            cleanUpErasedAccount(account, ::report, OfflineReadCache(settings, account), OfflineOutbox(settings, account)) {}
+        } finally {
+            AutoVisitRuntime.settingsOverride = null
+        }
+        assertTrue(erased.pending().isEmpty())
+        assertEquals(1, other.pending().size)
+        assertFalse(AccountCleanupGuard(settings).blocked())
     }
 }

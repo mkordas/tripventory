@@ -578,7 +578,7 @@ class AutoVisitEngineTest {
         val world = world()
         world.engine.setForegroundEnabled(true)
         world.engine.startTravelMode(TravelModeDuration.WEEK)
-        for (status in listOf(TravelModeStatus.BACKGROUND_LOCATION_REQUIRED, TravelModeStatus.PRECISE_LOCATION_REQUIRED, TravelModeStatus.BACKGROUND_START_DENIED)) {
+        for (status in listOf(TravelModeStatus.BACKGROUND_START_DENIED, TravelModeStatus.BACKGROUND_LOCATION_REQUIRED, TravelModeStatus.PRECISE_LOCATION_REQUIRED)) {
             world.engine.reportTravelMode(status)
             assertEquals(status, world.engine.snapshot.value.travelMode)
         }

@@ -78,13 +78,14 @@ object AutoVisitRuntime {
         current?.closeSession(AutoVisitTrigger.FOREGROUND)
     }
 
-    /** Account erasure on this device, before the queue and caches are cleared. */
-    suspend fun erase() {
+    /** Account erasure on this device, before the queue and caches are cleared. Works without a bound engine too. */
+    suspend fun erase(account: String) {
         try {
             current?.erase()
         } finally {
             signedOut()
         }
+        AutoVisitStore(settings, account).clear()
     }
 
     fun signedOut() {

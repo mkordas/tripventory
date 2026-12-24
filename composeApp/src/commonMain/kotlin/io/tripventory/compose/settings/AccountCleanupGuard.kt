@@ -1,33 +1,64 @@
 package io.tripventory.compose.settings
 
 import com.russhwolf.settings.Settings
+import io.tripventory.compose.autovisit.AutoVisitRuntime
+import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
-/** Non-secret, account-independent guard against reopening incompletely erased local data. */
+/** Non-secret guard against reopening incompletely erased local data. */
 internal class AccountCleanupGuard(private val settings: Settings) {
     private val key = "tripventory.account.local-cleanup-required"
+    private val accountKey = "tripventory.account.local-cleanup-account"
 
     fun blocked(): Boolean = runCatching { settings.getBoolean(key, false) }.getOrDefault(true)
 
+    /** Whose local data is still to be removed, so that the next start can finish an interrupted cleanup. */
+    fun erasedAccount(): String? = runCatching { settings.getStringOrNull(accountKey) }.getOrNull()
+
     /** Returns the safe in-process state even when a local write fails. */
-    fun setBlocked(required: Boolean): Boolean {
-        val saved = runCatching { settings.putBoolean(key, required) }.isSuccess
+    fun setBlocked(required: Boolean, account: String? = null): Boolean {
+        val saved = runCatching {
+            // The account is known whenever the blocker is set, and forgotten as soon as it is lifted.
+            if (required) account?.let { settings.putString(accountKey, it) } else settings.remove(accountKey)
+            settings.putBoolean(key, required)
+        }.isSuccess
         return required || !saved
     }
 }
 
+internal enum class AccountCleanup { NONE, RUNNING, FAILED }
+
 /** Remote erasure has succeeded. Mark the blocker first, attempt each local cleanup
  * (including auth termination) and clear the blocker only after all steps succeed. */
 internal suspend fun runPostErasureCleanup(
-    setBlocked: (Boolean) -> Unit,
+    report: (AccountCleanup) -> Unit,
     vararg steps: suspend () -> Unit,
 ) = withContext(NonCancellable) {
-    setBlocked(true)
+    report(AccountCleanup.RUNNING)
     var firstFailure: Throwable? = null
     for (step in steps) {
         runCatching { step() }.onFailure { if (firstFailure == null) firstFailure = it }
     }
-    firstFailure?.let { throw it }
-    setBlocked(false)
+    firstFailure?.let {
+        report(AccountCleanup.FAILED)
+        throw it
+    }
+    report(AccountCleanup.NONE)
 }
+
+/** Everything this device keeps for an erased account; also finishes a cleanup that an earlier run could not complete. */
+internal suspend fun cleanUpErasedAccount(
+    account: String,
+    report: (AccountCleanup) -> Unit,
+    readCache: OfflineReadCache = OfflineReadCache(namespace = account),
+    outbox: OfflineOutbox = OfflineOutbox(namespace = account),
+    endSession: suspend () -> Unit,
+) = runPostErasureCleanup(
+    report,
+    { AutoVisitRuntime.erase(account) },
+    { readCache.clearAll() },
+    { for (mutation in outbox.pending()) outbox.remove(mutation.clientMutationId) },
+    endSession,
+)

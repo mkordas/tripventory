@@ -37,22 +37,22 @@ class TravelModeGeofenceService : Service() {
         AndroidTravelMode.install(this)
         lastStartId = startId
         running = this
+        if (burst == null) { // Before the first possible failure, so that finish() can release the reservation.
+            boundEngine = AutoVisitRuntime.headless()
+            boundToken = AndroidTravelMode.wakeTokenOf(intent)
+        }
         try {
             val notification = AndroidTravelMode.burstNotification()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(AndroidTravelMode.BURST_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
             } else startForeground(AndroidTravelMode.BURST_NOTIFICATION_ID, notification)
         } catch (_: IllegalStateException) {
-            finish()
-            return START_NOT_STICKY
+            return refused()
         } catch (_: SecurityException) {
-            finish()
-            return START_NOT_STICKY
+            return refused()
         }
         if (burst != null) return START_NOT_STICKY // A second region hint never extends a running burst.
         val now = System.currentTimeMillis()
-        boundEngine = AutoVisitRuntime.headless()
-        boundToken = AndroidTravelMode.wakeTokenOf(intent)
         val endsAt = (intent?.getLongExtra(AndroidTravelMode.EXTRA_BURST_ENDS_AT, 0L) ?: 0L)
             .coerceAtMost(now + TravelModePolicy.BURST_MAX_MS)
         val captured = boundEngine
@@ -71,6 +71,14 @@ class TravelModeGeofenceService : Service() {
             withTimeoutOrNull(endsAt - now) { watchConsent() }
             finishAndReportPermissionLoss()
         }
+        return START_NOT_STICKY
+    }
+
+    private fun refused(): Int {
+        val engine = boundEngine
+        val token = boundToken
+        finish()
+        if (engine != null && token != null) AndroidTravelMode.burstRefused(engine, token)
         return START_NOT_STICKY
     }
 

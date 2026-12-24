@@ -11,6 +11,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -115,8 +116,47 @@ class AutoVisitWakeupsTest {
         wakeups.onRegion(entering = true, rearm = false)
         wakeups.onRetry(Clock.System.now().toEpochMilliseconds() + 60_000)
         wakeups.onStatusDismissed()
+        wakeups.onStartRefused()
         assertTrue(host.starts.isEmpty() && host.shown.isEmpty())
         assertEquals(TravelModeStatus.ACTIVE, engine.snapshot.value.travelMode)
+        assertNotNull(engine.tryStartBurst(), "neither the reservation nor the hourly budget of the new consent is used")
+    }
+
+    @Test
+    fun aRefusalLastsUntilABurstReallyStarts() = runTest {
+        val wakeups = TravelModeWakeups(engine(), host)
+        host.startAllowed = false
+        host.retryPossible = false
+        wakeups.onRegion(entering = true, rearm = false)
+
+        val engine = restart()
+        engine.reportTravelMode(TravelModeStatus.ACTIVE) // The app was opened and registered the regions again.
+        assertEquals(TravelModeStatus.BACKGROUND_START_DENIED, engine.snapshot.value.travelMode)
+        assertEquals(TravelModeStatus.BACKGROUND_START_DENIED, engine.shownStatus())
+        engine.reportTravelMode(TravelModeStatus.LOCATION_DISABLED)
+        assertEquals(TravelModeStatus.LOCATION_DISABLED, engine.shownStatus(), "what the owner can fix comes first")
+        engine.reportTravelMode(TravelModeStatus.ACTIVE)
+        assertEquals(TravelModeStatus.BACKGROUND_START_DENIED, engine.shownStatus())
+
+        host.startAllowed = true
+        TravelModeWakeups(engine, host).onRegion(entering = true, rearm = false)
+        assertEquals(TravelModeStatus.ACTIVE, engine.snapshot.value.travelMode)
+
+        engine.reportTravelMode(TravelModeStatus.BACKGROUND_START_DENIED)
+        engine.stopTravelMode()
+        engine.startTravelMode(TravelModeDuration.WEEK)
+        engine.reportTravelMode(TravelModeStatus.ACTIVE)
+        assertEquals(TravelModeStatus.ACTIVE, engine.shownStatus(), "a new consent starts afresh")
+    }
+
+    @Test
+    fun aServiceThatCannotEnterTheForegroundFreesTheNextArrival() = runTest {
+        val engine = engine()
+        val wakeups = TravelModeWakeups(engine, host)
+        wakeups.onRegion(entering = true, rearm = false) // Android accepted the start, then refused the foreground.
+        wakeups.onStartRefused()
+        assertEquals(TravelModeStatus.BACKGROUND_START_DENIED to false, host.shown.last())
+        assertNotNull(engine.tryStartBurst())
     }
 
     @Test

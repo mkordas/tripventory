@@ -135,7 +135,7 @@ internal fun AppRouteHost(
     flightFilterState: MutableState<SavedFlightFilter>,
     googleAccountState: MutableState<GoogleAccount?>,
     accountCleanupWarning: Boolean,
-    onAccountCleanupWarningChanged: (Boolean) -> Unit,
+    onAccountCleanup: (io.tripventory.compose.settings.AccountCleanup) -> Unit,
     overviewFindReloadState: MutableState<Int>,
     overviewPrefsState: MutableState<OverviewSectionPrefs>,
     overviewVisitRevisionState: MutableState<Int>,
@@ -309,26 +309,16 @@ internal fun AppRouteHost(
                     onAccountErased = {
                         // Remote erasure has succeeded. Attempt each local cleanup even
                         // if another fails; never leave the old authenticated session active.
-                        io.tripventory.compose.settings.runPostErasureCleanup(
-                            onAccountCleanupWarningChanged,
-                            { io.tripventory.compose.autovisit.AutoVisitRuntime.erase() },
-                            { readCache.clearAll() },
-                            {
-                                for (mutation in offlineOutbox.pending()) {
-                                    offlineOutbox.remove(mutation.clientMutationId)
+                        io.tripventory.compose.settings.cleanUpErasedAccount(accountNamespace, onAccountCleanup, readCache, offlineOutbox) {
+                            navigate(AppRoute.Overview)
+                            if (googleAuthProvider != null) {
+                                try {
+                                    googleAuthProvider.signOut()
+                                } finally {
+                                    googleAccount = null
                                 }
-                            },
-                            {
-                                navigate(AppRoute.Overview)
-                                if (googleAuthProvider != null) {
-                                    try {
-                                        googleAuthProvider.signOut()
-                                    } finally {
-                                        googleAccount = null
-                                    }
-                                }
-                            },
-                        )
+                            }
+                        }
                         if (googleAuthProvider == null) controller.start()
                     }
                 )

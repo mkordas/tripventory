@@ -162,7 +162,7 @@ class AutoVisitEngine(
     private suspend fun commitSafetyLocked(next: AutoVisitLocalState, command: AutoVisitSafetyCommand) {
         endSessionsLocked()
         burstRunsUntilMs = 0L // The platform ends a running burst with every consent change.
-        local = next.copy(pendingSafety = next.pendingSafety + command, safetyVersion = local.safetyVersion + 1)
+        local = next.copy(startRefused = false, pendingSafety = next.pendingSafety + command, safetyVersion = local.safetyVersion + 1)
         _snapshot.update { it.withLocal(local) }
         // Try the independent journal key first. If it fails, the primary write below
         // is still attempted; if both fail the live engine remains disarmed.
@@ -222,7 +222,7 @@ class AutoVisitEngine(
             else -> local.foregroundStartedAtMs
         }
         persistLocked(local.copy(consent = registered, lastRevision = registered.revision,
-            needsRenewal = false, foregroundStartedAtMs = foregroundStart))
+            needsRenewal = false, foregroundStartedAtMs = foregroundStart, startRefused = false))
         endSessionsLocked()
         burstRunsUntilMs = 0L
         queuedLocked()
@@ -282,19 +282,21 @@ class AutoVisitEngine(
     /** The platform reports what actually happened; a late report cannot revive a mode that has ended. */
     suspend fun reportTravelMode(status: TravelModeStatus) = mutex.withLock {
         val active = local.pendingSafety.isEmpty() && local.consent?.travelModeActive(clockMs()) == true
-        _snapshot.update { it.copy(travelMode = if (active) status else TravelModeStatus.OFF) }
-        val refused = status == TravelModeStatus.BACKGROUND_START_DENIED
-        val next = local.copy(monitoring = if (refused) local.monitoring else status, startRefused = refused)
+        // Registering the regions again does not prove that a start is allowed now, so a refusal outlives it.
+        val next = if (status == TravelModeStatus.BACKGROUND_START_DENIED) local.copy(startRefused = true) else local.copy(monitoring = status)
         if (active && next != local) persistLocked(next)
+        _snapshot.update { it.copy(travelMode = if (active) next.shownStatus() else TravelModeStatus.OFF) }
+    }
+
+    /** A burst really started: ends an earlier refusal. Returns the status to show again, or null when none was replaced. */
+    suspend fun reportStarted(): TravelModeStatus? = mutex.withLock {
+        if (!local.startRefused) return@withLock null
+        persistLocked(local.copy(startRefused = false))
+        local.shownStatus().also { status -> _snapshot.update { it.copy(travelMode = status) } }
     }
 
     /** What the visible status should say, also in a process that was just started by a wakeup. */
-    suspend fun shownStatus(): TravelModeStatus = mutex.withLock {
-        if (local.startRefused) TravelModeStatus.BACKGROUND_START_DENIED else local.monitoring
-    }
-
-    /** After a successful start: the status that an earlier refusal had replaced, or null when none was shown. */
-    suspend fun statusBeforeRefusal(): TravelModeStatus? = mutex.withLock { local.monitoring.takeIf { local.startRefused } }
+    suspend fun shownStatus(): TravelModeStatus = mutex.withLock { local.shownStatus() }
 
     /** Sign-out or account switch: monitoring and evidence stop, the account's own queue and consent stay with it. */
     fun release() {
@@ -550,17 +552,25 @@ class AutoVisitEngine(
     }
 
     /** A refused start waits briefly for its one retry; after that another region hint may try. */
-    suspend fun holdBurstForRetry() = mutex.withLock { burstRunsUntilMs = clockMs() + TravelModePolicy.BURST_RETRY_MS }
+    suspend fun holdBurstForRetry(stillAllowed: () -> Boolean = { true }) = mutex.withLock {
+        if (stillAllowed()) burstRunsUntilMs = clockMs() + TravelModePolicy.BURST_RETRY_MS
+    }
 
     /** Never shortens the reservation of a burst that is already running. */
-    suspend fun holdBurst(untilMs: Long) = mutex.withLock { burstRunsUntilMs = maxOf(burstRunsUntilMs, untilMs) }
+    suspend fun holdBurst(untilMs: Long, stillAllowed: () -> Boolean = { true }): Boolean = mutex.withLock {
+        stillAllowed().also { if (it) burstRunsUntilMs = maxOf(burstRunsUntilMs, untilMs) }
+    }
 
     fun closeBurst() {
         scope.launch { endBurst() }
     }
 
-    /** When a burst may start now, records it against the hourly budget and returns its latest end. */
-    suspend fun tryStartBurst(): Long? = mutex.withLock {
+    /**
+     * When a burst may start now, records it against the hourly budget and returns its latest end. [stillAllowed] is
+     * checked under the same lock as consent changes, so an old wakeup cannot reserve the burst of a new consent.
+     */
+    suspend fun tryStartBurst(stillAllowed: () -> Boolean = { true }): Long? = mutex.withLock {
+        if (!stillAllowed()) return@withLock null
         val now = clockMs()
         val consent = local.consent
         // Overlapping regions report together: one burst covers them all and costs one slot.

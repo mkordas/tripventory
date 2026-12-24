@@ -29,6 +29,7 @@ import io.tripventory.compose.autovisit.TravelModePlatform
 import io.tripventory.compose.autovisit.TravelModePolicy
 import io.tripventory.compose.autovisit.TravelModeRegion
 import io.tripventory.compose.autovisit.TravelModeStatus
+import io.tripventory.compose.autovisit.TravelModeWakeups
 import io.tripventory.compose.platform.initAndroidOfflineStorage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -227,7 +228,7 @@ internal object AndroidTravelMode : TravelModePlatform {
     private suspend fun report(engine: AutoVisitEngine, consent: AutoVisitConsent, status: TravelModeStatus) {
         engine.reportTravelMode(status)
         // Turned off or signed out while waiting: the notification must not come back.
-        if (AutoVisitRuntime.stillWanted(engine, consent)) showStatus(consent, status)
+        if (AutoVisitRuntime.stillWanted(engine, consent)) showStatus(consent, engine.shownStatus())
     }
 
     /** Only cleans up when something was set up, so people who never use Travel Mode pay nothing at each start. */
@@ -260,6 +261,14 @@ internal object AndroidTravelMode : TravelModePlatform {
         val consent = engine.snapshot.value.consent ?: return false
         return token != null && token == wakeToken() && AutoVisitRuntime.isCurrent(engine) &&
             state().getString(KEY_BINDING, null) == binding(engine, consent)
+    }
+
+    /** Still the registered token, although the stored consent has moved on: the process ended between the two. */
+    fun isLeftover(token: String?): Boolean = token != null && token == wakeToken()
+
+    /** The service could not enter the foreground although Android had accepted the start. */
+    fun burstRefused(engine: AutoVisitEngine, token: String) {
+        scope.launch { TravelModeWakeups(engine, wakeup(engine, token)).onStartRefused() }
     }
 
     /** One delivered wakeup, valid only as long as its [token] is. */
