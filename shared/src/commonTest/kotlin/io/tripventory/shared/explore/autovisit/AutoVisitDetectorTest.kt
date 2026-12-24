@@ -315,6 +315,27 @@ class AutoVisitDetectorTest {
     }
 
     @Test
+    fun receiptReportsTheWorstAccuracyAmongCountedFixes() {
+        val detector = detector(autoProfile())
+        val receipts = (0L..40L).flatMap { n ->
+            detector.onFix(fix(1_000_000L + n * 10_000L, accuracyM = if (n == 3L) 17.5 else 5.0))
+        }.filterIsInstance<Detection.Visit>()
+        assertEquals(17.5, receipts.single().receipt.worstAccuracyM)
+    }
+
+    @Test
+    fun backgroundPlanMayWaitForFarMovementWhenEverythingNearbyIsMonitored() {
+        val here = GeoPoint(52.0, 21.0)
+        val index = ExploreIndex(listOf(place(autoId, AutoVisitMode.AUTO, here)))
+        val foreground = assertNotNull(GeofencePlanner.plan(here, index, ExploreState(), 2).rearm)
+        val background = assertNotNull(
+            GeofencePlanner.plan(here, index, ExploreState(), 2, maxRearmMovementM = GeofencePlanner.MAX_REARM_RADIUS_M).rearm,
+        )
+        assertTrue(foreground.radiusM < 2_000.0)
+        assertEquals(GeofencePlanner.MAX_REARM_RADIUS_M, background.radiusM)
+    }
+
+    @Test
     fun closeOmittedCandidateUsesItsActualGapForRearm() {
         val here = GeoPoint(52.0, 21.0)
         val nearby = GeoPoint(52.0, 21.0057)

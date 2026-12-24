@@ -2,6 +2,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Requested only when Travel Mode is switched on (docs/architecture/EXPLORE_ARCHITECTURE.md#platform). -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -16,6 +19,21 @@
             android:name="io.tripventory.android.RoadTripLocationService"
             android:exported="false"
             android:foregroundServiceType="location" />
+        <service
+            android:name="io.tripventory.android.TravelModeGeofenceService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+        <receiver
+            android:name="io.tripventory.android.TravelModeEventReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="io.tripventory.android.TravelModeBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"
