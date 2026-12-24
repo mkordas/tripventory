@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "merge:main": {
-      "owner": "F-recovery-2026-12-24T18:53Z",
-      "expectedHead": "4b8dabb0afdd97d641be131ddddba4633a8e39c6",
-      "baseHead": "4b8dabb0afdd97d641be131ddddba4633a8e39c6",
-      "leaseUntil": "2026-12-24T18:57:54.027Z"
-    }
-  }
+  "leases": {}
 }
