@@ -55,7 +55,9 @@ data class StagedProposalDto(
     val needsPassengerNameConfirmation: Boolean = false,
     /** TV-354: MATCH, OTHER_NAME or NO_NAME when the proposal needs a passenger check; names are never returned. */
     val passengerNameVerdict: String? = null,
-    val overlappingActivityIds: List<String> = emptyList()
+    val overlappingActivityIds: List<String> = emptyList(),
+    /** Reviewed exact city-to-attraction choices keyed by immutable source stop ordinal (zero-based). */
+    val cityEquivalents: Map<Int, CityEquivalentDto> = emptyMap()
 )
 
 @Serializable
@@ -85,7 +87,11 @@ data class ConfirmProposalRequestDto(
     /** ISO date, required when the proposal has dayUnknown or dateUnknown. */
     val date: String? = null,
     /** ISO local arrival date of a flight picked from the schedule (TV-298); otherwise the arrival day is inferred from the clocks. */
-    val arrivalDate: String? = null
+    val arrivalDate: String? = null,
+    /** Explicit selected visit target; omitted by legacy clients, which retain the original city. */
+    val visitTargetId: String? = null,
+    /** Explicit per-occurrence target IDs; omitted ordinals retain the original route city. */
+    val tripStopVisitTargets: Map<Int, String> = emptyMap()
 )
 
 /** An airport the user can pick for one end of a proposed flight. */

@@ -14,7 +14,7 @@ value class ActivityId(val value: String) {
 
 enum class ActivityKind {
     FLIGHT, CAR_TRIP, MOTORCYCLE, CAMPER, TRAIN_RIDE, BUS_RIDE, FERRY_RIDE,
-    CYCLING, WALKING, OTHER_TRANSPORT, VISIT, STOP, TREKKING
+    CYCLING, WALKING, OTHER_TRANSPORT, UNKNOWN_TRANSPORT, VISIT, STOP, TREKKING
 }
 
 /** Transport selected by the user for a captured journey. One trip has one declared mode. */
@@ -28,10 +28,20 @@ enum class TravelMode(val label: String, val activityKind: ActivityKind) {
     BICYCLE("Bicycle", ActivityKind.CYCLING),
     WALKING("On foot", ActivityKind.WALKING),
     HIKING("Hiking", ActivityKind.TREKKING),
-    OTHER("Other", ActivityKind.OTHER_TRANSPORT);
+    OTHER("Other", ActivityKind.OTHER_TRANSPORT),
+    UNKNOWN("Unknown", ActivityKind.UNKNOWN_TRANSPORT);
 
     companion object {
-        fun fromApi(value: String?): TravelMode = entries.firstOrNull { it.name == value } ?: OTHER
+        fun fromApi(value: String?): TravelMode = when (value?.uppercase()) {
+            "COACH" -> BUS
+            else -> entries.firstOrNull { it.name == value?.uppercase() } ?: OTHER
+        }
+
+        fun fromStoryApi(value: String?): TravelMode = when (value?.uppercase()) {
+            "COACH" -> BUS
+            null, "", "UNKNOWN" -> UNKNOWN
+            else -> entries.firstOrNull { it.name == value.uppercase() } ?: OTHER
+        }
     }
 }
 
@@ -82,7 +92,8 @@ object TimelineValidator {
         ActivityKind.CYCLING,
         ActivityKind.WALKING,
         ActivityKind.TREKKING,
-        ActivityKind.OTHER_TRANSPORT
+        ActivityKind.OTHER_TRANSPORT,
+        ActivityKind.UNKNOWN_TRANSPORT
     )
 
     fun findUnexplainedOverlaps(

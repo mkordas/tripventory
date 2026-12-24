@@ -172,7 +172,7 @@ class UpdateTripTool(
             }
         } else {
             existing.cityStops.map {
-                HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note, it.transit)
+                HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note, it.transit, stopId = it.id, visitTargetId = it.visitTargetId)
             }
         }
         val updated = roadTrips.updateHistorical(

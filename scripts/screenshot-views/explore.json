@@ -91,6 +91,22 @@
     [
       "explore-experience-filters",
       "mobile"
+    ],
+    [
+      "explore-share-menu-phone",
+      "mobile"
+    ],
+    [
+      "explore-share-menu-wide",
+      "desktop"
+    ],
+    [
+      "explore-share-location-consent-wide",
+      "desktop"
+    ],
+    [
+      "explore-share-redacted-export-wide",
+      "desktop"
     ]
   ],
   "paths": [],

@@ -287,6 +287,14 @@ object OfflineExploreOverlay {
         val createdIds = pendingActivityToEvidence.getOrPut(tripKey) { linkedSetOf() }
         createdIds.clear()
         trip.cityStops.filterNot { it.transit }.forEachIndexed { index, stop ->
+            val target = stop.visitTargetId?.takeUnless { it == stop.geoEntityId }
+            // The pending outbox is not proof of a server-reviewed OD-64 mapping. Do not ink either
+            // identity until the server confirms the exact route/visit target; keep both uncertain.
+            if (target != null) {
+                uncertainPlaces.add(stop.geoEntityId)
+                uncertainPlaces.add(target)
+                return@forEachIndexed
+            }
             val arrival = parseDate(stop.arrivalOn)
             val departure = parseDate(stop.departureOn)
             // Never inherit trip dates when a stop has no recorded arrival or departure day (EXPLORE_STATE.md).

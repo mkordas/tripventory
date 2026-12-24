@@ -57,7 +57,7 @@ object LocalFootprintBaseBuilder {
         val seeded = serverIds.map { id -> LocalVisit("server:$id", "server:$id", DirectVisitFact("server:$id", id)) }
         val trips = sources.roadTrips.map { t ->
             LocalTrip(t.id, t.activityId, t.cityStops.filterNot { it.transit }.map { s ->
-                TripStopFact(s.id, s.geoEntityId, occurredOn = date(s.arrivalOn ?: t.startsOn))
+                TripStopFact(s.id, s.geoEntityId, occurredOn = date(s.arrivalOn ?: s.departureOn ?: t.startsOn), visitEntityId = s.visitTargetId)
             })
         }
         return LocalFootprintBase(trips = trips, visits = recorded + seeded, nodes = nodes, tiers = tiers)

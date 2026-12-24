@@ -24,13 +24,19 @@ class E2EShardsTest(unittest.TestCase):
         self.assertIn('"smoke-explore" -> smokeExplore.forEach { includeTestsMatching(it) }', gradle)
         self.assertIn('"journeys" -> smokeJourneys.forEach { includeTestsMatching(it) }', gradle)
         self.assertIn('"discovery" -> (smokeExplore + smokeJourneys).forEach { excludeTestsMatching(it) }', gradle)
-        self.assertIn('val smokeExplore = shardGroups.getValue("explore") + smokeExploreExtra', gradle)
-        self.assertIn('val smokeJourneys = listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }', gradle)
+        self.assertIn('val smokeExplore = shardGroups.getValue("explore") + smokeExploreExtra + smokeExploreReassigned', gradle)
+        self.assertIn('val rawSmokeJourneys = listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }', gradle)
+        self.assertIn('val smokeJourneys = rawSmokeJourneys.filterNot { it in smokeExploreReassigned }', gradle)
+        self.assertIn('require(rawSmokeJourneys.containsAll(smokeExploreReassigned))', gradle)
+        reassigned_match = re.search(r'val smokeExploreReassigned = listOf\(([^)]*)\)', gradle)
+        self.assertIsNotNone(reassigned_match)
+        reassigned = set(re.findall(r'"([A-Za-z][A-Za-z0-9]*)"', reassigned_match.group(1)))
+        self.assertEqual({"WrappedWebE2ETest"}, reassigned)
         extra = re.search(r'val smokeExploreExtra = listOf\(([^)]*)\)', gradle)
         self.assertIsNotNone(extra)
         moved = re.findall(r'"([A-Za-z][A-Za-z0-9]*)"', extra.group(1))
         self.assertEqual(len(moved), len(set(moved)))
-        self.assertEqual({"CandidatePreviewWebE2ETest", "ExploreFiltersWebE2ETest", "PlaceExperienceWebE2ETest"}, set(moved))
+        self.assertEqual({"ExploreFiltersWebE2ETest", "PlaceExperienceWebE2ETest"}, set(moved))
         for name in moved:
             self.assertRegex(source, rf"\bclass {re.escape(name)}\b")
         # Three production shards and the old five-shard debug selectors cover
@@ -40,12 +46,19 @@ class E2EShardsTest(unittest.TestCase):
         universe = set(classes) | set(moved) | {"future_unassigned_test", "WebPerformanceSmokeTest",
                                                   "LocalE2EWorkerIsolationTest", "WebE2ELifecycleTest", "BrowserEvidencePlanTest"}
         self.assertTrue(set(moved).isdisjoint(groups["explore"] | groups["flights"] | groups["wrapped"]))
-        explore = groups["explore"] | set(moved)
-        journeys = groups["flights"] | groups["wrapped"]
+        self.assertTrue(reassigned <= groups["flights"] | groups["wrapped"])
+        self.assertTrue(reassigned.isdisjoint(groups["explore"] | set(moved)))
+        explore = groups["explore"] | set(moved) | reassigned
+        journeys = (groups["flights"] | groups["wrapped"]) - reassigned
         production = [explore, journeys, universe - explore - journeys]
         self.assertEqual(universe, set.union(*production))
         self.assertEqual(len(universe), sum(map(len, production)))
         self.assertTrue(groups["places"] - set(moved) <= production[2])
+        self.assertTrue({"OverviewWebE2ETest", "ExploreDetailWebE2ETest"} <= production[0])
+        self.assertIn("CandidatePreviewWebE2ETest", production[2])
+        self.assertIn("WrappedWebE2ETest", production[0])
+        self.assertNotIn("WrappedWebE2ETest", production[1])
+        self.assertIn("WrappedWebE2ETest", groups["wrapped"])
         self.assertTrue({"WebPerformanceSmokeTest", "LocalE2EWorkerIsolationTest", "WebE2ELifecycleTest", "BrowserEvidencePlanTest"} <= production[2])
 
     def test_matrix_has_three_smoke_jobs_and_three_full_jobs(self):

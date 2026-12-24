@@ -19,7 +19,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -31,6 +33,13 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.explore.ManualCityEquivalent
+import io.tripventory.compose.explore.ManualCityEquivalentChoice
+import io.tripventory.compose.explore.ManualCityEquivalentControl
+import io.tripventory.compose.explore.canConfirm
+import io.tripventory.compose.explore.resolveManualCityEquivalent
+import io.tripventory.compose.explore.selectedAttraction
+import io.tripventory.shared.domain.CheckInDates
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.GpxPreviewDto
 import io.tripventory.shared.api.HistoricalCityStopRequestDto
@@ -43,10 +52,19 @@ import kotlin.math.roundToInt
 /** User-confirmed cities (in route order, consecutive repeats collapsed) and distinct landmark IDs from a GPX preview. */
 internal data class GpxImportSelection(
     val cityStopIds: List<String>,
-    val landmarkEntityIds: List<String>
+    val landmarkEntityIds: List<String>,
+    val cityVisitTargets: List<String?> = List(cityStopIds.size) { null }
 ) {
+    init { require(cityVisitTargets.size == cityStopIds.size) }
     val isEmpty: Boolean get() = cityStopIds.isEmpty() && landmarkEntityIds.isEmpty()
 }
+
+private data class GpxCityChoice(
+    val cityId: String,
+    val resolution: ManualCityEquivalent = ManualCityEquivalent.Loading,
+    val justTown: Boolean = false,
+    val attempt: Int = 0,
+)
 
 internal data class GpxImportSaveResult(
     val createdTripId: String?,
@@ -55,12 +73,17 @@ internal data class GpxImportSaveResult(
 
 internal fun buildGpxImportSelection(
     chosenCities: List<String?>,
-    chosenLandmarks: Collection<String>
+    chosenLandmarks: Collection<String>,
+    confirmedTargets: Map<Int, String> = emptyMap(),
 ): GpxImportSelection {
-    val collapsedCities = chosenCities.filterNotNull().fold(emptyList<String>()) { acc, id ->
-        if (acc.lastOrNull() == id) acc else acc + id
+    val collapsedCities = chosenCities.mapIndexedNotNull { index, id ->
+        id?.let { it to confirmedTargets[index] }
+    }.fold(emptyList<Pair<String, String?>>()) { acc, stop ->
+        if (acc.lastOrNull() == stop) acc else acc + stop
     }
-    return GpxImportSelection(collapsedCities, chosenLandmarks.distinct())
+    val creditedTargets = collapsedCities.mapNotNull { it.second }.toSet()
+    return GpxImportSelection(collapsedCities.map { it.first },
+        chosenLandmarks.distinct().filterNot { it in creditedTargets }, collapsedCities.map { it.second })
 }
 
 /**
@@ -75,7 +98,9 @@ internal suspend fun saveGpxImportSelection(
 ): GpxImportSaveResult {
     val tripId = if (selection.cityStopIds.isNotEmpty()) {
         roadTripApi.createHistorical(
-            HistoricalRoadTripRequestDto(cityStops = selection.cityStopIds.map { HistoricalCityStopRequestDto(it) })
+            HistoricalRoadTripRequestDto(cityStops = selection.cityStopIds.mapIndexed { index, cityId ->
+                HistoricalCityStopRequestDto(cityId, visitTargetId = selection.cityVisitTargets[index])
+            })
         ).id.also { onConfirmedRecord() }
     } else null
     selection.landmarkEntityIds.forEach { landmarkId ->
@@ -105,22 +130,25 @@ internal fun RoadTripGpxImportPanel(
     airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
     onOpenEntity: ((String) -> Unit)? = null,
     gpsAvailable: Boolean = true,
+    accountNamespace: String = "",
     funnelTelemetry: FunnelTelemetryController? = null,
 ) {
     val scope = rememberCoroutineScope()
-    var importAttempt by remember(funnelTelemetry) { mutableStateOf<Long?>(null) }
-    DisposableEffect(funnelTelemetry) {
+    var importAttempt by remember(funnelTelemetry, api, accountNamespace) { mutableStateOf<Long?>(null) }
+    DisposableEffect(funnelTelemetry, api, accountNamespace) {
         onDispose { importAttempt?.let { funnelTelemetry?.forgetImportAttempt(it) } }
     }
-    var fileName by remember { mutableStateOf<String?>(null) }
-    var preview by remember { mutableStateOf<GpxPreviewDto?>(null) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var serverError by remember { mutableStateOf<UserFacingError?>(null) }
-    var statusMessage by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
+    var fileName by remember(api, accountNamespace) { mutableStateOf<String?>(null) }
+    var preview by remember(api, accountNamespace) { mutableStateOf<GpxPreviewDto?>(null) }
+    var errorMessage by remember(api, accountNamespace) { mutableStateOf<String?>(null) }
+    var serverError by remember(api, accountNamespace) { mutableStateOf<UserFacingError?>(null) }
+    var statusMessage by remember(api, accountNamespace) { mutableStateOf<String?>(null) }
+    var busy by remember(api, accountNamespace) { mutableStateOf(false) }
     // One slot per suggestion: the confirmed city id, or null while the user has not confirmed any.
-    val chosenCities = remember { emptyList<String?>().toMutableStateList() }
-    val chosenLandmarks = remember { emptyList<String>().toMutableStateList() }
+    val chosenCities = remember(api, accountNamespace) { emptyList<String?>().toMutableStateList() }
+    val chosenLandmarks = remember(api, accountNamespace) { emptyList<String>().toMutableStateList() }
+    val choices = remember(api, accountNamespace) { mutableStateMapOf<Int, GpxCityChoice>() }
+    val undated = remember { CheckInDates("UNKNOWN", null, null) }
 
     val openFile = rememberOpenTextFile(acceptExtensions = listOf("gpx", "xml")) { picked ->
         if (picked == null) return@rememberOpenTextFile
@@ -137,6 +165,7 @@ internal fun RoadTripGpxImportPanel(
                 .onSuccess { result ->
                     preview = result
                     chosenCities.clear()
+                    choices.clear()
                     chosenCities.addAll(result.suggestions.map { null })
                     chosenLandmarks.clear()
                 }
@@ -200,15 +229,40 @@ internal fun RoadTripGpxImportPanel(
                             suggestion.candidateCities.forEach { city ->
                                 FilterChip(
                                     selected = chosenCities.getOrNull(index) == city.geoEntityId,
+                                    enabled = !busy,
                                     onClick = {
                                         if (index < chosenCities.size) {
-                                            chosenCities[index] = if (chosenCities[index] == city.geoEntityId) null else city.geoEntityId
+                                            val selected = if (chosenCities[index] == city.geoEntityId) null else city.geoEntityId
+                                            chosenCities[index] = selected
+                                            if (selected == null) choices.remove(index)
+                                            else choices[index] = GpxCityChoice(selected)
                                         }
                                     },
                                     label = { Text("${city.name} · ${strings.decimal(city.distanceKm, 1)} km") },
                                     modifier = Modifier.testTag("road-trip-gpx-candidate-$index-${city.geoEntityId}")
                                 )
                             }
+                        }
+                    }
+                    val chosen = choices[index]
+                    if (chosen != null) {
+                        val city = suggestion.candidateCities.firstOrNull { it.geoEntityId == chosen.cityId }
+                        if (city != null) {
+                            LaunchedEffect(travelDataApi, accountNamespace, index, chosen.cityId, chosen.attempt, result) {
+                                val resolved = resolveManualCityEquivalent(travelDataApi, chosen.cityId, "CITY")
+                                choices[index]?.takeIf { it.cityId == chosen.cityId && it.attempt == chosen.attempt }?.let {
+                                    choices[index] = it.copy(resolution = resolved)
+                                }
+                            }
+                            ManualCityEquivalentControl(city.name, ManualCityEquivalentChoice(
+                                resolution = chosen.resolution,
+                                justTheTown = chosen.justTown,
+                                attraction = chosen.resolution.selectedAttraction(chosen.justTown, undated),
+                                ready = chosen.resolution.canConfirm(chosen.justTown),
+                                historicalOnlyTown = false,
+                                toggleTown = { choices[index] = chosen.copy(justTown = !chosen.justTown) },
+                                retry = { choices[index] = chosen.copy(resolution = ManualCityEquivalent.Loading, attempt = chosen.attempt + 1) },
+                            ), enabled = !busy, occurrenceSuffix = "-gpx-$index")
                         }
                     }
                     if (suggestion.candidateLandmarks.isNotEmpty()) {
@@ -218,6 +272,7 @@ internal fun RoadTripGpxImportPanel(
                                 val selected = landmark.geoEntityId in chosenLandmarks
                                 FilterChip(
                                     selected = selected,
+                                    enabled = !busy,
                                     onClick = {
                                         if (selected) chosenLandmarks.remove(landmark.geoEntityId)
                                         else chosenLandmarks.add(landmark.geoEntityId)
@@ -249,9 +304,14 @@ internal fun RoadTripGpxImportPanel(
                     }
                 }
                 Button(
-                    enabled = !busy,
+                    enabled = !busy && chosenCities.withIndex().all { (index, city) ->
+                        city == null || choices[index]?.let { it.cityId == city && it.resolution.canConfirm(it.justTown) } == true
+                    },
                     onClick = {
-                        val selection = buildGpxImportSelection(chosenCities, chosenLandmarks)
+                        val targets = choices.mapValues { (_, choice) ->
+                            choice.resolution.selectedAttraction(choice.justTown, undated)?.id ?: choice.cityId
+                        }
+                        val selection = buildGpxImportSelection(chosenCities, chosenLandmarks, targets)
                         if (selection.isEmpty) {
                             errorMessage = strings.text(UiTextWorld.ROAD_GPX_NEED_CITY)
                             return@Button
@@ -274,6 +334,7 @@ internal fun RoadTripGpxImportPanel(
                                     } else {
                                         preview = null
                                         chosenCities.clear()
+                                        choices.clear()
                                         chosenLandmarks.clear()
                                         statusMessage = strings.text(UiTextWorld.ROAD_GPX_LANDMARKS_SAVED, saved.savedLandmarkCount)
                                     }

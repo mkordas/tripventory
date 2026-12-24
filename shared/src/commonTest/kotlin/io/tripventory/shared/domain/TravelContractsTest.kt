@@ -92,12 +92,17 @@ class TravelContractsTest {
         assertEquals(ActivityKind.WALKING, TravelMode.WALKING.activityKind)
         assertEquals(ActivityKind.TREKKING, TravelMode.HIKING.activityKind)
         assertEquals(ActivityKind.OTHER_TRANSPORT, TravelMode.OTHER.activityKind)
+        assertEquals(ActivityKind.UNKNOWN_TRANSPORT, TravelMode.UNKNOWN.activityKind)
     }
 
     @Test
     fun `unknown persisted transport mode is surfaced as other not car`() {
         assertEquals(TravelMode.OTHER, TravelMode.fromApi("HOVERCRAFT"))
         assertEquals(TravelMode.OTHER, TravelMode.fromApi(null))
+        assertEquals(TravelMode.BUS, TravelMode.fromApi("COACH"))
+        assertEquals(TravelMode.UNKNOWN, TravelMode.fromApi("UNKNOWN"))
+        assertEquals(TravelMode.UNKNOWN, TravelMode.fromStoryApi(null))
+        assertEquals(TravelMode.BUS, TravelMode.fromStoryApi("coach"))
     }
 
     @Test

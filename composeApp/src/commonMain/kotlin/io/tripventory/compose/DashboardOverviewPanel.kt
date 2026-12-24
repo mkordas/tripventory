@@ -47,6 +47,9 @@ internal fun DashboardOverviewPanel(
     onDismissFirstAtlas: () -> Unit,
     telemetryConsentSlot: @Composable () -> Unit = {},
     onFirstAtlasPresented: () -> Unit = {},
+    onStartVoiceStory: (() -> Unit)? = null,
+    onStartTextStory: (() -> Unit)? = null,
+    viewportHeight: androidx.compose.ui.unit.Dp = 844.dp,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -75,6 +78,9 @@ internal fun DashboardOverviewPanel(
                         onSkip = onDismissFirstAtlas,
                         telemetryConsentSlot = telemetryConsentSlot,
                         onPresented = onFirstAtlasPresented,
+                        onStartVoiceStory = onStartVoiceStory,
+                        onStartTextStory = onStartTextStory,
+                        viewportHeight = viewportHeight
                     )
                 } else if (firstAtlasDismissed) {
                     DashboardEmptyActions(

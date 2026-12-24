@@ -37,18 +37,8 @@ data class GeminiTravelParserProperties(
 class GeminiTravelParserConfiguration {
     @Bean
     @ConditionalOnExpression("\${tripventory.intelligence.gemini.enabled:false} and !'\${tripventory.intelligence.gemini.api-key:}'.isBlank()")
-    fun geminiTravelParser(properties: GeminiTravelParserProperties, objectMapper: ObjectMapper): TravelTextExtractor {
-        val factory = SimpleClientHttpRequestFactory().apply {
-            setConnectTimeout(properties.connectTimeout)
-            setReadTimeout(properties.readTimeout)
-        }
-        val client = RestClient.builder()
-            .baseUrl(properties.baseUrl.trimEnd('/'))
-            .requestFactory(factory)
-            .defaultHeader("x-goog-api-key", properties.apiKey)
-            .build()
-        return GeminiTravelParserAdapter(client, properties.model, objectMapper)
-    }
+    fun geminiTravelParser(properties: GeminiTravelParserProperties, objectMapper: ObjectMapper): TravelTextExtractor =
+        GeminiTravelParserAdapter(GeminiJsonClient.buildRestClient(properties), properties.model, objectMapper)
 }
 
 /**
@@ -56,24 +46,29 @@ class GeminiTravelParserConfiguration {
  * response is parsed leniently into [ExtractedTravel] and treated as untrusted by the caller.
  */
 class GeminiTravelParserAdapter(
-    private val client: RestClient,
-    private val model: String,
-    private val objectMapper: ObjectMapper,
-    private val retryDelayMs: Long = 800
+    client: RestClient,
+    model: String,
+    objectMapper: ObjectMapper,
+    retryDelayMs: Long = 800
 ) : TravelTextExtractor {
+    private val jsonClient = GeminiJsonClient(client, model, objectMapper, retryDelayMs, "The travel parser is unavailable right now")
+
     override fun extract(text: String, audio: AudioClip?): ExtractedTravel = extractWithMode(text, audio, booking = false)
 
     override fun extractBooking(text: String): ExtractedTravel = extractWithMode(text, null, booking = true)
 
     private fun extractWithMode(text: String, audio: AudioClip?, booking: Boolean): ExtractedTravel {
         val instructions = INSTRUCTIONS + if (booking) BOOKING_NAMES else OMIT_NAMES
-        val request = mapOf(
-            "systemInstruction" to mapOf("parts" to listOf(mapOf("text" to instructions + "\nToday's date is " + java.time.LocalDate.now(java.time.ZoneOffset.UTC).let { it.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH) + " " + it } + "."))),
-            "contents" to listOf(mapOf("role" to "user", "parts" to userParts(text, audio))),
-            "generationConfig" to mapOf("temperature" to 0, "responseMimeType" to "application/json")
+        val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+            .let { it.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH) + " " + it }
+        val result = jsonClient.generateJson(
+            systemInstruction = "$instructions\nToday's date is $today.",
+            userParts = userParts(text, audio)
         )
-        val body = post(request) ?: throw TravelTextExtractionException("The travel parser returned nothing")
-        val parsed = parse(body, objectMapper)
+        if (result.truncated && result.node.isEmpty) {
+            throw TravelTextExtractionException("The travel parser answer could not be read")
+        }
+        val parsed = parsePayload(result.node)
         return parsed.copy(
             flights = if (booking) parsed.flights else parsed.flights.map { it.copy(passengerNames = emptyList()) },
             // A pasted text response never needs a transcript, even if the provider echoes one.
@@ -89,45 +84,22 @@ class GeminiTravelParserAdapter(
         }
     }
 
-    /** One quick retry for the provider's brief overload (429/503). Never includes the request text or the response in errors. */
-    private fun post(request: Map<String, Any>): String? {
-        repeat(3) { attempt ->
-            try {
-                return client.post().uri("/v1beta/models/{model}:generateContent", model)
-                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                    .body(request)
-                    .retrieve()
-                    .body(String::class.java)
-            } catch (error: RestClientResponseException) {
-                val temporary = error.statusCode.value() == 429 || error.statusCode.value() == 503
-                if (!temporary || attempt == 2) throw TravelTextExtractionException("The travel parser is unavailable right now")
-                Thread.sleep(retryDelayMs * (attempt + 1))
-            } catch (error: RestClientException) {
-                throw TravelTextExtractionException("The travel parser is unavailable right now")
-            }
-        }
-        return null
-    }
-
     companion object {
         private const val MAX_ITEMS = 50
 
         internal fun parse(responseBody: String, mapper: ObjectMapper): ExtractedTravel {
-            val payload = try {
-                val outer = mapper.readTree(responseBody)
-                val text = outer.path("candidates").path(0).path("content").path("parts")
-                    .filter { !it.path("thought").asBoolean(false) }.joinToString("") { it.path("text").asString("") }
-                require(text.isNotBlank())
-                mapper.readTree(text)
-            } catch (error: Exception) {
+            val result = GeminiJsonClient.parseJson(responseBody, mapper)
+            if (result.truncated && result.node.isEmpty) {
                 throw TravelTextExtractionException("The travel parser answer could not be read")
             }
-            return ExtractedTravel(
-                flights = payload.path("flights").take(MAX_ITEMS).map(::flight),
-                visits = payload.path("visits").take(MAX_ITEMS).map(::visit),
-                transcript = payload.str("transcript")?.take(5_000)
-            )
+            return parsePayload(result.node)
         }
+
+        private fun parsePayload(payload: JsonNode): ExtractedTravel = ExtractedTravel(
+            flights = payload.path("flights").take(MAX_ITEMS).map(::flight),
+            visits = payload.path("visits").take(MAX_ITEMS).map(::visit),
+            transcript = payload.str("transcript")?.take(5_000)
+        )
 
         private fun JsonNode.str(name: String): String? = path(name).takeIf { it.isString }?.asString()?.trim()?.takeIf { it.isNotEmpty() }
         private fun JsonNode.num(name: String): Double? = path(name).takeIf { it.isNumber }?.asDouble()

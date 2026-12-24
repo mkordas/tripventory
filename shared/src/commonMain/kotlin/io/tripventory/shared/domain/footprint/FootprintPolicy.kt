@@ -91,7 +91,13 @@ object FootprintPolicy {
             }
         }
 
-        stops.forEach { touch(it.id, it.entityId, listOfNotNull(it.selectedTerritorialUnitId), BecauseKind.TRIP_STOP, it.occurredOn) }
+        stops.forEach { stop ->
+            // A reviewed city-equivalent is one visit, not an additional direct-visit episode.
+            // If identity data is missing or stale, keep the genuine city stop visible and never credit a wrong attraction.
+            val target = stop.visitEntityId?.let(nodes::get)
+                ?.takeIf { it.type == GeoType.ATTRACTION && it.withinCityId == stop.entityId && nodes[stop.entityId]?.type == GeoType.CITY }
+            touch(stop.id, target?.id ?: stop.entityId, listOfNotNull(stop.selectedTerritorialUnitId), BecauseKind.TRIP_STOP, stop.occurredOn)
+        }
         visits.forEach { touch(it.id, it.entityId, it.allSelectedTerritorialUnitIds, BecauseKind.DIRECT_VISIT, it.occurredOn, it.quarterKnown) }
 
         // A confirmation supplies parent credit. Observation geography is independent of the parent's geography.

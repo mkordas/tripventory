@@ -5,6 +5,7 @@ import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.visits.domain.VisitDatePrecision
 import io.tripventory.visits.domain.VisitDateRange
+import io.tripventory.visits.domain.VisitDateSemantics
 import io.tripventory.visits.domain.GpsAutomaticReceipt
 import io.tripventory.visits.domain.VisitEpisode
 import io.tripventory.visits.domain.VisitSource
@@ -26,6 +27,13 @@ data class CreateVisitCommand(
     val countryGeoEntityIds: List<UUID>? = null,
     val firstVisitOnly: Boolean = false,
     val autoVisitReceipt: GpsAutomaticReceipt? = null,
+    val allowRepeat: Boolean = false,
+    val dateSemantics: VisitDateSemantics = VisitEpisode.defaultSemantics(precision),
+    val timeMetaJson: String? = null,
+    val provenanceKind: String = if (source == VisitSource.TRAVEL_STORY) "TRAVEL_STORY" else "MANUAL",
+    val provenanceDetailJson: String? = null,
+    val journeyId: UUID? = null,
+    val orderRank: Int? = null,
 )
 
 data class UpdateVisitCommand(
@@ -36,13 +44,18 @@ data class UpdateVisitCommand(
     /** null = keep the current notes, blank = clear them. */
     val notes: String? = null,
     /** null = keep the current country-side selection, empty = clear it. */
-    val countryGeoEntityIds: List<UUID>? = null
+    val countryGeoEntityIds: List<UUID>? = null,
+    val dateSemantics: VisitDateSemantics? = null,
+    val timeMetaJson: String? = null,
+    val orderRank: Int? = null,
 )
 
 data class NamedVisitEpisode(val episode: VisitEpisode, val placeName: String)
 
 private val VISIBLE_VISIT_EPISODES = """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on,
-       stay_group_id, parent_episode_id, source, notes, row_version, created_at
+       stay_group_id, parent_episode_id, source, notes, row_version, date_semantics,
+       time_meta::text AS time_meta, provenance_kind, provenance_detail::text AS provenance_detail,
+       journey_id, order_rank, created_at
   FROM visit_episode WHERE user_id = ? AND EXISTS (
        SELECT 1 FROM activity a WHERE a.id = visit_episode.activity_id AND a.user_id = visit_episode.user_id
          AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')""".trimIndent()
@@ -74,12 +87,13 @@ class VisitEpisodeService(
         // Serialize visit creation per user so a stay-group/entity retry cannot race its unique index.
         timelineLock.lockIfExists(userId)
         val placeType = entityType(command.geoEntityId)
-        if (command.source == VisitSource.MANUAL_USER && placeType == "TERRITORIAL_UNIT" && !manualCountryMarkingAllowed(userId)) {
+        if (command.source in setOf(VisitSource.MANUAL_USER, VisitSource.TRAVEL_STORY) && placeType == "TERRITORIAL_UNIT" && !manualCountryMarkingAllowed(userId)) {
             throw io.tripventory.common.ConflictException(
                 "Countries are counted from your flights and trips. Turn on marking countries by hand in your profile settings to add one directly."
             )
         }
-        if (command.source == VisitSource.MANUAL_USER && command.stayGroupId == null && !command.firstVisitOnly &&
+        val repeatsAllowed = command.allowRepeat || command.journeyId != null || command.source == VisitSource.TRAVEL_STORY
+        if (command.source == VisitSource.MANUAL_USER && command.stayGroupId == null && !command.firstVisitOnly && !repeatsAllowed &&
             liveVisitSource(userId, command.geoEntityId) != null
         ) {
             throw ConflictException("This place is already in your history. Nothing was changed.")
@@ -90,7 +104,9 @@ class VisitEpisodeService(
             require(placeType == "ATTRACTION") { "First-visit confirmation requires an attraction" }
             val first = jdbc.query(
                 """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, stay_group_id,
-                          parent_episode_id, source, notes, row_version
+                          parent_episode_id, source, notes, row_version, date_semantics,
+                          time_meta::text AS time_meta, provenance_kind, provenance_detail::text AS provenance_detail,
+                          journey_id, order_rank
                      FROM visit_episode v WHERE v.user_id = ? AND v.geo_entity_id = ? AND v.source <> 'DERIVED_PROPAGATION'
                       AND EXISTS (SELECT 1 FROM activity a WHERE a.id = v.activity_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')
                      ORDER BY v.created_at, v.id LIMIT 1""".trimIndent(),
@@ -108,7 +124,9 @@ class VisitEpisodeService(
         val existing = command.stayGroupId?.let { stayGroup ->
             jdbc.query(
                 """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, stay_group_id,
-                          parent_episode_id, source, notes, row_version
+                          parent_episode_id, source, notes, row_version, date_semantics,
+                          time_meta::text AS time_meta, provenance_kind, provenance_detail::text AS provenance_detail,
+                          journey_id, order_rank
                      FROM visit_episode WHERE user_id = ? AND geo_entity_id = ? AND stay_group_id = ?
                       AND EXISTS (SELECT 1 FROM activity a WHERE a.id = visit_episode.activity_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')""".trimIndent(),
                 { rs, _ -> mapEpisode(rs) }, userId, command.geoEntityId, stayGroup
@@ -150,10 +168,13 @@ class VisitEpisodeService(
         val id = UUID.randomUUID()
         jdbc.update(
             """INSERT INTO visit_episode(id, user_id, activity_id, geo_entity_id, date_precision, starts_on,
-                   ends_on, stay_group_id, parent_episode_id, source, notes)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
+                   ends_on, stay_group_id, parent_episode_id, source, notes, date_semantics,
+                   time_meta, provenance_kind, provenance_detail, journey_id, order_rank)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?::jsonb, ?, ?)""".trimIndent(),
             id, userId, activityId, command.geoEntityId, command.precision.name, start, end,
-            command.stayGroupId, parentId, command.source.name, command.notes
+            command.stayGroupId, parentId, command.source.name, command.notes,
+            command.dateSemantics.name, command.timeMetaJson, command.provenanceKind, command.provenanceDetailJson,
+            command.journeyId, command.orderRank
         )
 
         command.countryGeoEntityIds?.let { replaceCountryScope(id, command.geoEntityId, it.distinct()) }
@@ -176,11 +197,15 @@ class VisitEpisodeService(
             command.notes.isBlank() -> null
             else -> command.notes
         }
+        val nextSemantics = command.dateSemantics ?: current.dateSemantics
+        val nextTimeMeta = command.timeMetaJson ?: current.timeMetaJson
+        val nextOrderRank = command.orderRank ?: current.orderRank
         jdbc.update(
             """UPDATE visit_episode SET date_precision = ?, starts_on = ?, ends_on = ?, notes = ?,
+                      date_semantics = ?, time_meta = ?::jsonb, order_rank = ?,
                       row_version = row_version + 1, updated_at = now()
                  WHERE id = ? AND user_id = ?""".trimIndent(),
-            command.precision.name, start, end, nextNotes, id, userId
+            command.precision.name, start, end, nextNotes, nextSemantics.name, nextTimeMeta, nextOrderRank, id, userId
         )
         command.countryGeoEntityIds?.let { replaceCountryScope(id, current.geoEntityId, it.distinct()) }
         return findOne(userId, id)
@@ -272,7 +297,9 @@ class VisitEpisodeService(
     @Transactional(readOnly = true)
     fun findOne(userId: UUID, id: UUID): VisitEpisode = jdbc.query(
         """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, stay_group_id,
-                  parent_episode_id, source, notes, row_version
+                  parent_episode_id, source, notes, row_version, date_semantics,
+                  time_meta::text AS time_meta, provenance_kind, provenance_detail::text AS provenance_detail,
+                  journey_id, order_rank
              FROM visit_episode WHERE user_id = ? AND id = ? AND EXISTS (SELECT 1 FROM activity a WHERE a.id = visit_episode.activity_id AND a.user_id = visit_episode.user_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')""".trimIndent(),
         { rs, _ -> mapEpisode(rs) }, userId, id
     ).firstOrNull() ?: throw NotFoundException("Visit episode was not found")
@@ -347,13 +374,28 @@ class VisitEpisodeService(
         userId, geoEntityId,
     ).firstOrNull()
 
-    private fun mapEpisode(rs: java.sql.ResultSet) = VisitEpisode(
-        rs.getObject("id", UUID::class.java), rs.getObject("activity_id", UUID::class.java),
-        rs.getObject("geo_entity_id", UUID::class.java), VisitDatePrecision.valueOf(rs.getString("date_precision")),
-        rs.getDate("starts_on")?.toLocalDate(), rs.getDate("ends_on")?.toLocalDate(),
-        rs.getObject("stay_group_id", UUID::class.java), rs.getObject("parent_episode_id", UUID::class.java),
-        VisitSource.valueOf(rs.getString("source")), rs.getString("notes"), rs.getLong("row_version")
-    )
+    private fun mapEpisode(rs: java.sql.ResultSet): VisitEpisode {
+        val precision = VisitDatePrecision.valueOf(rs.getString("date_precision"))
+        return VisitEpisode(
+            id = rs.getObject("id", UUID::class.java),
+            activityId = rs.getObject("activity_id", UUID::class.java),
+            geoEntityId = rs.getObject("geo_entity_id", UUID::class.java),
+            precision = precision,
+            startsOn = rs.getDate("starts_on")?.toLocalDate(),
+            endsOn = rs.getDate("ends_on")?.toLocalDate(),
+            stayGroupId = rs.getObject("stay_group_id", UUID::class.java),
+            parentEpisodeId = rs.getObject("parent_episode_id", UUID::class.java),
+            source = VisitSource.valueOf(rs.getString("source")),
+            notes = rs.getString("notes"),
+            rowVersion = rs.getLong("row_version"),
+            dateSemantics = rs.getString("date_semantics")?.let { VisitDateSemantics.valueOf(it) } ?: VisitEpisode.defaultSemantics(precision),
+            timeMetaJson = rs.getString("time_meta"),
+            provenanceKind = rs.getString("provenance_kind") ?: "MANUAL",
+            provenanceDetailJson = rs.getString("provenance_detail"),
+            journeyId = rs.getObject("journey_id", UUID::class.java),
+            orderRank = rs.getObject("order_rank")?.let { (it as Number).toInt() }
+        )
+    }
 
     private companion object {
         const val MAX_COUNTRY_SIDES = 8

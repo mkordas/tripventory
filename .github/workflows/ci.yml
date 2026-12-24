@@ -215,6 +215,30 @@ jobs:
             *) printf 'jvm=true\nweb=true\nandroid=true\nios=true\nui=false\n' ;;
           esac | tee -a "$GITHUB_OUTPUT"
 
+      - name: Validate coordinate evidence-only changes
+        if: github.event_name == 'pull_request' && steps.flags.outputs.jvm == 'false'
+        env:
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
+        run: |
+          changed="$(git diff --name-only --no-renames "$BASE_SHA"...HEAD)"
+          if ! grep -Fxq 'scripts/data/coordinate-provenance.json' <<< "$changed"; then
+            exit 0
+          fi
+          python3 scripts/data-doctor.py --baseline scripts/data/quality-baseline.json
+          python3 scripts/validate-coordinate-provenance.py
+          python3 - <<'PYTEST'
+          import unittest
+
+          for pattern in ("test_data_doctor.py", "test_validate_coordinate_provenance.py",
+                          "test_import_gnis_coordinates.py", "test_import_tigerweb_park_coordinates.py"):
+              suite = unittest.TestLoader().discover("scripts/tests", pattern=pattern)
+              if not suite.countTestCases():
+                  raise SystemExit(f"Required tests not discovered: {pattern}")
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
+                  raise SystemExit(f"Required tests failed or were all skipped: {pattern}")
+          PYTEST
+
       - name: Compute changed place-art shards
         id: art
         env:

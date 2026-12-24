@@ -2,6 +2,7 @@ package io.tripventory.compose.imports
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -21,13 +23,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.RarityBadge
+import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextAchievements
 import io.tripventory.compose.UiTextImportCleanup
@@ -51,9 +58,15 @@ import io.tripventory.shared.domain.RarityTier
 @Composable
 fun WorldRevealModal(
     reveal: ImportRevealDto,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    repeatVisitsNote: Int? = null,
+    onExploreMap: (() -> Unit)? = null,
+    onTellAnotherStory: (() -> Unit)? = null,
+    subtitleOverride: String? = null,
+    emptyOverride: String? = null
 ) {
     val strings = LocalUiStrings.current
+    val hasSecondaryActions = onExploreMap != null || onTellAnotherStory != null
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -65,6 +78,7 @@ fun WorldRevealModal(
             tonalElevation = 6.dp,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier
+                .then(if (hasSecondaryActions) Modifier.widthIn(max = 640.dp) else Modifier)
                 .fillMaxWidth(0.94f)
                 .heightIn(max = 680.dp)
                 .testTag("world-reveal-modal")
@@ -73,23 +87,43 @@ fun WorldRevealModal(
                 modifier = Modifier.padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                RevealHeader(reveal = reveal, strings = strings)
+                RevealHeader(reveal = reveal, strings = strings, subtitleOverride = subtitleOverride)
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 Column(
                     modifier = Modifier
                         .weight(1f, fill = false)
+                        .testTag("world-reveal-content")
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    if (!reveal.hasAnyHighlights) {
+                    if (!reveal.hasAnyHighlights && (repeatVisitsNote == null || repeatVisitsNote <= 0)) {
                         Text(
-                            text = strings.text(UiTextImportCleanup.WORLD_REVEAL_EMPTY),
+                            text = emptyOverride ?: strings.text(UiTextImportCleanup.WORLD_REVEAL_EMPTY),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.testTag("world-reveal-empty")
                         )
+                    }
+
+                    if (repeatVisitsNote != null && repeatVisitsNote > 0) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.fillMaxWidth().testTag("world-reveal-repeat-note")
+                        ) {
+                            Text(
+                                text = if (repeatVisitsNote == 1) {
+                                    strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_REPEAT_NOTE_ONE)
+                                } else {
+                                    strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_REPEAT_NOTE, repeatVisitsNote)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
                     }
 
                     if (reveal.newlyUnlockedCountries.isNotEmpty() || reveal.excludedTransitHubs.isNotEmpty()) {
@@ -120,11 +154,60 @@ fun WorldRevealModal(
                     if (reveal.unlockedTrophies.isNotEmpty()) {
                         TrophiesRevealSection(trophies = reveal.unlockedTrophies, strings = strings)
                     }
+                    // Secondary destinations belong after all highlights, not in a fixed footer
+                    // that can consume most of a compact or large-text viewport.
+                    if (hasSecondaryActions) {
+                        // Keep the final controls inside the scroll viewport even at maximum
+                        // scroll, with breathing room before the sticky Done action.
+                        BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                            val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+                            val stackButtons = effectiveWidth < 300f
+                            if (stackButtons) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    if (onExploreMap != null) {
+                                        androidx.compose.material3.OutlinedButton(
+                                            onClick = onExploreMap,
+                                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("world-reveal-explore-map")
+                                        ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_EXPLORE_MAP), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                                    }
+                                    if (onTellAnotherStory != null) {
+                                        androidx.compose.material3.OutlinedButton(
+                                            onClick = onTellAnotherStory,
+                                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("world-reveal-tell-another")
+                                        ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_TELL_ANOTHER), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                                    }
+                                }
+                            } else {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    if (onExploreMap != null) {
+                                        androidx.compose.material3.OutlinedButton(
+                                            onClick = onExploreMap,
+                                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("world-reveal-explore-map")
+                                        ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_EXPLORE_MAP), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                                    }
+                                    if (onTellAnotherStory != null) {
+                                        androidx.compose.material3.OutlinedButton(
+                                            onClick = onTellAnotherStory,
+                                            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("world-reveal-tell-another")
+                                        ) { Text(strings.text(io.tripventory.compose.story.UiTextStory.REVEAL_TELL_ANOTHER), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                 }
 
+                if (hasSecondaryActions) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Button(
                     onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth().testTag("world-reveal-close")
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("world-reveal-close")
                 ) {
                     Text(strings.text(UiTextImportCleanup.WORLD_REVEAL_CLOSE))
                 }
@@ -135,7 +218,7 @@ fun WorldRevealModal(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RevealHeader(reveal: ImportRevealDto, strings: UiStrings) {
+private fun RevealHeader(reveal: ImportRevealDto, strings: UiStrings, subtitleOverride: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -147,10 +230,10 @@ private fun RevealHeader(reveal: ImportRevealDto, strings: UiStrings) {
                     text = strings.text(UiTextImportCleanup.WORLD_REVEAL_TITLE),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.testTag("world-reveal-title")
+                    modifier = Modifier.semantics { heading() }.testTag("world-reveal-title")
                 )
                 Text(
-                    text = strings.text(UiTextImportCleanup.WORLD_REVEAL_SUBTITLE, reveal.importedFlightsCount),
+                    text = subtitleOverride ?: strings.text(UiTextImportCleanup.WORLD_REVEAL_SUBTITLE, reveal.importedFlightsCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -222,7 +305,7 @@ private fun CountriesRevealSection(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            country.flagEmoji?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                            country.flagEmoji?.let { TripFlagRow(listOf(it), emojiSize = 16.sp) }
                             Text(country.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             tier?.let { RarityBadge(it) }
                         }
@@ -466,7 +549,7 @@ private fun TrophiesRevealSection(trophies: List<RevealTrophyDto>, strings: UiSt
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, tier?.accent()?.copy(alpha = 0.65f) ?: MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("world-reveal-trophy-card")
             ) {
                 Row(
                     modifier = Modifier.padding(12.dp),
@@ -476,7 +559,11 @@ private fun TrophiesRevealSection(trophies: List<RevealTrophyDto>, strings: UiSt
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                         Text(
-                            text = "${trophy.collected} / ${trophy.threshold}",
+                            text = strings.text(
+                                UiTextImportCleanup.WORLD_REVEAL_TROPHY_PROGRESS,
+                                strings.integer(trophy.collected.toLong()),
+                                strings.integer(trophy.threshold.toLong()),
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

@@ -27,7 +27,7 @@ fun ExploreIndex.windowViews(
     origin: GeoPoint, course: Double?, speedMps: Double?, altitudeMeters: Double?, preferred: WindowSide?
 ): List<WindowView> {
     val horizon = altitudeMeters?.takeIf { it.isFinite() && it > 0 }?.let {
-        sqrt(it * (12_742_000.0 + it))
+        sqrt(it * (2.0 * Geodesic.EARTH_RADIUS_M + it))
     } ?: 45_000.0
     val speed = speedMps?.takeIf { it in 30.0..380.0 }
     val heading = course?.takeIf { it in 0.0..360.0 }
@@ -40,8 +40,16 @@ fun ExploreIndex.windowViews(
         val natural = place.unescoKind == UnescoKind.NATURAL || place.unescoKind == UnescoKind.MIXED
         if (closest > min(horizon, if (natural) 90_000.0 else 30_000.0)) return@mapNotNull null
         val side = windowSide(heading, hit.initialBearingDegrees, hit.distanceMeters)
-        if (preferred != null && side != preferred) return@mapNotNull null
-        WindowView(place, hit, side, eta?.takeIf { it in 1..600 }, closest)
+        val effectiveSide = if (side == WindowSide.AHEAD && heading != null && eta != null && eta in 1..600) {
+            val rel = FlightJourneyEngine.normalizeBearing(hit.initialBearingDegrees - heading)
+            when {
+                rel > 0.0 && rel < 180.0 -> WindowSide.RIGHT
+                rel > 180.0 -> WindowSide.LEFT
+                else -> side
+            }
+        } else side
+        if (preferred != null && effectiveSide != preferred) return@mapNotNull null
+        WindowView(place, hit, effectiveSide, eta?.takeIf { it in 1..600 }, closest)
     }.sortedWith(compareBy<WindowView> {
         (if (it.side == WindowSide.BEHIND) 50_000 else 0) +
             (if (it.place.unescoKind == UnescoKind.NATURAL) -12_000 else 0) +
@@ -56,7 +64,7 @@ fun horizonEvents(point: GeoPoint, now: Long, altitudeMeters: Double? = null): L
     if (!point.isValid) return emptyList()
     val lat = point.lat * PI / 180
     val height = altitudeMeters?.takeIf { it in 0.0..20000.0 } ?: 0.0
-    val threshold = sin(-0.833 * PI / 180 - acos(6371000.0 / (6371000.0 + height)))
+    val threshold = sin(-0.833 * PI / 180 - acos(Geodesic.EARTH_RADIUS_M / (Geodesic.EARTH_RADIUS_M + height)))
     fun light(time: Long): Boolean {
         val sun = FlightJourneyEngine.subsolarPoint(time)
         val dec = sun.latitude * PI / 180

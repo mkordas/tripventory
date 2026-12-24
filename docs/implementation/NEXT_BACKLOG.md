@@ -803,17 +803,19 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*Motion*'
 
 ### TV-513 - Persist authorized motion projects and immutable revisions
-**DEFERRED** · High · M · P1 · Depends: TV-512 · Lanes: backend-motion/projects, shared-domain/motion/project-api
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+**PLANNED** · Med · M · P1 · Depends: TV-512 · Lanes: backend-motion/projects, shared-domain/motion/project-api
+- **Run:** secure-pinned · Why: apply the existing identity, revision and denial matrix with adversarial tests.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
-- **Touch:** MotionApiModels, backend motion project API/persistence, V513 migration.
+- **Touch:** MotionApiModels, backend motion project API/persistence, `V513__motion_projects.sql` (versions follow the ticket number).
 - **Spec:** Persist redacted project and immutable revisions indefinitely until explicit deletion or account erasure. Server verifies identity, scope, fact/asset/rights references and hash; optimistic revision and archive integration. No render jobs, worker, MP4, leases or server artifact storage. TV-538/545 handle local jobs and artifacts; TV-515 uses exact authorized manifest.
 - **Accept:** Cross-account 404, stale revision 409, archive round-trip, delete/erase and privacy invalidation, no raw prompt or raw history, no arbitrary paths/public links. TV-517/515 expose workflow.
 - **Verify:** scripts/check.sh backend '*Motion*' && scripts/check.sh backend '*Account*'
 
 ### TV-514 - Encode local desktop video with the isolated qualified adapter
-**DEFERRED** · High · M · P1 · Depends: TV-540, TV-545, TV-505, TV-506, TV-507, TV-508, TV-509 · Lanes: compose-ui/motion/desktop-encoder
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+**PLANNED** · Med · M · P1 · Depends: TV-540, TV-545, TV-505, TV-506, TV-507, TV-508, TV-509 · Lanes: compose-ui/motion/desktop-encoder
+- **Run:** code · Why: implement the pinned local renderer contract and deterministic failure paths.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** JVM local frame adapter, restricted process launcher and desktop artifact adapter.
 - **Spec:** Use TV-540 qualification and common TV-539/538 contracts. Render on device, bounded streaming frames to isolated pinned Debian FFmpeg/libx264 on compatible desktop/Linux, fixed args, no network, atomic local output, checksum, cancellation, no audio. Synthetic development tests only where lawful. Never call cloud encoder; production distribution behind TV-547.
@@ -821,11 +823,12 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*MotionRenderer*'
 
 ### TV-515 - Export from Wrapped with local desktop capability and controls
-**DEFERRED** · Med · M · P1 · Depends: TV-511, TV-513, TV-545, TV-539 · Lanes: compose-ui/motion/export, compose-ui/wrapped, file/wrapped-studio, file/platform-bridge
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+**PLANNED** · Med · M · P1 · Depends: TV-511, TV-513, TV-545, TV-539 · Lanes: compose-ui/motion/export, compose-ui/wrapped, file/wrapped-studio, file/platform-bridge
+- **Run:** ui · Why: verify Studio controls and frame composition against the existing Motion reference.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** Wrapped Studio, shared local encoder port, PlatformBridge and 7 locales.
-- **Spec:** Show local desktop capability, 4K/60 profile, expected device resource use, explicit render/cancel/retry and progress. Use exact authorized revision and local state/artifact store, OS share/download; fake adapter for UI tests. Production export visible only on qualified target with TV-547 clearance; TV-514 supplies desktop adapter. Android/iOS vector playback initially; later personal Wrapped MP4 sharing TV-550–554. Web preview unless optional TV-546 qualifies. No remote encode or cloud artifact.
+- **Spec:** Only for a server-authorized owner on desktop, show local desktop capability, 4K/60 profile, expected device resource use, explicit render/cancel/retry and progress. Use exact authorized revision and local state/artifact store, OS share/download; fake adapter for UI tests. Production export visible only on qualified target with TV-547 clearance; TV-514 supplies desktop adapter. Android/iOS vector playback initially; later personal Wrapped MP4 sharing TV-550–554. Web preview unless optional TV-546 qualifies. No remote encode or cloud artifact.
 - **Accept:** Honest unsupported/offline/evicted state, no cloud fallback, preserve PNG/ZIP, identity switch and deletion, no audio, no auto downgrade, 7-day managed local artifact retention and disclosure for exported copies.
 - **Verify:** scripts/check.sh composeApp '*Motion*'
 
@@ -839,19 +842,31 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Ranked-route editorial facts:** Resolve canonical airport endpoints, independently review distance definition, rank universe, source/as-of and tie/rounding rule; distinguish straight-line airport distance from actual flown distance. Airline, scheduled duration and operating frequency are optional reviewed public claims with explicit source/date/rights, not implied by geometry; unknown or unapproved data omitted. A synthetic fixture is not published as a real ranking.
 - **Verify:** scripts/check.sh backend '*MotionCatalogue*'; source/rights/staleness, public-vs-private scope, unsupported claims and canonical entity tests; UI TV-517.
 
-### TV-517 - Add product-owner-only editorial reel workflow
-**DEFERRED** · High · M · P1 · Depends: TV-516, TV-513, TV-511 · Lanes: compose-ui/motion/editor, backend-motion/editor
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+### TV-1267 - Authorize editorial reel projects on the server
+**PLANNED** · Med · S · P1 · Depends: TV-516, TV-513 · Lanes: backend-motion/editor
+- **Run:** secure-pinned · Why: owner identity and default denial are fixed; adversarial tests prove them.
+- **Delivery:** [Film](../architecture/EARTH_PREVIEW.md#film) · P1 owner desktop only. Split from TV-517, which keeps the Studio screens.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
-- **Touch:** existing Studio editorial controls and server managed owner identity.
-- **Catalogue copy:** Use cached translations of approved public fact prose by source key. Keep scripts, prompts and exports out of Google. Use authored text when the output cannot carry attribution.
-- **Spec:** Only product owner, configured stable identity and default deny, can create/edit arbitrary-topic editorial projects, select approved public subjects, preview, adjust and approve source/rights. No private history in editorial mode, no self-assigned role, no provider or publish. Use local export integration TV-515/529 later.
-- **Accept:** Ordinary user denied every editorial route, no client role trust, both sourced public fixtures, 7 locales, provenance approval, local vector playback independent of codec.
-- **Verify:** scripts/check.sh backend '*Motion*' && scripts/check.sh composeApp '*Motion*'
+- **Touch:** `backend/.../motion/` editorial routes and authorization, server-managed owner identity configuration.
+- **Spec:** Only the configured stable product-owner identity may create, read, edit, approve or list editorial projects. Check it on every operation and deny by default when the configuration is missing. Accept TV-516 public facts only and reject personal or raw history references. Give no role through a client field, header or profile edit. Reuse TV-513 revisions and approval records.
+- **Accept:** For every route test: anonymous, ordinary user, ordinary user with a forged role field, missing owner configuration, and the owner. A denied read does not reveal that a project exists. Editing an approved revision needs new approval. No denied attempt writes anything, and logs contain no script text.
+- **Verify:** scripts/check.sh backend '*Motion*'
 
-### TV-518 - Qualify local desktop 4K/60 motion export for first release
-**DEFERRED** · High · M · P1 · Depends: TV-514, TV-515, TV-517, TV-547, TV-274, TV-542 · Lanes: tests/motion-release, ops/motion
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+### TV-517 - Add product-owner-only editorial reel Studio
+**PLANNED** · Med · M · P1 · Depends: TV-1267, TV-511 · Lanes: compose-ui/motion/editor
+- **Run:** ui · Why: owner Studio controls and preview states are judged in captures.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
+- **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
+- **Touch:** existing Studio editorial controls, seven locale files.
+- **Catalogue copy:** Use cached translations of approved public fact prose by source key. Keep scripts, prompts and exports out of Google. Use authored text when the output cannot carry attribution.
+- **Spec:** In the desktop Studio, let the configured owner create and edit arbitrary-topic editorial projects, select approved public subjects, preview, adjust and approve source and rights. Every operation uses the TV-1267 routes; the client only hides controls and decides nothing about access. No private history in editorial mode, no provider or publish. Use local export integration TV-515/529 later.
+- **Accept:** An ordinary user sees no editorial controls, and a denied response shows no project data. Both sourced public fixtures, 7 locales, provenance approval, local vector playback independent of codec.
+- **Verify:** scripts/check.sh composeApp '*Motion*'
+
+### TV-518 - Qualify local desktop 4K/60 motion export for owner release
+**PLANNED** · Med · M · P1 · Depends: TV-514, TV-515, TV-517, TV-547, TV-274, TV-542 · Lanes: tests/motion-release, ops/motion
+- **Run:** ops · Why: run the existing desktop qualification matrix and preserve release gates.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** desktop devices, local adapter, release checks and runbook.
 - **Spec:** Verify desktop exact native 4K/60 profiles and device measurements. No server render infra. Android/iOS initial playback is independently qualified by TV-541; later optional personal Wrapped sharing TV-550–554 does not block this release. Browser export is optional TV-546; neither is an encoder prerequisite. Ensure licences, signing, local artifact cleanup and privacy.
@@ -867,8 +882,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'; scripts/check.sh composeApp '*Wrapped*'; smoke E2E with 100→20 import, no delta, duplicate, background and accessibility.
 
 ### TV-520 - Implement bounded external-authoring domain operations without AI provider
-**DEFERRED** · High · M · P1 · Depends: TV-516 · Lanes: backend-motion/authoring, shared-domain/motion/authoring-contract
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+**PLANNED** · Med · M · P1 · Depends: TV-516 · Lanes: backend-motion/authoring, shared-domain/motion/authoring-contract
+- **Run:** secure-pinned · Why: apply the existing identity, revision and denial matrix with adversarial tests.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** public-only capability/fact/draft validation service and fixtures.
 - **Spec:** Replace embedded AI director with deterministic, provider-free operations for product owner: capabilities, approved fact query, bounded draft and validation, safe typed revisions, no LLM key or inference. TV-523 exposes authenticated MCP adapter, TV-529 file/paste stays independent.
@@ -876,8 +892,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*Motion*'
 
 ### TV-521 - Add manual owner storyboard revision controls
-**DEFERRED** · Med · M · P1 · Depends: TV-517 · Lanes: compose-ui/motion/editor
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+**PLANNED** · Med · M · P1 · Depends: TV-517 · Lanes: compose-ui/motion/editor
+- **Run:** ui · Why: verify Studio controls and frame composition against the existing Motion reference.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** existing editorial Studio and 7 locales.
 - **Spec:** Compact reorder/remove/replace/edit approved components, bounded copy edits, localize, undo as new revision, strict field feedback and template fallback. No embedded prompt, paid AI, consent for nonexistent provider or generic chatbot. Owner-only editing; personal deterministic templates unchanged.
@@ -885,8 +902,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'
 
 ### TV-522 - Add silent captions cover and share packaging
-**DEFERRED** · Med · S · P1 · Depends: TV-537, TV-515 · Lanes: compose-ui/motion/captions, shared-domain/motion/captions
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+**PLANNED** · Med · S · P1 · Depends: TV-537, TV-515 · Lanes: compose-ui/motion/captions, shared-domain/motion/captions
+- **Run:** ui · Why: caption, cover and credit packaging is judged in rendered frames.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** caption/SRT, cover PNG, post caption and credit packaging.
 - **Spec:** Silent MP4 only, no music/SFX/AAC/audio library/beat sync/voice. Use TV-537 text timing and existing renderer for accessible burned-in captions, optional SRT, cover, localized post caption/credits. Users add music in Instagram.
@@ -896,8 +914,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'
 
 ### TV-523 - Implement authenticated owner-only MCP adapter for external authoring
-**DEFERRED** · High · M · P1 · Depends: TV-520, TV-517 · Lanes: backend-motion/tool-adapter
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+**PLANNED** · High · M · P1 · Depends: TV-520, TV-517 · Lanes: backend-motion/tool-adapter
+- **Run:** secure · Why: resolve delegated owner identity, replay and revocation across the transport boundary.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** versioned MCP transport/API, docs/api/MOTION_TOOLS.md.
 - **Spec:** Approved direction: external ChatGPT via least-privilege delegated owner identity, public-only capabilities/facts/draft/validate/revise/status. No embedded provider or arbitrary private data. No autonomous render/publish; explicit device action. Fake client and transport security tests; production activation TV-548.
@@ -945,8 +964,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*'; schema fixture validation and frame goldens; UI TV-529.
 
 ### TV-529 - Import external MotionScript and preview live vectors
-**DEFERRED** · Med · M · P1 · Depends: TV-528, TV-521 · Lanes: compose-ui/motion/editor, backend-motion/editor
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+**PLANNED** · Med · M · P1 · Depends: TV-528, TV-521 · Lanes: compose-ui/motion/editor, backend-motion/editor
+- **Run:** ui · Why: verify Studio controls and frame composition against the existing Motion reference.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** owner Studio, project validation/catalogue and authoring pack.
 - **Spec:** Download supported pack, paste/import strict bounded .motion.json, dry-run, resolve approved public facts and reviewed drafts, play vector preview, revise and re-export script. Keep provider-free and independent of encoding; TV-549 connects local export after validation.
@@ -954,16 +974,18 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*Motion*' && scripts/check.sh composeApp '*Motion*'
 
 ### TV-530 - Enable external tool-directed compositional creation
-**DEFERRED** · High · S · Depends: TV-529, TV-523 · Lanes: backend-motion/tool-adapter
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+**PLANNED** · Med · S · P1 · Depends: TV-529, TV-523 · Lanes: backend-motion/tool-adapter
+- **Run:** secure-pinned · Why: apply the existing identity, revision and denial matrix with adversarial tests.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
 - **Touch:** existing motion tool adapter, docs/api/MOTION_TOOLS.md.
 - **Spec:** Expose v2 capabilities/pack, approved public fact query, claim draft, validate/import/preview/revise/status; reuse same role, limits and explicit export confirmation; MCP transport separately gated.
 - **Acceptance:** Fake external client completes topic-to-draft with validated v2 script; cannot read private data from editorial context, approve its own claims, execute code, or render/publish autonomously; activation TV-548. Paste/file always usable independently.
 - **Verify:** scripts/check.sh backend '*MotionTools*'; auth, capability mismatch, malformed input, idempotency and abuse fixtures; UI TV-529.
 
 ### TV-531 - Qualify owner prompt-to-vector-to-local-video creator workflow
-**DEFERRED** · High · M · P1 · Depends: TV-518, TV-549, TV-541 · ReleaseRequires: TV-1189 · Lanes: tests/motion-release
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+**PLANNED** · Med · M · P1 · Depends: TV-518, TV-549, TV-541 · ReleaseRequires: TV-1189 · Lanes: tests/motion-release
+- **Run:** ui · Why: the finished reel is compared with its preview by eye in both formats.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** creator verification fixtures and device runbook.
 - **Spec:** New topic authored externally from pack/public facts; import, review, live vector playback, Motion Doctor repair, confirmed desktop 4K/60 silent export. Initial mobile scope is vector playback; later personal Wrapped sharing TV-550–554 is independent. No provider, cloud worker, mobile encoder or optional browser/MCP dependency.
@@ -972,8 +994,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh composeApp '*Motion*' && scripts/check.sh backend '*Motion*'; device and desktop matrix
 
 ### TV-532 - Implement Motion Doctor deterministic preflight
-**DEFERRED** · High · M · Depends: TV-527, TV-536 · Lanes: shared-domain/motion/doctor, compose-ui/motion/doctor
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+**PLANNED** · Med · M · P1 · Depends: TV-527, TV-536 · Lanes: shared-domain/motion/doctor, compose-ui/motion/doctor
+- **Run:** code · Why: pinned rule registry and coverage report; deterministic fixtures, no visual judgement.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
 - **Parallelization:** TV-536 owns static preflight; implement actual frame/layout checks here, covering versioned 60 fps profile where applicable.
 - **Touch:** shared/.../domain/motion/doctor/, composeApp/.../motion/ layout/frame diagnostics, docs/api/MOTION_DOCTOR.md.
 - **Spec:** Extend TV-536's versioned static rule registry with bounded full-frame preflight against TV-527's resolved frame/layout model. Test generic scene fixtures; TV-533 verifies the assembled component library and export gate. Check actual mandatory glyph/label visibility, safe areas, unintended occlusion, contrast where measurable, pacing, motion safety, capability and render complexity. Report stable codes, severity, field paths, scene/node IDs, frame ranges, coverage, measurements and safe repair suggestions; advisory heuristics never masquerade as proof.
@@ -981,8 +1004,9 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh shared '*MotionDoctor*'; scripts/check.sh composeApp '*MotionDoctor*'; deterministic report/coverage and frame fixtures.
 
 ### TV-533 - Integrate Motion Doctor report and local export preflight
-**DEFERRED** · Med · M · P1 · Depends: TV-532, TV-529 · Lanes: compose-ui/motion/editor, shared-domain/motion/doctor
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+**PLANNED** · Med · M · P1 · Depends: TV-532, TV-529 · Lanes: compose-ui/motion/editor, shared-domain/motion/doctor
+- **Run:** ui · Why: verify Studio controls and frame composition against the existing Motion reference.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** editorial Studio, local preflight and server manifest authority.
 - **Spec:** Inline status, findings and seek, public-only copy/download report, external corrected script or typed patch with explicit apply/undo. Server validates facts/rights/auth; device checks exact output profile/revision via full local preflight. TV-549 wires actual desktop export. No server rendering or client PASS as server authority.
@@ -1255,6 +1279,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ### TV-363 - Open the Cabinet of Curiosities with flight and time feats
 **PLANNED** · High · M · P1 · Depends: TV-332, TV-334, TV-390 · Lanes: shared-domain/curiosities, backend-achievements/scoring, file/achievement-evaluator, file/achievements-screen, compose-ui/cabinet
+- **Run:** design · Needs: vision, render · Why: cross-module curiosity evaluator, scoring integration and new Cabinet shelf must be judged on real compact and wide captures.
 - **Owner priority:** Reactivated 2026-12-23 with TV-1188; all existing evidence and dependency gates remain.
 - **Parallelization:** TV-390 owns JourneyFacts models/loader; consume them, do not implement a second loader.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
@@ -1267,6 +1292,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ### TV-380 - Add Curiosities for continents, calendars, returns and elevation
 **PLANNED** · High · M · P1 · Depends: TV-363, TV-395 · Lanes: shared-domain/curiosities, backend-places/continents
+- **Run:** arch · Why: cross-module CuriosityKinds and dated country presence semantics.
 - **Owner priority:** Reactivated 2026-12-23 with TV-1188; all existing evidence and dependency gates remain.
 - **Parallelization:** TV-395 owns continent catalogue; this ticket adds CuriosityKinds and integration only.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json)
@@ -1430,6 +1456,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ### TV-381 - Add Curiosities for longitudes, antipodes and great journeys
 **PLANNED** · High · M · P2 · Depends: TV-380 · Lanes: shared-domain/curiosities
+- **Run:** arch · Why: spatial antipode cell-bucketing and sequence window algorithms.
 - **Owner priority:** Reactivated 2026-12-23 with TV-1188; all existing evidence and dependency gates remain.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json)
 - **Touch:** `CuriosityKinds` (SPATIAL, SEQUENCE), `catalogue/curiosities.json`, seven locales.
@@ -1597,6 +1624,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 
 ### TV-398 - Add conditional Curiosities to the flight Briefing
 **PLANNED** · Med · S · P1 · Depends: TV-388, TV-363 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
+- **Run:** code · Why: extract conditional hints into the existing FlightPotentialCard with zero writes; pinned implementation, independent vision review of locked-hint and no-hint states on compact and wide screens before Ready.
 - **Owner priority:** Reactivated 2026-12-23 with TV-1188; all existing evidence and dependency gates remain.
 - **Touch:** FlightPotentialService, FlightPotentialCard, CuriosityEvaluator.
 - **Catalogue copy:** Reuse cached public airport or curiosity descriptions. Build the actual briefing, times and personal hints locally without sending flight details.
@@ -1698,12 +1726,14 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh shared '*Motion*'
 
 ### TV-540 - Qualify local desktop FFmpeg at native 4K/60
-**PLANNED** · High · M · P0 · Depends: TV-501, TV-539 · Lanes: compose-ui/motion/desktop-qualification
+**PLANNED** · Med · M · P0 · Depends: TV-501, TV-539 · Lanes: compose-ui/motion/desktop-qualification
+- **Run:** ops · Needs: docker · Why: the remaining isolated benchmark needs a Docker daemon and the pinned image.
+- **Resume:** Preserve [completed host measurements](https://github.com/mkordas/tripventory/blob/752cdf47a0d61f4d1bb277b19b19632f10d0ddb6/docs/implementation/status/TV-540.md). Run the remaining isolated Debian 30/60 s matrix, retain exact probe results and compare peak RSS per process. Do not mark complete from the Ubuntu sample alone.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** JVM test harness and documented Linux device benchmark.
 - **Spec:** Benchmark streaming 4K/60 synthetic 30/60s 9:16 and 4:5; measure peak memory, disk, wall time, thermal limits where observable; isolate pinned FFmpeg/libx264 process, legal local test only. TV-514 implements adapter; TV-544 reviews rights.
 - **Accept:** Probe exact dimensions/cadence/no audio, decoded colors/parity, cancellation, bounded memory, reproducible environment, no upload. No production or cross-OS claim.
-- **Verify:** scripts/check.sh composeApp '*MotionRenderer*'
+- **Verify:** CHECK_RERUN=1 scripts/check.sh composeApp '*MotionDesktopQualification*' with the isolated image and both durations from the linked host report. Confirm the selected test count.
 
 ### TV-541 - Qualify initial mobile vector playback independently of video export
 **PLANNED** · Med · M · P1 · Depends: TV-511, TV-527 · ReleaseRequires: TV-1189 · Lanes: compose-ui/motion/mobile-playback
@@ -1776,8 +1806,9 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Security review and configured conformance.
 
 ### TV-549 - Connect owner creator and Doctor to exact local export
-**DEFERRED** · High · M · P1 · Depends: TV-533, TV-514, TV-515 · Lanes: compose-ui/motion/editor-export
-- **Deferred:** TV-1000 reset: video and owner authoring are outside the first production release.
+**PLANNED** · Med · M · P1 · Depends: TV-533, TV-514, TV-515 · Lanes: compose-ui/motion/editor-export
+- **Run:** code · Why: implement the pinned local renderer contract and deterministic failure paths.
+- **Delivery:** [Earth delivery contract](../architecture/EARTH_PREVIEW.md) · P1 owner desktop only. Preserve existing approval gates and ordinary vector playback.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** owner Studio local render integration.
 - **Spec:** Export exact approved v2 manifest after full local Doctor coverage and explicit device action; use TV-514 registry and TV-515 local artifacts. Fake/qualified development paths only pending TV-547. No mobile export or MCP/provider dependency.
@@ -2302,6 +2333,590 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Accept:** Actual silent video cadence/profile, privacy, lifecycle/cancel, seven-day TTL, share failure fallback, existing PNG/ZIP and vector player regression, feature rollback; no unapproved lower profile.
 - **Execution:** Reuse the TV-553 checklist if available (same independent checks otherwise); use matching TV-551/552 evidence only. Record actual iOS build/device/OS/profile, output, resource, share, lifecycle, privacy/rights and rollback evidence; never substitute Android results or wait for Android. Leave iOS off if incomplete.
 - **Verify:** iOS device matrix and documented rights/approval evidence
+
+## E13 - Interactive Earth and desktop reels
+
+<!-- active-sprint-next: TV-1201, TV-1204, TV-1205, TV-1203, TV-1208, TV-1262, TV-1263, TV-1206, TV-1209, TV-1211, TV-540, TV-513, TV-514, TV-515, TV-1267, TV-517, TV-520, TV-521, TV-522, TV-523, TV-529, TV-530, TV-532, TV-533, TV-549 -->
+
+This extends dispatch priority only. No new R0 release dependencies. For the existing partial desktop benchmark continue TV-540 from its status evidence.
+
+[Owner direction](../architecture/OWNER_DECISIONS.md) · [Shared contract, data candidates, algorithm and acceptance](../architecture/EARTH_PREVIEW.md).
+The first user outcome is the offline Best window card on the flight page. The globe preview with both windows follows. P0 computation, P1 free imagery and P1 E8 owner desktop work can proceed independently. No paid acquisition, new service, navigation advice, automatic publishing or new mobile export. Verify on synthetic inputs before any live source. Keep active sprint reservations intact.
+
+**Build order.** Now, in parallel: TV-1201 → TV-1204 → TV-1205; TV-1203 → TV-1208; TV-1212; TV-1220–TV-1224. Once TV-1205 and TV-1208 pass, TV-1262 (first release) → TV-1263, TV-1264. TV-1268 reconciles the live wrapper only after #887 lands or closes; neither it nor #887 gates the first release. After #921: TV-1200 → TV-1206 → TV-1209 → TV-1211 → TV-1255.
+
+**Merged tickets.** The removed IDs stay retired: TV-1202 → TV-1204, TV-1207 → TV-1208, TV-1210 → TV-1206, TV-1228 → TV-1227, TV-1230 → TV-1229, TV-1261 → TV-1245.
+
+**Every UI ticket here.** Add the named test tags, all seven locales in the same PR, and registered captures. The app is dark only.
+
+### TV-1200 - Reconcile globe contracts on main
+**DEFERRED** · Med · M · P0 · Depends: none · Lanes: docs/earth-globe
+- **Run:** code · Why: map landed globe interfaces to real ticket dependencies; no new code.
+- **Deferred:** Only until #921 lands or an equivalent globe is on main. Change this bridge to PLANNED on landing. Do not block pure flight calculations, raster adapters or E8.
+- **Contract:** [Integration](../architecture/EARTH_PREVIEW.md#integration-with-open-branches).
+- **Touch:** `docs/architecture/EARTH_PREVIEW.md`, `docs/implementation/NEXT_BACKLOG.md`.
+- **Spec:** Compare #921 against main and record the actual module, registration and ticket mappings in EARTH_PREVIEW. On landing wire TV-1206 to the implemented base globe, TV-1236 to the base globe with close-up qualification as a release check, TV-1246 to Motion registration and TV-1255 to device qualification. If absent keep this bridge pending and retain independent work, never create placeholder upstream records. Make TV-1209 depend on TV-1193, TV-1246 depend on TV-1194, and TV-1236 on TV-1197 only if TV-1197 changes the texture path.
+- **Accept:** Run backlog doctor and inspect all four consumers via --ready before and after the reconciliation. No branch-only imports or circular prerequisites. One ticket computes window advice.
+- **Verify:** Run bash scripts/backlog-item.sh --doctor and validate every referenced source or ticket.
+
+### TV-1201 - Build preview input online and offline
+**PLANNED** · Low · S · P0 · Depends: none · Lanes: shared-domain/flight-preview/input
+- **Run:** code-low · Why: pinned types, source order and failure states.
+- **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
+- **Touch:** `shared/.../flight/preview/PreviewInput.kt` and `PreviewInputTest.kt` (new).
+- **Spec:** Add `PreviewInput` with `GeoPoint` geometry, path kind and optional UTC bounds. Add two pure builders in the contract's source order: from `FlightJourneyDto`, and from `FlightActivityDto` or `DateOnlyFlightDto` plus airport coordinates passed in by the caller. Return a sealed result: `Ready`, `MissingEndpoint`, `SameAirport`, `Cancelled` or `InvalidCoordinates`. Bad or reversed times keep `Ready` without a clock.
+- **Accept:** Tests cover both builders giving equal geometry for one flight, revised over scheduled times, date-only, month and year precision without a clock, reversed time, missing destination, same airport, cancelled and NaN coordinates.
+- **Verify:** Run scripts/check.sh shared '*PreviewInput*'.
+
+### TV-1203 - Establish the pure daylight predicate
+**PLANNED** · Low · S · P0 · Depends: none · Lanes: shared-domain/flight-preview/sun-predicate
+- **Run:** code-low · Why: existing pure formula, fixed input and parity fixtures; no live code change.
+- **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
+- **Touch:** `shared/.../explore/SunLight.kt` and `SunLightTest.kt` (new); read `WindowDiscovery.kt` solely as the reference.
+- **Spec:** Define `isSunUp(point, epochMs, heightMeters): Boolean?` using the current main `horizonEvents` threshold (-0.833° plus height-dependent horizon depression), `FlightJourneyEngine.subsolarPoint`, and the same valid 0–20,000 m height range/default 0 m. Invalid coordinates return unknown (null), never darkness. Do not edit any live wrapper, side, horizon range or held PR. TV-1208 uses this helper; TV-1268 later replaces the inline live predicate.
+- **Accept:** Pin reference results for equator, date line, polar day/night, exact threshold, altitude 0/10,500 m, invalid and unknown input. Compare fixed-coordinate crossings with main's existing `horizonEvents` within its existing bisection precision. No change to live code, no dependency on #887.
+- **Verify:** Run scripts/check.sh shared '*SunLight*'.
+
+### TV-1268 - Reconcile the live window wrappers with shared daylight and horizon helpers
+**DEFERRED** · Low · S · P1 · Depends: TV-1203, TV-1204 · Lanes: shared-domain/explore/window, file/window-discovery
+- **Run:** code-low · Why: behavior-preserving delegation to tested existing pure functions only.
+- **Deferred:** Until #887 lands or closes; never merge, unblock or modify it to satisfy this ticket. Change to PLANNED only after its final contract is on main. The offline Best window card does not depend on this adapter.
+- **Contract:** [Integration](../architecture/EARTH_PREVIEW.md#integration-with-open-branches).
+- **Touch:** `shared/.../explore/WindowDiscovery.kt` and its existing regression tests.
+- **Spec:** Make the final live `horizonEvents` and `windowViews` wrappers delegate to TV-1203 and TV-1204 pure helpers only where their formulas and semantics match. If #887 changes a threshold, first preserve the final approved live behavior in a fixture and explicitly distinguish the two contracts rather than silently changing the preview or live result.
+- **Accept:** Capture the final live baseline before extracting: date line, below 1500 m, missing heading, 600 s boundary, equator, polar day/night and altitude. All results, side, order and times remain unchanged after delegation. No data or provider changes.
+- **Verify:** Run scripts/check.sh shared '*WindowDiscovery*' and '*SunLight*'.
+
+### TV-1204 - Find the closest pass of each sight along the route
+**PLANNED** · Low · M · P0 · Depends: TV-1201, TV-805 · Lanes: shared-domain/flight-preview/encounters, shared-domain/explore/index
+- **Run:** code-low · Why: the exact corridor query exists; the added fields and fixture are pinned.
+- **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
+- **Touch:** `shared/.../explore/ExploreIndex.kt`, `shared/.../explore/GeoBounds.kt`, `shared/.../flight/preview/PreviewPath.kt` and `PreviewEncounters.kt` (new), with tests.
+- **Spec:** Add `Geodesic.horizonMeters(height)`. Next to `ExploreIndex.along`, add `passesAlong(path, halfWidthM)` that shares its loop and also returns distance along the path, signed side offset and the interior flag. `PreviewPath` keeps cumulative metres for seeking by distance (binary search, `FlightJourneyEngine` interpolation, local forward course; incoming course at the last point). `PreviewEncounters` queries each contiguous part at 130 km and reduces to one pass per place. Do not sample the route, and do not change `along` results.
+- **Accept:** Offsets match the golden fixture within 100 m; the reverse route mirrors every sign. Also test 179°E → 179°W, a polar route, a curved path that changes side, a UNESCO site with several components, a gap with no bridging, and a zero-length segment. Seeking 80%, 5%, 80% returns identical positions.
+- **Verify:** Run scripts/check.sh shared '*PreviewEncounters*', scripts/check.sh shared '*PreviewPath*' and scripts/check.sh shared '*ExploreIndex*'.
+
+### TV-1205 - Decide which window has better views
+**PLANNED** · Low · S · P0 · Depends: TV-1204 · Lanes: shared-domain/flight-preview/advice
+- **Run:** code-low · Why: formula, thresholds, wording states and golden numbers are pinned.
+- **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
+- **Touch:** `shared/.../flight/preview/WindowAdvice.kt` and `WindowAdviceTest.kt` (new).
+- **Spec:** Implement the contract's assumed height, range table, eligibility, side score, 15% tie rule and moved-route check as one pure function over TV-1204 passes. Take an optional `inDaylight(pass)` input, which TV-1208 supplies; without it the result says that daylight is unknown. Return the verdict (`FIRM`, `LIKELY`, `DEPENDS`, `COMPARABLE`, `NO_SIGHTS`), side, ordered left, right, below and dark lists, and the reason. Keep scores internal.
+- **Accept:** The golden fixture gives right and `FIRM`, with the listed scores; its reverse gives left. On a long synthetic route at full height: one weight-3 peak 40 km to each side → `COMPARABLE`; one weight-1 natural site 12 km right → `LIKELY` right; the same plus one 60 km left → `DEPENDS`; a sight at 9 km → below. Test exactly 15%, all sights dark, and permuted catalogue input giving the same result. Include a synthetic 45 km lateral corridor variant that reverses a side stable at ±10 km; FIRM describes model sensitivity, not actual routing.
+- **Verify:** Run scripts/check.sh shared '*WindowAdvice*'.
+
+### TV-1262 - Show the best window side on the flight page
+**PLANNED** · Low · M · P0 · Depends: TV-1205, TV-1208 · Lanes: compose-ui/flight/best-window, file/flight-detail-page
+- **Run:** ui-lite · Why: placement, copy, states and tags are pinned; acceptance needs inspected captures.
+- **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
+- **Touch:** `composeApp/.../flight/preview/BestWindowCard.kt` (new), `composeApp/.../FlightDetailPage.kt`, seven locale files, `scripts/screenshot-views/flight-best-window.json` (new).
+- **Spec:** Add one card in `flight-detail-primary-column`, directly after `FlightJourneyEntryButton`, for flights that have not departed: status is not cancelled or completed, and the revised or scheduled departure is in the future (for a date-only flight, until that day or period ends). Build the input on `Dispatchers.Default` from the prepared journey or the cached flight and airport snapshot, plus the installed Explore catalogue. Make no request. Use the existing panel style, no new colours. Content, in order:
+  1. Title "Best window".
+  2. Verdict for great-circle geometry: `FIRM` "Estimated route: right side"; `LIKELY` "Estimated route: probably right"; use "Planned route" instead for filed geometry. `DEPENDS` "Depends on the route flown"; `COMPARABLE` "Both sides are similar"; `NO_SIGHTS` "No known sights near this route", or "Known sights pass in darkness" when the dark list is nonempty and the clock is known.
+  3. Up to three sights of the better side, each with name, distance to the side and approximate time. All times on the card use the departure airport's time zone and say so. `DEPENDS` and `COMPARABLE` show the best two of each side under "Left" and "Right". Tapping a sight opens its place card.
+  4. Sunrise or sunset when known: "Sunset on the left around 18:40".
+  5. Note: "Based on the shortest route and typical cruise height. Clouds may hide the view."
+- **States:** No card for cancelled, departed or completed flights, or without both airports. Without a catalogue, show the existing `flight_journey.no_catalogue` text. Without a clock, show no times and add "Flight time unknown, so some sights may pass in the dark."
+- **Test tags:** `flight-best-window`, `flight-best-window-verdict`, `flight-best-window-sight-<placeId>`, `flight-best-window-sun`, `flight-best-window-note`.
+- **Accept:** Works in airplane mode for a cached flight that was never prepared. Compose tests cover all five verdicts, every state above, a place tap and switching flights while computing. The verdict reads as one sentence including route provenance in a screen reader and does not rely on colour. Add a synthetic winter-evening route entirely in darkness, then the same geometry without UTC bounds: the timed case must not recommend daylight sightseeing, while date-only shows daylight unknown and no clock labels. Capture ZRH–NCE and one `DEPENDS` route at 360 dp, 412 dp, wide, and 200% text in German. No visit, archive write or added request.
+- **Verify:** Run scripts/check.sh composeApp '*BestWindow*'.
+
+### TV-1263 - Mark Want-list sights in window advice
+**PLANNED** · Low · S · P1 · Depends: TV-1262 · Lanes: compose-ui/flight/best-window
+- **Run:** ui-lite · Why: pinned line, existing Want state and symbol.
+- **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
+- **Touch:** `composeApp/.../flight/preview/BestWindowCard.kt`, seven locale files.
+- **Spec:** Read `ExploreState.inkStateOf(placeId)`. Put the existing Want symbol beside each sight in state `WANT`, and move Want sights first within the shown side. When the leading side has at least one, add one line: "3 places you want to see pass on the right", using plural rules. Count all eligible sights on that side, not only the three shown. The Want list never changes the score or the verdict.
+- **Accept:** Zero, one, two and five Want sights in Polish and English plurals; `DEPENDS` shows a count per side; removing a Want updates the line; the verdict is identical with and without a Want list.
+- **Test tags:** `flight-best-window-want`.
+- **Verify:** Run scripts/check.sh composeApp '*BestWindow*'.
+
+### TV-1264 - Recap the sights passed on a flown route
+**PLANNED** · Low · S · P1 · Depends: TV-1262 · Lanes: compose-ui/flight/best-window, file/flight-detail-page
+- **Run:** ui-lite · Why: reuses the pass calculation, the card layout and saved tracks.
+- **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
+- **Touch:** `composeApp/.../flight/preview/FlownPastCard.kt` (new), `composeApp/.../FlightDetailPage.kt`, seven locale files.
+- **Spec:** After landing, replace the Best window card with "You flew past" when a recorded track is saved on the device. Run `PreviewEncounters` over the contiguous parts from `FlightJourneyEngine.prepareReplay`, with observed heights. List up to five sights by the contract's sight score, with side and distance. Parts without data stay blank; add "Parts of the track are missing" when a gap exists. Say "flew past", never "saw" or "visited". An estimated route shows no recap.
+- **Accept:** A complete track, a track with a gap over the best sight (that sight is absent), a diverted flight, a restricted archive (no card) and no saved track. No visit, stamp or Want change is written.
+- **Test tags:** `flight-flown-past`, `flight-flown-past-sight-<placeId>`.
+- **Verify:** Run scripts/check.sh composeApp '*FlownPast*'.
+
+### TV-1206 - Compare both windows on the globe preview
+**PLANNED** · Med · M · P0 · Depends: TV-1200, TV-1262 · Lanes: compose-ui/flight/window-preview, file/live-flight-journey-screen
+- **Run:** ui · Why: connects existing advice to the globe; layout and states are judged in captures.
+- **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
+- **Touch:** `composeApp/.../flight/journey/LiveFlightJourneyScreen.kt`, `composeApp/.../flight/preview/WindowPreviewPanel.kt` (new), seven locale files, `scripts/screenshot-views/flight-journey.json`.
+- **Spec:** Before departure, open Journey on the route frame with a panel below the globe (right column when wide): the TV-1262 verdict, Both/Left/Right filter, sight list and a draggable time strip. Reuse its input, advice and wording. An unprepared flight offline shows this preview instead of `RetryState`. Selecting a sight seeks the same globe; Back restores the flight page and its scroll. Live and replay modes are unchanged. Add a spoken ordered summary and a selected state that does not rely on colour.
+- **Accept:** Test sparse, daylight, dark, comparable, `DEPENDS`, no-clock and no-catalogue states, and switching flights during a seek. Capture phone and wide, plus Polish and German at 200% text. No raw keys, score or percentage; no screen-reader update per animation frame; no GPS, archive write, live request or second preview entry. Test tags: `flight-preview-panel`, `flight-preview-side-<side>`, `flight-preview-strip`, `flight-preview-sight-<placeId>`.
+- **Verify:** Run scripts/check.sh composeApp '*WindowPreview*'.
+
+### TV-1208 - Compute daylight, sunrise and glare along the route
+**PLANNED** · Low · M · P0 · Depends: TV-1203 · Lanes: shared-domain/flight-preview/sun, shared-domain/flight-preview/clock
+- **Run:** code-low · Why: step, thresholds and glare range are pinned; the daylight test is reused.
+- **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
+- **Touch:** `shared/.../flight/preview/PreviewClock.kt` and `PreviewSun.kt` (new), with tests.
+- **Spec:** `PreviewClock` maps distance fraction to approximate UTC inside valid bounds, and returns only the fraction otherwise. `PreviewSun` supplies `inDaylight` for a pass, sunrise and sunset events with approximate time and window side, and glare intervals per side, all as pinned under Sun. Never apply the fixed-coordinate `horizonEvents` to a moving route.
+- **Accept:** Clock: midnight UTC, leap day, reverse seek, unknown arrival, equal bounds and date line. Sun: polar day and night, sunrise across UTC midnight, two crossings, a westbound flight with a long sunset, missing clock, and a sunset ahead of the aircraft (no side claimed). No duplicated boundary event.
+- **Verify:** Run scripts/check.sh shared '*PreviewClock*' and scripts/check.sh shared '*PreviewSun*'.
+
+### TV-1209 - Offer left and right window cameras
+**PLANNED** · Med · M · P0 · Depends: TV-1206 · Lanes: compose-ui/flight/preview-camera
+- **Run:** ui · Why: connects existing camera modes; motion and controls are judged in captures.
+- **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
+- **Touch:** `composeApp/.../flight/preview/WindowCamera.kt` (new), the globe camera state from #921.
+- **Spec:** Use the `SIDE_LEFT` and `SIDE_RIGHT` globe modes from TV-1193 with the local course, synchronized with the scrubber; define no pose here. Switch between Frame, Follow, Left, Right and Free with an explicit return action. Pause follow while dragging. Show simulated perspective and absence of weather data. Label Left and Right "Simulated view from above the route", because the camera is far higher than the aircraft. Mode changes use the globe's own transition, or are instant with reduced motion.
+- **Accept:** Reverse direction, horizon crossing, reduced motion, interrupted drag and 360 dp controls. No camera jump when scrubbing backward. Test tags: `flight-preview-camera-<mode>`, `flight-preview-camera-reset`.
+- **Verify:** Run scripts/check.sh composeApp '*WindowCamera*'.
+
+### TV-1211 - Verify interactive preview without connectivity
+**PLANNED** · Med · M · P0 · Depends: TV-1209 · Lanes: tests/earth/flight
+- **Run:** ui · Why: offline, privacy and speed limits need an end-to-end check with captures.
+- **Contract:** [Verification](../architecture/EARTH_PREVIEW.md#verification).
+- **Touch:** `composeApp/src/commonTest/.../flight/preview/`, `e2eTest/.../LiveFlightJourneyWebE2ETest.kt`.
+- **Spec:** Add synthetic ZRH–NCE, reverse, polar and date-only scenarios to Journey tests. Toggle offline, select a side, seek a sight, rotate, restore Frame and exit. Assert zero added external calls, visits, personal track writes and background loops. Cover a prepared flight and a flight that only exists in the flight cache.
+- **Accept:** Capture both sides on phone and wide, run a live replay regression including an archived gap, and require input, passes, Sun and advice for SIN–JFK with 1,500 places to take ≤50 ms at p95 on the CI JVM after warm-up, off the main thread.
+- **Verify:** Run scripts/check.sh composeApp '*FlightPreviewOffline*'.
+
+### TV-1212 - Parse both physical runway ends
+**PLANNED** · Low · S · P1 · Depends: none · Lanes: backend-airports/runway-parser
+- **Run:** code-low · Why: pure row decoder with fixed columns and fixtures.
+- **Contract:** [Airport](../architecture/EARTH_PREVIEW.md#airport).
+- **Touch:** `backend/.../geography/imports/` runway row decoder (new) beside `OurAirportsImportService.kt`; leave `importRunways()` as is.
+- **Spec:** Extend the existing OurAirports import path with a pure runways.csv row decoder using the Airport contract. Preserve identifiers as strings, nullable end pairs and exact source edition. Do not change airport scoring facets.
+- **Accept:** CSV fixtures cover 07L/25R, quoted commas, zero coordinates, one partial end, displaced thresholds, invalid feet, water and closed strips.
+- **Verify:** Run scripts/check.sh backend '*RunwayRow*'.
+
+### TV-1213 - Persist versioned runway geometry
+**PLANNED** · Med · M · P1 · Depends: TV-1212 · Lanes: backend-airports/runway-store, file/our-airports-import-service
+- **Run:** code · Why: atomic edition import with a schema change and no ranking change.
+- **Contract:** [Airport](../architecture/EARTH_PREVIEW.md#airport).
+- **Touch:** `backend/.../geography/imports/OurAirportsImportService.kt`, runway persistence (new), `V1213__airport_runways.sql`.
+- **Spec:** Use `V1213__airport_runways.sql`; versions follow the ticket number and may apply out of order. Key by stable airport identity and runway ID. Upsert a validated complete edition atomically, reconcile missing rows only after successful full import. Keep existing longest-strip facet semantics unchanged.
+- **Accept:** Replay identical edition, update one direction, skip unknown airport, reject incomplete snapshot without data loss and compare old ranking output.
+- **Verify:** Run scripts/check.sh backend '*RunwayImport*'.
+
+### TV-1214 - Expose bounded runway details
+**PLANNED** · Low · S · P1 · Depends: TV-1213 · Lanes: backend-airports/runway-read
+- **Run:** code-low · Why: one optional field on an existing read, with a query-count test.
+- **Contract:** [Airport](../architecture/EARTH_PREVIEW.md#airport).
+- **Touch:** `backend/.../geography/application/AirportIntelligenceService.kt`, `backend/.../geography/api/AirportIntelligenceModels.kt`.
+- **Spec:** Extend the existing airport detail read with optional ordered surfaces and source edition. Batch by canonical airport ID. Do not include surfaces in every search item. Missing geometry returns no drawable pair.
+- **Accept:** Test reused IATA, zero rows, parallel suffix ordering, stable serialization and bounded query count for a large hub.
+- **Verify:** Run scripts/check.sh backend '*RunwayDetail*'.
+
+### TV-1215 - Decode optional runway geometry offline
+**PLANNED** · Low · S · P1 · Depends: TV-1214 · Lanes: shared-domain/airport/runways
+- **Run:** code-low · Why: backward-compatible optional fields with corrupt-input tests.
+- **Contract:** [Airport](../architecture/EARTH_PREVIEW.md#airport).
+- **Touch:** `shared/.../api/AirportIntelligenceModels.kt` and its cache tests.
+- **Spec:** Add backward-compatible optional DTOs to airport detail, preserving existing cache invalidation. Retain the last valid edition and never merge different editions of opposite ends.
+- **Accept:** Old response, corrupt pair, unsupported kind and offline reread keep airport detail usable. No fabricated coordinates.
+- **Verify:** Run scripts/check.sh shared '*RunwayDetail*'.
+
+### TV-1216 - Compute runway outlines and headings
+**PLANNED** · Med · M · P1 · Depends: TV-1215 · Lanes: shared-domain/airport/runway-overlay
+- **Run:** code · Why: geometry with pinned projection, precision and date-line cases.
+- **Contract:** [Airport](../architecture/EARTH_PREVIEW.md#airport).
+- **Touch:** `shared/.../airport/RunwayOverlay.kt` (new).
+- **Spec:** Project valid paired endpoints to a centreline. Use true heading or geodesic endpoint bearing, width when known, and separate threshold ticks. Select direction by end identity. Use the current camera transform for both markers and labels.
+- **Accept:** Assert centreline endpoints within one logical pixel at three scales, reversed direction, parallel strips and date line. Unknown width stays a line.
+- **Verify:** Run scripts/check.sh shared '*RunwayOverlay*'.
+
+### TV-1217 - Show the airport and selectable directions
+**PLANNED** · Med · M · P1 · Depends: TV-1216 · Lanes: compose-ui/airport/runway
+- **Run:** ui · Why: new map section whose labels and hierarchy are judged in captures.
+- **Contract:** [Airport](../architecture/EARTH_PREVIEW.md#airport).
+- **Touch:** `composeApp/.../AirportPassport.kt`, `composeApp/.../airport/AirportRunwayMap.kt` (new), seven locale files.
+- **Spec:** Add a compact map to Airport Profile with a whole-airport initial frame, readable end labels, scale and length. Tap either end or select from an accessible list. Highlight direction and show Reset. Do not require imagery.
+- **Accept:** Phone/wide captures of intersecting and missing strips. Closed ends cannot start simulation. Preserve profile scroll and full airport names. Test tags: `airport-runway-map`, `airport-runway-end-<ident>`, `airport-runway-reset`.
+- **Verify:** Run scripts/check.sh composeApp '*AirportRunway*'.
+
+### TV-1218 - Preview takeoff and approach without guessing
+**PLANNED** · Med · M · P1 · Depends: TV-1217, TV-1209 · Lanes: compose-ui/flight/runway
+- **Run:** ui · Why: simulated motion must look clearly simulated; judged in captures.
+- **Contract:** [Airport](../architecture/EARTH_PREVIEW.md#airport).
+- **Touch:** `composeApp/.../flight/preview/RunwaySimulation.kt` (new), `composeApp/.../flight/preview/WindowPreviewPanel.kt`.
+- **Spec:** Offer separate departure and arrival selectors using Airport Profile geometry. Before selection zoom to airport only. After selection animate a straight illustrative path aligned to the chosen end, separate it from cruise with a cut. Reset on flight or edition change.
+- **Accept:** Simulated label throughout, no invented assignment, no discontinuous line through terminal. Verify two directions, missing arrival and cancellation. Test tags: `flight-runway-departure`, `flight-runway-arrival`, `flight-runway-simulated`.
+- **Verify:** Run scripts/check.sh composeApp '*SimulatedRunway*'.
+
+### TV-1219 - Overlay an observed track without claiming an assignment
+**PLANNED** · Low · S · P1 · Depends: TV-1216 · Lanes: shared-domain/flight-replay/runway
+- **Run:** code-low · Why: clipping and gap rules reuse existing replay code.
+- **Contract:** [Airport](../architecture/EARTH_PREVIEW.md#airport).
+- **Touch:** `shared/.../airport/RunwayReplay.kt` (new).
+- **Spec:** Clip available observed samples to the airport viewport and split gaps using FlightJourneyEngine. Preserve provenance and archive restrictions. Do not persist derived runway selections.
+- **Accept:** Two close parallel strips, one isolated point, stale track and a restricted archive never produce an actual-runway badge.
+- **Verify:** Run scripts/check.sh shared '*RunwayReplay*'.
+
+### TV-1220 - Check free overview imagery
+**PLANNED** · Med · S · P1 · Depends: none · Lanes: docs/earth/gibs
+- **Run:** source-research · Why: official layer, terms and native resolution must be read at source.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `docs/research/earth/gibs.md` (new).
+- **Spec:** Read the NASA endpoint in Imagery. Record layer ID, projection, matrix IDs, max native resolution, response headers, credit, permitted commercial interactive use and quotas in docs/research/earth/gibs.md. Stop before tile access if terms are unclear.
+- **Accept:** Dated evidence and explicit allow/deny/unknown by use. Compare installed NASA art to avoid requests at equivalent detail.
+- **Verify:** Run bash scripts/backlog-item.sh --doctor and validate every referenced source or ticket.
+
+### TV-1221 - Check Polish aerial coverage
+**PLANNED** · Med · S · P1 · Depends: none · Lanes: docs/earth/poland
+- **Run:** source-research · Why: Polish data licence and service terms differ and must be read at source.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `docs/research/earth/pl.md` (new).
+- **Spec:** Inspect GUGiK sheet index and service rules for KRK and a Kraków attraction. Separate data reuse from embedding the service. Document native resolution, date, licence, required credit and CORS in docs/research/earth/pl.md.
+- **Accept:** Record one real footprint and one unavailable case. Absent service permission leaves downloads-only or denied status.
+- **Verify:** Run bash scripts/backlog-item.sh --doctor and validate every referenced source or ticket.
+
+### TV-1222 - Check Spanish aerial coverage
+**PLANNED** · Med · S · P1 · Depends: none · Lanes: docs/earth/spain
+- **Run:** source-research · Why: Spanish data licence and service terms differ and must be read at source.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `docs/research/earth/es.md` (new).
+- **Spec:** Inspect PNOA maximum-actuality COG metadata for ALC and Alicante city, and separately qualify the direct viewing endpoint. Record exact sheet, dates, projection, terms, attribution and native scale in docs/research/earth/es.md.
+- **Accept:** Document both 3D sampling and modified video rights independently of 2D viewing. Missing evidence disables that use.
+- **Verify:** Run bash scripts/backlog-item.sh --doctor and validate every referenced source or ticket.
+
+### TV-1223 - Qualify local mosaic and height inputs
+**PLANNED** · Med · S · P1 · Depends: none · Lanes: docs/earth/copernicus
+- **Run:** source-research · Why: edition, datum and derivative credit must be read at source.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `docs/research/earth/copernicus.md` (new).
+- **Spec:** Record exact Sentinel quarterly RGB and GLO-30 editions, coverage gaps, vertical datum, no-data values, derivative credits and download limits in docs/research/earth/copernicus.md. Use official sources in Imagery.
+- **Accept:** Provide separately reproducible metadata checks for one coast and one mountain. No shared credentials or claim of 3D buildings.
+- **Verify:** Run bash scripts/backlog-item.sh --doctor and validate every referenced source or ticket.
+
+### TV-1224 - Define use-specific image permissions
+**PLANNED** · Low · S · P1 · Depends: none · Lanes: shared-domain/earth/policy
+- **Run:** code-low · Why: immutable types and refusal rules are pinned.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `shared/.../earth/EarthPolicy.kt` (new package).
+- **Spec:** Implement immutable descriptor, cache key, allowed-use enum and typed refusal reasons from Imagery in shared/earth. Require explicit permission, unexpired edition and geographic coverage before resolution.
+- **Accept:** A display-only source fails export and region requests. Edition, style and density isolate cache entries. Unknown use always fails closed.
+- **Verify:** Run scripts/check.sh shared '*EarthPolicy*'.
+
+### TV-1225 - Select the simplest free viewing source
+**PLANNED** · Med · M · P1 · Depends: TV-1220, TV-1221, TV-1222, TV-1224 · Lanes: shared-domain/earth/registry
+- **Run:** code · Why: source selection order over reviewed descriptors.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `shared/.../earth/EarthRegistry.kt` (new).
+- **Spec:** Populate a reviewed allowlist from the three reports. Select one permitted source per area by scale and rights. Prefer direct anonymous EPSG:3857 raster requests. If none qualify retain installed art and document the gap. No user-provided hosts or funded infrastructure.
+- **Accept:** Inject mock overlapping coverages, expired licence, overzoom and empty registry. Verify ordering and that no URL is built for a denied request.
+- **Verify:** Run scripts/check.sh shared '*EarthRegistry*'.
+
+### TV-1226 - Translate tile matrix coordinates
+**PLANNED** · Low · S · P1 · Depends: TV-1224, TV-801 · Lanes: compose-ui/explore-map/earth-grid
+- **Run:** code-low · Why: coordinate arithmetic with exact corner fixtures.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `composeApp/.../explore/map/EarthGrid.kt` (new), reusing `OsmTileMath.kt`.
+- **Spec:** Adapt existing TileKey and MapCameraState using explicit matrix origin, resolution and tile size. Wrap x only at a global seam, clip y to Mercator bounds. Reject incompatible regional grids for direct display.
+- **Accept:** Test NW/SE corners, 256/512 density, row/column order, antimeridian and polar limits with synthetic tiles.
+- **Verify:** Run scripts/check.sh composeApp '*EarthGrid*'.
+
+### TV-1227 - Load visible imagery within one shared budget
+**PLANNED** · Med · M · P1 · Depends: TV-1226, TV-1225 · Lanes: compose-ui/explore-map/earth-fetch, compose-ui/explore-map/earth-provider, file/osm-tile-controller
+- **Run:** code · Why: shared cache extraction, cancellation and provider failure rules.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `composeApp/.../explore/map/OsmTileController.kt`, `composeApp/.../explore/map/ImageBudget.kt` and `EarthTileLoader.kt` (new).
+- **Spec:** Extract neutral cancellation and LRU mechanics from `OsmTileController` with separate policies. Put all decoded map images behind one budget: 48 MiB on Android and iOS, 64 MiB on Web and desktop. Expose a reservation that the globe picture and globe tiles also use. Deduplicate identical in-flight requests and reject wrong MIME or dimensions. Bind the reviewed endpoint with the selected descriptors and existing platform HTTP adapters: build paths from vetted templates, reject off-list redirects and never attach Tripventory authentication. Follow the contract's retry rules; CARTO keeps its own automatic retries. An empty registry stays usable.
+- **Accept:** Mock rapid pan, 401/403/429, offline, huge decode, slow old response after switch and eviction. Assert at most four requests, zero startup work and no automatic imagery retry. With Explore tiles and a globe reservation open together, total decoded bytes stay under the cap. Assert exact fixture requests, no GPS or account fields and denied origins rejected. Live checks only for approved origins.
+- **Verify:** Run scripts/check.sh composeApp '*EarthLoader*' and scripts/check.sh composeApp '*OsmTile*'.
+
+### TV-1229 - Switch Explore between Atlas, Map, Satellite and Hybrid
+**PLANNED** · Med · M · P1 · Depends: TV-1227 · Lanes: compose-ui/explore-map/layers, compose-ui/explore-map/credits, file/explore-interactive-map-pane
+- **Run:** ui · Why: layer control and credits are judged in captures.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `composeApp/.../explore/ExploreInteractiveMapPane.kt`, `composeApp/.../explore/map/EarthLayers.kt` and `EarthCredit.kt` (new), seven locale files.
+- **Spec:** Use `ExploreInteractiveMapPane` and the existing basemap slot. Keep camera, selection, pins, filters and list unchanged. Hybrid uses approved vector labels above imagery. Show Satellite and Hybrid only when TV-1225 has a source permitted for display; with none, the control looks as it does today. Outside a source's area keep the choice, show Atlas and say "No satellite images here". Leave in-flight window mode offline. Add one credit control outside the bottom sheet and navigation, reused by every Earth surface: aerial or satellite, edition, metres per pixel if known, and capture date or "date unknown".
+- **Accept:** Register phone/wide captures with partial coverage, failed tile and switch mid-pan. No dark tint on imagery, blank map, hidden attribution or second gesture handler. An empty registry hides both choices. Open the credit with TalkBack and keyboard; a previous credit disappears only with its pixels, including mixed-source frames. Test tags: `explore-layer-<layer>`, `explore-layer-unavailable`, `earth-credit`.
+- **Verify:** Run scripts/check.sh composeApp '*EarthLayers*' and scripts/check.sh composeApp '*EarthCredit*'.
+
+### TV-1231 - Frame attractions by geometry
+**PLANNED** · Low · S · P1 · Depends: TV-801 · Lanes: compose-ui/explore-map/sight-bounds
+- **Run:** code-low · Why: bounding-box arithmetic with pinned padding.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `composeApp/.../explore/map/EarthSightFrame.kt` (new).
+- **Spec:** Fit approved polygons or bounding boxes with 12% padding and safe insets. For point-only records use existing detail zoom capped by source. Compute minimal longitude span across the seam. Never infer property boundaries.
+- **Accept:** Pin a building, an island crossing 180°, a large park and invalid geometry. All valid vertices remain visible.
+- **Verify:** Run scripts/check.sh composeApp '*EarthSightFrame*'.
+
+### TV-1232 - Show imagery on Explore attraction details
+**PLANNED** · Med · M · P1 · Depends: TV-1229, TV-1231 · Lanes: compose-ui/explore/sight, file/explore-sight-map
+- **Run:** ui · Why: sight framing and return path are judged in captures.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `composeApp/.../explore/ExploreSightMap.kt`.
+- **Spec:** Reuse ExploreSightMap and the layer control on explicit tap. Support outline, full-screen and return to same list position. No auto-download on feed cards. Keep Atlas when HD unavailable.
+- **Accept:** Capture mountain, city, island and missing geometry. Verify a tap selects the right ID, coverage badge and restored scroll on back. Test tags: `sight-map-expand`, `sight-map-layer`, `sight-map-close`.
+- **Verify:** Run scripts/check.sh composeApp '*EarthSight*'.
+
+### TV-1233 - Align runway and replay overlays with aerial imagery
+**PLANNED** · Med · M · P1 · Depends: TV-1229, TV-1217, TV-1219 · Lanes: compose-ui/airport/runway
+- **Run:** ui · Why: overlay legibility and alignment are judged in captures.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `composeApp/.../airport/AirportRunwayMap.kt`.
+- **Spec:** Reuse Earth basemap, units, labels and source credit under Airport Profile. Switch to imagery without refitting and keep strip lines legible at both scales. Preserve track gaps.
+- **Accept:** Inspect KRK and ALC if approved, synthetic otherwise. Compare runway endpoints against independent control points, report residuals and suppress misregistered overlay beyond documented source uncertainty. Test tags: `airport-runway-layer`, `airport-runway-misaligned`.
+- **Verify:** Run scripts/check.sh composeApp '*EarthAirport*'.
+
+### TV-1234 - Define the portable imagery manifest
+**PLANNED** · Low · S · P1 · Depends: TV-1224, TV-1223 · Lanes: shared-domain/earth/manifest
+- **Run:** code-low · Why: versioned format with pinned fields and rejection cases.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `shared/.../earth/EarthManifest.kt` (new), read by the app and written by the TV-1235 script.
+- **Spec:** Implement versioned local manifest with source, edition, coverage, CRS, scale, use grants, credit, byte counts, expiry and SHA-256 per object. Canonicalize order and reject duplicate keys, traversal or unexpected URLs.
+- **Accept:** Synthetic round trip, bad digest, unsupported version, expired licence and oversized input. Keep all bulk assets outside Git.
+- **Verify:** Run scripts/check.sh shared '*EarthManifest*'.
+
+### TV-1235 - Prepare a local region from authorized files
+**PLANNED** · Med · M · P1 · Depends: TV-1234, TV-1221, TV-1222 · Lanes: scripts/earth-raster
+- **Run:** ops · Why: reproducible command-line conversion with hash checks.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `scripts/earth/prepare_region.py`, `scripts/tests/test_earth_raster.py` (new), `scripts/check-digest.sh`.
+- **Spec:** Build a local-only reproducible raster conversion command using available open geospatial tooling outside the app. Clip an explicit AOI, reproject georeferenced inputs to Web Mercator, preserve alpha and no-data, produce bounded pyramids and manifest. No service crawling.
+- **Accept:** Run tiny synthetic sheet twice and compare pixel/manifest hashes. Test seam, cloud mask, unknown projection and input byte cap. Provide exact invocation and tool versions.
+- **Verify:** Run python3 -m unittest discover -s scripts/tests -p 'test_earth_raster*.py' with synthetic local inputs; add the same line to scripts/check-digest.sh so CI runs it, and confirm a nonzero test count.
+
+### TV-1236 - Resolve globe tile residency across graphics backends
+**PLANNED** · High · M · P1 · Depends: TV-1200, TV-1227, TV-1234 · Lanes: compose-ui/globe/imagery
+- **Run:** arch · Why: no texture strategy is chosen yet; decide it from measured platform limits.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `composeApp/.../globe/` renderer and shader programs from #921, `docs/architecture/GLOBE_RENDERING_ENGINE.md`.
+- **Spec:** In the existing globe renderer compare a bounded texture atlas with projected clipped surface patches. Measure real shader limits, seam error and texture churn across Skia, AGSL and legacy fallback. Implement the smallest viable shared residency boundary, document the choice and keep old render path. Take all texture memory from the TV-1227 budget, including the bundled globe picture.
+- **Accept:** Use a numbered synthetic grid at poles, horizon and seam. Require ≤1 px shared-edge error, bounded live textures, no GPU readback in gestures, and fallback on context loss. Record device gaps. Total decoded images stay within the platform cap while Explore tiles are cached.
+- **Verify:** Run scripts/check.sh composeApp '*GlobeResidency*'.
+
+### TV-1237 - Refine the visible globe without flicker
+**PLANNED** · Med · M · P1 · Depends: TV-1236 · Lanes: compose-ui/globe/imagery
+- **Run:** code · Why: level selection with pinned hysteresis and fade.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `composeApp/.../globe/GlobeLod.kt` (new).
+- **Spec:** Resolve visible globe patches with the shared policy. Choose level from projected texel size, use 20% hysteresis and 180 ms parent-to-child fade. Keep parent through missing siblings. Suppress fade for reduced motion.
+- **Accept:** Record fast zoom, reverse, cache eviction and sparse local patch. One outstanding fetch per key and no view of the back hemisphere.
+- **Verify:** Run scripts/check.sh composeApp '*GlobeLod*'.
+
+### TV-1238 - Use a verified local image pack
+**PLANNED** · Med · M · P1 · Depends: TV-1235, TV-1237 · Lanes: compose-ui/globe/local
+- **Run:** code · Why: verified local reads through the existing texture path.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `composeApp/.../globe/GlobeLocalPack.kt` (new).
+- **Spec:** Bind validated local pack reads to the same texture path. Restrict reads to manifest members and the current viewport. Release descriptors on close and react to deletion. Keep this independent of managed regional downloads.
+- **Accept:** Toggle airplane mode mid-zoom and swap editions. Detect corruption and fail to installed art with preserved camera and attribution.
+- **Verify:** Run scripts/check.sh composeApp '*GlobeLocal*'.
+
+### TV-1239 - Register permitted imagery with existing region storage
+**PLANNED** · Med · M · P2 · Depends: TV-1238, TV-834 · Lanes: compose-ui/explore-map/offline
+- **Run:** code · Why: extends the existing region manager with rights and atomic install.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `composeApp/.../explore/map/OfflineRegions*.kt` from TV-834.
+- **Spec:** Extend TV-834 for licensed packages with declared size, explicit opt-in, resume, atomic install and deletion. No background prefetch, no bulk tile service requests. Keep partial downloads non-drawable.
+- **Accept:** Quota, interruption, expired rights and checksum failure preserve the working edition. Region removal invalidates both renderers.
+- **Verify:** Run scripts/check.sh composeApp '*EarthRegions*'.
+
+### TV-1240 - Animate a continuous Earth dive and pullback
+**PLANNED** · Med · M · P1 · Depends: TV-1237, TV-1209 · Lanes: compose-ui/globe/camera
+- **Run:** code · Why: pinned camera maths with drift limits.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `composeApp/.../globe/EarthDive.kt` (new).
+- **Spec:** Add pure keyframes to the existing camera timeline. Interpolate log distance with smoothstep, shortest quaternion arc, and screen-space target lock at handoff. Crossfade to the aligned tangent plane only inside the valid overlap. Reverse uses the same path.
+- **Accept:** Measure ≤2 px target drift during handoff at three aspect ratios. Check poles, seam, antipodal move, seek, interrupt and immediate reduced-motion finish.
+- **Verify:** Run scripts/check.sh composeApp '*EarthDive*'.
+
+### TV-1241 - Connect takeoff, cruise and approach in HD
+**PLANNED** · Med · M · P1 · Depends: TV-1240, TV-1218, TV-1233 · Lanes: compose-ui/flight/preview-camera
+- **Run:** ui · Why: timing across three shots is judged in captures.
+- **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
+- **Touch:** `composeApp/.../flight/preview/WindowCamera.kt`, `composeApp/.../flight/preview/FlightFilm.kt` (new).
+- **Spec:** Compose a 30 s default preview with 5 s departure, 18 s cruise and 7 s arrival. Use airport-wide framing unless selected, animate plane along illustrative segments, keep provenance and enable skip. Never force online access.
+- **Accept:** Scrub each boundary with/without selected ends, offline and lost network. Return from Free without replaying. Ensure projected aircraft and route coincide. Test tags: `flight-film-play`, `flight-film-skip`.
+- **Verify:** Run scripts/check.sh composeApp '*EarthFlight*'.
+
+### TV-1242 - Fly from globe to an attraction
+**PLANNED** · Med · M · P1 · Depends: TV-1240, TV-1232 · Lanes: compose-ui/explore/sight
+- **Run:** ui · Why: presets are pinned; framing is judged in captures.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `composeApp/.../explore/ExploreSightMap.kt`, `composeApp/.../explore/map/SightShot.kt` (new).
+- **Spec:** Add Fly here to the expanded sight map. Keep a single canvas active. Camera distance is 1.6 × the sight frame diagonal. Presets: `ISLAND` looks straight down with no orbit; `PEAK` and `VOLCANO` look 30° down and orbit 90° in 12 s; everything else looks 45° down and orbits 30° in 6 s. Restore the exact camera on exit.
+- **Accept:** Check missing HD, interruption, keyboard back, reduced motion and wide layout. Register three distinct category captures. Test tags: `sight-fly`, `sight-fly-stop`.
+- **Verify:** Run scripts/check.sh composeApp '*EarthFly*'.
+
+### TV-1243 - Decode bounded elevation samples
+**PLANNED** · Low · S · P1 · Depends: TV-1234 · Lanes: shared-domain/earth/elevation
+- **Run:** code-low · Why: bilinear sampling with hand-computed fixtures.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `shared/.../earth/EarthElevation.kt` (new).
+- **Spec:** Support local GLO-30 derivatives only. Keep vertical datum, source spacing and void mask. Bilinear interpolate valid neighbours, reject unknown conversions, avoid interpolating through voids.
+- **Accept:** Flat ocean, ramp, negative elevation, void corner and shared tile edge. Compare against hand-computed heights.
+- **Verify:** Run scripts/check.sh shared '*EarthElevation*'.
+
+### TV-1244 - Qualify a bounded terrain surface
+**PLANNED** · High · M · P1 · Depends: TV-1243, TV-1236 · Lanes: compose-ui/globe/terrain
+- **Run:** arch · Why: no mesh strategy is chosen yet; decide it from measured platform limits.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `composeApp/.../globe/GlobeTerrain.kt` (new), `docs/architecture/GLOBE_RENDERING_ENGINE.md`.
+- **Spec:** Choose a patch mesh strategy after comparing shared edge stitching and skirts on current Compose targets. Use real scale, common datum, frustum culling and screen-space error. Keep flat imagery on incapable devices. Do not fork the camera or introduce buildings.
+- **Accept:** Benchmark ridge, valley, shore, horizon and missing patch. Record triangle and frame budgets by platform, seam artifacts, memory pressure and failover under repeated disposal.
+- **Verify:** Run scripts/check.sh composeApp '*GlobeTerrain*'.
+
+### TV-1245 - Explain terrain masking in window advice
+**PLANNED** · Med · M · P1 · Depends: TV-1243, TV-1206 · Lanes: shared-domain/flight-preview/occlusion, compose-ui/flight/window-preview
+- **Run:** ui · Why: pinned line-of-sight calculation plus an explanation judged in captures.
+- **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
+- **Touch:** `shared/.../flight/preview/WindowOcclusion.kt` (new), `composeApp/.../flight/preview/WindowPreviewPanel.kt`, seven locale files.
+- **Spec:** Consume elevation samples along the aircraft-to-sight chord with curvature in the common datum. Step no coarser than available cell spacing within a bounded local corridor. If sample budget or coverage is insufficient return unknown. Exclude only definitely blocked sights and show why. In the preview, show blocked sights in a collapsed "Hidden by mountains" list. Read elevation only while the preview is visible, recompute once per route edition and cancel on exit.
+- **Accept:** Synthetic ridge hides the low sight while a high peak remains visible. Missing datum, void and unknown aircraft altitude never imply clear weather or guaranteed visibility. Capture phone and wide with a ridge that flips the advice, a void that changes nothing, and a removed pack that resets it. No elevation read at startup. Test tag: `flight-preview-hidden`.
+- **Verify:** Run scripts/check.sh shared '*WindowOcclusion*' and scripts/check.sh composeApp '*WindowTerrain*'.
+
+### TV-1246 - Extend the registered Motion globe with geographic shots
+**PLANNED** · Med · M · P1 · Depends: TV-1200, TV-535, TV-528 · Lanes: compose-ui/motion/globe
+- **Run:** code · Why: extra camera presets on the registered scene, with seek tests.
+- **Contract:** [Film](../architecture/EARTH_PREVIEW.md#film).
+- **Touch:** `composeApp/.../motion/scenes/` globe scene from TV-1194, `shared/.../domain/motion/MotionSchemaRegistry.kt`.
+- **Spec:** Build on TV-1194. Add orbit, frame, chase and overhead presets via the existing component registry and generated schema. Inputs are approved anchors, duration and normalized progress only. Keep v1 hashes stable.
+- **Accept:** At frames 0, middle and last compare sequential and random seeks including backward jumps. Reject non-finite poses and private coordinates in editorial payloads.
+- **Verify:** Run scripts/check.sh composeApp '*MotionEarth*'.
+
+### TV-1247 - Validate assets against the exact film revision
+**PLANNED** · Low · S · P1 · Depends: TV-1234, TV-528 · Lanes: shared-domain/motion/earth-assets
+- **Run:** code-low · Why: hash and permission checks with pinned failure cases.
+- **Contract:** [Film](../architecture/EARTH_PREVIEW.md#film).
+- **Touch:** `shared/.../domain/motion/MotionEarthAssets.kt` (new).
+- **Spec:** Bind ordered local object hashes, approved use, credits and edition to immutable project revision. Recheck before encoding. Disallow access to display-only cache, paths or arbitrary remote asset references.
+- **Accept:** An edited source, revoked permission, changed revision or missing credit blocks export with a specific object ID. Order changes alone preserve canonical hash.
+- **Verify:** Run scripts/check.sh shared '*MotionEarthRights*'.
+
+### TV-1248 - Plan shot coverage before local rendering
+**PLANNED** · Med · M · P1 · Depends: TV-1246, TV-1247, TV-1238, TV-1240 · Lanes: compose-ui/motion/earth-assets
+- **Run:** code · Why: deterministic asset selection with a zero-network proof.
+- **Contract:** [Film](../architecture/EARTH_PREVIEW.md#film).
+- **Touch:** `composeApp/.../motion/artifacts/` shot planner (new).
+- **Spec:** Evaluate each output camera at native cadence, union visible keys by edition, resolve local parents deterministically and freeze the selected set. Check disk and rights before rendering. Expose a missing-area list and explicit re-preview on lower detail.
+- **Accept:** Offline 2700-frame run with a fake source records zero network calls. Missing middle tile blocks unapproved substitution. Reordered seeks preserve source IDs.
+- **Verify:** Run scripts/check.sh composeApp '*MotionEarthPack*'.
+
+### TV-1249 - Define runway versus distance comparison
+**PLANNED** · Low · S · P1 · Depends: TV-1216, TV-528 · Lanes: shared-domain/motion/earth-comparison
+- **Run:** code-low · Why: typed input and arithmetic with exact expected values.
+- **Contract:** [Film](../architecture/EARTH_PREVIEW.md#film).
+- **Touch:** `shared/.../domain/motion/MotionRunwayComparison.kt` (new).
+- **Spec:** Add a typed comparison input using SI values and verified identities. Distinguish strip length, end-to-end distance and observed track. Derive ratios before rounding, forbid invalid denominator and unsupported superlatives.
+- **Accept:** Synthetic 3700 m vs 400 m gives 9.25. Verify seven-locale formatting, unit conversion, tied ranks and actual-vs-scheduled labels.
+- **Verify:** Run scripts/check.sh shared '*MotionRunway*'.
+
+### TV-1250 - Draw runway highlights and route counters
+**PLANNED** · Med · M · P1 · Depends: TV-1249, TV-1246 · Lanes: compose-ui/motion/earth-comparison
+- **Run:** ui · Why: label placement over moving imagery is judged in frames.
+- **Contract:** [Film](../architecture/EARTH_PREVIEW.md#film).
+- **Touch:** `composeApp/.../motion/scenes/RunwayComparisonScene.kt` (new), `composeApp/.../motion/scenes/MotionSceneRegistry.kt`.
+- **Spec:** Compose existing TV-528 counters, flag labels and aircraft trace on geographic anchors. Use original neutral plane art unless type verified. Highlight physical ends and show scale only on overhead shots. Keep rank and distance outside platform controls.
+- **Accept:** Check 4:5 and 9:16 start/mid/end, moving labels, long names, tie, dark terrain and reduced motion. Verify exact final values and no marker drift.
+- **Verify:** Run scripts/check.sh composeApp '*MotionRunway*'.
+
+### TV-1251 - Build the repeatable 45 second countdown fixture
+**PLANNED** · Low · S · P1 · Depends: TV-1249, TV-526 · Lanes: shared-domain/motion/countdown
+- **Run:** code-low · Why: synthetic fixture with exact frame ranges.
+- **Contract:** [Film](../architecture/EARTH_PREVIEW.md#film).
+- **Touch:** `shared/src/jvmTest/.../domain/motion/` countdown fixture and test (new).
+- **Spec:** Extend the existing ten-route fixture as a separate version with Film frame ranges, explicit tie, parallel traces in one slot, seven locales, private-data-free IDs and end hold. Do not overwrite the original golden.
+- **Accept:** Validate all 2700 frames partition exactly once, ten unique slots, final totals and schema rejects an invented component. Keep fixture synthetic.
+- **Verify:** Run scripts/check.sh shared '*MotionCountdown*'.
+
+### TV-1252 - Bind approved route evidence to editorial facts
+**PLANNED** · Med · M · P1 · Depends: TV-516, TV-1249 · Lanes: backend-motion/public-facts/earth
+- **Run:** code · Why: extends the existing public resolver with expiry and scope rules.
+- **Contract:** [Film](../architecture/EARTH_PREVIEW.md#film).
+- **Touch:** `backend/.../motion/application/catalogue/`.
+- **Spec:** Extend the existing public resolver with endpoints, source date, distance method, schedule validity and airport geometry. Preserve exclusions for unsupported and expired data. Require reviewed global scope before claiming a worldwide record.
+- **Accept:** A stale airline listing, seasonal closure, missing timetable or ambiguous airport cannot produce a current commercial ranking. Test pending proofs and scoped alternative titles.
+- **Verify:** Run scripts/check.sh backend '*MotionRouteFacts*'.
+
+### TV-1253 - Preview an owner-only satellite reel
+**PLANNED** · Med · M · P1 · Depends: TV-1250, TV-1251, TV-1252, TV-1248, TV-517, TV-529 · Lanes: compose-ui/motion/editor
+- **Run:** ui · Why: Studio template controls are judged in captures.
+- **Contract:** [Film](../architecture/EARTH_PREVIEW.md#film).
+- **Touch:** `composeApp/.../motion/` owner Studio from TV-517 and TV-529, seven locale files.
+- **Spec:** Offer the countdown template in desktop Studio, select approved public subjects, review ordering, revise headline, choose shot and replay exact revision. Display coverage and licence issues inline. Keep synthetic examples visibly marked.
+- **Accept:** Deny ordinary identity and private lookup, edit one slot, verify new revision and unchanged prior preview. Inspect both formats including hook, transition and final credits. Test tags: `motion-earth-template`, `motion-earth-coverage`, `motion-earth-approve`.
+- **Verify:** Run scripts/check.sh composeApp '*MotionEarthStudio*'.
+
+### TV-1254 - Qualify the local owner reel end to end
+**PLANNED** · Med · M · P1 · Depends: TV-1253, TV-549, TV-518, TV-522, TV-531 · Lanes: tests/motion-release/earth
+- **Run:** ui · Why: decoded output is compared with preview frames by eye.
+- **Contract:** [Film](../architecture/EARTH_PREVIEW.md#film).
+- **Touch:** Motion release tests and `docs/implementation/status/TV-1254.md`.
+- **Spec:** Run both portrait formats through the qualified desktop adapter after explicit confirmation. Decode frame count, timestamps, silent streams, cover, captions, credits and random samples. Check cancellation, seven-day cleanup and network isolation.
+- **Accept:** Require 2700 video frames at 60 fps, no audio, no unapproved assets or screen capture. Compare preview landmark locations and final stats. Retain measured report, no production claim on fake encoder.
+- **Verify:** Run scripts/check.sh composeApp '*MotionEarthExport*'.
+
+### TV-1255 - Qualify interactive preview on device
+**PLANNED** · Med · M · P0 · Depends: TV-1200, TV-1211 · Lanes: tests/earth/device
+- **Run:** ui · Why: device timing, memory and captures on real hardware.
+- **Contract:** [Verification](../architecture/EARTH_PREVIEW.md#verification).
+- **Touch:** `docs/implementation/status/TV-1255.md`, preview performance test.
+- **Spec:** Reuse the upstream device matrix. Measure baseline and preview on the same build and route across Android, iOS and Web. Compare cold launch, p50/p95 frame time, peak decoded bytes and retained textures after ten open-close cycles. Record hardware and thermal state.
+- **Accept:** No imagery at startup, no growing retained textures, target 60 fps with 30 fps fallback and ≤5% median inactive-screen regression across five paired trials. Publish missing evidence explicitly.
+- **Verify:** Run scripts/check.sh composeApp '*FlightPreviewPerf*'.
+
+### TV-1256 - Verify HD and terrain in the app
+**PLANNED** · Med · M · P1 · Depends: TV-1241, TV-1242, TV-1244, TV-1245, TV-1255 · Lanes: tests/earth/qualification
+- **Run:** ui · Why: layer, terrain and failure behaviour on real hardware.
+- **Contract:** [Verification](../architecture/EARTH_PREVIEW.md#verification).
+- **Touch:** `docs/implementation/status/TV-1256.md`, Earth qualification test.
+- **Spec:** Run the same device protocol on a coast, mountain, city and island. Switch layers during network loss. Check byte cap, denial, credits, screen-reader list, thermal fallback and no extra requests on unrelated screens.
+- **Accept:** Record signed-off coverage matrix by use, compare to no-HD build, disable only unsupported layers. Keep the offline preview independently releasable.
+- **Verify:** Run scripts/check.sh composeApp '*EarthQualification*'.
+
+### TV-1257 - Orbit summits and fly over terrain
+**PLANNED** · Med · M · P2 · Depends: TV-1244, TV-1242 · Lanes: compose-ui/explore/sight
+- **Run:** ui · Why: orbit framing over terrain is judged in captures.
+- **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
+- **Touch:** `composeApp/.../explore/map/SightShot.kt`.
+- **Spec:** Add opt-in terrain to the expanded map. Orbit around actual summit coordinates at constant target, clip below-surface poses and let drag interrupt. Fall back to the same overhead frame when unavailable.
+- **Accept:** Test ridge, missing elevation, extreme tilt and reduced motion. No hidden animation after leaving. Record phone and wide captures. Test tags: `sight-terrain`, `sight-terrain-unavailable`.
+- **Verify:** Run scripts/check.sh composeApp '*EarthOrbit*'.
+
+### TV-1258 - Replay confirmed road trips and saved journeys
+**PLANNED** · Med · M · P2 · Depends: TV-1240 · Lanes: compose-ui/journeys/replay
+- **Run:** code · Why: ordered stops and gaps on an existing camera.
+- **Contract:** [Integration](../architecture/EARTH_PREVIEW.md#integration-with-open-branches).
+- **Touch:** `composeApp/.../RoadTripMapHandoff.kt`, `composeApp/.../journeys/JourneyReplay.kt` (new).
+- **Spec:** Use ordered saved stops or GPX geometry in the same camera. Draw gaps and unknown order without connecting them. Preserve stop IDs and transport type. Never infer a flight for a road leg or credit visits.
+- **Accept:** Revisit a city twice, cross the date line, include an unordered group and verify no phantom line or saved activity changes.
+- **Verify:** Run scripts/check.sh composeApp '*EarthJourney*'.
+
+### TV-1259 - Add deterministic mountain flyovers
+**PLANNED** · Med · M · P2 · Depends: TV-1244, TV-1248 · Lanes: compose-ui/motion/earth-terrain
+- **Run:** code · Why: terrain shots with seek parity and frozen data.
+- **Contract:** [Film](../architecture/EARTH_PREVIEW.md#film).
+- **Touch:** `composeApp/.../motion/scenes/` terrain scene (new).
+- **Spec:** Register terrain orbit and ridge crossing as optional public shots. Freeze height edition and bounds in the same pack, export at real scale. Preserve overhead option when data unavailable after explicit revision.
+- **Accept:** Check seek parity at ridge line, clipped horizon, expired DSM and watermark attribution. Ensure no online sampling in frame loop.
+- **Verify:** Run scripts/check.sh composeApp '*MotionEarthTerrain*'.
+
+### TV-1260 - Match an Earth dive to a local owner shot
+**PLANNED** · Med · M · P2 · Depends: TV-1253, TV-1247 · Lanes: compose-ui/motion/editor
+- **Run:** code · Why: local media matching with strict access and rights checks.
+- **Contract:** [Film](../architecture/EARTH_PREVIEW.md#film).
+- **Touch:** `composeApp/.../motion/` owner Studio and desktop media picker.
+- **Spec:** Allow one explicitly selected rights-cleared original still or silent clip in desktop preview, align a manual anchor, bearing and crop to the final geographic pose. Use local opaque handles, strip location metadata, reject unsupported decoders and audio tracks. No upload or indexing of private media.
+- **Accept:** Test revoked local access, relink by digest, mismatched file, cancellation and no path in script or archive. Require preview approval and the same export gates before output.
+- **Verify:** Run scripts/check.sh composeApp '*MotionEarthMatch*'.
+
+### TV-1265 - Carry previewed sights into Flight Mode
+**PLANNED** · Med · M · P2 · Depends: TV-1262 · Lanes: compose-ui/explore/flight-mode, shared-domain/flight-preview/handoff
+- **Run:** ui · Why: merges planned and live lists in one panel, judged in captures.
+- **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
+- **Touch:** `composeApp/.../explore/FlightMode.kt`, `shared/.../flight/preview/PreviewHandoff.kt` (new), seven locale files.
+- **Spec:** When Flight Mode opens within the scheduled window of one flight, offer "Use the sights from your flight". The user confirms; nothing starts GPS by itself. Show planned sights under "Coming up", ordered by distance along the route, and remove each one when the live position has passed it by 20 km. The live position always decides the side. If the aircraft is more than 50 km from the planned route, hide the planned list and say "Your flight is on a different route". Without GPS keep the approximate times and label them.
+- **Accept:** On-route, 60 km off-route, no GPS fix, two overlapping flights (ask which one), a diverted flight and app restart. Works in airplane mode. No visit is credited and the preview is not stored as an observed track. Test tags: `flight-window-planned`, `flight-window-planned-off-route`.
+- **Verify:** Run scripts/check.sh shared '*PreviewHandoff*' and scripts/check.sh composeApp '*FlightMode*'.
+
+### TV-1266 - Name city lights on night flights
+**PLANNED** · Med · S · P2 · Depends: TV-1262 · Lanes: shared-domain/flight-preview/city-lights, compose-ui/flight/best-window
+- **Run:** ui · Why: a second sight type needs restrained wording and captures.
+- **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
+- **Touch:** `shared/.../flight/preview/CityLights.kt` (new), `composeApp/.../flight/preview/BestWindowCard.kt`, seven locale files.
+- **Spec:** For passes in the dark, list large cities only: World Capitals and Top Cities set members. First confirm that the offline place snapshot carries their coordinates and set membership; if not, add membership to the snapshot. Range 60 km, at least 10 km to the side, capped by the horizon. Show up to three under "City lights", separate from the daylight verdict. Add a night verdict, by the contract's score with weight 1 and its moved-route check, only when no daylight sight exists.
+- **Accept:** Full night, dusk in mid-flight, polar day, no city in range, a capital that is also a Top City (listed once) and no clock (no section). The daylight verdict is unchanged. Test tag: `flight-best-window-city-lights`.
+- **Verify:** Run scripts/check.sh shared '*CityLights*' and scripts/check.sh composeApp '*BestWindow*'.
 
 ## E10 - Explore: The Living Atlas (high product priority)
 
@@ -4990,9 +5605,23 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Accept:** Human override wins, stale or absent automatic text falls back to reviewed EN, absent public copy hides only the explanation. Keep source links, ratings and ordering unchanged. No translation request at read time or in CI.
 - **Verify:** Seed and snapshot parity, offline locale switching, and independent phone/wide review of the expanded explanation.
 
+### TV-1187 - Travel Story end-to-end reconstruction
+**IN_PROGRESS** · High · XL · P1 · Depends: TV-264, TV-297, TV-298, TV-328, TV-331, TV-354, TV-378, TV-700, TV-701 · Lanes: shared-domain/story, backend-intelligence/story, backend-visits/story, backend-roadtrips/story, backend-aviation/story, backend-identity/travel-context, backend-archive/story, compose-ui/story, data/signature-places
+- **Contract:** Owner decisions `OD-59`–`OD-64` (2026-12-22), `PRODUCT_PRINCIPLES.md` §3–§5, `DESIGN_SYSTEM.md`, `TRAVEL_ANALYTICS.md`.
+- **Scope:** End-to-end Travel Story across shared, backend and Compose Multiplatform (Android, iOS, Web/Wasm): honest time/order/transport/journey grouping/repeat visits and atomic idempotent commit; narrative extraction with `pg_trgm` candidate resolution, flights, Story Review and Journey Detail; private Travel Context and deterministic base inference; 30+ min chunked resumable voice sessions with encrypted 7-day drafts, separated STT abstraction and benchmark harness; curated global Signature Places and OD-64 city-becomes-attraction with `WITHIN_CITY_BOUNDARY` links and "Just the town" toggle; empty-atlas entry and World Reveal evolution.
+- **Accept:** Synthetic Polish/EN/DE §14 acceptance scenario, base inference and corner cases pass at unit, PostGIS Testcontainers and Compose Web Playwright layers; §3 regressions preserved; seven locales parity; docs and draft privacy policy updated; visual review of registered phone/desktop captures (device mic tests, live STT benchmark execution, legal review and production credentials recorded as PENDING if unavailable).
+- **Verify:** `:shared:check`, backend PostGIS suites, `:composeApp:verifyStaticDataPolicy`, `:composeApp:jvmTest`, Android & Wasm compilation, Playwright E2E, `check-digest.sh`, `owner-decision-doctor.py --self-test`, CI checks and screenshot review.
+
 ### TV-1188 - Expand the collector trophy cabinet with aviation and continental journeys
 **PLANNED** · High · L · P1 · Depends: TV-240, TV-241, TV-242, TV-290, TV-292 · Lanes: backend-achievements/collector, shared-domain/achievements-catalogue, compose-ui/achievements/collector
 - **Run:** code · Why: extend the existing declarative evaluator, actual completed-flight facts and canonical country membership; visual review of original trophy art and responsive cabinet is required.
 - **Scope:** Owner-requested catalogue expansion: aircraft diversity, lineages, manufacturers, propeller families and classics; airport atlas, completed flight history, distinct routes, recorded carriers, carrier countries and heritage, comparison of explicit operators, calendar months and years; six UN-member continental completions; fixed source-backed Polish and Dutch airport editions, multiple metro gateways, cumulative measured flight distance, best year for first-time UN-country discovery. Four new country-seal definitions are in the canonical proposal, to be published only under TV-349. Nine new pattern families and fifteen staged art-backed concepts are documented in [Travel Pattern Trophies](../product/TRAVEL_PATTERN_TROPHIES.md); the existing follow-on lanes own evidence and publication of staged concepts. Eleven additional journey and cabin families are specified in [Journey Collector Trophies](../product/JOURNEY_COLLECTOR_TROPHIES.md). [Contract and exclusions](../product/COLLECTOR_ACHIEVEMENTS.md).
 - **Accept:** All 45 new families use the existing six-tier ladder or single completion tier, original art, seven locale labels, canonical progress and evidence; completed flights only; duplicate/import/correction parity; preserve existing identifiers, thresholds, entity TP and the disabled rank-edition gate. Domain filtering and progressive disclosure make the cabinet navigable on compact and wide.
 - **Verify:** Achievement membership/evaluator/backend integration and Compose tests, pinned edition regression, artwork validator and registered current-HEAD phone/wide screenshot review; remain draft until all gates pass.
+
+### TV-1190 - Travel Story interactive 3D globe, live speech recognition and synchronized journey reveal
+**DEFERRED** · High · XL · P2 · Depends: TV-1187 · Lanes: shared-domain/story-globe, backend-intelligence/story-live, compose-ui/story-globe
+- **Contract:** Deferred follow-on from PR #849 redesign (`TV-1187`, `OD-59`–`OD-64`); do not run during Part A UI redesign. Reuses existing shared map/globe engine, canonical resolver, draft sessions, idempotent commit, reveal and statistics components without introducing a second engine or changing visit semantics.
+- **Scope:** Single consolidated ticket covering: (1) architecture audit comparing reuse vs minimal extension of the shared globe engine (CPU/GPU/memory/transfer/license/bundle cost matrix across Android/iOS/JVM/Web) plus session/idempotency/lifecycle flow; (2) inline interactive 3D globe replacing the static `EarthHorizonArt` slot with smooth fallback to Part A, slow idle orbit cancelled on drag, pinch/mouse/keyboard camera, antimeridian/polar/antipode/island clipping, geodesic arcs distinguished by mode (air/land/sea, schematic when track unknown) and no automatic transit-as-visit; (3) real chunked/streaming STT partial vs final tracking tied to session/segment/revision/source range with debounced resolver batching, negation/correction/repeat/ambiguity handling (`Georgia`, `Paris`, `Santiago`, age-without-DOB bounds), and safe late/post-pause/discarded-draft isolation; (4) single presentation reducer synchronizing transcript highlights, globe pins, camera, cards and canonical counts (`detected` vs `new`), blocker-first one-at-a-time questions, explicit confirm/commit; (5) local zero-cost ~15-second interactive example (`See how it works · 15 sec`) using the same renderer and reducer with in-memory fixture data, pause/skip/replay/exit, reduced-motion step mode and zero side effects; (6) feature-flagged fallback, background pause, zero raw audio/transcript/coords in logs, and measured perf budgets vs Part A baseline (target gesture p95 ≤ 16.7 ms at 60 Hz / ≤ 33.3 ms degraded, visual response p95 ≤ 150 ms, TTI regression p95 < 100 ms).
+- **Accept:** Architecture decision + reuse list + resource licenses + per-platform matrix; deterministic late/duplicate/retracted/cancelled event tests with text-vs-voice parity; geographic edge tests (Fiji–Samoa, poles, adjacent cities, repeat city visits, missing coords, thousands of points); full Italian example, voice correction, mic denial, retry commit without duplicates, cancel without mutation and side-effect-free demo; A-vs-B benchmarks (startup, smoothness, memory, AI cost, latency, backgrounding), real interaction recording and static fallback screenshots; full a11y without 3D gestures, reduced motion, keyboard/screen-reader and large text; safe renderer detach during active story with zero data loss or double commit; honest platform gap report.
+- **Verify:** Shared reducer/geography tests, backend integration tests, multiplatform Compose/Playwright/native tests, measured device/browser performance report, and independent visual/interaction review.

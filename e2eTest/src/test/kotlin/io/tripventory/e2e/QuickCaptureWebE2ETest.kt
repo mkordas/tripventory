@@ -7,6 +7,17 @@ import org.junit.jupiter.api.Test
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 
 class QuickCaptureWebE2ETest : WebE2ESupport() {
+    private fun openOverviewCapture() {
+        page.navigate("$webBaseUrl/#/overview")
+        if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
+            page.locator("#dev-build-badge").waitFor()
+        }
+        dismissFirstAtlasForEmptyAccount()
+        assertThat(page.locator("#overview-stats")).isVisible()
+        page.locator("#global-quick-capture").clickCompose(minimumStableMillis = 350L)
+        assertThat(page.locator("#quick-capture-sheet")).isVisible()
+    }
+
     private fun capture(action: String) {
         page.locator("#global-quick-capture").clickCompose()
         page.locator("#quick-capture-$action").clickCompose()
@@ -46,8 +57,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
                 .setContentType("application/json").setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                 .setBody("""{"available":true,"flightLookupAvailable":false}"""))
         }
-        page.navigate("$webBaseUrl/#/overview")
-        page.locator("#global-quick-capture").clickCompose()
+        openOverviewCapture()
         val story = page.locator("#quick-capture-paste-text")
         // The story row is mounted only after the asynchronous parser availability check.
         story.waitFor()
@@ -82,8 +92,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
                     .setContentType("application/json").setBody("""{"proposals":[],"skipped":0}"""))
             }
         }
-        page.navigate("$webBaseUrl/#/overview")
-        page.locator("#global-quick-capture").clickCompose()
+        openOverviewCapture()
         val story = page.locator("#quick-capture-paste-text")
         story.waitFor()
         story.clickCompose()
@@ -99,6 +108,66 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         assertThat(booking).isEnabled()
         booking.clickCompose()
         org.junit.jupiter.api.Assertions.assertTrue(explicitBooking.containsMatchIn(submitAndRead()))
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `pasted visit confirmations credit reviewed attraction or explicit town through the real API`() = withFailureArtifact {
+        fun read(path: String): com.google.gson.JsonArray {
+            val response = httpClient.send(backendRequest(path).GET().build(), java.net.http.HttpResponse.BodyHandlers.ofString())
+            org.junit.jupiter.api.Assertions.assertEquals(200, response.statusCode())
+            return com.google.gson.JsonParser.parseString(response.body()).asJsonArray
+        }
+        val visitsBefore = read("/api/v1/visits").size()
+        val expected = linkedMapOf<String, Pair<String, String>>()
+        for ((city, justTown) in listOf("Siena" to false, "Assisi" to true)) {
+            val cityId = read("/api/v1/places?query=$city&type=CITY").map { it.asJsonObject }
+                .single { it.get("name").asString == city }.get("geoEntityId").asString
+            val stage = httpClient.send(backendRequest("/__test/staged-visit?geoEntityId=$cityId&date=2025-03-08")
+                .POST(java.net.http.HttpRequest.BodyPublishers.noBody()).build(), java.net.http.HttpResponse.BodyHandlers.ofString())
+            org.junit.jupiter.api.Assertions.assertEquals(201, stage.statusCode())
+            val id = stage.body().trim().trim('"')
+            val proposal = read("/api/v1/proposals").map { it.asJsonObject }.single { it.get("id").asString == id }
+            val equivalent = proposal.getAsJsonObject("cityEquivalents").getAsJsonObject("0")
+            org.junit.jupiter.api.Assertions.assertEquals(if (city == "Siena") "717" else "990", equivalent.get("unescoRef").asString)
+            expected[id] = cityId to if (justTown) cityId else equivalent.get("attractionGeoEntityId").asString
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(visitsBefore, read("/api/v1/visits").size())
+        // Stub only availability, not parsing results, proposal listing, or confirmation writes.
+        page.route("**/api/v1/proposals/travel-text/status") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                .setBody("""{"available":true,"flightLookupAvailable":false}"""))
+        }
+        openOverviewCapture()
+        val story = page.locator("#quick-capture-paste-text")
+        story.waitFor()
+        story.clickCompose()
+        for ((id, targets) in expected) {
+            val (cityId, target) = targets
+            val card = page.locator("#travel-proposal-$id")
+            val banner = card.locator("#city-equivalent-$cityId-$id-0")
+            banner.scrollComposeIntoView()
+            assertThat(banner).containsText("Just the town")
+            if (cityId == target) {
+                banner.locator("#city-equivalent-toggle-$cityId-$id-0").clickCompose()
+                assertThat(banner).containsText("Show attraction")
+            }
+            val saved = page.waitForResponse({ response -> response.request().method() == "POST" &&
+                java.net.URI.create(response.url()).path == "/api/v1/proposals/$id/confirm" }) {
+                card.locator("#travel-proposal-confirm").clickCompose()
+            }
+            org.junit.jupiter.api.Assertions.assertTrue(saved.ok())
+            val sent = com.google.gson.JsonParser.parseString(saved.request().postData()).asJsonObject
+            org.junit.jupiter.api.Assertions.assertEquals(target, sent.get("visitTargetId").asString)
+            assertThat(card).isHidden()
+        }
+        val visits = read("/api/v1/visits")
+        org.junit.jupiter.api.Assertions.assertEquals(visitsBefore + 2, visits.size())
+        for ((_, targets) in expected) {
+            org.junit.jupiter.api.Assertions.assertEquals(1, visits.count { it.asJsonObject.get("geoEntityId").asString == targets.second })
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(0, read("/api/v1/proposals").size())
     }
 
     @Test
@@ -138,8 +207,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
             route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(204).setHeaders(headers))
         }
 
-        page.navigate("$webBaseUrl/#/overview")
-        page.locator("#global-quick-capture").clickCompose()
+        openOverviewCapture()
         page.locator("#quick-capture-paste-text").clickCompose()
         val matched = page.locator("#travel-proposal-passenger-match")
         val other = page.locator("#travel-proposal-passenger-other")
@@ -185,6 +253,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `quick import opens the actual import hub from another destination`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
         capture("import")
         page.waitForCondition { page.url().endsWith("#/flights/import") }
         assertThat(page.locator("#flight-import-pick-file")).isVisible()
@@ -213,6 +282,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `quick trip requires transport selection before typing a city`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
         capture("add-trip")
         page.waitForCondition { page.url().endsWith("#/trips") }
         val mode = page.locator("#trip-mode")
@@ -238,8 +308,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `quick check in selects a place and opens the confirmation without an extra tap`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/overview")
-        capture("check-in")
+        openOverviewCapture()
+        page.locator("#quick-capture-check-in").clickCompose(minimumStableMillis = 350L)
         typeQuickCheckIn("Colosseum")
         page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
         page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
@@ -254,8 +324,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `quick check in finds a city and opens its check in confirmation`() = withFailureArtifact {
         resetDemoTravelData()
-        page.navigate("$webBaseUrl/#/overview")
-        capture("check-in")
+        openOverviewCapture()
+        page.locator("#quick-capture-check-in").clickCompose(minimumStableMillis = 350L)
         typeQuickCheckIn("Paris")
         page.locator("[id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText("Paris"))

@@ -136,6 +136,7 @@ internal fun SettingsHost(
     onLanguageSelected: (String) -> Unit,
     onCountryPreferencesChanged: () -> Unit,
     onAccountErased: suspend () -> Unit,
+    storyApi: io.tripventory.compose.story.StoryApi? = null,
     appVersion: String = APP_VERSION,
     liveSharingSlot: @Composable () -> Unit = {},
     funnelConsentState: FunnelConsentState = FunnelConsentState.DEFAULT_OFF,
@@ -302,6 +303,7 @@ internal fun SettingsHost(
                         funnelCapability = funnelCapability,
                         onToggleFunnelConsent = onToggleFunnelConsent,
                         onShareSnapshotCreated = onShareSnapshotCreated,
+                        storyApi = storyApi,
                         modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth()
                     )
                 }
@@ -417,6 +419,7 @@ internal fun SettingsHost(
                     funnelCapability = funnelCapability,
                     onToggleFunnelConsent = onToggleFunnelConsent,
                     onShareSnapshotCreated = onShareSnapshotCreated,
+                    storyApi = storyApi,
                     showGroupTitle = false,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -747,6 +750,7 @@ private fun SettingsGroupDetail(
     funnelCapability: FunnelCapability,
     onToggleFunnelConsent: (Boolean) -> Unit,
     onShareSnapshotCreated: () -> Unit,
+    storyApi: io.tripventory.compose.story.StoryApi?,
     showGroupTitle: Boolean = true,
     modifier: Modifier = Modifier
 ) {
@@ -876,6 +880,10 @@ private fun SettingsGroupDetail(
             }
 
             SettingsGroup.PRIVACY -> {
+                if (storyApi != null) {
+                    io.tripventory.compose.story.TravelContextCard(api = storyApi)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                }
                 PrivacySettingsSection(
                     api = api,
                     showSectionTitle = false,
