@@ -154,9 +154,11 @@ internal fun FirstAtlasEntry(
             compact -> 148.dp
             maxWidth >= 700.dp -> 290.dp
             maxWidth >= 560.dp -> 248.dp
-            effectiveWidth < 390f -> 166.dp
-            effectiveWidth < 413f -> 186.dp
-            else -> 210.dp
+            // The navigation bar and global header consume viewport space. Reserve room for
+            // both 48 dp secondary actions on normal phones by trimming only decorative art.
+            effectiveWidth < 390f -> if (viewportHeight < 900.dp) 146.dp else 166.dp
+            effectiveWidth < 413f -> if (viewportHeight < 900.dp) 166.dp else 186.dp
+            else -> if (viewportHeight < 900.dp) 190.dp else 210.dp
         }
         val micSize: Dp = if (viewportHeight <= 650.dp) 68.dp else if (compact || shortScreen) 76.dp else 82.dp
         val sidePad: Dp = if (compact) 16.dp else 20.dp
