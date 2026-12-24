@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:908": {
+      "owner": "F-2026-12-24T06:53Z",
+      "expectedHead": "df85b3b401212ef19ef9596ac4574b9f19e00366",
+      "baseHead": "6c6feb492513ea64dcfda5bb69fad35e8cf39559",
+      "leaseUntil": "2026-12-24T07:01:15.308Z"
+    }
+  }
 }
