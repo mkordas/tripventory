@@ -14,10 +14,9 @@ import io.tripventory.compose.DeviceLocationError
 import io.tripventory.compose.DeviceLocationRecorder
 import io.tripventory.compose.DeviceLocationSample
 import io.tripventory.compose.KtorOfflineMutationTransport
+import io.tripventory.compose.UiLanguages
+import io.tripventory.compose.UiStrings
 import io.tripventory.compose.explore.InkInMomentController
-import io.tripventory.compose.explore.enqueueInkInFromAutomaticReceipt
-import io.tripventory.shared.api.VisitEpisodeDto
-import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.offline.OfflineSyncEngine
 import io.tripventory.shared.offline.PendingMutation
 import kotlinx.coroutines.async
@@ -356,11 +355,17 @@ class AutoVisitEngineTest {
         val world = world()
         world.engine.startTravelMode(TravelModeDuration.WEEK)
         assertEquals(world.now + TravelModePolicy.BURST_MAX_MS, world.engine.tryStartBurst())
-        repeat(2) { assertNotNull(world.engine.tryStartBurst()) }
+        assertNull(world.engine.tryStartBurst(), "overlapping regions share one burst and one slot")
+        world.engine.endBurst()
+        repeat(2) {
+            assertNotNull(world.engine.tryStartBurst())
+            world.engine.endBurst()
+        }
         world.engine = world.newEngine()
         assertNull(world.engine.tryStartBurst())
         world.now += TravelModePolicy.HOUR_MS
         assertNotNull(world.engine.tryStartBurst())
+        world.engine.endBurst()
 
         val end = world.engine.snapshot.value.consent!!.backgroundEndsAtMs!!
         world.now = end - 60_000
@@ -415,17 +420,40 @@ class AutoVisitEngineTest {
     }
 
     @Test
-    fun acceptedReceiptReachesTheInkInMomentOnce() {
+    fun acceptedReceiptReachesTheInkInMomentOnce() = runTest {
+        val world = world()
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        val catalogue = world.context.edition!!.catalogue
+        world.engine.setForegroundEnabled(true)
+        world.stay(AutoVisitTrigger.FOREGROUND)
+        val mutation = world.outbox.pending().last()
+        OfflineSyncEngine(world.outbox, transport(world) { HttpStatusCode.OK to applied }).syncOnce()
         val controller = InkInMomentController()
-        repeat(2) {
-            enqueueInkInFromAutomaticReceipt(
-                controller, "ATTRACTION", InkState.GHOST, PLACE_A, "Fixture", null, null,
-                VisitEpisodeDto("visit-1", "activity-1", PLACE_A, "Fixture", "EXACT_DAY", "2026-09-21", "2026-09-21", source = "GPS_AUTOMATIC", rowVersion = 0),
-                "undated", "today", { "Sep" },
-            )
-        }
+        deliverArrivals(world.engine, controller, strings, catalogue)
         assertTrue(controller.visible)
-        assertEquals(listOf(PLACE_A), controller.events.map { it.placeId })
+        assertEquals(listOf("visit-1"), controller.events.map { it.visitId })
+
+        val nextScreen = InkInMomentController()
+        world.engine.onMutationApplied(mutation, applied)
+        deliverArrivals(world.engine, nextScreen, strings, catalogue)
+        assertFalse(nextScreen.visible)
+    }
+
+    @Test
+    fun aRevocationIsSentWithoutWaitingForTheClockRetry() = runTest {
+        val world = world()
+        world.engine.setForegroundEnabled(true)
+        var syncs = 0
+        backgroundScope.launch { forwardQueuedChanges(world.engine) { syncs++ } }
+        testScheduler.runCurrent()
+        world.stay(AutoVisitTrigger.FOREGROUND)
+        testScheduler.runCurrent()
+        assertEquals(1, syncs)
+        world.engine.revoke()
+        testScheduler.runCurrent()
+        assertEquals(2, syncs)
+        testScheduler.advanceTimeBy(120_000)
+        assertEquals(2, syncs, "nothing is left to retry")
     }
 
     @Test

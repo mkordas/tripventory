@@ -375,13 +375,32 @@ class AutoVisitEngine(
         }
     }
 
+    private var burstRunsUntilMs = 0L
+
+    /** Loads the edition early, so a short wakeup can spend its time on the position. */
+    suspend fun warmUp() {
+        mutex.withLock { context.catalogue() }
+    }
+
+    /** The burst ended or could not start; the next region hint may start another one. */
+    suspend fun endBurst() {
+        mutex.withLock { burstRunsUntilMs = 0L }
+        endSession(AutoVisitTrigger.GEOFENCE)
+    }
+
+    fun closeBurst() {
+        scope.launch { endBurst() }
+    }
+
     /** When a burst may start now, records it against the hourly budget and returns its latest end. */
     suspend fun tryStartBurst(): Long? = mutex.withLock {
         val now = clockMs()
         val consent = local.consent
+        // Overlapping regions report together: one burst covers them all and costs one slot.
+        if (now < burstRunsUntilMs) return@withLock null
         if (!scope.isActive || consent == null || !TravelModePolicy.mayStartBurst(consent, local.burstStartsMs, now)) return@withLock null
         persistLocked(local.copy(burstStartsMs = (local.burstStartsMs + now).takeLast(TravelModePolicy.MAX_BURSTS_PER_HOUR)))
-        TravelModePolicy.burstEndsAt(consent, now)
+        TravelModePolicy.burstEndsAt(consent, now).also { burstRunsUntilMs = it }
     }
 
     // --- Suggestions and suppression ----------------------------------------------------------------------------

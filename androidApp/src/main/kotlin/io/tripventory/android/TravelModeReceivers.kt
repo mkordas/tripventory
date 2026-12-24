@@ -19,7 +19,8 @@ class TravelModeEventReceiver : BroadcastReceiver() {
     }
 
     private suspend fun handle(intent: Intent) {
-        val engine = AutoVisitRuntime.headless() ?: return
+        // Signed out: whatever still wakes up is a leftover.
+        val engine = AutoVisitRuntime.headless() ?: return AndroidTravelMode.disarm()
         when (intent.action) {
             ACTION_REGION -> {
                 val entering = intent.getBooleanExtra(LocationManager.KEY_PROXIMITY_ENTERING, false)
@@ -31,7 +32,7 @@ class TravelModeEventReceiver : BroadcastReceiver() {
             }
             ACTION_RETRY -> {
                 val endsAt = intent.getLongExtra(AndroidTravelMode.EXTRA_BURST_ENDS_AT, 0L)
-                if (AndroidTravelMode.blockedStatus() != null) return
+                if (AndroidTravelMode.blockedStatus() != null) return engine.endBurst()
                 val active = engine.snapshot.value.consent?.travelModeActive(System.currentTimeMillis()) == true
                 if (active && endsAt > System.currentTimeMillis() && !AndroidTravelMode.startBurst(endsAt)) startDenied()
             }
@@ -48,6 +49,7 @@ class TravelModeEventReceiver : BroadcastReceiver() {
 
     private suspend fun startDenied() {
         val engine = AutoVisitRuntime.headless() ?: return
+        engine.endBurst()
         val consent = engine.snapshot.value.consent ?: return
         AndroidTravelMode.report(engine, consent, TravelModeStatus.BACKGROUND_START_DENIED)
     }

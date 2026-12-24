@@ -17,10 +17,12 @@ import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.Looper
+import androidx.annotation.RequiresApi
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.autovisit.AutoVisitConsent
 import io.tripventory.compose.autovisit.AutoVisitEngine
 import io.tripventory.compose.autovisit.AutoVisitRuntime
+import io.tripventory.compose.autovisit.TravelModeAccess
 import io.tripventory.compose.autovisit.TravelModePlatform
 import io.tripventory.compose.autovisit.TravelModePolicy
 import io.tripventory.compose.autovisit.TravelModeRegion
@@ -52,7 +54,9 @@ internal object AndroidTravelMode : TravelModePlatform {
     private const val CHANNEL_ID = "tripventory_travel_mode"
     private const val REQUEST_WHEN_IN_USE = 6421
     private const val REQUEST_BACKGROUND = 6422
-    private const val LOCATION_TIMEOUT_MS = 7_000L
+    private const val LOCATION_TIMEOUT_MS = 6_000L
+    private const val REPLAN_TIMEOUT_MS = 8_000L
+    private const val KEY_MONITORING = "monitoring"
     private const val FRESH_LOCATION_MS = 5 * 60_000L
     private const val REARM_AFTER_MS = 30 * 60_000L
 
@@ -132,11 +136,24 @@ internal object AndroidTravelMode : TravelModePlatform {
     suspend fun replan() {
         val engine = AutoVisitRuntime.headless() ?: return disarm()
         val consent = engine.snapshot.value.consent?.takeIf { it.travelModeActive(System.currentTimeMillis()) } ?: return disarm()
-        arm(engine, consent, force = true)
+        val finished = withTimeoutOrNull(REPLAN_TIMEOUT_MS) { arm(engine, consent, force = true); true }
+        if (finished == null && stillWanted(engine, consent)) {
+            // Out of time: the spent re-arm region cannot fire again, so say so instead of claiming to be on.
+            armedFor = null
+            showStatus(consent, TravelModeStatus.REOPEN_APP)
+            scope.launch { engine.reportTravelMode(TravelModeStatus.REOPEN_APP) }
+        }
     }
+
+    /** False after a switch-off, a changed consent, a sign-out or an account switch. */
+    private fun stillWanted(engine: AutoVisitEngine, consent: AutoVisitConsent): Boolean =
+        AutoVisitRuntime.isCurrent(engine) && engine.snapshot.value.consent == consent
 
     /** Registering an alert again fires it again when already inside, so opening the app repeatedly must not re-arm. */
     private suspend fun arm(engine: AutoVisitEngine, consent: AutoVisitConsent, force: Boolean) {
+        if (!stillWanted(engine, consent)) return
+        setMonitoring(true)
+        scheduleAlarms(consent) // Also while blocked: expiry and reminders apply to the visible status too.
         val blocked = blockedStatus()
         if (blocked != null) {
             removeAlerts()
@@ -147,12 +164,14 @@ internal object AndroidTravelMode : TravelModePlatform {
             report(engine, consent, TravelModeStatus.ACTIVE)
             return
         }
-        scheduleAlarms(consent)
+        val catalogue = scope.launch { engine.warmUp() }
         val here = currentLocation()
+        catalogue.join()
         val plan = here?.let { engine.planTravelMode(it.latitude, it.longitude) }
-        // A switch-off during the wait above must win over this older plan.
-        if (engine.snapshot.value.consent != consent) return
+        // A switch-off or sign-out during the wait above must win over this older plan.
+        if (!stillWanted(engine, consent)) return
         if (plan == null) {
+            armedFor = null
             // Alerts that are still registered stay useful, but the owner should know a refresh is needed.
             report(engine, consent, TravelModeStatus.REOPEN_APP)
             return
@@ -172,15 +191,31 @@ internal object AndroidTravelMode : TravelModePlatform {
 
     fun blockedStatus(): TravelModeStatus? {
         val manager = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        return TravelModePolicy.blockedBy(
+            TravelModeAccess(
+                preciseLocation = app.hasPermission(Manifest.permission.ACCESS_FINE_LOCATION),
+                backgroundLocation = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+                    app.hasPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
+                statusVisible = statusVisible(),
+                providerEnabled = manager.autoVisitProvider() != null,
+            )
+        )
+    }
+
+    /** The channel can be blocked on its own, which would hide the status and "Turn off". */
+    private fun statusVisible(): Boolean {
         val notifications = app.getSystemService(NotificationManager::class.java)
-        return when {
-            !app.hasPermission(Manifest.permission.ACCESS_FINE_LOCATION) -> TravelModeStatus.PRECISE_LOCATION_REQUIRED
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-                !app.hasPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) -> TravelModeStatus.BACKGROUND_LOCATION_REQUIRED
-            !notifications.areNotificationsEnabled() -> TravelModeStatus.NOTIFICATIONS_REQUIRED
-            manager.autoVisitProvider() == null -> TravelModeStatus.LOCATION_DISABLED
-            else -> null
-        }
+        if (!notifications.areNotificationsEnabled()) return false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
+        createChannel()
+        return notifications.getNotificationChannel(CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun createChannel() {
+        val name = AutoVisitRuntime.uiStrings().text(UiTextWorld.TRAVEL_MODE_CHANNEL)
+        app.getSystemService(NotificationManager::class.java)
+            .createNotificationChannel(NotificationChannel(CHANNEL_ID, name, NotificationManager.IMPORTANCE_LOW))
     }
 
     suspend fun report(engine: AutoVisitEngine, consent: AutoVisitConsent, status: TravelModeStatus) {
@@ -188,14 +223,23 @@ internal object AndroidTravelMode : TravelModePlatform {
         showStatus(consent, status)
     }
 
-    private fun disarm() {
+    /** Only cleans up when something was set up, so people who never use Travel Mode pay nothing at each start. */
+    fun disarm() {
+        if (!state().getBoolean(KEY_MONITORING, false)) return
         removeAlerts()
         val alarms = app.getSystemService(AlarmManager::class.java)
         for (action in listOf(TravelModeEventReceiver.ACTION_EXPIRED, TravelModeEventReceiver.ACTION_REMINDER)) {
             alarms.cancel(broadcast(action, 0))
         }
         app.getSystemService(NotificationManager::class.java).cancel(STATUS_NOTIFICATION_ID)
-        app.stopService(Intent(app, TravelModeGeofenceService::class.java))
+        TravelModeGeofenceService.finishRunning()
+        setMonitoring(false)
+    }
+
+    private fun state() = app.getSharedPreferences("tripventory_travel_mode", Context.MODE_PRIVATE)
+
+    private fun setMonitoring(on: Boolean) {
+        if (state().getBoolean(KEY_MONITORING, false) != on) state().edit().putBoolean(KEY_MONITORING, on).apply()
     }
 
     @SuppressLint("MissingPermission") // blockedStatus() ran first; a later revocation throws and is reported.
@@ -248,8 +292,10 @@ internal object AndroidTravelMode : TravelModePlatform {
             manager.getProviders(true).mapNotNull { manager.getLastKnownLocation(it) }.minByOrNull { it.ageMillis() }
         }.getOrNull()
         if (last != null && last.ageMillis() <= FRESH_LOCATION_MS) return last
-        val provider = manager.autoVisitProvider() ?: return last
-        return withTimeoutOrNull(LOCATION_TIMEOUT_MS) { awaitLocation(manager, provider) } ?: last
+        val fallback = last?.takeIf { it.ageMillis() <= TravelModePolicy.MAX_PLANNING_AGE_MS }
+        val provider = manager.autoVisitProvider() ?: return fallback
+        val fresh = withTimeoutOrNull(LOCATION_TIMEOUT_MS) { awaitLocation(manager, provider) }
+        return fresh?.takeIf { it.ageMillis() <= TravelModePolicy.MAX_PLANNING_AGE_MS } ?: fallback
     }
 
     @SuppressLint("MissingPermission")
@@ -310,9 +356,7 @@ internal object AndroidTravelMode : TravelModePlatform {
 
     private fun builder(title: String, text: String): Notification.Builder {
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = AutoVisitRuntime.uiStrings().text(UiTextWorld.TRAVEL_MODE_CHANNEL)
-            app.getSystemService(NotificationManager::class.java)
-                .createNotificationChannel(NotificationChannel(CHANNEL_ID, name, NotificationManager.IMPORTANCE_LOW))
+            createChannel()
             Notification.Builder(app, CHANNEL_ID)
         } else @Suppress("DEPRECATION") Notification.Builder(app)
         val open = PendingIntent.getActivity(

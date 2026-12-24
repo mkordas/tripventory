@@ -7,6 +7,14 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
+/** What the system currently grants. [statusVisible] covers the app's notifications and the Travel Mode channel. */
+class TravelModeAccess(
+    val preciseLocation: Boolean,
+    val backgroundLocation: Boolean,
+    val statusVisible: Boolean,
+    val providerEnabled: Boolean,
+)
+
 /** Pure limits for background detection (`EXPLORE_ARCHITECTURE.md#platform`); calibrated by TV-825. */
 object TravelModePolicy {
     /** Android regions per plan, plus one separate re-arm region. */
@@ -16,6 +24,11 @@ object TravelModePolicy {
     /** Without an eligible place nearby for this long, a burst ends early. */
     const val BURST_IDLE_MS = 60_000L
     const val MAX_BURSTS_PER_HOUR = 3
+    /**
+     * Oldest position a plan may be built on. A region reports leaving only after the device was seen inside it, so
+     * a plan around a place left long ago would stay silent while claiming to be on.
+     */
+    const val MAX_PLANNING_AGE_MS = 10 * 60_000L
     const val HOUR_MS = 3_600_000L
     const val DAY_MS = 24 * HOUR_MS
     const val REMINDER_INTERVAL_MS = 7 * DAY_MS
@@ -28,6 +41,15 @@ object TravelModePolicy {
         TravelModeDuration.WEEK -> startedAtMs + 7 * DAY_MS
         TravelModeDuration.MONTH -> startedAtMs + 30 * DAY_MS
         TravelModeDuration.UNTIL_OFF -> startedAtMs + UNTIL_OFF_BOUND_MS
+    }
+
+    /** The first missing requirement, or null when Travel Mode may be armed. */
+    fun blockedBy(access: TravelModeAccess): TravelModeStatus? = when {
+        !access.preciseLocation -> TravelModeStatus.PRECISE_LOCATION_REQUIRED
+        !access.backgroundLocation -> TravelModeStatus.BACKGROUND_LOCATION_REQUIRED
+        !access.statusVisible -> TravelModeStatus.NOTIFICATIONS_REQUIRED
+        !access.providerEnabled -> TravelModeStatus.LOCATION_DISABLED
+        else -> null
     }
 
     /** Weekly from the start of the consent, so frequent restarts cannot postpone the reminder forever. */

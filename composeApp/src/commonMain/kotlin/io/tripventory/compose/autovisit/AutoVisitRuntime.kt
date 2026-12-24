@@ -25,7 +25,10 @@ object AutoVisitRuntime {
     var travelMode: TravelModePlatform? = null
 
     private const val ACTIVE_ACCOUNT_KEY = "tripventory.autovisit.active-account"
-    private val settings by lazy { Settings() }
+    /** Replaced only by tests. */
+    internal var settingsOverride: Settings? = null
+    private val defaultSettings by lazy { Settings() }
+    private val settings get() = settingsOverride ?: defaultSettings
     private var current: AutoVisitEngine? = null
 
     /** The engine of the signed-in account. Switching accounts first stops everything of the previous one. */
@@ -47,8 +50,11 @@ object AutoVisitRuntime {
         val store = PlaceLocalStore(OfflineStorageProvider.cacheStorage(SettingsCacheStorage(settings)))
         // Detection never needs the network: a wakeup only reads the verified local edition.
         val places = PlaceOfflineCatalogue(store, PlaceCatalogSync({ error("Travel Mode reads local copies only") }, store))
-        return create(account, places, OfflineReadCache(namespace = account), OfflineOutbox(namespace = account))
+        return create(account, places, OfflineReadCache(namespace = account), OfflineOutbox(settings, account))
     }
+
+    /** False once the account signed out or changed; work that was waiting must then leave no trace. */
+    fun isCurrent(engine: AutoVisitEngine): Boolean = current === engine
 
     /** Notification texts in the language chosen in the app, also without any UI. */
     fun uiStrings(): UiStrings =
