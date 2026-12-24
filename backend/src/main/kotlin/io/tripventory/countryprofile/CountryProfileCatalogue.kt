@@ -90,10 +90,14 @@ class CountryProfileCatalogue {
                     stayLimitDays = r["stay_limit_days"]?.toIntOrNull(),
                     rollingWindowDays = r["rolling_window_days"]?.toIntOrNull(),
                     onwardProofRequired = r["onward_proof"]?.toBoolOrNull(),
+                    stayLimitMonths = r["stay_limit_months"]?.toIntOrNull(),
+                    nationalIdStayLimitDays = r["id_stay_limit_days"]?.toIntOrNull(),
+                    caveatKey = r["caveat_key"]?.takeIf { it.isNotEmpty() },
+                    reviewDue = r["review_due"]?.takeIf { it.isNotEmpty() },
                     officialPortalUrl = r["mfa_url"]?.takeIf { it.isNotEmpty() },
                     mfaUrl = r["mfa_url"]?.takeIf { it.isNotEmpty() },
                     provenance = FactProvenance(
-                        sourceName = "MSZ gov.pl",
+                        sourceName = "Official entry authority",
                         sourceUrl = r["mfa_url"]?.takeIf { it.isNotEmpty() },
                         reviewedAt = r["reviewed_at"]?.takeIf { it.isNotEmpty() },
                         state = runCatching { FactState.valueOf(r["state"] ?: "UNKNOWN") }.getOrDefault(FactState.UNKNOWN),
@@ -118,7 +122,15 @@ class CountryProfileCatalogue {
                 tapWater = TapWaterInfoDto(
                     verdict = runCatching { TapWaterVerdict.valueOf(er["tap_water_verdict"] ?: "UNKNOWN") }.getOrDefault(TapWaterVerdict.UNKNOWN),
                     scope = er["tap_water_scope"]?.takeIf { it.isNotEmpty() },
-                    provenance = prov,
+                    validUntil = er["tap_water_review_due"]?.takeIf { it.isNotEmpty() },
+                    provenance = FactProvenance(
+                        sourceName = "Official drinking-water or travel-health guidance",
+                        sourceUrl = er["tap_water_source_url"]?.takeIf { it.isNotEmpty() },
+                        reviewedAt = reviewedAt.takeIf { !er["tap_water_source_url"].isNullOrBlank() },
+                        state = if (!er["tap_water_source_url"].isNullOrBlank()) FactState.VERIFIED
+                            else if (er["tap_water_verdict"] == "NOT_APPLICABLE") FactState.NOT_APPLICABLE
+                            else FactState.UNKNOWN,
+                    ),
                 ),
                 power = PowerInfoDto(
                     socketTypes = er["socket_types"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),

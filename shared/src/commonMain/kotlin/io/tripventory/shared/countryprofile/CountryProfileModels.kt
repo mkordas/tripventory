@@ -203,6 +203,11 @@ data class EntryRuleDto(
     val conflictWarning: String? = null,
     val regionalCaveat: String? = null,
     val provenance: FactProvenance? = null,
+    /** Calendar months are not fixed 30-day periods. */
+    val stayLimitMonths: Int? = null,
+    val nationalIdStayLimitDays: Int? = null,
+    val caveatKey: String? = null,
+    val reviewDue: String? = null,
 )
 
 @Serializable

@@ -61,13 +61,34 @@ class CountryProfileCatalogueTest {
         assertEquals(FactState.UNKNOWN, abw.score.state)
         assertNull(abw.score.total)
 
-        // Uninhabited territories never claim SAFE_TO_DRINK and stay restricted
+        // Uninhabited territories never claim SAFE_TO_DRINK; unverified legal rules stay unknown
         for (key in listOf("BVT", "HMD", "ATA", "ATF", "SGS", "IOT", "UMI")) {
             val e = catalogue.byMapKey[key]!!
             assertNotEquals(TapWaterVerdict.SAFE_TO_DRINK, e.essentials.tapWater.verdict, "$key must not claim SAFE_TO_DRINK")
-            assertEquals(EntryOutcome.RESTRICTED_OR_SPECIAL_PERMIT, e.essentials.entryRules.first().outcome, "$key entry rule")
+            assertEquals(EntryOutcome.UNKNOWN, e.essentials.entryRules.first().outcome, "$key entry rule needs direct authority evidence")
         }
 
+        // EU citizens do not have a Schengen third-country 90/180 visa limit.
+        val france = catalogue.byMapKey["FRA"]!!.essentials.entryRules.first()
+        assertEquals(EntryOutcome.ID_ONLY_OR_PASSPORT, france.outcome)
+        assertNull(france.rollingWindowDays)
+        assertNull(france.stayLimitDays)
+        assertTrue(france.officialPortalUrl!!.contains("europa.eu"))
+        val japan = catalogue.byMapKey["JPN"]!!.essentials.entryRules.first()
+        assertEquals(EntryOutcome.PASSPORT_VISA_FREE, japan.outcome)
+        assertEquals(90, japan.stayLimitDays)
+
+        val uk = catalogue.byMapKey["GBR"]!!.essentials.entryRules.first()
+        assertEquals(EntryOutcome.PASSPORT_ETA, uk.outcome)
+        assertEquals(6, uk.stayLimitMonths)
+        assertNull(uk.stayLimitDays)
+        val montenegro = catalogue.byMapKey["MNE"]!!.essentials.entryRules.first()
+        assertEquals(30, montenegro.nationalIdStayLimitDays)
+        assertEquals(90, montenegro.stayLimitDays)
+        assertEquals("MONTENEGRO_ID", montenegro.caveatKey)
+        val canada = catalogue.byMapKey["CAN"]!!.essentials.entryRules.first()
+        assertEquals("CANADA_TRANSPORT", canada.caveatKey)
+        assertEquals("2027-01-23", canada.reviewDue)
         // Disputed territories keep PL entry honestly UNKNOWN
         for (key in listOf("ABKHAZIA", "SOUTH_OSSETIA", "TRANSNISTRIA", "SOMALILAND", "NORTHERN_CYPRUS", "ESH")) {
             val e = catalogue.byMapKey[key]!!

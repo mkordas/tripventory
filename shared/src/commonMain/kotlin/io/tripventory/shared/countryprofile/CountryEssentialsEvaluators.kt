@@ -1,5 +1,6 @@
 package io.tripventory.shared.countryprofile
 
+import kotlinx.datetime.LocalDate
 import kotlin.math.abs
 import kotlin.math.round
 
@@ -121,7 +122,9 @@ object CountryEssentialsEvaluators {
         if (info.advisoryActive) {
             return if (info.verdict == TapWaterVerdict.DO_NOT_USE) TapWaterVerdict.DO_NOT_USE else TapWaterVerdict.CHECK_LOCAL_NOTICE
         }
-        if (info.verdict == TapWaterVerdict.SAFE_TO_DRINK && info.validUntil != null && info.validUntil < todayIso) {
+        if (info.verdict == TapWaterVerdict.SAFE_TO_DRINK &&
+            (info.provenance?.state != FactState.VERIFIED || info.provenance?.sourceUrl.isNullOrBlank()
+                || info.validUntil == null || info.validUntil < todayIso)) {
             return TapWaterVerdict.CHECK_LOCAL_NOTICE
         }
         return info.verdict
@@ -132,7 +135,7 @@ object CountryEssentialsEvaluators {
      * Polish citizen rules are returned ONLY when `citizenshipIso2 == "PL"`.
      * Switching to any other passport clears Polish verdicts and returns `UNSUPPORTED_CITIZENSHIP`.
      */
-    fun evaluateEntryRule(rules: List<EntryRuleDto>, citizenshipIso2: String?): EntryRuleDto {
+    fun evaluateEntryRule(rules: List<EntryRuleDto>, citizenshipIso2: String?, todayIso: String): EntryRuleDto {
         val code = citizenshipIso2?.trim()?.uppercase()
         if (code.isNullOrEmpty()) {
             return EntryRuleDto(
@@ -142,11 +145,26 @@ object CountryEssentialsEvaluators {
             )
         }
         val exact = rules.firstOrNull { it.citizenshipIso2.equals(code, ignoreCase = true) }
-        if (exact != null) return exact
+        if (exact != null) {
+            val current = runCatching { LocalDate.parse(todayIso) }.getOrNull()
+            val due = runCatching { LocalDate.parse(exact.reviewDue.orEmpty()) }.getOrNull()
+            val reviewed = runCatching { LocalDate.parse(exact.provenance?.reviewedAt.orEmpty()) }.getOrNull()
+            val verified = exact.provenance?.state == FactState.VERIFIED &&
+                exact.provenance?.sourceUrl?.startsWith("https://") == true &&
+                current != null && due != null && reviewed != null &&
+                reviewed <= current && current <= due
+            if (verified) return exact
+            // Do not leak old green verdict, stay limit or document compatibility via cached DTOs.
+            return EntryRuleDto(
+                citizenshipIso2 = code,
+                outcome = EntryOutcome.UNKNOWN,
+                officialPortalUrl = exact.officialPortalUrl?.takeIf { it.startsWith("https://") },
+                mfaUrl = exact.mfaUrl?.takeIf { it.startsWith("https://") },
+            )
+        }
         return EntryRuleDto(
             citizenshipIso2 = code,
             outcome = EntryOutcome.UNSUPPORTED_CITIZENSHIP,
-            officialPortalUrl = rules.firstNotNullOfOrNull { it.officialPortalUrl },
             summaryNote = "Verified automated rules cover ordinary Polish (PL) passports for tourism only in this release.",
         )
     }

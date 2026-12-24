@@ -41,10 +41,13 @@ def main() -> int:
             if len(set(keys)) != len(keys):
                 errors.append(f"{fname} contains duplicate map_key entries")
 
+    from build_country_profile_data import authoritative_water
     # Verify essentials-core.tsv completeness & anti-fabrication rules
     with (DATA / "essentials-core.tsv").open("r", encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             key = r["map_key"]
+            if tuple(r[name] for name in ("tap_water_verdict", "tap_water_scope", "tap_water_source_url", "tap_water_review_due")) != authoritative_water(key):
+                errors.append(f"{key} water guidance does not match the reviewed authority registry")
             if not r["primary_tz"]:
                 errors.append(f"{key} missing primary_tz")
             if not r["currency_code"]:
@@ -55,6 +58,16 @@ def main() -> int:
                 errors.append(f"{key} (uninhabited) must not claim SAFE_TO_DRINK")
             if r["english_band"] and r["english_band"] not in {"1", "2", "3", "4", "5"}:
                 errors.append(f"{key} invalid english_band: {r['english_band']}")
+
+    # Entry rules are high-stakes: a non-empty legacy estimate or a
+    # directory URL is not equivalent to reviewed destination evidence.
+    from build_country_profile_data import authoritative_entry_row
+    with (DATA / "entry-pl.tsv").open("r", encoding="utf-8") as f:
+        rows = list(csv.reader(f, delimiter="\t"))
+    for row in rows[1:]:
+        expected = ["" if x is None else str(x) for x in authoritative_entry_row(row[0])]
+        if row != expected:
+            errors.append(f"{row[0]} entry rule does not match the reviewed authority registry")
 
     # Verify atlas-indicators.tsv area coverage
     with (DATA / "atlas-indicators.tsv").open("r", encoding="utf-8") as f:
