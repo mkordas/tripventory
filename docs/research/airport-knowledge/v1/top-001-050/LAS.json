@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "1",
+  "airportId": "2c202d5d-e3a8-3d50-8f4c-4451603a334c",
+  "iata": "LAS",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-las-terminal-unspecified",
+      "airportId": "2c202d5d-e3a8-3d50-8f4c-4451603a334c",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-las-water_refill",
+      "airportId": "2c202d5d-e3a8-3d50-8f4c-4451603a334c",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-las-lounge",
+      "airportId": "2c202d5d-e3a8-3d50-8f4c-4451603a334c",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "DEPARTURES",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-las-water",
+      "placeId": "p-las-water_refill",
+      "category": "WATER_REFILL",
+      "operator": "LAS official source",
+      "instructionKey": "las.water_refill.v1"
+    },
+    {
+      "id": "svc-las-lounge-ppu",
+      "placeId": "p-las-lounge",
+      "category": "LOUNGE",
+      "operator": "LAS official source",
+      "instructionKey": "las.lounge.v1"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-las-1",
+      "url": "https://www.harryreidairport.com/newsroom/news-articles/tips-for-a-smooth-summer-journey?menu=true",
+      "publisher": "www.harryreidairport.com",
+      "locator": "v1 fact source (WATER_REFILL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-las-2",
+      "url": "https://www.harryreidairport.com/airport-services",
+      "publisher": "www.harryreidairport.com",
+      "locator": "v1 fact source (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-las-water",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-las-1"
+      ]
+    },
+    {
+      "subjectId": "svc-las-lounge-ppu",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-las-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "las.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
+    "las.lounge.v1": "Pay-per-use lounge confirmed by official source; individual branches, hours and fees pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "lounges"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "shower",
+        "rest_area",
+        "terminal_transfer",
+        "rail_to_city"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

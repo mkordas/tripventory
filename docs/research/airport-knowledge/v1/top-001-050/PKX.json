@@ -1,0 +1,198 @@
+{
+  "schemaVersion": "1",
+  "airportId": "966fa273-0794-33f6-b83e-37c00c7bb90a",
+  "iata": "PKX",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-pkx-terminal-unspecified",
+      "airportId": "966fa273-0794-33f6-b83e-37c00c7bb90a",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-pkx-rest_area",
+      "airportId": "966fa273-0794-33f6-b83e-37c00c7bb90a",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-pkx-wifi",
+      "airportId": "966fa273-0794-33f6-b83e-37c00c7bb90a",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-pkx-sleep",
+      "placeId": "p-pkx-rest_area",
+      "category": "REST_AREA",
+      "operator": "PKX official source",
+      "instructionKey": "pkx.rest_area.v1"
+    },
+    {
+      "id": "svc-pkx-wifi",
+      "placeId": "p-pkx-wifi",
+      "category": "WIFI",
+      "operator": "PKX official source",
+      "instructionKey": "pkx.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-pkx-city-rail",
+      "origin": "p-pkx-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre"
+        }
+      ],
+      "instructionKey": "pkx.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-pkx-rail-unknown",
+      "journeyId": "jrn-pkx-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-pkx-1",
+      "url": "https://english.beijing.gov.cn/travellinginbeijing/essentials/inboundtourismfacilitationmeasures/202603/t20260325_4566180.html",
+      "publisher": "english.beijing.gov.cn",
+      "locator": "v1 fact source (AIRSIDE_SLEEP_AREA)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-pkx-2",
+      "url": "https://english.beijing.gov.cn/latest/news/202512/t20251205_4322494.html",
+      "publisher": "english.beijing.gov.cn",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-pkx-3",
+      "url": "https://english.beijing.gov.cn/specials/beijingservice/pkx/trafficsix/",
+      "publisher": "english.beijing.gov.cn",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-pkx-sleep",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-pkx-1"
+      ]
+    },
+    {
+      "subjectId": "svc-pkx-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-pkx-2"
+      ]
+    },
+    {
+      "subjectId": "jrn-pkx-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-pkx-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "pkx.rest_area.v1": "Airside sleep/rest area confirmed by official source; exact location and eligibility pending detailed pass.",
+    "pkx.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
+    "pkx.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "rest_area",
+        "wifi",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "shower",
+        "lounges",
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "schemaVersion": "1",
+  "airportId": "90fe12d9-fc6f-3f4f-9260-8b022dac2933",
+  "iata": "TFU",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-tfu-terminal-unspecified",
+      "airportId": "90fe12d9-fc6f-3f4f-9260-8b022dac2933",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-tfu-water_refill",
+      "airportId": "90fe12d9-fc6f-3f4f-9260-8b022dac2933",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-tfu-rest_area",
+      "airportId": "90fe12d9-fc6f-3f4f-9260-8b022dac2933",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-tfu-water",
+      "placeId": "p-tfu-water_refill",
+      "category": "WATER_REFILL",
+      "operator": "TFU official source",
+      "instructionKey": "tfu.water_refill.v1"
+    },
+    {
+      "id": "svc-tfu-sleep",
+      "placeId": "p-tfu-rest_area",
+      "category": "REST_AREA",
+      "operator": "TFU official source",
+      "instructionKey": "tfu.rest_area.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-tfu-city-rail",
+      "origin": "p-tfu-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre"
+        }
+      ],
+      "instructionKey": "tfu.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-tfu-rail-unknown",
+      "journeyId": "jrn-tfu-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-tfu-1",
+      "url": "https://www.cdairport.com/news_detail.aspx?cid=2507&page=2&t=60",
+      "publisher": "www.cdairport.com",
+      "locator": "v1 fact source (WATER_REFILL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-tfu-2",
+      "url": "https://www.icao.int/APAC/Meetings/2023%20APADOTF4/IP04%2C%20AI%202%20-%20INTRODUCTION%20OF%20CHENGDU%20TIANFU%20INTERNATIONAL%20AIRPORT_China.pdf#page=3",
+      "publisher": "www.icao.int",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-tfu-water",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-tfu-1"
+      ]
+    },
+    {
+      "subjectId": "svc-tfu-sleep",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-tfu-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-tfu-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-tfu-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "tfu.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
+    "tfu.rest_area.v1": "Airside sleep/rest area confirmed by official source; exact location and eligibility pending detailed pass.",
+    "tfu.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "rest_area",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "shower",
+        "lounges",
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

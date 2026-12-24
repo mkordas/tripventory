@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "1",
+  "airportId": "cd105a7f-f5c2-37d3-a140-5c4c6ee0a864",
+  "iata": "SFO",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-sfo-terminal-unspecified",
+      "airportId": "cd105a7f-f5c2-37d3-a140-5c4c6ee0a864",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sfo-water_refill",
+      "airportId": "cd105a7f-f5c2-37d3-a140-5c4c6ee0a864",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sfo-wifi",
+      "airportId": "cd105a7f-f5c2-37d3-a140-5c4c6ee0a864",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-sfo-water",
+      "placeId": "p-sfo-water_refill",
+      "category": "WATER_REFILL",
+      "operator": "SFO official source",
+      "instructionKey": "sfo.water_refill.v1"
+    },
+    {
+      "id": "svc-sfo-wifi",
+      "placeId": "p-sfo-wifi",
+      "category": "WIFI",
+      "operator": "SFO official source",
+      "instructionKey": "sfo.wifi.v1"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-sfo-1",
+      "url": "https://www.flysfo.com/passengers/services/water-filling-stations",
+      "publisher": "www.flysfo.com",
+      "locator": "v1 fact source (WATER_REFILL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sfo-2",
+      "url": "https://www.flysfo.com/passengers/services-amenities/wi-fi",
+      "publisher": "www.flysfo.com",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-sfo-water",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-sfo-1"
+      ]
+    },
+    {
+      "subjectId": "svc-sfo-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-sfo-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "sfo.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
+    "sfo.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "wifi"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "shower",
+        "rest_area",
+        "lounges",
+        "terminal_transfer",
+        "rail_to_city"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

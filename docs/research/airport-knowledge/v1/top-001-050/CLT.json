@@ -1,0 +1,190 @@
+{
+  "schemaVersion": "1",
+  "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
+  "iata": "CLT",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-clt-terminal-unspecified",
+      "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-clt-water_refill",
+      "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-clt-lounge",
+      "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "DEPARTURES",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-clt-wifi",
+      "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-clt-water",
+      "placeId": "p-clt-water_refill",
+      "category": "WATER_REFILL",
+      "operator": "CLT official source",
+      "instructionKey": "clt.water_refill.v1"
+    },
+    {
+      "id": "svc-clt-lounge-ppu",
+      "placeId": "p-clt-lounge",
+      "category": "LOUNGE",
+      "operator": "CLT official source",
+      "instructionKey": "clt.lounge.v1"
+    },
+    {
+      "id": "svc-clt-wifi",
+      "placeId": "p-clt-wifi",
+      "category": "WIFI",
+      "operator": "CLT official source",
+      "instructionKey": "clt.wifi.v1"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-clt-1",
+      "url": "https://www.cltairport.com/community/sustainability/",
+      "publisher": "www.cltairport.com",
+      "locator": "v1 fact source (WATER_REFILL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-clt-2",
+      "url": "https://www.cltairport.com/news/press-releases/item/whats-new-at-clt-this-spring/",
+      "publisher": "www.cltairport.com",
+      "locator": "v1 fact source (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-clt-3",
+      "url": "https://www.cltairport.com/airport-info/services-and-amenities/wifi-and-charging/",
+      "publisher": "www.cltairport.com",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-clt-water",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-clt-1"
+      ]
+    },
+    {
+      "subjectId": "svc-clt-lounge-ppu",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-clt-2"
+      ]
+    },
+    {
+      "subjectId": "svc-clt-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-clt-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "clt.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
+    "clt.lounge.v1": "Pay-per-use lounge confirmed by official source; individual branches, hours and fees pending detailed pass.",
+    "clt.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "lounges",
+        "wifi"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "shower",
+        "rest_area",
+        "terminal_transfer",
+        "rail_to_city"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

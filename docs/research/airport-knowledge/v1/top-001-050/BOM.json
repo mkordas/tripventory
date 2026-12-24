@@ -1,0 +1,191 @@
+{
+  "schemaVersion": "1",
+  "airportId": "9f3ca888-def2-36b3-acb6-5739f1fdd6d2",
+  "iata": "BOM",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bom-terminal-unspecified",
+      "airportId": "9f3ca888-def2-36b3-acb6-5739f1fdd6d2",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-bom-transit_hotel",
+      "airportId": "9f3ca888-def2-36b3-acb6-5739f1fdd6d2",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-bom-lounge",
+      "airportId": "9f3ca888-def2-36b3-acb6-5739f1fdd6d2",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "DEPARTURES",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-bom-wifi",
+      "airportId": "9f3ca888-def2-36b3-acb6-5739f1fdd6d2",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-bom-transit-hotel",
+      "placeId": "p-bom-transit_hotel",
+      "category": "TRANSIT_HOTEL",
+      "operator": "BOM official source",
+      "instructionKey": "bom.transit_hotel.v1"
+    },
+    {
+      "id": "svc-bom-lounge-ppu",
+      "placeId": "p-bom-lounge",
+      "category": "LOUNGE",
+      "operator": "BOM official source",
+      "instructionKey": "bom.lounge.v1"
+    },
+    {
+      "id": "svc-bom-wifi",
+      "placeId": "p-bom-wifi",
+      "category": "WIFI",
+      "operator": "BOM official source",
+      "instructionKey": "bom.wifi.v1"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bom-1",
+      "url": "https://csmia-mumbai.adaniairports.com/en/airport-services/transit-hotel",
+      "publisher": "csmia-mumbai.adaniairports.com",
+      "locator": "v1 fact source (AIRSIDE_TRANSIT_HOTEL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-bom-2",
+      "url": "https://csmia-mumbai.adaniairports.com/en/airport-services/lounges",
+      "publisher": "csmia-mumbai.adaniairports.com",
+      "locator": "v1 fact source (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-bom-3",
+      "url": "https://csmia-mumbai.adaniairports.com/en/airport-facilities/wifi-service",
+      "publisher": "csmia-mumbai.adaniairports.com",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-bom-transit-hotel",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-bom-1"
+      ]
+    },
+    {
+      "subjectId": "svc-bom-lounge-ppu",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-bom-2"
+      ]
+    },
+    {
+      "subjectId": "svc-bom-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-bom-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "bom.transit_hotel.v1": "Airside transit hotel confirmed by official source; room rates and minimum stay pending detailed pass.",
+    "bom.lounge.v1": "Pay-per-use lounge confirmed by official source; individual branches, hours and fees pending detailed pass.",
+    "bom.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "transit_hotel",
+        "lounges",
+        "wifi"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "shower",
+        "rest_area",
+        "terminal_transfer",
+        "rail_to_city"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}
