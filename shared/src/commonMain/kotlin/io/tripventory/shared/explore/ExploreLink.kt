@@ -550,15 +550,14 @@ data class ExploreExportPreview(
     val exportedCount: Int,
     val skippedUnmappedCount: Int,
     val content: String,
-    val previewSnippet: String,
+    val previewPlaceNames: List<String>,
 )
 
 /** Local-only GPX 1.1, KML 2.2, and RFC 7946 GeoJSON serializer and roundtrip parser. */
 object ExploreExportCodec {
     const val MAX_EXPORT_PLACES: Int = 10_000
     const val MAX_IMPORT_CHARS: Int = 5_000_000
-    private const val PREVIEW_MAX_LINES: Int = 20
-    private const val PREVIEW_MAX_CHARS: Int = 1_200
+    private const val PREVIEW_PLACE_COUNT: Int = 3
 
     private val prettyJson = Json { prettyPrint = true }
     private val kmlPlacemarkTag = Regex("""<Placemark\b[^>]*>([\s\S]*?)</Placemark>""", RegexOption.IGNORE_CASE)
@@ -636,7 +635,7 @@ object ExploreExportCodec {
             exportedCount = collection.places.size,
             skippedUnmappedCount = collection.skippedUnmappedCount,
             content = content,
-            previewSnippet = buildPreviewSnippet(content),
+            previewPlaceNames = collection.places.take(PREVIEW_PLACE_COUNT).map { it.name },
         )
     }
 
@@ -894,13 +893,6 @@ object ExploreExportCodec {
             }
         }
         return ParsedDescription(status, category, unesco, countries, wantedOn, inkedOn)
-    }
-
-    private fun buildPreviewSnippet(content: String): String {
-        val lines = content.lineSequence().take(PREVIEW_MAX_LINES).joinToString("\n")
-        val clipped = if (lines.length > PREVIEW_MAX_CHARS) lines.take(PREVIEW_MAX_CHARS) else lines
-        val truncated = clipped.length < content.trimEnd().length
-        return if (truncated) "$clipped\n..." else clipped
     }
 
     private fun requireValidCoordinates(lat: Double, lon: Double) {

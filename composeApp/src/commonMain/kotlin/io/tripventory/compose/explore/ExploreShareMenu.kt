@@ -500,15 +500,23 @@ internal fun ExploreShareDialog(
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                         }
-                                        if (exportPreview.exportedCount > 0) {
-                                            Text(
-                                                text = exportPreview.previewSnippet,
-                                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 10,
-                                                overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.testTag("explore-export-preview-snippet"),
-                                            )
+                                        if (exportPreview.previewPlaceNames.isNotEmpty()) {
+                                            Column(
+                                                modifier = Modifier.fillMaxWidth().testTag("explore-export-preview-places"),
+                                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                            ) {
+                                                exportPreview.previewPlaceNames.forEach { name ->
+                                                    Text(name, style = MaterialTheme.typography.bodyMedium,
+                                                        color = MaterialTheme.colorScheme.onSurface,
+                                                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                                }
+                                                val remaining = exportPreview.exportedCount - exportPreview.previewPlaceNames.size
+                                                if (remaining > 0) Text(
+                                                    "+" + strings.integer(remaining.toLong()),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
                                         }
                                     }
                                 }

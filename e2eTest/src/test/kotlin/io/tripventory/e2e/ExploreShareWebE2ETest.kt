@@ -151,6 +151,7 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
         val confirm = page.locator("#explore-export-confirm")
         assertThat(confirm).isEnabled()
         assertThat(page.locator("#explore-export-preview-count")).hasText("Places ready to export: 1")
+        assertThat(page.locator("#explore-export-preview-places")).hasText("Matterhorn")
         captureEvidence("explore-share-redacted-export-wide")
         val download = page.waitForDownload { confirm.clickCompose(requireWholeBounds = true) }
         org.junit.jupiter.api.Assertions.assertEquals("tripventory-dream-map.geojson", download.suggestedFilename())
