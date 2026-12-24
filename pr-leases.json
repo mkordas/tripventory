@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-quick-capture-balance": {
+      "owner": "E:2026-12-24T01:18:00Z",
+      "expectedHead": "03770d6326a7fd181d04c3387b0fa3b4f4f578c8",
+      "baseHead": "f34f4ae86821f3ed92edc7d6275bb128f1f91d04",
+      "leaseUntil": "2026-12-24T01:23:17.379Z"
+    }
+  }
 }
