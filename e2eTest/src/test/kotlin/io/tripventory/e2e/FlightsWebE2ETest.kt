@@ -863,8 +863,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-historical-year-phone")
         val edit = page.locator("#flight-detail-edit-historical")
         revealBelow(edit, frame = false)
-        edit.clickComposeInMainList(browserBottomInset = 88.0)
-        page.locator("#historical-edit-precision-month").clickComposeInMainList(browserBottomInset = 88.0)
+        // The narrow flight detail keeps laying out after the scroll reveals the
+        // editor action (including asynchronously loaded cards). Wait for the
+        // actual button and viewport to settle before the one physical click.
+        edit.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        val precisionMonth = page.locator("#historical-edit-precision-month")
+        assertThat(precisionMonth).isVisible()
+        precisionMonth.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 250L)
         val month = page.locator("#historical-edit-dep-month")
         assertThat(month).containsText("–")
         assertThat(month).not().containsText("January")

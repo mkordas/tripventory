@@ -630,6 +630,14 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
             assertTrue(tajBox.height >= 47.5, "Expected >= 48dp touch height, got ${tajBox.height}")
             assertTrue(eiffelBox.x + eiffelBox.width <= viewportWidth + 1.0)
             assertTrue(tajBox.x + tajBox.width <= viewportWidth + 1.0)
+            assertTrue(kotlin.math.abs(eiffelBox.width - tajBox.width) <= 2.0, "Alternative cards use equal responsive widths")
+            if (phone) {
+                assertTrue(kotlin.math.abs(eiffelBox.x - tajBox.x) <= 2.0)
+                assertTrue(tajBox.y >= eiffelBox.y + eiffelBox.height - 1.0)
+            } else {
+                assertTrue(kotlin.math.abs(eiffelBox.y - tajBox.y) <= 2.0)
+                assertTrue(tajBox.x >= eiffelBox.x + eiffelBox.width - 1.0)
+            }
             capture()
             val eiffelDetailResponse = page.waitForResponse(
                 { it.url().endsWith("/api/v1/places/$eiffelId/experience") && it.request().method() == "GET" },

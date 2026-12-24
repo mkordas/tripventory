@@ -556,84 +556,87 @@ private fun SmartAlternativesSection(
                 )
             }
         }
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            alternatives.forEach { alternative ->
-                val title = alternativeChipTitle(alternative) ?: return@forEach
-                val reasonLabel = strings.text(UiTextExperience.alternativeReasonKey(alternative.reason))
-                val note = alternative.note?.trim()?.takeIf { it.isNotEmpty() }
-                val a11yLabel = listOfNotNull(title, reasonLabel, note).joinToString(" · ")
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("place-experience-alternative-${alternative.targetAttractionId}")
-                        .let { m ->
-                            if (onOpenEntity != null) {
-                                m.clickable(role = Role.Button, onClick = { onOpenEntity(alternative.targetAttractionId) })
-                            } else m
-                        }
-                        .semantics { contentDescription = a11yLabel },
-                ) {
-                    Row(
-                        Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Icon(
-                            StatIcons.Landscape,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                                itemVerticalAlignment = Alignment.CenterVertically,
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val columns = if (effectiveWidth >= 600f && alternatives.size > 1) 2 else 1
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                alternatives.chunked(columns).forEach { line ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        line.forEach card@{ alternative ->
+                            val title = alternativeChipTitle(alternative) ?: return@card
+                            val reasonLabel = strings.text(UiTextExperience.alternativeReasonKey(alternative.reason))
+                            val note = alternative.note?.trim()?.takeIf { it.isNotEmpty() }
+                            val a11yLabel = listOfNotNull(title, reasonLabel, note).joinToString(" · ")
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                modifier = Modifier.weight(1f)
+                                    .heightIn(min = 64.dp)
+                                    .testTag("place-experience-alternative-${alternative.targetAttractionId}")
+                                    .let { m ->
+                                        if (onOpenEntity != null) {
+                                            m.clickable(role = Role.Button, onClick = { onOpenEntity(alternative.targetAttractionId) })
+                                        } else m
+                                    }
+                                    .semantics { contentDescription = a11yLabel },
                             ) {
-                                Text(
-                                    title,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                Surface(
-                                    shape = RoundedCornerShape(50),
-                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
-                                    Text(
-                                        reasonLabel,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                    Icon(
+                                        StatIcons.Landscape,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                        tint = MaterialTheme.colorScheme.primary,
                                     )
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        FlowRow(
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                                            itemVerticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Text(
+                                                title,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                            )
+                                            Surface(
+                                                shape = RoundedCornerShape(50),
+                                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                                            ) {
+                                                Text(
+                                                    reasonLabel,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                                )
+                                            }
+                                        }
+                                        if (note != null) {
+                                            Text(
+                                                note,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+                                    if (onOpenEntity != null) {
+                                        Icon(
+                                            ExperienceGlyphs.ChevronRight,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                 }
                             }
-                            if (note != null) {
-                                Text(
-                                    note,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
                         }
-                        if (onOpenEntity != null) {
-                            Icon(
-                                ExperienceGlyphs.ChevronRight,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        repeat(columns - line.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
