@@ -45,6 +45,7 @@ internal fun DashboardOverviewPanel(
     onOpenFlightImport: () -> Unit,
     firstAtlasDismissed: Boolean,
     onDismissFirstAtlas: () -> Unit,
+    telemetryConsentSlot: @Composable () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -70,7 +71,8 @@ internal fun DashboardOverviewPanel(
                         onImportFlights = onOpenFlightImport,
                         onAddFlight = onOpenFlights,
                         onMarkPlace = onOpenPlaces,
-                        onSkip = onDismissFirstAtlas
+                        onSkip = onDismissFirstAtlas,
+                        telemetryConsentSlot = telemetryConsentSlot,
                     )
                 } else if (firstAtlasDismissed) {
                     DashboardEmptyActions(

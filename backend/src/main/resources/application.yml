@@ -40,6 +40,12 @@ logging:
   level:
     io.tripventory: INFO
 
+telemetry:
+  funnels:
+    enabled: ${TELEMETRY_FUNNELS_ENABLED:false}
+    share-event-approved: ${TELEMETRY_FUNNELS_SHARE_EVENT_APPROVED:false}
+    operator-access-enabled: ${TELEMETRY_FUNNELS_OPERATOR_ACCESS_ENABLED:false}
+
 tripventory:
   abuse-limits:
     ai-parse:

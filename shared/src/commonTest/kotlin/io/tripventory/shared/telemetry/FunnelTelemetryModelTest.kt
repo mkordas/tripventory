@@ -1,0 +1,276 @@
+package io.tripventory.shared.telemetry
+
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class FunnelTelemetryModelTest {
+    @Test
+    fun `allowlist matches the exact closed 14-event set and rejects candidate extensions`() {
+        val expected = listOf(
+            "onboarding_shown",
+            "onboarding_first_flight_added",
+            "onboarding_first_country_marked",
+            "onboarding_completed",
+            "import_started",
+            "import_preview_shown",
+            "import_commit_succeeded",
+            "import_commit_abandoned",
+            "feature_opened_explore",
+            "feature_opened_sets",
+            "feature_opened_flights",
+            "feature_opened_road_trips",
+            "feature_opened_wrapped",
+            "feature_share_created",
+        )
+        assertEquals(expected, FunnelEvent.entries.map(FunnelEvent::wireName))
+        FunnelEvent.entries.forEach { event ->
+            assertEquals(event, FunnelEvent.fromWireName(event.wireName))
+            assertEquals("""{"event":"${event.wireName}"}""", event.toStrictPayloadJson())
+        }
+        // Optional share event is disabled by default until TV-718 approval.
+        assertFalse(FunnelEvent.FEATURE_SHARE_CREATED.isAllowed(shareEventApproved = false))
+        assertTrue(FunnelEvent.FEATURE_SHARE_CREATED.isAllowed(shareEventApproved = true))
+
+        val candidateExtensions = listOf(
+            "onboarding_source_chooser_shown",
+            "onboarding_first_fact_confirmed",
+            "onboarding_world_reveal_shown",
+            "import_failed",
+            "import_no_eligible_records",
+            "feature_opened_collections",
+            "feature_opened_trophies",
+            "feature_opened_rarity",
+            "feature_opened_insights",
+            "wrapped_export_succeeded",
+            "ONBOARDING_SHOWN",
+            " onboarding_shown",
+            "onboarding_shown ",
+            "",
+        )
+        candidateExtensions.forEach { rejected ->
+            assertNull(FunnelEvent.fromWireName(rejected), "Expected rejection for '$rejected'")
+        }
+    }
+
+    @Test
+    fun `consent state defaults off and fails closed on corrupt or outdated schema values`() {
+        assertFalse(FunnelConsentState.DEFAULT_OFF.isOptedIn)
+        assertTrue(FunnelConsentState.DEFAULT_OFF.needsOnboardingPrompt)
+
+        listOf(
+            null,
+            "",
+            "OPTED_IN",
+            "v0:OPTED_IN",
+            "v2:OPTED_IN",
+            "v1:UNKNOWN",
+            "v1:OPTED_IN:extra",
+            "corrupt",
+        ).forEach { raw ->
+            val decoded = FunnelConsentState.decodeOrDefaultOff(raw)
+            assertFalse(decoded.isOptedIn, "Expected fail-closed for '$raw'")
+            assertEquals(FunnelConsentChoice.UNDECIDED, decoded.choice)
+        }
+
+        val optedIn = FunnelConsentState(FUNNEL_CONSENT_SCHEMA_VERSION, FunnelConsentChoice.OPTED_IN)
+        assertEquals(optedIn, FunnelConsentState.decodeOrDefaultOff(FunnelConsentState.encode(optedIn)))
+        assertTrue(optedIn.isOptedIn)
+        assertFalse(optedIn.needsOnboardingPrompt)
+    }
+
+    @Test
+    fun `controller is default off and never sends before both capability and opt-in are enabled`() = runTest {
+        val sent = mutableListOf<FunnelEvent>()
+        val store = InMemoryFunnelConsentStore()
+        val disabledCap = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = false),
+            consentStore = store,
+            transport = { sent += it; FunnelSendOutcome.ACCEPTED },
+            scope = this,
+        )
+        disabledCap.optIn()
+        disabledCap.onFeatureEntered(FunnelEvent.FEATURE_OPENED_EXPLORE)
+        advanceUntilIdle()
+        assertTrue(sent.isEmpty())
+
+        val noConsent = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true),
+            consentStore = InMemoryFunnelConsentStore(),
+            transport = { sent += it; FunnelSendOutcome.ACCEPTED },
+            scope = this,
+        )
+        noConsent.onFeatureEntered(FunnelEvent.FEATURE_OPENED_EXPLORE)
+        advanceUntilIdle()
+        assertTrue(sent.isEmpty())
+    }
+
+    @Test
+    fun `onboarding transition guards emit each event once per first-run flow and ignore invalid states`() = runTest {
+        val sent = mutableListOf<FunnelEvent>()
+        val controller = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true),
+            consentStore = InMemoryFunnelConsentStore(),
+            transport = { sent += it; FunnelSendOutcome.ACCEPTED },
+            scope = this,
+        )
+        controller.optIn()
+
+        // Returning user or demo never triggers onboarding_shown.
+        controller.onOnboardingSourceChooserShown(isFirstRunFlow = false)
+        controller.onOnboardingSourceChooserShown(isFirstRunFlow = true, isDemoOrPublicShare = true)
+        advanceUntilIdle()
+        assertTrue(sent.isEmpty())
+
+        // First-run chooser emits once even if recomposed twice.
+        controller.onOnboardingSourceChooserShown(isFirstRunFlow = true)
+        controller.onOnboardingSourceChooserShown(isFirstRunFlow = true)
+
+        // Planned, duplicate-only, and demo flights do not emit.
+        controller.onOnboardingFirstFlightCommitted(isPlanned = true)
+        controller.onOnboardingFirstFlightCommitted(isDuplicateOnly = true)
+        controller.onOnboardingFirstFlightCommitted(isDemo = true)
+        controller.onOnboardingFirstFlightCommitted()
+        controller.onOnboardingFirstFlightCommitted()
+
+        // Inferred or non-opted-in manual country marks do not emit.
+        controller.onOnboardingFirstCountryMarked(manualMarkingOptedIn = false)
+        controller.onOnboardingFirstCountryMarked(manualMarkingOptedIn = true, isInferred = true)
+        controller.onOnboardingFirstCountryMarked(manualMarkingOptedIn = true, isDuplicate = true)
+        controller.onOnboardingFirstCountryMarked(manualMarkingOptedIn = true)
+        controller.onOnboardingFirstCountryMarked(manualMarkingOptedIn = true)
+
+        // Empty or demo completion does not emit; confirmed actual fact completes flow once.
+        controller.onOnboardingCompleted(hasNewlyConfirmedActualFact = false)
+        controller.onOnboardingCompleted(hasNewlyConfirmedActualFact = true, isDemo = true)
+        controller.onOnboardingCompleted(hasNewlyConfirmedActualFact = true)
+        controller.onOnboardingCompleted(hasNewlyConfirmedActualFact = true)
+
+        advanceUntilIdle()
+        assertEquals(
+            listOf(
+                FunnelEvent.ONBOARDING_SHOWN,
+                FunnelEvent.ONBOARDING_FIRST_FLIGHT_ADDED,
+                FunnelEvent.ONBOARDING_FIRST_COUNTRY_MARKED,
+                FunnelEvent.ONBOARDING_COMPLETED,
+            ),
+            sent,
+        )
+    }
+
+    @Test
+    fun `import attempt guards enforce mutual exclusion and ignore non-explicit abandonment`() = runTest {
+        val sent = mutableListOf<FunnelEvent>()
+        val controller = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true),
+            consentStore = InMemoryFunnelConsentStore(),
+            transport = { sent += it; FunnelSendOutcome.ACCEPTED },
+            scope = this,
+        )
+        controller.optIn()
+
+        // Attempt 1: preview shown -> partial/successful commit -> later abandon ignored.
+        val a1 = controller.beginImportAttempt()
+        controller.onImportPreviewShown(a1, hasReviewableRows = false) // empty placeholder ignored
+        controller.onImportPreviewShown(a1, hasReviewableRows = true)
+        controller.onImportPreviewShown(a1, hasReviewableRows = true) // duplicate ignored
+        controller.onImportCommitSucceeded(a1, acceptedNewRecords = 0) // duplicate-only/no-op ignored
+        controller.onImportCommitSucceeded(a1, acceptedNewRecords = 3)
+        controller.onImportCommitSucceeded(a1, acceptedNewRecords = 1)
+        controller.onImportPreviewAbandoned(a1, explicitUserDismissal = true)
+
+        // Attempt 2: preview shown -> non-explicit dismiss ignored -> explicit dismiss emitted once.
+        val a2 = controller.beginImportAttempt()
+        controller.onImportPreviewShown(a2, hasReviewableRows = true)
+        controller.onImportPreviewAbandoned(a2, explicitUserDismissal = false)
+        controller.onImportPreviewAbandoned(a2, explicitUserDismissal = true)
+        controller.onImportCommitSucceeded(a2, acceptedNewRecords = 2) // mutually exclusive
+
+        advanceUntilIdle()
+        assertEquals(
+            listOf(
+                FunnelEvent.IMPORT_STARTED,
+                FunnelEvent.IMPORT_PREVIEW_SHOWN,
+                FunnelEvent.IMPORT_COMMIT_SUCCEEDED,
+                FunnelEvent.IMPORT_STARTED,
+                FunnelEvent.IMPORT_PREVIEW_SHOWN,
+                FunnelEvent.IMPORT_COMMIT_ABANDONED,
+            ),
+            sent,
+        )
+    }
+
+    @Test
+    fun `withdrawal cancels in-flight dispatch and account reset clears consent without inheriting`() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
+        var cancelled = false
+        val store = InMemoryFunnelConsentStore()
+        val controller = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true),
+            consentStore = store,
+            transport = {
+                started.complete(Unit)
+                try {
+                    gate.await()
+                    FunnelSendOutcome.ACCEPTED
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    cancelled = true
+                    throw e
+                }
+            },
+            scope = this,
+        )
+        controller.optIn()
+        controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_FLIGHTS)
+        testScheduler.runCurrent()
+        assertTrue(started.isCompleted)
+
+        controller.withdrawConsent()
+        advanceUntilIdle()
+        assertTrue(cancelled)
+        assertFalse(controller.consentState.value.isOptedIn)
+        assertEquals(FunnelConsentChoice.DECLINED, store.load().choice)
+
+        // Account switch/sign-out resets choice back to UNDECIDED so next account must choose explicitly.
+        controller.optIn()
+        assertTrue(controller.consentState.value.isOptedIn)
+        controller.resetForAccountBoundary()
+        assertEquals(FunnelConsentChoice.UNDECIDED, controller.consentState.value.choice)
+        assertEquals(FunnelConsentChoice.UNDECIDED, store.load().choice)
+    }
+
+    @Test
+    fun `404 or 429 disables sending for current run and optional share stays disabled unless approved`() = runTest {
+        val sent = mutableListOf<FunnelEvent>()
+        val controller = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true, shareEventEnabled = false),
+            consentStore = InMemoryFunnelConsentStore(),
+            transport = { event ->
+                sent += event
+                FunnelSendOutcome.DISABLED_OR_RATE_LIMITED
+            },
+            scope = this,
+        )
+        controller.optIn()
+        controller.onShareSnapshotCreated() // disabled by default
+        advanceUntilIdle()
+        assertTrue(sent.isEmpty())
+
+        controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_EXPLORE)
+        advanceUntilIdle()
+        assertEquals(listOf(FunnelEvent.FEATURE_OPENED_EXPLORE), sent)
+
+        // Subsequent events in the same run are suppressed after 404/429.
+        controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_SETS)
+        advanceUntilIdle()
+        assertEquals(1, sent.size)
+    }
+}

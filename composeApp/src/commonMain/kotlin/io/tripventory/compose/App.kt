@@ -67,7 +67,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.width
 import io.tripventory.compose.map.TerritoryNames
+import io.tripventory.compose.telemetry.KtorFunnelTransport
 import io.tripventory.shared.api.PlaceDto
+import io.tripventory.shared.telemetry.FunnelCapability
+import io.tripventory.shared.telemetry.FunnelEvent
+import io.tripventory.shared.telemetry.FunnelTelemetryController
+import io.tripventory.shared.telemetry.SettingsFunnelConsentStore
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
@@ -249,6 +254,23 @@ fun App(
     }
     val tokenProvider = googleAuthProvider ?: accessTokenProvider
     val accountNamespace = googleAccount?.subject ?: previewAccountNamespace(platformApiBaseUrl()) ?: "local"
+    val previewScoped = previewAccountNamespace(platformApiBaseUrl()) != null
+    val funnelTelemetry = remember(preferences, scope, previewScoped) {
+        FunnelTelemetryController(
+            capability = FunnelCapability(enabled = false, shareEventEnabled = false),
+            consentStore = SettingsFunnelConsentStore(preferences),
+            transport = KtorFunnelTransport(platformApiBaseUrl()),
+            scope = scope,
+            isEligibleEnvironment = !previewScoped && !platformIsDevEnvironment(),
+        )
+    }
+    var previousAccountNamespace by remember { mutableStateOf(accountNamespace) }
+    LaunchedEffect(accountNamespace) {
+        if (previousAccountNamespace != accountNamespace) {
+            funnelTelemetry.resetForAccountBoundary()
+            previousAccountNamespace = accountNamespace
+        }
+    }
     val wrappedStudioOpenState = remember(accountNamespace) { mutableStateOf(false) }
     var wrappedStudioOpen by wrappedStudioOpenState
     val overviewPrefsStore = remember { OverviewSectionPrefsStore() }
@@ -370,6 +392,20 @@ fun App(
         }
         logbookMemory.navigating(route, target)
         if (target !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
+        when (target) {
+            is AppRoute.Explore -> {
+                val event = if (target.section.equals("sets", ignoreCase = true)) {
+                    FunnelEvent.FEATURE_OPENED_SETS
+                } else {
+                    FunnelEvent.FEATURE_OPENED_EXPLORE
+                }
+                funnelTelemetry.onFeatureEntered(event, isExplicitUserNavigation = true)
+            }
+            AppRoute.Flights -> funnelTelemetry.onFeatureEntered(FunnelEvent.FEATURE_OPENED_FLIGHTS, isExplicitUserNavigation = true)
+            AppRoute.RoadTrips -> funnelTelemetry.onFeatureEntered(FunnelEvent.FEATURE_OPENED_ROAD_TRIPS, isExplicitUserNavigation = true)
+            AppRoute.Overview, is AppRoute.Settings -> funnelTelemetry.onFeatureSurfaceCleared()
+            else -> Unit
+        }
         route = target
         platformSetRouteHash(AppRoutes.toHash(target))
     }
@@ -452,7 +488,6 @@ fun App(
         }
     }
 
-    val previewScoped = previewAccountNamespace(platformApiBaseUrl()) != null
     val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
         airportCatalogue, accountNamespace, previewScoped, selectedDestination == AppDestination.FLIGHTS
     )
@@ -484,6 +519,7 @@ fun App(
         displayLanguage = displayLanguage,
         exploreStore = exploreStore,
         flightHistoryAvailability = flightHistoryAvailability,
+        funnelTelemetry = funnelTelemetry,
         googleAuthProvider = googleAuthProvider,
         locationRecorder = locationRecorder,
         logbookMemory = logbookMemory,

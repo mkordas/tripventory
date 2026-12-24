@@ -1,0 +1,285 @@
+package io.tripventory.shared.telemetry
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+/** Outcome of a single best-effort, non-retried funnel increment attempt. */
+enum class FunnelSendOutcome {
+    /** Server accepted the increment (204). */
+    ACCEPTED,
+    /** Server disabled ingestion (404) or rate-limited (429); disables further sends for the current run. */
+    DISABLED_OR_RATE_LIMITED,
+    /** Dropped due to timeout, offline state, server error, or cancellation; never retried. */
+    DROPPED,
+}
+
+/** Dedicated first-party no-credentials transport for single anonymous funnel increments. */
+fun interface FunnelTransport {
+    suspend fun send(event: FunnelEvent): FunnelSendOutcome
+}
+
+/** No-op transport used when telemetry is disabled or in isolated UI previews. */
+object NoOpFunnelTransport : FunnelTransport {
+    override suspend fun send(event: FunnelEvent): FunnelSendOutcome = FunnelSendOutcome.DROPPED
+}
+
+/**
+ * Client-side capability configuration. Default is OFF ([enabled] = false, [shareEventEnabled] = false).
+ * Production capability cannot be enabled before TV-718 approval.
+ */
+data class FunnelCapability(
+    val enabled: Boolean = false,
+    val shareEventEnabled: Boolean = false,
+)
+
+/**
+ * Pure Kotlin controller enforcing the TV-716/TV-717 anonymous funnel contract:
+ * - Default off; requires both client capability and explicit local opt-in consent.
+ * - Zero persistent queue, zero offline backfill, zero automatic retries.
+ * - Serializes consent withdrawal and account switching against in-flight dispatches via an epoch guard and job cancellation.
+ * - Bounded in-flight concurrency; saturation drops counts without affecting product flows.
+ * - In-memory per-flow and per-attempt transition guards (never persisted or transmitted).
+ */
+class FunnelTelemetryController(
+    val capability: FunnelCapability = FunnelCapability(),
+    private val consentStore: FunnelConsentStore,
+    private val transport: FunnelTransport,
+    private val scope: CoroutineScope,
+    private val isEligibleEnvironment: Boolean = true,
+    private val maxInFlight: Int = DEFAULT_MAX_IN_FLIGHT,
+) {
+    private val _consentState = MutableStateFlow(consentStore.load())
+    val consentState: StateFlow<FunnelConsentState> = _consentState.asStateFlow()
+
+    private var epoch: Long = 0L
+    private var disabledForRun: Boolean = false
+    private val inFlightJobs: MutableSet<Job> = mutableSetOf()
+
+    // Ephemeral in-memory transition guards (never persisted or transmitted).
+    private var onboardingFlowActive: Boolean = false
+    private var onboardingShownEmitted: Boolean = false
+    private var onboardingFirstFlightEmitted: Boolean = false
+    private var onboardingFirstCountryEmitted: Boolean = false
+    private var onboardingCompletedEmitted: Boolean = false
+
+    private var nextImportAttemptId: Long = 1L
+    private val activeImportAttempts: MutableMap<Long, ImportAttemptState> = mutableMapOf()
+    private var activeFeatureSurface: FunnelEvent? = null
+
+    private data class ImportAttemptState(
+        var previewShown: Boolean = false,
+        var committed: Boolean = false,
+        var abandoned: Boolean = false,
+    )
+
+    val isSendingActive: Boolean
+        get() = capability.enabled && isEligibleEnvironment && !disabledForRun && _consentState.value.isOptedIn
+
+    /** Explicit opt-in from Settings or onboarding choice. Never backfills earlier events. */
+    fun optIn() {
+        val next = FunnelConsentState(FUNNEL_CONSENT_SCHEMA_VERSION, FunnelConsentChoice.OPTED_IN)
+        consentStore.save(next)
+        _consentState.value = next
+    }
+
+    /** Explicit decline/dismiss from onboarding. Proceeds identically without emitting any event. */
+    fun decline() {
+        cancelInFlightAndBumpEpoch()
+        clearEphemeralGuards()
+        val next = FunnelConsentState(FUNNEL_CONSENT_SCHEMA_VERSION, FunnelConsentChoice.DECLINED)
+        consentStore.save(next)
+        _consentState.value = next
+    }
+
+    /** Immediate consent withdrawal from Settings: cancels in-flight sends, drops pending work, stops future dispatch. */
+    fun withdrawConsent() {
+        decline()
+    }
+
+    /**
+     * Resets local consent choice and ephemeral state on sign-out, account erasure, or account switch so the next
+     * account requires its own explicit choice and never inherits consent.
+     */
+    fun resetForAccountBoundary() {
+        cancelInFlightAndBumpEpoch()
+        clearEphemeralGuards()
+        consentStore.clear()
+        _consentState.value = FunnelConsentState.DEFAULT_OFF
+        activeFeatureSurface = null
+    }
+
+    /** First actual source chooser presentation during a first-run flow (never a returning-user atlas visit). */
+    fun onOnboardingSourceChooserShown(isFirstRunFlow: Boolean, isDemoOrPublicShare: Boolean = false) {
+        if (!isFirstRunFlow || isDemoOrPublicShare) return
+        onboardingFlowActive = true
+        if (onboardingShownEmitted) return
+        if (!isSendingActive) return
+        onboardingShownEmitted = true
+        dispatch(FunnelEvent.ONBOARDING_SHOWN)
+    }
+
+    /** First successfully committed, confirmed actual flight during the active onboarding flow. */
+    fun onOnboardingFirstFlightCommitted(
+        isPlanned: Boolean = false,
+        isDuplicateOnly: Boolean = false,
+        isDemo: Boolean = false,
+    ) {
+        if (!onboardingFlowActive || onboardingFirstFlightEmitted) return
+        if (isPlanned || isDuplicateOnly || isDemo) return
+        onboardingFirstFlightEmitted = true
+        dispatch(FunnelEvent.ONBOARDING_FIRST_FLIGHT_ADDED)
+    }
+
+    /** First successful explicit actual manual country mark in onboarding, respecting manual-marking opt-in. */
+    fun onOnboardingFirstCountryMarked(
+        manualMarkingOptedIn: Boolean,
+        isInferred: Boolean = false,
+        isDuplicate: Boolean = false,
+        isDemo: Boolean = false,
+    ) {
+        if (!onboardingFlowActive || onboardingFirstCountryEmitted) return
+        if (!manualMarkingOptedIn || isInferred || isDuplicate || isDemo) return
+        onboardingFirstCountryEmitted = true
+        dispatch(FunnelEvent.ONBOARDING_FIRST_COUNTRY_MARKED)
+    }
+
+    /** First transition from onboarding into personal atlas with at least one newly confirmed actual fact. */
+    fun onOnboardingCompleted(
+        hasNewlyConfirmedActualFact: Boolean,
+        isDemo: Boolean = false,
+    ) {
+        if (!onboardingFlowActive || onboardingCompletedEmitted) return
+        if (!hasNewlyConfirmedActualFact || isDemo) return
+        onboardingCompletedEmitted = true
+        onboardingFlowActive = false
+        dispatch(FunnelEvent.ONBOARDING_COMPLETED)
+    }
+
+    /** Explicit user-initiated CSV/ICS/GPX import attempt (not simply reopening a screen). */
+    fun beginImportAttempt(isDemo: Boolean = false): Long {
+        val attemptId = nextImportAttemptId++
+        if (isDemo) return attemptId
+        if (activeImportAttempts.size >= MAX_TRACKED_ATTEMPTS) {
+            activeImportAttempts.keys.firstOrNull()?.let(activeImportAttempts::remove)
+        }
+        activeImportAttempts[attemptId] = ImportAttemptState()
+        dispatch(FunnelEvent.IMPORT_STARTED)
+        return attemptId
+    }
+
+    /** First actual reviewable staged preview in [attemptId] (no loading/error/empty placeholder). */
+    fun onImportPreviewShown(attemptId: Long, hasReviewableRows: Boolean) {
+        val attempt = activeImportAttempts[attemptId] ?: return
+        if (!hasReviewableRows || attempt.previewShown || attempt.committed || attempt.abandoned) return
+        attempt.previewShown = true
+        dispatch(FunnelEvent.IMPORT_PREVIEW_SHOWN)
+    }
+
+    /** First successful durable commit of at least one accepted new record in [attemptId]. */
+    fun onImportCommitSucceeded(attemptId: Long, acceptedNewRecords: Int) {
+        val attempt = activeImportAttempts[attemptId] ?: return
+        if (acceptedNewRecords <= 0 || attempt.committed || attempt.abandoned) return
+        attempt.committed = true
+        activeImportAttempts.remove(attemptId)
+        dispatch(FunnelEvent.IMPORT_COMMIT_SUCCEEDED)
+    }
+
+    /**
+     * Explicit user dismissal of a displayed preview before any successful commit.
+     * Ignores backgrounding, crash, timeout, auth handoff, retryable failure, or transient navigation.
+     */
+    fun onImportPreviewAbandoned(attemptId: Long, explicitUserDismissal: Boolean) {
+        val attempt = activeImportAttempts[attemptId] ?: return
+        if (!explicitUserDismissal || !attempt.previewShown || attempt.committed || attempt.abandoned) return
+        attempt.abandoned = true
+        activeImportAttempts.remove(attemptId)
+        dispatch(FunnelEvent.IMPORT_COMMIT_ABANDONED)
+    }
+
+    /** Explicit foreground navigation to a tracked feature surface, once per entry (never recomposition/default tab). */
+    fun onFeatureEntered(
+        event: FunnelEvent,
+        isExplicitUserNavigation: Boolean = true,
+        isDemoOrPublicShare: Boolean = false,
+    ) {
+        if (event.group != FunnelEventGroup.FEATURE || event == FunnelEvent.FEATURE_SHARE_CREATED) return
+        if (!isExplicitUserNavigation || isDemoOrPublicShare) return
+        if (activeFeatureSurface == event) return
+        activeFeatureSurface = event
+        dispatch(event)
+    }
+
+    /** Clears active feature surface when leaving to Overview or Settings so a later return counts as a new entry. */
+    fun onFeatureSurfaceCleared() {
+        activeFeatureSurface = null
+    }
+
+    /** Optional share snapshot creation event; remains disabled unless explicitly approved via [FunnelCapability.shareEventEnabled]. */
+    fun onShareSnapshotCreated(isOwnerExplicitCreate: Boolean = true, isDemo: Boolean = false) {
+        if (!isOwnerExplicitCreate || isDemo) return
+        dispatch(FunnelEvent.FEATURE_SHARE_CREATED)
+    }
+
+    /** Direct low-level dispatch for allowed events; checks capability, environment, consent, epoch, and concurrency bounds. */
+    internal fun dispatch(event: FunnelEvent): Boolean {
+        if (!canSend(event)) return false
+        if (inFlightJobs.size >= maxInFlight) return false
+        val capturedEpoch = epoch
+        lateinit var job: Job
+        job = scope.launch {
+            try {
+                // Re-check consent and epoch immediately before network dispatch.
+                if (epoch != capturedEpoch || !canSend(event)) return@launch
+                val outcome = try {
+                    transport.send(event)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Throwable) {
+                    FunnelSendOutcome.DROPPED
+                }
+                if (epoch == capturedEpoch && outcome == FunnelSendOutcome.DISABLED_OR_RATE_LIMITED) {
+                    disabledForRun = true
+                }
+            } finally {
+                inFlightJobs.remove(job)
+            }
+        }
+        if (job.isActive) {
+            inFlightJobs.add(job)
+        }
+        return true
+    }
+
+    private fun canSend(event: FunnelEvent): Boolean =
+        capability.enabled &&
+            isEligibleEnvironment &&
+            !disabledForRun &&
+            _consentState.value.isOptedIn &&
+            event.isAllowed(capability.shareEventEnabled)
+
+    private fun cancelInFlightAndBumpEpoch() {
+        epoch++
+        val snapshot = inFlightJobs.toList()
+        inFlightJobs.clear()
+        snapshot.forEach { it.cancel() }
+    }
+
+    private fun clearEphemeralGuards() {
+        onboardingFlowActive = false
+        onboardingShownEmitted = false
+        onboardingFirstFlightEmitted = false
+        onboardingFirstCountryEmitted = false
+        onboardingCompletedEmitted = false
+        activeImportAttempts.clear()
+    }
+
+    companion object {
+        const val DEFAULT_MAX_IN_FLIGHT: Int = 4
+        private const val MAX_TRACKED_ATTEMPTS: Int = 16
+    }
+}

@@ -71,6 +71,7 @@ import io.tripventory.compose.explore.ExploreStateStore
 import io.tripventory.compose.explore.SetBrowseMemory
 import io.tripventory.compose.settings.SettingsGroup
 import io.tripventory.compose.settings.SettingsHost
+import io.tripventory.compose.telemetry.FunnelOnboardingConsentCard
 import io.tripventory.compose.timeline.LogbookApi
 import io.tripventory.compose.timeline.LogbookMemoryNavigation
 import io.tripventory.shared.domain.AddFlightState
@@ -78,6 +79,8 @@ import io.tripventory.shared.domain.DashboardUiState
 import io.tripventory.shared.offline.PendingMutation
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
+import io.tripventory.shared.telemetry.FunnelEvent
+import io.tripventory.shared.telemetry.FunnelTelemetryController
 import kotlinx.coroutines.CoroutineScope
 
 @Composable
@@ -102,6 +105,7 @@ internal fun AppRouteHost(
     displayLanguage: UiLanguage,
     exploreStore: ExploreStateStore,
     flightHistoryAvailability: FlightHistoryAvailability,
+    funnelTelemetry: FunnelTelemetryController,
     googleAuthProvider: GoogleAuthProvider?,
     locationRecorder: DeviceLocationRecorder?,
     logbookMemory: LogbookMemoryNavigation,
@@ -175,6 +179,7 @@ internal fun AppRouteHost(
     }
     var showQuickCapture by showQuickCaptureState
     var wrappedStudioOpen by wrappedStudioOpenState
+    val funnelConsentState by funnelTelemetry.consentState.collectAsState()
     val selectedDestination = route.destination()
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
@@ -283,6 +288,7 @@ internal fun AppRouteHost(
                     googleAccount = googleAccount,
                     onSignOut = if (googleAuthProvider != null && googleAccount != null) {
                         {
+                            funnelTelemetry.resetForAccountBoundary()
                             googleAuthProvider.signOut()
                             googleAccount = null
                         }
@@ -304,6 +310,7 @@ internal fun AppRouteHost(
                     },
                     onCountryPreferencesChanged = { countryPrefsVersion++ },
                     onAccountErased = {
+                        funnelTelemetry.resetForAccountBoundary()
                         readCache.clearAll()
                         for (mutation in offlineOutbox.pending()) {
                             offlineOutbox.remove(mutation.clientMutationId)
@@ -315,7 +322,13 @@ internal fun AppRouteHost(
                         } else {
                             controller.start()
                         }
-                    }
+                    },
+                    funnelConsentState = funnelConsentState,
+                    funnelCapability = funnelTelemetry.capability,
+                    onToggleFunnelConsent = { enabled ->
+                        if (enabled) funnelTelemetry.optIn() else funnelTelemetry.withdrawConsent()
+                    },
+                    onShareSnapshotCreated = { funnelTelemetry.onShareSnapshotCreated() },
                 )
             } else if (inFlightJourney) {
                 val journeyRoute = route as AppRoute.FlightJourney
@@ -470,7 +483,15 @@ internal fun AppRouteHost(
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlightImport = { navigate(AppRoute.FlightImport) },
                             firstAtlasDismissed = firstAtlasDismissed,
-                            onDismissFirstAtlas = { firstAtlasDismissed = true }
+                            onDismissFirstAtlas = { firstAtlasDismissed = true },
+                            telemetryConsentSlot = {
+                                if (funnelTelemetry.capability.enabled && funnelConsentState.needsOnboardingPrompt) {
+                                    FunnelOnboardingConsentCard(
+                                        onAllow = { funnelTelemetry.optIn() },
+                                        onDecline = { funnelTelemetry.decline() },
+                                    )
+                                }
+                            },
                         )
                     }
                     if (overviewPrefs.showRarityVaultPreview) {
@@ -762,7 +783,12 @@ internal fun AppRouteHost(
                             journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
                             worldmark = route == AppRoute.WrappedWorldmark,
                             placeCatalogue = placeCatalogue,
-                            onWrappedVisibilityChanged = { wrappedStudioOpen = it }
+                            onWrappedVisibilityChanged = { visible ->
+                                wrappedStudioOpen = visible
+                                if (visible) {
+                                    funnelTelemetry.onFeatureEntered(FunnelEvent.FEATURE_OPENED_WRAPPED, isExplicitUserNavigation = true)
+                                }
+                            }
                         )
                     }
                 }

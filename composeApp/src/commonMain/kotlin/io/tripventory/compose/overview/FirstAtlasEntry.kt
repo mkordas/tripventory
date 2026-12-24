@@ -49,6 +49,7 @@ internal fun FirstAtlasEntry(
     onAddFlight: () -> Unit,
     onMarkPlace: () -> Unit,
     onSkip: () -> Unit,
+    telemetryConsentSlot: @Composable () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
@@ -72,6 +73,7 @@ internal fun FirstAtlasEntry(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
+            telemetryConsentSlot()
             Button(
                 onClick = onImportFlights,
                 modifier = Modifier.fillMaxWidth().testTag("first-atlas-import")
