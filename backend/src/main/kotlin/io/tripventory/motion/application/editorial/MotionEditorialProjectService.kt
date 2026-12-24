@@ -1,5 +1,3 @@
-@file:OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
-
 package io.tripventory.motion.application.editorial
 
 import io.tripventory.common.ConflictException
@@ -42,6 +40,7 @@ import io.tripventory.shared.domain.motion.MotionNodeContent
 import io.tripventory.shared.domain.motion.MotionPrivacyPolicy
 import io.tripventory.shared.domain.motion.MotionPrivacyPreset
 import io.tripventory.shared.domain.motion.MotionProjectManifest
+import io.tripventory.shared.domain.motion.MotionProjectRules
 import io.tripventory.shared.domain.motion.MotionPurpose
 import io.tripventory.shared.domain.motion.MotionScriptDecoder
 import io.tripventory.shared.domain.motion.MotionTextHash
@@ -49,11 +48,6 @@ import io.tripventory.shared.domain.motion.MotionTextSpan
 import io.tripventory.shared.domain.motion.StoryContextKind
 import io.tripventory.shared.domain.motion.authoring.MotionAuthoringLimits
 import io.tripventory.shared.domain.motion.authoring.MotionAuthoringTextPolicy
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.descriptors.SerialKind
-import kotlinx.serialization.descriptors.StructureKind
-import kotlinx.serialization.descriptors.elementDescriptors
-import kotlinx.serialization.descriptors.elementNames
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
@@ -451,7 +445,7 @@ class MotionEditorialProjectService(
             claimIds = approvedClaims.approvedClaimIds(),
         )
         val decoded = when (val result = MotionScriptDecoder.decodeVersioned(scriptJson, bindings = bindings)) {
-            is MotionDocumentResult.Failure -> throw invalid(result.errors.map(::withSchemaPath))
+            is MotionDocumentResult.Failure -> throw invalid(result.errors.map(MotionProjectRules::sanitizePath))
             is MotionDocumentResult.Legacy -> throw invalid(
                 listOf(MotionError("$.schemaVersion", MotionErrorCode.UNSUPPORTED_VERSION)),
             )
@@ -692,33 +686,6 @@ class MotionEditorialProjectService(
             val binding = listOf("tripventory.motion.editorial", timeZonePolicy, rulesVersion, catalogueVersion, snapshotHash)
                 .joinToString("\u0000")
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(binding.encodeToByteArray()))
-        }
-
-        private val pathStep = Regex("""\.([A-Za-z]+)(?=[.\[]|$)|\[[0-9]{1,6}]""")
-
-        private val schemaFields: Set<String> by lazy {
-            buildSet {
-                add("type")
-                val seen = hashSetOf<Pair<String, List<String>>>()
-                fun visit(descriptor: SerialDescriptor) {
-                    if (!seen.add(descriptor.serialName to descriptor.elementNames.toList()) && descriptor.kind != StructureKind.LIST) return
-                    if (descriptor.kind == StructureKind.CLASS) addAll(descriptor.elementNames)
-                    if (descriptor.kind != SerialKind.ENUM) descriptor.elementDescriptors.forEach(::visit)
-                }
-                visit(MotionComposition.serializer().descriptor)
-            }
-        }
-
-        /** Stops before any unknown JSON property name so submitted script keys never echo in errors. */
-        private fun withSchemaPath(error: MotionError): MotionError {
-            var end = 1
-            while (end < error.path.length) {
-                val step = pathStep.matchAt(error.path, end) ?: break
-                val field = step.groupValues[1]
-                if (field.isNotEmpty() && field !in schemaFields) break
-                end = step.range.last + 1
-            }
-            return MotionError(error.path.take(end), error.code)
         }
     }
 }

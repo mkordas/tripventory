@@ -48,7 +48,7 @@ object MotionProjectRules {
         val bindings = MotionCompositionBindings(facts = facts?.mapValues { it.value.kind })
         val found = Findings(facts)
         val script = when (val decoded = MotionScriptDecoder.decodeVersioned(text, facts?.keys, bindings)) {
-            is MotionDocumentResult.Failure -> return MotionProjectScriptResult.Invalid(decoded.errors.map(::withSchemaPath))
+            is MotionDocumentResult.Failure -> return MotionProjectScriptResult.Invalid(decoded.errors.map(::sanitizePath))
             is MotionDocumentResult.Legacy -> with(decoded.result.script) {
                 found.checkHeader(purpose, context, locale, privacy, snapshot)
                 found.setFrame(context, scenes.any { it.factRefList.isNotEmpty() })
@@ -163,7 +163,7 @@ object MotionProjectRules {
     }
 
     /** The decoder puts submitted property names into the path, one step each. Stop before the first that is no schema field. */
-    private fun withSchemaPath(error: MotionError): MotionError {
+    fun sanitizePath(error: MotionError): MotionError {
         var end = 1
         while (end < error.path.length) {
             val step = pathStep.matchAt(error.path, end) ?: break
