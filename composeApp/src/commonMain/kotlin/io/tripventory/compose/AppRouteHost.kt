@@ -102,6 +102,8 @@ internal fun AppRouteHost(
     displayLanguage: UiLanguage,
     exploreStore: ExploreStateStore,
     flightHistoryAvailability: FlightHistoryAvailability,
+    briefingAccessAllowed: Boolean,
+    briefingMutations: Set<String>,
     googleAuthProvider: GoogleAuthProvider?,
     locationRecorder: DeviceLocationRecorder?,
     logbookMemory: LogbookMemoryNavigation,
@@ -489,11 +491,16 @@ internal fun AppRouteHost(
                             compactDetail = chrome.focusedNarrowDetail,
                             flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
                             potentialHistoryAvailability = flightHistoryAvailability,
+                            briefingReadCache = readCache,
+                            briefingBlockedByPendingCorrection = !briefingAccessAllowed || detail.flightId in briefingMutations ||
+                                hasPendingBriefingCorrection(pendingMutations, detail.flightId),
+                            canReadBriefing = { controller.canReadFlightBriefing(detail.flightId) },
                             airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
                             onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.Flights)) },
                             backLabel = logbookMemory.backLabel(detail, strings),
                             onComplete = controller::saveFlightCorrection, onCancel = controller::cancelFlight,
                             onRemoved = {
+                                forgetFlightBriefing(readCache, detail.flightId)
                                 io.tripventory.compose.flight.journey.removePreparedJourney(readCache, detail.flightId)
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 navigate(logbookMemory.backFrom(detail, AppRoute.Flights))

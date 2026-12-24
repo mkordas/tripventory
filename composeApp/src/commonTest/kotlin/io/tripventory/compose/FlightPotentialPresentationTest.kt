@@ -1,6 +1,10 @@
 package io.tripventory.compose
 
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.OfflineCacheStorage
+import kotlin.test.assertNull
 
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.FlightPotentialAirportDto
@@ -109,6 +113,59 @@ class FlightPotentialPresentationTest {
     }
 
     @Test
+    fun `briefing cache is account and exact version scoped and never resurrects a completed plan`() {
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+        }
+        val cache = OfflineReadCache(storage, namespace = "a")
+        val other = OfflineReadCache(storage, namespace = "b")
+        val flight = SavedFlightOption("flight", "TV1", "KRK → FRA", "PLANNED",
+            departureZone = "Europe/Warsaw", arrivalZone = "Europe/Paris", rowVersion = 2)
+        val data = briefing()
+        storeFlightBriefing(cache, flight, FlightPotentialDto("flight", 2, emptyList(), data))
+        assertEquals(data, cachedFlightBriefing(cache, flight))
+        assertNull(cachedFlightBriefing(other, flight))
+        assertNull(cachedFlightBriefing(cache, flight.copy(rowVersion = 3)))
+        assertNull(cachedFlightBriefing(cache, flight.copy(status = "COMPLETED")))
+        assertNull(cachedFlightBriefing(cache, flight.copy(status = "CANCELLED")))
+        storeFlightBriefing(cache, flight, FlightPotentialDto("other", 2, emptyList(), data))
+        assertEquals(data, cachedFlightBriefing(cache, flight))
+        setBriefingHistoryDenied(cache, true)
+        assertTrue(briefingHistoryWasDenied(cache))
+        assertFalse(briefingHistoryWasDenied(other))
+        // Even a stale reply cannot repopulate the retired cache while denied.
+        storeFlightBriefing(cache, flight, FlightPotentialDto("flight", 2, emptyList(), data))
+        assertNull(cachedFlightBriefing(cache, flight))
+        assertNull(cachedFlightBriefing(cache, flight))
+        setBriefingHistoryDenied(cache, false)
+        assertFalse(briefingHistoryWasDenied(cache))
+        cache.clearAll()
+        assertNull(cachedFlightBriefing(cache, flight))
+        storeFlightBriefing(cache, flight, FlightPotentialDto("flight", 2, emptyList(), data))
+        forgetFlightBriefing(cache, flight.id)
+        assertNull(cachedFlightBriefing(cache, flight))
+        storeFlightBriefing(cache, flight, FlightPotentialDto("flight", 2, emptyList(), data))
+        pruneFlightBriefings(cache, emptyList())
+        assertNull(cachedFlightBriefing(cache, flight))
+        for (code in listOf(401, 403, 404, 409)) assertFalse(canUseBriefingFallback(ApiCallException(code, "no")))
+        assertTrue(canUseBriefingFallback(ApiCallException(503, "offline")))
+        assertTrue(canUseBriefingFallback(ApiCallException(408, "timeout")))
+        assertTrue(canUseBriefingFallback(ApiCallException(429, "rate limit")))
+        assertTrue(hasPendingBriefingCorrection(listOf(
+            io.tripventory.shared.offline.PendingMutation("mutation", "FLIGHT_MANUAL_CORRECTION", "invalid", createdAtEpochMillis = 1)
+        ), "flight"))
+        for (index in 1..21) {
+            val next = flight.copy(id = "f-$index")
+            storeFlightBriefing(cache, next, FlightPotentialDto(next.id, 2, emptyList(), data))
+        }
+        assertNull(cachedFlightBriefing(cache, flight.copy(id = "f-1")))
+        assertEquals(data, cachedFlightBriefing(cache, flight.copy(id = "f-21")))
+    }
+
+    @Test
     fun `briefing rows keep the pinned order and explicit provenance`() {
         val strings = UiStrings(UiLanguages.supported.first { it.code == "en" })
         val briefing = briefing(
@@ -145,7 +202,7 @@ class FlightPotentialPresentationTest {
         assertEquals("Steep mountain strip", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH }.text)
         assertEquals("First flight on A388: Yes", rows.single { it.kind == FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE }.text)
         assertEquals("First visit to this country: If you stay", rows.single { it.kind == FlightPotentialBriefingRowKind.FIRST_COUNTRY }.text)
-        assertEquals("Last briefing loaded December 24, 2026 · 12:00 UTC", flightBriefingLoadedAtText(briefing, strings))
+        assertEquals("Updated December 24, 2026 · 12:00 UTC", flightBriefingLoadedAtText(briefing, strings))
     }
 
     @Test
@@ -167,6 +224,14 @@ class FlightPotentialPresentationTest {
         assertEquals("Special approach: Unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH }.text)
         assertTrue(rows.none { it.text == "Unknown" })
         assertEquals("Aircraft type unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE }.text)
+        val missing = rows.mapNotNull { briefingUnavailableLabel(it, briefing, null, strings) }
+        assertTrue("Annual passengers" in missing)
+        assertTrue("Aircraft type" in missing)
+        assertTrue("Special approach" in missing)
+        assertTrue(missing.none { it.contains("Unknown") })
+        val aircraftRow = flightPotentialBriefingRows(briefing, strings, "a388")
+            .single { it.kind == FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE }
+        assertEquals("First flight on A388", briefingUnavailableLabel(aircraftRow, briefing, "a388", strings))
     }
 
     @Test

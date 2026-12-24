@@ -295,6 +295,8 @@ fun App(
     LaunchedEffect(controller) { controller.start() }
     val state by controller.state.collectAsState()
     val flightHistoryAvailability by controller.flightHistoryAvailability.collectAsState()
+    val briefingAccessAllowed by controller.briefingAccessAllowed.collectAsState()
+    val briefingMutations by controller.briefingMutations.collectAsState()
     val dashboardState by controller.dashboard.collectAsState()
     val firstAtlasDismissedState = remember(accountNamespace) { mutableStateOf(false) }
     var firstAtlasDismissed by firstAtlasDismissedState
@@ -484,6 +486,8 @@ fun App(
         displayLanguage = displayLanguage,
         exploreStore = exploreStore,
         flightHistoryAvailability = flightHistoryAvailability,
+        briefingAccessAllowed = briefingAccessAllowed,
+        briefingMutations = briefingMutations,
         googleAuthProvider = googleAuthProvider,
         locationRecorder = locationRecorder,
         logbookMemory = logbookMemory,

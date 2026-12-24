@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
@@ -39,6 +42,7 @@ import io.tripventory.shared.api.FlightPotentialSetProgressDto
 import io.tripventory.shared.api.FlightPotentialVariantDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
@@ -112,6 +116,9 @@ internal fun flightPotentialRows(variant: FlightPotentialVariantDto): List<Fligh
 /** A cached planned row can already be completed on the server. Wait for the authoritative history. */
 internal fun shouldLoadFlightPotential(status: String, availability: FlightHistoryAvailability): Boolean =
     status == "PLANNED" && availability == FlightHistoryAvailability.READY
+
+internal fun canUseBriefingFallback(error: Throwable?): Boolean =
+    error != null && isRetryableForOffline(error)
 
 internal fun isCurrentFlightPotential(
     response: FlightPotentialDto,
@@ -284,25 +291,44 @@ internal fun FlightPotentialCard(
     api: FlightApi,
     strings: UiStrings,
     airports: Map<String, AirportSnapshotEntryDto>,
+    readCache: OfflineReadCache? = null,
+    canReadBriefing: () -> Boolean = { true },
 ) {
     if (flight.status != "PLANNED") return
-    var potential by remember(flight.id, flight.rowVersion) { mutableStateOf<FlightPotentialDto?>(null) }
-    var unavailable by remember(flight.id, flight.rowVersion) { mutableStateOf(false) }
-    var stale by remember(flight.id, flight.rowVersion) { mutableStateOf(false) }
-    var loading by remember(flight.id, flight.rowVersion) { mutableStateOf(true) }
-    var reload by remember(flight.id, flight.rowVersion) { mutableStateOf(0) }
+    var potential by remember(readCache, flight.id, flight.rowVersion) { mutableStateOf<FlightPotentialDto?>(null) }
+    var unavailable by remember(readCache, api, flight.id, flight.rowVersion) { mutableStateOf(false) }
+    var stale by remember(readCache, api, flight.id, flight.rowVersion) { mutableStateOf(false) }
+    var loading by remember(readCache, api, flight.id, flight.rowVersion) { mutableStateOf(true) }
+    var reload by remember(readCache, api, flight.id, flight.rowVersion) { mutableStateOf(0) }
 
-    LaunchedEffect(flight.id, flight.rowVersion, api, reload) {
+    var cached by remember(readCache, flight.id, flight.rowVersion) { mutableStateOf(cachedFlightBriefing(readCache, flight)) }
+    LaunchedEffect(readCache, flight.id, flight.rowVersion, api, reload) {
         loading = true
         potential = null
         unavailable = false
         stale = false
         val result = cancellableRunCatching { api.flightPotential(flight.id) }
         currentCoroutineContext().ensureActive()
+        if (!canReadBriefing()) {
+            cached = null
+            return@LaunchedEffect
+        }
         val response = result.getOrNull()
         if (response != null && isCurrentFlightPotential(response, flight.id, flight.rowVersion)) {
+            persistFlightBriefing(readCache, flight, response)
+            currentCoroutineContext().ensureActive()
+            if (!canReadBriefing()) {
+                readCache?.let { forgetFlightBriefing(it, flight.id) }
+                cached = null
+                return@LaunchedEffect
+            }
             potential = response
+            cached = response.briefing
         } else {
+            if (response != null || !canUseBriefingFallback(result.exceptionOrNull())) {
+                readCache?.let { forgetFlightBriefing(it, flight.id) }
+                cached = null
+            }
             unavailable = result.getOrNull() == null
             stale = response != null
         }
@@ -335,7 +361,7 @@ internal fun FlightPotentialCard(
                 strings.text(UiTextAviation.FLIGHTD_POTENTIAL_TITLE),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.semantics { heading() }
+                modifier = Modifier.testTag("flight-potential-heading").semantics { heading() }
             )
             Text(
                 strings.text(UiTextAviation.FLIGHTD_POTENTIAL_NOTE),
@@ -347,12 +373,15 @@ internal fun FlightPotentialCard(
             }
             when {
                 loading -> LoadingState(tag = "flight-potential-loading")
-                unavailable -> RetryState(
-                    error = UserFacingError(strings.text(UiTextAviation.FLIGHTD_POTENTIAL_UNAVAILABLE)),
-                    onRetry = { reload++ },
-                    tag = "flight-potential-unavailable",
-                    actionTag = "flight-potential-retry"
-                )
+                unavailable -> {
+                    cached?.let { FlightBriefingContent(it, strings, flight.aircraftTypeCode, isCached = true) }
+                    RetryState(
+                        error = UserFacingError(strings.text(UiTextAviation.FLIGHTD_POTENTIAL_UNAVAILABLE)),
+                        onRetry = { reload++ },
+                        tag = "flight-potential-unavailable",
+                        actionTag = "flight-potential-retry"
+                    )
+                }
                 stale -> RetryState(
                     error = UserFacingError(strings.text(UiTextAviation.FLIGHTD_POTENTIAL_STALE)),
                     onRetry = { reload++ },
@@ -393,6 +422,25 @@ internal fun FlightPotentialCard(
     }
 }
 
+/** Offline history exposes only the last briefing; speculative scenario totals are never replayed. */
+@Composable
+internal fun CachedFlightBriefingCard(flight: SavedFlightOption, cache: OfflineReadCache?, strings: UiStrings) {
+    val briefing = remember(cache, flight.id, flight.rowVersion, flight.status) {
+        cachedFlightBriefing(cache, flight)
+    } ?: return
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("flight-potential-cached"),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(strings.text(UiTextAviation.FLIGHTD_POTENTIAL_TITLE), style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+            FlightBriefingContent(briefing, strings, flight.aircraftTypeCode, isCached = true)
+        }
+    }
+}
+
 /** Display values independently of labels; never manufacture a numeric zero for missing data. */
 internal data class FlightBriefingMetric(val label: String, val value: String, val detail: String? = null)
 
@@ -417,7 +465,8 @@ internal fun flightBriefingMetrics(briefing: FlightPotentialBriefingDto, strings
 }
 
 @Composable
-private fun FlightBriefingContent(briefing: FlightPotentialBriefingDto, strings: UiStrings, aircraft: String?) {
+private fun FlightBriefingContent(briefing: FlightPotentialBriefingDto, strings: UiStrings, aircraft: String?, isCached: Boolean = false) {
+    if (isCached) ScreenStateNotice(strings.text(UiTextAviation.FLIGHTD_BRIEFING_CACHED), modifier = Modifier.testTag("flight-briefing-cached-notice"))
     val metrics = flightBriefingMetrics(briefing, strings)
     val rows = flightPotentialBriefingRows(briefing, strings, aircraft)
     val destination = rows.filter { it.kind in setOf(
@@ -433,9 +482,9 @@ private fun FlightBriefingContent(briefing: FlightPotentialBriefingDto, strings:
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val inline = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f) >= 268f
         if (inline) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FlightBriefingMetricTile(metrics[0], "distance", Modifier.weight(1f))
-                FlightBriefingMetricTile(metrics[1], "duration", Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlightBriefingMetricTile(metrics[0], "distance", Modifier.weight(1f).fillMaxHeight())
+                FlightBriefingMetricTile(metrics[1], "duration", Modifier.weight(1f).fillMaxHeight())
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -451,8 +500,8 @@ private fun FlightBriefingContent(briefing: FlightPotentialBriefingDto, strings:
         rows.filter { it.kind == FlightPotentialBriefingRowKind.CLOCK_CHANGE || it.kind == FlightPotentialBriefingRowKind.CROSSING }
             .forEach { FlightBriefingFact(it) }
     }
-    FlightBriefingFactGroup(strings.text(UiTextAviation.FLIGHTD_BRIEFING_DESTINATION_SECTION), destination)
-    FlightBriefingFactGroup(strings.text(UiTextAviation.FLIGHTD_BRIEFING_MILESTONES_SECTION), milestones)
+    FlightBriefingFactGroup(strings.text(UiTextAviation.FLIGHTD_BRIEFING_DESTINATION_SECTION), destination, briefing, aircraft, strings)
+    FlightBriefingFactGroup(strings.text(UiTextAviation.FLIGHTD_BRIEFING_MILESTONES_SECTION), milestones, briefing, aircraft, strings)
     Text(
         flightBriefingLoadedAtText(briefing, strings),
         style = MaterialTheme.typography.labelSmall,
@@ -478,7 +527,10 @@ private fun FlightBriefingMetricTile(metric: FlightBriefingMetric, tag: String, 
 }
 
 @Composable
-private fun FlightBriefingFactGroup(title: String, rows: List<FlightPotentialBriefingRow>) {
+private fun FlightBriefingFactGroup(
+    title: String, rows: List<FlightPotentialBriefingRow>, briefing: FlightPotentialBriefingDto,
+    aircraft: String?, strings: UiStrings,
+) {
     if (rows.isEmpty()) return
     Surface(
         Modifier.fillMaxWidth(),
@@ -487,9 +539,40 @@ private fun FlightBriefingFactGroup(title: String, rows: List<FlightPotentialBri
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
-            rows.forEach { FlightBriefingFact(it) }
+            val known = rows.filter { briefingUnavailableLabel(it, briefing, aircraft, strings) == null }
+            known.forEach { FlightBriefingFact(it) }
+            val missing = rows.mapNotNull { briefingUnavailableLabel(it, briefing, aircraft, strings) }
+            if (missing.isNotEmpty()) Text(
+                strings.text(UiTextAviation.FLIGHTD_BRIEFING_MISSING, missing.joinToString(" · ")),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
+}
+
+/** Group explicitly unknown fields without turning an unknown into a negative or silently dropping it. */
+internal fun briefingUnavailableLabel(
+    row: FlightPotentialBriefingRow, briefing: FlightPotentialBriefingDto, aircraft: String?, strings: UiStrings,
+): String? {
+    fun missing(value: FlightPotentialBriefingValueDto<*>) =
+        value.state == "UNKNOWN" || (value.state == "KNOWN" && value.value == null)
+    if (row.kind == FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE) {
+        val code = aircraft?.trim()?.uppercase()?.takeIf(String::isNotEmpty)
+        if (code != null && missing(briefing.firstAircraftType)) {
+            return strings.text(UiTextAviation.FLIGHTD_BRIEFING_FIRST_AIRCRAFT, code)
+        }
+    }
+    val key = when (row.kind) {
+        FlightPotentialBriefingRowKind.DESTINATION_RARITY -> UiTextAviation.FLIGHTD_BRIEFING_RARITY_LABEL.takeIf { row.rarity == null }
+        FlightPotentialBriefingRowKind.DESTINATION_PASSENGERS -> UiTextAviation.FLIGHTD_BRIEFING_PASSENGER_LABEL.takeIf { missing(briefing.destinationAnnualPassengers) }
+        FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH -> UiTextAviation.FLIGHTD_BRIEFING_APPROACH_LABEL.takeIf { missing(briefing.destinationSpecialApproach) }
+        FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE -> UiTextAviation.FLIGHTD_BRIEFING_AIRCRAFT_LABEL.takeIf { aircraft.isNullOrBlank() }
+        FlightPotentialBriefingRowKind.FIRST_COUNTRY -> UiTextAviation.FLIGHTD_BRIEFING_FIRST_COUNTRY.takeIf { missing(briefing.firstCountry) }
+        FlightPotentialBriefingRowKind.FIRST_AIRPORT -> UiTextAviation.FLIGHTD_BRIEFING_FIRST_AIRPORT.takeIf { missing(briefing.firstAirport) }
+        else -> null
+    }
+    return key?.let { strings.text(it) }
 }
 
 @Composable
