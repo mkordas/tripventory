@@ -142,7 +142,7 @@ class FlightPotentialPresentationTest {
         assertEquals("Steep mountain strip", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH }.text)
         assertEquals("First flight on A388: Yes", rows.single { it.kind == FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE }.text)
         assertEquals("First visit to this country: If you stay", rows.single { it.kind == FlightPotentialBriefingRowKind.FIRST_COUNTRY }.text)
-        assertEquals("Last briefing loaded Dec 24, 2026 · 12:00 UTC", flightBriefingLoadedAtText(briefing, strings))
+        assertEquals("Last briefing loaded December 24, 2026 · 12:00 UTC", flightBriefingLoadedAtText(briefing, strings))
     }
 
     @Test
