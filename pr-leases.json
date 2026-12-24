@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:research-preclaim-diagnostics": {
+      "owner": "dot-research-replacement-approved",
+      "expectedHead": "2e9340be61984bf19b6e71b88eb3ce39ca116d81",
+      "baseHead": "2e9340be61984bf19b6e71b88eb3ce39ca116d81",
+      "leaseUntil": "2026-12-24T22:56:30.683Z"
+    }
+  }
 }
