@@ -4,159 +4,244 @@
   "iata": "BCN",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t1",
+      "name": "Terminal T1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal T2",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-bcn-terminal-unspecified",
+      "id": "p-bcn-t1-pau-casals",
       "airportId": "45dc28c9-e021-323d-be50-0b22b09dd695",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "t1",
+      "level": "Level 2",
+      "gateOrLandmark": "Gates A, B, C (Schengen)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
     },
     {
-      "id": "p-bcn-wifi",
+      "id": "p-bcn-t1-colomer",
       "airportId": "45dc28c9-e021-323d-be50-0b22b09dd695",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "t1",
+      "level": "Level 1",
+      "gateOrLandmark": "Barcelona-Madrid Corridor",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-bcn-t1-joan-miro",
+      "airportId": "45dc28c9-e021-323d-be50-0b22b09dd695",
+      "terminal": "t1",
+      "gateOrLandmark": "Joan Miró VIP Lounge (T1)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-bcn-t2-canudas",
+      "airportId": "45dc28c9-e021-323d-be50-0b22b09dd695",
+      "terminal": "t2",
+      "gateOrLandmark": "Canudas VIP Lounge (T2)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-bcn-metro",
+      "airportId": "45dc28c9-e021-323d-be50-0b22b09dd695",
+      "terminal": "t1",
+      "gateOrLandmark": "Underground / Metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
   "services": [
     {
-      "id": "svc-bcn-wifi",
-      "placeId": "p-bcn-wifi",
-      "category": "WIFI",
-      "operator": "BCN official source",
-      "instructionKey": "bcn.wifi.v1"
+      "id": "svc-bcn-pau-casals",
+      "placeId": "p-bcn-t1-pau-casals",
+      "category": "LOUNGE",
+      "operator": "Aena VIP Services",
+      "hours": "06:00-last scheduled flight",
+      "eligibility": "Schengen flights; max 3h before departure",
+      "instructionKey": "bcn.lounge.pau_casals"
+    },
+    {
+      "id": "svc-bcn-colomer",
+      "placeId": "p-bcn-t1-colomer",
+      "category": "LOUNGE",
+      "operator": "Aena VIP Services",
+      "instructionKey": "bcn.lounge.aena"
+    },
+    {
+      "id": "svc-bcn-joan-miro",
+      "placeId": "p-bcn-t1-joan-miro",
+      "category": "LOUNGE",
+      "operator": "Aena VIP Services",
+      "instructionKey": "bcn.lounge.aena"
+    },
+    {
+      "id": "svc-bcn-canudas",
+      "placeId": "p-bcn-t2-canudas",
+      "category": "LOUNGE",
+      "operator": "Aena VIP Services",
+      "instructionKey": "bcn.lounge.aena"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-bcn-city-rail",
-      "origin": "p-bcn-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-bcn-metro",
+      "origin": "p-bcn-metro",
+      "destination": "Barcelona city (Metro)",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "Metro L9 Sud",
+          "direction": "From T1/T2"
         }
       ],
-      "instructionKey": "bcn.rail.city_link"
+      "instructionKey": "bcn.rail.metro"
     }
   ],
   "offers": [
     {
-      "id": "off-bcn-rail-unknown",
-      "journeyId": "jrn-bcn-city-rail",
-      "priceType": "UNKNOWN",
+      "id": "off-bcn-pau-casals",
+      "serviceId": "svc-bcn-pau-casals",
+      "priceType": "FIXED",
+      "amount": "48.00",
+      "currency": "EUR",
       "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "conditions": "Adult; children EUR 22.20. Max 3h stay prior to departure."
+    },
+    {
+      "id": "off-bcn-joan-miro",
+      "serviceId": "svc-bcn-joan-miro",
+      "priceType": "FIXED",
+      "amount": "51.26",
+      "currency": "EUR",
+      "unit": "PER_PERSON",
+      "conditions": "Adult; children EUR 24.55."
+    },
+    {
+      "id": "off-bcn-canudas",
+      "serviceId": "svc-bcn-canudas",
+      "priceType": "FIXED",
+      "amount": "48.00",
+      "currency": "EUR",
+      "unit": "PER_PERSON"
     }
   ],
   "evidence": [
     {
-      "id": "ev-bcn-1",
-      "url": "https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/airport-services/wi-fi.html",
-      "publisher": "www.aena.es",
-      "locator": "v1 fact source (FREE_WIFI)",
+      "id": "ev-bcn-vip",
+      "url": "https://serviciosvip.aena.es/vip/en/aeropuertos/josep-tarradellas-barcelona-el-prat",
+      "publisher": "Aena",
+      "locator": "VIP Services & pricing",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-bcn-pau",
+      "url": "https://serviciosvip.aena.es/vip/en/aeropuertos/josep-tarradellas-barcelona-el-prat/salas-vip/pau-casals",
+      "publisher": "Aena",
+      "locator": "Pau Casals VIP Lounge rules",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-bcn-2",
+      "id": "ev-bcn-metro",
       "url": "https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/getting-there/underground.html",
-      "publisher": "www.aena.es",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "publisher": "Aena",
+      "locator": "Underground",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-23"
     }
   ],
   "claims": [
     {
-      "subjectId": "svc-bcn-wifi",
+      "subjectId": "svc-bcn-pau-casals",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "hours",
+        "eligibility"
       ],
       "evidenceIds": [
-        "ev-bcn-1"
+        "ev-bcn-pau"
       ]
     },
     {
-      "subjectId": "jrn-bcn-city-rail",
+      "subjectId": "off-bcn-pau-casals",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-bcn-vip"
+      ]
+    },
+    {
+      "subjectId": "off-bcn-joan-miro",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-bcn-vip"
+      ]
+    },
+    {
+      "subjectId": "off-bcn-canudas",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-bcn-vip"
+      ]
+    },
+    {
+      "subjectId": "jrn-bcn-metro",
       "fields": [
         "modes",
         "legs"
       ],
       "evidenceIds": [
-        "ev-bcn-2"
+        "ev-bcn-metro"
       ]
     }
   ],
   "copyEn": {
-    "bcn.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "bcn.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "bcn.lounge.pau_casals": "Pau Casals VIP Lounge (T1, Level 2, Schengen gates A/B/C). Max 3h before departure; adult EUR 48.",
+    "bcn.lounge.aena": "Aena VIP Lounge (paid online/walk-in access; max 3h before departure).",
+    "bcn.rail.metro": "Barcelona underground metro connection serves T1 and T2."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "t1",
+        "t2"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
+        "transit",
+        "city_arrival"
       ],
       "topics": [
-        "wifi",
+        "lounges",
         "rail_to_city"
       ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "shower",
-        "rest_area",
-        "lounges",
-        "terminal_transfer"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "status": "VERIFIED"
     }
   ]
 }

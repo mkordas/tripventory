@@ -4,81 +4,109 @@
   "iata": "MIA",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "north",
+      "name": "North Terminal (Concourse D)",
+      "active": true
+    },
+    {
+      "id": "central",
+      "name": "Central Terminal (Concourses E, F, G)",
+      "active": true
+    },
+    {
+      "id": "south",
+      "name": "South Terminal (Concourses H, J)",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-mia-terminal-unspecified",
+      "id": "p-mia-mover",
       "airportId": "3458e9d8-d720-3036-92cc-c062ed9fd9c0",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "central",
+      "level": "Level 3",
+      "gateOrLandmark": "MIA Mover Station (between Dolphin and Flamingo garages)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     },
     {
-      "id": "p-mia-wifi",
+      "id": "p-mia-mil-lounge",
       "airportId": "3458e9d8-d720-3036-92cc-c062ed9fd9c0",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "terminal": "central",
+      "level": "Level 2",
+      "gateOrLandmark": "Concourse E Level 2 (temporary access via Concourse D Level 2)",
       "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
   "services": [
     {
-      "id": "svc-mia-wifi",
-      "placeId": "p-mia-wifi",
-      "category": "WIFI",
-      "operator": "MIA official source",
-      "instructionKey": "mia.wifi.v1"
+      "id": "svc-mia-mover",
+      "placeId": "p-mia-mover",
+      "category": "TERMINAL_TRANSFER",
+      "operator": "Miami-Dade Aviation Department",
+      "eligibility": "Free automated mover to Miami Intermodal Center (Metrorail/Tri-Rail/Rental Cars)",
+      "instructionKey": "mia.mover.free"
+    },
+    {
+      "id": "svc-mia-mil-lounge",
+      "placeId": "p-mia-mil-lounge",
+      "category": "LOUNGE",
+      "operator": "MIA Military Hospitality Lounge",
+      "eligibility": "Military ID and evidence of travel required",
+      "hours": "Thu-Mon 09:00-17:00",
+      "instructionKey": "mia.lounge.military"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-mia-city-rail",
-      "origin": "p-mia-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-mia-metrorail",
+      "origin": "p-mia-mover",
+      "destination": "Miami Intermodal Center (Metrorail / Tri-Rail)",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "MIA Mover (free)",
+          "direction": "To Miami Intermodal Center"
+        },
+        {
+          "line": "Metrorail / Tri-Rail",
+          "direction": "To Miami city"
         }
       ],
-      "instructionKey": "mia.rail.city_link"
+      "boardingPoint": "Level 3 between Dolphin and Flamingo garages",
+      "instructionKey": "mia.rail.mover_metro"
     }
   ],
   "offers": [
     {
-      "id": "off-mia-rail-unknown",
-      "journeyId": "jrn-mia-city-rail",
-      "priceType": "UNKNOWN",
-      "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "id": "off-mia-mover-free",
+      "serviceId": "svc-mia-mover",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON"
     }
   ],
   "evidence": [
     {
-      "id": "ev-mia-1",
-      "url": "https://www.miami-airport.com/wi-fi.asp",
-      "publisher": "www.miami-airport.com",
-      "locator": "v1 fact source (FREE_WIFI)",
+      "id": "ev-mia-pt",
+      "url": "https://www.miami-airport.com/public-transportation.asp",
+      "publisher": "Miami-Dade Aviation Department",
+      "locator": "Public Transportation & MIA Mover",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-23"
     },
     {
-      "id": "ev-mia-2",
-      "url": "https://www.miami-airport.com/public-transportation.asp",
-      "publisher": "www.miami-airport.com",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "id": "ev-mia-services",
+      "url": "https://www.miami-airport.com/services-and-amenities.asp",
+      "publisher": "Miami-Dade Aviation Department",
+      "locator": "Military Hospitality Lounge",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
@@ -86,77 +114,57 @@
   ],
   "claims": [
     {
-      "subjectId": "svc-mia-wifi",
+      "subjectId": "svc-mia-mover",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "eligibility"
       ],
       "evidenceIds": [
-        "ev-mia-1"
+        "ev-mia-pt"
       ]
     },
     {
-      "subjectId": "jrn-mia-city-rail",
+      "subjectId": "jrn-mia-metrorail",
       "fields": [
-        "modes",
-        "legs"
+        "legs",
+        "boardingPoint"
       ],
       "evidenceIds": [
-        "ev-mia-2"
+        "ev-mia-pt"
+      ]
+    },
+    {
+      "subjectId": "svc-mia-mil-lounge",
+      "fields": [
+        "placeId",
+        "eligibility",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-mia-services"
       ]
     }
   ],
   "copyEn": {
-    "mia.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "mia.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "mia.mover.free": "Free MIA Mover connects Level 3 (between Dolphin & Flamingo garages) to Miami Intermodal Center (Rental Cars, Metrorail, Tri-Rail).",
+    "mia.rail.mover_metro": "Take the free MIA Mover from Level 3 to Miami Intermodal Center for Metrorail, Tri-Rail and Metrobus.",
+    "mia.lounge.military": "Military-only hospitality lounge (Thu-Mon 09:00-17:00, Concourse E L2 via Concourse D L2)."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "north",
+        "central",
+        "south"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
+        "city_arrival"
       ],
       "topics": [
-        "wifi",
-        "rail_to_city"
-      ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "shower",
-        "rest_area",
-        "lounges",
+        "rail_to_city",
         "terminal_transfer"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "status": "VERIFIED"
     }
   ]
 }

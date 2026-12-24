@@ -4,98 +4,118 @@
   "iata": "BOM",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t1",
+      "name": "Terminal 1 (Domestic)",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2 (International & Domestic)",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-bom-terminal-unspecified",
+      "id": "p-bom-t2-arr-aviserv",
       "airportId": "9f3ca888-def2-36b3-acb6-5739f1fdd6d2",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "t2",
+      "gateOrLandmark": "Aviserv Lounge (T2 Arrivals)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     },
     {
-      "id": "p-bom-transit_hotel",
+      "id": "p-bom-t2-adani",
       "airportId": "9f3ca888-def2-36b3-acb6-5739f1fdd6d2",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "terminal": "t2",
+      "level": "Level 3",
+      "gateOrLandmark": "Adani Lounge & Loyalty Lounge (post-departure immigration)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-bom-t1-oasis",
+      "airportId": "9f3ca888-def2-36b3-acb6-5739f1fdd6d2",
+      "terminal": "t1",
+      "gateOrLandmark": "Near Boarding Gate 9 (Oasis Lounge)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-bom-t1-travelclub",
+      "airportId": "9f3ca888-def2-36b3-acb6-5739f1fdd6d2",
+      "terminal": "t1",
+      "gateOrLandmark": "Near Boarding Gates 22-23 (Travel Club Lounge)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-bom-t2-transit-hotel",
+      "airportId": "9f3ca888-def2-36b3-acb6-5739f1fdd6d2",
+      "terminal": "t2",
+      "gateOrLandmark": "Transit Hotel (Terminal 2)",
       "flow": "TRANSIT",
       "securitySide": "AIRSIDE",
-      "borderSide": "INTERNATIONAL_TRANSIT"
-    },
-    {
-      "id": "p-bom-lounge",
-      "airportId": "9f3ca888-def2-36b3-acb6-5739f1fdd6d2",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "DEPARTURES",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-bom-wifi",
-      "airportId": "9f3ca888-def2-36b3-acb6-5739f1fdd6d2",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
     }
   ],
   "services": [
     {
-      "id": "svc-bom-transit-hotel",
-      "placeId": "p-bom-transit_hotel",
-      "category": "TRANSIT_HOTEL",
-      "operator": "BOM official source",
-      "instructionKey": "bom.transit_hotel.v1"
-    },
-    {
-      "id": "svc-bom-lounge-ppu",
-      "placeId": "p-bom-lounge",
+      "id": "svc-bom-aviserv",
+      "placeId": "p-bom-t2-arr-aviserv",
       "category": "LOUNGE",
-      "operator": "BOM official source",
-      "instructionKey": "bom.lounge.v1"
+      "operator": "Aviserv Lounge",
+      "instructionKey": "bom.lounge.arrivals"
     },
     {
-      "id": "svc-bom-wifi",
-      "placeId": "p-bom-wifi",
-      "category": "WIFI",
-      "operator": "BOM official source",
-      "instructionKey": "bom.wifi.v1"
+      "id": "svc-bom-adani-t2",
+      "placeId": "p-bom-t2-adani",
+      "category": "LOUNGE",
+      "operator": "Adani Lounge",
+      "instructionKey": "bom.lounge.departures"
+    },
+    {
+      "id": "svc-bom-oasis-t1",
+      "placeId": "p-bom-t1-oasis",
+      "category": "LOUNGE",
+      "operator": "Oasis Lounge",
+      "instructionKey": "bom.lounge.departures"
+    },
+    {
+      "id": "svc-bom-travelclub-t1",
+      "placeId": "p-bom-t1-travelclub",
+      "category": "LOUNGE",
+      "operator": "Travel Club Lounge",
+      "instructionKey": "bom.lounge.departures"
+    },
+    {
+      "id": "svc-bom-transit-hotel",
+      "placeId": "p-bom-t2-transit-hotel",
+      "category": "TRANSIT_HOTEL",
+      "operator": "CSMIA Transit Hotel (Niranta)",
+      "instructionKey": "bom.hotel.transit"
     }
   ],
   "journeys": [],
   "offers": [],
   "evidence": [
     {
-      "id": "ev-bom-1",
+      "id": "ev-bom-transit",
+      "url": "https://csmia-mumbai.adaniairports.com/en/passenger-guide/transit-guide",
+      "publisher": "CSMIA (Adani Airports)",
+      "locator": "Transit Guide — Lounges & hotel",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-bom-hotel",
       "url": "https://csmia-mumbai.adaniairports.com/en/airport-services/transit-hotel",
-      "publisher": "csmia-mumbai.adaniairports.com",
-      "locator": "v1 fact source (AIRSIDE_TRANSIT_HOTEL)",
-      "sourceLanguage": "en",
-      "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
-    },
-    {
-      "id": "ev-bom-2",
-      "url": "https://csmia-mumbai.adaniairports.com/en/airport-services/lounges",
-      "publisher": "csmia-mumbai.adaniairports.com",
-      "locator": "v1 fact source (PAY_PER_USE_LOUNGE)",
-      "sourceLanguage": "en",
-      "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
-    },
-    {
-      "id": "ev-bom-3",
-      "url": "https://csmia-mumbai.adaniairports.com/en/airport-facilities/wifi-service",
-      "publisher": "csmia-mumbai.adaniairports.com",
-      "locator": "v1 fact source (FREE_WIFI)",
+      "publisher": "CSMIA (Adani Airports)",
+      "locator": "Transit Hotel",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
@@ -103,89 +123,84 @@
   ],
   "claims": [
     {
+      "subjectId": "svc-bom-aviserv",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-bom-transit"
+      ]
+    },
+    {
+      "subjectId": "svc-bom-adani-t2",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-bom-transit"
+      ]
+    },
+    {
+      "subjectId": "svc-bom-oasis-t1",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-bom-transit"
+      ]
+    },
+    {
+      "subjectId": "svc-bom-travelclub-t1",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-bom-transit"
+      ]
+    },
+    {
       "subjectId": "svc-bom-transit-hotel",
       "fields": [
-        "category",
         "placeId"
       ],
       "evidenceIds": [
-        "ev-bom-1"
-      ]
-    },
-    {
-      "subjectId": "svc-bom-lounge-ppu",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-bom-2"
-      ]
-    },
-    {
-      "subjectId": "svc-bom-wifi",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-bom-3"
+        "ev-bom-hotel"
       ]
     }
   ],
   "copyEn": {
-    "bom.transit_hotel.v1": "Airside transit hotel confirmed by official source; room rates and minimum stay pending detailed pass.",
-    "bom.lounge.v1": "Pay-per-use lounge confirmed by official source; individual branches, hours and fees pending detailed pass.",
-    "bom.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass."
+    "bom.lounge.arrivals": "Aviserv Arrivals Lounge in Terminal 2.",
+    "bom.lounge.departures": "Airside departure lounge; confirm current walk-in fees and eligible programmes.",
+    "bom.hotel.transit": "On-site transit hotel at Terminal 2 for layovers."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "t1",
+        "t2"
       ],
       "scenarios": [
-        "city_arrival",
         "transit"
       ],
       "topics": [
-        "transit_hotel",
         "lounges",
-        "wifi"
+        "transit_hotel"
       ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+      "status": "VERIFIED"
     },
     {
       "terminals": [
-        "unspecified"
+        "t1",
+        "t2"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
+        "city_arrival"
       ],
       "topics": [
-        "water_refill",
-        "shower",
-        "rest_area",
-        "terminal_transfer",
         "rail_to_city"
       ],
       "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "note": "Metro link details pending official MMRDA check."
     }
   ]
 }

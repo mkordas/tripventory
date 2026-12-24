@@ -4,73 +4,97 @@
   "iata": "LAS",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t1",
+      "name": "Terminal 1 (A, B, C Gates)",
+      "active": true
+    },
+    {
+      "id": "d",
+      "name": "Concourse D (D Gates)",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3 (E Gates)",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-las-terminal-unspecified",
+      "id": "p-las-c-chase",
       "airportId": "2c202d5d-e3a8-3d50-8f4c-4451603a334c",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-las-water_refill",
-      "airportId": "2c202d5d-e3a8-3d50-8f4c-4451603a334c",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-las-lounge",
-      "airportId": "2c202d5d-e3a8-3d50-8f4c-4451603a334c",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "terminal": "t1",
+      "concourse": "C Gates",
+      "gateOrLandmark": "Chase Sapphire Lounge by The Club (C Gates)",
       "flow": "DEPARTURES",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-las-d-club",
+      "airportId": "2c202d5d-e3a8-3d50-8f4c-4451603a334c",
+      "terminal": "d",
+      "gateOrLandmark": "The Club LAS (D Gates)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-las-e2-club",
+      "airportId": "2c202d5d-e3a8-3d50-8f4c-4451603a334c",
+      "terminal": "t3",
+      "concourse": "E Gates",
+      "level": "Level 2",
+      "gateOrLandmark": "The Club LAS (near Gate E2)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
   "services": [
     {
-      "id": "svc-las-water",
-      "placeId": "p-las-water_refill",
-      "category": "WATER_REFILL",
-      "operator": "LAS official source",
-      "instructionKey": "las.water_refill.v1"
+      "id": "svc-las-chase-c",
+      "placeId": "p-las-c-chase",
+      "category": "LOUNGE",
+      "operator": "Chase Sapphire Lounge by The Club",
+      "hours": "04:30-23:00 daily",
+      "eligibility": "Complimentary for select Chase Sapphire cardholders",
+      "instructionKey": "las.lounge.chase"
     },
     {
-      "id": "svc-las-lounge-ppu",
-      "placeId": "p-las-lounge",
+      "id": "svc-las-club-d",
+      "placeId": "p-las-d-club",
       "category": "LOUNGE",
-      "operator": "LAS official source",
-      "instructionKey": "las.lounge.v1"
+      "operator": "The Club LAS",
+      "eligibility": "Day pass available at reception desk",
+      "instructionKey": "las.lounge.club_ppu"
+    },
+    {
+      "id": "svc-las-club-e",
+      "placeId": "p-las-e2-club",
+      "category": "LOUNGE",
+      "operator": "The Club LAS",
+      "eligibility": "Day pass available at reception desk",
+      "instructionKey": "las.lounge.club_ppu"
     }
   ],
   "journeys": [],
   "offers": [],
   "evidence": [
     {
-      "id": "ev-las-1",
-      "url": "https://www.harryreidairport.com/newsroom/news-articles/tips-for-a-smooth-summer-journey?menu=true",
-      "publisher": "www.harryreidairport.com",
-      "locator": "v1 fact source (WATER_REFILL)",
+      "id": "ev-las-services",
+      "url": "https://www.harryreidairport.com/airport-services",
+      "publisher": "Harry Reid International Airport",
+      "locator": "Airport Services — Lounges",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-las-2",
-      "url": "https://www.harryreidairport.com/airport-services",
-      "publisher": "www.harryreidairport.com",
-      "locator": "v1 fact source (PAY_PER_USE_LOUNGE)",
+      "id": "ev-las-chase",
+      "url": "https://www.harryreidairport.com/newsroom/news-articles/new-lounge-opens-in-c-concourse",
+      "publisher": "Harry Reid International Airport",
+      "locator": "Chase Sapphire Lounge opening",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
@@ -78,76 +102,70 @@
   ],
   "claims": [
     {
-      "subjectId": "svc-las-water",
+      "subjectId": "svc-las-chase-c",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "hours",
+        "eligibility"
       ],
       "evidenceIds": [
-        "ev-las-1"
+        "ev-las-chase",
+        "ev-las-services"
       ]
     },
     {
-      "subjectId": "svc-las-lounge-ppu",
+      "subjectId": "svc-las-club-d",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "eligibility"
       ],
       "evidenceIds": [
-        "ev-las-2"
+        "ev-las-services"
+      ]
+    },
+    {
+      "subjectId": "svc-las-club-e",
+      "fields": [
+        "placeId",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-las-services"
       ]
     }
   ],
   "copyEn": {
-    "las.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
-    "las.lounge.v1": "Pay-per-use lounge confirmed by official source; individual branches, hours and fees pending detailed pass."
+    "las.lounge.chase": "Chase Sapphire Lounge by The Club in T1 C Gates (04:30-23:00 daily; select cardholders).",
+    "las.lounge.club_ppu": "The Club LAS (D Gates & T3 E Gates near E2): day pass available at reception desk."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "t1",
+        "d",
+        "t3"
       ],
       "scenarios": [
-        "city_arrival",
         "transit"
       ],
       "topics": [
-        "water_refill",
         "lounges"
       ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+      "status": "VERIFIED"
     },
     {
       "terminals": [
-        "unspecified"
+        "t1",
+        "t3"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
+        "city_arrival"
       ],
       "topics": [
-        "shower",
-        "rest_area",
-        "terminal_transfer",
         "rail_to_city"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "status": "EXPLICIT_NO",
+      "note": "No direct rail link to LAS."
     }
   ]
 }

@@ -4,98 +4,100 @@
   "iata": "CLT",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "main",
+      "name": "Main Terminal (Atrium & Concourses A-E)",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-clt-terminal-unspecified",
+      "id": "p-clt-minute-atrium",
       "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "main",
+      "concourse": "Atrium",
+      "gateOrLandmark": "Minute Suites, Atrium",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
     },
     {
-      "id": "p-clt-water_refill",
+      "id": "p-clt-minute-d",
       "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "main",
+      "concourse": "D",
+      "gateOrLandmark": "Minute Suites, Concourse D",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
     },
     {
-      "id": "p-clt-lounge",
+      "id": "p-clt-club-a",
       "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "terminal": "main",
+      "concourse": "A Connector",
+      "gateOrLandmark": "The Club at CLT (A Connector)",
       "flow": "DEPARTURES",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
     },
     {
-      "id": "p-clt-wifi",
+      "id": "p-clt-centurion-de",
       "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "main",
+      "concourse": "D/E Connector",
+      "gateOrLandmark": "Amex Centurion Lounge (D/E Connector)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
     }
   ],
   "services": [
     {
-      "id": "svc-clt-water",
-      "placeId": "p-clt-water_refill",
-      "category": "WATER_REFILL",
-      "operator": "CLT official source",
-      "instructionKey": "clt.water_refill.v1"
+      "id": "svc-clt-minute-atrium",
+      "placeId": "p-clt-minute-atrium",
+      "category": "REST_AREA",
+      "operator": "Minute Suites",
+      "instructionKey": "clt.rest.minute_suites"
     },
     {
-      "id": "svc-clt-lounge-ppu",
-      "placeId": "p-clt-lounge",
+      "id": "svc-clt-minute-d",
+      "placeId": "p-clt-minute-d",
+      "category": "REST_AREA",
+      "operator": "Minute Suites",
+      "instructionKey": "clt.rest.minute_suites"
+    },
+    {
+      "id": "svc-clt-club-a",
+      "placeId": "p-clt-club-a",
       "category": "LOUNGE",
-      "operator": "CLT official source",
-      "instructionKey": "clt.lounge.v1"
+      "operator": "The Club at CLT",
+      "instructionKey": "clt.lounge.club"
     },
     {
-      "id": "svc-clt-wifi",
-      "placeId": "p-clt-wifi",
-      "category": "WIFI",
-      "operator": "CLT official source",
-      "instructionKey": "clt.wifi.v1"
+      "id": "svc-clt-centurion",
+      "placeId": "p-clt-centurion-de",
+      "category": "LOUNGE",
+      "operator": "American Express Centurion Lounge",
+      "instructionKey": "clt.lounge.centurion"
     }
   ],
   "journeys": [],
   "offers": [],
   "evidence": [
     {
-      "id": "ev-clt-1",
-      "url": "https://www.cltairport.com/community/sustainability/",
-      "publisher": "www.cltairport.com",
-      "locator": "v1 fact source (WATER_REFILL)",
+      "id": "ev-clt-faq",
+      "url": "https://www.cltairport.com/airport-info/accessibility/helpful-tips-faqs/",
+      "publisher": "Charlotte Douglas International Airport",
+      "locator": "Quiet Spaces & Minute Suites",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-clt-2",
-      "url": "https://www.cltairport.com/news/press-releases/item/whats-new-at-clt-this-spring/",
-      "publisher": "www.cltairport.com",
-      "locator": "v1 fact source (PAY_PER_USE_LOUNGE)",
-      "sourceLanguage": "en",
-      "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
-    },
-    {
-      "id": "ev-clt-3",
-      "url": "https://www.cltairport.com/airport-info/services-and-amenities/wifi-and-charging/",
-      "publisher": "www.cltairport.com",
-      "locator": "v1 fact source (FREE_WIFI)",
+      "id": "ev-clt-lounges",
+      "url": "https://www.cltairport.com/news/stories/item/more-lounges-elevated-comfort/",
+      "publisher": "Charlotte Douglas International Airport",
+      "locator": "More Lounges, Elevated Comfort",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
@@ -103,88 +105,73 @@
   ],
   "claims": [
     {
-      "subjectId": "svc-clt-water",
+      "subjectId": "svc-clt-minute-atrium",
       "fields": [
-        "category",
         "placeId"
       ],
       "evidenceIds": [
-        "ev-clt-1"
+        "ev-clt-faq"
       ]
     },
     {
-      "subjectId": "svc-clt-lounge-ppu",
+      "subjectId": "svc-clt-minute-d",
       "fields": [
-        "category",
         "placeId"
       ],
       "evidenceIds": [
-        "ev-clt-2"
+        "ev-clt-faq"
       ]
     },
     {
-      "subjectId": "svc-clt-wifi",
+      "subjectId": "svc-clt-club-a",
       "fields": [
-        "category",
         "placeId"
       ],
       "evidenceIds": [
-        "ev-clt-3"
+        "ev-clt-lounges"
+      ]
+    },
+    {
+      "subjectId": "svc-clt-centurion",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-clt-lounges"
       ]
     }
   ],
   "copyEn": {
-    "clt.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
-    "clt.lounge.v1": "Pay-per-use lounge confirmed by official source; individual branches, hours and fees pending detailed pass.",
-    "clt.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass."
+    "clt.rest.minute_suites": "Paid private rooms by the hour (Minute Suites in Atrium and Concourse D).",
+    "clt.lounge.club": "The Club at CLT in the Concourse A Connector.",
+    "clt.lounge.centurion": "American Express Centurion Lounge at Concourse D/E Connector."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "main"
       ],
       "scenarios": [
-        "city_arrival",
         "transit"
       ],
       "topics": [
-        "water_refill",
         "lounges",
-        "wifi"
-      ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "shower",
-        "rest_area",
-        "terminal_transfer",
-        "rail_to_city"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
         "rest_area"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "sensory_room"
+      ],
+      "status": "EXPLICIT_NO",
+      "note": "Official FAQ confirms CLT does not currently have a sensory room."
     }
   ]
 }
