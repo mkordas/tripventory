@@ -53,6 +53,7 @@ class MotionDoctorPreflightTest {
             assertEquals(MotionDoctorPreflightStatus.PASS, report.status, report.toString())
             assertEquals(1200, report.totalFrames)
             assertEquals(1200, report.checkedFrames)
+            assertTrue(report.coverage.filter { it.check != "data.rights" }.all { it.checkedFrames == report.totalFrames })
             assertEquals(
                 MotionDoctorPreflightCoverageState.CHECKED,
                 report.coverage.single { it.check == "layout.glyphBounds" }.state,
@@ -93,6 +94,21 @@ class MotionDoctorPreflightTest {
         assertTrue(base != changedProfile)
         assertTrue(base != changedRenderer)
         assertTrue(baseAsset != changedAsset)
+    }
+
+    @Test
+    fun crossfadeMeasuresSceneScopedNodeIds() {
+        val first = scene(nodes = listOf(title))
+        val second = first.copy(id = "second", transition = MotionTransition.FADE, transitionFrames = 30)
+        val measuredScenes = mutableSetOf<String>()
+        val report = preflight(script.copy(scenes = listOf(first, second))) { sceneId, nodeId, _ ->
+            assertEquals(title.id, nodeId)
+            measuredScenes += sceneId
+            glyph()
+        }
+        assertEquals(setOf(first.id, second.id), measuredScenes)
+        assertEquals(2 * (first.frames + second.frames - second.transitionFrames), report.checkedFrames)
+        assertFalse(report.status == MotionDoctorPreflightStatus.BLOCKED)
     }
 
     @Test
@@ -204,7 +220,8 @@ class MotionDoctorPreflightTest {
             )
         }
         val report = preflight(composition(nodes = nodes)) { _, _, _ -> glyph() }
-        assertTrue(report.findings.any { it.parameters["budget"] == "nodesPerScene" })
+        assertEquals(MotionDoctorPreflightStatus.WARN, report.status)
+        assertTrue(report.staticReport.findings.any { it.parameters["budget"] == "nodesPerScene" })
         assertFalse(report.findings.any { it.ruleCode.startsWith("MD-RENDER-ACTIVE_NODE_BUDGET") })
     }
 
@@ -246,7 +263,7 @@ class MotionDoctorPreflightTest {
         shouldContinue: (frame: Int, checkedFrames: Int) -> Boolean = { _, _ -> true },
         measure: (String, String, Boolean) -> MotionDoctorGlyphLayout?,
     ) = MotionDoctorPreflight.analyze(
-        decode(source),
+        decode(source, bindings),
         profile,
         assetVersions,
         capabilities,

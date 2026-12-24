@@ -242,8 +242,8 @@ class MotionDoctorPreflight private constructor(
                 { it.path },
             )
         )
-        val errors = sorted.count { it.severity == MotionDoctorPreflightSeverity.ERROR }
-        val warns = sorted.count { it.severity == MotionDoctorPreflightSeverity.WARN }
+        val errors = sorted.count { it.severity == MotionDoctorPreflightSeverity.ERROR } + staticReport.errorCount
+        val warns = sorted.count { it.severity == MotionDoctorPreflightSeverity.WARN } + staticReport.warnCount
         val status = when {
             errors > 0 -> MotionDoctorPreflightStatus.BLOCKED
             !complete -> MotionDoctorPreflightStatus.INCOMPLETE
@@ -261,8 +261,8 @@ class MotionDoctorPreflight private constructor(
             coverage,
             sorted.take(MAX_FINDINGS),
             (sorted.size - MAX_FINDINGS).coerceAtLeast(0),
-            errors + staticReport.errorCount,
-            warns + staticReport.warnCount,
+            errors,
+            warns,
             checkedFrames,
             outputFrames * 2,
         )
@@ -346,7 +346,7 @@ class MotionDoctorPreflight private constructor(
             val node = item.node
             val mandatory = isMandatory(node.content)
             if (!visible(node)) return@forEach
-            val scene = scenes.single { scene -> hasNode(scene.sceneId, node.id) }
+            val scene = scenes.single { it.sceneId == item.sceneId }
             val measured = measureGlyph(scene, node, reducedMotion)
             if (measured == null) {
                 measurementMissing = true
@@ -389,10 +389,10 @@ class MotionDoctorPreflight private constructor(
         categories.getValue("layout.glyphBounds").checkedFrames++
         categories.getValue("layout.safeZones").checkedFrames++
         categories.getValue("timing.pacing").checkedFrames++
-        categories.getValue("motion.safety").checked++
-        categories.getValue("render.capability").checked++
-        categories.getValue("render.complexity").checked++
-        categories.getValue("layout.occlusion").checked++
+        categories.getValue("motion.safety").checkedFrames++
+        categories.getValue("render.capability").checkedFrames++
+        categories.getValue("render.complexity").checkedFrames++
+        categories.getValue("layout.occlusion").checkedFrames++
     }
 
     private fun checkOcclusion(frame: Int, active: List<FlatNode>) {
@@ -408,8 +408,8 @@ class MotionDoctorPreflight private constructor(
             if (occluder != null) {
                 addWarn(
                     "MD-LAYOUT-POSSIBLE_OCCLUSION", item.path, item.sceneId,
-                    item.node.id, frame, mapOf("occluder" to occluder.node.id),
-                    MotionDoctorPreflightFamily.LAYOUT,
+                    item.node.id, frame, "occluder" to occluder.node.id,
+                    family = MotionDoctorPreflightFamily.LAYOUT,
                 )
                 categories.getValue("layout.occlusion").failed++
             }
@@ -425,8 +425,8 @@ class MotionDoctorPreflight private constructor(
             if (abs(alpha - previousAlpha) >= 500) {
                 addWarn(
                     "MD-MOTION-FLASH", item.path, item.sceneId, item.node.id,
-                    frame - 1, mapOf("swing" to "${abs(alpha - previousAlpha)}", "gapFrames" to "1"),
-                    MotionDoctorPreflightFamily.MOTION,
+                    frame - 1, "swing" to "${abs(alpha - previousAlpha)}", "gapFrames" to "1",
+                    family = MotionDoctorPreflightFamily.MOTION,
                 )
                 categories.getValue("motion.safety").failed++
             }
@@ -535,9 +535,6 @@ class MotionDoctorPreflight private constructor(
         is MotionNodeContent.Comparison -> "COMPARISON"
         is MotionNodeContent.FlagLabel -> "FLAG_LABEL"
     }
-
-    private fun hasNode(sceneId: String, nodeId: String) =
-        script.scenes.single { it.id == sceneId }.nodes.any { it.id == nodeId }
 
     private fun addFinding(
         severity: MotionDoctorPreflightSeverity,
