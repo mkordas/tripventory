@@ -146,12 +146,17 @@ class AirportEnplanementCatalogTest {
             setOf("TKI", "TMA", "TOC", "TTD", "ULM", "UTO", "UVA", "VDI", "VKS", "WDR", "WMH", "YKN"),
             enplanements.map { it.iataCode }.toSet(),
         )
-        // TKI is Tokeen Seaplane Base (57A, AK), never McKinney National (KTKI, TX / IATA DTX).
-        val tokeen = enplanements.single { it.iataCode == "TKI" }
-        assertEquals(5L, tokeen.passengers)
-        assertEquals("57A", tokeen.faaSourceIdent)
-        assertEquals("PAIM", enplanements.single { it.iataCode == "UTO" }.faaSourceIdent)
-        assertEquals("KBPK", enplanements.single { it.iataCode == "WMH" }.faaSourceIdent)
+        // Independently cross-checked exact FAA CY2025 figures and physical OurAirports pin.
+        // TKI is Tokeen (57A, AK), not McKinney National (KTKI, TX / IATA DTX).
+        val exact = mapOf(
+            "TKI" to (5L to "57A"), "TMA" to (3L to "KTMA"),
+            "TOC" to (33L to "KTOC"), "TTD" to (10L to "KTTD"),
+            "ULM" to (3L to "KULM"), "UTO" to (48L to "PAIM"),
+            "UVA" to (10L to "KUVA"), "VDI" to (78L to "KVDI"),
+            "VKS" to (2L to "KVKS"), "WDR" to (4L to "KWDR"),
+            "WMH" to (8L to "KBPK"), "YKN" to (4L to "KYKN"),
+        )
+        assertEquals(exact, enplanements.associate { it.iataCode to (it.passengers to it.faaSourceIdent) })
     }
 
     @Test
