@@ -89,7 +89,13 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
     /** The loaded facts with their full (not presence-only) projection, for readers that need both (`TV-390`). */
     fun projection(userId: UUID): FootprintProjection {
         val facts = repository.loadFacts(userId)
-        return FootprintProjection(facts, evaluate(userId, facts, presenceOnly = false))
+        return projection(userId, facts)
+    }
+
+    /** Re-evaluates supplied facts without reading or writing history; hypothetical scenarios use the same projection. */
+    fun projection(userId: UUID, facts: UserFootprintFacts): FootprintProjection =
+        FootprintProjection(facts, evaluate(userId, facts, presenceOnly = false))
+
     }
 
     private fun project(userId: UUID, presenceOnly: Boolean): FootprintResult =

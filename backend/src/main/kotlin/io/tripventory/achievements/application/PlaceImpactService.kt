@@ -1,0 +1,204 @@
+package io.tripventory.achievements.application
+
+import io.tripventory.collections.application.CollectionProgressReader
+import io.tripventory.footprint.application.UserFootprintService
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.domain.achievements.AchievementEvaluator
+import io.tripventory.shared.domain.achievements.AchievementManifest
+import io.tripventory.shared.domain.achievements.TpScoreCalculator
+import io.tripventory.shared.domain.footprint.DirectVisitFact
+import io.tripventory.shared.domain.footprint.FootprintResult
+import io.tripventory.shared.domain.footprint.GeoType
+import java.util.UUID
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Isolation
+import org.springframework.transaction.annotation.Transactional
+
+data class PlaceImpactSelection(
+    val placeId: UUID,
+    val countryGeoEntityIds: Set<UUID>? = null,
+)
+
+data class PlaceImpactPlace(
+    val placeId: UUID,
+    val alreadyBeen: Boolean,
+    val availableCountrySideIds: List<UUID>,
+    val selectedCountrySideIds: List<UUID>,
+    val requiresCountrySide: Boolean,
+)
+
+data class PlaceImpactTravelPoints(
+    val beforeTotal: Int,
+    val afterTotal: Int,
+    val entityDelta: Int?,
+    val trophyDelta: Int?,
+    val totalDelta: Int?,
+    val resolved: Boolean,
+)
+
+data class PlaceImpactSetProgress(
+    val collectionId: UUID,
+    val systemCode: String?,
+    val editionToken: Long,
+    val beforeCollected: Int,
+    val afterCollected: Int,
+    val total: Int?,
+)
+
+data class PlaceImpactTrophyTier(
+    val familyId: String,
+    val titleKey: String,
+    val tier: RarityTier,
+)
+
+data class PlaceImpact(
+    val places: List<PlaceImpactPlace>,
+    val travelPoints: PlaceImpactTravelPoints,
+    val setProgress: List<PlaceImpactSetProgress>,
+    val newlyUnlockedTrophyTiers: List<PlaceImpactTrophyTier>,
+    val unavailableFamilyIds: List<String>,
+)
+
+/** Read-only what-if over the canonical footprint projection and TV-330 evaluator; nothing is staged or written. */
+@Service
+class PlaceImpactService(
+    private val footprint: UserFootprintService,
+    private val collectionProgress: CollectionProgressReader,
+    private val achievementManifest: AchievementManifest,
+    private val achievementMembership: AchievementMembershipSource,
+    private val flightAchievementFacts: FlightAchievementFacts,
+) {
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun evaluate(userId: UUID, selections: List<PlaceImpactSelection>): PlaceImpact {
+        require(selections.isNotEmpty()) { "Select at least one place" }
+        require(selections.size <= MAX_SELECTED_PLACES) { "Select at most $MAX_SELECTED_PLACES places" }
+        val distinct = selections.distinctBy(PlaceImpactSelection::placeId)
+        require(distinct.size == selections.size) { "Each place may be selected only once" }
+
+        val baseline = footprint.projection(userId)
+        val nodes = footprint.nodesFor(userId, selections.mapTo(linkedSetOf()) { it.placeId.toString() })
+        val baselineVisited = visitedIds(baseline.result)
+        val placeStates = selections.map { selection ->
+            val node = nodes[selection.placeId.toString()]
+                ?: throw IllegalArgumentException("That place was not found")
+            require(node.type == GeoType.ATTRACTION) {
+                "Only attractions can be evaluated"
+            }
+            val sides = node.territorialUnitIds.map(UUID::fromString).sorted()
+            val selected = selection.countryGeoEntityIds.orEmpty().sorted()
+            require(selected.all { it in sides }) { "That country is not a country side of this place" }
+            val alreadyBeen = selection.placeId.toString() in baselineVisited
+            PlaceImpactPlace(
+                placeId = selection.placeId,
+                alreadyBeen = alreadyBeen,
+                availableCountrySideIds = sides,
+                selectedCountrySideIds = selected,
+                requiresCountrySide = !alreadyBeen && sides.size > 1,
+            )
+        }
+        val sideSelectionComplete = placeStates.none { it.requiresCountrySide && it.selectedCountrySideIds.isEmpty() }
+        val newVisits = if (sideSelectionComplete) {
+            selections.filterNot { selection -> baselineVisited.contains(selection.placeId.toString()) }.map { selection ->
+                val selected = selection.countryGeoEntityIds.orEmpty().map(UUID::toString)
+                DirectVisitFact(
+                    id = "place-impact-${selection.placeId}",
+                    entityId = selection.placeId.toString(),
+                    selectedTerritorialUnitId = selected.firstOrNull(),
+                    additionalTerritorialUnitIds = selected.drop(1),
+                )
+            }
+        } else emptyList()
+
+        val after = if (newVisits.isEmpty()) baseline else
+            footprint.projection(userId, baseline.facts.copy(visits = baseline.facts.visits + newVisits))
+        val aircraftTypeIds = flightAchievementFacts.completedFlights(userId)
+            .mapNotNullTo(linkedSetOf()) { it.aircraftTypeCode?.trim()?.uppercase()?.ifEmpty { null } }
+        val beforeMembership = achievementMembership.resolve(achievementInputs(baseline.result, aircraftTypeIds))
+        val afterMembership = achievementMembership.resolve(achievementInputs(after.result, aircraftTypeIds))
+        val resolvedSets = achievementMembership.resolvedSets()
+        val resolvedFamilyIds = achievementManifest.families
+            .filter { it.setId in resolvedSets }
+            .mapTo(linkedSetOf()) { it.familyId }
+        val beforeProgress = AchievementEvaluator.evaluate(achievementManifest, beforeMembership.collected)
+            .filter { it.familyId in resolvedFamilyIds }
+        val afterProgress = AchievementEvaluator.evaluate(achievementManifest, afterMembership.collected)
+            .filter { it.familyId in resolvedFamilyIds }
+        val beforeTp = TpScoreCalculator.score(beforeMembership.tpEntities, beforeProgress)
+        val afterTp = if (sideSelectionComplete) TpScoreCalculator.score(afterMembership.tpEntities, afterProgress) else beforeTp
+        val unavailableFamilyIds = achievementManifest.families
+            .filter { it.setId !in resolvedSets }
+            .map { it.familyId }
+        val evaluationResolved = sideSelectionComplete && unavailableFamilyIds.isEmpty()
+        val beforeTiers = beforeProgress.flatMapTo(linkedSetOf()) { family -> family.unlocked.map { family.familyId to it } }
+        val afterTiers = afterProgress.flatMapTo(linkedSetOf()) { family -> family.unlocked.map { family.familyId to it } }
+
+        return PlaceImpact(
+            places = placeStates,
+            travelPoints = PlaceImpactTravelPoints(
+                beforeTotal = beforeTp.total,
+                afterTotal = afterTp.total,
+                entityDelta = if (sideSelectionComplete) afterTp.entityTp - beforeTp.entityTp else null,
+                trophyDelta = if (evaluationResolved) afterTp.trophyTp - beforeTp.trophyTp else null,
+                totalDelta = if (evaluationResolved) afterTp.total - beforeTp.total else null,
+                resolved = evaluationResolved,
+            ),
+            setProgress = if (sideSelectionComplete) setProgressChanges(
+                beforeVisited = baselineVisited,
+                afterVisited = visitedIds(after.result),
+            ) else emptyList(),
+            newlyUnlockedTrophyTiers = if (sideSelectionComplete) (afterTiers - beforeTiers)
+                .sortedWith(compareBy({ it.first }, { it.second }))
+                .map { (familyId, tier) ->
+                    PlaceImpactTrophyTier(
+                        familyId = familyId,
+                        titleKey = achievementManifest.families.single { it.id == familyId }.titleKey,
+                        tier = tier,
+                    )
+                }
+            else emptyList(),
+            unavailableFamilyIds = unavailableFamilyIds,
+        )
+    }
+
+    private fun setProgressChanges(beforeVisited: Set<UUID>, afterVisited: Set<UUID>): List<PlaceImpactSetProgress> {
+        val changedVisited = (beforeVisited - afterVisited) + (afterVisited - beforeVisited)
+        if (changedVisited.isEmpty()) return emptyList()
+        val affectedSets = collectionProgress.progress(changedVisited, collectionIds = null)
+        if (affectedSets.isEmpty()) return emptyList()
+        val collectionIds = affectedSets.map { it.collectionId }
+        val before = collectionProgress.progress(beforeVisited, collectionIds).associateBy { it.collectionId }
+        val after = collectionProgress.progress(afterVisited, collectionIds).associateBy { it.collectionId }
+        return affectedSets.mapNotNull { set ->
+            val beforeSet = before[set.collectionId] ?: return@mapNotNull null
+            val afterSet = after[set.collectionId] ?: return@mapNotNull null
+            PlaceImpactSetProgress(
+                collectionId = set.collectionId,
+                systemCode = set.systemCode,
+                editionToken = set.editionToken ?: beforeSet.editionToken ?: afterSet.editionToken ?: 0,
+                beforeCollected = beforeSet.collected ?: 0,
+                afterCollected = afterSet.collected ?: 0,
+                total = set.total,
+            )
+        }.sortedBy { it.collectionId }
+    }
+
+    private fun achievementInputs(result: FootprintResult, aircraftTypeIds: Set<String>) = AchievementInputs(
+        countryIds = result.countedCountries.mapTo(linkedSetOf(), UUID::fromString),
+        airportIds = result.airports
+            .filterValues { it.flownTakeoffs + it.qualifyingStayLandings + it.transitLandings > 0 }
+            .keys.mapTo(linkedSetOf(), UUID::fromString),
+        aircraftTypeIds = aircraftTypeIds,
+        placeIds = result.places.keys.mapTo(linkedSetOf(), UUID::fromString),
+    )
+
+    private fun visitedIds(result: FootprintResult): Set<UUID> = buildSet {
+        result.cities.keys.forEach { add(UUID.fromString(it)) }
+        result.territorialUnits.keys.forEach { add(UUID.fromString(it)) }
+        result.places.keys.forEach { add(UUID.fromString(it)) }
+        result.airports.values.filter { it.states.isNotEmpty() }.forEach { add(UUID.fromString(it.airportId)) }
+    }
+
+    companion object {
+        const val MAX_SELECTED_PLACES = 20
+    }
+}

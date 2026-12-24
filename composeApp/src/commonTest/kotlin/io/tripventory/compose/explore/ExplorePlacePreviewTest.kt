@@ -3,6 +3,9 @@ package io.tripventory.compose.explore
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntOffset
 import io.tripventory.shared.api.DetourWorthiness
+import io.tripventory.shared.api.PlaceImpactDto
+import io.tripventory.shared.api.PlaceImpactPlaceDto
+import io.tripventory.shared.api.PlaceImpactTravelPointsDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.EntityRefDto
 import io.tripventory.shared.api.EntitySetDto
@@ -133,6 +136,48 @@ class ExplorePlacePreviewTest {
             ),
         )
     }
+
+    @Test
+    fun `place impact states require explicit sides and never claim unavailable totals`() {
+        val placeId = "p-preview"
+        val unresolved = impact(
+            places = listOf(PlaceImpactPlaceDto(placeId, false, listOf("c1", "c2"), emptyList(), true)),
+            resolved = false,
+        )
+        val resolved = impact(
+            places = listOf(PlaceImpactPlaceDto(placeId, false, listOf("c1", "c2"), listOf("c1"), false)),
+            resolved = true,
+        )
+        val alreadyBeen = impact(
+            places = listOf(PlaceImpactPlaceDto(placeId, true, listOf("c1"), emptyList(), false)),
+            resolved = true,
+        )
+
+        assertEquals(true, placeImpactRequiresCountrySide(unresolved, placeId))
+        assertEquals(false, placeImpactShowsUnavailableFamilies(unresolved, placeId))
+        assertEquals(false, placeImpactRequiresCountrySide(resolved, placeId))
+        assertEquals(true, placeImpactShowsUnavailableFamilies(impact(places = resolved.places, resolved = false), placeId))
+        assertEquals(true, placeImpactAlreadyBeen(alreadyBeen, placeId))
+        assertEquals(false, placeImpactRequiresCountrySide(alreadyBeen, placeId))
+    }
+
+    private fun impact(
+        places: List<PlaceImpactPlaceDto> = emptyList(),
+        resolved: Boolean,
+    ) = PlaceImpactDto(
+        places = places,
+        travelPoints = PlaceImpactTravelPointsDto(
+            beforeTotal = 0,
+            afterTotal = if (resolved) 1 else 0,
+            entityDelta = if (resolved) 1 else null,
+            trophyDelta = if (resolved) 0 else null,
+            totalDelta = if (resolved) 1 else null,
+            resolved = resolved,
+        ),
+        setProgress = emptyList(),
+        newlyUnlockedTrophyTiers = emptyList(),
+        unavailableFamilyIds = if (resolved) emptyList() else listOf("missing-family"),
+    )
 
     private fun place(
         setCodes: List<String> = emptyList(),

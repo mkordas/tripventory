@@ -47,8 +47,11 @@ import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.labelKey
 import io.tripventory.compose.art.InkState as ArtInkState
 import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.PlaceImpactDto
+import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
@@ -89,16 +92,31 @@ internal fun previewDistanceKm(
     return Geodesic.distanceMeters(origin, anchor) / 1_000.0
 }
 
+internal fun placeImpactRequiresCountrySide(impact: PlaceImpactDto?, placeId: String): Boolean =
+    impact?.places.orEmpty().any { it.placeId == placeId && it.requiresCountrySide && it.selectedCountrySideIds.isEmpty() }
+
+internal fun placeImpactAlreadyBeen(impact: PlaceImpactDto?, placeId: String): Boolean =
+    impact?.places.orEmpty().any { it.placeId == placeId && it.alreadyBeen }
+
+internal fun placeImpactShowsUnavailableFamilies(impact: PlaceImpactDto?, placeId: String): Boolean =
+    impact?.places.orEmpty().any { it.placeId == placeId && !it.alreadyBeen } &&
+        impact?.travelPoints?.resolved == false &&
+        !placeImpactRequiresCountrySide(impact, placeId)
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ExplorePlacePreview(
     place: ExplorePlace,
     detail: EntityDetailDto?,
+    impact: PlaceImpactDto?,
+    selectedCountrySideIds: Set<String>,
     snapshot: ExploreStoreSnapshot,
     countryNamesByIso3: Map<String, String>,
     distanceKm: Double?,
     onOpenCollection: (String) -> Unit,
     onRetryDetail: (() -> Unit)?,
+    onToggleCountrySide: (String) -> Unit,
+    onRetryImpact: (() -> Unit)?,
     onOpen: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -282,6 +300,14 @@ internal fun ExplorePlacePreview(
                     tagPrefix = "explore-preview-experience-${place.id}",
                     modifier = Modifier.padding(top = 2.dp).testTag("explore-preview-experience-pills-${place.id}"),
                 )
+                PlaceImpactSection(
+                    place = place,
+                    detail = detail,
+                    impact = impact,
+                    selectedCountrySideIds = selectedCountrySideIds,
+                    onToggleCountrySide = onToggleCountrySide,
+                    onRetryImpact = onRetryImpact,
+                )
                 if (onRetryDetail != null) {
                     Text(
                         text = strings.text(UiTextEntity.LOAD_FAILED),
@@ -317,5 +343,116 @@ internal fun ExplorePlacePreview(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PlaceImpactSection(
+    place: ExplorePlace,
+    detail: EntityDetailDto?,
+    impact: PlaceImpactDto?,
+    selectedCountrySideIds: Set<String>,
+    onToggleCountrySide: (String) -> Unit,
+    onRetryImpact: (() -> Unit)?,
+) {
+    val strings = LocalUiStrings.current
+    if (impact == null) {
+        if (onRetryImpact != null) {
+            Text(
+                text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_UNAVAILABLE),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(
+                onClick = onRetryImpact,
+                modifier = Modifier.testTag("explore-preview-impact-retry-${place.id}"),
+            ) { Text(strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_RETRY)) }
+        }
+        return
+    }
+    val placeImpact = impact.places.firstOrNull { it.placeId == place.id } ?: return
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().testTag("explore-preview-impact-${place.id}"),
+    ) {
+        Text(
+            text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TITLE),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_HYPOTHETICAL),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    if (placeImpactAlreadyBeen(impact, place.id)) {
+        Text(
+            text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_ALREADY_BEEN),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    if (placeImpactRequiresCountrySide(impact, place.id)) {
+        Text(
+            text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_SELECT_SIDES),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        detail?.countrySides?.takeIf { it.size > 1 }?.let { sides ->
+            CountrySideTicks(sides, selectedCountrySideIds, onToggleCountrySide)
+        }
+        return
+    }
+    if (placeImpactShowsUnavailableFamilies(impact, place.id)) {
+        Text(
+            text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_UNAVAILABLE),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    impact.travelPoints.totalDelta?.let { delta ->
+        Text(
+            text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TP, delta),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+    impact.setProgress.forEach { set ->
+        val total = set.total
+        if (total != null && set.afterCollected != set.beforeCollected) {
+            Text(
+                text = strings.text(
+                    UiTextWorld.EXPLORE_PLACE_IMPACT_SET,
+                    set.systemCode ?: set.collectionId,
+                    set.beforeCollected,
+                    set.afterCollected,
+                    total,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+    impact.newlyUnlockedTrophyTiers.forEach { trophy ->
+        Text(
+            text = strings.text(
+                UiTextWorld.EXPLORE_PLACE_IMPACT_TROPHY,
+                strings.text(trophy.titleKey),
+                strings.text(RarityTier.valueOf(trophy.tier).labelKey()),
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+    if (onRetryImpact != null) {
+        TextButton(
+            onClick = onRetryImpact,
+            modifier = Modifier.testTag("explore-preview-impact-retry-${place.id}"),
+        ) { Text(strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_RETRY)) }
     }
 }
