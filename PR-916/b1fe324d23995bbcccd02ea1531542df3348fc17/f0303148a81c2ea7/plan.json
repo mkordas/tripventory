@@ -1,7 +1,7 @@
 {
   "pr": 916,
-  "head": "601739f423c5df7986cdba959ced1b819d38273d",
-  "revision": "601739f423c5df7986cdba959ced1b819d38273d",
+  "head": "b1fe324d23995bbcccd02ea1531542df3348fc17",
+  "revision": "b1fe324d23995bbcccd02ea1531542df3348fc17",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
@@ -22,6 +22,7 @@
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppSessionController.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/DeviceLocationRecorder.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/OfflineSync.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextAccount.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextWorld.kt",
     "Automatic selection exceeds image budget; specify affected views."
   ],
@@ -39,5 +40,5 @@
     "visits-phone": "mobile",
     "visits-filled-wide": "desktop"
   },
-  "key": "fe84fa3754f8c301"
+  "key": "f0303148a81c2ea7"
 }
