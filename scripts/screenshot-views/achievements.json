@@ -1,7 +1,53 @@
 {
   "checkpoints": [
-    ["achievements-phone", "mobile"],
-    ["achievements-wide", "desktop"]
+    [
+      "achievements-phone",
+      "mobile"
+    ],
+    [
+      "achievements-wide",
+      "desktop"
+    ],
+    [
+      "achievements-airlines-phone",
+      "mobile"
+    ],
+    [
+      "achievements-airlines-wide",
+      "desktop"
+    ],
+    [
+      "achievements-patterns-phone",
+      "mobile"
+    ],
+    [
+      "achievements-patterns-wide",
+      "desktop"
+    ],
+    [
+      "achievements-cabin-50-phone",
+      "mobile"
+    ],
+    [
+      "achievements-cabin-50-wide",
+      "desktop"
+    ],
+    [
+      "achievements-cabin-5-phone",
+      "mobile"
+    ],
+    [
+      "achievements-cabin-5-wide",
+      "desktop"
+    ],
+    [
+      "achievements-cabin-detail-50-phone",
+      "mobile"
+    ],
+    [
+      "achievements-cabin-detail-50-wide",
+      "desktop"
+    ]
   ],
   "paths": [],
   "rules": [
@@ -10,7 +56,9 @@
       "order": 1,
       "patterns": [
         "*achievementsroot*",
-        "*achievements/*"
+        "*achievements/*",
+        "*trophy_*.xml",
+        "*achievements-i18n/*.properties"
       ]
     }
   ]

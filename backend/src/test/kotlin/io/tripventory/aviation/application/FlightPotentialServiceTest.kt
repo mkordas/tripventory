@@ -12,6 +12,10 @@ import io.tripventory.footprint.application.NonFlightFootprintFacts
 import io.tripventory.footprint.application.SourceLabel
 import io.tripventory.footprint.application.UserFootprintFacts
 import io.tripventory.footprint.application.UserFootprintRepository
+import io.tripventory.geography.application.AirportCatalog
+import io.tripventory.geography.application.AirportSnapshotService
+import io.tripventory.geography.domain.Airport
+import io.tripventory.geography.domain.AirportCountryFlag
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.achievements.AchievementFamily
 import io.tripventory.shared.domain.achievements.AchievementManifest
@@ -43,6 +47,8 @@ class FlightPotentialServiceTest {
     private val origin = id("04")
     private val taiwan = id("aa")
     private val france = id("bb")
+    private val lukla = id("05")
+    private val nepal = id("cc")
     private val collectionId = UUID.randomUUID()
 
     private val nodes = mapOf(
@@ -68,6 +74,85 @@ class FlightPotentialServiceTest {
         assertEquals(setOf(tpe, ror), variant.airports.map { it.airportId }.toSet())
         assertTrue(variant.airports.all { it.afterStates == setOf(AirportState.FLOWN_TRANSIT) })
         assertTrue(variant.countries.isEmpty())
+    }
+
+    @Test
+    fun `a planned A380 is marked as a first aircraft type without writing`() {
+        val selected = plannedFlight("plan", tpe, ror, departUtcMs = 0, arrivalUtcMs = 12 * HOUR)
+        val facts = facts(listOf(selected))
+        val footprint = RecordingFootprintRepository(facts, nodes)
+        val flights = FakeFlightRepository()
+        val service = service(facts, footprint = footprint, flights = flights)
+
+        val result = service.evaluateScenario(userId, facts, selected, emptySet(), "A388", UUID.randomUUID(), 7)
+
+        assertEquals(FlightPotentialBriefingState.KNOWN, result.briefing.firstAircraftType.state)
+        assertEquals(true, result.briefing.firstAircraftType.value)
+        assertEquals(FlightPotentialBriefingState.KNOWN, result.briefing.scheduledDurationMinutes.state)
+        assertEquals(720L, result.briefing.scheduledDurationMinutes.value)
+        assertEquals(0, flights.saveCalls)
+        assertEquals(0, footprint.loadFactsCalls)
+    }
+
+    @Test
+    fun `a planned Lukla flight carries rarity passengers and its special approach`() {
+        val selected = plannedFlight("plan", origin, lukla, departUtcMs = 0, arrivalUtcMs = 10 * HOUR)
+        val facts = facts(listOf(selected))
+        val fullNodes = nodes + (lukla to airport(lukla, nepal)) + (nepal to country(nepal))
+        val service = service(
+            facts,
+            nodes = fullNodes,
+            airports = listOf(
+                endpoint(origin, latitude = 25.0, longitude = 86.0, timeZoneId = "Asia/Kathmandu"),
+                endpoint(
+                    lukla,
+                    latitude = 27.6869,
+                    longitude = 86.7298,
+                    timeZoneId = "Asia/Kathmandu",
+                    annualPassengers = 300_000L,
+                    scheduledService = true,
+                    elevationMeters = 2_846,
+                    shortestCommercialRunwayMeters = 527,
+                    specialApproachCode = "STEEP_MOUNTAIN_STRIP",
+                    countryId = UUID.fromString(nepal),
+                ),
+            ),
+        )
+
+        val briefing = service.evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7).briefing
+
+        assertEquals(FlightPotentialBriefingState.KNOWN, briefing.destinationRarityTier.state)
+        assertEquals("EPIC", briefing.destinationRarityTier.value)
+        assertEquals(FlightPotentialBriefingState.KNOWN, briefing.destinationAnnualPassengers.state)
+        assertEquals(300_000L, briefing.destinationAnnualPassengers.value)
+        assertEquals(FlightPotentialBriefingState.KNOWN, briefing.destinationSpecialApproach.state)
+        assertEquals("STEEP_MOUNTAIN_STRIP", briefing.destinationSpecialApproach.value)
+    }
+
+    @Test
+    fun `an equator crossing is explicit and a date-only plan has no clock change`() {
+        val selected = plannedFlight(
+            "plan", tpe, ror,
+            departUtcMs = null,
+            arrivalUtcMs = null,
+            precision = FlightPrecision.DATE_ONLY,
+        )
+        val facts = facts(listOf(selected))
+        val service = service(
+            facts,
+            airports = listOf(
+                endpoint(tpe, latitude = 10.0, longitude = 0.0, timeZoneId = "UTC"),
+                endpoint(ror, latitude = -10.0, longitude = 1.0, timeZoneId = "UTC"),
+            ),
+        )
+
+        val briefing = service.evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7).briefing
+
+        assertEquals(FlightPotentialBriefingState.KNOWN, briefing.crossesEquator.state)
+        assertEquals(true, briefing.crossesEquator.value)
+        assertEquals(FlightPotentialBriefingState.KNOWN, briefing.crossesDateLine.state)
+        assertEquals(false, briefing.crossesDateLine.value)
+        assertEquals(FlightPotentialBriefingState.NOT_APPLICABLE, briefing.clockChangeMinutes.state)
     }
 
     @Test
@@ -212,10 +297,26 @@ class FlightPotentialServiceTest {
         assertTrue(result.variants.single().countries.none { it.countryId == divertedCountry })
     }
 
+    @Test
+    fun `mixed stay assumptions preserve conditional first-country provenance`() {
+        val selected = plannedFlight("plan", tpe, ror, arrivalUtcMs = null, precision = FlightPrecision.DATE_ONLY)
+        val onward = plannedFlight("onward", ror, cdg, arrivalUtcMs = null, precision = FlightPrecision.DATE_ONLY)
+        val facts = facts(listOf(selected, onward))
+        val result = service(facts).evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
+
+        assertEquals(FlightPotentialBriefingState.CONDITIONAL, result.briefing.firstCountry.state)
+        assertEquals(true, result.briefing.firstCountry.value)
+    }
+
     private fun service(
         facts: UserFootprintFacts,
         nodes: Map<String, GeoNode> = this.nodes,
         footprint: UserFootprintRepository = RecordingFootprintRepository(facts, nodes),
+        flights: FlightActivityRepository = FakeFlightRepository(),
+        airports: List<Airport> = listOf(
+            endpoint(tpe, latitude = 25.0777, longitude = 121.2328, timeZoneId = "Asia/Taipei", countryId = UUID.fromString(taiwan)),
+            endpoint(ror, latitude = -17.5538, longitude = -149.607, timeZoneId = "Pacific/Tahiti", countryId = UUID.fromString(france)),
+        ),
         reader: CollectionProgressReader = mock(CollectionProgressReader::class.java).also { reader ->
             `when`(reader.progress(anySet<UUID>(), any())).thenReturn(emptyList())
         },
@@ -226,12 +327,44 @@ class FlightPotentialServiceTest {
             override fun resolvedSets(): Set<String> = emptySet()
         },
     ) = FlightPotentialService(
-        flights = FakeFlightRepository(),
+        flights = flights,
         footprintRepository = footprint,
         collectionProgress = reader,
         achievementManifest = manifest(),
         achievementMembership = membership,
         flightAchievementFacts = FlightAchievementFacts { emptyList() },
+        airportSnapshot = AirportSnapshotService(FakeAirportCatalog(airports)),
+    )
+
+    private fun endpoint(
+        airportId: String,
+        latitude: Double,
+        longitude: Double,
+        timeZoneId: String,
+        annualPassengers: Long? = 5_000_000L,
+        scheduledService: Boolean? = true,
+        elevationMeters: Int? = null,
+        shortestCommercialRunwayMeters: Int? = null,
+        specialApproachCode: String? = null,
+        countryId: UUID? = null,
+    ) = Airport(
+        geoEntityId = UUID.fromString(airportId),
+        iataCode = "TPE",
+        icaoCode = "RCTP",
+        name = "Fixture Airport",
+        cityName = null,
+        countryName = null,
+        latitude = latitude,
+        longitude = longitude,
+        lifecycleStatus = "ACTIVE",
+        timeZoneId = timeZoneId,
+        annualPassengers = annualPassengers,
+        passengersYear = 2026,
+        scheduledService = scheduledService,
+        elevationMeters = elevationMeters,
+        shortestCommercialRunwayMeters = shortestCommercialRunwayMeters,
+        specialApproachCode = specialApproachCode,
+        countryFlag = countryId?.let { AirportCountryFlag(it, "Fixture Country", "fixture", "FC", null) },
     )
 
     private fun manifest() = AchievementManifest(
@@ -340,13 +473,23 @@ class FlightPotentialServiceTest {
     }
 
     private class FakeFlightRepository : FlightActivityRepository {
+        var saveCalls = 0
         override fun lockUserTimeline(userId: UUID) = Unit
         override fun findByProviderCandidate(userId: UUID, providerCode: String, candidateId: String) = null
         override fun findActiveTimelineIntervals(userId: UUID) = emptyList<io.tripventory.shared.domain.ActivityInterval>()
         override fun findRelationsForUser(userId: UUID) = emptyList<io.tripventory.shared.domain.ActivityRelation>()
-        override fun save(activity: io.tripventory.aviation.domain.FlightActivity) = activity
+        override fun save(activity: io.tripventory.aviation.domain.FlightActivity): io.tripventory.aviation.domain.FlightActivity {
+            saveCalls++
+            return activity
+        }
         override fun findAllForUser(userId: UUID) = emptyList<io.tripventory.aviation.domain.FlightActivity>()
         override fun findByIdForUser(userId: UUID, flightId: UUID) = null
+    }
+
+    private class FakeAirportCatalog(private val airports: List<Airport>) : AirportCatalog {
+        override fun findByIataCode(iataCode: String) = airports.firstOrNull { it.iataCode == iataCode }
+        override fun search(query: String, limit: Int, languageTag: String) = emptyList<Airport>()
+        override fun findByIds(ids: Set<java.util.UUID>) = airports.filter { it.geoEntityId in ids }
     }
 
     private companion object {

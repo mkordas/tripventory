@@ -76,14 +76,29 @@ tasks.test {
     require(shardGroups.keys == setOf("explore", "flights", "wrapped", "places"))
     val assigned = shardGroups.values.flatten()
     require(assigned.distinct().size == assigned.size) { "A test class cannot belong to multiple E2E shards" }
-    require(shard == "all" || shard == "catalogue" || shard == "journeys" || shard == "discovery" || shard in shardGroups) { "Unknown E2E shard: $shard" }
+    // Production-only balancing keeps the original debug selectors unchanged.
+    val smokeExploreExtra = listOf("ExploreFiltersWebE2ETest", "PlaceExperienceWebE2ETest")
+        .map { "io.tripventory.e2e.$it" }
+    // Keep debug Wrapped selectors intact. The production-only class reassignment
+    // balances the observed heavier Journeys workload without deleting any smoke test.
+    val smokeExploreReassigned = listOf("WrappedWebE2ETest").map { "io.tripventory.e2e.$it" }
+    val rawSmokeJourneys = listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }
+    require(rawSmokeJourneys.containsAll(smokeExploreReassigned))
+    val smokeExplore = shardGroups.getValue("explore") + smokeExploreExtra + smokeExploreReassigned
+    val smokeJourneys = rawSmokeJourneys.filterNot { it in smokeExploreReassigned }
+    require(smokeExplore.distinct().size == smokeExplore.size && smokeExplore.intersect(smokeJourneys.toSet()).isEmpty()) {
+        "Production smoke shards must not overlap"
+    }
+    require(shard == "all" || shard == "catalogue" || shard == "journeys" || shard == "discovery" ||
+            shard == "smoke-explore" || shard in shardGroups) { "Unknown E2E shard: $shard" }
     filter {
         when (shard) {
             "all" -> Unit
             "catalogue" -> assigned.forEach { excludeTestsMatching(it) }
-            "journeys" -> listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }.forEach { includeTestsMatching(it) }
-            // Places plus the legacy catch-all; new classes still run exactly once.
-            "discovery" -> listOf("explore", "flights", "wrapped").flatMap { shardGroups.getValue(it) }.forEach { excludeTestsMatching(it) }
+            "smoke-explore" -> smokeExplore.forEach { includeTestsMatching(it) }
+            "journeys" -> smokeJourneys.forEach { includeTestsMatching(it) }
+            // Complement of production Explore and Journeys; future classes still run exactly once.
+            "discovery" -> (smokeExplore + smokeJourneys).forEach { excludeTestsMatching(it) }
             else -> shardGroups.getValue(shard).forEach { includeTestsMatching(it) }
         }
     }

@@ -61,7 +61,7 @@ unset TRIPVENTORY_CLAIM_AGENT TRIPVENTORY_CLAIM_MODEL TRIPVENTORY_CLAIM_TIER \
   TRIPVENTORY_CLAIM_REASONING_EFFORT TRIPVENTORY_CLAIM_SESSION_ID
 # Fixtures exercise their own model and capability combinations, not the caller's routing policy.
 unset TRIPVENTORY_MODELS TRIPVENTORY_CAPS TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
-unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
 unset CODEX_THREAD_ID CLAUDECODE CURSOR_AGENT
 metadata="$(run_bl "" --claim-metadata TV-117)"
 [[ "$(printf '%s\n' "$metadata" | sed '$d')" == '## Claim metadata
@@ -563,6 +563,44 @@ if TRIPVENTORY_CAPS=vision dispatch --claimable TV-980 2>"$tmp/err"; then echo '
 grep -Fq 'TV-980 needs web' "$tmp/err"
 TRIPVENTORY_CAPS=web dispatch --claimable TV-980
 TRIPVENTORY_CAPS=vision dispatch --doctor | grep -Fq 'capabilities vision hide: TV-980'
+# Empty selection explains every unfinished ticket, independently of why it is blocked.
+(
+  cat >>"$BACKLOG_FILE" <<'EOT'
+### TV-983 - Dependent Code
+**PLANNED** · Med · S · P1 · Depends: TV-980 · Lanes: research/a
+- **Run:** code · Why: pending dependency.
+### TV-984 - Deferred feature
+**DEFERRED** · Med · S · P1 · Depends: none · Lanes: deferred/a
+- **Run:** code · Why: deliberately deferred.
+### TV-985 - Other tier
+**PLANNED** · Low · S · P1 · Depends: none · Lanes: code/low
+- **Run:** code-low · Why: other tier.
+### TV-986 - Busy nested lane
+**PLANNED** · Med · S · P1 · Depends: none · ReleaseRequires: TV-980 · Lanes: code/b/details
+- **Run:** code · Why: nested lane and later gate.
+EOT
+  export TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS=none TRIPVENTORY_FIXED_EFFORT=medium
+  export OPEN_PRS_TEXT='#42 example (TV-981)'
+  if dispatch --next med >"$tmp/explain.out" 2>"$tmp/explain.err"; then echo 'FAIL empty diagnostic selected a ticket'; exit 1; else [[ "$?" = 1 ]]; fi
+  [[ ! -s "$tmp/explain.out" ]]
+  grep -Fq 'No ready unclaimed tickets for med.' "$tmp/explain.err"
+  grep -Fq 'MED unfinished tickets: 6' "$tmp/explain.err"
+  grep -Fq 'TV-980 — Research ticket' "$tmp/explain.err"
+  grep -Fq 'missing capabilities: web' "$tmp/explain.err"
+  grep -Fq 'no compatible routed model/effort' "$tmp/explain.err"
+  grep -Fq 'claude-sonnet-5-5 medium (primary)' "$tmp/explain.err"
+  grep -Fq 'already claimed: TV-981 (#42)' "$tmp/explain.err"
+  grep -Fq 'gemini-4-hydrogen medium (override)' "$tmp/explain.err"
+  grep -Fq 'missing/invalid Run profile' "$tmp/explain.err"
+  grep -Fq 'dependencies: TV-980 [PLANNED]' "$tmp/explain.err"
+  grep -Fq 'backlog state DEFERRED' "$tmp/explain.err"
+  grep -Fq 'write lane busy: TV-981 (#42)' "$tmp/explain.err"
+  grep -Fq 'Later release gate (does not block claim): TV-980' "$tmp/explain.err"
+  ! grep -Fq 'TV-985' "$tmp/explain.err"
+  dispatch --explain-tier med >"$tmp/explain-explicit"
+  grep -Fq 'MED unfinished tickets: 6' "$tmp/explain-explicit"
+)
+cp "$tmp/tickets.md" "$BACKLOG_FILE"
 # Malformed execution lines fail the doctor.
 for bad in '- **Run:** wizard · Why: x.' '- **Run:** code · Needs: telepathy · Why: x.' '- **Run:** code · Needs: web' \
     '- **Run:** code · Model: Model X · Why: x.' '- **Run:** code · Cost: low · Why: x.'; do
@@ -706,6 +744,157 @@ if TRIPVENTORY_CAPS=render dispatch --next low >/dev/null 2>&1; then echo 'visio
   if TRIPVENTORY_ROUTE_BASE_CAPS=vision dispatch --run-model TV-987 >/dev/null 2>&1; then echo 'visual research bypassed declared research capability'; exit 1; fi
   [[ "$(dispatch --run-model TV-984)" == 'gemini-4-hydrogen medium' ]]
 )
+# Owner-approved pinned security is narrowly routed to MED Neon Medium. An ordinary
+# secure or text task must not inherit the capability or model; real field needs
+# still fail closed before claim, and the original model provenance is enforced.
+(
+  export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md"
+  export TRIPVENTORY_MODELS=glm-5.3,gemini-4-neon TRIPVENTORY_CAPS=vision,render,web
+  export TRIPVENTORY_ROUTE_BASE_MODEL=glm-5.3 TRIPVENTORY_ROUTE_VISUAL_MODEL=gemini-4-neon TRIPVENTORY_ROUTE_BASE_CAPS=web
+  export TRIPVENTORY_FIXED_EFFORT=high TRIPVENTORY_FIXED_EFFORT_MODEL=glm-5.3
+  export BACKLOG_FILE="$tmp/security.md"
+  cat >"$BACKLOG_FILE" <<'EOT'
+### TV-991 - Pinned security contract
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: security/pinned
+- **Run:** secure-pinned · Why: fixed consent contract with adversarial acceptance.
+### TV-992 - Open security judgement
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: security/open
+- **Run:** secure · Why: unresolved authentication judgement.
+### TV-993 - Pinned but source discovery required
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: security/research
+- **Run:** secure-pinned · Needs: web-research · Why: independently sourced evidence.
+### TV-994 - Store preparation without credentials
+**PLANNED** · Med · S · P1 · Depends: none · ReleaseRequires: TV-995 · Lanes: release/preparation
+- **Run:** ops · Why: independent credential-free work.
+### TV-995 - Physical field qualification
+**PLANNED** · Med · S · P1 · Depends: TV-994 · Lanes: release/device
+- **Run:** ops · Needs: device, owner · Why: actual device and participation are necessary to begin.
+EOT
+  [[ "$(dispatch --next med | head -n1)" == '### TV-991 - Pinned security contract' ]]
+  [[ "$(dispatch --run-model TV-991)" == 'gemini-4-neon medium' ]]
+  dispatch --claimable TV-991
+  TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-991 --direct >"$tmp/secure-metadata"
+  grep -Fxq -- '- model: `gemini-4-neon`' "$tmp/secure-metadata"
+  grep -Fxq -- '- reasoning_effort: `medium`' "$tmp/secure-metadata"
+  if TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-991 --direct >/dev/null 2>&1; then echo 'wrong security claim model'; exit 1; fi
+  if TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=low dispatch --claim-metadata TV-991 --direct >/dev/null 2>&1; then echo 'security accepted below medium'; exit 1; fi
+  for blocked in TV-992 TV-993 TV-995; do
+    if dispatch --claimable "$blocked" >/dev/null 2>&1; then echo "blocked security/evidence ticket claimable: $blocked"; exit 1; fi
+  done
+  [[ "$(dispatch --run-model TV-994)" == 'glm-5.3 high' ]]
+  dispatch --claimable TV-994
+  if dispatch --release-ready TV-994 >/dev/null 2>&1; then echo 'release gate bypassed'; exit 1; fi
+  printf '**Status:** IMPLEMENTED\n' >"$STATUS_DIR/TV-995.md"
+  dispatch --release-ready TV-994
+  rm "$STATUS_DIR/TV-995.md"
+  [[ "$(OPEN_PRS_TEXT='#42 example (TV-991)' dispatch --next med | head -n1)" == '### TV-994 - Store preparation without credentials' ]]
+  unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+  export TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS=web
+  if dispatch --claimable TV-991 >/dev/null 2>&1; then echo 'GLM-only route claimed pinned security'; exit 1; fi
+  printf '\n### TV-996 - Incorrect tier\n**PLANNED** · Low · XS · P1 · Depends: none\n- **Run:** secure-pinned · Why: invalid tier.\n' >>"$BACKLOG_FILE"
+  if dispatch --doctor >"$tmp/secure-doctor" 2>&1; then echo 'pinned security accepted outside MED'; exit 1; fi
+  grep -Fq 'TV-996: secure-pinned requires MED tier' "$tmp/secure-doctor"
+  printf '\n### TV-997 - Incorrect open security tier\n**PLANNED** · Low · S · P1 · Depends: none\n- **Run:** secure · Why: invalid tier.\n' >>"$BACKLOG_FILE"
+  if dispatch --doctor >"$tmp/secure-doctor" 2>&1; then echo 'generic security accepted LOW tier'; exit 1; fi
+  grep -Fq 'TV-997: secure requires MED or HIGH tier' "$tmp/secure-doctor"
+  if dispatch --claimable TV-997 >/dev/null 2>&1; then echo 'LOW secure ticket claimable'; exit 1; fi
+)
+# Helium discovery gets its own capability route and true claim effort.
+(
+  export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md"
+  export BACKLOG_FILE="$tmp/helium.md"
+  cat >"$BACKLOG_FILE" <<'EOT'
+### TV-971 - Three airport sources
+**PLANNED** · Low · XS · P0 · Depends: none
+- **Run:** source-research · Why: live search and evidence.
+### TV-972 - Editorial research
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** research · Needs: web-research · Why: live attraction sources.
+### TV-973 - Complex research
+**PLANNED** · High · M · P0 · Depends: none
+- **Run:** research · Needs: web-research · Why: complex evidence.
+### TV-974 - Bounded text
+**PLANNED** · Low · XS · P0 · Depends: none
+- **Run:** code-low · Why: no discovery.
+### TV-975 - Security research
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** secure · Needs: web-research · Why: unresolved security.
+### TV-976 - Known URL
+**PLANNED** · Low · S · P0 · Depends: none
+- **Run:** verify · Why: named source.
+### TV-977 - Visual work
+**PLANNED** · Low · XS · P0 · Depends: none
+- **Run:** ui-lite · Why: review rendered UI.
+### TV-978 - Higher effort override
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** research · Model: Gemini Helium high · Needs: web-research · Why: complex.
+EOT
+  export TRIPVENTORY_MODELS=glm-5.3,gemini-4-hydrogen,gemini-helium
+  export TRIPVENTORY_CAPS=vision,render,web,web-research
+  export TRIPVENTORY_ROUTE_BASE_MODEL=glm-5.3 TRIPVENTORY_ROUTE_VISUAL_MODEL=gemini-4-hydrogen TRIPVENTORY_ROUTE_BASE_CAPS=web
+  export TRIPVENTORY_ROUTE_RESEARCH_MODEL=gemini-helium
+  export TRIPVENTORY_FIXED_EFFORT=medium TRIPVENTORY_FIXED_EFFORT_MODEL=glm-5.3
+  [[ "$(dispatch --run-model TV-971)" == 'gemini-helium medium' ]]
+  [[ "$(dispatch --run-model TV-972)" == 'gemini-helium medium' ]]
+  [[ "$(dispatch --run-model TV-973)" == 'gemini-helium high' ]]
+  [[ "$(dispatch --run-model TV-974)" == 'glm-5.3 medium' ]]
+  [[ "$(dispatch --run-model TV-976)" == 'glm-5.3 medium' ]]
+  [[ "$(dispatch --run-model TV-977)" == 'gemini-4-hydrogen medium' ]]
+  [[ "$(dispatch --run-model TV-978)" == 'gemini-helium high' ]]
+  if dispatch --claimable TV-975 >/dev/null 2>&1; then echo 'Helium security override'; exit 1; fi
+  TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-971 --direct >/dev/null
+  if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-973 --direct >/dev/null 2>"$tmp/helium-err"; then echo 'high research accepted with medium effort'; exit 1; fi
+  grep -Fq 'routed Helium research effort high' "$tmp/helium-err"
+  if TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-971 --direct >/dev/null 2>&1; then echo 'GLM inherited Helium research'; exit 1; fi
+  if TRIPVENTORY_CAPS=vision,render,web dispatch --claimable TV-971 >/dev/null 2>&1; then echo 'research route accepted without aggregate capability'; exit 1; fi
+  unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+  unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
+  export TRIPVENTORY_MODELS=gemini-helium TRIPVENTORY_CAPS=web-research,vision,render
+  [[ "$(dispatch --run-model TV-973)" == 'gemini-helium high' ]]
+  if TRIPVENTORY_FIXED_EFFORT=medium dispatch --run-model TV-973 >/dev/null 2>&1; then echo 'direct high research accepted with medium effort'; exit 1; fi
+  export TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render
+  [[ "$(dispatch --run-model TV-975)" == 'claude-opus-5-6 high' ]]
+  TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-975 --direct >"$tmp/opus56"
+  grep -Fxq -- '- model: `claude-opus-5-6`' "$tmp/opus56"
+)
+# Editorial place-rating is fail-closed, including explicit claims and overrides.
+(
+  export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md"
+  export BACKLOG_FILE="$tmp/place-rating.md"
+  cat >"$BACKLOG_FILE" <<'EOT'
+### TV-961 - Rate a place
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: data/ratings/attractions-test
+- **Run:** place-rating · Why: globally calibrated editorial judgement.
+### TV-962 - Verify a pinned fact
+**PLANNED** · Low · XS · P0 · Depends: none
+- **Run:** verify · Why: one official fact only.
+### TV-963 - Gather evidence only
+**PLANNED** · Low · S · P0 · Depends: none · Lanes: data/ratings/airport-nominations
+- **Run:** source-research · Why: no rating.
+EOT
+  export TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS=web
+  if dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'GLM claimed rating'; exit 1; fi
+  if TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-961 --direct >/dev/null 2>&1; then echo 'GLM direct rating claim accepted'; exit 1; fi
+  [[ "$(dispatch --run-model TV-962)" == 'glm-5.3 medium' ]]
+  export TRIPVENTORY_MODELS=gemini-helium TRIPVENTORY_CAPS=web-research,vision
+  [[ "$(dispatch --run-model TV-963)" == 'gemini-helium medium' ]]
+  for google_model in gemini-4-hydrogen gemini-4-neon gemini-4-carbon gemini-4-argon gemini-helium gemini-3.8-flash; do
+    export TRIPVENTORY_MODELS="$google_model"
+    [[ "$(dispatch --run-model TV-961)" == "$google_model high" ]]
+    TRIPVENTORY_CLAIM_MODEL="$google_model" TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-961 --direct >/dev/null
+    if TRIPVENTORY_CAPS=web,vision dispatch --claimable TV-961 >/dev/null 2>&1; then echo "$google_model rating accepted without source discovery"; exit 1; fi
+    if TRIPVENTORY_CLAIM_MODEL="$google_model" TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-961 --direct >/dev/null 2>&1; then echo "$google_model rating accepted with medium effort"; exit 1; fi
+  done
+  export TRIPVENTORY_MODELS=claude-sonnet TRIPVENTORY_CAPS=web-research,vision
+  [[ "$(dispatch --run-model TV-961)" == 'claude-sonnet high' ]]
+  if TRIPVENTORY_CAPS=web,vision dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'rating accepted without discovery'; exit 1; fi
+  if TRIPVENTORY_CAPS=web-research dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'rating accepted without vision'; exit 1; fi
+  if TRIPVENTORY_CLAIM_MODEL=claude-sonnet TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-961 --direct >/dev/null 2>&1; then echo 'rating accepted with medium effort'; exit 1; fi
+  TRIPVENTORY_CLAIM_MODEL=claude-sonnet TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-961 --direct >/dev/null
+  printf '\n### TV-964 - Bypass policy\n**PLANNED** · Med · S · Depends: none · Lanes: data/ratings/airports-test\n- **Run:** research · Model: GLM-5.3 high · Why: invalid.\n' >>"$BACKLOG_FILE"
+  if dispatch --doctor >"$tmp/rating-doctor" 2>&1; then echo 'rating bypass accepted'; exit 1; fi
+  grep -Fq 'TV-964: editorial place rating requires place-rating profile' "$tmp/rating-doctor"
+)
 # A text-only model can never be recommended for vision work: in a profile, as a slot, or by override.
 for bad in '- **Run:** code · Needs: vision · Why: x.' '- **Run:** ui · Model: Model A high · Why: x.' \
     '- **Run:** code · Model: Model Q high · Why: x.' '- **Run:** code · Model: Model X high · Why: x.'; do
@@ -763,10 +952,27 @@ for GATE_MODE in '' --direct; do
     TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
   gate 4 'Model A lacks vision' TRIPVENTORY_CAPS=vision TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
   gate 0 '' TRIPVENTORY_CAPS=vision,render TRIPVENTORY_CLAIM_MODEL=gemini-4-hydrogen TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
-  # Legacy tickets without Run: keep explicit claims with unknown provenance.
+  gate 4 'not recommended for a fresh claim' TRIPVENTORY_CAPS=vision,render TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+  # Legacy MED tickets without Run: keep explicit claims with unknown provenance.
   GATE_TICKET=TV-982
   gate 0 '' TRIPVENTORY_CLAIM_AGENT=codex
 done
+# Legacy LOW direct claims cannot bypass the economical policy via unknown/premium provenance.
+printf '\n### TV-989 - Legacy LOW\n**PLANNED** · Low · XS · P1 · Depends: none\n' >>"$BACKLOG_FILE"
+GATE_MODE=--direct GATE_TICKET=TV-989
+gate 4 'explicit LOW claims require' TRIPVENTORY_CLAIM_AGENT=codex
+gate 4 'explicit LOW claims require' TRIPVENTORY_CLAIM_MODEL=gpt-6.2-sol TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+gate 0 '' TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+# A LOW ticket cannot claim premium models merely because its profile lists them.
+cp "$BACKLOG_FILE" "$tmp/pre-low-premium.md"
+cat >>"$BACKLOG_FILE" <<'EOT'
+### TV-989 - Premium-only LOW
+**PLANNED** · Low · XS · P1 · Depends: none · Lanes: research/high
+- **Run:** research · Why: no affordable LOW slot in the fixture.
+EOT
+expect_rejected 2 --doctor
+grep -Fq 'TV-989: LOW requires an approved economical fresh-claim model/effort' "$tmp/err"
+cp "$tmp/pre-low-premium.md" "$BACKLOG_FILE"
 # The real guide is complete: every profile model is known, compatible and claimable.
 MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md" BACKLOG_FILE="$root/docs/implementation/NEXT_BACKLOG.md" \
   STATUS_DIR="$root/docs/implementation/status" dispatch --doctor >/dev/null
@@ -932,21 +1138,22 @@ research_route() {
 }
 [[ "$(research_route web claude-sonnet)" != *TV-210* ]]
 [[ "$(research_route web-research glm-5.3)" != *TV-210* ]]
-[[ "$(research_route web-research claude-sonnet)" == *TV-210* ]]
+[[ "$(research_route web-research claude-sonnet)" != *TV-210* ]]
+[[ "$(research_route web-research gemini-helium)" == *TV-210* ]]
 research_metadata() {
   BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" TRIPVENTORY_CAPS="$1" \
-    TRIPVENTORY_CLAIM_MODEL=claude-sonnet TRIPVENTORY_CLAIM_REASONING_EFFORT=medium \
+    TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium \
     bash "$root/scripts/backlog-item.sh" --claim-metadata TV-210 --direct
 }
 if research_metadata web >"$rules/out" 2>&1; then echo "FAIL metadata let plain web through"; exit 1; fi
 grep -Fq 'web-research' "$rules/out"
 research_metadata web-research >"$rules/out"
-grep -Fxq -- '- model: `claude-sonnet`' "$rules/out"
+grep -Fxq -- '- model: `gemini-helium`' "$rules/out"
 rm -f "$rules/status/TV-211.md"
-wave="$(research_route web-research claude-sonnet)"
+wave="$(research_route web-research gemini-helium)"
 [[ "$wave" == *TV-210* && "$wave" != *TV-211* ]] || { echo "FAIL shared identity lane offered two writers"; exit 1; }
 if BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="TV-210 - Airport research fixture" \
-    TRIPVENTORY_CAPS=web-research TRIPVENTORY_MODELS=claude-sonnet \
+    TRIPVENTORY_CAPS=web-research TRIPVENTORY_MODELS=gemini-helium \
     bash "$root/scripts/backlog-item.sh" --claimable TV-211 >"$rules/out" 2>&1; then
   echo "FAIL shared identity lane allowed a second claim"; exit 1
 fi

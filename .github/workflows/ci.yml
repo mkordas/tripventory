@@ -214,6 +214,30 @@ jobs:
             *) printf 'jvm=true\nweb=true\nandroid=true\nios=true\nui=false\n' ;;
           esac | tee -a "$GITHUB_OUTPUT"
 
+      - name: Validate coordinate evidence-only changes
+        if: github.event_name == 'pull_request' && steps.flags.outputs.jvm == 'false'
+        env:
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
+        run: |
+          changed="$(git diff --name-only --no-renames "$BASE_SHA"...HEAD)"
+          if ! grep -Fxq 'scripts/data/coordinate-provenance.json' <<< "$changed"; then
+            exit 0
+          fi
+          python3 scripts/data-doctor.py --baseline scripts/data/quality-baseline.json
+          python3 scripts/validate-coordinate-provenance.py
+          python3 - <<'PYTEST'
+          import unittest
+
+          for pattern in ("test_data_doctor.py", "test_validate_coordinate_provenance.py",
+                          "test_import_gnis_coordinates.py", "test_import_tigerweb_park_coordinates.py"):
+              suite = unittest.TestLoader().discover("scripts/tests", pattern=pattern)
+              if not suite.countTestCases():
+                  raise SystemExit(f"Required tests not discovered: {pattern}")
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
+                  raise SystemExit(f"Required tests failed or were all skipped: {pattern}")
+          PYTEST
+
       - name: Compute changed place-art shards
         id: art
         env:
@@ -779,7 +803,7 @@ jobs:
       matrix:
         # Three smoke jobs reuse the exact same prebuilt bundle; all original class groups remain covered.
         # Full/cross-browser runs retain their original unsharded coverage.
-        include: ${{ fromJSON((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && '[{"browser":"chromium","shard":"all","workers":"1","label":"chromium / full","artifact":"chromium"},{"browser":"firefox","shard":"all","workers":"1","label":"firefox","artifact":"firefox"},{"browser":"webkit","shard":"all","workers":"1","label":"webkit","artifact":"webkit"}]' || '[{"browser":"chromium","shard":"explore","workers":"1","label":"chromium / explore","artifact":"chromium-explore"},{"browser":"chromium","shard":"journeys","workers":"2","label":"chromium / journeys","artifact":"chromium-journeys"},{"browser":"chromium","shard":"discovery","workers":"2","label":"chromium / discovery","artifact":"chromium-discovery"}]') }}
+        include: ${{ fromJSON((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && '[{"browser":"chromium","shard":"all","workers":"1","label":"chromium / full","artifact":"chromium"},{"browser":"firefox","shard":"all","workers":"1","label":"firefox","artifact":"firefox"},{"browser":"webkit","shard":"all","workers":"1","label":"webkit","artifact":"webkit"}]' || '[{"browser":"chromium","shard":"smoke-explore","workers":"2","label":"chromium / explore","artifact":"chromium-explore"},{"browser":"chromium","shard":"journeys","workers":"2","label":"chromium / journeys","artifact":"chromium-journeys"},{"browser":"chromium","shard":"discovery","workers":"2","label":"chromium / discovery","artifact":"chromium-discovery"}]') }}
     env:
       TRIPVENTORY_E2E_BROWSER: ${{ matrix.browser }}
       TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && (matrix.browser != 'chromium' && 'cross-browser' || ' ') || 'smoke,performance' }}

@@ -31,6 +31,7 @@ import io.tripventory.shared.experience.TripTimingPlace
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -182,6 +183,59 @@ class SeasonalTimingSummaryStripJvmTest {
             scene.render(64_000_000L).close()
             scene.render(96_000_000L).close()
             assertNull(selected)
+        } finally {
+            scene.close()
+        }
+    }
+
+    @Test
+    fun selectedMonthDoesNotMoveAdjacentKeyboardTargets() {
+        val places = listOf(TripTimingPlace("a", "Place A", ExperienceSummaryDto(
+            bestMonthsMask = MonthWindow.toBitmask(MonthWindow.parseRanges("4-5")),
+        )))
+        var selected by mutableStateOf<Int?>(4)
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        val scene = ImageComposeScene(width = 1200, height = 800, density = Density(1f)) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalUiStrings provides strings) {
+                    SeasonalTimingSummaryStrip(
+                        advice = TripTimingAdvisor.assess(places, selectedMonth = selected),
+                        tagPrefix = "collection",
+                        selectedMonth = selected,
+                        onSelectMonth = { selected = it },
+                    )
+                }
+            }
+        }
+        try {
+            scene.render(0L).close()
+            scene.render(32_000_000L).close()
+            fun month(index: Int) = assertNotNull(findByTag(scene, "collection-timing-month-$index"))
+            fun bounds() = (4..6).map { month(it).boundsInRoot }
+            val before = bounds()
+            assertEquals(true, month(4).config.getOrNull(SemanticsProperties.Selected))
+            assertEquals(false, month(5).config.getOrNull(SemanticsProperties.Selected))
+            assertTrue(month(5).config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true)
+            scene.render(64_000_000L).close()
+            scene.render(96_000_000L).close()
+            assertEquals(5, selected)
+            assertEquals(false, month(4).config.getOrNull(SemanticsProperties.Selected))
+            assertEquals(true, month(5).config.getOrNull(SemanticsProperties.Selected))
+            assertEquals(before, bounds(), "Selecting May must not shift the neighboring keyboard targets")
+            assertTrue(month(6).config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true)
+            scene.render(128_000_000L).close()
+            scene.render(160_000_000L).close()
+            assertEquals(6, selected)
+            assertEquals(false, month(5).config.getOrNull(SemanticsProperties.Selected))
+            assertEquals(true, month(6).config.getOrNull(SemanticsProperties.Selected))
+            assertEquals(before, bounds())
+            val reset = assertNotNull(findByTag(scene, "collection-timing-month-all"))
+            assertTrue(reset.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true)
+            scene.render(192_000_000L).close()
+            scene.render(224_000_000L).close()
+            assertNull(selected)
+            assertEquals(false, month(6).config.getOrNull(SemanticsProperties.Selected))
+            assertEquals(true, assertNotNull(findByTag(scene, "collection-timing-month-all")).config.getOrNull(SemanticsProperties.Selected))
         } finally {
             scene.close()
         }

@@ -7,6 +7,7 @@
 
 /* Begin PBXBuildFile section */
 		A10000000000000000000201 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000202 /* InfoPlist.strings */; };
+		A10000000000000000000220 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000221 /* PrivacyInfo.xcprivacy */; };
 		A10000000000000000000001 /* TripventoryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000011 /* TripventoryApp.swift */; };
 		A10000000000000000000002 /* TripventoryLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000012 /* TripventoryLaunchTests.swift */; };
 		A10000000000000000000152 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000151 /* GoogleSignIn */; };
@@ -32,6 +33,7 @@
 		A10000000000000000000011 /* TripventoryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripventoryApp.swift; sourceTree = "<group>"; };
 		A10000000000000000000012 /* TripventoryLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripventoryLaunchTests.swift; sourceTree = "<group>"; };
 		A10000000000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10000000000000000000221 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A10000000000000000000016 /* Info-Debug.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-Debug.plist"; sourceTree = "<group>"; };
 		A10000000000000000000153 /* GoogleAuth.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "GoogleAuth.xcconfig"; sourceTree = "<group>"; };
 		A10000000000000000000154 /* GoogleAuth.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "GoogleAuth.example.xcconfig"; sourceTree = "<group>"; };
@@ -78,6 +80,7 @@
 				A10000000000000000000153 /* GoogleAuth.xcconfig */,
 				A10000000000000000000154 /* GoogleAuth.example.xcconfig */,
 				A10000000000000000000202 /* InfoPlist.strings */,
+				A10000000000000000000221 /* PrivacyInfo.xcprivacy */,
 			);
 		};
 		A10000000000000000000072 /* TripventoryUITests */ = {
@@ -165,7 +168,7 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		A10000000000000000000065 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000201 /* InfoPlist.strings in Resources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000065 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000201 /* InfoPlist.strings in Resources */, A10000000000000000000220 /* PrivacyInfo.xcprivacy in Resources */,); runOnlyForDeploymentPostprocessing = 0; };
 		A10000000000000000000067 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
@@ -249,6 +252,7 @@
 				OTHER_LDFLAGS = ("$(inherited)", "-framework", ComposeApp,);
 				PRODUCT_BUNDLE_IDENTIFIER = io.tripventory.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

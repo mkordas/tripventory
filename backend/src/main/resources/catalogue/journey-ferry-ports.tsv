@@ -1,0 +1,6 @@
+# Exact directed departure/arrival city identities, not a current sailing timetable or a claim that the user took a specific service.
+origin_geonames	destination_geonames	island_slug	source
+3172394	2523920	sicily	https://www.gnv.it/en/ferries-destinations/sicily/naples-palermo
+3128760	2512989	mallorca	https://www.balearia.com/en/routes-timetables/ferry-barcelona-mallorca
+255274	261745	crete	https://www.directferries.com/piraeus_heraklion_ferry.htm
+2179537	6243776	south-island-nz	https://www.interislander.co.nz/plan/ferry-timetable

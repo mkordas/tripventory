@@ -1,5 +1,8 @@
 package io.tripventory.shared.domain
 
+import io.tripventory.shared.explore.ExploreAreaLink
+import io.tripventory.shared.explore.ExploreLinkCodec
+
 /** A place in the app that has its own address, so a refresh or a shared link returns to the same screen. */
 sealed interface AppRoute {
     data object Overview : AppRoute
@@ -12,8 +15,10 @@ sealed interface AppRoute {
     data class RoadTripDetail(val tripId: String) : AppRoute
     /** Life Logbook: flights, trips and visits in one stream (`#/trips?view=logbook`). */
     data object Logbook : AppRoute
-    /** Explore destination (`#/explore`); [section] is `collections`, `countries`, or `visits`; null (or `#/explore/map`) opens the Explore map by default. */
-    data class Explore(val section: String? = null) : AppRoute
+    /** Explore destination (`#/explore`); [section] is `collections`, `countries`, `visits`, or `ledger`; null (or `#/explore/map`) opens the Explore map by default. */
+    data class Explore(val section: String? = null, val areaLink: ExploreAreaLink? = null) : AppRoute
+    /** Stamp Album destination (`#/explore/album`, `#/explore/album/country/<iso3>`, `#/explore/album/continent/<code>`, `#/explore/album/set/<code>`, TV-828). */
+    data class StampAlbum(val kind: String? = null, val code: String? = null) : AppRoute
     /** Collectible Entity Card of one place (`#/explore/<entity id>`, TV-235). */
     data class EntityCard(val entityId: String, val overviewRoot: String? = null, val fromFlightRecords: Boolean = false) : AppRoute
     /** Achievements destination (`#/achievements`, TV-242): `TP` banner, Rarity Vault and the Trophy Cabinet. */
@@ -38,6 +43,7 @@ sealed interface AppRoute {
 object AppRoutes {
     val DEFAULT: AppRoute = AppRoute.Overview
     val EXPLORE_SECTIONS = setOf("countries", "visits", "collections", "ledger")
+    val ALBUM_KINDS = setOf("country", "continent", "set")
     val SETTINGS_GROUPS = listOf("account", "travel-counting", "personal-fit", "privacy", "language", "data", "about", "danger-zone")
 
     fun toHash(route: AppRoute): String = when (route) {
@@ -49,7 +55,20 @@ object AppRoutes {
         AppRoute.RoadTrips -> "#/trips"
         is AppRoute.RoadTripDetail -> "#/trips/${route.tripId}"
         AppRoute.Logbook -> "#/trips?view=logbook"
-        is AppRoute.Explore -> "#/explore" + (route.section?.let { "/$it" } ?: "")
+        is AppRoute.Explore -> if (route.section == null && route.areaLink != null) {
+            ExploreLinkCodec.encodeHash(route.areaLink)
+        } else {
+            "#/explore" + (route.section?.let { "/$it" } ?: "")
+        }
+        is AppRoute.StampAlbum -> buildString {
+            append("#/explore/album")
+            val kind = route.kind?.lowercase()?.takeIf { it in ALBUM_KINDS }
+            if (kind != null) {
+                append('/').append(kind)
+                val code = route.code?.takeIf(::isSafeAlbumCode)?.uppercase()
+                if (code != null) append('/').append(code)
+            }
+        }
         is AppRoute.EntityCard -> "#/explore/${route.entityId}" + when {
             route.overviewRoot != null -> "?overviewRoot=${route.overviewRoot}"
             route.fromFlightRecords -> "?from=flight-records"
@@ -88,13 +107,24 @@ object AppRoutes {
             }
             "trips" -> if (segments.size == 1 && "view=logbook" in query.split('&')) AppRoute.Logbook else segments.getOrNull(1)?.takeIf(::isSafeId)?.let(AppRoute::RoadTripDetail) ?: AppRoute.RoadTrips
             "explore" -> segments.getOrNull(1).let { second ->
-                if (second != null && second.lowercase() !in EXPLORE_SECTIONS && isUuid(second)) {
+                if (second != null && second.equals("album", ignoreCase = true)) {
+                    val kind = segments.getOrNull(2)?.lowercase()?.takeIf { it in ALBUM_KINDS }
+                    val code = if (kind != null) segments.getOrNull(3)?.takeIf(::isSafeAlbumCode)?.uppercase() else null
+                    AppRoute.StampAlbum(kind, code)
+                }
+                else if (second != null && second.lowercase() !in EXPLORE_SECTIONS && isUuid(second)) {
                     val root = query.split('&').firstOrNull { it.startsWith("overviewRoot=") }
                         ?.removePrefix("overviewRoot=")?.takeIf(::isUuid)?.lowercase()
                     AppRoute.EntityCard(second.lowercase(), root, root == null && "from=flight-records" in query.split('&'))
                 }
                 else if (second != null && isEditorialSubject(second) && segments.size == 2) AppRoute.EntityCard(second)
-                else AppRoute.Explore(second?.lowercase()?.takeIf { it in EXPLORE_SECTIONS })
+                else {
+                    val section = second?.lowercase()?.takeIf { it in EXPLORE_SECTIONS }
+                    val areaLink = if (section == null && (second == null || second.equals("map", ignoreCase = true)) && query.isNotEmpty()) {
+                        ExploreLinkCodec.parseQuery(query)
+                    } else null
+                    AppRoute.Explore(section, areaLink)
+                }
             }
             "places" -> when (val second = segments.getOrNull(1)?.lowercase()) {
                 "import" -> AppRoute.FlightImport
@@ -126,4 +156,6 @@ object AppRoutes {
     private fun isSafeToken(value: String): Boolean = value.length in 16..160 && value.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '-' || it == '_' }
 
     private fun isSafeId(value: String): Boolean = value.length in 8..64 && value.all { it.isLetterOrDigit() || it == '-' }
+
+    private fun isSafeAlbumCode(value: String): Boolean = value.length in 2..64 && value.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '_' || it == '-' }
 }

@@ -72,19 +72,13 @@ internal fun WrappedValue.format(strings: UiStrings): String = when (this) {
     is WrappedValue.Progress -> strings.text(UiTextWrapped.PROGRESS, strings.integer(collected.toLong()), strings.integer(total.toLong()))
 }
 
-private fun flightCountForm(strings: UiStrings, count: Long): String = when {
-    count == 1L -> ".one"
-    strings.language.code == "pl" && count % 10 in 2L..4L && count % 100 !in 12L..14L -> ".few"
-    strings.language.code == "pl" -> ".many"
-    else -> ""
-}
 
 private fun countedLabel(strings: UiStrings, key: String, count: Long): String =
-    strings.text(if (key == "wrapped.note.flights") key + flightCountForm(strings, count) else key, strings.integer(count))
+    strings.text(if (key == "wrapped.note.flights") key + io.tripventory.compose.countNounForm(strings.language.code, count) else key, strings.integer(count))
 
 private fun WrappedLine.displayLabel(strings: UiStrings): String {
     val count = value as? WrappedValue.Count
-    return strings.text(if (labelKey == "wrapped.line.flights" && count != null) labelKey + flightCountForm(strings, count.value) else labelKey)
+    return strings.text(if (labelKey == "wrapped.line.flights" && count != null) labelKey + io.tripventory.compose.countNounForm(strings.language.code, count.value) else labelKey)
 }
 
 private fun WrappedLine.tile(strings: UiStrings) = WrappedTile(
@@ -93,12 +87,29 @@ private fun WrappedLine.tile(strings: UiStrings) = WrappedTile(
     wide = value is WrappedValue.Text || value is WrappedValue.TextKey
 )
 
+/** The achievement catalogue owns all collection title keys. Older Wrapped cards intentionally use
+ * shorter local aliases when available; newly added families must never require duplicate translations.
+ * A missing title in an older offline app falls back to a safe generic name rather than a raw key.
+ */
+internal fun wrappedCollectionTitle(key: String, strings: UiStrings): String {
+    if (key.startsWith("achievement.family.") && key.endsWith(".title")) {
+        val familyId = key.removePrefix("achievement.family.").removeSuffix(".title")
+        val alias = "wrapped.set.$familyId"
+        strings.text(alias).takeIf { it != alias }?.let { return it }
+    }
+    return strings.text(key).takeIf { it != key } ?: strings.text("wrapped.line.set_name")
+}
+
 /** [displayName] is an optional, session-only title for the Worldmark templates; it is never part of a file name or a slide. */
 internal fun WrappedSlide.toRenderModel(strings: UiStrings, displayName: String? = null, coverDomains: Set<AtlasRingDomain>? = null): WrappedRenderModel {
     val palette = kind.palette()
     val brand = strings.text(UiTextWrapped.BRAND)
     val badge = if (vaulted) strings.text(UiTextWrapped.CLOSED) else null
-    val subjectText = subject?.value?.format(strings)
+    val subjectText = subject?.value?.let { value ->
+        if (kind == WrappedSlideKind.WORLD_SET_MILESTONE && value is WrappedValue.TextKey) {
+            wrappedCollectionTitle(value.key, strings)
+        } else value.format(strings)
+    }
     return when (kind) {
         WrappedSlideKind.COLLECTOR_CARD -> WrappedRenderModel(
             kicker = domain?.let { strings.text(it.labelKey()) } ?: strings.text(kind.titleKey()),
@@ -134,7 +145,13 @@ internal fun WrappedSlide.toRenderModel(strings: UiStrings, displayName: String?
                 kicker = kicker, title = null, titleDetail = null,
                 heroValue = hero?.value?.format(strings), heroLabel = hero?.displayLabel(strings),
                 tiles = body.drop(1).map { it.tile(strings) },
-                rank = ranking.mapIndexed { i, r -> RankRow(i + 1, r.nameKey?.let(strings::text) ?: r.name, r.detail, countedLabel(strings, r.unitKey, r.count), r.fraction ?: (r.count.toFloat() / topCount)) },
+                rank = ranking.mapIndexed { i, r ->
+                    val name = r.nameKey?.let { key ->
+                        if (kind == WrappedSlideKind.CLOSEST_SETS) wrappedCollectionTitle(key, strings) else strings.text(key)
+                    } ?: r.name
+                    RankRow(i + 1, name, r.detail, countedLabel(strings, r.unitKey, r.count),
+                        r.fraction ?: (r.count.toFloat() / topCount))
+                },
                 bars = chart.map { BarRow(it.label?.format(strings)?.let { l -> if (it.label is WrappedValue.Month) strings.shortMonthName((it.label as WrappedValue.Month).month) else l }, it.value) },
                 progress = heroProgress, palette = palette, badge = badge, brand = brand
             )

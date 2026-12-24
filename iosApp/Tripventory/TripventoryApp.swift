@@ -136,7 +136,12 @@ struct TripventoryApp: App {
 
 private struct TripventoryComposeRoot: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController()
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--ui-test-mobile-motion") {
+            return MainViewControllerKt.MobileMotionPlaybackSmokeViewController()
+        }
+        #endif
+        return MainViewControllerKt.MainViewController()
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}

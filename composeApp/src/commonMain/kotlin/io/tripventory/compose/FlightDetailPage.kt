@@ -126,6 +126,9 @@ internal fun FlightDetailPage(
     compactDetail: Boolean = false,
     potentialHistoryAvailability: FlightHistoryAvailability,
     onOpenJourney: ((String) -> Unit)? = null,
+    briefingReadCache: io.tripventory.shared.offline.OfflineReadCache? = null,
+    briefingBlockedByPendingCorrection: Boolean = false,
+    canReadBriefing: () -> Boolean = { true },
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -222,8 +225,14 @@ internal fun FlightDetailPage(
                         if (wide) FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                     }
                     Column(Modifier.width(secondaryWidth).testTag("flight-detail-secondary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        if (shouldLoadFlightPotential(flight.status, potentialHistoryAvailability)) {
-                            FlightPotentialCard(flight, api, strings, airports)
+                        if (!briefingBlockedByPendingCorrection) {
+                            if (shouldLoadFlightPotential(flight.status, potentialHistoryAvailability)) {
+                                FlightPotentialCard(flight, api, strings, airports, briefingReadCache, canReadBriefing)
+                            } else if (potentialHistoryAvailability == FlightHistoryAvailability.CACHED ||
+                                potentialHistoryAvailability == FlightHistoryAvailability.PARTIAL
+                            ) {
+                                CachedFlightBriefingCard(flight, briefingReadCache, strings)
+                            }
                         }
                         FlightCountryStayCard(flight, api, strings, stayRevision, onStayChanged, compactDesktop = heroWide)
                         FlightTimeZoneCard(flight, strings)

@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.api.AlternativeReason
 import io.tripventory.shared.api.DetourWorthiness
 import io.tripventory.shared.api.ExperienceFactorCode
 import io.tripventory.shared.api.ExperienceReliability
@@ -89,6 +90,7 @@ object UiTextExperience {
     const val TIMING_ASSISTANT_PEAK = "experience.timing_assistant.peak"
     const val TIMING_ASSISTANT_UNKNOWN_COUNT = "experience.timing_assistant.unknown_count"
     const val TIMING_ASSISTANT_MONTH_ALL = "experience.timing_assistant.month_all"
+    const val SMART_ALTERNATIVES = "experience.smart_alternatives"
 
     fun constraintKey(value: io.tripventory.shared.experience.ConstraintFit): String = "experience.constraint.${value.name.lowercase()}"
     fun timingKey(value: io.tripventory.shared.experience.SeasonTimingVerdict): String = "experience.timing.${value.name.lowercase()}"
@@ -104,4 +106,5 @@ object UiTextExperience {
     fun polarityKey(value: FactorPolarity): String = "experience.polarity.${value.name.lowercase()}"
     fun severityKey(value: FactorSeverity): String = "experience.severity.${value.name.lowercase()}"
     fun factorKey(code: ExperienceFactorCode): String = "experience.factor.${code.name.lowercase()}"
+    fun alternativeReasonKey(value: AlternativeReason): String = "experience.alternative.${value.name.lowercase()}"
 }
