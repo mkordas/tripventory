@@ -20,8 +20,13 @@ class ScoreRadarWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `mouse turns magnifies and resets the radar while the wheel scrolls the page`() = withFailureArtifact {
         val box = openRadar()
-        val rest = settledPixels(box)
+        settledPixels(box)
         captureEvidence("sight-score-radar-rest-wide")
+        // Mouse releases focus the chart and its rounded focus ring reaches the clip corners.
+        // Compare equal focus states: the post-reset chart must be pixel-identical to this
+        // actual focused canonical pose, without hiding any part of the 3D geometry.
+        page.mouse().click(box.centerX, box.centerY)
+        val rest = settledPixels(box)
 
         page.mouse().move(box.centerX, box.centerY)
         page.mouse().down()
@@ -135,7 +140,7 @@ class ScoreRadarWebE2ETest : WebE2ESupport() {
         page.waitForCondition {
             page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             previous = current
-            // The outer focus outline is not a camera change. Compare interior chart pixels only.
+            // Compare interior chart pixels; desktop callers also keep the focus state identical.
             val inset = 5.0
             current = page.screenshot(Page.ScreenshotOptions().setClip(
                 box.x + inset, box.y + inset, box.width - 2 * inset, box.height - 2 * inset,
