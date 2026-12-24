@@ -717,9 +717,16 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
         val counter = page.locator("#explore-counter-line")
         val before = counter.textContent()
-        val rowsBefore = page.locator("#explore-place-list [id^='explore-result-']")
-            .all()
-            .mapNotNull { it.getAttribute("id") }
+        // The row tag gains a suffix when asynchronous artwork finishes. Compare the
+        // ordered canonical identities atomically, not that presentation-only state.
+        fun resultIdentities(): List<String> =
+            (page.locator("#explore-place-list [id^='explore-result-']")
+                .evaluateAll("rows => rows.map(row => row.id)") as List<*>).map {
+                (it as String).replace(Regex("-art-ready-(ghost|want|inked|go_again)$"), "")
+            }
+        val rowsBefore = resultIdentities()
+        assertTrue(rowsBefore.isNotEmpty())
+        assertEquals(rowsBefore.size, rowsBefore.toSet().size)
         val density = page.locator("#explore-layer-density")
         density.clickComposeInMainList()
         assertThat(page.locator("#explore-density-layer")).isVisible()
@@ -738,12 +745,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-airport-layer"))
             .hasAccessibleName(Pattern.compile("Commercial airport context \\(\\d+\\)", Pattern.CASE_INSENSITIVE))
         assertEquals(before, counter.textContent())
-        assertEquals(
-            rowsBefore,
-            page.locator("#explore-place-list [id^='explore-result-']")
-                .all()
-                .mapNotNull { it.getAttribute("id") },
-        )
+        assertEquals(rowsBefore, resultIdentities())
         captureEvidence("explore-density-airports-wide")
 
         page.setViewportSize(390, 844)
