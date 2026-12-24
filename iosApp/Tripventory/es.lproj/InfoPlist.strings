@@ -1,2 +1,2 @@
-"NSLocationWhenInUseUsageDescription" = "Tripventory registra tu viaje solo cuando pulsas Grabar.";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "Tripventory sigue registrando el viaje que has iniciado expresamente, incluso cuando la pantalla está bloqueada.";
+"NSLocationWhenInUseUsageDescription" = "Tripventory usa tu ubicación actual una vez para Cerca de mí. Si activas el modo de viaje, también detecta lugares cercanos que visitas sin subir muestras de GPS sin procesar.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Tripventory continúa una grabación de viaje iniciada explícitamente o detecta visitas localmente cuando activas el modo de viaje. Las muestras sin procesar de las visitas automáticas nunca salen de tu dispositivo.";

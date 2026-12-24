@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+import plistlib
+import re
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
+
+
+def main() -> None:
+    android_build = (ROOT / "androidApp/build.gradle.kts").read_text(encoding="utf-8")
+    require("targetSdk = 36" in android_build, "Android target SDK must be 36")
+    require("version = release(37) { minorApiLevel = 2 }" in android_build, "Android compile SDK must be 37.2")
+    signing_names = {
+        "ANDROID_KEYSTORE_FILE",
+        "ANDROID_KEYSTORE_PASSWORD",
+        "ANDROID_KEY_ALIAS",
+        "ANDROID_KEY_PASSWORD",
+    }
+    for name in signing_names:
+        require(f'providers.environmentVariable("{name}")' in android_build, f"Missing {name} signing input")
+    require("error(\"Android release signing requires" in android_build, "Partial signing input must fail closed")
+    release_plan = (ROOT / "scripts/release-plan.sh").read_text(encoding="utf-8")
+    require(":androidApp:bundleRelease" in release_plan, "Release graph must include Android bundle")
+    require("required=(ANDROID_KEYSTORE_FILE" in release_plan, "Release preflight and Gradle signing inputs must match")
+
+    with (ROOT / "iosApp/Tripventory/PrivacyInfo.xcprivacy").open("rb") as manifest_file:
+        manifest = plistlib.load(manifest_file)
+    require(manifest["NSPrivacyTracking"] is False, "iOS privacy manifest declares tracking")
+    require(manifest["NSPrivacyTrackingDomains"] == [], "iOS tracking domains must be empty")
+    collected = {entry["NSPrivacyCollectedDataType"]: entry for entry in manifest["NSPrivacyCollectedDataTypes"]}
+    expected_collected = {
+        "NSPrivacyCollectedDataTypePreciseLocation",
+        "NSPrivacyCollectedDataTypeAudioData",
+        "NSPrivacyCollectedDataTypeUserID",
+    }
+    require(set(collected) == expected_collected, "iOS collected-data declarations changed unexpectedly")
+    for entry in collected.values():
+        require(entry["NSPrivacyCollectedDataTypeLinked"] is True, "iOS linked data declaration changed unexpectedly")
+        require(entry["NSPrivacyCollectedDataTypeTracking"] is False, "iOS tracking declaration changed unexpectedly")
+        require(entry["NSPrivacyCollectedDataTypePurposes"] == ["NSPrivacyCollectedDataTypePurposeAppFunctionality"], "iOS purpose declaration changed unexpectedly")
+    required_api = manifest["NSPrivacyAccessedAPITypes"][0]
+    require(required_api["NSPrivacyAccessedAPIType"] == "NSPrivacyAccessedAPICategoryUserDefaults", "UserDefaults required-reason declaration missing")
+    require(required_api["NSPrivacyAccessedAPITypeReasons"] == ["CA92.1"], "UserDefaults required-reason code missing")
+
+    with (ROOT / "iosApp/Tripventory/Info.plist").open("rb") as info_file:
+        info = plistlib.load(info_file)
+    require(info["ITSAppUsesNonExemptEncryption"] is False, "iOS export-compliance key must be false")
+    when_in_use = info["NSLocationWhenInUseUsageDescription"]
+    always = info["NSLocationAlwaysAndWhenInUseUsageDescription"]
+    require("Around Me" in when_in_use and "Travel Mode" in when_in_use, "English when-in-use location prompt is incomplete")
+    require("Travel Mode" in always and "never leave your device" in always, "English always location prompt is incomplete")
+
+    locale_files = sorted((ROOT / "iosApp/Tripventory").glob("*.lproj/InfoPlist.strings"))
+    require([path.parent.name for path in locale_files] == ["de", "es", "fr", "it", "pl", "pt"], "iOS locale set changed unexpectedly")
+    for path in locale_files:
+        content = path.read_text(encoding="utf-8")
+        require('"NSLocationWhenInUseUsageDescription"' in content, f"{path} missing when-in-use location prompt")
+        require('"NSLocationAlwaysAndWhenInUseUsageDescription"' in content, f"{path} missing always location prompt")
+
+    project = (ROOT / "iosApp/Tripventory.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
+    require("PrivacyInfo.xcprivacy in Resources" in project, "Privacy manifest is not bundled")
+    checklist = (ROOT / "docs/ops/STORE_READINESS.md").read_text(encoding="utf-8")
+    require("does **not** claim" in checklist, "Checklist must not overclaim store readiness")
+    for phrase in ["Draft Android Data safety answers", "Draft iOS App Privacy answers", "Operator handoff", "Unresolved blockers"]:
+        require(phrase in checklist, f"Checklist section missing: {phrase}")
+    require("TV-1070/R9" in checklist, "Checklist must retain physical release gates")
+    secret_pattern = re.compile(r"(storePassword|keyPassword)\s*=\s*\"[^$]")
+    require(not secret_pattern.search(android_build), "Android signing contains a literal password")
+    print("Store readiness contract passed.")
+
+
+if __name__ == "__main__":
+    main()

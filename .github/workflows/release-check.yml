@@ -6,7 +6,13 @@ on:
     paths:
       - '.github/workflows/release*.yml'
       - 'scripts/*release-plan.sh'
+      - 'scripts/test-store-readiness.py'
+      - 'docs/ops/STORE_READINESS.md'
       - '**/*.gradle.kts'
+      - 'iosApp/Tripventory/PrivacyInfo.xcprivacy'
+      - 'iosApp/Tripventory/Info.plist'
+      - 'iosApp/Tripventory/*.lproj/InfoPlist.strings'
+      - 'iosApp/Tripventory.xcodeproj/project.pbxproj'
       - 'gradle/**'
       - 'gradlew'
   push:
@@ -14,7 +20,13 @@ on:
     paths:
       - '.github/workflows/release*.yml'
       - 'scripts/*release-plan.sh'
+      - 'scripts/test-store-readiness.py'
+      - 'docs/ops/STORE_READINESS.md'
       - '**/*.gradle.kts'
+      - 'iosApp/Tripventory/PrivacyInfo.xcprivacy'
+      - 'iosApp/Tripventory/Info.plist'
+      - 'iosApp/Tripventory/*.lproj/InfoPlist.strings'
+      - 'iosApp/Tripventory.xcodeproj/project.pbxproj'
       - 'gradle/**'
       - 'gradlew'
 
@@ -48,6 +60,8 @@ jobs:
           shellcheck scripts/release-plan.sh scripts/test-release-plan.sh
       - name: Test release plan and fail-closed configuration with synthetic values
         run: bash scripts/test-release-plan.sh
+      - name: Validate native store readiness contract
+        run: python3 scripts/test-store-readiness.py
       - uses: actions/setup-java@v5
         with:
           java-version: "21"
