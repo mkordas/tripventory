@@ -1,0 +1,141 @@
+"""Unit tests for scripts/bootstrap-experience-candidates.py."""
+
+import hashlib
+import importlib.util
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "scripts/bootstrap-experience-candidates.py"
+spec = importlib.util.spec_from_file_location("bootstrap_experience_candidates", SCRIPT)
+mod = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = mod
+spec.loader.exec_module(mod)
+
+
+class BootstrapExperienceCandidatesTest(unittest.TestCase):
+    def _write_catalogue(self, root: Path) -> None:
+        sets = root / "sets"
+        sets.mkdir()
+        (sets / "unesco-sites.tsv").write_text(
+            "\t".join(mod.UNESCO_SITES_HEADER) + "\n"
+            "500\tQ500\t40.0\t20.0\tITA\t\t1\n"
+            "501\tQ501\t\t\tBRA\t\t1\n"
+            "502\tQ502\t1.0\t2.0\tBRA\t\t1\n",
+            encoding="utf-8",
+        )
+        (sets / "unesco-kinds.tsv").write_text(
+            "\t".join(mod.UNESCO_KINDS_HEADER) + "\n"
+            "500\tCULTURAL\n501\tNATURAL\n502\tNATURAL\n",
+            encoding="utf-8",
+        )
+        (sets / "unesco-curated-map.tsv").write_text(
+            "\t".join(mod.UNESCO_MAP_HEADER) + "\nmapped\t500\n",
+            encoding="utf-8",
+        )
+        (sets / "icons.tsv").write_text(
+            "slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key\n"
+            "mapped\t1\tLANDMARK\tITA\t41.9\t12.5\t\t\n"
+            "europe-unseeded\t2\tLANDMARK\tITA\t45.0\t9.0\t\t\n"
+            "south-america-unseeded\t3\tLANDMARK\tBRA\t-15.0\t-47.0\t\t\n",
+            encoding="utf-8",
+        )
+        (root / "standalone-sights.tsv").write_text(
+            "slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key\n"
+            "standalone-seeded\t1\tPARK\tITA\t44.0\t8.0\t\t\n",
+            encoding="utf-8",
+        )
+        (root / "iso-territories.json").write_text(json.dumps({
+            "territories": [
+                {"isoAlpha2": "IT", "isoAlpha3": "ITA"},
+                {"isoAlpha2": "BR", "isoAlpha3": "BRA"},
+            ],
+        }), encoding="utf-8")
+        (root / "continents-m49.json").write_text(json.dumps({
+            "territories": [
+                {"isoAlpha3": "ITA", "m49Region": "150", "m49Subregion": "039"},
+                {"isoAlpha3": "BRA", "m49Region": "019", "m49Subregion": "005"},
+            ],
+        }), encoding="utf-8")
+        (root / "experience-identities.tsv").write_text(
+            "place_key\tgeo_entity_id\n"
+            "curated:mapped\t00000000-0000-0000-0000-000000000000\n"
+            "curated:standalone-seeded\t00000000-0000-0000-0000-000000000001\n",
+            encoding="utf-8",
+        )
+
+    def _fixture(self) -> tuple[Path, Path]:
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        self._write_catalogue(root)
+        wikidata = root / "wikidata.json"
+        wikidata.write_text(json.dumps({"entities": {
+            "Q501": {"claims": {"P625": [{"mainsnak": {"property": "P625", "datavalue": {"value": {
+                "latitude": -22.95, "longitude": -43.21,
+            }}}}], "P856": [{"mainsnak": {"property": "P856", "datavalue": {"value": "https://example.org/park"}}}]}},
+            "Q502": {"claims": {"P856": [{"rank": "deprecated", "mainsnak": {"property": "P856", "datavalue": {"value": "https://example.invalid"}}}]}},
+        }}), encoding="utf-8")
+        return root, wikidata
+
+    def _snapshot(self, root: Path) -> dict[Path, str]:
+        return {
+            path: hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in sorted(root.rglob("*")) if path.is_file()
+        }
+
+    def test_deterministic_worksheet_with_wikidata_and_gaps(self):
+        root, wikidata = self._fixture()
+        before = self._snapshot(root)
+        output = root.parent / "experience-candidates.tsv"
+        status = mod.main([
+            "--catalogue-root", str(root), "--wikidata", str(wikidata), "--output", str(output),
+        ])
+        self.assertEqual(0, status)
+        self.assertEqual(before, self._snapshot(root))
+        first = output.read_text(encoding="utf-8")
+        self.assertEqual(first, output.read_text(encoding="utf-8"))
+        self.assertIn("\t".join(mod.WORKSHEET_HEADER) + "\n", first)
+        lines = first.splitlines()
+        self.assertEqual(4, len(lines))
+        rows = dict(line.split("\t", 1) for line in lines[1:])
+        self.assertEqual(
+            ["unesco:501", "unesco:502", "curated:south-america-unseeded", "curated:europe-unseeded"],
+            list(rows),
+        )
+        q501 = rows["unesco:501"].split("\t")
+        self.assertEqual("UNESCO", q501[1])
+        self.assertEqual("Q501", q501[3])
+        self.assertEqual("NATURAL", q501[4])
+        self.assertEqual("SA", q501[6])
+        self.assertEqual("-22.95", q501[8])
+        self.assertEqual("-43.21", q501[9])
+        self.assertEqual("https://example.org/park", q501[10])
+        self.assertEqual("https://whc.unesco.org/en/list/501/", q501[11])
+        self.assertEqual("NO", q501[12])
+        q502 = rows["unesco:502"].split("\t")
+        self.assertEqual("", q502[10])
+        self.assertEqual("YES", rows["curated:europe-unseeded"].split("\t")[12])
+
+        generated = root.parent / "second-experience-candidates.tsv"
+        self.assertEqual(0, mod.main([
+            "--catalogue-root", str(root), "--wikidata", str(wikidata), "--output", str(generated),
+        ]))
+        self.assertEqual(first, generated.read_text(encoding="utf-8"))
+
+    def test_output_inside_catalogue_is_rejected_without_mutation(self):
+        root, _ = self._fixture()
+        before = self._snapshot(root)
+        output = root / "experience/candidates.tsv"
+        with self.assertRaises(mod.BootstrapError):
+            mod.main(["--catalogue-root", str(root), "--output", str(output)])
+        self.assertFalse(output.exists())
+        self.assertEqual(before, self._snapshot(root))
+
+
+if __name__ == "__main__":
+    unittest.main()
