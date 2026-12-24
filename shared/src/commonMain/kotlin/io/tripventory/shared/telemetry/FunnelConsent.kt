@@ -19,19 +19,22 @@ enum class FunnelConsentChoice {
 data class FunnelConsentState(
     val schemaVersion: Int = FUNNEL_CONSENT_SCHEMA_VERSION,
     val choice: FunnelConsentChoice = FunnelConsentChoice.UNDECIDED,
+    /** Session-only diagnostic; never serialized or transmitted. A failed local store is not consent. */
+    val storageUnavailable: Boolean = false,
 ) {
     /** True only when the persisted schema matches the current version and the user explicitly opted in. */
     val isOptedIn: Boolean
-        get() = schemaVersion == FUNNEL_CONSENT_SCHEMA_VERSION && choice == FunnelConsentChoice.OPTED_IN
+        get() = !storageUnavailable && schemaVersion == FUNNEL_CONSENT_SCHEMA_VERSION && choice == FunnelConsentChoice.OPTED_IN
 
     /** True when the user has not yet made a choice for the current consent schema version. */
     val needsOnboardingPrompt: Boolean
-        get() = schemaVersion != FUNNEL_CONSENT_SCHEMA_VERSION || choice == FunnelConsentChoice.UNDECIDED
+        get() = !storageUnavailable && (schemaVersion != FUNNEL_CONSENT_SCHEMA_VERSION || choice == FunnelConsentChoice.UNDECIDED)
 
     companion object {
         val DEFAULT_OFF: FunnelConsentState = FunnelConsentState()
 
-        fun encode(state: FunnelConsentState): String = "v${state.schemaVersion}:${state.choice.name}"
+        fun encode(state: FunnelConsentState): String =
+            "v${state.schemaVersion}:${if (state.storageUnavailable) FunnelConsentChoice.UNDECIDED.name else state.choice.name}"
 
         /** Fails closed to [DEFAULT_OFF] on missing, corrupt, unknown, or outdated values. */
         fun decodeOrDefaultOff(raw: String?): FunnelConsentState {

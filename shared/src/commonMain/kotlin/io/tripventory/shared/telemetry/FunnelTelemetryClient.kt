@@ -54,7 +54,11 @@ class FunnelTelemetryController(
     private val isEligibleEnvironment: Boolean = true,
     private val maxInFlight: Int = DEFAULT_MAX_IN_FLIGHT,
 ) {
-    private val _consentState = MutableStateFlow(consentStore.load())
+    private val _consentState = MutableStateFlow(
+        runCatching { consentStore.load() }.getOrElse {
+            FunnelConsentState.DEFAULT_OFF.copy(storageUnavailable = true)
+        },
+    )
     val consentState: StateFlow<FunnelConsentState> = _consentState.asStateFlow()
 
     private var epoch: Long = 0L
@@ -84,17 +88,32 @@ class FunnelTelemetryController(
     /** Explicit opt-in from Settings or onboarding choice. Never backfills earlier events. */
     fun optIn() {
         val next = FunnelConsentState(FUNNEL_CONSENT_SCHEMA_VERSION, FunnelConsentChoice.OPTED_IN)
-        consentStore.save(next)
-        _consentState.value = next
+        if (runCatching { consentStore.save(next) }.isSuccess) {
+            _consentState.value = next
+        } else {
+            // A failed opt-in is never consent, even if a stale opted-in value existed.
+            _consentState.value = FunnelConsentState.DEFAULT_OFF.copy(storageUnavailable = true)
+            cancelInFlightAndBumpEpoch()
+            clearEphemeralGuards()
+            activeFeatureSurface = null
+            runCatching { consentStore.clear() }
+        }
     }
 
     /** Explicit decline/dismiss from onboarding. Proceeds identically without emitting any event. */
     fun decline() {
+        val next = FunnelConsentState(FUNNEL_CONSENT_SCHEMA_VERSION, FunnelConsentChoice.DECLINED)
+        // Withdraw before touching fallible storage. A failed write must never leave dispatch enabled.
+        _consentState.value = next
         cancelInFlightAndBumpEpoch()
         clearEphemeralGuards()
-        val next = FunnelConsentState(FUNNEL_CONSENT_SCHEMA_VERSION, FunnelConsentChoice.DECLINED)
-        consentStore.save(next)
-        _consentState.value = next
+        activeFeatureSurface = null
+        if (runCatching { consentStore.save(next) }.isFailure) {
+            // Remove stale opt-in if the store rejects the replacement. If neither operation
+            // succeeds, the session remains off and Settings explicitly reports the failure.
+            runCatching { consentStore.clear() }
+            _consentState.value = next.copy(storageUnavailable = true)
+        }
     }
 
     /** Immediate consent withdrawal from Settings: cancels in-flight sends, drops pending work, stops future dispatch. */
@@ -107,11 +126,17 @@ class FunnelTelemetryController(
      * account requires its own explicit choice and never inherits consent.
      */
     fun resetForAccountBoundary() {
+        _consentState.value = FunnelConsentState.DEFAULT_OFF
         cancelInFlightAndBumpEpoch()
         clearEphemeralGuards()
-        consentStore.clear()
-        _consentState.value = FunnelConsentState.DEFAULT_OFF
         activeFeatureSurface = null
+        if (runCatching { consentStore.clear() }.isFailure) {
+            // Best-effort overwrite prevents a stale opt-in being inherited after restart.
+            runCatching {
+                consentStore.save(FunnelConsentState(choice = FunnelConsentChoice.DECLINED))
+            }
+            _consentState.value = FunnelConsentState.DEFAULT_OFF.copy(storageUnavailable = true)
+        }
     }
 
     /** First actual source chooser presentation during a first-run flow (never a returning-user atlas visit). */

@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.UiText
 import io.tripventory.shared.telemetry.FunnelCapability
 import io.tripventory.shared.telemetry.FunnelConsentState
 
@@ -91,6 +92,17 @@ internal fun FunnelConsentSettingsCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (consentState.storageUnavailable) {
+                Text(
+                    text = strings.text(UiTextTelemetry.STORAGE_UNAVAILABLE),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("privacy-telemetry-storage-unavailable"),
+                )
+                OutlinedButton(onClick = { onToggle(false) }, modifier = Modifier.testTag("privacy-telemetry-retry-off")) {
+                    Text(strings.text(UiText.STATE_RETRY))
+                }
+            }
             if (!capability.enabled) {
                 Text(
                     text = strings.text(UiTextTelemetry.INACTIVE_NOTE),

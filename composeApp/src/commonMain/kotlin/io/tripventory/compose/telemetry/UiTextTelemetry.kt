@@ -6,6 +6,7 @@ internal object UiTextTelemetry {
     const val TOGGLE_LABEL = "telemetry.toggle_label"
     const val STATUS_ON = "telemetry.status_on"
     const val STATUS_OFF = "telemetry.status_off"
+    const val STORAGE_UNAVAILABLE = "telemetry.storage_unavailable"
     const val INACTIVE_NOTE = "telemetry.inactive_note"
     const val DESCRIPTION = "telemetry.description"
     const val DETAILS_LIMITS = "telemetry.details_limits"

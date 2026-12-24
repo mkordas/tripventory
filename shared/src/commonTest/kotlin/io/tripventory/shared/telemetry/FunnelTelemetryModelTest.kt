@@ -293,4 +293,81 @@ class FunnelTelemetryModelTest {
         advanceUntilIdle()
         assertEquals(1, sent.size)
     }
+
+    @Test
+    fun `storage failure cannot preserve active consent or interrupt account transition`() = runTest {
+        val sent = mutableListOf<FunnelEvent>()
+        val store = FailingConsentStore()
+        val controller = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true),
+            consentStore = store,
+            transport = { sent += it; FunnelSendOutcome.ACCEPTED },
+            scope = this,
+        )
+        assertTrue(controller.isSendingActive)
+        controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_EXPLORE)
+        // The already queued send is cancelled before a failed persistent opt-out.
+        store.failSave = true
+        store.failClear = true
+        controller.withdrawConsent()
+        assertTrue(controller.consentState.value.storageUnavailable)
+        assertFalse(controller.isSendingActive)
+        controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_FLIGHTS)
+        advanceUntilIdle()
+        assertTrue(sent.isEmpty())
+        controller.optIn()
+        assertFalse(controller.isSendingActive, "An unsuccessful explicit opt-in cannot enable collection")
+        controller.resetForAccountBoundary()
+        assertFalse(controller.isSendingActive)
+        assertTrue(controller.consentState.value.storageUnavailable)
+        controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_SETS)
+        advanceUntilIdle()
+        assertTrue(sent.isEmpty())
+
+        store.failSave = false
+        controller.withdrawConsent()
+        assertFalse(controller.consentState.value.storageUnavailable)
+        assertEquals(FunnelConsentChoice.DECLINED, store.state.choice)
+        assertFalse(controller.isSendingActive)
+    }
+
+    @Test
+    fun `failed account clear falls back to durable off and failed startup stays off`() = runTest {
+        val store = FailingConsentStore()
+        store.failClear = true
+        val controller = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true), consentStore = store,
+            transport = { error("No request expected") }, scope = this,
+        )
+        controller.resetForAccountBoundary()
+        assertEquals(FunnelConsentChoice.DECLINED, store.state.choice)
+        assertFalse(controller.isSendingActive)
+        assertTrue(controller.consentState.value.storageUnavailable)
+        store.failRead = true
+        val restarted = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true), consentStore = store,
+            transport = { error("No request expected") }, scope = this,
+        )
+        assertTrue(restarted.consentState.value.storageUnavailable)
+        assertFalse(restarted.isSendingActive)
+        restarted.onFeatureEntered(FunnelEvent.FEATURE_OPENED_EXPLORE)
+        advanceUntilIdle()
+    }
+
+    private class FailingConsentStore : FunnelConsentStore {
+        var state = FunnelConsentState(choice = FunnelConsentChoice.OPTED_IN)
+        var failRead = false
+        var failSave = false
+        var failClear = false
+        override fun load(): FunnelConsentState = if (failRead) error("Read unavailable") else state
+        override fun save(state: FunnelConsentState) {
+            if (failSave) error("Write unavailable")
+            this.state = state
+        }
+        override fun clear() {
+            if (failClear) error("Clear unavailable")
+            state = FunnelConsentState.DEFAULT_OFF
+        }
+    }
+
 }
