@@ -1255,7 +1255,7 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ### TV-363 - Open the Cabinet of Curiosities with flight and time feats
 **PLANNED** · High · M · P1 · Depends: TV-332, TV-334, TV-390 · Lanes: shared-domain/curiosities, backend-achievements/scoring, file/achievement-evaluator, file/achievements-screen, compose-ui/cabinet
-- **Run:** arch · Why: cross-module curiosity evaluator, scoring integration and Cabinet UI under existing theme.
+- **Run:** design · Needs: vision, render · Why: cross-module curiosity evaluator, scoring integration and new Cabinet shelf must be judged on real compact and wide captures.
 - **Owner priority:** Reactivated 2026-12-23 with TV-1188; all existing evidence and dependency gates remain.
 - **Parallelization:** TV-390 owns JourneyFacts models/loader; consume them, do not implement a second loader.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
@@ -1600,7 +1600,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 
 ### TV-398 - Add conditional Curiosities to the flight Briefing
 **PLANNED** · Med · S · P1 · Depends: TV-388, TV-363 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
-- **Run:** code · Why: extract conditional hints into existing FlightPotentialCard with zero writes.
+- **Run:** code · Why: extract conditional hints into the existing FlightPotentialCard with zero writes; pinned implementation, independent vision review of locked-hint and no-hint states on compact and wide screens before Ready.
 - **Owner priority:** Reactivated 2026-12-23 with TV-1188; all existing evidence and dependency gates remain.
 - **Touch:** FlightPotentialService, FlightPotentialCard, CuriosityEvaluator.
 - **Catalogue copy:** Reuse cached public airport or curiosity descriptions. Build the actual briefing, times and personal hints locally without sending flight details.
