@@ -23,7 +23,7 @@ UNESCO_SITES_HEADER = [
     "unesco_ref", "wikidata_id", "latitude", "longitude", "country_codes", "city_geonames_id", "component_count",
 ]
 UNESCO_KINDS_HEADER = ["unesco_ref", "unesco_kind"]
-UNESCO_MAP_HEADER = ["slug", "unesco_ref"]
+UNESCO_MAP_HEADER = {"slug", "unesco_ref"}
 IDENTITIES_HEADER = ["place_key", "geo_entity_id"]
 WORKSHEET_HEADER = [
     "place_key", "source", "unesco_ref", "wikidata_id", "category", "unesco_kind", "continent",

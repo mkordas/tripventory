@@ -35,7 +35,7 @@ class BootstrapExperienceCandidatesTest(unittest.TestCase):
             encoding="utf-8",
         )
         (sets / "unesco-curated-map.tsv").write_text(
-            "\t".join(mod.UNESCO_MAP_HEADER) + "\nmapped\t500\n",
+            "slug\tunesco_ref\tnote\nmapped\t500\tfixture mapping\n",
             encoding="utf-8",
         )
         (sets / "icons.tsv").write_text(
