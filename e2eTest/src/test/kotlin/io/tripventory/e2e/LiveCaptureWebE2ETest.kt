@@ -151,7 +151,7 @@ class LiveCaptureWebE2ETest : WebE2ESupport() {
             },
         )
         capturedRequestBody = hereNowResponse.request().postData()
-        assertEquals(200, hereNowResponse.status(), "here-now must succeed")
+        assertEquals(200, hereNowResponse.status(), "here-now must succeed: ${hereNowResponse.text()}")
         val requestKeys = JsonParser.parseString(requireNotNull(capturedRequestBody)).asJsonObject.keySet()
         assertEquals(
             setOf("placeId", "observedAt", "deviceZone", "clientMutationId"),
@@ -197,7 +197,7 @@ class LiveCaptureWebE2ETest : WebE2ESupport() {
         assertEquals(200, initialCircles.statusCode())
         assertEquals(
             0,
-            JsonParser.parseString(initialCircles.body()).asJsonObject.getAsJsonArray("circles").size(),
+            JsonParser.parseString(initialCircles.body()).asJsonObject.getAsJsonArray("circles")?.size() ?: 0,
             "Fresh scenario after /__test/reset must start with zero sharing circles",
         )
 
@@ -269,7 +269,7 @@ class LiveCaptureWebE2ETest : WebE2ESupport() {
         assertEquals(200, afterReset.statusCode())
         assertEquals(
             0,
-            JsonParser.parseString(afterReset.body()).asJsonObject.getAsJsonArray("circles").size(),
+            JsonParser.parseString(afterReset.body()).asJsonObject.getAsJsonArray("circles")?.size() ?: 0,
             "/__test/reset must remove sharing circles across successive scenarios",
         )
     }

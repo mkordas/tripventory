@@ -143,6 +143,8 @@ class FlightLiveStateIntegrationTest {
 
     private fun json(response: HttpResponse<String>): JsonNode = objectMapper.readTree(response.body())
 
+    private fun stringArray(node: JsonNode): List<String> = (0 until node.size()).map { node.get(it).asString() }
+
     @Test
     fun `LANDED completes a PLANNED segment once with USER_LIVE_LANDED rounded arrival and stores one LANDED moment`() {
         grantConsents(LiveConsentKind.FLIGHTS)
@@ -167,7 +169,7 @@ class FlightLiveStateIntegrationTest {
         assertEquals("USER_LIVE_LANDED", body["actualArrivalSource"].asString())
         assertEquals("RECORDED", body["moment"]["status"].asString())
         assertEquals("LANDED", body["moment"]["kind"].asString())
-        assertEquals(listOf("Family"), body["moment"]["sharedWithCircles"].map { it.asString() })
+        assertEquals(listOf("Family"), stringArray(body["moment"]["sharedWithCircles"]))
 
         // Verify persisted flight_activity, audit provenance, and moment payload.
         val row = jdbc.queryForMap(
@@ -317,7 +319,7 @@ class FlightLiveStateIntegrationTest {
         assertFalse(consentedBody["completedFlight"].asBoolean())
         assertEquals("RECORDED", consentedBody["moment"]["status"].asString())
         assertEquals("UPCOMING_COUNTRY", consentedBody["moment"]["kind"].asString())
-        assertEquals(listOf("Close Friends"), consentedBody["moment"]["sharedWithCircles"].map { it.asString() })
+        assertEquals(listOf("Close Friends"), stringArray(consentedBody["moment"]["sharedWithCircles"]))
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM flight_change_audit WHERE activity_id = ?", Int::class.java, flightId))
 
         // If arrival country (Germany) is already counted via an earlier completed flight, DEPARTED emits no UPCOMING_COUNTRY.

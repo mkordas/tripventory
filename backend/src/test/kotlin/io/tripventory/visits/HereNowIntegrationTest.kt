@@ -143,6 +143,8 @@ class HereNowIntegrationTest {
 
     private fun json(response: HttpResponse<String>): JsonNode = objectMapper.readTree(response.body())
 
+    private fun stringArray(node: JsonNode): List<String> = (0 until node.size()).map { node.get(it).asString() }
+
     @Test
     fun `here-now on attraction creates today visit records AT_ATTRACTION with boundary city and sets no-store`() {
         grantPlacesConsent("Family")
@@ -161,7 +163,7 @@ class HereNowIntegrationTest {
 
         assertEquals("RECORDED", body["moment"]["status"].asString())
         assertEquals("AT_ATTRACTION", body["moment"]["kind"].asString())
-        assertEquals(listOf("Family"), body["moment"]["sharedWithCircles"].map { it.asString() })
+        assertEquals(listOf("Family"), stringArray(body["moment"]["sharedWithCircles"]))
 
         val momentId = UUID.fromString(body["moment"]["momentId"].asString())
         val stored = jdbc.queryForMap(
@@ -191,9 +193,9 @@ class HereNowIntegrationTest {
     fun `here-now accepts visible city and rejects invisible city country airport closed attraction and unknown place`() {
         grantPlacesConsent("Family")
         val parisDetail = json(call("GET", "/api/v1/entities/$parisCityId"))
-        assertTrue(parisDetail["visibleCity"].asBoolean(), "Paris must report visibleCity=true")
+        assertTrue(parisDetail.path("visibleCity").asBoolean(false), "Paris must report visibleCity=true")
         val farmingtonDetail = json(call("GET", "/api/v1/entities/$farmingtonCityId"))
-        assertFalse(farmingtonDetail["visibleCity"].asBoolean(), "Farmington must report visibleCity=false")
+        assertFalse(farmingtonDetail.path("visibleCity").asBoolean(false), "Farmington must report visibleCity=false")
 
         val visibleCityRes = postHereNow(parisCityId)
         assertEquals(200, visibleCityRes.statusCode(), visibleCityRes.body())

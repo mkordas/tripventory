@@ -45,6 +45,7 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.platformTimeZoneId
 import io.tripventory.shared.DeviceTimeZone
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.HereNowRequestDto
@@ -151,7 +152,9 @@ internal fun PlaceHereNowBar(
                             val request = HereNowRequestDto(
                                 placeId = entity.id,
                                 observedAt = Clock.System.now().toString(),
-                                deviceZone = DeviceTimeZone.id(),
+                                deviceZone = DeviceTimeZone.normalize(
+                                    runCatching { platformTimeZoneId() }.getOrDefault("UTC").ifBlank { "UTC" },
+                                ),
                                 clientMutationId = Uuid.random().toString(),
                             )
                             scope.launch {
