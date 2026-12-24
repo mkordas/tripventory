@@ -580,6 +580,7 @@ route_ids = {r for r in (route_base, route_visual, route_light, route_research) 
 if route_enabled and (
         not route_base or not route_visual or not agent_models or set(agent_models) != route_ids or
         base_caps is None or agent_caps is None or
+        (route_base == route_visual and "web-research" in base_caps) or
         not agent_models[route_visual].get("vision") or
         (route_light is not None and (route_light != "gemini-helium" or
                                       not agent_models[route_light].get("vision"))) or
@@ -611,6 +612,9 @@ def routed_slot(it):
     if "web" in needs:
         if it["tier"] == "high" or it["profile"] in {"secure", "secure-pinned", "place-rating"}:
             return route_visual, "visual"
+        if it["profile"] in {"art", "design", "ui", "review"} and route_visual == "gemini-4-neon" and route_visual in eligible:
+            if not (it.get("override") and it["override"][0]["id"] == route_light):
+                return route_visual, "visual"
         light = route_light or route_visual
         return light if light in eligible else route_visual, "visual"
     if "vision" in needs:
@@ -629,8 +633,10 @@ def routed_model(it):
 def caps_for(it):
     if not route_enabled:
         return agent_caps
-    _, route = routed_slot(it)
-    return research_caps if route == "research" else visual_caps if route == "visual" else base_caps
+    model, route = routed_slot(it)
+    caps = research_caps if route == "research" else visual_caps if route == "visual" else base_caps
+    # HIGH uses one actual model; preserve its explicitly declared extra capabilities.
+    return caps | base_caps if model == route_base == route_visual else caps
 
 raw_fixed_effort = os.environ.get("TRIPVENTORY_FIXED_EFFORT")
 fixed_effort_model = os.environ.get("TRIPVENTORY_FIXED_EFFORT_MODEL")

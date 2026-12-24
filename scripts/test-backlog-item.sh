@@ -828,6 +828,12 @@ EOT
 ### TV-978 - Higher effort override
 **PLANNED** · Med · S · P0 · Depends: none
 - **Run:** research · Model: Gemini Helium high · Needs: web-research · Why: complex.
+### TV-979 - Complex visual with named reference
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** ui · Needs: web · Why: inspect known reference and UI.
+### TV-980 - High text with Docker
+**PLANNED** · High · S · P0 · Depends: none
+- **Run:** code · Needs: docker · Why: local tests.
 EOT
   export TRIPVENTORY_MODELS=glm-5.3,gemini-helium,gemini-4-neon
   export TRIPVENTORY_CAPS=vision,render,web,web-research
@@ -844,6 +850,8 @@ EOT
   [[ "$(dispatch --run-route TV-977)" == visual ]]
   [[ "$(dispatch --run-route TV-971)" == research ]]
   [[ "$(dispatch --run-model TV-978)" == 'gemini-helium high' ]]
+  [[ "$(dispatch --run-model TV-979)" == 'gemini-4-neon medium' ]]
+  [[ "$(dispatch --run-route TV-979)" == visual ]]
   [[ "$(dispatch --run-model TV-975)" == 'gemini-4-neon xhigh' ]]
   TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-971 --direct >/dev/null
   if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-973 --direct >/dev/null 2>"$tmp/helium-err"; then echo 'high research accepted with medium effort'; exit 1; fi
@@ -863,7 +871,9 @@ EOT
   [[ "$(dispatch --run-route TV-973)" == research ]]
   if TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-973 --direct >/dev/null 2>&1; then echo 'HIGH claimed below xhigh'; exit 1; fi
   TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=xhigh dispatch --claim-metadata TV-973 --direct >/dev/null
+  TRIPVENTORY_CAPS=vision,render,web,web-research,docker TRIPVENTORY_ROUTE_BASE_CAPS=vision,render,web,docker dispatch --claimable TV-980 >/dev/null
   unset TRIPVENTORY_ROUTE_RESEARCH_MODEL
+  if TRIPVENTORY_CAPS=vision,render,web,web-research TRIPVENTORY_ROUTE_BASE_CAPS=vision,render,web,web-research dispatch --run-model TV-973 >/dev/null 2>&1; then echo 'same-model base caps bypassed Exa route'; exit 1; fi
   if TRIPVENTORY_CAPS=vision,render,web dispatch --run-model TV-973 >/dev/null 2>&1; then echo 'HIGH research accepted without Exa'; exit 1; fi
   unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
   unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL

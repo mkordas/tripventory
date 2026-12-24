@@ -623,7 +623,7 @@ esac
 
     def test_high_retains_vision_capability(self):
         self.enable_visual()
-        declared = "vision,render,web"
+        declared = "vision,render,web,docker,device,owner"
         result = self.launch("/next", "high", RECORD_CAPS="1", TRIPVENTORY_CAPS=declared,
                              RUN_MODEL="gemini-4-neon xhigh")
         self.assertEqual(0, result.returncode, result.stderr)

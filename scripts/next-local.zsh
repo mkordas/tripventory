@@ -159,7 +159,13 @@ if valid_tier "$tier"; then
       route_caps+=("${compact_capability:l}")
     done
     # HIGH shares the visual model in every non-discovery route.
-    if [[ "$tier" == high ]]; then export TRIPVENTORY_ROUTE_BASE_CAPS=vision,render,web; fi
+    if [[ "$tier" == high ]]; then
+      typeset -aU high_base_caps=()
+      for capability in "${route_caps[@]}"; do
+        [[ "$capability" == web-research ]] || high_base_caps+=("$capability")
+      done
+      export TRIPVENTORY_ROUTE_BASE_CAPS="${(j:,:)high_base_caps}"
+    fi
     export TRIPVENTORY_MODELS="${(j:,:)route_models}"
     export TRIPVENTORY_CAPS="${(j:,:)route_caps}"
   fi
@@ -679,7 +685,10 @@ unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
 # The multi-route declaration is for selection/claim only. An executing session
 # must advertise only its own model/capabilities to every downstream script.
 if [[ -n "${TRIPVENTORY_ROUTE_BASE_MODEL-}" ]]; then
-  if is_research_route; then
+  if [[ "$local_model" == "$TRIPVENTORY_ROUTE_BASE_MODEL" && "$local_model" == "$TRIPVENTORY_ROUTE_VISUAL_MODEL" ]]; then
+    export TRIPVENTORY_CAPS="$TRIPVENTORY_ROUTE_BASE_CAPS"
+    if is_research_route; then export TRIPVENTORY_CAPS="$TRIPVENTORY_CAPS,web-research"; fi
+  elif is_research_route; then
     export TRIPVENTORY_CAPS=vision,render,web,web-research
   elif [[ "$local_route" == visual ]]; then
     export TRIPVENTORY_CAPS=vision,render,web
