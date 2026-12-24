@@ -24,12 +24,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.derivedStateOf
@@ -64,7 +67,15 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.platformMotionExportBridge
+import io.tripventory.compose.rememberSaveBinaryFile
+import io.tripventory.compose.motion.export.TravelDataMotionExportAuthority
+import io.tripventory.compose.motion.export.WrappedMotionExportController
+import io.tripventory.compose.motion.export.WrappedMotionExportEnvironment
+import io.tripventory.compose.motion.export.WrappedMotionExportPanel
+import kotlinx.coroutines.launch
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.WorldMapRing
@@ -138,6 +149,10 @@ internal fun WrappedVideoPanel(
     preferences: WrappedVideoPreferences,
     onPreferencesChange: (WrappedVideoPreferences) -> Unit,
     settings: @Composable () -> Unit,
+    accountNamespace: String = "local",
+    api: TravelDataApi? = null,
+    exportEnvironment: WrappedMotionExportEnvironment? = null,
+    saveExportFile: ((fileName: String, mimeType: String, bytes: ByteArray, share: Boolean) -> Boolean)? = null,
 ) {
     val strings = LocalUiStrings.current
     val (duration, reduced, safeZone, showGeography) = preferences
@@ -171,6 +186,30 @@ internal fun WrappedVideoPanel(
     val story = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode, showGeography, atlas, preparingGeography, currentYear) {
         if (rangeMode || preparingGeography) null else WrappedMotionAssembler.story(input, year, locale, duration, motionFormat, explorerRankEnabled,
             showGeography = showGeography, atlasAvailable = visibleAtlas.isNotEmpty(), atlasKeys = atlasKeys, currentYear = currentYear)
+    }
+    val exportScope = rememberCoroutineScope()
+    val defaultSaveFile = rememberSaveBinaryFile()
+    val effectiveSaveFile = saveExportFile ?: defaultSaveFile
+    val resolvedExportEnv = remember(exportEnvironment, api) {
+        exportEnvironment ?: api?.let {
+            WrappedMotionExportEnvironment(
+                bridge = platformMotionExportBridge(),
+                authority = TravelDataMotionExportAuthority(it),
+            )
+        }
+    }
+    val exportController = remember(resolvedExportEnv) {
+        resolvedExportEnv?.let { WrappedMotionExportController(exportScope, it) }
+    }
+    val exportState = exportController?.state?.collectAsState()?.value
+    LaunchedEffect(exportController, accountNamespace) {
+        exportController?.syncAccount(accountNamespace)
+    }
+    DisposableEffect(exportController) {
+        onDispose { exportController?.cancelRender() }
+    }
+    LaunchedEffect(exportController, story, motionFormat) {
+        exportController?.updateSelection(story, motionFormat)
     }
     val timeline = story?.timeline
     val total = timeline?.totalFrames ?: 0
@@ -438,10 +477,28 @@ internal fun WrappedVideoPanel(
                         TextButton(onClick = { detailsExpanded = !detailsExpanded }, modifier = Modifier.testTag("motion-details-toggle")) {
                             Text(strings.text(if (detailsExpanded) "motion.details.close" else "motion.details.open"))
                         }
-                        Text(
-                            strings.text(UiTextMotion.NO_EXPORT),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.testTag("motion-no-export"),
+                        if (exportState?.visible != true) {
+                            Text(
+                                strings.text(UiTextMotion.NO_EXPORT),
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.testTag("motion-no-export"),
+                            )
+                        }
+                    }
+                    @Composable
+                    fun ExportControls() {
+                        val currentExportState = exportState ?: return
+                        val controller = exportController ?: return
+                        if (!currentExportState.visible) return
+                        WrappedMotionExportPanel(
+                            state = currentExportState,
+                            onAcceptLegacyChange = { controller.setLegacyResampleAccepted(it) },
+                            onRender = { controller.startRender(story, year, locale, motionFormat, isRetry = false) },
+                            onCancel = { controller.cancelRender() },
+                            onRetry = { controller.startRender(story, year, locale, motionFormat, isRetry = true) },
+                            onSave = { exportScope.launch { controller.deliverArtifact(share = false, effectiveSaveFile) } },
+                            onShare = { exportScope.launch { controller.deliverArtifact(share = true, effectiveSaveFile) } },
+                            onDelete = { exportScope.launch { controller.deleteManagedArtifact() } },
                         )
                     }
                     @Composable
@@ -463,6 +520,7 @@ internal fun WrappedVideoPanel(
                                 widePreviewWidth, showDetails = detailsExpanded)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 WrappedFilterCard { PlayerControls() }
+                                ExportControls()
                                 VideoSettings { SecondaryActions() }
                                 Notices()
                             }
@@ -474,6 +532,7 @@ internal fun WrappedVideoPanel(
                                 mobilePreviewWidth, showDetails = detailsExpanded)
                             PlayerControls()
                         }
+                        ExportControls()
                         VideoSettings { SecondaryActions() }
                         Notices()
                     }

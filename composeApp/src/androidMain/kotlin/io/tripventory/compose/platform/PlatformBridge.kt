@@ -221,3 +221,13 @@ actual fun rememberOpenMapPoint(): (Double, Double, String) -> Boolean {
 actual fun platformWebBaseUrl(): String? = configuredWebBaseUrl
 
 internal actual fun platformSupportsMouseTextSelection(): Boolean = false
+
+internal actual fun platformMotionExportBridge(): io.tripventory.compose.motion.export.PlatformMotionExportBridge =
+    io.tripventory.compose.motion.export.PlatformMotionExportBridge(
+        platform = io.tripventory.compose.motion.export.MotionExportPlatformTarget.ANDROID,
+        encoder = io.tripventory.compose.motion.export.UnsupportedLocalMotionEncoder(
+            io.tripventory.compose.motion.export.MotionExportPlatformTarget.ANDROID,
+            io.tripventory.compose.motion.export.MotionExportUnavailableReason.PLATFORM_VECTOR_ONLY,
+        ),
+        deviceId = "android-device",
+    )

@@ -1,0 +1,484 @@
+package io.tripventory.compose.motion.export
+
+import io.tripventory.compose.motion.artifacts.MotionArtifact
+import io.tripventory.compose.motion.artifacts.MotionArtifactFailure
+import io.tripventory.compose.motion.artifacts.MotionArtifactLifecycle
+import io.tripventory.compose.motion.artifacts.MotionArtifactPart
+import io.tripventory.compose.motion.artifacts.MotionArtifactStore
+import io.tripventory.compose.motion.artifacts.artifactFailure
+import io.tripventory.compose.wrapped.WrappedMotionAssembler
+import io.tripventory.compose.wrapped.WrappedMotionStory
+import io.tripventory.shared.api.MotionProjectRevisionDto
+import io.tripventory.shared.api.MotionRevisionStatus
+import io.tripventory.shared.domain.motion.MotionCanonical
+import io.tripventory.shared.domain.motion.MotionFactValidator
+import io.tripventory.shared.domain.motion.MotionFormat
+import io.tripventory.shared.domain.motion.MotionOutputProfile
+import io.tripventory.shared.domain.motion.MotionProjectManifest
+import io.tripventory.shared.domain.motion.MotionScript
+import io.tripventory.shared.domain.motion.story.StoryDuration
+import io.tripventory.shared.domain.wrapped.WrappedCountry
+import io.tripventory.shared.domain.wrapped.WrappedCountryDefinition
+import io.tripventory.shared.domain.wrapped.WrappedFlight
+import io.tripventory.shared.domain.wrapped.WrappedInput
+import io.tripventory.shared.domain.wrapped.WrappedMotionCoverage
+import io.tripventory.shared.domain.wrapped.WrappedReadCoverage
+import io.tripventory.shared.domain.wrapped.WrappedTrip
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class WrappedMotionExportControllerTest {
+
+    private class InMemoryArtifactStore : MotionArtifactStore {
+        private var seq = 0
+        val staged = mutableMapOf<String, MutableMap<MotionArtifactPart, ByteArray>>()
+        val published = mutableMapOf<String, Pair<MotionArtifact, Map<MotionArtifactPart, ByteArray>>>()
+
+        override fun recover() {
+            staged.clear()
+        }
+
+        override fun list(): List<MotionArtifact> = published.values.map { it.first }
+        override fun find(id: String): MotionArtifact? = published[id]?.first
+
+        override fun stage(): String {
+            val id = "artifact-${++seq}"
+            staged[id] = mutableMapOf()
+            return id
+        }
+
+        override fun append(id: String, part: MotionArtifactPart, chunk: ByteArray) {
+            val dir = staged[id] ?: artifactFailure(MotionArtifactFailure.STORAGE_UNAVAILABLE)
+            val prev = dir[part] ?: ByteArray(0)
+            dir[part] = prev + chunk
+        }
+
+        override fun publish(artifact: MotionArtifact) {
+            val dir = staged.remove(artifact.id) ?: artifactFailure(MotionArtifactFailure.INVALID_OUTPUT)
+            published[artifact.id] = artifact to dir.toMap()
+        }
+
+        override fun discard(id: String) {
+            staged.remove(id)
+        }
+
+        override fun delete(id: String) {
+            published.remove(id)
+        }
+
+        override fun read(id: String, part: MotionArtifactPart, offset: Long, length: Int): ByteArray {
+            val bytes = published[id]?.second?.get(part) ?: artifactFailure(MotionArtifactFailure.MISSING)
+            val start = offset.toInt()
+            if (start >= bytes.size) return ByteArray(0)
+            return bytes.copyOfRange(start, minOf(start + length, bytes.size))
+        }
+    }
+
+    private class FakeAuthority(
+        var ownerAccess: MotionOwnerAccessResult = MotionOwnerAccessResult.Authorized,
+        var authOverride: MotionRevisionAuthorizationResult? = null,
+    ) : MotionExportAuthority {
+        var lastAuthorizedScript: MotionScript? = null
+
+        override suspend fun checkOwnerDesktopAccess(): MotionOwnerAccessResult = ownerAccess
+
+        override suspend fun authorizeRevision(
+            year: Int?,
+            locale: String,
+            script: MotionScript,
+        ): MotionRevisionAuthorizationResult {
+            lastAuthorizedScript = script
+            authOverride?.let { return it }
+            val dto = validRevisionDto(script)
+            return verifyAuthorizedRevision(dto)
+        }
+
+        override suspend fun revalidateRevision(projectId: String, revision: Int): MotionRevisionAuthorizationResult =
+            authOverride ?: MotionRevisionAuthorizationResult.Offline
+    }
+
+    private fun sampleStory(format: MotionFormat = MotionFormat.STORY_9_16, showGeography: Boolean = false): WrappedMotionStory {
+        val input = WrappedInput(
+            flights = listOf(
+                WrappedFlight(2024, 5, "KRK", "FRA", distanceKm = 800.0),
+                WrappedFlight(2025, 6, "KRK", "FRA", distanceKm = 800.0),
+            ),
+            countries = listOf(
+                WrappedCountry("Poland", "2025-01-02", mapKey = "POL", flagEmoji = "🇵🇱"),
+                WrappedCountry("France", "2024-01-02", mapKey = "FRA", flagEmoji = "🇫🇷"),
+            ),
+            countriesTotal = 195,
+            trips = listOf(
+                WrappedTrip("Trip 1", "CAR", 2025),
+                WrappedTrip("Trip 2", "TRAIN", 2025),
+            ),
+            motionCoverage = WrappedMotionCoverage(
+                timedFlights = WrappedReadCoverage.CACHED,
+                countries = WrappedReadCoverage.CACHED,
+                countryDefinition = WrappedCountryDefinition(setOf("UN"), true, false, 360, false),
+                trips = WrappedReadCoverage.CACHED,
+            ),
+            videoFlightCountsByYear = mapOf(2024 to 1L, 2025 to 1L),
+            videoFlightDistancesByYear = mapOf(2024 to 800.0, 2025 to 800.0),
+        )
+        return WrappedMotionAssembler.story(
+            input = input,
+            year = 2025,
+            locale = "en",
+            duration = StoryDuration.SHORT_15S,
+            format = format,
+            showGeography = showGeography,
+            atlasAvailable = true,
+            atlasKeys = setOf("POL", "FRA"),
+            currentYear = 2026,
+        )
+    }
+
+    @Test
+    fun controlsHiddenForNonOwnerAndNonDesktopPlatforms() = runTest {
+        val nonOwnerEnv = WrappedMotionExportEnvironment(
+            bridge = PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, FakeLocalMotionEncoder(), { InMemoryArtifactStore() }),
+            authority = FakeAuthority(ownerAccess = MotionOwnerAccessResult.Denied),
+        )
+        val nonOwner = WrappedMotionExportController(this, nonOwnerEnv)
+        nonOwner.syncAccount("user-1")
+        assertFalse(nonOwner.state.value.visible)
+
+        for (platform in listOf(MotionExportPlatformTarget.WEB, MotionExportPlatformTarget.ANDROID, MotionExportPlatformTarget.IOS)) {
+            val env = WrappedMotionExportEnvironment(
+                bridge = PlatformMotionExportBridge(
+                    platform,
+                    UnsupportedLocalMotionEncoder(platform, MotionExportUnavailableReason.PLATFORM_VECTOR_ONLY),
+                ),
+                authority = FakeAuthority(ownerAccess = MotionOwnerAccessResult.Authorized),
+            )
+            val controller = WrappedMotionExportController(this, env)
+            controller.syncAccount("owner-1")
+            assertFalse(controller.state.value.visible, "Export controls must stay hidden on $platform")
+        }
+    }
+
+    @Test
+    fun desktopOwnerSees4k60SilentProfileResourcesAndHonestClearancePendingState() = runTest {
+        val encoder = UnsupportedLocalMotionEncoder(
+            MotionExportPlatformTarget.DESKTOP,
+            MotionExportUnavailableReason.CLEARANCE_PENDING,
+        )
+        val env = WrappedMotionExportEnvironment(
+            bridge = PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, encoder, { InMemoryArtifactStore() }),
+            authority = FakeAuthority(ownerAccess = MotionOwnerAccessResult.Authorized),
+        )
+        val controller = WrappedMotionExportController(this, env)
+        controller.syncAccount("owner-1")
+        val story = sampleStory(MotionFormat.PORTRAIT_4_5)
+        controller.updateSelection(story, MotionFormat.PORTRAIT_4_5)
+
+        val s = controller.state.value
+        assertTrue(s.visible)
+        assertEquals(MotionOutputProfile.NATIVE_PORTRAIT_4_5, s.profile)
+        assertEquals(2160, s.profile.width)
+        assertEquals(2700, s.profile.height)
+        assertEquals(60, s.profile.fps)
+        assertTrue(s.profile.silent)
+        assertFalse(s.capability.audioSupported)
+        assertTrue(s.resourceEstimate.silentVideoOnly)
+        assertTrue(s.resourceEstimate.estimatedPeakMemoryMiB > 0)
+        assertFalse(s.canStartRender)
+        val phase = assertIs<WrappedMotionExportJobPhase.Unsupported>(s.phase)
+        assertEquals(MotionExportUnavailableReason.CLEARANCE_PENDING, phase.reason)
+    }
+
+    @Test
+    fun legacyScriptRequiresExplicitChoiceAndNeverSilentlyDowngrades() = runTest {
+        val store = InMemoryArtifactStore()
+        val encoder = FakeLocalMotionEncoder()
+        val authority = FakeAuthority()
+        val env = WrappedMotionExportEnvironment(
+            bridge = PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, encoder, { store }),
+            authority = authority,
+        )
+        val controller = WrappedMotionExportController(this, env)
+        controller.syncAccount("owner-1")
+        val story = sampleStory(MotionFormat.STORY_9_16, showGeography = true)
+        controller.updateSelection(story, MotionFormat.STORY_9_16)
+
+        assertTrue(controller.state.value.needsLegacyResampleChoice)
+        assertFalse(controller.state.value.canStartRender)
+        controller.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        assertEquals(0, encoder.encodeCalls)
+        val refused = assertIs<WrappedMotionExportJobPhase.Failed>(controller.state.value.phase)
+        assertEquals(MotionExportFailureReason.LEGACY_CHOICE_REQUIRED, refused.reason)
+
+        // Accepting the explicit 30->60 resampling disclosure enables 4K/60 export using the undecorated planner script.
+        controller.setLegacyResampleAccepted(true)
+        assertTrue(controller.state.value.canStartRender)
+        controller.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        advanceUntilIdle()
+
+        assertEquals(1, encoder.encodeCalls)
+        assertEquals(story.plannerScript, authority.lastAuthorizedScript)
+        assertNotEquals(story.script, story.plannerScript)
+        val req = assertNotNull(encoder.lastRequest)
+        assertEquals(MotionOutputProfile.NATIVE_STORY_9_16, req.profile)
+        assertEquals(60, req.profile.fps)
+        assertTrue(req.acceptLegacyResample)
+        assertIs<WrappedMotionExportJobPhase.Ready>(controller.state.value.phase)
+    }
+
+    @Test
+    fun renderPublishSevenDayRetentionShareDisclosureAndExplicitDelete() = runTest {
+        val store = InMemoryArtifactStore()
+        var now = 1_000_000L
+        val encoder = FakeLocalMotionEncoder(steps = 3)
+        val env = WrappedMotionExportEnvironment(
+            bridge = PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, encoder, { store }),
+            authority = FakeAuthority(),
+            nowMs = { now },
+        )
+        val controller = WrappedMotionExportController(this, env)
+        controller.syncAccount("owner-1")
+        val story = sampleStory()
+        controller.updateSelection(story, MotionFormat.STORY_9_16)
+        controller.setLegacyResampleAccepted(true)
+        controller.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        advanceUntilIdle()
+
+        val ready = assertIs<WrappedMotionExportJobPhase.Ready>(controller.state.value.phase)
+        assertEquals(now + MotionArtifactLifecycle.RETENTION_MS, ready.expiresAtMs)
+        assertTrue(ready.fileName.endsWith(".mp4"))
+
+        var deliveredName: String? = null
+        var deliveredMime: String? = null
+        var deliveredBytes: ByteArray? = null
+        val ok = controller.deliverArtifact(share = true) { name, mime, bytes, _ ->
+            deliveredName = name
+            deliveredMime = mime
+            deliveredBytes = bytes
+            true
+        }
+        assertTrue(ok)
+        assertEquals(ready.fileName, deliveredName)
+        assertEquals("video/mp4", deliveredMime)
+        assertTrue(deliveredBytes != null && deliveredBytes!!.isNotEmpty())
+        assertTrue(controller.state.value.exportedCopyDelivered)
+
+        // Explicit delete removes the managed local copy while disclosing external copies stay outside app control.
+        controller.deleteManagedArtifact()
+        assertIs<WrappedMotionExportJobPhase.Idle>(controller.state.value.phase)
+        assertTrue(controller.state.value.deletedManagedCopy)
+        assertTrue(store.published.isEmpty())
+    }
+
+    @Test
+    fun evictedOrExpiredArtifactTransitionsHonestlyToEvictedState() = runTest {
+        val store = InMemoryArtifactStore()
+        var now = 500_000L
+        val encoder = FakeLocalMotionEncoder()
+        val env = WrappedMotionExportEnvironment(
+            bridge = PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, encoder, { store }),
+            authority = FakeAuthority(),
+            nowMs = { now },
+        )
+        val controller = WrappedMotionExportController(this, env)
+        controller.syncAccount("owner-1")
+        val story = sampleStory()
+        controller.updateSelection(story, MotionFormat.STORY_9_16)
+        controller.setLegacyResampleAccepted(true)
+        controller.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        advanceUntilIdle()
+
+        val ready = assertIs<WrappedMotionExportJobPhase.Ready>(controller.state.value.phase)
+        // Simulate OS/quota eviction removing the managed file.
+        store.published.remove(ready.artifactId)
+        val delivered = controller.deliverArtifact(share = false) { _, _, _, _ -> true }
+        assertFalse(delivered)
+        assertIs<WrappedMotionExportJobPhase.Evicted>(controller.state.value.phase)
+
+        // Re-render and advance past 7-day retention -> expired/evicted honestly.
+        controller.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        advanceUntilIdle()
+        assertIs<WrappedMotionExportJobPhase.Ready>(controller.state.value.phase)
+        now += MotionArtifactLifecycle.RETENTION_MS + 1L
+        controller.verifyManagedArtifactPresent()
+        assertIs<WrappedMotionExportJobPhase.Evicted>(controller.state.value.phase)
+    }
+
+    @Test
+    fun cancelMidRenderDiscardsStagedOutputAndRetryRecoversAfterRetryableFailure() = runTest {
+        val store = InMemoryArtifactStore()
+        val gate = CompletableDeferred<Unit>()
+        val cancellingEncoder = FakeLocalMotionEncoder(
+            steps = 4,
+            onStep = { step -> if (step == 2) gate.await() },
+        )
+        val envCancel = WrappedMotionExportEnvironment(
+            bridge = PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, cancellingEncoder, { store }),
+            authority = FakeAuthority(),
+        )
+        val cancelController = WrappedMotionExportController(this, envCancel)
+        cancelController.syncAccount("owner-1")
+        val story = sampleStory()
+        cancelController.updateSelection(story, MotionFormat.STORY_9_16)
+        cancelController.setLegacyResampleAccepted(true)
+        cancelController.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        runCurrent()
+
+        assertIs<WrappedMotionExportJobPhase.Rendering>(cancelController.state.value.phase)
+        cancelController.cancelRender()
+        advanceUntilIdle()
+        assertIs<WrappedMotionExportJobPhase.Cancelled>(cancelController.state.value.phase)
+        assertTrue(store.staged.isEmpty())
+        assertTrue(store.published.isEmpty())
+
+        // Retryable failure followed by explicit retry succeeds.
+        val retryEncoder = FakeLocalMotionEncoder(failBeforeSuccess = 1, failureRetryable = true)
+        val retryController = WrappedMotionExportController(
+            this,
+            WrappedMotionExportEnvironment(
+                bridge = PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, retryEncoder, { store }),
+                authority = FakeAuthority(),
+            ),
+        )
+        retryController.syncAccount("owner-1")
+        retryController.updateSelection(story, MotionFormat.STORY_9_16)
+        retryController.setLegacyResampleAccepted(true)
+        retryController.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        advanceUntilIdle()
+
+        val failed = assertIs<WrappedMotionExportJobPhase.Failed>(retryController.state.value.phase)
+        assertTrue(failed.retryable)
+        assertTrue(retryController.state.value.canRetry)
+
+        retryController.startRender(story, 2025, "en", MotionFormat.STORY_9_16, isRetry = true)
+        advanceUntilIdle()
+        assertIs<WrappedMotionExportJobPhase.Ready>(retryController.state.value.phase)
+        assertEquals(2, retryEncoder.encodeCalls)
+    }
+
+    @Test
+    fun offlineAndStaleManifestBlockRenderWithNoCloudFallback() = runTest {
+        val store = InMemoryArtifactStore()
+        val encoder = FakeLocalMotionEncoder()
+        val authority = FakeAuthority(authOverride = MotionRevisionAuthorizationResult.Offline)
+        val controller = WrappedMotionExportController(
+            this,
+            WrappedMotionExportEnvironment(
+                bridge = PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, encoder, { store }),
+                authority = authority,
+            ),
+        )
+        controller.syncAccount("owner-1")
+        val story = sampleStory()
+        controller.updateSelection(story, MotionFormat.STORY_9_16)
+        controller.setLegacyResampleAccepted(true)
+        controller.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        advanceUntilIdle()
+
+        assertEquals(0, encoder.encodeCalls)
+        assertIs<WrappedMotionExportJobPhase.Offline>(controller.state.value.phase)
+
+        // Tampered manifest hash is rejected by verifyAuthorizedRevision.
+        val validDto = validRevisionDto(story.plannerScript!!)
+        assertIs<MotionRevisionAuthorizationResult.Authorized>(verifyAuthorizedRevision(validDto))
+        assertIs<MotionRevisionAuthorizationResult.InvalidManifest>(
+            verifyAuthorizedRevision(validDto.copy(manifestHash = "0".repeat(64))),
+        )
+        assertIs<MotionRevisionAuthorizationResult.StaleFacts>(
+            verifyAuthorizedRevision(validDto.copy(status = MotionRevisionStatus.FACTS_CHANGED, manifestHash = null)),
+        )
+        assertIs<MotionRevisionAuthorizationResult.StaleRules>(
+            verifyAuthorizedRevision(validDto.copy(status = MotionRevisionStatus.RULES_CHANGED, manifestHash = null)),
+        )
+        assertIs<MotionRevisionAuthorizationResult.Superseded>(
+            verifyAuthorizedRevision(validDto.copy(status = MotionRevisionStatus.SUPERSEDED, manifestHash = null)),
+        )
+    }
+
+    @Test
+    fun identitySwitchAndAccountDeletionPurgeManagedArtifactsAndResetState() = runTest {
+        val store = InMemoryArtifactStore()
+        val encoder = FakeLocalMotionEncoder()
+        val controller = WrappedMotionExportController(
+            this,
+            WrappedMotionExportEnvironment(
+                bridge = PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, encoder, { store }),
+                authority = FakeAuthority(),
+            ),
+        )
+        controller.syncAccount("owner-A")
+        val story = sampleStory()
+        controller.updateSelection(story, MotionFormat.STORY_9_16)
+        controller.setLegacyResampleAccepted(true)
+        controller.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        advanceUntilIdle()
+        assertEquals(1, store.published.size)
+
+        // Switching identity purges previous account's managed artifacts.
+        controller.syncAccount("owner-B")
+        assertTrue(store.published.isEmpty())
+        assertIs<WrappedMotionExportJobPhase.Idle>(controller.state.value.phase)
+
+        // Render for owner-B, then delete account -> purges artifacts and hides controls.
+        controller.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        advanceUntilIdle()
+        assertEquals(1, store.published.size)
+
+        controller.onAccountDeletedOrLoggedOut()
+        assertTrue(store.published.isEmpty())
+        assertFalse(controller.state.value.visible)
+    }
+
+    companion object {
+        fun validRevisionDto(script: MotionScript): MotionProjectRevisionDto {
+            val scriptJson = MotionCanonical.toCanonicalJson(script)
+            val scriptHash = MotionCanonical.hash(script)
+            val snapshot = io.tripventory.shared.domain.motion.MotionFactSnapshot(
+                purpose = io.tripventory.shared.domain.motion.MotionPurpose.PERSONAL_PRIVATE,
+                locale = script.locale,
+                privacy = io.tripventory.shared.domain.motion.MotionPrivacyPolicy(),
+                facts = emptyList(),
+            )
+            val canonicalFacts = MotionFactValidator.canonicalJson(snapshot)
+            val canonicalFactsHash = MotionFactValidator.hash(snapshot)
+            val projectId = "00000000-0000-4000-8000-000000000515"
+            val manifestHash = MotionProjectManifest.hash(
+                projectId = projectId,
+                revision = 1,
+                scriptHash = scriptHash,
+                factsHash = canonicalFactsHash,
+                approvedFactsHash = canonicalFactsHash,
+                timeZonePolicy = "UTC",
+                rulesVersion = "rules-v1",
+                catalogueVersion = "catalogue-2026.12",
+                format = script.format,
+            )
+            return MotionProjectRevisionDto(
+                projectId = projectId,
+                revision = 1,
+                currentRevision = 1,
+                status = MotionRevisionStatus.CURRENT,
+                createdAt = "2026-12-25T00:00:00Z",
+                script = scriptJson,
+                scriptHash = scriptHash,
+                facts = canonicalFacts,
+                factsHash = canonicalFactsHash,
+                approvedFactsHash = canonicalFactsHash,
+                timeZonePolicy = "UTC",
+                rulesVersion = "rules-v1",
+                catalogueVersion = "catalogue-2026.12",
+                manifestHash = manifestHash,
+            )
+        }
+    }
+}
