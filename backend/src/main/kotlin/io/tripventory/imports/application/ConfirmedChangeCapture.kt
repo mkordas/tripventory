@@ -1,5 +1,7 @@
 package io.tripventory.imports.application
 
+import io.tripventory.achievements.application.CompletedFlightFact
+import io.tripventory.achievements.application.countryPresenceYears
 import io.tripventory.achievements.application.AchievementInputs
 import io.tripventory.achievements.application.AchievementMembershipSource
 import io.tripventory.achievements.application.FlightAchievementFacts
@@ -229,14 +231,16 @@ class ConfirmedChangeCapture(
         }
         val afterAircraft = if (addedAircraft.isEmpty()) beforeAircraft else beforeAircraft + addedAircraft
 
-        val beforeInputs = achievementInputs(beforeFootprint, beforeAircraft)
-        val afterInputs = achievementInputs(afterFootprint, afterAircraft)
+        val changedIds = delta.addedFlights.mapTo(hashSetOf()) { it.id }
+        val currentEvents = if (changedIds.isEmpty()) null else flightAchievementFacts.completedFlights(userId)
+        val beforeInputs = achievementInputs(beforeFootprint, beforeAircraft, currentEvents?.filter { it.segmentId !in changedIds })
+        val afterInputs = achievementInputs(afterFootprint, afterAircraft, currentEvents)
         if (beforeInputs == afterInputs) return emptySet<UnlockedTrophyTier>() to emptySet()
 
         val beforeMembership = achievementMembership.resolve(beforeInputs)
         val afterMembership = achievementMembership.resolve(afterInputs)
-        val beforeProgress = AchievementEvaluator.evaluate(achievementManifest, beforeMembership.collected)
-        val afterProgress = AchievementEvaluator.evaluate(achievementManifest, afterMembership.collected)
+        val beforeProgress = AchievementEvaluator.evaluate(achievementManifest, beforeMembership.collected, beforeMembership.measuredCounts)
+        val afterProgress = AchievementEvaluator.evaluate(achievementManifest, afterMembership.collected, afterMembership.measuredCounts)
 
         return unlockedTiers(beforeProgress) to unlockedTiers(afterProgress)
     }
@@ -245,7 +249,10 @@ class ConfirmedChangeCapture(
         flightAchievementFacts.completedFlights(userId)
             .mapNotNullTo(linkedSetOf()) { it.aircraftTypeCode?.trim()?.uppercase()?.ifEmpty { null } }
 
-    private fun achievementInputs(footprint: FootprintResult, aircraftTypeIds: Set<String>) = AchievementInputs(
+    private fun achievementInputs(footprint: FootprintResult, aircraftTypeIds: Set<String>, events: List<CompletedFlightFact>?) = AchievementInputs(
+        completedFlightFacts = events,
+        countryPresenceYears = footprint.countryPresenceYears(),
+        footprint = footprint,
         countryIds = footprint.countedCountries.mapTo(linkedSetOf(), UUID::fromString),
         // Flown endpoints only (as the cabinet): ground-visit-only airports are not flight achievements.
         airportIds = footprint.airports
@@ -288,6 +295,7 @@ class ConfirmedChangeCapture(
             out.add(it.entityId)
             out.addAll(it.allSelectedTerritorialUnitIds)
         }
+        facts.achievements.forEach { out.add(it.parentAttractionId) }
     }
 
     private fun eligibleFactCount(facts: UserFootprintFacts): Int =

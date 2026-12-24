@@ -129,7 +129,7 @@ class WrappedMoreSlidesTest {
         assertEquals(WrappedValue.Count(4), cabinet.lines.first().value)
         assertEquals(WrappedValue.Count(1), cabinet.line("wrapped.line.sets_complete")!!.value)
         val closest = kind(WrappedSlideKind.CLOSEST_SETS)
-        assertEquals(listOf("wrapped.set.b", "wrapped.set.a", "wrapped.set.e"), closest.ranking.map { it.nameKey })
+        assertEquals(listOf("tb", "ta", "te"), closest.ranking.map { it.nameKey })
         assertEquals(3, kind(WrappedSlideKind.EXPLORER_SCORE).lines.size)
         val hidden = WrappedRedaction(numbersOnly = true).apply(closest)
         assertTrue(hidden.ranking.all { it.nameKey == null && it.name == null })

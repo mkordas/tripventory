@@ -27,13 +27,20 @@ object AchievementEvaluator {
     fun evaluate(
         manifest: AchievementManifest,
         collectedBySet: Map<String, Set<String>>,
+        measuredCounts: Map<String, Int> = emptyMap(),
     ): List<FamilyProgress> {
         val unknown = collectedBySet.keys - manifest.setsById.keys
         require(unknown.isEmpty()) {
             "Collected members given for unknown achievement sets: ${unknown.sorted().joinToString()}"
         }
+        require(measuredCounts.all { (setId, count) ->
+            manifest.setsById[setId]?.measure == AchievementMeasure.DISTANCE_KM && count >= 0
+        }) { "Invalid measured achievement progress" }
         return manifest.families.map { family ->
-            val collected = collectedBySet[family.setId]?.size ?: 0
+            val collected = when (manifest.setsById.getValue(family.setId).measure) {
+                AchievementMeasure.MEMBERS -> collectedBySet[family.setId]?.size ?: 0
+                AchievementMeasure.DISTANCE_KM -> measuredCounts[family.setId] ?: 0
+            }
             val unlocked = family.tiers.filter { collected >= it.threshold }.map { it.tier }
             FamilyProgress(
                 familyId = family.id,

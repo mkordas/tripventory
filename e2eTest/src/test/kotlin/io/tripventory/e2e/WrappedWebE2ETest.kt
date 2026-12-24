@@ -59,6 +59,83 @@ class WrappedWebE2ETest : WebE2ESupport() {
         exerciseEditorialScore { captureEvidence("wrapped-studio-editorial-score-phone") }
     }
 
+    @Test
+    @Tag("smoke")
+    fun `closest collections render real mixed heritage titles on wide cards`() = withFailureArtifact {
+        exerciseClosestCollections(phone = false) { captureEvidence("wrapped-studio-closest-wide", stable = true) }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `closest collections render real mixed heritage titles on phone cards`() = withFailureArtifact {
+        exerciseClosestCollections(phone = true) { captureEvidence("wrapped-studio-closest-phone", stable = true) }
+    }
+
+    private fun exerciseClosestCollections(phone: Boolean, capture: () -> Unit) {
+        val snapshot = httpClient.send(
+            backendRequest("/api/v1/places/snapshot").timeout(Duration.ofSeconds(15)).GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, snapshot.statusCode())
+        // Stable official UNESCO IDs: Ibiza, Mount Athos and Rio Abiseo.
+        val expectedRefs = setOf("417", "454", "548")
+        val mixed = JsonParser.parseString(snapshot.body()).asJsonObject.getAsJsonArray("places")
+            .map { it.asJsonObject }.filter { entry ->
+                val explore = entry.get("explore")?.takeIf { it.isJsonObject }?.asJsonObject
+                entry.get("entityType")?.asString == "ATTRACTION" &&
+                    entry.get("lifecycleStatus")?.asString == "ACTIVE" &&
+                    explore?.get("unescoKind")?.takeUnless { it.isJsonNull }?.asString == "MIXED" &&
+                    explore?.get("unescoRef")?.takeUnless { it.isJsonNull }?.asString in expectedRefs
+            }.sortedBy { it.getAsJsonObject("explore").get("unescoRef").asString }
+        assertEquals(expectedRefs, mixed.map { it.getAsJsonObject("explore").get("unescoRef").asString }.toSet())
+        assertEquals(3, mixed.size, "Three distinct actual UNESCO mixed properties are required")
+        for (place in mixed) {
+            val id = place.get("geoEntityId").asString
+            val visit = backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(
+                    """{"geoEntityId":"$id","precision":"EXACT_DAY","startsOn":"2025-06-15","endsOn":"2025-06-15"}"""
+                )).build()
+            val saved = httpClient.send(visit, HttpResponse.BodyHandlers.ofString())
+            assertTrue(saved.statusCode() in 200..299, "Could not record genuine mixed heritage visit")
+        }
+        val achievementResponse = httpClient.send(
+            backendRequest("/api/v1/achievements").timeout(Duration.ofSeconds(15)).GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, achievementResponse.statusCode())
+        val families = JsonParser.parseString(achievementResponse.body()).asJsonObject.getAsJsonArray("families")
+            .map { it.asJsonObject }.associateBy { it.get("familyId").asString }
+        for (familyId in listOf("best_of_both_worlds", "where_worlds_meet")) {
+            val family = requireNotNull(families[familyId])
+            assertEquals("UNESCO_MIXED", family.get("setId").asString)
+            assertEquals("achievement.family.$familyId.title", family.get("titleKey").asString)
+            assertTrue(family.get("resolved").asBoolean)
+            assertEquals(3, family.get("collected").asInt)
+            assertEquals(42, family.get("total").asInt)
+        }
+        page.navigate("$webBaseUrl/#/achievements")
+        openLoadedWrappedCards()
+        val preview = page.locator("#wrapped-preview")
+        val counter = page.locator("#wrapped-counter")
+        val next = page.locator("#wrapped-next")
+        val closest = preview.getByText("ALMOST THERE", Locator.GetByTextOptions().setExact(true))
+        val deckSize = requireNotNull(Regex("""\d+ of (\d+)""").find(counter.textContent().orEmpty())).groupValues[1].toInt()
+        for (index in 1 until deckSize) {
+            if (closest.isVisible()) break
+            next.clickComposeInMainList()
+            counter.filter(Locator.FilterOptions().setHasText("${index + 1} of ")).waitFor()
+        }
+        assertThat(closest).isVisible()
+        assertThat(preview).containsText("Best of Both Worlds")
+        assertThat(preview).containsText("Where Worlds Meet")
+        assertThat(preview).not().containsText("wrapped.set.")
+        assertThat(preview).not().containsText("achievement.family.")
+        preview.scrollComposeInMainList(browserBottomInset = if (phone) 112.0 else 0.0)
+        capture()
+    }
+
     private fun exerciseEditorialScore(capture: () -> Unit) {
         // Seed the two persisted visits via the authoritative catalogue snapshot.
         // Search ranking, localized labels and lazy rows are unrelated to this Wrapped contract.

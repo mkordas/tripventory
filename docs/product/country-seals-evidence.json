@@ -1,7 +1,7 @@
 {
   "edition": "2026-12-11",
-  "reviewedOn": "2026-12-12",
-  "policy": "Frozen independently transcribed membership checklist. Regional editorial definitions rely on existing approved scope; source links are not fetched by tests. OK means approved scope and membership checklist agree; native-language review and runtime UUID linkage belong to publication. Additional rosters reviewed 2026-12-12; further physical-geography and unsettled-scope candidates are not publication rows. Language groups use dated national legal or explicitly documented predominant/official institutional status, not proficiency, ancestry, regional-only language or organization membership. Additional language units use their own territorial legal/administrative status, not parent-state language inheritance. Composite units only qualify when all components meet the criterion; otherwise review regional evidence separately.",
+  "reviewedOn": "2026-12-23",
+  "policy": "Frozen independently transcribed membership checklist. Regional editorial definitions rely on existing approved scope; source links are not fetched by tests. OK means approved scope and membership checklist agree; native-language review and runtime UUID linkage belong to publication. Additional rosters reviewed 2026-12-12; further physical-geography and unsettled-scope candidates are not publication rows. Language groups use dated national legal or explicitly documented predominant/official institutional status, not proficiency, ancestry, regional-only language or organization membership. Additional language units use their own territorial legal/administrative status, not parent-state language inheritance. Composite units only qualify when all components meet the criterion; otherwise review regional evidence separately. Per-row review dates retain original provenance; four new geographic scopes were checked against the pinned M49 and ISO classification.",
   "groups": [
     {
       "slug": "baltics",
@@ -1886,6 +1886,120 @@
       "corroboratingUrls": [
         "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
       ]
+    },
+    {
+      "slug": "balkans",
+      "source": "S0",
+      "scope": "geographic",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "ALB",
+        "BGR",
+        "BIH",
+        "GRC",
+        "HRV",
+        "MKD",
+        "MNE",
+        "ROU",
+        "SRB",
+        "SVN"
+      ],
+      "note": "Editorial ten-country Balkan travel circuit; includes partly Balkan Slovenia, Croatia and Romania, excludes transcontinental Türkiye and non-ISO Kosovo. Fixed collection scope, not a sovereignty or geographical completeness claim.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-23",
+      "corroboratingUrls": []
+    },
+    {
+      "slug": "britain_ireland",
+      "source": "S0",
+      "scope": "geographic",
+      "status": "OK",
+      "exception": "",
+      "basis": "APPROVED_EDITORIAL_SCOPE",
+      "members": [
+        "GBR",
+        "IRL"
+      ],
+      "note": "Two sovereign ISO country units; UK includes Northern Ireland. Excludes Crown Dependencies; no claim to complete physical islands or constituent nations.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-23",
+      "corroboratingUrls": []
+    },
+    {
+      "slug": "caribbean_complete",
+      "source": "S0",
+      "scope": "geographic",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "ABW",
+        "AIA",
+        "ATG",
+        "BES",
+        "BHS",
+        "BLM",
+        "BRB",
+        "CUB",
+        "CUW",
+        "CYM",
+        "DMA",
+        "DOM",
+        "GLP",
+        "GRD",
+        "HTI",
+        "JAM",
+        "KNA",
+        "LCA",
+        "MAF",
+        "MSR",
+        "MTQ",
+        "PRI",
+        "SXM",
+        "TCA",
+        "TTO",
+        "VCT",
+        "VGB",
+        "VIR"
+      ],
+      "note": "All 28 individually coded ISO territories of the existing UN M49 Caribbean subregion 029, including dependent territories; not just the sovereign states or an OECS subset.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-23",
+      "corroboratingUrls": []
+    },
+    {
+      "slug": "eastern_africa_states",
+      "source": "S0",
+      "scope": "geographic",
+      "status": "OK",
+      "exception": "",
+      "basis": "REFERENCE_MEMBERSHIP",
+      "members": [
+        "BDI",
+        "COM",
+        "DJI",
+        "ERI",
+        "ETH",
+        "KEN",
+        "MDG",
+        "MOZ",
+        "MUS",
+        "MWI",
+        "RWA",
+        "SOM",
+        "SSD",
+        "SYC",
+        "TZA",
+        "UGA",
+        "ZMB",
+        "ZWE"
+      ],
+      "note": "All UN member states in M49 Eastern Africa subregion 014. Non-UN territories excluded; collection is a sovereign-state scope.",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "reviewedOn": "2026-12-23",
+      "corroboratingUrls": []
     }
   ]
 }
