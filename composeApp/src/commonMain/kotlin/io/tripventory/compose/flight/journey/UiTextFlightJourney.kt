@@ -72,6 +72,12 @@ object UiTextFlightJourney {
     const val STYLE_SHORT_ATLAS = "flight_journey.style_short_atlas"
     const val STYLE_SHORT_SATELLITE = "flight_journey.style_short_satellite"
     const val STYLE_SHORT_NIGHT = "flight_journey.style_short_night"
+    const val CAMERA_SHORT_CHASE = "flight_journey.camera_short_chase"
+    const val CAMERA_SHORT_FOLLOW = "flight_journey.camera_short_follow"
+    const val CAMERA_SHORT_EARTH = "flight_journey.camera_short_earth"
+    const val CAMERA_SHORT_FILM = "flight_journey.camera_short_film"
+    const val CAMERA_SHORT_FREE = "flight_journey.camera_short_free"
+    const val CAMERA_SHORT_ROUTE = "flight_journey.camera_short_route"
     const val WHOLE_EARTH = "flight_journey.whole_earth"
     const val FREE_CAMERA = "flight_journey.free_camera"
 }

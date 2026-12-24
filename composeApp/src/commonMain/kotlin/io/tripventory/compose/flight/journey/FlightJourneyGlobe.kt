@@ -210,6 +210,16 @@ internal fun FlightJourneyGlobe(
             JourneyCameraMode.FREE_EXPLORE -> UiTextFlightJourney.FREE_CAMERA
             JourneyCameraMode.FIT_ROUTE -> UiTextFlightJourney.FIT_ROUTE
         }
+        // A compact chip shares the bottom row with telemetry even at 360dp.
+        // Leave the full natural-language label in accessibility and the menu.
+        val shortLabel = when (presentMode) {
+            JourneyCameraMode.CHASE_AIRCRAFT -> UiTextFlightJourney.CAMERA_SHORT_CHASE
+            JourneyCameraMode.FOLLOW_AIRCRAFT -> UiTextFlightJourney.CAMERA_SHORT_FOLLOW
+            JourneyCameraMode.OVERVIEW -> UiTextFlightJourney.CAMERA_SHORT_EARTH
+            JourneyCameraMode.CINEMATIC -> UiTextFlightJourney.CAMERA_SHORT_FILM
+            JourneyCameraMode.FREE_EXPLORE -> UiTextFlightJourney.CAMERA_SHORT_FREE
+            JourneyCameraMode.FIT_ROUTE -> UiTextFlightJourney.CAMERA_SHORT_ROUTE
+        }
         val cameraIcon = when (presentMode) {
             JourneyCameraMode.CHASE_AIRCRAFT -> JourneyGlobeIcons.Chase
             JourneyCameraMode.FOLLOW_AIRCRAFT -> TripventoryIcons.MyLocation
@@ -218,7 +228,7 @@ internal fun FlightJourneyGlobe(
             else -> TripventoryIcons.CenterFocusStrong
         }
         Box(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 12.dp)) {
-            GlobeMenuButton(cameraIcon, strings.text(label), strings.text(label), "journey-control-camera",
+            GlobeMenuButton(cameraIcon, strings.text(shortLabel), strings.text(label), "journey-control-camera",
                 cameraMenuOpen, onClick = { cameraMenuOpen = true })
             DropdownMenu(expanded = cameraMenuOpen, onDismissRequest = { cameraMenuOpen = false }) {
                 @Composable
