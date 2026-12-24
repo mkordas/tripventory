@@ -4,158 +4,518 @@
   "iata": "CKG",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t1",
+      "name": "Terminal 1 (not in latest scheduled passenger terminal notice)",
+      "active": false
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2 (passenger flights transferred to T3 in December 2025)",
+      "active": false
+    },
+    {
+      "id": "t3a",
+      "name": "Terminal 3A (main check-in and arrivals)",
+      "active": true
+    },
+    {
+      "id": "t3b",
+      "name": "Terminal 3B satellite concourse",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-ckg-terminal-unspecified",
+      "id": "p-ckg-t3a-train",
       "airportId": "5b64a68a-4bd0-3869-8726-8eff8a381071",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "terminal": "t3a",
+      "gateOrLandmark": "Post-security T3A satellite train for gates J/K/L/M",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ckg-t3a-rail",
+      "airportId": "5b64a68a-4bd0-3869-8726-8eff8a381071",
+      "terminal": "t3a",
+      "gateOrLandmark": "T3 station / B1 metro exit",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-ckg-t3a-transfer-rest",
+      "airportId": "5b64a68a-4bd0-3869-8726-8eff8a381071",
+      "terminal": "t3a",
+      "gateOrLandmark": "International transfer rest area; exact gate not published in cited notice",
+      "flow": "TRANSIT",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ckg-t3-rest",
+      "airportId": "5b64a68a-4bd0-3869-8726-8eff8a381071",
+      "gateOrLandmark": "Free T3 overnight rest areas; current exact locations not verified",
       "flow": "MIXED",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-ckg-water_refill",
+      "id": "p-ckg-t3b-rest",
       "airportId": "5b64a68a-4bd0-3869-8726-8eff8a381071",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
+      "terminal": "t3b",
+      "gateOrLandmark": "Satellite seating and charging; exact gate not specified",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
       "borderSide": "UNKNOWN"
     }
   ],
   "services": [
     {
+      "id": "svc-ckg-int-rest",
+      "placeId": "p-ckg-t3a-transfer-rest",
+      "category": "REST_AREA",
+      "operator": "Chongqing Jiangbei International Airport",
+      "instructionKey": "ckg.int-rest",
+      "amenities": [
+        "Sofas",
+        "Reclining seating",
+        "Children’s area"
+      ]
+    },
+    {
+      "id": "svc-ckg-overnight",
+      "placeId": "p-ckg-t3-rest",
+      "category": "REST_AREA",
+      "operator": "Chongqing Jiangbei International Airport",
+      "instructionKey": "ckg.overnight",
+      "amenities": [
+        "Charging",
+        "Reclining seating",
+        "Drinking water"
+      ]
+    },
+    {
       "id": "svc-ckg-water",
-      "placeId": "p-ckg-water_refill",
+      "placeId": "p-ckg-t3-rest",
       "category": "WATER_REFILL",
-      "operator": "CKG official source",
-      "instructionKey": "ckg.water_refill.v1"
+      "operator": "Chongqing Jiangbei International Airport",
+      "instructionKey": "ckg.water"
+    },
+    {
+      "id": "svc-ckg-t3b-rest",
+      "placeId": "p-ckg-t3b-rest",
+      "category": "REST_AREA",
+      "operator": "Chongqing Jiangbei International Airport",
+      "instructionKey": "ckg.t3b-rest",
+      "amenities": [
+        "Reclining seating",
+        "Wireless charging"
+      ]
     }
   ],
   "journeys": [
     {
-      "id": "jrn-ckg-city-rail",
-      "origin": "p-ckg-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-ckg-satellite",
+      "origin": "p-ckg-t3a-train",
+      "destination": "T3B gates J/K/L/M",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "Airport automated train",
+          "direction": "T3B gates J/K/L/M",
+          "rideMinutes": 3
         }
       ],
-      "instructionKey": "ckg.rail.city_link"
+      "instructionKey": "ckg.satellite"
+    },
+    {
+      "id": "jrn-ckg-rail",
+      "origin": "p-ckg-t3a-rail",
+      "destination": "Chongqing North Railway Station North Square / Qixinggang",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Chongqing Rail Transit Line 10",
+          "direction": "Chongqing North Railway Station North Square / Qixinggang"
+        }
+      ],
+      "instructionKey": "ckg.rail"
     }
   ],
   "offers": [
     {
-      "id": "off-ckg-rail-unknown",
-      "journeyId": "jrn-ckg-city-rail",
+      "id": "off-ckg-rail",
       "priceType": "UNKNOWN",
       "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "conditions": "Current destination-specific fare not verified.",
+      "journeyId": "jrn-ckg-rail"
+    },
+    {
+      "id": "off-ckg-satellite",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Internal passenger train; no separately verified ticket price.",
+      "journeyId": "jrn-ckg-satellite"
+    },
+    {
+      "id": "off-ckg-overnight",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Free areas reported February 2026; exact current location and eligibility not verified.",
+      "serviceId": "svc-ckg-overnight",
+      "amount": "0.00",
+      "currency": "CNY"
     }
   ],
   "evidence": [
     {
-      "id": "ev-ckg-1",
-      "url": "https://www.cq.gov.cn/ywdt/bmts/202312/t20231220_12727261.html",
+      "id": "ev-ckg-transfer",
+      "url": "https://www.cq.gov.cn/ywdt/bmts/202512/t20251222_15262188.html",
       "publisher": "www.cq.gov.cn",
-      "locator": "v1 fact source (WATER_REFILL)",
-      "sourceLanguage": "en",
+      "locator": "22 December 2025 airport notice: all scheduled passenger flights at T3 after December 23, domestic B1 check-in exclusions and T2/T3 Line 10.",
+      "sourceLanguage": "zh",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-24"
     },
     {
-      "id": "ev-ckg-2",
-      "url": "https://www.ichongqing.info/tourism/information-faq/transportation-in-chongqing/plane/",
-      "publisher": "www.ichongqing.info",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
-      "sourceLanguage": "en",
+      "id": "ev-ckg-satellite",
+      "url": "https://jtj.cq.gov.cn/sy_240/bmdt/202504/t20250409_14506497.html",
+      "publisher": "jtj.cq.gov.cn",
+      "locator": "9 April 2025 commissioning: T3B satellite gates J/K/L/M, 3-minute train, X-plan and recliners.",
+      "sourceLanguage": "zh",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-ckg-checkin",
+      "url": "https://wap.cq.gov.cn/ywdt/bmts/202504/t20250409_14506325.html",
+      "publisher": "wap.cq.gov.cn",
+      "locator": "Airport T3A B1/Line 10 exit check-in/security, arrivals L2. Later December airline exclusions supersede April universal eligibility.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-ckg-metro",
+      "url": "https://admin.cq.gov.cn/ywdt/bmts/202607/t20260708_15809219.html",
+      "publisher": "admin.cq.gov.cn",
+      "locator": "July 2026 Line 10 station list includes T3 airport, Chongqing North North Square, Qixinggang, Lanhualu.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-ckg-metro-transfer",
+      "url": "https://cq.gov.cn/ywdt/bmts/202509/t20250905_14979892.html",
+      "publisher": "cq.gov.cn",
+      "locator": "Metro operator Line 10 transfer stations including Qixinggang and Chongqing North.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-ckg-overnight",
+      "url": "https://jtj.cq.gov.cn/sy_240/jdtp/202602/t20260224_15449999.html",
+      "publisher": "jtj.cq.gov.cn",
+      "locator": "February 2026: two T3 free overnight rest areas with charging/recliners; T3A international transfer rest area upgraded.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-10"
+    },
+    {
+      "id": "ev-ckg-overnight-water",
+      "url": "https://admin.cq.gov.cn/zwgk/zfxxgkml/zdlyxxgk/jt/jjkfz/202602/t20260203_15374371.html",
+      "publisher": "admin.cq.gov.cn",
+      "locator": "February 2026: two T3 free overnight rest areas offer water, charging and rest; exact locations not given.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-10"
+    },
+    {
+      "id": "ev-ckg-night-change",
+      "url": "https://www.cq.gov.cn/ywdt/bmts/202607/t20260721_15837437.html",
+      "publisher": "www.cq.gov.cn",
+      "locator": "July 2026 planned paid E10 and free E11 rest zones; not confirmed commissioned.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-10"
+    },
+    {
+      "id": "ev-ckg-old-rest",
+      "url": "https://www.cq.gov.cn/ywdt/bmts/202312/t20231220_12727261.html",
+      "publisher": "www.cq.gov.cn",
+      "locator": "2023 west of 3J landside overnight rest area and L2 Gate 7 pods; location/current operation not reverified.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-10"
     }
   ],
   "claims": [
     {
-      "subjectId": "svc-ckg-water",
+      "subjectId": "t1",
       "fields": [
-        "category",
-        "placeId"
+        "name",
+        "active"
       ],
       "evidenceIds": [
-        "ev-ckg-1"
+        "ev-ckg-transfer"
       ]
     },
     {
-      "subjectId": "jrn-ckg-city-rail",
+      "subjectId": "t2",
       "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-ckg-transfer"
+      ]
+    },
+    {
+      "subjectId": "t3a",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-ckg-transfer",
+        "ev-ckg-satellite",
+        "ev-ckg-checkin"
+      ]
+    },
+    {
+      "subjectId": "t3b",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-ckg-satellite"
+      ]
+    },
+    {
+      "subjectId": "p-ckg-t3a-train",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-ckg-satellite"
+      ]
+    },
+    {
+      "subjectId": "p-ckg-t3a-rail",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-ckg-checkin",
+        "ev-ckg-metro"
+      ]
+    },
+    {
+      "subjectId": "p-ckg-t3a-transfer-rest",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-ckg-overnight"
+      ]
+    },
+    {
+      "subjectId": "p-ckg-t3-rest",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-ckg-overnight",
+        "ev-ckg-overnight-water",
+        "ev-ckg-night-change"
+      ]
+    },
+    {
+      "subjectId": "p-ckg-t3b-rest",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-ckg-satellite"
+      ]
+    },
+    {
+      "subjectId": "jrn-ckg-satellite",
+      "fields": [
+        "origin",
+        "destination",
         "modes",
         "legs"
       ],
       "evidenceIds": [
-        "ev-ckg-2"
+        "ev-ckg-satellite",
+        "ev-ckg-checkin"
+      ]
+    },
+    {
+      "subjectId": "jrn-ckg-rail",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-ckg-metro",
+        "ev-ckg-metro-transfer",
+        "ev-ckg-transfer",
+        "ev-ckg-checkin"
+      ]
+    },
+    {
+      "subjectId": "svc-ckg-int-rest",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-ckg-overnight"
+      ]
+    },
+    {
+      "subjectId": "svc-ckg-overnight",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-ckg-overnight",
+        "ev-ckg-overnight-water",
+        "ev-ckg-night-change",
+        "ev-ckg-old-rest"
+      ]
+    },
+    {
+      "subjectId": "off-ckg-overnight",
+      "fields": [
+        "priceType",
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-ckg-overnight",
+        "ev-ckg-overnight-water"
+      ]
+    },
+    {
+      "subjectId": "svc-ckg-water",
+      "fields": [
+        "placeId",
+        "category",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-ckg-overnight-water"
+      ]
+    },
+    {
+      "subjectId": "svc-ckg-t3b-rest",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-ckg-satellite"
       ]
     }
   ],
-  "copyEn": {
-    "ckg.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
-    "ckg.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
-  },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "t3a",
+        "t3b"
       ],
       "scenarios": [
         "city_arrival",
         "transit"
       ],
       "topics": [
-        "water_refill",
+        "terminal_transfer",
         "rail_to_city"
       ],
       "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+      "note": "T3A check-in, T3B gate transfer and metro Line 10 supported; fare, last train and individual immigration paths unknown."
     },
     {
       "terminals": [
-        "unspecified"
+        "t3a",
+        "t3b"
       ],
       "scenarios": [
-        "city_arrival",
+        "overnight",
+        "transit"
+      ],
+      "topics": [
+        "rest_area",
+        "water_refill"
+      ],
+      "status": "PARTIAL",
+      "note": "Current official February 2026 free overnight areas, water and international-transfer rest area; later July changes announced but not verified operational, exact water/seat gates unknown."
+    },
+    {
+      "terminals": [
+        "t3a",
+        "t3b"
+      ],
+      "scenarios": [
+        "overnight",
         "transit"
       ],
       "topics": [
         "shower",
-        "rest_area",
         "lounges",
-        "terminal_transfer"
+        "transit_hotel",
+        "wifi",
+        "last_service"
       ],
       "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "note": "No current verified shower, lounge admission, hotel eligibility, Wi-Fi instructions or last services."
     }
-  ]
+  ],
+  "copyEn": {
+    "ckg.satellite": "Check in and clear security at T3A. For J/K/L/M gates, board the internal train to T3B; the cited ride is about 3 minutes, not total connection time. Allow time for gate access and follow flight displays. This is not a public train to the city.",
+    "ckg.rail": "Use Line 10 from the T3 station towards the city (Lanhualu direction). Chongqing North North Square and Qixinggang are on the published line; confirm the correct train stopping pattern, fare and last departure. For eligible domestic departures the B1 rail-exit check-in and security area is available; December 2025 notice excluded Spring Airlines and 9 Air. Check your airline.",
+    "ckg.int-rest": "February 2026 airport report identifies renovated international transfer rest area with sofas, recliners and a children’s area. Exact gate, access rules, hours and overnight permission not specified.",
+    "ckg.overnight": "February 2026 official notices confirm two free overnight rest areas in T3 with seating, charging and drinking water. A July notice announced planned E10 paid and E11 free changes; their current commissioning and exact locations are not confirmed. Ask airport staff before relying on overnight access. The old 2023 directory listed west of check-in island 3J, not a current guarantee.",
+    "ckg.water": "Official February 2026 airport report lists drinking water at the two free overnight rest areas; the exact current drinking-water points remain unverified. Ask airport staff.",
+    "ckg.t3b-rest": "Airport’s April 2025 commissioning report describes recliners and wireless charging in T3B. Exact seating location and overnight access are not established. The satellite X-shaped hall connects four concourses."
+  }
 }
