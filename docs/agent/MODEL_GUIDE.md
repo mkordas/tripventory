@@ -118,6 +118,7 @@ and reasons over images; `no` also covers "not confirmed", so unconfirmed models
 | Grok 4.7 | `grok-4.7` | yes | low, medium, high, xhigh | 2 / 6 | API image input confirmed; Build vision not assumed; Plus fixed medium |
 | Gemini 4 Neon | `gemini-4-neon` | yes | low, medium, high, xhigh | 3 / 15 | between Hydrogen and Carbon |
 | Gemini 4 Carbon | `gemini-4-carbon` | yes | low, medium, high | 4 / 20 | raised from 2 / 10 on 2026-12-01 |
+| Claude Opus 5.6 | `claude-opus-5-6` | yes | low, medium, high, xhigh, max | 4 / 20 | Anthropic release 2026-12-21; named version |
 | Claude Opus 5.5 | `claude-opus-5-5` | yes | low, medium, high, xhigh, max | 4 / 20 | API default effort is medium |
 | GPT-6.3 Astra | `gpt-6.3-astra` | yes | low, medium, high, xhigh, max | 8 / 40 | 16 / 60 above 272K input; same price as 6.2 Astra |
 | GPT-6.2 Astra | `gpt-6.2-astra` | yes | low, medium, high, xhigh, max | 8 / 40 | superseded by GPT-6.3 Astra at the same price |
@@ -126,7 +127,7 @@ and reasons over images; `no` also covers "not confirmed", so unconfirmed models
 | Composer 2.5 | `composer-2.5` | yes | fixed | 0.50 / 2.50 | Grok Build standard, no effort selector; Fast costs 3 / 15 |
 | Gemini 3.8 Flash | `gemini-3.8-flash` | yes | low, medium, high | 0.75 / 3.75 | Grok Build third-party; Antigravity enterprise |
 | GPT-6.1 Terra | `gpt-6.1-terra` | yes | none, low, medium, high, xhigh, max | 1 / 5 | ChatGPT/Codex availability varies; screenshots and bounded fixes |
-| Gemini Helium | `gemini-helium` | yes | low, medium, high, xhigh | 1.50 / 7.50 | Antigravity all plans; efficient coding and subagents |
+| Gemini Helium | `gemini-helium` | yes | low, medium, high, xhigh | 1.50 / 7.50 | Antigravity all plans; OpenCode Google AI plan; source research requires a working search tool |
 | GPT-6 Sol | `gpt-6-sol` | yes | none, low, medium, high, xhigh, max | 2 / 10 | earlier Sol, only where still offered |
 | GPT-6.1 Sol | `gpt-6.1-sol` | yes | low, medium, high, xhigh, max | 2 / 10 | ChatGPT/Codex where offered |
 | Grok 4.5 | `grok-4.5` | no | low, medium, high | 2 / 6 | Grok Build included; use 4.7 if available |
@@ -148,17 +149,17 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
 | ui-lite | Low: fully specified UI edits (copy, registry views, spacing) accepted by inspecting screenshots | vision, render | Gemini 4 Hydrogen | medium | Claude Haiku 5.5 · high; Muse Ember 1.1 · high; Composer 2.5 · fixed; Gemini 3.8 Flash · high; GPT-6.1 Terra · medium; Gemini Helium · medium; GPT-6 Luna · high; GPT-6.2 Sol · low; Gemini 4 Neon · low | Claude Sonnet · medium |
 | code-low | Low: explicitly pinned mechanical extraction or small implementation with no unresolved decisions; acceptance proven by named tests | — | GLM-5.3 | medium | GPT-6 Luna · medium; Claude Haiku 5.5 · medium; Gemini 4 Hydrogen · medium | GPT-6.2 Sol · medium |
 | code | Med: code inside pinned contracts (backend, shared, Compose logic, scripts) without visual acceptance | — | GLM-5.3 | high | GPT-6 Luna · high; Claude Haiku 5.5 · high; Composer 2.5 · fixed; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; GPT-6.1 Terra · high; Gemini Helium · high; Gemini 4 Hydrogen · high; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet · medium; GPT-6.1 Sol · medium; GPT-6 Sol · medium; Gemini 4 Neon · medium | GPT-6.2 Sol · medium |
-| ui | Med: Compose UI against a pinned design reference, judged on screenshots | vision, render | Claude Sonnet | medium | Gemini 4 Hydrogen · medium; Gemini Helium · high; GPT-6.1 Terra · high; Composer 2.5 · fixed; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Gemini 4 Neon · medium; Gemini 4 Carbon · medium | Claude Opus 5.5 · high |
-| design | High: unresolved visual direction, signature screens, art direction | vision, render | Claude Opus 5.5 | high | Claude Sonnet · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; Gemini 4 Argon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Muse Wonder · high | Claude Fable 5.2 · high |
-| arch | High: cross-module semantics still to decide, concurrency, algorithms without a pinned contract | — | GPT-6.2 Sol | medium | GLM-5.3 · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; Gemini 4 Argon · high; Claude Sonnet · high; Grok 4.7 · high; Grok 4.6 · high; GPT-6.1 Sol · high; GPT-6 Sol · high; Claude Opus 5.5 · high; GPT-6.2 Astra · medium; GPT-6 Astra · high; Claude Fable 5.2 · high; Muse Wonder · high | GPT-6.3 Astra · medium |
-| secure | Any tier: auth, privacy, share tokens, deletion, abuse limits, location requiring unresolved security judgement or especially sensitive changes | — | GPT-6.2 Sol | high | Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high | GPT-6.3 Astra · high |
-| secure-pinned | Med: owner-approved normative security/privacy contract, fixed data boundaries and explicit adversarial acceptance (TV-717, TV-833) | — | Gemini 4 Neon | medium | GPT-6.2 Sol · high; Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high | GPT-6.3 Astra · high |
-| research | Med: sourced editorial judgement (ratings, guidance) | web | Claude Sonnet | medium | GLM-5.3 · high; GPT-6.1 Terra · high; Gemini Helium · high; Gemini 4 Hydrogen · high; Gemini 4 Neon · medium; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Grok 4.7 · high; Grok 4.6 · high | Claude Opus 5.5 · high |
+| ui | Med: Compose UI against a pinned design reference, judged on screenshots | vision, render | Claude Sonnet | medium | Gemini 4 Hydrogen · medium; Gemini Helium · high; GPT-6.1 Terra · high; Composer 2.5 · fixed; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Gemini 4 Neon · medium; Gemini 4 Carbon · medium; Claude Opus 5.6 · high | Claude Opus 5.5 · high |
+| design | High: unresolved visual direction, signature screens, art direction | vision, render | Claude Opus 5.5 | high | Claude Sonnet · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; Gemini 4 Argon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Muse Wonder · high; Claude Opus 5.6 · high | Claude Fable 5.2 · high |
+| arch | High: cross-module semantics still to decide, concurrency, algorithms without a pinned contract | — | GPT-6.2 Sol | medium | GLM-5.3 · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; Gemini 4 Argon · high; Claude Sonnet · high; Grok 4.7 · high; Grok 4.6 · high; GPT-6.1 Sol · high; GPT-6 Sol · high; Claude Opus 5.5 · high; GPT-6.2 Astra · medium; GPT-6 Astra · high; Claude Fable 5.2 · high; Muse Wonder · high; Claude Opus 5.6 · high | GPT-6.3 Astra · medium |
+| secure | Any tier: auth, privacy, share tokens, deletion, abuse limits, location requiring unresolved security judgement or especially sensitive changes | — | GPT-6.2 Sol | high | Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high; Claude Opus 5.6 · high | GPT-6.3 Astra · high |
+| secure-pinned | Med: owner-approved normative security/privacy contract, fixed data boundaries and explicit adversarial acceptance (TV-717, TV-833) | — | Gemini 4 Neon | medium | GPT-6.2 Sol · high; Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high; Claude Opus 5.6 · high | GPT-6.3 Astra · high |
+| research | Any tier: sourced editorial judgement (ratings, guidance) | web | Claude Sonnet | medium | GLM-5.3 · high; GPT-6.1 Terra · high; Gemini Helium · medium; Gemini 4 Hydrogen · high; Gemini 4 Neon · medium; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Grok 4.7 · high; Grok 4.6 · high; Claude Opus 5.6 · high | Claude Opus 5.5 · high |
 | verify | Low: look up one listed fact per record in a named primary source, or record it as unknown; no editorial judgement | web | GLM-5.3 | medium | GPT-6 Luna · high; Claude Haiku 5.5 · high; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; GPT-6.1 Terra · medium; Gemini Helium · medium; Gemini 4 Hydrogen · medium; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium | Claude Sonnet · medium |
-| source-research | Low or Med: discover and verify official sources across unrelated sites; no editorial scoring | web-research | Claude Sonnet | medium | Gemini 4 Hydrogen · high; Gemini 4 Neon · medium | Claude Opus 5.5 · high |
-| art | Original SVG place art against the golden set | vision, render | Claude Sonnet | high | Gemini 4 Hydrogen · high; Gemini Helium · high; GPT-6.1 Terra · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; Claude Fable 5.2 · high; Muse Wonder · high | Claude Opus 5.5 · high |
+| source-research | Any tier: discover and verify official sources across unrelated sites; no editorial scoring | web-research | Claude Sonnet | medium | Gemini Helium · medium; Gemini 4 Hydrogen · high; Gemini 4 Neon · medium; Claude Opus 5.6 · high | Claude Opus 5.5 · high |
+| art | Original SVG place art against the golden set | vision, render | Claude Sonnet | high | Gemini 4 Hydrogen · high; Gemini Helium · high; GPT-6.1 Terra · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; Claude Fable 5.2 · high; Muse Wonder · high; Claude Opus 5.6 · high | Claude Opus 5.5 · high |
 | ops | Med: CI, workflows, release scripts, screenshot generation without judging images | — | GLM-5.3 | high | GPT-6 Luna · high; Claude Haiku 5.5 · high; Composer 2.5 · fixed; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; Gemini Helium · high; Gemini 4 Hydrogen · high; GPT-6.1 Terra · high; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet · medium; GPT-6.1 Sol · medium; GPT-6 Sol · medium; Gemini 4 Neon · medium | GPT-6.2 Sol · medium |
-| review | Review, UI included; see AGENTS.md Independent review | vision | GPT-6.2 Sol | medium | Gemini 4 Neon · medium; Gemini 4 Carbon · high; Gemini 4 Argon · high; Claude Sonnet · high; GPT-6.1 Terra · high; GPT-6.1 Sol · high; GPT-6 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Claude Fable 5.2 · high; Muse Wonder · high | Claude Opus 5.5 · high |
+| review | Review, UI included; see AGENTS.md Independent review | vision | GPT-6.2 Sol | medium | Gemini 4 Neon · medium; Gemini 4 Carbon · high; Gemini 4 Argon · high; Claude Sonnet · high; GPT-6.1 Terra · high; GPT-6.1 Sol · high; GPT-6 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Claude Fable 5.2 · high; Muse Wonder · high; Claude Opus 5.6 · high | Claude Opus 5.5 · high |
 <!-- profiles:end -->
 
 ### Why these defaults
@@ -199,7 +200,7 @@ declare that effort before selecting; Composer has no adjustable effort and uses
 ### Launchers and `/next`
 
 A launcher exports `TRIPVENTORY_MODELS` (and, when known, `TRIPVENTORY_CAPS`). The Mac launcher exports the
-base model pinned to the requested tier, or a separately configured visual route. Selection then returns only tickets whose Run line names the routed model
+base model pinned to the requested tier, plus separately authorized visual and research routes. Selection then returns only tickets whose Run line names the routed model
 as override, primary or an economical choice. The launcher takes the effort from that slot with
 `TRIPVENTORY_MODELS=<id> scripts/backlog-item.sh --run-model TV-xxx` (prints `<model> <effort>`), refuses a
 ticket that recommends another model, and records the same model and effort in the claim. The stronger
@@ -213,13 +214,37 @@ visual route via the owner-owned regular file
 Install OpenCode and authenticate the subscription before enabling it. Visual tickets (effective
 `vision`, without `web-research`) use Hydrogen for Low, Neon for Med, and Carbon for High.
 MED secure-pinned tickets without `web-research` use the same authorized Neon route at Medium even without vision as a ticket need. This is a narrow profile exception, not an unrestricted text fallback; generic secure remains unchanged.
-The eligible ticket must still recommend that model and effort. This does not grant research capabilities: the selector evaluates each ticket against its own routed model and
+The eligible ticket must still recommend that model and effort. The visual route does not grant research capabilities: the selector evaluates each ticket against its own routed model and
 capability set, and the launcher checks the stored subscription and exact model catalog before claiming. `/check` verifies the saved provider account and catalogue IDs without inference; it does not prove current quota or token refresh. Known public URLs may be
-opened; source discovery must be dispatched elsewhere. The [Google AI Ultra pilot](https://opencode.ai/docs/providers/#google) sends prompts, code, tool calls and outputs to Google under unpaid service terms and may include human review. Use only public repository material, synthetic fixtures and non-sensitive screenshots. The visual session selects the dedicated `tripventory-visual` OpenCode agent from `.opencode/agents/tripventory-visual.md`, whose reviewed rules deny native web search and delegation (no implicit second paid model or research agent). These rules assume the trusted local OpenCode configuration; they do not disable network access. Other OpenCode agents are unaffected. The visual session runs in the same scoped Git
+opened; source discovery uses the separate verified research route or another genuinely capable client. The [Google AI Ultra pilot](https://opencode.ai/docs/providers/#google) sends prompts, code, tool calls and outputs to Google under unpaid service terms and may include human review. Use only public repository material, synthetic fixtures and non-sensitive screenshots. The visual session selects the dedicated `tripventory-visual` OpenCode agent from `.opencode/agents/tripventory-visual.md`, whose reviewed rules deny native web search and delegation (no implicit second paid model or research agent). These rules assume the trusted local OpenCode configuration; they do not disable network access. Other OpenCode agents are unaffected. The visual session runs in the same scoped Git
 sandbox with additional exact OpenCode state and screenshot cache directories; the shared global configuration remains read-only. No unrestricted HOME write access. The local OpenCode run is one-shot; `/resume` retains the pinned model and continues from
 the existing branch and status, without claiming again. Remove the marker to disable visual launches, including resume until re-enabled;
 do not silently switch an already-pinned visual task to another model. The canonical bootstrap continues
 to load the reviewed repository runner.
+
+**Helium research route (all tiers).** With the Google AI Ultra marker enabled, opt into Exa public search
+by creating an owner-owned regular file `~/Library/Application Support/Tripventory CLI/helium-research.enabled`
+containing exactly `exa`. This authorizes use of the configured Exa quota, including any already-connected
+account; do not enable paid quota or add a new API key without owner authorization. OpenCode's [web search
+configuration](https://opencode.ai/docs/websearch/) uses a separately selected provider, not an inherent
+Gemini capability. The reviewed Tripventory project configuration pins Exa and denies other search providers
+(no random fallback; managed policies remain authoritative). Use a current OpenCode build (2.6.5 or later).
+The current named Helium model is `google-ai-plan/gemini-helium`; it takes priority for effective
+`web-research` needs whenever the ticket recommends Helium, at Medium for LOW/MED and High for HIGH,
+never below a profile or explicit override's recommendation. Known-URL-only work keeps its normal route.
+Do not reroute open or pinned security judgement to an unapproved model. Remove the research marker to disable
+the route without affecting the visual launcher.
+
+The model catalogue/login check does not prove discovery. Before a claim the launcher runs a bounded,
+read-only `tripventory-research-probe` with the exact selected model/effort, no pre-supplied URLs, and demands
+actual completed websearch/webfetch events and verbatim facts from three distinct source pages (airport shards require distinct operator hosts).
+A failed or unsupported trace, timeout, empty range or insufficient source evidence leaves the candidate
+unclaimed; no inference of capability from a model name. Save and use the recorded evidence in the
+PR, independently review its source authority and in-scope relevance, and keep inaccessible fields unknown.
+The execution agent `tripventory-research` may search/fetch public sources and is subject to the same scoped
+sandbox and Google AI Ultra privacy restrictions. Existing worktrees retain their pinned model and effort;
+resume never claims twice or silently changes provider. `/check` reports configuration/catalogue only.
+There is no automatic new subscription, API key, paid fallback or quota purchase.
 
 A direct client declares its actual model and available capabilities before requesting a packet.
 Claude Code supports a repository-native `/next` skill and read-only `SessionStart`/`PostModelSwitch`
@@ -296,3 +321,5 @@ If no eligible ticket exists, stop; never retry an uncertain claim or switch tie
   <https://docs.grok.com/developers/grok-4-7>,
   <https://docs.grok.com/build/agents-window/models/muse-ember-1-1>,
   <https://docs.grok.com/build/agents-window/models/muse-wonder>.
+
+Model update sources (2026-12-24): Anthropic [Models overview](https://platform.claude.com/docs/en/about-claude/models/overview); [OpenCode web search](https://opencode.ai/docs/websearch/), [permissions](https://opencode.ai/docs/permissions/), [provider policies](https://opencode.ai/docs/policies/).
