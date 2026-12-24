@@ -31,8 +31,8 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "drone": "EU EASA Open category rules apply; strict national park bans",
         "weekend": "Sat–Sun", "fact": "Over 10% of Iceland is covered by glaciers, including Vatnajökull.",
         "fact_src": "National Land Survey of Iceland",
-        "headline": "Glaciers, active rifts, and raw volcanic coast along a single ring.",
-        "score": (9.7, 9.4, 8.9, 8.6, "Jökulsárlón & South Coast basalt arc", "5–9 days", 5, 9),
+        "headline": "Follow the Ring Road past waterfalls, black sand beaches and glaciers.",
+        "score": (9.7, 9.4, 8.9, 8.6, "Jökulsárlón & South Coast basalt arc", "4–14 days", 4, 14),
         "phrases": [("greeting", "Góðan daginn", "GOH-than DAH-yin", "is"), ("thanks", "Takk fyrir", "tahk FI-rir", "is"), ("price", "Hvað kostar þetta?", "kvath KOS-tar THEH-ta", "is"), ("help", "Hjálp!", "hyowlp", "is")],
         "seasons": [( -2,2,80,5,2,2,0,1,"aurora"),(-2,3,70,8,2,2,0,1,"aurora"),(-1,4,70,12,2,2,1,0,"aurora"),(1,6,60,15,3,3,0,0,"shoulder"),(4,9,45,19,3,3,1,0,"midday_light"),(7,12,45,21,5,5,1,0,"midnight_sun"),(9,14,50,20,5,5,1,0,"highlands"),(8,13,60,16,5,5,1,0,"highlands"),(5,10,70,13,4,4,1,0,"aurora"),(2,7,80,10,3,3,1,0,"aurora"),(-1,4,80,6,2,2,0,1,"aurora"),(-2,2,85,4,3,3,0,1,"aurora")],
     },
@@ -57,7 +57,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Białowieża preserves one of the last remnants of lowland primeval forest in Europe.",
         "fact_src": "UNESCO / GUS",
         "headline": "Historic brick cities, High Tatras ridges, and Europe's primeval lowland forest.",
-        "score": (8.9, 8.6, 8.8, 8.5, "Kraków Old Town & Wieliczka Salt Mine", "4–7 days", 4, 7),
+        "score": (8.9, 8.6, 8.8, 8.5, "Kraków Old Town & Wieliczka Salt Mine", "3–14 days", 3, 14),
         "phrases": [("greeting", "Dzień dobry", "jen DOH-bri", "pl"), ("thanks", "Dziękuję", "jen-KOO-yeh", "pl"), ("price", "Ile to kosztuje?", "EE-leh toh kosh-TOO-yeh", "pl"), ("help", "Pomocy!", "poh-MOH-tsi", "pl")],
     },
     "JPN": {
@@ -81,7 +81,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Eastern Japan runs at 50 Hz while western Japan runs at 60 Hz.",
         "fact_src": "Agency for Natural Resources and Energy, Japan",
         "headline": "Seamless rail precision linking ancient cedar shrines, neon skylines, and alpine onsen.",
-        "score": (9.8, 9.5, 9.6, 9.4, "Kyoto historic temples & Fushimi Inari dawn", "10–14 days", 10, 14),
+        "score": (9.8, 9.5, 9.6, 9.4, "Kyoto historic temples & Fushimi Inari dawn", "5–21 days", 5, 21),
         "phrases": [("greeting", "こんにちは", "ko-n-ni-chi-wa", "ja"), ("thanks", "ありがとうございます", "a-ri-ga-tou go-za-i-ma-su", "ja"), ("price", "いくらですか？", "i-ku-ra de-su ka", "ja"), ("help", "助けてください", "ta-su-ke-te ku-da-sa-i", "ja")],
         "seasons": [(1,9,50,10,3,2,0,0,"winter"),(2,10,60,11,3,2,0,0,"winter"),(5,14,115,12,5,4,1,0,"sakura"),(10,19,125,13,5,5,1,0,"sakura"),(15,24,140,14,4,4,1,0,"green"),(19,26,170,14,3,3,0,1,"rainy"),(23,30,155,14,3,3,0,1,"heat"),(24,31,165,13,4,4,0,1,"heat"),(20,27,210,12,3,3,0,0,"typhoon"),(14,22,200,11,5,4,1,0,"autumn"),(9,17,95,10,5,5,1,0,"koyo"),(3,12,50,10,4,3,1,0,"illumination")],
     },
@@ -106,7 +106,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Namib Desert is considered one of the oldest deserts on Earth.",
         "fact_src": "UNESCO / Ministry of Environment, Forestry and Tourism",
         "headline": "Apricot sand dunes meeting bone-dry pans and the fog-bound Skeleton Coast.",
-        "score": (9.6, 9.2, 8.2, 7.4, "Sossusvlei & Deadvlei dawn dunes", "7–12 days", 7, 12),
+        "score": (9.6, 9.2, 8.2, 7.4, "Sossusvlei & Deadvlei dawn dunes", "5–16 days", 5, 16),
         "phrases": [("greeting", "Good day", "good day", "en"), ("thanks", "Thank you", "thank you", "en"), ("price", "How much is this?", "how much is this", "en"), ("help", "Help!", "help", "en")],
     },
     "GBR": {
@@ -130,7 +130,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Road signs use miles and mph while fuel is sold in litres.",
         "fact_src": "UK DfT",
         "headline": "Sea cliffs, stone colleges, royal landmarks, and mixed miles-with-litres roads.",
-        "score": (9.2, 9.0, 9.0, 9.2, "Scottish Highlands & London museums", "5–10 days", 5, 10),
+        "score": (9.2, 9.0, 9.0, 9.2, "Scottish Highlands & London museums", "4–21 days", 4, 21),
         "phrases": [("greeting", "Hello", "he-LOH", "en"), ("thanks", "Thank you", "thank you", "en"), ("price", "How much is it?", "how much is it", "en"), ("help", "Help!", "help", "en")],
     },
     "USA": {
@@ -154,7 +154,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Spans 6 standard inhabited time zones from Atlantic to Hawaii.",
         "fact_src": "NIST / US Census Bureau",
         "headline": "Continental canyons, volcanic parks, neon cities, and Pacific cliffs.",
-        "score": (9.9, 9.5, 9.7, 9.8, "Grand Canyon & Southwest national park loop", "10–21 days", 10, 21),
+        "score": (9.9, 9.5, 9.7, 9.8, "Grand Canyon & Southwest national park loop", "5–30 days", 5, 30),
     },
     "FJI": {
         "capital": "Suva", "endonym": "Fiji · Viti", "tld": ".fj", "currency": "FJD",
@@ -270,7 +270,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "One of the few countries never colonized by a European power.",
         "fact_src": "TAT / MFA Thailand",
         "headline": "Gilded temples, karst Andaman bays, and night-market culinary depth.",
-        "score": (9.3, 9.0, 9.1, 9.1, "Andaman karst islands & Grand Palace", "10–14 days", 10, 14),
+        "score": (9.3, 9.0, 9.1, 9.1, "Andaman karst islands & Grand Palace", "4–21 days", 4, 21),
     },
     "CHE": {
         "capital": "Bern", "endonym": "Schweiz · Suisse · Svizzera", "tld": ".ch", "currency": "CHF",
@@ -293,7 +293,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Mean elevation is 1,350 m — among the highest in Europe.",
         "fact_src": "FSO Switzerland",
         "headline": "High-alpine peaks, glacial lakes, and panoramic mountain railways.",
-        "score": (9.7, 9.5, 9.0, 8.2, "Matterhorn Zermatt & Jungfrau ridges", "5–8 days", 5, 8),
+        "score": (9.7, 9.5, 9.0, 8.2, "Matterhorn Zermatt & Jungfrau ridges", "3–12 days", 3, 12),
     },
     "NOR": {
         "capital": "Oslo", "endonym": "Norge", "tld": ".no", "currency": "NOK",
@@ -316,7 +316,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "One of the longest coastlines in the world including fjords and islands.",
         "fact_src": "Kartverket",
         "headline": "Vertical fjords, Arctic Lofoten spires, and effortless wild nature.",
-        "score": (9.7, 9.5, 9.0, 8.3, "Geirangerfjord & Lofoten ridge line", "7–12 days", 7, 12),
+        "score": (9.7, 9.5, 9.0, 8.3, "Geirangerfjord & Lofoten ridge line", "4–21 days", 4, 21),
     },
     "ITA": {
         "capital": "Rome", "endonym": "Italia", "tld": ".it", "currency": "EUR",
@@ -339,7 +339,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Holds the highest number of UNESCO World Heritage Sites on Earth.",
         "fact_src": "UNESCO WHC",
         "headline": "Unmatched density of Renaissance art, classical ruins, Dolomites, and coasts.",
-        "score": (9.7, 9.5, 9.9, 9.8, "Rome, Florence & Dolomites limestone peaks", "7–14 days", 7, 14),
+        "score": (9.7, 9.5, 9.9, 9.8, "Rome, Florence & Dolomites limestone peaks", "4–21 days", 4, 21),
     },
     "FRA": {
         "capital": "Paris", "endonym": "France", "tld": ".fr", "currency": "EUR",
@@ -362,7 +362,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Including overseas territories, France spans 12 time zones.",
         "fact_src": "IGN France",
         "headline": "Iconic urban boulevards, alpine massifs, Atlantic tides, and gastronomy.",
-        "score": (9.7, 9.5, 9.8, 9.6, "Mont-Saint-Michel, Paris & Chamonix", "7–14 days", 7, 14),
+        "score": (9.7, 9.5, 9.8, 9.6, "Mont-Saint-Michel, Paris & Chamonix", "4–21 days", 4, 21),
     },
     "ESP": {
         "capital": "Madrid", "endonym": "España", "tld": ".es", "currency": "EUR",
@@ -385,7 +385,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Teide in Tenerife is the highest peak in Spain, outside the mainland.",
         "fact_src": "IGN Spain",
         "headline": "Moorish palaces, Gaudí basilicas, volcanic islands, and Atlantic fjords.",
-        "score": (9.6, 9.3, 9.6, 9.5, "Alhambra Granada & Sagrada Família", "7–14 days", 7, 14),
+        "score": (9.6, 9.3, 9.6, 9.5, "Alhambra Granada & Sagrada Família", "4–21 days", 4, 21),
     },
     "DEU": {
         "capital": "Berlin", "endonym": "Deutschland", "tld": ".de", "currency": "EUR",
@@ -408,7 +408,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Shares land borders with nine countries, the most in the EU.",
         "fact_src": "Destatis",
         "headline": "Half-timbered towns, Alpine castles, museum islands, and rail hubs.",
-        "score": (8.9, 8.7, 9.1, 9.0, "Neuschwanstein & Berlin Museum Island", "5–10 days", 5, 10),
+        "score": (8.9, 8.7, 9.1, 9.0, "Neuschwanstein & Berlin Museum Island", "4–18 days", 4, 18),
     },
     "PRT": {
         "capital": "Lisbon", "endonym": "Portugal", "tld": ".pt", "currency": "EUR",
@@ -431,7 +431,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "One of the oldest fixed national borders in Europe (1297).",
         "fact_src": "INE Portugal",
         "headline": "Tiled Atlantic hills, fairytale Sintra peaks, and volcanic Azores craters.",
-        "score": (9.2, 8.9, 8.8, 8.7, "Sintra palaces & Azores volcanic lakes", "5–10 days", 5, 10),
+        "score": (9.2, 8.9, 8.8, 8.7, "Sintra palaces & Azores volcanic lakes", "3–14 days", 3, 14),
     },
     "NZL": {
         "capital": "Wellington", "endonym": "New Zealand · Aotearoa", "tld": ".nz", "currency": "NZD",
@@ -454,7 +454,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "The Chatham Islands run 45 minutes ahead of mainland New Zealand.",
         "fact_src": "LINZ",
         "headline": "Glacial sounds, geothermal basins, and Southern Alps road arcs.",
-        "score": (9.7, 9.5, 9.2, 8.8, "Milford Sound & Aoraki alpine spine", "12–18 days", 12, 18),
+        "score": (9.7, 9.5, 9.2, 8.8, "Milford Sound & Aoraki alpine spine", "7–28 days", 7, 28),
     },
     "AUS": {
         "capital": "Canberra", "endonym": "Australia", "tld": ".au", "currency": "AUD",
@@ -477,7 +477,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Contains half-hour offset zones (Adelaide/Darwin) alongside full-hour zones.",
         "fact_src": "Geoscience Australia",
         "headline": "Red desert monoliths, coral barrier reefs, and harbour-side metropolises.",
-        "score": (9.7, 9.4, 9.4, 9.5, "Great Barrier Reef & Uluru sunrise", "14–21 days", 14, 21),
+        "score": (9.7, 9.4, 9.4, 9.5, "Great Barrier Reef & Uluru sunrise", "7–30 days", 7, 30),
     },
     "CAN": {
         "capital": "Ottawa", "endonym": "Canada", "tld": ".ca", "currency": "CAD",
@@ -500,7 +500,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Has the longest coastline of any country on Earth.",
         "fact_src": "Natural Resources Canada",
         "headline": "Turquoise glacial lakes, Rockies corridors, and Atlantic tidal bays.",
-        "score": (9.7, 9.4, 9.0, 9.0, "Banff & Jasper Icefields Parkway", "10–14 days", 10, 14),
+        "score": (9.7, 9.4, 9.0, 9.0, "Banff & Jasper Icefields Parkway", "5–30 days", 5, 30),
     },
     "PER": {
         "capital": "Lima", "endonym": "Perú", "tld": ".pe", "currency": "PEN",
@@ -523,7 +523,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Mean altitude exceeds 1,550 m across Andes, desert coast, and Amazon.",
         "fact_src": "INEI Peru",
         "headline": "Inca stone citadels above cloud forests, Andean passes, and Pacific gastronomy.",
-        "score": (9.8, 9.5, 9.2, 9.1, "Machu Picchu & Sacred Valley", "10–14 days", 10, 14),
+        "score": (9.8, 9.5, 9.2, 9.1, "Machu Picchu & Sacred Valley", "5–18 days", 5, 18),
     },
     "ARE": {
         "capital": "Abu Dhabi", "endonym": "الإمارات", "tld": ".ae", "currency": "AED",
@@ -592,7 +592,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Uses a single UTC+5:30 time zone across its entire width.",
         "fact_src": "Survey of India",
         "headline": "Marble mausoleums, Himalayan monasteries, stepwells, and backwater canals.",
-        "score": (9.8, 9.5, 9.7, 9.8, "Taj Mahal Agra sunrise & Jaipur forts", "10–21 days", 10, 21),
+        "score": (9.8, 9.5, 9.7, 9.8, "Taj Mahal Agra sunrise & Jaipur forts", "5–30 days", 5, 30),
     },
     "ZAF": {
         "capital": "Pretoria / Cape Town / Bloemfontein", "endonym": "South Africa", "tld": ".za", "currency": "ZAR",
@@ -615,7 +615,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "One of the only countries with three distinct capital cities.",
         "fact_src": "Gov.za",
         "headline": "Flat-topped Table Mountain, two-ocean capes, winelands, and Kruger safaris.",
-        "score": (9.5, 9.2, 8.9, 9.2, "Cape Peninsula & Kruger National Park", "10–14 days", 10, 14),
+        "score": (9.5, 9.2, 8.9, 9.2, "Cape Peninsula & Kruger National Park", "5–21 days", 5, 21),
     },
     "GRC": {
         "capital": "Athens", "endonym": "Ελλάδα", "tld": ".gr", "currency": "EUR",
@@ -638,7 +638,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Includes over 6,000 islands and islets, roughly 227 inhabited.",
         "fact_src": "Visit Greece / ELSTAT",
         "headline": "Acropolis marble, caldera sunsets, cliffside monasteries, and Aegean islands.",
-        "score": (9.6, 9.2, 9.2, 9.0, "Acropolis, Meteora & Santorini caldera", "7–14 days", 7, 14),
+        "score": (9.6, 9.2, 9.2, 9.0, "Acropolis, Meteora & Santorini caldera", "4–18 days", 4, 18),
     },
     "TUR": {
         "capital": "Ankara", "endonym": "Türkiye", "tld": ".tr", "currency": "TRY",
@@ -661,7 +661,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Istanbul is the only major metropolis spanning two continents.",
         "fact_src": "TurkStat",
         "headline": "Byzantine domes, Cappadocian fairy chimneys, and turquoise Lycian coves.",
-        "score": (9.6, 9.3, 9.3, 9.4, "Istanbul & Cappadocia sunrise valleys", "7–14 days", 7, 14),
+        "score": (9.6, 9.3, 9.3, 9.4, "Istanbul & Cappadocia sunrise valleys", "4–21 days", 4, 21),
     },
     "MAR": {
         "capital": "Rabat", "endonym": "المغرب", "tld": ".ma", "currency": "MAD",
@@ -707,7 +707,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Voltage varies between 127 V and 220 V depending on the state.",
         "fact_src": "ANEEL Brazil",
         "headline": "Iguaçu waterfalls, dramatic granite bays, Amazon basin, and Pantanal wildlife.",
-        "score": (9.7, 9.4, 9.1, 9.2, "Rio granite bays & Iguaçu Falls", "10–18 days", 10, 18),
+        "score": (9.7, 9.4, 9.1, 9.2, "Rio granite bays & Iguaçu Falls", "5–30 days", 5, 30),
     },
     "ARG": {
         "capital": "Buenos Aires", "endonym": "Argentina", "tld": ".ar", "currency": "ARS",
@@ -730,7 +730,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Contains both the highest (Aconcagua) and lowest points in the Americas.",
         "fact_src": "IGN Argentina",
         "headline": "Calving Patagonian glaciers, Fitz Roy spires, Iguazú, and grand cafés.",
-        "score": (9.7, 9.5, 9.1, 9.0, "Perito Moreno Glacier & El Chaltén", "12–18 days", 12, 18),
+        "score": (9.7, 9.5, 9.1, 9.0, "Perito Moreno Glacier & El Chaltén", "5–21 days", 5, 21),
     },
     "CHL": {
         "capital": "Santiago", "endonym": "Chile", "tld": ".cl", "currency": "CLP",
@@ -776,7 +776,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Uses one official time zone (UTC+8) across five geographical zones.",
         "fact_src": "State Council PRC",
         "headline": "Imperial walls, sandstone pillars, high-speed rail, and Tibetan plateaus.",
-        "score": (9.8, 9.5, 9.8, 9.6, "Great Wall Mutianyu & Zhangjiajie spires", "12–21 days", 12, 21),
+        "score": (9.8, 9.5, 9.8, 9.6, "Great Wall Mutianyu & Zhangjiajie spires", "5–30 days", 5, 30),
     },
     "HRV": {
         "capital": "Zagreb", "endonym": "Hrvatska", "tld": ".hr", "currency": "EUR",
@@ -845,7 +845,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Vienna's tap water flows directly from Alpine mountain springs.",
         "fact_src": "City of Vienna",
         "headline": "Imperial concert halls, lakeside Salzkammergut peaks, and glacial passes.",
-        "score": (9.0, 8.8, 8.8, 8.5, "Hallstatt & Vienna imperial palaces", "4–8 days", 4, 8),
+        "score": (9.0, 8.8, 8.8, 8.5, "Hallstatt & Vienna imperial palaces", "3–12 days", 3, 12),
     },
     "NLD": {
         "capital": "Amsterdam", "endonym": "Nederland", "tld": ".nl", "currency": "EUR",
@@ -914,7 +914,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Mexico City sits in a high-altitude basin above 2,200 m.",
         "fact_src": "INEGI",
         "headline": "Maya pyramids, turquoise cenotes, volcanic peaks, and colonial plazas.",
-        "score": (9.5, 9.2, 9.2, 9.3, "Chichén Itzá, Teotihuacán & Oaxaca", "10–14 days", 10, 14),
+        "score": (9.5, 9.2, 9.2, 9.3, "Chichén Itzá, Teotihuacán & Oaxaca", "5–21 days", 5, 21),
     },
     "VNM": {
         "capital": "Hanoi", "endonym": "Việt Nam", "tld": ".vn", "currency": "VND",
@@ -937,7 +937,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "One of the few East Asian countries using the Latin alphabet (Chữ Quốc ngữ).",
         "fact_src": "GSO Vietnam",
         "headline": "Emerald karst bays, terraced northern valleys, lantern towns, and coffee culture.",
-        "score": (9.4, 9.1, 8.9, 9.0, "Ha Long / Bai Tu Long karst bay & Hoi An", "10–14 days", 10, 14),
+        "score": (9.4, 9.1, 8.9, 9.0, "Ha Long / Bai Tu Long karst bay & Hoi An", "5–21 days", 5, 21),
     },
     "IDN": {
         "capital": "Jakarta", "endonym": "Indonesia", "tld": ".id", "currency": "IDR",
@@ -960,7 +960,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "An archipelago of over 17,000 islands spanning three time zones.",
         "fact_src": "BPS Indonesia",
         "headline": "Volcanic sunrise craters, Buddhist stupas, coral reefs, and island diversity.",
-        "score": (9.5, 9.2, 9.2, 9.2, "Borobudur, Mount Bromo & Komodo islands", "10–18 days", 10, 18),
+        "score": (9.5, 9.2, 9.2, 9.2, "Borobudur, Mount Bromo & Komodo islands", "5–28 days", 5, 28),
     },
     "JOR": {
         "capital": "Amman", "endonym": "الأردن", "tld": ".jo", "currency": "JOD",
@@ -1007,7 +1007,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "weekend": "Sat–Sun", "fact": "Mount Kilimanjaro is the highest free-standing mountain in the world.",
         "fact_src": "TANAPA",
         "headline": "Savannah migrations, Ngorongoro caldera, Kilimanjaro, and Zanzibar reefs.",
-        "score": (9.7, 9.4, 8.6, 8.4, "Serengeti & Ngorongoro crater", "7–14 days", 7, 14),
+        "score": (9.7, 9.4, 8.6, 8.4, "Serengeti & Ngorongoro crater", "5–18 days", 5, 18),
     },
     "GEO": {
         "capital": "Tbilisi", "endonym": "საქართველო", "tld": ".ge", "currency": "GEL",

@@ -1,5 +1,12 @@
 package io.tripventory.compose.settings
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.Alignment
+import io.tripventory.compose.countryprofile.travellerDirectory
+import io.tripventory.compose.countryprofile.PowerSocketGraphic
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,15 +60,24 @@ internal fun TravellerSettingsSection(
     var settings by remember { mutableStateOf(TravellerSettingsDto()) }
     var savedBanner by remember { mutableStateOf(false) }
 
-    LaunchedEffect(api) {
+    val directory = travellerDirectory()
+    var picker by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf("") }
+    var ready by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    var attempt by remember { mutableStateOf(0) }
+    LaunchedEffect(api, attempt) {
+        failed = false
         cancellableRunCatching { api.getTravellerSettings() }
-            .onSuccess { if (it != null) settings = it }
+            .onSuccess { settings = it ?: TravellerSettingsDto(); ready = true }
+            .onFailure { failed = true }
     }
-
-    val currencies = listOf("PLN", "EUR", "USD", "GBP", "CHF", "JPY", "ISK", "CZK", "NOK", "SEK")
-    val passports = listOf("PL", "DE", "GB", "US", "FR", "NONE")
-    val plugChoices = listOf("C", "E", "F", "G", "A", "B", "I")
-    val homeOptions = listOf("POL", "DEU", "GBR", "USA", "JPN", "ISL")
+    fun change(next: TravellerSettingsDto) {
+        settings = next
+        savedBanner = false
+        failed = false
+    }
 
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -75,57 +91,96 @@ internal fun TravellerSettingsSection(
                 fontWeight = FontWeight.SemiBold,
             )
 
-            // Home country
-            Text(strings.text(UiTextCountryProfile.SETTINGS_HOME_COUNTRY), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                homeOptions.forEach { hc ->
-                    val active = settings.homeCountryKey.equals(hc, ignoreCase = true)
-                    ChoicePill(hc, active, tag = "ts-home-$hc") {
-                        settings = settings.applyHomeCountrySuggestion(hc, null, null, emptyList())
-                        savedBanner = false
+            if (!ready) {
+                if (failed) Button(onClick = { attempt++ }) { Text(strings.text("cp.guide.failed")) }
+                return@Column
+            }
+            val passports = settings.passportNationalities
+            val home = directory.countries.find { it.key == settings.homeCountryKey }
+            val code = settings.referenceCurrency
+            val unset = strings.text(UiTextCountryProfile.SETTINGS_PASSPORT_UNSET)
+            val fields = listOf(
+                Triple("home", UiTextCountryProfile.SETTINGS_HOME_COUNTRY, home?.name ?: settings.homeCountryKey ?: unset),
+                Triple("currency", UiTextCountryProfile.SETTINGS_CURRENCY, listOfNotNull(code, directory.currencies[code]).joinToString(" · ")),
+                Triple("passport", UiTextCountryProfile.SETTINGS_PASSPORT, passports.joinToString(" · ").ifEmpty { unset }),
+                Triple("device", "cp.guide.device", settings.plugProfile.plugTypes.joinToString(" · ").ifEmpty { unset }),
+            )
+            fields.forEach { (kind, label, value) ->
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(enabled = !saving) {
+                    query = ""
+                    picker = if (picker == kind) "" else kind
+                }.testTag("ts-field-$kind"), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(strings.text(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    }
+                    Text(if (picker == kind) "⌄" else "›", color = Color(0xFFABC0FF))
+                }
+                if (picker == kind && kind != "device") {
+                    OutlinedTextField(query, { query = it }, singleLine = true,
+                        label = { Text(strings.text("cp.guide.search")) },
+                        modifier = Modifier.fillMaxWidth().testTag("ts-query"))
+                    val options = when (kind) {
+                        "currency" -> directory.currencies.map { (id, name) -> Triple(id, name, "$id $name") }
+                        else -> directory.countries.filter { kind == "home" || it.iso.length == 2 }
+                            .map { Triple(if (kind == "home") it.key else it.iso, it.name, it.aliases) }.distinctBy { it.first }
+                    }
+                    fun select(id: String) {
+                        when (kind) {
+                            "home" -> directory.countries.find { it.key == id }?.let {
+                                change(settings.applyHomeCountrySuggestion(it.key, it.currency, it.zone,
+                                    if (settings.plugProfile.plugTypes.isEmpty()) it.plugs else emptyList()))
+                            }
+                            "currency" -> change(settings.copy(referenceCurrency = id, explicitCurrencyChosen = true))
+                            "passport" -> change(settings.copy(passportNationalities = when {
+                                id == "NONE" -> emptyList()
+                                passports.firstOrNull() == id -> passports.drop(1)
+                                else -> (listOf(id) + passports).distinct().take(5)
+                            }))
+                        }
+                        picker = ""
+                    }
+                    val quick = when (kind) {
+                        "home" -> listOf("POL", "DEU", "GBR", "USA")
+                        "currency" -> listOf("PLN", "EUR", "USD")
+                        else -> (listOf("NONE", "PL") + passports).distinct()
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        quick.forEach { id ->
+                            ChoicePill(if (id == "NONE") unset else id,
+                                when (kind) {
+                                    "home" -> home?.key == id
+                                    "currency" -> code == id
+                                    else -> (passports.firstOrNull() ?: "NONE") == id
+                                }, "ts-$kind-$id") { select(id) }
+                        }
+                    }
+                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 212.dp)) {
+                        items(options.filter { it.third.contains(query.trim(), ignoreCase = true) }, key = { it.first }) { option ->
+                            Text(listOfNotNull(option.second, option.first,
+                                if (kind == "passport" && passports.firstOrNull() == option.first) strings.text("cp.guide.active") else null
+                            ).joinToString(" · "), modifier = Modifier.fillMaxWidth()
+                                .clickable { select(option.first) }.padding(vertical = 12.dp).testTag("ts-option-$kind-${option.first}"))
+                        }
                     }
                 }
             }
-
-            // Reference currency
-            Text(strings.text(UiTextCountryProfile.SETTINGS_CURRENCY), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                currencies.forEach { cur ->
-                    val active = settings.referenceCurrency.equals(cur, ignoreCase = true)
-                    ChoicePill(cur, active, tag = "ts-currency-$cur") {
-                        settings = settings.copy(referenceCurrency = cur, explicitCurrencyChosen = true)
-                        savedBanner = false
+            if (picker == "device") {
+                val device = settings.plugProfile
+                Text(strings.text("cp.guide.plug"), style = MaterialTheme.typography.labelMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    directory.countries.flatMap { it.plugs }.distinct().sorted().forEach { plug ->
+                        val active = plug in device.plugTypes
+                        Column(Modifier.clickable {
+                            change(settings.copy(plugProfile = device.copy(plugTypes =
+                                if (active) device.plugTypes - plug else device.plugTypes + plug)))
+                        }.testTag("ts-plug-$plug"), horizontalAlignment = Alignment.CenterHorizontally) {
+                            PowerSocketGraphic(plug, active)
+                            Text(if (active) "✓ $plug" else plug)
+                        }
                     }
                 }
-            }
-
-            // Passport citizenship
-            Text(strings.text(UiTextCountryProfile.SETTINGS_PASSPORT), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                passports.forEach { pass ->
-                    val current = settings.passportNationalities.firstOrNull() ?: "NONE"
-                    val active = current == pass
-                    ChoicePill(if (pass == "NONE") strings.text(UiTextCountryProfile.SETTINGS_PASSPORT_UNSET) else pass, active, tag = "ts-passport-$pass") {
-                        val next = if (pass == "NONE") emptyList() else listOf(pass)
-                        settings = settings.copy(passportNationalities = next)
-                        savedBanner = false
-                    }
-                }
-            }
-
-            // Saved plug types
-            Text(strings.text(UiTextCountryProfile.SETTINGS_PLUGS), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                plugChoices.forEach { plug ->
-                    val active = plug in settings.plugProfile.plugTypes
-                    ChoicePill(plug, active, tag = "ts-plug-$plug") {
-                        val next = if (active) settings.plugProfile.plugTypes - plug else settings.plugProfile.plugTypes + plug
-                        settings = settings.copy(plugProfile = settings.plugProfile.copy(plugTypes = next))
-                        savedBanner = false
-                    }
-                }
-            }
-
+                Text(strings.text("cp.guide.check"), style = MaterialTheme.typography.labelMedium)
             // Device voltage capability
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
@@ -135,21 +190,36 @@ internal fun TravellerSettingsSection(
                     DeviceVoltageCapability.UNKNOWN to "?",
                 ).forEach { (cap, label) ->
                     ChoicePill(label, settings.plugProfile.voltageCapability == cap, tag = "ts-volt-${cap.name}") {
-                        settings = settings.copy(plugProfile = settings.plugProfile.copy(voltageCapability = cap))
-                        savedBanner = false
+                        change(settings.copy(plugProfile = device.copy(voltageCapability = cap)))
+                    }
+                }
+            }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ChoicePill("50 Hz", device.supports50Hz, "ts-50") {
+                        change(settings.copy(plugProfile = device.copy(supports50Hz = !device.supports50Hz)))
+                    }
+                    ChoicePill("60 Hz", device.supports60Hz, "ts-60") {
+                        change(settings.copy(plugProfile = device.copy(supports60Hz = !device.supports60Hz)))
+                    }
+                    ChoicePill(strings.text("cp.guide.ground"), device.groundingRequired, "ts-ground") {
+                        change(settings.copy(plugProfile = device.copy(groundingRequired = !device.groundingRequired)))
                     }
                 }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(
+                    enabled = !saving,
                     onClick = {
+                        saving = true
+                        picker = ""
                         scope.launch {
                             cancellableRunCatching { api.updateTravellerSettings(settings) }
                                 .onSuccess {
                                     settings = it
                                     savedBanner = true
-                                }
+                                }.onFailure { failed = true }
+                            saving = false
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF879CF3), contentColor = Color(0xFF0E1422)),
@@ -157,9 +227,10 @@ internal fun TravellerSettingsSection(
                 ) {
                     Text(strings.text(UiTextCountryProfile.SETTINGS_SAVE), fontWeight = FontWeight.SemiBold)
                 }
+                if (failed) Text(strings.text("cp.guide.failed"))
                 if (savedBanner) {
                     Text(
-                        text = "✓",
+                        text = "✓ " + strings.text("cp.guide.saved"),
                         style = MaterialTheme.typography.titleMedium,
                         color = Color(0xFF48B591),
                         modifier = Modifier.padding(top = 8.dp),
@@ -177,7 +248,7 @@ private fun ChoicePill(label: String, selected: Boolean, tag: String, onClick: (
             .clip(RoundedCornerShape(50))
             .background(if (selected) Color(0xFF879CF3).copy(alpha = 0.25f) else Color(0xFF1A2233))
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 11.dp)
             .testTag(tag),
     ) {
         Text(

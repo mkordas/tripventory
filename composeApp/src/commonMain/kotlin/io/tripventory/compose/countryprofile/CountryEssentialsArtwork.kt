@@ -131,7 +131,7 @@ internal fun PowerSocketGraphic(
 ) {
     val norm = socketType.trim().uppercase()
     val plateColor = Color(0xFF28344B)
-    val rimColor = if (compatible) Color(0xFF48B591) else Color(0xFFFFB96D)
+    val rimColor = if (compatible) Color(0xFF48B591) else Color(0xFF9CAED2)
     val holeColor = Color(0xFF0A0F1A)
 
     Canvas(modifier.semantics { contentDescription = "Type $norm socket" }) {
@@ -139,7 +139,7 @@ internal fun PowerSocketGraphic(
         val h = size.height
         val c = Offset(w / 2f, h / 2f)
         drawRoundRect(plateColor, Offset(w * 0.08f, h * 0.08f), Size(w * 0.84f, h * 0.84f), CornerRadius(w * 0.18f))
-        drawRoundRect(rimColor, Offset(w * 0.08f, h * 0.08f), Size(w * 0.84f, h * 0.84f), CornerRadius(w * 0.18f), style = Stroke(width = w * 0.045f))
+        drawRoundRect(rimColor, Offset(w * 0.08f, h * 0.08f), Size(w * 0.84f, h * 0.84f), CornerRadius(w * 0.18f), style = Stroke(width = w * 0.032f))
         when (norm) {
             "A", "B" -> {
                 // Vertical flat blades (+ optional bottom ground pin for B)
@@ -186,8 +186,8 @@ internal fun PowerSocketGraphic(
                     drawCircle(Color(0xFF1A2233), radius = w * 0.30f, center = c)
                     drawCircle(rimColor.copy(alpha = 0.45f), radius = w * 0.30f, center = c, style = Stroke(width = w * 0.025f))
                 }
-                drawCircle(holeColor, radius = w * 0.085f, center = Offset(w * 0.33f, h * 0.50f))
-                drawCircle(holeColor, radius = w * 0.085f, center = Offset(w * 0.67f, h * 0.50f))
+                drawCircle(holeColor, radius = w * 0.058f, center = Offset(w * 0.33f, h * 0.50f))
+                drawCircle(holeColor, radius = w * 0.058f, center = Offset(w * 0.67f, h * 0.50f))
                 if (norm == "E") {
                     drawCircle(rimColor, radius = w * 0.05f, center = Offset(w * 0.50f, h * 0.31f))
                 }

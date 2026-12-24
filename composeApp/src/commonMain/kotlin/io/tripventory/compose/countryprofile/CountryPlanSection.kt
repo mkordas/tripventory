@@ -46,8 +46,11 @@ internal fun CountryPlanSection(
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalUiStrings.current
-    var style by remember { mutableStateOf(ItineraryStyle.ESSENTIAL) }
-    var days by remember { mutableIntStateOf(profile.score.recommendedDaysMin ?: 5) }
+    var style by remember(profile.mapKey) { mutableStateOf(ItineraryStyle.ESSENTIAL) }
+    val short = profile.score.recommendedDaysMin ?: 3
+    val deep = profile.score.recommendedDaysMax ?: 14
+    val standard = (short + deep) / 2
+    var days by remember(profile.mapKey) { mutableIntStateOf(standard) }
     val itinerary = remember(profile.highlights, days, style) {
         CountryRoutePlanner.build(profile.highlights, days, style)
     }
@@ -111,7 +114,14 @@ internal fun CountryPlanSection(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
                                 .background(if (active) Color(0xFF879CF3).copy(alpha = 0.25f) else Color(0xFF1A2233))
-                                .clickable { style = opt }
+                                .clickable {
+                                    style = opt
+                                    days = when (opt) {
+                                        ItineraryStyle.EXPRESS -> short
+                                        ItineraryStyle.ESSENTIAL -> standard
+                                        ItineraryStyle.DEEP_DIVE -> deep
+                                    }
+                                }
                                 .padding(horizontal = 12.dp, vertical = 6.dp),
                         ) {
                             Text(
@@ -123,7 +133,7 @@ internal fun CountryPlanSection(
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(1, 3, 5, 7, 14).forEach { d ->
+                    listOf(short, standard, deep).distinct().forEach { d ->
                         val active = days == d
                         Box(
                             modifier = Modifier
@@ -133,7 +143,7 @@ internal fun CountryPlanSection(
                                 .padding(horizontal = 10.dp, vertical = 5.dp),
                         ) {
                             Text(
-                                text = "${d}d",
+                                text = "$d ${strings.text(UiTextCountryProfile.ENTRY_DAYS)}",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                                 color = if (active) Color(0xFF7BE0BE) else MaterialTheme.colorScheme.onSurfaceVariant,

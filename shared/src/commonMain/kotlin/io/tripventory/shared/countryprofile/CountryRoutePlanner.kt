@@ -55,7 +55,7 @@ object CountryRoutePlanner {
         },
         includeOnlyUnvisited: Boolean = false,
     ): CountryItineraryResult {
-        val safeDays = days.coerceIn(1, 21)
+        val safeDays = days.coerceIn(1, 30)
         val pool = highlights
             .filter { !includeOnlyUnvisited || !it.visited }
             .sortedWith(

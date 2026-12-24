@@ -41,4 +41,12 @@ class FrankfurterFxRateProviderTest {
         assertEquals("identity", resp.rows.first().provider)
         assertTrue(resp.unavailableQuotes.isEmpty())
     }
+
+    @Test
+    fun localSnapshotHasRealCrossRatesAndNeverInventsMissingQuotes() {
+        val fx = provider.snapshotRates("BDT", setOf("PLN", "ISK", "XXX"))
+        assertEquals(0.033165, fx.rows.single { it.quote == "PLN" }.rate, 1e-10)
+        assertEquals(0.033165 / 0.032686, fx.rows.single { it.quote == "ISK" }.rate, 1e-10)
+        assertEquals(listOf("XXX"), fx.unavailableQuotes)
+    }
 }

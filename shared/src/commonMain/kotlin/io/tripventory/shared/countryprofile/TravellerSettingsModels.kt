@@ -5,12 +5,19 @@ import kotlinx.serialization.Serializable
 /** Canonical supported fiat ISO 4217 allowlist for Traveller Settings & reference FX. */
 object SupportedFiatCurrencies {
     val ALL: Set<String> = linkedSetOf(
-        "PLN", "EUR", "USD", "GBP", "CHF", "JPY", "CZK", "HUF", "SEK", "NOK", "DKK", "ISK",
-        "CAD", "AUD", "NZD", "SGD", "HKD", "CNY", "KRW", "THB", "MYR", "IDR", "PHP", "INR",
-        "TRY", "ILS", "ZAR", "BRL", "MXN", "RON", "BGN", "BAM", "RSD", "ALL", "MKD", "MDL",
-        "UAH", "GEL", "AMD", "AZN", "KZT", "AED", "SAR", "QAR", "OMR", "KWD", "BHD", "JOD",
-        "EGP", "MAD", "TND", "KES", "TZS", "NAD", "BWP", "MUR", "SCR", "VND", "TWD", "LKR",
-        "NPR", "CLP", "COP", "PEN", "UYU", "CRC", "DOP", "GTQ", "JMD", "FJD", "XPF",
+        "AED", "AFN", "ALL", "AMD", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT",
+        "BGN", "BHD", "BIF", "BMD", "BND", "BOB", "BRL", "BSD", "BTN", "BWP", "BYN", "BZD",
+        "CAD", "CDF", "CHF", "CLP", "CNY", "COP", "CRC", "CUP", "CVE", "CZK", "DJF", "DKK",
+        "DOP", "DZD", "EGP", "ERN", "ETB", "EUR", "FJD", "FKP", "GBP", "GEL", "GHS", "GIP",
+        "GMD", "GNF", "GTQ", "GYD", "HKD", "HNL", "HTG", "HUF", "IDR", "ILS", "INR", "IQD",
+        "IRR", "ISK", "JMD", "JOD", "JPY", "KES", "KGS", "KHR", "KMF", "KPW", "KRW", "KWD",
+        "KYD", "KZT", "LAK", "LBP", "LKR", "LRD", "LSL", "LYD", "MAD", "MDL", "MGA", "MKD",
+        "MMK", "MNT", "MOP", "MRU", "MUR", "MVR", "MWK", "MXN", "MYR", "MZN", "NAD", "NGN",
+        "NIO", "NOK", "NPR", "NZD", "OMR", "PAB", "PEN", "PGK", "PHP", "PKR", "PLN", "PYG",
+        "QAR", "RON", "RSD", "RUB", "RWF", "SAR", "SBD", "SCR", "SDG", "SEK", "SGD", "SHP",
+        "SLE", "SLS", "SOS", "SRD", "SSP", "STN", "SVC", "SYP", "SZL", "THB", "TJS", "TMT",
+        "TND", "TOP", "TRY", "TTD", "TWD", "TZS", "UAH", "UGX", "USD", "UYU", "UZS", "VES",
+        "VND", "VUV", "WST", "XAF", "XCD", "XCG", "XOF", "XPF", "YER", "ZAR", "ZMW", "ZWG",
     )
 
     val ZERO_DECIMAL: Set<String> = setOf("JPY", "KRW", "ISK", "HUF", "CLP", "VND", "XPF", "IDR")
@@ -47,10 +54,10 @@ enum class DrivingDocumentType {
 
 @Serializable
 data class PlugProfileDto(
-    val plugTypes: List<String> = listOf("C", "E"),
-    val voltageCapability: DeviceVoltageCapability = DeviceVoltageCapability.DUAL_VOLTAGE_100_240,
-    val supports50Hz: Boolean = true,
-    val supports60Hz: Boolean = true,
+    val plugTypes: List<String> = emptyList(),
+    val voltageCapability: DeviceVoltageCapability = DeviceVoltageCapability.UNKNOWN,
+    val supports50Hz: Boolean = false,
+    val supports60Hz: Boolean = false,
     val groundingRequired: Boolean = false,
 )
 

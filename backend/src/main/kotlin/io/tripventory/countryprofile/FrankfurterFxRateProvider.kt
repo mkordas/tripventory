@@ -30,6 +30,9 @@ class FrankfurterFxRateProvider(
     @Value("\${tripventory.fx.enabled:false}") private val liveFetchEnabled: Boolean = false,
     @Value("\${tripventory.fx.base-url:https://api.frankfurter.dev/v2/rates}") private val baseUrl: String = "https://api.frankfurter.dev/v2/rates",
 ) {
+    @org.springframework.beans.factory.annotation.Autowired
+    private lateinit var environment: org.springframework.core.env.Environment
+
     private val httpClient: HttpClient = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(4))
         .build()
@@ -53,6 +56,9 @@ class FrankfurterFxRateProvider(
             return FxRatesResponseDto(base = base, rows = sameRows, retrievedAt = now.toString())
         }
 
+        if (!liveFetchEnabled && this::environment.isInitialized && "local" in environment.activeProfiles) {
+            return snapshotRates(base, remoteQuotes, sameRows)
+        }
         val cached = loadCached(base, remoteQuotes)
         val freshEnough = remoteQuotes.all { q ->
             val entry = cached[q]
@@ -206,5 +212,24 @@ class FrankfurterFxRateProvider(
         val rHome = viaEur[home]
         val cross = MentalFxEngine.crossRate(rLocal?.rate, rHome?.rate, rLocal?.date, rHome?.date) ?: return null
         return FxRateRowDto(local, home, rHome!!.date, cross, "frankfurter-v2-cross", now.toString())
+    }
+
+    // Reference fixture for the local profile only. No account data or remote calls.
+    private val reference by lazy {
+        checkNotNull(javaClass.getResourceAsStream("/catalogue/country-profile/fx-nbp-2026-12-23.tsv"))
+            .bufferedReader().useLines { lines ->
+                lines.filterNot { it.startsWith("#") }.associate {
+                    it.substringBefore('\t') to it.substringAfter('\t').toDouble()
+                }
+            }
+    }
+
+    internal fun snapshotRates(base: String, quotes: Set<String>, same: List<FxRateRowDto> = emptyList()): FxRatesResponseDto {
+        val rows = same + quotes.mapNotNull { quote ->
+            val from = reference[base] ?: return@mapNotNull null
+            val to = reference[quote] ?: return@mapNotNull null
+            FxRateRowDto(base, quote, "2026-12-23", from / to, "NBP fixture")
+        }
+        return FxRatesResponseDto(base, rows, quotes.filter { q -> rows.none { it.quote == q } }, offlineFallback = true)
     }
 }

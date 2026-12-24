@@ -236,19 +236,11 @@ internal fun CountryProfileCartography(
                         }
                         path.close()
                         drawPath(path, activeAccent.copy(alpha = 0.18f))
-                        drawPath(path, activeAccent.copy(alpha = 0.32f), style = Stroke(width = 5.dp.toPx()))
+                        drawPath(path, activeAccent.copy(alpha = 0.14f), style = Stroke(width = 3.dp.toPx()))
                         drawPath(path, activeAccent, style = Stroke(width = 1.6.dp.toPx()))
                     }
 
-                    // Capital / center beacon
-                    if (profile.centerLatitude != null && profile.centerLongitude != null) {
-                        val rawLon = profile.centerLongitude!!.toFloat()
-                        val lon = if (wrapsAntimeridian && rawLon < 0f) rawLon + 360f else rawLon
-                        val cx = offX + (lon - normMinLon) * cosLat * scale
-                        val cy = offY + (maxLat - profile.centerLatitude!!.toFloat()) * scale
-                        drawCircle(Color(0xFFFFFFFF).copy(alpha = 0.18f), radius = 10.dp.toPx(), center = Offset(cx, cy))
-                        drawCircle(Color(0xFFFFFFFF), radius = 3.5.dp.toPx(), center = Offset(cx, cy))
-                    }
+
                 }
             }
         }

@@ -1,5 +1,16 @@
 package io.tripventory.compose.countryprofile
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,6 +69,7 @@ internal fun CountryEssentialsSection(
     onToggleChecklist: (String, Boolean) -> Unit,
     onOpenLandingView: () -> Unit,
     modifier: Modifier = Modifier,
+    arrival: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val ess = profile.essentials
@@ -68,7 +80,22 @@ internal fun CountryEssentialsSection(
     val powerEval = remember(ess.power, travellerSettings.plugProfile) {
         CountryEssentialsEvaluators.evaluatePower(ess.power, travellerSettings.plugProfile)
     }
-    val activePassport = travellerSettings.passportNationalities.firstOrNull() ?: "PL"
+    val directory = travellerDirectory()
+    val home = directory.countries.find { it.key == travellerSettings.homeCountryKey }
+    val differentVoltage = home?.low != null && home.high != null &&
+        ((ess.power.voltageMax ?: Int.MAX_VALUE) < home.low || (ess.power.voltageMin ?: 0) > home.high)
+    val activePassport = travellerSettings.passportNationalities.firstOrNull()
+    var detail by remember(profile.mapKey) { mutableStateOf("") }
+    var expandedList by remember(profile.mapKey) { mutableStateOf(false) }
+    val voltage = listOfNotNull(ess.power.voltageMin, ess.power.voltageMax).distinct().joinToString("–")
+    val freq = listOfNotNull(ess.power.frequencyHz, ess.power.additionalFrequencyHz).distinct().joinToString("/")
+    val mains = listOfNotNull(voltage.takeIf { it.isNotEmpty() }?.let { "$it V" },
+        freq.takeIf { it.isNotEmpty() }?.let { "$it Hz" }).joinToString(" · ")
+    val drive = strings.text(when (ess.driving.side) {
+        DrivingSide.LEFT -> UiTextCountryProfile.DRIVE_LEFT
+        DrivingSide.RIGHT -> UiTextCountryProfile.DRIVE_RIGHT
+        DrivingSide.UNKNOWN -> UiTextCountryProfile.DRIVE_UNKNOWN
+    })
     val entryRule = remember(ess.entryRules, activePassport, todayIso) {
         CountryEssentialsEvaluators.evaluateEntryRule(ess.entryRules, activePassport, todayIso)
     }
@@ -76,40 +103,36 @@ internal fun CountryEssentialsSection(
     var showConverter by remember { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // 8-essential owner sign-off summary grid
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            maxItemsInEachRow = 2,
-        ) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // 1. Tap water
-            EssentialTile(title = waterLabel(waterVerdict, strings), subtitle = if (waterVerdict == ess.tapWater.verdict) waterScope(ess.tapWater.scope, strings) else null, modifier = Modifier.weight(1f)) {
+            EssentialTile(title = waterLabel(waterVerdict, strings), subtitle = null, modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-water"), onClick = { detail = "water" }) {
                 TapWaterGraphic(waterVerdict, waterLabel(waterVerdict, strings))
             }
             // 2. Power sockets + voltage
             EssentialTile(
-                title = powerLabel(powerEval.status, strings),
-                subtitle = if (ess.power.socketTypes.isNotEmpty()) {
-                    val voltage = listOfNotNull(ess.power.voltageMin, ess.power.voltageMax).distinct().joinToString("–").ifBlank { "?" }
-                    val freq = listOfNotNull(ess.power.frequencyHz, ess.power.additionalFrequencyHz).distinct().joinToString("/").ifBlank { "?" }
-                    "${ess.power.socketTypes.joinToString("/")} · ${voltage}V · ${freq}Hz"
-                } else null,
-                modifier = Modifier.weight(1f),
+                title = ess.power.socketTypes.joinToString(" · ").ifEmpty { strings.text(UiTextCountryProfile.UNKNOWN) },
+                subtitle = mains,
+                modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-power"), onClick = { detail = "power" },
             ) {
+                if (differentVoltage || powerEval.needsVoltageConverter) {
+                    Text("⚠ " + strings.text("cp.guide.voltage"), style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFFFFC184), textAlign = TextAlign.Center)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val types = (powerEval.compatibleSocketTypes + ess.power.socketTypes).distinct().take(2).ifEmpty { listOf("?") }
+                    val types = ess.power.socketTypes.take(2)
                     types.forEach { st ->
-                        PowerSocketGraphic(st, compatible = st in powerEval.compatibleSocketTypes)
+                        PowerSocketGraphic(st, compatible = st in powerEval.compatibleSocketTypes, modifier = Modifier.size(36.dp))
                     }
                 }
             }
+        }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // 3. Card vs cash
-            EssentialTile(title = cardCashLabel(ess.cardCash.band, strings), subtitle = ess.cardCash.ruralNote, modifier = Modifier.weight(1f)) {
+            EssentialTile(title = cardCashLabel(ess.cardCash.band, strings), subtitle = null, modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-card"), onClick = { detail = "card" }) {
                 CardCashGraphic(ess.cardCash.band, cardCashLabel(ess.cardCash.band, strings))
             }
             // 4. Driving side (graphic ONLY on summary; localized semantics attached)
-            EssentialTile(title = null, subtitle = null, modifier = Modifier.weight(1f)) {
+            EssentialTile(title = null, subtitle = null, modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-driving"), onClick = { detail = "driving" }) {
                 DrivingSideGraphic(
                     side = ess.driving.side,
                     modifier = Modifier.size(width = 84.dp, height = 72.dp).testTag("cp-driving-side"),
@@ -120,6 +143,8 @@ internal fun CountryEssentialsSection(
                     },
                 )
             }
+        }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // 5. Local clock vs device TZ
             val clockText by produceState(computeLocalClockPair(ess.primaryTimeZoneId, Clock.System.now()), ess.primaryTimeZoneId) {
                 while (true) {
@@ -128,7 +153,7 @@ internal fun CountryEssentialsSection(
                     delay(60_000L - (now.toEpochMilliseconds() % 60_000L))
                 }
             }
-            EssentialTile(title = strings.text(UiTextCountryProfile.TIME_NOW), subtitle = clockText.second?.let { strings.text("cp.time.difference", it) }, modifier = Modifier.weight(1f)) {
+            EssentialTile(title = clockText.second?.let { durationText(it, strings) }, subtitle = profile.atlas.capital?.takeIf { ess.timeZoneIds.size > 1 }, modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-clock"), onClick = { detail = "clock" }) {
                 Text(
                     text = clockText.first,
                     style = MaterialTheme.typography.titleLarge,
@@ -138,31 +163,30 @@ internal fun CountryEssentialsSection(
             }
             // 6. Entry documents (Polish citizens only in v1)
             EssentialTile(
-                title = if (entryRule.caveatKey == "BANGLADESH_DAC") strings.text("cp.entry.conditional_dac") else entryLabel(entryRule.outcome, strings),
-                subtitle = entryRule.caveatKey?.let { entryCaveat(it, strings) } ?: listOfNotNull(
-                    entryRule.stayLimitDays?.let { "$it ${strings.text(UiTextCountryProfile.ENTRY_DAYS)}" },
-                    entryRule.stayLimitMonths?.let { "$it ${strings.text(UiTextCountryProfile.ENTRY_MONTHS)}" },
-                    entryRule.rollingWindowDays?.let { "/ $it ${strings.text(UiTextCountryProfile.ENTRY_DAYS)}" },
-                ).joinToString(" ").ifBlank { null },
-                modifier = Modifier.weight(1f),
+                title = if (activePassport == null) strings.text("cp.guide.choose") else if (entryRule.caveatKey == "BANGLADESH_DAC") strings.text("cp.entry.conditional_dac") else entryLabel(entryRule.outcome, strings),
+                subtitle = entryRule.caveatKey?.takeUnless { it == "BANGLADESH_DAC" }?.let { entryCaveat(it, strings) },
+                modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-entry"), onClick = { detail = "entry" },
             ) {
-                Text(
-                    text = if (activePassport == "PL") "PL" else activePassport,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = when (entryRule.outcome) {
-                        EntryOutcome.ID_ONLY_OR_PASSPORT, EntryOutcome.PASSPORT_VISA_FREE -> Color(0xFF48B591)
-                        EntryOutcome.UNSUPPORTED_CITIZENSHIP, EntryOutcome.UNKNOWN -> Color(0xFFFFB96D)
-                        else -> Color(0xFF879CF3)
-                    },
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Canvas(Modifier.size(34.dp, 26.dp)) {
+                        val ink = Color(0xFF9FB8FF)
+                        drawRoundRect(ink, cornerRadius = CornerRadius(4.dp.toPx()))
+                        drawCircle(Color(0xFF223052), size.height * .14f, Offset(size.width * .28f, size.height * .4f))
+                        drawArc(Color(0xFF223052), 180f, 180f, true, Offset(size.width*.10f,size.height*.59f), Size(size.width*.36f,size.height*.34f))
+                        for (y in listOf(.35f,.54f,.73f)) drawLine(Color(0xFF223052), Offset(size.width*.54f,size.height*y),
+                            Offset(size.width*.85f,size.height*y), 1.5.dp.toPx())
+                    }
+                    activePassport?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
+                }
             }
+        }
+        if (!arrival) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // 7. Languages, English practicality 1-5 & script specimen
             EssentialTile(
-                title = ess.languages.englishPracticalityBand?.let { "${strings.text(UiTextCountryProfile.ENGLISH_BAND_LABEL)}: $it/5" }
+                title = ess.languages.englishPracticalityBand?.let { "${strings.text("cp.guide.english")} · $it/5" }
                     ?: strings.text(UiTextCountryProfile.UNKNOWN),
-                subtitle = ess.languages.scriptSpecimen,
-                modifier = Modifier.weight(1f),
+                subtitle = null,
+                modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-languages"), onClick = { detail = "languages" },
             ) {
                 EnglishPracticalityBars(
                     band = ess.languages.englishPracticalityBand,
@@ -170,70 +194,147 @@ internal fun CountryEssentialsSection(
                 )
             }
             // 8. Measurement systems (graphic-only unit symbols)
-            EssentialTile(title = null, subtitle = null, modifier = Modifier.weight(1f)) {
+            EssentialTile(title = null, subtitle = null, modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-units"), onClick = { detail = "units" }) {
                 MeasurementUnitsStrip(ess.measurements)
             }
         }
 
-        val entryDetail = when (entryRule.caveatKey) {
-            "BANGLADESH_DAC" -> "cp.entry.detail.bgd"
-            "CHINA_ORDINARY" -> "cp.entry.detail.chn"
-            "UGANDA_SINGLE" -> "cp.entry.detail.uga"
-            "RWANDA_SINGLE" -> "cp.entry.detail.rwa"
-            "SINGAPORE_PASS" -> "cp.entry.detail.sgp"
-            "GEORGIA_INSURANCE" -> "cp.entry.detail.geo"
-            else -> null
-        }
-        entryDetail?.let { detail ->
-            Text(strings.text(detail), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("country-entry-caveat"))
-        }
-        entryRule.officialPortalUrl?.takeIf { it.startsWith("https://") }?.let { url ->
-            TextButton(onClick = { runCatching { uriHandler.openUri(url) } }, modifier = Modifier.testTag("country-entry-official-source")) {
-                Text(strings.text(UiTextCountryProfile.ENTRY_SOURCE))
-            }
-        }
+        if (detail.isNotEmpty()) Dialog(onDismissRequest = { detail = "" }) {
+            Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp).testTag("cp-detail"),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    when (detail) {
+                        "entry" -> {
+                            Text(if (activePassport == null) strings.text("cp.guide.choose") else
+                                if (entryRule.caveatKey == "BANGLADESH_DAC") strings.text("cp.entry.conditional_dac")
+                                else entryLabel(entryRule.outcome, strings), fontWeight = FontWeight.Bold)
+                            val conditions = entryRule.caveatKey?.let { entryCaveat(it, strings) } ?: listOfNotNull(
+                    entryRule.stayLimitDays?.let { "$it ${strings.text(UiTextCountryProfile.ENTRY_DAYS)}" },
+                    entryRule.stayLimitMonths?.let { "$it ${strings.text(UiTextCountryProfile.ENTRY_MONTHS)}" },
+                    entryRule.rollingWindowDays?.let { "/ $it ${strings.text(UiTextCountryProfile.ENTRY_DAYS)}" },
+                ).joinToString(" ").ifBlank { null }
+                            conditions?.let { Text(it) }
+                            entryRule.provenance?.reviewedAt?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
+                        val entryDetail = when (entryRule.caveatKey) {
+                            "BANGLADESH_DAC" -> "cp.entry.detail.bgd"
+                            "CHINA_ORDINARY" -> "cp.entry.detail.chn"
+                            "UGANDA_SINGLE" -> "cp.entry.detail.uga"
+                            "RWANDA_SINGLE" -> "cp.entry.detail.rwa"
+                            "SINGAPORE_PASS" -> "cp.entry.detail.sgp"
+                            "GEORGIA_INSURANCE" -> "cp.entry.detail.geo"
+                            else -> null
+                        }
+                        entryDetail?.let { detail ->
+                            Text(strings.text(detail), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("country-entry-caveat"))
+                        }
+                        entryRule.officialPortalUrl?.takeIf { it.startsWith("https://") }?.let { url ->
+                            TextButton(onClick = { runCatching { uriHandler.openUri(url) } }, modifier = Modifier.testTag("country-entry-official-source")) {
+                                Text(strings.text(UiTextCountryProfile.ENTRY_SOURCE))
+                            }
+                        }
 
-        entryRule.mfaUrl?.takeIf { it.startsWith("https://") && it != entryRule.officialPortalUrl }?.let { url ->
-            TextButton(onClick = { runCatching { uriHandler.openUri(url) } }) {
-                Text(strings.text("cp.entry.source_more"))
-            }
-        }
+                        entryRule.mfaUrl?.takeIf { it.startsWith("https://") && it != entryRule.officialPortalUrl }?.let { url ->
+                            TextButton(onClick = { runCatching { uriHandler.openUri(url) } }) {
+                                Text(strings.text("cp.entry.source_more"))
+                            }
+                        }
 
-        // Entry rule caveat / conflict warning banner (when applicable)
-        val hasEntryNotes = !entryRule.summaryNote.isNullOrBlank() ||
-            !entryRule.regionalCaveat.isNullOrBlank() ||
-            !entryRule.conflictWarning.isNullOrBlank()
-        if (hasEntryNotes) {
-            val isConflict = !entryRule.conflictWarning.isNullOrBlank()
-            val accent = if (isConflict) Color(0xFFFF7A7A) else Color(0xFFFFB96D)
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = accent.copy(alpha = 0.12f),
-                modifier = Modifier.fillMaxWidth().testTag("cp-entry-caveat"),
-            ) {
-                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    entryRule.conflictWarning?.takeIf { it.isNotBlank() }?.let { warn ->
-                        Text(
-                            text = warn,
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFFFF9A9A),
-                        )
+                        // Entry rule caveat / conflict warning banner (when applicable)
+                        val hasEntryNotes = !entryRule.summaryNote.isNullOrBlank() ||
+                            !entryRule.regionalCaveat.isNullOrBlank() ||
+                            !entryRule.conflictWarning.isNullOrBlank()
+                        if (hasEntryNotes) {
+                            val isConflict = !entryRule.conflictWarning.isNullOrBlank()
+                            val accent = if (isConflict) Color(0xFFFF7A7A) else Color(0xFFFFB96D)
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = accent.copy(alpha = 0.12f),
+                                modifier = Modifier.fillMaxWidth().testTag("cp-entry-caveat"),
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    entryRule.conflictWarning?.takeIf { it.isNotBlank() }?.let { warn ->
+                                        Text(
+                                            text = warn,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = Color(0xFFFF9A9A),
+                                        )
+                                    }
+                                    entryRule.summaryNote?.takeIf { it.isNotBlank() }?.let { note ->
+                                        Text(
+                                            text = note,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                    entryRule.regionalCaveat?.takeIf { it.isNotBlank() }?.let { cav ->
+                                        Text(
+                                            text = cav,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color(0xFFFFD19A),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        }
+                        "water" -> {
+                            Text(waterLabel(waterVerdict, strings), fontWeight = FontWeight.Bold)
+                            if (waterVerdict == ess.tapWater.verdict) waterScope(ess.tapWater.scope, strings)?.let { Text(it) }
+                            ess.tapWater.advisorySummary?.let { Text(it) }
+                        }
+                        "power" -> {
+                            Text(mains, fontWeight = FontWeight.Bold)
+                            FlowRow {
+                                ess.power.socketTypes.forEach { type ->
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        PowerSocketGraphic(type, type in powerEval.compatibleSocketTypes)
+                                        Text(type)
+                                    }
+                                }
+                            }
+                            if (ess.power.socketTypes.any { it == "C" || it == "F" }) Text(strings.text("cp.guide.cf"))
+                            Text(if (powerEval.status == PowerCompatibilityStatus.CHECK_DEVICE_LABEL ||
+                                powerEval.status == PowerCompatibilityStatus.FREQUENCY_OR_GROUNDING_RISK)
+                                strings.text("cp.guide.check") else powerLabel(powerEval.status, strings))
+                        }
+                        "driving" -> {
+                            Text(drive, fontWeight = FontWeight.Bold)
+                            ess.driving.tollSystem?.let { Text(it) }
+                        }
+                        "card" -> {
+                            Text(cardCashLabel(ess.cardCash.band, strings), fontWeight = FontWeight.Bold)
+                            ess.cardCash.ruralNote?.let { Text(it) }
+                            ess.currencies.forEach { Text(directory.currencies[it.code] ?: it.name) }
+                        }
+                        "clock" -> ess.timeZoneIds.ifEmpty { listOfNotNull(ess.primaryTimeZoneId) }.forEach {
+                            Text(it.replace('_', ' ') + " · " + computeLocalClockPair(it, Clock.System.now()).first)
+                        }
+                        "languages" -> {
+                            Text(ess.languages.officialLanguages.joinToString(" · "))
+                            ess.languages.scriptSpecimen?.let { Text(it) }
+                            ess.phrases.forEach { Text(listOfNotNull(it.nativeText, it.transliteration).joinToString(" · ")) }
+                        }
+                        "units" -> with(ess.measurements) {
+                            Text(listOf(distanceUnit, speedUnit, temperatureUnit, lengthUnit, weightUnit, fuelUnit).joinToString(" · "))
+                            Text("1 mi ≈ 1.61 km   ·   1 lb ≈ 0.45 kg")
+                            Text("0 °C = 32 °F   ·   20 °C = 68 °F")
+                        }
                     }
-                    entryRule.summaryNote?.takeIf { it.isNotBlank() }?.let { note ->
-                        Text(
-                            text = note,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+                    val source = when (detail) {
+                        "power" -> ess.power.provenance
+                        "water" -> ess.tapWater.provenance
+                        else -> null
                     }
-                    entryRule.regionalCaveat?.takeIf { it.isNotBlank() }?.let { cav ->
-                        Text(
-                            text = cav,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFFFD19A),
-                        )
+                    source?.sourceUrl?.takeIf { it.startsWith("https://") }?.let { url ->
+                        TextButton(onClick = { uriHandler.openUri(url) }) {
+                            Text(listOfNotNull(url.substringAfter("://").substringBefore('/'), source.reviewedAt).joinToString(" · "))
+                        }
+                    }
+                    TextButton(onClick = { detail = "" }, modifier = Modifier.testTag("cp-detail-close")) {
+                        Text(strings.text("country.close"))
                     }
                 }
             }
@@ -244,6 +345,7 @@ internal fun CountryEssentialsSection(
         if (localCurr != null) {
             FxPocketCard(
                 localCode = localCurr.code,
+                currencyName = directory.currencies[localCurr.code] ?: localCurr.name,
                 homeCode = travellerSettings.referenceCurrency,
                 fxHint = fxHint,
                 expanded = showConverter,
@@ -252,31 +354,18 @@ internal fun CountryEssentialsSection(
         }
 
         // Personal checklist
-        if (profile.checklist.isNotEmpty()) {
+        if (!arrival && profile.checklist.isNotEmpty()) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = strings.text(UiTextCountryProfile.CHECKLIST_TITLE),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        TextButton(
-                            onClick = onOpenLandingView,
-                            modifier = Modifier.testTag("cp-open-landing"),
-                        ) {
-                            Text(strings.text(UiTextCountryProfile.LANDING_PACK))
-                        }
-                    }
-                    profile.checklist.forEachIndexed { idx, item ->
+                    Text(strings.text(UiTextCountryProfile.CHECKLIST_TITLE) +
+                        "  ${profile.checklist.count { it.completed }}/${profile.checklist.size}   " + if (expandedList) "⌃" else "⌄",
+                        modifier = Modifier.fillMaxWidth().clickable { expandedList = !expandedList }
+                            .padding(vertical = 8.dp).testTag("cp-checklist-toggle"))
+                    if (expandedList) profile.checklist.forEachIndexed { idx, item ->
                         if (idx > 0) HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -323,12 +412,12 @@ internal fun CountryEssentialsSection(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
+                if (!arrival) Text(
                     text = strings.text(UiTextCountryProfile.EMERGENCY_TITLE),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
-                EmergencyNumbersSummary(ess.emergency)
+                if (!arrival) EmergencyNumbersSummary(ess.emergency)
                 if (ess.phrases.isNotEmpty()) {
                     HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
                     Text(
@@ -356,35 +445,37 @@ private fun EssentialTile(
     title: String?,
     subtitle: String?,
     modifier: Modifier = Modifier,
+    onClick: () -> Unit,
     graphic: @Composable () -> Unit,
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier.heightIn(min = 112.dp),
+        modifier = modifier.heightIn(min = 108.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick),
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            if (title == null && subtitle.isNullOrBlank()) {
-                Box(Modifier.fillMaxWidth().heightIn(min = 88.dp), contentAlignment = Alignment.Center) { graphic() }
-            } else {
+        Box(contentAlignment = Alignment.Center) {
+            Text("›", Modifier.align(Alignment.TopEnd).padding(end = 9.dp, top = 4.dp),
+                color = Color(0xFF8A9ABB), style = MaterialTheme.typography.labelMedium)
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
+            ) {
                 graphic()
-            }
             if (title != null) {
                 Text(
-                    text = title,
+                    text = title, textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
             if (!subtitle.isNullOrBlank()) {
                 Text(
-                    text = subtitle,
+                    text = subtitle, textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
             }
         }
     }
@@ -393,6 +484,7 @@ private fun EssentialTile(
 @Composable
 internal fun FxPocketCard(
     localCode: String,
+    currencyName: String,
     homeCode: String,
     fxHint: MentalFxHint?,
     expanded: Boolean,
@@ -412,7 +504,8 @@ internal fun FxPocketCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column {
+                Column(Modifier.weight(1f)) {
+                    Text(currencyName, style = MaterialTheme.typography.titleSmall)
                     Text(
                         text = "$localCode → $homeCode",
                         style = MaterialTheme.typography.labelLarge,
@@ -424,23 +517,31 @@ internal fun FxPocketCard(
                         fxHint.freshness == FxFreshness.SAME_CURRENCY -> strings.text(UiTextCountryProfile.FX_SAME)
                         fxHint.freshness == FxFreshness.EXPIRED_SUPPRESSED -> "${strings.text(UiTextCountryProfile.FX_DATED)} · ${fxHint.publicationDate ?: ""}"
                         else -> listOfNotNull(
-                            fxHint.publicationDate,
+                            if (fxHint.freshness == FxFreshness.DATED) strings.text(UiTextCountryProfile.FX_DATED) else null,
+                            fxHint.provider?.takeIf { it.startsWith("NBP") }, fxHint.publicationDate,
                             if (fxHint.nearParityCue && fxHint.op != FxShortcutOp.ONE_TO_ONE) strings.text(UiTextCountryProfile.FX_NEAR_PARITY) else null,
                         ).joinToString(" · ")
                     }
                     Text(cue, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                fxHint?.symbolLabel?.takeIf { it.isNotBlank() }?.let { label ->
+                fxHint?.rate?.takeIf { fxHint.freshness == FxFreshness.FRESH || fxHint.freshness == FxFreshness.DATED }?.let { rate ->
+                    val amount = when {
+                        rate < 0.01 -> 1000
+                        rate < 0.1 -> 100
+                        rate < 1 -> 10
+                        else -> 1
+                    }
+                    val label = "$amount $localCode ≈\n${strings.decimal(amount * rate, 2)} $homeCode"
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.End,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
 
-            if (expanded && fxHint?.rate != null && fxHint.freshness != FxFreshness.SAME_CURRENCY) {
+            if (expanded && fxHint?.rate != null && fxHint.freshness in setOf(FxFreshness.FRESH, FxFreshness.DATED)) {
                 OutlinedTextField(
                     value = inputText,
                     onValueChange = { inputText = it },
@@ -559,16 +660,28 @@ internal fun EmergencyNumbersSummary(raw: EmergencyNumbersDto) {
         numbers.ambulance?.takeIf { it != numbers.general }?.let { "${strings.text("cp.emergency.ambulance")}: $it" },
         numbers.fire?.takeIf { it != numbers.general }?.let { "${strings.text("cp.emergency.fire")}: $it" },
     )
-    Column(Modifier.fillMaxWidth().testTag("cp-emergency-numbers")) {
+    var showSource by remember(raw) { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().clickable { showSource = !showSource }.testTag("cp-emergency-numbers")) {
         Text(
             text = if (entries.isEmpty()) strings.text("cp.emergency.unverified") else entries.joinToString("  ·  "),
             style = MaterialTheme.typography.bodyMedium,
             color = if (entries.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFFFFB96D),
         )
-        numbers.provenance?.sourceUrl?.let { source ->
+        if (showSource) numbers.provenance?.sourceUrl?.let { source ->
             TextButton(onClick = { uriHandler.openUri(source) }) {
                 Text(strings.text("cp.emergency.source"))
             }
         }
     }
+}
+
+private fun durationText(offset: String, strings: io.tripventory.compose.UiStrings): String {
+    val hours = offset.drop(1).substringBefore(':').toInt()
+    val minutes = offset.substringAfter(':').toInt()
+    if (hours == 0 && minutes == 0) return strings.text("cp.guide.same")
+    val unit = strings.text(if (hours == 1) "cp.guide.hour" else "cp.guide.hours")
+    return offset.first().toString() + listOfNotNull(
+        if (hours > 0) "$hours $unit" else null,
+        if (minutes > 0) "$minutes min" else null,
+    ).joinToString(" ")
 }

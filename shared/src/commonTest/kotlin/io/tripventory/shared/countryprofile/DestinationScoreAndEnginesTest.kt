@@ -74,29 +74,32 @@ class DestinationScoreAndEnginesTest {
         // Power compatibility: dual voltage vs fixed voltage vs unknown label
         val jpPower = PowerInfoDto(socketTypes = listOf("A", "B"), voltageMin = 100, voltageMax = 100, frequencyHz = 50,
             provenance = FactProvenance("Official", sourceUrl = "https://example.org/power"))
-        val dualRes = CountryEssentialsEvaluators.evaluatePower(jpPower, PlugProfileDto(listOf("C", "E"), DeviceVoltageCapability.DUAL_VOLTAGE_100_240))
+        assertEquals(PowerCompatibilityStatus.CHECK_DEVICE_LABEL,
+            CountryEssentialsEvaluators.evaluatePower(jpPower, PlugProfileDto()).status)
+        assertEquals(EntryOutcome.UNKNOWN, CountryEssentialsEvaluators.evaluateEntryRule(emptyList(), null, "2026-12-24").outcome)
+        val dualRes = CountryEssentialsEvaluators.evaluatePower(jpPower, PlugProfileDto(listOf("C", "E"), DeviceVoltageCapability.DUAL_VOLTAGE_100_240, supports50Hz = true, supports60Hz = true))
         assertEquals(PowerCompatibilityStatus.ADAPTER_SUFFICIENT, dualRes.status)
         assertTrue(dualRes.needsAdapter)
         assertFalse(dualRes.needsVoltageConverter)
 
         val mixedSockets = jpPower.copy(socketTypes = listOf("G", "C", "D", "K"), voltageMin = 220, voltageMax = 220)
         val mixedSocketResult = CountryEssentialsEvaluators.evaluatePower(mixedSockets,
-            PlugProfileDto(listOf("C", "E"), DeviceVoltageCapability.DUAL_VOLTAGE_100_240))
+            PlugProfileDto(listOf("C", "E"), DeviceVoltageCapability.DUAL_VOLTAGE_100_240, supports50Hz = true, supports60Hz = true))
         assertEquals(PowerCompatibilityStatus.ADAPTER_MAY_BE_NEEDED, mixedSocketResult.status)
         assertTrue(mixedSocketResult.mixedWarning)
         assertEquals(listOf("C", "K"), mixedSocketResult.compatibleSocketTypes)
 
-        val fixedRes = CountryEssentialsEvaluators.evaluatePower(jpPower, PlugProfileDto(listOf("C", "E"), DeviceVoltageCapability.FIXED_220_240))
+        val fixedRes = CountryEssentialsEvaluators.evaluatePower(jpPower, PlugProfileDto(listOf("C", "E"), DeviceVoltageCapability.FIXED_220_240, supports50Hz = true, supports60Hz = true))
         assertEquals(PowerCompatibilityStatus.VOLTAGE_CONVERTER_REQUIRED, fixedRes.status)
 
-        val unknownRes = CountryEssentialsEvaluators.evaluatePower(jpPower, PlugProfileDto(listOf("C"), DeviceVoltageCapability.UNKNOWN))
+        val unknownRes = CountryEssentialsEvaluators.evaluatePower(jpPower, PlugProfileDto(listOf("C"), DeviceVoltageCapability.UNKNOWN, supports50Hz = true, supports60Hz = true))
         assertEquals(PowerCompatibilityStatus.CHECK_DEVICE_LABEL, unknownRes.status)
 
-        val dual = PlugProfileDto(listOf("A"), DeviceVoltageCapability.DUAL_VOLTAGE_100_240)
+        val dual = PlugProfileDto(listOf("A"), DeviceVoltageCapability.DUAL_VOLTAGE_100_240, supports50Hz = true, supports60Hz = true)
         assertEquals(PowerCompatibilityStatus.CHECK_DEVICE_LABEL, CountryEssentialsEvaluators.evaluatePower(jpPower.copy(provenance = null), dual).status)
         val mixed = jpPower.copy(voltageMin = 110, voltageMax = 220)
         assertEquals(PowerCompatibilityStatus.CHECK_DEVICE_LABEL, CountryEssentialsEvaluators.evaluatePower(mixed,
-            PlugProfileDto(listOf("A"), DeviceVoltageCapability.FIXED_220_240)).status)
+            PlugProfileDto(listOf("A"), DeviceVoltageCapability.FIXED_220_240, supports50Hz = true, supports60Hz = true)).status)
         assertEquals(PowerCompatibilityStatus.CHECK_DEVICE_LABEL, CountryEssentialsEvaluators.evaluatePower(jpPower.copy(frequencyHz = null), dual).status)
         // Entry docs: non-Polish passport clears PL verdict
         val rule = EntryRuleDto(citizenshipIso2 = "PL", outcome = EntryOutcome.PASSPORT_VISA_FREE, stayLimitDays = 90,

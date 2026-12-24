@@ -38,7 +38,7 @@ SCORES_M_Z: dict[str, tuple[float, float, float, float, str, str, int, int]] = {
     "PAK": (9.5, 9.2, 8.6, 8.6, "Hunza Valley, Concordia & K2 Karakoram base", "10–16 days", 10, 16),
     "PAN": (8.4, 8.1, 7.5, 7.6, "Panama Canal locks, San Blas & Boquete", "6–9 days", 6, 9),
     "PCN": (7.4, 6.8, 4.4, 4.0, "Adamstown cliffs & Henderson Atoll", "3–5 days", 3, 5),
-    "PHL": (9.3, 9.0, 8.9, 8.6, "El Nido limestone lagoons & Banaue terraces", "10–16 days", 10, 16),
+    "PHL": (9.3, 9.0, 8.9, 8.6, "El Nido limestone lagoons & Banaue terraces", "5–21 days", 5, 21),
     "PLW": (8.9, 8.7, 6.8, 5.7, "Rock Islands Southern Lagoon & Jellyfish Lake", "5–7 days", 5, 7),
     "PNG": (8.8, 8.3, 7.7, 7.7, "Tari Highlands sing-sings & Milne Bay reefs", "8–12 days", 8, 12),
     "PRI": (8.3, 8.0, 7.1, 6.8, "Old San Juan forts & El Yunque rainforest", "5–8 days", 5, 8),

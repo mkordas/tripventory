@@ -19,7 +19,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         val tabs = page.locator("#cp-tabs")
         tabs.scrollComposeIntoView(bottomInset = 32.0)
         val container = checkNotNull(tabs.boundingBox())
-        for (key in listOf("overview", "plan", "essentials", "atlas", "my-story", "landing")) {
+        for (key in listOf("overview", "plan", "atlas", "my-story")) {
             val tab = page.locator("#cp-tab-$key")
             assertThat(tab).isVisible()
             val bounds = checkNotNull(tab.boundingBox())
@@ -27,8 +27,11 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
                 "Country navigation tab $key is clipped or too small"
             }
         }
-        page.locator("#cp-tab-essentials").clickCompose()
         assertThat(page.locator("#cp-fx-card")).isVisible()
+        assertThat(page.locator("#cp-tile-entry")).containsText("Choose citizenship")
+        val checklist = page.locator("#cp-checklist-toggle")
+        checklist.scrollComposeIntoView(bottomInset = 32.0)
+        checklist.clickCompose()
         val entryCheck = page.locator("#cp-check-entry-docs")
         entryCheck.scrollComposeIntoView(bottomInset = 32.0)
         val before = entryCheck.getAttribute("aria-checked")
@@ -40,33 +43,59 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(entryCheck).hasAttribute("aria-checked", after)
         page.reload()
         assertThat(page.locator("#country-profile-screen")).isVisible()
-        page.locator("#cp-tab-essentials").clickCompose()
+        checklist.scrollComposeIntoView(bottomInset = 32.0)
+        checklist.clickCompose()
         assertThat(page.locator("#cp-check-entry-docs")).hasAttribute("aria-checked", after)
 
+        page.locator("#cp-open-landing").scrollComposeIntoView(bottomInset = 32.0)
         page.locator("#cp-open-landing").clickCompose()
         page.waitForCondition { page.url().endsWith("#/country/ISL/landing") }
         assertThat(page.locator("#cp-landing-view")).isVisible()
         assertThat(page.locator("#cp-emergency-numbers")).containsText("112")
-        assertThat(page.locator("#cp-emergency-numbers")).containsText("Official emergency guidance")
+        assertThat(page.locator("#cp-tabs")).hasCount(0)
+        assertThat(page.locator("#cp-fx-card")).containsText("NBP")
         captureEvidence("country-profile-landing-phone")
+        page.locator("#cp-emergency-numbers").clickCompose()
+        assertThat(page.locator("#cp-emergency-numbers")).containsText("Official emergency guidance")
 
         // Navigate to non-Latin / left-driving Japan profile
         page.navigate("$webBaseUrl/#/country/JPN")
         assertThat(page.locator("#country-profile-screen")).containsText("Japan")
         assertThat(page.locator("#cp-score-value")).isVisible()
         captureEvidence("country-profile-jpn-phone")
-        page.locator("#cp-tab-essentials").clickCompose()
         val emergency = page.locator("#cp-emergency-numbers")
         emergency.scrollComposeIntoView(bottomInset = 32.0)
         assertThat(emergency).containsText("Police: 110")
         assertThat(emergency).containsText("Ambulance: 119")
         assertThat(emergency).containsText("Fire: 119")
 
-        // Conditional entry details must be visible, not hidden behind the link.
+        page.navigate("$webBaseUrl/#/settings/personal-fit")
+        val traveller = page.locator("#traveller-settings-section")
+        val citizenship = page.locator("#ts-field-passport")
+        citizenship.scrollComposeIntoView(bottomInset = 32.0)
+        assertThat(citizenship).containsText("Not set")
+        traveller.scrollComposeIntoView(bottomInset = 32.0)
+        captureEvidence("country-profile-settings-phone")
+        citizenship.clickCompose()
+        val polish = page.locator("#ts-passport-PL")
+        polish.scrollComposeIntoView(bottomInset = 32.0)
+        polish.clickCompose()
+        val save = page.locator("#ts-save")
+        save.scrollComposeIntoView(bottomInset = 32.0)
+        save.clickCompose()
+        assertThat(traveller).containsText("Saved")
+
+        // Citizenship is explicitly selected before testing the conditional rule.
         page.navigate("$webBaseUrl/#/country/BGD")
         assertThat(page.locator("#country-profile-screen")).containsText("Bangladesh")
-        page.locator("#cp-tab-essentials").clickCompose()
-        assertThat(page.locator("#country-profile-screen")).containsText("Adapter may be needed")
+        assertThat(page.locator("#cp-fx-card")).containsText("NBP")
+        val entry = page.locator("#cp-tile-entry")
+        entry.scrollComposeIntoView(bottomInset = 32.0)
+        assertThat(entry).containsText("Dhaka")
+        val clockBounds = checkNotNull(page.locator("#cp-tile-clock").boundingBox())
+        val visaBounds = checkNotNull(entry.boundingBox())
+        check(kotlin.math.abs(clockBounds.height - visaBounds.height) < 1.0)
+        assertThat(page.locator("#country-entry-caveat")).hasCount(0)
         val units = page.locator("#cp-measurement-units")
         units.scrollComposeIntoView(bottomInset = 32.0)
         val stripBounds = checkNotNull(units.boundingBox())
@@ -78,18 +107,11 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
                 "Unit $index overflows the measurement strip"
             }
         }
-        val caveat = page.locator("#country-entry-caveat")
-        caveat.scrollComposeIntoView(bottomInset = 32.0)
-        assertThat(caveat).containsText("Dhaka")
-        assertThat(page.locator("#country-entry-official-source")).isVisible()
+        entry.scrollComposeIntoView(bottomInset = 32.0)
         captureEvidence("country-profile-bgd-entry-phone")
-
-        page.navigate("$webBaseUrl/#/settings/personal-fit")
-        val traveller = page.locator("#traveller-settings-section")
-        traveller.scrollComposeIntoView(bottomInset = 32.0)
-        assertThat(traveller).isVisible()
-        assertThat(page.locator("#ts-passport-NONE")).containsText("Not set")
-        captureEvidence("country-profile-settings-phone")
+        entry.clickCompose()
+        assertThat(page.locator("#country-entry-caveat")).containsText("Dhaka")
+        assertThat(page.locator("#country-entry-official-source")).isVisible()
     }
 
     @Test

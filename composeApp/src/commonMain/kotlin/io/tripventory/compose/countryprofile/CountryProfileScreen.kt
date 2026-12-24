@@ -1,7 +1,14 @@
 package io.tripventory.compose.countryprofile
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import kotlin.time.Clock
+import kotlin.time.Instant
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -90,7 +97,7 @@ internal fun CountryProfileScreen(
     val focusManager = LocalFocusManager.current
 
     var profile by remember(countryKey) { mutableStateOf<CountryProfileDto?>(null) }
-    var traveller by remember { mutableStateOf(TravellerSettingsDto()) }
+    var traveller by remember(api) { mutableStateOf(TravellerSettingsDto()) }
     var fxHint by remember(countryKey) { mutableStateOf<MentalFxHint?>(null) }
     var loading by remember(countryKey) { mutableStateOf(true) }
     var errorMsg by remember(countryKey) { mutableStateOf<String?>(null) }
@@ -99,12 +106,17 @@ internal fun CountryProfileScreen(
     }
     var reloadNonce by remember { mutableStateOf(0) }
 
-    LaunchedEffect(countryKey, reloadNonce) {
+    LaunchedEffect(api, countryKey, reloadNonce, strings.language.code) {
         loading = true
         errorMsg = null
+        fxHint = null
+        traveller = TravellerSettingsDto()
         cancellableRunCatching { api.getTravellerSettings() }
             .onSuccess { if (it != null) traveller = it }
-        cancellableRunCatching { api.countryProfile(countryKey) }
+        cancellableRunCatching {
+            cancellableRunCatching { api.countryProfile(countryKey) }.getOrNull()
+                ?: bundledArrival(countryKey)?.copy(dataVersion = "offline")
+        }
             .onSuccess { loaded ->
                 profile = loaded
                 loading = false
@@ -113,7 +125,7 @@ internal fun CountryProfileScreen(
                 } else {
                     val localCode = loaded.essentials.currencies.firstOrNull()?.code
                     val homeCode = traveller.referenceCurrency
-                    if (localCode != null) {
+                    if (localCode != null && loaded.dataVersion != "offline") {
                         if (localCode.equals(homeCode, ignoreCase = true)) {
                             fxHint = MentalFxEngine.evaluate(localCode, homeCode, 1.0)
                         } else {
@@ -126,6 +138,7 @@ internal fun CountryProfileScreen(
                                         rateHomePerLocal = row?.rate,
                                         publicationDate = row?.date,
                                         provider = row?.provider,
+                                        ageHours = row?.let { quoteAge(it, fx?.stale == true, Clock.System.now()) },
                                     )
                                 }
                         }
@@ -150,6 +163,8 @@ internal fun CountryProfileScreen(
             )
             else -> {
                 val p = profile!!
+                val offline = p.dataVersion == "offline"
+                val landing = offline || activeSection == "landing"
                 val selectSection: (String) -> Unit = { sec ->
                     focusManager.clearFocus(force = true)
                     activeSection = sec
@@ -182,7 +197,7 @@ internal fun CountryProfileScreen(
                             IconButton(
                                 onClick = {
                                     focusManager.clearFocus(force = true)
-                                    onBack()
+                                    if (landing && !offline) selectSection("overview") else onBack()
                                 },
                                 modifier = Modifier.testTag("cp-back-button"),
                             ) {
@@ -196,7 +211,26 @@ internal fun CountryProfileScreen(
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f),
                             )
-                            IconButton(
+                            if (!landing) IconButton(
+                                onClick = { selectSection("landing") },
+                                modifier = Modifier.testTag("cp-open-landing"),
+                            ) {
+                                val description = strings.text(UiTextCountryProfile.LANDING_PACK)
+                                Canvas(Modifier.size(24.dp).semantics { contentDescription = description }) {
+                                    val ink = Color(0xFFB8C8FF)
+                                    val path = androidx.compose.ui.graphics.Path().apply {
+                                        moveTo(0f, size.height * .26f)
+                                        for ((x,y) in listOf(.12f to .28f,.22f to .43f,.43f to .48f,.28f to .04f,
+                                            .40f to .07f,.67f to .54f,.91f to .60f,.99f to .70f,.92f to .75f,.08f to .54f)) {
+                                            lineTo(size.width*x,size.height*y)
+                                        }
+                                        close()
+                                    }
+                                    drawPath(path, ink)
+                                    drawLine(ink, Offset(0f,size.height*.91f), Offset(size.width,size.height*.91f), 1.6.dp.toPx())
+                                }
+                            }
+                            if (!landing) IconButton(
                                 onClick = toggleSaved,
                                 modifier = Modifier.testTag("cp-save-button"),
                             ) {
@@ -208,7 +242,9 @@ internal fun CountryProfileScreen(
                             }
                         }
 
-                        if (isWide) {
+                        if (landing) {
+                            CountryLandingView(p, traveller, fxHint)
+                        } else if (isWide) {
                             // Desktop editorial spread: 43% map & identity / 57% narrative
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
@@ -219,19 +255,20 @@ internal fun CountryProfileScreen(
                                     modifier = Modifier.weight(0.43f),
                                     verticalArrangement = Arrangement.spacedBy(14.dp),
                                 ) {
-                                    CountryIdentityBlock(p)
+                                    CountryIdentityBlock(p) { selectSection("plan") }
                                     CountryProfileCartography(
                                         profile = p,
                                         compareKey = traveller.homeCountryKey?.takeIf { !it.equals(p.mapKey, ignoreCase = true) },
                                         heightDp = 380,
                                     )
-                                    p.headline?.let {
+                                    (if (p.mapKey == "ISL") strings.text("cp.guide.isl") else p.headline)?.let {
                                         Text(
                                             text = it,
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = Color(0xFFDCE4F4),
                                         )
                                     }
+                                    DecisionLine(p) { selectSection("plan") }
                                 }
                                 Column(
                                     modifier = Modifier.weight(0.57f),
@@ -257,12 +294,12 @@ internal fun CountryProfileScreen(
                                     .padding(horizontal = 16.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                CountryIdentityBlock(p)
+                                CountryIdentityBlock(p) { selectSection("plan") }
                                 CountryProfileCartography(
                                     profile = p,
-                                    heightDp = 244,
+                                    heightDp = 208,
                                 )
-                                p.headline?.let {
+                                (if (p.mapKey == "ISL") strings.text("cp.guide.isl") else p.headline)?.let {
                                     Text(
                                         text = it,
                                         style = MaterialTheme.typography.bodyLarge,
@@ -290,9 +327,8 @@ internal fun CountryProfileScreen(
 }
 
 @Composable
-private fun CountryIdentityBlock(profile: CountryProfileDto) {
+private fun CountryIdentityBlock(profile: CountryProfileDto, onScore: () -> Unit) {
     val strings = LocalUiStrings.current
-    val rarity = CountryRarity.of(profile.annualVisitors)
     val flagDto = remember(profile) {
         CountryItemDto(
             geoEntityId = profile.geoEntityId,
@@ -310,10 +346,24 @@ private fun CountryIdentityBlock(profile: CountryProfileDto) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(modifier = Modifier
-                .border(1.dp, rarity?.tier?.accent() ?: Color.Transparent, RoundedCornerShape(8.dp))
-                .padding(3.dp)) {
-                CountryFlag(flagDto, Modifier.size(width = 40.dp, height = 28.dp), emojiSize = 26.sp)
+            val flag = Modifier.size(42.dp, if (profile.mapKey == "ISL") 30.dp else 28.dp)
+                .clip(RoundedCornerShape(4.dp))
+            when (profile.mapKey) {
+                "ISL" -> Canvas(flag) {
+                    drawRect(Color(0xFF02529C))
+                    val u = size.width / 25f
+                    val v = size.height / 18f
+                    for ((half, ink) in listOf(2f to Color.White, 1f to Color(0xFFDC1E35))) {
+                        drawRect(ink, Offset((9f-half)*u,0f), Size(2f*half*u,size.height))
+                        drawRect(ink, Offset(0f,(9f-half)*v), Size(size.width,2f*half*v))
+                    }
+                }
+                "JPN" -> Canvas(flag) { drawRect(Color.White); drawCircle(Color(0xFFBC002D), size.height * .3f) }
+                "BGD" -> Canvas(flag) {
+                    drawRect(Color(0xFF006A4E))
+                    drawCircle(Color(0xFFF42A41), size.width * .2f, Offset(size.width * .45f, size.height / 2))
+                }
+                else -> Box(contentAlignment = Alignment.Center) { CountryFlag(flagDto, emojiSize = 26.sp) }
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -324,13 +374,16 @@ private fun CountryIdentityBlock(profile: CountryProfileDto) {
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                profile.atlas.endonym?.takeIf { it.isNotBlank() && it != profile.name }?.let {
+                    Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (profile.visited) {
                     Text("✓ ${strings.text("cp.visited")}",
                         style = MaterialTheme.typography.labelMedium, color = Color(0xFF48B591))
                 }
             }
             // Trailing numeric Destination Score
-            Column(horizontalAlignment = Alignment.End) {
+            Column(Modifier.clickable(onClick = onScore).widthIn(max = 112.dp), horizontalAlignment = Alignment.End) {
                 Text(
                     text = DestinationScoreEngine.formatDisplay(profile.score.total),
                     style = MaterialTheme.typography.headlineSmall,
@@ -362,32 +415,15 @@ private fun DecisionLine(profile: CountryProfileDto, onClickPlan: () -> Unit) {
     val strings = LocalUiStrings.current
     val sc = profile.score
     val range = if (sc.recommendedDaysMin != null && sc.recommendedDaysMax != null) {
-        "${sc.recommendedDaysMin}–${sc.recommendedDaysMax} days"
+        "${sc.recommendedDaysMin}–${sc.recommendedDaysMax} ${strings.text(UiTextCountryProfile.ENTRY_DAYS)}"
     } else "—"
     val summary = buildList {
         add(range)
-        if (sc.count90Plus > 0) add("${sc.count90Plus} (9+)")
-        if (sc.count95Plus > 0) add("${sc.count95Plus} (9.5+)")
+        if (sc.count90Plus > 0) add("★ ${sc.count90Plus} (9+)")
+        if (sc.count95Plus > 0) add("★ ${sc.count95Plus} (9.5+)")
     }.joinToString("  ·  ")
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            text = summary,
-            style = MaterialTheme.typography.labelLarge,
-            color = Color(0xFFCBD6FF),
-        )
-        Button(
-            onClick = onClickPlan,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF879CF3), contentColor = Color(0xFF0E1422)),
-            shape = RoundedCornerShape(50),
-            modifier = Modifier.testTag("cp-plan-cta"),
-        ) {
-            Text(text = strings.text(UiTextCountryProfile.NAV_PLAN), fontWeight = FontWeight.SemiBold)
-        }
-    }
+    Text(summary, modifier = Modifier.clickable(onClick = onClickPlan).padding(vertical = 4.dp),
+        style = MaterialTheme.typography.labelLarge, color = Color(0xFFCBD6FF))
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -397,28 +433,27 @@ private fun SectionTabsRow(active: String, onSelect: (String) -> Unit) {
     val tabs = listOf(
         "overview" to strings.text(UiTextCountryProfile.NAV_OVERVIEW),
         "plan" to strings.text(UiTextCountryProfile.NAV_PLAN),
-        "essentials" to strings.text(UiTextCountryProfile.NAV_ESSENTIALS),
         "atlas" to strings.text(UiTextCountryProfile.NAV_ATLAS),
         "my-story" to strings.text(UiTextCountryProfile.NAV_MY_STORY),
-        "landing" to strings.text(UiTextCountryProfile.LANDING_PACK),
     )
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Wrap instead of hiding destinations off-screen. Equal-width compact rows remain tappable at large text sizes.
         FlowRow(
             modifier = Modifier.fillMaxWidth().selectableGroup().testTag("cp-tabs"),
-            maxItemsInEachRow = if (maxWidth < 560.dp) 3 else 6,
+            maxItemsInEachRow = if (maxWidth < 285.dp || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.4f) 2 else 4,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             tabs.forEach { (key, label) ->
-                val selected = active == key
+                val selected = active == key || (active == "essentials" && key == "overview")
                 Box(
                     modifier = Modifier.weight(1f)
                         .heightIn(min = 44.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(if (selected) Color(0xFF879CF3).copy(alpha = 0.24f) else Color(0xFF202A3C))
+                        .drawBehind {
+                            if (selected) drawLine(Color(0xFF9AACFF), Offset(0f, size.height), Offset(size.width, size.height), 4.dp.toPx())
+                        }
                         .selectable(selected = selected, role = Role.Tab) { onSelect(key) }
-                        .padding(horizontal = 8.dp, vertical = 7.dp)
+                        .padding(horizontal = 1.dp, vertical = 6.dp)
                         .testTag("cp-tab-$key"),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -446,34 +481,12 @@ private fun CountryBodyContent(
 ) {
     when (section) {
         "plan" -> CountryPlanSection(profile)
-        "essentials" -> CountryEssentialsSection(
-            profile = profile,
-            travellerSettings = traveller,
-            fxHint = fxHint,
-            onToggleChecklist = onToggleChecklist,
-            onOpenLandingView = { onSelectSection("landing") },
-        )
         "atlas" -> CountryAtlasSection(profile)
         "my-story" -> CountryStorySection(profile)
-        "landing" -> CountryLandingView(profile, traveller, fxHint)
-        else -> {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                CountryEssentialsSection(
-                    profile = profile,
-                    travellerSettings = traveller,
-                    fxHint = fxHint,
-                    onToggleChecklist = onToggleChecklist,
-                    onOpenLandingView = { onSelectSection("landing") },
-                )
-                CountryPlanSection(profile)
-                CountryAtlasSection(profile)
-                CountryStorySection(profile)
-            }
-        }
+        else -> CountryEssentialsSection(profile, traveller, fxHint, onToggleChecklist, { onSelectSection("landing") })
     }
 }
 
-/** 1-tap offline "Po wylądowaniu" view combining time, cash/FX, phrase, and emergency numbers. */
 @Composable
 private fun CountryLandingView(
     profile: CountryProfileDto,
@@ -494,20 +507,9 @@ private fun CountryLandingView(
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF879CF3),
             )
-            ess.currencies.firstOrNull()?.let { cur ->
-                Text(
-                    text = "${cur.code} → ${traveller.referenceCurrency}: ${fxHint?.symbolLabel?.ifEmpty { strings.text(UiTextCountryProfile.FX_UNAVAILABLE) } ?: strings.text(UiTextCountryProfile.FX_UNAVAILABLE)}",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
+            if (profile.dataVersion == "offline") Text(strings.text("cp.guide.offline"))
             EmergencyNumbersSummary(ess.emergency)
-            ess.phrases.firstOrNull()?.let { ph ->
-                Text(ph.nativeText, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                ph.transliteration?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            CountryEssentialsSection(profile, traveller, fxHint, { _, _ -> }, {}, arrival = true)
             Text(
                 text = strings.text("cp.landing.reference"),
                 style = MaterialTheme.typography.labelSmall,
@@ -515,4 +517,11 @@ private fun CountryLandingView(
             )
         }
     }
+}
+
+internal fun quoteAge(row: FxRateRowDto, stale: Boolean, now: Instant): Long {
+    val published = runCatching { Instant.parse("${row.date}T00:00:00Z") }.getOrNull() ?: return Long.MAX_VALUE
+    if (published > now) return Long.MAX_VALUE
+    val age = (now - published).inWholeHours
+    return if (stale) maxOf(age, MentalFxEngine.FRESH_HOURS + 1) else age
 }

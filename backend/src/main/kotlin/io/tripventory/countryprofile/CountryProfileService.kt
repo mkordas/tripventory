@@ -240,24 +240,14 @@ class CountryProfileService(
     }
 
     private fun buildDefaultChecklist(entry: CountryProfileCatalogue.RawEntry, done: Map<String, Boolean>): List<ChecklistItemDto> = buildList {
-        val pl = entry.essentials.entryRules.firstOrNull { it.citizenshipIso2 == "PL" }
-        if (pl != null && pl.outcome != EntryOutcome.UNKNOWN) {
-            val detail = listOfNotNull(pl.summaryNote, pl.conflictWarning).joinToString(" ").ifBlank {
-                "Airlines deny boarding without valid documents and required authorization."
-            }
-            add(
-                ChecklistItemDto(
-                    key = "entry-docs",
-                    title = "Verify entry documents",
-                    whyItMatters = detail,
-                    actionHint = pl.outcome.name.replace('_', ' '),
-                    dueDaysBefore = if (pl.outcome in setOf(EntryOutcome.PASSPORT_E_VISA, EntryOutcome.EMBASSY_VISA_REQUIRED, EntryOutcome.RESTRICTED_OR_SPECIAL_PERMIT)) 21 else 7,
-                    critical = true,
-                    sourceName = "MSZ gov.pl / official authority",
-                    lastVerifiedAt = pl.provenance?.reviewedAt,
-                    completed = done["entry-docs"] == true,
-                )
-            )
+        // The verdict is resolved on the client for the selected citizenship only.
+        if (entry.essentials.entryRules.isNotEmpty()) {
+            add(ChecklistItemDto(
+                key = "entry-docs", title = "Check entry documents",
+                whyItMatters = "Requirements depend on your citizenship.",
+                actionHint = "Check the rules for the document you will use.",
+                critical = true, completed = done["entry-docs"] == true,
+            ))
         }
         if (entry.essentials.power.socketTypes.isNotEmpty()) {
             add(

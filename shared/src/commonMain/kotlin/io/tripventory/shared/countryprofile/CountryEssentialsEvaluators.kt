@@ -99,7 +99,7 @@ object CountryEssentialsEvaluators {
         val verified = power.provenance?.state == FactState.VERIFIED &&
             power.provenance?.sourceUrl?.startsWith("https://") == true
         val status = when {
-            !verified || supported == null || !rangeKnown || !frequencyKnown -> PowerCompatibilityStatus.CHECK_DEVICE_LABEL
+            !verified || userPlugs.isEmpty() || (!profile.supports50Hz && !profile.supports60Hz) || supported == null || !rangeKnown || !frequencyKnown -> PowerCompatibilityStatus.CHECK_DEVICE_LABEL
             needsConverter -> PowerCompatibilityStatus.VOLTAGE_CONVERTER_REQUIRED
             !voltageSafe -> PowerCompatibilityStatus.CHECK_DEVICE_LABEL
             frequencyMismatch || groundingMismatch -> PowerCompatibilityStatus.FREQUENCY_OR_GROUNDING_RISK
@@ -116,7 +116,7 @@ object CountryEssentialsEvaluators {
             groundingMismatch = groundingMismatch,
             frequencyMismatch = frequencyMismatch,
             mixedWarning = power.mixedInstallations || (directMatch && compatible.size < destSockets.size),
-            compatibleSocketTypes = if (verified && voltageSafe && !frequencyMismatch && !groundingMismatch) compatible else emptyList(),
+            compatibleSocketTypes = if (status in setOf(PowerCompatibilityStatus.DIRECT_FIT, PowerCompatibilityStatus.ADAPTER_MAY_BE_NEEDED) && verified && voltageSafe && !frequencyMismatch && !groundingMismatch) compatible else emptyList(),
         )
     }
 
