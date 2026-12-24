@@ -62,6 +62,7 @@ import io.tripventory.compose.explore.map.hitsSerialComponent
 import io.tripventory.compose.explore.map.rememberOsmTileController
 import io.tripventory.compose.explore.map.resolveEffectiveBasemap
 import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.PlaceImpactDto
 import io.tripventory.shared.explore.ExploreFilter
 import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExplorePlace
@@ -137,6 +138,10 @@ internal fun ExploreInteractiveMapPane(
     var previewFailed by remember(api, active, requestedId) { mutableStateOf(false) }
 
     var previewAttempt by remember(api, active, requestedId) { mutableStateOf(0) }
+    var previewImpact by remember(api, active, requestedId, uiState.timeMachineActive) { mutableStateOf<PlaceImpactDto?>(null) }
+    var previewImpactFailed by remember(api, active, requestedId, uiState.timeMachineActive) { mutableStateOf(false) }
+    var previewImpactAttempt by remember(api, active, requestedId) { mutableStateOf(0) }
+    var previewSideIds by remember(api, active, requestedId, uiState.timeMachineActive) { mutableStateOf(setOf<String>()) }
 
     LaunchedEffect(api, active, requestedId, selectedPlace?.canRecordVisit, strings.language.code, previewAttempt) {
         if (!active || requestedId == null) return@LaunchedEffect
@@ -156,6 +161,24 @@ internal fun ExploreInteractiveMapPane(
             }
     }
 
+    LaunchedEffect(api, active, requestedId, selectedPlace?.canRecordVisit, uiState.timeMachineActive, previewSideIds, previewImpactAttempt) {
+        if (!active || requestedId == null || selectedPlace?.canRecordVisit != true || uiState.timeMachineActive) return@LaunchedEffect
+        val requestedSides = previewSideIds
+        cancellableRunCatching { api.placeImpact(requestedId, requestedSides) }
+            .onSuccess { impact ->
+                if (viewModel.uiState.value.selectedPlaceId == requestedId && previewSideIds == requestedSides && !viewModel.uiState.value.timeMachineActive) {
+                    previewImpact = impact
+                    previewImpactFailed = impact == null
+                }
+            }
+            .onFailure {
+                if (viewModel.uiState.value.selectedPlaceId == requestedId && previewSideIds == requestedSides && !viewModel.uiState.value.timeMachineActive) {
+                    previewImpact = null
+                    previewImpactFailed = true
+                }
+            }
+    }
+
     val componentHitRadiusPx = with(LocalDensity.current) { 14.dp.toPx() }
     val componentPoints = if (selectedPlace != null && selectedPlace.componentCount > 1 &&
         viewModel.camera.zoom >= SERIAL_COMPONENT_MIN_ZOOM
@@ -171,6 +194,9 @@ internal fun ExploreInteractiveMapPane(
         ExplorePlacePreview(
             place = place,
             detail = previewDetail,
+            impact = previewImpact.takeUnless { uiState.timeMachineActive },
+            impactEligible = active && place.canRecordVisit && !uiState.timeMachineActive,
+            selectedCountrySideIds = previewSideIds,
             snapshot = if (uiState.timeMachineActive) {
                 uiState.stateSnapshot.copy(state = uiState.effectiveExploreState)
             } else uiState.stateSnapshot,
@@ -186,6 +212,19 @@ internal fun ExploreInteractiveMapPane(
                     if (previewFailed && viewModel.uiState.value.selectedPlaceId == place.id) {
                         previewFailed = false
                         previewAttempt++
+                    }
+                }
+            } else null,
+            onToggleCountrySide = { sideId ->
+                if (viewModel.uiState.value.selectedPlaceId == place.id) {
+                    previewSideIds = if (sideId in previewSideIds) previewSideIds - sideId else previewSideIds + sideId
+                }
+            },
+            onRetryImpact = if (previewImpactFailed && !uiState.timeMachineActive) {
+                {
+                    if (previewImpactFailed && viewModel.uiState.value.selectedPlaceId == place.id) {
+                        previewImpactFailed = false
+                        previewImpactAttempt++
                     }
                 }
             } else null,

@@ -1593,13 +1593,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals("Kraków John Paul II International Airport", requireNotNull(krk).asJsonObject.get("name").asString,
             "The live catalogue must return the name displayed by the editor")
         assertThat(origin).hasText("KRK")
-        // Entering an origin also reveals Destination. On a compact viewport the
-        // result below the date can move outside the mounted accessibility tree.
-        // Discover it by scrolling the real Compose canvas, not the document.
+        // The successful HTTP response precedes Compose's asynchronous option
+        // dispatch and the Destination reveal. Keep the actual date immediately
+        // above the suggestion framed instead of sending downward wheel events
+        // before the option exists (which can unmount the entire editor card).
+        departureDate.scrollComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
         val suggestion = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("KRK · Kraków John Paul II International Airport"))
-        revealBelow(suggestion, frame = false)
-        suggestion.clickComposeInMainList()
+        // Same named real option, same physical click and selected-value assertion.
+        suggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        suggestion.clickComposeInMainList(browserBottomInset = 112.0)
         suggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         assertThat(origin).hasText("KRK · Kraków John Paul II International Airport")
         departureDate.clickComposeInMainList()

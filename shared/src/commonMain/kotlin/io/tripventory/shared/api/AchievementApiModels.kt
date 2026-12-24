@@ -48,3 +48,60 @@ data class AchievementEvidenceArtDto(
     val artKey: String? = null,
     val categoryCode: String? = null
 )
+
+/** `POST /api/v1/achievements/place-impact`: a private, non-cacheable what-if for up to 20 places. */
+@Serializable
+data class PlaceImpactRequestDto(
+    val places: List<PlaceImpactPlaceRequestDto>
+)
+
+@Serializable
+data class PlaceImpactPlaceRequestDto(
+    val placeId: String,
+    val countryGeoEntityIds: List<String>? = null
+)
+
+@Serializable
+data class PlaceImpactDto(
+    val places: List<PlaceImpactPlaceDto>,
+    val travelPoints: PlaceImpactTravelPointsDto,
+    val setProgress: List<PlaceImpactSetProgressDto>,
+    val newlyUnlockedTrophyTiers: List<PlaceImpactTrophyTierDto>,
+    val unavailableFamilyIds: List<String>
+)
+
+@Serializable
+data class PlaceImpactPlaceDto(
+    val placeId: String,
+    val alreadyBeen: Boolean,
+    val availableCountrySideIds: List<String>,
+    val selectedCountrySideIds: List<String>,
+    val requiresCountrySide: Boolean
+)
+
+@Serializable
+data class PlaceImpactTravelPointsDto(
+    val beforeTotal: Int,
+    val afterTotal: Int,
+    val entityDelta: Int?,
+    val trophyDelta: Int?,
+    val totalDelta: Int?,
+    val resolved: Boolean
+)
+
+@Serializable
+data class PlaceImpactSetProgressDto(
+    val collectionId: String,
+    val systemCode: String? = null,
+    val editionToken: Long,
+    val beforeCollected: Int,
+    val afterCollected: Int,
+    val total: Int? = null
+)
+
+@Serializable
+data class PlaceImpactTrophyTierDto(
+    val familyId: String,
+    val titleKey: String,
+    val tier: String
+)
