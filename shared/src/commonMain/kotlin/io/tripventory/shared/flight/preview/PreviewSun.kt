@@ -8,7 +8,6 @@ import io.tripventory.shared.flight.journey.FlightJourneyEngine
 import kotlinx.datetime.Instant
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -49,10 +48,18 @@ object PreviewSun {
     private const val BISECTION_STEPS = 10
     private const val MAX_ASSUMED_HEIGHT_M = 10_500.0
     private const val GLARE_MAX_ELEVATION_DEGREES = 25.0
+    // Approximate UTC and moving course cannot support sub-degree window certainty.
+    private const val WINDOW_ALIGNMENT_TOLERANCE_DEGREES = 1.0
 
+    /**
+     * Route-relative position and timing. For a catalogue sight pass, supply the
+     * actual matched sight point; the route point is the default for ground-track
+     * sampling only. The ground horizon is used at the sight, never aircraft height.
+     */
     fun atPass(
         input: PreviewInput,
         distanceFraction: Double,
+        sightPoint: GeoPoint? = null,
     ): PreviewSunPass {
         val fraction = distanceFraction.coerceIn(0.0, 1.0)
         val position = positionAt(input.geometry, fraction)
@@ -63,7 +70,7 @@ object PreviewSun {
             point = position.point,
             courseDegrees = position.courseDegrees,
             assumedHeightMeters = position.assumedHeightMeters,
-            inDaylight = clock.approximateUtc?.let { isSunUp(position.point, it.toEpochMilliseconds()) },
+            inDaylight = clock.approximateUtc?.let { isSunUp(sightPoint ?: position.point, it.toEpochMilliseconds()) },
         )
     }
 
@@ -74,6 +81,7 @@ object PreviewSun {
         if (bounds.arrivalUtc <= bounds.departureUtc) return null
         val startMs = bounds.departureUtc.toEpochMilliseconds()
         val endMs = bounds.arrivalUtc.toEpochMilliseconds()
+        if (endMs <= startMs) return null
         val samples = buildList {
             add(startMs)
             val sampleCount = ceil((endMs - startMs).toDouble() / SAMPLE_INTERVAL_MS).toInt()
@@ -118,21 +126,22 @@ object PreviewSun {
     ): List<Pair<Long, Boolean>> {
         val changes = mutableListOf<Pair<Long, Boolean>>()
         for (index in 1 until samples.size) {
-            val (lowSample, before) = samples[index - 1]
-            val (highSample, after) = samples[index]
+            val (lowTime, before) = samples[index - 1]
+            val (highTime, after) = samples[index]
             if (before == null || after == null || before == after) continue
+            if (differentParts(geometry, lowTime, highTime)) continue
 
-            var low = lowSample.timeMs
-            var high = highSample.timeMs
+            var low = lowTime
+            var high = highTime
             repeat(BISECTION_STEPS) {
-                val mid = (low + high) / 2
-                if (sunUpAt(geometry, sampleAt(lowSample, highSample, mid)) == before) {
+                val mid = sampleAt(low, high, low.timeMs + (high.timeMs - low.timeMs) / 2)
+                if (sunUpAt(geometry, mid) == before) {
                     low = mid
                 } else {
                     high = mid
                 }
             }
-            changes += high to after
+            changes += high.timeMs to after
         }
         return changes
     }
@@ -151,15 +160,30 @@ object PreviewSun {
         var side = samples.first().second.windowSide
 
         for (index in 1 until samples.size) {
-            val (lowSample, before) = samples[index - 1]
-            val (highSample, after) = samples[index]
+            val (lowTime, before) = samples[index - 1]
+            val (highTime, after) = samples[index]
+            if (differentParts(geometry, lowTime, highTime)) {
+                // A missing route part is not an observed solar transition.
+                val intervalStart = start
+                val intervalSide = side
+                if (before.active && intervalStart != null && intervalSide != null && lowTime.timeMs > intervalStart) {
+                    intervals += PreviewGlareInterval(
+                        startUtc = Instant.fromEpochMilliseconds(intervalStart),
+                        endUtc = Instant.fromEpochMilliseconds(lowTime.timeMs),
+                        windowSide = intervalSide,
+                    )
+                }
+                start = if (after.active) highTime.timeMs else null
+                side = if (after.active) after.windowSide else null
+                continue
+            }
             if (before.active == after.active && before.windowSide == after.windowSide) continue
 
-            var low = lowSample.timeMs
-            var high = highSample.timeMs
+            var low = lowTime
+            var high = highTime
             repeat(BISECTION_STEPS) {
-                val mid = (low + high) / 2
-                if (glareStateAt(geometry, sampleAt(lowSample, highSample, mid)) == before) {
+                val mid = sampleAt(low, high, low.timeMs + (high.timeMs - low.timeMs) / 2)
+                if (glareStateAt(geometry, mid) == before) {
                     low = mid
                 } else {
                     high = mid
@@ -168,16 +192,16 @@ object PreviewSun {
             if (before.active) {
                 val intervalStart = start
                 val intervalSide = side
-                if (intervalStart != null && intervalSide != null && high > intervalStart) {
+                if (intervalStart != null && intervalSide != null && high.timeMs > intervalStart) {
                     intervals += PreviewGlareInterval(
                         startUtc = Instant.fromEpochMilliseconds(intervalStart),
-                        endUtc = Instant.fromEpochMilliseconds(high),
+                        endUtc = Instant.fromEpochMilliseconds(high.timeMs),
                         windowSide = intervalSide,
                     )
                 }
             }
             if (after.active) {
-                start = high
+                start = high.timeMs
                 side = after.windowSide
             } else {
                 start = null
@@ -204,6 +228,9 @@ object PreviewSun {
         return glareState(position, sample.timeMs)
     }
 
+    private fun differentParts(geometry: List<PreviewPathPart>, low: RouteSample, high: RouteSample): Boolean =
+        positionAt(geometry, low.distanceFraction).pathPartIndex != positionAt(geometry, high.distanceFraction).pathPartIndex
+
     private fun sampleAt(low: RouteSample, high: RouteSample, midTime: Long): RouteSample {
         val fractionRange = high.distanceFraction - low.distanceFraction
         val timeRange = (high.timeMs - low.timeMs).toDouble()
@@ -219,6 +246,7 @@ object PreviewSun {
         val point: GeoPoint,
         val courseDegrees: Double,
         val assumedHeightMeters: Double,
+        val pathPartIndex: Int,
     )
 
     private data class GlareState(
@@ -236,24 +264,30 @@ object PreviewSun {
         val end: GeoPoint,
         val lengthMeters: Double,
         val startDistanceMeters: Double,
+        val pathPartIndex: Int,
     )
 
     private fun positionAt(geometry: List<PreviewPathPart>, fraction: Double): RoutePosition {
-        val segments = geometry.flatMap { part ->
+        val segments = geometry.flatMapIndexed { partIndex, part ->
             part.points.zipWithNext().map { (start, end) ->
-                Triple(start, end, Geodesic.distanceMeters(start, end))
+                Segment(start, end, Geodesic.distanceMeters(start, end), 0.0, partIndex)
             }
         }
         require(segments.isNotEmpty()) { "A preview route needs at least one segment" }
 
         var distance = 0.0
-        val cumulative = segments.map { (start, end, length) ->
-            val segment = Segment(start, end, length, distance)
-            distance += length
+        val cumulative = segments.map { item ->
+            val segment = item.copy(startDistanceMeters = distance)
+            distance += item.lengthMeters
             segment
         }
         val target = distance * fraction
-        val segment = cumulative.last { target <= it.startDistanceMeters + it.lengthMeters }
+        // Choose the segment containing the cumulative distance, not the last
+        // segment whose end exceeds it. At a junction use the next positive
+        // segment's outgoing course; never bridge gaps between path parts.
+        val segment = cumulative.firstOrNull {
+            it.lengthMeters > 0.0 && target < it.startDistanceMeters + it.lengthMeters
+        } ?: cumulative.lastOrNull { it.lengthMeters > 0.0 } ?: cumulative.first()
         val segmentFraction = if (segment.lengthMeters == 0.0) {
             0.0
         } else {
@@ -272,6 +306,7 @@ object PreviewSun {
             point = GeoPoint(coordinate.latitude, coordinate.longitude),
             courseDegrees = course,
             assumedHeightMeters = height,
+            pathPartIndex = segment.pathPartIndex,
         )
     }
 
@@ -286,10 +321,9 @@ object PreviewSun {
         val hourAngle = (sun.longitude - point.lon) * PI / 180
         val sineElevation = sin(latitude) * sin(declination) + cos(latitude) * cos(declination) * cos(hourAngle)
         val elevation = asin(sineElevation.coerceIn(-1.0, 1.0)) * 180 / PI
-        val horizonElevation = -0.833 - acos(
-            Geodesic.EARTH_RADIUS_M / (Geodesic.EARTH_RADIUS_M + position.assumedHeightMeters),
-        ) * 180 / PI
-        val active = elevation > horizonElevation && elevation <= GLARE_MAX_ELEVATION_DEGREES
+        // The glare contract is 0–25° elevation; the depressed aircraft horizon
+        // is used for sunrise/sunset only, not for extending this interval.
+        val active = elevation in 0.0..GLARE_MAX_ELEVATION_DEGREES
         if (!active) return GlareState(false, null)
 
         val bearing = Geodesic.initialBearingDegrees(point, GeoPoint(sun.latitude, sun.longitude))
@@ -299,7 +333,8 @@ object PreviewSun {
     private fun windowSide(courseDegrees: Double, bearingDegrees: Double): PreviewSunWindowSide? {
         val relative = FlightJourneyEngine.signedAngleDelta(courseDegrees, bearingDegrees)
         return when {
-            abs(relative) < 1e-9 || abs(abs(relative) - 180.0) < 1e-9 -> null
+            abs(relative) <= WINDOW_ALIGNMENT_TOLERANCE_DEGREES ||
+                abs(abs(relative) - 180.0) <= WINDOW_ALIGNMENT_TOLERANCE_DEGREES -> null
             relative < 0.0 -> PreviewSunWindowSide.LEFT
             else -> PreviewSunWindowSide.RIGHT
         }

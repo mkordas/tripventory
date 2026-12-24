@@ -94,7 +94,7 @@ class PreviewSunTest {
     }
 
     @Test
-    fun `a westbound route keeps the sunset late and ahead of the aircraft`() {
+    fun `a winter westbound route keeps the sunset late and to the south`() {
         val input = route(
             origin = GeoPoint(0.0, -135.0),
             destination = GeoPoint(0.0, -160.0),
@@ -107,7 +107,52 @@ class PreviewSunTest {
         assertNotNull(event)
         assertEquals(false, event.rising)
         assertTrue(event.approximateUtc > Instant.parse("2026-12-25T04:00:00Z"))
-        assertNull(event.windowSide)
+        assertEquals(PreviewSunWindowSide.LEFT, event.windowSide)
+    }
+
+    @Test
+    fun `cumulative route position follows each leg and never jumps to the final segment`() {
+        val origin = GeoPoint(0.0, 0.0)
+        val corner = GeoPoint(0.0, 2.0)
+        val destination = GeoPoint(2.0, 2.0)
+        val input = PreviewInput(
+            flightId = "flight-1",
+            origin = PreviewAirport("AAA", origin),
+            destination = PreviewAirport("BBB", destination),
+            geometry = listOf(PreviewPathPart(listOf(origin, corner, corner, destination))),
+            pathKind = PreviewPathKind.GREAT_CIRCLE,
+        )
+        val firstLeg = PreviewSun.atPass(input, 0.25)
+        val secondLeg = PreviewSun.atPass(input, 0.75)
+        assertTrue(kotlin.math.abs(firstLeg.point.lat) < 0.001)
+        assertTrue(kotlin.math.abs(firstLeg.point.lon - 1.0) < 0.001)
+        assertTrue(kotlin.math.abs(secondLeg.point.lat - 1.0) < 0.001)
+        assertTrue(kotlin.math.abs(secondLeg.point.lon - 2.0) < 0.001)
+        assertTrue(kotlin.math.abs(PreviewSun.atPass(input, 0.0).point.lon - origin.lon) < 0.001)
+        assertTrue(kotlin.math.abs(PreviewSun.atPass(input, 1.0).point.lat - destination.lat) < 0.001)
+    }
+
+    @Test
+    fun `a gap from daylight to darkness is not a fabricated sunset`() {
+        val origin = GeoPoint(0.0, 170.0)
+        val destination = GeoPoint(0.0, 1.0)
+        val input = PreviewInput(
+            flightId = "flight-1",
+            origin = PreviewAirport("AAA", origin),
+            destination = PreviewAirport("BBB", destination),
+            geometry = listOf(
+                PreviewPathPart(listOf(origin, GeoPoint(0.0, 171.0))),
+                PreviewPathPart(listOf(GeoPoint(0.0, 0.0), destination)),
+            ),
+            pathKind = PreviewPathKind.FILED,
+            utcBounds = PreviewUtcBounds(
+                Instant.parse("2026-12-25T00:00:00Z"),
+                Instant.parse("2026-12-25T01:00:00Z"),
+            ),
+        )
+        assertEquals(true, PreviewSun.atPass(input, 0.25).inDaylight)
+        assertEquals(false, PreviewSun.atPass(input, 0.75).inDaylight)
+        assertTrue(assertNotNull(PreviewSun.along(input)).sunriseSunsetEvents.isEmpty())
     }
 
     @Test
@@ -127,6 +172,28 @@ class PreviewSunTest {
     }
 
     @Test
+    fun `sight daylight uses its own ground point at the same route pass time`() {
+        val input = route(
+            origin = GeoPoint(0.0, 0.0),
+            destination = GeoPoint(0.0, 10.0),
+            departureUtc = "2026-12-25T00:00:00Z",
+            arrivalUtc = "2026-12-25T01:00:00Z",
+        )
+        val time = Instant.parse("2026-12-25T00:30:00Z")
+        val sun = FlightJourneyEngine.subsolarPoint(time.toEpochMilliseconds())
+        val lit = GeoPoint(sun.latitude + 89.0, sun.longitude)
+        val dark = GeoPoint(sun.latitude + 92.5, sun.longitude)
+        val litPass = PreviewSun.atPass(input, 0.5, sightPoint = lit)
+        val darkPass = PreviewSun.atPass(input, 0.5, sightPoint = dark)
+        assertEquals(time, litPass.approximateUtc)
+        assertEquals(litPass.approximateUtc, darkPass.approximateUtc)
+        assertEquals(litPass.point, darkPass.point)
+        assertEquals(true, litPass.inDaylight)
+        assertEquals(false, darkPass.inDaylight)
+        assertNull(PreviewSun.atPass(input, 0.5, sightPoint = GeoPoint(91.0, 0.0)).inDaylight)
+    }
+
+    @Test
     fun `pass daylight uses the ground horizon rather than aircraft height`() {
         val passTime = Instant.parse("2026-12-25T00:30:00Z")
         val threshold = thresholdPoint(passTime.toEpochMilliseconds())
@@ -141,6 +208,7 @@ class PreviewSunTest {
         assertEquals(passTime, pass.approximateUtc)
         assertEquals(false, pass.inDaylight)
         assertTrue(pass.assumedHeightMeters > 0.0)
+        assertEquals(true, isSunUp(pass.point, passTime.toEpochMilliseconds(), pass.assumedHeightMeters))
     }
 
     @Test
@@ -164,12 +232,12 @@ class PreviewSunTest {
     }
 
     @Test
-    fun `a sunset exactly ahead has no window side`() {
+    fun `an equinox sunset nearly ahead does not claim a window side`() {
         val input = route(
             origin = GeoPoint(0.0, -100.0),
             destination = GeoPoint(0.0, -105.0),
-            departureUtc = "2026-12-25T00:00:00Z",
-            arrivalUtc = "2026-12-25T01:00:00Z",
+            departureUtc = "2026-03-20T00:00:00Z",
+            arrivalUtc = "2026-03-20T02:00:00Z",
         )
         val pass = PreviewSun.atPass(input, 0.0)
         val sun = PreviewSun.along(input)?.sunriseSunsetEvents?.singleOrNull()
@@ -202,7 +270,7 @@ class PreviewSunTest {
 
     private fun thresholdPoint(epochMs: Long): GeoPoint {
         val sun = FlightJourneyEngine.subsolarPoint(epochMs)
-        val latitude = sun.latitude + 90 + 0.833
+        val latitude = sun.latitude + 90 + 0.833 + 0.05
         return GeoPoint(latitude, sun.longitude)
     }
 }
