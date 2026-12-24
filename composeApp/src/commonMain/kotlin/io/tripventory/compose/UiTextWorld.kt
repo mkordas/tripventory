@@ -530,6 +530,7 @@ object UiTextWorld {
     const val EXPLORE_PLACE_IMPACT_TITLE = "explore.place_impact.title"
     const val EXPLORE_PLACE_IMPACT_HYPOTHETICAL = "explore.place_impact.hypothetical"
     const val EXPLORE_PLACE_IMPACT_TP = "explore.place_impact.tp"
+    const val EXPLORE_PLACE_IMPACT_ENTITY_TP = "explore.place_impact.entity_tp"
     const val EXPLORE_PLACE_IMPACT_SET = "explore.place_impact.set"
     const val EXPLORE_PLACE_IMPACT_TROPHY = "explore.place_impact.trophy"
     const val EXPLORE_PLACE_IMPACT_ALREADY_BEEN = "explore.place_impact.already_been"

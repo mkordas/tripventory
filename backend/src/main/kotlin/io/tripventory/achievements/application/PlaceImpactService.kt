@@ -114,9 +114,13 @@ class PlaceImpactService(
         val aircraftTypeIds = flightAchievementFacts.completedFlights(userId)
             .mapNotNullTo(linkedSetOf()) { it.aircraftTypeCode?.trim()?.uppercase()?.ifEmpty { null } }
         val beforeMembership = achievementMembership.resolve(achievementInputs(baseline.result, aircraftTypeIds))
-        val afterMembership = achievementMembership.resolve(achievementInputs(after.result, aircraftTypeIds))
-        val resolvedSets = (beforeMembership.resolvedSets ?: achievementMembership.resolvedSets())
-            .intersect(afterMembership.resolvedSets ?: achievementMembership.resolvedSets())
+        // An already collected or unresolved selection has no new visits. Reuse the
+        // evaluated membership instead of repeating its grouped catalogue lookups.
+        val afterMembership = if (newVisits.isEmpty()) beforeMembership
+            else achievementMembership.resolve(achievementInputs(after.result, aircraftTypeIds))
+        val fallbackResolvedSets by lazy { achievementMembership.resolvedSets() }
+        val resolvedSets = (beforeMembership.resolvedSets ?: fallbackResolvedSets)
+            .intersect(afterMembership.resolvedSets ?: fallbackResolvedSets)
         val resolvedFamilyIds = achievementManifest.families
             .filter { it.setId in resolvedSets }
             .mapTo(linkedSetOf()) { it.id }

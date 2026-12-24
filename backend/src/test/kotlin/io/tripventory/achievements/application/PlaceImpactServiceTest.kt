@@ -77,8 +77,17 @@ class PlaceImpactServiceTest {
             listOf(DirectVisitFact("existing", place.toString(), country.toString())),
             360,
         )
-        val result = service(facts).evaluate(userId, listOf(PlaceImpactSelection(place)))
+        var membershipCalls = 0
+        val base = membership()
+        val countedMembership = object : AchievementMembershipSource by base {
+            override fun resolve(inputs: AchievementInputs): ResolvedMembership {
+                membershipCalls++
+                return base.resolve(inputs)
+            }
+        }
+        val result = service(facts, membershipSource = countedMembership).evaluate(userId, listOf(PlaceImpactSelection(place)))
 
+        assertEquals(1, membershipCalls)
         assertTrue(result.places.single().alreadyBeen)
         assertEquals(false, result.places.single().requiresCountrySide)
         assertEquals(0, result.travelPoints.totalDelta)
@@ -173,6 +182,7 @@ class PlaceImpactServiceTest {
         nodes: Map<String, GeoNode> = this.nodes,
         resolvedSets: Set<String> = setOf("TEST_SET", "MISSING_SET"),
         unknownBefore: Boolean = false,
+        membershipSource: AchievementMembershipSource = membership(resolvedSets),
     ): PlaceImpactService {
         val repository = repository(facts, nodes)
         val reader = mock(CollectionProgressReader::class.java)
@@ -198,7 +208,7 @@ class PlaceImpactServiceTest {
             footprint = UserFootprintService(repository),
             collectionProgress = reader,
             achievementManifest = manifest(),
-            achievementMembership = membership(resolvedSets),
+            achievementMembership = membershipSource,
             flightAchievementFacts = { emptyList() },
         )
     }

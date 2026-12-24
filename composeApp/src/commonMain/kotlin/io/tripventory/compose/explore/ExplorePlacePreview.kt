@@ -49,7 +49,6 @@ import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
-import io.tripventory.compose.labelKey
 import io.tripventory.compose.art.InkState as ArtInkState
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.PlaceImpactDto
@@ -483,9 +482,12 @@ private fun PlaceImpactDetails(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    impact.travelPoints.totalDelta?.let { delta ->
+    val totalDelta = impact.travelPoints.totalDelta
+    val knownEntityDelta = impact.travelPoints.entityDelta
+    if (totalDelta != null || knownEntityDelta != null) {
         Text(
-            text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TP, delta),
+            text = if (totalDelta != null) strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TP, totalDelta)
+            else strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_ENTITY_TP, requireNotNull(knownEntityDelta)),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.testTag("explore-preview-impact-tp-${place.id}"),
@@ -509,15 +511,19 @@ private fun PlaceImpactDetails(
         }
     }
     impact.newlyUnlockedTrophyTiers.forEach { trophy ->
-        Text(
-            text = strings.text(
-                UiTextWorld.EXPLORE_PLACE_IMPACT_TROPHY,
-                strings.text(trophy.titleKey),
-                strings.text(RarityTier.valueOf(trophy.tier).labelKey()),
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().testTag("explore-preview-impact-trophy-${trophy.familyId}-${trophy.tier}"),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RarityTier.entries.firstOrNull { it.name == trophy.tier }?.let { RarityBadge(it) }
+            Text(
+                text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TROPHY, strings.text(trophy.titleKey)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
     if (onRetryImpact != null) {
         TextButton(

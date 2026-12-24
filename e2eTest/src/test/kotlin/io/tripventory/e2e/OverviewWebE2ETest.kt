@@ -1289,7 +1289,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
         if (delta != null && !delta.isJsonNull) {
             assertThat(impactDialog.locator("[id='explore-preview-impact-tp-$placeId']")).hasText("+${delta.asInt} TP")
         } else {
-            assertThat(impactDialog).containsText("Some trophy families are unavailable")
+            assertThat(impactDialog).containsText("Some rewards can’t be estimated yet")
+            val known = payload.getAsJsonObject("travelPoints").get("entityDelta")
+            if (known != null && !known.isJsonNull) {
+                assertThat(impactDialog.locator("[id='explore-preview-impact-tp-$placeId']")).hasText("+${known.asInt} TP (without trophies)")
+            }
+        }
+        val trophies = payload.getAsJsonArray("newlyUnlockedTrophyTiers")
+        assertTrue(trophies.size() > 0, "The fixture must exercise the unlocked trophy presentation")
+        trophies.forEach { entry ->
+            val trophy = entry.asJsonObject
+            val family = trophy.get("familyId").asString
+            val tier = trophy.get("tier").asString
+            val row = impactDialog.locator("[id='explore-preview-impact-trophy-$family-$tier']")
+            assertThat(row).isVisible()
+            assertThat(row.locator("[id='rarity-badge-${tier.lowercase()}']")).hasCount(1)
+            assertTrue(!row.innerText().contains(" · "), "Rarity should be represented by its accessible glyph, not a trailing text label")
         }
         captureEvidence("explore-place-impact-phone-dark", stable = true)
         impactDialog.locator("[id='explore-preview-impact-close-$placeId']").clickCompose(requireWholeBounds = true)
