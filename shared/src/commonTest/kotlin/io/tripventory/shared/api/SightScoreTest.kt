@@ -10,9 +10,10 @@ class SightScoreTest {
 
     @Test
     fun supportedMethodologyLabels() {
-        assertEquals("0.3", SightScoreMethodology.DEFAULT)
+        assertEquals("0.4", SightScoreMethodology.DEFAULT)
+        assertEquals("0.4", score.methodology)
         assertEquals(setOf("0.3", "0.4"), SightScoreMethodology.SUPPORTED)
-        score.copy(methodology = "0.4")
+        assertEquals("0.3", score.copy(methodology = "0.3").methodology)
         assertFailsWith<IllegalArgumentException> { score.copy(methodology = "0.2") }
     }
 

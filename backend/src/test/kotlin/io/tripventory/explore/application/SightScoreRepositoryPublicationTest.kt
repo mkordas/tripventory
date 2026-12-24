@@ -85,7 +85,7 @@ class SightScoreRepositoryPublicationTest {
     }
 
     @Test
-    fun `fresh repository scores publish the v0.4 review`() {
+    fun `fresh repository scores publish the v0 point 4 review`() {
         scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
         val reviewReferences = jdbc.queryForList(
             "SELECT review_reference FROM current_sight_score", String::class.java,
@@ -95,7 +95,7 @@ class SightScoreRepositoryPublicationTest {
         val entityIds = jdbc.queryForList(
             "SELECT geo_entity_id FROM current_sight_score", java.util.UUID::class.java,
         )
-        val publishedScores = editorialScores.forCanonicalEntities(entityIds)
+        val publishedScores = editorialScores.forCanonicalEntities(entityIds.map { requireNotNull(it) { "Published score has no entity ID" } })
         assertEquals(entityIds.size, publishedScores.size)
         assertTrue(publishedScores.values.all { it.score.methodology == "0.4" })
     }
