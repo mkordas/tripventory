@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.net.URI
+import kotlin.test.assertEquals
 
 /**
  * Genuine FULL-STACK Compose Web Playwright E2E for Travel Story (TV-1170, OD-59–OD-64, §14).
@@ -374,10 +375,50 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#story-journey-map-unordered")).isVisible()
         val journeyTiles = review.locator("[id^=story-journey-tile-]")
         assertThat(journeyTiles).hasCount(2)
-        assertThat(journeyTiles.nth(0).locator("#trip-flag-ITA")).hasCount(1)
-        assertThat(journeyTiles.nth(1).locator("#trip-flag-ITA")).hasCount(1)
-        assertThat(journeyTiles.nth(1).locator("#trip-flag-AUT")).hasCount(1)
+        // The clickable tile merges descendants into its accessibility node, so
+        // nested flag selectors do not exist on Web even when the canvas paints them.
+        // Count actual colored stripe components within each tile instead. A duplicate
+        // Italy flag adds another green/red stripe; an Austria flag has two red stripes.
+        val firstTile = javax.imageio.ImageIO.read(journeyTiles.nth(0).screenshot().inputStream())
+        val secondTile = javax.imageio.ImageIO.read(journeyTiles.nth(1).screenshot().inputStream())
+        for (tile in listOf(firstTile, secondTile)) {
+            assertEquals(1, countFlagStripeComponents(tile, 0x009246), "Exactly one Italian green stripe per tile")
+            assertEquals(1, countFlagStripeComponents(tile, 0xCE2B37), "Exactly one Italian red stripe per tile")
+        }
+        assertEquals(0, countFlagStripeComponents(firstTile, 0xED2939), "No Austrian flag on the Italy-only journey")
+        assertEquals(2, countFlagStripeComponents(secondTile, 0xED2939), "Exactly one Austrian red-white-red flag")
         captureEvidence("travel-story-review-wide")
+    }
+
+    private fun countFlagStripeComponents(image: java.awt.image.BufferedImage, rgb: Int): Int {
+        val width = image.width
+        val height = image.height
+        val visited = BooleanArray(width * height)
+        fun matching(index: Int) = (image.getRGB(index % width, index / width) and 0xFFFFFF) == rgb
+        var components = 0
+        for (start in visited.indices) {
+            if (visited[start] || !matching(start)) continue
+            val pending = ArrayDeque<Int>()
+            pending.add(start)
+            visited[start] = true
+            var size = 0
+            while (pending.isNotEmpty()) {
+                val index = pending.removeFirst()
+                size++
+                fun add(neighbor: Int) {
+                    if (!visited[neighbor] && matching(neighbor)) {
+                        visited[neighbor] = true
+                        pending.add(neighbor)
+                    }
+                }
+                if (index % width > 0) add(index - 1)
+                if (index % width < width - 1) add(index + 1)
+                if (index >= width) add(index - width)
+                if (index < width * (height - 1)) add(index + width)
+            }
+            if (size >= 4) components++
+        }
+        return components
     }
 
     @Test
