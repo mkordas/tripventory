@@ -266,7 +266,9 @@ internal fun TrophyCard(
                     Modifier.matchParentSize()
                         .clickable(role = Role.Button, onClick = onClick)
                         .semantics {
-                            contentDescription = formatTrophyTitle(family, strings)
+                            // Rarity is visual on the tile, but its accessible action still
+                            // names the tier; state remains distinct from the label.
+                            contentDescription = "${formatTrophyTitle(family, strings)} · ${strings.text(tier.tier.labelKey())}"
                             stateDescription = metaText
                         }
                         .testTag("trophy-open-${family.familyId}-${tier.tier.name.lowercase()}")

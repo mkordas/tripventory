@@ -167,7 +167,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     assertEquals("Collected place: $name", it.getAttribute("aria-label"))
                 }
             }
-            assertThat(trophy).containsText("Rare · Unlocked")
+            // The redesigned tile displays earned/total tiers, not a textual rarity
+            // pill. Verify the actual tier and unlocked fixture via its accessible
+            // action, numeric progress, earned milestone and named collected art.
+            assertThat(trophy.locator("#trophy-tier-count-world_icons")).hasText("1/2")
+            assertThat(trophy.locator("#trophy-open-world_icons-rare"))
+                .hasAttribute("aria-label", "World icons · Rare")
+            assertThat(trophy.locator("#trophy-progress-world_icons-rare")).hasCount(0)
             trophy.scrollComposeIntoView(bottomInset = 110.0)
             val bounds = checkNotNull(trophy.boundingBox())
             val viewport = checkNotNull(page.viewportSize())
