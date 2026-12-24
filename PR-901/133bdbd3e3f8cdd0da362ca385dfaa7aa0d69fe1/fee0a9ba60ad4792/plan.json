@@ -1,11 +1,12 @@
 {
   "pr": 901,
-  "head": "7921f4688fe906207227cab760f2d723657d9169",
-  "revision": "7921f4688fe906207227cab760f2d723657d9169",
+  "head": "133bdbd3e3f8cdd0da362ca385dfaa7aa0d69fe1",
+  "revision": "133bdbd3e3f8cdd0da362ca385dfaa7aa0d69fe1",
   "spec": "explore-marker-preview",
   "views": [
     "explore-marker-preview-wide-dark",
     "explore-marker-preview-phone-dark",
+    "explore-place-impact-phone-dark",
     "explore-serial-components-wide-dark",
     "explore-serial-components-phone-dark",
     "explore-expanded-results-phone-dark",
@@ -15,10 +16,11 @@
   "viewports": {
     "explore-marker-preview-wide-dark": "desktop",
     "explore-marker-preview-phone-dark": "mobile",
+    "explore-place-impact-phone-dark": "mobile",
     "explore-serial-components-wide-dark": "desktop",
     "explore-serial-components-phone-dark": "mobile",
     "explore-expanded-results-phone-dark": "mobile",
     "explore-expanded-result-detail-phone-dark": "mobile"
   },
-  "key": "29283220893ac600"
+  "key": "fee0a9ba60ad4792"
 }
