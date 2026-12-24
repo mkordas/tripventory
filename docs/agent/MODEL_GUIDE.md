@@ -18,7 +18,7 @@ and effort, economical alternative and stronger fallback. `--ready` and `--wave`
 recommendation in their compact inventory. `--doctor` rejects a
 malformed `Run:` line, or one that hands the work to a model that cannot do it, and reports missing profiles
 for remaining legacy tickets. Unprofiled tickets stay in the inventory and are still claimable explicitly after
-checking their requirements; automatic dispatch skips them. Existing reservations are unchanged. Add a profile
+checking their requirements; LOW explicit claims also need a known approved economical model and effort; automatic dispatch skips them. Existing reservations are unchanged. Add a profile
 before returning a legacy ticket to automatic selection. An optional `Model: <name> <effort>` clause overrides
 the recommended primary for that ticket only; the name must be in the model table.
 
@@ -97,7 +97,7 @@ satisfy `vision`, so the doctor rejects a profile or ticket that would hand visi
   - the effort is unsupported by the model or below the recommended effort;
   - the model lacks `vision` for a vision ticket.
 
-  Unset is never read as "can do everything". Tickets without `Run:` keep explicit legacy claims.
+  Unset is never read as "can do everything". Tickets without `Run:` keep explicit legacy claims, with the economical model/effort requirement for LOW.
 
 ## Models
 
@@ -152,8 +152,8 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
 | ui | Med: Compose UI against a pinned design reference, judged on screenshots | vision, render | Claude Sonnet | medium | Gemini 4 Hydrogen · medium; Gemini Helium · high; GPT-6.1 Terra · high; Composer 2.5 · fixed; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Gemini 4 Neon · medium; Gemini 4 Carbon · medium; Claude Opus 5.6 · high | Claude Opus 5.5 · high |
 | design | High: unresolved visual direction, signature screens, art direction | vision, render | Claude Opus 5.5 | high | Claude Sonnet · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; Gemini 4 Argon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Muse Wonder · high; Claude Opus 5.6 · high | Claude Fable 5.2 · high |
 | arch | High: cross-module semantics still to decide, concurrency, algorithms without a pinned contract | — | GPT-6.2 Sol | medium | GLM-5.3 · high; Gemini 4 Neon · high; Gemini 4 Carbon · high; Gemini 4 Argon · high; Claude Sonnet · high; Grok 4.7 · high; Grok 4.6 · high; GPT-6.1 Sol · high; GPT-6 Sol · high; Claude Opus 5.5 · high; GPT-6.2 Astra · medium; GPT-6 Astra · high; Claude Fable 5.2 · high; Muse Wonder · high; Claude Opus 5.6 · high | GPT-6.3 Astra · medium |
-| secure | Any tier: auth, privacy, share tokens, deletion, abuse limits, location requiring unresolved security judgement or especially sensitive changes | — | GPT-6.2 Sol | high | Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high; Claude Opus 5.6 · high | GPT-6.3 Astra · high |
-| secure-pinned | Med: owner-approved normative security/privacy contract, fixed data boundaries and explicit adversarial acceptance (TV-717, TV-833) | — | Gemini 4 Neon | medium | GPT-6.2 Sol · high; Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high; Claude Opus 5.6 · high | GPT-6.3 Astra · high |
+| secure | Med or High: auth, privacy, share tokens, deletion, abuse limits, location requiring unresolved security judgement or especially sensitive changes | — | GPT-6.2 Sol | high | Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high; Claude Opus 5.6 · high | GPT-6.3 Astra · high |
+| secure-pinned | Med: owner-approved normative security/privacy contract, fixed data boundaries and explicit adversarial acceptance (TV-717, TV-833, TV-1050) | — | Gemini 4 Neon | medium | GPT-6.2 Sol · high; Claude Opus 5.5 · high; Gemini 4 Carbon · high; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high; Claude Opus 5.6 · high | GPT-6.3 Astra · high |
 | research | Any tier: sourced editorial judgement (ratings, guidance) | web | Claude Sonnet | medium | GLM-5.3 · high; GPT-6.1 Terra · high; Gemini Helium · medium; Gemini 4 Hydrogen · high; Gemini 4 Neon · medium; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Grok 4.7 · high; Grok 4.6 · high; Claude Opus 5.6 · high | Claude Opus 5.5 · high |
 | verify | Low: look up one listed fact per record in a named primary source, or record it as unknown; no editorial judgement | web | GLM-5.3 | medium | GPT-6 Luna · high; Claude Haiku 5.5 · high; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; GPT-6.1 Terra · medium; Gemini Helium · medium; Gemini 4 Hydrogen · medium; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium | Claude Sonnet · medium |
 | source-research | Any tier: discover and verify official sources across unrelated sites; no editorial scoring | web-research | Claude Sonnet | medium | Gemini Helium · medium; Gemini 4 Hydrogen · high; Gemini 4 Neon · medium; Claude Opus 5.6 · high | Claude Opus 5.5 · high |
@@ -172,7 +172,7 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
   inspection, so it is routed to text profiles only. GLM-5.3 remains text-only.
 - Sol, Sonnet, Neon and Carbon cover architecture, complex UI and review as appropriate (see AGENTS.md Independent review).
   Use premium Astra, Opus, Fable, Argon or Wonder only for demanding work, not mechanical edits.
-  Open-ended security alternatives remain limited to strong models at high effort. The owner explicitly approves Neon Medium for the new secure-pinned MED profile only; no existing secure primary changes. Require a separate risk-based security/privacy review of the exact PR head and adversarial tests before readiness, preferably independently. Escalate unresolved security policy or material correctness risk rather than guessing; follow AGENTS.md review modes.
+  LOW fresh claims are limited to the explicit economical ceiling in `scripts/backlog-item.sh` (GLM, Helium and Hydrogen up to Medium; bounded Haiku/Luna/Ember/Flash/Terra, and fixed Composer). Premium model slots may remain available for other tiers or post-claim escalation, but the selector and claim gate never accept them as LOW fresh work. LOW must not use the secure or secure-pinned profile; re-tier security work rather than lowering the required model or weakening verification. TV-1050 has a fixed pure eligibility contract and uses MED secure-pinned; consent persistence, transactional outbox and automatic location-sharing effects retain MED secure. Open-ended security alternatives remain limited to strong models at high effort. The owner explicitly approves Neon Medium for the new secure-pinned MED profile only; no existing secure primary changes. Require a separate risk-based security/privacy review of the exact PR head and adversarial tests before readiness, preferably independently. Escalate unresolved security policy or material correctness risk rather than guessing; follow AGENTS.md review modes.
 - The owner already has GLM via OpenCode Go; don't remove that route. Existing primary changes require
   the outcome evidence rule below. Superseded, niche/API-only models and unidentifiable automatic
   routers are not new routes: use the actual named model shown by the client.
