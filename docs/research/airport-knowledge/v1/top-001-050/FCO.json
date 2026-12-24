@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "1",
+  "airportId": "fea1d370-2ea0-37c8-8c35-b53a9ac17133",
+  "iata": "FCO",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-fco-terminal-unspecified",
+      "airportId": "fea1d370-2ea0-37c8-8c35-b53a9ac17133",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-fco-city-rail",
+      "origin": "p-fco-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre",
+          "rideMinutes": 32
+        }
+      ],
+      "instructionKey": "fco.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-fco-rail-unknown",
+      "journeyId": "jrn-fco-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-fco-1",
+      "url": "https://www.adr.it/web/aeroporti-di-roma-en/pax-fco-train",
+      "publisher": "www.adr.it",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-fco-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-fco-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "fco.rail.city_link": "City rail link confirmed (~32 min typical ride per official source). Exact station boarding point, fares and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "shower",
+        "rest_area",
+        "lounges",
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

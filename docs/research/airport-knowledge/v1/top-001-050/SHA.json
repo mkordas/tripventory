@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "1",
+  "airportId": "faaf6497-76c4-337c-8305-31babc64ae39",
+  "iata": "SHA",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-sha-terminal-unspecified",
+      "airportId": "faaf6497-76c4-337c-8305-31babc64ae39",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sha-wifi",
+      "airportId": "faaf6497-76c4-337c-8305-31babc64ae39",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-sha-wifi",
+      "placeId": "p-sha-wifi",
+      "category": "WIFI",
+      "operator": "SHA official source",
+      "instructionKey": "sha.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-sha-city-rail",
+      "origin": "p-sha-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre"
+        }
+      ],
+      "instructionKey": "sha.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-sha-rail-unknown",
+      "journeyId": "jrn-sha-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-sha-1",
+      "url": "https://www.avinex.com/ensh/xwg/info_itemid_44649.html",
+      "publisher": "www.avinex.com",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sha-2",
+      "url": "https://www.shanghaiairport.com/hongqiao/gdjt/index.html",
+      "publisher": "www.shanghaiairport.com",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-sha-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-sha-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-sha-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-sha-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "sha.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
+    "sha.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "wifi",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "shower",
+        "rest_area",
+        "lounges",
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

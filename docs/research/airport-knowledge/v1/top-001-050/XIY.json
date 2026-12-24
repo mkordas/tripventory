@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "1",
+  "airportId": "590ec60b-94bd-3fa3-844a-a8390c129c52",
+  "iata": "XIY",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-xiy-terminal-unspecified",
+      "airportId": "590ec60b-94bd-3fa3-844a-a8390c129c52",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-xiy-wifi",
+      "airportId": "590ec60b-94bd-3fa3-844a-a8390c129c52",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-xiy-wifi",
+      "placeId": "p-xiy-wifi",
+      "category": "WIFI",
+      "operator": "XIY official source",
+      "instructionKey": "xiy.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-xiy-city-rail",
+      "origin": "p-xiy-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre"
+        }
+      ],
+      "instructionKey": "xiy.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-xiy-rail-unknown",
+      "journeyId": "jrn-xiy-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-xiy-1",
+      "url": "https://www.xxia.com/info/1029/1670.htm",
+      "publisher": "www.xxia.com",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-xiy-2",
+      "url": "https://www.xixianxinqu.gov.cn/zmhd/hygq/hbjt/60db41d5f8fd1c0bdc365b61.html",
+      "publisher": "www.xixianxinqu.gov.cn",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-xiy-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-xiy-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-xiy-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-xiy-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "xiy.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
+    "xiy.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "wifi",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "shower",
+        "rest_area",
+        "lounges",
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

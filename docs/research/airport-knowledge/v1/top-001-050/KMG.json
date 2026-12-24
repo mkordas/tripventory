@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "1",
+  "airportId": "45557f9c-4542-34c5-b60f-97c0574cbe00",
+  "iata": "KMG",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-kmg-terminal-unspecified",
+      "airportId": "45557f9c-4542-34c5-b60f-97c0574cbe00",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-kmg-terminal_transfer",
+      "airportId": "45557f9c-4542-34c5-b60f-97c0574cbe00",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-kmg-airside-transfer",
+      "placeId": "p-kmg-terminal_transfer",
+      "category": "TERMINAL_TRANSFER",
+      "operator": "KMG official source",
+      "instructionKey": "kmg.terminal_transfer.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-kmg-city-rail",
+      "origin": "p-kmg-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre"
+        }
+      ],
+      "instructionKey": "kmg.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-kmg-rail-unknown",
+      "journeyId": "jrn-kmg-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-kmg-1",
+      "url": "https://xn.caac.gov.cn/XN_XXGK/XN_YSSC/202511/t20251127_229261.html",
+      "publisher": "xn.caac.gov.cn",
+      "locator": "v1 fact source (AIRSIDE_TRANSFER)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-kmg-2",
+      "url": "https://www.ndrc.gov.cn/fggz/zcssfz/dffz/202012/t20201207_1252373.html",
+      "publisher": "www.ndrc.gov.cn",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-kmg-airside-transfer",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-kmg-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-kmg-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-kmg-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "kmg.terminal_transfer.v1": "Airside transfer confirmed by official source; terminal-pair directions and visa rules pending detailed pass.",
+    "kmg.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "terminal_transfer",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "shower",
+        "rest_area",
+        "lounges"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

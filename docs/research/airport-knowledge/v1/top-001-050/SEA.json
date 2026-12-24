@@ -1,0 +1,271 @@
+{
+  "schemaVersion": "1",
+  "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+  "iata": "SEA",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-sea-terminal-unspecified",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sea-water_refill",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sea-lounge",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "DEPARTURES",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sea-wifi",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sea-attraction",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-sea-water",
+      "placeId": "p-sea-water_refill",
+      "category": "WATER_REFILL",
+      "operator": "SEA official source",
+      "instructionKey": "sea.water_refill.v1"
+    },
+    {
+      "id": "svc-sea-lounge-ppu",
+      "placeId": "p-sea-lounge",
+      "category": "LOUNGE",
+      "operator": "SEA official source",
+      "instructionKey": "sea.lounge.v1"
+    },
+    {
+      "id": "svc-sea-wifi",
+      "placeId": "p-sea-wifi",
+      "category": "WIFI",
+      "operator": "SEA official source",
+      "instructionKey": "sea.wifi.v1"
+    },
+    {
+      "id": "svc-sea-obs-deck",
+      "placeId": "p-sea-attraction",
+      "category": "ATTRACTION",
+      "operator": "SEA official source",
+      "instructionKey": "sea.attraction.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-sea-city-rail",
+      "origin": "p-sea-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre",
+          "rideMinutes": 38
+        }
+      ],
+      "instructionKey": "sea.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-sea-rail-unknown",
+      "journeyId": "jrn-sea-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-sea-1",
+      "url": "https://www.portseattle.org/services-amenities/liquids-disposal-and-water-filling-stations",
+      "publisher": "www.portseattle.org",
+      "locator": "v1 fact source (WATER_REFILL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sea-2",
+      "url": "https://www.portseattle.org/services-amenities/airport-lounges",
+      "publisher": "www.portseattle.org",
+      "locator": "v1 fact source (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sea-3",
+      "url": "https://www.portseattle.org/flySEAapp",
+      "publisher": "www.portseattle.org",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sea-4",
+      "url": "https://www.portseattle.org/services-amenities/lookout-c",
+      "publisher": "www.portseattle.org",
+      "locator": "v1 fact source (OBSERVATION_DECK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sea-5",
+      "url": "https://www.portseattle.org/page/public-transit-link-light-rail",
+      "publisher": "www.portseattle.org",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-sea-water",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-sea-1"
+      ]
+    },
+    {
+      "subjectId": "svc-sea-lounge-ppu",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-sea-2"
+      ]
+    },
+    {
+      "subjectId": "svc-sea-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-sea-3"
+      ]
+    },
+    {
+      "subjectId": "svc-sea-obs-deck",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-sea-4"
+      ]
+    },
+    {
+      "subjectId": "jrn-sea-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-sea-5"
+      ]
+    }
+  ],
+  "copyEn": {
+    "sea.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
+    "sea.lounge.v1": "Pay-per-use lounge confirmed by official source; individual branches, hours and fees pending detailed pass.",
+    "sea.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
+    "sea.attraction.v1": "Observation deck confirmed by official source; landside/airside access and hours pending detailed pass.",
+    "sea.rail.city_link": "City rail link confirmed (~38 min typical ride per official source). Exact station boarding point, fares and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "lounges",
+        "wifi",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "shower",
+        "rest_area",
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}
