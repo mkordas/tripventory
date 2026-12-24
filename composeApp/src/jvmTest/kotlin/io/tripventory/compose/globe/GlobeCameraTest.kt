@@ -222,8 +222,13 @@ class GlobeCameraTest {
 
     @Test
     fun slowDevicesGetTheEconomyTierAndFastOnesDoNot() {
-        val fast = GlobePace().apply { repeat(200) { record(1.0 / 60) }; repeat(5) { record(3.0) } }
-        assertEquals(GlobeDetail.MOVING, fast.detail, "A pause in the background is not a slow device.")
+        val fast = GlobePace().apply {
+            repeat(200) { record(1.0 / 60) }
+            repeat(GlobePace.WINDOW - 1) { record(0.06) }
+            resetWindow() // lifecycle discontinuity; the suspended interval is not recorded
+            repeat(GlobePace.WINDOW) { record(1.0 / 60) }
+        }
+        assertEquals(GlobeDetail.MOVING, fast.detail, "A lifecycle discontinuity resets the partial sample window.")
         val slow = GlobePace().apply { repeat(GlobePace.WINDOW) { record(0.06) } }
         assertEquals(GlobeDetail.ECONOMY, slow.detail)
     }
@@ -233,6 +238,43 @@ class GlobeCameraTest {
         val pace = GlobePace()
         repeat(GlobePace.WINDOW) { pace.record(0.25) }
         assertEquals(GlobeDetail.ECONOMY, pace.detail)
+    }
+
+    @Test
+    fun genuinelySlowForegroundFramesOverOneSecondStillCount() {
+        val pace = GlobePace()
+        repeat(GlobePace.WINDOW) { pace.record(1.2) }
+        assertEquals(GlobeDetail.ECONOMY, pace.detail)
+        pace.resetWindow()
+        assertEquals(GlobeDetail.ECONOMY, pace.detail)
+    }
+
+    @Test
+    fun pauseRetiresInertiaAndResumesOnlyCurrentTrackingTarget() {
+        val scene = GlobeFrames.journey(GlobeFrames.KRK, GlobeFrames.CDG, 0.5)
+        val current = scene.aircraft!!
+        val focus = scene.routes.flatMap { it.points }
+        val camera = GlobeCameraState().apply { updateViewport(phone) }
+        settle(camera, current, focus)
+        camera.select(GlobeCameraMode.FREE)
+        camera.drag(40f, 20f)
+        camera.release(Offset(800f, 40f))
+        camera.step(0.016, current, focus, false)
+        val before = camera.pose
+        camera.pauseMotion()
+        assertFalse(camera.isMoving)
+        camera.step(0.0, current, focus, true)
+        settle(camera, current, focus)
+        assertEquals(before, camera.pose, "A stale free-camera flick must never resume.")
+
+        camera.select(GlobeCameraMode.CHASE)
+        camera.step(0.016, current, focus, false)
+        camera.pauseMotion()
+        val latest = current.copy(position = GlobeVector.of(45.0, 15.0))
+        camera.step(0.0, latest, focus, true)
+        assertEquals(latest, camera.aircraft)
+        near(latest.position, camera.pose.target)
+        assertFalse(camera.isMoving)
     }
 
     @Test

@@ -43,6 +43,14 @@ internal class GlobeCameraState(initial: GlobeCameraPose = GlobeCameraPose(Globe
     var isMoving: Boolean by mutableStateOf(false)
         private set
 
+    /** Owned drag/pinch; keep moving detail during the gesture without running an idle frame clock. */
+    var isInteracting: Boolean by mutableStateOf(false)
+        private set
+
+    fun beginInteraction() { isInteracting = true }
+
+    fun endInteraction() { isInteracting = false }
+
     var mode: GlobeCameraMode = GlobeCameraMode.FIT
         private set
 
@@ -69,6 +77,16 @@ internal class GlobeCameraState(initial: GlobeCameraPose = GlobeCameraPose(Globe
 
     fun wake() {
         isMoving = true
+    }
+
+    /** Retire the previous motion; the next foreground frame uses the latest legitimate target. */
+    fun pauseMotion() {
+        velocity = Offset.Zero
+        from = null
+        elapsed = 0.0
+        duration = 0.0
+        isMoving = false
+        endInteraction()
     }
 
     fun updateViewport(next: GlobeViewport) {
@@ -117,6 +135,7 @@ internal class GlobeCameraState(initial: GlobeCameraPose = GlobeCameraPose(Globe
         easePosition: Boolean = true,
         script: GlobeCameraPose? = null,
     ) {
+        if (reducedMotion) velocity = Offset.Zero
         val aircraftSettled = moveAircraft(seconds, target, reducedMotion, easePosition)
         if (!viewport.isUsable) {
             isMoving = false
