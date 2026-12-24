@@ -170,6 +170,23 @@ class FlightPotentialPresentationTest {
     }
 
     @Test
+    fun `briefing metrics separate primary values and never invent an earth share`() {
+        val strings = UiStrings(UiLanguages.supported.first { it.code == "en" })
+        val known = briefing()
+        val metrics = flightBriefingMetrics(known, strings)
+        assertEquals(2, metrics.size)
+        assertEquals("Great-circle distance", metrics.first().label)
+        assertTrue(metrics.first().value.endsWith(" km"))
+        assertTrue(metrics.first().detail.orEmpty().contains("25"))
+        val missing = known.copy(distanceEarthSharePercent = FlightPotentialBriefingValueDto("UNKNOWN"))
+        assertEquals(null, flightBriefingMetrics(missing, strings).first().detail)
+        assertFalse(flightPotentialBriefingRows(missing, strings, null).first().text.contains("%"))
+        val noDistance = known.copy(distanceKilometers = FlightPotentialBriefingValueDto("UNKNOWN"))
+        assertEquals("Unknown", flightBriefingMetrics(noDistance, strings).first().value)
+        assertEquals(null, flightBriefingMetrics(noDistance, strings).first().detail)
+    }
+
+    @Test
     fun `airport labels use exact identities never raw ids and empty state is explicit`() {
         val strings = UiStrings(UiLanguages.supported.first { it.code == "en" })
         val change = FlightPotentialAirportChange("uuid-a", "KRK", "Krakow Airport", emptyList(), listOf("FLOWN_GATEWAY"))
@@ -213,6 +230,10 @@ class FlightPotentialPresentationTest {
             UiTextAviation.FLIGHTD_POTENTIAL_SET_LINE_UNKNOWN_TOTAL,
             UiTextAviation.FLIGHTD_POTENTIAL_SET_UNAVAILABLE,
             UiTextAviation.FLIGHTD_BRIEFING_DISTANCE,
+            UiTextAviation.FLIGHTD_BRIEFING_DISTANCE_ONLY,
+            UiTextAviation.FLIGHTD_BRIEFING_EARTH_SHARE,
+            UiTextAviation.FLIGHTD_BRIEFING_DESTINATION_SECTION,
+            UiTextAviation.FLIGHTD_BRIEFING_MILESTONES_SECTION,
             UiTextAviation.FLIGHTD_BRIEFING_DURATION,
             UiTextAviation.FLIGHTD_BRIEFING_CLOCK_AHEAD,
             UiTextAviation.FLIGHTD_BRIEFING_CLOCK_BEHIND,

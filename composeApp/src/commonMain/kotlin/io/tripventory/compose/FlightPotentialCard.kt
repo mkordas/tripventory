@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -131,11 +133,10 @@ internal fun flightPotentialBriefingRows(
     selectedAircraftTypeCode: String?,
 ): List<FlightPotentialBriefingRow> = buildList {
     add(briefingRow(FlightPotentialBriefingRowKind.DISTANCE, briefingText(briefing.distanceKilometers, strings, UiTextAviation.FLIGHTD_BRIEFING_DISTANCE_LABEL) {
-        strings.text(
-            UiTextAviation.FLIGHTD_BRIEFING_DISTANCE,
-            strings.decimal(briefing.distanceKilometers.value ?: 0.0, decimals = 0),
-            strings.decimal(briefing.distanceEarthSharePercent.value ?: 0.0),
-        )
+        val distance = strings.decimal(briefing.distanceKilometers.value ?: 0.0, decimals = 0)
+        val share = briefing.distanceEarthSharePercent.value?.takeIf { briefing.distanceEarthSharePercent.state == "KNOWN" }
+        if (share != null) strings.text(UiTextAviation.FLIGHTD_BRIEFING_DISTANCE, distance, strings.decimal(share))
+        else strings.text(UiTextAviation.FLIGHTD_BRIEFING_DISTANCE_ONLY, distance)
     }))
     add(briefingRow(FlightPotentialBriefingRowKind.DURATION, briefingText(briefing.scheduledDurationMinutes, strings, UiTextAviation.FLIGHTD_BRIEFING_DURATION_LABEL) {
         strings.text(UiTextAviation.FLIGHTD_BRIEFING_DURATION, durationLabel(briefing.scheduledDurationMinutes.value ?: 0, strings))
@@ -293,6 +294,7 @@ internal fun FlightPotentialCard(
 
     LaunchedEffect(flight.id, flight.rowVersion, api, reload) {
         loading = true
+        potential = null
         unavailable = false
         stale = false
         val result = cancellableRunCatching { api.flightPotential(flight.id) }
@@ -341,27 +343,7 @@ internal fun FlightPotentialCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             potential?.briefing?.let { briefing ->
-                flightPotentialBriefingRows(briefing, strings, flight.aircraftTypeCode).forEach { row ->
-                    if (row.rarity != null) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.testTag("flight-briefing-${row.kind.name.lowercase()}"),
-                        ) {
-                            Text(row.text, style = MaterialTheme.typography.bodyMedium)
-                            RarityBadge(row.rarity)
-                        }
-                    } else {
-                        Text(row.text, style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.testTag("flight-briefing-${row.kind.name.lowercase()}"))
-                    }
-                }
-                Text(
-                    flightBriefingLoadedAtText(briefing, strings),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("flight-briefing-loaded-at")
-                )
+                FlightBriefingContent(briefing, strings, flight.aircraftTypeCode)
             }
             when {
                 loading -> LoadingState(tag = "flight-potential-loading")
@@ -408,6 +390,117 @@ internal fun FlightPotentialCard(
                 }
             }
         }
+    }
+}
+
+/** Display values independently of labels; never manufacture a numeric zero for missing data. */
+internal data class FlightBriefingMetric(val label: String, val value: String, val detail: String? = null)
+
+internal fun flightBriefingMetrics(briefing: FlightPotentialBriefingDto, strings: UiStrings): List<FlightBriefingMetric> {
+    val unknown = strings.text(UiTextAviation.FLIGHTD_BRIEFING_UNKNOWN)
+    val distance = briefing.distanceKilometers.value?.takeIf { briefing.distanceKilometers.state == "KNOWN" }
+    val share = briefing.distanceEarthSharePercent.value?.takeIf {
+        distance != null && briefing.distanceEarthSharePercent.state == "KNOWN"
+    }
+    val duration = briefing.scheduledDurationMinutes.value?.takeIf { briefing.scheduledDurationMinutes.state == "KNOWN" }
+    return listOf(
+        FlightBriefingMetric(
+            strings.text(UiTextAviation.FLIGHTD_BRIEFING_DISTANCE_LABEL),
+            distance?.let { "${strings.decimal(it, decimals = 0)} km" } ?: unknown,
+            share?.let { strings.text(UiTextAviation.FLIGHTD_BRIEFING_EARTH_SHARE, strings.decimal(it)) },
+        ),
+        FlightBriefingMetric(
+            strings.text(UiTextAviation.FLIGHTD_BRIEFING_DURATION_LABEL),
+            duration?.let { durationLabel(it, strings) } ?: unknown,
+        ),
+    )
+}
+
+@Composable
+private fun FlightBriefingContent(briefing: FlightPotentialBriefingDto, strings: UiStrings, aircraft: String?) {
+    val metrics = flightBriefingMetrics(briefing, strings)
+    val rows = flightPotentialBriefingRows(briefing, strings, aircraft)
+    val destination = rows.filter { it.kind in setOf(
+        FlightPotentialBriefingRowKind.DESTINATION_RARITY,
+        FlightPotentialBriefingRowKind.DESTINATION_PASSENGERS,
+        FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH,
+    ) }
+    val milestones = rows.filter { it.kind in setOf(
+        FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE,
+        FlightPotentialBriefingRowKind.FIRST_COUNTRY,
+        FlightPotentialBriefingRowKind.FIRST_AIRPORT,
+    ) }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val inline = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f) >= 268f
+        if (inline) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlightBriefingMetricTile(metrics[0], "distance", Modifier.weight(1f))
+                FlightBriefingMetricTile(metrics[1], "duration", Modifier.weight(1f))
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlightBriefingMetricTile(metrics[0], "distance", Modifier.fillMaxWidth())
+                FlightBriefingMetricTile(metrics[1], "duration", Modifier.fillMaxWidth())
+            }
+        }
+    }
+    Column(
+        Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        rows.filter { it.kind == FlightPotentialBriefingRowKind.CLOCK_CHANGE || it.kind == FlightPotentialBriefingRowKind.CROSSING }
+            .forEach { FlightBriefingFact(it) }
+    }
+    FlightBriefingFactGroup(strings.text(UiTextAviation.FLIGHTD_BRIEFING_DESTINATION_SECTION), destination)
+    FlightBriefingFactGroup(strings.text(UiTextAviation.FLIGHTD_BRIEFING_MILESTONES_SECTION), milestones)
+    Text(
+        flightBriefingLoadedAtText(briefing, strings),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("flight-briefing-loaded-at")
+    )
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+@Composable
+private fun FlightBriefingMetricTile(metric: FlightBriefingMetric, tag: String, modifier: Modifier) {
+    Surface(
+        modifier = modifier.testTag("flight-briefing-$tag"),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(metric.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(metric.value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            metric.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+    }
+}
+
+@Composable
+private fun FlightBriefingFactGroup(title: String, rows: List<FlightPotentialBriefingRow>) {
+    if (rows.isEmpty()) return
+    Surface(
+        Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+            rows.forEach { FlightBriefingFact(it) }
+        }
+    }
+}
+
+@Composable
+private fun FlightBriefingFact(row: FlightPotentialBriefingRow) {
+    Row(
+        modifier = Modifier.fillMaxWidth().testTag("flight-briefing-${row.kind.name.lowercase()}"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(row.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        row.rarity?.let { RarityBadge(it) }
     }
 }
 
