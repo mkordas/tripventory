@@ -849,6 +849,7 @@ internal fun ExploreMapScreen(
                 PhoneExploreSheetLayout(
                     viewModel = viewModel,
                     uiState = uiState,
+                    countSourcesReady = countSourcesReady,
                     api = api,
                     active = active,
                     onOpenEntity = openEntity,
@@ -886,6 +887,7 @@ internal fun ExploreMapScreen(
 private fun PhoneExploreSheetLayout(
     viewModel: ExploreViewModel,
     uiState: ExploreUiState,
+    countSourcesReady: Boolean,
     api: TravelDataApi,
     active: Boolean,
     onOpenEntity: (String) -> Unit,
