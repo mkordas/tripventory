@@ -30,7 +30,7 @@ Repeating a request is safe. The same `requestId` with the same content returns 
 |---|---|
 | `CURRENT` | Latest revision, and its facts still match the account. |
 | `FACTS_CHANGED` | Travel data, country rules or the catalogue changed. Confirm the new facts and save a new revision. |
-| `RULES_CHANGED` | The stored script does not pass the current rules or does not match its hash. |
+| `RULES_CHANGED` | The pinned rules or time-zone policy changed, or the stored script does not pass the current rules or match its hash. |
 | `SUPERSEDED` | A newer revision exists. |
 
 Only `CURRENT` carries a `manifestHash`. A device must hash the received `script` and `facts`, compare both, recompute the manifest with `MotionProjectManifest.hash`, and not export without it. Read the project again right before an export, because travel data can change at any time. The manifest pins the project, revision, script, facts, approval, policy, rules and catalogue versions, and the native output profile. The renderer version and the accepted legacy resampling are known only on the device, so TV-515 adds them there. The server never changes a stored revision.

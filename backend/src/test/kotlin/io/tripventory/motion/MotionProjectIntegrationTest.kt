@@ -220,6 +220,28 @@ class MotionProjectIntegrationTest {
     }
 
     @Test
+    fun `pinned versions independently withdraw current manifest even with identical approved hash`() {
+        val owner = user()
+        val saved = save(owner)
+        val id = UUID.fromString(saved.projectId)
+        assertNotNull(saved.manifestHash)
+        // Simulate records persisted under another server version without changing approved facts.
+        jdbc.update("UPDATE motion_project_revision SET catalogue_version = ? WHERE project_id = ?", "catalogue-2099.01", id)
+        val changedCatalogue = projects.read(owner, id)
+        assertEquals(MotionRevisionStatus.FACTS_CHANGED, changedCatalogue.status)
+        assertNull(changedCatalogue.manifestHash)
+        assertEquals(saved.approvedFactsHash, changedCatalogue.approvedFactsHash)
+        jdbc.update("UPDATE motion_project_revision SET catalogue_version = ?, rules_version = ? WHERE project_id = ?", saved.catalogueVersion, "wrapped-export-v0", id)
+        assertEquals(MotionRevisionStatus.RULES_CHANGED, projects.read(owner, id).status)
+        assertNull(projects.read(owner, id).manifestHash)
+        jdbc.update("UPDATE motion_project_revision SET rules_version = ?, time_zone_policy = ? WHERE project_id = ?", saved.rulesVersion, "OLDER_POLICY", id)
+        assertEquals(MotionRevisionStatus.RULES_CHANGED, projects.read(owner, id).status)
+        assertNull(projects.read(owner, id).manifestHash)
+        jdbc.update("UPDATE motion_project_revision SET time_zone_policy = ? WHERE project_id = ?", saved.timeZonePolicy, id)
+        assertEquals(saved, projects.read(owner, id))
+    }
+
+    @Test
     fun `planned stories are saved and changed country rules withdraw the lifetime one`() {
         val owner = user()
         addFlight(owner)

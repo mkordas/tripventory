@@ -168,6 +168,9 @@ class MotionProjectService(
 
     private fun currentStatus(ownerId: UUID, stored: MotionRevisionRecord): MotionRevisionStatus {
         val now = facts.preview(ownerId, stored.year, stored.locale)
+        // Manifest eligibility depends on the pinned contract as well as today's fact values.
+        if (now.catalogueVersion != stored.catalogueVersion) return MotionRevisionStatus.FACTS_CHANGED
+        if (now.rulesVersion != stored.rulesVersion || now.timeZonePolicy != stored.timeZonePolicy) return MotionRevisionStatus.RULES_CHANGED
         if (now.privacySnapshotHash != stored.approvedFactsHash) return MotionRevisionStatus.FACTS_CHANGED
         val checked = MotionProjectRules.check(stored.script, now.snapshot) as? MotionProjectScriptResult.Valid
         return if (checked?.script?.hash == stored.scriptHash) MotionRevisionStatus.CURRENT else MotionRevisionStatus.RULES_CHANGED
