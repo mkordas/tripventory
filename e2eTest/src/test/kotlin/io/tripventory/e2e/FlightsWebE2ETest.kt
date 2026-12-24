@@ -68,6 +68,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // Reach the record by real keyboard traversal before moving the viewport for evidence.
         // Scrolling a giant lazy item while the disclosure holds focus can discard that focus.
         tabTo("record-observed-highest")
+        // A genuine forward/reverse step must follow the record order, even after
+        // the asynchronously populated grid changes its size.
+        page.keyboard().press("Tab")
+        assertThat(page.locator("#record-observed-lowest-focused")).isVisible()
+        page.keyboard().press("Shift+Tab")
+        assertThat(page.locator("#record-observed-highest-focused")).isVisible()
         framePersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
         assertThat(page.locator("#record-observed-highest-focused")).isVisible()
         captureEvidence("personal-records-elevation-wide")

@@ -45,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -166,6 +167,11 @@ internal fun AppRouteHost(
     var showConflictDrawer by showConflictDrawerState
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
+    val flightToolsFocus = remember(accountNamespace) { FocusRequester() }
+    var toolsFocusAttached by remember(accountNamespace, route == AppRoute.Flights) { mutableStateOf(false) }
+    var firstRecordFocus by remember(accountNamespace, route == AppRoute.Flights) {
+        mutableStateOf<FocusRequester?>(null)
+    }
     var selectedAirport by remember(accountNamespace, showFlightTools, route == AppRoute.Flights) {
         mutableStateOf<AirportDirectoryItemDto?>(null)
     }
@@ -627,7 +633,10 @@ internal fun AppRouteHost(
                                 showFlightEditor = false
                                 captureFocus = null
                                 showFlightTools = !showFlightTools
-                            })
+                            },
+                            toolsFocusRequester = flightToolsFocus,
+                            firstRecordFocusRequester = firstRecordFocus,
+                            onToolsFocusAttached = { toolsFocusAttached = it })
                     }
                     if (showFlightEditor) {
                         item("flight-capture-form") {
@@ -661,7 +670,9 @@ internal fun AppRouteHost(
                             PersonalRecordsCard(
                                 airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi,
                                 strings, pendingMutations, activeTravelDataApi, activeRoadTripApi,
-                                onOpenEntity = navigate
+                                onOpenEntity = navigate,
+                                entryFocusRequester = flightToolsFocus.takeIf { toolsFocusAttached },
+                                onFirstRecordFocusChanged = { firstRecordFocus = it },
                             )
                         }
                         if (selectedAirport == null) item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
