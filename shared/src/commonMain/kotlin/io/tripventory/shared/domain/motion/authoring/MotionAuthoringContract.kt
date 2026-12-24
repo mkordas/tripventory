@@ -90,6 +90,10 @@ object MotionAuthoringLimits {
 
 /** Pure text and subject boundary helpers that keep authored text and catalogue metadata inert. */
 object MotionAuthoringTextPolicy {
+    private val AIRPORT_SUBJECT = Regex("[A-Z0-9-]{1,16}")
+    private val SET_SUBJECT = Regex("[A-Za-z0-9_-]{1,60}")
+    private val ENTITY_SUBJECT = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+
     fun isBidiControl(c: Char): Boolean =
         c in '\u202A'..'\u202E' ||
             c in '\u2066'..'\u2069' ||
@@ -141,7 +145,7 @@ object MotionAuthoringTextPolicy {
                     }
                 }
                 ch.isLowSurrogate() || isBidiControl(ch) -> Unit
-                ch.isISOControl() || ch.isWhitespace() -> pendingSpace = true
+                ch.isISOControl() || ch.isWhitespace() || ch == '<' || ch == '>' -> pendingSpace = true
                 else -> {
                     if (pendingSpace && out.isNotEmpty()) {
                         out.append(' ')
@@ -165,9 +169,12 @@ object MotionAuthoringTextPolicy {
         if (subject.any { it.isISOControl() || it.isWhitespace() || isBidiControl(it) }) return false
         if ('|' in subject || ".." in subject || '/' in subject || '\\' in subject) return false
         if (isPersonalSubjectPrefix(subject)) return false
-        val prefix = MotionAuthoringLimits.allowedPublicSubjectPrefixes.firstOrNull { subject.startsWith(it) }
-            ?: return false
-        return subject.length > prefix.length
+        return when {
+            subject.startsWith("airport:") -> AIRPORT_SUBJECT.matches(subject.substringAfter(':'))
+            subject.startsWith("set:") -> SET_SUBJECT.matches(subject.substringAfter(':'))
+            subject.startsWith("entity:") -> ENTITY_SUBJECT.matches(subject.substringAfter(':'))
+            else -> false
+        }
     }
 }
 

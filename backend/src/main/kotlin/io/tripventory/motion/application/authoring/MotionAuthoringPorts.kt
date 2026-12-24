@@ -4,6 +4,7 @@ import io.tripventory.shared.domain.motion.MotionAssetKind
 import io.tripventory.shared.domain.motion.authoring.MotionAuthoringDraftRevision
 import io.tripventory.shared.domain.motion.authoring.MotionAuthoringLimits
 import java.util.UUID
+import java.util.Collections
 
 /**
  * Server-managed registry of independently approved editorial claim references (OD-12/13/46).
@@ -92,17 +93,18 @@ class InMemoryMotionAuthoringDraftStore(
             }
         }
         if (ownerDrafts.size >= maxDraftsPerOwner) return DraftCreateOutcome.LimitExceeded
+        val frozen = initial.immutableCopy()
         val stored = StoredAuthoringDraft(
             draftId = draftId,
-            createdAtEpochMillis = initial.createdAtEpochMillis,
-            updatedAtEpochMillis = initial.createdAtEpochMillis,
-            revisions = listOf(initial),
+            createdAtEpochMillis = frozen.createdAtEpochMillis,
+            updatedAtEpochMillis = frozen.createdAtEpochMillis,
+            revisions = Collections.unmodifiableList(listOf(frozen)),
         )
         ownerDrafts[draftId] = stored
         if (idempotencyKey != null && idempotencyFingerprint != null) {
             ownerKeys[idempotencyKey] = IdempotencyRecord(idempotencyFingerprint, draftId)
         }
-        DraftCreateOutcome.Created(initial)
+        DraftCreateOutcome.Created(frozen)
     }
 
     override fun appendRevision(
@@ -118,15 +120,29 @@ class InMemoryMotionAuthoringDraftStore(
         if (latest.revision != expectedRevision) return DraftAppendOutcome.RevisionConflict
         if (expectedScriptHash != null && latest.scriptHash != expectedScriptHash) return DraftAppendOutcome.RevisionConflict
         if (current.revisions.size >= maxRevisionsPerDraft) return DraftAppendOutcome.LimitExceeded
+        val frozen = next.immutableCopy()
         val updated = current.copy(
-            updatedAtEpochMillis = next.createdAtEpochMillis,
-            revisions = current.revisions + next,
+            updatedAtEpochMillis = frozen.createdAtEpochMillis,
+            revisions = Collections.unmodifiableList(current.revisions + frozen),
         )
         ownerDrafts[draftId] = updated
-        DraftAppendOutcome.Appended(next)
+        DraftAppendOutcome.Appended(frozen)
     }
 
     override fun findDraft(ownerId: UUID, draftId: String): StoredAuthoringDraft? = synchronized(lock) {
         draftsByOwner[ownerId]?.get(draftId)
     }
 }
+
+/** Kotlin's read-only interfaces do not prevent JVM callers from downcasting mutable collections. */
+private fun MotionAuthoringDraftRevision.immutableCopy() = copy(
+    factSubjects = Collections.unmodifiableSet(LinkedHashSet(factSubjects)),
+    resolvedFactIds = Collections.unmodifiableSet(LinkedHashSet(resolvedFactIds)),
+    claimRefs = Collections.unmodifiableList(ArrayList(claimRefs)),
+    doctorReport = doctorReport.copy(
+        coverage = Collections.unmodifiableList(ArrayList(doctorReport.coverage)),
+        findings = Collections.unmodifiableList(doctorReport.findings.map { finding ->
+            finding.copy(parameters = Collections.unmodifiableMap(LinkedHashMap(finding.parameters)))
+        }),
+    ),
+)

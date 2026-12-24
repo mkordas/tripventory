@@ -80,9 +80,10 @@ class MotionExternalAuthoringServiceTest {
         approvedClaims: Set<String> = setOf("claim-benelux-1"),
         approvedAssets: Map<String, MotionAssetKind> = mapOf("flag-be" to MotionAssetKind.FLAG),
         store: MotionAuthoringDraftStore = InMemoryMotionAuthoringDraftStore(),
+        canonicalLookup: PublicFactCanonicalLookup = canonical,
     ): MotionExternalAuthoringService = MotionExternalAuthoringService(
         ownerAuthorizer = MotionProductOwnerAuthorizer(ownerProps),
-        factResolver = MotionCatalogueFactResolver(records, canonical, clock),
+        factResolver = MotionCatalogueFactResolver(records, canonicalLookup, clock),
         approvedClaims = ApprovedClaimRegistry { approvedClaims },
         approvedAssets = ApprovedAssetRegistry { approvedAssets },
         draftStore = store,
@@ -393,6 +394,7 @@ class MotionExternalAuthoringServiceTest {
         assertTrue(attr.inertDataOnly)
         assertFalse(attr.sourceName.contains('\r') || attr.sourceName.contains('\n') || attr.sourceName.contains('\u202E'))
         assertFalse(attr.credit.contains('\u0000') || attr.credit.contains('\n'))
+        assertFalse(attr.credit.contains('<') || attr.credit.contains('>'))
         assertFalse(attr.methodology.contains('\u2066') || attr.methodology.contains('\u2069'))
         assertFalse(attr.rightsNotes.contains('\r') || attr.rightsNotes.contains('\n'))
 
@@ -558,6 +560,69 @@ class MotionExternalAuthoringServiceTest {
         } finally {
             pool.shutdownNow()
         }
+    }
+
+    @Test
+    fun `escaped locale uses exactly the catalogue snapshot that was validated`() {
+        val svc = service(canonicalLookup = PublicFactCanonicalLookup { r, locale -> if (locale == "en") CanonicalPublicSubject(r.subject, r.label) else null })
+        val subjects = setOf("set:benelux")
+        val english = requireSuccess(svc.queryFacts(ownerActor, MotionAuthoringFactQuery(subjects, "en")))
+        val polish = requireSuccess(svc.queryFacts(ownerActor, MotionAuthoringFactQuery(subjects, "pl")))
+        val fact = english.snapshot.facts.first()
+        assertTrue(polish.snapshot.facts.isEmpty())
+        fun escaped(composition: MotionComposition) = MotionCanonical.toCanonicalJson(composition).replace("\"locale\":\"pl\"", "\"lo\\u0063ale\":\"pl\"")
+        val bad = escaped(editorialComposition(locale = "pl", factSpan = fact.id to fact.kind))
+        assertTrue(bad.contains("lo\\u0063ale"))
+        assertEquals(MotionAuthoringDenialCode.INVALID_FACT_REFERENCE, requireDenied(svc.createDraft(ownerActor,
+            MotionAuthoringCreateDraftRequest("synthetic-benelux-story", bad, subjects))))
+        val initial = requireSuccess(svc.createDraft(ownerActor, MotionAuthoringCreateDraftRequest("synthetic-benelux-story", MotionCanonical.toCanonicalJson(editorialComposition()), subjects)))
+        val badRevision = escaped(editorialComposition(revision = 2, locale = "pl", factSpan = fact.id to fact.kind))
+        assertEquals(MotionAuthoringDenialCode.INVALID_FACT_REFERENCE, requireDenied(svc.reviseDraft(ownerActor,
+            MotionAuthoringReviseDraftRequest(initial.draftId, 1, operations = listOf(MotionAuthoringRevisionOp.ReplaceScript(badRevision))))))
+        assertEquals(1, requireSuccess(svc.getDraftStatus(ownerActor, initial.draftId)).currentRevision)
+        val valid = escaped(editorialComposition(revision = 2, locale = "pl"))
+        val revised = requireSuccess(svc.reviseDraft(ownerActor, MotionAuthoringReviseDraftRequest(initial.draftId, 1, operations = listOf(MotionAuthoringRevisionOp.ReplaceScript(valid)))))
+        assertEquals(polish.snapshotHash, revised.factSnapshotHash)
+        assertEquals(emptySet<String>(), revised.resolvedFactIds)
+    }
+
+    @Test
+    fun `unsafe fallback canonical label is excluded instead of returning markup`() {
+        val record = approvedRecords.first { it.subject == "set:benelux" }.copy(labelKey = "motion.synthetic.missinglabel")
+        val query = MotionAuthoringFactQuery(setOf(record.subject), "en")
+        val safe = requireSuccess(service(records = listOf(record), canonicalLookup = PublicFactCanonicalLookup { r, _ -> CanonicalPublicSubject(r.subject, "Synthetic label") }).queryFacts(ownerActor, query))
+        assertEquals(1, safe.snapshot.facts.size)
+        val unsafe = requireSuccess(service(records = listOf(record), canonicalLookup = PublicFactCanonicalLookup { r, _ -> CanonicalPublicSubject(r.subject, "<script>synthetic</script>") }).queryFacts(ownerActor, query))
+        assertTrue(unsafe.snapshot.facts.isEmpty())
+        assertTrue(unsafe.attributions.isEmpty())
+        assertTrue(unsafe.excluded.any { it.reason == "INVALID" })
+    }
+
+    @Test
+    fun `stored revisions are not writable through caller collections`() {
+        val store = InMemoryMotionAuthoringDraftStore()
+        val svc = service(store = store)
+        val subjects = mutableSetOf("set:benelux")
+        val created = requireSuccess(svc.createDraft(ownerActor, MotionAuthoringCreateDraftRequest("synthetic-benelux-story", MotionCanonical.toCanonicalJson(editorialComposition(claimRefs = listOf("claim-benelux-1"))), subjects)))
+        subjects.add("personal:synthetic")
+        org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException::class.java) { (created.factSubjects as MutableSet<String>).add("personal:synthetic") }
+        org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException::class.java) { (created.claimRefs as MutableList<String>).clear() }
+        org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException::class.java) { (store.findDraft(ownerId, created.draftId)!!.revisions as MutableList<io.tripventory.shared.domain.motion.authoring.MotionAuthoringDraftRevision>).clear() }
+        assertEquals(setOf("set:benelux"), store.findDraft(ownerId, created.draftId)!!.latest.factSubjects)
+        assertEquals(listOf("claim-benelux-1"), store.findDraft(ownerId, created.draftId)!!.latest.claimRefs)
+    }
+
+    @Test
+    fun `oversized typed revision inputs are rejected before serialization`() {
+        val svc = service()
+        val created = requireSuccess(svc.createDraft(ownerActor, MotionAuthoringCreateDraftRequest("synthetic-benelux-story", MotionCanonical.toCanonicalJson(editorialComposition()))))
+        for (operation in listOf(
+            MotionAuthoringRevisionOp.UpdateEditorialText("opening", "title", 0, "x".repeat(MotionCompositionLimits.MAX_LITERAL_CHARS_PER_SPAN + 1)),
+            MotionAuthoringRevisionOp.UpdateClaimRefs(List(MotionCompositionLimits.MAX_CLAIMS + 1) { "claim-benelux-1" }),
+        )) {
+            assertEquals(MotionAuthoringDenialCode.LIMIT_EXCEEDED, requireDenied(svc.reviseDraft(ownerActor, MotionAuthoringReviseDraftRequest(created.draftId, 1, operations = listOf(operation)))))
+        }
+        assertEquals(1, requireSuccess(svc.getDraftStatus(ownerActor, created.draftId)).currentRevision)
     }
 
     @Test

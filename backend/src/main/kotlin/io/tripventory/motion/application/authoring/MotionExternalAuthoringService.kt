@@ -193,13 +193,13 @@ class MotionExternalAuthoringService(
         }
         validateSubjects(request.factSubjects)?.let { return it }
 
-        val preliminaryLocale = extractValidLocaleOrDefault(request.scriptJson)
-        val resolved = resolvePublicFacts(request.factSubjects, preliminaryLocale)
+        val locale = MotionScriptDecoder.declaredCompositionLocale(request.scriptJson) ?: "en"
+        val resolved = resolvePublicFacts(request.factSubjects, locale)
         val evaluation = evaluateScript(
             scriptJson = request.scriptJson,
             resolved = resolved,
             expectedTopicRef = request.topicRef,
-            expectedLocale = null,
+            expectedLocale = locale,
         )
         val valid = when (evaluation) {
             is ScriptEvaluation.Valid -> evaluation
@@ -212,8 +212,7 @@ class MotionExternalAuthoringService(
                 listOf(MotionError("$.revision", MotionErrorCode.OUT_OF_RANGE, "1 required for initial draft")),
             )
         }
-        val localeMatched = if (valid.script.locale == preliminaryLocale) resolved else resolvePublicFacts(request.factSubjects, valid.script.locale)
-        val factSnapshotHash = MotionFactValidator.hash(localeMatched.snapshot)
+        val factSnapshotHash = MotionFactValidator.hash(resolved.snapshot)
         val draftId = idGenerator()
         val now = clock.millis()
         val initial = MotionAuthoringDraftRevision(
@@ -224,7 +223,7 @@ class MotionExternalAuthoringService(
             scriptHash = valid.hash,
             factSnapshotHash = factSnapshotHash,
             factSubjects = request.factSubjects.toSortedSet(),
-            resolvedFactIds = localeMatched.snapshot.factIds,
+            resolvedFactIds = resolved.snapshot.factIds,
             claimRefs = valid.script.claimRefs,
             format = valid.script.format,
             locale = valid.script.locale,
@@ -290,6 +289,7 @@ class MotionExternalAuthoringService(
         }
 
         val targetSubjects = request.factSubjects ?: latest.factSubjects
+        validateSubjects(targetSubjects)?.let { return it }
         val nextRevision = latest.revision + 1
         val candidateJson = when (val first = request.operations.first()) {
             is MotionAuthoringRevisionOp.ReplaceScript -> first.scriptJson
@@ -307,13 +307,13 @@ class MotionExternalAuthoringService(
             }
         }
 
-        val preliminaryLocale = extractValidLocaleOrDefault(candidateJson, fallback = latest.locale)
-        val resolved = resolvePublicFacts(targetSubjects, preliminaryLocale)
+        val locale = MotionScriptDecoder.declaredCompositionLocale(candidateJson) ?: latest.locale
+        val resolved = resolvePublicFacts(targetSubjects, locale)
         val evaluation = evaluateScript(
             scriptJson = candidateJson,
             resolved = resolved,
             expectedTopicRef = latest.topicRef,
-            expectedLocale = null,
+            expectedLocale = locale,
         )
         val valid = when (evaluation) {
             is ScriptEvaluation.Valid -> evaluation
@@ -327,16 +327,15 @@ class MotionExternalAuthoringService(
             )
         }
 
-        val localeMatched = if (valid.script.locale == preliminaryLocale) resolved else resolvePublicFacts(targetSubjects, valid.script.locale)
         val next = MotionAuthoringDraftRevision(
             draftId = latest.draftId,
             topicRef = latest.topicRef,
             revision = nextRevision,
             canonicalJson = valid.canonicalJson,
             scriptHash = valid.hash,
-            factSnapshotHash = MotionFactValidator.hash(localeMatched.snapshot),
+            factSnapshotHash = MotionFactValidator.hash(resolved.snapshot),
             factSubjects = targetSubjects.toSortedSet(),
-            resolvedFactIds = localeMatched.snapshot.factIds,
+            resolvedFactIds = resolved.snapshot.factIds,
             claimRefs = valid.script.claimRefs,
             format = valid.script.format,
             locale = valid.script.locale,
@@ -424,6 +423,7 @@ class MotionExternalAuthoringService(
         }
         // Defense-in-depth invariant: editorial authoring never emits personal facts.
         check(resolution.snapshot.purpose == MotionPurpose.EDITORIAL_PUBLIC) { "Non-public snapshot resolved" }
+        check(resolution.snapshot.locale == locale) { "Catalogue snapshot locale mismatch" }
         check(resolution.snapshot.facts.none { it.provenance.source in PERSONAL_FACT_SOURCES }) {
             "Personal fact source leaked into public authoring"
         }
@@ -553,6 +553,7 @@ class MotionExternalAuthoringService(
                     current.copy(locale = op.locale)
                 }
                 is MotionAuthoringRevisionOp.UpdateSceneFrames -> {
+                    if (!MotionLimits.sceneIdPattern.matches(op.sceneId)) return denied(MotionAuthoringDenialCode.INVALID_REQUEST, "Invalid scene reference")
                     val idx = current.scenes.indexOfFirst { it.id == op.sceneId }
                     if (idx < 0) return denied(MotionAuthoringDenialCode.INVALID_REQUEST, "Unknown sceneId: ${op.sceneId}")
                     val updated = current.scenes.toMutableList()
@@ -560,8 +561,14 @@ class MotionExternalAuthoringService(
                     current.copy(scenes = updated)
                 }
                 is MotionAuthoringRevisionOp.UpdateEditorialText -> {
+                    if (op.text.length > MotionCompositionLimits.MAX_LITERAL_CHARS_PER_SPAN) {
+                        return denied(MotionAuthoringDenialCode.LIMIT_EXCEEDED, "Editorial span is too long")
+                    }
                     if (!MotionAuthoringTextPolicy.isInertPlainText(op.text)) {
                         return denied(MotionAuthoringDenialCode.INVALID_SCRIPT, "Editorial text must be inert plain text")
+                    }
+                    if (!MotionLimits.sceneIdPattern.matches(op.sceneId) || !MotionLimits.sceneIdPattern.matches(op.nodeId)) {
+                        return denied(MotionAuthoringDenialCode.INVALID_REQUEST, "Invalid scene or node reference")
                     }
                     val sIdx = current.scenes.indexOfFirst { it.id == op.sceneId }
                     if (sIdx < 0) return denied(MotionAuthoringDenialCode.INVALID_REQUEST, "Unknown sceneId: ${op.sceneId}")
@@ -582,6 +589,9 @@ class MotionExternalAuthoringService(
                     current.copy(scenes = scenes)
                 }
                 is MotionAuthoringRevisionOp.ReorderScenes -> {
+                    if (op.sceneIds.size > MotionLimits.MAX_SCENES || op.sceneIds.any { !MotionLimits.sceneIdPattern.matches(it) }) {
+                        return denied(MotionAuthoringDenialCode.INVALID_REQUEST, "Invalid scene references")
+                    }
                     val byId = current.scenes.associateBy { it.id }
                     if (op.sceneIds.size != current.scenes.size || op.sceneIds.toSet() != byId.keys) {
                         return denied(MotionAuthoringDenialCode.INVALID_REQUEST, "ReorderScenes must be an exact permutation of existing scenes")
@@ -589,13 +599,18 @@ class MotionExternalAuthoringService(
                     current.copy(scenes = op.sceneIds.map { byId.getValue(it) })
                 }
                 is MotionAuthoringRevisionOp.RemoveScene -> {
+                    if (!MotionLimits.sceneIdPattern.matches(op.sceneId)) return denied(MotionAuthoringDenialCode.INVALID_REQUEST, "Invalid scene reference")
                     val remaining = current.scenes.filterNot { it.id == op.sceneId }
                     if (remaining.size == current.scenes.size) {
                         return denied(MotionAuthoringDenialCode.INVALID_REQUEST, "Unknown sceneId: ${op.sceneId}")
                     }
                     current.copy(scenes = remaining)
                 }
-                is MotionAuthoringRevisionOp.UpdateClaimRefs -> current.copy(claimRefs = op.claimRefs)
+                is MotionAuthoringRevisionOp.UpdateClaimRefs -> {
+                    if (op.claimRefs.size > MotionCompositionLimits.MAX_CLAIMS) return denied(MotionAuthoringDenialCode.LIMIT_EXCEEDED, "Too many claim references")
+                    if (op.claimRefs.any { !MotionLimits.refPattern.matches(it) }) return denied(MotionAuthoringDenialCode.INVALID_REQUEST, "Invalid claim reference")
+                    current.copy(claimRefs = op.claimRefs.toList())
+                }
             }
         }
         return MotionAuthoringResult.Success(current)
@@ -608,11 +623,6 @@ class MotionExternalAuthoringService(
                 bindings = MotionCompositionBindings(assets = approvedAssets.approvedAssets()),
             ) as? MotionDocumentResult.Composition
             )?.script
-
-    private fun extractValidLocaleOrDefault(scriptJson: String, fallback: String = "en"): String {
-        val match = LOCALE_SNIFF_PATTERN.find(scriptJson)?.groupValues?.getOrNull(1)
-        return if (match != null && match in MotionLimits.locales) match else fallback
-    }
 
     private fun mapDenialCode(errors: List<MotionError>): MotionAuthoringDenialCode = when {
         errors.any { it.code == MotionErrorCode.PRIVACY_VIOLATION } -> MotionAuthoringDenialCode.PERSONAL_DATA_PROHIBITED
@@ -684,7 +694,6 @@ class MotionExternalAuthoringService(
             MotionFactSource.DERIVED_READ_TIME,
             MotionFactSource.IMPORTED,
         )
-        private val LOCALE_SNIFF_PATTERN = Regex("\"locale\"\\s*:\\s*\"([a-z]{2})\"")
         val ALLOWED_OPERATIONS: Set<MotionAuthoringOperation> = setOf(
             MotionAuthoringOperation.CAPABILITIES,
             MotionAuthoringOperation.QUERY_FACTS,
