@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:939": {
+      "owner": "dot-F2123-experience",
+      "expectedHead": "ade21b86a69fec971a8704e6e3143444ab49d21c",
+      "baseHead": "14868d606e8a804826d99a00d96034ec5ab64d9e",
+      "leaseUntil": "2026-12-24T21:35:06.243Z"
+    }
+  }
 }
