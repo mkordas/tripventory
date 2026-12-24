@@ -56,7 +56,6 @@ internal fun ChoicePill(
     val scheme = MaterialTheme.colorScheme
     val compactText = LocalDensity.current.fontScale <= 1.3f
     val interactionSource = remember { MutableInteractionSource() }
-    val focus = LocalFocusManager.current
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
@@ -68,10 +67,7 @@ internal fun ChoicePill(
                 enabled = enabled,
                 interactionSource = interactionSource,
                 indication = null,
-                onClick = {
-                    focus.clearFocus(force = true)
-                    onPick()
-                },
+                onClick = onPick,
             ),
         contentAlignment = Alignment.Center,
     ) {
