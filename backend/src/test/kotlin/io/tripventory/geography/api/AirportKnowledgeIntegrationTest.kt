@@ -102,6 +102,7 @@ class AirportKnowledgeIntegrationTest {
     fun `the production HTTP stack returns the verified Changi facts, not stale, with their official source`() {
         mockMvc.perform(get("/api/v1/airports/SIN/knowledge"))
             .andExpect(status().isOk)
+            .andExpect(jsonPath("$.airportId").value(changi.toString()))
             .andExpect(content().string(containsString("\"code\":\"CITY_RAIL_LINK\"")))
             .andExpect(content().string(containsString("\"code\":\"PAY_PER_USE_LOUNGE\"")))
             .andExpect(content().string(containsString("\"value\":\"YES\"")))

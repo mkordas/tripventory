@@ -19,6 +19,7 @@ import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class KtorTravelDataApiTest {
@@ -374,6 +375,63 @@ class KtorTravelDataApiTest {
             assertEquals(listOf("a1"), items.map { it.activityId })
             assertEquals("VISIT", items.single().activityType)
         } finally { client.close() }
+    }
+
+    @Test
+    fun `airportKnowledge decodes facts empty payload and defensive 204 or 404`() = runBlocking {
+        val engine = MockEngine { request ->
+            when (request.url.encodedPath) {
+                "/api/v1/airports/SIN/knowledge" -> {
+                    assertEquals(listOf("pl"), request.headers.getAll(HttpHeaders.AcceptLanguage))
+                    respond(
+                        content = """{"airportId":"891e74ca-bc9d-344f-8898-033b1e356c7d","facts":[{"code":"SIGNATURE_AMENITY","value":"changi.jewel","localizedText":"Wodospad w terminalu","sourceUrls":["https://example.test/sin"],"verifiedOn":"2026-12-20","stale":false}]}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
+                "/api/v1/airports/KRK/knowledge" -> {
+                    assertEquals(listOf("de"), request.headers.getAll(HttpHeaders.AcceptLanguage))
+                    respond(
+                        content = """{"facts":[]}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
+                "/api/v1/airports/NOC/knowledge" -> respond(
+                    content = "",
+                    status = HttpStatusCode.NoContent,
+                )
+                "/api/v1/airports/ERR/knowledge" -> respond(
+                    content = "",
+                    status = HttpStatusCode.InternalServerError,
+                )
+                "/api/v1/airports/S%20N%2F1/knowledge" -> respond(
+                    content = """{"facts":[]}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+                else -> respond(
+                    content = "",
+                    status = HttpStatusCode.NotFound,
+                )
+            }
+        }
+        val client = testClient(engine)
+        try {
+            val api = KtorTravelDataApi(client, "https://api.tripventory.test", languageTag = "de")
+            val sin = api.airportKnowledge("SIN", "pl")
+            assertEquals("SIGNATURE_AMENITY", sin?.facts?.single()?.code)
+            assertEquals("changi.jewel", sin?.facts?.single()?.value)
+            assertEquals("Wodospad w terminalu", sin?.facts?.single()?.localizedText)
+            assertEquals("891e74ca-bc9d-344f-8898-033b1e356c7d", sin?.airportId)
+            assertEquals(emptyList(), api.airportKnowledge("KRK", "   ")?.facts)
+            assertEquals(emptyList(), api.airportKnowledge("S N/1")?.facts)
+            assertNull(api.airportKnowledge("NOC"))
+            assertNull(api.airportKnowledge("ZZZ"))
+            assertFailsWith<Exception> { api.airportKnowledge("ERR") }
+        } finally {
+            client.close()
+        }
     }
 
     private fun testClient(engine: MockEngine) = HttpClient(engine) {

@@ -13,6 +13,8 @@ import kotlinx.serialization.Serializable
 data class AirportKnowledgeDto(
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     val facts: List<AirportFactDto> = emptyList(),
+    /** Canonical physical airport identity when facts exist; absent for empty results. */
+    val airportId: String? = null,
 )
 
 /**
@@ -27,4 +29,6 @@ data class AirportFactDto(
     /** ISO `yyyy-MM-dd` (DATE_ONLY). */
     val verifiedOn: String,
     val stale: Boolean,
+    /** Localized human-readable value for a fresh text fact; raw key stays in value. */
+    val localizedText: String? = null,
 )

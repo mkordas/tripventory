@@ -12,6 +12,8 @@ concurrency:
 jobs:
   compare:
     name: Paired JVM / PostGIS benchmarks
+    # Owner decision 2026-12-23: benchmarks run after Ready, so drafts do not hold runners.
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:

@@ -559,8 +559,17 @@ private fun ExperienceCalloutRow(
     }
 }
 
+internal fun urlHostLabel(url: String): String =
+    url.trim()
+        .substringAfter("://", missingDelimiterValue = url.trim())
+        .substringBefore('/')
+        .substringBefore('?')
+        .substringBefore('#')
+        .removePrefix("www.")
+        .ifBlank { url.trim() }
+
 internal fun sourceDisplayLabel(url: String): String {
-    val host = url.substringAfter("://").substringBefore('/').substringBefore('?').removePrefix("www.")
+    val host = urlHostLabel(url)
     val segment = url.substringBefore('?').substringBefore('#').trimEnd('/').substringAfterLast('/')
         .replace('-', ' ').replace('_', ' ').take(70)
     return if (segment == host || segment.isBlank() || segment.all { it.isDigit() }) host else "$host · $segment"

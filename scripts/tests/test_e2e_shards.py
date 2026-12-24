@@ -40,7 +40,7 @@ class E2EShardsTest(unittest.TestCase):
         full, smoke = map(json.loads, re.findall(r"'(\[\{.*?\}\])'", line))
         self.assertEqual({"explore", "journeys", "discovery"}, {row["shard"] for row in smoke})
         self.assertEqual(3, len(smoke))
-        job = workflow.split("  verify-browser:\n", 1)[1].split("  verify-browser-gate:\n", 1)[0]
+        job = workflow.split("  verify-browser:\n", 1)[1]
         self.assertIn("max-parallel: 3", job)
         self.assertEqual({"chromium"}, {row["browser"] for row in smoke})
         self.assertEqual(3, len({row["artifact"] for row in smoke}))
@@ -50,14 +50,10 @@ class E2EShardsTest(unittest.TestCase):
         self.assertEqual({"chromium", "firefox", "webkit"}, {row["browser"] for row in full})
         self.assertEqual(3, len(full))
         self.assertTrue(all(row["shard"] == "all" and row["workers"] == "1" for row in full))
-        gate = workflow.split("  verify-browser-gate:\n", 1)[1]
-        self.assertIn("name: Web E2E (chromium)", gate)
-        self.assertIn("needs: [changes, verify-browser]", gate)
-        self.assertIn('run: test "$MATRIX_RESULT" = success', gate)
 
     def test_artifacts_are_downloaded_together_but_verified_before_execution(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
-        job = workflow.split("  verify-browser:\n", 1)[1].split("  verify-browser-gate:\n", 1)[0]
+        job = workflow.split("  verify-browser:\n", 1)[1]
         self.assertEqual(1, job.count("uses: actions/download-artifact@v5"))
         self.assertIn("pattern: 'web-e2e-{revision,backend-jar,wasm-dist}'", job)
         self.assertIn("merge-multiple: false", job)

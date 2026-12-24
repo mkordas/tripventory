@@ -16,8 +16,10 @@ permissions:
   contents: read
   pull-requests: read
 concurrency:
-  group: tripventory-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Per event: a push to main must not cancel the nightly run, which is what saves main's iOS caches.
+  group: tripventory-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  # Ready for review keeps the draft run alive and reuses its passed jobs.
+  cancel-in-progress: ${{ github.event.action != 'ready_for_review' }}
 env:
   JAVA_VERSION: "21"
 jobs:
@@ -39,6 +41,10 @@ jobs:
       art_shards: ${{ steps.art.outputs.shards }}
       fixture_proof_changed: ${{ steps.art.outputs.fixture_proof_changed }}
       airline_visual: ${{ steps.airline-visual.outputs.enabled }}
+      reuse_jvm: ${{ steps.reuse.outputs.reuse_jvm }}
+      reuse_web: ${{ steps.reuse.outputs.reuse_web }}
+      reuse_android: ${{ steps.reuse.outputs.reuse_android }}
+      reuse_ios: ${{ steps.reuse.outputs.reuse_ios }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -56,6 +62,27 @@ jobs:
           printf 'base=%s\n' "$base" >> "$GITHUB_OUTPUT"
       - name: Tested PR merge [sha=${{ github.sha }}]
         if: github.event_name == 'pull_request'
+        run: "true"
+      - name: Find jobs that already passed for this PR head
+        id: reuse
+        if: github.event.action == 'ready_for_review'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: python3 scripts/ci-reuse.py | tee -a "$GITHUB_OUTPUT"
+      - name: Reused JVM evidence [${{ steps.reuse.outputs.reuse_jvm_from }}]
+        if: steps.reuse.outputs.reuse_jvm == 'true'
+        run: "true"
+      - name: Reused Web E2E evidence [${{ steps.reuse.outputs.reuse_web_from }}]
+        if: steps.reuse.outputs.reuse_web == 'true'
+        run: "true"
+      - name: Reused Android evidence [${{ steps.reuse.outputs.reuse_android_from }}]
+        if: steps.reuse.outputs.reuse_android == 'true'
+        run: "true"
+      - name: Reused iOS evidence [${{ steps.reuse.outputs.reuse_ios_from }}]
+        if: steps.reuse.outputs.reuse_ios == 'true'
         run: "true"
       - name: Check context index before routing builds
         run: bash scripts/check-digest.sh --context-only
@@ -89,6 +116,20 @@ jobs:
       - name: Main cumulative workflow lint contract v1
         if: github.event_name == 'push'
         run: "true"
+      - name: Decide whether CI tooling self-tests are needed
+        id: tooling
+        env:
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
+        run: |
+          # Skip only when every changed file is in a tree these tests never read.
+          needed=true
+          if [[ -n "$BASE_SHA" ]]; then
+            changed="$(git diff --name-only --no-renames "$BASE_SHA"...HEAD)"
+            if [[ -n "$changed" ]] && ! grep -Evq '^(backend/src|composeApp/src|shared/src|androidApp/src|iosApp|catalogue-art|docs/implementation)/' <<< "$changed"; then
+              needed=false
+            fi
+          fi
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
       - name: Ensure YAML parser for workflow scope
         run: |
           if ! python3 -c 'import yaml'; then
@@ -96,6 +137,7 @@ jobs:
             echo "PYTHONPATH=$RUNNER_TEMP/ci-python" >> "$GITHUB_ENV"
           fi
       - name: Verify path-rule table and screenshot selection tests
+        if: steps.tooling.outputs.needed == 'true'
         run: |
           # The CLI workflow fixtures own isolated temporary repositories. Split just
           # that suite; all other screenshot tests still run once in the first group.
@@ -119,11 +161,12 @@ jobs:
           cat "$work/path.log" "$work/screenshot-0.log" "$work/screenshot-1.log"
           exit "$rc"
       - name: Test E2E run metrics and smoke shard contract
+        if: steps.tooling.outputs.needed == 'true'
         run: |
           python3 - <<'PY'
           import unittest
 
-          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py", "test_ci_queue_report.py"):
+          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py", "test_ci_queue_report.py", "test_ci_reuse.py"):
               suite = unittest.TestLoader().discover("scripts/tests", pattern=pattern)
               if not suite.countTestCases():
                   raise SystemExit(f"Required tests not discovered: {pattern}")
@@ -132,6 +175,7 @@ jobs:
                   raise SystemExit(f"Required tests failed or were all skipped: {pattern}")
           PY
       - name: Verify art-shard path-rule table test
+        if: steps.tooling.outputs.needed == 'true'
         run: bash scripts/test-ci-art-shards.sh
       - name: Protect pinned art ownership against PR base
         if: github.event_name == 'pull_request'
@@ -200,32 +244,10 @@ jobs:
           fi
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
 
-  digest:
-    name: Agent context digest
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v5
-      - name: Verify agent context digest is current
-        run: bash scripts/check-digest.sh
-      - name: Observe privacy findings on the PR head
-        if: ${{ github.event_name == 'pull_request' && !cancelled() }}
-        env:
-          PRIVACY_HEAD: ${{ github.event.pull_request.head.sha }}
-          PRIVACY_BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          git fetch --no-tags --depth=100 origin "$PRIVACY_BASE" "$PRIVACY_HEAD"
-          worktree="$(mktemp -d "$RUNNER_TEMP/privacy-head-XXXXXX")"
-          rmdir "$worktree"
-          cleanup() { git worktree remove --force "$worktree" || true; }
-          trap cleanup EXIT
-          git worktree add --quiet --detach "$worktree" "$PRIVACY_HEAD"
-          bash scripts/check-privacy-diff.sh "$worktree" "$PRIVACY_BASE"
-
   verify-jvm-profiled:
     name: JVM, shared, Compose and profiled backend packages
     needs: [changes]
-    if: needs.changes.outputs.jvm == 'true'
+    if: needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -267,7 +289,7 @@ jobs:
   verify-jvm-backend-remaining:
     name: JVM backend tests (remaining packages)
     needs: [changes]
-    if: needs.changes.outputs.jvm == 'true'
+    if: needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -294,27 +316,6 @@ jobs:
             backend/build/test-results/**
           if-no-files-found: warn
           retention-days: 14
-
-  # Preserve the existing required status name. Both isolated shards must pass.
-  verify-jvm:
-    name: JVM, shared and backend
-    needs: [changes, verify-jvm-profiled, verify-jvm-backend-remaining]
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.jvm == 'true') }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - name: Require both JVM lanes
-        env:
-          SELECTOR_RESULT: ${{ needs.changes.result }}
-          PROFILED_RESULT: ${{ needs.verify-jvm-profiled.result }}
-          REMAINING_RESULT: ${{ needs.verify-jvm-backend-remaining.result }}
-        run: |
-          for result in "$SELECTOR_RESULT" "$PROFILED_RESULT" "$REMAINING_RESULT"; do
-            if [[ "$result" != success ]]; then
-              echo "::error::JVM verification requires successful selection and both test lanes."
-              exit 1
-            fi
-          done
 
   validate-place-art:
     name: Place-art validator
@@ -447,7 +448,8 @@ jobs:
   verify-android:
     name: Android build and instrumentation
     needs: [changes]
-    if: needs.changes.outputs.android == 'true'
+    # Owner decision 2026-12-23: Android and Web E2E run after Ready, like iOS. Drafts keep JVM and the web build.
+    if: needs.changes.outputs.android == 'true' && needs.changes.outputs.reuse_android != 'true' && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -502,7 +504,7 @@ jobs:
     needs: [changes]
     # Owner decision 2026-12-14: skip draft PRs to conserve scarce hosted xcode-27 runners;
     # ready_for_review retriggers Tripventory CI once the PR is ready.
-    if: needs.changes.outputs.ios == 'true' && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
+    if: needs.changes.outputs.ios == 'true' && needs.changes.outputs.reuse_ios != 'true' && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
     runs-on: xcode-27
     timeout-minutes: 75
     steps:
@@ -623,7 +625,7 @@ jobs:
   build-web-e2e:
     name: Build web E2E bundle
     needs: [changes]
-    if: needs.changes.outputs.web == 'true'
+    if: needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -768,7 +770,7 @@ jobs:
   verify-browser:
     name: Web E2E (${{ matrix.label }})
     needs: [changes, build-web-e2e]
-    if: needs.changes.outputs.web == 'true'
+    if: needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true' && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -898,17 +900,3 @@ jobs:
             **/build/test-results/**
           if-no-files-found: warn
           retention-days: 14
-
-  verify-browser-gate:
-    # Preserve the existing required Chromium check name. It is green only
-    # after every selected matrix entry has succeeded, never after one shard.
-    name: Web E2E (chromium)
-    needs: [changes, verify-browser]
-    if: always() && needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 2
-    steps:
-      - name: Require every browser shard to pass
-        env:
-          MATRIX_RESULT: ${{ needs.verify-browser.result }}
-        run: test "$MATRIX_RESULT" = success

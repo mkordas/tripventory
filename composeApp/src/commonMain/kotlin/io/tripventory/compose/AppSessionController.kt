@@ -266,10 +266,18 @@ internal class AppSessionController(
     }
 
     fun onOriginChanged(value: String) {
+        // A text field may deliver an unchanged value on focus/IME reconciliation.
+        // Do not discard a valid selection or restart an already-current search.
+        val current = _state.value
+        if (value == current.originInput && (originSearchJob?.isActive == true ||
+                flightSearchJob?.isActive == true || current.originOptions.isNotEmpty() || current.selectedOrigin != null)) return
         flightSearchJob?.cancel(); dispatch(OriginInputChanged(value)); searchAirports(value, true)
     }
 
     fun onDestinationChanged(value: String) {
+        val current = _state.value
+        if (value == current.destinationInput && (destinationSearchJob?.isActive == true ||
+                current.destinationOptions.isNotEmpty() || current.selectedDestination != null)) return
         flightSearchJob?.cancel(); dispatch(DestinationInputChanged(value)); searchAirports(value, false)
     }
 
