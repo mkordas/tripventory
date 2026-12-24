@@ -112,6 +112,66 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `pasted visit confirmations credit reviewed attraction or explicit town through the real API`() = withFailureArtifact {
+        fun read(path: String): com.google.gson.JsonArray {
+            val response = httpClient.send(backendRequest(path).GET().build(), java.net.http.HttpResponse.BodyHandlers.ofString())
+            org.junit.jupiter.api.Assertions.assertEquals(200, response.statusCode())
+            return com.google.gson.JsonParser.parseString(response.body()).asJsonArray
+        }
+        val visitsBefore = read("/api/v1/visits").size()
+        val expected = linkedMapOf<String, Pair<String, String>>()
+        for ((city, justTown) in listOf("Siena" to false, "Assisi" to true)) {
+            val cityId = read("/api/v1/places?query=$city&type=CITY").map { it.asJsonObject }
+                .single { it.get("name").asString == city }.get("geoEntityId").asString
+            val stage = httpClient.send(backendRequest("/__test/staged-visit?geoEntityId=$cityId&date=2025-03-08")
+                .POST(java.net.http.HttpRequest.BodyPublishers.noBody()).build(), java.net.http.HttpResponse.BodyHandlers.ofString())
+            org.junit.jupiter.api.Assertions.assertEquals(201, stage.statusCode())
+            val id = stage.body().trim().trim('"')
+            val proposal = read("/api/v1/proposals").map { it.asJsonObject }.single { it.get("id").asString == id }
+            val equivalent = proposal.getAsJsonObject("cityEquivalents").getAsJsonObject("0")
+            org.junit.jupiter.api.Assertions.assertEquals(if (city == "Siena") "717" else "990", equivalent.get("unescoRef").asString)
+            expected[id] = cityId to if (justTown) cityId else equivalent.get("attractionGeoEntityId").asString
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(visitsBefore, read("/api/v1/visits").size())
+        // Stub only availability, not parsing results, proposal listing, or confirmation writes.
+        page.route("**/api/v1/proposals/travel-text/status") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                .setBody("""{"available":true,"flightLookupAvailable":false}"""))
+        }
+        openOverviewCapture()
+        val story = page.locator("#quick-capture-paste-text")
+        story.waitFor()
+        story.clickCompose()
+        for ((id, targets) in expected) {
+            val (cityId, target) = targets
+            val card = page.locator("#travel-proposal-$id")
+            val banner = card.locator("#city-equivalent-$cityId-$id-0")
+            banner.scrollComposeIntoView()
+            assertThat(banner).containsText("Just the town")
+            if (cityId == target) {
+                banner.locator("#city-equivalent-toggle-$cityId-$id-0").clickCompose()
+                assertThat(banner).containsText("Show attraction")
+            }
+            val saved = page.waitForResponse({ response -> response.request().method() == "POST" &&
+                java.net.URI.create(response.url()).path == "/api/v1/proposals/$id/confirm" }) {
+                card.locator("#travel-proposal-confirm").clickCompose()
+            }
+            org.junit.jupiter.api.Assertions.assertTrue(saved.ok())
+            val sent = com.google.gson.JsonParser.parseString(saved.request().postData()).asJsonObject
+            org.junit.jupiter.api.Assertions.assertEquals(target, sent.get("visitTargetId").asString)
+            assertThat(card).isHidden()
+        }
+        val visits = read("/api/v1/visits")
+        org.junit.jupiter.api.Assertions.assertEquals(visitsBefore + 2, visits.size())
+        for ((_, targets) in expected) {
+            org.junit.jupiter.api.Assertions.assertEquals(1, visits.count { it.asJsonObject.get("geoEntityId").asString == targets.second })
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(0, read("/api/v1/proposals").size())
+    }
+
+    @Test
+    @Tag("smoke")
     fun `story sheet distinguishes matched passenger and discards another booking`() = withFailureArtifact {
         val headers = mapOf(
             "Access-Control-Allow-Origin" to "*",

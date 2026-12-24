@@ -34,6 +34,7 @@ class TravelContextIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var context: TravelContextService
     @Autowired private lateinit var archive: PersonalArchiveService
+    @Autowired private lateinit var verification: io.tripventory.intelligence.application.ProposalVerificationService
 
     private val userId = UUID.randomUUID()
     private lateinit var polandId: UUID
@@ -135,6 +136,10 @@ class TravelContextIntegrationTest {
         try {
             for (id in listOf(userId, other)) {
                 context.updateBirth(id, UpdateTravelContextRequestDto(birthYear = 1984))
+                val date = java.time.LocalDate.parse("2025-03-08")
+                verification.stage(id, io.tripventory.intelligence.application.VisitProposal(
+                    warsawId, io.tripventory.visits.domain.VisitDatePrecision.EXACT_DAY, date, date
+                ), io.tripventory.intelligence.application.ProposalSource.TRAVEL_NOTE)
                 jdbc.update(
                     "INSERT INTO user_rejected_base_inference(user_id, geo_entity_id, trip_count_at_rejection) VALUES (?, ?, ?)",
                     id, polandId, 3
@@ -154,7 +159,7 @@ class TravelContextIntegrationTest {
             assertEquals(1, exported?.rejectedInferences?.size)
             reset.resetCurrentUserTravelData()
             reset.resetCurrentUserTravelData()
-            for (table in listOf("user_rejected_base_inference", "user_travel_context")) {
+            for (table in listOf("user_rejected_base_inference", "user_travel_context", "import_staging_proposal")) {
                 assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM $table WHERE user_id = ?", Int::class.java, userId))
                 assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM $table WHERE user_id = ?", Int::class.java, other))
             }

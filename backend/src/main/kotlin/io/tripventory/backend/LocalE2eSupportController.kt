@@ -48,6 +48,7 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM flight_change_audit WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM sync_mutation WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM import_staging_proposal WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM road_trip_entry WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM collection_member WHERE collection_id IN (SELECT id FROM collection WHERE owner_user_id = ?)", userId)
         jdbc.update("DELETE FROM collection WHERE owner_user_id = ?", userId)
