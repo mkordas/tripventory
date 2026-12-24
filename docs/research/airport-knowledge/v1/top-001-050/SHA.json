@@ -1,0 +1,192 @@
+{
+  "schemaVersion": "1",
+  "airportId": "faaf6497-76c4-337c-8305-31babc64ae39",
+  "iata": "SHA",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-sha-metro-t1",
+      "airportId": "faaf6497-76c4-337c-8305-31babc64ae39",
+      "terminal": "t1",
+      "gateOrLandmark": "Metro Line 10 station (connects T1 and T2)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sha-metro-t2",
+      "airportId": "faaf6497-76c4-337c-8305-31babc64ae39",
+      "terminal": "t2",
+      "gateOrLandmark": "Metro Lines 2, 10, 17 & Airport Link Line station (Hongqiao Airport T2)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sha-wifi",
+      "airportId": "faaf6497-76c4-337c-8305-31babc64ae39",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal-wide free Wi-Fi",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-sha-wifi",
+      "placeId": "p-sha-wifi",
+      "category": "WIFI",
+      "operator": "Shanghai Airport",
+      "instructionKey": "sha.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-sha-metro-city",
+      "origin": "p-sha-metro-t2",
+      "destination": "Central Shanghai (Metro Lines 2 / 10 / 17)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Shanghai Metro Line 2 / 10 / 17 (Line 10 serves T1 & T2)",
+          "direction": "To downtown Shanghai"
+        }
+      ],
+      "instructionKey": "sha.rail.metro"
+    },
+    {
+      "id": "jrn-sha-airport-link-pvg",
+      "origin": "p-sha-metro-t2",
+      "destination": "Pudong Airport T1&2 (PVG)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Shanghai Airport Link Line",
+          "direction": "SHA T2 to PVG T1&2"
+        }
+      ],
+      "frequencyMinutes": 15,
+      "instructionKey": "sha.rail.airport_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-sha-airport-link-full",
+      "journeyId": "jrn-sha-airport-link-pvg",
+      "priceType": "FIXED",
+      "amount": "26.00",
+      "currency": "CNY",
+      "unit": "PER_PERSON",
+      "conditions": "Full-journey fare between Hongqiao T2 and Pudong T1&2 (starting fare CNY 4)."
+    },
+    {
+      "id": "off-sha-metro-unknown",
+      "journeyId": "jrn-sha-metro-city",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Distance-based Shanghai Metro fare (revised table effective 2026-12-01; starting fare CNY 3 up to 4 km)."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-sha-link",
+      "url": "https://english.shanghai.gov.cn/en-Transportation/20241231/f66f14bbd4b549ab88e6f3aec375790c.html",
+      "publisher": "Shanghai Municipal Government",
+      "locator": "How to take Airport Link Line",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sha-airports",
+      "url": "https://english.shanghai.gov.cn/en-Transportation/20231214/649e06ea38f74aaeb573fa2debbe97d3.html",
+      "publisher": "Shanghai Municipal Government",
+      "locator": "Transportation at Shanghai airports (Hongqiao T1/T2 metro lines)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sha-fares2026",
+      "url": "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20261124/4aca2228b08a463c8dd110794cb5fb0d.html",
+      "publisher": "Shanghai Municipal Government",
+      "locator": "Shanghai Metro new fares and passes effective Dec 1, 2026",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sha-wifi",
+      "url": "https://www.avinex.com/ensh/xwg/info_itemid_44649.html",
+      "publisher": "www.avinex.com",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-sha-metro-city",
+      "fields": ["origin", "modes", "legs"],
+      "evidenceIds": ["ev-sha-airports", "ev-sha-fares2026", "ev-sha-link"]
+    },
+    {
+      "subjectId": "jrn-sha-airport-link-pvg",
+      "fields": ["origin", "destination", "modes", "legs"],
+      "evidenceIds": ["ev-sha-link"]
+    },
+    {
+      "subjectId": "off-sha-airport-link-full",
+      "fields": ["priceType", "amount", "currency"],
+      "evidenceIds": ["ev-sha-link"]
+    },
+    {
+      "subjectId": "off-sha-metro-unknown",
+      "fields": ["priceType", "conditions"],
+      "evidenceIds": ["ev-sha-fares2026"]
+    },
+    {
+      "subjectId": "svc-sha-wifi",
+      "fields": ["category"],
+      "evidenceIds": ["ev-sha-wifi"]
+    }
+  ],
+  "copyEn": {
+    "sha.wifi.v1": "Free airport Wi-Fi confirmed by official source.",
+    "sha.rail.metro": "T1 is served by Metro Line 10 (links T1 and T2). T2 is served by Lines 2, 10 and 17. From 2026-12-01, paper QR single tickets support out-of-station transfer at Hongqiao Airport T2.",
+    "sha.rail.airport_link": "Airport Link Line connects Hongqiao T2 and Pudong T1&2 every 15 min (full fare CNY 26; first train from SHA T2 at 05:45)."
+  },
+  "coverage": [
+    {
+      "terminals": ["t1", "t2"],
+      "scenarios": ["city_arrival", "transit"],
+      "topics": ["rail_to_city", "terminal_transfer"],
+      "status": "PARTIAL",
+      "note": "Official Shanghai government confirms T1 Line 10, T2 Lines 2/10/17, Airport Link Line (CNY 26, every 15 min, first 05:45) and 2026-12-01 out-of-station QR transfer at T2."
+    },
+    {
+      "terminals": ["t1", "t2"],
+      "scenarios": ["city_arrival", "transit", "overnight"],
+      "topics": ["water_refill", "shower", "rest_area", "lounges", "last_service"],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in readable official English pages."
+    }
+  ]
+}

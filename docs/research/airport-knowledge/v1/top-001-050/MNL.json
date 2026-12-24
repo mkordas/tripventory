@@ -1,0 +1,180 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f781bd31-2a1f-337f-9bd5-190a2dff36e5",
+  "iata": "MNL",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    },
+    {
+      "id": "t4",
+      "name": "Terminal 4",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-mnl-charge-t1",
+      "airportId": "f781bd31-2a1f-337f-9bd5-190a2dff36e5",
+      "terminal": "t1",
+      "gateOrLandmark": "Departure area (airside) laptop charging stations",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mnl-charge-t2",
+      "airportId": "f781bd31-2a1f-337f-9bd5-190a2dff36e5",
+      "terminal": "t2",
+      "gateOrLandmark": "Departure area (airside) laptop charging stations",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mnl-charge-t3",
+      "airportId": "f781bd31-2a1f-337f-9bd5-190a2dff36e5",
+      "terminal": "t3",
+      "gateOrLandmark": "Departure area (airside) charging stations",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mnl-charge-t4",
+      "airportId": "f781bd31-2a1f-337f-9bd5-190a2dff36e5",
+      "terminal": "t4",
+      "gateOrLandmark": "Departure area (airside) charging stations",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mnl-wifi",
+      "airportId": "f781bd31-2a1f-337f-9bd5-190a2dff36e5",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Free Wi-Fi across Terminals 1, 2, 3 and 4",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-mnl-wifi",
+      "placeId": "p-mnl-wifi",
+      "category": "WIFI",
+      "operator": "New NAIA Infra Corp. (NNIC)",
+      "instructionKey": "mnl.wifi.v1"
+    },
+    {
+      "id": "svc-mnl-charge-t1",
+      "placeId": "p-mnl-charge-t1",
+      "category": "POWER",
+      "operator": "New NAIA Infra Corp. (NNIC)",
+      "instructionKey": "mnl.power.charging"
+    },
+    {
+      "id": "svc-mnl-charge-t2",
+      "placeId": "p-mnl-charge-t2",
+      "category": "POWER",
+      "operator": "New NAIA Infra Corp. (NNIC)",
+      "instructionKey": "mnl.power.charging"
+    },
+    {
+      "id": "svc-mnl-charge-t3",
+      "placeId": "p-mnl-charge-t3",
+      "category": "POWER",
+      "operator": "New NAIA Infra Corp. (NNIC)",
+      "instructionKey": "mnl.power.charging"
+    },
+    {
+      "id": "svc-mnl-charge-t4",
+      "placeId": "p-mnl-charge-t4",
+      "category": "POWER",
+      "operator": "New NAIA Infra Corp. (NNIC)",
+      "instructionKey": "mnl.power.charging"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-mnl-amenities",
+      "url": "https://newnaia.com.ph/discover/other-services-amenities",
+      "publisher": "New NAIA Infra Corp.",
+      "locator": "NAIA Services & Amenities (updated 2026-11-03)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-mnl-wifi",
+      "url": "https://newnaia.com.ph/news/nnic-boosts-free-wi-fi-at-naia",
+      "publisher": "New NAIA Infra Corp.",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-mnl-wifi",
+      "fields": ["category", "placeId"],
+      "evidenceIds": ["ev-mnl-wifi", "ev-mnl-amenities"]
+    },
+    {
+      "subjectId": "svc-mnl-charge-t1",
+      "fields": ["placeId", "category"],
+      "evidenceIds": ["ev-mnl-amenities"]
+    },
+    {
+      "subjectId": "svc-mnl-charge-t2",
+      "fields": ["placeId", "category"],
+      "evidenceIds": ["ev-mnl-amenities"]
+    },
+    {
+      "subjectId": "svc-mnl-charge-t3",
+      "fields": ["placeId", "category"],
+      "evidenceIds": ["ev-mnl-amenities"]
+    },
+    {
+      "subjectId": "svc-mnl-charge-t4",
+      "fields": ["placeId", "category"],
+      "evidenceIds": ["ev-mnl-amenities"]
+    }
+  ],
+  "copyEn": {
+    "mnl.wifi.v1": "Free airport Wi-Fi across NAIA Terminals 1, 2, 3 and 4.",
+    "mnl.power.charging": "Laptop charging stations available in airside departure area."
+  },
+  "coverage": [
+    {
+      "terminals": ["t1", "t2", "t3", "t4"],
+      "scenarios": ["city_arrival", "transit"],
+      "topics": ["wifi", "power"],
+      "status": "VERIFIED",
+      "note": "Official New NAIA page (2026-11-03) confirms free Wi-Fi and airside departure charging stations across Terminals 1-4."
+    },
+    {
+      "terminals": ["t1", "t2", "t3", "t4"],
+      "scenarios": ["city_arrival", "transit", "overnight"],
+      "topics": ["water_refill", "shower", "rest_area", "lounges", "terminal_transfer", "rail_to_city", "last_service"],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official NAIA pages; proposed drinking fountains are not proof of installation."
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "schemaVersion": "1",
+  "airportId": "9aa8d25d-b41d-35d5-86b8-32dd5bf416c3",
+  "iata": "PHX",
+  "terminals": [
+    {
+      "id": "t3",
+      "name": "Terminal 3 (John S. McCain III Terminal)",
+      "active": true
+    },
+    {
+      "id": "t4",
+      "name": "Terminal 4 (Barry M. Goldwater Terminal)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-phx-sapphire-d11",
+      "airportId": "9aa8d25d-b41d-35d5-86b8-32dd5bf416c3",
+      "terminal": "t4",
+      "concourse": "D",
+      "gateOrLandmark": "Chase Sapphire Lounge by The Club, near Gate D11",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-phx-escape-t3",
+      "airportId": "9aa8d25d-b41d-35d5-86b8-32dd5bf416c3",
+      "terminal": "t3",
+      "gateOrLandmark": "Escape Lounge, Terminal 3",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-phx-escape-t4",
+      "airportId": "9aa8d25d-b41d-35d5-86b8-32dd5bf416c3",
+      "terminal": "t4",
+      "gateOrLandmark": "Escape Lounge, Terminal 4",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-phx-skytrain-t3",
+      "airportId": "9aa8d25d-b41d-35d5-86b8-32dd5bf416c3",
+      "terminal": "t3",
+      "gateOrLandmark": "PHX Sky Train station, Terminal 3",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-phx-skytrain-t4",
+      "airportId": "9aa8d25d-b41d-35d5-86b8-32dd5bf416c3",
+      "terminal": "t4",
+      "gateOrLandmark": "PHX Sky Train station, Terminal 4",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-phx-water_refill",
+      "airportId": "9aa8d25d-b41d-35d5-86b8-32dd5bf416c3",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-phx-wifi",
+      "airportId": "9aa8d25d-b41d-35d5-86b8-32dd5bf416c3",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal-wide free Wi-Fi",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-phx-sapphire",
+      "placeId": "p-phx-sapphire-d11",
+      "category": "LOUNGE",
+      "operator": "Chase Sapphire / The Club",
+      "instructionKey": "phx.lounge.sapphire"
+    },
+    {
+      "id": "svc-phx-escape-t3",
+      "placeId": "p-phx-escape-t3",
+      "category": "LOUNGE",
+      "operator": "Escape Lounges",
+      "hours": "04:30-22:00",
+      "instructionKey": "phx.lounge.escape"
+    },
+    {
+      "id": "svc-phx-escape-t4",
+      "placeId": "p-phx-escape-t4",
+      "category": "LOUNGE",
+      "operator": "Escape Lounges",
+      "hours": "04:30-22:00",
+      "instructionKey": "phx.lounge.escape"
+    },
+    {
+      "id": "svc-phx-water",
+      "placeId": "p-phx-water_refill",
+      "category": "WATER_REFILL",
+      "operator": "PHX Sky Harbor",
+      "instructionKey": "phx.water_refill.v1"
+    },
+    {
+      "id": "svc-phx-wifi",
+      "placeId": "p-phx-wifi",
+      "category": "WIFI",
+      "operator": "PHX Sky Harbor",
+      "instructionKey": "phx.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-phx-skytrain",
+      "origin": "p-phx-skytrain-t3",
+      "destination": "p-phx-skytrain-t4",
+      "modes": [
+        "PEOPLE_MOVER"
+      ],
+      "legs": [
+        {
+          "line": "PHX Sky Train",
+          "direction": "T3 <-> T4 <-> East Economy Parking <-> Rental Car Center"
+        }
+      ],
+      "frequencyMinutes": 3,
+      "instructionKey": "phx.transfer.skytrain"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-phx-skytrain-free",
+      "journeyId": "jrn-phx-skytrain",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Free automated train connecting T3, T4, East Economy Parking and Rental Car Center."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-phx-lounges",
+      "url": "https://www.skyharbor.com/at-the-airport/amenities/airport-lounges/",
+      "publisher": "Phoenix Sky Harbor International Airport",
+      "locator": "Airport Lounges",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-phx-water",
+      "url": "https://www.skyharbor.com/flying-from-phx/check-in-bag-check/",
+      "publisher": "Phoenix Sky Harbor International Airport",
+      "locator": "v1 fact source (WATER_REFILL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-phx-wifi",
+      "url": "https://www.skyharbor.com/at-the-airport/services/wifi/",
+      "publisher": "Phoenix Sky Harbor International Airport",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-phx-sapphire",
+      "fields": ["placeId"],
+      "evidenceIds": ["ev-phx-lounges"]
+    },
+    {
+      "subjectId": "svc-phx-escape-t3",
+      "fields": ["placeId", "hours"],
+      "evidenceIds": ["ev-phx-lounges"]
+    },
+    {
+      "subjectId": "svc-phx-escape-t4",
+      "fields": ["placeId", "hours"],
+      "evidenceIds": ["ev-phx-lounges"]
+    },
+    {
+      "subjectId": "jrn-phx-skytrain",
+      "fields": ["origin", "destination", "modes", "legs"],
+      "evidenceIds": ["ev-phx-lounges"]
+    },
+    {
+      "subjectId": "off-phx-skytrain-free",
+      "fields": ["priceType", "amount"],
+      "evidenceIds": ["ev-phx-lounges"]
+    },
+    {
+      "subjectId": "svc-phx-water",
+      "fields": ["category"],
+      "evidenceIds": ["ev-phx-water"]
+    },
+    {
+      "subjectId": "svc-phx-wifi",
+      "fields": ["category"],
+      "evidenceIds": ["ev-phx-wifi"]
+    }
+  ],
+  "copyEn": {
+    "phx.lounge.sapphire": "Chase Sapphire Lounge by The Club near Gate D11 (T4). Access via eligible Chase Sapphire Reserve, Priority Pass or day pass (confirm rules before entry).",
+    "phx.lounge.escape": "Escape Lounge open 04:30-22:00. Check access rules and day-pass pricing directly with operator.",
+    "phx.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
+    "phx.wifi.v1": "Free airport Wi-Fi confirmed by official source.",
+    "phx.transfer.skytrain": "Free PHX Sky Train connects Terminal 3, Terminal 4, East Economy Parking and the Rental Car Center (approx. every 3 min)."
+  },
+  "coverage": [
+    {
+      "terminals": ["t3", "t4"],
+      "scenarios": ["transit"],
+      "topics": ["lounges", "terminal_transfer"],
+      "status": "VERIFIED",
+      "note": "Official Terminal 3/4 lounge locations/hours and free PHX Sky Train inter-terminal link verified."
+    },
+    {
+      "terminals": ["t3", "t4"],
+      "scenarios": ["city_arrival", "transit"],
+      "topics": ["water_refill", "wifi"],
+      "status": "PARTIAL",
+      "note": "Confirmed by official source; gate-level positions pending."
+    },
+    {
+      "terminals": ["t3", "t4"],
+      "scenarios": ["city_arrival", "overnight"],
+      "topics": ["shower", "rest_area", "rail_to_city", "last_service"],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Public showers, Valley Metro light rail connection details and overnight policy not yet verified."
+    }
+  ]
+}

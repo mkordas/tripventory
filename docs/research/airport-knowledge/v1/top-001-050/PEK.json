@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "1",
+  "airportId": "4e585f82-55ea-3f88-a88b-046f55925af3",
+  "iata": "PEK",
+  "terminals": [
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-pek-express-station",
+      "airportId": "4e585f82-55ea-3f88-a88b-046f55925af3",
+      "terminal": "t3",
+      "gateOrLandmark": "Capital Airport Express station (serves T2 & T3)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-pek-wifi",
+      "airportId": "4e585f82-55ea-3f88-a88b-046f55925af3",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal-wide free Wi-Fi",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-pek-wifi",
+      "placeId": "p-pek-wifi",
+      "category": "WIFI",
+      "operator": "Beijing Capital International Airport",
+      "instructionKey": "pek.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-pek-capital-express",
+      "origin": "p-pek-express-station",
+      "destination": "Central Beijing (Dongzhimen / Beixinqiao / Sanyuanqiao)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Capital Airport Express",
+          "direction": "T3/T2 to central Beijing"
+        }
+      ],
+      "instructionKey": "pek.rail.capital_express"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-pek-capital-express-single",
+      "journeyId": "jrn-pek-capital-express",
+      "priceType": "FIXED",
+      "amount": "25.00",
+      "currency": "CNY",
+      "unit": "PER_PERSON",
+      "conditions": "Fixed Capital Airport Express fare per Beijing Municipal Commission of Development and Reform pricing standard."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-pek-fare",
+      "url": "https://english.beijing.gov.cn/specials/beijinglifeonthesubway/noticeforpassengers/202504/t20250423_4072294.html",
+      "publisher": "Beijing Municipal Government",
+      "locator": "About Subway Fares (Capital Airport Express CNY 25)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-pek-wifi",
+      "url": "https://english.beijing.gov.cn/latest/specials/essentialtipsfornewarrivals/getconnected/202408/t20240830_3785643.html",
+      "publisher": "Beijing Municipal Government",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-pek-rail",
+      "url": "https://english.beijing.gov.cn/specials/beijingservice/pek/trafficsix/",
+      "publisher": "Beijing Municipal Government",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-pek-capital-express",
+      "fields": ["origin", "modes", "legs"],
+      "evidenceIds": ["ev-pek-rail", "ev-pek-fare"]
+    },
+    {
+      "subjectId": "off-pek-capital-express-single",
+      "fields": ["priceType", "amount", "currency"],
+      "evidenceIds": ["ev-pek-fare"]
+    },
+    {
+      "subjectId": "svc-pek-wifi",
+      "fields": ["category"],
+      "evidenceIds": ["ev-pek-wifi"]
+    }
+  ],
+  "copyEn": {
+    "pek.wifi.v1": "Free airport Wi-Fi confirmed by official Beijing government source.",
+    "pek.rail.capital_express": "Capital Airport Express connects T2 and T3 to central Beijing for a fixed fare of CNY 25 per person. Exact first/last train times pending."
+  },
+  "coverage": [
+    {
+      "terminals": ["t2", "t3"],
+      "scenarios": ["city_arrival"],
+      "topics": ["rail_to_city"],
+      "status": "PARTIAL",
+      "note": "Official Beijing Municipal Government confirms Capital Airport Express fixed fare CNY 25; exact first/last train clock times pending."
+    },
+    {
+      "terminals": ["t2", "t3"],
+      "scenarios": ["city_arrival", "transit"],
+      "topics": ["wifi"],
+      "status": "PARTIAL",
+      "note": "Confirmed by official source; SSID and session limits pending."
+    },
+    {
+      "terminals": ["t2", "t3"],
+      "scenarios": ["city_arrival", "transit", "overnight"],
+      "topics": ["water_refill", "shower", "rest_area", "lounges", "terminal_transfer", "last_service"],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in readable official English pages."
+    }
+  ]
+}

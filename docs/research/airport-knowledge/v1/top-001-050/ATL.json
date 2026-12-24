@@ -1,0 +1,190 @@
+{
+  "schemaVersion": "1",
+  "airportId": "798e822f-c776-32b5-ab0e-31bf5b472750",
+  "iata": "ATL",
+  "terminals": [
+    { "id": "domestic", "name": "Domestic Terminal (Concourses T, A, B, C, D)", "active": true },
+    { "id": "international", "name": "International Terminal / Maynard H. Jackson Jr. (Concourses E, F)", "active": true }
+  ],
+  "places": [
+    {
+      "id": "p-dom-marta",
+      "airportId": "798e822f-c776-32b5-ab0e-31bf5b472750",
+      "terminal": "domestic",
+      "gateOrLandmark": "MARTA Airport Station (west end of Domestic Terminal, between North & South baggage claim)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-intl-curb-red-zone3",
+      "airportId": "798e822f-c776-32b5-ab0e-31bf5b472750",
+      "terminal": "international",
+      "level": "Arrivals",
+      "gateOrLandmark": "Red / Zone 3 — International Shuttle Connector outside main greeting area",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-plane-train",
+      "airportId": "798e822f-c776-32b5-ab0e-31bf5b472750",
+      "terminal": "domestic",
+      "level": "Underground",
+      "gateOrLandmark": "The Plane Train connecting Domestic, T, A, B, C, D, E, F and International",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dom-skytrain",
+      "airportId": "798e822f-c776-32b5-ab0e-31bf5b472750",
+      "terminal": "domestic",
+      "gateOrLandmark": "ATL SkyTrain station (west end of Domestic Terminal)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-plane-train",
+      "placeId": "p-plane-train",
+      "category": "TERMINAL_TRANSFER",
+      "operator": "City of Atlanta Department of Aviation",
+      "eligibility": "Airside passengers moving between concourses T, A, B, C, D, E, F and terminals",
+      "hours": "Operates approx. every 2 minutes",
+      "instructionKey": "atl.transfer.plane_train"
+    },
+    {
+      "id": "svc-skytrain-rcc",
+      "placeId": "p-dom-skytrain",
+      "category": "TERMINAL_TRANSFER",
+      "operator": "City of Atlanta Department of Aviation",
+      "eligibility": "Landside passengers travelling to Rental Car Center / GICC / gateway hotels",
+      "instructionKey": "atl.transfer.skytrain"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-marta-from-domestic",
+      "origin": "p-dom-marta",
+      "destination": "Midtown / Five Points (Atlanta)",
+      "modes": ["RAIL"],
+      "legs": [
+        {
+          "line": "MARTA Gold/Red Line",
+          "direction": "Northbound from Airport Station",
+          "rideMinutes": 22,
+          "transfers": 0
+        }
+      ],
+      "frequency": "Regular service (20 min late evening)",
+      "lastService": "01:05",
+      "ticketRules": "Breeze card / fare gates inside Domestic Terminal between North and South baggage claim.",
+      "boardingPoint": "MARTA Airport Station (Domestic Terminal west end)",
+      "instructionKey": "atl.rail.marta_domestic"
+    },
+    {
+      "id": "jrn-marta-from-international",
+      "origin": "p-intl-curb-red-zone3",
+      "destination": "Midtown / Five Points (Atlanta)",
+      "modes": ["SHUTTLE", "RAIL"],
+      "legs": [
+        {
+          "line": "Free International Shuttle Connector",
+          "direction": "International Terminal to Domestic Terminal Ground Transportation",
+          "rideMinutes": 15,
+          "transfers": 0
+        },
+        {
+          "line": "MARTA Gold/Red Line",
+          "direction": "Northbound from Airport Station",
+          "rideMinutes": 22,
+          "transfers": 1
+        }
+      ],
+      "calendar": "Shuttle operates 24 hours daily.",
+      "ticketRules": "International arrivals who exit baggage claim cannot re-enter airside security to take The Plane Train; use the free 15-min landside shuttle from Red/Zone 3 to Domestic Terminal for MARTA.",
+      "boardingPoint": "International Terminal Arrivals curb, Red / Zone 3",
+      "instructionKey": "atl.rail.marta_international"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-skytrain-free",
+      "serviceId": "svc-skytrain-rcc",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON"
+    },
+    {
+      "id": "off-plane-train-free",
+      "serviceId": "svc-plane-train",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON"
+    },
+    {
+      "id": "off-marta-unknown",
+      "journeyId": "jrn-marta-from-domestic",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Verify current standard MARTA single fare on itsmarta.com before publishing amount."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-atl-factsheet",
+      "url": "https://www.atl.com/about-old/atl-factsheet/",
+      "publisher": "Hartsfield-Jackson Atlanta International Airport",
+      "locator": "The Plane Train, Ground Transportation, International Shuttle Connector, ATL SkyTrain, MARTA",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-atl-marta",
+      "url": "https://itsmarta.com/getting-to-airport.aspx",
+      "publisher": "MARTA",
+      "locator": "Getting to & from the Airport",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-plane-train",
+      "fields": ["placeId", "hours"],
+      "evidenceIds": ["ev-atl-factsheet"]
+    },
+    {
+      "subjectId": "svc-skytrain-rcc",
+      "fields": ["placeId", "eligibility"],
+      "evidenceIds": ["ev-atl-factsheet"]
+    },
+    {
+      "subjectId": "jrn-marta-from-domestic",
+      "fields": ["boardingPoint", "ticketRules"],
+      "evidenceIds": ["ev-atl-factsheet", "ev-atl-marta"]
+    },
+    {
+      "subjectId": "jrn-marta-from-international",
+      "fields": ["legs", "calendar", "boardingPoint", "ticketRules"],
+      "evidenceIds": ["ev-atl-factsheet"]
+    }
+  ],
+  "copyEn": {
+    "atl.transfer.plane_train": "Underground Plane Train connects all concourses (T, A, B, C, D, E, F) with Domestic and International terminals roughly every 2 minutes.",
+    "atl.transfer.skytrain": "Free 5-minute SkyTrain from Domestic Terminal west end to the Rental Car Center and gateway hotels.",
+    "atl.rail.marta_domestic": "MARTA Airport Station is inside the Domestic Terminal between North and South baggage claims.",
+    "atl.rail.marta_international": "From International Arrivals landside: you cannot take The Plane Train back through security. Board the free 24h shuttle at Red/Zone 3 (~15 min) to Domestic Terminal for MARTA."
+  },
+  "coverage": [
+    { "terminals": ["domestic", "international"], "scenarios": ["city_arrival", "overnight"], "topics": ["rail_to_city", "terminal_transfer"], "status": "VERIFIED" },
+    { "terminals": ["domestic", "international"], "scenarios": ["transit"], "topics": ["shower", "rest_area"], "status": "NO_PUBLIC_DETAIL", "note": "Fact sheet notes sleep units exist; exact locations and rates need dedicated operator check." }
+  ]
+}

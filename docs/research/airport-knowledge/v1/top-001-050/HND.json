@@ -1,0 +1,1731 @@
+{
+  "schemaVersion": "1",
+  "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+  "iata": "HND",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-hnd-t1-bus",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "1F arrival / public shuttle stop 8",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-hnd-t1-keikyu",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "B1F rail gate",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-hnd-t1-monorail",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "B1F monorail gate",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-hnd-t1-deck",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "6F and rooftop observation decks",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-hnd-t2-bus",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "1F arrival / public shuttle stop 9",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-hnd-t2-keikyu",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "B1F rail gate",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-hnd-t2-monorail",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "B1F monorail gate",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-hnd-t2-deck",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "5F observation deck",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-hnd-t3-bus",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "1F arrival / public shuttle stop 0",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-hnd-t3-keikyu",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "2F arrivals gate for Tokyo/Yokohama",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-hnd-t3-monorail",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "2F arrivals or 3F departures monorail gates",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-hnd-t3-deck",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "5F observation deck",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-hnd-t1-walking-link",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "Public underground passage to adjacent terminal",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-hnd-t2-walking-link",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "Public underground passage to adjacent terminal",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-hnd-t1-transfer-counter",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "B1F information counter",
+      "flow": "TRANSIT",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-hnd-t2-transfer-counter",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "B1F information counter",
+      "flow": "TRANSIT",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-hnd-t3-transfer-counter",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "2F information counter",
+      "flow": "TRANSIT",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-hnd-t2-shower",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "1F domestic arrival lobby",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-hnd-t3-shower",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "2F arrival lobby",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-hnd-t3-sky-south",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "3F international departure gate area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-hnd-t3-sky-lounge",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "4F international departure gate area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-hnd-t3-transit-hotel",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "3F international airside, near Gate 114; opposite TOKYO SKY KITCHEN",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-hnd-wifi",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "gateOrLandmark": "Terminal-wide Wi-Fi; local coverage varies",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-hnd-t1-deck",
+      "placeId": "p-hnd-t1-deck",
+      "category": "ATTRACTION",
+      "operator": "Haneda Airport",
+      "instructionKey": "hnd.t1_deck",
+      "hours": "06:30–22:00"
+    },
+    {
+      "id": "svc-hnd-t2-deck",
+      "placeId": "p-hnd-t2-deck",
+      "category": "ATTRACTION",
+      "operator": "Haneda Airport",
+      "instructionKey": "hnd.t2_deck",
+      "hours": "06:30–22:00"
+    },
+    {
+      "id": "svc-hnd-t3-deck",
+      "placeId": "p-hnd-t3-deck",
+      "category": "ATTRACTION",
+      "operator": "Haneda Airport",
+      "instructionKey": "hnd.t3_deck",
+      "hours": "24 hours"
+    },
+    {
+      "id": "svc-hnd-t2-shower",
+      "placeId": "p-hnd-t2-shower",
+      "category": "SHOWER",
+      "operator": "Haneda Airport",
+      "instructionKey": "hnd.t2_shower",
+      "hours": "05:00–22:00; last entry 21:30",
+      "eligibility": "Public arrival lobby; no airline lounge membership required",
+      "amenities": [
+        "towel",
+        "soap",
+        "hair dryer"
+      ]
+    },
+    {
+      "id": "svc-hnd-t3-shower",
+      "placeId": "p-hnd-t3-shower",
+      "category": "SHOWER",
+      "operator": "Haneda Airport",
+      "instructionKey": "hnd.t3_shower",
+      "hours": "24 hours",
+      "eligibility": "Public arrival lobby; no airline lounge membership required",
+      "amenities": [
+        "towel",
+        "soap",
+        "hair dryer"
+      ]
+    },
+    {
+      "id": "svc-hnd-t3-sky-south-shower",
+      "placeId": "p-hnd-t3-sky-south",
+      "category": "SHOWER",
+      "operator": "Sky Lounge South",
+      "instructionKey": "hnd.t3_sky_south_shower",
+      "hours": "24 hours; lounge limit 3 hours",
+      "eligibility": "Priority Pass named member with same-day boarding pass; separately check membership terms"
+    },
+    {
+      "id": "svc-hnd-t3-sky-lounge",
+      "placeId": "p-hnd-t3-sky-lounge",
+      "category": "LOUNGE",
+      "operator": "Sky Lounge",
+      "instructionKey": "hnd.t3_sky_lounge",
+      "hours": "24 hours; maximum stay 3 hours",
+      "eligibility": "Departing passenger, same-day boarding pass; eligible cards or paid entry"
+    },
+    {
+      "id": "svc-hnd-t3-transit-hotel",
+      "placeId": "p-hnd-t3-transit-hotel",
+      "category": "TRANSIT_HOTEL",
+      "operator": "The Royal Park Hotel Tokyo Haneda Transit",
+      "instructionKey": "hnd.t3_transit_hotel",
+      "eligibility": "International-to-international connections; airside access required"
+    },
+    {
+      "id": "svc-hnd-wifi",
+      "placeId": "p-hnd-wifi",
+      "category": "WIFI",
+      "operator": "Haneda Airport",
+      "instructionKey": "hnd.wifi",
+      "amenities": [
+        "HANEDA-FREE-WIFI"
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-hnd-t1-bus",
+      "origin": "p-hnd-t1-bus",
+      "destination": "Other Haneda terminals",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Interterminal free shuttle",
+          "direction": "Other Haneda terminals"
+        }
+      ],
+      "instructionKey": "hnd.t1_bus",
+      "boardingPoint": "T1, 1F, stop 8",
+      "calendar": "Holiday timetable changes; see airport site for first/last bus",
+      "ticketRules": "No fare. Landside; security and border formalities may apply."
+    },
+    {
+      "id": "jrn-hnd-t1-keikyu",
+      "origin": "p-hnd-t1-keikyu",
+      "destination": "Shinagawa",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Keikyu Line",
+          "direction": "Shinagawa",
+          "rideMinutes": 14
+        }
+      ],
+      "instructionKey": "hnd.t1_keikyu",
+      "boardingPoint": "B1F rail gate",
+      "ticketRules": "IC card or paper ticket; route and fare depend on destination."
+    },
+    {
+      "id": "jrn-hnd-t1-monorail",
+      "origin": "p-hnd-t1-monorail",
+      "destination": "Monorail Hamamatsucho",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Tokyo Monorail",
+          "direction": "Monorail Hamamatsucho"
+        }
+      ],
+      "instructionKey": "hnd.t1_monorail",
+      "boardingPoint": "B1F monorail gate",
+      "ticketRules": "Regular paper or IC fare; onward lines separate."
+    },
+    {
+      "id": "jrn-hnd-t2-bus",
+      "origin": "p-hnd-t2-bus",
+      "destination": "Other Haneda terminals",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Interterminal free shuttle",
+          "direction": "Other Haneda terminals"
+        }
+      ],
+      "instructionKey": "hnd.t2_bus",
+      "boardingPoint": "T2, 1F, stop 9",
+      "calendar": "Holiday timetable changes; see airport site for first/last bus",
+      "ticketRules": "No fare. Landside; security and border formalities may apply."
+    },
+    {
+      "id": "jrn-hnd-t2-keikyu",
+      "origin": "p-hnd-t2-keikyu",
+      "destination": "Shinagawa",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Keikyu Line",
+          "direction": "Shinagawa",
+          "rideMinutes": 14
+        }
+      ],
+      "instructionKey": "hnd.t2_keikyu",
+      "boardingPoint": "B1F rail gate",
+      "ticketRules": "IC card or paper ticket; route and fare depend on destination."
+    },
+    {
+      "id": "jrn-hnd-t2-monorail",
+      "origin": "p-hnd-t2-monorail",
+      "destination": "Monorail Hamamatsucho",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Tokyo Monorail",
+          "direction": "Monorail Hamamatsucho"
+        }
+      ],
+      "instructionKey": "hnd.t2_monorail",
+      "boardingPoint": "B1F monorail gate",
+      "ticketRules": "Regular paper or IC fare; onward lines separate."
+    },
+    {
+      "id": "jrn-hnd-t3-bus",
+      "origin": "p-hnd-t3-bus",
+      "destination": "Other Haneda terminals",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Interterminal free shuttle",
+          "direction": "Other Haneda terminals"
+        }
+      ],
+      "instructionKey": "hnd.t3_bus",
+      "boardingPoint": "T3, 1F, stop 0",
+      "calendar": "Holiday timetable changes; see airport site for first/last bus",
+      "ticketRules": "No fare. Landside; security and border formalities may apply."
+    },
+    {
+      "id": "jrn-hnd-t3-keikyu",
+      "origin": "p-hnd-t3-keikyu",
+      "destination": "Shinagawa",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Keikyu Line",
+          "direction": "Shinagawa",
+          "rideMinutes": 11
+        }
+      ],
+      "instructionKey": "hnd.t3_keikyu",
+      "boardingPoint": "2F arrivals gate for Tokyo/Yokohama",
+      "ticketRules": "IC card or paper ticket; route and fare depend on destination."
+    },
+    {
+      "id": "jrn-hnd-t3-monorail",
+      "origin": "p-hnd-t3-monorail",
+      "destination": "Monorail Hamamatsucho",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Tokyo Monorail",
+          "direction": "Monorail Hamamatsucho"
+        }
+      ],
+      "instructionKey": "hnd.t3_monorail",
+      "boardingPoint": "2F arrivals or 3F departures monorail gates",
+      "ticketRules": "Regular paper or IC fare; onward lines separate."
+    },
+    {
+      "id": "jrn-hnd-t1-walk",
+      "origin": "p-hnd-t1-walking-link",
+      "destination": "Terminal 2",
+      "modes": [
+        "WALK"
+      ],
+      "legs": [
+        {
+          "line": "T1–T2 underground passage",
+          "direction": "Terminal 2"
+        }
+      ],
+      "instructionKey": "hnd.t1_walk",
+      "boardingPoint": "T1 underground passage",
+      "ticketRules": "Public passage; moving walkway currently out of service."
+    },
+    {
+      "id": "jrn-hnd-t2-walk",
+      "origin": "p-hnd-t2-walking-link",
+      "destination": "Terminal 1",
+      "modes": [
+        "WALK"
+      ],
+      "legs": [
+        {
+          "line": "T1–T2 underground passage",
+          "direction": "Terminal 1"
+        }
+      ],
+      "instructionKey": "hnd.t2_walk",
+      "boardingPoint": "T2 underground passage",
+      "ticketRules": "Public passage; moving walkway currently out of service."
+    },
+    {
+      "id": "jrn-hnd-t1-transfer-rail",
+      "origin": "p-hnd-t1-transfer-counter",
+      "destination": "T3",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Keikyu Line or Tokyo Monorail",
+          "direction": "T3"
+        }
+      ],
+      "instructionKey": "hnd.t1_transfer_rail",
+      "boardingPoint": "B1F counter",
+      "ticketRules": "Only qualifying connections; no free ticket for ordinary domestic-only travel."
+    },
+    {
+      "id": "jrn-hnd-t2-transfer-rail",
+      "origin": "p-hnd-t2-transfer-counter",
+      "destination": "T3",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Keikyu Line or Tokyo Monorail",
+          "direction": "T3"
+        }
+      ],
+      "instructionKey": "hnd.t2_transfer_rail",
+      "boardingPoint": "B1F counter",
+      "ticketRules": "Only qualifying connections; no free ticket for ordinary domestic-only travel."
+    },
+    {
+      "id": "jrn-hnd-t3-transfer-rail",
+      "origin": "p-hnd-t3-transfer-counter",
+      "destination": "T1 or T2",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Keikyu Line or Tokyo Monorail",
+          "direction": "T1 or T2"
+        }
+      ],
+      "instructionKey": "hnd.t3_transfer_rail",
+      "boardingPoint": "2F counter",
+      "ticketRules": "Only qualifying connections; no free ticket for ordinary domestic-only travel."
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-hnd-t1-bus",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Free terminal shuttle.",
+      "journeyId": "jrn-hnd-t1-bus",
+      "amount": "0.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-t1-keikyu-unknown",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Use operator fare search for chosen date and service.",
+      "journeyId": "jrn-hnd-t1-keikyu"
+    },
+    {
+      "id": "off-hnd-t1-mono-paper",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Adult paper ticket to Hamamatsucho only.",
+      "journeyId": "jrn-hnd-t1-monorail",
+      "amount": "520.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-t1-mono-ic",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Adult IC fare to Hamamatsucho only.",
+      "journeyId": "jrn-hnd-t1-monorail",
+      "amount": "519.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-t2-bus",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Free terminal shuttle.",
+      "journeyId": "jrn-hnd-t2-bus",
+      "amount": "0.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-t2-keikyu-unknown",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Use operator fare search for chosen date and service.",
+      "journeyId": "jrn-hnd-t2-keikyu"
+    },
+    {
+      "id": "off-hnd-t2-mono-paper",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Adult paper ticket to Hamamatsucho only.",
+      "journeyId": "jrn-hnd-t2-monorail",
+      "amount": "520.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-t2-mono-ic",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Adult IC fare to Hamamatsucho only.",
+      "journeyId": "jrn-hnd-t2-monorail",
+      "amount": "519.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-t3-bus",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Free terminal shuttle.",
+      "journeyId": "jrn-hnd-t3-bus",
+      "amount": "0.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-t3-keikyu-unknown",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Use operator fare search for chosen date and service.",
+      "journeyId": "jrn-hnd-t3-keikyu"
+    },
+    {
+      "id": "off-hnd-t3-mono-paper",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Adult paper ticket to Hamamatsucho only.",
+      "journeyId": "jrn-hnd-t3-monorail",
+      "amount": "520.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-t3-mono-ic",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Adult IC fare to Hamamatsucho only.",
+      "journeyId": "jrn-hnd-t3-monorail",
+      "amount": "519.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-t1-transfer-rail",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Qualifying connection with documentation only; otherwise normal fare.",
+      "journeyId": "jrn-hnd-t1-transfer-rail",
+      "amount": "0.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-t2-transfer-rail",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Qualifying connection with documentation only; otherwise normal fare.",
+      "journeyId": "jrn-hnd-t2-transfer-rail",
+      "amount": "0.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-t3-transfer-rail",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Qualifying connection with documentation only; otherwise normal fare.",
+      "journeyId": "jrn-hnd-t3-transfer-rail",
+      "amount": "0.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-t2-shower",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "30 min, tax included; each extra 15 min ¥750.",
+      "serviceId": "svc-hnd-t2-shower",
+      "amount": "1500.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-t3-shower",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "30 min, tax included; each extra 15 min ¥750.",
+      "serviceId": "svc-hnd-t3-shower",
+      "amount": "1500.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-t3-sky-lounge",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Adult admission tax included; 4–12 years ¥750.",
+      "serviceId": "svc-hnd-t3-sky-lounge",
+      "amount": "1500.00",
+      "currency": "JPY"
+    },
+    {
+      "id": "off-hnd-wifi",
+      "priceType": "FREE",
+      "unit": "PER_USE",
+      "conditions": "Free airport network; local reception varies.",
+      "serviceId": "svc-hnd-wifi",
+      "amount": "0.00",
+      "currency": "JPY"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-hnd-transfers",
+      "url": "https://www.tokyo-haneda.com/en/access/travel_between_terminals/index.html",
+      "publisher": "www.tokyo-haneda.com",
+      "locator": "Bus stops; interterminal train ticket eligibility and levels; T1–T2 walking passage notice",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-05"
+    },
+    {
+      "id": "ev-hnd-rail",
+      "url": "https://www.tokyo-haneda.com/en/access/train/index.html",
+      "publisher": "www.tokyo-haneda.com",
+      "locator": "Station gate information by terminal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-hnd-keikyu",
+      "url": "https://www.haneda-tokyo-access.com/en/ride/fares.html",
+      "publisher": "www.haneda-tokyo-access.com",
+      "locator": "Estimated travel time to Shinagawa and IC ticket guidance",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-05"
+    },
+    {
+      "id": "ev-hnd-monorail",
+      "url": "https://www.tokyo-monorail.co.jp/english/guidance/train_info.html",
+      "publisher": "www.tokyo-monorail.co.jp",
+      "locator": "Regular ticket and IC fare matrices, MO01 to MO08/MO10/MO11",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-hnd-showers",
+      "url": "https://www.tokyo-haneda.com/en/service/facilities/shower_room.html",
+      "publisher": "www.tokyo-haneda.com",
+      "locator": "T2 and T3 public arrival lobby shower prices, hours, no reservations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-hnd-lounges",
+      "url": "https://www.tokyo-haneda.com/en/service/facilities/lounge.html?tab=terminal3",
+      "publisher": "www.tokyo-haneda.com",
+      "locator": "T3 SKY LOUNGE and SKY LOUNGE SOUTH; eligibility and fees",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-hnd-hotel",
+      "url": "https://www.tokyo-haneda.com/en/faq/facilities.html",
+      "publisher": "www.tokyo-haneda.com",
+      "locator": "Transit Hotel: international connections, entrance opposite TOKYO SKY KITCHEN near Gate 114",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-hnd-wifi",
+      "url": "https://www.tokyo-haneda.com/en/service/facilities/wireless_lan.html",
+      "publisher": "www.tokyo-haneda.com",
+      "locator": "Free network name and coverage caveat",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-hnd-deck",
+      "url": "https://www.tokyo-haneda.com/en/service/facilities/observation_deck.html",
+      "publisher": "www.tokyo-haneda.com",
+      "locator": "Terminal deck floors, opening hours; weather/security closures",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-hnd-terminal-faq",
+      "url": "https://www.tokyo-haneda.com/en/faq/terminal_details.html",
+      "publisher": "www.tokyo-haneda.com",
+      "locator": "General public area access, observation decks, overnight closure of domestic halls",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "p-hnd-t1-bus",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-t1-bus",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "boardingPoint",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t1-bus",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t1-keikyu",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-rail"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-t1-keikyu",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "boardingPoint",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-hnd-rail",
+        "ev-hnd-keikyu"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t1-keikyu-unknown",
+      "fields": [
+        "priceType",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-hnd-keikyu"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t1-monorail",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-rail"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-t1-monorail",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "boardingPoint",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-hnd-rail",
+        "ev-hnd-monorail"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t1-mono-paper",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-monorail"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t1-mono-ic",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-monorail"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t1-deck",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-deck",
+        "ev-hnd-terminal-faq"
+      ]
+    },
+    {
+      "subjectId": "svc-hnd-t1-deck",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-hnd-deck",
+        "ev-hnd-terminal-faq"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t2-bus",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-t2-bus",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "boardingPoint",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t2-bus",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t2-keikyu",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-rail"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-t2-keikyu",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "boardingPoint",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-hnd-rail",
+        "ev-hnd-keikyu"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t2-keikyu-unknown",
+      "fields": [
+        "priceType",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-hnd-keikyu"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t2-monorail",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-rail"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-t2-monorail",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "boardingPoint",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-hnd-rail",
+        "ev-hnd-monorail"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t2-mono-paper",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-monorail"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t2-mono-ic",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-monorail"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t2-deck",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-deck",
+        "ev-hnd-terminal-faq"
+      ]
+    },
+    {
+      "subjectId": "svc-hnd-t2-deck",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-hnd-deck",
+        "ev-hnd-terminal-faq"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t3-bus",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-t3-bus",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "boardingPoint",
+        "calendar",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t3-bus",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t3-keikyu",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-rail"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-t3-keikyu",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "boardingPoint",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-hnd-rail",
+        "ev-hnd-keikyu"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t3-keikyu-unknown",
+      "fields": [
+        "priceType",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-hnd-keikyu"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t3-monorail",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-rail"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-t3-monorail",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "boardingPoint",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-hnd-rail",
+        "ev-hnd-monorail"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t3-mono-paper",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-monorail"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t3-mono-ic",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-monorail"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t3-deck",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-deck",
+        "ev-hnd-terminal-faq"
+      ]
+    },
+    {
+      "subjectId": "svc-hnd-t3-deck",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-hnd-deck",
+        "ev-hnd-terminal-faq"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t1-walking-link",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-t1-walk",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "boardingPoint",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t2-walking-link",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-t2-walk",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "boardingPoint",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t1-transfer-counter",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-t1-transfer-rail",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "boardingPoint",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t1-transfer-rail",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t2-transfer-counter",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-t2-transfer-rail",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "boardingPoint",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t2-transfer-rail",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t3-transfer-counter",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-t3-transfer-rail",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "boardingPoint",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t3-transfer-rail",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfers"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t2-shower",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-showers"
+      ]
+    },
+    {
+      "subjectId": "svc-hnd-t2-shower",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "hours",
+        "eligibility",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-hnd-showers"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t2-shower",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-showers"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t3-shower",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-showers"
+      ]
+    },
+    {
+      "subjectId": "svc-hnd-t3-shower",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "hours",
+        "eligibility",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-hnd-showers"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t3-shower",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-showers"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t3-sky-south",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-lounges"
+      ]
+    },
+    {
+      "subjectId": "svc-hnd-t3-sky-south-shower",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "hours",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-hnd-lounges"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t3-sky-lounge",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-lounges"
+      ]
+    },
+    {
+      "subjectId": "svc-hnd-t3-sky-lounge",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "hours",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-hnd-lounges"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-t3-sky-lounge",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-lounges"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-t3-transit-hotel",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-hnd-hotel"
+      ]
+    },
+    {
+      "subjectId": "svc-hnd-t3-transit-hotel",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-hnd-hotel"
+      ]
+    },
+    {
+      "subjectId": "p-hnd-wifi",
+      "fields": [
+        "gateOrLandmark",
+        "securitySide"
+      ],
+      "evidenceIds": [
+        "ev-hnd-wifi"
+      ]
+    },
+    {
+      "subjectId": "svc-hnd-wifi",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-hnd-wifi"
+      ]
+    },
+    {
+      "subjectId": "off-hnd-wifi",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hnd-wifi"
+      ]
+    }
+  ],
+  "copyEn": {
+    "hnd.t1_bus": "Board the free terminal shuttle at T1 level 1, stop 8. Check the holiday timetable and direction; traffic may delay the bus.",
+    "hnd.t1_keikyu": "Take Keikyu towards Shinagawa; operator estimates 14 minutes, excluding waiting. Check actual service and fare.",
+    "hnd.t1_monorail": "Tokyo Monorail to Hamamatsucho; the regular adult ticket is ¥520 or ¥519 with IC, excluding onward JR fares.",
+    "hnd.t1_deck": "T1 public aircraft viewing deck, subject to closure for weather or security.",
+    "hnd.t2_bus": "Board the free terminal shuttle at T2 level 1, stop 9. Check the holiday timetable and direction; traffic may delay the bus.",
+    "hnd.t2_keikyu": "Take Keikyu towards Shinagawa; operator estimates 14 minutes, excluding waiting. Check actual service and fare.",
+    "hnd.t2_monorail": "Tokyo Monorail to Hamamatsucho; the regular adult ticket is ¥520 or ¥519 with IC, excluding onward JR fares.",
+    "hnd.t2_deck": "T2 public aircraft viewing deck, subject to closure for weather or security.",
+    "hnd.t3_bus": "Board the free terminal shuttle at T3 level 1, stop 0. Check the holiday timetable and direction; traffic may delay the bus.",
+    "hnd.t3_keikyu": "Take Keikyu towards Shinagawa; operator estimates 11 minutes, excluding waiting. Check actual service and fare.",
+    "hnd.t3_monorail": "Tokyo Monorail to Hamamatsucho; the regular adult ticket is ¥520 or ¥519 with IC, excluding onward JR fares.",
+    "hnd.t3_deck": "T3 public aircraft viewing deck, subject to closure for weather or security.",
+    "hnd.t1_walk": "The approximately 400 m passage is open for walking; its moving walkway is unavailable during construction. Use the shuttle if walking is difficult.",
+    "hnd.t2_walk": "The approximately 400 m passage is open for walking; its moving walkway is unavailable during construction. Use the shuttle if walking is difficult.",
+    "hnd.t1_transfer_rail": "Eligible domestic↔international and international↔international connecting passengers can ask at the information counter for a free interterminal train ticket. Bring passport and boarding pass.",
+    "hnd.t2_transfer_rail": "Eligible domestic↔international and international↔international connecting passengers can ask at the information counter for a free interterminal train ticket. Bring passport and boarding pass.",
+    "hnd.t3_transfer_rail": "Eligible domestic↔international and international↔international connecting passengers can ask at the information counter for a free interterminal train ticket. Bring passport and boarding pass.",
+    "hnd.t2_shower": "Public shower, no reservations; ¥1,500 per 30 minutes per person.",
+    "hnd.t3_shower": "Public shower, no reservations; ¥1,500 per 30 minutes per person.",
+    "hnd.t3_sky_south_shower": "Shower inside Sky Lounge South; membership and same-day boarding pass required. Do not treat this as a public pay-per-shower facility.",
+    "hnd.t3_sky_lounge": "Sky Lounge has paid access for departing passengers without an eligible card. Snacks and alcoholic drinks cost extra; no standalone shower is advertised for this lounge.",
+    "hnd.t3_transit_hotel": "International connecting passengers can reach the Transit Hotel opposite TOKYO SKY KITCHEN near Gate 114. Confirm eligibility and current rates with the hotel.",
+    "hnd.wifi": "Select HANEDA-FREE-WIFI and follow the connection screen. Some areas may have weak coverage."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "terminal_transfer",
+        "rail_to_city",
+        "wifi",
+        "observation_deck"
+      ],
+      "status": "PARTIAL",
+      "note": "Verified ground transfer stops, eligible free rail tickets, T1–T2 walkway construction, city rail platforms and monorail fares, observation hours and Wi-Fi. Keikyu exact fare, actual last rail and bus service by date, and airside transfer rules remain unverified."
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "shower",
+        "lounges",
+        "transit_hotel"
+      ],
+      "status": "PARTIAL",
+      "note": "Public showers in T2/T3 and distinct T3 airside lounge shower, paid lounge and hotel location verified. Other lounge access, hotel price and overnight availability require a separate check."
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "water_refill",
+        "rest_area",
+        "last_service"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "No location-complete directory or dated last-service timetable verified; no free overnight rest claim."
+    }
+  ]
+}
