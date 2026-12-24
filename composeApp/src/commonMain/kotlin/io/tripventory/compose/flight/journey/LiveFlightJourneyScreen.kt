@@ -456,11 +456,11 @@ internal fun LiveFlightJourneyScreen(
                             journey = currentJourney,
                             sourcePresentation = sourcePresentation,
                             phase = phase,
+                            isReplaying = isReplaying,
                             strings = strings,
                             onBack = onBack,
                             offlineActions = offlineActions,
                             modifier = Modifier.fillMaxWidth(),
-                            replaying = isReplaying,
                             replayTime = replayFrame?.recordedAtUtc?.let { formatJourneyClockTime(it) }
                         )
                         viewOptions(Modifier.fillMaxWidth())
@@ -548,11 +548,11 @@ internal fun LiveFlightJourneyScreen(
                             journey = currentJourney,
                             sourcePresentation = sourcePresentation,
                             phase = phase,
+                            isReplaying = isReplaying,
                             strings = strings,
                             onBack = onBack,
                             offlineActions = offlineActions,
                             modifier = Modifier.fillMaxWidth(),
-                            replaying = isReplaying,
                             replayTime = replayFrame?.recordedAtUtc?.let { formatJourneyClockTime(it) }
                         )
                         viewOptions(Modifier.fillMaxWidth())

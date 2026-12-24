@@ -154,6 +154,10 @@ internal fun phaseLabelKey(phase: FlightJourneyPhase): String = when (phase) {
     FlightJourneyPhase.UNKNOWN -> UiTextFlightJourney.PHASE_UNKNOWN
 }
 
+/** The header describes the current viewing mode, not the historical flight phase, during replay. */
+internal fun journeyHeaderLabelKey(phase: FlightJourneyPhase, isReplaying: Boolean): String =
+    if (isReplaying) UiTextFlightJourney.REPLAY else phaseLabelKey(phase)
+
 /** Transitions camera to FREE_EXPLORE on manual user gesture without fighting the user. */
 internal fun cameraModeAfterUserGesture(current: JourneyCameraMode): JourneyCameraMode =
     if (current == JourneyCameraMode.FOLLOW_AIRCRAFT) JourneyCameraMode.FREE_EXPLORE else current
