@@ -121,12 +121,7 @@ class QueryBudgetPerformanceTest {
         report("overview.era.p95", era)
         val overviewP95 = mapOf("all time" to p95(allTime), "year" to p95(year), "era" to p95(era))
         val overviewP50 = mapOf("all time" to percentile(allTime, 0.50), "year" to percentile(year, 0.50), "era" to percentile(era, 0.50))
-        val withinBudget = overviewP95.values.all { it < 50.0 }
-        // Observe an already-decided failure without contaminating or replacing the strict samples.
-        if (!withinBudget) runCatching { diagnoseOverview() }.onFailure {
-            println("TRIPVENTORY_OVERVIEW_DIAGNOSTIC_ERROR ${it.javaClass.simpleName}")
-        }
-        assertLatencyBudget(withinBudget, "Overview p95 (ms) $overviewP95; p50 (ms) $overviewP50")
+        assertLatencyBudget(overviewP95.values.all { it < 50.0 }, "Overview p95 (ms) $overviewP95; p50 (ms) $overviewP50")
     }
 
     @Test
@@ -203,30 +198,6 @@ class QueryBudgetPerformanceTest {
         // Warm the database plans and JVM for this read shape before recording steady-state latency.
         repeat(30) { block() }
         return List(100) { timeMillis(block) }
-    }
-
-    private fun diagnoseOverview() {
-        val phases = mutableMapOf<String, MutableList<Double>>()
-        val cpu = java.lang.management.ManagementFactory.getThreadMXBean()
-        val gc = java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()
-        val gcCount = gc.sumOf { it.collectionCount.coerceAtLeast(0) }
-        val gcTime = gc.sumOf { it.collectionTime.coerceAtLeast(0) }
-        val wall = mutableListOf<Double>()
-        val callerCpu = mutableListOf<Double>()
-        repeat(12) {
-            val c = if (cpu.isCurrentThreadCpuTimeSupported && cpu.isThreadCpuTimeEnabled) cpu.currentThreadCpuTime else -1L
-            wall += timeMillis {
-                overview.stats(userId, "UTC", null, "en", phaseObserver = { name, nanos ->
-                    phases.getOrPut(name) { mutableListOf() }.add(nanos / 1_000_000.0)
-                })
-            }
-            if (c >= 0) callerCpu += (cpu.currentThreadCpuTime - c) / 1_000_000.0
-        }
-        fun summary(values: List<Double>) = "p50=${percentile(values, 0.50)} p95=${p95(values)} n=${values.size}"
-        phases.forEach { (name, samples) -> println("TRIPVENTORY_OVERVIEW_DIAGNOSTIC $name ${summary(samples)}") }
-        println("TRIPVENTORY_OVERVIEW_DIAGNOSTIC wall ${summary(wall)}")
-        if (callerCpu.isNotEmpty()) println("TRIPVENTORY_OVERVIEW_DIAGNOSTIC caller-cpu ${summary(callerCpu)}")
-        println("TRIPVENTORY_OVERVIEW_DIAGNOSTIC gc-count=${gc.sumOf { it.collectionCount.coerceAtLeast(0) } - gcCount} gc-ms=${gc.sumOf { it.collectionTime.coerceAtLeast(0) } - gcTime}; phase medians are not additive")
     }
 
     private fun timeMillis(block: () -> Unit): Double {
