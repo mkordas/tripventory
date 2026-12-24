@@ -725,8 +725,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
         val counter = page.locator("#explore-counter-line")
-        // Catalogue rows can arrive before account-specific Want/Inked state.
-        // Compare the same authoritative counter state before and after each layer toggle.
+        // Inked state alone is not authoritative: supplemental editorial places may still arrive.
+        // Wait for the actual rendered count with both catalogue sources and personal state ready.
+        // The count and ordered IDs below must remain equal across both real layer toggles.
+        assertThat(page.locator("#explore-counter-complete")).isVisible()
         assertThat(counter).containsText("Inked ")
         val before = counter.textContent()
         // The row tag gains a suffix when asynchronous artwork finishes. Compare the

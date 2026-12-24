@@ -74,7 +74,16 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             assertTrue(target != cityId, "A reviewed equivalent must be credited instead of the route city")
             if (!justTown) {
                 expected += cityId to target
-                captureResponsiveEvidence("road-trip-equivalent-wide", "road-trip-equivalent-phone", banner)
+                // Capture the credited place, not an expanded calendar above it. The mobile
+                // capture dock and bottom navigation occupy 152 px on the proof viewport.
+                val dateDone = page.locator("#road-trip-dates-done")
+                if (dateDone.count() > 0) {
+                    dateDone.clickComposeInMainList(minimumStableMillis = 200L)
+                    dateDone.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
+                        com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+                }
+                captureResponsiveEvidence("road-trip-equivalent-wide", "road-trip-equivalent-phone", banner,
+                    phoneBottomInset = 156.0)
             } else {
                 val changed = page.waitForResponse({ response ->
                     response.request().method() == "PUT" &&

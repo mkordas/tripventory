@@ -112,6 +112,10 @@ internal fun ExploreMapScreen(
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
     val editorial by viewModel.editorial.collectAsState()
+    // The basic catalogue is useful immediately, but the count is final only after the
+    // validated edition, editorial additions and personal progress have all arrived.
+    val countSourcesReady = uiState.catalogueFresh && editorial.loaded && !editorial.loading &&
+        !editorial.failed && uiState.stateKnown && !uiState.statusFilterPending && !uiState.stateSnapshot.editionMismatch
     LaunchedEffect(active, api) { if (active) viewModel.loadEditorialSights(api) }
     val hasPublishedScores = remember(uiState.catalogue) { uiState.catalogue?.places?.any { it.publishedScore != null } == true }
 
@@ -732,6 +736,7 @@ internal fun ExploreMapScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             ExploreCounterLine(
+                                countSourcesReady = countSourcesReady,
                                 nearbyScope = aroundMeSession != null,
                                 counts = uiState.viewportResult.counts,
                                 unmappedCount = uiState.viewportResult.unmappedCounts.total,
@@ -798,6 +803,7 @@ internal fun ExploreMapScreen(
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 ExploreCounterLine(
+                                    countSourcesReady = countSourcesReady,
                                     nearbyScope = aroundMeSession != null,
                                     counts = when {
                                         uiState.huntLensActive -> huntLensCounts(uiState.viewportResult)
@@ -843,6 +849,7 @@ internal fun ExploreMapScreen(
                 PhoneExploreSheetLayout(
                     viewModel = viewModel,
                     uiState = uiState,
+                    countSourcesReady = countSourcesReady,
                     api = api,
                     active = active,
                     onOpenEntity = openEntity,
@@ -880,6 +887,7 @@ internal fun ExploreMapScreen(
 private fun PhoneExploreSheetLayout(
     viewModel: ExploreViewModel,
     uiState: ExploreUiState,
+    countSourcesReady: Boolean,
     api: TravelDataApi,
     active: Boolean,
     onOpenEntity: (String) -> Unit,
@@ -990,6 +998,7 @@ private fun PhoneExploreSheetLayout(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         ExploreCounterLine(
+                            countSourcesReady = countSourcesReady,
                             nearbyScope = aroundMeSession != null,
                             counts = when {
                                 uiState.isGlobalListScope -> uiState.viewportResult.counts
