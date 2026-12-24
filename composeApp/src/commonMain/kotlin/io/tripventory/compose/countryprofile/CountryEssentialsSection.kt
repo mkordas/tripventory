@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.CornerRadius
@@ -201,7 +203,10 @@ internal fun CountryEssentialsSection(
                 )
             }
             // 8. Measurement systems (graphic-only unit symbols)
-            EssentialTile(title = null, subtitle = null, modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-units"), onClick = { detail = "units" }) {
+            EssentialTile(title = null, subtitle = null, modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-units"), onClick = { detail = "units" },
+                separateActionLabel = with(ess.measurements) {
+                    listOf(distanceUnit, speedUnit, temperatureUnit, weightUnit, fuelUnit).joinToString(" · ")
+                }) {
                 MeasurementUnitsStrip(ess.measurements)
             }
         }
@@ -478,12 +483,14 @@ private fun EssentialTile(
     subtitle: String?,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    separateActionLabel: String? = null,
     graphic: @Composable () -> Unit,
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier.heightIn(min = 108.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick),
+        modifier = modifier.heightIn(min = 108.dp).clip(RoundedCornerShape(16.dp))
+            .then(if (separateActionLabel == null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text("›", Modifier.align(Alignment.TopEnd).padding(end = 9.dp, top = 4.dp),
@@ -508,6 +515,11 @@ private fun EssentialTile(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+            // Keep each displayed unit individually accessible instead of merging the five labels.
+            if (separateActionLabel != null) {
+                Box(Modifier.matchParentSize().clickable(onClick = onClick)
+                    .semantics { contentDescription = separateActionLabel })
             }
         }
     }

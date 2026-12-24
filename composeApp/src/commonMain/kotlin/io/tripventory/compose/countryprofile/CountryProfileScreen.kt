@@ -386,13 +386,12 @@ private fun CountryIdentityBlock(profile: CountryProfileDto, onScore: () -> Unit
                 }
             }
             // Trailing numeric Destination Score
-            Column(Modifier.clickable(onClick = onScore).widthIn(max = 112.dp), horizontalAlignment = Alignment.End) {
+            Column(Modifier.testTag("cp-score-value").clickable(onClick = onScore).widthIn(max = 112.dp), horizontalAlignment = Alignment.End) {
                 Text(
                     text = DestinationScoreEngine.formatDisplay(profile.score.total),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = if (profile.score.total != null) Color(0xFF879CF3) else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("cp-score-value"),
                 )
                 Text(
                     text = if (profile.score.total != null) {

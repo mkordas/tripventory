@@ -30,7 +30,7 @@ class CountryProfileIntegrationTest {
     @LocalServerPort private var port: Int = 0
     @Autowired private lateinit var jdbc: JdbcTemplate
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
-    private val mapper = ObjectMapper()
+    @Autowired private lateinit var mapper: ObjectMapper
     private val demoUser = UUID.fromString("11111111-1111-4111-8111-111111111111")
 
     @BeforeEach
@@ -81,10 +81,14 @@ class CountryProfileIntegrationTest {
         for (confirmed in listOf(false, true)) {
             val body = """{"referenceCurrency":"BDT","deviceConfirmed":$confirmed,"plugProfile":$legacy}"""
             assertEquals(200, call("PUT", endpoint, body).statusCode())
-            val stored = mapper.readTree(call("GET", endpoint).body())
-            assertEquals("BDT", stored.path("referenceCurrency").asString())
+            // The API omits default-valued fields. Validate the decoded client contract.
+            val stored = mapper.readValue(call("GET", endpoint).body(),
+                io.tripventory.shared.countryprofile.TravellerSettingsDto::class.java)
+            assertEquals("BDT", stored.referenceCurrency)
+            assertEquals(confirmed, stored.deviceConfirmed)
             assertEquals(if (confirmed) "DUAL_VOLTAGE_100_240" else "UNKNOWN",
-                stored.path("plugProfile").path("voltageCapability").asString())
+                stored.plugProfile.voltageCapability.name)
+            assertEquals(if (confirmed) listOf("C", "E") else emptyList<String>(), stored.plugProfile.plugTypes)
         }
         val rates = call("GET", "/api/v1/countries/fx/rates?base=BDT&quotes=PLN")
         assertEquals(200, rates.statusCode())
