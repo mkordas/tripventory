@@ -3,6 +3,7 @@ package io.tripventory.compose.explore
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlin.math.PI
 import kotlin.math.cos
@@ -25,6 +26,9 @@ internal class RadarCamera {
         private set
     var zoom by mutableFloatStateOf(1f)
         private set
+
+    // Read only by the drawing layer; keyboard focus must not recompose the chart or its parent.
+    var focused by mutableStateOf(false)
 
     val isCanonical: Boolean get() = yaw == DEFAULT_YAW && pitch == DEFAULT_PITCH && zoom == 1f
 
@@ -82,14 +86,17 @@ internal class RadarCamera {
 internal fun radarInertiaTravel(velocity: Float, seconds: Float): Float =
     velocity * RADAR_INERTIA_DECAY * (1f - exp(-seconds / RADAR_INERTIA_DECAY))
 
+internal const val RADAR_VERTEX_HALO_DP = 7.5f
 internal const val RADAR_INERTIA_DECAY = 0.11f
 internal const val RADAR_SETTLE_SECONDS = 0.45f
 
 /** Chart placement in pixels: a fixed resting size, and a fit that keeps every pose inside the canvas. */
 internal class RadarViewport(private val width: Float, private val height: Float, val labelRadius: Float, density: Float) {
-    private val inset = 5f * density
+    // Fit the WHOLE mesh, including its shadow and rim, plus the widest screen-space vertex halo.
+    val drawingInset = (RADAR_VERTEX_HALO_DP + 1f) * density
+    private val inset = drawingInset
     /** Lets the top badge sit beside a magnified tip instead of on the crystal. */
-    private val topInset = labelRadius + 3f * density
+    private val topInset = max(inset, labelRadius + 3f * density)
     val labelDistance = labelRadius + 6f * density
     val radius: Float
     val maxZoom: Float
@@ -112,7 +119,7 @@ internal class RadarViewport(private val width: Float, private val height: Float
         ).coerceAtLeast(1f)
     }
 
-    /** Pixels per unit for the projected [mesh]; a steep pose is held back as soon as its outline would leave. */
+    /** Pixels per unit for the projected [mesh]; a steep pose is held back before any painted geometry can leave. */
     fun scale(mesh: RadarMesh, zoom: Float): Float = minOf(
         radius * zoom,
         (height - topInset - inset) / (mesh.bottom - mesh.top),
@@ -160,7 +167,7 @@ internal class RadarMesh(private val values: FloatArray) {
     val shoulder = girdle + sectors
     val table = shoulder + sectors
     val shadow = table + sectors
-    private val pointCount = shadow + axes
+    val pointCount = shadow + axes
 
     private val px = FloatArray(pointCount)
     private val py = FloatArray(pointCount)
@@ -173,7 +180,7 @@ internal class RadarMesh(private val values: FloatArray) {
     val rimFace = sectors * 2
     val tableFace = rimFace + axes
 
-    /** Bounds of the projected grid outline, in chart radii around the center. */
+    /** Bounds of every projected mesh point, including the rim base and displaced shadow. */
     var left = 0f
         private set
     var top = 0f
@@ -263,8 +270,14 @@ internal class RadarMesh(private val values: FloatArray) {
         nz[face] = cz / length
     }
 
-    /** Projects every point and lights every face for one pose. No allocation. */
+    private var projectedYaw = Float.NaN
+    private var projectedPitch = Float.NaN
+
+    /** Projects every point and lights every face only when orientation changes. No allocation. */
     fun project(yaw: Float, pitch: Float) {
+        if (yaw == projectedYaw && pitch == projectedPitch) return
+        projectedYaw = yaw
+        projectedPitch = pitch
         val sinYaw = sin(yaw)
         val cosYaw = cos(yaw)
         val sinPitch = sin(pitch)
@@ -282,7 +295,7 @@ internal class RadarMesh(private val values: FloatArray) {
         top = 0f
         right = 0f
         bottom = 0f
-        for (i in rim until rim + axes) {
+        for (i in 0 until pointCount) {
             left = min(left, x[i])
             top = min(top, y[i])
             right = max(right, x[i])

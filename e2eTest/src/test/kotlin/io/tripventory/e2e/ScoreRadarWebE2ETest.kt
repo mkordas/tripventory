@@ -21,6 +21,7 @@ class ScoreRadarWebE2ETest : WebE2ESupport() {
     fun `mouse turns magnifies and resets the radar while the wheel scrolls the page`() = withFailureArtifact {
         val box = openRadar()
         val rest = settledPixels(box)
+        captureEvidence("sight-score-radar-rest-wide")
 
         page.mouse().move(box.centerX, box.centerY)
         page.mouse().down()
@@ -53,6 +54,7 @@ class ScoreRadarWebE2ETest : WebE2ESupport() {
     fun `touch turns and pinches the radar while a vertical swipe scrolls the page`() = withFailureArtifact {
         val box = openRadar()
         val rest = settledPixels(box)
+        captureEvidence("sight-score-radar-rest-phone")
 
         touch(listOf(0.0 to 0.0), listOf(70.0 to 30.0), box)
         val turned = settledPixels(box)
@@ -71,16 +73,35 @@ class ScoreRadarWebE2ETest : WebE2ESupport() {
 
         touch(listOf(0.0 to 40.0), listOf(0.0 to -60.0), box)
         page.waitForCondition { bounds().y < box.y - 20 }
+
+        if (evidenceRequested("sight-score-radar-rest-compact")) {
+            page.setViewportSize(360, 800)
+            page.waitForCondition {
+                val list = page.locator("#main-scroll-list").boundingBox()
+                list != null && list.width <= 361.0
+            }
+            val compact = locateRadar()
+            settledPixels(compact)
+            captureEvidence("sight-score-radar-rest-compact")
+        }
     }
 
     private fun openRadar(): BoundingBox {
         page.navigate("$webBaseUrl/#/explore/d6347f0c-a9dc-8e1b-dc49-837ce4a3035e")
+        return locateRadar()
+    }
+
+    private fun locateRadar(): BoundingBox {
         radar.waitFor()
-        radar.scrollComposeInMainList()
+        // The entire chart must be above the fixed mobile navigation, not just DOM-visible.
+        val mobile = requireNotNull(page.viewportSize()).width < 600
+        val bottomInset = if (mobile) 96.0 else 0.0
+        radar.scrollComposeInMainList(browserBottomInset = bottomInset)
         assertThat(radar).isVisible()
-        settledPixels(bounds())
         val box = bounds()
         assertTrue(box.width > 200 && box.height > 180, "Radar lost its footprint: ${box.width} x ${box.height}")
+        assertTrue(box.y >= 0 && box.y + box.height <= requireNotNull(page.viewportSize()).height - bottomInset,
+            "Radar is behind fixed chrome: $box")
         return box
     }
 
@@ -95,15 +116,21 @@ class ScoreRadarWebE2ETest : WebE2ESupport() {
             "Manipulating the radar moved or resized its place on the page")
     }
 
-    /** The canvas has no DOM state for the pose, so wait for two identical consecutive frames. */
+    /** The canvas has no DOM state for the pose, so wait for three identical consecutive frames. */
     private fun settledPixels(box: BoundingBox): ByteArray {
         var previous: ByteArray? = null
         var current = ByteArray(0)
+        var stable = 0
         page.waitForCondition {
             page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             previous = current
-            current = page.screenshot(Page.ScreenshotOptions().setClip(box.x, box.y, box.width, box.height))
-            current.contentEquals(previous)
+            // The outer focus outline is not a camera change. Compare interior chart pixels only.
+            val inset = 5.0
+            current = page.screenshot(Page.ScreenshotOptions().setClip(
+                box.x + inset, box.y + inset, box.width - 2 * inset, box.height - 2 * inset,
+            ))
+            stable = if (current.contentEquals(previous)) stable + 1 else 0
+            stable >= 2
         }
         return current
     }

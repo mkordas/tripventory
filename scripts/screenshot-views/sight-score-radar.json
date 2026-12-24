@@ -1,6 +1,18 @@
 {
   "checkpoints": [
     [
+      "sight-score-radar-rest-wide",
+      "desktop"
+    ],
+    [
+      "sight-score-radar-rest-phone",
+      "mobile"
+    ],
+    [
+      "sight-score-radar-rest-compact",
+      "mobile-compact"
+    ],
+    [
       "sight-score-radar-turned-wide",
       "desktop"
     ],

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,9 +34,11 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.TripventoryTheme
+import io.tripventory.compose.motion.LocalMotionForegroundState
+import io.tripventory.compose.motion.MotionForegroundState
 import io.tripventory.shared.api.SightScore
 import kotlin.coroutines.CoroutineContext
-import kotlin.math.abs
+import kotlin.system.measureNanoTime
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -58,7 +61,11 @@ class ScoreRadarInteractionJvmTest {
     @AfterTest
     fun cleanupSkiko() = clearSkikoComposeImplementation()
 
-    private inner class Page(context: CoroutineContext = Dispatchers.Unconfined) : AutoCloseable {
+    private inner class Page(
+        context: CoroutineContext = Dispatchers.Unconfined,
+        allowSculpture: Boolean = true,
+    ) : AutoCloseable {
+        val lifecycle = MotionForegroundState(true)
         val camera = RadarCamera()
         val list = LazyListState()
         var shown by mutableStateOf(true)
@@ -69,15 +76,19 @@ class ScoreRadarInteractionJvmTest {
 
         val scene = ImageComposeScene(WIDTH, HEIGHT, Density(1f), coroutineContext = context) {
             TripventoryTheme {
-                LazyColumn(Modifier.fillMaxWidth().height(HEIGHT.dp), list) {
-                    item {
-                        Column {
-                            SideEffect { recompositions++ }
-                            Spacer(Modifier.fillMaxWidth().height(TOP.dp).drawBehind { neighbourDraws++ })
-                            if (shown) ScoreRadar(SCORE, scoreAxisAccents(), Modifier.fillMaxWidth(), 208.dp, camera)
+                CompositionLocalProvider(LocalMotionForegroundState provides lifecycle) {
+                    LazyColumn(Modifier.fillMaxWidth().height(HEIGHT.dp), list) {
+                        item {
+                            Column {
+                                SideEffect { recompositions++ }
+                                Spacer(Modifier.fillMaxWidth().height(TOP.dp).drawBehind { neighbourDraws++ })
+                                if (shown) ScoreRadar(
+                                    SCORE, scoreAxisAccents(), Modifier.fillMaxWidth(), 208.dp, camera, allowSculpture,
+                                )
+                            }
                         }
+                        items(20) { Spacer(Modifier.fillMaxWidth().height(200.dp)) }
                     }
-                    items(20) { Spacer(Modifier.fillMaxWidth().height(200.dp)) }
                 }
             }
         }
@@ -265,6 +276,80 @@ class ScoreRadarInteractionJvmTest {
             assertTrue(settle() <= 3)
             assertTrue(camera.isCanonical)
         }
+
+    @Test
+    fun `backgrounding cancels inertia even when resume occurs before the next frame`() = page {
+        drag(Offset(70f, 0f), holdBeforeRelease = false)
+        frame()
+        val before = camera.yaw
+        lifecycle.update(false)
+        lifecycle.update(true)
+        frame()
+        settle()
+        assertEquals(before, camera.yaw)
+        assertFalse(scene.hasInvalidations())
+        drag(Offset(-40f, 0f))
+        settle()
+        assertTrue(camera.yaw < before)
+    }
+
+    @Test
+    fun `backgrounding stops a reset and retains the current pose`() = page {
+        drag(Offset(80f, 0f))
+        settle()
+        tap()
+        tap()
+        frame()
+        val before = camera.yaw
+        lifecycle.update(false)
+        frame()
+        settle()
+        assertEquals(before, camera.yaw)
+        assertFalse(scene.hasInvalidations())
+        lifecycle.update(true)
+        tap()
+        tap()
+        settle()
+        assertTrue(camera.isCanonical)
+    }
+
+    @Test
+    fun `paired chart CPU-render diagnostic and idle regression guard`() {
+        // Same Compose page, viewport, scores and deterministic scroll sequence, flat fallback vs 3D.
+        // This is a CPU Skiko diagnostic, not native GPU presentation FPS or a timing gate on shared CI.
+        fun report(name: String, samples: List<Long>) {
+            val sorted = samples.sorted()
+            fun percentile(fraction: Double) = sorted[((sorted.lastIndex * fraction).toInt())] / 1e6
+            println("ScoreRadar $name: n=${samples.size} p50=${percentile(0.50)}ms " +
+                "p95=${percentile(0.95)}ms p99=${percentile(0.99)}ms")
+        }
+        for (sculpture in listOf(false, true)) Page(allowSculpture = sculpture).use { page ->
+            val mode = if (sculpture) "3d" else "flat"
+            val initial = measureNanoTime { page.frame(); page.settle() }
+            println("ScoreRadar $mode initial frame plus settle: ${initial / 1e6}ms")
+            assertFalse(page.scene.hasInvalidations())
+            fun scroll(frame: Int) {
+                page.list.requestScrollToItem(0, frame % 12 * 8)
+                page.frame()
+            }
+            repeat(24) { scroll(it) }
+            report("$mode scroll", List(60) { frame -> measureNanoTime { scroll(frame) } })
+            page.list.requestScrollToItem(0)
+            page.frame()
+            page.settle()
+            assertFalse(page.scene.hasInvalidations())
+            if (sculpture) {
+                fun rotate(frame: Int) {
+                    page.camera.orient((frame % 20 - 10) * 0.05f, 0.34f)
+                    page.frame()
+                }
+                repeat(24) { rotate(it) }
+                report("3d active", List(60) { frame -> measureNanoTime { rotate(frame) } })
+                page.settle()
+                assertFalse(page.scene.hasInvalidations())
+            }
+        }
+    }
 
     @Test
     fun `leaving the composition cancels a running animation`() = page {

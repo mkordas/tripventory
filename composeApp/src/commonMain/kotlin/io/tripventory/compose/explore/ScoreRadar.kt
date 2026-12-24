@@ -1,13 +1,20 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -18,15 +25,22 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.motion.rememberMotionAppLifecycle
 import io.tripventory.shared.api.SightScore
 import io.tripventory.shared.api.SightScoreDimension
 import kotlin.math.sqrt
@@ -62,6 +76,7 @@ internal fun ScoreRadar(
     modifier: Modifier,
     height: Dp,
     camera: RadarCamera = remember(score) { RadarCamera() },
+    allowSculpture: Boolean = true,
 ) {
     val scheme = MaterialTheme.colorScheme
     val measurer = rememberTextMeasurer()
@@ -80,16 +95,42 @@ internal fun ScoreRadar(
     val ink = scheme.onSurface
     val gridInk = scheme.onSurfaceVariant
     val ground = scheme.surfaceContainerLowest
+    var measured by remember { mutableStateOf(IntSize.Zero) }
+    val interactive = remember(allowSculpture, measured, labelRadius, density.density) {
+        allowSculpture && RadarViewport(
+            measured.width.toFloat(), measured.height.toFloat(), labelRadius, density.density,
+        ).supportsSculpture(density)
+    }
+    val interaction = if (interactive) {
+        val foreground = rememberMotionAppLifecycle()
+        val description = LocalUiStrings.current.text(UiTextWorld.SIGHT_SCORE_TITLE)
+        Modifier.semantics { contentDescription = description }
+            .scoreRadarGestures(camera, labelRadius, foreground)
+            .onFocusChanged { camera.focused = it.isFocused }
+            .focusable()
+    } else Modifier
     Spacer(
         modifier.height(height).testTag("sight-score-radar")
-            .scoreRadarGestures(camera, labelRadius)
+            .then(if (allowSculpture) Modifier.onSizeChanged { measured = it } else Modifier)
+            .then(interaction)
             // An ordinary layer (no offscreen buffer): camera frames re-record this chart only.
             .graphicsLayer()
             .drawWithCache {
                 val viewport = RadarViewport(size.width, size.height, labelRadius, this.density)
-                if (viewport.supportsSculpture(this)) {
+                if (allowSculpture && viewport.supportsSculpture(this)) {
                     val painter = RadarPainter(values, viewport, this, accents, labels, brand, ink, gridInk, ground)
-                    onDrawBehind { painter.draw(this, camera) }
+                    val focusStroke = Stroke(1.dp.toPx())
+                    val focusInset = 2.dp.toPx()
+                    val focusRadius = 12.dp.toPx()
+                    onDrawBehind {
+                        painter.draw(this, camera)
+                        if (camera.focused) drawRoundRect(
+                            brand.copy(alpha = 0.8f),
+                            topLeft = Offset(focusInset, focusInset),
+                            size = Size(size.width - 2 * focusInset, size.height - 2 * focusInset),
+                            cornerRadius = CornerRadius(focusRadius), style = focusStroke,
+                        )
+                    }
                 } else {
                     onDrawBehind { drawFlatRadar(values, accents, labels, brand, ink, gridInk) }
                 }
@@ -276,7 +317,7 @@ private class RadarPainter(
         }
         for (i in 0 until axes) {
             val point = at(mesh.girdle + i * 2)
-            drawCircle(beadHalo[i], 7.5f * dp, point)
+            drawCircle(beadHalo[i], RADAR_VERTEX_HALO_DP * dp, point)
             drawCircle(accents[i], 4.2f * dp, point)
             drawCircle(beadCore[i], 1.9f * dp, Offset(point.x - 0.8f * dp, point.y - 0.8f * dp))
         }
@@ -338,13 +379,15 @@ internal fun labelAnchor(
         val edgeY = y.coerceIn(near, (height - near).coerceAtLeast(near))
         val slide = slideAlongEdge(reach, edgeY - tipY) * if (axis <= 2) 1f else -1f
         val outside = tipX + slide
-        return Offset(if (outside in near..width - near) outside else tipX - slide, edgeY)
+        return Offset((if (outside in near..width - near) outside else tipX - slide)
+            .coerceIn(near, (width - near).coerceAtLeast(near)), edgeY)
     }
     if (x < near || x > width - near) {
         val edgeX = x.coerceIn(near, (width - near).coerceAtLeast(near))
         val slide = slideAlongEdge(reach, edgeX - tipX) * if (dy <= 0f) -1f else 1f
         val outside = tipY + slide
-        return Offset(edgeX, if (outside in near..height - near) outside else tipY - slide)
+        return Offset(edgeX, (if (outside in near..height - near) outside else tipY - slide)
+            .coerceIn(near, (height - near).coerceAtLeast(near)))
     }
     return Offset(x, y)
 }

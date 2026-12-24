@@ -1,6 +1,7 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -140,26 +141,55 @@ class ScoreRadarGeometryTest {
         )) {
             val viewport = RadarViewport(width, height, label, 1f)
             assertTrue(viewport.maxZoom >= 1.25f, "No room to magnify at $width x $height: ${viewport.maxZoom}")
-            val mesh = RadarMesh(FloatArray(5) { 1f })
-            for (camera in poses()) for (zoom in listOf(RadarCamera.MIN_ZOOM, 1f, viewport.maxZoom)) {
-                mesh.project(camera.yaw, camera.pitch)
-                val scale = viewport.scale(mesh, zoom)
-                val originX = viewport.originX(mesh, scale)
-                val originY = viewport.originY(mesh, scale)
-                for (axis in 0 until 5) {
-                    val x = originX + mesh.x[mesh.rim + axis] * scale
-                    val y = originY + mesh.y[mesh.rim + axis] * scale
-                    assertTrue(x in 4f..width - 4f && y in 4f..height - 4f, "Tip $axis at $x,$y zoom $zoom")
-                    val badge = labelAnchor(viewport, axis, x, y, originX, originY, width, height)
-                    assertTrue(
-                        badge.x - label >= 0f && badge.x + label <= width && badge.y - label >= 0f && badge.y + label <= height,
-                        "Badge $axis at $badge zoom $zoom",
-                    )
-                    if (axis == 0 && zoom == 1f && label < 15f) assertEquals(x, badge.x, 0.5f, "Badge 1 left its spoke at rest zoom")
-                    assertTrue((badge - Offset(x, y)).getDistance() >= label + 3f, "Badge $axis covers its value")
+            for (values in profiles) {
+                val mesh = RadarMesh(values)
+                for (camera in poses() + RadarCamera()) for (zoom in listOf(RadarCamera.MIN_ZOOM, 1f, viewport.maxZoom)) {
+                    mesh.project(camera.yaw, camera.pitch)
+                    val scale = viewport.scale(mesh, zoom)
+                    val originX = viewport.originX(mesh, scale)
+                    val originY = viewport.originY(mesh, scale)
+                    // All actual geometry, including the displaced shadow, slab base, table and halo.
+                    for (point in 0 until mesh.pointCount) {
+                        val x = originX + mesh.x[point] * scale
+                        val y = originY + mesh.y[point] * scale
+                        val inset = RADAR_VERTEX_HALO_DP - 0.01f
+                        assertTrue(x in inset..width - inset && y in inset..height - inset,
+                            "Mesh point $point at $x,$y zoom $zoom for ${values.toList()}")
+                    }
+                    val badges = mutableListOf<Offset>()
+                    for (axis in 0 until 5) {
+                        val x = originX + mesh.x[mesh.rim + axis] * scale
+                        val y = originY + mesh.y[mesh.rim + axis] * scale
+                        assertTrue(x in 4f..width - 4f && y in 4f..height - 4f, "Tip $axis at $x,$y zoom $zoom")
+                        val badge = labelAnchor(viewport, axis, x, y, originX, originY, width, height)
+                        assertTrue(
+                            badge.x - label >= 0f && badge.x + label <= width && badge.y - label >= 0f && badge.y + label <= height,
+                            "Badge $axis at $badge zoom $zoom",
+                        )
+                        if (axis == 0 && zoom == 1f && label < 15f && camera.isCanonical) assertEquals(x, badge.x, 0.5f, "Badge 1 left its spoke at rest zoom")
+                        assertTrue((badge - Offset(x, y)).getDistance() >= label + 3f, "Badge $axis covers its value")
+                        assertTrue(badges.all { (it - badge).getDistance() >= label * 2f }, "Axis labels overlap")
+                        badges += badge
+                    }
                 }
             }
         }
+    }
+
+    @Test
+    fun `keyboard turns magnifies resets and does not consume unrelated keys`() {
+        val camera = RadarCamera()
+        assertTrue(camera.handleRadarKey(Key.DirectionRight, 1.4f))
+        assertTrue(camera.yaw > RadarCamera.DEFAULT_YAW)
+        assertTrue(camera.handleRadarKey(Key.DirectionUp, 1.4f))
+        assertTrue(camera.pitch > RadarCamera.DEFAULT_PITCH)
+        repeat(10) { assertTrue(camera.handleRadarKey(Key.Equals, 1.4f)) }
+        assertEquals(1.4f, camera.zoom)
+        assertTrue(camera.handleRadarKey(Key.Minus, 1.4f))
+        assertTrue(camera.zoom < 1.4f)
+        assertFalse(camera.handleRadarKey(Key.Tab, 1.4f))
+        assertTrue(camera.handleRadarKey(Key.MoveHome, 1.4f))
+        assertTrue(camera.isCanonical)
     }
 
     @Test
