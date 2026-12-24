@@ -496,6 +496,55 @@ class LiveMomentIntegrationTest {
     }
 
     @Test
+    fun `actual country scope edits retract moments while reordered or repeated sides keep them`() {
+        grantAllConsents()
+        val sides = jdbc.query(
+            "SELECT id FROM geo_entity WHERE entity_type = 'TERRITORIAL_UNIT' AND lifecycle_status = 'ACTIVE' ORDER BY canonical_name, id LIMIT 2",
+            { rs, _ -> rs.getObject(1, UUID::class.java) },
+        )
+        assertEquals(2, sides.size)
+        val place = UUID.randomUUID()
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'ATTRACTION', 'TV-1061 boundary fixture', 'ACTIVE')", place)
+        for (side in sides) jdbc.update(
+            "INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'CONTAINS', 'TEST')",
+            UUID.randomUUID(), side, place,
+        )
+        try {
+            val now = Instant.now().truncatedTo(ChronoUnit.MICROS)
+            val today = now.atZone(ZoneOffset.UTC).toLocalDate()
+            val create = CreateVisitCommand(geoEntityId = place, precision = VisitDatePrecision.EXACT_DAY, startsOn = today, endsOn = today, stayGroupId = UUID.randomUUID(), countryGeoEntityIds = sides)
+            val initial = visits.create(user, create)
+            fun record(country: UUID): UUID = (recordInTx(LiveMomentRecordEvent(
+                userId = user, kind = LiveMomentKind.NEW_COUNTRY, origin = LiveOrigin.LIVE_HERE_NOW,
+                placeEntityId = country, sourceRef = initial.id.toString(), occurredAt = now.minusSeconds(5),
+                observedAt = now, processedAt = now, confidence = LiveConfidence.USER_CONFIRMED,
+                localDate = today, zoneId = ZoneId.of("UTC"), payload = LiveMomentPayload(countryEntityId = country, ordinal = 10, denominator = 193),
+            )) as LiveMomentRecordResult.Recorded).momentId
+            fun active(id: UUID): Boolean = jdbc.queryForObject("SELECT deleted_at IS NULL FROM live_moment WHERE id = ?", Boolean::class.java, id) == true
+            fun outbox(id: UUID): Int? = jdbc.queryForObject("SELECT count(*) FROM live_moment_outbox WHERE moment_id = ?", Int::class.java, id)
+            val first = record(sides.first())
+            val same = visits.update(user, initial.id, UpdateVisitCommand(initial.rowVersion, initial.precision, today, today, countryGeoEntityIds = sides.reversed()))
+            assertTrue(active(first))
+            assertEquals(1, outbox(first))
+            val changed = visits.update(user, initial.id, UpdateVisitCommand(same.rowVersion, same.precision, today, today, countryGeoEntityIds = listOf(sides.last())))
+            assertFalse(active(first))
+            assertEquals(0, outbox(first))
+            val second = record(sides.last())
+            val retry = visits.create(user, create.copy(countryGeoEntityIds = listOf(sides.last())))
+            assertEquals(changed.id, retry.id)
+            assertTrue(active(second))
+            assertEquals(1, outbox(second))
+            assertEquals(changed.id, visits.create(user, create.copy(countryGeoEntityIds = listOf(sides.first()))).id)
+            assertFalse(active(second))
+            assertEquals(0, outbox(second))
+        } finally {
+            reset()
+            jdbc.update("DELETE FROM geo_entity_relationship WHERE child_geo_entity_id = ? AND source_code = 'TEST'", place)
+            jdbc.update("DELETE FROM geo_entity WHERE id = ?", place)
+        }
+    }
+
+    @Test
     fun `delete-and-restore of a visit soft-deletes moments and never re-announces a permanent key`() {
         grantAllConsents()
         val city = anyEntity("CITY")

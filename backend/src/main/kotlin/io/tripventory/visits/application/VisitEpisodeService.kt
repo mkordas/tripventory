@@ -158,7 +158,14 @@ class VisitEpisodeService(
                      WHERE id = ? AND user_id = ?""".trimIndent(),
                 mergedStart, mergedEnd, mergedPrecision.name, nextParent, command.notes, existing.id, userId
             )
-            command.countryGeoEntityIds?.let { replaceCountryScope(existing.id, command.geoEntityId, it.distinct()) }
+            val scopeChanged = command.countryGeoEntityIds?.let {
+                val changed = countryScope(existing.id) != it.toSet()
+                replaceCountryScope(existing.id, command.geoEntityId, it.distinct())
+                changed
+            } ?: false
+            if (scopeChanged || existing.precision != mergedPrecision || existing.startsOn != mergedStart || existing.endsOn != mergedEnd) {
+                liveMoments.retractAll(userId, listOf(existing.id.toString(), existing.activityId.toString()))
+            }
             return findOne(userId, existing.id)
         }
 
@@ -209,11 +216,15 @@ class VisitEpisodeService(
                  WHERE id = ? AND user_id = ?""".trimIndent(),
             command.precision.name, start, end, nextNotes, nextSemantics.name, nextTimeMeta, nextOrderRank, id, userId
         )
-        command.countryGeoEntityIds?.let { replaceCountryScope(id, current.geoEntityId, it.distinct()) }
+        val scopeChanged = command.countryGeoEntityIds?.let {
+            val changed = countryScope(id) != it.toSet()
+            replaceCountryScope(id, current.geoEntityId, it.distinct())
+            changed
+        } ?: false
         val dateChanged = current.precision != command.precision ||
             current.startsOn != start ||
             current.endsOn != end
-        if (dateChanged) {
+        if (dateChanged || scopeChanged) {
             liveMoments.retractAll(userId, listOf(current.id.toString(), current.activityId.toString()))
         }
         return findOne(userId, id)
