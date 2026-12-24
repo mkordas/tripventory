@@ -13,7 +13,9 @@ BKK	AIRSIDE_TRANSIT_HOTEL	YES	https://suvarnabhumi.airportthai.co.th/service/fac
 BKK	CITY_RAIL_LINK	YES	https://suvarnabhumi.airportthai.co.th/service/airport-guide/detail/Transportation_BKK	2026-12-24
 BKK	FREE_WIFI	YES	https://suvarnabhumi.airportthai.co.th/service/airport-guide/detail/2024_Update_Suvarnabhumi_Airport_Free_Wi-Fi_Access	2026-12-24
 BKK	PAY_PER_USE_LOUNGE	YES	https://suvarnabhumi.airportthai.co.th/service/facility/detail/1003	2026-12-24
+BOM	AIRSIDE_TRANSIT_HOTEL	YES	https://csmia-mumbai.adaniairports.com/en/airport-services/transit-hotel	2026-12-24
 BOM	FREE_WIFI	YES	https://csmia-mumbai.adaniairports.com/en/airport-facilities/wifi-service	2026-12-24
+BOM	PAY_PER_USE_LOUNGE	YES	https://csmia-mumbai.adaniairports.com/en/airport-services/lounges	2026-12-24
 CAN	CITY_RAIL_LINK	YES	https://kgw.gz.gov.cn/tzgg/zwgg/content/post_9731064.html	2026-12-24
 CAN	FREE_WIFI	YES	https://www.baiyunairport.com/	2026-12-24
 CAN	OBSERVATION_DECK	YES	https://kgw.gz.gov.cn/xwzx/kgxw/content/post_10585952.html	2026-12-24
@@ -103,6 +105,7 @@ MNL	FREE_WIFI	YES	https://newnaia.com.ph/news/nnic-boosts-free-wi-fi-at-naia	202
 ORD	CITY_RAIL_LINK	YES	https://www.flychicago.com/ohare/tofrom/publictransit/Pages/default.aspx	2026-12-24
 ORD	FREE_WIFI	YES	https://www.flychicago.com/ohare/ServicesAmenities/services/Pages/technology.aspx	2026-12-24
 PEK	CITY_RAIL_LINK	YES	https://english.beijing.gov.cn/specials/beijingservice/pek/trafficsix/	2026-12-24
+PEK	FREE_WIFI	YES	https://english.beijing.gov.cn/latest/specials/essentialtipsfornewarrivals/getconnected/202408/t20240830_3785643.html	2026-12-24
 PHX	FREE_WIFI	YES	https://www.skyharbor.com/at-the-airport/services/wifi/	2026-12-24
 PHX	PAY_PER_USE_LOUNGE	YES	https://www.skyharbor.com/at-the-airport/amenities/airport-lounges/	2026-12-24
 PHX	WATER_REFILL	YES	https://www.skyharbor.com/flying-from-phx/check-in-bag-check/	2026-12-24
@@ -122,6 +125,7 @@ SEA	PAY_PER_USE_LOUNGE	YES	https://www.portseattle.org/services-amenities/airpor
 SEA	WATER_REFILL	YES	https://www.portseattle.org/services-amenities/liquids-disposal-and-water-filling-stations	2026-12-24
 SFO	FREE_WIFI	YES	https://www.flysfo.com/passengers/services-amenities/wi-fi	2026-12-24
 SFO	WATER_REFILL	YES	https://www.flysfo.com/passengers/services/water-filling-stations	2026-12-24
+SHA	CITY_RAIL_LINK	YES	https://www.shanghaiairport.com/hongqiao/gdjt/index.html	2026-12-24
 SHA	FREE_WIFI	YES	https://www.avinex.com/ensh/xwg/info_itemid_44649.html	2026-12-24
 SIN	AIRSIDE_SHOWERS	YES	https://www.changiairport.com/en/at-changi/facilities-and-services-directory/shower-and-spa-services.html	2026-12-24
 SIN	AIRSIDE_SLEEP_AREA	YES	https://www.changiairport.com/in/en/at-changi/facilities-and-services-directory/free-snooze-lounges-changi-airport-rest-areas.html	2026-12-24
