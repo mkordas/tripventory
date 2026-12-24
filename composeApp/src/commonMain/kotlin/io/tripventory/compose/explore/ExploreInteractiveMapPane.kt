@@ -20,6 +20,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -200,15 +202,16 @@ internal fun ExploreInteractiveMapPane(
         zoom = viewModel.camera.zoom,
         osmAvailable = osmTiles != null,
     ) == Basemap.OSM
+    val densityMode = uiState.densityVisible && windowMode == null
     val densityCells = remember(
-        uiState.densityVisible,
+        densityMode,
         index,
         uiState.query.filter,
         state,
         viewModel.camera.integerZoom,
         uiState.statusFilterPending,
     ) {
-        if (!uiState.densityVisible) {
+        if (!densityMode) {
             emptyList()
         } else {
             wonderDensityCells(
@@ -226,6 +229,7 @@ internal fun ExploreInteractiveMapPane(
         BoxWithConstraints(modifier = viewportModifier.clip(RoundedCornerShape(20.dp))) {
             val widthDp = maxWidth.value
             var mapControlsBounds by remember { mutableStateOf<Rect?>(null) }
+            var densityExitBounds by remember { mutableStateOf<Rect?>(null) }
             LaunchedEffect(viewModel.camera.viewportSize, widthDp) {
                 if (viewModel.camera.viewportSize.width > 0 && viewModel.camera.viewportSize.height > 0) {
                     viewModel.onViewportMeasured(widthDp)
@@ -234,8 +238,10 @@ internal fun ExploreInteractiveMapPane(
 
             ExploreMap(
                 camera = viewModel.camera,
-                nodes = if (windowMode == null) uiState.nodes else emptyList(),
-                selectedId = requestedId,
+                // A density view is a thematic map of cells, not competing clusters on
+                // top of the labels. The query, list, selected place and counts stay intact.
+                nodes = if (windowMode == null && !densityMode) uiState.nodes else emptyList(),
+                selectedId = requestedId.takeUnless { densityMode },
                 basemap = requestedBasemap,
                 osmBasemapContent = osmTiles?.let { tiles ->
                     { cam, tileModifier -> OsmBasemap(cam, tiles, tileModifier) }
@@ -247,7 +253,7 @@ internal fun ExploreInteractiveMapPane(
                 // This is the dedicated map screen, not an inline map in a scrolling page.
                 wheelZoomRequiresModifier = false,
                 clusterBadgeObstruction = mapControlsBounds,
-                contextLayer = if (uiState.cityLayerVisible || uiState.airportLayerVisible || uiState.densityVisible || windowMode != null) {
+                contextLayer = if (uiState.cityLayerVisible || uiState.airportLayerVisible || densityMode || windowMode != null) {
                     { _, layerModifier ->
                         if (uiState.cityLayerVisible || windowMode != null) {
                             ExploreCityLayer(viewModel.camera, uiState.cityLayerPoints, layerModifier)
@@ -256,14 +262,14 @@ internal fun ExploreInteractiveMapPane(
                             !uiState.airportLayerLoading && !uiState.airportLayerUnavailable) {
                             ExploreAirportLayer(viewModel.camera, uiState.airportLayerPoints, layerModifier)
                         }
-                        if (uiState.densityVisible) {
-                            ExploreDensityLayer(viewModel.camera, densityCells, layerModifier)
+                        if (densityMode) {
+                            ExploreDensityLayer(viewModel.camera, densityCells, layerModifier, listOfNotNull(mapControlsBounds, densityExitBounds))
                         }
                     }
                 } else {
                     null
                 },
-                showSinglePlaceLabel = !uiState.query.filter.queryText.isNullOrBlank() && uiState.viewportResult.mappedIds.size == 1,
+                showSinglePlaceLabel = !densityMode && !uiState.query.filter.queryText.isNullOrBlank() && uiState.viewportResult.mappedIds.size == 1,
                 onSettled = { bounds, zoom ->
                     windowMode?.following = false
                     viewModel.onMapSettled(bounds, zoom)
@@ -275,7 +281,7 @@ internal fun ExploreInteractiveMapPane(
                     }
                 },
                 onAuxiliaryTap = { tap ->
-                    val hit = selectedPlace != null &&
+                    val hit = !densityMode && selectedPlace != null &&
                         hitsSerialComponent(tap, componentPoints, viewModel.camera, componentHitRadiusPx)
                     if (hit) viewModel.selectPlace(selectedPlace?.id)
                     hit
@@ -300,7 +306,7 @@ internal fun ExploreInteractiveMapPane(
             }
 
             val compactControls = maxWidth < 520.dp
-            if (selectedPlace != null && componentPoints.isNotEmpty()) {
+            if (!densityMode && selectedPlace != null && componentPoints.isNotEmpty()) {
                 val componentColor = when (state.inkStateOf(selectedPlace.id)) {
                     InkState.WANT -> MaterialTheme.colorScheme.tertiary
                     InkState.INKED, InkState.GO_AGAIN -> MaterialTheme.colorScheme.primary
@@ -340,13 +346,28 @@ internal fun ExploreInteractiveMapPane(
                 }
             }
 
-            if (!dockPreview && selectedPlace != null) {
+            if (!densityMode && !dockPreview && selectedPlace != null) {
                 PlacePreview(
                     selectedPlace,
                     Modifier.align(Alignment.BottomStart)
                         .padding(6.dp)
                         .widthIn(max = if (compactControls) maxWidth - 64.dp else 340.dp),
                 )
+            }
+
+            if (densityMode) {
+                Surface(
+                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp)
+                        .onGloballyPositioned { densityExitBounds = it.boundsInParent() },
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    TextButton(
+                        onClick = { viewModel.setDensityVisible(false) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("explore-density-show-pins"),
+                    ) { Text(strings.text(UiTextWorld.EXPLORE_LAYER_DENSITY_SHOW_PINS)) }
+                }
             }
 
             // The selected marker's caption occupies the lower half of a short phone map.

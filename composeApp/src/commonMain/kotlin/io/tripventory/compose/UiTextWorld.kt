@@ -634,6 +634,7 @@ object UiTextWorld {
     const val EXPLORE_LAYER_CITIES = "explore.layer_cities"
     const val EXPLORE_LAYER_CITIES_DESCRIPTION = "explore.layer_cities_description"
     const val EXPLORE_LAYER_DENSITY = "explore.layer_density"
+    const val EXPLORE_LAYER_DENSITY_SHOW_PINS = "explore.layer_density_show_pins"
     const val EXPLORE_LAYER_DENSITY_CELL = "explore.layer_density_cell"
     const val EXPLORE_LAYER_AIRPORTS = "explore.layer_airports"
     const val EXPLORE_LAYER_AIRPORTS_UNAVAILABLE = "explore.layer_airports_unavailable"

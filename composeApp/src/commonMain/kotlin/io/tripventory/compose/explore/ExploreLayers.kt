@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -206,6 +207,7 @@ internal fun ExploreDensityLayer(
     camera: MapCameraState,
     cells: List<WonderDensityCell>,
     modifier: Modifier = Modifier,
+    obstructions: List<Rect> = emptyList(),
 ) {
     val strings = LocalUiStrings.current
     BoxWithConstraints(
@@ -251,7 +253,9 @@ internal fun ExploreDensityLayer(
             val gap = 4.dp.roundToPx()
             val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
             layout(viewport.width, viewport.height) {
-                val occupied = mutableListOf<IntRect>()
+                val occupied = obstructions.map {
+                    IntRect(it.left.roundToInt(), it.top.roundToInt(), it.right.roundToInt(), it.bottom.roundToInt())
+                }.toMutableList()
                 placeables.forEachIndexed { index, placeable ->
                     val (_, position) = visible[index]
                     val bounds = densityLabelBounds(
