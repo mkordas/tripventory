@@ -17,7 +17,6 @@ BOM	AIRSIDE_TRANSIT_HOTEL	YES	https://csmia-mumbai.adaniairports.com/en/airport-
 BOM	FREE_WIFI	YES	https://csmia-mumbai.adaniairports.com/en/airport-facilities/wifi-service	2026-12-24
 BOM	PAY_PER_USE_LOUNGE	YES	https://csmia-mumbai.adaniairports.com/en/airport-services/lounges	2026-12-24
 CAN	CITY_RAIL_LINK	YES	https://kgw.gz.gov.cn/tzgg/zwgg/content/post_9731064.html	2026-12-24
-CAN	FREE_WIFI	YES	https://www.baiyunairport.com/	2026-12-24
 CAN	OBSERVATION_DECK	YES	https://kgw.gz.gov.cn/xwzx/kgxw/content/post_10585952.html	2026-12-24
 CDG	CITY_RAIL_LINK	YES	https://www.bonjour-ratp.fr/en/aeroports/roissy-charles-de-gaulle/acces/rer/	2026-12-24
 CDG	CITY_RAIL_MIN	30	https://www.bonjour-ratp.fr/en/aeroports/roissy-charles-de-gaulle/acces/rer/	2026-12-24
@@ -132,7 +131,7 @@ SIN	AIRSIDE_SLEEP_AREA	YES	https://www.changiairport.com/in/en/at-changi/facilit
 SIN	AIRSIDE_TRANSIT_HOTEL	YES	https://www.changiairport.com/en/at-changi/facilities-and-services-directory/transit-hotels.html	2026-12-24
 SIN	FREE_WIFI	YES	https://www.changiairport.com/en/at-changi/facilities-and-services-directory/internet-connection.html	2026-12-24
 SIN	WATER_REFILL	YES	https://www.changiairport.com/en/help/assistance/faq.html	2026-12-24
-SZX	AIRSIDE_SHOWERS	YES	https://www.szairport.com/szairporten/news/202509/16786639e41e4f7d8516fd40db18172e.shtml	2026-12-24
+SZX	AIRSIDE_SHOWERS	YES	https://www.szairport.com/szairport/kgxw/202505/898f31146975460681f3c5fd9255db77.shtml	2026-12-24
 SZX	CITY_RAIL_LINK	YES	https://www.szairport.com/szairporten/lwszsq/tiaoz.shtml	2026-12-24
 SZX	FREE_WIFI	YES	https://www.szairport.com/szairport/blss/202008/5076165e1ef5412b900f3bbe85f8fe82.shtml	2026-12-24
 TFU	AIRSIDE_SLEEP_AREA	YES	https://www.cdairport.com/news_detail.aspx?cid=2507&page=2&t=60	2026-12-24
