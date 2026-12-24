@@ -1,7 +1,7 @@
 {
   "pr": 914,
-  "head": "a4089364f70526f009593cb97a543d78c8424db8",
-  "revision": "a4089364f70526f009593cb97a543d78c8424db8",
+  "head": "a878f3be8a301c0e353d07a8ee17370d558a7ce4",
+  "revision": "a878f3be8a301c0e353d07a8ee17370d558a7ce4",
   "spec": "explore-share-menu-phone, explore-share-menu-wide, explore-share-location-consent-wide, explore-share-redacted-export-wide",
   "views": [
     "explore-share-menu-phone",
@@ -16,5 +16,5 @@
     "explore-share-location-consent-wide": "desktop",
     "explore-share-redacted-export-wide": "desktop"
   },
-  "key": "59b0dc2e33138f07"
+  "key": "a8b0123e64f66b59"
 }
