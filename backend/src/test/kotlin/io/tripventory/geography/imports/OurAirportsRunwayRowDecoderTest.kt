@@ -89,10 +89,11 @@ class OurAirportsRunwayRowDecoderTest {
         assertThrows(IllegalArgumentException::class.java) {
             OurAirportsRunwayRowDecoder.decode(csv, " ")
         }
-        val missingColumn = csv.replaceFirst("he_displaced_threshold_ft,", "")
-        assertThrows(IllegalArgumentException::class.java) {
+        val missingColumn = csv.replaceFirst("he_displaced_threshold_ft", "unexpected_column")
+        val missing = assertThrows(IllegalArgumentException::class.java) {
             OurAirportsRunwayRowDecoder.decode(missingColumn, "20261224")
         }
+        assertEquals("Runway CSV is missing columns: he_displaced_threshold_ft", missing.message)
     }
 
     private fun decode() = OurAirportsRunwayRowDecoder.decode(csv, "20261224")
