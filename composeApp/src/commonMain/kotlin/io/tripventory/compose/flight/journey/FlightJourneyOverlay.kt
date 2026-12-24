@@ -75,7 +75,9 @@ internal fun FlightJourneyTopBar(
     strings: UiStrings,
     onBack: () -> Unit,
     offlineActions: @Composable () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    replaying: Boolean = false,
+    replayTime: String? = null
 ) {
     val origin = journey.origin?.iataCode ?: "—"
     val dest = effectiveDestination(journey)?.iataCode ?: "—"
@@ -118,11 +120,13 @@ internal fun FlightJourneyTopBar(
                         modifier = Modifier.testTag("flight-journey-title")
                     )
                     Text(
-                        text = strings.text(phaseLabelKey(phase)),
+                        text = if (replaying) listOfNotNull(strings.text(UiTextFlightJourney.REPLAY), replayTime).joinToString(" · ")
+                        else strings.text(phaseLabelKey(phase)),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("flight-journey-phase")
                     )
                 }
                 Surface(
