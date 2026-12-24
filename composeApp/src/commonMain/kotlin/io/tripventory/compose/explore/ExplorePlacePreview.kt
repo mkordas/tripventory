@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -400,38 +401,41 @@ private fun PlaceImpactSection(
     }
 
     if (showDetails) {
-        AlertDialog(
-            onDismissRequest = { showDetails = false },
-            modifier = Modifier.testTag("explore-preview-impact-dialog-${place.id}"),
-            title = { Text(strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TITLE)) },
-            text = {
-                Column(
-                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_HYPOTHETICAL),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (actualImpact != null) {
-                        PlaceImpactDetails(place, detail, actualImpact, selectedCountrySideIds, onToggleCountrySide, onRetryImpact)
-                    } else if (onRetryImpact != null) {
-                        Text(strings.text(UiTextEntity.LOAD_FAILED), style = MaterialTheme.typography.bodySmall)
-                        TextButton(onClick = onRetryImpact, modifier = Modifier.testTag("explore-preview-impact-retry-${place.id}")) {
-                            Text(strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_RETRY))
+        // The global selection container belongs to the underlying canvas, not this dialog root.
+        DisableSelection {
+            AlertDialog(
+                onDismissRequest = { showDetails = false },
+                modifier = Modifier.testTag("explore-preview-impact-dialog-${place.id}"),
+                title = { Text(strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_TITLE)) },
+                text = {
+                    Column(
+                        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_HYPOTHETICAL),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (actualImpact != null) {
+                            PlaceImpactDetails(place, detail, actualImpact, selectedCountrySideIds, onToggleCountrySide, onRetryImpact)
+                        } else if (onRetryImpact != null) {
+                            Text(strings.text(UiTextEntity.LOAD_FAILED), style = MaterialTheme.typography.bodySmall)
+                            TextButton(onClick = onRetryImpact, modifier = Modifier.testTag("explore-preview-impact-retry-${place.id}")) {
+                                Text(strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_RETRY))
+                            }
+                        } else {
+                            Text(strings.text(UiText.STATE_LOADING), style = MaterialTheme.typography.bodySmall)
                         }
-                    } else {
-                        Text(strings.text(UiText.STATE_LOADING), style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showDetails = false }, modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-impact-close-${place.id}")) {
+                        Text(strings.text(UiText.DISMISS))
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showDetails = false }, modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-impact-close-${place.id}")) {
-                    Text(strings.text(UiText.DISMISS))
-                }
-            }
-        )
+            )
+        }
     }
 }
 
