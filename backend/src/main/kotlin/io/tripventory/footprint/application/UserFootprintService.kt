@@ -96,6 +96,10 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
     fun projection(userId: UUID, facts: UserFootprintFacts): FootprintProjection =
         FootprintProjection(facts, evaluate(userId, facts, presenceOnly = false))
 
+    /** Loads only selected entities and their bounded ancestors for read-time hypotheticals. */
+    fun nodesFor(userId: UUID, entityIds: Set<String>): Map<String, GeoNode> =
+        if (entityIds.isEmpty()) emptyMap() else repository.loadNodes(userId, entityIds)
+
     private fun project(userId: UUID, presenceOnly: Boolean): FootprintResult =
         evaluate(userId, repository.loadFacts(userId), presenceOnly)
 

@@ -161,7 +161,7 @@ class PlaceImpactServiceTest {
             val collected = invocation.getArgument<Set<UUID>>(0)
             val requested = invocation.getArgument<List<UUID>?>(1)
             if (requested == null) {
-                listOf(SetProgress(collectionId, "TEST_SET", 1, 2, SetState.AVAILABLE))
+                listOf(SetProgress(collectionId, "TEST_SET", 1, 2, collected.count { it == place || it == secondPlace }, SetState.AVAILABLE))
             } else {
                 listOf(
                     SetProgress(
@@ -190,7 +190,7 @@ class PlaceImpactServiceTest {
             override fun loadNonFlightFacts(userId: UUID, airportIds: Set<String>?) =
                 NonFlightFootprintFacts(emptyList(), emptyList(), emptySet())
 
-            override fun loadNodes(userId: UUID, entityIds: Set<String>) = nodes.filterKeys { it in entityIds }
+            override fun loadNodes(userId: UUID, entityIds: Set<String>) = nodes.filterKeys { it in entityIds || entityIds.any { root -> it in nodes[root]?.territorialUnitIds.orEmpty() } }
             override fun describeSources(userId: UUID, factIds: Set<String>) = emptyMap<String, SourceLabel>()
         }
 

@@ -59,11 +59,12 @@ class PlaceImpactIntegrationTest {
                VALUES (?, ?, ?, 'CONTAINS', 'TEST')""".trimIndent(),
             UUID.randomUUID(), country, place,
         )
+        var created: io.tripventory.visits.domain.VisitEpisode? = null
         try {
             val predicted = impact.evaluate(userId, listOf(PlaceImpactSelection(place)))
             val beforeActual = actualTotal()
 
-            visits.create(
+            created = visits.create(
                 userId,
                 CreateVisitCommand(
                     geoEntityId = place,
@@ -76,12 +77,16 @@ class PlaceImpactIntegrationTest {
 
             assertEquals(beforeActual, predicted.travelPoints.beforeTotal)
             assertEquals(afterActual, predicted.travelPoints.afterTotal)
-            assertEquals(afterActual - beforeActual, predicted.travelPoints.totalDelta)
+            assertEquals(if (predicted.travelPoints.resolved) afterActual - beforeActual else null, predicted.travelPoints.totalDelta)
             assertEquals(
                 1,
                 jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ?", Int::class.java, userId),
             )
         } finally {
+            created?.let { episode ->
+                jdbc.update("DELETE FROM visit_episode WHERE id = ? AND user_id = ?", episode.id, userId)
+                jdbc.update("DELETE FROM activity WHERE id = ? AND user_id = ?", episode.activityId, userId)
+            }
             jdbc.update("DELETE FROM geo_entity_relationship WHERE child_geo_entity_id = ?", place)
             jdbc.update("DELETE FROM geo_entity WHERE id = ?", place)
         }

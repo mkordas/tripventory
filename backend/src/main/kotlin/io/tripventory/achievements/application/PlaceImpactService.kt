@@ -87,18 +87,18 @@ class PlaceImpactService(
             val sides = node.territorialUnitIds.map(UUID::fromString).sorted()
             val selected = selection.countryGeoEntityIds.orEmpty().sorted()
             require(selected.all { it in sides }) { "That country is not a country side of this place" }
-            val alreadyBeen = selection.placeId.toString() in baselineVisited
+            val alreadyBeen = selection.placeId in baselineVisited
             PlaceImpactPlace(
                 placeId = selection.placeId,
                 alreadyBeen = alreadyBeen,
                 availableCountrySideIds = sides,
                 selectedCountrySideIds = selected,
-                requiresCountrySide = !alreadyBeen && sides.size > 1,
+                requiresCountrySide = !alreadyBeen && sides.size > 1 && selected.isEmpty(),
             )
         }
         val sideSelectionComplete = placeStates.none { it.requiresCountrySide && it.selectedCountrySideIds.isEmpty() }
         val newVisits = if (sideSelectionComplete) {
-            selections.filterNot { selection -> baselineVisited.contains(selection.placeId.toString()) }.map { selection ->
+            selections.filterNot { selection -> baselineVisited.contains(selection.placeId) }.map { selection ->
                 val selected = selection.countryGeoEntityIds.orEmpty().map(UUID::toString)
                 DirectVisitFact(
                     id = "place-impact-${selection.placeId}",
@@ -115,10 +115,11 @@ class PlaceImpactService(
             .mapNotNullTo(linkedSetOf()) { it.aircraftTypeCode?.trim()?.uppercase()?.ifEmpty { null } }
         val beforeMembership = achievementMembership.resolve(achievementInputs(baseline.result, aircraftTypeIds))
         val afterMembership = achievementMembership.resolve(achievementInputs(after.result, aircraftTypeIds))
-        val resolvedSets = achievementMembership.resolvedSets()
+        val resolvedSets = (beforeMembership.resolvedSets ?: achievementMembership.resolvedSets())
+            .intersect(afterMembership.resolvedSets ?: achievementMembership.resolvedSets())
         val resolvedFamilyIds = achievementManifest.families
             .filter { it.setId in resolvedSets }
-            .mapTo(linkedSetOf()) { it.familyId }
+            .mapTo(linkedSetOf()) { it.id }
         val beforeProgress = AchievementEvaluator.evaluate(achievementManifest, beforeMembership.collected)
             .filter { it.familyId in resolvedFamilyIds }
         val afterProgress = AchievementEvaluator.evaluate(achievementManifest, afterMembership.collected)
@@ -127,7 +128,7 @@ class PlaceImpactService(
         val afterTp = if (sideSelectionComplete) TpScoreCalculator.score(afterMembership.tpEntities, afterProgress) else beforeTp
         val unavailableFamilyIds = achievementManifest.families
             .filter { it.setId !in resolvedSets }
-            .map { it.familyId }
+            .map { it.id }
         val evaluationResolved = sideSelectionComplete && unavailableFamilyIds.isEmpty()
         val beforeTiers = beforeProgress.flatMapTo(linkedSetOf()) { family -> family.unlocked.map { family.familyId to it } }
         val afterTiers = afterProgress.flatMapTo(linkedSetOf()) { family -> family.unlocked.map { family.familyId to it } }

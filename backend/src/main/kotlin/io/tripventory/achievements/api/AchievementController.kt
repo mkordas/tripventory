@@ -4,6 +4,11 @@ import io.tripventory.achievements.application.AchievementService
 import io.tripventory.achievements.application.AchievementsView
 import io.tripventory.achievements.application.PlaceImpact
 import io.tripventory.achievements.application.PlaceImpactSelection
+import io.tripventory.achievements.application.PlaceImpactPlace
+import io.tripventory.achievements.application.PlaceImpactService
+import io.tripventory.achievements.application.PlaceImpactSetProgress
+import io.tripventory.achievements.application.PlaceImpactTravelPoints
+import io.tripventory.achievements.application.PlaceImpactTrophyTier
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.shared.api.PlaceImpactDto
 import io.tripventory.shared.api.PlaceImpactPlaceDto
