@@ -1,0 +1,16 @@
+{
+  "pr": 908,
+  "head": "df85b3b401212ef19ef9596ac4574b9f19e00366",
+  "revision": "df85b3b401212ef19ef9596ac4574b9f19e00366",
+  "spec": "collection-seasonal-timing",
+  "views": [
+    "collection-seasonal-timing-wide",
+    "collection-seasonal-timing-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "collection-seasonal-timing-wide": "desktop",
+    "collection-seasonal-timing-phone": "mobile"
+  },
+  "key": "3a61a93dd04b99d9"
+}
