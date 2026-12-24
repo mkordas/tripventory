@@ -25,7 +25,7 @@ object LiveMomentText {
         val resolvedLocale = resolveLocale(locale)
         val templates = templatesByLocale[resolvedLocale] ?: return null
         val text = substitute(templates["live.${kind.name}"], values, resolvedLocale) ?: return null
-        return values.displayName?.let { displayName -> "$displayName · $text" } ?: text
+        return values.displayName?.takeIf(String::isNotBlank)?.let { displayName -> "$displayName · $text" } ?: text
     }
 
     fun renderDigest(
@@ -66,9 +66,9 @@ object LiveMomentText {
     ): String? {
         if (template == null) return null
         val replacements = mutableMapOf<String, String>()
-        values.displayName?.let { replacements["name"] = it }
-        values.placeName?.let { replacements["place"] = it }
-        values.localTime?.let { replacements["time"] = it }
+        values.displayName?.takeIf(String::isNotBlank)?.let { replacements["name"] = it }
+        values.placeName?.takeIf(String::isNotBlank)?.let { replacements["place"] = it }
+        values.localTime?.takeIf(String::isNotBlank)?.let { replacements["time"] = it }
         values.ordinal?.let { replacements["ordinal"] = number(it, locale) }
         values.denominator?.let { replacements["denominator"] = number(it, locale) }
         values.count?.takeIf { it >= 0 }?.let { replacements["count"] = number(it, locale) }

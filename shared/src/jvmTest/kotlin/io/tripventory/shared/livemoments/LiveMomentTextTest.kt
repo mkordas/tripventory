@@ -36,7 +36,12 @@ class LiveMomentTextTest {
             keys.forEach { key ->
                 val actual = placeholder.findAll(pack.getValue(key)).map { it.value }.toSet()
                 assertEquals(allowedPlaceholders.getValue(key), actual, "$key in $locale")
-                if (key != "live.digest") {
+                if (key == "live.digest") {
+                    pack.getValue(key).split('|').forEach { form ->
+                        val formPlaceholders = placeholder.findAll(form.substringAfter('=')).map { it.value }.toSet()
+                        assertEquals(allowedPlaceholders.getValue(key), formPlaceholders, "$key in $locale: ${form.substringBefore('=')}")
+                    }
+                } else {
                     assertEquals(
                         placeholder.findAll(english.getValue(key)).map { it.value }.toSet(),
                         actual,
@@ -124,7 +129,24 @@ class LiveMomentTextTest {
         assertEquals("At Odd {place} Field at 10:30", LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, values, templates, "en"))
         assertNull(LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, values.copy(localTime = null), templates, "en"))
         assertNull(LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, values, templates - "pl", "pl"))
-        assertEquals("Na żywo w Odd {place} Field o 10:30", LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, values, templates - "en", "pl"))
+        assertEquals("Na miejscu: Odd {place} Field · 10:30", LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, values, templates - "en", "pl"))
+    }
+
+    @Test
+    fun blankRequiredValuesFailClosedButOptionalNameCanBeOmitted() {
+        val valid = LiveMomentTextValues(placeName = "Kraków", localTime = "10:30")
+        for (locale in LiveMomentText.LOCALES) {
+            for (blank in listOf("", " ", "\t")) {
+                assertNull(LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, valid.copy(placeName = blank), templates, locale))
+                assertNull(LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, valid.copy(localTime = blank), templates, locale))
+                assertNull(LiveMomentText.renderDigest(1, blank, templates, locale))
+                assertEquals(
+                    LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, valid, templates, locale),
+                    LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, valid.copy(displayName = blank), templates, locale),
+                )
+            }
+        }
+        assertEquals("Na miejscu: Kraków · 10:30", LiveMomentText.renderMoment(LiveMomentKind.AT_ATTRACTION, valid, templates, "pl"))
     }
 
     @Test
