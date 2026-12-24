@@ -3,11 +3,13 @@ package io.tripventory.compose.countryprofile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -19,6 +21,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -46,6 +50,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.compose.CountryFlag
@@ -384,6 +390,7 @@ private fun DecisionLine(profile: CountryProfileDto, onClickPlan: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SectionTabsRow(active: String, onSelect: (String) -> Unit) {
     val strings = LocalUiStrings.current
@@ -395,26 +402,34 @@ private fun SectionTabsRow(active: String, onSelect: (String) -> Unit) {
         "my-story" to strings.text(UiTextCountryProfile.NAV_MY_STORY),
         "landing" to strings.text(UiTextCountryProfile.LANDING_PACK),
     )
-    Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        tabs.forEach { (key, label) ->
-            val selected = active == key
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(if (selected) Color(0xFF879CF3).copy(alpha = 0.24f) else Color(0xFF202A3C))
-                    .clickable { onSelect(key) }
-                    .padding(horizontal = 12.dp, vertical = 7.dp)
-                    .testTag("cp-tab-$key"),
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (selected) Color(0xFFCBD6FF) else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Wrap instead of hiding destinations off-screen. Equal-width compact rows remain tappable at large text sizes.
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().selectableGroup().testTag("cp-tabs"),
+            maxItemsInEachRow = if (maxWidth < 560.dp) 3 else 6,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            tabs.forEach { (key, label) ->
+                val selected = active == key
+                Box(
+                    modifier = Modifier.weight(1f)
+                        .heightIn(min = 44.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (selected) Color(0xFF879CF3).copy(alpha = 0.24f) else Color(0xFF202A3C))
+                        .selectable(selected = selected, role = Role.Tab) { onSelect(key) }
+                        .padding(horizontal = 8.dp, vertical = 7.dp)
+                        .testTag("cp-tab-$key"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium,
+                        textAlign = TextAlign.Center,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (selected) Color(0xFFCBD6FF) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

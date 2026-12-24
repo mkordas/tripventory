@@ -16,6 +16,17 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-score-value")).isVisible()
         captureEvidence("country-profile-isl-phone")
 
+        val tabs = page.locator("#cp-tabs")
+        tabs.scrollComposeIntoView(bottomInset = 32.0)
+        val container = checkNotNull(tabs.boundingBox())
+        for (key in listOf("overview", "plan", "essentials", "atlas", "my-story", "landing")) {
+            val tab = page.locator("#cp-tab-$key")
+            assertThat(tab).isVisible()
+            val bounds = checkNotNull(tab.boundingBox())
+            check(bounds.x >= container.x - 1 && bounds.x + bounds.width <= container.x + container.width + 1 && bounds.height >= 43.0) {
+                "Country navigation tab $key is clipped or too small"
+            }
+        }
         page.locator("#cp-tab-essentials").clickCompose()
         assertThat(page.locator("#cp-fx-card")).isVisible()
         val entryCheck = page.locator("#cp-check-entry-docs")

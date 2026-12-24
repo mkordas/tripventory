@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
@@ -23,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,7 +39,10 @@ import io.tripventory.compose.UiTextCountryProfile
 import io.tripventory.shared.countryprofile.*
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.delay
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.UtcOffset
+import kotlinx.datetime.offsetAt
 import kotlinx.datetime.toLocalDateTime
 
 /**
@@ -107,6 +112,7 @@ internal fun CountryEssentialsSection(
             EssentialTile(title = null, subtitle = null, modifier = Modifier.weight(1f)) {
                 DrivingSideGraphic(
                     side = ess.driving.side,
+                    modifier = Modifier.size(width = 84.dp, height = 72.dp).testTag("cp-driving-side"),
                     a11yLabel = when (ess.driving.side) {
                         DrivingSide.LEFT -> strings.text(UiTextCountryProfile.DRIVE_LEFT)
                         DrivingSide.RIGHT -> strings.text(UiTextCountryProfile.DRIVE_RIGHT)
@@ -115,8 +121,14 @@ internal fun CountryEssentialsSection(
                 )
             }
             // 5. Local clock vs device TZ
-            val clockText = remember(ess.primaryTimeZoneId) { computeLocalClockPair(ess.primaryTimeZoneId) }
-            EssentialTile(title = strings.text(UiTextCountryProfile.TIME_NOW), subtitle = clockText.second, modifier = Modifier.weight(1f)) {
+            val clockText by produceState(computeLocalClockPair(ess.primaryTimeZoneId, Clock.System.now()), ess.primaryTimeZoneId) {
+                while (true) {
+                    val now = Clock.System.now()
+                    value = computeLocalClockPair(ess.primaryTimeZoneId, now)
+                    delay(60_000L - (now.toEpochMilliseconds() % 60_000L))
+                }
+            }
+            EssentialTile(title = strings.text(UiTextCountryProfile.TIME_NOW), subtitle = clockText.second?.let { strings.text("cp.time.difference", it) }, modifier = Modifier.weight(1f)) {
                 Text(
                     text = clockText.first,
                     style = MaterialTheme.typography.titleLarge,
@@ -355,13 +367,16 @@ private fun EssentialTile(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            graphic()
+            if (title == null && subtitle.isNullOrBlank()) {
+                Box(Modifier.fillMaxWidth().heightIn(min = 88.dp), contentAlignment = Alignment.Center) { graphic() }
+            } else {
+                graphic()
+            }
             if (title != null) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
                 )
             }
             if (!subtitle.isNullOrBlank()) {
@@ -369,7 +384,6 @@ private fun EssentialTile(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
                 )
             }
         }
@@ -447,14 +461,22 @@ internal fun FxPocketCard(
     }
 }
 
-private fun computeLocalClockPair(zoneId: String?): Pair<String, String> {
-    if (zoneId.isNullOrBlank()) return "—" to "Time zone unknown"
-    val local = io.tripventory.compose.airportLocalTime(Clock.System.now(), zoneId)
-    return if (local != null) {
-        local.time to local.utcOffset
-    } else {
-        "—" to zoneId
-    }
+private fun computeLocalClockPair(zoneId: String?, instant: Instant): Pair<String, String?> {
+    val local = io.tripventory.compose.airportLocalTime(instant, zoneId) ?: return "—" to null
+    // Named zones may require the browser clock bridge on Wasm. Use the actual target offset
+    // and device offset at the same instant, including daylight-saving changes.
+    val deviceOffset = runCatching { TimeZone.currentSystemDefault().offsetAt(instant).totalSeconds }.getOrNull()
+    return local.time to deviceOffset?.let { countryClockDifference(local.utcOffset, it) }
+}
+
+internal fun countryClockDifference(targetUtcOffset: String, deviceOffsetSeconds: Int): String? {
+    val target = runCatching {
+        UtcOffset.parse(targetUtcOffset.removePrefix("UTC").ifBlank { "Z" }).totalSeconds
+    }.getOrNull() ?: return null
+    val minutes = (target - deviceOffsetSeconds) / 60
+    val absolute = kotlin.math.abs(minutes)
+    val sign = if (minutes < 0) "−" else "+"
+    return "$sign${absolute / 60}:${(absolute % 60).toString().padStart(2, '0')}"
 }
 
 private fun waterLabel(v: TapWaterVerdict, strings: io.tripventory.compose.UiStrings) = when (v) {

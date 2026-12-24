@@ -336,24 +336,19 @@ internal fun MeasurementUnitsStrip(
     info: MeasurementInfoDto,
     modifier: Modifier = Modifier,
 ) {
-    val items = listOf(
-        "↗" to info.distanceUnit,
-        "◔" to info.speedUnit,
-        "°" to info.temperatureUnit,
-        "═" to info.weightUnit,
-        "⛽" to info.fuelUnit,
-    )
+    val items = listOf(info.distanceUnit, info.speedUnit, info.temperatureUnit, info.weightUnit, info.fuelUnit)
     FlowRow(
         modifier = modifier.fillMaxWidth().testTag("cp-measurement-units"),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        maxItemsInEachRow = 3,
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        items.forEachIndexed { index, (_, unit) ->
+        items.forEachIndexed { index, unit ->
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .background(Color(0xFF1A2233))
-                    .padding(horizontal = 6.dp, vertical = 4.dp),
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
             ) {
                 Text(
                     text = unit,
@@ -361,7 +356,7 @@ internal fun MeasurementUnitsStrip(
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                 )
             }
         }
