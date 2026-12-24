@@ -1,5 +1,6 @@
 package io.tripventory.compose.settings
 
+import com.russhwolf.settings.Settings
 import io.tripventory.compose.autovisit.AutoVisitRuntime
 import io.tripventory.compose.autovisit.MapSettings
 import io.tripventory.shared.offline.OfflineOutbox
@@ -51,6 +52,21 @@ class AccountCleanupGuardTest {
         assertFalse(guard.blocked())
         assertEquals(listOf(AccountCleanup.RUNNING, AccountCleanup.NONE), reported)
         assertNull(guard.erasedAccount(), "the erased account is not remembered")
+    }
+
+    @Test
+    fun aBlockerThatCannotBeLiftedKeepsTheAccountForTheNextStart() {
+        guard.setBlocked(true, "account-a")
+        val readOnlyFlag = object : Settings by settings {
+            override fun putBoolean(key: String, value: Boolean) = error("synthetic write failure")
+        }
+        assertTrue(AccountCleanupGuard(readOnlyFlag).setBlocked(false, "account-a"))
+
+        val nextStart = AccountCleanupGuard(settings)
+        assertTrue(nextStart.blocked())
+        assertEquals("account-a", nextStart.erasedAccount(), "otherwise no later start could finish the cleanup")
+        assertFalse(nextStart.setBlocked(false))
+        assertNull(nextStart.erasedAccount())
     }
 
     @Test

@@ -20,9 +20,10 @@ internal class AccountCleanupGuard(private val settings: Settings) {
     /** Returns the safe in-process state even when a local write fails. */
     fun setBlocked(required: Boolean, account: String? = null): Boolean {
         val saved = runCatching {
-            // The account is known whenever the blocker is set, and forgotten as soon as it is lifted.
-            if (required) account?.let { settings.putString(accountKey, it) } else settings.remove(accountKey)
+            // The account is known whenever the blocker is set: if lifting it fails, the next start can finish the cleanup.
+            if (required) account?.let { settings.putString(accountKey, it) }
             settings.putBoolean(key, required)
+            if (!required) settings.remove(accountKey)
         }.isSuccess
         return required || !saved
     }
