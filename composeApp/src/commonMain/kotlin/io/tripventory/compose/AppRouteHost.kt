@@ -625,7 +625,13 @@ internal fun AppRouteHost(
                                 FlightCandidateCard(option, state.phase == FlightSearchPhase.SELECTING, strings) { controller.addFlight(option) }
                             }
                         }
-                        item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
+                        item { OfflineAirportCaptureHost(
+                            airportCatalogue, offlineOutbox, strings, activeFlightApi, funnelTelemetry,
+                            syncManualFlight = { id ->
+                                controller.refreshPendingMutations()
+                                controller.performOfflineSync(id).confirmedExplicitManualFlight
+                            }
+                        ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                     }
                     if (showFlightTools) {
                         // A record is a directly actionable destination, not a control buried after the
@@ -637,7 +643,13 @@ internal fun AppRouteHost(
                                 onOpenEntity = navigate
                             )
                         }
-                        if (selectedAirport == null) item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
+                        if (selectedAirport == null) item { OfflineAirportCaptureHost(
+                            airportCatalogue, offlineOutbox, strings, activeFlightApi, funnelTelemetry,
+                            syncManualFlight = { id ->
+                                controller.refreshPendingMutations()
+                                controller.performOfflineSync(id).confirmedExplicitManualFlight
+                            }
+                        ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                         if (selectedAirport == null) item(key = "flight-tools-airport-insights") {
                             AirportInsights(
                                 airportCatalogue, readCache, offlineOutbox, strings, pendingMutations,

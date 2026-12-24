@@ -53,15 +53,18 @@ class KtorOfflineMutationTransport(
                     } else value)
                 }
             }
-            val responseBody = withAccessTokenRetry(accessTokens) { token ->
+            val response = withAccessTokenRetry(accessTokens) { token ->
                 http.post("$baseUrl/api/v1/sync/mutations") {
                     token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
                     contentType(ContentType.Application.Json)
                     setBody(request)
-                }.bodyAsText()
+                }
             }
+            val responseBody = response.bodyAsText()
             onMutationApplied?.invoke(mutation, responseBody)
-            MutationSendResult.Applied
+            if (mutation.mutationType == "FLIGHT_MANUAL_CREATE" &&
+                response.headers["X-Tripventory-New-Actual-Flight"] == "true"
+            ) MutationSendResult.AppliedNewActualManualFlight else MutationSendResult.Applied
         } catch (error: ClientRequestException) {
             val body = runCatching { error.response.bodyAsText() }.getOrNull().orEmpty()
             // Localized detail plus the domain reason (TV-281), e.g. which activity overlaps.

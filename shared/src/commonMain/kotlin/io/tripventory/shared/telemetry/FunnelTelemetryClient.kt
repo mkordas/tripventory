@@ -185,6 +185,12 @@ class FunnelTelemetryController(
         onOnboardingFirstCountryMarked(manualMarkingOptedIn = manualMarkingOptedIn)
     }
 
+    /** Only an acknowledgement of a newly created actual flight from this foreground save counts. */
+    fun onManualFlightCommitSucceeded(capturedEpoch: Long?, newlyCreatedActual: Boolean) {
+        if (capturedEpoch == null || capturedEpoch != epoch || !isSendingActive || !newlyCreatedActual) return
+        onOnboardingFirstFlightCommitted()
+    }
+
     /** First successful explicit actual manual country mark in onboarding, respecting manual-marking opt-in. */
     fun onOnboardingFirstCountryMarked(
         manualMarkingOptedIn: Boolean,

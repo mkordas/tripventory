@@ -44,6 +44,27 @@ class OfflineSyncEngineTest {
         assertEquals(2, result.remaining)
     }
 
+    @Test
+    fun `only the explicitly saved manual flight can acknowledge a fresh actual outcome`() = runBlocking {
+        val old = mutation("123e4567-e89b-42d3-a456-426614174020", 1).copy(mutationType = "FLIGHT_MANUAL_CREATE")
+        val own = mutation("123e4567-e89b-42d3-a456-426614174021", 2).copy(mutationType = "FLIGHT_MANUAL_CREATE")
+        val store = FakeStore(mutableListOf(old, own))
+        val engine = OfflineSyncEngine(store, MutationTransport { MutationSendResult.AppliedNewActualManualFlight })
+        val result = engine.syncOnce(own.clientMutationId)
+        assertEquals(true, result.confirmedExplicitManualFlight)
+        assertEquals(2, result.applied)
+        assertEquals(false, engine.syncOnce(own.clientMutationId).confirmedExplicitManualFlight)
+
+        val background = FakeStore(mutableListOf(own))
+        assertEquals(false, OfflineSyncEngine(background, MutationTransport {
+            MutationSendResult.AppliedNewActualManualFlight
+        }).syncOnce().confirmedExplicitManualFlight)
+        val duplicate = FakeStore(mutableListOf(own))
+        assertEquals(false, OfflineSyncEngine(duplicate, MutationTransport {
+            MutationSendResult.Applied
+        }).syncOnce(own.clientMutationId).confirmedExplicitManualFlight)
+    }
+
     private fun mutation(id: String, timestamp: Long) = PendingMutation(
         clientMutationId = id,
         mutationType = "ROAD_TRIP_TRACK_APPEND",

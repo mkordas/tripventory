@@ -215,6 +215,30 @@ class FunnelTelemetryModelTest {
     }
 
     @Test
+    fun `manual flight requires prior consent and a new durable foreground acknowledgement`() = runTest {
+        val sent = mutableListOf<FunnelEvent>()
+        val controller = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true), consentStore = InMemoryFunnelConsentStore(),
+            transport = { sent += it; FunnelSendOutcome.ACCEPTED }, scope = this,
+        )
+        controller.onOnboardingSourceChooserShown(isFirstRunFlow = true)
+        val beforeConsent = controller.captureOnboardingFactEpoch()
+        controller.optIn()
+        controller.onManualFlightCommitSucceeded(beforeConsent, true)
+        val stale = controller.captureOnboardingFactEpoch()
+        controller.resetForAccountBoundary()
+        controller.optIn()
+        controller.onOnboardingSourceChooserShown(isFirstRunFlow = true)
+        controller.onManualFlightCommitSucceeded(stale, true)
+        val fresh = controller.captureOnboardingFactEpoch()
+        controller.onManualFlightCommitSucceeded(fresh, false)
+        controller.onManualFlightCommitSucceeded(fresh, true)
+        controller.onManualFlightCommitSucceeded(fresh, true)
+        advanceUntilIdle()
+        assertEquals(listOf(FunnelEvent.ONBOARDING_SHOWN, FunnelEvent.ONBOARDING_FIRST_FLIGHT_ADDED), sent)
+    }
+
+    @Test
     fun `GPX confirmed travel completes atlas without a flight or country event`() = runTest {
         val sent = mutableListOf<FunnelEvent>()
         val controller = FunnelTelemetryController(
