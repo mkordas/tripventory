@@ -2584,7 +2584,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Accept:** Recorded per-platform field evidence with sample breakdown, zero false auto in required fixtures, target recall and incremental battery budget met, offline expiry/revocation/reset, permission/OS failure, data-flow network audit. No claim of global proof from finite sample; TV-889 remains per-platform evidence and release gate under OD-40.
 - **Verify:** `scripts/check.sh shared '*AutoVisit*'` && `scripts/check.sh backend '*AutoVisit*'`; recorded field evidence
 
-### TV-1190 - Encrypt automatic visit data stored on the device
+### TV-1199 - Encrypt automatic visit data stored on the device
 **PLANNED** · High · M · P0 · Depends: TV-822 · Lanes: shared-offline/auto-visit-encryption, compose-ui/auto-visit/storage
 - **Run:** secure · Why: visit receipts say where and when a person was; the owner requires encryption before any production rollout.
 - **Contract:** [Detector](../architecture/EXPLORE_ARCHITECTURE.md#detector) ("bounded encrypted account-scoped coordinate-free receipts"). Blocks TV-889; it does not block TV-823–TV-825 development.
@@ -2596,10 +2596,10 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh shared '*Outbox*'` && `scripts/check.sh composeApp '*AutoVisit*'`; Android instrumented Keystore test; iOS Simulator Keychain test; independent security review of the exact commit
 
 ### TV-889 - Approve automatic visits for production
-**EXTERNAL CONFIG REQUIRED** · High · XS · P0 · Depends: TV-825, TV-1190 · Lanes: docs/auto-visit-approval
+**EXTERNAL CONFIG REQUIRED** · High · XS · P0 · Depends: TV-825, TV-1199 · Lanes: docs/auto-visit-approval
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md) (OD-37).
 - **Touch:** `OWNER_DECISIONS.md` approval evidence; feature flag.
-- **Spec:** OD-40 approves standing foreground/background consent including until-off, coordinate-free self-asserted receipts, offline expiry/revocation and suppression reset. Verify per-platform independent field results, permission/disclosure, retention, privacy and rollback evidence from TV-825. Receipts at rest must be encrypted (TV-1190) and the TV-824 Google Play declarations approved. No production enablement on policy approval alone; escalate deviations, not the accepted model.
+- **Spec:** OD-40 approves standing foreground/background consent including until-off, coordinate-free self-asserted receipts, offline expiry/revocation and suppression reset. Verify per-platform independent field results, permission/disclosure, retention, privacy and rollback evidence from TV-825. Receipts at rest must be encrypted (TV-1199) and the TV-824 Google Play declarations approved. No production enablement on policy approval alone; escalate deviations, not the accepted model.
 - **Accept:** Recorded positive evidence per platform and fail-closed configuration; flag stays off wherever evidence is incomplete.
 - **Verify:** Independent field/security/privacy evidence and release config review.
 
