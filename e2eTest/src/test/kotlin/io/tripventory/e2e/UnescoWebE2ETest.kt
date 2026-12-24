@@ -500,11 +500,14 @@ class UnescoWebE2ETest : WebE2ESupport() {
         strip.waitFor()
         assertThat(strip).isVisible()
         assertThat(overlap).containsText("Best overlapping months")
-        all.clickComposeInMainList(minimumStableMillis = 350L)
+        // The rail was at the very bottom of the canvas during the failed capture.
+        // Frame it with clearance before sending a single physical click to each pill.
+        // The exact selected-month, result-content and keyboard assertions remain unchanged.
+        all.clickComposeInMainList(browserBottomInset = 160.0, minimumStableMillis = 350L)
         assertThat(all).hasAttribute("aria-selected", "true")
         assertThat(peak).hasCount(0)
         assertThat(avoid).hasCount(0)
-        april.clickComposeInMainList(minimumStableMillis = 350L)
+        april.clickComposeInMainList(browserBottomInset = 160.0, minimumStableMillis = 350L)
         assertThat(april).hasAttribute("aria-selected", "true")
         assertThat(peak).containsText("Colosseum")
         assertThat(peak).containsText("Eiffel Tower")
@@ -515,7 +518,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.keyboard().press("Enter")
         val may = page.locator("#collection-timing-month-5")
         assertThat(may).hasAttribute("aria-selected", "true")
+        // The selection recomposes the advice and Compose accessibility tree.
+        // Settle the actual selected control before moving keyboard focus again.
+        may.scrollComposeInMainList(browserBottomInset = 160.0, minimumStableMillis = 350L)
         page.keyboard().press("Tab")
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         page.keyboard().press("Space")
         assertThat(page.locator("#collection-timing-month-6")).hasAttribute("aria-selected", "true")
         april.clickComposeInMainList(minimumStableMillis = 350L)
