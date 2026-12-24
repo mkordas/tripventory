@@ -1,0 +1,24 @@
+{
+  "pr": 928,
+  "head": "4f9128f702ee4a906ded1e83f1700262c9f14a4a",
+  "revision": "4f9128f702ee4a906ded1e83f1700262c9f14a4a",
+  "spec": "country-profile-isl-phone, country-profile-isl-wide, country-profile-jpn-phone, country-profile-landing-phone, country-profile-bgd-entry-phone, country-profile-settings-phone",
+  "views": [
+    "country-profile-isl-phone",
+    "country-profile-isl-wide",
+    "country-profile-jpn-phone",
+    "country-profile-landing-phone",
+    "country-profile-bgd-entry-phone",
+    "country-profile-settings-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "country-profile-isl-phone": "mobile",
+    "country-profile-isl-wide": "desktop",
+    "country-profile-jpn-phone": "mobile",
+    "country-profile-landing-phone": "mobile",
+    "country-profile-bgd-entry-phone": "mobile",
+    "country-profile-settings-phone": "mobile"
+  },
+  "key": "38f26067117a71b7"
+}
