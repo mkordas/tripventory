@@ -894,6 +894,9 @@ EOT
   printf '\n### TV-964 - Bypass policy\n**PLANNED** · Med · S · Depends: none · Lanes: data/ratings/airports-test\n- **Run:** research · Model: GLM-5.3 high · Why: invalid.\n' >>"$BACKLOG_FILE"
   if dispatch --doctor >"$tmp/rating-doctor" 2>&1; then echo 'rating bypass accepted'; exit 1; fi
   grep -Fq 'TV-964: editorial place rating requires place-rating profile' "$tmp/rating-doctor"
+  printf '\n### TV-965 - Overpowered LOW override\n**PLANNED** · Low · XS · Depends: none\n- **Run:** mech · Model: Gemini 4 Neon medium · Why: too expensive.\n' >>"$BACKLOG_FILE"
+  if dispatch --doctor >"$tmp/low-override-doctor" 2>&1; then echo 'expensive LOW override accepted'; exit 1; fi
+  grep -Fq 'TV-965: LOW Model: override exceeds the approved economical model/effort ceiling' "$tmp/low-override-doctor"
 )
 # A text-only model can never be recommended for vision work: in a profile, as a slot, or by override.
 for bad in '- **Run:** code · Needs: vision · Why: x.' '- **Run:** ui · Model: Model A high · Why: x.' \

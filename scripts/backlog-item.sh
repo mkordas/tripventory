@@ -404,6 +404,14 @@ def model_slots(it):
                  slot[2] in ("high", "xhigh", "max")]
     return slots
 
+EFFORT_RANK = {e: i for i, e in enumerate(("none", "minimal", "low", "medium", "high", "xhigh", "max"))}
+
+def effort_at_least(actual, floor):
+    # Fixed internal reasoning is not equivalent to a selectable reasoning budget.
+    if "fixed" in (actual, floor):
+        return actual == floor
+    return actual in EFFORT_RANK and floor in EFFORT_RANK and EFFORT_RANK[actual] >= EFFORT_RANK[floor]
+
 # LOW fresh claims use bounded economical models only. Premium fallbacks stay
 # in the guide for escalation of already-claimed work, never initial dispatch.
 LOW_FRESH_MAX_EFFORT = {
@@ -492,6 +500,9 @@ def parse_run(it):
             it["override"][0]["id"] not in PLACE_RATING_MODELS or
             it["override"][1] not in ("high", "xhigh", "max")):
         it["run_errors"].append("place-rating override requires an approved strong model at high effort")
+    if it["tier"] == "low" and it["override"] and not low_model_effort_ok(
+            it["override"][0]["id"], it["override"][1]):
+        it["run_errors"].append("LOW Model: override exceeds the approved economical model/effort ceiling")
     if not it["why"]:
         it["run_errors"].append("Run: needs a Why: clause")
     # Every recommended model must be able to do the work: a text-only model never gets vision work.
@@ -583,14 +594,6 @@ def caps_for(it):
     if route == route_research and route_research:
         return research_caps
     return visual_caps if route == route_visual else base_caps
-EFFORT_RANK = {e: i for i, e in enumerate(("none", "minimal", "low", "medium", "high", "xhigh", "max"))}
-
-def effort_at_least(actual, floor):
-    # Fixed internal reasoning is not equivalent to a selectable reasoning budget.
-    if "fixed" in (actual, floor):
-        return actual == floor
-    return actual in EFFORT_RANK and floor in EFFORT_RANK and EFFORT_RANK[actual] >= EFFORT_RANK[floor]
-
 raw_fixed_effort = os.environ.get("TRIPVENTORY_FIXED_EFFORT")
 fixed_effort_model = os.environ.get("TRIPVENTORY_FIXED_EFFORT_MODEL")
 fixed_effort = claim_label("reasoning_effort", raw_fixed_effort) if raw_fixed_effort is not None else None
