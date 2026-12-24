@@ -145,7 +145,7 @@
   ],
   "copyEn": {
     "tpe.wifi.v1": "Free airport Wi-Fi confirmed by official source.",
-    "tpe.rail.mrt_express": "Taoyuan Airport MRT connects T1 (A12) and T2 (A13) to Taipei Main Station. First/last to Taipei: A12 Express 05:57/22:55, Commuter 06:04/23:33; A13 Express 05:59/22:58, Commuter 06:07/23:36.",
+    "tpe.rail.mrt_express": "Taoyuan Airport MRT connects T1 (A12) and T2 (A13) to Taipei Main Station (A12->A1 Express ~39 min; A1->A12 ~35 min). First/last to Taipei: A12 Express 05:57/22:55, Commuter 06:04/23:33; A13 Express 05:59/22:58, Commuter 06:07/23:36.",
     "tpe.transfer.mrt": "Free MRT ride between A12 (T1), A13 (T2) and A14a (Airport Hotel) when using an electronic ticket (06:00-23:00)."
   },
   "coverage": [

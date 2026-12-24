@@ -245,6 +245,15 @@
       "reviewDue": "2027-03-24"
     },
     {
+      "id": "ev-sea-soundtransit",
+      "url": "https://www.soundtransit.org/ride-with-us/how-to-pay/fares",
+      "publisher": "Sound Transit",
+      "locator": "Link light rail fares ($3.00 adult flat fare)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
       "id": "ev-sea-water",
       "url": "https://www.portseattle.org/services-amenities/liquids-disposal-and-water-filling-stations",
       "publisher": "Port of Seattle",
@@ -301,7 +310,7 @@
     {
       "subjectId": "off-sea-link-adult",
       "fields": ["priceType", "amount", "currency"],
-      "evidenceIds": ["ev-sea-link"]
+      "evidenceIds": ["ev-sea-link", "ev-sea-soundtransit"]
     },
     {
       "subjectId": "jrn-sea-night-bus",

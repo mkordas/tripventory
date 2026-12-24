@@ -142,10 +142,19 @@
   ],
   "evidence": [
     {
-      "id": "ev-fra-shower",
-      "url": "https://www.frankfurt-airport.com/en/locations/d/duschen/dusche-3.html",
+      "id": "ev-fra-shower-a50",
+      "url": "https://www.frankfurt-airport.com/en/locations/d/duschen/dusche-1.html",
       "publisher": "Fraport AG",
-      "locator": "Shower price & amenities",
+      "locator": "Shower near Gate A50 (price & amenities)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-fra-shower-z50",
+      "url": "https://www.frankfurt-airport.com/en/locations/d/duschen/dusche-4.html",
+      "publisher": "Fraport AG",
+      "locator": "Shower near Gate Z50 (price & amenities)",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-01-23"
@@ -177,7 +186,7 @@
         "amenities"
       ],
       "evidenceIds": [
-        "ev-fra-shower"
+        "ev-fra-shower-a50"
       ]
     },
     {
@@ -188,7 +197,28 @@
         "conditions"
       ],
       "evidenceIds": [
-        "ev-fra-shower"
+        "ev-fra-shower-a50"
+      ]
+    },
+    {
+      "subjectId": "svc-fra-shower-z50",
+      "fields": [
+        "placeId",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-fra-shower-z50"
+      ]
+    },
+    {
+      "subjectId": "off-fra-shower-z50",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-fra-shower-z50"
       ]
     },
     {
