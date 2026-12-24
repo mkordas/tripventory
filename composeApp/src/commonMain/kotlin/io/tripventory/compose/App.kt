@@ -8,6 +8,7 @@ import io.tripventory.compose.autovisit.AutoVisitTripRecorder
 import io.tripventory.compose.autovisit.LocalAutoVisitEngine
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.NavigationRailItem
@@ -67,6 +68,9 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
@@ -93,6 +97,34 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 
+
+/** A fail-closed notice, not an action: no retry button can bypass unverifiable local storage. */
+@Composable
+private fun AccountCleanupNotice(message: String, running: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth()
+            .semantics { liveRegion = if (running) LiveRegionMode.Polite else LiveRegionMode.Assertive },
+        shape = MaterialTheme.shapes.large,
+        color = colors.surfaceContainer,
+        border = BorderStroke(1.dp, if (running) colors.outlineVariant else colors.error.copy(alpha = 0.65f)),
+    ) {
+        Column(
+            Modifier.padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            if (running) CircularProgressIndicator(modifier = Modifier.size(28.dp))
+            Text(
+                message,
+                color = colors.onSurface,
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.testTag("account-local-cleanup-warning"),
+            )
+        }
+    }
+}
 
 @Composable
 fun App(
@@ -228,10 +260,15 @@ fun App(
     if (accountCleanupWarning && googleAuthProvider == null) {
         TripventoryTheme {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-                    Text(strings.text(accountCleanupText),
-                        color = if (accountCleanupRunning) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.error,
-                        modifier = Modifier.testTag("account-local-cleanup-warning"))
+                Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                    Column(
+                        Modifier.widthIn(max = 480.dp).verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                        AccountCleanupNotice(strings.text(accountCleanupText), accountCleanupRunning)
+                    }
                 }
             }
         }
@@ -284,9 +321,8 @@ fun App(
                         }
                     }
                     if (accountCleanupWarning) {
-                        Text(strings.text(accountCleanupText),
-                            color = if (accountCleanupRunning) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.error,
-                        modifier = Modifier.testTag("account-local-cleanup-warning"))
+                        Spacer(Modifier.height(16.dp))
+                        AccountCleanupNotice(strings.text(accountCleanupText), accountCleanupRunning)
                     }
                     googleAuthError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }

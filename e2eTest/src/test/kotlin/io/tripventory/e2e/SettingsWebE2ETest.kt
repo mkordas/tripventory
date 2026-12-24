@@ -44,6 +44,8 @@ class SettingsWebE2ETest : WebE2ESupport() {
     fun `unverifiable local storage blocks access without claiming account deletion on wide`() = withFailureArtifact {
         page.setViewportSize(1440, 1000)
         openWithUnverifiableLocalStorage()
+        val warning = checkNotNull(page.locator("#account-local-cleanup-warning").boundingBox())
+        assertTrue(warning.width <= 480 && kotlin.math.abs(warning.x + warning.width / 2 - 720) <= 24)
         captureEvidence("account-cleanup-unverified-wide")
         verifyLocalStorageRecovery()
     }
