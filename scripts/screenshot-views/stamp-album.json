@@ -1,0 +1,24 @@
+{
+  "checkpoints": [
+    [
+      "explore-album-hub-wide",
+      "desktop"
+    ],
+    [
+      "explore-album-hub-phone",
+      "mobile"
+    ],
+    [
+      "explore-album-page-wide",
+      "desktop"
+    ],
+    [
+      "explore-album-page-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/**/explore/album/*.kt",
+    "e2eTest/src/**/StampAlbumWebE2ETest.kt"
+  ]
+}
