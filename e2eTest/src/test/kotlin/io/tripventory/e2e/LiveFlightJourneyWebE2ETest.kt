@@ -400,7 +400,21 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-journey-globe-chase-phone-dark")
 
         page.setViewportSize(360, 800)
+        // The browser viewport changes synchronously, but the Compose canvas and
+        // its anchored controls re-layout asynchronously. Wait for the new layout
+        // and actual pixels before sending the single touch to open the menu.
+        page.waitForCondition {
+            val map = page.locator("#flight-journey-map").boundingBox()
+            val button = cameraButton.boundingBox()
+            map != null && button != null && map.x >= 0.0 &&
+                map.x + map.width <= 361.0 && map.width >= 350.0 &&
+                kotlin.math.abs(map.x + map.width - button.x - button.width - 12.0) <= 2.0
+        }
+        waitForStillGlobe()
+        awaitPaintedMenuItem(cameraButton)
         selectGlobeCamera("fit-route", mobile = true)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(cameraButton)
+            .hasAttribute("aria-label", "Fit route")
         waitForStillGlobe()
         val header = checkNotNull(page.locator("#flight-journey-top-bar").boundingBox())
         val options = checkNotNull(page.locator("#journey-view").boundingBox())
