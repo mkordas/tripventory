@@ -749,13 +749,24 @@ class UnescoWebE2ETest : WebE2ESupport() {
         captureEvidence("explore-density-airports-wide")
 
         page.setViewportSize(390, 844)
+        // The responsive layout replaces the wide toolbar's accessibility nodes.
+        // Wait for both *new* real bounds together, not a transient visible node
+        // followed by a nullable boundingBox during Compose recomposition.
+        fun controlsFramed(): Boolean {
+            val densityBox = density.boundingBox() ?: return false
+            val airportBox = airports.boundingBox() ?: return false
+            return listOf(densityBox, airportBox).all {
+                it.x >= 0.0 && it.y >= 0.0 && it.width > 0.0 && it.height > 0.0 &&
+                    it.x + it.width <= 390.0 && it.y + it.height <= 780.0
+            }
+        }
+        page.waitForCondition { controlsFramed() }
         assertThat(density).isVisible()
         assertThat(airports).isVisible()
-        assertTrue(checkNotNull(density.boundingBox()).let { it.y + it.height } <= 780.0)
-        assertTrue(checkNotNull(airports.boundingBox()).let { it.y + it.height } <= 780.0)
         assertThat(page.locator("#explore-density-layer")).isVisible()
         assertThat(page.locator("#explore-airport-layer")).isVisible()
-        captureEvidence("explore-density-airports-phone")
+        captureEvidence("explore-density-airports-phone", stable = true)
+        assertTrue(controlsFramed(), "Both active layers must remain fully above phone navigation")
     }
 
     @Test
