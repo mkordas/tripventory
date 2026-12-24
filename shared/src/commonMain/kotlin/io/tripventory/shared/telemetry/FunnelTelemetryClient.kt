@@ -173,6 +173,11 @@ class FunnelTelemetryController(
         return attemptId
     }
 
+    /** A replaced/disposed attempt is forgotten, not counted as explicit abandonment. */
+    fun forgetImportAttempt(attemptId: Long) {
+        activeImportAttempts.remove(attemptId)
+    }
+
     /** First actual reviewable staged preview in [attemptId] (no loading/error/empty placeholder). */
     fun onImportPreviewShown(attemptId: Long, hasReviewableRows: Boolean) {
         val attempt = activeImportAttempts[attemptId] ?: return

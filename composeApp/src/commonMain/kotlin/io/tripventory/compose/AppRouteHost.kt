@@ -554,6 +554,7 @@ internal fun AppRouteHost(
                         io.tripventory.compose.imports.FlightImportHubScreen(
                             api = activeTravelDataApi,
                             accountNamespace = accountNamespace,
+                            funnelTelemetry = funnelTelemetry,
                             flightApi = activeFlightApi,
                             airports = airportsByIata,
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
