@@ -34,8 +34,14 @@ interface LiveFlightTrackStore {
     fun findByKey(key: LiveFlightKey, includePoints: Boolean = true): StoredLiveFlightTrack?
     fun findProviderByKey(key: LiveFlightKey, providerCode: String, includePoints: Boolean = true): StoredLiveFlightTrack? =
         findByKey(key, includePoints)?.takeIf { it.providerCode == providerCode }
-    fun deferPoll(track: StoredLiveFlightTrack, nextPollAfter: Instant?, trackingStopped: Boolean): StoredLiveFlightTrack? =
-        track.copy(nextPollAfter = nextPollAfter, trackingStopped = trackingStopped)
+    fun deferPoll(
+        track: StoredLiveFlightTrack,
+        nextPollAfter: Instant?,
+        trackingStopped: Boolean,
+        attemptedAt: Instant = track.lastPolledAt,
+    ): StoredLiveFlightTrack? =
+        if (attemptedAt.isBefore(track.lastPolledAt) || track.trackingStopped) track
+        else track.copy(lastPolledAt = attemptedAt, nextPollAfter = nextPollAfter, trackingStopped = trackingStopped)
     fun upsert(
         track: StoredLiveFlightTrack,
         newPoints: List<TrackPointSnapshot>,
@@ -619,7 +625,7 @@ class LiveFlightJourneyService(
                 val stopNow = isHistorical && !failed && !now.isBefore(arr.plus(Duration.ofHours(48)))
                 val interval = if (isHistorical) 1800 else onDemandPollInterval(POLL_BACKOFF_SECONDS)
                 val nextPoll = if (stopNow) null else now.plusSeconds(interval.toLong())
-                if (cached != null) return trackStore.deferPoll(cached, nextPoll, stopNow)
+                if (cached != null) return trackStore.deferPoll(cached, nextPoll, stopNow, now)
                 val stub = StoredLiveFlightTrack(
                     id = UUID.randomUUID(),
                     key = key,

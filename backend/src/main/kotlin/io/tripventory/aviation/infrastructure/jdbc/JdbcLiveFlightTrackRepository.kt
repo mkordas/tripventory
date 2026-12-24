@@ -91,14 +91,24 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
     }
 
     @Transactional
-    override fun deferPoll(track: StoredLiveFlightTrack, nextPollAfter: Instant?, trackingStopped: Boolean): StoredLiveFlightTrack? {
-        val updated = jdbc.update(
-            """UPDATE flight_live_track SET next_poll_after = ?, tracking_stopped = ?
+    override fun deferPoll(
+        track: StoredLiveFlightTrack,
+        nextPollAfter: Instant?,
+        trackingStopped: Boolean,
+        attemptedAt: Instant,
+    ): StoredLiveFlightTrack? {
+        // A delayed failed request must not overwrite a newer poll's backoff or reopen a terminal leg.
+        jdbc.update(
+            """UPDATE flight_live_track SET next_poll_after = ?, tracking_stopped = ?, last_polled_at = ?
                 WHERE id = ? AND provider_code = ?
+                  AND last_polled_at = ? AND last_polled_at <= ? AND next_poll_after IS NOT DISTINCT FROM ?
+                  AND tracking_stopped = false
                   AND (provider_code <> 'AERODATABOX' OR provider_retained_from > statement_timestamp() - interval '167 hours')""",
-            nextPollAfter?.let(Timestamp::from), trackingStopped, track.id, track.providerCode
+            nextPollAfter?.let(Timestamp::from), trackingStopped, Timestamp.from(attemptedAt), track.id, track.providerCode,
+            Timestamp.from(track.lastPolledAt), Timestamp.from(attemptedAt), track.nextPollAfter?.let(Timestamp::from)
         )
-        return if (updated == 1) findProviderByKey(track.key, track.providerCode, includePoints = true) else null
+        // A CAS loss returns the still-eligible current row, never the older snapshot.
+        return findProviderByKey(track.key, track.providerCode, includePoints = true)
     }
 
     @Transactional
@@ -141,24 +151,24 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
                    last_polled_at, next_poll_after, tracking_stopped, updated_at)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
                ON CONFLICT (flight_number, departure_date_utc, origin_iata, destination_iata, scheduled_departure_at, provider_code) DO UPDATE SET
-                   operational_status = COALESCE(EXCLUDED.operational_status, flight_live_track.operational_status),
-                   phase = CASE WHEN (EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at)) OR (EXCLUDED.observed_at IS NULL AND flight_live_track.observed_at IS NULL) THEN EXCLUDED.phase ELSE flight_live_track.phase END,
-                   latitude = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.latitude ELSE flight_live_track.latitude END,
-                   longitude = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.longitude ELSE flight_live_track.longitude END,
-                   altitude_meters = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.altitude_meters ELSE flight_live_track.altitude_meters END,
-                   ground_speed_kmh = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.ground_speed_kmh ELSE flight_live_track.ground_speed_kmh END,
-                   heading_degrees = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.heading_degrees ELSE flight_live_track.heading_degrees END,
-                   vertical_speed_mps = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.vertical_speed_mps ELSE flight_live_track.vertical_speed_mps END,
-                   observed_at = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.observed_at ELSE flight_live_track.observed_at END,
-                   revised_departure_at = COALESCE(EXCLUDED.revised_departure_at, flight_live_track.revised_departure_at),
-                   revised_arrival_at = COALESCE(EXCLUDED.revised_arrival_at, flight_live_track.revised_arrival_at),
-                   runway_departure_at = COALESCE(EXCLUDED.runway_departure_at, flight_live_track.runway_departure_at),
-                   runway_arrival_at = COALESCE(EXCLUDED.runway_arrival_at, flight_live_track.runway_arrival_at),
-                   actual_destination_iata = COALESCE(EXCLUDED.actual_destination_iata, flight_live_track.actual_destination_iata),
-                   aircraft_registration = COALESCE(EXCLUDED.aircraft_registration, flight_live_track.aircraft_registration),
+                   operational_status = CASE WHEN EXCLUDED.last_polled_at >= flight_live_track.last_polled_at THEN COALESCE(EXCLUDED.operational_status, flight_live_track.operational_status) ELSE flight_live_track.operational_status END,
+                   phase = CASE WHEN (EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at > flight_live_track.observed_at)) OR (EXCLUDED.observed_at IS NOT DISTINCT FROM flight_live_track.observed_at AND EXCLUDED.last_polled_at >= flight_live_track.last_polled_at) THEN EXCLUDED.phase ELSE flight_live_track.phase END,
+                   latitude = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at > flight_live_track.observed_at OR (EXCLUDED.observed_at = flight_live_track.observed_at AND EXCLUDED.last_polled_at >= flight_live_track.last_polled_at)) THEN EXCLUDED.latitude ELSE flight_live_track.latitude END,
+                   longitude = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at > flight_live_track.observed_at OR (EXCLUDED.observed_at = flight_live_track.observed_at AND EXCLUDED.last_polled_at >= flight_live_track.last_polled_at)) THEN EXCLUDED.longitude ELSE flight_live_track.longitude END,
+                   altitude_meters = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at > flight_live_track.observed_at OR (EXCLUDED.observed_at = flight_live_track.observed_at AND EXCLUDED.last_polled_at >= flight_live_track.last_polled_at)) THEN EXCLUDED.altitude_meters ELSE flight_live_track.altitude_meters END,
+                   ground_speed_kmh = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at > flight_live_track.observed_at OR (EXCLUDED.observed_at = flight_live_track.observed_at AND EXCLUDED.last_polled_at >= flight_live_track.last_polled_at)) THEN EXCLUDED.ground_speed_kmh ELSE flight_live_track.ground_speed_kmh END,
+                   heading_degrees = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at > flight_live_track.observed_at OR (EXCLUDED.observed_at = flight_live_track.observed_at AND EXCLUDED.last_polled_at >= flight_live_track.last_polled_at)) THEN EXCLUDED.heading_degrees ELSE flight_live_track.heading_degrees END,
+                   vertical_speed_mps = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at > flight_live_track.observed_at OR (EXCLUDED.observed_at = flight_live_track.observed_at AND EXCLUDED.last_polled_at >= flight_live_track.last_polled_at)) THEN EXCLUDED.vertical_speed_mps ELSE flight_live_track.vertical_speed_mps END,
+                   observed_at = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at > flight_live_track.observed_at OR (EXCLUDED.observed_at = flight_live_track.observed_at AND EXCLUDED.last_polled_at >= flight_live_track.last_polled_at)) THEN EXCLUDED.observed_at ELSE flight_live_track.observed_at END,
+                   revised_departure_at = CASE WHEN EXCLUDED.last_polled_at >= flight_live_track.last_polled_at THEN COALESCE(EXCLUDED.revised_departure_at, flight_live_track.revised_departure_at) ELSE flight_live_track.revised_departure_at END,
+                   revised_arrival_at = CASE WHEN EXCLUDED.last_polled_at >= flight_live_track.last_polled_at THEN COALESCE(EXCLUDED.revised_arrival_at, flight_live_track.revised_arrival_at) ELSE flight_live_track.revised_arrival_at END,
+                   runway_departure_at = CASE WHEN EXCLUDED.last_polled_at >= flight_live_track.last_polled_at THEN COALESCE(EXCLUDED.runway_departure_at, flight_live_track.runway_departure_at) ELSE flight_live_track.runway_departure_at END,
+                   runway_arrival_at = CASE WHEN EXCLUDED.last_polled_at >= flight_live_track.last_polled_at THEN COALESCE(EXCLUDED.runway_arrival_at, flight_live_track.runway_arrival_at) ELSE flight_live_track.runway_arrival_at END,
+                   actual_destination_iata = CASE WHEN EXCLUDED.last_polled_at >= flight_live_track.last_polled_at THEN COALESCE(EXCLUDED.actual_destination_iata, flight_live_track.actual_destination_iata) ELSE flight_live_track.actual_destination_iata END,
+                   aircraft_registration = CASE WHEN EXCLUDED.last_polled_at >= flight_live_track.last_polled_at THEN COALESCE(EXCLUDED.aircraft_registration, flight_live_track.aircraft_registration) ELSE flight_live_track.aircraft_registration END,
                    last_polled_at = GREATEST(EXCLUDED.last_polled_at, flight_live_track.last_polled_at),
-                   next_poll_after = EXCLUDED.next_poll_after,
-                   tracking_stopped = EXCLUDED.tracking_stopped,
+                   next_poll_after = CASE WHEN flight_live_track.tracking_stopped OR (EXCLUDED.last_polled_at >= flight_live_track.last_polled_at AND EXCLUDED.tracking_stopped) THEN NULL WHEN EXCLUDED.last_polled_at >= flight_live_track.last_polled_at THEN EXCLUDED.next_poll_after ELSE flight_live_track.next_poll_after END,
+                   tracking_stopped = flight_live_track.tracking_stopped OR (EXCLUDED.last_polled_at >= flight_live_track.last_polled_at AND EXCLUDED.tracking_stopped),
                    updated_at = now()
                RETURNING id""",
             UUID::class.java,

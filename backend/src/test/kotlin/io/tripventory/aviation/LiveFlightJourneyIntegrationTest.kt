@@ -468,14 +468,50 @@ class LiveFlightJourneyIntegrationTest {
 
             // Out-of-order older observation must NOT regress phase or telemetry.
             val stale = initial.copy(
-                id = UUID.randomUUID(), phase = "CLIMBING", latitude = 50.05, longitude = 19.0,
-                altitudeMeters = 4500, groundSpeedKmh = 540, observedAt = tEarlier, lastPolledAt = tEarlier
+                id = UUID.randomUUID(), operationalStatus = "SCHEDULED", phase = "CLIMBING", latitude = 50.05, longitude = 19.0,
+                altitudeMeters = 4500, groundSpeedKmh = 540, observedAt = tEarlier, lastPolledAt = tEarlier,
+                nextPollAfter = tEarlier.plusSeconds(60), trackingStopped = true, aircraftRegistration = "STALE"
             )
             val afterStale = tracks.upsert(stale, emptyList())
             assertEquals("CRUISING", afterStale.phase)
             assertEquals(50.1, afterStale.latitude)
             assertEquals(14.2, afterStale.longitude)
             assertEquals(tLive, afterStale.observedAt)
+            assertEquals("ENROUTE", afterStale.operationalStatus)
+            assertEquals(afterStub.lastPolledAt, afterStale.lastPolledAt)
+            assertEquals(afterStub.nextPollAfter, afterStale.nextPollAfter)
+            assertEquals(false, afterStale.trackingStopped)
+            assertNull(afterStale.aircraftRegistration)
+            val sameTimestamp = tracks.upsert(stale.copy(observedAt = tLive), emptyList())
+            assertEquals(50.1, sameTimestamp.latitude)
+            assertEquals(14.2, sameTimestamp.longitude)
+            assertEquals("CRUISING", sameTimestamp.phase)
+
+            val backedOff = checkNotNull(tracks.deferPoll(
+                afterStale, tLive.plusSeconds(1800), false, attemptedAt = tLive.plusSeconds(20)
+            ))
+            assertEquals(tLive.plusSeconds(20), backedOff.lastPolledAt)
+            val lateSuccess = tracks.upsert(
+                afterStale.copy(lastPolledAt = tLive.plusSeconds(15), nextPollAfter = tLive.plusSeconds(90)),
+                emptyList()
+            )
+            assertEquals(backedOff.lastPolledAt, lateSuccess.lastPolledAt)
+            assertEquals(backedOff.nextPollAfter, lateSuccess.nextPollAfter)
+
+            val stopped = tracks.upsert(
+                lateSuccess.copy(lastPolledAt = tLive.plusSeconds(30), trackingStopped = true, nextPollAfter = null),
+                emptyList()
+            )
+            val deferred = checkNotNull(tracks.deferPoll(afterStale, tLive.plusSeconds(60), false))
+            assertEquals(true, deferred.trackingStopped)
+            assertNull(deferred.nextPollAfter)
+            val laterResponse = tracks.upsert(
+                stopped.copy(lastPolledAt = tLive.plusSeconds(40), trackingStopped = false, nextPollAfter = tLive.plusSeconds(90)),
+                emptyList()
+            )
+            assertEquals(true, laterResponse.trackingStopped)
+            assertNull(laterResponse.nextPollAfter)
+            assertEquals(listOf(tEarlier, tLive), laterResponse.points.map { it.recordedAt })
         } finally {
             jdbc.update("DELETE FROM flight_live_track WHERE provider_code = 'TEST_MONO'")
         }
