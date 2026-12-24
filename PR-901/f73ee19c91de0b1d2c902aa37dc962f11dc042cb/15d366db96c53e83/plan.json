@@ -1,0 +1,24 @@
+{
+  "pr": 901,
+  "head": "f73ee19c91de0b1d2c902aa37dc962f11dc042cb",
+  "revision": "f73ee19c91de0b1d2c902aa37dc962f11dc042cb",
+  "spec": "explore-marker-preview",
+  "views": [
+    "explore-marker-preview-wide-dark",
+    "explore-marker-preview-phone-dark",
+    "explore-serial-components-wide-dark",
+    "explore-serial-components-phone-dark",
+    "explore-expanded-results-phone-dark",
+    "explore-expanded-result-detail-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-marker-preview-wide-dark": "desktop",
+    "explore-marker-preview-phone-dark": "mobile",
+    "explore-serial-components-wide-dark": "desktop",
+    "explore-serial-components-phone-dark": "mobile",
+    "explore-expanded-results-phone-dark": "mobile",
+    "explore-expanded-result-detail-phone-dark": "mobile"
+  },
+  "key": "15d366db96c53e83"
+}
