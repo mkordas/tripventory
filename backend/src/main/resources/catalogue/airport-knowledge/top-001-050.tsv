@@ -5,14 +5,14 @@ AMS	CITY_RAIL_MIN	17	https://www.schiphol.nl/en/from-to-schiphol/by-public-trans
 AMS	FREE_WIFI	YES	https://www.schiphol.nl/en/at-schiphol/services/wifi-at-schiphol/	2026-12-24
 ATL	CITY_RAIL_LINK	YES	https://www.atl.com/about-old/atl-factsheet/	2026-12-24
 ATL	FREE_WIFI	YES	https://www.atl.com/about-old/airport-amenities/	2026-12-24
-ATL	PAY_PER_USE_LOUNGE	YES	https://www.atl.com/about-old/airport-amenities/	2026-12-24
+ATL	PAY_PER_USE_LOUNGE	YES	https://theclubairportlounges.com/lounges/atl-the-club-concourse-f	2026-12-24
 BCN	CITY_RAIL_LINK	YES	https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/getting-there/underground.html	2026-12-24
 BCN	FREE_WIFI	YES	https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/airport-services/wi-fi.html	2026-12-24
 BKK	CITY_RAIL_LINK	YES	https://suvarnabhumi.airportthai.co.th/service/airport-guide/detail/Transportation_BKK	2026-12-24
 BOM	FREE_WIFI	YES	https://csmia-mumbai.adaniairports.com/en/airport-facilities/wifi-service	2026-12-24
 CAN	FREE_WIFI	YES	https://www.baiyunairport.com/	2026-12-24
-CDG	CITY_RAIL_LINK	YES	https://www.parisaeroport.fr/en/passengers/transport-parking/public-transport-paris/rer-b/cdg	2026-12-24
-CDG	CITY_RAIL_MIN	25	https://www.parisaeroport.fr/en/passengers/transport-parking/public-transport-paris/rer-b/cdg	2026-12-24
+CDG	CITY_RAIL_LINK	YES	https://www.bonjour-ratp.fr/en/aeroports/roissy-charles-de-gaulle/acces/rer/	2026-12-24
+CDG	CITY_RAIL_MIN	30	https://www.bonjour-ratp.fr/en/aeroports/roissy-charles-de-gaulle/acces/rer/	2026-12-24
 CDG	FREE_WIFI	YES	https://www.parisaeroport.fr/en/passengers/at-the-airport/services/wifi/cdg	2026-12-24
 CGK	CITY_RAIL_LINK	YES	https://soekarnohatta.injourneyairports.id/information/transportation-parking/b3fe2ac1-8479-4294-aa76-1bb95b71bcfd	2026-12-24
 CKG	CITY_RAIL_LINK	YES	https://www.ichongqing.info/tourism/information-faq/transportation-in-chongqing/plane/	2026-12-24
@@ -28,7 +28,7 @@ DFW	FREE_WIFI	YES	https://www.dfwairport.com/explore/wifi-tech/	2026-12-24
 DOH	AIRSIDE_SHOWERS	YES	https://dohahamadairport.com/relax/sleepover	2026-12-24
 DOH	AIRSIDE_SLEEP_AREA	YES	https://dohahamadairport.com/relax/sleepover	2026-12-24
 DOH	FREE_WIFI	YES	https://dohahamadairport.com/airport-guide/facilities-services/connectivity	2026-12-24
-DXB	AIRSIDE_SHOWERS	YES	https://dubaiairports.ae/faqs	2026-12-24
+DXB	AIRSIDE_SHOWERS	YES	https://dubaiairports.ae/experiences/services/details/showers	2026-12-24
 DXB	AIRSIDE_SLEEP_AREA	YES	https://dubaiairports.ae/experiences/shops/details/sleepover	2026-12-24
 EWR	FREE_WIFI	YES	https://www.newarkairport.com/explore-ewr/services	2026-12-24
 EWR	WATER_REFILL	YES	https://www.newarkairport.com/explore-ewr/services	2026-12-24
@@ -81,7 +81,7 @@ PKX	CITY_RAIL_LINK	YES	https://english.beijing.gov.cn/specials/beijingservice/pk
 PVG	CITY_RAIL_LINK	YES	https://www.avinex.com/enpd/	2026-12-24
 PVG	FREE_WIFI	YES	https://www.avinex.com/enpd/fuwusheshi/index_lcid_418.html	2026-12-24
 SAW	AIRSIDE_SLEEP_AREA	YES	https://www.flypgs.com/seyahat-hizmetlerimiz/diger-seyahat-hizmetlerimiz/kepler-club-lounge-otel	2026-12-24
-SAW	CITY_RAIL_LINK	YES	https://www.istanbul.gov.tr/teknofest-2023-duyurusu	2026-12-24
+SAW	CITY_RAIL_LINK	YES	https://www.sabihagokcen.aero/passengers-and-visitors/transport-and-parking/transportation/metro-en	2026-12-24
 SEA	CITY_RAIL_LINK	YES	https://www.portseattle.org/page/public-transit-link-light-rail	2026-12-24
 SEA	CITY_RAIL_MIN	38	https://www.portseattle.org/page/public-transit-link-light-rail	2026-12-24
 SFO	FREE_WIFI	YES	https://www.flysfo.com/passengers/services-amenities/wi-fi	2026-12-24
@@ -92,4 +92,4 @@ TFU	CITY_RAIL_LINK	YES	https://www.china-tourism.de/de/sichuan/	2026-12-24
 TPE	CITY_RAIL_LINK	YES	https://www.taoyuan-airport.com/airport_mrt?lang=en	2026-12-24
 TPE	CITY_RAIL_MIN	35	https://www.taoyuan-airport.com/airport_mrt?lang=en	2026-12-24
 TPE	FREE_WIFI	YES	https://www.taoyuan-airport.com/wifi?lang=en	2026-12-24
-XIY	CITY_RAIL_LINK	YES	https://govt.chinadaily.com.cn/s/202607/08/WS6a797e4a498e36855033ef83/new-commercial-center-opens-in-xian.html	2026-12-24
+XIY	CITY_RAIL_LINK	YES	https://www.xixianxinqu.gov.cn/zmhd/hygq/hbjt/60db41d5f8fd1c0bdc365b61.html	2026-12-24
