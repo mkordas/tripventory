@@ -250,6 +250,28 @@ class MotionProjectRulesTest {
         assertEquals(1, codes(track(500, 0, 1000)).size, "a falling bar")
         assertEquals(1, codes(track(*IntArray(8) { 100 }, 1000)).size, "full too late")
         valid(track(*IntArray(6) { 100 }, 1000))
+
+        // The outer group ends at frame 360, so 60% of the visible time is frame 216.
+        fun grouped(fullAt: Int) = composition(MotionNodeContent.Progress(countries.id)) {
+            val box = MotionPlacement(800, 200)
+            val keys = listOf(MotionKeyframe(0, MotionTrackValue.Scalar(100)), MotionKeyframe(fullAt, MotionTrackValue.Scalar(1000)))
+            it.copy(
+                scenes = it.scenes.map { scene ->
+                    scene.copy(
+                        nodes = listOf(
+                            MotionNode("group1", MotionNodeContent.Group(), placement = box, endFrame = 360),
+                            MotionNode("group2", MotionNodeContent.Group(), "group1", box),
+                            MotionNode("bar1", MotionNodeContent.Progress(countries.id), "group2", box),
+                        ),
+                        tracks = listOf(MotionTrack("bar1", MotionTrackProperty.PROGRESS, keys)),
+                    )
+                },
+            )
+        }
+        valid(grouped(216))
+        listOf(217, 360).forEach { frame ->
+            assertEquals(listOf("$.scenes[0].tracks[0]" to MotionErrorCode.INVALID_TRACK), codes(grouped(frame)))
+        }
         assertEquals(listOf("$.scenes[0].tracks[0]" to MotionErrorCode.INVALID_TRACK), codes(track(100)))
         assertEquals(listOf("$.scenes[0].tracks[0]" to MotionErrorCode.INVALID_TRACK), codes(track(1000, 100)))
     }

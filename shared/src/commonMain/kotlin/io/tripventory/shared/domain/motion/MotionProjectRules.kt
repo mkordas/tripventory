@@ -120,8 +120,11 @@ object MotionProjectRules {
             scene.tracks.forEachIndexed { i, track ->
                 if (track.property != MotionTrackProperty.PROGRESS) return@forEachIndexed
                 // A bar may fill up, but then it has to show the approved figure for the rest of its time.
-                val node = scene.nodes.first { it.id == track.nodeId }
-                val latest = node.startFrame + (node.end() - node.startFrame) * PROGRESS_WINDOW_PERCENT / 100
+                // A node is visible only while all its groups are; the decoder has already refused unknown parents and cycles.
+                val byId = scene.nodes.associateBy { it.id }
+                val visible = generateSequence(byId.getValue(track.nodeId)) { node -> node.parentId?.let(byId::getValue) }.toList()
+                val start = visible.maxOf { it.startFrame }
+                val latest = start + (visible.minOf { it.end() } - start) * PROGRESS_WINDOW_PERCENT / 100
                 val amounts = track.keyframes.map { (it.value as MotionTrackValue.Scalar).amount }
                 val full = amounts.indexOf(FULL_PROGRESS)
                 if (full < 0 || track.keyframes[full].frame > latest || amounts.zipWithNext().any { (a, b) -> b < a }) {
