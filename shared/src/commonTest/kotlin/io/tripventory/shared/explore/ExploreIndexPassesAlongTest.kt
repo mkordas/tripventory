@@ -72,12 +72,15 @@ class ExploreIndexPassesAlongTest {
         ).single()
         assertTrue(datelineHit.isInterior)
 
-        val polarHit = ExploreIndex(listOf(place("polar", 84.0, 0.0))).passesAlong(
+        // This great circle peaks at 84.27° N; 85° N is inside the corridor, 89° N is not.
+        val polarHit = ExploreIndex(
+            listOf(place("polar", 85.0, 0.0), place("beyond-polar-corridor", 89.0, 0.0)),
+        ).passesAlong(
             listOf(GeoPoint(60.0, -80.0), GeoPoint(60.0, 80.0)),
             130_000.0,
         ).single()
         assertEquals("polar", polarHit.placeId)
-        assertTrue(polarHit.distanceMeters < 130_000.0)
+        assertTrue(polarHit.distanceMeters in 70_000.0..100_000.0)
         assertTrue(polarHit.isInterior)
 
         val curvedIndex = ExploreIndex(listOf(place("left", 0.5, -0.1), place("right", 0.9, 0.5)))
