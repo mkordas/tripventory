@@ -77,7 +77,7 @@ class CountryProfileService(
             categoryCodes = matchedItem?.categoryCodes.orEmpty(),
             visited = visited,
             saved = saved,
-            headline = entry.headline,
+            headline = catalogue.headline(entry, acceptLanguage),
             editorialReason = entry.score.signatureHighlightTitle,
             score = entry.score,
             essentials = entry.essentials,
@@ -101,7 +101,9 @@ class CountryProfileService(
             userId,
         ).firstOrNull() ?: return TravellerSettingsDto()
         return runCatching {
-            objectMapper.readValue(raw, TravellerSettingsDto::class.java)
+            val stored = objectMapper.readValue(raw, TravellerSettingsDto::class.java)
+            // Profiles saved before explicit device selection may contain inferred 100–240 V.
+            if (stored.deviceConfirmed) stored else stored.copy(plugProfile = PlugProfileDto())
         }.getOrDefault(TravellerSettingsDto())
     }
 

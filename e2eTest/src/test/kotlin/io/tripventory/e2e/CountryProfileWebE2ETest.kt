@@ -14,6 +14,9 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         val screen = page.locator("#country-profile-screen")
         assertThat(screen).isVisible()
         assertThat(page.locator("#cp-score-value")).isVisible()
+        assertThat(screen).containsText("4–14 days")
+        assertThat(page.locator("#cp-plan-cta")).hasCount(0)
+        assertThat(page.locator("#cp-tile-power")).containsText("230 V")
         captureEvidence("country-profile-isl-phone")
 
         val tabs = page.locator("#cp-tabs")
@@ -27,8 +30,15 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
                 "Country navigation tab $key is clipped or too small"
             }
         }
+        page.locator("#cp-tab-plan").clickCompose()
+        assertThat(page.locator("#cp-tile-entry")).hasCount(0)
+        page.locator("#cp-tab-overview").clickCompose()
         assertThat(page.locator("#cp-fx-card")).isVisible()
         assertThat(page.locator("#cp-tile-entry")).containsText("Choose citizenship")
+        val water = page.locator("#cp-tile-water")
+        water.clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-detail")).containsText("Cold mains water")
+        page.locator("#cp-detail-close").clickCompose()
         val checklist = page.locator("#cp-checklist-toggle")
         checklist.scrollComposeIntoView(bottomInset = 32.0)
         checklist.clickCompose()
@@ -71,6 +81,10 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
 
         page.navigate("$webBaseUrl/#/settings/personal-fit")
         val traveller = page.locator("#traveller-settings-section")
+        val home = page.locator("#ts-field-home")
+        home.clickCompose(requireWholeBounds = true)
+        page.locator("#ts-home-POL").clickCompose(requireWholeBounds = true)
+        assertThat(home).containsText("Poland")
         val citizenship = page.locator("#ts-field-passport")
         citizenship.scrollComposeIntoView(bottomInset = 32.0)
         assertThat(citizenship).containsText("Not set")
@@ -83,7 +97,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         val save = page.locator("#ts-save")
         save.scrollComposeIntoView(bottomInset = 32.0)
         save.clickCompose()
-        assertThat(traveller).containsText("Saved")
+        assertThat(traveller).containsText("✓ Saved")
 
         // Citizenship is explicitly selected before testing the conditional rule.
         page.navigate("$webBaseUrl/#/country/BGD")

@@ -74,7 +74,7 @@ internal fun TravellerSettingsSection(
             .onFailure { failed = true }
     }
     fun change(next: TravellerSettingsDto) {
-        settings = next
+        settings = if (next.plugProfile != settings.plugProfile) next.copy(deviceConfirmed = true) else next
         savedBanner = false
         failed = false
     }
@@ -129,17 +129,19 @@ internal fun TravellerSettingsSection(
                         when (kind) {
                             "home" -> directory.countries.find { it.key == id }?.let {
                                 change(settings.applyHomeCountrySuggestion(it.key, it.currency, it.zone,
-                                    if (settings.plugProfile.plugTypes.isEmpty()) it.plugs else emptyList()))
+                                    emptyList()))
                             }
                             "currency" -> change(settings.copy(referenceCurrency = id, explicitCurrencyChosen = true))
                             "passport" -> change(settings.copy(passportNationalities = when {
                                 id == "NONE" -> emptyList()
                                 passports.firstOrNull() == id -> passports.drop(1)
-                                else -> (listOf(id) + passports).distinct().take(5)
+                                id !in passports && passports.size >= 5 -> passports
+                                else -> (listOf(id) + passports).distinct()
                             }))
                         }
                         picker = ""
                     }
+                    if (kind == "passport") Text(strings.text("cp.guide.passports"), style = MaterialTheme.typography.labelSmall)
                     val quick = when (kind) {
                         "home" -> listOf("POL", "DEU", "GBR", "USA")
                         "currency" -> listOf("PLN", "EUR", "USD")
@@ -168,8 +170,12 @@ internal fun TravellerSettingsSection(
             if (picker == "device") {
                 val device = settings.plugProfile
                 Text(strings.text("cp.guide.plug"), style = MaterialTheme.typography.labelMedium)
+                home?.plugs?.takeIf { it.isNotEmpty() }?.let { suggested ->
+                    Text("${home.name} · ${suggested.joinToString(" / ")}", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    directory.countries.flatMap { it.plugs }.distinct().sorted().forEach { plug ->
+                    (home?.plugs.orEmpty() + directory.countries.flatMap { it.plugs }.sorted()).distinct().forEach { plug ->
                         val active = plug in device.plugTypes
                         Column(Modifier.clickable {
                             change(settings.copy(plugProfile = device.copy(plugTypes =
@@ -181,19 +187,19 @@ internal fun TravellerSettingsSection(
                     }
                 }
                 Text(strings.text("cp.guide.check"), style = MaterialTheme.typography.labelMedium)
-            // Device voltage capability
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(
-                    DeviceVoltageCapability.DUAL_VOLTAGE_100_240 to "100–240V",
-                    DeviceVoltageCapability.FIXED_220_240 to "220–240V",
-                    DeviceVoltageCapability.FIXED_100_127 to "100–127V",
-                    DeviceVoltageCapability.UNKNOWN to "?",
-                ).forEach { (cap, label) ->
-                    ChoicePill(label, settings.plugProfile.voltageCapability == cap, tag = "ts-volt-${cap.name}") {
-                        change(settings.copy(plugProfile = device.copy(voltageCapability = cap)))
+                // Device voltage capability
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(
+                        DeviceVoltageCapability.DUAL_VOLTAGE_100_240 to "100–240V",
+                        DeviceVoltageCapability.FIXED_220_240 to "220–240V",
+                        DeviceVoltageCapability.FIXED_100_127 to "100–127V",
+                        DeviceVoltageCapability.UNKNOWN to "?",
+                    ).forEach { (cap, label) ->
+                        ChoicePill(label, settings.plugProfile.voltageCapability == cap, tag = "ts-volt-${cap.name}") {
+                            change(settings.copy(deviceConfirmed = true, plugProfile = device.copy(voltageCapability = cap)))
+                        }
                     }
                 }
-            }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     ChoicePill("50 Hz", device.supports50Hz, "ts-50") {
                         change(settings.copy(plugProfile = device.copy(supports50Hz = !device.supports50Hz)))
@@ -211,6 +217,8 @@ internal fun TravellerSettingsSection(
                 Button(
                     enabled = !saving,
                     onClick = {
+                        failed = false
+                        savedBanner = false
                         saving = true
                         picker = ""
                         scope.launch {

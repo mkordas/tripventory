@@ -109,6 +109,11 @@ class CountryProfileCatalogueTest {
 
         val isl = catalogue.byMapKey["ISL"]!!
         assertNotNull(isl.score.total)
+        assertEquals(4, isl.score.recommendedDaysMin)
+        assertEquals(14, isl.score.recommendedDaysMax)
+        assertEquals(isl.headline, catalogue.headline(isl, "pl-PL"))
+        assertTrue(catalogue.byMapKey.values.flatMap { it.essentials.currencies }
+            .all { io.tripventory.shared.countryprofile.SupportedFiatCurrencies.isSupported(it.code) })
         assertEquals(TapWaterVerdict.SAFE_TO_DRINK, isl.essentials.tapWater.verdict)
 
         val abw = catalogue.byMapKey["ABW"]!!

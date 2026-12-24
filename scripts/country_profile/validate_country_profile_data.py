@@ -127,6 +127,8 @@ def main() -> int:
             if r["state"] != "VERIFIED":
                 errors.append(f"{key} score state is {r['state']}, expected VERIFIED")
                 continue
+            if not (1 <= int(r["rec_days_min"]) <= int(r["rec_days_max"]) <= 30):
+                errors.append(f"{key} duration outside planner limits")
             s, b, d, v = float(r["signature"]), float(r["best_day"]), float(r["depth"]), float(r["diversity"])
             raw = 0.45 * s + 0.30 * b + 0.15 * d + 0.10 * v
             expected_raw = round(raw, 4)
@@ -136,6 +138,23 @@ def main() -> int:
             if abs(float(r["total"]) - expected_total) > 0.001:
                 errors.append(f"{key} total mismatch: {r['total']} vs {expected_total}")
 
+    from build_arrival import BUNDLE, build
+
+    if (BUNDLE / "arrival.tsv").read_text(encoding="utf-8") != build():
+        errors.append("Refresh the public offline bundle with scripts/country_profile/build_arrival.py")
+    choices = [line.split("\t") for line in (BUNDLE / "choices.tsv").read_text(encoding="utf-8").splitlines()]
+    homes = {fields[0]: fields for fields in choices if len(fields) == 15}
+    currencies = {fields[0] for fields in choices if len(fields) == 3 and all(fields)}
+    if len(homes) != expected_count or len({home[1] for home in homes.values() if home[1]}) != 249:
+        errors.append("Incomplete home/citizenship directory")
+    with (DATA / "essentials-core.tsv").open(encoding="utf-8") as source:
+        for record in csv.DictReader(source, delimiter="\t"):
+            key = record["map_key"]
+            fields = ["iso2", "currency_code", "primary_tz", "voltage_min", "voltage_max", "socket_types"]
+            if key not in homes or homes[key][1:7] != [record[f] for f in fields]:
+                errors.append(f"{key} outdated traveller choices")
+            if record["currency_code"] not in currencies:
+                errors.append(f"{key} missing currency name")
     # Verify seasonality.tsv has 12 valid months for all 270 destinations
     season_months = collections.defaultdict(set)
     with (DATA / "seasonality.tsv").open("r", encoding="utf-8") as f:

@@ -12,3 +12,4 @@ backend/src/main/resources/catalogue/experience-i18n	140	sharded
 backend/src/main/resources/catalogue/airport-knowledge-i18n	140	sharded
 composeApp/src/commonMain/composeResources/files/catalogue/airport-crown-jewels-1-i18n	140	flat
 backend/src/main/resources/catalogue/public-rationale-i18n	1200	sharded
+backend/src/main/resources/catalogue/country-headlines-i18n	360	sharded

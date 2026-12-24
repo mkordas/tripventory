@@ -75,6 +75,23 @@ class CountryProfileIntegrationTest {
     }
 
     @Test
+    fun `legacy device defaults require explicit confirmation and local FX is offline`() {
+        val legacy = """{"plugTypes":["C","E"],"voltageCapability":"DUAL_VOLTAGE_100_240","supports50Hz":true,"supports60Hz":true}"""
+        val endpoint = "/api/v1/settings/traveller"
+        for (confirmed in listOf(false, true)) {
+            val body = """{"referenceCurrency":"BDT","deviceConfirmed":$confirmed,"plugProfile":$legacy}"""
+            assertEquals(200, call("PUT", endpoint, body).statusCode())
+            val stored = mapper.readTree(call("GET", endpoint).body())
+            assertEquals("BDT", stored.path("referenceCurrency").asString())
+            assertEquals(if (confirmed) "DUAL_VOLTAGE_100_240" else "UNKNOWN",
+                stored.path("plugProfile").path("voltageCapability").asString())
+        }
+        val rates = call("GET", "/api/v1/countries/fx/rates?base=BDT&quotes=PLN")
+        assertEquals(200, rates.statusCode())
+        assertTrue(rates.body().contains("NBP"))
+    }
+
+    @Test
     fun `traveller settings checklist save and per-user reset work cleanly while keeping shared FX cache`() {
         // Seed shared FX cache row (must survive /__test/reset)
         jdbc.update(

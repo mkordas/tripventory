@@ -850,3 +850,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    from build_arrival import BUNDLE, build
+    (BUNDLE / "arrival.tsv").write_text(build(), encoding="utf-8")

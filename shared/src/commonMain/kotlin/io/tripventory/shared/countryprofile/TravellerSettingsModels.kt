@@ -83,6 +83,7 @@ data class TravellerSettingsDto(
     val use24HourClock: Boolean = true,
     val migratedFromFitCurrency: String? = null,
     val updatedAt: String? = null,
+    val deviceConfirmed: Boolean = false,
 ) {
     /**
      * Suggests defaults from [countryKey] ONLY for fields that have not yet been explicitly set.
@@ -103,7 +104,7 @@ data class TravellerSettingsDto(
         return copy(
             homeCountryKey = normKey,
             referenceCurrency = nextCurrency,
-            homeTimeZoneId = homeTimeZoneId ?: suggestedTimeZone,
+            homeTimeZoneId = suggestedTimeZone ?: homeTimeZoneId,
             plugProfile = if (homeCountryKey == null && suggestedPlugs.isNotEmpty()) {
                 plugProfile.copy(plugTypes = suggestedPlugs)
             } else {

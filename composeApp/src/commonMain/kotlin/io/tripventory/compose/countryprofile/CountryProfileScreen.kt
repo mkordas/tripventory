@@ -1,6 +1,5 @@
 package io.tripventory.compose.countryprofile
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -19,24 +18,18 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -66,13 +59,11 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TravelSafetyBadge
 import io.tripventory.compose.UiTextCountryProfile
-import io.tripventory.compose.accent
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.countryprofile.*
-import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.TravelSafety
 import kotlinx.coroutines.launch
 
@@ -170,11 +161,15 @@ internal fun CountryProfileScreen(
                     activeSection = sec
                     onSectionChanged(sec.takeUnless { it == "overview" })
                 }
+                var saving by remember(api, countryKey) { mutableStateOf(false) }
                 val toggleSaved: () -> Unit = {
                     val next = !p.saved
+                    saving = true
                     profile = p.copy(saved = next)
                     scope.launch {
-                        cancellableRunCatching { api.setCountrySaved(p.mapKey, next) }
+                        val result = cancellableRunCatching { api.setCountrySaved(p.mapKey, next) }
+                        profile = profile?.copy(saved = result.getOrDefault(p.saved))
+                        saving = false
                     }
                 }
                 val toggleCheck: (String, Boolean) -> Unit = { itemKey, checked ->
@@ -183,6 +178,13 @@ internal fun CountryProfileScreen(
                     )
                     scope.launch {
                         cancellableRunCatching { api.setCountryChecklistItem(p.mapKey, itemKey, checked) }
+                            .onFailure {
+                                profile = profile?.let { current ->
+                                    current.copy(checklist = current.checklist.map {
+                                        if (it.key == itemKey && it.completed == checked) it.copy(completed = !checked) else it
+                                    })
+                                }
+                            }
                     }
                 }
 
@@ -231,6 +233,7 @@ internal fun CountryProfileScreen(
                                 }
                             }
                             if (!landing) IconButton(
+                                enabled = !saving,
                                 onClick = toggleSaved,
                                 modifier = Modifier.testTag("cp-save-button"),
                             ) {
@@ -243,7 +246,9 @@ internal fun CountryProfileScreen(
                         }
 
                         if (landing) {
-                            CountryLandingView(p, traveller, fxHint)
+                            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp), contentAlignment = Alignment.TopCenter) {
+                                CountryLandingView(p, traveller, fxHint)
+                            }
                         } else if (isWide) {
                             // Desktop editorial spread: 43% map & identity / 57% narrative
                             Row(
@@ -281,7 +286,6 @@ internal fun CountryProfileScreen(
                                         traveller = traveller,
                                         fxHint = fxHint,
                                         onToggleChecklist = toggleCheck,
-                                        onSelectSection = selectSection,
                                     )
                                     Spacer(Modifier.height(24.dp))
                                 }
@@ -314,7 +318,6 @@ internal fun CountryProfileScreen(
                                     traveller = traveller,
                                     fxHint = fxHint,
                                     onToggleChecklist = toggleCheck,
-                                    onSelectSection = selectSection,
                                 )
                                 Spacer(Modifier.height(32.dp))
                             }
@@ -346,7 +349,7 @@ private fun CountryIdentityBlock(profile: CountryProfileDto, onScore: () -> Unit
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            val flag = Modifier.size(42.dp, if (profile.mapKey == "ISL") 30.dp else 28.dp)
+            val flag = Modifier.size(42.dp, when (profile.mapKey) { "ISL" -> 30.dp; "BGD" -> 25.dp; else -> 28.dp })
                 .clip(RoundedCornerShape(4.dp))
             when (profile.mapKey) {
                 "ISL" -> Canvas(flag) {
@@ -477,13 +480,12 @@ private fun CountryBodyContent(
     traveller: TravellerSettingsDto,
     fxHint: MentalFxHint?,
     onToggleChecklist: (String, Boolean) -> Unit,
-    onSelectSection: (String) -> Unit,
 ) {
     when (section) {
         "plan" -> CountryPlanSection(profile)
         "atlas" -> CountryAtlasSection(profile)
         "my-story" -> CountryStorySection(profile)
-        else -> CountryEssentialsSection(profile, traveller, fxHint, onToggleChecklist, { onSelectSection("landing") })
+        else -> CountryEssentialsSection(profile, traveller, fxHint, onToggleChecklist)
     }
 }
 
@@ -494,11 +496,10 @@ private fun CountryLandingView(
     fxHint: MentalFxHint?,
 ) {
     val strings = LocalUiStrings.current
-    val ess = profile.essentials
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = Color(0xFF1A2233),
-        modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp).testTag("cp-landing-view"),
+        modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().testTag("cp-landing-view"),
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
@@ -509,7 +510,7 @@ private fun CountryLandingView(
             )
             if (profile.dataVersion == "offline") Text(strings.text("cp.guide.offline"))
             EmergencyNumbersSummary(ess.emergency)
-            CountryEssentialsSection(profile, traveller, fxHint, { _, _ -> }, {}, arrival = true)
+            CountryEssentialsSection(profile, traveller, fxHint, { _, _ -> }, arrival = true)
             Text(
                 text = strings.text("cp.landing.reference"),
                 style = MaterialTheme.typography.labelSmall,
