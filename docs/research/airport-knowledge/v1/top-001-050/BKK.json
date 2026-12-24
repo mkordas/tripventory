@@ -4,232 +4,214 @@
   "iata": "BKK",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "main",
+      "name": "Main Terminal (Concourses A-G)",
+      "active": true
+    },
+    {
+      "id": "sat1",
+      "name": "SAT-1 Satellite Terminal",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-bkk-terminal-unspecified",
+      "id": "p-bkk-miracle-hotel",
       "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-bkk-transit_hotel",
-      "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "terminal": "main",
+      "concourse": "Concourse G / A area",
+      "gateOrLandmark": "Miracle Transit Hotel (airside transit)",
       "flow": "TRANSIT",
       "securitySide": "AIRSIDE",
       "borderSide": "INTERNATIONAL_TRANSIT"
     },
     {
-      "id": "p-bkk-lounge",
+      "id": "p-bkk-miracle-d5",
       "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "terminal": "main",
+      "concourse": "Concourse D",
+      "level": "3F",
+      "gateOrLandmark": "Miracle Lounge opposite Gate D5",
       "flow": "DEPARTURES",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
     },
     {
-      "id": "p-bkk-wifi",
+      "id": "p-bkk-miracle-sat1",
       "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "sat1",
+      "gateOrLandmark": "Miracle First Class Lounge, SAT-1",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-bkk-arl",
+      "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
+      "terminal": "main",
+      "gateOrLandmark": "Airport Rail Link station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
   "services": [
     {
       "id": "svc-bkk-transit-hotel",
-      "placeId": "p-bkk-transit_hotel",
+      "placeId": "p-bkk-miracle-hotel",
       "category": "TRANSIT_HOTEL",
-      "operator": "BKK official source",
-      "instructionKey": "bkk.transit_hotel.v1"
+      "operator": "Miracle Transit Hotel",
+      "eligibility": "Bookable for 6 to 12 hour blocks inside airside transit",
+      "instructionKey": "bkk.hotel.miracle"
     },
     {
-      "id": "svc-bkk-lounge-ppu",
-      "placeId": "p-bkk-lounge",
+      "id": "svc-bkk-lounge-d5",
+      "placeId": "p-bkk-miracle-d5",
       "category": "LOUNGE",
-      "operator": "BKK official source",
-      "instructionKey": "bkk.lounge.v1"
+      "operator": "Miracle Lounge",
+      "hours": "24 hours daily",
+      "instructionKey": "bkk.lounge.miracle"
     },
     {
-      "id": "svc-bkk-wifi",
-      "placeId": "p-bkk-wifi",
-      "category": "WIFI",
-      "operator": "BKK official source",
-      "instructionKey": "bkk.wifi.v1"
+      "id": "svc-bkk-lounge-sat1",
+      "placeId": "p-bkk-miracle-sat1",
+      "category": "LOUNGE",
+      "operator": "Miracle First Class Lounge",
+      "hours": "24 hours daily",
+      "instructionKey": "bkk.lounge.miracle"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-bkk-city-rail",
-      "origin": "p-bkk-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-bkk-arl",
+      "origin": "p-bkk-arl",
+      "destination": "Central Bangkok (Phaya Thai)",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "Airport Rail Link",
+          "direction": "To Bangkok city"
         }
       ],
-      "instructionKey": "bkk.rail.city_link"
+      "instructionKey": "bkk.rail.arl"
     }
   ],
   "offers": [
     {
-      "id": "off-bkk-rail-unknown",
-      "journeyId": "jrn-bkk-city-rail",
-      "priceType": "UNKNOWN",
+      "id": "off-bkk-miracle-app",
+      "serviceId": "svc-bkk-lounge-d5",
+      "priceType": "FIXED",
+      "amount": "1800",
+      "currency": "THB",
       "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "conditions": "Listed regular 2h rate (app promo THB 1,300); confirm current fee at lounge."
     }
   ],
   "evidence": [
     {
-      "id": "ev-bkk-1",
+      "id": "ev-bkk-hotel",
       "url": "https://suvarnabhumi.airportthai.co.th/service/facility/detail/884",
-      "publisher": "suvarnabhumi.airportthai.co.th",
-      "locator": "v1 fact source (AIRSIDE_TRANSIT_HOTEL)",
+      "publisher": "Airports of Thailand (BKK)",
+      "locator": "Miracle Transit Hotel",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-bkk-2",
-      "url": "https://suvarnabhumi.airportthai.co.th/service/facility/detail/1003",
-      "publisher": "suvarnabhumi.airportthai.co.th",
-      "locator": "v1 fact source (PAY_PER_USE_LOUNGE)",
+      "id": "ev-bkk-lounges",
+      "url": "https://suvarnabhumi.airportthai.co.th/service/facility/detail/230",
+      "publisher": "Airports of Thailand (BKK)",
+      "locator": "Miracle Lounge locations",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-bkk-3",
-      "url": "https://suvarnabhumi.airportthai.co.th/service/airport-guide/detail/2024_Update_Suvarnabhumi_Airport_Free_Wi-Fi_Access",
-      "publisher": "suvarnabhumi.airportthai.co.th",
-      "locator": "v1 fact source (FREE_WIFI)",
-      "sourceLanguage": "en",
-      "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
-    },
-    {
-      "id": "ev-bkk-4",
+      "id": "ev-bkk-rail",
       "url": "https://suvarnabhumi.airportthai.co.th/service/airport-guide/detail/Transportation_BKK",
-      "publisher": "suvarnabhumi.airportthai.co.th",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "publisher": "Airports of Thailand (BKK)",
+      "locator": "Transportation guide",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-23"
     }
   ],
   "claims": [
     {
       "subjectId": "svc-bkk-transit-hotel",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "eligibility"
       ],
       "evidenceIds": [
-        "ev-bkk-1"
+        "ev-bkk-hotel"
       ]
     },
     {
-      "subjectId": "svc-bkk-lounge-ppu",
+      "subjectId": "svc-bkk-lounge-d5",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "hours"
       ],
       "evidenceIds": [
-        "ev-bkk-2"
+        "ev-bkk-lounges"
       ]
     },
     {
-      "subjectId": "svc-bkk-wifi",
+      "subjectId": "svc-bkk-lounge-sat1",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "hours"
       ],
       "evidenceIds": [
-        "ev-bkk-3"
+        "ev-bkk-lounges"
       ]
     },
     {
-      "subjectId": "jrn-bkk-city-rail",
+      "subjectId": "jrn-bkk-arl",
       "fields": [
         "modes",
         "legs"
       ],
       "evidenceIds": [
-        "ev-bkk-4"
+        "ev-bkk-rail"
       ]
     }
   ],
   "copyEn": {
-    "bkk.transit_hotel.v1": "Airside transit hotel confirmed by official source; room rates and minimum stay pending detailed pass.",
-    "bkk.lounge.v1": "Pay-per-use lounge confirmed by official source; individual branches, hours and fees pending detailed pass.",
-    "bkk.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "bkk.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "bkk.hotel.miracle": "Airside Miracle Transit Hotel bookable in 6-12 hour stays.",
+    "bkk.lounge.miracle": "24h international Miracle Lounge (10 airside locations across Concourses A, C, D, F, G and SAT-1).",
+    "bkk.rail.arl": "Airport Rail Link connects Suvarnabhumi to Bangkok."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "main",
+        "sat1"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "transit_hotel",
-        "lounges",
-        "wifi",
-        "rail_to_city"
-      ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "shower",
-        "rest_area",
-        "terminal_transfer"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
+        "transit",
         "overnight"
       ],
       "topics": [
-        "last_service",
-        "rest_area"
+        "transit_hotel",
+        "lounges"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "rail_to_city"
+      ],
+      "status": "PARTIAL"
     }
   ]
 }

@@ -4,196 +4,217 @@
   "iata": "AMS",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "schiphol",
+      "name": "Schiphol One-Terminal Concept (Lounges 1-4, Plaza)",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-ams-terminal-unspecified",
+      "id": "p-ams-lounge2-ef-shower",
       "airportId": "56b5b734-0b43-322a-92f0-374c4750bc73",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-ams-shower",
-      "airportId": "56b5b734-0b43-322a-92f0-374c4750bc73",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "terminal": "schiphol",
+      "concourse": "Lounge 2 / EF Filter",
+      "gateOrLandmark": "Follow First Aid signs from Lounge 2 or Holland Boulevard",
       "flow": "TRANSIT",
       "securitySide": "AIRSIDE",
       "borderSide": "INTERNATIONAL_TRANSIT"
     },
     {
-      "id": "p-ams-wifi",
+      "id": "p-ams-mercure-lounge3",
       "airportId": "56b5b734-0b43-322a-92f0-374c4750bc73",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "terminal": "schiphol",
+      "concourse": "Lounge 3 (Piers F, G, H)",
+      "level": "Upper level",
+      "gateOrLandmark": "Mercure Hotel Schiphol Terminal Reception (opposite KLM Crown Lounge)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-ams-hilton-landside",
+      "airportId": "56b5b734-0b43-322a-92f0-374c4750bc73",
+      "terminal": "schiphol",
+      "gateOrLandmark": "Hilton Amsterdam Airport Schiphol",
       "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-ams-plaza-rail",
+      "airportId": "56b5b734-0b43-322a-92f0-374c4750bc73",
+      "terminal": "schiphol",
+      "gateOrLandmark": "Schiphol Plaza railway station (yellow contactless readers at top of escalators)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
   "services": [
     {
-      "id": "svc-ams-shower",
-      "placeId": "p-ams-shower",
+      "id": "svc-ams-shower-free",
+      "placeId": "p-ams-lounge2-ef-shower",
       "category": "SHOWER",
-      "operator": "AMS official source",
-      "instructionKey": "ams.shower.v1"
+      "operator": "Amsterdam Airport Schiphol",
+      "hours": "24 hours daily",
+      "eligibility": "Free for airside passengers; NO towels or toiletries provided",
+      "instructionKey": "ams.shower.free_no_towel"
     },
     {
-      "id": "svc-ams-wifi",
-      "placeId": "p-ams-wifi",
-      "category": "WIFI",
-      "operator": "AMS official source",
-      "instructionKey": "ams.wifi.v1"
+      "id": "svc-ams-shower-mercure",
+      "placeId": "p-ams-mercure-lounge3",
+      "category": "SHOWER",
+      "operator": "Mercure Hotel Schiphol Terminal",
+      "amenities": [
+        "towel",
+        "toiletries"
+      ],
+      "instructionKey": "ams.shower.mercure_paid"
+    },
+    {
+      "id": "svc-ams-hilton-pass",
+      "placeId": "p-ams-hilton-landside",
+      "category": "SHOWER",
+      "operator": "Hilton Amsterdam Airport Schiphol",
+      "hours": "07:00-22:00 (wellness from 10:00)",
+      "instructionKey": "ams.shower.hilton_pass"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-ams-city-rail",
-      "origin": "p-ams-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-ams-ns-train",
+      "origin": "p-ams-plaza-rail",
+      "destination": "Amsterdam Centraal",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre",
+          "line": "NS Train",
+          "direction": "To Amsterdam Centraal",
           "rideMinutes": 17
         }
       ],
-      "instructionKey": "ams.rail.city_link"
+      "ticketRules": "Contactless debit/credit card or phone (tap in & out at yellow card readers in Schiphol Plaza) or ticket.",
+      "boardingPoint": "Schiphol Plaza railway station",
+      "instructionKey": "ams.rail.ns"
     }
   ],
   "offers": [
     {
-      "id": "off-ams-rail-unknown",
-      "journeyId": "jrn-ams-city-rail",
-      "priceType": "UNKNOWN",
+      "id": "off-ams-shower-free",
+      "serviceId": "svc-ams-shower-free",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "EUR",
+      "unit": "PER_USE",
+      "conditions": "No towels or toiletries provided."
+    },
+    {
+      "id": "off-ams-shower-mercure",
+      "serviceId": "svc-ams-shower-mercure",
+      "priceType": "FIXED",
+      "amount": "22.50",
+      "currency": "EUR",
+      "unit": "PER_USE",
+      "conditions": "Includes towel and toiletries."
+    },
+    {
+      "id": "off-ams-hilton-pass",
+      "serviceId": "svc-ams-hilton-pass",
+      "priceType": "FIXED",
+      "amount": "39.00",
+      "currency": "EUR",
       "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "conditions": "Refreshment Pass: shower, fitness (from 07:00), wellness (from 10:00) + drink voucher."
     }
   ],
   "evidence": [
     {
-      "id": "ev-ams-1",
+      "id": "ev-ams-shower",
       "url": "https://www.schiphol.nl/en/at-schiphol/services/shower-at-schiphol/",
-      "publisher": "www.schiphol.nl",
-      "locator": "v1 fact source (AIRSIDE_SHOWERS)",
+      "publisher": "Royal Schiphol Group",
+      "locator": "Shower cabins, Mercure & Hilton Refreshment Pass",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-23"
     },
     {
-      "id": "ev-ams-2",
-      "url": "https://www.schiphol.nl/en/at-schiphol/services/wifi-at-schiphol/",
-      "publisher": "www.schiphol.nl",
-      "locator": "v1 fact source (FREE_WIFI)",
-      "sourceLanguage": "en",
-      "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
-    },
-    {
-      "id": "ev-ams-3",
+      "id": "ev-ams-train",
       "url": "https://www.schiphol.nl/en/from-to-schiphol/by-public-transport/train/",
-      "publisher": "www.schiphol.nl",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "publisher": "Royal Schiphol Group",
+      "locator": "Train tickets Schiphol",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-23"
     }
   ],
   "claims": [
     {
-      "subjectId": "svc-ams-shower",
+      "subjectId": "svc-ams-shower-free",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "hours",
+        "eligibility"
       ],
       "evidenceIds": [
-        "ev-ams-1"
+        "ev-ams-shower"
       ]
     },
     {
-      "subjectId": "svc-ams-wifi",
+      "subjectId": "off-ams-shower-mercure",
       "fields": [
-        "category",
-        "placeId"
+        "amount",
+        "currency",
+        "conditions"
       ],
       "evidenceIds": [
-        "ev-ams-2"
+        "ev-ams-shower"
       ]
     },
     {
-      "subjectId": "jrn-ams-city-rail",
+      "subjectId": "off-ams-hilton-pass",
       "fields": [
-        "modes",
-        "legs"
+        "amount",
+        "currency",
+        "conditions"
       ],
       "evidenceIds": [
-        "ev-ams-3"
+        "ev-ams-shower"
+      ]
+    },
+    {
+      "subjectId": "jrn-ams-ns-train",
+      "fields": [
+        "legs",
+        "ticketRules",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-ams-train"
       ]
     }
   ],
   "copyEn": {
-    "ams.shower.v1": "Airside showers confirmed by official source; fee and exact gate position pending detailed pass.",
-    "ams.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "ams.rail.city_link": "City rail link confirmed (~17 min typical ride per official source). Exact station boarding point, fares and last train pending detailed pass."
+    "ams.shower.free_no_towel": "Free 24/7 shower cabins in Lounge 2 / EF filter (follow First Aid signs). Bring your own towel and toiletries.",
+    "ams.shower.mercure_paid": "Mercure Hotel shower (airside Lounge 3, piers F/G/H): EUR 22.50 including towel and toiletries.",
+    "ams.shower.hilton_pass": "Landside Hilton Refreshment Pass: EUR 39 (07:00-22:00, includes shower, fitness and drink voucher; wellness from 10:00).",
+    "ams.rail.ns": "NS train to Amsterdam Centraal (~17 min). Tap in/out with contactless card at yellow readers in Schiphol Plaza."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "schiphol"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
+        "transit",
+        "city_arrival"
       ],
       "topics": [
         "shower",
-        "wifi",
         "rail_to_city"
       ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "rest_area",
-        "lounges",
-        "terminal_transfer"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "status": "VERIFIED"
     }
   ]
 }

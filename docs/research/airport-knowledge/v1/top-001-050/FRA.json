@@ -4,160 +4,233 @@
   "iata": "FRA",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t1",
+      "name": "Terminal 1 (Concourses A, B, C, Z)",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-fra-terminal-unspecified",
+      "id": "p-fra-t1-shower-a50",
       "airportId": "aa136066-ddfd-305a-b7c4-49398181aa60",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
+      "terminal": "t1",
+      "concourse": "A",
+      "gateOrLandmark": "Near Gate A50 (airside)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-fra-wifi",
+      "id": "p-fra-t1-shower-z50",
       "airportId": "aa136066-ddfd-305a-b7c4-49398181aa60",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
+      "terminal": "t1",
+      "concourse": "Z",
+      "gateOrLandmark": "Near Gate Z50 (airside)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
       "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-fra-t1-napcabs",
+      "airportId": "aa136066-ddfd-305a-b7c4-49398181aa60",
+      "terminal": "t1",
+      "gateOrLandmark": "9 napcabs in secure area of Terminal 1",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-fra-t1-rail",
+      "airportId": "aa136066-ddfd-305a-b7c4-49398181aa60",
+      "terminal": "t1",
+      "gateOrLandmark": "Frankfurt Airport Regional Station (S-Bahn)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
   "services": [
     {
-      "id": "svc-fra-wifi",
-      "placeId": "p-fra-wifi",
-      "category": "WIFI",
-      "operator": "FRA official source",
-      "instructionKey": "fra.wifi.v1"
+      "id": "svc-fra-shower-a50",
+      "placeId": "p-fra-t1-shower-a50",
+      "category": "SHOWER",
+      "operator": "Fraport",
+      "amenities": [
+        "towel",
+        "floor_mat",
+        "hairdryer",
+        "gel",
+        "shampoo"
+      ],
+      "instructionKey": "fra.shower.paid"
+    },
+    {
+      "id": "svc-fra-shower-z50",
+      "placeId": "p-fra-t1-shower-z50",
+      "category": "SHOWER",
+      "operator": "Fraport",
+      "amenities": [
+        "towel",
+        "floor_mat",
+        "hairdryer",
+        "gel",
+        "shampoo"
+      ],
+      "instructionKey": "fra.shower.paid"
+    },
+    {
+      "id": "svc-fra-napcabs",
+      "placeId": "p-fra-t1-napcabs",
+      "category": "REST_AREA",
+      "operator": "napcabs",
+      "amenities": [
+        "bed",
+        "air_conditioning",
+        "alarm",
+        "usb"
+      ],
+      "instructionKey": "fra.rest.napcabs"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-fra-city-rail",
-      "origin": "p-fra-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-fra-sbahn",
+      "origin": "p-fra-t1-rail",
+      "destination": "Frankfurt Hauptbahnhof",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre",
+          "line": "S-Bahn",
+          "direction": "To Frankfurt Hbf",
           "rideMinutes": 12
         }
       ],
-      "instructionKey": "fra.rail.city_link"
+      "instructionKey": "fra.rail.sbahn"
     }
   ],
   "offers": [
     {
-      "id": "off-fra-rail-unknown",
-      "journeyId": "jrn-fra-city-rail",
-      "priceType": "UNKNOWN",
-      "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "id": "off-fra-shower-a50",
+      "serviceId": "svc-fra-shower-a50",
+      "priceType": "FIXED",
+      "amount": "15.00",
+      "currency": "EUR",
+      "unit": "PER_USE",
+      "conditions": "EUR 15 (or USD 18) including towel, floor mat, hairdryer, shower gel and shampoo."
+    },
+    {
+      "id": "off-fra-shower-z50",
+      "serviceId": "svc-fra-shower-z50",
+      "priceType": "FIXED",
+      "amount": "15.00",
+      "currency": "EUR",
+      "unit": "PER_USE",
+      "conditions": "EUR 15 (or USD 18) including towel, floor mat, hairdryer, shower gel and shampoo."
     }
   ],
   "evidence": [
     {
-      "id": "ev-fra-1",
-      "url": "https://www.frankfurt-airport.com/en/at-the-airport/facilities-and-services/archive/free-wi-fi.html",
-      "publisher": "www.frankfurt-airport.com",
-      "locator": "v1 fact source (FREE_WIFI)",
+      "id": "ev-fra-shower",
+      "url": "https://www.frankfurt-airport.com/en/locations/d/duschen/dusche-3.html",
+      "publisher": "Fraport AG",
+      "locator": "Shower price & amenities",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-fra-napcabs",
+      "url": "https://www.frankfurt-airport.com/en/travel-planning/hotels/napcabs-airport.html",
+      "publisher": "Fraport AG",
+      "locator": "napcabs Terminal 1",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-fra-2",
+      "id": "ev-fra-train",
       "url": "https://www.frankfurt-airport.com/en/transport-and-parking/to-and-from-the-airport/travel-by-train.html",
-      "publisher": "www.frankfurt-airport.com",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "publisher": "Fraport AG",
+      "locator": "Travel by train",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-23"
     }
   ],
   "claims": [
     {
-      "subjectId": "svc-fra-wifi",
+      "subjectId": "svc-fra-shower-a50",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "amenities"
       ],
       "evidenceIds": [
-        "ev-fra-1"
+        "ev-fra-shower"
       ]
     },
     {
-      "subjectId": "jrn-fra-city-rail",
+      "subjectId": "off-fra-shower-a50",
       "fields": [
-        "modes",
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-fra-shower"
+      ]
+    },
+    {
+      "subjectId": "svc-fra-napcabs",
+      "fields": [
+        "placeId",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-fra-napcabs"
+      ]
+    },
+    {
+      "subjectId": "jrn-fra-sbahn",
+      "fields": [
         "legs"
       ],
       "evidenceIds": [
-        "ev-fra-2"
+        "ev-fra-train"
       ]
     }
   ],
   "copyEn": {
-    "fra.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "fra.rail.city_link": "City rail link confirmed (~12 min typical ride per official source). Exact station boarding point, fares and last train pending detailed pass."
+    "fra.shower.paid": "Public airside shower in T1 (EUR 15 / USD 18) including towel, mat, hairdryer, gel and shampoo.",
+    "fra.rest.napcabs": "Nine paid napcabs in Terminal 1 secure area with bed, A/C, alarm and USB.",
+    "fra.rail.sbahn": "S-Bahn regional train connects Frankfurt Airport to city centre (~12 min)."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "t1"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
+        "transit",
+        "city_arrival"
       ],
       "topics": [
-        "wifi",
-        "rail_to_city"
-      ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
         "shower",
         "rest_area",
-        "lounges",
-        "terminal_transfer"
+        "rail_to_city"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "status": "VERIFIED"
     }
   ]
 }

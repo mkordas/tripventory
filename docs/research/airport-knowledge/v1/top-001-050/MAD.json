@@ -4,159 +4,177 @@
   "iata": "MAD",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t1",
+      "name": "Terminal T1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal T2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal T3",
+      "active": true
+    },
+    {
+      "id": "t4",
+      "name": "Terminal T4",
+      "active": true
+    },
+    {
+      "id": "t4s",
+      "name": "Terminal T4 Satellite (T4S)",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-mad-terminal-unspecified",
+      "id": "p-mad-t4s-neptuno",
       "airportId": "946b1281-df73-38f9-bda8-b5c386129da6",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "terminal": "t4s",
+      "level": "Level 1",
+      "gateOrLandmark": "Neptuno VIP Lounge (T4 Satellite)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-mad-t4-airrooms",
+      "airportId": "946b1281-df73-38f9-bda8-b5c386129da6",
+      "terminal": "t4",
+      "gateOrLandmark": "Air Rooms Aerotel by Plaza Premium (Terminal T4)",
       "flow": "MIXED",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-mad-wifi",
+      "id": "p-mad-metro-l8",
       "airportId": "946b1281-df73-38f9-bda8-b5c386129da6",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "t4",
+      "gateOrLandmark": "Metro Line 8 station (serving T1-T3 and T4)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
   "services": [
     {
-      "id": "svc-mad-wifi",
-      "placeId": "p-mad-wifi",
-      "category": "WIFI",
-      "operator": "MAD official source",
-      "instructionKey": "mad.wifi.v1"
+      "id": "svc-mad-neptuno",
+      "placeId": "p-mad-t4s-neptuno",
+      "category": "LOUNGE",
+      "operator": "Aena VIP Lounges",
+      "eligibility": "Boarding pass for T4 Satellite required",
+      "instructionKey": "mad.lounge.t4s"
+    },
+    {
+      "id": "svc-mad-airrooms",
+      "placeId": "p-mad-t4-airrooms",
+      "category": "REST_AREA",
+      "operator": "Air Rooms Aerotel by Plaza Premium",
+      "instructionKey": "mad.rest.airrooms"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-mad-city-rail",
-      "origin": "p-mad-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-mad-metro-l8",
+      "origin": "p-mad-metro-l8",
+      "destination": "Madrid Nuevos Ministerios (Metro Line 8)",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "Metro Line 8",
+          "direction": "To Nuevos Ministerios"
         }
       ],
-      "instructionKey": "mad.rail.city_link"
+      "instructionKey": "mad.rail.metro8"
     }
   ],
-  "offers": [
-    {
-      "id": "off-mad-rail-unknown",
-      "journeyId": "jrn-mad-city-rail",
-      "priceType": "UNKNOWN",
-      "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
-    }
-  ],
+  "offers": [],
   "evidence": [
     {
-      "id": "ev-mad-1",
-      "url": "https://www.aena.es/en/adolfo-suarez-madrid-barajas/airport-services/wi-fi.html",
-      "publisher": "www.aena.es",
-      "locator": "v1 fact source (FREE_WIFI)",
+      "id": "ev-mad-neptuno",
+      "url": "https://serviciosvip.aena.es/vip/en/aeropuertos/adolfo-suarez-madrid-barajas/salas-vip/neptuno",
+      "publisher": "Aena",
+      "locator": "Neptuno VIP Lounge (T4S)",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-mad-2",
-      "url": "https://www.aena.es/en/adolfo-suarez-madrid-barajas/getting-there/underground.html",
-      "publisher": "www.aena.es",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
-      "sourceLanguage": "en",
+      "id": "ev-mad-airrooms",
+      "url": "https://www.aena.es/es/adolfo-suarez-madrid-barajas/servicios-del-aeropuerto/categorias-y-terminales/air-rooms.html",
+      "publisher": "Aena",
+      "locator": "Air Rooms T4",
+      "sourceLanguage": "es",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-mad-metro",
+      "url": "https://www.aena.es/en/adolfo-suarez-madrid-barajas/getting-there/underground.html",
+      "publisher": "Aena",
+      "locator": "Underground — Metro Line 8",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
     }
   ],
   "claims": [
     {
-      "subjectId": "svc-mad-wifi",
+      "subjectId": "svc-mad-neptuno",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "eligibility"
       ],
       "evidenceIds": [
-        "ev-mad-1"
+        "ev-mad-neptuno"
       ]
     },
     {
-      "subjectId": "jrn-mad-city-rail",
+      "subjectId": "svc-mad-airrooms",
       "fields": [
-        "modes",
+        "placeId",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-mad-airrooms"
+      ]
+    },
+    {
+      "subjectId": "jrn-mad-metro-l8",
+      "fields": [
         "legs"
       ],
       "evidenceIds": [
-        "ev-mad-2"
+        "ev-mad-metro"
       ]
     }
   ],
   "copyEn": {
-    "mad.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "mad.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "mad.lounge.t4s": "Aena VIP Lounge in T4 Satellite (Neptuno, Level 1). Only passengers with T4S boarding pass may access.",
+    "mad.rest.airrooms": "Air Rooms rest cabins operated by Aerotel / Plaza Premium in Terminal T4.",
+    "mad.rail.metro8": "Metro Line 8 links Madrid-Barajas terminals to Nuevos Ministerios."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "t4",
+        "t4s"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
+        "transit",
+        "city_arrival"
       ],
       "topics": [
-        "wifi",
+        "lounges",
+        "rest_area",
         "rail_to_city"
       ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "shower",
-        "rest_area",
-        "lounges",
-        "terminal_transfer"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "status": "VERIFIED"
     }
   ]
 }

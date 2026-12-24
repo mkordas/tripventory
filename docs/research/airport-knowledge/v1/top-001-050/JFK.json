@@ -4,64 +4,98 @@
   "iata": "JFK",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t4",
+      "name": "Terminal 4",
+      "active": true
+    },
+    {
+      "id": "t5",
+      "name": "Terminal 5",
+      "active": true
+    },
+    {
+      "id": "t7",
+      "name": "Terminal 7",
+      "active": true
+    },
+    {
+      "id": "t8",
+      "name": "Terminal 8",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-jfk-terminal-unspecified",
+      "id": "p-jfk-airtrain",
       "airportId": "b656fd40-3e90-3a07-87fe-16428ca3dcc8",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "terminal": "t4",
+      "gateOrLandmark": "AirTrain JFK stations at all terminals",
       "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-jfk-water_refill",
-      "airportId": "b656fd40-3e90-3a07-87fe-16428ca3dcc8",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-jfk-wifi",
-      "airportId": "b656fd40-3e90-3a07-87fe-16428ca3dcc8",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
   "services": [
     {
-      "id": "svc-jfk-water",
-      "placeId": "p-jfk-water_refill",
-      "category": "WATER_REFILL",
-      "operator": "JFK official source",
-      "instructionKey": "jfk.water_refill.v1"
-    },
-    {
-      "id": "svc-jfk-wifi",
-      "placeId": "p-jfk-wifi",
-      "category": "WIFI",
-      "operator": "JFK official source",
-      "instructionKey": "jfk.wifi.v1"
+      "id": "svc-jfk-airtrain-interterm",
+      "placeId": "p-jfk-airtrain",
+      "category": "TERMINAL_TRANSFER",
+      "operator": "Port Authority NY & NJ",
+      "eligibility": "Free between terminals and Federal Circle (landside; TSA re-screening required)",
+      "instructionKey": "jfk.transfer.airtrain"
     }
   ],
-  "journeys": [],
-  "offers": [],
+  "journeys": [
+    {
+      "id": "jrn-jfk-airtrain-jamaica",
+      "origin": "p-jfk-airtrain",
+      "destination": "Jamaica / Howard Beach (NYC Subway & LIRR)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "AirTrain JFK",
+          "direction": "To Jamaica or Howard Beach Station"
+        }
+      ],
+      "frequency": "Every 5-15 min",
+      "ticketRules": "Pay $8.75 when entering/exiting Jamaica or Howard Beach with contactless card, Apple/Google Pay or OMNY. Under 5 free. 30-day rolling cap $43.50.",
+      "instructionKey": "jfk.rail.airtrain"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-jfk-airtrain-single",
+      "journeyId": "jrn-jfk-airtrain-jamaica",
+      "priceType": "FIXED",
+      "amount": "8.75",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "purchaseChannel": "OMNY / contactless tap at Jamaica or Howard Beach",
+      "conditions": "Free between terminals and Federal Circle; under 5 free."
+    }
+  ],
   "evidence": [
     {
-      "id": "ev-jfk-1",
-      "url": "https://www.jfkairport.com/explore-jfk/services",
-      "publisher": "www.jfkairport.com",
-      "locator": "v1 fact source (WATER_REFILL)",
+      "id": "ev-jfk-airtrain",
+      "url": "https://www.jfkairport.com/transportation/airtrain",
+      "publisher": "Port Authority NY & NJ",
+      "locator": "AirTrain connections & fares",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-jfk-connect",
+      "url": "https://www.jfkairport.com/flights/connections-guide",
+      "publisher": "Port Authority NY & NJ",
+      "locator": "Flight Connections Guide",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
@@ -69,77 +103,60 @@
   ],
   "claims": [
     {
-      "subjectId": "svc-jfk-water",
+      "subjectId": "svc-jfk-airtrain-interterm",
       "fields": [
-        "category",
-        "placeId"
+        "eligibility"
       ],
       "evidenceIds": [
-        "ev-jfk-1"
+        "ev-jfk-connect",
+        "ev-jfk-airtrain"
       ]
     },
     {
-      "subjectId": "svc-jfk-wifi",
+      "subjectId": "jrn-jfk-airtrain-jamaica",
       "fields": [
-        "category",
-        "placeId"
+        "legs",
+        "frequency",
+        "ticketRules"
       ],
       "evidenceIds": [
-        "ev-jfk-1"
+        "ev-jfk-airtrain"
+      ]
+    },
+    {
+      "subjectId": "off-jfk-airtrain-single",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-jfk-airtrain"
       ]
     }
   ],
   "copyEn": {
-    "jfk.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
-    "jfk.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass."
+    "jfk.transfer.airtrain": "AirTrain is free between all terminals (<10 min) and Federal Circle, but landside — re-clear TSA when changing terminals.",
+    "jfk.rail.airtrain": "AirTrain to Jamaica or Howard Beach costs USD 8.75 per ride (OMNY/contactless; under 5 free). NYC Subway/LIRR fare is separate."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "t1",
+        "t4",
+        "t5",
+        "t7",
+        "t8"
       ],
       "scenarios": [
         "city_arrival",
         "transit"
       ],
       "topics": [
-        "water_refill",
-        "wifi"
+        "rail_to_city",
+        "terminal_transfer"
       ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "shower",
-        "rest_area",
-        "lounges",
-        "terminal_transfer",
-        "rail_to_city"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "status": "VERIFIED"
     }
   ]
 }
