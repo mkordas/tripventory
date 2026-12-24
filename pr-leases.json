@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:936": {
+      "owner": "dot-A2130-motion",
+      "expectedHead": "2d42e64902bdc2d7a7f6a819ce9f50d8b613a80b",
+      "baseHead": "14868d606e8a804826d99a00d96034ec5ab64d9e",
+      "leaseUntil": "2026-12-24T21:34:25.606Z"
+    }
+  }
 }
