@@ -39,3 +39,5 @@ Optional jump map, not a mandatory second prompt. If the ticket already names it
 
 - Optional Trips affordance (TV-1155): copy the visible trip dates only, with no route or share link.
 - `TV-1188`: [Collector trophy expansion](../product/COLLECTOR_ACHIEVEMENTS.md) uses canonical completed-flight facts, aircraft/airline catalogues, UN member continent sets and the existing Trophy Cabinet; original rank calibration remains pinned to v1.
+- `TV-1190`: [Airport Briefing standard](../product/TRAVEL_INTELLIGENCE.md#airport-briefing-standard-detailed-records-research--ui-contract) integrates verified terminal-specific knowledge records (from TV-1041/1042/1086) into active Flight Details and Airport Passport slot 5.
+
