@@ -468,6 +468,7 @@ internal fun AppRouteHost(
                             logbook = activeLogbookApi,
                             sectionPrefs = overviewPrefs,
                             onVisitsChanged = { overviewVisitRevision++ },
+                            funnelTelemetry = funnelTelemetry,
                             onToggleSection = { section ->
                                 overviewPrefs = overviewPrefs.toggled(section)
                                 overviewPrefsStore.save(accountNamespace, overviewPrefs)

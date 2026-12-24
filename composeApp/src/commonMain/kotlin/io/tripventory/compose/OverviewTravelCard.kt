@@ -38,7 +38,7 @@ import io.tripventory.compose.map.CountryMapPicker
 import io.tripventory.compose.map.collectedLandmarkPins
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.timeline.LogbookApi
-import io.tripventory.shared.common.bestEffort
+import io.tripventory.shared.telemetry.FunnelTelemetryController
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
@@ -88,6 +88,7 @@ internal fun OverviewTravelCard(
     sectionPrefs: OverviewSectionPrefs,
     onToggleSection: (OverviewSection) -> Unit,
     onVisitsChanged: () -> Unit = {},
+    funnelTelemetry: FunnelTelemetryController? = null,
     /** Offline place catalogue behind the pending-edit Footprint/TP hint (TV-295); null hides the hint. */
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     /** Opens the screen that owns a Margin Note fact (TV-396). */
@@ -180,12 +181,21 @@ internal fun OverviewTravelCard(
         val target = if (action.kind == DefinitionAction.Kind.SPLIT) units.first() else composite
         updated.countries.firstOrNull { it.mapKey == target }?.let { selectedId = it.geoEntityId }
     }
-    fun markVisited(geoEntityId: String, year: Int?) {
+    fun markVisited(geoEntityId: String, year: Int?, manualMarkingOptedIn: Boolean) {
+        // Use the all-time authoritative progress, not the selected period or optimistic map state.
+        val wasUnvisited = progress?.countries?.firstOrNull { it.geoEntityId == geoEntityId }?.visited == false
+        val capturedEpoch = funnelTelemetry?.captureOnboardingFactEpoch()
         marking = true
         scope.launch {
             val request = if (year == null) CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "UNKNOWN")
             else CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "YEAR", startsOn = "$year-01-01", endsOn = "$year-12-31")
-            bestEffort { api.createVisit(request) }
+            cancellableRunCatching { api.createVisit(request) }.onSuccess { visit ->
+                // The server rejects duplicate direct visits and checks the account's manual-marking permission.
+                funnelTelemetry?.onManualCountryCommitSucceeded(
+                    capturedEpoch, manualMarkingOptedIn,
+                    newlyMarked = wasUnvisited && visit.geoEntityId == geoEntityId && visit.source == "MANUAL_USER"
+                )
+            }
             marking = false
             reload++
             onVisitsChanged()
@@ -316,7 +326,7 @@ internal fun OverviewTravelCard(
                     actions = CountryCardActions.Record(
                         onAddFlight = onOpenFlights,
                         onAddTrip = onOpenTrips,
-                        onMarkVisited = { markYear -> markVisited(country.geoEntityId, markYear) },
+                        onMarkVisited = { markYear -> markVisited(country.geoEntityId, markYear, manualMarking) },
                         marking = marking,
                         manualAllowed = manualMarking,
                         onAllowManualAndMark = {
@@ -329,7 +339,7 @@ internal fun OverviewTravelCard(
                                     progress = it
                                     readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
                                     onCountryPreferencesChanged()
-                                    markVisited(country.geoEntityId, null)
+                                    markVisited(country.geoEntityId, null, it.allowManualCountryMarking)
                                 }
                             }
                         }

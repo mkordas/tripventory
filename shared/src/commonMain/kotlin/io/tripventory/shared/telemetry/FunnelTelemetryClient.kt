@@ -174,6 +174,15 @@ class FunnelTelemetryController(
         dispatch(FunnelEvent.ONBOARDING_FIRST_FLIGHT_ADDED)
     }
 
+    /** Capture only an already eligible, active onboarding flow before a durable user action. */
+    fun captureOnboardingFactEpoch(): Long? = epoch.takeIf { onboardingFlowActive && isSendingActive }
+
+    /** A delayed save must not report a fact under a different account or newly granted consent. */
+    fun onManualCountryCommitSucceeded(capturedEpoch: Long?, manualMarkingOptedIn: Boolean, newlyMarked: Boolean) {
+        if (capturedEpoch == null || capturedEpoch != epoch || !isSendingActive || !newlyMarked) return
+        onOnboardingFirstCountryMarked(manualMarkingOptedIn = manualMarkingOptedIn)
+    }
+
     /** First successful explicit actual manual country mark in onboarding, respecting manual-marking opt-in. */
     fun onOnboardingFirstCountryMarked(
         manualMarkingOptedIn: Boolean,

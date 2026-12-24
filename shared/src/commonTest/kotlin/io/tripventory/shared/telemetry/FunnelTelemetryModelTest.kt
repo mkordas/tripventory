@@ -168,6 +168,31 @@ class FunnelTelemetryModelTest {
     }
 
     @Test
+    fun `manual country completion requires consent before save and the same account epoch`() = runTest {
+        val sent = mutableListOf<FunnelEvent>()
+        val controller = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true), consentStore = InMemoryFunnelConsentStore(),
+            transport = { sent += it; FunnelSendOutcome.ACCEPTED }, scope = this,
+        )
+        controller.onOnboardingSourceChooserShown(isFirstRunFlow = true)
+        val beforeConsent = controller.captureOnboardingFactEpoch()
+        controller.optIn()
+        controller.onManualCountryCommitSucceeded(beforeConsent, true, true)
+        val oldEpoch = controller.captureOnboardingFactEpoch()
+        controller.resetForAccountBoundary()
+        controller.optIn()
+        controller.onOnboardingSourceChooserShown(isFirstRunFlow = true)
+        controller.onManualCountryCommitSucceeded(oldEpoch, true, true)
+        val fresh = controller.captureOnboardingFactEpoch()
+        controller.onManualCountryCommitSucceeded(fresh, false, true)
+        controller.onManualCountryCommitSucceeded(fresh, true, false)
+        controller.onManualCountryCommitSucceeded(fresh, true, true)
+        controller.onManualCountryCommitSucceeded(fresh, true, true)
+        advanceUntilIdle()
+        assertEquals(listOf(FunnelEvent.ONBOARDING_SHOWN, FunnelEvent.ONBOARDING_FIRST_COUNTRY_MARKED), sent)
+    }
+
+    @Test
     fun `import attempt guards enforce mutual exclusion and ignore non-explicit abandonment`() = runTest {
         val sent = mutableListOf<FunnelEvent>()
         val controller = FunnelTelemetryController(
