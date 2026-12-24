@@ -706,6 +706,57 @@ if TRIPVENTORY_CAPS=render dispatch --next low >/dev/null 2>&1; then echo 'visio
   if TRIPVENTORY_ROUTE_BASE_CAPS=vision dispatch --run-model TV-987 >/dev/null 2>&1; then echo 'visual research bypassed declared research capability'; exit 1; fi
   [[ "$(dispatch --run-model TV-984)" == 'gemini-4-hydrogen medium' ]]
 )
+# Owner-approved pinned security is narrowly routed to MED Neon Medium. An ordinary
+# secure or text task must not inherit the capability or model; real field needs
+# still fail closed before claim, and the original model provenance is enforced.
+(
+  export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md"
+  export TRIPVENTORY_MODELS=glm-5.3,gemini-4-neon TRIPVENTORY_CAPS=vision,render,web
+  export TRIPVENTORY_ROUTE_BASE_MODEL=glm-5.3 TRIPVENTORY_ROUTE_VISUAL_MODEL=gemini-4-neon TRIPVENTORY_ROUTE_BASE_CAPS=web
+  export TRIPVENTORY_FIXED_EFFORT=high TRIPVENTORY_FIXED_EFFORT_MODEL=glm-5.3
+  export BACKLOG_FILE="$tmp/security.md"
+  cat >"$BACKLOG_FILE" <<'EOT'
+### TV-991 - Pinned security contract
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: security/pinned
+- **Run:** secure-pinned · Why: fixed consent contract with adversarial acceptance.
+### TV-992 - Open security judgement
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: security/open
+- **Run:** secure · Why: unresolved authentication judgement.
+### TV-993 - Pinned but source discovery required
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: security/research
+- **Run:** secure-pinned · Needs: web-research · Why: independently sourced evidence.
+### TV-994 - Store preparation without credentials
+**PLANNED** · Med · S · P1 · Depends: none · ReleaseRequires: TV-995 · Lanes: release/preparation
+- **Run:** ops · Why: independent credential-free work.
+### TV-995 - Physical field qualification
+**PLANNED** · Med · S · P1 · Depends: TV-994 · Lanes: release/device
+- **Run:** ops · Needs: device, owner · Why: actual device and participation are necessary to begin.
+EOT
+  [[ "$(dispatch --next med | head -n1)" == '### TV-991 - Pinned security contract' ]]
+  [[ "$(dispatch --run-model TV-991)" == 'gemini-4-neon medium' ]]
+  dispatch --claimable TV-991
+  TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-991 --direct >"$tmp/secure-metadata"
+  grep -Fxq -- '- model: `gemini-4-neon`' "$tmp/secure-metadata"
+  grep -Fxq -- '- reasoning_effort: `medium`' "$tmp/secure-metadata"
+  if TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-991 --direct >/dev/null 2>&1; then echo 'wrong security claim model'; exit 1; fi
+  if TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=low dispatch --claim-metadata TV-991 --direct >/dev/null 2>&1; then echo 'security accepted below medium'; exit 1; fi
+  for blocked in TV-992 TV-993 TV-995; do
+    if dispatch --claimable "$blocked" >/dev/null 2>&1; then echo "blocked security/evidence ticket claimable: $blocked"; exit 1; fi
+  done
+  [[ "$(dispatch --run-model TV-994)" == 'glm-5.3 high' ]]
+  dispatch --claimable TV-994
+  if dispatch --release-ready TV-994 >/dev/null 2>&1; then echo 'release gate bypassed'; exit 1; fi
+  printf '**Status:** IMPLEMENTED\n' >"$STATUS_DIR/TV-995.md"
+  dispatch --release-ready TV-994
+  rm "$STATUS_DIR/TV-995.md"
+  [[ "$(OPEN_PRS_TEXT='#42 example (TV-991)' dispatch --next med | head -n1)" == '### TV-994 - Store preparation without credentials' ]]
+  unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+  export TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS=web
+  if dispatch --claimable TV-991 >/dev/null 2>&1; then echo 'GLM-only route claimed pinned security'; exit 1; fi
+  printf '\n### TV-996 - Incorrect tier\n**PLANNED** · Low · XS · P1 · Depends: none\n- **Run:** secure-pinned · Why: invalid tier.\n' >>"$BACKLOG_FILE"
+  if dispatch --doctor >"$tmp/secure-doctor" 2>&1; then echo 'pinned security accepted outside MED'; exit 1; fi
+  grep -Fq 'TV-996: secure-pinned requires MED tier' "$tmp/secure-doctor"
+)
 # A text-only model can never be recommended for vision work: in a profile, as a slot, or by override.
 for bad in '- **Run:** code · Needs: vision · Why: x.' '- **Run:** ui · Model: Model A high · Why: x.' \
     '- **Run:** code · Model: Model Q high · Why: x.' '- **Run:** code · Model: Model X high · Why: x.'; do

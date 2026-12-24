@@ -326,7 +326,7 @@ if [[ "$cmd" != /resume ]]; then
     zsystem flock -u "$checkout_fd"
     check_model_access
     printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, LOW → GLM-5.3 Medium / Go, MED → GLM-5.3 High / Go, HIGH → GPT-6.2 Sol / ChatGPT (wysiłek według Run: zadania); /resume zachowuje zapisany model i wysiłek.\n' "$revision"
-    if (( visual_enabled )); then print -r -- "Visual bez web-research: LOW Hydrogen / MED Neon / HIGH Carbon (Google AI Ultra; logowanie sprawdzane przed claimem)."; fi
+    if (( visual_enabled )); then print -r -- "Visual bez web-research: LOW Hydrogen / MED Neon / HIGH Carbon; MED secure-pinned: Neon Medium (Google AI Ultra; logowanie sprawdzane przed claimem)."; fi
     print -r -- "Weryfikacja: $verify_mode"
     print -r -- "Katalog lokalny: $root"
     git -C "$repo" status --short --branch
