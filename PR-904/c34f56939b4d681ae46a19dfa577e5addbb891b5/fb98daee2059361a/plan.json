@@ -1,0 +1,20 @@
+{
+  "pr": 904,
+  "head": "c34f56939b4d681ae46a19dfa577e5addbb891b5",
+  "revision": "c34f56939b4d681ae46a19dfa577e5addbb891b5",
+  "spec": "explore-density-airports-wide, explore-density-airports-phone, collection-seasonal-timing-wide, collection-seasonal-timing-phone",
+  "views": [
+    "explore-density-airports-wide",
+    "explore-density-airports-phone",
+    "collection-seasonal-timing-wide",
+    "collection-seasonal-timing-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "collection-seasonal-timing-wide": "desktop",
+    "collection-seasonal-timing-phone": "mobile",
+    "explore-density-airports-wide": "desktop",
+    "explore-density-airports-phone": "mobile"
+  },
+  "key": "fb98daee2059361a"
+}
