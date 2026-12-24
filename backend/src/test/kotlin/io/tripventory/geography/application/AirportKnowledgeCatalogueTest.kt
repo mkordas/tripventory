@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
 class AirportKnowledgeCatalogueTest {
     private val header = AirportKnowledgeCatalogue.HEADER
     private val activeIata = setOf("SIN", "CDG")
-    private val AS_OF: LocalDate = LocalDate.of(2026, 12, 20)
+    private val AS_OF: LocalDate = LocalDate.of(2026, 12, 24)
 
     private fun shipped(read: (String) -> String?, isActiveIata: (String) -> Boolean) =
         AirportKnowledgeCatalogue.loadShipped(read, isActiveIata, AS_OF)
@@ -61,10 +61,15 @@ class AirportKnowledgeCatalogueTest {
     private fun classpath(path: String): String? =
         javaClass.classLoader.getResourceAsStream(path)?.use { String(it.readBytes(), Charsets.UTF_8) }
 
+    private val shippedBindings: Map<String, UUID> by lazy {
+        parseAirportKnowledgeBindings(checkNotNull(classpath("catalogue/airport-knowledge-identities.tsv")))
+    }
+
     @Test
     fun `the shipped catalogue loads from the classpath with the verified Changi rows`() {
-        val catalogue = shipped(::classpath, isActiveIata = { it == "SIN" })
+        val catalogue = shipped(::classpath, isActiveIata = { it in shippedBindings })
         assertEquals(2, catalogue.factsOf("SIN").size)
+        assertEquals(shippedBindings.keys, catalogue.recordedIataCodes)
     }
 
     @Test
@@ -357,7 +362,7 @@ class AirportKnowledgeCatalogueTest {
         var loads = 0
         val cache = ShippedCatalogueCache {
             loads++
-            shipped(::classpath, { it == "SIN" })
+            shipped(::classpath, { it in shippedBindings })
         }
         val first = cache.get(AS_OF)
         assertTrue(first === cache.get(AS_OF))
@@ -382,7 +387,7 @@ class AirportKnowledgeCatalogueTest {
         val cache = ShippedCatalogueCache {
             loads++
             if (loads == 1) throw RuntimeException("database unavailable")
-            shipped(::classpath, { it == "SIN" })
+            shipped(::classpath, { it in shippedBindings })
         }
         assertFailsWith<RuntimeException> { cache.get(AS_OF) }
         assertEquals(2, cache.get(AS_OF).factsOf("SIN").size)
@@ -394,7 +399,7 @@ class AirportKnowledgeCatalogueTest {
         var loads = 0
         val cache = ShippedCatalogueCache {
             loads++
-            shipped(::classpath, { if (loads == 1) throw IllegalArgumentException("db driver") else it == "SIN" })
+            shipped(::classpath, { if (loads == 1) throw IllegalArgumentException("db driver") else it in shippedBindings })
         }
         val first = assertFailsWith<IllegalArgumentException> { cache.get(AS_OF) }
         assertEquals(IllegalArgumentException::class.java, first.javaClass)
@@ -409,10 +414,10 @@ class AirportKnowledgeCatalogueTest {
             today = AS_OF,
         ).factsOf("SIN").single().verifiedOn
 
-        assertEquals(AS_OF.minusDays(1), verifiedOn("2026-12-19"))
-        assertEquals(AS_OF, verifiedOn("2026-12-20"))
-        val error = assertFailsWith<IllegalArgumentException> { verifiedOn("2026-12-21") }
-        assertTrue(error.message!!.contains("is after 2026-12-20"), error.message)
+        assertEquals(AS_OF.minusDays(1), verifiedOn("2026-12-23"))
+        assertEquals(AS_OF, verifiedOn("2026-12-24"))
+        val error = assertFailsWith<IllegalArgumentException> { verifiedOn("2026-12-25") }
+        assertTrue(error.message!!.contains("is after 2026-12-24"), error.message)
     }
 
     @Test
@@ -420,7 +425,7 @@ class AirportKnowledgeCatalogueTest {
         var loads = 0
         val cache = ShippedCatalogueCache { today ->
             loads++
-            AirportKnowledgeCatalogue.loadShipped(::classpath, { it == "SIN" }, today)
+            AirportKnowledgeCatalogue.loadShipped(::classpath, { it in shippedBindings }, today)
         }
         val dayBefore = AS_OF.minusDays(1)
         assertFailsWith<AirportKnowledgeContentException> { cache.get(dayBefore) }
