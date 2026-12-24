@@ -54,7 +54,7 @@ object AutoVisitRuntime {
         val store = PlaceLocalStore(OfflineStorageProvider.cacheStorage(SettingsCacheStorage(settings)))
         // Detection never needs the network: a wakeup only reads the verified local edition.
         val places = PlaceOfflineCatalogue(store, PlaceCatalogSync({ error("Travel Mode reads local copies only") }, store))
-        return create(account, places, OfflineReadCache(namespace = account), OfflineOutbox(settings, account))
+        return create(account, places, OfflineReadCache(settings, account), OfflineOutbox(settings, account))
     }
 
     /** False once the account signed out or changed; work that was waiting must then leave no trace. */
@@ -81,7 +81,7 @@ object AutoVisitRuntime {
     /** Account erasure on this device, before the queue and caches are cleared. Works without a bound engine too. */
     suspend fun erase(account: String) {
         try {
-            current?.erase()
+            current?.takeIf { it.accountNamespace == account }?.erase()
         } finally {
             signedOut()
         }

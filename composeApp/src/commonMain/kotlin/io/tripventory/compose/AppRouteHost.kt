@@ -139,6 +139,7 @@ internal fun AppRouteHost(
     flightFilterState: MutableState<SavedFlightFilter>,
     googleAccountState: MutableState<GoogleAccount?>,
     accountCleanupWarning: Boolean,
+    accountCleanupText: String = UiTextAccount.LOCAL_CLEANUP_UNVERIFIED,
     onAccountCleanup: (io.tripventory.compose.settings.AccountCleanup) -> Unit,
     overviewFindReloadState: MutableState<Int>,
     overviewPrefsState: MutableState<OverviewSectionPrefs>,
@@ -652,7 +653,7 @@ internal fun AppRouteHost(
                         }
                     }
                     if (accountCleanupWarning) {
-                        item { Text(strings.text(UiTextAccount.DELETE_LOCAL_CLEANUP_FAILED),
+                        item { Text(strings.text(accountCleanupText),
                             color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("account-local-cleanup-warning")) }
                     }
                     state.errorMessage?.let { message ->

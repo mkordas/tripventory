@@ -133,11 +133,21 @@ class OfflineOutbox(
     }
 
     /** Two emergency slots are reserved only for stopping automatic collection, never ordinary edits. */
-    suspend fun enqueueAutomaticConsentSafety(mutation: PendingMutation, drop: (PendingMutation) -> Boolean) = mutex.withLock {
+    suspend fun enqueueAutomaticConsentSafety(
+        mutation: PendingMutation,
+        drop: (PendingMutation) -> Boolean,
+        dropWhenFull: (PendingMutation) -> Boolean = { false },
+    ) = mutex.withLock {
         require(mutation.mutationType == AUTO_VISIT_CONSENT_MUTATION && mutation.state == MutationState.PENDING && mutation.acknowledgement == null)
         val current = read()
         val kept = current.filterNot { it.acknowledgement == null && isAutomaticVisitMutation(it) && drop(it) }
-        val next = if (kept.any { it.clientMutationId == mutation.clientMutationId }) kept else kept + mutation
+        val base = if (kept.any { it.clientMutationId == mutation.clientMutationId }) kept else kept + mutation
+        val next = if (base.size <= MAX_PENDING_MUTATIONS + 2 || base.size <= current.size) {
+            base
+        } else {
+            val compacted = kept.filterNot { it.acknowledgement == null && isAutomaticVisitMutation(it) && dropWhenFull(it) }
+            if (compacted.any { it.clientMutationId == mutation.clientMutationId }) compacted else compacted + mutation
+        }
         require(next.size <= MAX_PENDING_MUTATIONS + 2 || next.size <= current.size) { "The offline edit queue is full." }
         if (next != current) write(next)
     }

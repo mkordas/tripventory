@@ -262,16 +262,18 @@ fun App(
         googleAuthRestoring = false
     }
     if (accountCleanupWarning && googleAuthProvider == null) {
-        TripventoryTheme {
-            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                    Column(
-                        Modifier.widthIn(max = 480.dp).verticalScroll(rememberScrollState()),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-                        AccountCleanupNotice(strings.text(accountCleanupText), accountCleanupRunning)
+        CompositionLocalProvider(LocalUiStrings provides uiStrings) {
+            TripventoryTheme {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                        Column(
+                            Modifier.widthIn(max = 480.dp).verticalScroll(rememberScrollState()),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                            AccountCleanupNotice(strings.text(accountCleanupText), accountCleanupRunning)
+                        }
                     }
                 }
             }
@@ -629,6 +631,7 @@ fun App(
         flightFilterState = flightFilterState,
         googleAccountState = googleAccountState,
         accountCleanupWarning = accountCleanupWarning,
+        accountCleanupText = accountCleanupText,
         onAccountCleanup = { reportAccountCleanup(accountNamespace, it) },
         overviewFindReloadState = overviewFindReloadState,
         overviewPrefsState = overviewPrefsState,

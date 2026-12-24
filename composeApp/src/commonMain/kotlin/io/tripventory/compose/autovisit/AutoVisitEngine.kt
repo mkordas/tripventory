@@ -193,10 +193,19 @@ class AutoVisitEngine(
                 }
             } else {
                 val epoch = AutoVisitMutations.consentOf(consentMutation)?.epochId
-                outbox.enqueueAutomaticConsentSafety(consentMutation) { mutation ->
-                    command.revoke && (AutoVisitMutations.receiptOf(mutation) != null ||
-                        AutoVisitMutations.consentOf(mutation)?.epochId == epoch)
-                }
+                outbox.enqueueAutomaticConsentSafety(
+                    mutation = consentMutation,
+                    drop = { mutation ->
+                        command.revoke && (
+                            AutoVisitMutations.receiptOf(mutation) != null ||
+                                AutoVisitMutations.consentOf(mutation)?.epochId == epoch
+                            )
+                    },
+                    dropWhenFull = { mutation ->
+                        val existing = AutoVisitMutations.consentOf(mutation)
+                        !command.revoke && existing != null && existing.revokedAt == null && existing.epochId == epoch
+                    },
+                )
             }
             queuedLocked()
             persistLocked(local.copy(pendingSafety = local.pendingSafety.drop(1)))

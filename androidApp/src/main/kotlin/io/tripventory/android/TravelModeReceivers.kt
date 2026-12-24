@@ -21,10 +21,15 @@ class TravelModeEventReceiver : BroadcastReceiver() {
     private suspend fun handle(intent: Intent) {
         // Signed out: whatever still wakes up is a leftover.
         val engine = AutoVisitRuntime.headless() ?: return AndroidTravelMode.disarm()
-        // Switching off must always work, also from a status that an interrupted change left behind. Off at once even
-        // when the queue cannot be written; the withdrawal itself is kept and sent later.
+        // Switching off must always work, including recovery when no wake token was attached.
+        // When a token is present, verify it so a delayed tap after an account switch cannot stop the new account.
         if (intent.action == ACTION_TURN_OFF) {
-            runCatching { engine.stopTravelMode() }
+            val token = AndroidTravelMode.wakeTokenOf(intent)?.takeIf { it.isNotBlank() }
+            if (token == null || AndroidTravelMode.acceptsWake(engine, token)) {
+                runCatching { engine.stopTravelMode() }
+            } else if (AndroidTravelMode.isLeftover(token)) {
+                AndroidTravelMode.replan()
+            }
             return
         }
         val token = AndroidTravelMode.wakeTokenOf(intent) ?: return
