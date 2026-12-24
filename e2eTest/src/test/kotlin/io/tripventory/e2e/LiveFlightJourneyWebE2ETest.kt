@@ -333,7 +333,7 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
     fun `phone turns the journey into a globe and flies behind the aircraft`() = withFailureArtifact {
         val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
         fulfilRecordedAtlantic(id)
-        // The harness asks for reduced motion; this test needs every control, the film included.
+        // The harness asks for reduced motion when it records evidence; this test needs every control, the film included.
         page.emulateMedia(com.microsoft.playwright.Page.EmulateMediaOptions().setReducedMotion(com.microsoft.playwright.options.ReducedMotion.NO_PREFERENCE))
         page.navigate("$webBaseUrl/#/flights/$id/journey")
         page.locator("#flight-journey-map").waitFor()
