@@ -12,9 +12,9 @@ GUGiK publishes Polish aerial orthophotomap imagery through two legally and tech
 1. **Downloadable PZGIK open-data sheets (`opendata.geoportal.gov.pl`):** Free of charge without fee or licence under *Prawo geodezyjne i kartograficzne* art. 40a ust. 2 pkt 1 lit. e. Highest current Kraków coverage checked on 2026-12-24 is **0.05 m/px RGB** (`2025-04-28` capture, `PL-1992` / `EPSG:2180`, ~648 MiB–1 GB per sheet). Best suited for **offline local region preparation** (TV-1235). No CORS header (`Content-Disposition: attachment`).
 2. **Live OGC viewing services (`mapy.geoportal.gov.pl`):**
    - `WMTS/StandardResolution` is the **only** checked service exposing `EPSG:3857` pre-tiled matrices (`EPSG:3857:0`–`EPSG:3857:19`, 256×256 JPEG, `Access-Control-Allow-Origin: *`). However, its `Fees` clause requires unrestricted acceptance of the Geoportal Regulamin (which GUGiK may amend unilaterally at any time under § 4(2)), rate limits are unpublished (**unknown**), and tile matrix widths/heights are clipped to Poland's bounds (`TileMatrixLimits`). Status: **conditional / downloads-preferred pending owner confirmation of Regulamin acceptance**.
-   - `WMTS/HighResolution` does **not** expose `EPSG:3857` (only `EPSG:2180` and `EPSG:4326`, 512×512 JPEG) and explicitly prohibits automated harvesting. Status: **denied for direct Web Mercator display**.
+   - `WMTS/HighResolution` does **not** expose `EPSG:3857` (only `EPSG:2180` and `EPSG:4326`, 512×512 JPEG) and explicitly prohibits automated harvesting. Status: **technically unsupported for direct Web Mercator tiles; disabled**.
    - `WMS/StandardResolution` exposes `EPSG:3857` and `Access-Control-Allow-Origin: *` (also `Access-Control-Allow-Credentials: true`), but is dynamic WMS (not pre-tiled) and explicitly prohibits automated harvesting. Status: **denied for caching/packs; not selected over WMTS**.
-   - `WMS/TrueOrtho` lists `EPSG:3857` on the root service wrapper only; its actual `PrawdziwaOrtofotomapa` and `Skorowidze` layers advertise `EPSG:2180` only. Status: **denied for direct Web Mercator display**.
+   - `WMS/TrueOrtho` lists `EPSG:3857` on the root service wrapper only; its actual `PrawdziwaOrtofotomapa` and `Skorowidze` layers advertise `EPSG:2180` only. WMS child layers inherit parent CRS declarations by [OGC WMS 1.3.0 §7.2.4.6.7 and Annex E](https://docs.ogc.org/is/06-042/06-042.pdf). Therefore Web Mercator GetMap is advertised by inheritance but was not actually probed; status: **unknown / disabled for the current tiled implementation**, not a proven CRS rejection.
    - `WFS/Skorowidze` (sheet index) sends **no** `Access-Control-Allow-Origin` header. Tooling/metadata lookup only.
 
 Per [EARTH_PREVIEW.md](../../architecture/EARTH_PREVIEW.md#imagery), absent explicit permission or with unknown terms, the corresponding live use remains disabled. Do not scrape WMS or WMTS into an offline pack.
@@ -31,7 +31,7 @@ Per [EARTH_PREVIEW.md](../../architecture/EARTH_PREVIEW.md#imagery), absent expl
 | `https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities` | Live WMTS GetCapabilities | Layer `ORTOFOTOMAPA`, `image/jpeg`, `EPSG:3857` (20 matrices `0`–`19`, 256×256), `EPSG:2180`, `EPSG:4326` (512×512). `WGS84BoundingBox`: `13.800 48.800` → `24.400 55.000`. |
 | `https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/HighResolution?SERVICE=WMTS&REQUEST=GetCapabilities` | Live WMTS GetCapabilities | Layer `ORTOFOTOMAPA`, `image/jpeg`, `EPSG:2180` and `EPSG:4326` only (512×512). **No `EPSG:3857`.** Explicitly bans harvesting. |
 | `https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?SERVICE=WMS&REQUEST=GetCapabilities` | Live WMS GetCapabilities | Layer `Raster`, supports `EPSG:3857`, `EPSG:2180`, `EPSG:4326`, `CRS:84`, `EPSG:2176`–`2179`. Explicitly bans harvesting. |
-| `https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/TrueOrtho?SERVICE=WMS&REQUEST=GetCapabilities` | Live WMS GetCapabilities | Data layer `PrawdziwaOrtofotomapa` and index `Skorowidze` advertise `EPSG:2180` only. |
+| `https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/TrueOrtho?SERVICE=WMS&REQUEST=GetCapabilities` | Live WMS GetCapabilities | Data layer `PrawdziwaOrtofotomapa` and index `Skorowidze` explicitly list `EPSG:2180`; parent CRS declarations are inherited. Actual Web Mercator GetMap remains untested. |
 | `https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WFS/Skorowidze?SERVICE=WFS&REQUEST=GetCapabilities` | Live WFS GetCapabilities | 49 FeatureTypes through `gugik:SkorowidzOrtofomapy2026`, default CRS `urn:ogc:def:crs:EPSG::2180`. |
 | `https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/SkorowidzeWgAktualnosci?SERVICE=WMS&REQUEST=GetCapabilities` | Live sheet-index WMS | Exposes `SkorowidzeOrtofotomapy2026`, `2025`, `2024`, `Starsze` (and matching `Zasiegi` layers). `GetFeatureInfo` returns sheet ID, capture date (`aktualnosc`), PZGIK acceptance date (`dt_pzgik`), pixel size, CRS, and download URL. |
 
@@ -54,7 +54,7 @@ Per [EARTH_PREVIEW.md](../../architecture/EARTH_PREVIEW.md#imagery), absent expl
 | `.../ORTO/WMTS/StandardResolution` | `EPSG:3857` (20 levels: `0`–`19`), `EPSG:2180` (17), `EPSG:4326` (17) | `image/jpeg`, 256×256 (`EPSG:3857`); 512×512 (`2180`/`4326`) | `13.800, 48.800` → `24.400, 55.000` | `EPSG:3857:19`: SD `1066.3648` (~0.299 m/px equator; ~0.192 m/px at 50.06°N) | `*` | `brak ograniczeń`; `Fees` requires accepting Geoportal Regulamin |
 | `.../ORTO/WMTS/HighResolution` | `EPSG:2180` (17), `EPSG:4326` (17) — **no `EPSG:3857`** | `image/jpeg`, 512×512 | `13.800, 48.800` → `24.400, 55.000` | `EPSG:2180:16`: SD `236.2356` (~0.066 m/px) | `*` | Free, **no automated harvesting**; compilation/derived info allowed |
 | `.../ORTO/WMS/StandardResolution` | `CRS:84`, `EPSG:4326`, `EPSG:2180`, `EPSG:2176`–`2179`, `EPSG:3857` | Dynamic WMS (`Raster`) | Poland | Source-dependent | `*` (+ `Access-Control-Allow-Credentials: true`) | Free, **no automated harvesting**; compilation/derived info allowed |
-| `.../ORTO/WMS/TrueOrtho` | Root: `2180`/`4326`/`3857`; `PrawdziwaOrtofotomapa`: **`EPSG:2180` only** | Dynamic WMS | Poland (selected areas) | **Unknown** (not checked per sheet) | `*` | `NONE` |
+| `.../ORTO/WMS/TrueOrtho` | Root: `2180`/`4326`/`3857`; `PrawdziwaOrtofotomapa`: explicitly `2180`, inherits parent CRS; actual 3857 GetMap untested | Dynamic WMS | Poland (selected areas) | **Unknown** (not checked per sheet) | `*` | `NONE` |
 | `.../ORTO/WFS/Skorowidze` | Default `EPSG:2180` | WFS 2.0.0 GML | Poland | N/A (index) | **None** | N/A (index) |
 
 `WMTS/StandardResolution` `EPSG:3857` matrix origin and clipping notes:
@@ -120,16 +120,16 @@ Per [EARTH_PREVIEW.md — Imagery](../../architecture/EARTH_PREVIEW.md#imagery),
 
 | Use | Downloaded open-data sheets (`opendata.geoportal.gov.pl`) | `WMTS/StandardResolution` (live) | `WMTS/HighResolution` / `WMS/StandardResolution` (live) |
 |---|---|---|---|
-| **display** (direct online viewing) | N/A (offline files) | **Unknown / conditional** — technically fits `EPSG:3857` + CORS `*`, but requires accepting unilaterally changeable Regulamin; rate limits unknown | **Denied** (`HighResolution`: no `EPSG:3857`; `WMS/StandardResolution`: dynamic WMS, no harvesting) |
-| **3D sampling** (local texture) | **Permitted** with source credit (`art. 40a ust. 2 pkt 1 lit. e`, Regulamin § 3(2)) | **Disabled** (no offline extraction / pack right confirmed) | **Denied** (harvesting prohibited) |
-| **memory** (in-session LRU cache) | **Permitted** (local asset) | **Conditional** (only if online display is enabled; default no disk) | **Denied** |
+| **display** (direct online viewing) | N/A (offline files) | **Unknown / conditional** — technically fits `EPSG:3857` + CORS `*`, but requires accepting unilaterally changeable Regulamin; rate limits unknown | **Disabled for current tiled implementation** (`HighResolution`: no 3857 matrices; `WMS/StandardResolution`: dynamic WMS not selected). This is a technical choice, not a blanket legal display prohibition. |
+| **3D sampling** (local texture) | **Permitted** with source credit (`art. 40a ust. 2 pkt 1 lit. e`, Regulamin § 3(2)) | **Disabled** (no offline extraction / pack right confirmed) | **Unknown / disabled** (no live imagery-texture harvesting) |
+| **memory** (in-session LRU cache) | **Permitted** (local asset) | **Conditional** (only if online display is enabled; default no disk) | **Unknown / disabled** (ordinary transient cache permission has not been independently established) |
 | **disk** (persistent cache / download) | **Permitted** (intended download flow; keep bulk files outside Git) | **Disabled** (default no disk; no explicit persistent-cache grant) | **Denied** (harvesting prohibited) |
 | **region** (clipped pack in TV-1235) | **Permitted** (reproject `PL-1992` → `EPSG:3857` offline, retain credit) | **Denied** (never scrape WMTS/WMS into a pack) | **Denied** (harvesting prohibited) |
-| **modified video** (export with credit) | **Permitted** with attribution per GUGiK page + Regulamin § 3(2); verify final commercial/editorial credit text before release | **Disabled** (no fetching tiles while rendering; no explicit video-export grant for live service tiles) | **Denied** |
+| **modified video** (export with credit) | **Permitted** with attribution per GUGiK page + Regulamin § 3(2); verify final commercial/editorial credit text before release | **Disabled** (no fetching tiles while rendering; no explicit video-export grant for live service tiles) | **Unknown / disabled** (no explicit live tile-video grant; harvesting prohibited) |
 
 ## Recommendation for TV-1225 and TV-1235
 
-- **TV-1225 (source registry):** Treat GUGiK as **downloads-only** by default for now. Do **not** enable `WMTS/HighResolution`, `WMS/StandardResolution`, or `WMS/TrueOrtho` for direct `EPSG:3857` display. Only enable `WMTS/StandardResolution` online if the owner explicitly accepts Geoportal's Regulamin (§ 4(2) unilateral change clause) and the unpublished rate-limit risk; otherwise leave online Polish aerial viewing pending and fall back to installed imagery / Atlas or an authorized local region pack.
+- **TV-1225 (source registry):** Treat GUGiK as **downloads-only** by default for now. Do **not** enable `WMTS/HighResolution`, `WMS/StandardResolution`, or `WMS/TrueOrtho` in the current direct tiled display pipeline. This preserves the default denial without claiming that all WMS display is legally prohibited. Only enable `WMTS/StandardResolution` online if the owner explicitly accepts Geoportal's Regulamin (§ 4(2) unilateral change clause) and the unpublished rate-limit risk; otherwise leave online Polish aerial viewing pending and fall back to installed imagery / Atlas or an authorized local region pack.
 - **TV-1235 (local region preparation):** Consume downloaded `PL-1992` (`EPSG:2180`) GeoTIFF sheets from `opendata.geoportal.gov.pl` (e.g., `M-34-64-D-c-1-2` for KRK and `M-34-64-D-d-1-4` for Wawel, 2025 `0.05 m/px RGB`), clip to the target AOI, reproject to `EPSG:3857`, preserve credit `Źródło: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl)`, and keep all downloaded files and generated packs outside Git.
 
 ## Reproducible metadata checks
@@ -155,5 +155,12 @@ curl -sS -I --max-time 15 -H "Origin: https://example.com" \
 - Published rate limits / quotas for `mapy.geoportal.gov.pl` and `opendata.geoportal.gov.pl`.
 - Exact verbatim attribution string template beyond Regulamin § 3(2)'s *"informacja o źródle pochodzenia"*.
 - Actual HTTP `Content-Length` of Wawel's 2025 GeoTIFF (`83139_1483340_M-34-64-D-d-1-4.tif`).
-- `WMS/TrueOrtho` coverage specifically over KRK and Wawel (not queried because `PrawdziwaOrtofotomapa` does not support `EPSG:3857`).
+- `WMS/TrueOrtho` coverage specifically over KRK and Wawel (not queried; inherited `EPSG:3857` is advertised but real availability is untested).
 - Whether GUGiK's live `WMTS/StandardResolution` tiles accept cross-origin anonymous browser requests without WAF challenges at sustained interactive pan rates.
+
+## Independent metadata review (2026-12-25 UTC+01)
+
+- Independently reopened both GUGiK orthophotomap product and open-data notice pages (HTTP 200); confirmed the stated free download/reuse and statutory basis citations.
+- Re-read the current Geoportal terms and two live WMTS capability documents: both HTTP 200/CORS `*`; StandardResolution lists 2180/4326/3857 with no access constraint stated, HighResolution lists only 2180/4326 and explicitly prohibits harvesting.
+- Replayed bounded 2025 WFS index point searches using the documented query parameters: KRK returned exactly one sheet `M-34-64-D-c-1-2` at 0.05 m/px; Wawel one `M-34-64-D-d-1-4` at 0.05 m/px; BTS returned zero. No map tiles or GeoTIFFs were fetched.
+- Corrected the distinction between WMS CRS inheritance, current implementation compatibility, and permission to reuse imagery. No live service was enabled; unknown uses remain disabled.
