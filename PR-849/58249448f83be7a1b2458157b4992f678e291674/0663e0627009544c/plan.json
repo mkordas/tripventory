@@ -1,0 +1,36 @@
+{
+  "pr": 849,
+  "head": "58249448f83be7a1b2458157b4992f678e291674",
+  "revision": "58249448f83be7a1b2458157b4992f678e291674",
+  "spec": "travel-story-entry-phone, travel-story-recording-phone, travel-story-transcript-phone, travel-story-review-phone, travel-story-review-wide, travel-story-reveal-phone, manual-equivalent-wide, manual-equivalent-phone, manual-checkin-equivalent-wide, manual-checkin-equivalent-phone, road-trip-equivalent-wide, road-trip-equivalent-phone",
+  "views": [
+    "travel-story-entry-phone",
+    "travel-story-recording-phone",
+    "travel-story-transcript-phone",
+    "travel-story-review-phone",
+    "travel-story-review-wide",
+    "travel-story-reveal-phone",
+    "manual-equivalent-wide",
+    "manual-equivalent-phone",
+    "manual-checkin-equivalent-wide",
+    "manual-checkin-equivalent-phone",
+    "road-trip-equivalent-wide",
+    "road-trip-equivalent-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "travel-story-entry-phone": "mobile",
+    "travel-story-recording-phone": "mobile",
+    "travel-story-transcript-phone": "mobile",
+    "travel-story-review-phone": "mobile",
+    "travel-story-review-wide": "desktop",
+    "travel-story-reveal-phone": "mobile",
+    "road-trip-equivalent-wide": "desktop",
+    "road-trip-equivalent-phone": "mobile",
+    "manual-equivalent-wide": "desktop",
+    "manual-equivalent-phone": "mobile",
+    "manual-checkin-equivalent-wide": "desktop",
+    "manual-checkin-equivalent-phone": "mobile"
+  },
+  "key": "0663e0627009544c"
+}
