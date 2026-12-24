@@ -57,7 +57,7 @@ def main() -> None:
     require("Travel Mode" in always and "never leave your device" in always, "English always location prompt is incomplete")
 
     locale_files = sorted((ROOT / "iosApp/Tripventory").glob("*.lproj/InfoPlist.strings"))
-    require([path.parent.name for path in locale_files] == ["de", "es", "fr", "it", "pl", "pt"], "iOS locale set changed unexpectedly")
+    require([path.parent.stem for path in locale_files] == ["de", "es", "fr", "it", "pl", "pt"], "iOS locale set changed unexpectedly")
     for path in locale_files:
         content = path.read_text(encoding="utf-8")
         require('"NSLocationWhenInUseUsageDescription"' in content, f"{path} missing when-in-use location prompt")
