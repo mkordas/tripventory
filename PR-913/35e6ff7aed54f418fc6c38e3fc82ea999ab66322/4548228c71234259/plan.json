@@ -1,0 +1,22 @@
+{
+  "pr": 913,
+  "head": "35e6ff7aed54f418fc6c38e3fc82ea999ab66322",
+  "revision": "35e6ff7aed54f418fc6c38e3fc82ea999ab66322",
+  "spec": "settings-privacy-phone, settings-privacy-wide, settings-privacy-metrics-phone, settings-privacy-metrics-wide, road-gpx-cancel-phone",
+  "views": [
+    "settings-privacy-phone",
+    "settings-privacy-wide",
+    "settings-privacy-metrics-phone",
+    "settings-privacy-metrics-wide",
+    "road-gpx-cancel-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "road-gpx-cancel-phone": "mobile",
+    "settings-privacy-phone": "mobile",
+    "settings-privacy-wide": "desktop",
+    "settings-privacy-metrics-phone": "mobile",
+    "settings-privacy-metrics-wide": "desktop"
+  },
+  "key": "4548228c71234259"
+}
