@@ -1,6 +1,7 @@
 package io.tripventory.compose.countryprofile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -303,7 +304,11 @@ private fun CountryIdentityBlock(profile: CountryProfileDto) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            CountryFlag(flagDto, Modifier.size(width = 40.dp, height = 28.dp), emojiSize = 26.sp)
+            Box(modifier = Modifier
+                .border(1.dp, rarity?.tier?.accent() ?: Color.Transparent, RoundedCornerShape(8.dp))
+                .padding(3.dp)) {
+                CountryFlag(flagDto, Modifier.size(width = 40.dp, height = 28.dp), emojiSize = 26.sp)
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = profile.name,
@@ -313,16 +318,9 @@ private fun CountryIdentityBlock(profile: CountryProfileDto) {
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val meta = buildList {
-                    if (profile.visited) add("✓ Visited")
-                    rarity?.let { add(it.name) }
-                }.joinToString(" · ")
-                if (meta.isNotEmpty()) {
-                    Text(
-                        text = meta,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (profile.visited) Color(0xFF48B591) else rarity?.tier?.accent() ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                if (profile.visited) {
+                    Text("✓ ${strings.text("cp.visited")}",
+                        style = MaterialTheme.typography.labelMedium, color = Color(0xFF48B591))
                 }
             }
             // Trailing numeric Destination Score
@@ -483,15 +481,15 @@ private fun CountryLandingView(
             )
             ess.currencies.firstOrNull()?.let { cur ->
                 Text(
-                    text = "${cur.code} → ${traveller.referenceCurrency}: ${fxHint?.symbolLabel?.ifEmpty { "—" } ?: "—"}",
+                    text = "${cur.code} → ${traveller.referenceCurrency}: ${fxHint?.symbolLabel?.ifEmpty { strings.text(UiTextCountryProfile.FX_UNAVAILABLE) } ?: strings.text(UiTextCountryProfile.FX_UNAVAILABLE)}",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
             val nums = listOfNotNull(
-                ess.emergency.general?.let { "Emergency $it" },
-                ess.emergency.police?.let { "Police $it" },
-                ess.emergency.ambulance?.let { "Ambulance $it" },
+                ess.emergency.general?.let { "${strings.text("cp.emergency.general")} $it" },
+                ess.emergency.police?.takeIf { it != ess.emergency.general }?.let { "${strings.text("cp.emergency.police")} $it" },
+                ess.emergency.ambulance?.takeIf { it != ess.emergency.general }?.let { "${strings.text("cp.emergency.ambulance")} $it" },
             )
             if (nums.isNotEmpty()) {
                 Text(nums.joinToString("  ·  "), style = MaterialTheme.typography.bodyMedium, color = Color(0xFFFFB96D))
@@ -503,7 +501,7 @@ private fun CountryLandingView(
                 }
             }
             Text(
-                text = "Pack ${ess.packVersion} · verified ${ess.lastVerifiedAt ?: "—"}",
+                text = strings.text("cp.landing.reference"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

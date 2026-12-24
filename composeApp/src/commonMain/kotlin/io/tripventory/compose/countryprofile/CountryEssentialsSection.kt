@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
@@ -85,7 +86,9 @@ internal fun CountryEssentialsSection(
             EssentialTile(
                 title = powerLabel(powerEval.status, strings),
                 subtitle = if (ess.power.socketTypes.isNotEmpty()) {
-                    "${ess.power.socketTypes.joinToString("/")} · ${ess.power.voltageMin ?: "?"}V · ${ess.power.frequencyHz ?: "?"}Hz"
+                    val voltage = listOfNotNull(ess.power.voltageMin, ess.power.voltageMax).distinct().joinToString("–").ifBlank { "?" }
+                    val freq = listOfNotNull(ess.power.frequencyHz, ess.power.additionalFrequencyHz).distinct().joinToString("/").ifBlank { "?" }
+                    "${ess.power.socketTypes.joinToString("/")} · ${voltage}V · ${freq}Hz"
                 } else null,
                 modifier = Modifier.weight(1f),
             ) {
@@ -123,7 +126,7 @@ internal fun CountryEssentialsSection(
             }
             // 6. Entry documents (Polish citizens only in v1)
             EssentialTile(
-                title = entryLabel(entryRule.outcome, strings),
+                title = if (entryRule.caveatKey == "BANGLADESH_DAC") strings.text("cp.entry.conditional_dac") else entryLabel(entryRule.outcome, strings),
                 subtitle = entryRule.caveatKey?.let { entryCaveat(it, strings) } ?: listOfNotNull(
                     entryRule.stayLimitDays?.let { "$it ${strings.text(UiTextCountryProfile.ENTRY_DAYS)}" },
                     entryRule.stayLimitMonths?.let { "$it ${strings.text(UiTextCountryProfile.ENTRY_MONTHS)}" },
@@ -160,9 +163,28 @@ internal fun CountryEssentialsSection(
             }
         }
 
+        val entryDetail = when (entryRule.caveatKey) {
+            "BANGLADESH_DAC" -> "cp.entry.detail.bgd"
+            "CHINA_ORDINARY" -> "cp.entry.detail.chn"
+            "UGANDA_SINGLE" -> "cp.entry.detail.uga"
+            "RWANDA_SINGLE" -> "cp.entry.detail.rwa"
+            "SINGAPORE_PASS" -> "cp.entry.detail.sgp"
+            "GEORGIA_INSURANCE" -> "cp.entry.detail.geo"
+            else -> null
+        }
+        entryDetail?.let { detail ->
+            Text(strings.text(detail), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("country-entry-caveat"))
+        }
         entryRule.officialPortalUrl?.takeIf { it.startsWith("https://") }?.let { url ->
             TextButton(onClick = { runCatching { uriHandler.openUri(url) } }, modifier = Modifier.testTag("country-entry-official-source")) {
                 Text(strings.text(UiTextCountryProfile.ENTRY_SOURCE))
+            }
+        }
+
+        entryRule.mfaUrl?.takeIf { it.startsWith("https://") && it != entryRule.officialPortalUrl }?.let { url ->
+            TextButton(onClick = { runCatching { uriHandler.openUri(url) } }) {
+                Text(strings.text("cp.entry.source_more"))
             }
         }
 
@@ -255,13 +277,23 @@ internal fun CountryEssentialsSection(
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = item.title,
+                                    text = when (item.key) {
+                                        "entry-docs" -> strings.text("cp.check.entry")
+                                        "power-adapter" -> strings.text("cp.check.power")
+                                        "offline-pack" -> strings.text("cp.check.offline")
+                                        else -> item.title
+                                    },
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (item.critical) FontWeight.SemiBold else FontWeight.Normal,
                                     color = if (item.critical && !item.completed) Color(0xFFFFB96D) else MaterialTheme.colorScheme.onSurface,
                                 )
                                 Text(
-                                    text = "${item.actionHint}${item.sourceName?.let { " · $it" } ?: ""}",
+                                    text = when (item.key) {
+                                        "entry-docs" -> entryLabel(entryRule.outcome, strings)
+                                        "power-adapter" -> strings.text("cp.check.power.hint")
+                                        "offline-pack" -> strings.text("cp.check.offline.hint")
+                                        else -> item.actionHint
+                                    },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -286,10 +318,10 @@ internal fun CountryEssentialsSection(
                         fontWeight = FontWeight.SemiBold,
                     )
                     val nums = listOfNotNull(
-                        ess.emergency.general?.let { "General: $it" },
-                        ess.emergency.police?.let { "Police: $it" },
-                        ess.emergency.ambulance?.let { "Ambulance: $it" },
-                        ess.emergency.fire?.let { "Fire: $it" },
+                        ess.emergency.general?.let { "${strings.text("cp.emergency.general")}: $it" },
+                        ess.emergency.police?.takeIf { it != ess.emergency.general }?.let { "${strings.text("cp.emergency.police")}: $it" },
+                        ess.emergency.ambulance?.takeIf { it != ess.emergency.general }?.let { "${strings.text("cp.emergency.ambulance")}: $it" },
+                        ess.emergency.fire?.takeIf { it != ess.emergency.general }?.let { "${strings.text("cp.emergency.fire")}: $it" },
                     )
                     Text(
                         text = if (nums.isNotEmpty()) nums.joinToString("  ·  ") else strings.text(UiTextCountryProfile.UNKNOWN),
@@ -329,7 +361,7 @@ private fun EssentialTile(
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = 112.dp),
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -479,6 +511,12 @@ private fun entryCaveat(key: String, strings: io.tripventory.compose.UiStrings):
         "NAMIBIA_ANNUAL" -> strings.text("cp.entry.caveat.namibia")
         "TURKEY_VALIDITY" -> strings.text("cp.entry.caveat.turkey")
         "SERBIA_VALIDITY" -> strings.text("cp.entry.caveat.serbia")
+        "BANGLADESH_DAC" -> strings.text("cp.entry.caveat.bgd")
+        "CHINA_ORDINARY" -> strings.text("cp.entry.caveat.chn")
+        "UGANDA_SINGLE" -> strings.text("cp.entry.caveat.uga")
+        "RWANDA_SINGLE" -> strings.text("cp.entry.caveat.rwa")
+        "SINGAPORE_PASS" -> strings.text("cp.entry.caveat.sgp")
+        "GEORGIA_INSURANCE" -> strings.text("cp.entry.caveat.geo")
         else -> null
     }
 

@@ -17,9 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextCountryProfile
-import io.tripventory.compose.accent
 import io.tripventory.shared.countryprofile.CountryProfileDto
-import io.tripventory.shared.domain.CountryRarity
 
 /** Atlas records & superlatives section + My story evidence section. */
 @Composable
@@ -29,7 +27,6 @@ internal fun CountryAtlasSection(
 ) {
     val strings = LocalUiStrings.current
     val atlas = profile.atlas
-    val rarity = CountryRarity.of(profile.annualVisitors)
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // Superlatives (up to 3 computed competition ranks)
@@ -82,9 +79,6 @@ internal fun CountryAtlasSection(
                 profile.population?.let { FactRow("Population", "$it") }
                 atlas.highestPointName?.let { FactRow("Highest", "$it (${atlas.highestPointMeters ?: "?"} m)") }
                 atlas.meanAltitudeMeters?.let { FactRow("Mean altitude", "$it m") }
-                if (rarity != null) {
-                    FactRow("Rarity tier", rarity.name, accent = rarity.tier.accent())
-                }
                 if (atlas.memorableFact != null) {
                     HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(vertical = 4.dp))
                     Text(

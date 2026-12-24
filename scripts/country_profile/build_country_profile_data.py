@@ -94,8 +94,20 @@ VERIFIED_NON_EU_ENTRY = {
             "https://odyseusz.gov.pl/PY?aktualizacja=2026-12-21"),
     "MAR": ("PASSPORT_VISA_FREE", 90, None, "",
             "https://www.gov.pl/web/maroko/praca-i-pobyt"),
+    "BGD": ("VISA_ON_ARRIVAL", 30, 6, "at entry",
+            "https://voa.specialbranch.gov.bd/public/voa-info.html"),
+    "CHN": ("PASSPORT_VISA_FREE", 30, None, "",
+            "https://www.gov.pl/web/chiny/przedluzenie-ruchu-bezwizowego-dla-posiadaczy-polskich-paszportow"),
+    "UGA": ("PASSPORT_E_VISA", None, 6, "",
+            "https://www.immigration.go.ug/services/tourist-visa"),
+    "RWA": ("VISA_ON_ARRIVAL", 30, 6, "at entry",
+            "https://www.gov.pl/web/tanzania/rwanda-idp"),
+    "SGP": ("PASSPORT_VISA_FREE", None, None, "",
+            "https://www.ica.gov.sg/about-ica/news-and-publications/public-advisories/visiting-singapore"),
+    "GEO": ("ID_ONLY_OR_PASSPORT", 365, None, "",
+            "https://www.gov.pl/web/gruzja/praca-i-pobyt"),
 }
-ENTRY_MONTHS = {"FJI": 4, "GBR": 6, "AUS": 3, "NZL": 3}
+ENTRY_MONTHS = {"FJI": 4, "GBR": 6, "AUS": 3, "NZL": 3, "UGA": 3}
 ENTRY_ROLLING_DAYS = {"ALB": 180, "TUR": 180}
 ENTRY_ID_MAX_DAYS = {"MNE": 30}
 # These scopes are localized in the client; the official link retains the full rule.
@@ -103,29 +115,42 @@ ENTRY_CAVEATS = {
     "CAN": "CANADA_TRANSPORT", "NZL": "NEW_ZEALAND_CRUISE",
     "MNE": "MONTENEGRO_ID", "NAM": "NAMIBIA_ANNUAL",
     "TUR": "TURKEY_VALIDITY", "SRB": "SERBIA_VALIDITY",
+    "BGD": "BANGLADESH_DAC", "CHN": "CHINA_ORDINARY", "UGA": "UGANDA_SINGLE",
+    "RWA": "RWANDA_SINGLE", "SGP": "SINGAPORE_PASS", "GEO": "GEORGIA_INSURANCE",
 }
 ENTRY_REVIEW_DUE = "2027-01-23"
+ENTRY_SUPPORTING_URL = {
+    "BGD": "https://paris.mofa.gov.bd/pages/static-pages/visa-on-arrival-72qplv-6a7f16eb18224a6f09fdd573",
+    "SGP": "https://www.gov.pl/web/singapur/praca-i-pobyt",
+    "UGA": "https://www.immigration.go.ug/index.php/node/198",
+    "RWA": "https://www.migration.gov.rw/visa/visitors-visa",
+    "GEO": "https://www.gov.pl/web/gruzja/wazne-informacje-dla-podrozujacych-do-gruzji2",
+}
 
 
 def authoritative_entry_row(key: str) -> list:
+    # Each UK constituent is a separate catalogue entry, not a separate immigration regime.
+    if key in {"ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND"}:
+        row = authoritative_entry_row("GBR")
+        return [key, *row[1:]]
     if key in EU_FREE_MOVEMENT:
         return [key, "PL", "ID_ONLY_OR_PASSPORT", "true", "true", "", 0,
                 "valid travel document", "", "", "", "", EU_TRAVEL_DOCS, REVIEWED_AT,
-                "", "", "", ENTRY_REVIEW_DUE, "VERIFIED"]
+                "", "", "", ENTRY_REVIEW_DUE, "", "VERIFIED"]
     if key == "MCO":
         return [key, "PL", "ID_ONLY_OR_PASSPORT", "true", "true", "", 0,
                 "valid travel document", "", "", "", "",
-                "https://www.monacodc.org/usafaq.htm", REVIEWED_AT, "", "", "", ENTRY_REVIEW_DUE, "VERIFIED"]
+                "https://www.monacodc.org/usafaq.htm", REVIEWED_AT, "", "", "", ENTRY_REVIEW_DUE, "", "VERIFIED"]
     if key in VERIFIED_NON_EU_ENTRY:
         outcome, days, validity, event, url = VERIFIED_NON_EU_ENTRY[key]
         return [key, "PL", outcome, "true" if outcome == "ID_ONLY_OR_PASSPORT" else "false",
-                "true", "true" if key in {"SRB", "PRY"} else "", validity, event, "", days,
-                ENTRY_ROLLING_DAYS.get(key), "true" if key == "NZL" else "",
+                "true", "true" if key in {"SRB", "PRY", "RWA"} else "", validity, event, "", days,
+                ENTRY_ROLLING_DAYS.get(key), "true" if key in {"NZL", "BGD"} else "",
                 url, REVIEWED_AT, ENTRY_MONTHS.get(key), ENTRY_ID_MAX_DAYS.get(key),
-                ENTRY_CAVEATS.get(key), ENTRY_REVIEW_DUE, "VERIFIED"]
+                ENTRY_CAVEATS.get(key), ENTRY_REVIEW_DUE, ENTRY_SUPPORTING_URL.get(key), "VERIFIED"]
     # Keep research leads in source tables; a directory cannot attest a legal obligation.
     return [key, "PL", "UNKNOWN", "", "", "", "", "", "", "", "", "",
-            MFA_BASE_URL, "", "", "", "", "", "UNKNOWN"]
+            MFA_BASE_URL, "", "", "", "", "", "", "UNKNOWN"]
 
 
 WATER_EVIDENCE = {
@@ -170,6 +195,20 @@ def authoritative_water(key: str) -> tuple[str, str, str, str]:
         return verdict, scope, url, "2027-01-23"
     return ("NOT_APPLICABLE" if key in UNINHABITED_OR_NON_CIVILIAN else "UNKNOWN", "", "", "")
 
+
+# Exact source-backed nominal household mains. Other existing reference values
+# remain estimates rather than authorizing a green compatibility recommendation.
+POWER_EVIDENCE = {
+    # types, min V, max V, primary Hz, alternate Hz, mixed installations, authority URL
+    "BGD": ("G,C,D,K", 220, 220, 50, None, True, "https://www.trade.gov/country-commercial-guides/bangladesh-business-travel"),
+    "JPN": ("A", 100, 100, 50, 60, True, "https://www.japan.travel/en/plan/plug-and-electricity/"),
+    "FJI": ("I", 240, 240, 50, None, False, "https://efl.com.fj/your-home/"),
+    "MKD": ("C,F", 230, 230, 50, None, False, "https://www.trade.gov/country-commercial-guides/north-macedonia-business-travel"),
+    "MLI": ("C,E", 220, 220, 50, None, False, "https://www.trade.gov/country-commercial-guides/mali-business-travel"),
+    "TJK": ("C,F", 220, 220, 50, None, False, "https://www.trade.gov/country-commercial-guides/tajikistan-business-travel"),
+    "NGA": ("D,G", 230, 230, 50, None, True, "https://www.trade.gov/country-commercial-guides/nigeria-business-travel"),
+    "GIN": ("C,F,K", 220, 220, 50, None, True, "https://www.trade.gov/country-commercial-guides/guinea-business-travel"),
+}
 
 def read_props(path: Path) -> dict[str, str]:
     data: dict[str, str] = {}
@@ -446,10 +485,18 @@ def main() -> None:
                 unrated_keys.append(key)
                 bump(field_stats, "destination_score", "UNKNOWN")
 
-        # High-stakes tap water & entry rules strictly follow reviewed authority registries (1fe3157).
+        # High-stakes tap water, power & entry rules strictly follow reviewed authority registries.
         water_v, water_scope, water_url, water_due = authoritative_water(key)
         essentials_rows[-1][9:11] = [water_v, water_scope]
         essentials_rows[-1][-1:-1] = [water_url, water_due]
+        power = POWER_EVIDENCE.get(key)
+        if power:
+            types, lo, hi, hz, alt, mixed, source = power
+            essentials_rows[-1][11:16] = [types, lo, hi, hz, str(mixed).lower()]
+            essentials_rows[-1][-1:-1] = [alt, source]
+        else:
+            essentials_rows[-1][-1:-1] = ["", ""]
+        bump(field_stats, "power_verified", "VERIFIED" if power else "UNKNOWN")
 
         entry_row = authoritative_entry_row(key)
         entry_rows.append(entry_row)
@@ -513,7 +560,7 @@ def main() -> None:
         "unit_overall", "unit_distance", "unit_speed", "unit_temp", "unit_length", "unit_weight", "unit_fuel",
         "emergency_general", "emergency_police", "emergency_ambulance", "emergency_fire",
         "calling_prefix", "esim_supported", "drone_note", "weekend_days",
-        "headline", "state", "source_name", "tap_water_source_url", "tap_water_review_due", "reviewed_at",
+        "headline", "state", "source_name", "tap_water_source_url", "tap_water_review_due", "frequency_alt_hz", "power_source_url", "reviewed_at",
     ], essentials_rows)
 
     write_tsv(OUT / "entry-pl.tsv", [
@@ -522,7 +569,7 @@ def main() -> None:
         "min_validity_months", "validity_ref_event", "blank_pages",
         "stay_limit_days", "rolling_window_days", "onward_proof",
         "mfa_url", "reviewed_at",
-        "stay_limit_months", "id_stay_limit_days", "caveat_key", "review_due", "state",
+        "stay_limit_months", "id_stay_limit_days", "caveat_key", "review_due", "supporting_url", "state",
     ], entry_rows)
 
     write_tsv(OUT / "atlas-indicators.tsv", [
@@ -581,7 +628,8 @@ def main() -> None:
         ("population_repo", "Population (existing repo)"),
         ("safety_repo", "Travel safety (existing repo)"),
         ("driving_side", "Driving side"),
-        ("power_sockets", "Power sockets / voltage / Hz"),
+        ("power_sockets", "Power socket reference values (not all independently verified)"),
+        ("power_verified", "Power nominal values with direct authority"),
         ("measurement_units", "Measurement systems"),
         ("languages", "Official languages & script"),
         ("entry_pl", "Entry rules — PL citizens (direct official evidence)"),
@@ -645,8 +693,9 @@ def main() -> None:
         "",
         "## Entry and drinking-water evidence limits",
         "",
-        "Entry rules describe ordinary Polish passports for short tourism. A calendar-month limit is not converted into days. Canada has transport-specific eTA rules; New Zealand cruise visa rules differ, Montenegro ID stays are shorter, Namibia has an annual cap, and document validity in Türkiye and Serbia is not rounded into months. The app directs travellers to the official authority.",
+        "Entry rules describe ordinary Polish passports for short tourism. A calendar-month limit is not converted into days. Canada has transport-specific eTA rules; New Zealand cruise visa rules differ, Montenegro ID stays are shorter, Namibia has an annual cap, and document validity in Türkiye and Serbia is not rounded into months. The app directs travellers to the official authority. Bangladesh is narrowly scoped to conditional single-entry tourism at Dhaka with return through the same port. Singapore uses the granted electronic visit pass; no fixed maximum is asserted.",
         "Unknown source fields are not evidence. These records expire after their listed review date until rechecked.",
+        "Power: Fiji utility official household socket standard (AS/NZS 3112, 240 V) and EFL nominal system frequency (50 Hz; https://efl.com.fj/wp-content/uploads/2024/01/MR-42-2024-Tender-Specs.pdf) supersede the generic 220 V travel guide. Japan has 50 and 60 Hz regions. Unverified reference values cannot produce a positive compatibility verdict.",
     ]
     (DOCS / "COVERAGE_REPORT.md").write_text("\n".join(cov_lines) + "\n", encoding="utf-8")
 

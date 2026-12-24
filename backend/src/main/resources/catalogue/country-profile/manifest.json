@@ -18,6 +18,11 @@
       "notApplicable": 4,
       "unknown": 0
     },
+    "power_verified": {
+      "verified": 8,
+      "notApplicable": 0,
+      "unknown": 262
+    },
     "seasonality": {
       "verified": 270,
       "notApplicable": 0,
@@ -94,9 +99,9 @@
       "unknown": 0
     },
     "entry_pl": {
-      "verified": 46,
+      "verified": 56,
       "notApplicable": 0,
-      "unknown": 224
+      "unknown": 214
     },
     "languages": {
       "verified": 267,
