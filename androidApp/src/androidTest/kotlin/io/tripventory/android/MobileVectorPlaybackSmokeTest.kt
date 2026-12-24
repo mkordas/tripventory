@@ -8,6 +8,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -20,6 +22,7 @@ import io.tripventory.compose.motion.LocalMotionForegroundState
 import io.tripventory.compose.motion.MotionForegroundState
 import io.tripventory.compose.motion.MobileVectorPlaybackMode
 import io.tripventory.compose.motion.MobileVectorPlaybackSmokeHost
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,11 +37,56 @@ class MobileVectorPlaybackSmokeTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    @After
+    fun restoreFrameClock() {
+        composeRule.mainClock.autoAdvance = true
+    }
+
     private fun hasNonEmptyContentDescription(): SemanticsMatcher =
         SemanticsMatcher("has non-empty contentDescription") { node ->
             node.config.getOrElseNullable(SemanticsProperties.ContentDescription) { null }
                 ?.any { it.isNotBlank() } == true
         }
+
+    /**
+     * Compose's auto-advancing test clock can run the entire finite timeline during
+     * click-to-idle synchronization. Drive a bounded amount of actual frame time instead.
+     */
+    private fun startAndAdvance(tag: String = "motion-play") {
+        composeRule.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
+        composeRule.mainClock.autoAdvance = false
+        composeRule.onNodeWithTag(tag).performClick()
+        composeRule.mainClock.advanceTimeBy(1_200)
+        val pause = composeRule.onNodeWithTag("motion-pause")
+        // Replay can be in settings below the transport on narrow screens. The playing
+        // state is still asserted, while Play itself proves the visible transport control.
+        if (tag == "motion-replay") pause.assertExists() else pause.assertIsDisplayed()
+        composeRule.onNodeWithTag("motion-counter").assertTextContains("0:01", substring = true)
+    }
+
+    /** The CI emulator disables system animations; the user control must respect that policy. */
+    private fun verifyReducedMotion() {
+        val reduced = composeRule.onNodeWithTag("motion-reduced").performScrollTo().assertIsDisplayed()
+        val config = reduced.fetchSemanticsNode().config
+        if (config.getOrElseNullable(SemanticsProperties.Disabled) { null } != null) {
+            reduced.assertIsNotEnabled().assertIsSelected()
+        } else {
+            if (config.getOrElseNullable(SemanticsProperties.Selected) { null } != true) reduced.performClick()
+            reduced.assertIsSelected()
+        }
+    }
+
+    private fun assertPausedAndFrameStable() {
+        composeRule.mainClock.advanceTimeBy(96)
+        composeRule.onNodeWithTag("motion-play").performScrollTo().assertIsDisplayed()
+        val before = composeRule.onNodeWithTag("motion-counter").fetchSemanticsNode()
+            .config[SemanticsProperties.Text].map { it.text }
+        composeRule.mainClock.advanceTimeBy(1_500)
+        val after = composeRule.onNodeWithTag("motion-counter").fetchSemanticsNode()
+            .config[SemanticsProperties.Text].map { it.text }
+        org.junit.Assert.assertEquals(before, after)
+        composeRule.mainClock.autoAdvance = true
+    }
 
     @Test
     fun v1PlaybackControlsTranscriptLifecycleAndAccountSwitch() {
@@ -55,11 +103,10 @@ class MobileVectorPlaybackSmokeTest {
         composeRule.onNodeWithTag("motion-counter").assertTextContains("0:00", substring = true)
 
         // Start playback, then verify backgrounding pauses cleanly.
-        composeRule.onNodeWithTag("motion-play").assertIsDisplayed().performClick()
-        composeRule.onNodeWithTag("motion-pause").assertIsDisplayed()
+        startAndAdvance()
 
-        composeRule.runOnIdle { inForeground = false }
-        composeRule.onNodeWithTag("motion-play").assertIsDisplayed()
+        composeRule.runOnUiThread { inForeground = false }
+        assertPausedAndFrameStable()
 
         composeRule.runOnIdle { inForeground = true }
         composeRule.onNodeWithTag("motion-play").assertIsDisplayed()
@@ -67,15 +114,16 @@ class MobileVectorPlaybackSmokeTest {
         // Open settings to verify replay, reduced motion, details transcript and no-export disclosure.
         composeRule.onNodeWithTag("motion-settings-toggle").performScrollTo().performClick()
         composeRule.onNodeWithTag("motion-no-export").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("motion-reduced").performScrollTo().performClick()
+        verifyReducedMotion()
         composeRule.onNodeWithTag("motion-details-toggle").performScrollTo().performClick()
         composeRule.onNodeWithTag("motion-scene-details").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("motion-replay").performScrollTo().performClick()
-        composeRule.onNodeWithTag("motion-pause").performScrollTo().assertIsDisplayed()
+        startAndAdvance("motion-replay")
 
         // Account switch resets active playback state.
         composeRule.onNodeWithTag("mobile-motion-switch-account").performScrollTo().performClick()
+        composeRule.mainClock.advanceTimeBy(96)
         composeRule.onNodeWithTag("motion-play").performScrollTo().assertIsDisplayed()
+        composeRule.mainClock.autoAdvance = true
         composeRule.onNodeWithTag("motion-counter").assertTextContains("0:00", substring = true)
 
         // No mobile export or video download button in TV-541.
@@ -96,14 +144,13 @@ class MobileVectorPlaybackSmokeTest {
                 MobileVectorPlaybackSmokeHost(initialMode = mode)
             }
         }
-        composeRule.onNodeWithTag("motion-play").performScrollTo().performClick()
-        composeRule.onNodeWithTag("motion-pause").assertIsDisplayed()
+        startAndAdvance()
         // Both notifications arrive before the next composition/frame.
-        composeRule.runOnIdle {
+        composeRule.runOnUiThread {
             lifecycle.update(false)
             lifecycle.update(true)
         }
-        composeRule.onNodeWithTag("motion-play").assertIsDisplayed()
+        assertPausedAndFrameStable()
     }
 
     @Test
@@ -123,24 +170,25 @@ class MobileVectorPlaybackSmokeTest {
         composeRule.onNodeWithTag("motion-no-export").performScrollTo().assertIsDisplayed()
 
         // Play -> pause on background -> return stays paused.
-        composeRule.onNodeWithTag("motion-play").performScrollTo().performClick()
-        composeRule.onNodeWithTag("motion-pause").assertIsDisplayed()
+        startAndAdvance()
 
-        composeRule.runOnIdle { inForeground = false }
-        composeRule.onNodeWithTag("motion-play").assertIsDisplayed()
+        composeRule.runOnUiThread { inForeground = false }
+        assertPausedAndFrameStable()
 
         composeRule.runOnIdle { inForeground = true }
-        composeRule.onNodeWithTag("motion-replay").performScrollTo().performClick()
-        composeRule.onNodeWithTag("motion-pause").assertIsDisplayed()
+        composeRule.onNodeWithTag("motion-play").performScrollTo().assertIsDisplayed()
 
-        // Reduced motion and semantic details disclosure.
-        composeRule.onNodeWithTag("motion-reduced").performScrollTo().performClick()
+        // Reduced motion and semantic details disclosure, while playback is paused.
+        verifyReducedMotion()
         composeRule.onNodeWithTag("motion-details-toggle").performScrollTo().performClick()
         composeRule.onNodeWithTag("motion-scene-details").performScrollTo().assertIsDisplayed()
+        startAndAdvance("motion-replay")
 
-        // Account switch resets playback state and counter.
+        // Account switch resets active playback state and counter.
         composeRule.onNodeWithTag("mobile-motion-switch-account").performScrollTo().performClick()
+        composeRule.mainClock.advanceTimeBy(96)
         composeRule.onNodeWithTag("motion-play").performScrollTo().assertIsDisplayed()
+        composeRule.mainClock.autoAdvance = true
         composeRule.onNodeWithTag("motion-counter").assertTextContains("0:00", substring = true)
 
         composeRule.onNodeWithText("Export MP4", ignoreCase = true).assertDoesNotExist()
