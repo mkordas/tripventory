@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-efficiency-integrated": {
-      "owner": "E-2026-12-24T10:48Z",
-      "expectedHead": "86f0ee7ec4408485c6e9561dad08ee72e33fee44",
-      "baseHead": "86f0ee7ec4408485c6e9561dad08ee72e33fee44",
-      "leaseUntil": "2026-12-24T10:53:47.655Z"
-    }
-  }
+  "leases": {}
 }
