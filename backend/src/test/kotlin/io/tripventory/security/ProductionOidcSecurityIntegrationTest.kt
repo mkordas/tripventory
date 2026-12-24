@@ -74,6 +74,7 @@ class ProductionOidcSecurityIntegrationTest {
         assertEquals(401, get("/api/v1/airports/KRK").statusCode())
         assertEquals(401, get("/api/v1/sights/top-1000/progress").statusCode())
         assertEquals(401, get("/api/v1/sights/top-1000").statusCode())
+        assertEquals(401, get("/api/v1/sharing/circles").statusCode())
 
         val wrongIssuer = get("/api/v1/flights", "wrong-issuer-token")
         assertEquals(401, wrongIssuer.statusCode())

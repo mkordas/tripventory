@@ -6,11 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.Canvas
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -34,13 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiStrings
@@ -185,7 +176,8 @@ internal fun SightScoreProfile(
                         horizontalArrangement = Arrangement.spacedBy(28.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        ScoreRadar(score, accents, Modifier.weight(1f), height = 248.dp)
+                        ScoreRadar(score, accents, Modifier.weight(1f), height = 248.dp,
+                            gestureHint = strings.text(UiTextWorld.SIGHT_SCORE_RADAR_MOUSE))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) { criteria() }
                     }
                     summary()
@@ -193,7 +185,8 @@ internal fun SightScoreProfile(
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (!explanation) {
-                        ScoreRadar(score, accents, Modifier.fillMaxWidth(), height = 208.dp)
+                        ScoreRadar(score, accents, Modifier.fillMaxWidth(), height = 208.dp,
+                            gestureHint = strings.text(UiTextWorld.SIGHT_SCORE_RADAR_TOUCH))
                         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { criteria() }
                         summary()
                     } else {
@@ -256,92 +249,6 @@ internal fun SightScoreComparison(leftName: String, left: SightScore, rightName:
                     }
                 }
             }
-        }
-    }
-}
-
-/** Restore the original five data-visualization accents, calibrated for either theme. */
-@Composable
-private fun scoreAxisAccents(): List<Color> {
-    val scheme = MaterialTheme.colorScheme
-    val contrast = if (scheme.surface.luminance() > 0.5f) 0.40f else 0.08f
-    return listOf(
-        Color(0xFFE5B65F), Color(0xFFB29BE5), Color(0xFF82AFDD), Color(0xFFDE91B6), Color(0xFF75C9AF),
-    ).map { lerp(it, scheme.onSurface, contrast) }
-}
-
-/** Axes follow the order of the adjacent labelled rows, clockwise from the top. */
-@Composable
-private fun ScoreRadar(score: SightScore, accents: List<Color>, modifier: Modifier, height: Dp) {
-    val scheme = MaterialTheme.colorScheme
-    val brand = scheme.primary
-    val grid = scheme.onSurfaceVariant.copy(alpha = 0.24f)
-    val values = SightScoreDimension.entries.map { score.criterion(it) / 1000f }
-    val measurer = rememberTextMeasurer()
-    val axisStyle = MaterialTheme.typography.labelSmall.copy(color = scheme.onSurface, fontWeight = FontWeight.Bold)
-    val labels = values.indices.map { measurer.measure((it + 1).toString(), axisStyle) }
-    Canvas(modifier.height(height).testTag("sight-score-radar")) {
-        val labelRadius = labels.maxOf { maxOf(it.size.width, it.size.height) } / 2f + 4.dp.toPx()
-        val radius = (size.minDimension / 2f - labelRadius * 2f - 10.dp.toPx()).coerceAtLeast(1f)
-        fun vertex(index: Int, ratio: Float): Offset {
-            val theta = index * 2 * kotlin.math.PI / values.size
-            return center + Offset(kotlin.math.sin(theta).toFloat(), -kotlin.math.cos(theta).toFloat()) * (radius * ratio)
-        }
-        fun polygon(scale: (Int) -> Float) = Path().apply {
-            values.indices.forEach { index ->
-                val pt = vertex(index, scale(index))
-                if (index == 0) moveTo(pt.x, pt.y) else lineTo(pt.x, pt.y)
-            }
-            close()
-        }
-
-        // Quiet atmospheric field and a precise four-ring calibration grid.
-        drawPath(polygon { 1f }, Brush.radialGradient(
-            listOf(brand.copy(alpha = 0.04f), brand.copy(alpha = 0.12f)), center, radius,
-        ))
-        for (ring in 1..4) {
-            drawPath(polygon { ring / 4f }, grid, style = Stroke(if (ring == 4) 1.4.dp.toPx() else 0.8.dp.toPx()))
-        }
-        values.indices.forEach { drawLine(grid, center, vertex(it, 1f), 0.8.dp.toPx()) }
-
-        val trace = polygon { values[it] }
-        drawPath(trace, Brush.radialGradient(
-            listOf(brand.copy(alpha = 0.07f), brand.copy(alpha = 0.28f)), center, radius,
-        ))
-        // Facets and luminous edges retain the exact radii; no smoothing or score inflation.
-        values.indices.forEach { index ->
-            val next = (index + 1) % values.size
-            val start = vertex(index, values[index])
-            val end = vertex(next, values[next])
-            val facet = Path().apply {
-                moveTo(center.x, center.y)
-                lineTo(start.x, start.y)
-                lineTo(end.x, end.y)
-                close()
-            }
-            drawPath(facet, Brush.radialGradient(
-                listOf(Color.Transparent, accents[index].copy(alpha = 0.23f)), center, radius,
-            ))
-            if ((start - end).getDistance() > 0.5f) {
-                val edge = Brush.linearGradient(listOf(accents[index], accents[next]), start, end)
-                drawLine(brand.copy(alpha = 0.17f), start, end, 7.dp.toPx(), cap = StrokeCap.Round)
-                drawLine(edge, start, end, 2.4.dp.toPx(), cap = StrokeCap.Round)
-            }
-        }
-        values.forEachIndexed { index, value ->
-            val point = vertex(index, value)
-            val accent = accents[index]
-            val glow = 11.dp.toPx()
-            drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.50f), Color.Transparent), point, glow),
-                radius = glow, center = point)
-            drawCircle(accent, 4.8.dp.toPx(), point)
-            drawCircle(lerp(accent, scheme.onSurface, 0.70f), 2.2.dp.toPx(), point)
-        }
-        labels.forEachIndexed { index, label ->
-            val anchor = vertex(index, 1f + (labelRadius + 6.dp.toPx()) / radius)
-            drawCircle(accents[index].copy(alpha = 0.19f), labelRadius, anchor)
-            drawCircle(accents[index].copy(alpha = 0.65f), labelRadius, anchor, style = Stroke(0.8.dp.toPx()))
-            drawText(label, topLeft = anchor - Offset(label.size.width / 2f, label.size.height / 2f))
         }
     }
 }

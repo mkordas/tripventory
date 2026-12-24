@@ -2911,7 +2911,7 @@ The first user outcome is the offline Best window card on the flight page. The g
 
 ### TV-1266 - Name city lights on night flights
 **PLANNED** · Med · S · P2 · Depends: TV-1262 · Lanes: shared-domain/flight-preview/city-lights, compose-ui/flight/best-window
-- **Run:** ui · Why: a second sight type needs restrained wording and captures.
+- **Run:** ui-lite · Why: the existing card, night-score formula, list limit and states are pinned; inspect captures.
 - **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
 - **Touch:** `shared/.../flight/preview/CityLights.kt` (new), `composeApp/.../flight/preview/BestWindowCard.kt`, seven locale files.
 - **Spec:** For passes in the dark, list large cities only: World Capitals and Top Cities set members. First confirm that the offline place snapshot carries their coordinates and set membership; if not, add membership to the snapshot. Range 60 km, at least 10 km to the side, capped by the horizon. Show up to three under "City lights", separate from the daylight verdict. Add a night verdict, by the contract's score with weight 1 and its moved-route check, only when no daylight sight exists.
@@ -3719,6 +3719,67 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 - **Spec:** Root Flights opens on saved history; compact full-history counts, search, collapsed advanced filters, local departure month groups. Explicit add and import actions; airport tools remain reachable above the list. Reuse shared Compose, existing capture and detail flows, no backend changes.
 - **Accept:** Quick Capture and Discovery open the same editor directly; manual/date-only and offline paths preserved; successful scheduled capture returns to history. Preserve stable flight IDs and list position on detail return, localized PL/EN and all existing locales; no false airport-visit claims. Inspect phone and wide first-view captures.
 - **Verify:** scripts/check.sh composeApp '*Flight*'; existing flight, Quick Capture and Android smoke tests; current-head Flights visual gate.
+
+## E12 - Globe Rendering Engine
+
+### TV-1191 - Show Flight Journey on a reusable 3D globe
+**PLANNED** · High · L · P1 · Depends: none · IntegratesWith: TV-505 · ReleaseRequires: TV-1192 · Lanes: compose-ui/globe, compose-ui/flight/journey
+- **Run:** ui · Needs: vision · Why: new renderer, new visual direction and actual screenshot qualification on phone and desktop.
+- **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
+- **Scope:** One shared Compose/Skia engine with separate scene, camera and renderer. Flight Journey is the first consumer and keeps its 2D map. Overview, follow, chase and cinematic replay; day and night at the depicted instant; Atlas, Satellite and City lights styles; aircraft families with a generic fallback.
+- **Accept:** Recorded, live, last-known, estimated, planned, abandoned and missing stretches are drawn differently and an estimate never looks observed. Antimeridian and polar routes are continuous. Works offline without a provider call. Reduced motion has no continuous movement. Controls are 48 dp and never overlap at 360 dp. Devices without fragment programs draw the Atlas fallback.
+- **Non-goals:** Video export, a second journey engine, terrain, weather, clouds, liveries, invented pitch, roll or altitude.
+- **Verify:** `scripts/check.sh composeApp '*Globe*'`; focused Web E2E `LiveFlightJourneyWebE2ETest`; registered phone, 360 dp and wide captures.
+
+### TV-1192 - Qualify the globe on physical phones
+**PLANNED** · Med · S · P1 · Depends: TV-1191 · Lanes: tests/globe-device, docs/globe-qualification
+- **Run:** ops · Needs: device · Why: software-rendered browsers and offscreen frames cannot prove GPU frame time, heat or memory.
+- **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
+- **Spec:** On one mid-range Android 13+, one Android 12 or older and one iPhone at the release revision, record frame time while dragging, in chase replay and in each style; memory before and after choosing a picture style; temperature after ten minutes of replay; TalkBack and VoiceOver order; and backgrounding during replay. Use synthetic journeys.
+- **Accept:** 60 FPS target and at least 30 FPS sustained in Atlas, no memory growth across ten openings, and a correct fallback on the older Android. A failed row keeps the globe behind the flat map on that platform.
+- **Verify:** Evidence with device, OS and build in the status document; no emulator result is reported as a device result.
+
+### TV-1193 - Add a side view to the globe camera
+**PLANNED** · Low · S · P1 · Depends: TV-1191 · Lanes: compose-ui/globe/camera
+- **Run:** code-low · Why: one pure pose function and two camera modes; numbers and tests are pinned.
+- **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
+- **Existing:** Which side has better views is decided elsewhere: TV-1204, TV-1205 and TV-1208 in E13 own sights, score and Sun. TV-1209 puts this camera into the flight preview. This ticket adds no advice, copy, buttons or catalogue reads.
+- **Touch:** `composeApp/.../globe/GlobeCamera.kt`, `composeApp/.../globe/GlobeCameraState.kt`, `GlobeCameraTest.kt`.
+- **Spec:** Add `GlobeCameraPose.sideView(position, courseDegrees, side)` and the modes `SIDE_LEFT` and `SIDE_RIGHT`. The pose targets the surface point 100 km to that side of the aircraft, with heading course − 90° or + 90°, `MIN_RANGE` and `MAX_TILT`. This is a raised view from about 58 km, not the view from a seat: the engine orbits a surface point and its map has no detail closer in. Do not change the renderer, the range limits or existing modes. The modes track the aircraft as Follow does; dragging takes over, and reduced motion switches at once.
+- **Accept:** For 360 × 420 and 900 × 700 viewports, the aircraft is at 65–75% of the height, points 26, 82 and 120 km to the side are at 45–65%, and the horizon is at 30–37%. Left and right mirror each other; reversing the course swaps them. Also test courses across north, the date line, a position near a pole, and a missing course (the mode is not offered).
+- **Verify:** `scripts/check.sh composeApp '*GlobeCamera*'`.
+
+### TV-1194 - Use the globe as a Motion Engine scene
+**PLANNED** · High · M · P2 · Depends: TV-1191, TV-511 · Lanes: compose-ui/motion/globe
+- **Run:** ui · Needs: vision · Why: adds a camera-driven scene type to the deterministic Motion contract.
+- **Contract:** [Motion Engine](../architecture/MOTION_ENGINE.md) and [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md#cinematic-camera-and-motion).
+- **Spec:** Wrap `GlobeRenderer.draw` and `GlobeCameraTimeline` in a registered Motion scene for Wrapped and Travel Story (PR #849). The scene receives only redacted facts from TV-534.
+- **Accept:** The same frame number always gives the same picture; personal Wrapped shows country highlights only and no individual personal route. MP4 stays with TV-514, TV-518 and TV-550 to TV-554, and no export claim is made here.
+- **Verify:** Frame hash tests for repeated and out-of-order seeks; `scripts/check.sh composeApp '*MotionGlobe*'`.
+
+### TV-1195 - Show a lifetime of travel on one globe
+**PLANNED** · High · M · P2 · Depends: TV-1191 · Lanes: compose-ui/overview/globe
+- **Run:** ui · Needs: vision · Why: new visual composition of many routes and visited territories.
+- **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
+- **Spec:** Visited territories come from the canonical 270-territory footprint and routes from completed flights, merged by airport pair with quiet weight by count. `GlobeScene.visitedKeys` already draws the tint. Entry point is the Overview map; no new endpoint unless existing reads are insufficient.
+- **Accept:** Counts equal Overview for the active country lens; planned flights are excluded; 1,000 routes stay within the frame budget through merging; text equivalent for screen readers.
+- **Verify:** `scripts/check.sh composeApp '*LifetimeGlobe*'`; registered phone and wide captures.
+
+### TV-1196 - Share a private picture of a flight on the globe
+**PLANNED** · Med · S · P3 · Depends: TV-1191 · Lanes: compose-ui/flight/journey-share
+- **Run:** ui · Needs: vision · Why: composes a shareable card from an existing frame.
+- **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
+- **Spec:** Render one still offscreen with the current style and camera and hand it to the platform share sheet through the existing card-sharing path. Off by default: flight number, date, exact position and live state. Live sharing with people stays with Live Moments (TV-1050 to TV-1063).
+- **Accept:** Nothing is uploaded or stored on a server; the preview shows exactly what is shared; NASA credit is included when a picture style is used.
+- **Verify:** Compose test of the redaction defaults; registered phone capture.
+
+### TV-1197 - Add a physical relief style and sharper close-ups
+**PLANNED** · Med · M · P3 · Depends: TV-1192 · Lanes: data/globe-imagery, compose-ui/globe/imagery
+- **Run:** ui · Needs: vision · Why: dataset choice, colour and picture quality are judged by eye.
+- **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
+- **Spec:** Add a relief style from a freely usable dataset such as Natural Earth or NASA topography. Bundled pictures are 4096 × 2048, about 10 km per pixel, and look soft in chase and short routes. Qualify regional tiles within the package budget or a documented optional download.
+- **Accept:** Licence, checksum, size and rebuild script recorded; Atlas stays default and fully offline; no paid tile dependency; package growth measured.
+- **Verify:** `python3 scripts/check-data-sources.py`; registered captures of short-haul and chase.
 
 ## R0 - Production readiness, travel intelligence and live moments (TV-1000 reset)
 
@@ -4740,7 +4801,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1174 - Research and extend existing Experience Variants data
 **PLANNED** · Med · M · P2 · Depends: TV-1035 · Lanes: shared-domain/experience-variants, backend-places/experience-variants
-- **Run:** research · Needs: web-research · Why: the typed variant profile/factor loader and DTOs already exist; verify and add more variants without replacing them.
+- **Run:** research · Model: Gemini Helium high · Needs: web-research · Why: reconcile distinct access variants and identity evidence across independently scoped experiences; the typed loader and DTOs already exist.
 - **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
 - **Spec:** Follow the current `EXTENDED_PROFILE_HEADER` and `VARIANT_FACTOR_HEADER` in the product contract; preserve the Trevi and Colosseum variants. Add independently sourced variants for Eiffel Tower stairs/second floor vs summit and Skocjan standard vs extended route, plus Matterhorn viewing versus separately scoped mountaineering only if identity and access evidence support it. Use stable variant IDs, explicit amounts/currency scale, month windows, time-of-day, limits and booking/access facts.
 - **Edge cases:** Unknown cells remain empty; variant-specific factors must link to the corresponding `(place_key, variant_id)` profile; no implicit inherited conditions or achievements. Distinguish variants from independently catalogued child attractions.

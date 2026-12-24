@@ -215,7 +215,6 @@ fun MobileVectorPlaybackSmokeHost(
                     modifier = Modifier
                         .fillMaxSize()
                         .safeDrawingPadding()
-                        .verticalScroll(rememberScrollState())
                         .padding(16.dp)
                         .testTag("mobile-motion-smoke-host"),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -244,50 +243,58 @@ fun MobileVectorPlaybackSmokeHost(
                         }
                     }
 
-                    AccountScopedAchievements(account) {
-                        when (mode) {
-                            MobileVectorPlaybackMode.V1 -> {
-                                val input = remember(account) { MobileVectorPlaybackFixtures.syntheticV1Input(account) }
-                                var prefs by remember(account) { mutableStateOf(WrappedVideoPreferences()) }
-                                WrappedVideoPanel(
-                                    input = input,
-                                    year = 2025,
-                                    format = WrappedFormat.STORY_9_16,
-                                    rangeMode = false,
-                                    explorerRankEnabled = false,
-                                    preferences = prefs,
-                                    onPreferencesChange = { prefs = it },
-                                    settings = {},
-                                )
-                            }
-                            MobileVectorPlaybackMode.V2 -> {
-                                val measurer = rememberTextMeasurer(cacheSize = 64)
-                                val density = LocalDensity.current
-                                val direction = LocalLayoutDirection.current
-                                val fonts = collectorFontFamily()
-                                val env = remember(uiStrings, measurer, density, fonts, direction) {
-                                    MotionSceneEnvironment(
-                                        MotionSceneText { key, _ -> uiStrings.text(key).takeUnless { it == key } },
-                                        measurer,
-                                        density,
-                                        fonts,
-                                        direction,
+                    // Keep the synthetic account/mode controls outside the scrollable player.
+                    // A native swipe can continue decelerating after the header is reported
+                    // hittable; a tap then misses the old moving target. The real player still
+                    // scrolls and uses the same account-keyed production lifecycle.
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                    ) {
+                        AccountScopedAchievements(account) {
+                            when (mode) {
+                                MobileVectorPlaybackMode.V1 -> {
+                                    val input = remember(account) { MobileVectorPlaybackFixtures.syntheticV1Input(account) }
+                                    var prefs by remember(account) { mutableStateOf(WrappedVideoPreferences()) }
+                                    WrappedVideoPanel(
+                                        input = input,
+                                        year = 2025,
+                                        format = WrappedFormat.STORY_9_16,
+                                        rangeMode = false,
+                                        explorerRankEnabled = false,
+                                        preferences = prefs,
+                                        onPreferencesChange = { prefs = it },
+                                        settings = {},
                                     )
                                 }
-                                val preparation = remember(account, env) {
-                                    val (doc, snapshot) = MobileVectorPlaybackFixtures.syntheticV2Composition(accountNamespace = account)
-                                    MotionCompositionRegistry().prepare(doc, env, snapshot)
-                                }
-                                when (preparation) {
-                                    is MotionCompositionPreparation.Ready -> MotionCompositionPlayer(
-                                        renderer = preparation.renderer,
-                                        accountNamespace = account,
-                                        fps = MotionOutputProfile.NATIVE_FPS,
-                                    )
-                                    is MotionCompositionPreparation.Unsupported -> Text(
-                                        preparation.detail,
-                                        modifier = Modifier.testTag("motion-empty"),
-                                    )
+                                MobileVectorPlaybackMode.V2 -> {
+                                    val measurer = rememberTextMeasurer(cacheSize = 64)
+                                    val density = LocalDensity.current
+                                    val direction = LocalLayoutDirection.current
+                                    val fonts = collectorFontFamily()
+                                    val env = remember(uiStrings, measurer, density, fonts, direction) {
+                                        MotionSceneEnvironment(
+                                            MotionSceneText { key, _ -> uiStrings.text(key).takeUnless { it == key } },
+                                            measurer,
+                                            density,
+                                            fonts,
+                                            direction,
+                                        )
+                                    }
+                                    val preparation = remember(account, env) {
+                                        val (doc, snapshot) = MobileVectorPlaybackFixtures.syntheticV2Composition(accountNamespace = account)
+                                        MotionCompositionRegistry().prepare(doc, env, snapshot)
+                                    }
+                                    when (preparation) {
+                                        is MotionCompositionPreparation.Ready -> MotionCompositionPlayer(
+                                            renderer = preparation.renderer,
+                                            accountNamespace = account,
+                                            fps = MotionOutputProfile.NATIVE_FPS,
+                                        )
+                                        is MotionCompositionPreparation.Unsupported -> Text(
+                                            preparation.detail,
+                                            modifier = Modifier.testTag("motion-empty"),
+                                        )
+                                    }
                                 }
                             }
                         }
