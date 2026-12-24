@@ -403,7 +403,9 @@ def model_slots(it):
     p = (profiles or {}).get(it["profile"])
     slots = list(p["slots"]) if p else []
     if it.get("override"):
-        slots = [("override", it["override"][0], it["override"][1])] + [s for s in slots if s[0] != "primary"]
+        override_model, override_effort = it["override"]
+        slots = [("override", override_model, override_effort)] + [
+            s for s in slots if s[0] != "primary" and (s[0] == "fallback" or s[1]["id"] != override_model["id"])]
     if place_rating(it):
         slots = [slot for slot in slots if slot[1]["id"] in PLACE_RATING_MODELS and
                  slot[2] in ("high", "xhigh", "max")]
@@ -517,6 +519,13 @@ def parse_run(it):
             it["override"][0]["id"] not in PLACE_RATING_MODELS or
             it["override"][1] not in ("high", "xhigh", "max")):
         it["run_errors"].append("place-rating override requires an approved strong model at high effort")
+    if it["override"] and it["profile"] in {"secure", "secure-pinned"}:
+        # A per-ticket preference may strengthen an approved security slot, never
+        # bypass the model or effort floor of this risk profile.
+        model, effort = it["override"]
+        if not any(m["id"] == model["id"] and effort_at_least(effort, floor)
+                   for _, m, floor in (profiles or {}).get(it["profile"], {}).get("slots", [])):
+            it["run_errors"].append("security override requires an approved model at its profile effort floor")
     if it["override"] and not fresh_model_allowed(it, it["override"][0]["id"]):
         it["run_errors"].append("Model: override is forbidden for this tier or effective Needs")
     if it["tier"] == "low" and it["override"] and not low_model_effort_ok(
@@ -591,12 +600,34 @@ if route_enabled and (
     sys.stderr.write("Invalid local model routing configuration.\n")
     sys.exit(2)
 
+def slot_caps(model, route):
+    caps = research_caps if route == "research" else visual_caps if route == "visual" else base_caps
+    # HIGH uses one actual model; preserve its explicitly declared extra capabilities.
+    return caps | base_caps if model == route_base == route_visual else caps
+
+
 def routed_slot(it):
     """Return (model ID, capability route), even when one model serves multiple routes."""
     if not route_enabled:
         return None, "base"
     needs = set(effective_needs(it))
     eligible = {model["id"] for _, model, _ in fresh_model_slots(it)}
+    # Respect an eligible, actually launchable ticket override first. Reuse the
+    # same route/capability checks for text, known URLs and discovery; no queries
+    # or additional model call are needed to select the model.
+    if it.get("override"):
+        chosen = it["override"][0]["id"]
+        preferred = None
+        if chosen in eligible and chosen in agent_models:
+            if "web-research" in needs and route_research and (
+                    chosen == route_research or chosen == route_visual == "gemini-4-neon"):
+                preferred = (chosen, "research")
+            elif chosen == route_base:
+                preferred = (chosen, "visual" if route_base == route_visual else "base")
+            elif chosen in {route_visual, route_light}:
+                preferred = (chosen, "visual")
+        if preferred and needs <= slot_caps(*preferred):
+            return preferred
     if "web-research" in needs:
         if route_research:
             # Rating and security judgement are not bulk fact collection.
@@ -613,17 +644,17 @@ def routed_slot(it):
         if it["tier"] == "high" or it["profile"] in {"secure", "secure-pinned", "place-rating"}:
             return route_visual, "visual"
         if it["profile"] in {"art", "design", "ui", "review"} and route_visual == "gemini-4-neon" and route_visual in eligible:
-            if not (it.get("override") and it["override"][0]["id"] == route_light):
-                return route_visual, "visual"
+            return route_visual, "visual"
         light = route_light or route_visual
         return light if light in eligible else route_visual, "visual"
     if "vision" in needs:
         light = route_light or route_visual
-        if it["profile"] == "ui-lite" or (it.get("override") and it["override"][0]["id"] == light):
+        if it["profile"] == "ui-lite":
             if light in eligible:
                 return light, "visual"
         return route_visual, "visual"
-    if it["tier"] == "med" and it["profile"] == "secure-pinned" and route_visual == "gemini-4-neon":
+    if (it["tier"] == "med" and it["profile"] in {"secure", "secure-pinned"}
+            and route_visual == "gemini-4-neon" and route_visual in eligible):
         return route_visual, "visual"
     return route_base, "visual" if route_base == route_visual else "base"
 
@@ -633,10 +664,7 @@ def routed_model(it):
 def caps_for(it):
     if not route_enabled:
         return agent_caps
-    model, route = routed_slot(it)
-    caps = research_caps if route == "research" else visual_caps if route == "visual" else base_caps
-    # HIGH uses one actual model; preserve its explicitly declared extra capabilities.
-    return caps | base_caps if model == route_base == route_visual else caps
+    return slot_caps(*routed_slot(it))
 
 raw_fixed_effort = os.environ.get("TRIPVENTORY_FIXED_EFFORT")
 fixed_effort_model = os.environ.get("TRIPVENTORY_FIXED_EFFORT_MODEL")
@@ -656,16 +684,16 @@ def research_effort_floor(it, model_id, floor):
     return floor
 
 def fixed_effort_for(model_id, it, floor):
-    # Explicit fixed effort (HIGH Neon or GLM) wins; otherwise the local visual
-    # Helium route uses Medium for LOW and High for MED, without raising fact research.
+    # The fixed tier effort (HIGH Neon or GLM) wins. Helium uses Medium for
+    # bounded work; a higher profile or explicit override floor remains binding.
+    # A MED label alone does not make fully specified ui-lite expensive.
     if fixed_effort is not None and (fixed_effort_model is None or fixed_effort_model == model_id):
         return fixed_effort
     if route_enabled and model_id == "gemini-helium":
         if set(effective_needs(it)) & {"web", "web-research"}:
             return research_effort_floor(it, model_id, floor)
         if routed_slot(it)[1] == "visual":
-            target = "medium" if it["tier"] == "low" else "high"
-            return target if effort_at_least(target, floor) else floor
+            return "medium" if effort_at_least("medium", floor) else floor
     return None
 
 def caps_ok(it):

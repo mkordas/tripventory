@@ -219,7 +219,7 @@ as override, primary or an economical choice. The launcher takes the effort from
 `TRIPVENTORY_MODELS=<id> scripts/backlog-item.sh --run-model TV-xxx` (prints `<model> <effort>`), refuses a
 ticket that recommends another model, and records the same model and effort in the claim. The stronger
 fallback slot is for escalating a ticket that is already claimed, never for a fresh claim. A `Med` ticket whose
-profile lists neither GLM-5.3 nor another eligible model the launcher runs (for example open-ended `secure` without an approved research route)
+profile lists neither GLM-5.3 nor another eligible model the launcher runs
 is left to a direct client that runs a recommended model.
 
 For an operator with a verified Google AI Ultra OpenCode login, enable the owner-owned regular file
@@ -230,11 +230,18 @@ no fallback to GPT, Carbon or GLM when disabled. The Mac routes are:
 | Tier | Text implementation | Vision / UI | Public-source research |
 |---|---|---|---|
 | LOW | GLM Medium | Helium Medium | Helium Medium |
-| MED | GLM High | Helium High for `ui-lite` or an explicit eligible Helium UI override; Neon Medium or profile floor for complex UI and pinned security | Helium Medium or profile floor; Neon High for place ratings |
+| MED | GLM High | Helium Medium for `ui-lite`, higher when the ticket requires it; Neon Medium or profile floor for complex UI and pinned security; Neon XHigh for open security | Helium Medium or profile floor; Neon High for place ratings |
 | HIGH | Neon XHigh | Neon XHigh | Neon XHigh |
 
-A ticket must still recommend the selected model as an eligible fresh-claim slot. MED open-ended
-security retains an explicitly qualified strong model; the Mac does not downgrade it to GLM or Helium.
+A ticket must still recommend the selected model as an eligible fresh-claim slot. The launcher
+uses an available, capability-compatible `Model:` override first, including its effort floor, then the
+usual profile route. An override cannot weaken the approved security model/effort floor.
+MED open-ended security uses the already approved Neon XHigh slot (when available); the independent
+security review and adversarial evidence remain required. Do not downgrade it to GLM or Helium.
+For bounded facts and fully specified `ui-lite`, use Helium Medium even at MED. Use an explicit
+higher effort for genuinely harder evidence reconciliation or visual work, not merely because a
+batch is larger; `ui`, `art`, `design` and `place-rating` retain their existing quality floors.
+The owner still runs only `/next low|med|high`; no extra classifier or paid model-selection call.
 Helium cannot own any HIGH claim. Carbon is retired, including new direct claims; historical claim
 IDs and provenance are preserved and existing Carbon sessions must stop rather than silently switch.
 Hydrogen is an explicit availability fallback for historical sessions, not an automatic new route.

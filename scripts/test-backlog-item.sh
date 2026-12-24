@@ -719,7 +719,9 @@ if TRIPVENTORY_CAPS=render dispatch --next low >/dev/null 2>&1; then echo 'visio
   export TRIPVENTORY_ROUTE_BASE_MODEL=glm-5.3 TRIPVENTORY_ROUTE_VISUAL_MODEL=gemini-4-hydrogen TRIPVENTORY_ROUTE_BASE_CAPS=web
   [[ "$(dispatch --run-model TV-984)" == 'gemini-4-hydrogen medium' ]]
   if dispatch --run-model TV-980 >/dev/null 2>&1; then echo 'GLM accepted web ticket'; exit 1; fi
-  if dispatch --run-model TV-981 >/dev/null 2>&1; then echo 'text ticket routed to visual model'; exit 1; fi
+  # A capable explicitly named alternative is different from leaking visual caps.
+  [[ "$(dispatch --run-model TV-981)" == 'gemini-4-hydrogen medium' ]]
+  [[ "$(dispatch --run-route TV-981)" == visual ]]
   TRIPVENTORY_ROUTE_BASE_CAPS= dispatch --claimable TV-984
   if TRIPVENTORY_ROUTE_BASE_CAPS= dispatch --claimable TV-980 >/dev/null 2>&1; then echo 'visual web leaked to base model'; exit 1; fi
   if TRIPVENTORY_ROUTE_BASE_CAPS= dispatch --run-model TV-980 >/dev/null 2>&1; then echo 'run-model ignored per-route capabilities'; exit 1; fi
@@ -744,9 +746,8 @@ if TRIPVENTORY_CAPS=render dispatch --next low >/dev/null 2>&1; then echo 'visio
   if TRIPVENTORY_ROUTE_BASE_CAPS=vision dispatch --run-model TV-987 >/dev/null 2>&1; then echo 'visual research bypassed declared research capability'; exit 1; fi
   [[ "$(dispatch --run-model TV-984)" == 'gemini-4-hydrogen medium' ]]
 )
-# Owner-approved pinned security is narrowly routed to MED Neon Medium. An ordinary
-# secure or text task must not inherit the capability or model; real field needs
-# still fail closed before claim, and the original model provenance is enforced.
+# Pinned security uses MED Neon Medium; unresolved security uses only the approved
+# Neon XHigh slot. Ordinary text and hard field needs stay on their original gates.
 (
   export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md"
   export TRIPVENTORY_MODELS=glm-5.3,gemini-4-neon TRIPVENTORY_CAPS=vision,render,web
@@ -778,7 +779,11 @@ EOT
   grep -Fxq -- '- reasoning_effort: `medium`' "$tmp/secure-metadata"
   if TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-991 --direct >/dev/null 2>&1; then echo 'wrong security claim model'; exit 1; fi
   if TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=low dispatch --claim-metadata TV-991 --direct >/dev/null 2>&1; then echo 'security accepted below medium'; exit 1; fi
-  for blocked in TV-992 TV-993 TV-995; do
+  [[ "$(dispatch --run-model TV-992)" == 'gemini-4-neon xhigh' ]]
+  dispatch --claimable TV-992
+  TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=xhigh dispatch --claim-metadata TV-992 --direct >/dev/null
+  if TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-992 --direct >/dev/null 2>&1; then echo 'open security accepted below xhigh'; exit 1; fi
+  for blocked in TV-993 TV-995; do
     if dispatch --claimable "$blocked" >/dev/null 2>&1; then echo "blocked security/evidence ticket claimable: $blocked"; exit 1; fi
   done
   [[ "$(dispatch --run-model TV-994)" == 'glm-5.3 high' ]]
@@ -787,7 +792,7 @@ EOT
   printf '**Status:** IMPLEMENTED\n' >"$STATUS_DIR/TV-995.md"
   dispatch --release-ready TV-994
   rm "$STATUS_DIR/TV-995.md"
-  [[ "$(OPEN_PRS_TEXT='#42 example (TV-991)' dispatch --next med | head -n1)" == '### TV-994 - Store preparation without credentials' ]]
+  [[ "$(OPEN_PRS_TEXT=$'#42 example (TV-991)\n#43 example (TV-992)' dispatch --next med | head -n1)" == '### TV-994 - Store preparation without credentials' ]]
   unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
   export TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS=web
   if dispatch --claimable TV-991 >/dev/null 2>&1; then echo 'GLM-only route claimed pinned security'; exit 1; fi
@@ -797,6 +802,10 @@ EOT
   printf '\n### TV-997 - Incorrect open security tier\n**PLANNED** · Low · S · P1 · Depends: none\n- **Run:** secure · Why: invalid tier.\n' >>"$BACKLOG_FILE"
   if dispatch --doctor >"$tmp/secure-doctor" 2>&1; then echo 'generic security accepted LOW tier'; exit 1; fi
   grep -Fq 'TV-997: secure requires MED or HIGH tier' "$tmp/secure-doctor"
+  printf '\n### TV-998 - Weak security override\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** secure · Model: GLM-5.3 high · Why: invalid.\n### TV-999 - Underpowered security override\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** secure · Model: Gemini 4 Neon medium · Why: invalid.\n' >>"$BACKLOG_FILE"
+  if dispatch --doctor >"$tmp/secure-doctor" 2>&1; then echo 'weak security overrides accepted'; exit 1; fi
+  grep -Fq 'TV-998: security override requires an approved model at its profile effort floor' "$tmp/secure-doctor"
+  grep -Fq 'TV-999: security override requires an approved model at its profile effort floor' "$tmp/secure-doctor"
   if dispatch --claimable TV-997 >/dev/null 2>&1; then echo 'LOW secure ticket claimable'; exit 1; fi
 )
 # Helium discovery gets its own capability route and true claim effort.
@@ -834,6 +843,21 @@ EOT
 ### TV-980 - High text with Docker
 **PLANNED** · High · S · P0 · Depends: none
 - **Run:** code · Needs: docker · Why: local tests.
+### TV-981 - Bounded MED visual
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** ui-lite · Why: fully pinned.
+### TV-982 - MED text with qualified Neon override
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** code · Model: Gemini 4 Neon high · Why: difficult implementation under fixed contract.
+### TV-983 - MED text with qualified Helium override
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** code · Model: Gemini Helium high · Why: owner-pinned preference.
+### TV-984 - Bounded MED visual with stronger floor
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** ui-lite · Model: Gemini Helium high · Why: delicate interactions.
+### TV-985 - MED source discovery with Neon override
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** research · Model: Gemini 4 Neon high · Needs: web-research · Why: difficult judgement.
 EOT
   export TRIPVENTORY_MODELS=glm-5.3,gemini-helium,gemini-4-neon
   export TRIPVENTORY_CAPS=vision,render,web,web-research
@@ -852,6 +876,22 @@ EOT
   [[ "$(dispatch --run-model TV-978)" == 'gemini-helium high' ]]
   [[ "$(dispatch --run-model TV-979)" == 'gemini-4-neon medium' ]]
   [[ "$(dispatch --run-route TV-979)" == visual ]]
+  [[ "$(dispatch --run-model TV-981)" == 'gemini-helium medium' ]]
+  [[ "$(dispatch --run-model TV-982)" == 'gemini-4-neon high' ]]
+  [[ "$(dispatch --run-route TV-982)" == visual ]]
+  [[ "$(dispatch --run-model TV-983)" == 'gemini-helium high' ]]
+  [[ "$(dispatch --run-model TV-984)" == 'gemini-helium high' ]]
+  [[ "$(dispatch --run-model TV-985)" == 'gemini-4-neon high' ]]
+  [[ "$(dispatch --run-route TV-985)" == research ]]
+  TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-981 --direct >/dev/null
+  TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-982 --direct >/dev/null
+  if TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-982 --direct >/dev/null 2>&1; then echo 'economical slot bypassed explicit model effort'; exit 1; fi
+  if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-984 --direct >/dev/null 2>&1; then echo 'bounded visual bypassed explicit high floor'; exit 1; fi
+  (
+    unset TRIPVENTORY_ROUTE_RESEARCH_MODEL
+    export TRIPVENTORY_CAPS=vision,render,web
+    if dispatch --claimable TV-985 >/dev/null 2>&1; then echo 'override bypassed Exa'; exit 1; fi
+  )
   [[ "$(dispatch --run-model TV-975)" == 'gemini-4-neon xhigh' ]]
   TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-971 --direct >/dev/null
   if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-973 --direct >/dev/null 2>"$tmp/helium-err"; then echo 'high research accepted with medium effort'; exit 1; fi

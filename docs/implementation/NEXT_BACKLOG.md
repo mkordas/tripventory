@@ -2911,7 +2911,7 @@ The first user outcome is the offline Best window card on the flight page. The g
 
 ### TV-1266 - Name city lights on night flights
 **PLANNED** · Med · S · P2 · Depends: TV-1262 · Lanes: shared-domain/flight-preview/city-lights, compose-ui/flight/best-window
-- **Run:** ui · Why: a second sight type needs restrained wording and captures.
+- **Run:** ui-lite · Why: the existing card, night-score formula, list limit and states are pinned; inspect captures.
 - **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
 - **Touch:** `shared/.../flight/preview/CityLights.kt` (new), `composeApp/.../flight/preview/BestWindowCard.kt`, seven locale files.
 - **Spec:** For passes in the dark, list large cities only: World Capitals and Top Cities set members. First confirm that the offline place snapshot carries their coordinates and set membership; if not, add membership to the snapshot. Range 60 km, at least 10 km to the side, capped by the horizon. Show up to three under "City lights", separate from the daylight verdict. Add a night verdict, by the contract's score with weight 1 and its moved-route check, only when no daylight sight exists.
@@ -4740,7 +4740,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 
 ### TV-1174 - Research and extend existing Experience Variants data
 **PLANNED** · Med · M · P2 · Depends: TV-1035 · Lanes: shared-domain/experience-variants, backend-places/experience-variants
-- **Run:** research · Needs: web-research · Why: the typed variant profile/factor loader and DTOs already exist; verify and add more variants without replacing them.
+- **Run:** research · Model: Gemini Helium high · Needs: web-research · Why: reconcile distinct access variants and identity evidence across independently scoped experiences; the typed loader and DTOs already exist.
 - **Contract:** [Experience Intelligence](../product/TRAVEL_INTELLIGENCE.md#experience-intelligence).
 - **Spec:** Follow the current `EXTENDED_PROFILE_HEADER` and `VARIANT_FACTOR_HEADER` in the product contract; preserve the Trevi and Colosseum variants. Add independently sourced variants for Eiffel Tower stairs/second floor vs summit and Skocjan standard vs extended route, plus Matterhorn viewing versus separately scoped mountaineering only if identity and access evidence support it. Use stable variant IDs, explicit amounts/currency scale, month windows, time-of-day, limits and booking/access facts.
 - **Edge cases:** Unknown cells remain empty; variant-specific factors must link to the corresponding `(place_key, variant_id)` profile; no implicit inherited conditions or achievements. Distinguish variants from independently catalogued child attractions.

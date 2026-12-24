@@ -487,8 +487,10 @@ esac
     def test_visual_routes_launch_exact_provider_and_resume_without_claim(self):
         self.enable_visual()
         for tier, model, effort in (("low", "gemini-helium", "medium"),
+                                    ("med", "gemini-helium", "medium"),
                                     ("med", "gemini-helium", "high"),
                                     ("med", "gemini-4-neon", "medium"),
+                                    ("med", "gemini-4-neon", "xhigh"),
                                     ("high", "gemini-4-neon", "xhigh")):
             with self.subTest(tier=tier):
                 self.log.unlink(missing_ok=True)
