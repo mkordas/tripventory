@@ -61,7 +61,7 @@ unset TRIPVENTORY_CLAIM_AGENT TRIPVENTORY_CLAIM_MODEL TRIPVENTORY_CLAIM_TIER \
   TRIPVENTORY_CLAIM_REASONING_EFFORT TRIPVENTORY_CLAIM_SESSION_ID
 # Fixtures exercise their own model and capability combinations, not the caller's routing policy.
 unset TRIPVENTORY_MODELS TRIPVENTORY_CAPS TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
-unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
 unset CODEX_THREAD_ID CLAUDECODE CURSOR_AGENT
 metadata="$(run_bl "" --claim-metadata TV-117)"
 [[ "$(printf '%s\n' "$metadata" | sed '$d')" == '## Claim metadata
@@ -547,7 +547,7 @@ EOT
 export SKIP_GH=1 OPEN_PRS_TEXT='' STATUS_DIR="$tmp/status" BACKLOG_FILE="$tmp/backlog.md" MODEL_GUIDE_FILE="$tmp/guide.md"
 dispatch() { bash "$root/scripts/backlog-item.sh" "$@"; }
 cp "$tmp/tickets.md" "$BACKLOG_FILE"
-[[ "$(dispatch TV-980)" == *'*(Run: research → Model D · medium; economical: Model A · high; stronger fallback: Model C · high; needs: web)*'* ]]
+[[ "$(dispatch TV-980)" == *'*(Run: research → Model D · medium; economical: Model A · high; stronger fallback: Model C · high; needs: web; eligible fresh slots after tier/needs restrictions: claude-sonnet-5-5 medium)*'* ]]
 [[ "$(dispatch TV-981)" == *'*(Run: code → Model X medium; economical: Model B · medium;'* ]]
 [[ "$(dispatch TV-982)" == *'Run: none declared'* ]]
 # Unprofiled tickets stay visible in the inventory but are never auto-dispatched.
@@ -650,7 +650,7 @@ metadata="$(TRIPVENTORY_CLAIM_MODEL='Claude Opus 5.5' TRIPVENTORY_CLAIM_REASONIN
 [[ "$metadata" == *'- model: `claude-opus-5-5`'* ]]
 metadata="$(TRIPVENTORY_CLAIM_MODEL='gpt-6-luna' dispatch --claim-metadata TV-982)"
 [[ "$metadata" == *'- model: `gpt-6-luna`'* ]]
-for label in 'Gemini 4 Hydrogen:gemini-4-hydrogen' 'gemini-neon:gemini-4-neon' 'Gemini 4 Carbon:gemini-4-carbon' \
+for label in 'Gemini 4 Hydrogen:gemini-4-hydrogen' 'gemini-neon:gemini-4-neon' \
     'gpt-6.3-astra:gpt-6.3-astra'; do
   for mode in '' --direct; do
     metadata="$(TRIPVENTORY_CLAIM_AGENT=gemini TRIPVENTORY_CLAIM_MODEL="${label%%:*}" dispatch --claim-metadata TV-982 $mode 2>"$tmp/err")"
@@ -676,7 +676,7 @@ done
 TRIPVENTORY_CAPS=' Web , Render ' dispatch --check-env
 TRIPVENTORY_CAPS=none dispatch --check-env
 # Model declarations: unknown, duplicate or empty IDs fail; vision needs a model that has it.
-for models in 'gpt-9' 'glm-5.3,glm-5.3' '' 'glm-5.3,'; do
+for models in 'gemini-4-carbon' 'gpt-9' 'glm-5.3,glm-5.3' '' 'glm-5.3,'; do
   if TRIPVENTORY_MODELS="$models" PATH="$tmp/bin:$PATH" dispatch --claim-direct TV-981 >/dev/null 2>"$tmp/err"; then
     echo "accepted models $models"; exit 1
   else
@@ -690,8 +690,8 @@ TRIPVENTORY_CAPS=vision TRIPVENTORY_MODELS='glm-5.3,Model X' dispatch --check-en
 TRIPVENTORY_CAPS=vision TRIPVENTORY_MODELS='glm-5.3,gemini-4-hydrogen' dispatch --check-env
 # A model set keeps only tickets that recommend one of its models, and names the slot to launch.
 [[ "$(TRIPVENTORY_MODELS=gpt-6-luna dispatch --next med | head -n1)" == '### TV-981 - Code ticket' ]]
-[[ "$(TRIPVENTORY_MODELS=glm-5.3 dispatch --next med | head -n1)" == '### TV-980 - Research ticket' ]]
-[[ "$(TRIPVENTORY_MODELS=glm-5.3 dispatch TV-980)" == *'this agent runs: Model A · high (economical)'* ]]
+if TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS=web dispatch --next med >/dev/null 2>&1; then echo 'GLM researched via economical slot'; exit 1; fi
+[[ "$(TRIPVENTORY_MODELS=glm-5.3 dispatch TV-980)" == *'this agent: none of its models is recommended'* ]]
 [[ "$(TRIPVENTORY_MODELS=glm-5.3,claude-sonnet-5-5 dispatch --run-model TV-980)" == 'claude-sonnet-5-5 medium' ]]
 [[ "$(TRIPVENTORY_MODELS=gemini-4-hydrogen dispatch --run-model TV-981)" == 'gemini-4-hydrogen medium' ]]
 # The stronger fallback is never a fresh assignment.
@@ -703,7 +703,7 @@ if TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CLAIM_MODEL=gpt-6-luna dispatch --clai
   echo 'claim model outside the declared set'; exit 1
 fi
 grep -Fq 'TRIPVENTORY_CLAIM_MODEL is not one of TRIPVENTORY_MODELS' "$tmp/err"
-TRIPVENTORY_MODELS=glm-5.3 dispatch --doctor | grep -Fq 'models glm-5.3 are not recommended for: TV-981'
+TRIPVENTORY_MODELS=glm-5.3 dispatch --doctor | grep -Fq 'models glm-5.3 are not recommended for: TV-980,TV-981'
 # A planned LOW ticket must not advertise GLM High as its only GLM slot.
 { cat "$tmp/tickets.md"; printf '\n### TV-983 - Wrong effort\n**PLANNED** · Low · XS · P0 · Depends: none\n- **Run:** code · Why: fixture.\n'; } >"$BACKLOG_FILE"
 if dispatch --doctor >"$tmp/err" 2>&1; then echo 'LOW high GLM floor accepted'; exit 1; else [[ "$?" == 2 ]]; fi
@@ -718,7 +718,7 @@ if TRIPVENTORY_CAPS=render dispatch --next low >/dev/null 2>&1; then echo 'visio
   export TRIPVENTORY_MODELS=glm-5.3,gemini-4-hydrogen TRIPVENTORY_CAPS=vision,render,web
   export TRIPVENTORY_ROUTE_BASE_MODEL=glm-5.3 TRIPVENTORY_ROUTE_VISUAL_MODEL=gemini-4-hydrogen TRIPVENTORY_ROUTE_BASE_CAPS=web
   [[ "$(dispatch --run-model TV-984)" == 'gemini-4-hydrogen medium' ]]
-  [[ "$(dispatch --run-model TV-980)" == 'glm-5.3 high' ]]
+  if dispatch --run-model TV-980 >/dev/null 2>&1; then echo 'GLM accepted web ticket'; exit 1; fi
   if dispatch --run-model TV-981 >/dev/null 2>&1; then echo 'text ticket routed to visual model'; exit 1; fi
   TRIPVENTORY_ROUTE_BASE_CAPS= dispatch --claimable TV-984
   if TRIPVENTORY_ROUTE_BASE_CAPS= dispatch --claimable TV-980 >/dev/null 2>&1; then echo 'visual web leaked to base model'; exit 1; fi
@@ -788,7 +788,7 @@ EOT
   dispatch --release-ready TV-994
   rm "$STATUS_DIR/TV-995.md"
   [[ "$(OPEN_PRS_TEXT='#42 example (TV-991)' dispatch --next med | head -n1)" == '### TV-994 - Store preparation without credentials' ]]
-  unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+  unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
   export TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS=web
   if dispatch --claimable TV-991 >/dev/null 2>&1; then echo 'GLM-only route claimed pinned security'; exit 1; fi
   printf '\n### TV-996 - Incorrect tier\n**PLANNED** · Low · XS · P1 · Depends: none\n- **Run:** secure-pinned · Why: invalid tier.\n' >>"$BACKLOG_FILE"
@@ -829,29 +829,44 @@ EOT
 **PLANNED** · Med · S · P0 · Depends: none
 - **Run:** research · Model: Gemini Helium high · Needs: web-research · Why: complex.
 EOT
-  export TRIPVENTORY_MODELS=glm-5.3,gemini-4-hydrogen,gemini-helium
+  export TRIPVENTORY_MODELS=glm-5.3,gemini-helium,gemini-4-neon
   export TRIPVENTORY_CAPS=vision,render,web,web-research
-  export TRIPVENTORY_ROUTE_BASE_MODEL=glm-5.3 TRIPVENTORY_ROUTE_VISUAL_MODEL=gemini-4-hydrogen TRIPVENTORY_ROUTE_BASE_CAPS=web
+  export TRIPVENTORY_ROUTE_BASE_MODEL=glm-5.3 TRIPVENTORY_ROUTE_VISUAL_MODEL=gemini-4-neon TRIPVENTORY_ROUTE_LIGHT_MODEL=gemini-helium TRIPVENTORY_ROUTE_BASE_CAPS=none
   export TRIPVENTORY_ROUTE_RESEARCH_MODEL=gemini-helium
   export TRIPVENTORY_FIXED_EFFORT=medium TRIPVENTORY_FIXED_EFFORT_MODEL=glm-5.3
   [[ "$(dispatch --run-model TV-971)" == 'gemini-helium medium' ]]
   [[ "$(dispatch --run-model TV-972)" == 'gemini-helium medium' ]]
-  [[ "$(dispatch --run-model TV-973)" == 'gemini-helium high' ]]
+  [[ "$(dispatch --run-model TV-973)" == 'gemini-4-neon medium' ]]
   [[ "$(dispatch --run-model TV-974)" == 'glm-5.3 medium' ]]
-  [[ "$(dispatch --run-model TV-976)" == 'glm-5.3 medium' ]]
-  [[ "$(dispatch --run-model TV-977)" == 'gemini-4-hydrogen medium' ]]
+  [[ "$(dispatch --run-model TV-976)" == 'gemini-helium medium' ]]
+  [[ "$(dispatch --run-route TV-976)" == visual ]]
+  [[ "$(dispatch --run-model TV-977)" == 'gemini-helium medium' ]]
+  [[ "$(dispatch --run-route TV-977)" == visual ]]
+  [[ "$(dispatch --run-route TV-971)" == research ]]
   [[ "$(dispatch --run-model TV-978)" == 'gemini-helium high' ]]
-  if dispatch --claimable TV-975 >/dev/null 2>&1; then echo 'Helium security override'; exit 1; fi
+  [[ "$(dispatch --run-model TV-975)" == 'gemini-4-neon xhigh' ]]
   TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-971 --direct >/dev/null
   if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-973 --direct >/dev/null 2>"$tmp/helium-err"; then echo 'high research accepted with medium effort'; exit 1; fi
-  grep -Fq 'routed Helium research effort high' "$tmp/helium-err"
+  grep -Fq 'forbidden for this tier or effective Needs' "$tmp/helium-err"
   if TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-971 --direct >/dev/null 2>&1; then echo 'GLM inherited Helium research'; exit 1; fi
   if TRIPVENTORY_CAPS=vision,render,web dispatch --claimable TV-971 >/dev/null 2>&1; then echo 'research route accepted without aggregate capability'; exit 1; fi
-  unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+  unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
   unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
   export TRIPVENTORY_MODELS=gemini-helium TRIPVENTORY_CAPS=web-research,vision,render
-  [[ "$(dispatch --run-model TV-973)" == 'gemini-helium high' ]]
-  if TRIPVENTORY_FIXED_EFFORT=medium dispatch --run-model TV-973 >/dev/null 2>&1; then echo 'direct high research accepted with medium effort'; exit 1; fi
+  if dispatch --run-model TV-973 >/dev/null 2>&1; then echo 'Helium claimed HIGH'; exit 1; fi
+  # The actual HIGH Mac configuration has one model for both capability routes.
+  export TRIPVENTORY_MODELS=gemini-4-neon TRIPVENTORY_CAPS=vision,render,web,web-research
+  export TRIPVENTORY_ROUTE_BASE_MODEL=gemini-4-neon TRIPVENTORY_ROUTE_VISUAL_MODEL=gemini-4-neon
+  export TRIPVENTORY_ROUTE_RESEARCH_MODEL=gemini-4-neon TRIPVENTORY_ROUTE_BASE_CAPS=vision,render,web
+  export TRIPVENTORY_FIXED_EFFORT=xhigh TRIPVENTORY_FIXED_EFFORT_MODEL=gemini-4-neon
+  [[ "$(dispatch --run-model TV-973)" == 'gemini-4-neon xhigh' ]]
+  [[ "$(dispatch --run-route TV-973)" == research ]]
+  if TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-973 --direct >/dev/null 2>&1; then echo 'HIGH claimed below xhigh'; exit 1; fi
+  TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=xhigh dispatch --claim-metadata TV-973 --direct >/dev/null
+  unset TRIPVENTORY_ROUTE_RESEARCH_MODEL
+  if TRIPVENTORY_CAPS=vision,render,web dispatch --run-model TV-973 >/dev/null 2>&1; then echo 'HIGH research accepted without Exa'; exit 1; fi
+  unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+  unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
   export TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render
   [[ "$(dispatch --run-model TV-975)" == 'claude-opus-5-6 high' ]]
   TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-975 --direct >"$tmp/opus56"
@@ -875,16 +890,24 @@ EOT
   export TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS=web
   if dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'GLM claimed rating'; exit 1; fi
   if TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-961 --direct >/dev/null 2>&1; then echo 'GLM direct rating claim accepted'; exit 1; fi
-  [[ "$(dispatch --run-model TV-962)" == 'glm-5.3 medium' ]]
+  if dispatch --run-model TV-962 >/dev/null 2>&1; then echo 'GLM accepted known-source fact lookup'; exit 1; fi
   export TRIPVENTORY_MODELS=gemini-helium TRIPVENTORY_CAPS=web-research,vision
   [[ "$(dispatch --run-model TV-963)" == 'gemini-helium medium' ]]
-  for google_model in gemini-4-hydrogen gemini-4-neon gemini-4-carbon gemini-4-argon gemini-helium gemini-3.8-flash; do
+  for google_model in gemini-4-neon gemini-4-argon gemini-3.8-flash; do
     export TRIPVENTORY_MODELS="$google_model"
     [[ "$(dispatch --run-model TV-961)" == "$google_model high" ]]
     TRIPVENTORY_CLAIM_MODEL="$google_model" TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-961 --direct >/dev/null
     if TRIPVENTORY_CAPS=web,vision dispatch --claimable TV-961 >/dev/null 2>&1; then echo "$google_model rating accepted without source discovery"; exit 1; fi
     if TRIPVENTORY_CLAIM_MODEL="$google_model" TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-961 --direct >/dev/null 2>&1; then echo "$google_model rating accepted with medium effort"; exit 1; fi
   done
+  # MED Mac: ratings must use Neon High with the verified research route.
+  export TRIPVENTORY_MODELS=glm-5.3,gemini-helium,gemini-4-neon TRIPVENTORY_CAPS=vision,render,web,web-research
+  export TRIPVENTORY_ROUTE_BASE_MODEL=glm-5.3 TRIPVENTORY_ROUTE_VISUAL_MODEL=gemini-4-neon TRIPVENTORY_ROUTE_LIGHT_MODEL=gemini-helium TRIPVENTORY_ROUTE_RESEARCH_MODEL=gemini-helium TRIPVENTORY_ROUTE_BASE_CAPS=none
+  [[ "$(dispatch --run-model TV-961)" == 'gemini-4-neon high' ]]
+  [[ "$(dispatch --run-route TV-961)" == research ]]
+  unset TRIPVENTORY_ROUTE_RESEARCH_MODEL
+  if TRIPVENTORY_CAPS=vision,render,web dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'MED Mac rating accepted without Exa'; exit 1; fi
+  unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
   export TRIPVENTORY_MODELS=claude-sonnet TRIPVENTORY_CAPS=web-research,vision
   [[ "$(dispatch --run-model TV-961)" == 'claude-sonnet high' ]]
   if TRIPVENTORY_CAPS=web,vision dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'rating accepted without discovery'; exit 1; fi
@@ -946,18 +969,19 @@ for GATE_MODE in '' --direct; do
   gate 4 'needs web that TRIPVENTORY_CAPS does not declare' TRIPVENTORY_CAPS=render \
     TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
   gate 0 '' TRIPVENTORY_CAPS=web TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
-  gate 0 '' TRIPVENTORY_CAPS=web TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
-  gate 4 'below the recommended high' TRIPVENTORY_CAPS=web TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+  gate 4 'forbidden for this tier or effective Needs' TRIPVENTORY_CAPS=web TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+  gate 4 'forbidden for this tier or effective Needs' TRIPVENTORY_CAPS=web TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
   # Vision is inspection by the model. Rendering screenshots never satisfies it, and a text-only model never claims it.
   GATE_TICKET=TV-984
   gate 4 'declare TRIPVENTORY_CAPS' TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
   gate 4 'needs vision that TRIPVENTORY_CAPS does not declare' TRIPVENTORY_CAPS=render \
     TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
-  gate 4 'Model A lacks vision' TRIPVENTORY_CAPS=vision TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+  gate 4 'forbidden for this tier or effective Needs' TRIPVENTORY_CAPS=vision TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
   gate 0 '' TRIPVENTORY_CAPS=vision,render TRIPVENTORY_CLAIM_MODEL=gemini-4-hydrogen TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
   gate 4 'not recommended for a fresh claim' TRIPVENTORY_CAPS=vision,render TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
   # Legacy MED tickets without Run: keep explicit claims with unknown provenance.
   GATE_TICKET=TV-982
+  gate 4 'forbidden for this tier or effective Needs' TRIPVENTORY_CLAIM_MODEL='Gemini 4 Carbon' TRIPVENTORY_CLAIM_REASONING_EFFORT=high
   gate 0 '' TRIPVENTORY_CLAIM_AGENT=codex
 done
 # Legacy LOW direct claims cannot bypass the economical policy via unknown/premium provenance.
