@@ -15,6 +15,22 @@
     [
       "visits-filled-phone",
       "mobile"
+    ],
+    [
+      "manual-equivalent-wide",
+      "desktop"
+    ],
+    [
+      "manual-equivalent-phone",
+      "mobile"
+    ],
+    [
+      "manual-checkin-equivalent-wide",
+      "desktop"
+    ],
+    [
+      "manual-checkin-equivalent-phone",
+      "mobile"
     ]
   ],
   "paths": [],

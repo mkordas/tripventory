@@ -1596,10 +1596,19 @@ class FlightsWebE2ETest : WebE2ESupport() {
         )
         assertTrue(airportSearch.ok(), "Airport search must return a successful response for KRK")
         val airports = JsonParser.parseString(airportSearch.text()).asJsonArray
-        assertTrue(airports.any { it.asJsonObject.get("iataCode")?.takeUnless { code -> code.isJsonNull }?.asString == "KRK" },
-            "Airport search must include Kraków (KRK)")
+        val krk = airports.singleOrNull { it.asJsonObject.get("iataCode")?.takeUnless { code -> code.isJsonNull }?.asString == "KRK" }
+        assertTrue(krk != null, "Airport search must include exactly one Kraków (KRK)")
+        assertEquals("Kraków John Paul II International Airport", requireNotNull(krk).asJsonObject.get("name").asString,
+            "The live catalogue must return the name displayed by the editor")
         assertThat(origin).hasText("KRK")
-        page.selectAirportSuggestion("KRK · Kraków John Paul II International Airport")
+        // Entering an origin also reveals Destination. On a compact viewport the
+        // result below the date can move outside the mounted accessibility tree.
+        // Discover it by scrolling the real Compose canvas, not the document.
+        val suggestion = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("KRK · Kraków John Paul II International Airport"))
+        revealBelow(suggestion, frame = false)
+        suggestion.clickComposeInMainList()
+        suggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         assertThat(origin).hasText("KRK · Kraków John Paul II International Airport")
         departureDate.clickComposeInMainList()
         page.locator("#departure-date-field-step-year").waitFor()

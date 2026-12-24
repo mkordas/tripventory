@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,7 +27,8 @@ internal fun CityEquivalentBanner(
     equivalent: CityEquivalentDto,
     justTheTown: Boolean,
     onToggleJustTheTown: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     val strings = LocalUiStrings.current
     Row(
@@ -40,16 +42,19 @@ internal fun CityEquivalentBanner(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
         )
-        TextButton(
-            onClick = onToggleJustTheTown,
-            modifier = Modifier.heightIn(min = 48.dp).testTag("city-equivalent-toggle-${equivalent.cityGeoEntityId}")
-        ) {
-            Text(
-                text = if (justTheTown) strings.text(UiTextStory.REVIEW_SHOW_ATTRACTION)
-                else strings.text(UiTextStory.REVIEW_JUST_THE_TOWN),
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.labelMedium
-            )
+        DisableSelection {
+            TextButton(
+                onClick = onToggleJustTheTown,
+                enabled = enabled,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("city-equivalent-toggle-${equivalent.cityGeoEntityId}")
+            ) {
+                Text(
+                    text = if (justTheTown) strings.text(UiTextStory.REVIEW_SHOW_ATTRACTION)
+                    else strings.text(UiTextStory.REVIEW_JUST_THE_TOWN),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
         }
     }
 }

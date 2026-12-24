@@ -500,5 +500,7 @@ data class CityEquivalentDto(
     val attractionGeoEntityId: String,
     val attractionName: String,
     val unescoRef: String? = null,
-    val rationale: String = ""
+    val rationale: String = "",
+    // The reviewed named experience must already exist on the selected visit date.
+    val historicalFromYear: Int? = null
 )

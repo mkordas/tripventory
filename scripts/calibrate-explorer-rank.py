@@ -403,7 +403,13 @@ def load_bundled_catalogue():
     hist_rows = read_tsv(CAT / "airport-historical-codes.tsv")
     vault_rows = read_tsv(CAT / "airport-historic-vault.tsv")
     special_rows = read_tsv(CAT / "airport-special-approaches.tsv")
-    manifest = json.loads((CAT / "achievements.json").read_text(encoding="utf-8"))
+    # Edition D is a historical v1 calibration. A new manifest edition must not silently rewrite it.
+    manifest = json.loads((ROOT / "backend/src/test/resources/calibration/achievements-v1.json").read_text(encoding="utf-8"))
+    live = json.loads((CAT / "achievements.json").read_text(encoding="utf-8"))
+    for kind in ("sets", "families"):
+        live_by_id = {entry["id"]: entry for entry in live[kind]}
+        if any(live_by_id.get(entry["id"]) != entry for entry in manifest[kind]):
+            raise ValueError(f"Existing v1 achievement {kind} changed; recalibration required")
 
     return {
         "countries": countries,

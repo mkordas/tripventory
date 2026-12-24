@@ -46,6 +46,7 @@ import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import io.tripventory.shared.api.CollectionMemberDto
 import io.tripventory.shared.api.CollectionMembersPageDto
 import io.tripventory.shared.api.CreateCollectionRequestDto
+import io.tripventory.shared.api.CityEquivalentDto
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.CsvImportPreviewDto
 import io.tripventory.shared.api.CsvPreviewRequestDto
@@ -124,6 +125,8 @@ interface TravelDataApi {
     /** Collectible Entity Card read model; null when the place does not exist. */
     suspend fun editorialSights(): List<EditorialSightDto> = emptyList()
     suspend fun entityDetail(entityId: String): EntityDetailDto? = null
+    suspend fun lookupCityEquivalents(cityIds: List<String>): List<CityEquivalentDto> =
+        throw UnsupportedOperationException("City equivalent lookup not configured")
     /** Structured Airport Knowledge Engine facts for one IATA code (TV-1049); null on 204/404 or when unconfigured. */
     suspend fun airportKnowledge(iata: String, requestedLanguage: String? = null): AirportKnowledgeDto? = null
     /** Sourced Place Experience Intelligence guide for one canonical attraction; null on 204/404. */
@@ -373,6 +376,15 @@ class KtorTravelDataApi(
 
     override suspend fun editorialSights(): List<EditorialSightDto> = call { token ->
         http.get("$baseUrl/api/v1/explore/editorial-sights") { auth(token) }.body()
+    }
+
+    override suspend fun lookupCityEquivalents(cityIds: List<String>): List<CityEquivalentDto> {
+        if (cityIds.isEmpty()) return emptyList()
+        return call { token ->
+            http.get("$baseUrl/api/v1/places/city-equivalents") {
+                auth(token); parameter("cityIds", cityIds.joinToString(","))
+            }.body()
+        }
     }
 
     override suspend fun entityDetail(entityId: String): EntityDetailDto? = call { token ->

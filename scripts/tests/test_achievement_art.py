@@ -57,10 +57,61 @@ class AchievementArtTest(unittest.TestCase):
     def test_family_art(self):
         families = json.loads((CAT / "achievements.json").read_text())["families"]
         mapping = (COMMON / "kotlin/io/tripventory/compose/achievements/TrophyIllustration.kt").read_text()
+        # All platforms render the same authored, fill-only 80 × 64 paths.
+        android = "{http://schemas.android.com/apk/res/android}"
+        drawings = set()
         for family in families:
             key = family["id"]
             self.assertIn(f'"{key}" -> Res.drawable.trophy_{key}', mapping)
-            ET.parse(COMMON / f"composeResources/drawable/trophy_{key}.xml")
+            root = ET.parse(COMMON / f"composeResources/drawable/trophy_{key}.xml").getroot()
+            self.assertEqual(root.tag, "vector", key)
+            self.assertEqual(
+                tuple(root.get(android + attr) for attr in ("width", "height", "viewportWidth", "viewportHeight")),
+                ("80dp", "64dp", "80", "64"),
+                key,
+            )
+            layers = []
+            for layer in root:
+                self.assertEqual(layer.tag, "path", key)
+                self.assertEqual(set(layer.attrib), {android + "fillColor", android + "pathData"}, key)
+                color = layer.get(android + "fillColor")
+                path = layer.get(android + "pathData")
+                self.assertRegex(color, r"^#[A-Fa-f0-9]{6}$")
+                self.assertRegex(path, r"^M[0-9 .a-zA-Z,-]+$")
+                layers.append((color, path))
+            self.assertTrue(layers, key)
+            self.assertNotIn(tuple(layers), drawings, f"Duplicate family illustration: {key}")
+            drawings.add(tuple(layers))
+
+    def test_travel_pattern_preview_matches_live_paths_and_has_all_staged_ids(self):
+        svg = "{http://www.w3.org/2000/svg}"
+        android = "{http://schemas.android.com/apk/res/android}"
+        root = ET.parse(PRODUCT / "achievement-art/travel_patterns.svg").getroot()
+        groups = {g.attrib["id"]: g for g in root.findall(svg + "g")}
+        families = {f["id"] for f in json.loads((CAT / "achievements.json").read_text())["families"]}
+        live = set(groups) & families
+        self.assertEqual(9, len(live))
+        self.assertEqual(24, len(groups))
+        staged = set(re.findall(r"^\| `([a-z_]+)` /", (PRODUCT / "TRAVEL_PATTERN_TROPHIES.md").read_text(), re.MULTILINE))
+        self.assertEqual(set(groups) - live, staged)
+        for name in live:
+            preview = [(p.get("fill"), p.get("d")) for p in groups[name].findall(".//" + svg + "path")]
+            vector = ET.parse(COMMON / f"composeResources/drawable/trophy_{name}.xml").getroot()
+            self.assertEqual(preview, [(p.get(android + "fillColor"), p.get(android + "pathData")) for p in vector], name)
+
+    def test_journey_preview_matches_live_paths(self):
+        svg = "{http://www.w3.org/2000/svg}"
+        android = "{http://schemas.android.com/apk/res/android}"
+        root = ET.parse(PRODUCT / "achievement-art/journey_collectors.svg").getroot()
+        groups = {g.attrib["id"]: g for g in root.findall(svg + "g")}
+        expected = {"many_doors", "islands_by_sea", "sky_secrets", "waymarked_world",
+                    "roads_with_a_name", "gateway_constellation",
+                    *{f"cabin_under_{n}" for n in (100, 50, 25, 15, 5)}}
+        self.assertEqual(expected, set(groups))
+        for name, group in groups.items():
+            preview = [(p.get("fill"), p.get("d")) for p in group.findall(".//" + svg + "path")]
+            vector = ET.parse(COMMON / f"composeResources/drawable/trophy_{name}.xml").getroot()
+            self.assertEqual(preview, [(p.get(android + "fillColor"), p.get(android + "pathData")) for p in vector], name)
 
     def test_future_collections(self):
         atlas = (PRODUCT / "NEXT_HORIZON_ATLAS_EXPANSION.md").read_text()

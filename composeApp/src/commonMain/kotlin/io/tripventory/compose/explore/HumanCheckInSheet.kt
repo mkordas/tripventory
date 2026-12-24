@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.shared.api.EntityDetailDto
@@ -34,51 +35,45 @@ import kotlinx.datetime.LocalDate
  */
 @Composable
 internal fun HumanCheckInSheet(
+    api: TravelDataApi,
+    accountNamespace: String,
     entity: EntityDetailDto,
     today: LocalDate,
     busy: Boolean,
     failedMessage: String?,
     onDismiss: () -> Unit,
-    onConfirm: (dates: CheckInDates, countryIds: List<String>) -> Unit,
+    onConfirm: (target: EntityDetailDto, dates: CheckInDates, countryIds: List<String>) -> Unit,
     modifier: Modifier = Modifier,
-    cityEquivalent: io.tripventory.shared.api.CityEquivalentDto? = null,
-    onUseEquivalent: ((attractionId: String, dates: CheckInDates, countryIds: List<String>) -> Unit)? = null
 ) {
     val strings = LocalUiStrings.current
-    var pick by remember { mutableStateOf(WhenPick()) }
-    var sides by remember { mutableStateOf(setOf<String>()) }
-    var invalid by remember { mutableStateOf(false) }
-    var keepPlainTown by remember(entity.id) { mutableStateOf(false) }
-    val needsSide = entity.countrySides.size > 1
-    val newParents = entity.cascade.filter { !it.alreadyCollected }
+    var pick by remember(accountNamespace, entity.id) { mutableStateOf(WhenPick()) }
+    var invalid by remember(accountNamespace, entity.id) { mutableStateOf(false) }
+    val dates = CheckInDates.resolve(pick.toCheckInWhen(), today)
+    val choice = rememberManualCityEquivalentChoice(api, accountNamespace, entity.id, entity.entityType, dates)
+    val target = choice.attraction ?: entity
+    var sides by remember(accountNamespace, target.id) { mutableStateOf(setOf<String>()) }
+    val needsSide = target.countrySides.size > 1
+    val newParents = target.cascade.filter { !it.alreadyCollected }
 
     val focus = LocalFocusManager.current
     fun submit() {
         focus.clearFocus(force = true)
-        val resolved = CheckInDates.resolve(pick.toCheckInWhen(), today)
-        if (resolved == null || (needsSide && sides.isEmpty())) { invalid = resolved == null; return }
-        invalid = false
-        val selectedCountryIds = entity.countrySides.map { it.id }.filter { it in sides }
-        if (cityEquivalent != null && !keepPlainTown && onUseEquivalent != null) {
-            onUseEquivalent(cityEquivalent.attractionGeoEntityId, resolved, selectedCountryIds)
-        } else {
-            onConfirm(resolved, selectedCountryIds)
+        val resolved = dates
+        if (!choice.ready || resolved == null || (needsSide && sides.isEmpty())) {
+            invalid = resolved == null
+            return
         }
+        invalid = false
+        val selectedCountryIds = target.countrySides.map { it.id }.filter { it in sides }
+        onConfirm(target, resolved, selectedCountryIds)
     }
 
     // Rendered in the page, not in a Dialog: a separate dialog root made Compose Web throw
     // 'layouts are not part of the same hierarchy' when focus returned to the page after saving.
     Card(modifier.fillMaxWidth().testTag("checkin-sheet")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(strings.text(UiTextEntity.CHECKIN_TITLE, entity.name), style = MaterialTheme.typography.titleMedium)
-            if (cityEquivalent != null) {
-                io.tripventory.compose.story.CityEquivalentBanner(
-                    cityName = entity.name,
-                    equivalent = cityEquivalent,
-                    justTheTown = keepPlainTown,
-                    onToggleJustTheTown = { keepPlainTown = !keepPlainTown }
-                )
-            }
+            Text(strings.text(UiTextEntity.CHECKIN_TITLE, target.name), style = MaterialTheme.typography.titleMedium)
+            if (entity.entityType == "CITY") ManualCityEquivalentControl(entity.name, choice, enabled = !busy)
             Text(strings.text(UiTextEntity.CHECKIN_WHEN), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 pickSummary(pick, strings.text(UiTextEntity.CHECKIN_TODAY), strings.text(UiTextEntity.CHECKIN_UNDATED), strings::shortMonthName),
@@ -88,7 +83,7 @@ internal fun HumanCheckInSheet(
 
             if (needsSide) {
                 Text(strings.text(UiTextEntity.CHECKIN_SIDE_TITLE), style = MaterialTheme.typography.titleSmall)
-                CountrySideTicks(entity.countrySides, sides) { id -> sides = if (id in sides) sides - id else sides + id }
+                CountrySideTicks(target.countrySides, sides) { id -> sides = if (id in sides) sides - id else sides + id }
             }
             if (newParents.isNotEmpty()) {
                 Text(
@@ -102,7 +97,7 @@ internal fun HumanCheckInSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 ActionPill(
                     text = strings.text(UiTextEntity.CHECKIN_CONFIRM), icon = StatIcons.Check, filled = true,
-                    enabled = !busy && (!needsSide || sides.isNotEmpty()), onClick = ::submit, modifier = Modifier.testTag("checkin-confirm")
+                    enabled = !busy && choice.ready && (!needsSide || sides.isNotEmpty()), onClick = ::submit, modifier = Modifier.testTag("checkin-confirm")
                 )
                 TextButton(enabled = !busy, onClick = { focus.clearFocus(force = true); onDismiss() }, modifier = Modifier.testTag("checkin-cancel")) { Text(strings.text(UiTextEntity.CHECKIN_CANCEL)) }
             }

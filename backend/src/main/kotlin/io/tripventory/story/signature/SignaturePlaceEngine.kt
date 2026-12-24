@@ -51,7 +51,8 @@ class SignaturePlaceEngine(
                     attractionGeoEntityId = rs.getObject("attraction_id", UUID::class.java).toString(),
                     attractionName = rs.getString("attraction_name"),
                     unescoRef = ref,
-                    rationale = row.rationale
+                    rationale = row.rationale,
+                    historicalFromYear = row.historicalFromYear
                 )
             },
             SignaturePlaceCatalogImporter.SOURCE_CODE, idArray

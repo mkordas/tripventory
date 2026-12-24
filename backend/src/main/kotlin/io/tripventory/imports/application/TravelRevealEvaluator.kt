@@ -1,5 +1,8 @@
 package io.tripventory.imports.application
 
+import io.tripventory.achievements.application.CompletedFlightFact
+import io.tripventory.achievements.application.FlightAchievementFacts
+import io.tripventory.achievements.application.countryPresenceYears
 import io.tripventory.achievements.application.AchievementInputs
 import io.tripventory.achievements.application.AchievementMembershipSource
 import io.tripventory.aviation.application.AircraftTypeService
@@ -40,7 +43,8 @@ class TravelRevealEvaluator(
     private val revealRepository: ImportRevealRepository,
     private val manifest: AchievementManifest,
     private val membership: AchievementMembershipSource,
-    private val aircraftTypeService: AircraftTypeService
+    private val aircraftTypeService: AircraftTypeService,
+    private val flightAchievementFacts: FlightAchievementFacts? = null,
 ) {
     fun evaluate(
         userId: UUID,
@@ -178,10 +182,12 @@ class TravelRevealEvaluator(
         }.sortedWith(compareByDescending<RevealWorldSetDto> { it.delta }.thenBy { it.name })
 
         // 6. Unlocked 6-tier Trophies + TP delta (exact cabinet membership source).
-        val preMembership = membership.resolve(achievementInputs(preFootprint, preFleet))
-        val postMembership = membership.resolve(achievementInputs(postFootprint, postFleet))
-        val preProgress = AchievementEvaluator.evaluate(manifest, preMembership.collected)
-        val postProgress = AchievementEvaluator.evaluate(manifest, postMembership.collected)
+        val eventFacts = flightAchievementFacts?.completedFlights(userId)
+        val addedIds = addedFlights.mapTo(hashSetOf()) { it.segment.id }
+        val preMembership = membership.resolve(achievementInputs(preFootprint, preFleet, eventFacts?.filter { it.segmentId !in addedIds }))
+        val postMembership = membership.resolve(achievementInputs(postFootprint, postFleet, eventFacts))
+        val preProgress = AchievementEvaluator.evaluate(manifest, preMembership.collected, preMembership.measuredCounts)
+        val postProgress = AchievementEvaluator.evaluate(manifest, postMembership.collected, postMembership.measuredCounts)
 
         val preUnlockedByFamily = preProgress.associate { it.familyId to it.unlocked.toSet() }
         val familiesById = manifest.families.associateBy { it.id }
@@ -234,7 +240,10 @@ class TravelRevealEvaluator(
         (footprint.cities.keys + footprint.territorialUnits.keys + footprint.places.keys +
             footprint.airports.filterValues { it.states.isNotEmpty() }.keys).mapTo(linkedSetOf(), UUID::fromString)
 
-    private fun achievementInputs(footprint: FootprintResult, fleet: List<FleetEntry>) = AchievementInputs(
+    private fun achievementInputs(footprint: FootprintResult, fleet: List<FleetEntry>, events: List<CompletedFlightFact>?) = AchievementInputs(
+        completedFlightFacts = events,
+        countryPresenceYears = footprint.countryPresenceYears(),
+        footprint = footprint,
         countryIds = footprint.countedCountries.mapTo(linkedSetOf(), UUID::fromString),
         airportIds = footprint.airports.filterValues { it.flownTakeoffs + it.qualifyingStayLandings + it.transitLandings > 0 }
             .keys.mapTo(linkedSetOf(), UUID::fromString),

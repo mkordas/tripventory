@@ -1,5 +1,6 @@
 package io.tripventory.imports.application
 
+import io.tripventory.achievements.application.FlightAchievementFacts
 import io.tripventory.achievements.application.AchievementInputs
 import io.tripventory.achievements.application.AchievementMembershipSource
 import io.tripventory.aviation.application.AircraftTypeService
@@ -93,9 +94,10 @@ class ImportRevealService(
     private val revealRepository: ImportRevealRepository,
     manifest: AchievementManifest,
     membership: AchievementMembershipSource,
-    aircraftTypeService: AircraftTypeService
+    aircraftTypeService: AircraftTypeService,
+    flightAchievementFacts: FlightAchievementFacts? = null,
 ) {
-    private val evaluator = TravelRevealEvaluator(revealRepository, manifest, membership, aircraftTypeService)
+    private val evaluator = TravelRevealEvaluator(revealRepository, manifest, membership, aircraftTypeService, flightAchievementFacts)
 
     @Transactional(readOnly = true)
     fun reveal(userId: UUID, batchId: UUID, languageTag: String = "en"): ImportRevealDto {

@@ -86,6 +86,9 @@ class SignaturePlacesIntegrationTest {
     fun `writes WITHIN_CITY_BOUNDARY links and implies city from attraction visit`() {
         val eqs = engine.lookupCityEquivalents(listOf(sienaCityId, veniceCityId))
         assertEquals(2, eqs.size)
+        val siena = eqs.single { it.cityGeoEntityId == sienaCityId.toString() }
+        assertEquals(sienaUnescoId.toString(), siena.attractionGeoEntityId)
+        assertEquals(1300, siena.historicalFromYear)
 
         // Visiting Historic Centre of Siena implies Siena city in footprint at read time.
         visits.create(
