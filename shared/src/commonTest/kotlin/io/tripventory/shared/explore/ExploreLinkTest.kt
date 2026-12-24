@@ -302,7 +302,7 @@ class ExploreLinkTest {
             )
             // Matterhorn (WANT) + Taj Mahal (GO_AGAIN) exported; Unmapped Mystery Wonder (WANT, null coords) skipped!
             assertEquals(2, preview.exportedCount, "format=$format")
-            assertEquals(setOf("Matterhorn", "Taj Mahal"), preview.previewPlaceNames.toSet())
+            assertEquals(setOf("Matterhorn & Hörnli <Hut> \"North\"", "Taj Mahal"), preview.previewPlaceNames.toSet(), "format=$format")
             assertEquals(1, preview.skippedUnmappedCount, "format=$format")
             assertTrue(preview.fileName.endsWith(".${format.extension}"))
             // Verify private internal IDs never appear in exported content
