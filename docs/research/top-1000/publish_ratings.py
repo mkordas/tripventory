@@ -93,10 +93,10 @@ def publish_seed(seed_path, root=ROOT):
         raise PublishError(f"seed re-score incomplete: {len(missing)} seed rows lack a re-score ({missing[0]})")
 
     anchors = anchor_notes(root / "rating-anchors-v04.tsv")
-    published, removed = [], []
+    published = []
+    removed = [f"seed:{key}" for key in sorted(unknown_seed_keys)]
     for row in seed_rows:
         if row["place_key"] in unknown_seed_keys:
-            removed.append(f"seed:{row['place_key']}")
             continue
         rating = by_seed_key[row["place_key"]]
         row.update({
