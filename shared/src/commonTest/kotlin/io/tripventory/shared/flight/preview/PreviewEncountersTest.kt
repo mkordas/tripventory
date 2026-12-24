@@ -6,6 +6,8 @@ import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.GeoPoint
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class PreviewEncountersTest {
     private fun place(id: String, lon: Double): ExplorePlace = ExplorePlace(
@@ -38,32 +40,27 @@ class PreviewEncountersTest {
             ),
             pathKind = PreviewPathKind.GREAT_CIRCLE,
         )
-
+        val repeated = place("repeat", 0.5)
+            .copy(lat = 0.1, componentCount = 1, componentPoints = listOf(GeoPoint(0.0, 5.2)))
         val encounters = PreviewEncounters(
-            ExploreIndex(listOf(place("gap", 3.6), place("multi", 1.1), place("close", 5.1))),
+            ExploreIndex(
+                listOf(
+                    place("gap", 3.6),
+                    place("multi", 1.1),
+                    place("near-endpoint", 4.5),
+                    place("close", 5.1),
+                    repeated,
+                ),
+            ),
         ).closestPasses(input)
 
-        assertEquals(setOf("close", "multi"), encounters.map { it.pass.placeId }.toSet())
-        val multi = encounters.single { it.pass.placeId == "multi" }
-        assertEquals(0, multi.pathPartIndex)
-    }
-
-    @Test
-    fun aLargeGapHasNoBridgingPass() {
-        val input = PreviewInput(
-            flightId = "SYNTHETIC-FLIGHT",
-            origin = PreviewAirport("AAA", GeoPoint(0.0, 0.0)),
-            destination = PreviewAirport("BBB", GeoPoint(0.0, 6.0)),
-            geometry = listOf(
-                PreviewPathPart(listOf(GeoPoint(0.0, 0.0), GeoPoint(0.0, 1.0))),
-                PreviewPathPart(listOf(GeoPoint(0.0, 5.0), GeoPoint(0.0, 6.0))),
-            ),
-            pathKind = PreviewPathKind.GREAT_CIRCLE,
-        )
-
-        val encounters = PreviewEncounters(ExploreIndex(listOf(place("gap", 3.0))))
-            .closestPasses(input)
-
-        assertEquals(emptyList(), encounters)
+        val byId = encounters.associateBy { it.pass.placeId }
+        assertEquals(4, encounters.size)
+        assertEquals(setOf("close", "repeat", "near-endpoint", "multi"), byId.keys)
+        assertEquals(1, byId.getValue("close").pathPartIndex)
+        assertEquals(2, byId.getValue("repeat").pathPartIndex)
+        assertEquals(0, byId.getValue("multi").pathPartIndex)
+        assertTrue(byId.getValue("close").pass.isInterior)
+        assertFalse(byId.getValue("near-endpoint").pass.isInterior)
     }
 }

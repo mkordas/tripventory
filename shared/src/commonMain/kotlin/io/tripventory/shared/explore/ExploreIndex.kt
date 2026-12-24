@@ -543,7 +543,7 @@ class ExploreIndex(
      * Each matching place appears at most once (closest verified point to the closest segment).
      */
     fun along(path: List<GeoPoint>, halfWidthM: Double): List<Hit> =
-        passesAlong(path, halfWidthM).map {
+        corridorPasses(path, halfWidthM, preferEarlierPass = false).map {
             Hit(
                 placeId = it.placeId,
                 distanceMeters = it.distanceMeters,
@@ -556,7 +556,10 @@ class ExploreIndex(
      * Geodesic corridor query that also reports exact route-relative pass data.
      * The side offset is positive to the right of the local forward course.
      */
-    fun passesAlong(path: List<GeoPoint>, halfWidthM: Double): List<PassHit> {
+    fun passesAlong(path: List<GeoPoint>, halfWidthM: Double): List<PassHit> =
+        corridorPasses(path, halfWidthM, preferEarlierPass = true)
+
+    private fun corridorPasses(path: List<GeoPoint>, halfWidthM: Double, preferEarlierPass: Boolean): List<PassHit> {
         // Invalid fixes must not bridge two unrelated segments into a fabricated route.
         if (path.any { !it.isValid }) return emptyList()
         val validPath = path
@@ -592,15 +595,21 @@ class ExploreIndex(
             var bestPoint: GeoPoint? = null
             var bestPathPoint: GeoPoint? = null
             var bestSegmentIndex = -1
+            var bestAlong = Double.POSITIVE_INFINITY
 
             entry.forEachPoint { pt ->
                 for (i in 0 until validPath.lastIndex) {
                     val (closestOnSeg, dist) = Geodesic.closestPointOnSegment(pt, validPath[i], validPath[i + 1])
-                    if (dist < bestDistance) {
-                        bestDistance = dist
-                        bestPoint = pt
-                        bestPathPoint = closestOnSeg
-                        bestSegmentIndex = i
+                    val tied = preferEarlierPass && abs(dist - bestDistance) <= 1e-6
+                    if (dist < bestDistance || tied) {
+                        val along = cumulativeDistances[i] + Geodesic.distanceMeters(validPath[i], closestOnSeg)
+                        if (!tied || along < bestAlong) {
+                            bestDistance = dist
+                            bestPoint = pt
+                            bestPathPoint = closestOnSeg
+                            bestSegmentIndex = i
+                            bestAlong = along
+                        }
                     }
                 }
             }
@@ -609,26 +618,26 @@ class ExploreIndex(
             val from = bestPathPoint
             if (matched == null || from == null || bestDistance > halfWidthM || bestSegmentIndex < 0) continue
             val segmentIndex = bestSegmentIndex
-            val distanceAlong = cumulativeDistances[segmentIndex] +
-                Geodesic.distanceMeters(validPath[segmentIndex], from)
+            val distanceAlong = bestAlong
             val course = localCourse(validPath, segmentDistances, segmentIndex, from)
             val bearing = Geodesic.initialBearingDegrees(from, matched)
             val relative = FlightJourneyEngine.signedAngleDelta(course, bearing)
+            val total = cumulativeDistances.last()
             val angularDistance = bestDistance / Geodesic.EARTH_RADIUS_M
             val crossTrack = sin(angularDistance) * sin(relative * PI / 180.0)
-                hits.add(
-                    PassHit(
-                        placeId = entry.place.id,
-                        distanceMeters = bestDistance,
-                        initialBearingDegrees = bearing,
-                        matchedPoint = matched,
-                        distanceAlongMeters = distanceAlong,
-                        sideOffsetMeters = Geodesic.EARTH_RADIUS_M *
-                            asin(crossTrack.coerceIn(-1.0, 1.0)),
-                        isInterior = !isPathEndpoint(validPath.first(), from) &&
-                            !isPathEndpoint(validPath.last(), from),
-                    )
+            hits.add(
+                PassHit(
+                    placeId = entry.place.id,
+                    distanceMeters = bestDistance,
+                    initialBearingDegrees = bearing,
+                    matchedPoint = matched,
+                    distanceAlongMeters = distanceAlong,
+                    sideOffsetMeters = if (total <= 1e-6) 0.0 else {
+                        Geodesic.EARTH_RADIUS_M * asin(crossTrack.coerceIn(-1.0, 1.0))
+                    },
+                    isInterior = distanceAlong > 1e-6 && distanceAlong < total - 1e-6,
                 )
+            )
         }
         hits.sortWith(compareBy<PassHit> { it.distanceMeters }.thenBy { it.placeId })
         return hits
@@ -640,36 +649,21 @@ class ExploreIndex(
         segmentIndex: Int,
         point: GeoPoint,
     ): Double {
-        if (segmentDistances[segmentIndex] > 0.0 && !samePoint(path[segmentIndex], point)) {
-            val fraction = (Geodesic.distanceMeters(path[segmentIndex], point) /
-                segmentDistances[segmentIndex]).coerceIn(0.0, 1.0)
-            if (fraction < 1.0 || segmentIndex == path.lastIndex - 1) {
-                return interpolateCourse(path[segmentIndex], path[segmentIndex + 1], fraction)
+        val length = segmentDistances[segmentIndex]
+        if (length > 1e-6) {
+            val distance = Geodesic.distanceMeters(path[segmentIndex], point).coerceIn(0.0, length)
+            // The start of this segment uses its own course; at a junction use the next leg.
+            if (distance < length - 1e-6) {
+                return interpolateCourse(path[segmentIndex], path[segmentIndex + 1], distance / length)
             }
         }
-
-        if (samePoint(path.first(), point)) {
-            for (i in 0 until path.lastIndex) {
-                if (segmentDistances[i] > 0.0 && samePoint(path[i], point)) {
-                    return interpolateCourse(path[i], path[i + 1], 0.0)
-                }
-            }
-        }
-        if (samePoint(path.last(), point)) {
-            for (i in path.lastIndex - 1 downTo 0) {
-                if (segmentDistances[i] > 0.0 && samePoint(path[i + 1], point)) {
-                    return interpolateCourse(path[i], path[i + 1], 1.0)
-                }
-            }
-        }
-
-        var outgoing = segmentIndex + 1
-        while (outgoing < path.lastIndex && segmentDistances[outgoing] == 0.0) outgoing++
+        var outgoing = if (length <= 1e-6) segmentIndex else segmentIndex + 1
+        while (outgoing < path.lastIndex && segmentDistances[outgoing] <= 1e-6) outgoing++
         if (outgoing < path.lastIndex) {
             return interpolateCourse(path[outgoing], path[outgoing + 1], 0.0)
         }
         var incoming = segmentIndex
-        while (incoming >= 0 && segmentDistances[incoming] == 0.0) incoming--
+        while (incoming >= 0 && segmentDistances[incoming] <= 1e-6) incoming--
         if (incoming >= 0) {
             return interpolateCourse(path[incoming], path[incoming + 1], 1.0)
         }
@@ -682,12 +676,6 @@ class ExploreIndex(
             GeoCoordinate(to.lat, to.lon),
             fraction,
         ).second
-
-    private fun isPathEndpoint(endpoint: GeoPoint, point: GeoPoint): Boolean =
-        Geodesic.distanceMeters(endpoint, point) < 1e-9
-
-    private fun samePoint(a: GeoPoint, b: GeoPoint): Boolean =
-        Geodesic.distanceMeters(a, b) < 1e-9
 
     private fun appendExtraComponents(
         entry: Entry,
