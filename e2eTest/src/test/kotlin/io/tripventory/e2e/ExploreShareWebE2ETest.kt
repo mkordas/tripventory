@@ -83,6 +83,73 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `real Dream Map export downloads redacted approximate GeoJSON locally`() = withFailureArtifact {
+        page.setViewportSize(1440, 1000)
+        val catalogue = httpClient.send(
+            backendRequest("/api/v1/sights/top-1000").header("Accept-Language", "en").GET().build(),
+            java.net.http.HttpResponse.BodyHandlers.ofString(),
+        )
+        org.junit.jupiter.api.Assertions.assertEquals(200, catalogue.statusCode())
+        val fixture = com.google.gson.JsonParser.parseString(catalogue.body()).asJsonArray
+            .map { it.asJsonObject }.single { it.get("name").asString == "Matterhorn" }
+        val placeId = fixture.get("geoEntityId").asString
+        page.navigate("$webBaseUrl/#/explore/$placeId")
+        assertThat(page.locator("#entity-name")).hasText("Matterhorn")
+        val want = page.locator("#explore-want-$placeId")
+        want.waitFor()
+        val response = page.waitForResponse({ response ->
+            val request = response.request()
+            val body = request.postData().orEmpty()
+            request.method() == "POST" && response.url().endsWith("/api/v1/sync/mutations") &&
+                body.contains("WANT_MUTATE") && body.contains(placeId) && body.contains("SET")
+        }) { want.clickComposeInMainList() }
+        assertTrue(response.ok(), "A real want must be persisted before export")
+        assertThat(want).hasAccessibleName(java.util.regex.Pattern.compile("Clear Want.*"))
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-sight-map").waitFor()
+        page.locator("#explore-share-toggle").waitFor()
+        var exportWrites = 0
+        page.onRequest { request ->
+            if (request.url().contains("/api/v1/") && request.method() !in setOf("GET", "HEAD", "OPTIONS")) exportWrites++
+        }
+        page.locator("#explore-share-toggle").clickComposeInMainList()
+        page.locator("#explore-share-tab-export").clickCompose(requireWholeBounds = true)
+        val geoJson = page.locator("#explore-export-format-geojson")
+        geoJson.clickCompose(requireWholeBounds = true)
+        assertThat(geoJson).hasAttribute("aria-selected", "true")
+        val status = page.locator("#explore-export-toggle-status")
+        status.clickCompose(requireWholeBounds = true)
+        assertThat(status).hasAttribute("aria-checked", "false")
+        assertThat(page.locator("#explore-export-toggle-dates")).hasAttribute("aria-checked", "false")
+        val approx = page.locator("#explore-export-toggle-approx")
+        approx.clickCompose(requireWholeBounds = true)
+        assertThat(approx).hasAttribute("aria-checked", "true")
+        val confirm = page.locator("#explore-export-confirm")
+        assertThat(confirm).isEnabled()
+        val download = page.waitForDownload { confirm.clickCompose(requireWholeBounds = true) }
+        org.junit.jupiter.api.Assertions.assertEquals("tripventory-dream-map.geojson", download.suggestedFilename())
+        val content = java.nio.file.Files.readString(download.path())
+        val root = com.google.gson.JsonParser.parseString(content).asJsonObject
+        org.junit.jupiter.api.Assertions.assertEquals("FeatureCollection", root.get("type").asString)
+        val feature = root.getAsJsonArray("features").single().asJsonObject
+        val properties = feature.getAsJsonObject("properties")
+        org.junit.jupiter.api.Assertions.assertEquals("Matterhorn", properties.get("name").asString)
+        for (field in listOf("status", "wantedOn", "inkedOn", "id", "geoEntityId")) assertFalse(properties.has(field))
+        assertFalse(content.contains(placeId), "Local redacted file must not contain the canonical private selection ID")
+        val coordinates = feature.getAsJsonObject("geometry").getAsJsonArray("coordinates")
+        val expected = listOf(fixture.get("longitude").asDouble, fixture.get("latitude").asDouble)
+        org.junit.jupiter.api.Assertions.assertEquals(2, coordinates.size())
+        coordinates.forEachIndexed { index, coordinate ->
+            val rounded = kotlin.math.round(expected[index] * 100) / 100
+            org.junit.jupiter.api.Assertions.assertEquals(rounded, coordinate.asDouble, 0.000001)
+        }
+        page.locator("#explore-share-cancel").clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#explore-share-dialog")).hasCount(0)
+        org.junit.jupiter.api.Assertions.assertEquals(0, exportWrites, "Local export and cancel must never submit a backend write")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `desktop share area link dialog opens and cancels cleanly`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-sight-map").waitFor()
