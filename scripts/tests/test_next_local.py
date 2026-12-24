@@ -221,7 +221,7 @@ for i in range(3):
 PROBE
     exit
   fi
-  printf 'visual %s %s %s %s %s %s %s caps=%s models=%s route=%s\\n' "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$TRIPVENTORY_CAPS" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_ROUTE_BASE_MODEL-unset}" >> "$EVENTS"; printf '%s\\n' "$8" > "$EVENTS.prompt";;
+  printf 'visual %s %s %s %s %s %s %s caps=%s models=%s route=%s\\n' "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$TRIPVENTORY_CAPS" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_ROUTE_BASE_MODEL-unset}" >> "$EVENTS"; printf '%s\\n' "$8" > "$EVENTS.prompt"; [[ -z ${OPENCODE_RUN_RC:-} ]] || exit "$OPENCODE_RUN_RC";;
   *) exit 99;;
 esac
 """)
@@ -473,6 +473,21 @@ esac
                 self.assertEqual(1, sum(e.startswith("research-probe ") for e in self.events()))
                 self.git("worktree", "remove", str(worktree))
                 self.git("branch", "-D", "tv-27-example")
+
+    def test_google_execution_failure_preserves_claim_and_prints_exact_resume(self):
+        self.enable_research()
+        result = self.launch("/next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
+                             OPENCODE_RUN_RC="7")
+        self.assertEqual(7, result.returncode, result.stderr)
+        self.assertIn("Claim TV-27 i worktree zachowane", result.stderr)
+        self.assertIn("tripventory /resume med", result.stderr)
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        worktree, = self.root.iterdir()
+        self.assertIn(worktree.name, result.stderr)
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        self.assertEqual(1, sum(e.startswith("research-probe ") for e in self.events()))
 
     def test_helium_old_opencode_fails_closed(self):
         self.enable_research()

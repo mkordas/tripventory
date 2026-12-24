@@ -26,6 +26,25 @@ def trace(count=3, *, distinct=True, fetched=True, discovered=True, valid_fact=T
     return "\n".join(map(json.dumps, events))
 
 
+def coordinate_trace(sample, *, wrong_query=False, repeated=False, unrelated=False):
+    events = []
+    lines = []
+    for i, subject in enumerate(sample):
+        url = f"https://authority{i}.example.org/places/{i}"
+        fact = f"An official description of {subject.replace('-', ' ')} for visitors"
+        query = "unrelated search" if wrong_query else subject.replace("-", " ") + " official"
+        events.extend([
+            {"type": "tool_use", "part": {"tool": "websearch", "state": {
+                "status": "completed", "input": {"query": query}, "output": f"Result {url}"}}},
+            {"type": "tool_use", "part": {"tool": "webfetch", "state": {
+                "status": "completed", "input": {"url": url}, "output": fact}}},
+        ])
+        claimed = "unrelated-sight" if unrelated else sample[0] if repeated else subject
+        lines.append(f"EVIDENCE\t{claimed}\t{url}\t{fact}")
+    events.append({"type": "text", "part": {"text": "\n".join(lines)}})
+    return "\n".join(map(json.dumps, events))
+
+
 class ResearchPreflightTest(unittest.TestCase):
     def test_checked_in_research_route_pins_provider_and_read_only_probe(self):
         root = Path(__file__).resolve().parents[2]
@@ -46,6 +65,111 @@ class ResearchPreflightTest(unittest.TestCase):
             ("glob", "backend/src/main/resources/catalogue/*", "allow"), ("glob", "catalogue/*", "allow"),
             ("websearch", "*", "allow"), ("webfetch", "*", "allow"),
         ], rules)
+
+    def coordinate_fixture(self, root):
+        records = {
+            slug: {"verification": {"status": "UNVERIFIED"}, "pointDecision": {"role": "FEATURE_POINT"}}
+            for slug in ("alpha", "beta", "fountain", "gardens-by-the-bay", "golden-gate-bridge", "gullfoss",
+                         "market", "obelisk", "park", "quay", "zoo")
+        }
+        records["golden-verified"] = {"verification": {"status": "VERIFIED"}}
+        records["g-https://private.example"] = {"verification": {"status": "UNVERIFIED"}}
+        ledger = root / probe.COORDINATE_LEDGER
+        ledger.parent.mkdir(parents=True)
+        ledger.write_text(json.dumps({"records": records}))
+        return records
+
+    def test_coordinate_samples_are_bounded_and_contain_only_public_slugs(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            records = self.coordinate_fixture(root)
+            for ticket, (low, high) in probe.COORDINATE_SHARDS.items():
+                sample = probe.coordinate_sample(f"### {ticket} - coordinate test", root)
+                self.assertGreaterEqual(len(sample), 3)
+                self.assertLessEqual(len(sample), 8)
+                self.assertEqual(len(sample), len(set(sample)))
+                for slug in sample:
+                    self.assertIn(slug, records)
+                    self.assertTrue(low <= slug[0] <= high)
+                    self.assertNotIn("://", slug)
+                    self.assertNotEqual("VERIFIED", records[slug]["verification"]["status"])
+            self.assertIsNone(probe.coordinate_sample("### TV-27 - Other research", root))
+
+    def test_coordinate_probe_uses_sample_without_filesystem_discovery(self):
+        import subprocess
+        import sys
+        import tempfile
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.coordinate_fixture(root)
+            script = root / "scripts/research-preflight.py"
+            shutil.copyfile(probe.__file__, script)
+            packet = root / "packet.md"
+            evidence = root / "evidence.json"
+            prompt = root / "prompt.txt"
+            fake = root / "fake_probe.py"
+            packet.write_text("### TV-1019 - Verify sight coordinates, slugs g–o\nhttps://example.org/do-not-supply")
+            fake.write_text(
+                "import sys; from pathlib import Path; "
+                "Path(sys.argv[1]).write_text(sys.argv[-1]); "
+                + "print(" + repr(coordinate_trace(["gardens-by-the-bay", "golden-gate-bridge", "gullfoss"])) + ")"
+            )
+            p = subprocess.run(
+                [sys.executable, str(script), str(packet), str(evidence),
+                 sys.executable, str(fake), str(prompt)], capture_output=True, text=True,
+            )
+            self.assertEqual(0, p.returncode, p.stderr)
+            actual = prompt.read_text()
+            self.assertIn("Do not read any file or use glob", actual)
+            self.assertIn("gardens-by-the-bay", actual)
+            self.assertNotIn("https://example.org/do-not-supply", actual)
+            captured = json.loads(evidence.read_text())
+            self.assertEqual(3, len(captured))
+            self.assertEqual({"gardens-by-the-bay", "golden-gate-bridge", "gullfoss"},
+                             {item["place_slug"] for item in captured})
+
+    def test_coordinate_missing_scope_fails_closed(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ledger = root / probe.COORDINATE_LEDGER
+            ledger.parent.mkdir(parents=True)
+            ledger.write_text(json.dumps({"records": {
+                slug: {"verification": {}} for slug in ("alpha", "beta", "gamma")}
+            }))
+            with self.assertRaises(ValueError):
+                probe.coordinate_sample("### TV-1019 - test", root)
+
+    def test_coordinate_evidence_requires_distinct_in_scope_search_subjects(self):
+        sample = ["gardens-by-the-bay", "golden-gate-bridge", "gullfoss"]
+        self.assertEqual(3, len(probe.evidence_from_events(coordinate_trace(sample), sample=sample)))
+        for raw in (trace(), coordinate_trace(sample, wrong_query=True),
+                    coordinate_trace(sample, repeated=True), coordinate_trace(sample, unrelated=True)):
+            self.assertEqual([], probe.evidence_from_events(raw, sample=sample))
+
+    def test_malformed_coordinate_ledger_fails_closed(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ledger = root / probe.COORDINATE_LEDGER
+            ledger.parent.mkdir(parents=True)
+            for value in ([], {"records": []}, {"records": {"golden-gate-bridge": []}},
+                          {"records": {"golden-gate-bridge": {"verification": []}}}):
+                ledger.write_text(json.dumps(value))
+                with self.assertRaises(ValueError):
+                    probe.coordinate_sample("### TV-1019 - test", root)
+
+    def test_failure_diagnostics_are_fixed_categories(self):
+        denied = json.dumps({"type": "tool_use", "part": {"tool": "glob", "state": {
+            "status": "error", "error": {"type": "permission.rejected", "message": "Permission denied: glob"}}}})
+        self.assertEqual("tool_permission", probe.probe_failure(denied, "", 0))
+        self.assertEqual("provider_transport", probe.probe_failure("", "ECONNRESET", 1))
+        self.assertEqual("provider_transport", probe.probe_failure(
+            json.dumps({"type": "error", "error": {"message": "Timed out waiting for response data"}}), "", 1))
+        self.assertEqual("insufficient_evidence", probe.probe_failure("", "", 0))
+        self.assertEqual("provider_error", probe.probe_failure("", "secret raw text", 1))
 
     def test_exact_discovery_open_and_source_text(self):
         self.assertEqual(3, len(probe.evidence_from_events(trace())))

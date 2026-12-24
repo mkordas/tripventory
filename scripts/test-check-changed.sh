@@ -186,6 +186,13 @@ run_case "bootstrap runs launcher tests only" \
 run_case "local tooling tests are not repeated after digest" \
   "" $'scripts/tests/test_next_local.py\nscripts/tripventory-bootstrap.sh\nscripts/tests/test_ci_failures.py' --digest-already-passed
 
+# Research preclaim is a script-only capability gate, also covered by check-digest.
+for path in .opencode/opencode.jsonc scripts/research-preflight.py scripts/tests/test_research_preflight.py; do
+  run_case "research preclaim local: $path" "python3 -m unittest discover -s scripts/tests -p test_research_preflight.py" "$path"
+  run_case "research preclaim CI-only: $path" "python3 -m unittest discover -s scripts/tests -p test_research_preflight.py" "$path" --ci-only
+  run_case "research preclaim after digest: $path" "" "$path" --ci-only --digest-already-passed
+done
+
 run_case "preflight tooling runs only its own contract tests" \
   "python3 -m unittest discover -s scripts/tests -p test_preflight.py" \
   $'scripts/preflight.sh\nscripts/preflight.py\nscripts/tests/test_preflight.py'
