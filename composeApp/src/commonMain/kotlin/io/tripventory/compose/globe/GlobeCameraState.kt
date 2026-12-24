@@ -123,6 +123,8 @@ internal class GlobeCameraState(initial: GlobeCameraPose = GlobeCameraPose(Globe
         }
         val goal = goal(focus, script)
         if (goal == null) {
+            // A free globe needs no subject to be shown.
+            if (mode == GlobeCameraMode.FREE) started = true
             val coasting = !reducedMotion && coast(seconds)
             isMoving = coasting || !aircraftSettled
             return

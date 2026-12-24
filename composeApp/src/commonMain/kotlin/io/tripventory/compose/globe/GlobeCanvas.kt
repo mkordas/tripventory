@@ -22,6 +22,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -31,6 +33,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -121,6 +124,7 @@ internal fun GlobeCanvas(
     val latestEase by rememberUpdatedState(easeAircraft)
     val latestOnUserMove by rememberUpdatedState(onUserMove)
     LaunchedEffect(scene.aircraft, focus, reducedMotion, camera) { camera.wake() }
+    val keyboard = remember { FocusRequester() }
     val pace = remember { GlobePace() }
     LaunchedEffect(camera) {
         while (true) {
@@ -159,11 +163,12 @@ internal fun GlobeCanvas(
                 }
                 true
             }
+            .focusRequester(keyboard)
             .focusable()
             .semantics { contentDescription = description }
             .pointerInput(camera) {
                 awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
+                    val mouse = awaitFirstDown(requireUnconsumed = false).type == PointerType.Mouse
                     val tracker = VelocityTracker()
                     var moved = false
                     var travelled = Offset.Zero
@@ -184,6 +189,9 @@ internal fun GlobeCanvas(
                         if (zoom != 1f) zoom(zoom.toDouble(), event.calculateCentroid())
                         event.changes.forEach { if (it.positionChanged()) it.consume() }
                     }
+                    // Arrow keys and +/- work right after clicking the globe, without finding it with Tab first. Asked for on
+                    // release: Compose for Web clears focus once a mouse press has been handled.
+                    if (mouse) keyboard.requestFocus()
                     if (moved && !pinched) tracker.calculateVelocity().let { camera.release(Offset(it.x, it.y)) }
                 }
             }
