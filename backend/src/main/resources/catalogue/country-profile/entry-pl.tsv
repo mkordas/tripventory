@@ -8,7 +8,7 @@ ALA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozu
 ALB	PL	ID_ONLY_OR_PASSPORT	true	true		3	after planned departure		90	180		https://www.gov.pl/web/albania/praca-i-pobyt	2026-12-24				2027-01-23		VERIFIED
 ALDERNEY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 AND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
-ARE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ARE	PL	VISA_ON_ARRIVAL	false	true		6	at entry					https://odyseusz.gov.pl/AE	2026-12-24				2027-01-23		VERIFIED
 ARG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 ARM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 ASCENSION_ISLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
@@ -35,7 +35,7 @@ BLZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozu
 BMU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 BOL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 BONAIRE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
-BRA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BRA	PL	PASSPORT_VISA_FREE	false	true	true	0	valid for duration of stay		90			https://odyseusz.gov.pl/BR	2026-12-24				2027-01-23		VERIFIED
 BRB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 BRN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 BTN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
@@ -100,7 +100,7 @@ GTM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozu
 GUERNSEY_ISLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 GUF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 GUM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
-GUY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GUY	PL	EMBASSY_VISA_REQUIRED	false	true		6	from planned entry		30			https://odyseusz.gov.pl/GY	2026-12-24				2027-01-23		VERIFIED
 HKG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 HMD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 HND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
@@ -138,7 +138,7 @@ LBY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozu
 LCA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 LIE	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 LKA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
-LSO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+LSO	PL	PASSPORT_VISA_FREE	false	true	true				14			https://odyseusz.gov.pl/LS	2026-12-24				2027-01-23		VERIFIED
 LTU	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 LUX	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 LVA	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
@@ -228,7 +228,7 @@ SVALBARD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-po
 SVK	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 SVN	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 SWE	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-SWZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SWZ	PL	PASSPORT_VISA_FREE	false	true	true	3	from entry		30			https://odyseusz.gov.pl/SZ	2026-12-24				2027-01-23		VERIFIED
 SXM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 SYC	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 SYR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
@@ -266,6 +266,6 @@ WALES	PL	PASSPORT_ETA	false	true								https://www.gov.uk/guidance/visiting-the
 WLF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 WSM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 YEM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
-ZAF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ZAF	PL	PASSPORT_VISA_FREE	false	true					30			https://odyseusz.gov.pl/ZA	2026-12-24				2027-01-23		VERIFIED
 ZMB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 ZWE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN

@@ -68,6 +68,11 @@ EMERGENCY_EVIDENCE = {
     "NZL": ("111", "", "", "", "https://www.police.govt.nz/call-111"),
     "AUS": ("000", "", "", "", "https://kids.triplezero.gov.au/about/"),
     "SGP": ("", "999", "995", "995", "https://www.gov.sg/contact-us/"),
+    "CHE": ("112", "117", "144", "118", "https://www.ch.ch/en/safety-and-justice/emergencies-and-danger/"),
+    "NOR": ("", "112", "113", "110", "https://www.politiet.no/rad/beredskap/kriser-og-alvorlige-hendelser"),
+    "ARE": ("", "999", "998", "997", "https://u.ae/en/information-and-services/justice-safety-and-the-law/Safety/handling-emergencies"),
+    "TUR": ("112", "", "", "", "https://www.112.gov.tr/acil-durumda-tek-numara-112"),
+    "ISR": ("", "100", "101", "102", "https://www.gov.il/en/pages/emergency_inforamation"),
 }
 
 def authoritative_emergency(key: str) -> tuple[str, ...]:
@@ -133,6 +138,18 @@ VERIFIED_NON_EU_ENTRY = {
             "https://www.ica.gov.sg/about-ica/news-and-publications/public-advisories/visiting-singapore"),
     "GEO": ("ID_ONLY_OR_PASSPORT", 365, None, "",
             "https://www.gov.pl/web/gruzja/praca-i-pobyt"),
+    "ZAF": ("PASSPORT_VISA_FREE", 30, None, "",
+            "https://odyseusz.gov.pl/ZA"),
+    "SWZ": ("PASSPORT_VISA_FREE", 30, 3, "from entry",
+            "https://odyseusz.gov.pl/SZ"),
+    "LSO": ("PASSPORT_VISA_FREE", 14, None, "",
+            "https://odyseusz.gov.pl/LS"),
+    "GUY": ("EMBASSY_VISA_REQUIRED", 30, 6, "from planned entry",
+            "https://odyseusz.gov.pl/GY"),
+    "BRA": ("PASSPORT_VISA_FREE", 90, 0, "valid for duration of stay",
+            "https://odyseusz.gov.pl/BR"),
+    "ARE": ("VISA_ON_ARRIVAL", None, 6, "at entry",
+            "https://odyseusz.gov.pl/AE"),
 }
 ENTRY_MONTHS = {"FJI": 4, "GBR": 6, "AUS": 3, "NZL": 3, "UGA": 3}
 ENTRY_ROLLING_DAYS = {"ALB": 180, "TUR": 180}
@@ -171,7 +188,7 @@ def authoritative_entry_row(key: str) -> list:
     if key in VERIFIED_NON_EU_ENTRY:
         outcome, days, validity, event, url = VERIFIED_NON_EU_ENTRY[key]
         return [key, "PL", outcome, "true" if outcome == "ID_ONLY_OR_PASSPORT" else "false",
-                "true", "true" if key in {"SRB", "PRY", "RWA"} else "", validity, event, "", days,
+                "true", "true" if key in {"SRB", "PRY", "RWA", "SWZ", "LSO", "BRA"} else "", validity, event, "", days,
                 ENTRY_ROLLING_DAYS.get(key), "true" if key in {"NZL", "BGD"} else "",
                 url, REVIEWED_AT, ENTRY_MONTHS.get(key), ENTRY_ID_MAX_DAYS.get(key),
                 ENTRY_CAVEATS.get(key), ENTRY_REVIEW_DUE, ENTRY_SUPPORTING_URL.get(key), "VERIFIED"]
@@ -209,11 +226,26 @@ for code, region, slug in (
     ("BDI", "africa", "burundi"), ("NGA", "africa", "nigeria"),
     ("BWA", "africa", "botswana"), ("LBR", "africa", "liberia"),
     ("ZWE", "africa", "zimbabwe"),
+    ("KHM", "asia", "cambodia"), ("PER", "americas", "peru"),
+    ("BRA", "americas", "brazil"), ("TUN", "africa", "tunisia"),
+    ("OMN", "middle-east", "oman"), ("JOR", "middle-east", "jordan"),
+    ("TKM", "asia", "turkmenistan"), ("CRI", "americas", "costa-rica"),
+    ("LAO", "asia", "laos"), ("GEO", "europe", "georgia"),
+    ("TUR", "europe", "turkiye"), ("KGZ", "asia", "kyrgyz-republic"),
+    ("MOZ", "africa", "mozambique"), ("KAZ", "asia", "kazakhstan"),
+    ("AZE", "europe", "azerbaijan"), ("NIC", "americas", "nicaragua"),
+    ("PSE", "middle-east", "palestine"),
 ):
     WATER_EVIDENCE[code] = ("BOIL_FIRST", "BOILED_OR_BOTTLED",
                             f"https://www.smartraveller.gov.au/destinations/{region}/{slug}")
 WATER_EVIDENCE["IND"] = ("BOTTLED_ONLY", "TREATED_OR_BOTTLED",
                           "https://www.smartraveller.gov.au/destinations/asia/india")
+WATER_EVIDENCE["CHN"] = ("BOTTLED_ONLY", "TREATED_OR_BOTTLED",
+                          "https://www.smartraveller.gov.au/destinations/asia/china")
+WATER_EVIDENCE["VUT"] = ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE",
+                          "https://www.smartraveller.gov.au/destinations/pacific/vanuatu")
+WATER_EVIDENCE["PYF"] = ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE",
+                          "https://www.smartraveller.gov.au/destinations/pacific/french-polynesia")
 
 
 def authoritative_water(key: str) -> tuple[str, str, str, str]:
@@ -235,6 +267,13 @@ POWER_EVIDENCE = {
     "TJK": ("C,F", 220, 220, 50, None, False, "https://www.trade.gov/country-commercial-guides/tajikistan-business-travel"),
     "NGA": ("D,G", 230, 230, 50, None, True, "https://www.trade.gov/country-commercial-guides/nigeria-business-travel"),
     "GIN": ("C,F,K", 220, 220, 50, None, True, "https://www.trade.gov/country-commercial-guides/guinea-business-travel"),
+    "MYS": ("G", 230, 240, 50, None, False, "https://www.trade.gov/country-commercial-guides/malaysia-business-travel-and-etiquette"),
+    "LBN": ("C,D,G", 220, 240, 50, None, True, "https://www.trade.gov/country-commercial-guides/lebanon-business-travel"),
+    "KEN": ("G", 240, 240, 50, None, False, "https://www.trade.gov/country-commercial-guides/kenya-business-travel"),
+    "CHL": ("C,L", 220, 220, 50, None, False, "https://www.trade.gov/country-commercial-guides/chile-business-travel"),
+    "SWZ": ("M", 230, 230, 50, None, False, "https://www.trade.gov/country-commercial-guides/eswatini-business-travel"),
+    "LBR": ("A,B,C,F", 220, 220, 60, 50, True, "https://www.trade.gov/country-commercial-guides/liberia-business-travel"),
+    "BRN": ("G", 240, 240, 50, None, False, "https://www.trade.gov/country-commercial-guides/brunei-business-travel"),
 }
 
 def read_props(path: Path) -> dict[str, str]:

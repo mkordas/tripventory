@@ -12,7 +12,7 @@ Epistemic policy: **Verified**, **Not Applicable**, and **Unknown (Gap)** are tr
 | IANA time zones (`zone1970.tab` + curated) | 270 | 0 | 0 | 100.0% |
 | Currency (ISO 4217) | 270 | 0 | 0 | 100.0% |
 | Calling prefix (ITU E.164) | 266 | 4 | 0 | 100.0% |
-| Emergency numbers (direct official service evidence) | 39 | 7 | 224 | 17.0% |
+| Emergency numbers (direct official service evidence) | 44 | 7 | 219 | 18.9% |
 | Atlas total area (km²) | 270 | 0 | 0 | 100.0% |
 | Atlas highest point (m) | 270 | 0 | 0 | 100.0% |
 | Editorial headline & sourced fact | 270 | 0 | 0 | 100.0% |
@@ -20,11 +20,11 @@ Epistemic policy: **Verified**, **Not Applicable**, and **Unknown (Gap)** are tr
 | Travel safety (existing repo) | 173 | 0 | 97 | 64.1% |
 | Driving side | 261 | 9 | 0 | 100.0% |
 | Power socket reference values (not all independently verified) | 264 | 6 | 0 | 100.0% |
-| Power nominal values with direct authority | 8 | 0 | 262 | 3.0% |
+| Power nominal values with direct authority | 15 | 0 | 255 | 5.6% |
 | Measurement systems | 270 | 0 | 0 | 100.0% |
 | Official languages & script | 267 | 3 | 0 | 100.0% |
-| Entry rules — PL citizens (direct official evidence) | 56 | 0 | 214 | 20.7% |
-| Tap water guidance (direct official evidence) | 26 | 7 | 237 | 12.2% |
+| Entry rules — PL citizens (direct official evidence) | 62 | 0 | 208 | 23.0% |
+| Tap water guidance (direct official evidence) | 46 | 7 | 217 | 19.6% |
 | Card vs cash (ordinal, no fake %) | 263 | 7 | 0 | 100.0% |
 | English practicality (1–5 band) | 264 | 6 | 0 | 100.0% |
 | Destination Score v1.0 (calibrated) | 266 | 4 | 0 | 100.0% |
@@ -63,9 +63,9 @@ Epistemic policy: **Verified**, **Not Applicable**, and **Unknown (Gap)** are tr
 - `IOT` (British Indian Ocean Territory): Restricted military atoll (Diego Garcia); no public tourist entry allowed.
 - `UMI` (U.S. Outlying Islands): Closed US wildlife refuges and military atolls; no public tourist access.
 
-## Entry Rules Pending Direct Official Evidence (`UNKNOWN`, 214)
+## Entry Rules Pending Direct Official Evidence (`UNKNOWN`, 208)
 
-`ABKHAZIA`, `ABW`, `AFG`, `AGO`, `AIA`, `ALA`, `ALDERNEY`, `AND`, `ARE`, `ARG`, `ARM`, `ASCENSION_ISLAND`, `ASM`, `ATA`, `ATF`, `ATG`, `AZE`, `BDI`, `BEN`, `BES`, `BFA`, `BHR`, `BHS`, `BIH`, `BLM`, `BLR`, `BLZ`, `BMU`, `BOL`, `BONAIRE`, `BRA`, `BRB`, `BRN`, `BTN`, `BVT`, `BWA`, `CAF`, `CCK`, `CHL`, `CIV`, `CMR`, `COD`, `COG`, `COK`, `COL`, `COM`, `CPV`, `CRI`, `CUB`, `CUW`, `CXR`, `CYM`, `DJI`, `DMA`, `DOM`, `DZA`, `ECU`, `EGY`, `ERI`, `ESH`, `ETH`, `FLK`, `FRO`, `FSM`, `GAB`, `GGY`, `GHA`, `GIB`, `GIN`, `GLP`, `GMB`, `GNB`, `GNQ`, `GRD`, `GRL`, `GTM`, `GUERNSEY_ISLAND`, `GUF`, `GUM`, `GUY`, `HKG`, `HMD`, `HND`, `HTI`, `IDN`, `IMN`, `IND`, `IOT`, `IRN`, `IRQ`, `ISR`, `JAM`, `JAN_MAYEN`, `JEY`, `JOR`, `KAZ`, `KEN`, `KGZ`, `KHM`, `KIR`, `KNA`, `KOR`, `KOSOVO`, `KWT`, `LAO`, `LBN`, `LBR`, `LBY`, `LCA`, `LKA`, `LSO`, `MAC`, `MAF`, `MDA`, `MDG`, `MDV`, `MEX`, `MHL`, `MKD`, `MLI`, `MMR`, `MNG`, `MNP`, `MOZ`, `MRT`, `MSR`, `MTQ`, `MUS`, `MWI`, `MYS`, `MYT`, `NCL`, `NER`, `NFK`, `NGA`, `NIC`, `NIU`, `NORTHERN_CYPRUS`, `NPL`, `NRU`, `OMN`, `PAK`, `PAN`, `PCN`, `PER`, `PHL`, `PLW`, `PNG`, `PRI`, `PRK`, `PSE`, `PYF`, `QAT`, `REU`, `RUS`, `SABA`, `SAINT_HELENA_ISLAND`, `SARK`, `SAU`, `SDN`, `SEN`, `SGS`, `SHN`, `SINT_EUSTATIUS`, `SJM`, `SLB`, `SLE`, `SLV`, `SMR`, `SOM`, `SOMALILAND`, `SOUTH_OSSETIA`, `SPM`, `SSD`, `STP`, `SUR`, `SVALBARD`, `SWZ`, `SXM`, `SYC`, `SYR`, `TCA`, `TCD`, `TGO`, `THA`, `TJK`, `TKL`, `TKM`, `TLS`, `TON`, `TRANSNISTRIA`, `TRISTAN_DA_CUNHA`, `TTO`, `TUN`, `TUV`, `TWN`, `TZA`, `UKR`, `UMI`, `URY`, `UZB`, `VAT`, `VCT`, `VEN`, `VGB`, `VIR`, `VNM`, `VUT`, `WLF`, `WSM`, `YEM`, `ZAF`, `ZMB`, `ZWE`
+`ABKHAZIA`, `ABW`, `AFG`, `AGO`, `AIA`, `ALA`, `ALDERNEY`, `AND`, `ARG`, `ARM`, `ASCENSION_ISLAND`, `ASM`, `ATA`, `ATF`, `ATG`, `AZE`, `BDI`, `BEN`, `BES`, `BFA`, `BHR`, `BHS`, `BIH`, `BLM`, `BLR`, `BLZ`, `BMU`, `BOL`, `BONAIRE`, `BRB`, `BRN`, `BTN`, `BVT`, `BWA`, `CAF`, `CCK`, `CHL`, `CIV`, `CMR`, `COD`, `COG`, `COK`, `COL`, `COM`, `CPV`, `CRI`, `CUB`, `CUW`, `CXR`, `CYM`, `DJI`, `DMA`, `DOM`, `DZA`, `ECU`, `EGY`, `ERI`, `ESH`, `ETH`, `FLK`, `FRO`, `FSM`, `GAB`, `GGY`, `GHA`, `GIB`, `GIN`, `GLP`, `GMB`, `GNB`, `GNQ`, `GRD`, `GRL`, `GTM`, `GUERNSEY_ISLAND`, `GUF`, `GUM`, `HKG`, `HMD`, `HND`, `HTI`, `IDN`, `IMN`, `IND`, `IOT`, `IRN`, `IRQ`, `ISR`, `JAM`, `JAN_MAYEN`, `JEY`, `JOR`, `KAZ`, `KEN`, `KGZ`, `KHM`, `KIR`, `KNA`, `KOR`, `KOSOVO`, `KWT`, `LAO`, `LBN`, `LBR`, `LBY`, `LCA`, `LKA`, `MAC`, `MAF`, `MDA`, `MDG`, `MDV`, `MEX`, `MHL`, `MKD`, `MLI`, `MMR`, `MNG`, `MNP`, `MOZ`, `MRT`, `MSR`, `MTQ`, `MUS`, `MWI`, `MYS`, `MYT`, `NCL`, `NER`, `NFK`, `NGA`, `NIC`, `NIU`, `NORTHERN_CYPRUS`, `NPL`, `NRU`, `OMN`, `PAK`, `PAN`, `PCN`, `PER`, `PHL`, `PLW`, `PNG`, `PRI`, `PRK`, `PSE`, `PYF`, `QAT`, `REU`, `RUS`, `SABA`, `SAINT_HELENA_ISLAND`, `SARK`, `SAU`, `SDN`, `SEN`, `SGS`, `SHN`, `SINT_EUSTATIUS`, `SJM`, `SLB`, `SLE`, `SLV`, `SMR`, `SOM`, `SOMALILAND`, `SOUTH_OSSETIA`, `SPM`, `SSD`, `STP`, `SUR`, `SVALBARD`, `SXM`, `SYC`, `SYR`, `TCA`, `TCD`, `TGO`, `THA`, `TJK`, `TKL`, `TKM`, `TLS`, `TON`, `TRANSNISTRIA`, `TRISTAN_DA_CUNHA`, `TTO`, `TUN`, `TUV`, `TWN`, `TZA`, `UKR`, `UMI`, `URY`, `UZB`, `VAT`, `VCT`, `VEN`, `VGB`, `VIR`, `VNM`, `VUT`, `WLF`, `WSM`, `YEM`, `ZMB`, `ZWE`
 
 ## Unrated Destination Scores (`UNKNOWN`, 0 / 270)
 
