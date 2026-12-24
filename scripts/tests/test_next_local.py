@@ -131,7 +131,7 @@ class LocalLauncherTest(unittest.TestCase):
                    "if os.environ.get('NO_TICKET'): sys.exit(1)\n"
                    "print('### TV-27 - Example\\nAcceptance: bounded fixture.')\n")
         self.write("scripts/backlog-item.sh", """#!/bin/bash
-# TRIPVENTORY_ROUTE_BASE_MODEL fixture marker for the mixed-capability dispatcher.
+# TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL fixture markers for the mixed-capability dispatcher.
 if [[ $1 == --run-model ]]; then
   printf 'run-model %s models=%s caps=%s\n' "$2" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_CAPS-unset}" >> "$EVENTS.run"
   [[ -z ${RUN_MODEL_RC:-} ]] || exit "$RUN_MODEL_RC"
@@ -196,9 +196,25 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         opencode = self.home / "mock-opencode"
         opencode.write_text("""#!/bin/bash
 case "$1" in
+  --version) echo "${OPENCODE_VERSION:-2.6.5}";;
   auth) [[ ${ULTRA_OFFLINE:-} != 1 ]] || exit 1; echo 'Google AI Ultra plan';;
-  models) printf 'google-ai-plan/gemini-4-hydrogen\\ngoogle-ai-plan/gemini-4-neon\\ngoogle-ai-plan/gemini-4-carbon\\n';;
-  run) printf 'visual %s %s %s %s %s %s %s caps=%s models=%s route=%s\\n' "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$TRIPVENTORY_CAPS" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_ROUTE_BASE_MODEL-unset}" >> "$EVENTS"; printf '%s\\n' "$8" > "$EVENTS.prompt";;
+  models) printf 'google-ai-plan/gemini-4-hydrogen\\ngoogle-ai-plan/gemini-4-neon\\ngoogle-ai-plan/gemini-4-carbon\\ngoogle-ai-plan/gemini-helium\\n';;
+  run) if [[ "$4" == tripventory-research-probe ]]; then
+    printf 'research-probe %s\\n' "$6" >> "$EVENTS"
+    [[ ${PROBE_OFFLINE:-} != 1 ]] || exit 1
+    python3 - <<'PROBE'
+import json
+for i in range(3):
+    url = f"https://authority{i}.example.org/fact"
+    fact = f"Public operator verified fact number {i}"
+    for tool, state in [("websearch", {"status": "completed", "output": url}),
+                        ("webfetch", {"status": "completed", "input": {"url": url}, "output": fact})]:
+        print(json.dumps({"type": "tool_use", "part": {"tool": tool, "state": state}}))
+    print(json.dumps({"type": "text", "part": {"text": f"EVIDENCE\\t{url}\\t{fact}"}}))
+PROBE
+    exit
+  fi
+  printf 'visual %s %s %s %s %s %s %s caps=%s models=%s route=%s\\n' "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$TRIPVENTORY_CAPS" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_ROUTE_BASE_MODEL-unset}" >> "$EVENTS"; printf '%s\\n' "$8" > "$EVENTS.prompt";;
   *) exit 99;;
 esac
 """)
@@ -406,6 +422,55 @@ esac
         self.git("add", config)
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "visual fixture")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+
+    def enable_research(self):
+        self.enable_visual()
+        (self.root.parent / "helium-research.enabled").write_text("exa\n")
+        for path in (".opencode/agents/tripventory-research.md",
+                     ".opencode/agents/tripventory-research-probe.md",
+                     ".opencode/opencode.jsonc", "scripts/research-preflight.py"):
+            self.write(path, (LAUNCHER.parents[1] / path).read_text())
+            self.git("add", path)
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "research fixture")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+
+    def test_helium_research_proof_precedes_claim_and_resume_retains_effort(self):
+        self.enable_research()
+        for tier, effort in (("low", "medium"), ("med", "medium"), ("high", "high")):
+            with self.subTest(tier=tier):
+                self.log.unlink(missing_ok=True)
+                result = self.launch("/next", tier, FIXTURE_TIER=tier.title(),
+                                     RUN_MODEL=f"gemini-helium {effort}")
+                self.assertEqual(0, result.returncode, result.stderr)
+                events = self.events()
+                self.assertLess(events.index(f"research-probe google-ai-plan/gemini-helium#{effort}"),
+                                events.index("claim TV-27"))
+                self.assertIn(f"provenance opencode:gemini-helium:{tier}:{effort}:unset", events)
+                self.assertIn(f"--agent tripventory-research --model google-ai-plan/gemini-helium#{effort}", events[-1])
+                self.assertIn("caps=vision,render,web,web-research models=gemini-helium route=unset", events[-1])
+                worktree, = self.root.iterdir()
+                resumed = self.launch("/resume", tier, str(worktree), TRIPVENTORY_VERIFY_MODE="local")
+                self.assertEqual(0, resumed.returncode, resumed.stderr)
+                self.assertEqual(1, self.events().count("claim TV-27"))
+                self.assertEqual(1, sum(e.startswith("research-probe ") for e in self.events()))
+                self.git("worktree", "remove", str(worktree))
+                self.git("branch", "-D", "tv-27-example")
+
+    def test_helium_old_opencode_fails_closed(self):
+        self.enable_research()
+        result = self.launch("/next", "med", RUN_MODEL="gemini-helium medium", OPENCODE_VERSION="2.2.5")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("2.6.5", result.stderr)
+        self.assertNotIn("claim TV-27", self.events())
+
+    def test_helium_failed_live_proof_does_not_consume_claim(self):
+        self.enable_research()
+        result = self.launch("/next", "med", RUN_MODEL="gemini-helium medium", PROBE_OFFLINE="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("nie potwierdził web-research", result.stderr)
+        worktree, = self.root.iterdir()
+        self.assertFalse((self.coord / worktree.name / "claim-attempted").exists())
+        self.assertNotIn("claim TV-27", self.events())
 
     def test_visual_routes_launch_exact_provider_and_resume_without_claim(self):
         self.enable_visual()

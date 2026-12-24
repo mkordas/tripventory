@@ -359,7 +359,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
     }
 
     override fun findCountryMembers(ids: Set<UUID>): List<CountryMemberFact> = jdbc.query(
-        """SELECT e.id, unit.iso_3166_1_alpha2, unit.map_key,
+        """SELECT e.id, unit.iso_3166_1_alpha2, unit.iso_3166_1_alpha3, unit.map_key,
                   COALESCE((SELECT string_agg(m.category_code, ',' ORDER BY m.category_code)
                               FROM geo_entity_country_category m WHERE m.geo_entity_id = e.id), '') AS category_codes
              FROM geo_entity e
@@ -372,6 +372,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                 geoEntityId = rs.getObject("id", UUID::class.java),
                 categoryCodes = rs.getString("category_codes").split(',').filter(String::isNotBlank),
                 annualVisitors = TouristArrivals.of(alpha2, rs.getString("map_key")?.takeIf(String::isNotBlank)),
+                isoAlpha3 = rs.getString("iso_3166_1_alpha3")?.trim(),
             )
         },
         ids.toTypedArray()

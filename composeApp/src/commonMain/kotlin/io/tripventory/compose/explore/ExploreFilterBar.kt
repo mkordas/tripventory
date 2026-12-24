@@ -65,12 +65,16 @@ internal fun explorePhoneControlBadgeCount(
     sort: ExploreSort,
     mapHidden: Boolean,
     cityLayerVisible: Boolean,
+    densityVisible: Boolean = false,
+    airportLayerVisible: Boolean = false,
     dreamMapActive: Boolean,
     timeMachineActive: Boolean,
 ): Int = activeFilterCount +
     (if (sort != ExploreSort.PROMINENCE) 1 else 0) +
     (if (mapHidden) 1 else 0) +
     (if (cityLayerVisible) 1 else 0) +
+    (if (densityVisible) 1 else 0) +
+    (if (airportLayerVisible) 1 else 0) +
     (if (dreamMapActive) 1 else 0) +
     (if (timeMachineActive) 1 else 0)
 
