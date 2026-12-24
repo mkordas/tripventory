@@ -118,15 +118,15 @@ object PreviewSun {
     ): List<Pair<Long, Boolean>> {
         val changes = mutableListOf<Pair<Long, Boolean>>()
         for (index in 1 until samples.size) {
-            val (lowTime, before) = samples[index - 1]
-            val (highTime, after) = samples[index]
+            val (lowSample, before) = samples[index - 1]
+            val (highSample, after) = samples[index]
             if (before == null || after == null || before == after) continue
 
-            var low = lowTime
-            var high = highTime
+            var low = lowSample.timeMs
+            var high = highSample.timeMs
             repeat(BISECTION_STEPS) {
                 val mid = (low + high) / 2
-                if (sunUpAt(geometry, sampleAt(low, high, mid)) == before) {
+                if (sunUpAt(geometry, sampleAt(lowSample, highSample, mid)) == before) {
                     low = mid
                 } else {
                     high = mid
@@ -147,19 +147,19 @@ object PreviewSun {
         samples: List<Pair<RouteSample, GlareState>>,
     ): List<PreviewGlareInterval> {
         val intervals = mutableListOf<PreviewGlareInterval>()
-        var start: Long? = if (samples.first().second.active) samples.first().first else null
+        var start: Long? = if (samples.first().second.active) samples.first().first.timeMs else null
         var side = samples.first().second.windowSide
 
         for (index in 1 until samples.size) {
-            val (lowTime, before) = samples[index - 1]
-            val (highTime, after) = samples[index]
+            val (lowSample, before) = samples[index - 1]
+            val (highSample, after) = samples[index]
             if (before.active == after.active && before.windowSide == after.windowSide) continue
 
-            var low = lowTime
-            var high = highTime
+            var low = lowSample.timeMs
+            var high = highSample.timeMs
             repeat(BISECTION_STEPS) {
                 val mid = (low + high) / 2
-                if (glareStateAt(geometry, sampleAt(low, high, mid)) == before) {
+                if (glareStateAt(geometry, sampleAt(lowSample, highSample, mid)) == before) {
                     low = mid
                 } else {
                     high = mid
@@ -185,7 +185,7 @@ object PreviewSun {
             }
         }
 
-        val lastTime = samples.last().first
+        val lastTime = samples.last().first.timeMs
         val lastState = samples.last().second
         val intervalStart = start
         val intervalSide = side
