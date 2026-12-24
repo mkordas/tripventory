@@ -23,6 +23,7 @@ import io.tripventory.shared.explore.HistoricalExploreProjection
 import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.explore.UnescoKind
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.datetime.LocalDate
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceRefreshResult
@@ -92,6 +93,10 @@ internal data class ExploreUiState(
     val cityLayerVisible: Boolean = false,
     val cityLayerPoints: List<ExploreCityPoint> = emptyList(),
     val cityLayerVersion: String? = null,
+    val densityVisible: Boolean = false,
+    val airportLayerVisible: Boolean = false,
+    val airportLayerPoints: List<ExploreAirportPoint> = emptyList(),
+    val airportLayerVersion: Long? = null,
     val systemSetScope: String? = null,
     val systemSetMemberFilter: SetMemberFilter = SetMemberFilter.ALL,
     val stateSnapshot: ExploreStoreSnapshot = ExploreStoreSnapshot(accountNamespace = "local"),
@@ -753,6 +758,32 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     fun setCityLayerVisible(visible: Boolean) {
         _uiState.value = _uiState.value.copy(cityLayerVisible = visible)
+    }
+
+    fun setDensityVisible(visible: Boolean) {
+        _uiState.value = _uiState.value.copy(densityVisible = visible)
+    }
+
+    /** Loads only active IATA airports from the existing public catalogue; the layer never counts attractions. */
+    suspend fun loadAirportLayer(catalogue: AirportOfflineCatalogue?) {
+        val current = _uiState.value
+        val revision = catalogue?.revision?.value ?: return
+        if (!current.airportLayerVisible || (current.airportLayerVersion != null && current.airportLayerVersion >= revision)) return
+        val rows = cancellableRunCatching { catalogue.all() }.getOrNull() ?: return
+        val airports = commercialAirportPoints(rows)
+        val latest = _uiState.value
+        if (latest.airportLayerVisible &&
+            (latest.airportLayerVersion == null || latest.airportLayerVersion < revision)
+        ) {
+            _uiState.value = latest.copy(
+                airportLayerPoints = airports,
+                airportLayerVersion = revision,
+            )
+        }
+    }
+
+    fun setAirportLayerVisible(visible: Boolean) {
+        _uiState.value = _uiState.value.copy(airportLayerVisible = visible)
     }
 
     private fun <T> toggleFacet(

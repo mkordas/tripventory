@@ -60,14 +60,36 @@ import io.tripventory.compose.explore.map.hitsSerialComponent
 import io.tripventory.compose.explore.map.rememberOsmTileController
 import io.tripventory.compose.explore.map.resolveEffectiveBasemap
 import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.explore.ExploreFilter
+import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExplorePlace
+import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.ExploreSort
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.explore.MapNode
+import io.tripventory.shared.explore.WonderDensity
+import io.tripventory.shared.explore.WonderDensityCell
 import kotlin.math.roundToInt
 
 private const val SERIAL_COMPONENT_MIN_ZOOM = 10.0
+
+/** Density never substitutes an unvalidated personal state for an honest pending status. */
+internal fun wonderDensityCells(
+    index: ExploreIndex?,
+    filter: ExploreFilter,
+    state: ExploreState,
+    zoom: Int,
+    statusFilterPending: Boolean,
+): List<WonderDensityCell> =
+    if (statusFilterPending) {
+        emptyList()
+    } else {
+        WonderDensity.aggregate(
+            points = WonderDensity.filteredPoints(index, filter, state),
+            zoom = zoom,
+        )
+    }
 
 /** Map camera offsets are physical pixels; compose the marker at their physical centre. */
 internal fun componentMarkerOffset(center: Offset, radiusPx: Float): IntOffset =
@@ -178,6 +200,26 @@ internal fun ExploreInteractiveMapPane(
         zoom = viewModel.camera.zoom,
         osmAvailable = osmTiles != null,
     ) == Basemap.OSM
+    val densityCells = remember(
+        uiState.densityVisible,
+        index,
+        uiState.query.filter,
+        state,
+        viewModel.camera.integerZoom,
+        uiState.statusFilterPending,
+    ) {
+        if (!uiState.densityVisible) {
+            emptyList()
+        } else {
+            wonderDensityCells(
+                index = index,
+                filter = uiState.query.filter,
+                state = state,
+                zoom = viewModel.camera.integerZoom,
+                statusFilterPending = uiState.statusFilterPending,
+            )
+        }
+    }
 
     @Composable
     fun MapViewport(viewportModifier: Modifier) {
@@ -205,8 +247,18 @@ internal fun ExploreInteractiveMapPane(
                 // This is the dedicated map screen, not an inline map in a scrolling page.
                 wheelZoomRequiresModifier = false,
                 clusterBadgeObstruction = mapControlsBounds,
-                contextLayer = if (uiState.cityLayerVisible || windowMode != null) {
-                    { _, layerModifier -> ExploreCityLayer(viewModel.camera, uiState.cityLayerPoints, layerModifier) }
+                contextLayer = if (uiState.cityLayerVisible || uiState.airportLayerVisible || uiState.densityVisible || windowMode != null) {
+                    { _, layerModifier ->
+                        if (uiState.cityLayerVisible || windowMode != null) {
+                            ExploreCityLayer(viewModel.camera, uiState.cityLayerPoints, layerModifier)
+                        }
+                        if (uiState.airportLayerVisible) {
+                            ExploreAirportLayer(viewModel.camera, uiState.airportLayerPoints, layerModifier)
+                        }
+                        if (uiState.densityVisible) {
+                            ExploreDensityLayer(viewModel.camera, densityCells, layerModifier)
+                        }
+                    }
                 } else {
                     null
                 },

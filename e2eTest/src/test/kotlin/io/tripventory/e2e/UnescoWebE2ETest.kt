@@ -7,6 +7,7 @@ import java.util.regex.Pattern
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 
 /** After-only evidence from the real Compose UI and seeded PostGIS catalogue. No personal account data. */
@@ -706,6 +707,53 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$secondId") }
         assertThat(page.locator("#entity-no-visits")).isVisible()
         assertTrue(mutationRequests == 0, "Surprise must only select and centre a place, not persist a mutation")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `Wonder Density and airport context stay separate from attraction counts`() = withFailureArtifact {
+        page.setViewportSize(1440, 1000)
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
+        val counter = page.locator("#explore-counter-line")
+        val before = counter.textContent()
+        val rowsBefore = page.locator("#explore-place-list [id^='explore-result-']")
+            .all()
+            .mapNotNull { it.getAttribute("id") }
+        val density = page.locator("#explore-layer-density")
+        density.clickComposeInMainList()
+        assertThat(page.locator("#explore-density-layer")).isVisible()
+        assertThat(page.locator("#explore-density-layer"))
+            .hasAccessibleName(Pattern.compile("Wonder density · zoom \\d+", Pattern.CASE_INSENSITIVE))
+        assertThat(
+            page.locator("#explore-density-layer")
+                .getByText(Pattern.compile("\\d+ places · .+/1,000 km²"))
+                .first(),
+        ).isVisible()
+
+        val airports = page.locator("#explore-layer-airports")
+        airports.clickComposeInMainList()
+        page.locator("#explore-airport-layer").waitFor()
+        page.waitForCondition { airports.textContent().orEmpty().contains("·") }
+        assertThat(page.locator("#explore-airport-layer"))
+            .hasAccessibleName(Pattern.compile("Commercial airport context \\(\\d+\\)", Pattern.CASE_INSENSITIVE))
+        assertEquals(before, counter.textContent())
+        assertEquals(
+            rowsBefore,
+            page.locator("#explore-place-list [id^='explore-result-']")
+                .all()
+                .mapNotNull { it.getAttribute("id") },
+        )
+        captureEvidence("explore-density-airports-wide")
+
+        page.setViewportSize(390, 844)
+        assertThat(density).isVisible()
+        assertThat(airports).isVisible()
+        assertTrue(checkNotNull(density.boundingBox()).bottom <= 780.0)
+        assertTrue(checkNotNull(airports.boundingBox()).bottom <= 780.0)
+        assertThat(page.locator("#explore-density-layer")).isVisible()
+        assertThat(page.locator("#explore-airport-layer")).isVisible()
+        captureEvidence("explore-density-airports-phone")
     }
 
     @Test

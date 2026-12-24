@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    [
+      "explore-density-airports-wide",
+      "desktop"
+    ],
+    [
+      "explore-density-airports-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/**/ExploreLayers.kt",
+    "composeApp/src/**/ExploreInteractiveMapPane.kt",
+    "shared/src/**/WonderDensity.kt"
+  ]
+}
