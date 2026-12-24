@@ -1,0 +1,24 @@
+{
+  "pr": 898,
+  "head": "a28b04503afa39439169948f3be9dd20d4881ebd",
+  "revision": "a28b04503afa39439169948f3be9dd20d4881ebd",
+  "spec": "auto",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "flight-potential-wide",
+    "flight-potential-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextAviation.kt"
+  ],
+  "viewports": {
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "flight-potential-wide": "desktop",
+    "flight-potential-phone": "mobile"
+  },
+  "key": "a5d8862da21157e1"
+}
