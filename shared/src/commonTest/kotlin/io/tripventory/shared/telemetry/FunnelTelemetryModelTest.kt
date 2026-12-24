@@ -215,6 +215,30 @@ class FunnelTelemetryModelTest {
     }
 
     @Test
+    fun `GPX confirmed travel completes atlas without a flight or country event`() = runTest {
+        val sent = mutableListOf<FunnelEvent>()
+        val controller = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true), consentStore = InMemoryFunnelConsentStore(),
+            transport = { sent += it; FunnelSendOutcome.ACCEPTED }, scope = this,
+        )
+        controller.optIn()
+        controller.onOnboardingSourceChooserShown(isFirstRunFlow = true)
+        val attempt = controller.beginImportAttempt()
+        controller.onImportPreviewShown(attempt, true)
+        advanceUntilIdle() // model distinct foreground transitions, not a simultaneous saturated dispatch
+        controller.onImportCommitSucceeded(attempt, 0, confirmedActualTravelRecords = 1)
+        controller.onPersonalAtlasPresented(hasFreshActualFacts = true)
+        controller.onImportCommitSucceeded(attempt, 1, confirmedActualTravelRecords = 1)
+        controller.onImportCommitSucceeded(attempt, 1, confirmedActualTravelRecords = 1)
+        controller.onPersonalAtlasPresented(hasFreshActualFacts = true)
+        advanceUntilIdle()
+        assertEquals(listOf(
+            FunnelEvent.ONBOARDING_SHOWN, FunnelEvent.IMPORT_STARTED, FunnelEvent.IMPORT_PREVIEW_SHOWN,
+            FunnelEvent.IMPORT_COMMIT_SUCCEEDED, FunnelEvent.ONBOARDING_COMPLETED,
+        ), sent)
+    }
+
+    @Test
     fun `import attempt guards enforce mutual exclusion and ignore non-explicit abandonment`() = runTest {
         val sent = mutableListOf<FunnelEvent>()
         val controller = FunnelTelemetryController(

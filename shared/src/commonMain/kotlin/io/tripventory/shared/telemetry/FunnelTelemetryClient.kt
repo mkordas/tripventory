@@ -234,7 +234,7 @@ class FunnelTelemetryController(
     }
 
     /** First successful durable commit of at least one accepted new record in [attemptId]. */
-    fun onImportCommitSucceeded(attemptId: Long, acceptedNewRecords: Int, confirmedActualFlights: Int = 0) {
+    fun onImportCommitSucceeded(attemptId: Long, acceptedNewRecords: Int, confirmedActualFlights: Int = 0, confirmedActualTravelRecords: Int = 0) {
         val attempt = activeImportAttempts[attemptId] ?: return
         if (acceptedNewRecords <= 0 || attempt.committed || attempt.abandoned) return
         attempt.committed = true
@@ -243,6 +243,11 @@ class FunnelTelemetryController(
         // The same live attempt may confirm actual flights, never pending/planned rows.
         // Epoch reset clears the attempt before delayed callbacks reach this branch.
         if (confirmedActualFlights in 1..acceptedNewRecords) onOnboardingFirstFlightCommitted()
+        // A newly saved, user-confirmed GPX trip or place can complete the atlas without
+        // pretending it was a flight or a manually marked country.
+        if (confirmedActualTravelRecords in 1..acceptedNewRecords && onboardingFlowActive && isSendingActive) {
+            onboardingActualFactConfirmed = true
+        }
     }
 
     /**

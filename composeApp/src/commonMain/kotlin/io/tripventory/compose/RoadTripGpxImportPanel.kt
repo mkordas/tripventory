@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.CreateVisitRequestDto
@@ -33,6 +36,7 @@ import io.tripventory.shared.api.GpxPreviewDto
 import io.tripventory.shared.api.HistoricalCityStopRequestDto
 import io.tripventory.shared.api.HistoricalRoadTripRequestDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.telemetry.FunnelTelemetryController
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -66,15 +70,17 @@ internal fun buildGpxImportSelection(
 internal suspend fun saveGpxImportSelection(
     roadTripApi: RoadTripApi,
     travelDataApi: TravelDataApi,
-    selection: GpxImportSelection
+    selection: GpxImportSelection,
+    onConfirmedRecord: () -> Unit = {},
 ): GpxImportSaveResult {
     val tripId = if (selection.cityStopIds.isNotEmpty()) {
         roadTripApi.createHistorical(
             HistoricalRoadTripRequestDto(cityStops = selection.cityStopIds.map { HistoricalCityStopRequestDto(it) })
-        ).id
+        ).id.also { onConfirmedRecord() }
     } else null
     selection.landmarkEntityIds.forEach { landmarkId ->
         travelDataApi.createVisit(CreateVisitRequestDto(geoEntityId = landmarkId, precision = "UNKNOWN"))
+        onConfirmedRecord()
     }
     return GpxImportSaveResult(createdTripId = tripId, savedLandmarkCount = selection.landmarkEntityIds.size)
 }
@@ -98,9 +104,14 @@ internal fun RoadTripGpxImportPanel(
     flightApi: FlightApi? = null,
     airports: Map<String, AirportSnapshotEntryDto> = emptyMap(),
     onOpenEntity: ((String) -> Unit)? = null,
-    gpsAvailable: Boolean = true
+    gpsAvailable: Boolean = true,
+    funnelTelemetry: FunnelTelemetryController? = null,
 ) {
     val scope = rememberCoroutineScope()
+    var importAttempt by remember(funnelTelemetry) { mutableStateOf<Long?>(null) }
+    DisposableEffect(funnelTelemetry) {
+        onDispose { importAttempt?.let { funnelTelemetry?.forgetImportAttempt(it) } }
+    }
     var fileName by remember { mutableStateOf<String?>(null) }
     var preview by remember { mutableStateOf<GpxPreviewDto?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -113,6 +124,10 @@ internal fun RoadTripGpxImportPanel(
 
     val openFile = rememberOpenTextFile(acceptExtensions = listOf("gpx", "xml")) { picked ->
         if (picked == null) return@rememberOpenTextFile
+        importAttempt?.let { funnelTelemetry?.forgetImportAttempt(it) }
+        importAttempt = funnelTelemetry?.takeIf { it.isSendingActive }?.beginImportAttempt()
+        val attempt = importAttempt
+        preview = null // never attribute the previous staged result to a newly picked file
         fileName = picked.name
         errorMessage = null
         statusMessage = null
@@ -127,6 +142,8 @@ internal fun RoadTripGpxImportPanel(
                 }
                 .onFailure {
                     preview = null
+                    attempt?.let { funnelTelemetry?.forgetImportAttempt(it) }
+                    if (importAttempt == attempt) importAttempt = null
                     serverError = null
                     errorMessage = strings.text(UiTextWorld.ROAD_GPX_ERROR)
                 }
@@ -158,7 +175,16 @@ internal fun RoadTripGpxImportPanel(
             preview?.let { result ->
                 Text(strings.text(UiTextWorld.ROAD_GPX_POINTS, result.pointCount), style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("road-trip-gpx-points"))
                 result.warnings.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
-                Text(strings.text(UiTextWorld.ROAD_GPX_PICK), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    strings.text(UiTextWorld.ROAD_GPX_PICK),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.onGloballyPositioned { coordinates ->
+                        val reviewable = result.suggestions.any { it.candidateCities.isNotEmpty() || it.candidateLandmarks.isNotEmpty() }
+                        if (preview === result && !coordinates.boundsInWindow().isEmpty && reviewable) {
+                            importAttempt?.let { funnelTelemetry?.onImportPreviewShown(it, hasReviewableRows = true) }
+                        }
+                    }
+                )
                 result.suggestions.forEachIndexed { index, suggestion ->
                     val label = when (suggestion.kind) {
                         "START" -> strings.text(UiTextWorld.ROAD_GPX_START)
@@ -233,8 +259,14 @@ internal fun RoadTripGpxImportPanel(
                         busy = true
                         errorMessage = null
                         statusMessage = null
+                        val attempt = importAttempt
                         scope.launch {
-                            runCatching { saveGpxImportSelection(api, travelDataApi, selection) }
+                            runCatching {
+                                saveGpxImportSelection(api, travelDataApi, selection) {
+                                    // Count the first newly committed record, including partial success.
+                                    attempt?.let { funnelTelemetry?.onImportCommitSucceeded(it, 1, confirmedActualTravelRecords = 1) }
+                                }
+                            }
                                 .onSuccess { saved ->
                                     if (saved.savedLandmarkCount > 0) onLandmarksSaved()
                                     if (saved.createdTripId != null) {

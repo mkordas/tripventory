@@ -720,7 +720,8 @@ internal fun AppRouteHost(
                             flightApi = activeFlightApi,
                             airports = airportsByIata,
                             onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
-                            gpsAvailable = locationRecorder != null
+                            gpsAvailable = locationRecorder != null,
+                            funnelTelemetry = funnelTelemetry
                         )
                     }
                     item {
