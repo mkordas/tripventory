@@ -321,7 +321,7 @@ internal fun MotionCompositionPlayer(
 
             if (sideBySide) {
                 Row(
-                    Modifier.align(Alignment.CenterHorizontally).widthIn(max = widePreviewWidth * 2f + 24.dp)
+                    Modifier.align(Alignment.TopCenter).widthIn(max = widePreviewWidth * 2f + 24.dp)
                         .fillMaxWidth().testTag("motion-player"),
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
                     verticalAlignment = Alignment.Top,
