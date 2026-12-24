@@ -33,7 +33,7 @@ class PlaceImpactControllerTest {
 
     @Test
     fun `place impact is private non-cacheable and maps canonical ids and unknowns`() {
-        `when`(service.evaluate(userId, listOf(PlaceImpactSelection(placeId, setOf(countryId)))).thenReturn(
+        `when`(service.evaluate(userId, listOf(PlaceImpactSelection(placeId, setOf(countryId))))).thenReturn(
             PlaceImpact(
                 places = listOf(PlaceImpactPlace(placeId, false, listOf(countryId), listOf(countryId), false)),
                 travelPoints = PlaceImpactTravelPoints(0, 2, 1, 1, 2, true),

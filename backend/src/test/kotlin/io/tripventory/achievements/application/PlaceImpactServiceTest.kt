@@ -82,8 +82,8 @@ class PlaceImpactServiceTest {
         assertTrue(result.places.single().alreadyBeen)
         assertEquals(false, result.places.single().requiresCountrySide)
         assertEquals(0, result.travelPoints.totalDelta)
-        assertEquals(emptyList(), result.setProgress)
-        assertEquals(emptyList(), result.newlyUnlockedTrophyTiers)
+        assertTrue(result.setProgress.isEmpty())
+        assertTrue(result.newlyUnlockedTrophyTiers.isEmpty())
     }
 
     @Test
@@ -115,8 +115,8 @@ class PlaceImpactServiceTest {
         val unresolved = service.evaluate(userId, listOf(PlaceImpactSelection(transboundary)))
         assertEquals(true, unresolved.places.single().requiresCountrySide)
         assertNull(unresolved.travelPoints.totalDelta)
-        assertEquals(emptyList(), unresolved.setProgress)
-        assertEquals(emptyList(), unresolved.newlyUnlockedTrophyTiers)
+        assertTrue(unresolved.setProgress.isEmpty())
+        assertTrue(unresolved.newlyUnlockedTrophyTiers.isEmpty())
 
         val resolved = service.evaluate(
             userId,
