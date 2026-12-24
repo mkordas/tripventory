@@ -70,7 +70,7 @@ import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.telemetry.KtorFunnelTransport
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.telemetry.FunnelCapability
-import io.tripventory.shared.telemetry.FunnelEvent
+import io.tripventory.compose.telemetry.featureRouteChanged
 import io.tripventory.shared.telemetry.FunnelTelemetryController
 import io.tripventory.shared.telemetry.SettingsFunnelConsentStore
 import io.tripventory.shared.common.bestEffort
@@ -387,7 +387,7 @@ fun App(
         route == AppRoute.Overview -> overviewScroll
         else -> destinationScroll
     }
-    fun navigate(target: AppRoute) {
+    fun navigateInternal(target: AppRoute, explicitFeature: Boolean) {
         clearCapture()
         if (route !is AppRoute.Settings && target is AppRoute.Settings) {
             settingsOriginRoute = route
@@ -401,24 +401,13 @@ fun App(
         }
         logbookMemory.navigating(route, target)
         if (target !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
-        when (target) {
-            is AppRoute.Explore -> {
-                val event = if (target.section.equals("sets", ignoreCase = true)) {
-                    FunnelEvent.FEATURE_OPENED_SETS
-                } else {
-                    FunnelEvent.FEATURE_OPENED_EXPLORE
-                }
-                funnelTelemetry.onFeatureEntered(event, isExplicitUserNavigation = true)
-            }
-            AppRoute.Flights -> funnelTelemetry.onFeatureEntered(FunnelEvent.FEATURE_OPENED_FLIGHTS, isExplicitUserNavigation = true)
-            AppRoute.RoadTrips -> funnelTelemetry.onFeatureEntered(FunnelEvent.FEATURE_OPENED_ROAD_TRIPS, isExplicitUserNavigation = true)
-            AppRoute.Overview, is AppRoute.Settings -> funnelTelemetry.onFeatureSurfaceCleared()
-            else -> Unit
-        }
+        funnelTelemetry.featureRouteChanged(route, target, explicitFeature)
         route = target
         platformSetRouteHash(AppRoutes.toHash(target))
     }
-    fun navigateTo(destination: AppDestination) = navigate(destination.route())
+    fun navigate(target: AppRoute) = navigateInternal(target, explicitFeature = false)
+    fun navigateFeature(target: AppRoute) = navigateInternal(target, explicitFeature = true)
+    fun navigateTo(destination: AppDestination) = navigateFeature(destination.route())
     fun openCapture(target: QuickCaptureTarget) {
         showQuickCapture = false
         navigate(target.route)
@@ -455,6 +444,7 @@ fun App(
                 }
                 logbookMemory.navigating(route, current)
                 if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
+                funnelTelemetry.featureRouteChanged(route, current, explicit = false)
                 route = current
             }
             val canonical = AppRoutes.toHash(current)
@@ -554,6 +544,7 @@ fun App(
         weatherSource = weatherSource,
         navigate = ::navigate,
         navigateTo = ::navigateTo,
+        navigateFeature = ::navigateFeature,
         onLeaveSettings = { navigate(settingsOriginRoute ?: AppRoute.Overview) },
         openCapture = ::openCapture,
         reloadsAfterFlightChange = ::reloadsAfterFlightChange,

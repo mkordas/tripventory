@@ -286,6 +286,11 @@ class FunnelTelemetryController(
         activeFeatureSurface = null
     }
 
+    /** Disposal of a nested surface must not clear the guard for a newly opened, unrelated feature. */
+    fun onFeatureSurfaceLeft(event: FunnelEvent) {
+        if (activeFeatureSurface == event) activeFeatureSurface = null
+    }
+
     /** Optional share snapshot creation event; remains disabled unless explicitly approved via [FunnelCapability.shareEventEnabled]. */
     fun onShareSnapshotCreated(isOwnerExplicitCreate: Boolean = true, isDemo: Boolean = false) {
         if (!isOwnerExplicitCreate || isDemo) return

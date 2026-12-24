@@ -132,6 +132,7 @@ internal fun AppRouteHost(
     weatherSource: AirportWeatherSource,
     navigate: (AppRoute) -> Unit,
     navigateTo: (AppDestination) -> Unit,
+    navigateFeature: (AppRoute) -> Unit,
     onLeaveSettings: () -> Unit,
     openCapture: (QuickCaptureTarget) -> Unit,
     reloadsAfterFlightChange: () -> List<AppLoad>,
@@ -881,10 +882,9 @@ internal fun AppRouteHost(
                             placeCatalogue = placeCatalogue,
                             onWrappedVisibilityChanged = { visible ->
                                 wrappedStudioOpen = visible
-                                if (visible) {
-                                    funnelTelemetry.onFeatureEntered(FunnelEvent.FEATURE_OPENED_WRAPPED, isExplicitUserNavigation = true)
-                                }
-                            }
+                                if (!visible) funnelTelemetry.onFeatureSurfaceLeft(FunnelEvent.FEATURE_OPENED_WRAPPED)
+                            },
+                            onWrappedOpenedByUser = { funnelTelemetry.onFeatureEntered(FunnelEvent.FEATURE_OPENED_WRAPPED) }
                         )
                     }
                 }
@@ -910,7 +910,7 @@ internal fun AppRouteHost(
                             areaLink = (route as? AppRoute.Explore)?.areaLink,
                             onSectionChanged = { sec ->
                                 if (sec == "album") navigate(AppRoute.StampAlbum())
-                                else navigate(AppRoute.Explore(sec))
+                                else navigateFeature(AppRoute.Explore(sec))
                             },
                             onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
                             exploreStore = exploreStore,
