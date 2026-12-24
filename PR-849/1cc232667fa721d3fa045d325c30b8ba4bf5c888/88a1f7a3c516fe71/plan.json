@@ -1,7 +1,7 @@
 {
   "pr": 849,
-  "head": "e4880772cd595c9646b5ccf7e68c5a3b57ae13f0",
-  "revision": "e4880772cd595c9646b5ccf7e68c5a3b57ae13f0",
+  "head": "1cc232667fa721d3fa045d325c30b8ba4bf5c888",
+  "revision": "1cc232667fa721d3fa045d325c30b8ba4bf5c888",
   "spec": "travel-story-entry-phone, travel-story-recording-phone, travel-story-recording-unavailable-phone, travel-story-transcript-phone, travel-story-review-phone, travel-story-review-wide, travel-story-journey-unordered-phone, travel-story-journey-multimodal-phone, travel-story-suggestions-phone, travel-story-reveal-phone, travel-story-ai-unavailable-phone, travel-story-context-phone",
   "views": [
     "travel-story-entry-phone",
@@ -32,5 +32,5 @@
     "travel-story-reveal-phone": "mobile",
     "travel-story-ai-unavailable-phone": "mobile"
   },
-  "key": "bdf759d51d874f93"
+  "key": "88a1f7a3c516fe71"
 }
