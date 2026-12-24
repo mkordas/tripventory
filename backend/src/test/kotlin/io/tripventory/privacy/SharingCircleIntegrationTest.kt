@@ -167,7 +167,7 @@ class SharingCircleIntegrationTest {
     }
 
     @Test
-    fun `parallel grants keep one open consent and none survives a waiting revoke-all`() {
+    fun `parallel grants keep one open consent, and grants and revokes wait for the user lock`() {
         val id = UUID.fromString(create("Family").id)
         val pool = Executors.newFixedThreadPool(8)
         try {
@@ -194,8 +194,8 @@ class SharingCircleIntegrationTest {
             assertTrue(waiting.none { it.isDone }, "both wait for the lock")
             release.countDown()
             (waiting + holder).forEach { it.get(30, TimeUnit.SECONDS) }
-            service.revokeAll(user)
-            assertTrue(service.consentedKinds(user).isEmpty())
+            // The order of the two is open: FLIGHTS may be a new consent after the revoke, PLACES cannot survive it.
+            assertFalse(LiveConsentKind.PLACES in service.consentedKinds(user))
         } finally {
             pool.shutdownNow()
         }

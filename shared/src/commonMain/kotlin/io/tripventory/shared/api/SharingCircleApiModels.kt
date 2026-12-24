@@ -28,6 +28,9 @@ data class SharingCirclesResponseDto(
 @Serializable
 data class CreateSharingCircleRequestDto(val name: String)
 
-/** [expiresAt] is an ISO-8601 instant, at most 30 days ahead; without it the consent lasts 14 days. */
+/**
+ * [expiresAt] is an ISO-8601 instant, at most 30 days ahead. Without it a new consent lasts 14 days and an active one
+ * keeps its expiry.
+ */
 @Serializable
 data class GrantCircleConsentRequestDto(val expiresAt: String? = null)
