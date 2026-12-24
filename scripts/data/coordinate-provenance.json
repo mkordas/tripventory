@@ -35,7 +35,7 @@
         },
         "matchedAt": "2026-12-23",
         "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q134140 (Abu Simbel, UNESCO World Heritage Site in southern Egypt) lists P625 coordinate 22.3369444, 31.6255556. Great-circle separation from catalogue point 22.3372, 31.6258 is 37.9 m (within 38 m match tolerance). Wikidata P757 UNESCO ref: 88-001. Source match only, pending final human reviewer sign-off."
+        "reviewNote": "Wikidata Q134140 (Abu Simbel, UNESCO World Heritage Site in southern Egypt) lists P625 coordinate 22.3369444, 31.6255556. Great-circle separation from catalogue point 22.3372, 31.6258 is 37.9 m (within 38 m match tolerance). Wikidata P757 UNESCO ref: 88-001. Source match only, pending final human reviewer sign-off. Independent UNESCO map evidence is recorded in TV-1018 pre-claim evidence; this is corroboration, not a human VERIFIED decision."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -124,7 +124,7 @@
         },
         "matchedAt": "2026-12-23",
         "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q131013 (Acropolis of Athens, ancient citadel above the city of Athens) lists P625 coordinate 37.9716667, 23.7261111. Great-circle separation from catalogue point 37.9715, 23.7257 is 40.5 m (within 41 m match tolerance). Wikidata P757 UNESCO ref: 404. Source match only, pending final human reviewer sign-off."
+        "reviewNote": "Wikidata Q131013 (Acropolis of Athens, ancient citadel above the city of Athens) lists P625 coordinate 37.9716667, 23.7261111. Great-circle separation from catalogue point 37.9715, 23.7257 is 40.5 m (within 41 m match tolerance). Wikidata P757 UNESCO ref: 404. Source match only, pending final human reviewer sign-off. Independent UNESCO map evidence is recorded in TV-1018 pre-claim evidence; this is corroboration, not a human VERIFIED decision."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -1096,30 +1096,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "FEATURE_POINT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q41225",
-          "url": "https://www.wikidata.org/wiki/Q41225",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "51.5006700",
-            "longitude": "-0.1245700"
-          },
-          "matchToleranceMeters": 10,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q41225 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q41225 (Big Ben, tower of the Palace of Westminster, London containing the bell Big Ben) lists P625 coordinate 51.5006700, -0.1245700. Great-circle separation from catalogue point 51.5007, -0.1246 is 3.9 m (within 10 m match tolerance). Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -1152,6 +1134,27 @@
             "shareAlike": false
           },
           "note": "This is the listing reference for the entire Palace of Westminster, which includes Elizabeth Tower. It is not a separately surveyed Elizabeth Tower point; do not use it to move Big Ben."
+        },
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q41225",
+          "url": "https://www.wikidata.org/wiki/Q41225",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "51.5006700",
+            "longitude": "-0.1245700"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q41225 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 3.9,
+          "note": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
         }
       ]
     },
@@ -1165,30 +1168,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "FEATURE_POINT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q605185",
-          "url": "https://www.wikidata.org/wiki/Q605185",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "40.5610200",
-            "longitude": "14.2054190"
-          },
-          "matchToleranceMeters": 397,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q605185 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q605185 (Blue Grotto, sea cave on the coast of Capri, Italy) lists P625 coordinate 40.5610200, 14.2054190. Great-circle separation from catalogue point 40.5604, 14.2008 is 396.2 m (within 397 m match tolerance). Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "The 396.2 m mismatch exceeds the scale of the named 60 × 25 m cave (Italian tourism authority https://www.italia.it/it/campania/anacapri/luoghi-della-cultura/grotta-azzurra). The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -1198,7 +1183,30 @@
         "label": "Blue Grotto sea-cave feature point",
         "rationale": "Keep the pin at the cave feature rather than moving it to the Via Grotta Azzurra land-side address. The latter is a visitor access location, while boat tours also approach the actual sea-cave opening. Tripventory's attraction pin should represent the named natural feature; a future access-point component can be modeled separately.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q605185",
+          "url": "https://www.wikidata.org/wiki/Q605185",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "40.5610200",
+            "longitude": "14.2054190"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q605185 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 396.2,
+          "note": "The 396.2 m mismatch exceeds the scale of the named 60 × 25 m cave (Italian tourism authority https://www.italia.it/it/campania/anacapri/luoghi-della-cultura/grotta-azzurra). The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
+        }
+      ]
     },
     "blue-mosque": {
       "coordinates": {
@@ -1209,30 +1217,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "FEATURE_POINT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q80541",
-          "url": "https://www.wikidata.org/wiki/Q80541",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "41.0053851",
-            "longitude": "28.9768247"
-          },
-          "matchToleranceMeters": 10,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q80541 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q80541 (Sultan Ahmed Mosque, historic mosque located in Istanbul, Turkey, also known as Blue Mosque) lists P625 coordinate 41.0053851, 28.9768247. Great-circle separation from catalogue point 41.0054, 28.9768 is 2.7 m (within 10 m match tolerance). Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -1242,7 +1232,30 @@
         "label": "Named-feature point",
         "rationale": "Tripventory's default is a point identifying the named attraction itself, not a separate transport stop or unrelated visitor facility. For a waterfall or cave, a later source review may refine this to a particular cascade, entrance or access point. The current coordinate remains independently unverified.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q80541",
+          "url": "https://www.wikidata.org/wiki/Q80541",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "41.0053851",
+            "longitude": "28.9768247"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q80541 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 2.7,
+          "note": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
+        }
+      ]
     },
     "blue-nile-falls": {
       "coordinates": {
@@ -1299,30 +1312,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "REPRESENTATIVE_POINT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q183113",
-          "url": "https://www.wikidata.org/wiki/Q183113",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "-16.4980000",
-            "longitude": "-151.7360000"
-          },
-          "matchToleranceMeters": 645,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q183113 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q183113 (Bora Bora, island in French Polynesia) lists P625 coordinate -16.4980000, -151.7360000. Great-circle separation from catalogue point -16.5004, -151.7415 is 644.3 m (within 645 m match tolerance). Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -1332,7 +1327,30 @@
         "label": "Representative area point",
         "rationale": "This is an area-like attraction. Tripventory uses one documented representative map/check-in anchor, not an automatically computed centroid, town proxy or claim that the point is the area's geographic centre. The chosen role does not verify the stored coordinate.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q183113",
+          "url": "https://www.wikidata.org/wiki/Q183113",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "-16.4980000",
+            "longitude": "-151.7360000"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q183113 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 644.3,
+          "note": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
+        }
+      ]
     },
     "borneo": {
       "coordinates": {
@@ -1437,30 +1455,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "FEATURE_POINT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q82425",
-          "url": "https://www.wikidata.org/wiki/Q82425",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "52.5162722",
-            "longitude": "13.3777222"
-          },
-          "matchToleranceMeters": 10,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q82425 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q82425 (Brandenburg Gate, triumphal arch in Berlin, Germany) lists P625 coordinate 52.5162722, 13.3777222. Great-circle separation from catalogue point 52.5163, 13.3777 is 3.4 m (within 10 m match tolerance). Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -1470,7 +1470,30 @@
         "label": "Named-feature point",
         "rationale": "Tripventory's default is a point identifying the named attraction itself, not a separate transport stop or unrelated visitor facility. For a waterfall or cave, a later source review may refine this to a particular cascade, entrance or access point. The current coordinate remains independently unverified.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q82425",
+          "url": "https://www.wikidata.org/wiki/Q82425",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "52.5162722",
+            "longitude": "13.3777222"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q82425 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 3.4,
+          "note": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
+        }
+      ]
     },
     "broad-peak": {
       "coordinates": {
@@ -1581,30 +1604,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "FEATURE_POINT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q125474",
-          "url": "https://www.wikidata.org/wiki/Q125474",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "31.2380278",
-            "longitude": "121.4861389"
-          },
-          "matchToleranceMeters": 428,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q125474 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q125474 (The Bund, historical district in central Shanghai, China) lists P625 coordinate 31.2380278, 121.4861389. Great-circle separation from catalogue point 31.2400, 121.4900 is 427.6 m (within 428 m match tolerance). Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -1614,7 +1619,30 @@
         "label": "Named-feature point",
         "rationale": "Tripventory's default is a point identifying the named attraction itself, not a separate transport stop or unrelated visitor facility. For a waterfall or cave, a later source review may refine this to a particular cascade, entrance or access point. The current coordinate remains independently unverified.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q125474",
+          "url": "https://www.wikidata.org/wiki/Q125474",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "31.2380278",
+            "longitude": "121.4861389"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q125474 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 427.6,
+          "note": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
+        }
+      ]
     },
     "burj-khalifa": {
       "coordinates": {
@@ -2182,30 +2210,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "FEATURE_POINT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q79961",
-          "url": "https://www.wikidata.org/wiki/Q79961",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "-22.9519156",
-            "longitude": "-43.2104641"
-          },
-          "matchToleranceMeters": 10,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q79961 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q79961 (Christ the Redeemer, colossal statue of Jesus in Rio de Janeiro, Brazil) lists P625 coordinate -22.9519156, -43.2104641. Great-circle separation from catalogue point -22.9519, -43.2105 is 4.1 m (within 10 m match tolerance). Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": "710",
       "elevationSemantics": "UNREVIEWED",
@@ -2215,7 +2225,30 @@
         "label": "Named-feature point",
         "rationale": "Tripventory's default is a point identifying the named attraction itself, not a separate transport stop or unrelated visitor facility. For a waterfall or cave, a later source review may refine this to a particular cascade, entrance or access point. The current coordinate remains independently unverified.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q79961",
+          "url": "https://www.wikidata.org/wiki/Q79961",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "-22.9519156",
+            "longitude": "-43.2104641"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q79961 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 4.1,
+          "note": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
+        }
+      ]
     },
     "cn-tower": {
       "coordinates": {
@@ -2409,30 +2442,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "SUMMIT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q181476",
-          "url": "https://www.wikidata.org/wiki/Q181476",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "-0.6805556",
-            "longitude": "-78.4377778"
-          },
-          "matchToleranceMeters": 35,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q181476 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q181476 (Cotopaxi, active stratovolcano in Ecuador) lists P625 coordinate -0.6805556, -78.4377778. Great-circle separation from catalogue point -0.6807, -78.4375 is 34.8 m (within 35 m match tolerance). Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "Wikidata has two candidate P625 points about 1.37 km apart; the exact summit role is unresolved (Smithsonian volcano profile https://volcano.si.edu/volcano.cfm?vn=352050). The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": "5897",
       "elevationSemantics": "FEATURE_MAXIMUM",
@@ -2454,7 +2469,30 @@
         "label": "Cotopaxi summit attraction",
         "rationale": "This entry is a summit-oriented volcano attraction. Retain the current editorial summit-area pin pending a precise published summit coordinate; do not replace it with IG-EPN's generalized volcano monitoring coordinate.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q181476",
+          "url": "https://www.wikidata.org/wiki/Q181476",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "-0.6805556",
+            "longitude": "-78.4377778"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q181476 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 34.8,
+          "note": "Wikidata has two candidate P625 points about 1.37 km apart; the exact summit role is unresolved (Smithsonian volcano profile https://volcano.si.edu/volcano.cfm?vn=352050). The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
+        }
+      ]
     },
     "crete": {
       "coordinates": {
@@ -3039,30 +3077,12 @@
         "peaks-volcanoes.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "SUMMIT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q165440",
-          "url": "https://www.wikidata.org/wiki/Q165440",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "28.6966667",
-            "longitude": "83.4900000"
-          },
-          "matchToleranceMeters": 410,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q165440 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q165440 (Dhaulagiri, mountain in Nepal) lists P625 coordinate 28.6966667, 83.4900000. Great-circle separation from catalogue point 28.6967, 83.4942 is 409.7 m (within 410 m match tolerance). Upstream P625 reference URL: http://peaklist.org/WWlists/ultras/everest.html. Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "A 409.7 m separation does not establish the named main summit of Dhaulagiri I. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": "8167",
       "elevationSemantics": "FEATURE_MAXIMUM",
@@ -3084,7 +3104,30 @@
         "label": "Main summit",
         "rationale": "UIAA classic independent summit. Use the published main summit rather than a subsidiary summit; source datum and rights still require review.",
         "decidedAt": "2026-12-12"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q165440",
+          "url": "https://www.wikidata.org/wiki/Q165440",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "28.6966667",
+            "longitude": "83.4900000"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q165440 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 409.7,
+          "note": "A 409.7 m separation does not establish the named main summit of Dhaulagiri I. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
+        }
+      ]
     },
     "doges-palace": {
       "coordinates": {
@@ -3095,30 +3138,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "FEATURE_POINT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q189883",
-          "url": "https://www.wikidata.org/wiki/Q189883",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "45.4336667",
-            "longitude": "12.3404167"
-          },
-          "matchToleranceMeters": 10,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q189883 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q189883 (Doge's Palace, palace in Venice, Italy) lists P625 coordinate 45.4336667, 12.3404167. Great-circle separation from catalogue point 45.4337, 12.3403 is 9.8 m (within 10 m match tolerance). Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -3128,7 +3153,30 @@
         "label": "Named-feature point",
         "rationale": "Tripventory's default is a point identifying the named attraction itself, not a separate transport stop or unrelated visitor facility. For a waterfall or cave, a later source review may refine this to a particular cascade, entrance or access point. The current coordinate remains independently unverified.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q189883",
+          "url": "https://www.wikidata.org/wiki/Q189883",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "45.4336667",
+            "longitude": "12.3404167"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q189883 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 9.8,
+          "note": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
+        }
+      ]
     },
     "dubrovnik-old-town": {
       "coordinates": {
@@ -3139,30 +3187,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "REPRESENTATIVE_POINT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q910661",
-          "url": "https://www.wikidata.org/wiki/Q910661",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "42.6409000",
-            "longitude": "18.1091000"
-          },
-          "matchToleranceMeters": 100,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q910661 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q910661 (Old city (Dubrovnik), World Heritage site in Croatia) lists P625 coordinate 42.6409000, 18.1091000. Great-circle separation from catalogue point 42.6403, 18.1100 is 99.4 m (within 100 m match tolerance). Wikidata P757 UNESCO ref: 95ter-001, 95. Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -3172,7 +3202,30 @@
         "label": "Representative area point",
         "rationale": "This is an area-like attraction. Tripventory uses one documented representative map/check-in anchor, not an automatically computed centroid, town proxy or claim that the point is the area's geographic centre. The chosen role does not verify the stored coordinate.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q910661",
+          "url": "https://www.wikidata.org/wiki/Q910661",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "42.6409000",
+            "longitude": "18.1091000"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q910661 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 99.4,
+          "note": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
+        }
+      ]
     },
     "duomo-florence": {
       "coordinates": {
@@ -3272,30 +3325,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "REPRESENTATIVE_POINT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q49005362",
-          "url": "https://www.wikidata.org/wiki/Q49005362",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "-27.1249333",
-            "longitude": "-109.2862528"
-          },
-          "matchToleranceMeters": 116,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q49005362 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q49005362 (Rano Raraku, quarry area on Easter Island) lists P625 coordinate -27.1249333, -109.2862528. Great-circle separation from catalogue point -27.1258, -109.2869 is 115.7 m (within 116 m match tolerance). Wikidata Q49005362 is Rano Raraku, the moai quarry on Easter Island; the catalogue pin targets this quarry rather than an island centroid. Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -3305,7 +3340,30 @@
         "label": "Representative area point",
         "rationale": "This is an area-like attraction. Tripventory uses one documented representative map/check-in anchor, not an automatically computed centroid, town proxy or claim that the point is the area's geographic centre. The chosen role does not verify the stored coordinate.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q49005362",
+          "url": "https://www.wikidata.org/wiki/Q49005362",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "-27.1249333",
+            "longitude": "-109.2862528"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q49005362 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 115.7,
+          "note": "The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
+        }
+      ]
     },
     "eiffel-tower": {
       "coordinates": {
@@ -3451,30 +3509,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "SUMMIT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q43105",
-          "url": "https://www.wikidata.org/wiki/Q43105",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "43.3525400",
-            "longitude": "42.4378750"
-          },
-          "matchToleranceMeters": 1210,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q43105 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q43105 (Mount Elbrus, highest mountain of the Caucasus and highest mountain in Europe) lists P625 coordinate 43.3525400, 42.4378750. Great-circle separation from catalogue point 43.3518, 42.4528 is 1209.6 m (within 1210 m match tolerance). Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "The pin is near the east summit while the named highest summit is west (Smithsonian Global Volcanism Program https://volcano.si.edu/volcano.cfm?vn=214010). The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": "5642",
       "elevationSemantics": "UNREVIEWED",
@@ -3484,7 +3524,30 @@
         "label": "Summit/high-point anchor",
         "rationale": "Tripventory's PEAK collection represents summit achievements. The intended primary pin is the named high point, rather than a nearby town or park centre. This is an editorial point-role decision only; the coordinates remain source-unverified until a row-level source and match are recorded.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q43105",
+          "url": "https://www.wikidata.org/wiki/Q43105",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "43.3525400",
+            "longitude": "42.4378750"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q43105 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 1209.6,
+          "note": "The pin is near the east summit while the named highest summit is west (Smithsonian Global Volcanism Program https://volcano.si.edu/volcano.cfm?vn=214010). The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
+        }
+      ]
     },
     "ephesus": {
       "coordinates": {
@@ -3801,30 +3864,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "FEATURE_POINT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q179046",
-          "url": "https://www.wikidata.org/wiki/Q179046",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "27.0911111",
-            "longitude": "77.6611111"
-          },
-          "matchToleranceMeters": 745,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q179046 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q179046 (Fatehpur Sikri, town in Agra District, Uttar Pradesh, India) lists P625 coordinate 27.0911111, 77.6611111. Great-circle separation from catalogue point 27.0940, 77.6679 is 744.9 m (within 745 m match tolerance). Wikidata P757 UNESCO ref: 255. Upstream P625 reference URL: https://www.distancesto.com/coordinates/in/fatehpur-sikri-latitude-longitude/history/5293.html. Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "The Wikidata point denotes the town, not a verified point within the protected UNESCO property 255. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -3834,7 +3879,30 @@
         "label": "Named-feature point",
         "rationale": "Tripventory's default is a point identifying the named attraction itself, not a separate transport stop or unrelated visitor facility. For a waterfall or cave, a later source review may refine this to a particular cascade, entrance or access point. The current coordinate remains independently unverified.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q179046",
+          "url": "https://www.wikidata.org/wiki/Q179046",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "27.0911111",
+            "longitude": "77.6611111"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q179046 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 744.9,
+          "note": "The Wikidata point denotes the town, not a verified point within the protected UNESCO property 255. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
+        }
+      ]
     },
     "fiji-viti-levu": {
       "coordinates": {
@@ -3895,30 +3963,12 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "SOURCE_MATCHED",
-        "pointRole": "FEATURE_POINT",
-        "source": {
-          "system": "WIKIDATA",
-          "featureId": "Q403134",
-          "url": "https://www.wikidata.org/wiki/Q403134",
-          "crs": "EPSG:4326",
-          "retrievedAt": "2026-12-23",
-          "derivation": "DIRECT_SOURCE_POINT",
-          "coordinates": {
-            "latitude": "56.4313889",
-            "longitude": "-6.3414167"
-          },
-          "matchToleranceMeters": 200,
-          "license": {
-            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
-            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "attribution": "Tripventory, referencing Wikidata entity Q403134 (P625 coordinate location).",
-            "shareAlike": false
-          }
-        },
-        "matchedAt": "2026-12-23",
-        "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1018)",
-        "reviewNote": "Wikidata Q403134 (Fingal's Cave, sea cave in Argyll and Bute, Scotland, UK) lists P625 coordinate 56.4313889, -6.3414167. Great-circle separation from catalogue point 56.4328, -6.3394 is 200.0 m (within 200 m match tolerance). Source match only, pending final human reviewer sign-off."
+        "status": "UNVERIFIED",
+        "pointRole": "UNREVIEWED",
+        "source": null,
+        "verifiedAt": null,
+        "reviewedBy": null,
+        "reviewNote": "The 200 m mismatch exceeds the named 75 m cave (National Trust for Scotland https://www.nts.org.uk/maps/filming-locations/staffa-national-nature-reserve). The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -3928,7 +3978,30 @@
         "label": "Named-feature point",
         "rationale": "Tripventory's default is a point identifying the named attraction itself, not a separate transport stop or unrelated visitor facility. For a waterfall or cave, a later source review may refine this to a particular cascade, entrance or access point. The current coordinate remains independently unverified.",
         "decidedAt": "2026-12-10"
-      }
+      },
+      "candidateSources": [
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q403134",
+          "url": "https://www.wikidata.org/wiki/Q403134",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-23",
+          "coordinates": {
+            "latitude": "56.4313889",
+            "longitude": "-6.3414167"
+          },
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q403134 (P625 coordinate location).",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 200.0,
+          "note": "The 200 m mismatch exceeds the named 75 m cave (National Trust for Scotland https://www.nts.org.uk/maps/filming-locations/staffa-national-nature-reserve). The selected upstream P625 statement has no supporting references. The original catalogue pin is unchanged; coordinate proximity alone does not establish the intended feature point."
+        }
+      ]
     },
     "fiordland": {
       "coordinates": {
