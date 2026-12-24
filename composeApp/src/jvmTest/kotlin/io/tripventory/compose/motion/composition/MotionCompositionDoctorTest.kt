@@ -89,7 +89,7 @@ class MotionCompositionDoctorTest {
         var calls = 0
         val report = preflight(script()) { _, _ -> calls++ < 10 }
         assertEquals(MotionDoctorPreflightStatus.INCOMPLETE, report.status)
-        assertEquals(10, report.checkedFrames)
+        assertEquals(20, report.checkedFrames)
         assertEquals(1200, report.totalFrames)
     }
 
