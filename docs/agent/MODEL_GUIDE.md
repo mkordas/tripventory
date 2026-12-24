@@ -257,6 +257,8 @@ The catalogue/login check is model-free and does not prove quota or token refres
 `/resume` retains provider, model, effort and capability route for compatible already-pinned work;
 do not silently switch an existing claim. Older unattempted claims must pass current selection and claim checks.
 
+**Research preclaim preparation.** A bounded public entry sample and exact permitted catalogue paths are supplied before search; denied broad discovery is not evidence that the provider is unavailable.
+
 **Research route.** With the Google AI Ultra marker enabled, opt into Exa public search
 by creating an owner-owned regular file `~/Library/Application Support/Tripventory CLI/helium-research.enabled`
 containing exactly `exa` (the established filename now authorizes both Helium and Neon).
