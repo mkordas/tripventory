@@ -286,6 +286,15 @@ class OfflineOutbox(
         return item.copy(payloadJson = json.encodeToString(WantMutationEnvelope.serializer(), WantMutationEnvelope(next)))
     }
 
+    /** Account erasure only: removes the whole stored queue, also one that cannot be read and acknowledged entries. */
+    suspend fun clear() = mutex.withLock {
+        settings.remove(storageKey)
+        cachedRaw = null
+        cachedItems = emptyList()
+        cachedById = emptyMap()
+        wantReceipts.clear()
+    }
+
     private fun read(): List<PendingMutation> {
         val raw = settings.getStringOrNull(storageKey)
         if (raw == cachedRaw) return cachedItems

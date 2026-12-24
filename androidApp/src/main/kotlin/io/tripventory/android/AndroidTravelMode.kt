@@ -385,6 +385,7 @@ internal object AndroidTravelMode : TravelModePlatform {
         val active = status == TravelModeStatus.ACTIVE
         val title = strings.text(if (active) UiTextWorld.TRAVEL_MODE_TITLE else UiTextWorld.TRAVEL_MODE_PAUSED_TITLE)
         val text = when {
+            status == TravelModeStatus.BACKGROUND_START_DENIED -> strings.text(UiTextWorld.TRAVEL_MODE_START_DENIED_TEXT)
             !active -> strings.text(UiTextWorld.TRAVEL_MODE_PAUSED_TEXT)
             reminder -> strings.text(UiTextWorld.TRAVEL_MODE_REMINDER_TEXT)
             consent.untilOff -> strings.text(UiTextWorld.TRAVEL_MODE_ACTIVE_UNTIL_OFF)

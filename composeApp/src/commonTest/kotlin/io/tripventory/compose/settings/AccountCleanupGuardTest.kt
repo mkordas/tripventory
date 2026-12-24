@@ -57,6 +57,7 @@ class AccountCleanupGuardTest {
     fun theNextStartFinishesAnInterruptedCleanupOfThatAccountOnly() = runTest {
         val erased = OfflineOutbox(settings, "account-a").also { it.enqueue("WANT_MUTATE", "{}", createdAtEpochMillis = 1L) }
         val other = OfflineOutbox(settings, "account-b").also { it.enqueue("WANT_MUTATE", "{}", createdAtEpochMillis = 1L) }
+        settings.putString("tripventory.offline.outbox.v1.account-a", "{damaged") // An unreadable queue must not block it forever.
         guard.setBlocked(true, "account-a") // The process ended here.
 
         AutoVisitRuntime.settingsOverride = settings

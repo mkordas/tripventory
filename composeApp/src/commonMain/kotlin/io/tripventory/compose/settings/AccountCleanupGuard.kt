@@ -59,6 +59,6 @@ internal suspend fun cleanUpErasedAccount(
     report,
     { AutoVisitRuntime.erase(account) },
     { readCache.clearAll() },
-    { for (mutation in outbox.pending()) outbox.remove(mutation.clientMutationId) },
+    { outbox.clear() },
     endSession,
 )

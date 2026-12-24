@@ -189,6 +189,7 @@ object UiTextWorld {
     const val TRAVEL_MODE_BURST_TITLE = "travelmode.burst_title"
     const val TRAVEL_MODE_CHANNEL = "travelmode.channel"
     const val TRAVEL_MODE_PAUSED_TEXT = "travelmode.paused_text"
+    const val TRAVEL_MODE_START_DENIED_TEXT = "travelmode.start_denied_text"
     const val TRAVEL_MODE_PAUSED_TITLE = "travelmode.paused_title"
     const val TRAVEL_MODE_REMINDER_TEXT = "travelmode.reminder_text"
     const val TRAVEL_MODE_TITLE = "travelmode.title"
