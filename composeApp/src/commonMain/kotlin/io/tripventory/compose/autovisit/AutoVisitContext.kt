@@ -25,6 +25,8 @@ class OfflineAutoVisitContextSource(
     private var loaded: AutoVisitCatalogue? = null
 
     override suspend fun catalogue(): AutoVisitCatalogue? {
+        // Without a readable queue the account's history is unknown, so nothing can be detected or planned.
+        if (runCatching { outbox.pending() }.isFailure) return null
         val stored = places.storedVersion() ?: return null
         loaded?.takeIf { it.catalogue.version == stored }?.let { return it }
         return places.autoVisitCatalogue().also { loaded = it }

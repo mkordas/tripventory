@@ -5,13 +5,13 @@ import android.content.Context
 import android.content.Intent
 import android.location.LocationManager
 import io.tripventory.compose.autovisit.AutoVisitRuntime
-import io.tripventory.compose.autovisit.TravelModeStatus
+import io.tripventory.compose.autovisit.TravelModeWakeups
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Region hints, expiry, reminder and "Turn off". Not exported: only this app's own pending intents reach it. */
+/** Delivers this app's own pending intents (it is not exported); [TravelModeWakeups] decides what they may do. */
 class TravelModeEventReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         AndroidTravelMode.install(context)
@@ -21,45 +21,18 @@ class TravelModeEventReceiver : BroadcastReceiver() {
     private suspend fun handle(intent: Intent) {
         // Signed out: whatever still wakes up is a leftover.
         val engine = AutoVisitRuntime.headless() ?: return AndroidTravelMode.disarm()
+        val wakeups = TravelModeWakeups(engine, AndroidTravelMode)
         when (intent.action) {
-            ACTION_REGION -> {
-                val entering = intent.getBooleanExtra(LocationManager.KEY_PROXIMITY_ENTERING, false)
-                val rearm = intent.getIntExtra(AndroidTravelMode.EXTRA_SLOT, -1) == AndroidTravelMode.REARM_SLOT
-                if (rearm && !entering) AndroidTravelMode.replan()
-                if (rearm || !entering || AndroidTravelMode.blockedStatus() != null) return
-                val endsAt = engine.tryStartBurst() ?: return
-                if (AndroidTravelMode.startBurst(endsAt)) return
-                // Shown as paused until the retry succeeds, because its location may never arrive.
-                val waiting = AndroidTravelMode.requestStartRetry(endsAt)
-                startDenied()
-                if (waiting) engine.holdBurstForRetry()
-            }
-            ACTION_RETRY -> {
-                val endsAt = intent.getLongExtra(AndroidTravelMode.EXTRA_BURST_ENDS_AT, 0L)
-                if (AndroidTravelMode.blockedStatus() != null) return engine.endBurst()
-                val consent = engine.snapshot.value.consent?.takeIf { it.travelModeActive(System.currentTimeMillis()) } ?: return
-                if (endsAt <= System.currentTimeMillis()) return
-                if (AndroidTravelMode.startBurst(endsAt)) {
-                    engine.holdBurst(endsAt)
-                    AndroidTravelMode.report(engine, consent, TravelModeStatus.ACTIVE)
-                } else startDenied()
-            }
+            ACTION_REGION -> wakeups.onRegion(
+                entering = intent.getBooleanExtra(LocationManager.KEY_PROXIMITY_ENTERING, false),
+                rearm = intent.getIntExtra(AndroidTravelMode.EXTRA_SLOT, -1) >= AndroidTravelMode.REARM_SLOT,
+            )
+            ACTION_RETRY -> wakeups.onRetry(intent.getLongExtra(AndroidTravelMode.EXTRA_BURST_ENDS_AT, 0L))
             ACTION_EXPIRED -> engine.resume()
             ACTION_TURN_OFF -> engine.stopTravelMode()
-            ACTION_REMINDER -> {
-                AndroidTravelMode.replan()
-                val snapshot = engine.snapshot.value
-                val consent = snapshot.consent?.takeIf { it.untilOff && it.travelModeActive(System.currentTimeMillis()) } ?: return
-                AndroidTravelMode.showStatus(consent, snapshot.travelMode, reminder = true)
-            }
+            ACTION_REMINDER -> wakeups.onReminder()
+            ACTION_STATUS_DISMISSED -> wakeups.onStatusDismissed()
         }
-    }
-
-    private suspend fun startDenied() {
-        val engine = AutoVisitRuntime.headless() ?: return
-        engine.endBurst()
-        val consent = engine.snapshot.value.consent ?: return
-        AndroidTravelMode.report(engine, consent, TravelModeStatus.BACKGROUND_START_DENIED)
     }
 
     companion object {
@@ -68,6 +41,7 @@ class TravelModeEventReceiver : BroadcastReceiver() {
         const val ACTION_EXPIRED = "io.tripventory.action.TRAVEL_EXPIRED"
         const val ACTION_REMINDER = "io.tripventory.action.TRAVEL_REMINDER"
         const val ACTION_TURN_OFF = "io.tripventory.action.TRAVEL_TURN_OFF"
+        const val ACTION_STATUS_DISMISSED = "io.tripventory.action.TRAVEL_STATUS_DISMISSED"
     }
 }
 

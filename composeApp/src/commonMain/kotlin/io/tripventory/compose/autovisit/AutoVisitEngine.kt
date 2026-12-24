@@ -112,31 +112,48 @@ class AutoVisitEngine(
             val current = local.consent?.takeIf { it.travelModeActive(now) } ?: return@withLock
             // The server accepts an earlier end for the same revision, so receipts of this epoch stay valid.
             val stopped = current.copy(backgroundEndsAtMs = now, untilOff = false)
-            outbox.replaceMatching(listOf(AutoVisitMutations.consent(outbox.newClientMutationId(), stopped, now))) { false }
-            persistLocked(local.copy(consent = stopped))
             endSessionsLocked()
-            queuedLocked()
+            withdrawLocked(local.copy(consent = stopped, unqueuedChange = AutoVisitMutations.consent(outbox.newClientMutationId(), stopped, now)))
         }
         applyTravelMode()
     }
 
-    /** Withdraws consent: detection stops and every unsynchronized automatic receipt is cancelled in the same write. */
+    /** Withdraws consent: detection stops and every unsynchronized automatic receipt is cancelled. */
     suspend fun revoke() {
         mutex.withLock {
             endSessionsLocked()
             val now = clockMs()
             // Receipts are cancelled even when another device already displaced this consent.
             val withdrawal = local.consent?.let { AutoVisitMutations.consent(outbox.newClientMutationId(), it, now, revoked = true) }
-            outbox.replaceMatching(listOfNotNull(withdrawal)) { AutoVisitMutations.receiptOf(it) != null }
-            persistLocked(local.copy(consent = null, needsRenewal = false, suggestions = emptyList()))
-            queuedLocked()
+            withdrawLocked(
+                local.copy(
+                    consent = null, needsRenewal = false, suggestions = emptyList(),
+                    unqueuedChange = withdrawal ?: local.unqueuedChange, cancelReceipts = true,
+                )
+            )
         }
         applyTravelMode()
+    }
+
+    /** Off first, then the queue: a full or unreadable queue must not keep detection running. */
+    private suspend fun withdrawLocked(next: AutoVisitLocalState) {
+        persistLocked(next)
+        runCatching { queueWithdrawalLocked() } // Retried by [resume] and before any new consent.
+    }
+
+    private suspend fun queueWithdrawalLocked() {
+        val change = local.unqueuedChange
+        val cancel = local.cancelReceipts
+        if (change == null && !cancel) return
+        outbox.replaceMatching(listOfNotNull(change), overLimit = true) { cancel && AutoVisitMutations.receiptOf(it) != null }
+        persistLocked(local.copy(unqueuedChange = null, cancelReceipts = false))
+        queuedLocked()
     }
 
     private fun newEpoch() = AutoVisitConsent(epochId = outbox.newClientMutationId(), revision = 0)
 
     private suspend fun changeConsentLocked(next: AutoVisitConsent) {
+        queueWithdrawalLocked()
         val now = clockMs()
         val registered = next.copy(revision = maxOf(local.lastRevision + 1, now))
         // Queue first: a consent that could not be stored for the server must not enable detection.
@@ -152,10 +169,14 @@ class AutoVisitEngine(
     suspend fun resume() {
         mutex.withLock {
             val oldest = clockMs() - MAX_RECEIPT_AGE_MS
-            val dropped = outbox.replaceMatching(emptyList()) {
-                it.createdAtEpochMillis < oldest && AutoVisitMutations.receiptOf(it) != null
+            // An unreadable queue is reported where it is edited; monitoring must still follow the consent.
+            runCatching {
+                queueWithdrawalLocked()
+                val dropped = outbox.replaceMatching(emptyList()) {
+                    it.createdAtEpochMillis < oldest && AutoVisitMutations.receiptOf(it) != null
+                }
+                if (dropped.isNotEmpty()) queuedLocked()
             }
-            if (dropped.isNotEmpty()) queuedLocked()
         }
         applyTravelMode()
     }
@@ -186,7 +207,18 @@ class AutoVisitEngine(
     suspend fun reportTravelMode(status: TravelModeStatus) = mutex.withLock {
         val active = local.consent?.travelModeActive(clockMs()) == true
         _snapshot.update { it.copy(travelMode = if (active) status else TravelModeStatus.OFF) }
+        val refused = status == TravelModeStatus.BACKGROUND_START_DENIED
+        val next = local.copy(monitoring = if (refused) local.monitoring else status, startRefused = refused)
+        if (active && next != local) persistLocked(next)
     }
+
+    /** What the visible status should say, also in a process that was just started by a wakeup. */
+    suspend fun shownStatus(): TravelModeStatus = mutex.withLock {
+        if (local.startRefused) TravelModeStatus.BACKGROUND_START_DENIED else local.monitoring
+    }
+
+    /** After a successful start: the status that an earlier refusal had replaced, or null when none was shown. */
+    suspend fun statusBeforeRefusal(): TravelModeStatus? = mutex.withLock { local.monitoring.takeIf { local.startRefused } }
 
     /** Sign-out or account switch: monitoring and evidence stop, the account's own queue and consent stay with it. */
     fun release() {
@@ -197,14 +229,17 @@ class AutoVisitEngine(
 
     /** Account erasure: nothing about automatic visits stays on this device. */
     suspend fun erase() {
-        mutex.withLock {
-            endSessionsLocked()
-            outbox.replaceMatching(emptyList(), ::isAutomatic)
-            store.clear()
-            local = AutoVisitLocalState()
-            _snapshot.value = AutoVisitSnapshot()
+        try {
+            mutex.withLock {
+                endSessionsLocked()
+                store.clear()
+                local = AutoVisitLocalState()
+                _snapshot.value = AutoVisitSnapshot()
+                outbox.replaceMatching(emptyList(), drop = ::isAutomatic)
+            }
+        } finally {
+            travelMode()?.apply(null)
         }
-        travelMode()?.apply(null)
     }
 
     // --- Detection ----------------------------------------------------------------------------------------------
@@ -346,14 +381,15 @@ class AutoVisitEngine(
 
     /**
      * Regions worth waking up for near [latitude], [longitude]: unvisited places with a reviewed profile. Open Wants
-     * alone are left out, because a wakeup there could not lead to any detection. Null when Travel Mode is not active.
+     * alone and places with an open suggestion are left out, because a wakeup there could not lead to anything new.
+     * Null when Travel Mode is not active.
      */
     suspend fun planTravelMode(latitude: Double, longitude: Double): TravelModePlan? = mutex.withLock {
         if (!scope.isActive || local.consent?.travelModeActive(clockMs()) != true) return@withLock null
         val ready = context.catalogue() ?: return@withLock null
         val history = context.exploreState()
         val withoutWants = ExploreState(footprintBeenIds = history.footprintBeenIds, evidencesByPlace = history.evidencesByPlace)
-        val skip = local.suppressedPlaceIds
+        val skip = local.suppressedPlaceIds + local.suggestions.map { it.placeId }
         GeofencePlanner.plan(
             here = GeoPoint(latitude, longitude),
             index = ready.catalogue.index,
@@ -389,9 +425,10 @@ class AutoVisitEngine(
     }
 
     /** A refused start waits briefly for its one retry; after that another region hint may try. */
-    suspend fun holdBurstForRetry() = holdBurst(clockMs() + TravelModePolicy.BURST_RETRY_MS)
+    suspend fun holdBurstForRetry() = mutex.withLock { burstRunsUntilMs = clockMs() + TravelModePolicy.BURST_RETRY_MS }
 
-    suspend fun holdBurst(untilMs: Long) = mutex.withLock { burstRunsUntilMs = untilMs }
+    /** Never shortens the reservation of a burst that is already running. */
+    suspend fun holdBurst(untilMs: Long) = mutex.withLock { burstRunsUntilMs = maxOf(burstRunsUntilMs, untilMs) }
 
     fun closeBurst() {
         scope.launch { endBurst() }

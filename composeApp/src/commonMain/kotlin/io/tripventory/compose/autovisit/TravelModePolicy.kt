@@ -5,6 +5,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import io.tripventory.shared.explore.autovisit.GeofencePlanner
 import kotlin.time.Instant
 
 /** What the system currently grants. [statusVisible] covers the app's notifications and the Travel Mode channel. */
@@ -30,6 +31,8 @@ object TravelModePolicy {
      * a plan around a place left long ago would stay silent while claiming to be on.
      */
     const val MAX_PLANNING_AGE_MS = 10 * 60_000L
+    /** High-speed rail: how far the device may have travelled since a planning position was measured. */
+    const val MAX_TRAVEL_SPEED_MPS = 85.0
     const val HOUR_MS = 3_600_000L
     const val DAY_MS = 24 * HOUR_MS
     const val REMINDER_INTERVAL_MS = 7 * DAY_MS
@@ -51,6 +54,17 @@ object TravelModePolicy {
         !access.statusVisible -> TravelModeStatus.NOTIFICATIONS_REQUIRED
         !access.providerEnabled -> TravelModeStatus.LOCATION_DISABLED
         else -> null
+    }
+
+    /**
+     * A second, wider region to leave when the device may already be outside [rearm], whose exit would then never be
+     * reported. The near region stays, because usually the device is still inside it.
+     */
+    fun outerRearm(rearm: TravelModeRegion?, positionAgeMs: Long): TravelModeRegion? {
+        if (rearm == null) return null
+        val reachM = positionAgeMs.coerceAtLeast(0) / 1_000.0 * MAX_TRAVEL_SPEED_MPS
+        if (reachM < rearm.radiusM) return null
+        return TravelModeRegion(rearm.latitude, rearm.longitude, (rearm.radiusM + reachM).coerceAtMost(GeofencePlanner.MAX_REARM_RADIUS_M))
     }
 
     /** Weekly from the start of the consent, so frequent restarts cannot postpone the reminder forever. */

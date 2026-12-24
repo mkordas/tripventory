@@ -23,6 +23,7 @@ import io.tripventory.compose.autovisit.AutoVisitConsent
 import io.tripventory.compose.autovisit.AutoVisitEngine
 import io.tripventory.compose.autovisit.AutoVisitRuntime
 import io.tripventory.compose.autovisit.TravelModeAccess
+import io.tripventory.compose.autovisit.TravelModeHost
 import io.tripventory.compose.autovisit.TravelModePlatform
 import io.tripventory.compose.autovisit.TravelModePolicy
 import io.tripventory.compose.autovisit.TravelModeRegion
@@ -41,14 +42,15 @@ import java.util.Date
 import kotlin.coroutines.resume
 
 /**
- * Travel Mode on Android: framework proximity alerts (at most 60 places and one re-arm region) that only wake a
+ * Travel Mode on Android: framework proximity alerts (at most 60 places and two re-arm regions) that only wake a
  * bounded burst. While it is on there is always a status notification with a "Turn off" action; without the
  * permissions for that, nothing is armed. The system may still limit it, which is shown and never worked around.
  */
-internal object AndroidTravelMode : TravelModePlatform {
+internal object AndroidTravelMode : TravelModePlatform, TravelModeHost {
     const val EXTRA_BURST_ENDS_AT = "io.tripventory.extra.BURST_ENDS_AT"
     const val EXTRA_SLOT = "io.tripventory.extra.SLOT"
     const val REARM_SLOT = TravelModePolicy.MAX_REGIONS
+    private const val OUTER_REARM_SLOT = REARM_SLOT + 1
     const val BURST_NOTIFICATION_ID = 6420
     private const val STATUS_NOTIFICATION_ID = 6419
     private const val CHANNEL_ID = "tripventory_travel_mode"
@@ -133,11 +135,11 @@ internal object AndroidTravelMode : TravelModePlatform {
     }
 
     /** Runs from a wakeup and returns when monitoring has been re-planned. */
-    suspend fun replan() {
+    override suspend fun replan() {
         val engine = AutoVisitRuntime.headless() ?: return disarm()
         val consent = engine.snapshot.value.consent?.takeIf { it.travelModeActive(System.currentTimeMillis()) } ?: return disarm()
         val finished = withTimeoutOrNull(REPLAN_TIMEOUT_MS) { arm(engine, consent, force = true); true }
-        if (finished == null && stillWanted(engine, consent)) {
+        if (finished == null && AutoVisitRuntime.stillWanted(engine, consent)) {
             // Out of time: the spent re-arm region cannot fire again, so say so instead of claiming to be on.
             armedFor = null
             showStatus(consent, TravelModeStatus.REOPEN_APP)
@@ -145,13 +147,9 @@ internal object AndroidTravelMode : TravelModePlatform {
         }
     }
 
-    /** False after a switch-off, a changed consent, a sign-out or an account switch. */
-    private fun stillWanted(engine: AutoVisitEngine, consent: AutoVisitConsent): Boolean =
-        AutoVisitRuntime.isCurrent(engine) && engine.snapshot.value.consent == consent
-
     /** Registering an alert again fires it again when already inside, so opening the app repeatedly must not re-arm. */
     private suspend fun arm(engine: AutoVisitEngine, consent: AutoVisitConsent, force: Boolean) {
-        if (!stillWanted(engine, consent)) return
+        if (!AutoVisitRuntime.stillWanted(engine, consent)) return
         setMonitoring(true)
         scheduleAlarms(consent) // Also while blocked: expiry and reminders apply to the visible status too.
         val blocked = blockedStatus()
@@ -169,7 +167,7 @@ internal object AndroidTravelMode : TravelModePlatform {
         catalogue.join()
         val plan = here?.let { engine.planTravelMode(it.latitude, it.longitude) }
         // A switch-off or sign-out during the wait above must win over this older plan.
-        if (!stillWanted(engine, consent)) return
+        if (!AutoVisitRuntime.stillWanted(engine, consent)) return
         if (plan == null) {
             armedFor = null
             // Alerts that are still registered stay useful, but the owner should know a refresh is needed.
@@ -181,6 +179,7 @@ internal object AndroidTravelMode : TravelModePlatform {
         val armed = remainingMs > 0 && runCatching {
             plan.regions.take(TravelModePolicy.MAX_REGIONS).forEachIndexed { slot, region -> addAlert(slot, region, remainingMs) }
             plan.rearm?.let { addAlert(REARM_SLOT, it, remainingMs) }
+            TravelModePolicy.outerRearm(plan.rearm, here.ageMillis())?.let { addAlert(OUTER_REARM_SLOT, it, remainingMs) }
         }.isSuccess
         if (armed) {
             armedFor = consent
@@ -189,7 +188,7 @@ internal object AndroidTravelMode : TravelModePlatform {
         report(engine, consent, if (armed) TravelModeStatus.ACTIVE else TravelModeStatus.REOPEN_APP)
     }
 
-    fun blockedStatus(): TravelModeStatus? {
+    override fun blockedStatus(): TravelModeStatus? {
         val manager = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         return TravelModePolicy.blockedBy(
             TravelModeAccess(
@@ -218,10 +217,10 @@ internal object AndroidTravelMode : TravelModePlatform {
             .createNotificationChannel(NotificationChannel(CHANNEL_ID, name, NotificationManager.IMPORTANCE_LOW))
     }
 
-    suspend fun report(engine: AutoVisitEngine, consent: AutoVisitConsent, status: TravelModeStatus) {
+    private suspend fun report(engine: AutoVisitEngine, consent: AutoVisitConsent, status: TravelModeStatus) {
         engine.reportTravelMode(status)
         // Turned off or signed out while waiting: the notification must not come back.
-        if (stillWanted(engine, consent)) showStatus(consent, status)
+        if (AutoVisitRuntime.stillWanted(engine, consent)) showStatus(consent, status)
     }
 
     /** Only cleans up when something was set up, so people who never use Travel Mode pay nothing at each start. */
@@ -252,7 +251,7 @@ internal object AndroidTravelMode : TravelModePlatform {
     private fun removeAlerts() {
         armedFor = null
         val manager = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        for (slot in 0..REARM_SLOT) runCatching { manager.removeProximityAlert(alertIntent(slot)) }
+        for (slot in 0..OUTER_REARM_SLOT) runCatching { manager.removeProximityAlert(alertIntent(slot)) }
     }
 
     /** Explicit target, so only this app receives it; mutable because the system adds the entering flag. */
@@ -328,7 +327,7 @@ internal object AndroidTravelMode : TravelModePlatform {
 
     // --- Notifications ------------------------------------------------------------------------------------------
 
-    fun showStatus(consent: AutoVisitConsent, status: TravelModeStatus, reminder: Boolean = false) {
+    override fun showStatus(consent: AutoVisitConsent, status: TravelModeStatus, reminder: Boolean) {
         val strings = AutoVisitRuntime.uiStrings()
         val active = status == TravelModeStatus.ACTIVE
         val title = strings.text(if (active) UiTextWorld.TRAVEL_MODE_TITLE else UiTextWorld.TRAVEL_MODE_PAUSED_TITLE)
@@ -345,7 +344,8 @@ internal object AndroidTravelMode : TravelModePlatform {
         val turnOff = Notification.Action.Builder(
             null, strings.text(UiTextWorld.TRAVEL_MODE_TURN_OFF), broadcast(TravelModeEventReceiver.ACTION_TURN_OFF, 0),
         ).build()
-        val notification = builder(title, text).setOngoing(true).setOnlyAlertOnce(!reminder).addAction(turnOff).build()
+        val notification = builder(title, text).setOngoing(true).setOnlyAlertOnce(!reminder).addAction(turnOff)
+            .setDeleteIntent(broadcast(TravelModeEventReceiver.ACTION_STATUS_DISMISSED, 0)).build()
         app.getSystemService(NotificationManager::class.java).notify(STATUS_NOTIFICATION_ID, notification)
     }
 
@@ -373,7 +373,7 @@ internal object AndroidTravelMode : TravelModePlatform {
     // --- Burst start --------------------------------------------------------------------------------------------
 
     /** Returns false when Android refuses a foreground service from the background. */
-    fun startBurst(endsAtMs: Long): Boolean = try {
+    override fun startBurst(endsAtMs: Long): Boolean = try {
         val intent = Intent(app, TravelModeGeofenceService::class.java).putExtra(EXTRA_BURST_ENDS_AT, endsAtMs)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) app.startForegroundService(intent) else app.startService(intent)
         true
@@ -385,7 +385,7 @@ internal object AndroidTravelMode : TravelModePlatform {
 
     /** One ordinary single location delivery, after which Android may allow the start; never repeated. */
     @SuppressLint("MissingPermission")
-    fun requestStartRetry(endsAtMs: Long): Boolean {
+    override fun requestStartRetry(endsAtMs: Long): Boolean {
         val manager = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         val provider = manager.autoVisitProvider() ?: return false
         val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0

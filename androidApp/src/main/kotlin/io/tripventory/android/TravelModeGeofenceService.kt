@@ -92,7 +92,12 @@ class TravelModeGeofenceService : Service() {
         scope.launch {
             val outcome = AutoVisitRuntime.headless()?.process(location.toAutoVisitSample(), AutoVisitTrigger.GEOFENCE) ?: return@launch
             if (outcome.remaining > 0) lastUsefulAtMs = System.currentTimeMillis()
-            else if (outcome.sealed + outcome.suggested > 0) finish()
+            if (outcome.sealed + outcome.suggested > 0) {
+                // A finished place must not wake the phone again on every return.
+                val own = burst
+                AndroidTravelMode.replan()
+                if (outcome.remaining == 0 && burst === own) finish() // Not a newer burst in the same service.
+            }
         }
     }
 

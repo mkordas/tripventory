@@ -109,14 +109,17 @@ class OfflineOutbox(
 
     /**
      * Drops queued items matching [drop] and appends [items] in ONE durable write, so a revocation can never be
-     * stored while the receipts it cancels stay queued. Returns the dropped items.
+     * stored while the receipts it cancels stay queued. Returns the dropped items. [overLimit] is for withdrawing
+     * consent, which must never fail because the queue is full.
      */
-    suspend fun replaceMatching(items: List<PendingMutation>, drop: (PendingMutation) -> Boolean): List<PendingMutation> =
+    suspend fun replaceMatching(
+        items: List<PendingMutation>, overLimit: Boolean = false, drop: (PendingMutation) -> Boolean,
+    ): List<PendingMutation> =
         mutex.withLock {
             val (dropped, kept) = read().partition { it.acknowledgement == null && drop(it) }
             val ids = kept.mapTo(hashSetOf()) { it.clientMutationId }
             val next = kept + items.filter { ids.add(it.clientMutationId) }
-            require(next.size <= MAX_PENDING_MUTATIONS || next.size <= kept.size + dropped.size) { "The offline edit queue is full." }
+            require(overLimit || next.size <= MAX_PENDING_MUTATIONS || next.size <= kept.size + dropped.size) { "The offline edit queue is full." }
             if (dropped.isNotEmpty() || next.size != kept.size) write(next)
             dropped
         }

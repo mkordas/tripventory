@@ -28,6 +28,7 @@ import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -272,6 +273,48 @@ class AutoVisitEngineTest {
         assertEquals(1, world.consents().size)
     }
 
+    @Test
+    fun switchingOffNeverDependsOnTheOfflineQueue() = runTest {
+        val world = world()
+        val key = "tripventory.offline.outbox.v1.account-a"
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        world.stay(AutoVisitTrigger.GEOFENCE)
+        val epoch = world.engine.snapshot.value.consent!!.epochId
+        val readable = world.settings.getString(key, "")
+
+        world.settings.putString(key, "{broken")
+        world.engine.stopTravelMode()
+        assertNull(world.travel.applied.last())
+        assertNull(world.engine.tryStartBurst())
+        world.engine.revoke()
+        assertNull(world.engine.snapshot.value.consent)
+        assertEquals("{broken", world.settings.getString(key, ""), "unreadable edits stay for recovery")
+        assertFailsWith<IllegalStateException> { world.engine.setForegroundEnabled(true) }
+        assertNull(world.engine.snapshot.value.consent, "no new consent before the old one is withdrawn")
+
+        world.settings.putString(key, readable)
+        world.engine = world.newEngine()
+        world.engine.resume()
+        assertTrue(world.receipts().isEmpty())
+        assertEquals(epoch, world.consents().last().epochId)
+        assertNotNull(world.consents().last().revokedAt)
+        world.engine.resume()
+        assertEquals(1, world.consents().count { it.revokedAt != null })
+    }
+
+    @Test
+    fun aFullQueueStillAcceptsAWithdrawal() = runTest {
+        val world = world()
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        world.outbox.enqueueBatch(List(9_999) { index ->
+            PendingMutation(world.outbox.newClientMutationId(), "VISIT_CREATE", """{"visit":{"geoEntityId":"$index"}}""", null, world.now)
+        })
+        world.engine.stopTravelMode()
+        assertEquals(10_001, world.outbox.pending().size)
+        assertNull(world.travel.applied.last())
+        assertFailsWith<IllegalArgumentException> { world.engine.setForegroundEnabled(true) }
+    }
+
     // --- Accounts and restarts ------------------------------------------------------------------------------------
 
     @Test
@@ -348,6 +391,15 @@ class AutoVisitEngineTest {
         val remote = assertNotNull(world.engine.planTravelMode(-60.0, 100.0))
         assertTrue(remote.regions.isEmpty())
         assertNotNull(remote.rearm, "travelling back must still be noticed")
+    }
+
+    @Test
+    fun aPlannedPositionTheDeviceMayHaveLeftGetsASecondWiderRegion() {
+        val near = TravelModeRegion(POINT_A.first, POINT_A.second, 150.0)
+        assertNull(TravelModePolicy.outerRearm(near, 1_000))
+        assertNull(TravelModePolicy.outerRearm(null, 600_000))
+        assertEquals(150.0 + 300 * 85.0, TravelModePolicy.outerRearm(near, 300_000)!!.radiusM)
+        assertNull(TravelModePolicy.outerRearm(TravelModeRegion(0.0, 0.0, 100_000.0), 600_000), "already wide enough")
     }
 
     @Test

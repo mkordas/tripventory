@@ -1,6 +1,7 @@
 package io.tripventory.compose.autovisit
 
 import com.russhwolf.settings.Settings
+import io.tripventory.shared.offline.PendingMutation
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -16,6 +17,13 @@ internal data class AutoVisitLocalState(
     val announcedDetectionIds: List<String> = emptyList(),
     /** Start times only, for the hourly budget; places are not recorded. */
     val burstStartsMs: List<Long> = emptyList(),
+    /** A stop or revocation not yet in the offline queue. Switching off never waits for the queue. */
+    val unqueuedChange: PendingMutation? = null,
+    /** Unsent receipts still to be cancelled, together with [unqueuedChange]. */
+    val cancelReceipts: Boolean = false,
+    /** Last reported monitoring state, apart from [startRefused], so a later successful start restores it. */
+    val monitoring: TravelModeStatus = TravelModeStatus.ACTIVE,
+    val startRefused: Boolean = false,
 )
 
 /** Account-scoped persistence. An unreadable value means off, never an assumed consent. */

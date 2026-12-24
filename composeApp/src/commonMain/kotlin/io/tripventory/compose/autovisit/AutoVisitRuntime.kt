@@ -56,6 +56,10 @@ object AutoVisitRuntime {
     /** False once the account signed out or changed; work that was waiting must then leave no trace. */
     fun isCurrent(engine: AutoVisitEngine): Boolean = current === engine
 
+    /** False after a switch-off, a changed consent, a sign-out or an account switch: late work must show nothing. */
+    fun stillWanted(engine: AutoVisitEngine, consent: AutoVisitConsent): Boolean =
+        isCurrent(engine) && engine.snapshot.value.consent == consent
+
     /** Notification texts in the language chosen in the app, also without any UI. */
     fun uiStrings(): UiStrings =
         UiStrings(UiLanguages.fromCode(settings.getStringOrNull("tripventory.ui.language") ?: UiLanguages.SYSTEM, platformLanguageTag()))
