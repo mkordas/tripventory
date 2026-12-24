@@ -1,6 +1,6 @@
 // Test-only local HTTP fixture for the actual Wasm Ktor transport. Never loaded
 // by the production distribution or connected to an application backend.
-const funnelWireFixture = () => {
+function funnelWireFixture() {
     let redirected = 0;
     let cleanPosts = 0;
     let redirectPosts = 0;
@@ -48,6 +48,9 @@ const funnelWireFixture = () => {
             return res.end();
         });
     };
-};
+}
+// Karma's legacy node-di parser cannot infer arrow-function parameters.
+// The fixture is self-contained and has no injectable dependencies.
+funnelWireFixture.$inject = [];
 config.plugins = (config.plugins || ["karma-*"]).concat([{ "middleware:funnel-wire": ["factory", funnelWireFixture] }]);
 config.beforeMiddleware = (config.beforeMiddleware || []).concat(["funnel-wire"]);
