@@ -212,7 +212,7 @@ class MotionDoctorPreflightTest {
     fun nestedTranslationUsesParentBoundsAndNotChildSize() {
         val group = MotionNode("container", MotionNodeContent.Group(), placement = MotionPlacement(100, 200, x = 900, y = 300), z = 1)
         val mover = MotionNode(
-            "nested-mover", MotionNodeContent.Shape(MotionGeometry.Rect(), io.tripventory.shared.domain.motion.MotionColor.ACCENT),
+            "nested_mover", MotionNodeContent.Shape(MotionGeometry.Rect(), io.tripventory.shared.domain.motion.MotionColor.ACCENT),
             parentId = group.id, placement = MotionPlacement(300, 1000, x = 500), z = 1,
         )
         val track = MotionTrack(mover.id, MotionTrackProperty.TRANSLATION, listOf(MotionKeyframe(0, MotionTrackValue.Point(MotionPoint(-600, 0)))))
