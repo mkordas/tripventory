@@ -42,7 +42,7 @@ class CountryProfileCatalogueTest {
     fun `emergency contacts require their own official service evidence`() {
         val verified = catalogue.byMapKey.values.map { it.essentials.emergency }
             .filter { it.provenance?.state == FactState.VERIFIED }
-        assertEquals(44, verified.size)
+        assertEquals(256, verified.size)
         assertTrue(verified.all { it.provenance?.sourceUrl?.startsWith("https://") == true && it.reviewDue != null })
         assertEquals("112", catalogue.byMapKey["POL"]!!.essentials.emergency.general)
         assertEquals("999", catalogue.byMapKey["BGD"]!!.essentials.emergency.general)
@@ -61,9 +61,16 @@ class CountryProfileCatalogueTest {
         assertEquals("110", japan.police)
         assertEquals("119", japan.fire)
         assertEquals("119", japan.ambulance)
-        val unknown = catalogue.byMapKey["FJI"]!!.essentials.emergency
+        val fiji = catalogue.byMapKey["FJI"]!!.essentials.emergency
+        assertEquals(FactState.VERIFIED, fiji.provenance?.state)
+        assertEquals("917", fiji.police)
+        assertEquals("911", fiji.ambulance)
+        assertEquals("910", fiji.fire)
+        val unknown = catalogue.byMapKey["PRK"]!!.essentials.emergency
         assertEquals(FactState.UNKNOWN, unknown.provenance?.state)
         assertTrue(listOf(unknown.general, unknown.police, unknown.fire, unknown.ambulance).all { it == null })
+        val comoros = catalogue.byMapKey["COM"]!!.essentials.emergency
+        assertEquals(FactState.UNKNOWN, comoros.provenance?.state)
     }
 
     @Test
@@ -152,6 +159,21 @@ class CountryProfileCatalogueTest {
         assertEquals(90, brazil.stayLimitDays)
         assertTrue(brazil.temporaryPassportAccepted == true)
         assertEquals(TapWaterVerdict.BOTTLED_ONLY, catalogue.byMapKey["CHN"]!!.essentials.tapWater.verdict)
+        val thailand = catalogue.byMapKey["THA"]!!
+        assertEquals(EntryOutcome.PASSPORT_VISA_FREE, thailand.essentials.entryRules.first().outcome)
+        assertEquals(30, thailand.essentials.entryRules.first().stayLimitDays)
+        assertEquals(TapWaterVerdict.BOTTLED_ONLY, thailand.essentials.tapWater.verdict)
+        assertEquals("191", thailand.essentials.emergency.police)
+        assertEquals("1669", thailand.essentials.emergency.ambulance)
+        val korea = catalogue.byMapKey["KOR"]!!
+        assertEquals(EntryOutcome.PASSPORT_VISA_FREE, korea.essentials.entryRules.first().outcome)
+        assertEquals(TapWaterVerdict.SAFE_TO_DRINK, korea.essentials.tapWater.verdict)
+        assertEquals(60, korea.essentials.power.frequencyHz)
+        assertEquals(FactState.VERIFIED, korea.essentials.power.provenance!!.state)
+        val southAfrica = catalogue.byMapKey["ZAF"]!!
+        assertEquals(FactState.VERIFIED, southAfrica.essentials.power.provenance!!.state)
+        assertEquals("10111", southAfrica.essentials.emergency.police)
+        assertEquals(EntryOutcome.PASSPORT_VISA_FREE, catalogue.byMapKey["MNG"]!!.essentials.entryRules.first().outcome)
         assertEquals(FactState.ESTIMATED, abw.essentials.power.provenance!!.state)
         // Disputed territories keep PL entry honestly UNKNOWN
         for (key in listOf("ABKHAZIA", "SOUTH_OSSETIA", "TRANSNISTRIA", "SOMALILAND", "NORTHERN_CYPRUS", "ESH")) {

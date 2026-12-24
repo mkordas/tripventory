@@ -41,6 +41,14 @@ from emergency_and_atlas_270 import EMERGENCY_216, NEIGHBOURS_216  # noqa: E402
 from headlines_facts_a_l import HEADLINES_FACTS_A_L  # noqa: E402
 from headlines_facts_m_z import HEADLINES_FACTS_M_Z  # noqa: E402
 from iana_tz_loader import load_iso2_timezones, load_iso4217_names, resolve_timezones  # noqa: E402
+from official_evidence_270 import (  # noqa: E402
+    EXTRA_EMERGENCY_EVIDENCE,
+    EXTRA_ENTRY_MONTHS,
+    EXTRA_POWER_EVIDENCE,
+    EXTRA_TEMP_PASSPORT_ACCEPTED,
+    EXTRA_VERIFIED_NON_EU_ENTRY,
+    EXTRA_WATER_EVIDENCE,
+)
 from phrases_270 import COUNTRY_PHRASE_LANG, PHRASE_BANK  # noqa: E402
 from scores_a_l import CLOSED_RESERVES_NA, SCORES_A_L  # noqa: E402
 from scores_m_z import SCORES_M_Z  # noqa: E402
@@ -74,6 +82,7 @@ EMERGENCY_EVIDENCE = {
     "TUR": ("112", "", "", "", "https://www.112.gov.tr/acil-durumda-tek-numara-112"),
     "ISR": ("", "100", "101", "102", "https://www.gov.il/en/pages/emergency_inforamation"),
 }
+EMERGENCY_EVIDENCE = {**EXTRA_EMERGENCY_EVIDENCE, **EMERGENCY_EVIDENCE}
 
 def authoritative_emergency(key: str) -> tuple[str, ...]:
     value = EMERGENCY_EVIDENCE.get(key)
@@ -151,7 +160,9 @@ VERIFIED_NON_EU_ENTRY = {
     "ARE": ("VISA_ON_ARRIVAL", None, 6, "at entry",
             "https://odyseusz.gov.pl/AE"),
 }
-ENTRY_MONTHS = {"FJI": 4, "GBR": 6, "AUS": 3, "NZL": 3, "UGA": 3}
+VERIFIED_NON_EU_ENTRY = {**EXTRA_VERIFIED_NON_EU_ENTRY, **VERIFIED_NON_EU_ENTRY}
+ENTRY_MONTHS = {**EXTRA_ENTRY_MONTHS, "FJI": 4, "GBR": 6, "AUS": 3, "NZL": 3, "UGA": 3}
+TEMP_PASSPORT_ACCEPTED = frozenset({"SRB", "PRY", "RWA", "SWZ", "LSO", "BRA"}) | EXTRA_TEMP_PASSPORT_ACCEPTED
 ENTRY_ROLLING_DAYS = {"ALB": 180, "TUR": 180}
 ENTRY_ID_MAX_DAYS = {"MNE": 30}
 # These scopes are localized in the client; the official link retains the full rule.
@@ -188,7 +199,7 @@ def authoritative_entry_row(key: str) -> list:
     if key in VERIFIED_NON_EU_ENTRY:
         outcome, days, validity, event, url = VERIFIED_NON_EU_ENTRY[key]
         return [key, "PL", outcome, "true" if outcome == "ID_ONLY_OR_PASSPORT" else "false",
-                "true", "true" if key in {"SRB", "PRY", "RWA", "SWZ", "LSO", "BRA"} else "", validity, event, "", days,
+                "true", "true" if key in TEMP_PASSPORT_ACCEPTED else "", validity, event, "", days,
                 ENTRY_ROLLING_DAYS.get(key), "true" if key in {"NZL", "BGD"} else "",
                 url, REVIEWED_AT, ENTRY_MONTHS.get(key), ENTRY_ID_MAX_DAYS.get(key),
                 ENTRY_CAVEATS.get(key), ENTRY_REVIEW_DUE, ENTRY_SUPPORTING_URL.get(key), "VERIFIED"]
@@ -246,6 +257,7 @@ WATER_EVIDENCE["VUT"] = ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE",
                           "https://www.smartraveller.gov.au/destinations/pacific/vanuatu")
 WATER_EVIDENCE["PYF"] = ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE",
                           "https://www.smartraveller.gov.au/destinations/pacific/french-polynesia")
+WATER_EVIDENCE = {**EXTRA_WATER_EVIDENCE, **WATER_EVIDENCE}
 
 
 def authoritative_water(key: str) -> tuple[str, str, str, str]:
@@ -275,6 +287,7 @@ POWER_EVIDENCE = {
     "LBR": ("A,B,C,F", 220, 220, 60, 50, True, "https://www.trade.gov/country-commercial-guides/liberia-business-travel"),
     "BRN": ("G", 240, 240, 50, None, False, "https://www.trade.gov/country-commercial-guides/brunei-business-travel"),
 }
+POWER_EVIDENCE = {**EXTRA_POWER_EVIDENCE, **POWER_EVIDENCE}
 
 def read_props(path: Path) -> dict[str, str]:
     data: dict[str, str] = {}
