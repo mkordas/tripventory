@@ -5,7 +5,8 @@ AMS	CITY_RAIL_MIN	17	https://www.schiphol.nl/en/from-to-schiphol/by-public-trans
 AMS	FREE_WIFI	YES	https://www.schiphol.nl/en/at-schiphol/services/wifi-at-schiphol/	2026-12-24
 ATL	CITY_RAIL_LINK	YES	https://www.atl.com/about-old/atl-factsheet/	2026-12-24
 ATL	FREE_WIFI	YES	https://www.atl.com/about-old/airport-amenities/	2026-12-24
-ATL	PAY_PER_USE_LOUNGE	YES	https://theclubairportlounges.com/lounges/atl-the-club-concourse-f	2026-12-24
+ATL	PAY_PER_USE_LOUNGE	YES	https://www.atl.com/about-old/airport-amenities/	2026-12-24
+ATL	WATER_REFILL	YES	https://www.gatestogoals.atl.com/welcometoatl	2026-12-24
 BCN	CITY_RAIL_LINK	YES	https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/getting-there/underground.html	2026-12-24
 BCN	FREE_WIFI	YES	https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/airport-services/wi-fi.html	2026-12-24
 BKK	CITY_RAIL_LINK	YES	https://suvarnabhumi.airportthai.co.th/service/airport-guide/detail/Transportation_BKK	2026-12-24
@@ -56,7 +57,7 @@ IST	FREE_WIFI	YES	https://www.istairport.com/en/flights/airport-guides/departing
 JED	CITY_RAIL_LINK	YES	https://sar.hhr.sa/about-hhr/about-us	2026-12-24
 JFK	FREE_WIFI	YES	https://www.jfkairport.com/explore-jfk/services	2026-12-24
 JFK	WATER_REFILL	YES	https://www.jfkairport.com/explore-jfk/services	2026-12-24
-KMG	CITY_RAIL_LINK	YES	https://webresource.airchina.com.cn/zh-CN/content/travel_info/preparing/conditions/destination/china/kmg/	2026-12-24
+KMG	CITY_RAIL_LINK	YES	https://www.ndrc.gov.cn/fggz/zcssfz/dffz/202012/t20201207_1252373.html	2026-12-24
 KUL	CITY_RAIL_LINK	YES	https://www.kliaekspres.com/products-fares/klia-ekspres/	2026-12-24
 KUL	CITY_RAIL_MIN	28	https://www.kliaekspres.com/products-fares/klia-ekspres/	2026-12-24
 KUL	FREE_WIFI	YES	https://www.malaysiaairports.com.my/en/klia1/air-travel/services/wifi	2026-12-24
@@ -80,7 +81,8 @@ PHX	FREE_WIFI	YES	https://www.skyharbor.com/at-the-airport/services/wifi/	2026-1
 PKX	CITY_RAIL_LINK	YES	https://english.beijing.gov.cn/specials/beijingservice/pkx/trafficsix/	2026-12-24
 PVG	CITY_RAIL_LINK	YES	https://www.avinex.com/enpd/	2026-12-24
 PVG	FREE_WIFI	YES	https://www.avinex.com/enpd/fuwusheshi/index_lcid_418.html	2026-12-24
-SAW	AIRSIDE_SLEEP_AREA	YES	https://www.flypgs.com/seyahat-hizmetlerimiz/diger-seyahat-hizmetlerimiz/kepler-club-lounge-otel	2026-12-24
+SAW	AIRSIDE_SHOWERS	YES	https://www.sabihagokcen.aero/passengers-and-visitors/our-services/resting-units	2026-12-24
+SAW	AIRSIDE_SLEEP_AREA	YES	https://www.sabihagokcen.aero/passengers-and-visitors/our-services/resting-units	2026-12-24
 SAW	CITY_RAIL_LINK	YES	https://www.sabihagokcen.aero/passengers-and-visitors/transport-and-parking/transportation/metro-en	2026-12-24
 SEA	CITY_RAIL_LINK	YES	https://www.portseattle.org/page/public-transit-link-light-rail	2026-12-24
 SEA	CITY_RAIL_MIN	38	https://www.portseattle.org/page/public-transit-link-light-rail	2026-12-24
@@ -88,7 +90,7 @@ SFO	FREE_WIFI	YES	https://www.flysfo.com/passengers/services-amenities/wi-fi	202
 SFO	WATER_REFILL	YES	https://www.flysfo.com/passengers/services/water-filling-stations	2026-12-24
 SHA	FREE_WIFI	YES	https://www.avinex.com/ensh/xwg/info_itemid_44649.html	2026-12-24
 SZX	CITY_RAIL_LINK	YES	https://www.szairport.com/szairporten/lwszsq/tiaoz.shtml	2026-12-24
-TFU	CITY_RAIL_LINK	YES	https://www.china-tourism.de/de/sichuan/	2026-12-24
+TFU	CITY_RAIL_LINK	YES	https://www.icao.int/APAC/Meetings/2023%20APADOTF4/IP04%2C%20AI%202%20-%20INTRODUCTION%20OF%20CHENGDU%20TIANFU%20INTERNATIONAL%20AIRPORT_China.pdf#page=3	2026-12-24
 TPE	CITY_RAIL_LINK	YES	https://www.taoyuan-airport.com/airport_mrt?lang=en	2026-12-24
 TPE	CITY_RAIL_MIN	35	https://www.taoyuan-airport.com/airport_mrt?lang=en	2026-12-24
 TPE	FREE_WIFI	YES	https://www.taoyuan-airport.com/wifi?lang=en	2026-12-24
