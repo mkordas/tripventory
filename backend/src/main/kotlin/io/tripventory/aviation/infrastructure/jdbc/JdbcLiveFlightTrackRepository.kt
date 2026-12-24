@@ -11,6 +11,7 @@ import java.sql.ResultSet
 import java.sql.Timestamp
 import java.time.Duration
 import java.time.Instant
+import java.util.TreeMap
 import java.util.UUID
 
 /** Stored shared tracking state for a physical flight leg. Zero PII. */
@@ -191,24 +192,28 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
             // An upstream response is additive evidence, never authority to replace
             // an existing recorded trajectory. Retention and point-cap policies are separate.
             var existingCount = jdbc.queryForObject("SELECT count(*) FROM flight_track_point WHERE track_id = ?", Int::class.java, id) ?: 0
-            val earliestExisting = jdbc.query(
-                "SELECT recorded_at FROM flight_track_point WHERE track_id = ? ORDER BY recorded_at ASC LIMIT 1",
-                { rs, _ -> rs.getTimestamp(1).toInstant() }, id
-            ).firstOrNull()
             var lastPoint = jdbc.query(
                 """SELECT recorded_at, latitude, longitude, altitude_meters, ground_speed_kmh, heading_degrees, vertical_speed_mps
                      FROM flight_track_point WHERE track_id = ? ORDER BY recorded_at DESC LIMIT 1""",
                 { rs, _ -> mapPoint(rs) }, id
             ).firstOrNull()
-            var prevBackfill: TrackPointSnapshot? = null
+            // The common live append only reads the newest point. A historical
+            // batch can fill a hole between two observations, not just prepend
+            // before the oldest one. Compare to its actual chronological predecessor.
+            fun pointIndex(): TreeMap<Instant, TrackPointSnapshot> = TreeMap<Instant, TrackPointSnapshot>().apply {
+                jdbc.query(
+                    """SELECT recorded_at, latitude, longitude, altitude_meters, ground_speed_kmh, heading_degrees, vertical_speed_mps
+                         FROM flight_track_point WHERE track_id = ? ORDER BY recorded_at ASC""",
+                    { rs, _ -> mapPoint(rs) }, id
+                ).forEach { put(it.recordedAt, it) }
+            }
+            val latestExisting = lastPoint?.recordedAt
+            var historicalIndex = if (latestExisting != null && newPoints.any { it.recordedAt.isBefore(latestExisting) }) pointIndex() else null
             for (pt in newPoints.sortedBy { it.recordedAt }) {
-                val isBackfill = earliestExisting != null && pt.recordedAt.isBefore(earliestExisting)
-                if (isBackfill) {
-                    if (prevBackfill != null && !shouldKeepPoint(prevBackfill, pt)) continue
-                } else {
-                    val prev = lastPoint
-                    if (prev != null && !shouldKeepPoint(prev, pt)) continue
-                }
+                val index = historicalIndex
+                if (index?.containsKey(pt.recordedAt) == true) continue
+                val prev = if (index != null) index.lowerEntry(pt.recordedAt)?.value else lastPoint
+                if (prev != null && !shouldKeepPoint(prev, pt)) continue
                 if (existingCount >= MAX_POINTS_PER_FLIGHT) {
                     // Thin out every other older cruise point so takeoff, recent cruise, and landing are always preserved.
                     val deleted = jdbc.update(
@@ -224,6 +229,7 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
                         id
                     )
                     existingCount = (existingCount - deleted).coerceAtLeast(0)
+                    if (historicalIndex != null && deleted > 0) historicalIndex = pointIndex()
                     if (existingCount >= MAX_POINTS_PER_FLIGHT) continue
                 }
                 val inserted = jdbc.update(
@@ -235,7 +241,8 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
                     pt.altitudeMeters, pt.groundSpeedKmh, pt.headingDegrees, pt.verticalSpeedMps
                 )
                 if (inserted > 0) {
-                    if (isBackfill) prevBackfill = pt else lastPoint = pt
+                    historicalIndex?.put(pt.recordedAt, pt)
+                    if (lastPoint?.recordedAt?.let { pt.recordedAt.isAfter(it) } != false) lastPoint = pt
                     existingCount++
                 }
             }

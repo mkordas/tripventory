@@ -517,6 +517,14 @@ class LiveFlightJourneyIntegrationTest {
                 listOf(TrackPointSnapshot(tLive, 50.1, 14.2, 10500, 820, 270.0))
             )
             assertEquals(listOf(tEarlier, tLive), partial.points.map { it.recordedAt })
+            val middle = tEarlier.plusSeconds(600)
+            val filledGap = tracks.upsert(
+                initial.copy(lastPolledAt = tLive.plusSeconds(60)),
+                listOf(TrackPointSnapshot(middle, 50.09, 16.0, 8500, 750, 270.0))
+            )
+            assertEquals(listOf(tEarlier, middle, tLive), filledGap.points.map { it.recordedAt })
+            assertEquals(tLive, filledGap.observedAt)
+
         } finally {
             jdbc.update("DELETE FROM flight_live_track WHERE provider_code = 'TEST_MONO'")
         }
