@@ -1,0 +1,183 @@
+package io.tripventory.privacy
+
+import io.tripventory.archive.application.PersonalArchiveService
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.privacy.application.SharingCircleService
+import io.tripventory.shared.api.CircleConsentDto
+import io.tripventory.shared.api.SharingCircleDto
+import io.tripventory.shared.api.SharingCirclesResponseDto
+import io.tripventory.shared.livemoments.LiveConsentKind
+import io.tripventory.shared.livemoments.LiveMomentKind
+import io.tripventory.testing.SharedPostgisContainer
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.junit.jupiter.Testcontainers
+import tools.jackson.databind.ObjectMapper
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+import java.time.Instant
+import java.util.UUID
+
+/** TV-1051: circle and consent endpoints against the real schema. */
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("local")
+class SharingCircleIntegrationTest {
+    @LocalServerPort private var port: Int = 0
+    @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var archive: PersonalArchiveService
+    @Autowired private lateinit var service: SharingCircleService
+    @Autowired private lateinit var mapper: ObjectMapper
+    private val http: HttpClient = HttpClient.newHttpClient()
+    private val user: UUID = UUID.fromString("11111111-1111-4111-8111-111111111111")
+
+    @BeforeEach
+    fun reset() {
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", user)
+        jdbc.update("DELETE FROM sharing_circle WHERE user_id = ?", user)
+    }
+
+    private fun call(method: String, path: String, body: String? = null): HttpResponse<String> = http.send(
+        HttpRequest.newBuilder(URI.create("http://localhost:$port/api/v1/sharing$path"))
+            .header("Content-Type", "application/json")
+            .method(method, body?.let(HttpRequest.BodyPublishers::ofString) ?: HttpRequest.BodyPublishers.noBody())
+            .build(),
+        HttpResponse.BodyHandlers.ofString(),
+    )
+
+    private fun circles(): SharingCirclesResponseDto {
+        val response = call("GET", "/circles")
+        assertEquals(200, response.statusCode())
+        assertEquals("no-store", response.headers().firstValue("Cache-Control").orElse(""))
+        return mapper.readValue(response.body(), SharingCirclesResponseDto::class.java)
+    }
+
+    private fun create(name: String): SharingCircleDto {
+        val response = call("POST", "/circles", """{"name":"$name"}""")
+        assertEquals(201, response.statusCode(), response.body())
+        return mapper.readValue(response.body(), SharingCircleDto::class.java)
+    }
+
+    @Test
+    fun `consent lifecycle over HTTP`() {
+        assertTrue(circles().circles.isEmpty())
+        val family = create("Family")
+        val friends = create("Friends")
+        assertTrue(circles().circles.all { it.consents.isEmpty() })
+        val familyId = UUID.fromString(family.id)
+
+        LiveConsentKind.entries.forEach { kind ->
+            val granted = call("PUT", "/circles/${family.id}/consents/$kind")
+            assertEquals(200, granted.statusCode(), granted.body())
+            val consent = mapper.readValue(granted.body(), CircleConsentDto::class.java)
+            assertEquals(Duration.ofDays(14), Duration.between(Instant.parse(consent.grantedAt), Instant.parse(consent.expiresAt)))
+        }
+        val expiry = Instant.now().plus(Duration.ofDays(3)).toString()
+        assertEquals(200, call("PUT", "/circles/${friends.id}/consents/PLACES", """{"expiresAt":"$expiry"}""").statusCode())
+        assertEquals(200, call("PUT", "/circles/${friends.id}/consents/PLACES").statusCode())
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM circle_consent WHERE circle_id = ?", Int::class.java, UUID.fromString(friends.id)))
+        assertEquals(LiveConsentKind.entries, circles().circles.single { it.id == family.id }.consents.map { it.kind })
+
+        val moment = Instant.now()
+        assertTrue(service.mayReachCircle(user, familyId, LiveMomentKind.AT_ATTRACTION, moment))
+        assertEquals(204, call("DELETE", "/circles/${family.id}/consents/PLACES").statusCode())
+        assertFalse(service.mayReachCircle(user, familyId, LiveMomentKind.AT_ATTRACTION, moment))
+        assertTrue(service.mayReachCircle(user, familyId, LiveMomentKind.LANDED, moment))
+
+        assertEquals(204, call("DELETE", "/circles/${friends.id}").statusCode())
+        assertEquals(404, call("DELETE", "/circles/${friends.id}").statusCode())
+        assertEquals(listOf(family.id), circles().circles.map { it.id })
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM sharing_circle WHERE user_id = ? AND deleted_at IS NOT NULL", Int::class.java, user))
+
+        assertEquals(204, call("POST", "/revoke-all").statusCode())
+        assertTrue(circles().circles.single().consents.isEmpty())
+        assertTrue(service.consentedKinds(user).isEmpty())
+        assertEquals(200, call("PUT", "/circles/${family.id}/consents/PLACES").statusCode(), "a new grant after a revoke")
+    }
+
+    @Test
+    fun `an expired consent is off and can be granted again`() {
+        val circle = create("Family")
+        val id = UUID.fromString(circle.id)
+        jdbc.update(
+            """INSERT INTO circle_consent(id, circle_id, consent_kind, granted_at, expires_at)
+               VALUES (?, ?, 'PLACES', now() - interval '2 days', now() - interval '1 day')""",
+            UUID.randomUUID(), id,
+        )
+        assertTrue(circles().circles.single().consents.isEmpty())
+        assertFalse(service.mayReachCircle(user, id, LiveMomentKind.AT_ATTRACTION, Instant.now().minus(Duration.ofHours(36))))
+        assertEquals(200, call("PUT", "/circles/${circle.id}/consents/PLACES").statusCode())
+        assertFalse(service.mayReachCircle(user, id, LiveMomentKind.AT_ATTRACTION, Instant.now().minus(Duration.ofHours(36))))
+        assertThrows(DataIntegrityViolationException::class.java) {
+            jdbc.update(
+                """INSERT INTO circle_consent(id, circle_id, consent_kind, granted_at, expires_at)
+                   VALUES (?, ?, 'PLACES', now(), now() + interval '1 day')""",
+                UUID.randomUUID(), id,
+            )
+        }
+    }
+
+    @Test
+    fun `invalid input is a 400`() {
+        val circle = create("Family")
+        val tooLate = Instant.now().plus(Duration.ofDays(31)).toString()
+        assertEquals(400, call("POST", "/circles", """{"name":"  "}""").statusCode())
+        assertEquals(400, call("PUT", "/circles/${circle.id}/consents/PLACES", """{"expiresAt":"$tooLate"}""").statusCode())
+        assertEquals(400, call("PUT", "/circles/${circle.id}/consents/PLACES", """{"expiresAt":"2020-01-01T00:00:00Z"}""").statusCode())
+        assertEquals(400, call("PUT", "/circles/${circle.id}/consents/EVERYTHING").statusCode())
+        assertEquals(400, call("DELETE", "/circles/not-a-uuid").statusCode())
+        assertTrue(circles().circles.single().consents.isEmpty())
+    }
+
+    @Test
+    fun `another account's circle is a 404 and erasure removes everything of one account`() {
+        val other = UUID.randomUUID()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", other)
+        val foreign = UUID.fromString(service.createCircle(other, "Theirs").id)
+        service.grantConsent(other, foreign, LiveConsentKind.PLACES, null)
+        val deleted = UUID.fromString(service.createCircle(other, "Old").id)
+        service.grantConsent(other, deleted, LiveConsentKind.FLIGHTS, null)
+        service.deleteCircle(other, deleted)
+        val mine = create("Family")
+        assertEquals(200, call("PUT", "/circles/${mine.id}/consents/PLACES").statusCode())
+
+        assertEquals(404, call("PUT", "/circles/$foreign/consents/FLIGHTS").statusCode())
+        assertEquals(404, call("DELETE", "/circles/$foreign/consents/PLACES").statusCode())
+        assertEquals(404, call("DELETE", "/circles/$foreign").statusCode())
+        assertEquals(204, call("POST", "/revoke-all").statusCode())
+        assertEquals(setOf(LiveConsentKind.PLACES), service.consentedKinds(other), "still theirs")
+        assertFalse(circles().circles.any { it.id == foreign.toString() })
+
+        val counts = archive.eraseAccount(other).deletedCounts
+        assertEquals(2, counts["sharing_circle"])
+        assertEquals(2, counts["circle_consent"])
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM sharing_circle WHERE user_id = ?", Int::class.java, other))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM circle_consent WHERE circle_id IN (?, ?)", Int::class.java, foreign, deleted))
+        assertEquals(1, circles().circles.size, "the other account keeps its circle")
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun registerDatabase(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_sharing_circle_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+}
