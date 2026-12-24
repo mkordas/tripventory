@@ -1,7 +1,7 @@
 {
   "pr": 898,
-  "head": "a28b04503afa39439169948f3be9dd20d4881ebd",
-  "revision": "a28b04503afa39439169948f3be9dd20d4881ebd",
+  "head": "17818696c0b5e49dcf50be6180dc026d215d96ea",
+  "revision": "17818696c0b5e49dcf50be6180dc026d215d96ea",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
@@ -20,5 +20,5 @@
     "flight-potential-wide": "desktop",
     "flight-potential-phone": "mobile"
   },
-  "key": "a5d8862da21157e1"
+  "key": "44a515c54f426e93"
 }
