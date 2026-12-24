@@ -1,7 +1,7 @@
 {
   "pr": 913,
-  "head": "40047299ea35639b160ca621b2107ed951fbf1b3",
-  "revision": "40047299ea35639b160ca621b2107ed951fbf1b3",
+  "head": "bebf0cbbbc30ef4a5c5c32f63b9f3bf015710089",
+  "revision": "bebf0cbbbc30ef4a5c5c32f63b9f3bf015710089",
   "spec": "settings-privacy-phone, settings-privacy-wide",
   "views": [
     "settings-privacy-phone",
@@ -12,5 +12,5 @@
     "settings-privacy-phone": "mobile",
     "settings-privacy-wide": "desktop"
   },
-  "key": "807cdc43d0795be2"
+  "key": "9fe967eeee74a952"
 }
