@@ -145,17 +145,27 @@ internal fun flightPotentialBriefingRows(
             ?.let { tier -> strings.text(tier.labelKey()) }
             ?: strings.text(UiTextAviation.FLIGHTD_BRIEFING_NO_RARITY)
     }))
-    if (briefing.destinationAnnualPassengers.state == "KNOWN") {
-        add(briefingRow(FlightPotentialBriefingRowKind.DESTINATION_PASSENGERS, strings.text(
+    when (briefing.destinationAnnualPassengers.state) {
+        "KNOWN" -> add(briefingRow(FlightPotentialBriefingRowKind.DESTINATION_PASSENGERS, strings.text(
             UiTextAviation.FLIGHTD_BRIEFING_PASSENGERS,
             strings.integer(briefing.destinationAnnualPassengers.value ?: 0),
         )))
+        "UNKNOWN" -> add(briefingRow(
+            FlightPotentialBriefingRowKind.DESTINATION_PASSENGERS,
+            strings.text(UiTextAviation.FLIGHTD_BRIEFING_UNKNOWN),
+        ))
     }
-    if (briefing.destinationSpecialApproach.state == "KNOWN" && !briefing.destinationSpecialApproach.value.isNullOrBlank()) {
-        add(briefingRow(FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH, specialApproachText(
-            briefing.destinationSpecialApproach.value.orEmpty(),
-            strings,
-        )))
+    when (briefing.destinationSpecialApproach.state) {
+        "KNOWN" -> if (!briefing.destinationSpecialApproach.value.isNullOrBlank()) {
+            add(briefingRow(FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH, specialApproachText(
+                briefing.destinationSpecialApproach.value.orEmpty(),
+                strings,
+            )))
+        }
+        "UNKNOWN" -> add(briefingRow(
+            FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH,
+            strings.text(UiTextAviation.FLIGHTD_BRIEFING_UNKNOWN),
+        ))
     }
     val selectedAircraft = selectedAircraftTypeCode?.trim()?.uppercase()?.takeIf(String::isNotEmpty)
     add(briefingRow(FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE, if (selectedAircraft == null) {

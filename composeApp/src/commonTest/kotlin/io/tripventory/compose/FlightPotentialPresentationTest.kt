@@ -151,6 +151,8 @@ class FlightPotentialPresentationTest {
         val briefing = briefing(
             clockChange = FlightPotentialBriefingValueDto("NOT_APPLICABLE"),
             distance = FlightPotentialBriefingValueDto("UNKNOWN"),
+            passengers = FlightPotentialBriefingValueDto("UNKNOWN"),
+            specialApproach = FlightPotentialBriefingValueDto("UNKNOWN"),
             firstAircraft = FlightPotentialBriefingValueDto("UNKNOWN"),
         )
 
@@ -158,6 +160,8 @@ class FlightPotentialPresentationTest {
 
         assertEquals("Unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.DISTANCE }.text)
         assertEquals("No clock change", rows.single { it.kind == FlightPotentialBriefingRowKind.CLOCK_CHANGE }.text)
+        assertEquals("Unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_PASSENGERS }.text)
+        assertEquals("Unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH }.text)
         assertEquals("Aircraft type unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE }.text)
     }
 
