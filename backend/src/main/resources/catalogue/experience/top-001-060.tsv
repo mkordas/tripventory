@@ -34,11 +34,11 @@ curated:ephesus	1-12		OPENING	120-240	CONSISTENT	MAJOR_DETOUR				https://muze.go
 curated:cappadocia-fairy-chimneys	1-12		OPENING	120-240	SEASONAL	WORLD_JOURNEY				https://muze.gov.tr/muze-detay?DistId=GRM&SectionId=GRM01	2026-12-24
 curated:kremlin-red-square	1-12		OPENING	180-300	CONSISTENT	MAJOR_DETOUR				https://kreml.ru/en/tickets|https://whc.unesco.org/en/list/545/	2026-12-24
 curated:hermitage-winter-palace			OPENING	180-360	CONSISTENT	WORLD_JOURNEY				https://whc.unesco.org/en/list/540/	2026-12-24
-curated:prague-castle	1-12		MORNING	120-240	CONSISTENT	MAJOR_DETOUR				https://www.hrad.cz/en/prague-castle-for-visitors/opening-hours	2026-12-24
-curated:charles-bridge	1-12		DAWN	30-60	CONSISTENT	MAJOR_DETOUR				https://prague.eu/en/objevujte/charles-bridge-karluv-most/	2026-12-24
-curated:wawel-castle	1-12		OPENING	120-240	CONSISTENT	MAJOR_DETOUR				https://wawel.krakow.pl/en/common-questions	2026-12-24
+curated:prague-castle					CONSISTENT	MAJOR_DETOUR				https://www.hrad.cz/en/prague-castle-for-visitors/opening-hours|https://www.hrad.cz/en/prague-castle-for-visitors/tickets|https://www.hrad.cz/en/prague-castle-for-visitors	2026-12-24
+curated:charles-bridge			DAWN		CONSISTENT	MAJOR_DETOUR				https://www.visitczechia.com/en-us/news/2026/07/n-charles-bridge-660-years|https://www.visitczechia.com/en-us/things-to-do/places/landmarks/urban-architecture/c-prague-charles-bridge-and-bridge-towers	2026-12-24
+curated:wawel-castle				120-300	CONSISTENT	MAJOR_DETOUR				https://wawel.krakow.pl/en/strona/2356-faq|https://wawel.krakow.pl/en/regulations-for-the-ticket-sales-and-exhibition-tours-at-the-wawel-royal-castle	2026-12-24
 curated:wieliczka-salt-mine	1-12		MORNING	120-180	CONSISTENT	MAJOR_DETOUR				https://www.wieliczka-saltmine.com/individual-tourist/useful-information/important-information/tourist-route	2026-12-24
-curated:auschwitz-birkenau	1-12		OPENING	180-240	CONSISTENT	MAJOR_DETOUR				https://www.auschwitz.org/en/visiting/opening-hours	2026-12-24
+curated:auschwitz-birkenau				120-210	CONSISTENT	MAJOR_DETOUR				https://www.auschwitz.org/en/visiting/basic-information|https://www.auschwitz.org/en/visiting/guided-tours-for-individual-visitors|https://www.auschwitz.org/en/visiting/opening-hours/|https://www.auschwitz.org/en/visiting/plan-your-visit/	2026-12-24
 curated:schonbrunn	1-12		OPENING	120-240	CONSISTENT	MAJOR_DETOUR				https://www.schoenbrunn.at/en/visitor-information/opening-times	2026-12-24
 curated:buda-castle			GOLDEN_HOUR	90-180	CONSISTENT	MAJOR_DETOUR				https://whc.unesco.org/en/list/400/	2026-12-24
 curated:hungarian-parliament			MORNING	60-90	CONSISTENT	MAJOR_DETOUR				https://whc.unesco.org/en/list/400/	2026-12-24
