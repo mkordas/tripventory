@@ -3128,14 +3128,15 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 - **Accept:** 60 FPS target and at least 30 FPS sustained in Atlas, no memory growth across ten openings, and a correct fallback on the older Android. A failed row keeps the globe behind the flat map on that platform.
 - **Verify:** Evidence with device, OS and build in the status document; no emulator result is reported as a device result.
 
-### TV-1193 - Preview the best window side before a flight
-**PLANNED** · Med · M · P2 · Depends: TV-1191 · Lanes: shared-domain/flight-window-preview, compose-ui/flight/window-preview
-- **Run:** ui · Needs: vision · Why: new use of the globe camera and new copy about what can be seen.
+### TV-1193 - Add a side view to the globe camera
+**PLANNED** · Low · S · P1 · Depends: TV-1191 · Lanes: compose-ui/globe/camera
+- **Run:** code-low · Why: one pure pose function and two camera modes; numbers and tests are pinned.
 - **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
-- **Existing:** Explore Flight Mode already answers "what is outside now" in flight, from the device position (`FlightMode.kt`, `WindowDiscovery.kt`). This ticket adds only the preview before departure and must reuse `WindowSide` and that ranking.
-- **Spec:** From the planned great circle and the departure time, compute the Sun's side, sunrise or sunset moments and the catalogued sights on each side. Reuse `FlightJourneyEngine` and `GlobeCameraState`. Show it in the flight detail with a side camera on the globe.
-- **Accept:** Always labelled as based on the planned route; no claim about clouds, seat or real visibility. Polar, date-line and no-sunset cases tested. Nothing is sent to a provider.
-- **Verify:** `scripts/check.sh shared '*WindowPreview*'`; registered phone capture.
+- **Existing:** Which side has better views is decided elsewhere: TV-1204, TV-1205 and TV-1208 in E13 own sights, score and Sun. TV-1209 puts this camera into the flight preview. This ticket adds no advice, copy, buttons or catalogue reads.
+- **Touch:** `composeApp/.../globe/GlobeCamera.kt`, `composeApp/.../globe/GlobeCameraState.kt`, `GlobeCameraTest.kt`.
+- **Spec:** Add `GlobeCameraPose.sideView(position, courseDegrees, side)` and the modes `SIDE_LEFT` and `SIDE_RIGHT`. The pose targets the surface point 100 km to that side of the aircraft, with heading course − 90° or + 90°, `MIN_RANGE` and `MAX_TILT`. This is a raised view from about 58 km, not the view from a seat: the engine orbits a surface point and its map has no detail closer in. Do not change the renderer, the range limits or existing modes. The modes track the aircraft as Follow does; dragging takes over, and reduced motion switches at once.
+- **Accept:** For 360 × 420 and 900 × 700 viewports, the aircraft is at 65–75% of the height, points 26, 82 and 120 km to the side are at 45–65%, and the horizon is at 30–37%. Left and right mirror each other; reversing the course swaps them. Also test courses across north, the date line, a position near a pole, and a missing course (the mode is not offered).
+- **Verify:** `scripts/check.sh composeApp '*GlobeCamera*'`.
 
 ### TV-1194 - Use the globe as a Motion Engine scene
 **PLANNED** · High · M · P2 · Depends: TV-1191, TV-511 · Lanes: compose-ui/motion/globe
