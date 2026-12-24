@@ -48,6 +48,7 @@ import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.OsmBasemap
 import io.tripventory.compose.explore.map.rememberOsmTileController
+import io.tripventory.compose.globe.GlobeCameraState
 import io.tripventory.shared.api.FlightJourneyDto
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.flight.FlightRouteGeometry
@@ -89,6 +90,8 @@ internal fun LiveFlightJourneyScreen(
     var ageSinceFetchSeconds by remember(flightId) { mutableStateOf(0L) }
 
     var cameraMode by remember(flightId) { mutableStateOf(JourneyCameraMode.FIT_ROUTE) }
+    var view by remember(flightId) { mutableStateOf(JourneyView.MAP) }
+    val globeCamera = remember(flightId) { GlobeCameraState() }
     var showDayNight by remember(flightId) { mutableStateOf(true) }
     var isReplaying by remember(flightId) { mutableStateOf(false) }
     var replayPlaying by remember(flightId) { mutableStateOf(false) }
@@ -355,6 +358,48 @@ internal fun LiveFlightJourneyScreen(
         replaySpeedIndex = (replaySpeedIndex + 1) % REPLAY_SPEED_OPTIONS.size
     }
 
+    val globeInstant = remember(currentJourney, replayFrame, isReplaying, ageSinceFetchSeconds / 60) {
+        journeyGlobeInstant(currentJourney, replayFrame?.recordedAtUtc, replayProgress.takeIf { isReplaying }, ageSinceFetchSeconds)
+    }
+    val globe: @Composable () -> Unit = {
+        FlightJourneyGlobe(
+            input = remember(currentJourney, source, aircraftPosition, aircraftHeading, flownSegments, inGap, showDayNight, globeInstant) {
+                JourneyGlobeInput(currentJourney, source, isSynthetic, aircraftPosition, aircraftHeading, flownSegments, inGap,
+                    sunEpochMs = globeInstant.takeIf { showDayNight })
+            },
+            route = fallbackGreatCircle,
+            track = recordedTrackCoords,
+            camera = globeCamera,
+            cameraMode = cameraMode,
+            onCameraMode = { cameraMode = it },
+            replayProgress = replayProgress.takeIf { isReplaying },
+            reducedMotion = reducedMotion,
+            description = mapDescription,
+            strings = strings
+        )
+    }
+    val viewOptions: @Composable (Modifier) -> Unit = { place ->
+        JourneyViewOptions(
+            view = view,
+            onView = {
+                view = it
+                if (it == JourneyView.MAP) cameraMode = cameraMode.onFlatMap()
+            },
+            showDayNight = showDayNight,
+            onToggleDayNight = { showDayNight = !showDayNight },
+            filming = cameraMode == JourneyCameraMode.CINEMATIC,
+            // A film is continuous movement, so it is not offered when the system asks for less of it.
+            onPlayFilm = if (reducedMotion || fallbackGreatCircle.size < 2) null else ({
+                cameraMode = JourneyCameraMode.CINEMATIC
+                isReplaying = true
+                replayProgress = 0.0
+                replayPlaying = true
+            }),
+            strings = strings,
+            modifier = place
+        )
+    }
+
     BoxWithConstraints(
         modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("flight-journey-screen")
     ) {
@@ -363,7 +408,7 @@ internal fun LiveFlightJourneyScreen(
         if (wideLayout) {
             Row(modifier = Modifier.fillMaxSize()) {
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    LiveFlightMapCanvas(
+                    if (view == JourneyView.GLOBE) globe() else LiveFlightMapCanvas(
                         origin = currentJourney.origin,
                         destination = currentJourney.destination,
                         actualDestination = currentJourney.actualDestination,
@@ -391,7 +436,8 @@ internal fun LiveFlightJourneyScreen(
                         offlineActions = offlineActions,
                         modifier = Modifier.align(Alignment.TopCenter).padding(16.dp)
                     )
-                    FlightMapControls(
+                    viewOptions(Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 92.dp))
+                    if (view == JourneyView.MAP) FlightMapControls(
                         cameraMode = cameraMode,
                         showDayNight = showDayNight,
                         hasAircraft = aircraftPosition != null,
@@ -445,7 +491,7 @@ internal fun LiveFlightJourneyScreen(
             val sheetLimit = (maxHeight - 278.dp).coerceAtLeast(maxHeight * 0.30f)
             Column(modifier = Modifier.fillMaxSize()) {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    LiveFlightMapCanvas(
+                    if (view == JourneyView.GLOBE) globe() else LiveFlightMapCanvas(
                         origin = currentJourney.origin,
                         destination = currentJourney.destination,
                         actualDestination = currentJourney.actualDestination,
@@ -473,7 +519,8 @@ internal fun LiveFlightJourneyScreen(
                         offlineActions = offlineActions,
                         modifier = Modifier.align(Alignment.TopCenter).padding(horizontal = 12.dp, vertical = 10.dp)
                     )
-                    FlightMapControls(
+                    viewOptions(Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 84.dp))
+                    if (view == JourneyView.MAP) FlightMapControls(
                         cameraMode = cameraMode,
                         showDayNight = showDayNight,
                         hasAircraft = aircraftPosition != null,

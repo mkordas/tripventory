@@ -7,6 +7,11 @@ import org.junit.jupiter.api.Test
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlin.math.acos
+import kotlin.math.asin
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 
 class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
     private val localFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
@@ -273,5 +278,122 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
             "The download action must be fully usable on a compact phone")
         assertTrue(header.y + header.height <= controls.y, "Follow must not overlap the header")
         captureEvidence("flight-journey-phone-360-dark")
+    }
+
+    /** Synthetic recorded crossing: real contract, invented telemetry, no provider call. */
+    private fun fulfilRecordedAtlantic(id: String) = page.route("**/api/v1/flights/$id/journey") { route ->
+        fun point(progress: Double): Pair<Double, Double> {
+            val (a, b) = listOf(51.47 to -0.4543, 40.6413 to -73.7781).map { (lat, lon) ->
+                val y = Math.toRadians(lat); val x = Math.toRadians(lon)
+                doubleArrayOf(cos(y) * cos(x), cos(y) * sin(x), sin(y))
+            }
+            val angle = acos(a.indices.sumOf { a[it] * b[it] })
+            val p = DoubleArray(3) { (sin((1 - progress) * angle) * a[it] + sin(progress * angle) * b[it]) / sin(angle) }
+            return Math.toDegrees(asin(p[2])) to Math.toDegrees(atan2(p[1], p[0]))
+        }
+        val departure = Instant.parse("2025-10-15T16:20:00Z")
+        val track = (0..120).joinToString(",") { i ->
+            val (lat, lon) = point(i / 120.0)
+            """{"recordedAtUtc":"${departure.plusSeconds(i * 230L)}","latitude":$lat,"longitude":$lon,"altitudeMeters":11300,"groundSpeedKmh":880}"""
+        }
+        route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setContentType("application/json").setBody("""{
+            "flightId":"$id","flightNumber":"TV117","status":"COMPLETED","positionSource":"RECORDED_TRAJECTORY","phase":"LANDED",
+            "origin":{"iataCode":"LHR","name":"London Heathrow","cityName":"London","latitude":51.47,"longitude":-0.4543},
+            "destination":{"iataCode":"JFK","name":"New York JFK","cityName":"New York","latitude":40.6413,"longitude":-73.7781},
+            "currentPosition":{"latitude":40.6413,"longitude":-73.7781},"flownTrack":[$track],
+            "actualDepartureUtc":"$departure","actualArrivalUtc":"${departure.plusSeconds(27600)}",
+            "progress":{"distanceTraveledKm":5540,"distanceRemainingKm":0,"totalDistanceKm":5540,"progressFraction":1,"distanceBasis":"RECORDED_TRACK"},
+            "replayAvailable":true,"aircraftTypeCode":"B789","evaluatedAtUtc":"2025-10-16T08:00:00Z","archiveState":"SAVED"}"""))
+    }
+
+    private fun seekReplay(fraction: Double) {
+        val slider = checkNotNull(page.locator("#journey-replay-slider").boundingBox())
+        page.mouse().click(slider.x + slider.width * fraction, slider.y + slider.height / 2)
+    }
+
+    /** Software rendering in CI is slow, so wait for the picture itself to stop changing instead of a fixed time. */
+    private fun waitForStillGlobe() {
+        val box = checkNotNull(page.locator("#flight-journey-map").boundingBox())
+        val shot = com.microsoft.playwright.Page.ScreenshotOptions().setClip(box.x, box.y, box.width, box.height)
+        var previous = page.screenshot(shot)
+        repeat(60) {
+            page.waitForTimeout(350.0)
+            val next = page.screenshot(shot)
+            if (next.contentEquals(previous)) return
+            previous = next
+        }
+        error("The globe never came to rest")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `phone turns the journey into a globe and flies behind the aircraft`() = withFailureArtifact {
+        val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
+        fulfilRecordedAtlantic(id)
+        page.navigate("$webBaseUrl/#/flights/$id/journey")
+        page.locator("#flight-journey-map").waitFor()
+        page.locator("#journey-view-globe").tapCompose(bottomInset = 10.0)
+        val chase = page.locator("#journey-control-chase")
+        chase.waitFor()
+        waitForStillGlobe()
+        seekReplay(0.45)
+        waitForStillGlobe()
+        captureEvidence("flight-journey-globe-phone-dark")
+
+        chase.tapCompose(bottomInset = 10.0)
+        waitForStillGlobe()
+        captureEvidence("flight-journey-globe-chase-phone-dark")
+
+        page.setViewportSize(360, 800)
+        page.locator("#journey-control-fit-route").tapCompose(bottomInset = 10.0)
+        waitForStillGlobe()
+        val header = checkNotNull(page.locator("#flight-journey-top-bar").boundingBox())
+        val options = checkNotNull(page.locator("#journey-view").boundingBox())
+        val telemetry = checkNotNull(page.locator("#flight-journey-telemetry-pill").boundingBox())
+        val controls = listOf("chase", "follow", "fit-route", "day-night", "cinematic")
+            .map { checkNotNull(page.locator("#journey-control-$it").boundingBox()) } + options
+        assertTrue(header.y + header.height <= options.y, "View options must not overlap the header")
+        assertTrue(controls.all { it.width >= 48 && it.height >= 48 && it.x >= 0 && it.x + it.width <= 360 }, "Every globe control must be a full touch target")
+        for ((i, a) in (controls + telemetry).withIndex()) for (b in (controls + telemetry).drop(i + 1)) {
+            assertTrue(a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1,
+                "Globe overlays must not overlap: ${a.x},${a.y} and ${b.x},${b.y}")
+        }
+        captureEvidence("flight-journey-globe-phone-360-dark")
+
+        // The flat map keeps its own controls and the same moment of the flight.
+        page.locator("#journey-view-map").tapCompose(bottomInset = 10.0)
+        chase.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
+            com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#journey-control-day-night").waitFor()
+    }
+
+    @Test
+    fun `desktop globe answers keyboard wheel and drag and stays still when left alone`() = withFailureArtifact {
+        val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
+        fulfilRecordedAtlantic(id)
+        page.navigate("$webBaseUrl/#/flights/$id/journey")
+        page.locator("#flight-journey-map").waitFor()
+        page.locator("#journey-view-globe").clickCompose()
+        page.locator("#journey-control-chase").waitFor()
+        waitForStillGlobe()
+        seekReplay(0.6)
+        waitForStillGlobe()
+        captureEvidence("flight-journey-globe-wide-dark")
+
+        val box = checkNotNull(page.locator("#flight-journey-map").boundingBox())
+        val shot = com.microsoft.playwright.Page.ScreenshotOptions().setClip(box.x, box.y, box.width, box.height)
+        val x = box.x + box.width / 2; val y = box.y + box.height * 0.7
+        fun changes(what: String, act: () -> Unit) {
+            val before = page.screenshot(shot)
+            act()
+            waitForStillGlobe()
+            assertTrue(!page.screenshot(shot).contentEquals(before), "$what must move the globe")
+        }
+        changes("Dragging") { page.mouse().move(x, y); page.mouse().down(); page.mouse().move(x + 60, y); page.mouse().move(x + 140, y + 20); page.mouse().up() }
+        changes("The wheel") { page.mouse().wheel(0.0, -240.0) }
+        changes("The keyboard") { page.keyboard().press("ArrowLeft") }
+        changes("Fitting the route") { page.locator("#journey-control-fit-route").clickCompose() }
     }
 }

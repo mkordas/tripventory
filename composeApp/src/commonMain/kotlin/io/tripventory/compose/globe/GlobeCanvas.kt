@@ -1,0 +1,251 @@
+package io.tripventory.compose.globe
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.IntSize
+import io.tripventory.compose.map.CountryLabelRegion
+import io.tripventory.compose.map.WorldMapData
+import io.tripventory.compose.map.countryLabelRegions
+import io.tripventory.compose.map.loadFlightRouteBasemap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlin.math.abs
+
+/** Bundled outlines prepared for the sphere once per process: they never change while the app runs. */
+internal object GlobeGeography {
+    var rings: List<GlobeRing>? = null
+        private set
+    var labels: List<CountryLabelRegion> = emptyList()
+        private set
+
+    suspend fun ensureLoaded(): List<GlobeRing> = rings ?: run {
+        val source = loadFlightRouteBasemap()
+        withContext(Dispatchers.Default) {
+            val visible = WorldMapData.visibleRings(sourceRings = source)
+            val prepared = GlobeRings.build(visible)
+            labels = countryLabelRegions(visible)
+            prepared
+        }.also { if (it.isNotEmpty()) rings = it }
+    }
+}
+
+/**
+ * Interactive globe. Draws [scene] and nothing else: it does not know what a flight, a trip or a passport is.
+ *
+ * Frames are produced only while the camera or the aircraft moves. Drag, flick, pinch, wheel and keyboard work the
+ * same on every platform; [onUserMove] tells the owner that a hand ended the current [mode], which is then
+ * [GlobeCameraMode.FREE].
+ *
+ * @param insets area covered by overlays; framing keeps the subject out of it.
+ * @param script pose for [GlobeCameraMode.SCRIPT], read once per frame.
+ */
+@Composable
+internal fun GlobeCanvas(
+    scene: GlobeScene,
+    camera: GlobeCameraState,
+    mode: GlobeCameraMode,
+    focus: List<GlobeVector>,
+    description: String,
+    modifier: Modifier = Modifier,
+    insets: PaddingValues = PaddingValues(),
+    reducedMotion: Boolean = false,
+    easeAircraft: Boolean = true,
+    script: (() -> GlobeCameraPose?)? = null,
+    onUserMove: () -> Unit = {},
+) {
+    val palette = remember { globePalette() }
+    val text = rememberTextMeasurer()
+    var rings by remember { mutableStateOf(GlobeGeography.rings) }
+    LaunchedEffect(Unit) { if (rings == null) rings = GlobeGeography.ensureLoaded() }
+    // Ocean, light and route appear at once; land joins as soon as the outlines are ready.
+    val renderer = remember(rings) { GlobeRenderer(rings.orEmpty(), GlobeGeography.labels) }
+
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    LaunchedEffect(size, insets, density, direction, camera) {
+        val full = Size(size.width.toFloat(), size.height.toFloat())
+        val safe = with(density) {
+            Rect(
+                insets.calculateStartPadding(direction).toPx(), insets.calculateTopPadding().toPx(),
+                full.width - insets.calculateEndPadding(direction).toPx(), full.height - insets.calculateBottomPadding().toPx(),
+            )
+        }
+        camera.updateViewport(GlobeViewport(full, if (safe.width > full.width * 0.4f && safe.height > full.height * 0.35f) safe else Rect(Offset.Zero, full)))
+    }
+    LaunchedEffect(mode, camera) { camera.select(mode) }
+
+    val latestScene by rememberUpdatedState(scene)
+    val latestFocus by rememberUpdatedState(focus)
+    val latestScript by rememberUpdatedState(script)
+    val latestReduced by rememberUpdatedState(reducedMotion)
+    val latestEase by rememberUpdatedState(easeAircraft)
+    val latestOnUserMove by rememberUpdatedState(onUserMove)
+    LaunchedEffect(scene.aircraft, focus, reducedMotion, camera) { camera.wake() }
+    val pace = remember { GlobePace() }
+    LaunchedEffect(camera) {
+        while (true) {
+            if (!camera.isMoving) snapshotFlow { camera.isMoving }.first { it }
+            var last = withFrameNanos { it }
+            advance(camera, FIRST_FRAME_SECONDS, latestScene, latestFocus, latestReduced, latestEase, latestScript)
+            while (camera.isMoving) {
+                val now = withFrameNanos { it }
+                // After a pause in the background, continue smoothly instead of jumping ahead.
+                val seconds = ((now - last) / 1e9).coerceIn(0.0, 0.25)
+                last = now
+                pace.record(seconds)
+                advance(camera, seconds, latestScene, latestFocus, latestReduced, latestEase, latestScript)
+            }
+        }
+    }
+
+    fun drag(dx: Float, dy: Float) { if (camera.drag(dx, dy)) latestOnUserMove() }
+    fun zoom(factor: Double, at: Offset? = null) { if (camera.zoom(factor, at)) latestOnUserMove() }
+    Canvas(
+        modifier
+            .fillMaxSize()
+            .clipToBounds()
+            .onSizeChanged { size = it }
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                val step = with(density) { KEY_STEP_DP * this.density }
+                when (event.key) {
+                    Key.Plus, Key.Equals, Key.NumPadAdd -> zoom(1.3)
+                    Key.Minus, Key.NumPadSubtract -> zoom(1 / 1.3)
+                    Key.DirectionLeft -> drag(step, 0f)
+                    Key.DirectionRight -> drag(-step, 0f)
+                    Key.DirectionUp -> drag(0f, step)
+                    Key.DirectionDown -> drag(0f, -step)
+                    else -> return@onPreviewKeyEvent false
+                }
+                true
+            }
+            .focusable()
+            .semantics { contentDescription = description }
+            .pointerInput(camera) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    val tracker = VelocityTracker()
+                    var moved = false
+                    var travelled = Offset.Zero
+                    var pinched = false
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        if (event.changes.none { it.pressed }) break
+                        val pan = event.calculatePan()
+                        val zoom = event.calculateZoom()
+                        travelled += pan
+                        if (event.changes.size > 1) pinched = true
+                        event.changes.firstOrNull()?.let { tracker.addPosition(it.uptimeMillis, it.position) }
+                        if (!moved && travelled.getDistance() < viewConfiguration.touchSlop && abs(zoom - 1f) < 0.01f) continue
+                        moved = true
+                        // Pinching a tracked aircraft changes only the distance, however the fingers drift.
+                        val tracking = camera.mode == GlobeCameraMode.FOLLOW || camera.mode == GlobeCameraMode.CHASE
+                        if (pan != Offset.Zero && !(pinched && tracking)) drag(pan.x, pan.y)
+                        if (zoom != 1f) zoom(zoom.toDouble(), event.calculateCentroid())
+                        event.changes.forEach { if (it.positionChanged()) it.consume() }
+                    }
+                    if (moved && !pinched) tracker.calculateVelocity().let { camera.release(Offset(it.x, it.y)) }
+                }
+            }
+            .pointerInput(camera) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull() ?: continue
+                        if (event.type != PointerEventType.Scroll || change.scrollDelta.y == 0f) continue
+                        zoom(if (change.scrollDelta.y < 0f) WHEEL_STEP else 1 / WHEEL_STEP, change.position)
+                        change.consume()
+                    }
+                }
+            },
+    ) {
+        val viewport = camera.viewport
+        if (!camera.isReady || viewport.size != this.size) {
+            drawRect(palette.space)
+            return@Canvas
+        }
+        val shown = camera.aircraft.takeIf { scene.aircraft != null }
+        val frame = if (shown == scene.aircraft) scene else scene.copy(aircraft = shown)
+        with(renderer) {
+            draw(viewport.view(camera.pose), frame, palette, if (camera.isMoving) pace.detail else GlobeDetail.FINE, text, viewport.safe)
+        }
+    }
+}
+
+/** Watches real frame intervals and settles once on what the device can sustain; it never goes back and forth. */
+internal class GlobePace {
+    private var frames = 0
+    private var total = 0.0
+    var detail: GlobeDetail = GlobeDetail.MOVING
+        private set
+
+    fun record(seconds: Double) {
+        // Long pauses come from the background or a loading screen, not from drawing.
+        if (detail == GlobeDetail.ECONOMY || seconds > 0.2) return
+        total += seconds
+        if (++frames < WINDOW) return
+        if (total / frames > SLOW_FRAME_SECONDS) detail = GlobeDetail.ECONOMY
+        frames = 0
+        total = 0.0
+    }
+
+    companion object {
+        const val WINDOW = 20
+        /** Slower than about 27 frames per second. */
+        const val SLOW_FRAME_SECONDS = 0.037
+    }
+}
+
+private fun advance(
+    camera: GlobeCameraState,
+    seconds: Double,
+    scene: GlobeScene,
+    focus: List<GlobeVector>,
+    reducedMotion: Boolean,
+    easeAircraft: Boolean,
+    script: (() -> GlobeCameraPose?)?,
+) = camera.step(seconds, scene.aircraft, focus, reducedMotion, easeAircraft, script?.invoke())
+
+private const val FIRST_FRAME_SECONDS = 1.0 / 60
+private const val KEY_STEP_DP = 56f
+private const val WHEEL_STEP = 1.2

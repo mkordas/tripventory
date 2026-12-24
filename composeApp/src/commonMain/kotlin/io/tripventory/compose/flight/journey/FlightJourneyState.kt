@@ -23,7 +23,18 @@ internal fun plannedJourneyDistanceKm(journey: FlightJourneyDto): Double? = Flig
 enum class JourneyCameraMode {
     FOLLOW_AIRCRAFT,
     FREE_EXPLORE,
-    FIT_ROUTE
+    FIT_ROUTE,
+    /** Globe only: behind and above the aircraft. */
+    CHASE_AIRCRAFT,
+    /** Globe only: scripted replay. */
+    CINEMATIC
+}
+
+/** The flat map has no camera behind the aircraft; it keeps the closest equivalent when the view changes. */
+internal fun JourneyCameraMode.onFlatMap(): JourneyCameraMode = when (this) {
+    JourneyCameraMode.CHASE_AIRCRAFT -> JourneyCameraMode.FOLLOW_AIRCRAFT
+    JourneyCameraMode.CINEMATIC -> JourneyCameraMode.FIT_ROUTE
+    else -> this
 }
 
 /** Allowed historical replay speed multipliers. */

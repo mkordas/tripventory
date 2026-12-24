@@ -60,5 +60,9 @@ object UiTextFlightJourney {
     const val PAUSE = "flight_journey.pause"
     const val REPLAY = "flight_journey.replay"
     const val REPLAY_SPEED = "flight_journey.replay_speed"
+    const val VIEW_MAP = "flight_journey.view_map"
+    const val VIEW_GLOBE = "flight_journey.view_globe"
+    const val CHASE = "flight_journey.chase"
+    const val CINEMATIC = "flight_journey.cinematic"
     const val MAP_DESCRIPTION = "flight_journey.map_description"
 }
