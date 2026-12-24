@@ -86,18 +86,19 @@ class ExploreIndexPassesAlongTest {
             ).map { it.placeId },
         )
 
-        val curvedIndex = ExploreIndex(listOf(place("left", 0.1, 0.5), place("right", 0.5, 1.1)))
+        val curvedIndex = ExploreIndex(listOf(place("left", 0.5, -0.1), place("right", 0.9, 0.5)))
         val curvedHits = curvedIndex.passesAlong(
             listOf(GeoPoint(0.0, 0.0), GeoPoint(1.0, 0.0), GeoPoint(1.0, 1.0)),
             130_000.0,
         ).associateBy { it.placeId }
         assertTrue(curvedHits.getValue("left").sideOffsetMeters < 0.0)
         assertTrue(curvedHits.getValue("right").sideOffsetMeters > 0.0)
+        assertTrue(curvedHits.values.all { it.isInterior })
 
         val component = GeoPoint(0.0, 0.5)
         val serial = place("far", 89.0, 89.0).copy(
             componentCount = 2,
-            componentPoints = listOf(GeoPoint(0.0, 0.2), component),
+            componentPoints = listOf(GeoPoint(0.1, 0.2), component),
         )
         assertEquals(
             component,
@@ -113,5 +114,35 @@ class ExploreIndexPassesAlongTest {
         ).single()
         assertTrue(zeroHit.distanceAlongMeters > 0.0)
         assertTrue(zeroHit.isInterior)
+    }
+
+    @Test
+    fun tiedComponentsChooseEarlierPassRegardlessOfCatalogueOrder() {
+        val early = GeoPoint(0.0, 0.2)
+        val late = GeoPoint(0.0, 0.5)
+        val route = listOf(GeoPoint(0.0, 0.0), GeoPoint(0.0, 1.0))
+        val serial = place("serial", 89.0, 89.0).copy(componentCount = 2, componentPoints = listOf(late, early))
+        val hit = ExploreIndex(listOf(serial)).passesAlong(route, 130_000.0).single()
+        assertEquals(early, hit.matchedPoint)
+        assertTrue(abs(hit.distanceAlongMeters - Geodesic.distanceMeters(route.first(), early)) < 1.0)
+    }
+
+    @Test
+    fun repeatedTerminalCoordinateIsInteriorAtItsEarlierOccurrence() {
+        val point = GeoPoint(0.0, 1.0)
+        val route = listOf(GeoPoint(0.0, 0.0), point, GeoPoint(1.0, 1.0), point)
+        val hit = ExploreIndex(listOf(place("loop", point.lat, point.lon))).passesAlong(route, 130_000.0).single()
+        assertTrue(hit.isInterior)
+        assertTrue(abs(hit.distanceAlongMeters - Geodesic.distanceMeters(route.first(), point)) < 1.0)
+    }
+
+    @Test
+    fun cornerCourseUsesOutgoingPositiveSegmentAfterDuplicateWaypoint() {
+        val corner = GeoPoint(1.0, 0.0)
+        val route = listOf(GeoPoint(0.0, 0.0), corner, corner, GeoPoint(1.0, 1.0), GeoPoint(0.0, 1.0))
+        val hit = ExploreIndex(listOf(place("corner", 1.1, -0.1))).passesAlong(route, 130_000.0).single()
+        assertTrue(hit.isInterior)
+        assertTrue(hit.sideOffsetMeters < 0.0)
+        assertTrue(abs(hit.distanceAlongMeters - Geodesic.distanceMeters(route.first(), corner)) < 1.0)
     }
 }

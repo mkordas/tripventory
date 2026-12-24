@@ -19,9 +19,9 @@ class PreviewEncounters(private val index: ExploreIndex) {
         return candidates
             .groupBy { it.pass.placeId }
             .map { (_, passes) ->
-                passes.minWith(
-                    compareBy<PreviewEncounter> { it.pass.distanceMeters }
-                        .thenBy { it.pathPartIndex }
+                val closestDistance = passes.minOf { it.pass.distanceMeters }
+                passes.filter { it.pass.distanceMeters <= closestDistance + 1e-6 }.minWith(
+                    compareBy<PreviewEncounter> { it.pathPartIndex }
                         .thenBy { it.pass.distanceAlongMeters }
                         .thenBy { it.pass.matchedPoint.lat }
                         .thenBy { it.pass.matchedPoint.lon },
