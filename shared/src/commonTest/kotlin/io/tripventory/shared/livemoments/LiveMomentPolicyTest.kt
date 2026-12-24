@@ -27,6 +27,14 @@ class LiveMomentPolicyTest {
     private val localDate = LocalDate(2026, 12, 24)
     private val allConsents = LiveConsentKind.entries.toSet()
 
+    private val producerKinds = mapOf(
+        LiveOrigin.LIVE_HERE_NOW to setOf(LiveMomentKind.AT_ATTRACTION, LiveMomentKind.ARRIVED_CITY, LiveMomentKind.NEW_COUNTRY, LiveMomentKind.COLLECTION_MILESTONE),
+        LiveOrigin.AUTO_VISIT_CONFIRMED to setOf(LiveMomentKind.AT_ATTRACTION, LiveMomentKind.ARRIVED_CITY, LiveMomentKind.NEW_COUNTRY, LiveMomentKind.COLLECTION_MILESTONE),
+        LiveOrigin.LIVE_FLIGHT_STATE to setOf(LiveMomentKind.LANDED, LiveMomentKind.UPCOMING_COUNTRY, LiveMomentKind.NEW_COUNTRY, LiveMomentKind.COLLECTION_MILESTONE),
+        LiveOrigin.LIVE_LANDING_DETECTED to setOf(LiveMomentKind.LANDED, LiveMomentKind.NEW_COUNTRY, LiveMomentKind.COLLECTION_MILESTONE),
+    )
+    private val validPairs = producerKinds.flatMap { (origin, kinds) -> kinds.map { kind -> origin to kind } }
+
     private fun validConfidenceFor(origin: LiveOrigin): LiveConfidence = when (origin) {
         LiveOrigin.AUTO_VISIT_CONFIRMED -> LiveConfidence.AUTO
         LiveOrigin.LIVE_LANDING_DETECTED -> LiveConfidence.HIGH
@@ -114,7 +122,7 @@ class LiveMomentPolicyTest {
         )
 
         for ((origin, window) in liveOrigins) {
-            for (kind in LiveMomentKind.entries) {
+            for (kind in producerKinds.getValue(origin)) {
                 // Exactly on the limit: eligible.
                 val atLimit = eventFor(
                     kind = kind,
@@ -154,7 +162,7 @@ class LiveMomentPolicyTest {
         val liveOrigins = LiveOrigin.entries.filter { it.isLive }
 
         for (origin in liveOrigins) {
-            for (kind in LiveMomentKind.entries) {
+            for (kind in producerKinds.getValue(origin)) {
                 // Clock skew: observedAt == processedAt + 2 min -> eligible.
                 val atSkewLimit = eventFor(
                     kind = kind,
@@ -246,6 +254,26 @@ class LiveMomentPolicyTest {
     }
 
     @Test
+    fun allOriginKindPairsMatchNormativeProducerMatrixBeforeOtherRules() {
+        val consent = LiveMomentState(consentedKinds = allConsents)
+        for (origin in LiveOrigin.entries) {
+            for (kind in LiveMomentKind.entries) {
+                val validPair = kind in producerKinds[origin].orEmpty()
+                val event = eventFor(kind, origin)
+                if (validPair) {
+                    assertIs<LiveMomentDecision.Eligible>(LiveMomentPolicy.decide(event, consent))
+                } else {
+                    assertEquals(LiveMomentDecision.Suppressed(SuppressionReason.NOT_LIVE_ORIGIN), LiveMomentPolicy.decide(event, consent))
+                    val otherwiseInvalid = event.copy(placeId = null, sourceRef = null,
+                        occurredAt = baseTime + 1.hours, confidence = LiveConfidence.UNKNOWN)
+                    assertEquals(LiveMomentDecision.Suppressed(SuppressionReason.NOT_LIVE_ORIGIN), LiveMomentPolicy.decide(otherwiseInvalid, LiveMomentState()))
+                }
+            }
+        }
+        assertEquals(15, validPairs.size)
+    }
+
+    @Test
     fun confidenceMatrixIsFailClosed() {
         val state = LiveMomentState(consentedKinds = allConsents)
         val expectedEligible = mapOf(
@@ -257,7 +285,7 @@ class LiveMomentPolicyTest {
 
         for ((origin, allowed) in expectedEligible) {
             for (confidence in LiveConfidence.entries) {
-                val event = eventFor(LiveMomentKind.AT_ATTRACTION, origin, confidence = confidence)
+                val event = eventFor(LiveMomentKind.NEW_COUNTRY, origin, confidence = confidence)
                 val decision = LiveMomentPolicy.decide(event, state)
                 if (confidence in allowed) {
                     assertIs<LiveMomentDecision.Eligible>(
@@ -277,8 +305,8 @@ class LiveMomentPolicyTest {
 
     @Test
     fun consentMatrixAndDefaultFailClosedState() {
-        for (kind in LiveMomentKind.entries) {
-            val event = eventFor(kind, LiveOrigin.LIVE_HERE_NOW)
+        for ((origin, kind) in validPairs) {
+            val event = eventFor(kind, origin)
             // Default empty state fails closed.
             assertEquals(
                 LiveMomentDecision.Suppressed(SuppressionReason.NO_CONSENT),
@@ -669,15 +697,13 @@ class LiveMomentPolicyTest {
     @Test
     fun propertyClockSkewAndStaleOccurrenceNeverPass() = runTest {
         val state = LiveMomentState(consentedKinds = allConsents)
-        val liveOrigins = LiveOrigin.entries.filter { it.isLive }
-
         checkAll(
             iterations = 500,
             PropTestConfig(seed = 202612241052L),
-            Arb.element(liveOrigins),
-            Arb.element(LiveMomentKind.entries),
+            Arb.element(validPairs),
             Arb.long((2 * 60 + 1).toLong()..86_400L),
-        ) { origin, kind, aheadSeconds ->
+        ) { pair, aheadSeconds ->
+            val (origin, kind) = pair
             val event = eventFor(
                 kind = kind,
                 origin = origin,
@@ -694,10 +720,10 @@ class LiveMomentPolicyTest {
         checkAll(
             iterations = 500,
             PropTestConfig(seed = 202612241053L),
-            Arb.element(liveOrigins),
-            Arb.element(LiveMomentKind.entries),
+            Arb.element(validPairs),
             Arb.long(1L..86_400L),
-        ) { origin, kind, extraSeconds ->
+        ) { pair, extraSeconds ->
+            val (origin, kind) = pair
             val maxAge: Duration = LiveMomentPolicy.maxOccurrenceAge(origin)!!
             val event = eventFor(
                 kind = kind,

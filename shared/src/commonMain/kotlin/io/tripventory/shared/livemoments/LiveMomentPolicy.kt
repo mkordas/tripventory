@@ -8,7 +8,7 @@ import kotlin.time.Duration.Companion.minutes
  * Pure, platform-independent eligibility policy for live moments (`docs/architecture/LIVE_MOMENTS.md`).
  *
  * Rules are evaluated strictly in contract order (fail-closed):
- * 1. Live origin ([SuppressionReason.NOT_LIVE_ORIGIN])
+ * 1. Live origin that can produce this kind under the contract ([SuppressionReason.NOT_LIVE_ORIGIN])
  * 2. Honest clock: `observedAt <= processedAt + 2 min` and `occurredAt <= observedAt`
  *    ([SuppressionReason.CLOCK_SKEW])
  * 3. Fresh occurrence: `observedAt - occurredAt` within the origin's window
@@ -108,6 +108,9 @@ object LiveMomentPolicy {
         // 1. Live origin.
         val maxAge = maxOccurrenceAge(event.origin)
             ?: return LiveMomentDecision.Suppressed(SuppressionReason.NOT_LIVE_ORIGIN)
+        if (!canProduceKind(event.origin, event.kind)) {
+            return LiveMomentDecision.Suppressed(SuppressionReason.NOT_LIVE_ORIGIN)
+        }
 
         // 2. Honest clock (client clock ahead by > 2 min, or occurredAt after observedAt).
         if (event.observedAt - event.processedAt > MAX_CLOCK_SKEW) {
@@ -144,6 +147,19 @@ object LiveMomentPolicy {
         }
 
         return LiveMomentDecision.Eligible(key)
+    }
+
+    /** The trusted origin must be one that can produce this moment under the kind contract.
+     * Departure/landing state, visible city, qualifying visit and confirmed milestone diff
+     * remain preconditions of the server-side event construction, not inferred here.
+     */
+    private fun canProduceKind(origin: LiveOrigin, kind: LiveMomentKind): Boolean = when (kind) {
+        LiveMomentKind.AT_ATTRACTION, LiveMomentKind.ARRIVED_CITY ->
+            origin == LiveOrigin.LIVE_HERE_NOW || origin == LiveOrigin.AUTO_VISIT_CONFIRMED
+        LiveMomentKind.LANDED ->
+            origin == LiveOrigin.LIVE_FLIGHT_STATE || origin == LiveOrigin.LIVE_LANDING_DETECTED
+        LiveMomentKind.UPCOMING_COUNTRY -> origin == LiveOrigin.LIVE_FLIGHT_STATE
+        LiveMomentKind.NEW_COUNTRY, LiveMomentKind.COLLECTION_MILESTONE -> origin.isLive
     }
 
     private fun isConfident(origin: LiveOrigin, confidence: LiveConfidence): Boolean = when (origin) {
