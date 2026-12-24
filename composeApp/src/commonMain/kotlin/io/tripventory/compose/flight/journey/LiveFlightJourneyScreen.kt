@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,30 +23,36 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.key
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.AirportChipDialog
 import io.tripventory.compose.FlightApi
+import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.rememberReducedMotion
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.OsmBasemap
 import io.tripventory.compose.explore.map.rememberOsmTileController
@@ -55,24 +60,27 @@ import io.tripventory.compose.common.systemPrefersReducedMotion
 import io.tripventory.compose.globe.GlobeCameraState
 import io.tripventory.compose.globe.GlobeShaders
 import io.tripventory.compose.globe.GlobeStyle
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.FlightJourneyDto
+import io.tripventory.shared.api.FlightJourneyPositionDto
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.flight.FlightRouteGeometry
 import io.tripventory.shared.flight.journey.FlightJourneyEngine
+import io.tripventory.shared.flight.journey.FlightJourneyPhase
 import io.tripventory.shared.flight.journey.PositionSource
 import io.tripventory.shared.marginalia.DistanceUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.time.TimeSource
 
 /**
  * End-to-end Live Flight Journey screen.
- * Mobile-first (360–412 dp map-first layout with compact bottom panel);
- * desktop/tablet (>= 900 dp) recomposes to a full-height map + 360 dp side rail.
+ * Mobile-first (360–412 dp map-first layout with compact expandable sheet);
+ * tablet portrait (600–839 dp) centers a floating sheet;
+ * desktop/tablet landscape (>= 840 dp) recomposes to a full-height map + side rail.
  */
 @Composable
 internal fun LiveFlightJourneyScreen(
@@ -82,6 +90,7 @@ internal fun LiveFlightJourneyScreen(
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue,
     strings: UiStrings,
     onBack: () -> Unit,
+    airportsByIata: Map<String, AirportSnapshotEntryDto> = emptyMap(),
     distanceUnit: DistanceUnit = DistanceUnit.KILOMETERS,
     modifier: Modifier = Modifier
 ) {
@@ -89,31 +98,27 @@ internal fun LiveFlightJourneyScreen(
         mutableStateOf(readCache.preparedJourney(flightId)?.restoreEstimate())
     }
     var offlineNotice by remember(flightId, readCache) { mutableStateOf<JourneyOfflineNotice?>(null) }
-    var loading by remember(flightId) { mutableStateOf(true) }
-    var loadError by remember(flightId) { mutableStateOf<io.tripventory.compose.common.UserFacingError?>(null) }
-    var reloadNonce by remember(flightId) { mutableIntStateOf(0) }
-    var liveRefreshFailed by remember(flightId) { mutableStateOf(false) }
-    var ageSinceFetchSeconds by remember(flightId) { mutableStateOf(0L) }
+    var airportCardIata by remember(flightId, readCache) { mutableStateOf<String?>(null) }
+    var loading by remember(flightId, readCache) { mutableStateOf(true) }
+    var loadError by remember(flightId, readCache) { mutableStateOf<io.tripventory.compose.common.UserFacingError?>(null) }
+    var reloadNonce by remember(flightId, readCache) { mutableIntStateOf(0) }
+    var liveRefreshFailed by remember(flightId, readCache) { mutableStateOf(false) }
+    var ageSinceFetchSeconds by remember(flightId, readCache) { mutableStateOf(0L) }
 
-    var cameraMode by remember(flightId) { mutableStateOf(JourneyCameraMode.FIT_ROUTE) }
-    var view by remember(flightId) { mutableStateOf(JourneyView.MAP) }
-    val globeCamera = remember(flightId) { GlobeCameraState() }
+    var cameraMode by remember(flightId, readCache) { mutableStateOf(JourneyCameraMode.FIT_ROUTE) }
+    var view by remember(flightId, readCache) { mutableStateOf(JourneyView.MAP) }
+    val globeCamera = remember(flightId, readCache) { GlobeCameraState() }
     var globeStyle by remember(flightId, readCache) { mutableStateOf(GlobeStyle.ATLAS) }
     var topChromeHeight by remember(flightId, readCache) { mutableStateOf(116.dp) }
     val density = LocalDensity.current
-    var showDayNight by remember(flightId) { mutableStateOf(true) }
-    var isReplaying by remember(flightId) { mutableStateOf(false) }
-    var replayPlaying by remember(flightId) { mutableStateOf(false) }
-    var replayProgress by remember(flightId) { mutableDoubleStateOf(1.0) }
-    var replaySpeedIndex by remember(flightId) { mutableIntStateOf(1) } // default 4x
+    var showDayNight by remember(flightId, readCache) { mutableStateOf(true) }
+    var isReplaying by remember(flightId, readCache) { mutableStateOf(false) }
+    var replayPlaying by remember(flightId, readCache) { mutableStateOf(false) }
+    var replayProgress by remember(flightId, readCache) { mutableDoubleStateOf(1.0) }
+    var replaySpeedIndex by remember(flightId, readCache) { mutableIntStateOf(1) } // default 4x
     val replaySpeed = REPLAY_SPEED_OPTIONS[replaySpeedIndex]
-
-    // Honor system reduced-motion setting.
-    var reducedMotion by remember { mutableStateOf(systemPrefersReducedMotion()) }
-    LaunchedEffect(Unit) {
-        val scale = coroutineContext[MotionDurationScale] ?: return@LaunchedEffect
-        snapshotFlow { scale.scaleFactor }.collect { reducedMotion = it == 0f || systemPrefersReducedMotion() }
-    }
+    val offlineScope = rememberCoroutineScope()
+    val reducedMotion = rememberReducedMotion() || systemPrefersReducedMotion()
 
     // Load & adaptively poll journey payload; guard stale responses by flightId.
     LaunchedEffect(flightId, readCache, api, reloadNonce) {
@@ -165,15 +170,17 @@ internal fun LiveFlightJourneyScreen(
         }
     }
 
+    // Tick every 15s (not 1s) to eliminate unnecessary full-screen Canvas recomposition churn.
     LaunchedEffect(journey) {
+        ageSinceFetchSeconds = 0L
         val snapshot = journey ?: return@LaunchedEffect
         if (snapshot.currentPosition?.freshnessSeconds == null &&
             snapshot.positionSource != PositionSource.ESTIMATED.name
         ) return@LaunchedEffect
         val received = TimeSource.Monotonic.markNow()
         while (true) {
+            delay(15_000L)
             ageSinceFetchSeconds = received.elapsedNow().inWholeSeconds
-            delay(1000L)
         }
     }
 
@@ -204,7 +211,7 @@ internal fun LiveFlightJourneyScreen(
     if (loading && currentJourney == null) {
         Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                TextButton(onClick = onBack, modifier = Modifier.testTag("flight-journey-back")) {
+                TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp).testTag("flight-journey-back")) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(strings.text(UiTextFlightJourney.BACK), modifier = Modifier.padding(start = 8.dp))
                 }
@@ -216,7 +223,7 @@ internal fun LiveFlightJourneyScreen(
     if (loadError != null && currentJourney == null) {
         Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                TextButton(onClick = onBack, modifier = Modifier.testTag("flight-journey-back")) {
+                TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp).testTag("flight-journey-back")) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(strings.text(UiTextFlightJourney.BACK), modifier = Modifier.padding(start = 8.dp))
                 }
@@ -231,7 +238,7 @@ internal fun LiveFlightJourneyScreen(
     if (currentJourney == null) {
         Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                TextButton(onClick = onBack, modifier = Modifier.testTag("flight-journey-back")) {
+                TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp).testTag("flight-journey-back")) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(strings.text(UiTextFlightJourney.BACK), modifier = Modifier.padding(start = 8.dp))
                 }
@@ -263,29 +270,32 @@ internal fun LiveFlightJourneyScreen(
             FlightRouteGeometry.greatCircle(originCoord, destCoord, maxStepDegrees = 2.0)
         } else emptyList()
     }
-    val recordedTrackCoords = remember(currentJourney.flownTrack) {
-        currentJourney.flownTrack.mapNotNull { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
+    // Filter valid track entries FIRST so gapIndices always align 1:1 with recordedTrackCoords.
+    val validTrackPoints = remember(currentJourney.flownTrack) {
+        currentJourney.flownTrack.filter { GeoCoordinate.fromNullable(it.latitude, it.longitude) != null }
+    }
+    val recordedTrackCoords = remember(validTrackPoints) {
+        validTrackPoints.mapNotNull { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
     }
     val routeBounds = remember(fallbackGreatCircle, recordedTrackCoords, currentJourney.destination) {
         val planned = currentJourney.destination?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
         journeyBounds(fallbackGreatCircle + listOfNotNull(planned), recordedTrackCoords)
     }
-    val gaps = remember(currentJourney.flownTrack, currentJourney.archiveState) {
-        if (currentJourney.archiveState in setOf("SAVED", "SESSION")) FlightJourneyEngine.gapIndices(currentJourney.flownTrack) else emptySet()
+    val gaps = remember(validTrackPoints, currentJourney.archiveState) {
+        if (currentJourney.archiveState in setOf("SAVED", "SESSION")) FlightJourneyEngine.gapIndices(validTrackPoints) else emptySet()
     }
-    val replay = remember(currentJourney.flownTrack, fallbackGreatCircle, gaps) {
-        FlightJourneyEngine.prepareReplay(currentJourney.flownTrack, fallbackGreatCircle, gaps)
+    val replay = remember(validTrackPoints, fallbackGreatCircle, gaps) {
+        FlightJourneyEngine.prepareReplay(validTrackPoints, fallbackGreatCircle, gaps)
     }
     val replayFrame = if (isReplaying) replay(replayProgress) else null
 
-    // Active coordinates & telemetry switch seamlessly between live/static state and replay frame.
     val inGap = replayFrame?.inGap == true
     val aircraftPosition = if (isReplaying) replayFrame?.position?.takeUnless { inGap } else currentJourney.currentPosition?.let {
         GeoCoordinate.fromNullable(it.latitude, it.longitude)
     }
     val aircraftHeading = if (isReplaying) replayFrame?.headingDegrees else currentJourney.currentPosition?.headingDegrees
     val showTelemetryPill = isReplaying ||
-        (phase != io.tripventory.shared.flight.journey.FlightJourneyPhase.LANDED &&
+        (phase != FlightJourneyPhase.LANDED &&
             (source == PositionSource.LIVE_OBSERVED || (isSynthetic && !liveRefreshFailed)))
     val displayedSpeed = if (inGap) null else if (isReplaying) replayFrame?.groundSpeedKmh
         else currentJourney.currentPosition?.groundSpeedKmh?.takeIf { showTelemetryPill }
@@ -320,28 +330,39 @@ internal fun LiveFlightJourneyScreen(
         val cuts = listOf(0) + gaps.filter { it < flownPoints.size }.sorted() + flownPoints.size
         cuts.zipWithNext { start, end -> flownPoints.subList(start, end) }
     }
-    val utcEpochMs = remember(currentJourney.evaluatedAtUtc, replayFrame?.recordedAtUtc, ageSinceFetchSeconds / 60) {
-        runCatching {
-            replayFrame?.recordedAtUtc?.let { Instant.parse(it).toEpochMilliseconds() }
-                ?: (Instant.parse(currentJourney.evaluatedAtUtc).toEpochMilliseconds() + ageSinceFetchSeconds * 1000)
-        }
-            .getOrElse { Clock.System.now().toEpochMilliseconds() }
+    val globeInstant = remember(currentJourney, replayFrame, isReplaying, ageSinceFetchSeconds / 60) {
+        journeyGlobeInstant(currentJourney, replayFrame?.recordedAtUtc, replayProgress.takeIf { isReplaying }, ageSinceFetchSeconds)
     }
+    val onAirportClick: ((String) -> Unit)? = if (airportsByIata.isNotEmpty()) {
+        { code -> if (airportsByIata.containsKey(code.uppercase())) airportCardIata = code.uppercase() }
+    } else null
+
     val offlineActions: @Composable () -> Unit = {
         key(readCache, flightId) {
-            JourneyOfflineActions(currentJourney, readCache, strings, {
-                io.tripventory.compose.cancellableRunCatching {
-                    placeCatalogue.ensureAvailable()
-                    placeCatalogue.exploreCatalogue(strings.language.code) != null
-                }.getOrDefault(false)
-            }, { api.downloadFlightTrack(flightId) }, { api.identifyFlightAircraft(flightId) }, { offlineNotice = it }, { journey }) {
-                isReplaying = false
-                replayPlaying = false
-                journey = it
-            }
+            JourneyOfflineActions(
+                flight = currentJourney,
+                cache = readCache,
+                strings = strings,
+                scope = offlineScope,
+                preparePlaces = {
+                    io.tripventory.compose.cancellableRunCatching {
+                        placeCatalogue.ensureAvailable()
+                        placeCatalogue.exploreCatalogue(strings.language.code) != null
+                    }.getOrDefault(false)
+                },
+                download = { api.downloadFlightTrack(flightId) },
+                identify = { api.identifyFlightAircraft(flightId) },
+                onNotice = { offlineNotice = it },
+                currentFlight = { journey },
+                onSaved = {
+                    isReplaying = false
+                    replayPlaying = false
+                    journey = it
+                }
+            )
         }
     }
-    val camera = remember(flightId) { MapCameraState(zoom = 2.5, preventRepeatedWorld = false) }
+    val camera = remember(flightId, readCache) { MapCameraState(zoom = 2.5, preventRepeatedWorld = false) }
     val osmController = rememberOsmTileController()
     val mapDescription = strings.text(
         UiTextFlightJourney.MAP_DESCRIPTION,
@@ -367,9 +388,6 @@ internal fun LiveFlightJourneyScreen(
         replaySpeedIndex = (replaySpeedIndex + 1) % REPLAY_SPEED_OPTIONS.size
     }
 
-    val globeInstant = remember(currentJourney, replayFrame, isReplaying, ageSinceFetchSeconds / 60) {
-        journeyGlobeInstant(currentJourney, replayFrame?.recordedAtUtc, replayProgress.takeIf { isReplaying }, ageSinceFetchSeconds)
-    }
     val globePath = remember(recordedTrackCoords, fallbackGreatCircle, gaps, source, isSynthetic, isReplaying, replayFrame, displayedProgress, currentJourney.status) {
         journeyDisplayedPath(recordedTrackCoords, fallbackGreatCircle, gaps, source, isSynthetic, isReplaying,
             replayFrame, displayedProgress, cancelled = currentJourney.status == "CANCELLED")
@@ -419,11 +437,46 @@ internal fun LiveFlightJourneyScreen(
         )
     }
 
+    @Composable
+    fun TopChromeOverlay(padH: Int, padV: Int) {
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .onSizeChanged { topChromeHeight = with(density) { it.height.toDp() } }
+                .padding(horizontal = padH.dp, vertical = padV.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            FlightJourneyTopBar(
+                journey = currentJourney,
+                sourcePresentation = sourcePresentation,
+                phase = phase,
+                isReplaying = isReplaying,
+                strings = strings,
+                onBack = onBack,
+                offlineActions = offlineActions,
+                modifier = Modifier.fillMaxWidth(),
+                replayTime = replayFrame?.recordedAtUtc?.let { formatJourneyClockTime(it, strings = strings) }
+            )
+            viewOptions(Modifier.fillMaxWidth())
+            offlineNotice?.let { notice ->
+                JourneyOfflineNoticeCard(
+                    notice = notice,
+                    strings = strings,
+                    onClose = { offlineNotice = null },
+                    modifier = Modifier.widthIn(max = 440.dp).fillMaxWidth()
+                )
+            }
+        }
+    }
+
     BoxWithConstraints(
         modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("flight-journey-screen")
     ) {
         val wideLayout = maxWidth >= 840.dp || (maxWidth >= 720.dp && maxHeight < 520.dp)
+        val tabletPortrait = !wideLayout && maxWidth >= 600.dp
+        val shortLandscape = maxHeight < 420.dp
         val sidebarWidth = if (maxWidth >= 1024.dp) 388.dp else 336.dp
+
         if (wideLayout) {
             Row(modifier = Modifier.fillMaxSize()) {
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -439,40 +492,24 @@ internal fun LiveFlightJourneyScreen(
                         camera = camera,
                         cameraMode = cameraMode,
                         showDayNight = showDayNight,
-                        utcEpochMs = utcEpochMs,
+                        utcEpochMs = globeInstant,
                         reducedMotion = reducedMotion,
                         description = mapDescription,
                         onUserGesture = { cameraMode = cameraModeAfterUserGesture(cameraMode) },
                         osmOverlay = osmController?.let { ctrl -> { cam, mod -> OsmBasemap(cam, ctrl, mod) } },
                         isSynthetic = isSynthetic
                     )
-                    Column(
-                        modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter)
-                            .onSizeChanged { topChromeHeight = with(density) { it.height.toDp() } }
-                            .padding(horizontal = 16.dp, vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        FlightJourneyTopBar(
-                            journey = currentJourney,
-                            sourcePresentation = sourcePresentation,
-                            phase = phase,
-                            isReplaying = isReplaying,
-                            strings = strings,
-                            onBack = onBack,
-                            offlineActions = offlineActions,
-                            modifier = Modifier.fillMaxWidth(),
-                            replayTime = replayFrame?.recordedAtUtc?.let { formatJourneyClockTime(it) }
-                        )
-                        viewOptions(Modifier.fillMaxWidth())
-                    }
+                    TopChromeOverlay(padH = 16, padV = 16)
                     if (view == JourneyView.MAP) FlightMapControls(
                         cameraMode = cameraMode,
                         showDayNight = showDayNight,
+                        dayNightAvailable = globeInstant != null,
                         hasAircraft = aircraftPosition != null,
                         strings = strings,
                         onFollowAircraft = { cameraMode = JourneyCameraMode.FOLLOW_AIRCRAFT },
                         onFitRoute = { cameraMode = JourneyCameraMode.FIT_ROUTE },
                         onToggleDayNight = { showDayNight = !showDayNight },
+                        horizontal = shortLandscape,
                         modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
                     )
                     FlightTelemetryPill(
@@ -480,8 +517,17 @@ internal fun LiveFlightJourneyScreen(
                         altitudeMeters = displayedAlt,
                         unit = distanceUnit,
                         strings = strings,
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp)
+                        modifier = if (view == JourneyView.GLOBE) Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 140.dp, bottom = 12.dp) else Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp)
                     )
+                    if (inGap) {
+                        Surface(
+                            modifier = Modifier.align(Alignment.Center).semantics { liveRegion = LiveRegionMode.Polite },
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        ) {
+                            Text(strings.text("flight_journey.gap"), modifier = Modifier.padding(12.dp))
+                        }
+                    }
                 }
                 Column(
                     modifier = Modifier
@@ -510,13 +556,13 @@ internal fun LiveFlightJourneyScreen(
                         onSeekReplay = onSeekReplay,
                         onCycleReplaySpeed = onCycleReplaySpeed,
                         onRetry = if (liveRefreshFailed) ({ reloadNonce++ }) else null,
+                        onAirportClick = onAirportClick,
                         compact = false
                     )
                 }
             }
         } else {
-            // Preserve a usable map on short phones and let large text scroll inside the sheet.
-            val sheetLimit = (maxHeight - 278.dp).coerceAtLeast(maxHeight * 0.30f)
+            val sheetLimit = (maxHeight - if (shortLandscape) 180.dp else 278.dp).coerceAtLeast(maxHeight * 0.30f)
             Column(modifier = Modifier.fillMaxSize()) {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     if (view == JourneyView.GLOBE) globe() else LiveFlightMapCanvas(
@@ -531,40 +577,24 @@ internal fun LiveFlightJourneyScreen(
                         camera = camera,
                         cameraMode = cameraMode,
                         showDayNight = showDayNight,
-                        utcEpochMs = utcEpochMs,
+                        utcEpochMs = globeInstant,
                         reducedMotion = reducedMotion,
                         description = mapDescription,
                         onUserGesture = { cameraMode = cameraModeAfterUserGesture(cameraMode) },
                         osmOverlay = osmController?.let { ctrl -> { cam, mod -> OsmBasemap(cam, ctrl, mod) } },
                         isSynthetic = isSynthetic
                     )
-                    Column(
-                        modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter)
-                            .onSizeChanged { topChromeHeight = with(density) { it.height.toDp() } }
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        FlightJourneyTopBar(
-                            journey = currentJourney,
-                            sourcePresentation = sourcePresentation,
-                            phase = phase,
-                            isReplaying = isReplaying,
-                            strings = strings,
-                            onBack = onBack,
-                            offlineActions = offlineActions,
-                            modifier = Modifier.fillMaxWidth(),
-                            replayTime = replayFrame?.recordedAtUtc?.let { formatJourneyClockTime(it) }
-                        )
-                        viewOptions(Modifier.fillMaxWidth())
-                    }
+                    TopChromeOverlay(padH = 12, padV = 10)
                     if (view == JourneyView.MAP) FlightMapControls(
                         cameraMode = cameraMode,
                         showDayNight = showDayNight,
+                        dayNightAvailable = globeInstant != null,
                         hasAircraft = aircraftPosition != null,
                         strings = strings,
                         onFollowAircraft = { cameraMode = JourneyCameraMode.FOLLOW_AIRCRAFT },
                         onFitRoute = { cameraMode = JourneyCameraMode.FIT_ROUTE },
                         onToggleDayNight = { showDayNight = !showDayNight },
+                        horizontal = shortLandscape,
                         modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 12.dp)
                     )
                     FlightTelemetryPill(
@@ -572,45 +602,54 @@ internal fun LiveFlightJourneyScreen(
                         altitudeMeters = displayedAlt,
                         unit = distanceUnit,
                         strings = strings,
-                        modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = if (view == JourneyView.GLOBE) 140.dp else 68.dp, bottom = 12.dp)
+                        modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = when { view == JourneyView.GLOBE -> 140.dp; shortLandscape -> 176.dp; else -> 68.dp }, bottom = 12.dp)
+                    )
+                    if (inGap) {
+                        Surface(
+                            modifier = Modifier.align(Alignment.Center).semantics { liveRegion = LiveRegionMode.Polite },
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        ) {
+                            Text(strings.text("flight_journey.gap"), modifier = Modifier.padding(12.dp))
+                        }
+                    }
+                }
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = if (tabletPortrait) 16.dp else 0.dp, vertical = if (tabletPortrait) 8.dp else 0.dp),
+                    contentAlignment = Alignment.BottomCenter
+                ) {
+                    FlightJourneyPanel(
+                        journey = currentJourney,
+                        sourcePresentation = sourcePresentation,
+                        phase = phase,
+                        displayedProgressFraction = displayedProgress,
+                        displayedTraveledKm = displayedTraveledKm,
+                        displayedRemainingKm = displayedRemainingKm,
+                        freshnessSeconds = freshnessSeconds,
+                        isReplaying = isReplaying,
+                        replayProgress = replayProgress,
+                        replayPlaying = replayPlaying,
+                        replaySpeed = replaySpeed,
+                        unit = distanceUnit,
+                        strings = strings,
+                        onToggleReplayPlay = onToggleReplayPlay,
+                        onSeekReplay = onSeekReplay,
+                        onCycleReplaySpeed = onCycleReplaySpeed,
+                        onRetry = if (liveRefreshFailed) ({ reloadNonce++ }) else null,
+                        onAirportClick = onAirportClick,
+                        compact = true,
+                        modifier = Modifier
+                            .then(if (tabletPortrait) Modifier.widthIn(max = 560.dp) else Modifier.fillMaxWidth())
+                            .heightIn(max = sheetLimit)
+                            .verticalScroll(rememberScrollState())
                     )
                 }
-                FlightJourneyPanel(
-                    journey = currentJourney,
-                    sourcePresentation = sourcePresentation,
-                    phase = phase,
-                    displayedProgressFraction = displayedProgress,
-                    displayedTraveledKm = displayedTraveledKm,
-                    displayedRemainingKm = displayedRemainingKm,
-                    freshnessSeconds = freshnessSeconds,
-                    isReplaying = isReplaying,
-                    replayProgress = replayProgress,
-                    replayPlaying = replayPlaying,
-                    replaySpeed = replaySpeed,
-                    unit = distanceUnit,
-                    strings = strings,
-                    onToggleReplayPlay = onToggleReplayPlay,
-                    onSeekReplay = onSeekReplay,
-                    onCycleReplaySpeed = onCycleReplaySpeed,
-                    onRetry = if (liveRefreshFailed) ({ reloadNonce++ }) else null,
-                    compact = true,
-                    modifier = Modifier.heightIn(max = sheetLimit).verticalScroll(rememberScrollState())
-                )
             }
         }
-        offlineNotice?.let { notice ->
-            JourneyOfflineNoticeCard(
-                notice, strings, onClose = { offlineNotice = null },
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = 84.dp, start = 12.dp, end = 12.dp)
-                    .widthIn(max = 420.dp).fillMaxWidth()
-            )
-        }
-        if (inGap) {
-            androidx.compose.material3.Surface(modifier = Modifier.align(Alignment.Center), shape = MaterialTheme.shapes.medium) {
-                Text(strings.text("flight_journey.gap"), modifier = Modifier.padding(12.dp))
-            }
-        }
+    }
 
+    airportCardIata?.let { iata ->
+        AirportChipDialog(iata, airportsByIata, strings) { airportCardIata = null }
     }
 }
 
@@ -624,15 +663,23 @@ internal fun FlightJourneyDto.advanceEstimate(elapsedSeconds: Long): FlightJourn
     val now = (millis(evaluatedAtUtc) ?: return this) + elapsedSeconds * 1000L
     if (arr <= dep || now < dep) return this
     val estimate = FlightJourneyEngine.estimateFromSchedule(start, end, dep, arr, now)
+    val updatedPos = (currentPosition ?: FlightJourneyPositionDto(
+        latitude = estimate.position.latitude,
+        longitude = estimate.position.longitude,
+        headingDegrees = estimate.headingDegrees
+    )).copy(
+        latitude = estimate.position.latitude,
+        longitude = estimate.position.longitude,
+        headingDegrees = estimate.headingDegrees
+    )
     return copy(
         phase = if (now >= arr) "UNKNOWN" else estimate.phase.name,
-        currentPosition = currentPosition?.copy(
-            latitude = estimate.position.latitude, longitude = estimate.position.longitude,
-            headingDegrees = estimate.headingDegrees
-        ),
+        currentPosition = updatedPos,
         progress = progress.copy(
-            progressFraction = estimate.progressFraction, distanceTraveledKm = estimate.distanceTraveledKm,
-            distanceRemainingKm = estimate.distanceRemainingKm, totalDistanceKm = estimate.totalDistanceKm
+            progressFraction = estimate.progressFraction,
+            distanceTraveledKm = estimate.distanceTraveledKm,
+            distanceRemainingKm = estimate.distanceRemainingKm,
+            totalDistanceKm = estimate.totalDistanceKm
         )
     )
 }
@@ -648,9 +695,9 @@ internal fun FlightJourneyEntryButton(
     if (onOpenJourney == null) return
     Button(
         onClick = { onOpenJourney(flightId) },
-        modifier = modifier.fillMaxWidth().testTag("flight-detail-open-journey")
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("flight-detail-open-journey")
     ) {
-        Icon(io.tripventory.compose.TripventoryIcons.Route, contentDescription = null, modifier = Modifier.size(18.dp))
+        Icon(TripventoryIcons.Route, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(strings.text(UiTextFlightJourney.OPEN_ACTION))
     }

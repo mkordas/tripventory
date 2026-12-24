@@ -5,12 +5,10 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
 import org.springframework.context.event.EventListener
 import org.springframework.jdbc.core.JdbcTemplate
-import org.springframework.scheduling.annotation.EnableScheduling
 import org.springframework.scheduling.annotation.Scheduled
 
 /** Still runs when the vendor is disabled, without any vendor network calls. */
 @Configuration(proxyBeanMethods = false)
-@EnableScheduling
 @Profile("!geonames-import")
 class AeroDataBoxTrackingRetention(private val jdbc: JdbcTemplate) {
     // One hour early leaves slack for a 30-minute sweep. Cascade removes all points of expired headers.

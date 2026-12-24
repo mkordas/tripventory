@@ -75,10 +75,10 @@ internal fun journeyGlobeInstant(journey: FlightJourneyDto, replayRecordedAtUtc:
     millis(replayRecordedAtUtc)?.let { return it }
     val arrival = millis(journey.actualArrivalUtc ?: journey.revisedArrivalUtc ?: journey.scheduledArrivalUtc)
     // No reliable frame time: never present a guessed terminator as historical evidence.
-    if (replayProgress != null) return null
+    if (replayProgress != null) return journeySolarEpochMillis(true, replayRecordedAtUtc, journey.evaluatedAtUtc, ageSeconds)
     val finished = parseJourneyPhase(journey.phase) == FlightJourneyPhase.LANDED ||
         parsePositionSource(journey.positionSource) in setOf(PositionSource.RECORDED_TRAJECTORY, PositionSource.ESTIMATED_HISTORICAL_ROUTE)
-    return if (finished) arrival else millis(journey.evaluatedAtUtc)?.plus(ageSeconds * 1000)
+    return if (finished) arrival else journeySolarEpochMillis(false, null, journey.evaluatedAtUtc, ageSeconds)
 }
 
 /** Only recorded or tracked positions may look recorded. Synthetic and schedule-based lines are always estimates. */

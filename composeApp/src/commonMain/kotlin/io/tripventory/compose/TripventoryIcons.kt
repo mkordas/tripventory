@@ -177,4 +177,28 @@ internal object TripventoryIcons {
     val Tune: ImageVector by lazy {
         fromPath("Tune", "M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z")
     }
+
+    val Speed: ImageVector by lazy {
+        fromPath("Speed", "M12 4C6.48 4 2 8.48 2 14v2h2v-2c0-4.42 3.58-8 8-8s8 3.58 8 8v2h2v-2c0-5.52-4.48-10-10-10zm3.5 5.5L11 13.5l1.4 1.4 4.5-4z")
+    }
+
+    val Altitude: ImageVector by lazy {
+        fromPath("Altitude", "M4 18h16v2H4zM12 4L7 10h3.5v6h3v-6H17z")
+    }
+
+    val DayNight: ImageVector by lazy {
+        fromPath("DayNight", "M12 3C7.03 3 3 7.03 3 12s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7v14z")
+    }
+
+    val Download: ImageVector by lazy {
+        fromPath("Download", "M11 3h2v9l4-4 1.5 1.5L12 16 5.5 9.5 7 8l4 4zM4 19h16v2H4z")
+    }
+
+    val Downloaded: ImageVector by lazy {
+        fromPath("Downloaded", "M9 14l-4-4-1.4 1.4L9 17 20.4 5.6 19 4.2zM4 19h16v2H4z")
+    }
+
+    val Pause: ImageVector by lazy {
+        fromPath("Pause", "M6 5h4v14H6zM14 5h4v14h-4z")
+    }
 }

@@ -12,19 +12,21 @@ import platform.CoreLocation.CLLocationManagerDelegateProtocol
 import platform.CoreLocation.kCLAuthorizationStatusAuthorizedAlways
 import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
 import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
+import platform.CoreLocation.kCLErrorDenied
+import platform.CoreLocation.kCLErrorDomain
 import platform.CoreLocation.kCLLocationAccuracyNearestTenMeters
 import platform.Foundation.NSError
 import platform.Foundation.NSUUID
 import platform.darwin.NSObject
 
-// Retained until the one-shot request finishes because CLLocationManager holds its delegate weakly.
-private var activeOneShotLocationDelegate: NSObject? = null
+// Retained until each one-shot request finishes because CLLocationManager holds its delegate weakly.
+private val activeOneShotLocationDelegates = mutableSetOf<NSObject>()
 
 @Composable
 actual fun rememberOneShotLocation(): OneShotLocationRequest = remember {
     OneShotLocationRequest { onResult ->
         val delegate = OneShotLocationDelegate(onResult)
-        activeOneShotLocationDelegate = delegate
+        activeOneShotLocationDelegates.add(delegate)
         delegate.start()
         delegate::cancel
     }
@@ -61,7 +63,8 @@ private class OneShotLocationDelegate(
     }
 
     override fun locationManager(manager: CLLocationManager, didUpdateLocations: List<*>) {
-        val location = didUpdateLocations.filterIsInstance<CLLocation>().firstOrNull() ?: return
+        // CoreLocation orders locations chronologically; take the newest sample.
+        val location = didUpdateLocations.filterIsInstance<CLLocation>().lastOrNull() ?: return
         if (location.horizontalAccuracy < 0.0) {
             finish(OneShotLocationResult(error = DeviceLocationError.GPS_PROVIDER_UNAVAILABLE))
             return
@@ -84,7 +87,12 @@ private class OneShotLocationDelegate(
     }
 
     override fun locationManager(manager: CLLocationManager, didFailWithError: NSError) {
-        finish(OneShotLocationResult(error = DeviceLocationError.GPS_PROVIDER_UNAVAILABLE))
+        val reason = if (didFailWithError.domain == kCLErrorDomain && didFailWithError.code == kCLErrorDenied) {
+            DeviceLocationError.IOS_LOCATION_ALWAYS_DENIED
+        } else {
+            DeviceLocationError.GPS_PROVIDER_UNAVAILABLE
+        }
+        finish(OneShotLocationResult(error = reason))
     }
 
     private fun finish(result: OneShotLocationResult) {
@@ -98,6 +106,6 @@ private class OneShotLocationDelegate(
         finished = true
         manager.delegate = null
         manager.stopUpdatingLocation()
-        if (activeOneShotLocationDelegate === this) activeOneShotLocationDelegate = null
+        activeOneShotLocationDelegates.remove(this)
     }
 }
