@@ -1,0 +1,280 @@
+{
+  "schemaVersion": "1",
+  "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
+  "iata": "ICN",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-icn-terminal-unspecified",
+      "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-icn-shower",
+      "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-icn-rest_area",
+      "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-icn-transit_hotel",
+      "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-icn-lounge",
+      "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "DEPARTURES",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-icn-wifi",
+      "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-icn-shower",
+      "placeId": "p-icn-shower",
+      "category": "SHOWER",
+      "operator": "ICN official source",
+      "instructionKey": "icn.shower.v1"
+    },
+    {
+      "id": "svc-icn-sleep",
+      "placeId": "p-icn-rest_area",
+      "category": "REST_AREA",
+      "operator": "ICN official source",
+      "instructionKey": "icn.rest_area.v1"
+    },
+    {
+      "id": "svc-icn-transit-hotel",
+      "placeId": "p-icn-transit_hotel",
+      "category": "TRANSIT_HOTEL",
+      "operator": "ICN official source",
+      "instructionKey": "icn.transit_hotel.v1"
+    },
+    {
+      "id": "svc-icn-lounge-ppu",
+      "placeId": "p-icn-lounge",
+      "category": "LOUNGE",
+      "operator": "ICN official source",
+      "instructionKey": "icn.lounge.v1"
+    },
+    {
+      "id": "svc-icn-wifi",
+      "placeId": "p-icn-wifi",
+      "category": "WIFI",
+      "operator": "ICN official source",
+      "instructionKey": "icn.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-icn-city-rail",
+      "origin": "p-icn-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre"
+        }
+      ],
+      "instructionKey": "icn.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-icn-rail-unknown",
+      "journeyId": "jrn-icn-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-icn-1",
+      "url": "https://www.airport.kr/ap_en/1536/subview.do",
+      "publisher": "www.airport.kr",
+      "locator": "v1 fact source (AIRSIDE_SHOWERS)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-icn-2",
+      "url": "https://www.airport.kr/ap_en/1542/subview.do?enc=Zm5jdDF8QEB8JTJGZmFxYmJzJTJGYXBfZW4lMkZmYXFCYnNBcnRjbExpc3QuZG8lM0ZwYWdlJTNENCUyNg%3D%3D",
+      "publisher": "www.airport.kr",
+      "locator": "v1 fact source (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-icn-3",
+      "url": "https://www.airport.kr/ap_en/1512/subview.do",
+      "publisher": "www.airport.kr",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-icn-shower",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-icn-1"
+      ]
+    },
+    {
+      "subjectId": "svc-icn-sleep",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-icn-1"
+      ]
+    },
+    {
+      "subjectId": "svc-icn-transit-hotel",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-icn-1"
+      ]
+    },
+    {
+      "subjectId": "svc-icn-lounge-ppu",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-icn-2"
+      ]
+    },
+    {
+      "subjectId": "svc-icn-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-icn-2"
+      ]
+    },
+    {
+      "subjectId": "jrn-icn-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-icn-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "icn.shower.v1": "Airside showers confirmed by official source; fee and exact gate position pending detailed pass.",
+    "icn.rest_area.v1": "Airside sleep/rest area confirmed by official source; exact location and eligibility pending detailed pass.",
+    "icn.transit_hotel.v1": "Airside transit hotel confirmed by official source; room rates and minimum stay pending detailed pass.",
+    "icn.lounge.v1": "Pay-per-use lounge confirmed by official source; individual branches, hours and fees pending detailed pass.",
+    "icn.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
+    "icn.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "shower",
+        "rest_area",
+        "transit_hotel",
+        "lounges",
+        "wifi",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "1",
+  "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+  "iata": "CAN",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-can-terminal-unspecified",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-can-attraction",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-can-obs-deck",
+      "placeId": "p-can-attraction",
+      "category": "ATTRACTION",
+      "operator": "CAN official source",
+      "instructionKey": "can.attraction.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-can-city-rail",
+      "origin": "p-can-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre"
+        }
+      ],
+      "instructionKey": "can.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-can-rail-unknown",
+      "journeyId": "jrn-can-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-can-1",
+      "url": "https://kgw.gz.gov.cn/xwzx/kgxw/content/post_10585952.html",
+      "publisher": "kgw.gz.gov.cn",
+      "locator": "v1 fact source (OBSERVATION_DECK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-can-2",
+      "url": "https://kgw.gz.gov.cn/tzgg/zwgg/content/post_9731064.html",
+      "publisher": "kgw.gz.gov.cn",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-can-obs-deck",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-can-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-can-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-can-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "can.attraction.v1": "Observation deck confirmed by official source; landside/airside access and hours pending detailed pass.",
+    "can.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "shower",
+        "rest_area",
+        "lounges",
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

@@ -1,0 +1,298 @@
+{
+  "schemaVersion": "1",
+  "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+  "iata": "HND",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-hnd-terminal-unspecified",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-hnd-shower",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-hnd-transit_hotel",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-hnd-lounge",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "DEPARTURES",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-hnd-wifi",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-hnd-attraction",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-hnd-shower",
+      "placeId": "p-hnd-shower",
+      "category": "SHOWER",
+      "operator": "HND official source",
+      "instructionKey": "hnd.shower.v1"
+    },
+    {
+      "id": "svc-hnd-transit-hotel",
+      "placeId": "p-hnd-transit_hotel",
+      "category": "TRANSIT_HOTEL",
+      "operator": "HND official source",
+      "instructionKey": "hnd.transit_hotel.v1"
+    },
+    {
+      "id": "svc-hnd-lounge-ppu",
+      "placeId": "p-hnd-lounge",
+      "category": "LOUNGE",
+      "operator": "HND official source",
+      "instructionKey": "hnd.lounge.v1"
+    },
+    {
+      "id": "svc-hnd-wifi",
+      "placeId": "p-hnd-wifi",
+      "category": "WIFI",
+      "operator": "HND official source",
+      "instructionKey": "hnd.wifi.v1"
+    },
+    {
+      "id": "svc-hnd-obs-deck",
+      "placeId": "p-hnd-attraction",
+      "category": "ATTRACTION",
+      "operator": "HND official source",
+      "instructionKey": "hnd.attraction.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-hnd-city-rail",
+      "origin": "p-hnd-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre"
+        }
+      ],
+      "instructionKey": "hnd.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-hnd-rail-unknown",
+      "journeyId": "jrn-hnd-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-hnd-1",
+      "url": "https://www.tokyo-haneda.com/en/service/facilities/lounge.html?tab=terminal3",
+      "publisher": "www.tokyo-haneda.com",
+      "locator": "v1 fact source (AIRSIDE_SHOWERS)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-hnd-2",
+      "url": "https://www.tokyo-haneda.com/en/faq/facilities.html",
+      "publisher": "www.tokyo-haneda.com",
+      "locator": "v1 fact source (AIRSIDE_TRANSIT_HOTEL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-hnd-3",
+      "url": "https://tokyo-haneda.com/en/service/facilities/wireless_lan.html",
+      "publisher": "tokyo-haneda.com",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-hnd-4",
+      "url": "https://tokyo-haneda.com/en/service/facilities/observation_deck.html",
+      "publisher": "tokyo-haneda.com",
+      "locator": "v1 fact source (OBSERVATION_DECK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-hnd-5",
+      "url": "https://tokyo-haneda.com/en/access/train/index.html?tab=terminal2",
+      "publisher": "tokyo-haneda.com",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-hnd-shower",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-hnd-1"
+      ]
+    },
+    {
+      "subjectId": "svc-hnd-transit-hotel",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-hnd-2"
+      ]
+    },
+    {
+      "subjectId": "svc-hnd-lounge-ppu",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-hnd-1"
+      ]
+    },
+    {
+      "subjectId": "svc-hnd-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-hnd-3"
+      ]
+    },
+    {
+      "subjectId": "svc-hnd-obs-deck",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-hnd-4"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-hnd-5"
+      ]
+    }
+  ],
+  "copyEn": {
+    "hnd.shower.v1": "Airside showers confirmed by official source; fee and exact gate position pending detailed pass.",
+    "hnd.transit_hotel.v1": "Airside transit hotel confirmed by official source; room rates and minimum stay pending detailed pass.",
+    "hnd.lounge.v1": "Pay-per-use lounge confirmed by official source; individual branches, hours and fees pending detailed pass.",
+    "hnd.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
+    "hnd.attraction.v1": "Observation deck confirmed by official source; landside/airside access and hours pending detailed pass.",
+    "hnd.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "shower",
+        "transit_hotel",
+        "lounges",
+        "wifi",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "rest_area",
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}
