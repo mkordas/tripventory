@@ -1,0 +1,20 @@
+{
+  "pr": 896,
+  "head": "5b95ac2e0d56af5b8e5cd54703b3c795c42d7d82",
+  "revision": "5b95ac2e0d56af5b8e5cd54703b3c795c42d7d82",
+  "spec": "place-experience-alternatives-wide, place-experience-alternatives-phone, place-experience-guide-wide, place-experience-guide-phone",
+  "views": [
+    "place-experience-alternatives-wide",
+    "place-experience-alternatives-phone",
+    "place-experience-guide-wide",
+    "place-experience-guide-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "place-experience-alternatives-wide": "desktop",
+    "place-experience-alternatives-phone": "mobile",
+    "place-experience-guide-phone": "mobile",
+    "place-experience-guide-wide": "desktop"
+  },
+  "key": "3174cd8bd6a2ec55"
+}
