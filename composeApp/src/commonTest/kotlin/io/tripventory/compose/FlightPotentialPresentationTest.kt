@@ -235,6 +235,22 @@ class FlightPotentialPresentationTest {
     }
 
     @Test
+    fun `emphasis is limited to authoritative positive firsts`() {
+        val known = briefing().copy(
+            firstAircraftType = FlightPotentialBriefingValueDto("KNOWN", true),
+            firstAirport = FlightPotentialBriefingValueDto("KNOWN", true),
+            firstCountry = FlightPotentialBriefingValueDto("CONDITIONAL", true),
+        )
+        assertTrue(isConfirmedFirst(FlightPotentialBriefingRowKind.FIRST_AIRPORT, known, null))
+        assertFalse(isConfirmedFirst(FlightPotentialBriefingRowKind.FIRST_COUNTRY, known, null))
+        assertFalse(isConfirmedFirst(FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE, known, null))
+        assertTrue(isConfirmedFirst(FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE, known, "A388"))
+        assertFalse(isConfirmedFirst(FlightPotentialBriefingRowKind.FIRST_AIRPORT,
+            known.copy(firstAirport = FlightPotentialBriefingValueDto("KNOWN", false)), null))
+        assertFalse(isConfirmedFirst(FlightPotentialBriefingRowKind.DISTANCE, known, null))
+    }
+
+    @Test
     fun `briefing metrics separate primary values and never invent an earth share`() {
         val strings = UiStrings(UiLanguages.supported.first { it.code == "en" })
         val known = briefing()

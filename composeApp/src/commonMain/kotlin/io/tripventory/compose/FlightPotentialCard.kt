@@ -532,21 +532,34 @@ private fun FlightBriefingFactGroup(
     aircraft: String?, strings: UiStrings,
 ) {
     if (rows.isEmpty()) return
-    Surface(
-        Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-    ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val known = rows.filter { briefingUnavailableLabel(it, briefing, aircraft, strings) == null }
+    val missing = rows.mapNotNull { briefingUnavailableLabel(it, briefing, aircraft, strings) }
+
+    @Composable
+    fun Facts(modifier: Modifier) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
-            val known = rows.filter { briefingUnavailableLabel(it, briefing, aircraft, strings) == null }
-            known.forEach { FlightBriefingFact(it) }
-            val missing = rows.mapNotNull { briefingUnavailableLabel(it, briefing, aircraft, strings) }
+            known.forEach { row ->
+                FlightBriefingFact(row, emphasized = isConfirmedFirst(row.kind, briefing, aircraft))
+            }
             if (missing.isNotEmpty()) Text(
                 strings.text(UiTextAviation.FLIGHTD_BRIEFING_MISSING, missing.joinToString(" · ")),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+
+    // Give actual insights a card; a section containing only unavailable data stays compact.
+    if (known.isEmpty()) {
+        Facts(Modifier.fillMaxWidth().padding(horizontal = 4.dp))
+    } else {
+        Surface(
+            Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+        ) {
+            Facts(Modifier.padding(12.dp))
         }
     }
 }
@@ -575,14 +588,31 @@ internal fun briefingUnavailableLabel(
     return key?.let { strings.text(it) }
 }
 
+/** Only authoritative positive firsts get emphasis; conditional/unknown never look earned. */
+internal fun isConfirmedFirst(kind: FlightPotentialBriefingRowKind, briefing: FlightPotentialBriefingDto, aircraft: String?): Boolean {
+    val value = when (kind) {
+        FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE -> briefing.firstAircraftType.takeIf { !aircraft.isNullOrBlank() }
+        FlightPotentialBriefingRowKind.FIRST_COUNTRY -> briefing.firstCountry
+        FlightPotentialBriefingRowKind.FIRST_AIRPORT -> briefing.firstAirport
+        else -> null
+    }
+    return value?.state == "KNOWN" && value.value == true
+}
+
 @Composable
-private fun FlightBriefingFact(row: FlightPotentialBriefingRow) {
+private fun FlightBriefingFact(row: FlightPotentialBriefingRow, emphasized: Boolean = false) {
     Row(
         modifier = Modifier.fillMaxWidth().testTag("flight-briefing-${row.kind.name.lowercase()}"),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(row.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(
+            row.text,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (emphasized) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (emphasized) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
         row.rarity?.let { RarityBadge(it) }
     }
 }
