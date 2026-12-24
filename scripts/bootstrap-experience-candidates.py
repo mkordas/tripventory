@@ -6,6 +6,9 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
+import os
+import tempfile
 import re
 import sys
 from collections import Counter
@@ -13,6 +16,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,7 +70,7 @@ def read_tsv(path: Path, expected_header: list[str] | set[str]) -> list[dict[str
     if not lines:
         raise BootstrapError(f"{path.name}: empty TSV")
     reader = csv.DictReader(lines, delimiter="\t", quoting=csv.QUOTE_NONE)
-    if not reader.fieldnames:
+    if not reader.fieldnames or len(set(reader.fieldnames)) != len(reader.fieldnames):
         raise BootstrapError(f"{path.name}: missing header")
     if isinstance(expected_header, set):
         if not expected_header.issubset(reader.fieldnames):
@@ -76,7 +80,7 @@ def read_tsv(path: Path, expected_header: list[str] | set[str]) -> list[dict[str
     rows = list(reader)
     width = len(reader.fieldnames)
     for index, row in enumerate(rows, start=2):
-        if None in row or len(row) != width:
+        if None in row or len(row) != width or any(value is None for value in row.values()):
             raise BootstrapError(f"{path.name}:{index}: expected {width} columns")
     return rows
 
@@ -128,28 +132,56 @@ def load_continents(catalogue_root: Path) -> dict[str, str]:
 
 
 def _statement_values(statements: list[dict[str, Any]], property_id: str) -> list[Any]:
-    values: list[Any] = []
+    ranked: list[tuple[str, Any]] = []
     for statement in statements:
-        if statement.get("rank") == "deprecated":
+        if not isinstance(statement, dict) or statement.get("rank") == "deprecated":
             continue
         snak = statement.get("mainsnak", {})
         if snak.get("property") != property_id:
             continue
         value = snak.get("datavalue", {}).get("value")
         if value is not None:
-            values.append(value)
-    return values
+            ranked.append((statement.get("rank", "normal"), value))
+    preferred = [value for rank, value in ranked if rank == "preferred"]
+    return preferred or [value for _, value in ranked]
+
+
+def _coordinate_pair(lat: Any, lon: Any) -> tuple[str, str] | None:
+    if isinstance(lat, bool) or isinstance(lon, bool):
+        return None
+    try:
+        a, b = float(lat), float(lon)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if not math.isfinite(a) or not math.isfinite(b) or not -90 <= a <= 90 or not -180 <= b <= 180:
+        return None
+    return str(lat), str(lon)
 
 
 def _first_coordinate(values: list[Any]) -> tuple[str, str] | None:
-    coordinates = [
-        value for value in values
-        if isinstance(value, dict) and "latitude" in value and "longitude" in value
-    ]
-    if not coordinates:
+    pairs: set[tuple[float, float]] = set()
+    for value in values:
+        if not isinstance(value, dict) or value.get("globe") not in (
+            "http://www.wikidata.org/entity/Q2", "https://www.wikidata.org/entity/Q2"
+        ):
+            continue
+        pair = _coordinate_pair(value.get("latitude"), value.get("longitude"))
+        if pair:
+            pairs.add((float(pair[0]), float(pair[1])))
+    if len(pairs) != 1:
         return None
-    value = min(coordinates, key=lambda item: (item["latitude"], item["longitude"]))
-    return str(value["latitude"]), str(value["longitude"])
+    a, b = next(iter(pairs))
+    return str(a), str(b)
+
+
+def _valid_website(value: Any) -> bool:
+    if not isinstance(value, str) or any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c in '|"' for c in value):
+        return False
+    try:
+        url = urlsplit(value)
+        return url.scheme == "https" and bool(url.hostname) and url.username is None and url.password is None
+    except ValueError:
+        return False
 
 
 def load_wikidata(paths: list[Path]) -> dict[str, dict[str, str]]:
@@ -170,8 +202,12 @@ def load_wikidata(paths: list[Path]) -> dict[str, dict[str, str]]:
         if isinstance(raw_entities, dict):
             iterator: list[tuple[str | None, dict[str, Any]]] = list(raw_entities.items())
         else:
-            iterator = [(None, entity) for entity in raw_entities if isinstance(entity, dict)]
+            iterator = [(None, entity) for entity in raw_entities]
         for entity_id, entity in iterator:
+            if not isinstance(entity, dict):
+                raise BootstrapError(f"{path.name}: non-object Wikidata entity")
+            if entity_id and entity.get("id") and entity_id != entity["id"]:
+                raise BootstrapError(f"{path.name}: inconsistent Wikidata entity ID")
             qid = entity_id or entity.get("id") or ""
             if not re.fullmatch(r"Q[1-9][0-9]*", qid):
                 continue
@@ -180,14 +216,15 @@ def load_wikidata(paths: list[Path]) -> dict[str, dict[str, str]]:
                 continue
             websites = [
                 value for value in _statement_values(claims.get("P856", []), "P856")
-                if isinstance(value, str)
+                if _valid_website(value)
             ]
             coordinate = _first_coordinate(_statement_values(claims.get("P625", []), "P625"))
-            existing = entities.setdefault(qid, {"official_website": "", "latitude": "", "longitude": ""})
-            if websites and not existing["official_website"]:
-                existing["official_website"] = "|".join(sorted(websites))
-            if coordinate and not existing["latitude"] and not existing["longitude"]:
-                existing["latitude"], existing["longitude"] = coordinate
+            candidate = {"official_website": "|".join(sorted(set(websites))), "latitude": "", "longitude": ""}
+            if coordinate:
+                candidate["latitude"], candidate["longitude"] = coordinate
+            if qid in entities and entities[qid] != candidate:
+                raise BootstrapError(f"{path.name}: conflicting pinned metadata for {qid}")
+            entities[qid] = candidate
     return entities
 
 
@@ -266,7 +303,7 @@ def build_candidates(
                 place_key=candidate.place_key,
                 source="CURATED_UNESCO",
                 unesco_ref=ref,
-                wikidata_id=row.get("wikidata_id") or candidate.wikidata_id,
+                wikidata_id=candidate.wikidata_id,  # Property-level QID may describe a wider area.
                 category=candidate.category,
                 unesco_kind=unesco_kinds.get(ref, ""),
                 continents=candidate.continents or tuple(sorted({
@@ -275,8 +312,8 @@ def build_candidates(
                     if code in continents_by_country
                 })),
                 countries=candidate.countries,
-                latitude=candidate.latitude or row.get("latitude") or "",
-                longitude=candidate.longitude or row.get("longitude") or "",
+                latitude=candidate.latitude,
+                longitude=candidate.longitude,
                 rank=candidate.rank,
             )
         else:
@@ -328,8 +365,9 @@ def build_candidates(
         ) if category_total else Fraction(0)
         continent_gap = max(continent_gaps, default=Fraction(0))
         priority = (continent_gap + category_gap) / 2
-        latitude = candidate.latitude or entity.get("latitude", "")
-        longitude = candidate.longitude or entity.get("longitude", "")
+        latitude, longitude = (_coordinate_pair(candidate.latitude, candidate.longitude)
+                               or _coordinate_pair(entity.get("latitude"), entity.get("longitude"))
+                               or ("", ""))
         candidates.append(Candidate(
             place_key=key,
             source=candidate.source,
@@ -364,15 +402,25 @@ def write_worksheet(path: Path, candidates: list[Candidate]) -> None:
             _format_gap(candidate.continent_gap), _format_gap(candidate.category_gap),
             _format_gap(candidate.priority), str(candidate.rank),
         ]
-        if any(any(character in value for character in "\t\r\n") for value in row):
+        if any(any(ord(character) < 32 or ord(character) == 127 for character in value)
+               or (index not in (8, 9) and value.lstrip().startswith(("=", "+", "-", "@")))
+               for index, value in enumerate(row)):
             raise BootstrapError(f"candidate {candidate.place_key} contains an unsafe TSV value")
         rows.append(row)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_NONE)
-        writer.writerow(WORKSHEET_HEADER)
-        for row in rows:
-            writer.writerow(row)
+    if path.exists() and path.stat().st_nlink > 1:
+        raise BootstrapError("output must not overwrite a hard-linked file")
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="", dir=path.parent, delete=False) as handle:
+            temporary = Path(handle.name)
+            handle.write("\t".join(WORKSHEET_HEADER) + "\n")
+            for row in rows:
+                handle.write("\t".join(row) + "\n")
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

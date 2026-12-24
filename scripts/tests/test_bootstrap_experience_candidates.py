@@ -77,7 +77,7 @@ class BootstrapExperienceCandidatesTest(unittest.TestCase):
         wikidata = root / "wikidata.json"
         wikidata.write_text(json.dumps({"entities": {
             "Q501": {"claims": {"P625": [{"mainsnak": {"property": "P625", "datavalue": {"value": {
-                "latitude": -22.95, "longitude": -43.21,
+                "latitude": -22.95, "longitude": -43.21, "globe": "http://www.wikidata.org/entity/Q2",
             }}}}], "P856": [{"mainsnak": {"property": "P856", "datavalue": {"value": "https://example.org/park"}}}]}},
             "Q502": {"claims": {"P856": [{"rank": "deprecated", "mainsnak": {"property": "P856", "datavalue": {"value": "https://example.invalid"}}}]}},
         }}), encoding="utf-8")
@@ -136,6 +136,36 @@ class BootstrapExperienceCandidatesTest(unittest.TestCase):
             with self.assertRaises(mod.BootstrapError):
                 mod.main(["--catalogue-root", str(root), "--wikidata", str(pinned), "--output", str(pinned)])
             self.assertEqual(before, pinned.read_bytes())
+
+    def test_reject_ambiguous_non_earth_and_invalid_coordinates(self):
+        earth = {"latitude": 10, "longitude": 20, "globe": "http://www.wikidata.org/entity/Q2"}
+        self.assertEqual(("10.0", "20.0"), mod._first_coordinate([earth, dict(earth)]))
+        self.assertIsNone(mod._first_coordinate([earth, dict(earth, longitude=21)]))
+        self.assertIsNone(mod._first_coordinate([dict(earth, globe="http://www.wikidata.org/entity/Q111")]))
+        self.assertIsNone(mod._coordinate_pair("NaN", "20"))
+        self.assertIsNone(mod._coordinate_pair("91", "20"))
+        self.assertIsNone(mod._coordinate_pair("10", ""))
+
+    def test_website_and_conflicting_pinned_metadata(self):
+        self.assertTrue(mod._valid_website("https://example.org/park"))
+        for bad in ("=SUM(1)", "https://user:pass@example.org", "https://example.org|evil", "http://example.org"):
+            self.assertFalse(mod._valid_website(bad))
+        root, wikidata = self._fixture()
+        other = root / "other.json"
+        payload = json.loads(wikidata.read_text())
+        payload["entities"]["Q501"]["claims"]["P856"][0]["mainsnak"]["datavalue"]["value"] = "https://example.org/other"
+        other.write_text(json.dumps(payload))
+        for paths in ([wikidata, other], [other, wikidata]):
+            with self.assertRaises(mod.BootstrapError):
+                mod.load_wikidata(paths)
+
+    def test_mapped_property_keeps_its_curated_coordinates_and_no_property_qid(self):
+        root, wikidata = self._fixture()
+        _, population = mod.build_candidates(root, mod.load_wikidata([wikidata]))
+        mapped = population["curated:mapped"]
+        self.assertEqual(("41.9", "12.5"), (mapped.latitude, mapped.longitude))
+        self.assertEqual("", mapped.wikidata_id)
+        self.assertEqual("500", mapped.unesco_ref)
 
     def test_output_inside_catalogue_is_rejected_without_mutation(self):
         root, _ = self._fixture()
