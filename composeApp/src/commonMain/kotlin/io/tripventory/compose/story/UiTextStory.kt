@@ -189,4 +189,13 @@ internal object UiTextStory {
     const val REVIEW_SAVE_ONE = "story.review.save_one"
     const val REVEAL_SUBTITLE = "story.reveal.subtitle"
     const val REVEAL_EMPTY = "story.reveal.empty"
+    const val ENTRY_INVITE = "story.entry.invite"
+    const val ENTRY_REVIEW_HINT = "story.entry.review_hint"
+    const val ENTRY_WRITE_TILE = "story.entry.write_tile"
+    const val ENTRY_ADD_MANUALLY = "story.entry.add_manually"
+    const val ENTRY_EXPLORE_FIRST = "story.entry.explore_first"
+    const val ENTRY_NEED_EXAMPLE = "story.entry.need_example"
+    const val ENTRY_EXAMPLE_BODY = "story.entry.example_body"
+    const val RECORD_STATUS_RECORDING = "story.record.status_recording"
+    const val RECORD_STATUS_PAUSED = "story.record.status_paused"
 }

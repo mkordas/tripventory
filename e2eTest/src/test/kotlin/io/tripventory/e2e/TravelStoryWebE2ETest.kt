@@ -575,10 +575,18 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         val entry = page.locator("#first-atlas-entry")
         entry.waitFor()
         assertThat(entry).isVisible()
+        assertThat(page.locator("#global-quick-capture")).hasCount(0)
+        assertThat(page.locator("#first-atlas-story-voice")).isVisible()
+        assertThat(page.locator("#first-atlas-story-text")).isVisible()
+        assertThat(page.locator("#first-atlas-import")).isVisible()
+        assertClearAboveBottomEdge(page.locator("#first-atlas-skip"), "Explore the app first action")
         captureEvidence("travel-story-entry-phone")
 
-        // Opening Story must unmount the capture sheet, so returning can open a fresh sheet.
+        // Dismissing first run restores the standard Overview shell and Quick Capture FAB.
+        page.locator("#first-atlas-skip").clickFocusedStoryControl()
         val capture = page.locator("#global-quick-capture")
+        capture.waitFor()
+        assertThat(capture).isVisible()
         val captureSheet = page.locator("#quick-capture-sheet")
         capture.clickFocusedStoryControl()
         assertThat(captureSheet).isVisible()

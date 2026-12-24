@@ -1,29 +1,75 @@
 package io.tripventory.compose.overview
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.QuickCaptureIcons
+import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.UiText
+import io.tripventory.compose.story.EarthHorizonArt
 import io.tripventory.compose.story.UiTextStory
 import io.tripventory.shared.domain.DashboardDisplayState
 import io.tripventory.shared.domain.DashboardUiState
@@ -47,10 +93,14 @@ internal fun firstAtlasEntryVisible(state: DashboardUiState, dismissed: Boolean)
     !dismissed && state.displayState == DashboardDisplayState.EMPTY
 
 /**
- * The entry for a brand-new atlas. Every action only navigates to an existing flow, so nothing is written from here.
- * Skip leaves the ordinary atlas in place.
+ * Night-flight first-run Travel Story entry (PR #849 redesign Part A).
+ *
+ * Edge-to-edge composition directly on the app canvas: static orthographic Earth horizon,
+ * single headline (`Collect the world.`), dominant circular lavender microphone control
+ * (or promoted fallback when voice is unavailable), two balanced alternative tiles,
+ * and quiet manual/dismiss rows. All existing callbacks and test tags are preserved.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FirstAtlasEntry(
     onImportFlights: () -> Unit,
@@ -62,107 +112,509 @@ internal fun FirstAtlasEntry(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
-    val hasStoryEntry = onStartVoiceStory != null || onStartTextStory != null
-    Card(
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        modifier = modifier.fillMaxWidth().testTag("first-atlas-entry")
+    val scheme = MaterialTheme.colorScheme
+    val focus = LocalFocusManager.current
+    var showManualSheet by remember { mutableStateOf(false) }
+    var reducedMotion by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val scale = coroutineContext[MotionDurationScale] ?: return@LaunchedEffect
+        snapshotFlow { scale.scaleFactor }.collect { reducedMotion = it == 0f }
+    }
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("first-atlas-entry")
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = strings.text(if (hasStoryEntry) UiTextStory.ENTRY_TITLE else UiTextFirstAtlas.TITLE),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.semantics { heading() }
-            )
-            Text(
-                text = strings.text(if (hasStoryEntry) UiTextStory.ENTRY_SUBTITLE else UiTextFirstAtlas.BODY),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            if (hasStoryEntry) {
-                Text(
-                    text = strings.text(UiTextStory.ENTRY_EXAMPLE),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                )
-            }
-            if (onStartVoiceStory != null) {
-                Button(
-                    onClick = onStartVoiceStory,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("first-atlas-story-voice")
-                ) {
-                    Text(strings.text(UiTextStory.ENTRY_START_VOICE))
-                }
-            }
-            if (onStartTextStory != null) {
-                OutlinedButton(
-                    onClick = onStartTextStory,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("first-atlas-story-text")
-                ) {
-                    Text(strings.text(UiTextStory.ENTRY_PASTE_TEXT))
-                }
-            }
-            if (onStartVoiceStory == null) {
-                Button(
-                    onClick = onImportFlights,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("first-atlas-import")
-                ) {
-                    Text(strings.text(UiTextFirstAtlas.IMPORT))
-                }
-                Text(
-                    text = strings.text(UiTextFirstAtlas.IMPORT_HINT),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onAddFlight,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("first-atlas-add-flight")
-                    ) { Text(strings.text(UiTextFirstAtlas.ADD_FLIGHT)) }
-                    OutlinedButton(
-                        onClick = onMarkPlace,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("first-atlas-mark-place")
-                    ) { Text(strings.text(UiTextFirstAtlas.MARK_PLACE)) }
-                }
-            } else {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onImportFlights,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("first-atlas-import")
-                    ) { Text(strings.text(UiTextFirstAtlas.IMPORT)) }
-                    OutlinedButton(
-                        onClick = onAddFlight,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("first-atlas-add-flight")
-                    ) { Text(strings.text(UiTextFirstAtlas.ADD_FLIGHT)) }
-                    OutlinedButton(
-                        onClick = onMarkPlace,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("first-atlas-mark-place")
-                    ) { Text(strings.text(UiTextFirstAtlas.MARK_PLACE)) }
-                }
-                Text(
-                    text = strings.text(UiTextFirstAtlas.IMPORT_HINT),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
-                )
-            }
-            TextButton(
-                onClick = onSkip,
-                modifier = Modifier.align(Alignment.Start).heightIn(min = 48.dp).testTag("first-atlas-skip")
+        val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val effectiveWidth = maxWidth.value / fontScale
+        val wide = maxWidth >= 840.dp && effectiveWidth >= 700f
+        val compact = effectiveWidth < 360f
+        val stackTiles = effectiveWidth < 340f || fontScale >= 1.3f
+
+        val heroHeight: Dp = when {
+            wide -> 300.dp
+            effectiveWidth < 360f -> 128.dp
+            effectiveWidth < 390f -> 152.dp
+            effectiveWidth < 413f -> 174.dp
+            else -> 208.dp
+        }
+        val micSize: Dp = if (compact) 72.dp else 80.dp
+        val sidePad: Dp = if (compact) 16.dp else 20.dp
+
+        val headlineBlock: @Composable () -> Unit = {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = sidePad),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(strings.text(UiTextFirstAtlas.SKIP))
+                Text(
+                    text = strings.text(UiText.APP_TAGLINE),
+                    style = when {
+                        wide -> MaterialTheme.typography.displaySmall.copy(fontSize = 38.sp, lineHeight = 44.sp, letterSpacing = (-0.5).sp)
+                        compact -> MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.3).sp)
+                        else -> MaterialTheme.typography.displaySmall.copy(fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-0.4).sp)
+                    },
+                    fontWeight = FontWeight.Bold,
+                    color = scheme.onBackground,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { heading() }
+                )
+                Text(
+                    text = strings.text(
+                        if (onStartVoiceStory != null || onStartTextStory != null) UiTextStory.ENTRY_INVITE
+                        else UiTextFirstAtlas.BODY
+                    ),
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 22.sp),
+                    color = scheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2
+                )
+            }
+        }
+
+        val actionsBlock: @Composable (Modifier) -> Unit = { colModifier ->
+            Column(
+                modifier = colModifier.padding(horizontal = if (wide) 0.dp else sidePad),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                when {
+                    onStartVoiceStory != null -> {
+                        MicrophoneHeroAction(
+                            label = strings.text(UiTextStory.ENTRY_START_VOICE),
+                            hint = strings.text(UiTextStory.ENTRY_REVIEW_HINT),
+                            size = micSize,
+                            reducedMotion = reducedMotion,
+                            onClick = onStartVoiceStory,
+                            modifier = Modifier.testTag("first-atlas-story-voice")
+                        )
+                        Spacer(Modifier.height(22.dp))
+                        AlternativeActions(
+                            stackVertically = stackTiles,
+                            showTextTile = onStartTextStory != null,
+                            textLabel = strings.text(UiTextStory.ENTRY_WRITE_TILE),
+                            importLabel = strings.text(UiTextFirstAtlas.IMPORT),
+                            onTextClick = onStartTextStory ?: {},
+                            onImportClick = onImportFlights
+                        )
+                    }
+
+                    onStartTextStory != null -> {
+                        // Voice unavailable: promote Write or paste directly with zero dead mic.
+                        Button(
+                            onClick = onStartTextStory,
+                            shape = RoundedCornerShape(18.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .testTag("first-atlas-story-text")
+                        ) {
+                            Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.size(10.dp))
+                            Text(
+                                text = strings.text(UiTextStory.ENTRY_WRITE_TILE),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = strings.text(UiTextStory.ENTRY_REVIEW_HINT),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        AlternativeTile(
+                            icon = TripventoryIcons.Flight,
+                            label = strings.text(UiTextFirstAtlas.IMPORT),
+                            onClick = onImportFlights,
+                            fullRow = true,
+                            modifier = Modifier.fillMaxWidth().testTag("first-atlas-import")
+                        )
+                    }
+
+                    else -> {
+                        // Neither voice nor text Story enabled: promote Import flights directly.
+                        Button(
+                            onClick = onImportFlights,
+                            shape = RoundedCornerShape(18.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .testTag("first-atlas-import")
+                        ) {
+                            Icon(TripventoryIcons.Flight, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.size(10.dp))
+                            Text(
+                                text = strings.text(UiTextFirstAtlas.IMPORT),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = strings.text(UiTextFirstAtlas.IMPORT_HINT),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+                TextButton(
+                    onClick = { showManualSheet = true },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("first-atlas-add-manual")
+                ) {
+                    Text(
+                        text = strings.text(UiTextStory.ENTRY_ADD_MANUALLY),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = scheme.primary
+                    )
+                }
+                TextButton(
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        onSkip()
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("first-atlas-skip")
+                ) {
+                    Text(
+                        text = strings.text(
+                            if (onStartVoiceStory != null || onStartTextStory != null) UiTextStory.ENTRY_EXPLORE_FIRST
+                            else UiTextFirstAtlas.SKIP
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        if (wide) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 32.dp, vertical = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f).widthIn(max = 520.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    EarthHorizonArt(height = heroHeight, modifier = Modifier.fillMaxWidth())
+                    headlineBlock()
+                }
+                actionsBlock(Modifier.widthIn(min = 360.dp, max = 420.dp))
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                EarthHorizonArt(height = heroHeight, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(10.dp))
+                headlineBlock()
+                Spacer(Modifier.height(22.dp))
+                actionsBlock(Modifier.fillMaxWidth().widthIn(max = 440.dp))
+            }
+        }
+    }
+
+    if (showManualSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showManualSheet = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = scheme.surfaceContainer,
+            contentColor = scheme.onSurface,
+            modifier = Modifier.testTag("first-atlas-manual-sheet")
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 8.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = strings.text(UiTextStory.ENTRY_ADD_MANUALLY),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(bottom = 8.dp).semantics { heading() }
+                )
+                ManualOptionRow(
+                    icon = TripventoryIcons.Flight,
+                    title = strings.text(UiTextFirstAtlas.ADD_FLIGHT),
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        showManualSheet = false
+                        onAddFlight()
+                    },
+                    testTag = "first-atlas-add-flight"
+                )
+                HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.6f))
+                ManualOptionRow(
+                    icon = Icons.Filled.Place,
+                    title = strings.text(UiTextFirstAtlas.MARK_PLACE),
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        showManualSheet = false
+                        onMarkPlace()
+                    },
+                    testTag = "first-atlas-mark-place"
+                )
+                HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.6f))
+                ManualOptionRow(
+                    icon = Icons.Filled.Add,
+                    title = strings.text(UiTextFirstAtlas.IMPORT),
+                    subtitle = strings.text(UiTextFirstAtlas.IMPORT_HINT),
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        showManualSheet = false
+                        onImportFlights()
+                    },
+                    testTag = "first-atlas-manual-import"
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MicrophoneHeroAction(
+    label: String,
+    hint: String,
+    size: Dp,
+    reducedMotion: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && !reducedMotion) 0.97f else 1f,
+        animationSpec = tween(durationMillis = if (pressed) 90 else 150)
+    )
+    val haloSize = size + 16.dp
+    // Gradient anchored to Tripventory's lavender primary with subtle atmospheric cyan glint.
+    val micBrush = remember {
+        Brush.linearGradient(
+            colors = listOf(Color(0xFF7F98FF), Color(0xFFA59BFF), Color(0xFF7AD6EB))
+        )
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .clip(RoundedCornerShape(24.dp))
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClickLabel = label,
+                onClick = onClick
+            )
+            .semantics(mergeDescendants = true) { contentDescription = label }
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(haloSize)
+        ) {
+            // Static outer halo (never pulses at idle).
+            Box(
+                modifier = Modifier
+                    .size(haloSize)
+                    .clip(CircleShape)
+                    .border(1.dp, Color(0xFF79D9ED).copy(alpha = 0.24f), CircleShape)
+            )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(size)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                    .clip(CircleShape)
+                    .background(micBrush)
+            ) {
+                Icon(
+                    imageVector = QuickCaptureIcons.Mic,
+                    contentDescription = null,
+                    tint = Color(0xFF0A1020),
+                    modifier = Modifier.size(32.dp)
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp),
+            fontWeight = FontWeight.SemiBold,
+            color = scheme.onBackground,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = hint,
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
+            color = scheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+private fun AlternativeActions(
+    stackVertically: Boolean,
+    showTextTile: Boolean,
+    textLabel: String,
+    importLabel: String,
+    onTextClick: () -> Unit,
+    onImportClick: () -> Unit
+) {
+    if (!showTextTile) {
+        AlternativeTile(
+            icon = TripventoryIcons.Flight,
+            label = importLabel,
+            onClick = onImportClick,
+            fullRow = true,
+            modifier = Modifier.fillMaxWidth().testTag("first-atlas-import")
+        )
+        return
+    }
+    if (stackVertically) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            AlternativeTile(
+                icon = Icons.Filled.Edit,
+                label = textLabel,
+                onClick = onTextClick,
+                fullRow = true,
+                modifier = Modifier.fillMaxWidth().testTag("first-atlas-story-text")
+            )
+            AlternativeTile(
+                icon = TripventoryIcons.Flight,
+                label = importLabel,
+                onClick = onImportClick,
+                fullRow = true,
+                modifier = Modifier.fillMaxWidth().testTag("first-atlas-import")
+            )
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            AlternativeTile(
+                icon = Icons.Filled.Edit,
+                label = textLabel,
+                onClick = onTextClick,
+                fullRow = false,
+                modifier = Modifier.weight(1f).fillMaxHeight().testTag("first-atlas-story-text")
+            )
+            AlternativeTile(
+                icon = TripventoryIcons.Flight,
+                label = importLabel,
+                onClick = onImportClick,
+                fullRow = false,
+                modifier = Modifier.weight(1f).fillMaxHeight().testTag("first-atlas-import")
+            )
+        }
+    }
+}
+
+@Composable
+private fun AlternativeTile(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    fullRow: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(18.dp),
+        color = scheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.7f)),
+        modifier = modifier.heightIn(min = if (fullRow) 56.dp else 92.dp)
+    ) {
+        if (fullRow) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(icon, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(22.dp))
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, lineHeight = 20.sp),
+                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface
+                )
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(15.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.Start
+            ) {
+                Icon(icon, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(22.dp))
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, lineHeight = 20.sp),
+                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ManualOptionRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String? = null,
+    onClick: () -> Unit,
+    testTag: String
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .testTag(testTag)
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Icon(icon, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(22.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = scheme.onSurface
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant
+                )
             }
         }
     }

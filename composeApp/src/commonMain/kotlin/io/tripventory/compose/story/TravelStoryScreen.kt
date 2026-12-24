@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -89,6 +90,7 @@ internal fun TravelStoryScreen(
     val scheme = MaterialTheme.colorScheme
     val focus = LocalFocusManager.current
     var showInfo by remember { mutableStateOf(false) }
+    var showExample by remember { mutableStateOf(false) }
     val busy = processingStageKey != null
 
     Column(
@@ -96,6 +98,7 @@ internal fun TravelStoryScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
+            .imePadding()
             .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp)
             .testTag("travel-story-screen"),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -184,13 +187,35 @@ internal fun TravelStoryScreen(
             }
         }
 
-        // Example hint for empty writing surface
+        // Collapsible example disclosure (never auto-inserted into user text).
         if (transcript.isBlank()) {
-            Text(
-                text = strings.text(UiTextStory.ENTRY_EXAMPLE),
-                style = MaterialTheme.typography.bodySmall,
-                color = scheme.onSurfaceVariant
-            )
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                TextButton(
+                    onClick = { showExample = !showExample },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("story-example-toggle")
+                ) {
+                    Text(
+                        text = strings.text(UiTextStory.ENTRY_NEED_EXAMPLE),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = scheme.primary
+                    )
+                }
+                if (showExample) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = scheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.7f)),
+                        modifier = Modifier.fillMaxWidth().testTag("story-example-body")
+                    ) {
+                        Text(
+                            text = strings.text(UiTextStory.ENTRY_EXAMPLE_BODY),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+            }
         }
 
         OutlinedTextField(
@@ -245,6 +270,7 @@ internal fun TravelStoryScreen(
         }
 
         if (busy) {
+            EarthHorizonArt(height = 76.dp, shallow = true, modifier = Modifier.fillMaxWidth())
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = scheme.surface,

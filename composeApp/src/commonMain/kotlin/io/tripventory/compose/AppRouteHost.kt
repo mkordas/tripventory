@@ -225,6 +225,9 @@ internal fun AppRouteHost(
                     bodyWidthDp = bodyWidth.value,
                     mainContentMaxWidthDp = mainContentMaxWidth.value,
                 )
+                val isFirstRunOverview = selectedDestination == AppDestination.OVERVIEW &&
+                    route == AppRoute.Overview &&
+                    io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
                 val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
@@ -361,8 +364,12 @@ internal fun AppRouteHost(
             val flightHistory = if (route == AppRoute.Flights) {
                 rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
             } else null
-            val horizontalPadding = if (chrome.focusedNarrowDetail) 16.dp else 20.dp
-            val topPadding = (if (chrome.compactTopPadding) 8.dp else 20.dp) +
+            val horizontalPadding = when {
+                isFirstRunOverview -> 0.dp
+                chrome.focusedNarrowDetail -> 16.dp
+                else -> 20.dp
+            }
+            val topPadding = (if (chrome.compactTopPadding || isFirstRunOverview) 8.dp else 20.dp) +
                 if (chrome.focusedNarrowDetail) safeInsets.calculateTopPadding() else 0.dp
             val bottomPadding = 20.dp +
                 if (chrome.focusedNarrowDetail && !chrome.showCaptureDock) safeInsets.calculateBottomPadding() else 0.dp
@@ -370,10 +377,13 @@ internal fun AppRouteHost(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = horizontalPadding, top = topPadding, end = horizontalPadding, bottom = bottomPadding),
-                verticalArrangement = Arrangement.spacedBy(if (route == AppRoute.Flights || isExploreMapPhone || chrome.focusedNarrowDetail) 8.dp else 16.dp)
+                verticalArrangement = Arrangement.spacedBy(if (route == AppRoute.Flights || isExploreMapPhone || chrome.focusedNarrowDetail || isFirstRunOverview) 8.dp else 16.dp)
             ) {
                 if (chrome.showGlobalHeader) item {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(
+                        modifier = if (isFirstRunOverview) Modifier.padding(horizontal = 20.dp) else Modifier,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -419,7 +429,7 @@ internal fun AppRouteHost(
                                 }
                             }
                         }
-          if (selectedDestination == AppDestination.OVERVIEW && route !is AppRoute.TravelStory) {
+          if (selectedDestination == AppDestination.OVERVIEW && route !is AppRoute.TravelStory && !isFirstRunOverview) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -486,7 +496,7 @@ internal fun AppRouteHost(
             }
           }
           if (showFirstAtlasFirst) emitDashboardPanel()
-                    item {
+          if (!isFirstRunOverview) item {
                         OverviewTravelCard(
                             api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
                             accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
@@ -510,7 +520,7 @@ internal fun AppRouteHost(
                         )
                     }
           if (!showFirstAtlasFirst) emitDashboardPanel()
-                    if (overviewPrefs.showRarityVaultPreview) {
+                    if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
                         item {
                             OverviewRarestFindsBand(
                                 state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
@@ -870,7 +880,7 @@ internal fun AppRouteHost(
                     }
                 }
             }}
-                            if (chrome.showFloatingCapture) {
+                            if (chrome.showFloatingCapture && !isFirstRunOverview) {
                                 FloatingActionButton(
                                     onClick = { showQuickCapture = true },
                                     modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).testTag("global-quick-capture")
@@ -880,9 +890,9 @@ internal fun AppRouteHost(
                             }
             }
                         }
-                        if (chrome.showCaptureDock) {
+                        if (chrome.showCaptureDock && (!isFirstRunOverview || hasSyncConflicts)) {
                             GlobalCaptureDock(
-                                showCapture = chrome.showCaptureInDock,
+                                showCapture = chrome.showCaptureInDock && !isFirstRunOverview,
                                 syncConflictCount = pendingMutations.count { it.state == io.tripventory.shared.offline.MutationState.CONFLICT },
                                 onCapture = { showQuickCapture = true },
                                 onConflicts = { showConflictDrawer = true },

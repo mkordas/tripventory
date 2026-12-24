@@ -154,13 +154,48 @@ internal fun StoryRecordingScreen(
         }
 
         if (!failedBeforeRecording) {
-            // Tabular elapsed clock
+            EarthHorizonArt(height = 72.dp, shallow = true, modifier = Modifier.fillMaxWidth())
+
+            val isRecordingNow = recordingState == StoryRecordingState.RECORDING
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = if (isRecordingNow) scheme.primaryContainer else scheme.surfaceContainerHigh,
+                border = BorderStroke(
+                    1.dp,
+                    if (isRecordingNow) scheme.primary.copy(alpha = 0.45f) else scheme.outlineVariant
+                ),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("story-record-status-pill")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(if (isRecordingNow) scheme.primary else TripventorySemanticColors.warning)
+                    )
+                    Text(
+                        text = strings.text(
+                            if (isRecordingNow) UiTextStory.RECORD_STATUS_RECORDING
+                            else UiTextStory.RECORD_STATUS_PAUSED
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = if (isRecordingNow) scheme.onPrimaryContainer else scheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Tabular elapsed clock (no liveRegion so screen readers never announce every second)
             Text(
                 text = formatElapsedClock(elapsedSeconds),
                 style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
                 fontWeight = FontWeight.Light,
-                color = if (recordingState == StoryRecordingState.RECORDING) scheme.primary else scheme.onSurfaceVariant,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("story-record-clock")
+                color = if (isRecordingNow) scheme.onBackground else scheme.onSurfaceVariant,
+                modifier = Modifier.testTag("story-record-clock")
             )
 
             // Real-amplitude waveform visualizer (static calm indicator under reduced motion)
