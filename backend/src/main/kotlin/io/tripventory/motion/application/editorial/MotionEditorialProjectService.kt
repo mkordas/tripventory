@@ -103,7 +103,8 @@ class MotionEditorialProjectService(
         val resolved = resolvePublicFacts(subjects, locale)
         val factsJson = MotionFactValidator.canonicalJson(resolved.snapshot)
         val factsHash = MotionFactValidator.hash(resolved.snapshot)
-        val approvedFactsHash = editorialApprovalHash(TIME_ZONE_POLICY, RULES_VERSION, catalogueVersion, factsHash)
+        val attributions = attributionDtos(resolved)
+        val approvedFactsHash = editorialApprovalHash(TIME_ZONE_POLICY, RULES_VERSION, catalogueVersion, factsHash, attributions)
         return MotionEditorialFactsResponseDto(
             snapshot = json.readTree(factsJson),
             factsHash = factsHash,
@@ -111,21 +112,7 @@ class MotionEditorialProjectService(
             timeZonePolicy = TIME_ZONE_POLICY,
             rulesVersion = RULES_VERSION,
             catalogueVersion = catalogueVersion,
-            attributions = resolved.attributions.map { a ->
-                MotionEditorialFactAttributionDto(
-                    factId = a.factId,
-                    sourceName = MotionAuthoringTextPolicy.sanitizeInertMetadata(a.sourceName),
-                    sourceUrl = a.sourceUrl,
-                    license = MotionAuthoringTextPolicy.sanitizeInertMetadata(a.license, 64),
-                    credit = MotionAuthoringTextPolicy.sanitizeInertMetadata(a.credit),
-                    asOf = a.asOf.toString(),
-                    rightsEvidenceUrl = a.rightsEvidenceUrl,
-                    methodology = MotionAuthoringTextPolicy.sanitizeInertMetadata(a.methodology),
-                    reviewReference = MotionAuthoringTextPolicy.sanitizeInertMetadata(a.reviewReference, 128),
-                    rightsNotes = MotionAuthoringTextPolicy.sanitizeInertMetadata(a.rightsNotes),
-                    methodLabel = MotionAuthoringTextPolicy.sanitizeInertMetadata(a.methodLabel),
-                )
-            },
+            attributions = attributions,
             excluded = resolved.excluded.map { e ->
                 MotionEditorialExcludedFactDto(e.subject, e.attribute, e.reason.name)
             },
@@ -175,7 +162,7 @@ class MotionEditorialProjectService(
             val locale = declaredLocaleOrDefault(script)
             val resolved = resolvePublicFacts(factSubjects, locale)
             if (approvedFactsHash != null) {
-                requireFactsHashMatches(resolved.snapshot, approvedFactsHash)
+                requireFactsHashMatches(resolved, approvedFactsHash)
             }
             val checked = evaluateScript(script, resolved, expectedTopicRef = null, expectedLocale = locale)
             MotionScriptValidationDto(valid = true, scriptHash = checked.hash)
@@ -209,7 +196,7 @@ class MotionEditorialProjectService(
         replayedCreate(actor.userId, requestId, topicRef, checked.hash, approvedFactsHash, normalizedSubjects)?.let {
             return read(actor, it)
         }
-        requireFactsHashMatches(resolved.snapshot, approvedFactsHash)
+        requireFactsHashMatches(resolved, approvedFactsHash)
         val first = record(UUID.randomUUID(), 1, checked, resolved.snapshot, normalizedSubjects, approvedFactsHash)
         val projectId = locked(actor.userId) {
             replayedCreate(actor.userId, requestId, topicRef, checked.hash, approvedFactsHash, normalizedSubjects)
@@ -248,7 +235,7 @@ class MotionEditorialProjectService(
             return read(actor, projectId)
         }
         if (project.currentRevision != expectedRevision) throw stale()
-        requireFactsHashMatches(resolved.snapshot, approvedFactsHash)
+        requireFactsHashMatches(resolved, approvedFactsHash)
 
         val next = record(projectId, expectedRevision + 1, checked, resolved.snapshot, normalizedSubjects, approvedFactsHash)
         locked(actor.userId) {
@@ -421,12 +408,30 @@ class MotionEditorialProjectService(
         return resolution
     }
 
-    private fun requireFactsHashMatches(snapshot: MotionFactSnapshot, approvedFactsHash: String) {
+    private fun attributionDtos(resolved: PublicFactResolution): List<MotionEditorialFactAttributionDto> =
+        resolved.attributions.sortedBy { it.factId }.map { a ->
+            MotionEditorialFactAttributionDto(
+                factId = a.factId,
+                sourceName = MotionAuthoringTextPolicy.sanitizeInertMetadata(a.sourceName),
+                sourceUrl = a.sourceUrl,
+                license = MotionAuthoringTextPolicy.sanitizeInertMetadata(a.license, 64),
+                credit = MotionAuthoringTextPolicy.sanitizeInertMetadata(a.credit),
+                asOf = a.asOf.toString(),
+                rightsEvidenceUrl = a.rightsEvidenceUrl,
+                methodology = MotionAuthoringTextPolicy.sanitizeInertMetadata(a.methodology),
+                reviewReference = MotionAuthoringTextPolicy.sanitizeInertMetadata(a.reviewReference, 128),
+                rightsNotes = MotionAuthoringTextPolicy.sanitizeInertMetadata(a.rightsNotes),
+                methodLabel = MotionAuthoringTextPolicy.sanitizeInertMetadata(a.methodLabel),
+            )
+        }
+
+    private fun requireFactsHashMatches(resolved: PublicFactResolution, approvedFactsHash: String) {
         val currentHash = editorialApprovalHash(
             TIME_ZONE_POLICY,
             RULES_VERSION,
             catalogueVersion,
-            MotionFactValidator.hash(snapshot),
+            MotionFactValidator.hash(resolved.snapshot),
+            attributionDtos(resolved),
         )
         if (currentHash != approvedFactsHash) {
             throw ConflictException("Editorial facts changed. Preview and confirm the current facts again.", "motion_facts_changed")
@@ -549,10 +554,14 @@ class MotionEditorialProjectService(
         stored: EditorialMotionRevisionRecord,
         approval: EditorialMotionApprovalRecord?,
     ): MotionEditorialProjectRevisionDto {
+        // One resolution per current read: the same accepted evidence determines freshness and is returned for export.
+        val resolved = if (stored.revision == project.currentRevision) {
+            runCatching { resolvePublicFacts(stored.factSubjects, stored.locale) }.getOrNull()
+        } else null
         val status = if (stored.revision != project.currentRevision) {
             MotionRevisionStatus.SUPERSEDED
         } else {
-            currentStatus(project, stored)
+            currentStatus(project, stored, resolved)
         }
         val approvalValid = approval != null &&
             approval.scriptHash == stored.scriptHash &&
@@ -582,12 +591,14 @@ class MotionEditorialProjectService(
             rulesVersion = stored.rulesVersion,
             catalogueVersion = stored.catalogueVersion,
             manifestHash = manifestHash,
+            attributions = if (status == MotionRevisionStatus.CURRENT) attributionDtos(requireNotNull(resolved)) else emptyList(),
         )
     }
 
     private fun currentStatus(
         project: EditorialMotionProjectRecord,
         stored: EditorialMotionRevisionRecord,
+        resolved: PublicFactResolution? = runCatching { resolvePublicFacts(stored.factSubjects, stored.locale) }.getOrNull(),
     ): MotionRevisionStatus {
         if (stored.catalogueVersion != catalogueVersion) return MotionRevisionStatus.FACTS_CHANGED
         if (stored.rulesVersion != RULES_VERSION || stored.timeZonePolicy != TIME_ZONE_POLICY) {
@@ -595,13 +606,13 @@ class MotionEditorialProjectService(
         }
         if (!MotionTextHash.matches(stored.script, stored.scriptHash)) return MotionRevisionStatus.RULES_CHANGED
         if (!MotionTextHash.matches(stored.facts, stored.factsHash)) return MotionRevisionStatus.FACTS_CHANGED
-        val resolved = runCatching { resolvePublicFacts(stored.factSubjects, stored.locale) }.getOrNull()
-            ?: return MotionRevisionStatus.FACTS_CHANGED
+        if (resolved == null) return MotionRevisionStatus.FACTS_CHANGED
         val currentApprovedHash = editorialApprovalHash(
             TIME_ZONE_POLICY,
             RULES_VERSION,
             catalogueVersion,
             MotionFactValidator.hash(resolved.snapshot),
+            attributionDtos(resolved),
         )
         if (currentApprovedHash != stored.approvedFactsHash) return MotionRevisionStatus.FACTS_CHANGED
         val rechecked = runCatching {
@@ -682,9 +693,21 @@ class MotionEditorialProjectService(
             rulesVersion: String,
             catalogueVersion: String,
             snapshotHash: String,
+            attributions: List<MotionEditorialFactAttributionDto>,
         ): String {
-            val binding = listOf("tripventory.motion.editorial", timeZonePolicy, rulesVersion, catalogueVersion, snapshotHash)
-                .joinToString("\u0000")
+            // Fixed schema order and length-prefixed fields make approval independent of JSON serialization
+            // and prevent ambiguities if inert metadata contains separators.
+            val binding = buildString {
+                fun field(value: String) {
+                    append(value.length).append(':').append(value)
+                }
+                listOf("tripventory.motion.editorial.rights-v1", timeZonePolicy, rulesVersion, catalogueVersion, snapshotHash).forEach(::field)
+                field(attributions.size.toString())
+                attributions.sortedBy { it.factId }.forEach { a ->
+                    listOf(a.factId, a.sourceName, a.sourceUrl, a.license, a.credit, a.asOf,
+                        a.rightsEvidenceUrl, a.methodology, a.reviewReference, a.rightsNotes, a.methodLabel).forEach(::field)
+                }
+            }
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(binding.encodeToByteArray()))
         }
 

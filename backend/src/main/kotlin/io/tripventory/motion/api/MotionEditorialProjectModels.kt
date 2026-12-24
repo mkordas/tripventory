@@ -85,6 +85,8 @@ data class MotionEditorialProjectRevisionDto(
     val catalogueVersion: String,
     /** Present only when [status] is [MotionRevisionStatus.CURRENT] and this exact revision is approved. */
     val manifestHash: String? = null,
+    /** Re-resolved, hash-pinned credits and rights evidence; empty for stale or superseded revisions. */
+    val attributions: List<MotionEditorialFactAttributionDto> = emptyList(),
 )
 
 data class MotionEditorialProjectSummaryDto(

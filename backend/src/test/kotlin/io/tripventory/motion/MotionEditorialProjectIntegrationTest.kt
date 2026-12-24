@@ -595,6 +595,51 @@ class MotionEditorialProjectIntegrationTest {
         assertNoScriptInLogs()
     }
 
+    @Test
+    fun `changed public attribution invalidates approval even when fact snapshot stays identical`() {
+        val properties = MotionProductOwnerProperties(userIds = listOf(ownerId.toString()))
+        val originalMvc = editorialMvc(properties, seedPublicFactResolver("Original credit"))
+        asOwner()
+        fun preview(mvc: MockMvc): MotionEditorialFactsResponseDto = mapper.readValue(
+            perform(mvc, post("$BASE/facts"), mapOf("subjects" to listOf(publicSubject), "locale" to "en"))
+                .also { assertEquals(200, it.response.status) }.response.contentAsString,
+            MotionEditorialFactsResponseDto::class.java,
+        )
+        val original = preview(originalMvc)
+        val topic = "synthetic-approval-rights"
+        val script = editorialScript(topic, original.snapshot.at("/facts/0/id").stringValue(), "Public fact")
+        val created = mapper.readValue(
+            perform(originalMvc, post(BASE), mapOf(
+                "requestId" to UUID.randomUUID().toString(), "topicRef" to topic, "script" to script,
+                "factSubjects" to listOf(publicSubject), "approvedFactsHash" to original.approvedFactsHash,
+            )).also { assertEquals(201, it.response.status) }.response.contentAsString,
+            MotionEditorialProjectRevisionDto::class.java,
+        )
+        val approvalPath = "$BASE/${created.projectId}/revisions/1/approve"
+        val approvalBody = mapOf("expectedScriptHash" to created.scriptHash, "approvedFactsHash" to original.approvedFactsHash)
+        val approved = mapper.readValue(
+            perform(originalMvc, post(approvalPath), approvalBody)
+                .also { assertEquals(200, it.response.status) }.response.contentAsString,
+            MotionEditorialProjectRevisionDto::class.java,
+        )
+        assertNotNull(approved.manifestHash)
+        assertEquals(original.attributions, approved.attributions)
+
+        val changedMvc = editorialMvc(properties, seedPublicFactResolver("Updated credit"))
+        val changed = preview(changedMvc)
+        assertEquals(original.factsHash, changed.factsHash)
+        assertNotEquals(original.approvedFactsHash, changed.approvedFactsHash)
+        val stale = mapper.readValue(
+            changedMvc.perform(get("$BASE/${created.projectId}")).andReturn().response.contentAsString,
+            MotionEditorialProjectRevisionDto::class.java,
+        )
+        assertEquals(MotionRevisionStatus.FACTS_CHANGED, stale.status)
+        assertNull(stale.manifestHash)
+        assertTrue(stale.attributions.isEmpty())
+        assertEquals(409, perform(changedMvc, post(approvalPath), approvalBody).response.status)
+        assertEquals(Triple(1, 1, 1), tableCounts())
+    }
+
     private fun editorialMvc(
         properties: MotionProductOwnerProperties,
         factResolver: MotionCatalogueFactResolver,
@@ -626,7 +671,7 @@ class MotionEditorialProjectIntegrationTest {
             .build()
     }
 
-    private fun seedPublicFactResolver(): MotionCatalogueFactResolver {
+    private fun seedPublicFactResolver(credit: String = ""): MotionCatalogueFactResolver {
         val existingSet = jdbc.queryForList(
             "SELECT id FROM collection WHERE system_code = 'TV1267_EDITORIAL' AND collection_kind = 'SYSTEM_SET'",
             UUID::class.java,
@@ -647,7 +692,7 @@ class MotionEditorialProjectIntegrationTest {
             of = 1,
             asOf = LocalDate.now(clock),
             license = "CC0",
-            credit = "",
+            credit = credit,
             sourceUrl = "https://example.org/tv1267-source",
             sourceName = "Synthetic Catalogue",
             approval = PublicFactApproval.EDITORIAL_APPROVED,

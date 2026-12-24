@@ -67,3 +67,5 @@ Product-owner-only editorial projects live under `/api/v1/motion/editorial/proje
 | `POST /api/v1/motion/editorial/projects/{id}/revisions` | Appends the next immutable revision (starts unapproved; editing an approved revision requires new approval), 201. |
 | `POST /api/v1/motion/editorial/projects/{id}/revisions/{n}/approve` | Records an immutable approval for revision `n` matching `expectedScriptHash` and `approvedFactsHash`, enabling `manifestHash`, 200. |
 | `DELETE /api/v1/motion/editorial/projects/{id}` | Deletes the editorial project, its revisions and its approval records, 204. |
+
+Editorial approval also pins the resolved public-fact attribution, including source, licence, credit, rights evidence, date and review metadata. If the evidence changes without changing the fact snapshot, the current revision becomes `FACTS_CHANGED`, no manifest is emitted, and a new revision and approval are required. A current revision returns the exact re-resolved, hash-pinned `attributions` for preview and export; stale/superseded revisions do not expose these as current approved evidence. No historical credit snapshots are stored separately.
