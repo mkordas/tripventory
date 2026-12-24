@@ -306,7 +306,7 @@ def load_airport_nominations(ratings_dir, owner):
     seen = set()
     entries = []
     for row in read_tsv(path, NOMINATIONS_HEADER):
-        iata = row["iata"].strip()
+        iata = row["iata"]
         kind = row["reason_kind"].strip()
         reason = row["reason"].strip()
         source = row["source"]

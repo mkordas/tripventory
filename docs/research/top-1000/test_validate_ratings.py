@@ -76,6 +76,44 @@ class RatingBatchTest(unittest.TestCase):
         self.write("airport-nominations", nomination_header + "\nXYZ\tSETTING\tA setting.\thttps://example.org")
         with self.assertRaisesRegex(ratings.RatingError, "not in airport-pool"):
             check()
+        for bad_iata in ("abc", "ABCD", " ABC", "ABC "):
+            self.write("airport-nominations", nomination_header + f"\n{bad_iata}\tSETTING\tA setting.\thttps://example.org")
+            with self.assertRaisesRegex(ratings.RatingError, "invalid iata"):
+                check()
+        self.write("airport-nominations", nomination_header +
+                   "\nABC\tSETTING\tA setting.\thttps://example.org"
+                   "\nABC\tHISTORY\tAnother.\thttps://example.org")
+        with self.assertRaisesRegex(ratings.RatingError, "duplicate iata"):
+            check()
+        self.write("airport-nominations", nomination_header + "\nABC\tSCENERY\tA setting.\thttps://example.org")
+        with self.assertRaisesRegex(ratings.RatingError, "invalid reason_kind"):
+            check()
+        self.write("airport-nominations", nomination_header + "\nABC\tSETTING\t   \thttps://example.org")
+        with self.assertRaisesRegex(ratings.RatingError, "empty reason"):
+            check()
+        self.write("airport-nominations", nomination_header + "\nABC\tSETTING\tA setting.\thttps://example.org")
+        with self.assertRaisesRegex(ratings.RatingError, "must be assigned to airports-02"):
+            ratings.load_airport_nominations(directory, {"airport:ABC": "airports-01"})
+        with self.assertRaisesRegex(ratings.RatingError, "must be assigned to airports-02"):
+            ratings.load_airport_nominations(directory, {})
+        self.write("airport-pool", pool_header +
+                   "\nABC\tAirport\tCountry\t1\tRARE\tSHORT_RUNWAY\t0"
+                   "\nABC\tAirport\tCountry\t1\tRARE\tSHORT_RUNWAY\t0")
+        with self.assertRaisesRegex(ratings.RatingError, "invalid or duplicate IATA"):
+            check()
+        self.write("airport-pool", pool_header + "\nABC1\tAirport\tCountry\t1\tRARE\tSHORT_RUNWAY\t0")
+        with self.assertRaisesRegex(ratings.RatingError, "invalid or duplicate IATA"):
+            check()
+        codes = [f"A{i // 26:01d}{chr(65 + i % 26)}" for i in range(ratings.BATCH_LIMIT + 1)]
+        self.write("airport-pool", "\n".join(
+            [pool_header] + [f"{code}\tAirport\tCountry\t1\tRARE\tSHORT_RUNWAY\t0" for code in codes]
+        ))
+        self.write("airport-nominations", "\n".join(
+            [nomination_header] + [f"{code}\tSETTING\tA setting.\thttps://example.org" for code in codes]
+        ))
+        over_owner = {f"airport:{code}": "airports-02" for code in codes}
+        with self.assertRaisesRegex(ratings.RatingError, f"exceeds {ratings.BATCH_LIMIT}"):
+            ratings.load_airport_nominations(directory, over_owner)
 
     def test_valid_rows_and_half_up_total(self):
         self.batch("attractions-01", row("candidate:alpha", values=("795", "700", "600", "500", "400")),
