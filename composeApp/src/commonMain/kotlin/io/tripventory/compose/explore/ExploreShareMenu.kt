@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -233,360 +234,363 @@ internal fun ExploreShareDialog(
         platformCopyTextConfirmed(text)
             ?: (platformCopyText(text) || runCatching { clipboard.setText(AnnotatedString(text)); true }.getOrDefault(false))
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("explore-share-dialog"),
-        title = {
-            Text(
-                text = strings.text(UiTextWorld.EXPLORE_SHARE_TITLE),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+    // The app-wide SelectionContainer must not intercept pointer events in this separate dialog root.
+    DisableSelection {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            modifier = Modifier.testTag("explore-share-dialog"),
+            title = {
+                Text(
+                    text = strings.text(UiTextWorld.EXPLORE_SHARE_TITLE),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    FilterChip(
-                        selected = menuState.tab == ExploreShareTab.AREA,
-                        onClick = {
-                            menuState = menuState.copy(tab = ExploreShareTab.AREA, notice = null, error = null)
-                        },
-                        label = { Text(strings.text(UiTextWorld.EXPLORE_SHARE_TAB_AREA)) },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("explore-share-tab-area"),
-                    )
-                    FilterChip(
-                        selected = menuState.tab == ExploreShareTab.EXPORT,
-                        onClick = {
-                            menuState = menuState.copy(tab = ExploreShareTab.EXPORT, notice = null, error = null)
-                        },
-                        label = { Text(strings.text(UiTextWorld.EXPLORE_SHARE_TAB_EXPORT)) },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("explore-share-tab-export"),
-                    )
-                }
-
-                when (menuState.tab) {
-                    ExploreShareTab.AREA -> {
-                        Text(
-                            text = strings.text(UiTextWorld.EXPLORE_SHARE_AREA_HINT),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        FilterChip(
+                            selected = menuState.tab == ExploreShareTab.AREA,
+                            onClick = {
+                                menuState = menuState.copy(tab = ExploreShareTab.AREA, notice = null, error = null)
+                            },
+                            label = { Text(strings.text(UiTextWorld.EXPLORE_SHARE_TAB_AREA)) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-share-tab-area"),
                         )
-                        if (hasStrippedPrivate) {
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                modifier = Modifier.fillMaxWidth().testTag("explore-share-stripped-note"),
-                            ) {
-                                Text(
-                                    text = strings.text(UiTextWorld.EXPLORE_SHARE_AREA_STRIPPED),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(10.dp),
-                                )
+                        FilterChip(
+                            selected = menuState.tab == ExploreShareTab.EXPORT,
+                            onClick = {
+                                menuState = menuState.copy(tab = ExploreShareTab.EXPORT, notice = null, error = null)
+                            },
+                            label = { Text(strings.text(UiTextWorld.EXPLORE_SHARE_TAB_EXPORT)) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-share-tab-export"),
+                        )
+                    }
+
+                    when (menuState.tab) {
+                        ExploreShareTab.AREA -> {
+                            Text(
+                                text = strings.text(UiTextWorld.EXPLORE_SHARE_AREA_HINT),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (hasStrippedPrivate) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    modifier = Modifier.fillMaxWidth().testTag("explore-share-stripped-note"),
+                                ) {
+                                    Text(
+                                        text = strings.text(UiTextWorld.EXPLORE_SHARE_AREA_STRIPPED),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(10.dp),
+                                    )
+                                }
+                            }
+                            if (isLocationDerivedCenter) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.65f)),
+                                    modifier = Modifier.fillMaxWidth().testTag("explore-share-location-warning"),
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        Text(
+                                            text = strings.text(UiTextWorld.EXPLORE_SHARE_LOCATION_WARNING),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Medium,
+                                            color = TripventorySemanticColors.warning,
+                                        )
+                                        PrivacyCheckboxRow(
+                                            checked = menuState.confirmedLocationCenter == center,
+                                            label = strings.text(UiTextWorld.EXPLORE_SHARE_LOCATION_CONFIRM),
+                                            testTag = "explore-share-location-confirm",
+                                            onToggle = { checked ->
+                                                menuState = menuState.copy(
+                                                    confirmedLocationCenter = center.takeIf { checked },
+                                                    notice = null,
+                                                    error = null,
+                                                )
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+                            if (areaBuildResult is ExploreAreaLinkBuildResult.TooLong) {
+                                Text(strings.text(UiTextWorld.EXPLORE_SHARE_LINK_TOO_LONG),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (areaBuildResult is ExploreAreaLinkBuildResult.Ready) {
+                                val displayLink = areaBuildResult.url ?: areaBuildResult.hash
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                                    modifier = Modifier.fillMaxWidth().testTag("explore-share-link-preview"),
+                                ) {
+                                    Text(
+                                        text = displayLink,
+                                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.padding(10.dp),
+                                    )
+                                }
                             }
                         }
-                        if (isLocationDerivedCenter) {
+
+                        ExploreShareTab.EXPORT -> {
+                            Text(
+                                text = strings.text(UiTextWorld.EXPLORE_EXPORT_LOCAL_NOTE),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                ExploreExportScope.entries.forEach { scopeOption ->
+                                    val labelKey = when (scopeOption) {
+                                        ExploreExportScope.DREAM_MAP -> UiTextWorld.EXPLORE_EXPORT_SCOPE_DREAM
+                                        ExploreExportScope.BEEN -> UiTextWorld.EXPLORE_EXPORT_SCOPE_BEEN
+                                        ExploreExportScope.BOTH -> UiTextWorld.EXPLORE_EXPORT_SCOPE_BOTH
+                                    }
+                                    FilterChip(
+                                        selected = menuState.exportOptions.scope == scopeOption,
+                                        onClick = {
+                                            menuState = menuState.copy(
+                                                exportOptions = menuState.exportOptions.copy(scope = scopeOption),
+                                                notice = null,
+                                                error = null,
+                                            )
+                                        },
+                                        label = { Text(strings.text(labelKey)) },
+                                        modifier = Modifier
+                                            .heightIn(min = 48.dp)
+                                            .testTag("explore-export-scope-${scopeOption.name.lowercase()}"),
+                                    )
+                                }
+                            }
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                ExploreExportFormat.entries.forEach { formatOption ->
+                                    val label = when (formatOption) {
+                                        ExploreExportFormat.GPX -> "GPX"
+                                        ExploreExportFormat.KML -> "KML"
+                                        ExploreExportFormat.GEOJSON -> "GeoJSON"
+                                    }
+                                    FilterChip(
+                                        selected = menuState.exportOptions.format == formatOption,
+                                        onClick = {
+                                            menuState = menuState.copy(
+                                                exportOptions = menuState.exportOptions.copy(format = formatOption),
+                                                notice = null,
+                                                error = null,
+                                            )
+                                        },
+                                        label = { Text(label) },
+                                        modifier = Modifier
+                                            .heightIn(min = 48.dp)
+                                            .testTag("explore-export-format-${formatOption.name.lowercase()}"),
+                                    )
+                                }
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                PrivacyCheckboxRow(
+                                    checked = menuState.exportOptions.includeStatus,
+                                    label = strings.text(UiTextWorld.EXPLORE_EXPORT_INCLUDE_STATUS),
+                                    testTag = "explore-export-toggle-status",
+                                    onToggle = { checked ->
+                                        menuState = menuState.copy(
+                                            exportOptions = menuState.exportOptions.copy(includeStatus = checked),
+                                            notice = null,
+                                            error = null,
+                                        )
+                                    },
+                                )
+                                PrivacyCheckboxRow(
+                                    checked = menuState.exportOptions.includeDates,
+                                    label = strings.text(UiTextWorld.EXPLORE_EXPORT_INCLUDE_DATES),
+                                    testTag = "explore-export-toggle-dates",
+                                    onToggle = { checked ->
+                                        menuState = menuState.copy(
+                                            exportOptions = menuState.exportOptions.copy(includeDates = checked),
+                                            notice = null,
+                                            error = null,
+                                        )
+                                    },
+                                )
+                                PrivacyCheckboxRow(
+                                    checked = menuState.exportOptions.approximateCoordinates,
+                                    label = strings.text(UiTextWorld.EXPLORE_EXPORT_APPROX_COORDS),
+                                    testTag = "explore-export-toggle-approx",
+                                    onToggle = { checked ->
+                                        menuState = menuState.copy(
+                                            exportOptions = menuState.exportOptions.copy(approximateCoordinates = checked),
+                                            notice = null,
+                                            error = null,
+                                        )
+                                    },
+                                )
+                            }
+
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.65f)),
-                                modifier = Modifier.fillMaxWidth().testTag("explore-share-location-warning"),
+                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                                modifier = Modifier.fillMaxWidth().testTag("explore-export-preview"),
                             ) {
                                 Column(
                                     modifier = Modifier.padding(10.dp),
                                     verticalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
-                                    Text(
-                                        text = strings.text(UiTextWorld.EXPLORE_SHARE_LOCATION_WARNING),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Medium,
-                                        color = TripventorySemanticColors.warning,
-                                    )
-                                    PrivacyCheckboxRow(
-                                        checked = menuState.confirmedLocationCenter == center,
-                                        label = strings.text(UiTextWorld.EXPLORE_SHARE_LOCATION_CONFIRM),
-                                        testTag = "explore-share-location-confirm",
-                                        onToggle = { checked ->
-                                            menuState = menuState.copy(
-                                                confirmedLocationCenter = center.takeIf { checked },
-                                                notice = null,
-                                                error = null,
+                                    if (exportPreview == null) {
+                                        Text(
+                                            text = strings.text(UiTextWorld.EXPLORE_EXPORT_STATE_LOADING),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    } else {
+                                        Text(
+                                            text = strings.text(UiTextWorld.EXPLORE_EXPORT_PREVIEW_TITLE, exportPreview.fileName),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        Text(
+                                            text = if (exportPreview.exportedCount > 0) {
+                                                strings.text(
+                                                    UiTextWorld.EXPLORE_EXPORT_PREVIEW_COUNT,
+                                                    strings.integer(exportPreview.exportedCount.toLong()),
+                                                )
+                                            } else {
+                                                strings.text(UiTextWorld.EXPLORE_EXPORT_PREVIEW_EMPTY)
+                                            },
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.testTag("explore-export-preview-count"),
+                                        )
+                                        if (exportPreview.skippedUnmappedCount > 0) {
+                                            Text(
+                                                text = strings.text(
+                                                    UiTextWorld.EXPLORE_EXPORT_PREVIEW_SKIPPED,
+                                                    strings.integer(exportPreview.skippedUnmappedCount.toLong()),
+                                                ),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
-                                        },
-                                    )
+                                        }
+                                        if (exportPreview.exportedCount > 0) {
+                                            Text(
+                                                text = exportPreview.previewSnippet,
+                                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 10,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.testTag("explore-export-preview-snippet"),
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
-                        if (areaBuildResult is ExploreAreaLinkBuildResult.TooLong) {
-                            Text(strings.text(UiTextWorld.EXPLORE_SHARE_LINK_TOO_LONG),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        if (areaBuildResult is ExploreAreaLinkBuildResult.Ready) {
-                            val displayLink = areaBuildResult.url ?: areaBuildResult.hash
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
-                                modifier = Modifier.fillMaxWidth().testTag("explore-share-link-preview"),
-                            ) {
-                                Text(
-                                    text = displayLink,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.padding(10.dp),
-                                )
-                            }
+                    }
+
+                    menuState.notice?.let { message ->
+                        Text(
+                            text = message,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = TripventorySemanticColors.success,
+                            modifier = Modifier.testTag("explore-share-notice"),
+                        )
+                    }
+                    menuState.error?.let { message ->
+                        Text(
+                            text = message,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.testTag("explore-share-error"),
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                when (menuState.tab) {
+                    ExploreShareTab.AREA -> {
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    val copied = performAreaLinkCopy(areaBuildResult, ::copyText)
+                                    menuState = if (copied) {
+                                        menuState.copy(notice = strings.text(UiTextWorld.EXPLORE_SHARE_LINK_COPIED), error = null)
+                                    } else {
+                                        menuState.copy(notice = null, error = strings.text(UiTextWorld.EXPLORE_SHARE_LINK_COPY_FAILED))
+                                    }
+                                }
+                            },
+                            enabled = areaBuildResult is ExploreAreaLinkBuildResult.Ready,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-share-copy-link"),
+                        ) {
+                            Text(strings.text(UiTextWorld.EXPLORE_SHARE_COPY_LINK))
                         }
                     }
 
                     ExploreShareTab.EXPORT -> {
-                        Text(
-                            text = strings.text(UiTextWorld.EXPLORE_EXPORT_LOCAL_NOTE),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            ExploreExportScope.entries.forEach { scopeOption ->
-                                val labelKey = when (scopeOption) {
-                                    ExploreExportScope.DREAM_MAP -> UiTextWorld.EXPLORE_EXPORT_SCOPE_DREAM
-                                    ExploreExportScope.BEEN -> UiTextWorld.EXPLORE_EXPORT_SCOPE_BEEN
-                                    ExploreExportScope.BOTH -> UiTextWorld.EXPLORE_EXPORT_SCOPE_BOTH
-                                }
-                                FilterChip(
-                                    selected = menuState.exportOptions.scope == scopeOption,
-                                    onClick = {
-                                        menuState = menuState.copy(
-                                            exportOptions = menuState.exportOptions.copy(scope = scopeOption),
-                                            notice = null,
-                                            error = null,
-                                        )
-                                    },
-                                    label = { Text(strings.text(labelKey)) },
-                                    modifier = Modifier
-                                        .heightIn(min = 48.dp)
-                                        .testTag("explore-export-scope-${scopeOption.name.lowercase()}"),
-                                )
-                            }
+                        val formatLabel = when (menuState.exportOptions.format) {
+                            ExploreExportFormat.GPX -> "GPX"
+                            ExploreExportFormat.KML -> "KML"
+                            ExploreExportFormat.GEOJSON -> "GeoJSON"
                         }
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            ExploreExportFormat.entries.forEach { formatOption ->
-                                val label = when (formatOption) {
-                                    ExploreExportFormat.GPX -> "GPX"
-                                    ExploreExportFormat.KML -> "KML"
-                                    ExploreExportFormat.GEOJSON -> "GeoJSON"
-                                }
-                                FilterChip(
-                                    selected = menuState.exportOptions.format == formatOption,
-                                    onClick = {
-                                        menuState = menuState.copy(
-                                            exportOptions = menuState.exportOptions.copy(format = formatOption),
-                                            notice = null,
-                                            error = null,
-                                        )
-                                    },
-                                    label = { Text(label) },
-                                    modifier = Modifier
-                                        .heightIn(min = 48.dp)
-                                        .testTag("explore-export-format-${formatOption.name.lowercase()}"),
-                                )
-                            }
-                        }
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            PrivacyCheckboxRow(
-                                checked = menuState.exportOptions.includeStatus,
-                                label = strings.text(UiTextWorld.EXPLORE_EXPORT_INCLUDE_STATUS),
-                                testTag = "explore-export-toggle-status",
-                                onToggle = { checked ->
-                                    menuState = menuState.copy(
-                                        exportOptions = menuState.exportOptions.copy(includeStatus = checked),
-                                        notice = null,
+                        Button(
+                            onClick = {
+                                val ok = performLocalExportHandoff(exportPreview, saveTextFile)
+                                val fileName = exportPreview?.fileName.orEmpty()
+                                menuState = if (ok) {
+                                    menuState.copy(
+                                        notice = strings.text(UiTextWorld.EXPLORE_EXPORT_SAVED, fileName),
                                         error = null,
-                                    )
-                                },
-                            )
-                            PrivacyCheckboxRow(
-                                checked = menuState.exportOptions.includeDates,
-                                label = strings.text(UiTextWorld.EXPLORE_EXPORT_INCLUDE_DATES),
-                                testTag = "explore-export-toggle-dates",
-                                onToggle = { checked ->
-                                    menuState = menuState.copy(
-                                        exportOptions = menuState.exportOptions.copy(includeDates = checked),
-                                        notice = null,
-                                        error = null,
-                                    )
-                                },
-                            )
-                            PrivacyCheckboxRow(
-                                checked = menuState.exportOptions.approximateCoordinates,
-                                label = strings.text(UiTextWorld.EXPLORE_EXPORT_APPROX_COORDS),
-                                testTag = "explore-export-toggle-approx",
-                                onToggle = { checked ->
-                                    menuState = menuState.copy(
-                                        exportOptions = menuState.exportOptions.copy(approximateCoordinates = checked),
-                                        notice = null,
-                                        error = null,
-                                    )
-                                },
-                            )
-                        }
-
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
-                            modifier = Modifier.fillMaxWidth().testTag("explore-export-preview"),
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                if (exportPreview == null) {
-                                    Text(
-                                        text = strings.text(UiTextWorld.EXPLORE_EXPORT_STATE_LOADING),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 } else {
-                                    Text(
-                                        text = strings.text(UiTextWorld.EXPLORE_EXPORT_PREVIEW_TITLE, exportPreview.fileName),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.onSurface,
+                                    menuState.copy(
+                                        notice = null,
+                                        error = strings.text(UiTextWorld.EXPLORE_EXPORT_FAILED),
                                     )
-                                    Text(
-                                        text = if (exportPreview.exportedCount > 0) {
-                                            strings.text(
-                                                UiTextWorld.EXPLORE_EXPORT_PREVIEW_COUNT,
-                                                strings.integer(exportPreview.exportedCount.toLong()),
-                                            )
-                                        } else {
-                                            strings.text(UiTextWorld.EXPLORE_EXPORT_PREVIEW_EMPTY)
-                                        },
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.testTag("explore-export-preview-count"),
-                                    )
-                                    if (exportPreview.skippedUnmappedCount > 0) {
-                                        Text(
-                                            text = strings.text(
-                                                UiTextWorld.EXPLORE_EXPORT_PREVIEW_SKIPPED,
-                                                strings.integer(exportPreview.skippedUnmappedCount.toLong()),
-                                            ),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                    if (exportPreview.exportedCount > 0) {
-                                        Text(
-                                            text = exportPreview.previewSnippet,
-                                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 10,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.testTag("explore-export-preview-snippet"),
-                                        )
-                                    }
                                 }
-                            }
+                            },
+                            enabled = exportPreview != null && exportPreview.exportedCount > 0,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-export-confirm"),
+                        ) {
+                            Text(strings.text(UiTextWorld.EXPLORE_EXPORT_ACTION, formatLabel))
                         }
                     }
                 }
-
-                menuState.notice?.let { message ->
-                    Text(
-                        text = message,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = TripventorySemanticColors.success,
-                        modifier = Modifier.testTag("explore-share-notice"),
-                    )
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("explore-share-cancel"),
+                ) {
+                    Text(strings.text(UiText.COMMON_CANCEL))
                 }
-                menuState.error?.let { message ->
-                    Text(
-                        text = message,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.testTag("explore-share-error"),
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            when (menuState.tab) {
-                ExploreShareTab.AREA -> {
-                    Button(
-                        onClick = {
-                            scope.launch {
-                                val copied = performAreaLinkCopy(areaBuildResult, ::copyText)
-                                menuState = if (copied) {
-                                    menuState.copy(notice = strings.text(UiTextWorld.EXPLORE_SHARE_LINK_COPIED), error = null)
-                                } else {
-                                    menuState.copy(notice = null, error = strings.text(UiTextWorld.EXPLORE_SHARE_LINK_COPY_FAILED))
-                                }
-                            }
-                        },
-                        enabled = areaBuildResult is ExploreAreaLinkBuildResult.Ready,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("explore-share-copy-link"),
-                    ) {
-                        Text(strings.text(UiTextWorld.EXPLORE_SHARE_COPY_LINK))
-                    }
-                }
-
-                ExploreShareTab.EXPORT -> {
-                    val formatLabel = when (menuState.exportOptions.format) {
-                        ExploreExportFormat.GPX -> "GPX"
-                        ExploreExportFormat.KML -> "KML"
-                        ExploreExportFormat.GEOJSON -> "GeoJSON"
-                    }
-                    Button(
-                        onClick = {
-                            val ok = performLocalExportHandoff(exportPreview, saveTextFile)
-                            val fileName = exportPreview?.fileName.orEmpty()
-                            menuState = if (ok) {
-                                menuState.copy(
-                                    notice = strings.text(UiTextWorld.EXPLORE_EXPORT_SAVED, fileName),
-                                    error = null,
-                                )
-                            } else {
-                                menuState.copy(
-                                    notice = null,
-                                    error = strings.text(UiTextWorld.EXPLORE_EXPORT_FAILED),
-                                )
-                            }
-                        },
-                        enabled = exportPreview != null && exportPreview.exportedCount > 0,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("explore-export-confirm"),
-                    ) {
-                        Text(strings.text(UiTextWorld.EXPLORE_EXPORT_ACTION, formatLabel))
-                    }
-                }
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                modifier = Modifier.heightIn(min = 48.dp).testTag("explore-share-cancel"),
-            ) {
-                Text(strings.text(UiText.COMMON_CANCEL))
-            }
-        },
-    )
+            },
+        )
+    }
 }
 
 @Composable
