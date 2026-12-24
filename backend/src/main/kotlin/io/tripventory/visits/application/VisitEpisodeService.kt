@@ -3,6 +3,7 @@ package io.tripventory.visits.application
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.privacy.application.LiveMomentRecorder
 import io.tripventory.visits.domain.VisitDatePrecision
 import io.tripventory.visits.domain.VisitDateRange
 import io.tripventory.visits.domain.VisitDateSemantics
@@ -72,6 +73,7 @@ class VisitEpisodeService(
     private val jdbc: JdbcTemplate,
     private val timelineLock: io.tripventory.common.UserTimelineLock,
     private val autoVisits: AutoVisitCommitService,
+    private val liveMoments: LiveMomentRecorder,
 ) {
     @Transactional
     fun create(userId: UUID, command: CreateVisitCommand): VisitEpisode {
@@ -208,6 +210,12 @@ class VisitEpisodeService(
             command.precision.name, start, end, nextNotes, nextSemantics.name, nextTimeMeta, nextOrderRank, id, userId
         )
         command.countryGeoEntityIds?.let { replaceCountryScope(id, current.geoEntityId, it.distinct()) }
+        val dateChanged = current.precision != command.precision ||
+            current.startsOn != start ||
+            current.endsOn != end
+        if (dateChanged) {
+            liveMoments.retractAll(userId, listOf(current.id.toString(), current.activityId.toString()))
+        }
         return findOne(userId, id)
     }
 
@@ -225,6 +233,7 @@ class VisitEpisodeService(
                  WHERE id = ? AND user_id = ?""".trimIndent(),
             visit.activityId, userId
         )
+        liveMoments.retractAll(userId, listOf(visit.id.toString(), visit.activityId.toString()))
     }
 
     /** Explicit country sides of one visit (a transboundary sight can be a multi-country visit); each must be a real canonical ancestor country of the visited place. */
