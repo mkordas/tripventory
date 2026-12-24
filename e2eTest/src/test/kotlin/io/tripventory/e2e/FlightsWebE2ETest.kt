@@ -1763,6 +1763,96 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `desktop airport knowledge shows verified SIN facts and their sources`() = withFailureArtifact {
+        verifyAirportKnowledge(
+            touch = false,
+            captureLounges = { captureEvidence("airport-knowledge-lounges-wide") },
+            captureRail = { captureEvidence("airport-knowledge-rail-wide") },
+        )
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `phone airport knowledge shows verified SIN facts and their sources`() = withFailureArtifact {
+        verifyAirportKnowledge(
+            touch = true,
+            captureLounges = { captureEvidence("airport-knowledge-lounges-phone") },
+            captureRail = { captureEvidence("airport-knowledge-rail-phone") },
+        )
+    }
+
+    private fun verifyAirportKnowledge(touch: Boolean, captureLounges: () -> Unit, captureRail: () -> Unit) {
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-history-header").waitFor()
+        assertThat(page.locator("#flight-history-total")).isVisible()
+        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.locator("#airport-search").scrollComposeInMainList()
+        val directory = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
+                it.url().substringAfter('?').split('&').contains("query=SIN") },
+            { page.fillCompose("Search airports", "SIN") },
+        )
+        assertTrue(directory.ok(), "Real SIN directory search must succeed")
+        assertTrue(directory.text().contains("Singapore Changi Airport"), "SIN must exist in the actual E2E catalogue")
+        val response = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/SIN/knowledge") },
+            { page.locator("#airport-result-SIN").clickComposeInMainList() },
+        )
+        assertEquals(200, response.status(), "The real SIN knowledge catalogue must load")
+        val payload = JsonParser.parseString(response.text()).asJsonObject
+        assertEquals("891e74ca-bc9d-344f-8898-033b1e356c7d", payload.get("airportId").asString)
+        // The unvisited airport has no personal counters: practical facts fill the main column
+        // on desktop and remain immediately below the identity on the phone.
+        val primary = page.locator("#airport-passport-left #airport-passport-knowledge")
+        assertThat(primary).isVisible()
+        assertThat(page.locator("#airport-passport-knowledge")).hasCount(1)
+        val facts = payload.getAsJsonArray("facts")
+            .associate { it.asJsonObject.get("code").asString to it.asJsonObject }
+        val anchors = listOf(
+            Triple("PAY_PER_USE_LOUNGE", "Pay-per-use lounge", "lounges"),
+            Triple("CITY_RAIL_LINK", "Rail link to city centre", "getting_there"),
+        )
+        for ((code, label, group) in anchors) {
+            val fact = requireNotNull(facts[code]) { "Missing real SIN catalogue fact: $code" }
+            assertEquals("YES", fact.get("value").asString)
+            assertEquals(false, fact.get("stale").asBoolean)
+            assertEquals("2026-12-20", fact.get("verifiedOn").asString)
+            val expectedSource = if (group == "lounges") {
+                "https://www.changiairport.com/en/at-changi/facilities-and-services-directory/shower-and-spa-services.html"
+            } else {
+                "https://www.changiairport.com/en/at-changi/transport-and-directions/leaving-the-airport.html"
+            }
+            assertTrue(fact.getAsJsonArray("sourceUrls").any { it.asString == expectedSource })
+            val row = page.locator("#airport-knowledge-fact-${code.lowercase()}")
+            revealBelow(row, frame = false)
+            assertThat(row).containsText(label)
+            assertThat(row).containsText("Yes")
+            val toggle = page.locator("#airport-knowledge-sources-toggle-$group")
+            val sources = page.locator("#airport-knowledge-sources-$group")
+            assertThat(sources).hasCount(0)
+            if (touch) toggle.tapComposeInMainList() else toggle.clickComposeInMainList()
+            assertThat(sources).containsText("Checked December 2026")
+            assertThat(sources.getByText("changiairport.com", Locator.GetByTextOptions().setExact(true))).isVisible()
+            val section = page.locator("#airport-knowledge-group-$group")
+            section.scrollComposeIntoView(bottomInset = if (touch) 104.0 else 10.0)
+            page.waitForCondition {
+                val bounds = section.boundingBox() ?: return@waitForCondition false
+                val viewport = requireNotNull(page.viewportSize())
+                val bottom = if (touch) page.locator("#navigation-flights").boundingBox()?.y
+                    ?: return@waitForCondition false else viewport.height.toDouble()
+                bounds.x >= 0 && bounds.x + bounds.width <= viewport.width &&
+                    bounds.y >= 0 && bounds.y + bounds.height <= bottom - 8
+            }
+            if (group == "lounges") captureLounges() else captureRail()
+            if (touch) toggle.tapComposeInMainList() else toggle.clickComposeInMainList()
+            assertThat(sources).hasCount(0)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `airport flight board opens switches to distinct arrivals and closes`() = withFailureArtifact {
         page.route("**/api/v1/airports/KRK") { route ->
             // Keep the real airport response and replace only the live provider's board.
