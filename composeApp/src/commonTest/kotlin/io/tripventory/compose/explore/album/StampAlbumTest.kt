@@ -33,7 +33,7 @@ class StampAlbumTest {
     private val tajId = "00000000-0000-0000-0000-000000000103"
     private val fujiId = "00000000-0000-0000-0000-000000000104"
 
-    private fun sampleCatalogue(): ExploreCatalogue {
+    private fun sampleCatalogue(aliasIds: Set<String> = emptySet()): ExploreCatalogue {
         val snapshot = PlaceSnapshotDto(
             version = "2026-12-24",
             places = listOf(
@@ -114,7 +114,9 @@ class StampAlbumTest {
                 unescoKindsByRef = mapOf("600" to "CULTURAL", "252" to "CULTURAL", "1418" to "CULTURAL"),
             ),
         )
-        return requireNotNull(ExploreCatalogue.from(snapshot, "en"))
+        return requireNotNull(ExploreCatalogue.from(snapshot.copy(places = snapshot.places.map { row ->
+            if (row.geoEntityId in aliasIds) row.copy(worldSetCodes = row.worldSetCodes + "UNESCO_SITES") else row
+        }), "en"))
     }
 
     private fun sampleState(): ExploreState = ExploreState(
@@ -212,6 +214,18 @@ class StampAlbumTest {
         assertEquals(4, totals.total)
         assertEquals(2, totals.been)
         assertEquals(1, totals.want)
+    }
+
+    @Test
+    fun identicalUnescoAliasIsNotASecondAlbumButDistinctMembershipIsPreserved() {
+        val state = sampleState()
+        fun codes(ids: Set<String>) = StampAlbumEngine.listPages(sampleCatalogue(ids), state, AlbumScopeKind.SET)
+            .map { it.scope.normalizedCode }
+        val equal = codes(setOf(eiffelId, tajId, fujiId))
+        assertTrue("WORLD_UNESCO" in equal)
+        assertFalse("UNESCO_SITES" in equal)
+        assertTrue("TOP_1000_SIGHTS" in equal, "Zero-member pages stay accessible")
+        assertTrue("UNESCO_SITES" in codes(setOf(eiffelId)), "Never silently discard a different membership")
     }
 
     @Test

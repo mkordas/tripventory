@@ -34,6 +34,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -117,8 +118,9 @@ internal fun StampAlbumPage(
     var statusFilter by remember(scope) { mutableStateOf(ExploreStatusFilter.ALL) }
     var sharePanelOpen by remember(scope) { mutableStateOf(false) }
     var selectedPlaceId by remember(scope) { mutableStateOf<String?>(null) }
-    var selectedDetail by remember(scope) { mutableStateOf<EntityDetailDto?>(null) }
-    var detailRetryTick by remember(scope) { mutableStateOf(0) }
+    var selectedDetail by remember(api, selectedPlaceId, strings.language.code) { mutableStateOf<EntityDetailDto?>(null) }
+    var detailFailed by remember(api, selectedPlaceId, strings.language.code) { mutableStateOf(false) }
+    var detailRetryTick by remember(api, selectedPlaceId, strings.language.code) { mutableStateOf(0) }
 
     val page = remember(catalogue, snapshot.state, scope, searchQuery, statusFilter, strings.language) {
         StampAlbumEngine.buildPage(
@@ -139,23 +141,26 @@ internal fun StampAlbumPage(
         selectedPlaceId?.let { catalogue.index.findById(it) }
     }
 
-    LaunchedEffect(selectedPlaceId, detailRetryTick) {
-        val id = selectedPlaceId
-        if (id == null) {
-            selectedDetail = null
-            return@LaunchedEffect
-        }
+    LaunchedEffect(api, selectedPlaceId, selectedPlace?.canRecordVisit, strings.language.code, detailRetryTick) {
+        val id = selectedPlaceId ?: return@LaunchedEffect
+        if (selectedPlace?.canRecordVisit != true) return@LaunchedEffect
         selectedDetail = null
-        selectedDetail = cancellableRunCatching { api.entityDetail(id) }.getOrNull()
+        detailFailed = false
+        cancellableRunCatching { api.entityDetail(id) }
+            .onSuccess { returned ->
+                val detail = returned?.takeIf { it.id == id }
+                selectedDetail = detail
+                detailFailed = detail == null
+            }
+            .onFailure { detailFailed = true }
     }
 
     Column(
         modifier = modifier.fillMaxWidth().testTag("stamp-album-page"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             TextButton(
@@ -169,18 +174,7 @@ internal fun StampAlbumPage(
                 Spacer(Modifier.size(6.dp))
                 Text(strings.text(UiTextWorld.EXPLORE_ALBUM_BACK))
             }
-            Surface(
-                shape = RoundedCornerShape(999.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.testTag("stamp-album-edition"),
-            ) {
-                Text(
-                    text = strings.text(UiTextWorld.EXPLORE_ALBUM_EDITION, page.catalogueEdition),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                )
-            }
+            AlbumEditionInfo(page.catalogueEdition, "stamp-album-edition")
         }
 
         StampAlbumHeaderCard(
@@ -205,21 +199,26 @@ internal fun StampAlbumPage(
         }
 
         selectedPlace?.let { place ->
-            ExplorePlacePreview(
-                place = place,
-                detail = selectedDetail,
-                snapshot = snapshot,
-                countryNamesByIso3 = countryNames,
-                distanceKm = null,
-                onOpenCollection = { code ->
-                    selectedPlaceId = null
-                    onOpenAlbumSet(code)
-                },
-                onRetryDetail = { detailRetryTick++ },
-                onOpen = { onOpenEntity(place.id) },
-                onClose = { selectedPlaceId = null },
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
+            Column(Modifier.fillMaxWidth().testTag(if (selectedDetail != null) "stamp-album-preview-loaded-${place.id}" else "stamp-album-preview-pending-${place.id}")) {
+                if (place.canRecordVisit && selectedDetail == null && !detailFailed) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth().testTag("stamp-album-preview-loading-${place.id}"))
+                }
+                ExplorePlacePreview(
+                    place = place,
+                    detail = selectedDetail,
+                    snapshot = snapshot,
+                    countryNamesByIso3 = countryNames,
+                    distanceKm = null,
+                    onOpenCollection = { code ->
+                        selectedPlaceId = null
+                        onOpenAlbumSet(code)
+                    },
+                    onRetryDetail = if (detailFailed) { { detailFailed = false; detailRetryTick++ } } else null,
+                    onOpen = { onOpenEntity(place.id) },
+                    onClose = { selectedPlaceId = null },
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
+            }
         }
 
         if (page.total == 0) {
@@ -239,11 +238,6 @@ internal fun StampAlbumPage(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        text = strings.text(UiTextWorld.EXPLORE_ALBUM_INKED_OF, "0", "0"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -468,82 +462,86 @@ private fun StampAlbumHeaderCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        text = "${strings.text(UiTextWorld.EXPLORE_ALBUM_INKED_OF, strings.integer(page.inked.toLong()), strings.integer(page.total.toLong()))} · ${page.percent}%",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (page.isComplete) AlbumGold else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.testTag("stamp-album-progress"),
-                    )
-                }
-            }
-
-            // Progress track with descriptive milestone markers (25/50/75/90/100%)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-            ) {
-                if (page.fraction > 0f) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(page.fraction)
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(if (page.isComplete) AlbumGold else MaterialTheme.colorScheme.primary),
-                    )
-                }
-            }
-
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.testTag("stamp-album-milestones"),
-            ) {
-                if (page.isComplete) {
-                    GoldSealBadge()
-                }
-                AlbumMilestone.entries.forEach { milestone ->
-                    val reached = milestone in page.reachedMilestones
-                    Surface(
-                        shape = RoundedCornerShape(999.dp),
-                        color = when {
-                            reached && milestone == AlbumMilestone.COMPLETE -> AlbumGoldSurface
-                            reached -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-                            else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                        },
-                        border = BorderStroke(
-                            1.dp,
-                            when {
-                                reached && milestone == AlbumMilestone.COMPLETE -> AlbumGold.copy(alpha = 0.75f)
-                                reached -> MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-                                else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
-                            },
-                        ),
-                    ) {
+                    if (page.total > 0) {
                         Text(
-                            text = "${milestone.percent}%",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (reached) FontWeight.Bold else FontWeight.Normal,
-                            color = when {
-                                reached && milestone == AlbumMilestone.COMPLETE -> AlbumGold
-                                reached -> MaterialTheme.colorScheme.onPrimaryContainer
-                                else -> MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            text = "${strings.text(UiTextWorld.EXPLORE_ALBUM_INKED_OF, strings.integer(page.inked.toLong()), strings.integer(page.total.toLong()))} · ${page.percent}%",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (page.isComplete) AlbumGold else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.testTag("stamp-album-progress"),
                         )
                     }
                 }
             }
 
-            if (milestoneLabel != null && !page.isComplete) {
-                Text(
-                    text = milestoneLabel,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            if (page.total > 0) {
+                // Progress track with descriptive milestone markers (25/50/75/90/100%)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                ) {
+                    if (page.fraction > 0f) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(page.fraction)
+                                .height(8.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(if (page.isComplete) AlbumGold else MaterialTheme.colorScheme.primary),
+                        )
+                    }
+                }
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.testTag("stamp-album-milestones"),
+                ) {
+                    if (page.isComplete) {
+                        GoldSealBadge()
+                    }
+                    AlbumMilestone.entries.forEach { milestone ->
+                        val reached = milestone in page.reachedMilestones
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = when {
+                                reached && milestone == AlbumMilestone.COMPLETE -> AlbumGoldSurface
+                                reached -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                            },
+                            border = BorderStroke(
+                                1.dp,
+                                when {
+                                    reached && milestone == AlbumMilestone.COMPLETE -> AlbumGold.copy(alpha = 0.75f)
+                                    reached -> MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                                    else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
+                                },
+                            ),
+                        ) {
+                            Text(
+                                text = "${milestone.percent}%",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (reached) FontWeight.Bold else FontWeight.Normal,
+                                color = when {
+                                    reached && milestone == AlbumMilestone.COMPLETE -> AlbumGold
+                                    reached -> MaterialTheme.colorScheme.onPrimaryContainer
+                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            )
+                        }
+                    }
+                }
+
+                if (milestoneLabel != null && !page.isComplete) {
+                    Text(
+                        text = milestoneLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
             FlowRow(

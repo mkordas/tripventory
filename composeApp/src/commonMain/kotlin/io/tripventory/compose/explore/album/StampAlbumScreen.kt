@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -239,28 +240,16 @@ internal fun StampAlbumScreen(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = strings.text(UiTextWorld.EXPLORE_ALBUM_TITLE),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                     )
-                    Surface(
-                        shape = RoundedCornerShape(999.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.testTag("stamp-album-hub-edition"),
-                    ) {
-                        Text(
-                            text = strings.text(UiTextWorld.EXPLORE_ALBUM_EDITION, catalogue.version),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        )
-                    }
+                    AlbumEditionInfo(catalogue.version, "stamp-album-hub-edition")
                 }
                 Text(
                     text = strings.text(UiTextWorld.EXPLORE_ALBUM_SUBTITLE),
@@ -439,6 +428,20 @@ internal fun StampAlbumScreen(
     }
 }
 
+/** Keep the actual edition available on demand, without showing an opaque revision in the primary heading. */
+@Composable
+internal fun AlbumEditionInfo(edition: String, tag: String) {
+    val strings = LocalUiStrings.current
+    var expanded by remember(edition) { mutableStateOf(false) }
+    TextButton(onClick = { expanded = !expanded }, modifier = Modifier.heightIn(min = 48.dp).testTag(tag)) {
+        Text(
+            if (expanded) strings.text(UiTextWorld.EXPLORE_ALBUM_EDITION, edition)
+            else strings.text(UiTextWorld.EXPLORE_ALBUM_EDITION_LABEL),
+            style = MaterialTheme.typography.labelSmall,
+        )
+    }
+}
+
 @Composable
 private fun AlbumSummaryCard(
     summary: AlbumPageSummary,
@@ -478,7 +481,8 @@ private fun AlbumSummaryCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "${strings.text(UiTextWorld.EXPLORE_ALBUM_INKED_OF, strings.integer(summary.inked.toLong()), strings.integer(summary.total.toLong()))} · ${summary.percent}%",
+                        text = if (summary.total == 0) strings.text(UiTextWorld.EXPLORE_ALBUM_EMPTY_PAGE)
+                            else "${strings.text(UiTextWorld.EXPLORE_ALBUM_INKED_OF, strings.integer(summary.inked.toLong()), strings.integer(summary.total.toLong()))} · ${summary.percent}%",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (summary.isComplete) AlbumGold else MaterialTheme.colorScheme.onSurfaceVariant,
                     )

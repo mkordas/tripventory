@@ -708,6 +708,7 @@ object UiTextWorld {
     const val EXPLORE_ALBUM_SUBTITLE = "explore.album_subtitle"
     const val EXPLORE_ALBUM_INKED_OF = "explore.album_inked_of"
     const val EXPLORE_ALBUM_EDITION = "explore.album_edition"
+    const val EXPLORE_ALBUM_EDITION_LABEL = "explore.album_edition_label"
     const val EXPLORE_ALBUM_BACK = "explore.album_back"
     const val EXPLORE_ALBUM_SCOPE_SET = "explore.album_scope_set"
     const val EXPLORE_ALBUM_SCOPE_CONTINENT = "explore.album_scope_continent"

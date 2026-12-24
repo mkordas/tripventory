@@ -95,7 +95,12 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/album")
         assertThat(page.locator("#stamp-album-hub")).isVisible()
         assertThat(page.locator("#stamp-album-global-totals")).containsText("Inked 1 of")
-        assertThat(page.locator("#stamp-album-hub-edition")).isVisible()
+        val edition = page.locator("#stamp-album-hub-edition")
+        assertThat(edition).hasAccessibleName("Catalogue edition")
+        activate("stamp-album-hub-edition")
+        assertThat(edition).hasAccessibleName(Pattern.compile("Catalogue edition .+"))
+        activate("stamp-album-hub-edition")
+        assertThat(edition).hasAccessibleName("Catalogue edition")
         assertThat(page.locator("#stamp-album-card-set-WORLD_UNESCO")).isVisible()
         captureHub()
 
@@ -124,6 +129,8 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
         assertThat(inkedTile).hasAccessibleName(Pattern.compile(".*2024-06-15.*", Pattern.DOTALL))
         activate("stamp-album-tile-$inkedId")
         assertThat(page.locator("#explore-marker-preview-$inkedId")).isVisible()
+        assertThat(page.locator("#stamp-album-preview-loaded-$inkedId")).isVisible()
+        assertThat(page.locator("#explore-preview-retry-$inkedId")).hasCount(0)
         capturePage()
 
         // Switch to List mode and verify Group by country works

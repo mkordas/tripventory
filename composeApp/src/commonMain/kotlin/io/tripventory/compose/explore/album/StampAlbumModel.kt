@@ -332,7 +332,11 @@ internal object StampAlbumEngine {
                     .map { it.trim().uppercase() }
                     .filter(String::isNotEmpty)
                     .distinct()
-                (CANONICAL_SETS + dynamic).distinct()
+                val canon = (CANONICAL_SETS + dynamic).distinct()
+                // The historic UNESCO alias is a second label for the same collection only when its exact members match.
+                val unesco = catalogue.index.query(ExploreQuery(filter = ExploreFilter(setCodes = setOf("WORLD_UNESCO"))), state).ids.toSet()
+                val alias = catalogue.index.query(ExploreQuery(filter = ExploreFilter(setCodes = setOf("UNESCO_SITES"))), state).ids.toSet()
+                canon.filterNot { it == "UNESCO_SITES" && unesco == alias }
             }
             AlbumScopeKind.CONTINENT -> {
                 val dynamic = catalogue.places
