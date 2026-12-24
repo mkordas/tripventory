@@ -21,15 +21,18 @@ class TravelModeEventReceiver : BroadcastReceiver() {
     private suspend fun handle(intent: Intent) {
         // Signed out: whatever still wakes up is a leftover.
         val engine = AutoVisitRuntime.headless() ?: return AndroidTravelMode.disarm()
-        val wakeups = TravelModeWakeups(engine, AndroidTravelMode)
+        val token = AndroidTravelMode.wakeTokenOf(intent) ?: return
+        if (!AndroidTravelMode.acceptsWake(engine, token)) return
+        val wakeups = TravelModeWakeups(engine, AndroidTravelMode.wakeup(engine, token))
         when (intent.action) {
             ACTION_REGION -> wakeups.onRegion(
                 entering = intent.getBooleanExtra(LocationManager.KEY_PROXIMITY_ENTERING, false),
                 rearm = intent.getIntExtra(AndroidTravelMode.EXTRA_SLOT, -1) >= AndroidTravelMode.REARM_SLOT,
             )
             ACTION_RETRY -> wakeups.onRetry(intent.getLongExtra(AndroidTravelMode.EXTRA_BURST_ENDS_AT, 0L))
-            ACTION_EXPIRED -> engine.resume()
-            ACTION_TURN_OFF -> engine.stopTravelMode()
+            ACTION_EXPIRED -> engine.resumeOrRetryLater()
+            // Off at once even when the queue cannot be written; the withdrawal itself is kept and sent later.
+            ACTION_TURN_OFF -> runCatching { engine.stopTravelMode() }
             ACTION_REMINDER -> wakeups.onReminder()
             ACTION_STATUS_DISMISSED -> wakeups.onStatusDismissed()
         }

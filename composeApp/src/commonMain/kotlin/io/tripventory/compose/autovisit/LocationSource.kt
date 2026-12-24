@@ -3,6 +3,7 @@ package io.tripventory.compose.autovisit
 import io.tripventory.compose.DeviceLocationError
 import io.tripventory.compose.DeviceLocationRecorder
 import io.tripventory.compose.DeviceLocationSample
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -22,7 +23,7 @@ class AutoVisitSample(
 
 /** Live fixes while the app is in front (about every ten seconds). It never asks for a permission by itself. */
 interface LocationSource {
-    fun start(onSample: (AutoVisitSample) -> Unit)
+    fun start(onSample: (AutoVisitSample, stillAllowed: () -> Boolean) -> Unit)
     fun stop()
 }
 
@@ -48,17 +49,25 @@ class AutoVisitTripRecorder(
     private val delegate: DeviceLocationRecorder,
     private val clockMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val onStopped: () -> Unit = {},
-    private val onSample: (AutoVisitSample) -> Unit,
+    private val onSample: (AutoVisitSample, stillAllowed: () -> Boolean) -> Unit,
 ) : DeviceLocationRecorder {
-    override fun start(languageTag: String, onSample: (DeviceLocationSample) -> Unit, onError: (DeviceLocationError) -> Unit) =
+    private var registration: MutableStateFlow<Boolean>? = null
+
+    override fun start(languageTag: String, onSample: (DeviceLocationSample) -> Unit, onError: (DeviceLocationError) -> Unit) {
+        registration?.let { it.value = false; onStopped() }
+        val gate = MutableStateFlow(true)
+        registration = gate
         delegate.start(languageTag, { sample ->
             onSample(sample)
-            sample.toAutoVisitSample(clockMs())?.let(this.onSample)
+            if (gate.value) sample.toAutoVisitSample(clockMs())?.let { this.onSample(it) { gate.value } }
         }, onError)
+    }
 
     override fun stop() {
-        delegate.stop()
+        registration?.value = false
+        registration = null
         onStopped()
+        delegate.stop()
     }
 }
 

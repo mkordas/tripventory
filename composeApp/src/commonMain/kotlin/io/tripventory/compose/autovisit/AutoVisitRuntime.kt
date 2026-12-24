@@ -30,6 +30,8 @@ object AutoVisitRuntime {
     private val defaultSettings by lazy { Settings() }
     private val settings get() = settingsOverride ?: defaultSettings
     private var current: AutoVisitEngine? = null
+    // A failed persistent sign-out must not resurrect the account in this process.
+    private var headlessBlocked = false
 
     /** The engine of the signed-in account. Switching accounts first stops everything of the previous one. */
     fun bind(
@@ -40,12 +42,14 @@ object AutoVisitRuntime {
     ): AutoVisitEngine {
         current?.let { if (it.accountNamespace == accountNamespace) return it else it.release() }
         settings.putString(ACTIVE_ACCOUNT_KEY, accountNamespace)
+        headlessBlocked = false
         return create(accountNamespace, places, readCache, outbox)
     }
 
     /** For a wakeup without UI: the account that was signed in last, or null after sign-out. */
     fun headless(): AutoVisitEngine? {
         current?.let { return it }
+        if (headlessBlocked) return null
         val account = settings.getStringOrNull(ACTIVE_ACCOUNT_KEY) ?: return null
         val store = PlaceLocalStore(OfflineStorageProvider.cacheStorage(SettingsCacheStorage(settings)))
         // Detection never needs the network: a wakeup only reads the verified local edition.
@@ -69,15 +73,26 @@ object AutoVisitRuntime {
         current?.requestResume()
     }
 
+    /** Invalidate an active foreground capture even when Compose stays mounted behind the activity. */
+    fun foregroundStopped() {
+        current?.closeSession(AutoVisitTrigger.FOREGROUND)
+    }
+
     /** Account erasure on this device, before the queue and caches are cleared. */
     suspend fun erase() {
-        current?.erase()
+        try {
+            current?.erase()
+        } finally {
+            signedOut()
+        }
     }
 
     fun signedOut() {
-        settings.remove(ACTIVE_ACCOUNT_KEY)
-        current?.release() ?: travelMode?.apply(null)
+        headlessBlocked = true
+        val previous = current
         current = null
+        previous?.release() ?: travelMode?.apply(null)
+        settings.remove(ACTIVE_ACCOUNT_KEY)
     }
 
     private fun create(

@@ -11,7 +11,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -23,11 +22,13 @@ class AutoVisitWakeupsTest {
     private class Host : TravelModeHost {
         var blocked: TravelModeStatus? = null
         var startAllowed = true
+        var valid = true
         var retryPossible = true
         var onReplan: suspend () -> Unit = {}
         val starts = mutableListOf<Long>()
         val shown = mutableListOf<Pair<TravelModeStatus, Boolean>>()
         var replans = 0
+        override fun accepted() = valid
         override fun blockedStatus() = blocked
         override fun startBurst(endsAtMs: Long): Boolean = startAllowed.also { if (it) starts += endsAtMs }
         override fun requestStartRetry(endsAtMs: Long) = retryPossible
@@ -51,12 +52,13 @@ class AutoVisitWakeupsTest {
         AutoVisitRuntime.travelMode = null
     }
 
-    private suspend fun engine(duration: TravelModeDuration = TravelModeDuration.WEEK): AutoVisitEngine {
+    private fun bind(): AutoVisitEngine {
         val store = PlaceLocalStore(SettingsCacheStorage(settings))
         val places = PlaceOfflineCatalogue(store, PlaceCatalogSync({ error("offline") }, store))
         return AutoVisitRuntime.bind("account-a", places, OfflineReadCache(settings, "account-a"), OfflineOutbox(settings, "account-a"))
-            .also { it.startTravelMode(duration) }
     }
+
+    private suspend fun engine(duration: TravelModeDuration = TravelModeDuration.WEEK) = bind().also { it.startTravelMode(duration) }
 
     @Test
     fun onlyArrivingAtAPlaceStartsABurst() = runTest {
@@ -106,6 +108,18 @@ class AutoVisitWakeupsTest {
     }
 
     @Test
+    fun aWakeupOfAnEarlierConsentDoesNothing() = runTest {
+        val engine = engine()
+        val wakeups = TravelModeWakeups(engine, host)
+        host.valid = false
+        wakeups.onRegion(entering = true, rearm = false)
+        wakeups.onRetry(Clock.System.now().toEpochMilliseconds() + 60_000)
+        wakeups.onStatusDismissed()
+        assertTrue(host.starts.isEmpty() && host.shown.isEmpty())
+        assertEquals(TravelModeStatus.ACTIVE, engine.snapshot.value.travelMode)
+    }
+
+    @Test
     fun aLateOrBlockedRetryStartsNothing() = runTest {
         val engine = engine()
         val wakeups = TravelModeWakeups(engine, host)
@@ -133,8 +147,6 @@ class AutoVisitWakeupsTest {
     fun aDismissedStatusReturnsOnlyWhileTravelModeIsOn() = runTest {
         val first = engine()
         first.reportTravelMode(TravelModeStatus.LOCATION_DISABLED)
-        AutoVisitRuntime.travelMode = FakeTravelMode()
-        // A wakeup in a new process knows only what was stored.
         val restarted = restart()
         TravelModeWakeups(restarted, host).onStatusDismissed()
         assertEquals(listOf(TravelModeStatus.LOCATION_DISABLED to false), host.shown.toList())
@@ -143,10 +155,9 @@ class AutoVisitWakeupsTest {
         assertEquals(1, host.shown.size)
     }
 
+    /** A new engine that knows only what was stored. */
     private fun restart(): AutoVisitEngine {
-        val account = settings.getString("tripventory.autovisit.active-account", "")
         AutoVisitRuntime.signedOut()
-        settings.putString("tripventory.autovisit.active-account", account)
-        return assertNotNull(AutoVisitRuntime.headless())
+        return bind()
     }
 }

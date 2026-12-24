@@ -7,6 +7,7 @@ import android.location.Location
 import android.os.Build
 import android.os.IBinder
 import io.tripventory.compose.autovisit.AutoVisitRuntime
+import io.tripventory.compose.autovisit.AutoVisitEngine
 import io.tripventory.compose.autovisit.AutoVisitTrigger
 import io.tripventory.compose.autovisit.TravelModePolicy
 import kotlinx.coroutines.CoroutineScope
@@ -28,6 +29,9 @@ class TravelModeGeofenceService : Service() {
     private var lastUsefulAtMs = 0L
     private var burst: Job? = null
     private var lastStartId = 0
+    private var boundEngine: AutoVisitEngine? = null
+    private var boundToken: String? = null
+    private var boundBurstId: Any? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         AndroidTravelMode.install(this)
@@ -47,18 +51,25 @@ class TravelModeGeofenceService : Service() {
         }
         if (burst != null) return START_NOT_STICKY // A second region hint never extends a running burst.
         val now = System.currentTimeMillis()
+        boundEngine = AutoVisitRuntime.headless()
+        boundToken = AndroidTravelMode.wakeTokenOf(intent)
         val endsAt = (intent?.getLongExtra(AndroidTravelMode.EXTRA_BURST_ENDS_AT, 0L) ?: 0L)
             .coerceAtMost(now + TravelModePolicy.BURST_MAX_MS)
-        val next = AutoVisitUpdates(this, precise = true, ::onLocation)
+        val captured = boundEngine
+        val token = boundToken
+        val burstId = Any()
+        boundBurstId = burstId
+        if (captured == null || token == null) { finish(); return START_NOT_STICKY }
+        val next = AutoVisitUpdates(this, precise = true) { location -> onLocation(location, captured, token, burstId) }
         if (endsAt <= now || !consentActive(now) || !next.start()) {
-            finish()
+            finishAndReportPermissionLoss()
             return START_NOT_STICKY
         }
         updates = next
         lastUsefulAtMs = now
         burst = scope.launch {
             withTimeoutOrNull(endsAt - now) { watchConsent() }
-            finish()
+            finishAndReportPermissionLoss()
         }
         return START_NOT_STICKY
     }
@@ -72,13 +83,30 @@ class TravelModeGeofenceService : Service() {
         updates = null
         val ended = burst
         burst = null
-        AutoVisitRuntime.headless()?.closeBurst()
+        boundEngine?.takeIf { AndroidTravelMode.acceptsWake(it, boundToken) }?.closeBurst()
+        boundEngine = null
+        boundToken = null
+        boundBurstId = null
         stopSelf(lastStartId)
         ended?.cancel()
     }
 
+    /** Re-evaluate the visible paused state after stopping a burst on a lost permission.
+     * A stale callback from another account/consent may not re-arm anything. */
+    private fun finishAndReportPermissionLoss() {
+        val wanted = boundEngine?.takeIf { AndroidTravelMode.acceptsWake(it, boundToken) }
+            ?.snapshot?.value?.consent?.takeIf {
+                it.travelModeActive(System.currentTimeMillis()) && AndroidTravelMode.blockedStatus() != null
+            }
+        finish()
+        // The serialized platform apply rechecks the exact current consent, removes alerts
+        // while blocked, and reports the appropriate permission status.
+        if (wanted != null) AndroidTravelMode.apply(wanted)
+    }
+
     private fun consentActive(now: Long): Boolean =
-        AutoVisitRuntime.headless()?.snapshot?.value?.consent?.travelModeActive(now) == true
+        boundEngine?.let { AndroidTravelMode.acceptsWake(it, boundToken) &&
+            it.snapshot.value.consent?.travelModeActive(now) == true && AndroidTravelMode.blockedStatus() == null } == true
 
     private suspend fun watchConsent() {
         while (true) {
@@ -88,15 +116,21 @@ class TravelModeGeofenceService : Service() {
         }
     }
 
-    private fun onLocation(location: Location) {
+    private fun onLocation(location: Location, captured: AutoVisitEngine, token: String, burstId: Any) {
+        fun sameBurst() = boundEngine === captured && boundToken == token && boundBurstId === burstId
         scope.launch {
-            val outcome = AutoVisitRuntime.headless()?.process(location.toAutoVisitSample(), AutoVisitTrigger.GEOFENCE) ?: return@launch
+            if (!sameBurst()) return@launch
+            if (!consentActive(System.currentTimeMillis())) { finishAndReportPermissionLoss(); return@launch }
+            val outcome = captured.process(location.toAutoVisitSample(), AutoVisitTrigger.GEOFENCE) {
+                sameBurst() && consentActive(System.currentTimeMillis())
+            }
+            if (!sameBurst()) return@launch
+            if (!consentActive(System.currentTimeMillis())) { finishAndReportPermissionLoss(); return@launch }
             if (outcome.remaining > 0) lastUsefulAtMs = System.currentTimeMillis()
             if (outcome.sealed + outcome.suggested > 0) {
                 // A finished place must not wake the phone again on every return.
-                val own = burst
                 AndroidTravelMode.replan()
-                if (outcome.remaining == 0 && burst === own) finish() // Not a newer burst in the same service.
+                if (outcome.remaining == 0 && sameBurst()) finish()
             }
         }
     }
@@ -105,7 +139,7 @@ class TravelModeGeofenceService : Service() {
         updates?.stop()
         updates = null
         // After finish() the reservation may already belong to the next burst.
-        if (burst != null) AutoVisitRuntime.headless()?.closeBurst()
+        if (burst != null) boundEngine?.takeIf { AndroidTravelMode.acceptsWake(it, boundToken) }?.closeBurst()
         scope.cancel()
         if (running === this) running = null
         super.onDestroy()

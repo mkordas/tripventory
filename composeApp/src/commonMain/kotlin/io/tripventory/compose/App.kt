@@ -182,6 +182,13 @@ fun App(
     }
     var googleAuthBusy by remember { mutableStateOf(false) }
     var googleAuthError by remember { mutableStateOf<String?>(null) }
+    // This warning survives the Settings screen and sign-out. It contains no account data.
+    val cleanupGuard = remember(preferences) { io.tripventory.compose.settings.AccountCleanupGuard(preferences) }
+    var accountCleanupWarning by remember(cleanupGuard) { mutableStateOf(cleanupGuard.blocked()) }
+    fun setAccountCleanupWarning(required: Boolean) {
+        accountCleanupWarning = cleanupGuard.setBlocked(required)
+    }
+
     DisposableEffect(googleAuthProvider) {
         googleAuthProvider?.setOnSessionExpired {
             googleAccount = null
@@ -190,8 +197,9 @@ fun App(
         onDispose { googleAuthProvider?.setOnSessionExpired(null) }
     }
     LaunchedEffect(googleAuthProvider) {
-        if (googleAuthProvider == null) {
+        if (googleAuthProvider == null || accountCleanupWarning) {
             googleAuthRestoring = false
+            if (accountCleanupWarning) googleAccount = null
             return@LaunchedEffect
         }
         googleAuthRestoring = true
@@ -200,7 +208,18 @@ fun App(
         googleAuthError = restore.exceptionOrNull()?.let { latestStrings.text(UiText.AUTH_FAILED) }
         googleAuthRestoring = false
     }
-    if (googleAuthProvider != null && googleAccount == null) {
+    if (accountCleanupWarning && googleAuthProvider == null) {
+        TripventoryTheme {
+            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+                    Text(strings.text(UiTextAccount.DELETE_LOCAL_CLEANUP_FAILED),
+                        color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("account-local-cleanup-warning"))
+                }
+            }
+        }
+        return
+    }
+    if (googleAuthProvider != null && (googleAccount == null || accountCleanupWarning)) {
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
         TripventoryTheme {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -240,11 +259,15 @@ fun App(
                                     googleAuthBusy = false
                                 }
                             },
-                            enabled = !googleAuthBusy,
+                            enabled = !googleAuthBusy && !accountCleanupWarning,
                             modifier = Modifier.fillMaxWidth().testTag("google-sign-in-button")
                         ) {
                             if (googleAuthBusy) CircularProgressIndicator() else Text(strings.text(UiText.AUTH_CONTINUE_GOOGLE))
                         }
+                    }
+                    if (accountCleanupWarning) {
+                        Text(strings.text(UiTextAccount.DELETE_LOCAL_CLEANUP_FAILED),
+                            color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("account-local-cleanup-warning"))
                     }
                     googleAuthError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
@@ -276,13 +299,13 @@ fun App(
     val autoVisit = remember(accountNamespace) { AutoVisitRuntime.bind(accountNamespace, placeCatalogue, readCache, offlineOutbox) }
     val tripRecorder = remember(locationRecorder, autoVisit) {
         locationRecorder?.let { recorder ->
-            AutoVisitTripRecorder(recorder, onStopped = { autoVisit.closeSession(AutoVisitTrigger.TRIP_RECORDING) }) {
-                autoVisit.offer(it, AutoVisitTrigger.TRIP_RECORDING)
+            AutoVisitTripRecorder(recorder, onStopped = { autoVisit.closeSession(AutoVisitTrigger.TRIP_RECORDING) }) { sample, allowed ->
+                autoVisit.offer(sample, AutoVisitTrigger.TRIP_RECORDING, allowed)
             }
         }
     }
     val offlineTransport = remember(tokenProvider, offlineOutbox, autoVisit) {
-        KtorOfflineMutationTransport.create(tokenProvider, onAutomaticDiscarded = autoVisit::onMutationDiscarded) { mutation, body ->
+        KtorOfflineMutationTransport.create(tokenProvider, onAutomaticDiscarded = autoVisit::onMutationDiscarded, maySendAutomatic = autoVisit::maySendAutomatic) { mutation, body ->
             io.tripventory.compose.explore.ExploreStateStore.onWantMutationApplied(offlineOutbox, mutation, body)
             autoVisit.onMutationApplied(mutation, body)
         }
@@ -538,6 +561,8 @@ fun App(
         firstAtlasDismissedState = firstAtlasDismissedState,
         flightFilterState = flightFilterState,
         googleAccountState = googleAccountState,
+        accountCleanupWarning = accountCleanupWarning,
+        onAccountCleanupWarningChanged = ::setAccountCleanupWarning,
         overviewFindReloadState = overviewFindReloadState,
         overviewPrefsState = overviewPrefsState,
         overviewVisitRevisionState = overviewVisitRevisionState,

@@ -52,7 +52,7 @@ Receipts and consent epochs are included in personal archive export and removed 
 The Kotlin client (`composeApp/.../autovisit`) queues consent epochs and automatic receipts in one offline stream of their own, `AUTO_VISIT`, in order, so a refusal never blocks edits typed by the user.
 
 - `epochRevision` is the larger of the previous revision + 1 and the device time in milliseconds. Revisions are compared across all devices of an account, so **the device that changed consent last wins**; another device is refused, stops detecting and asks to be switched on again.
-- "Until off" is sent with a `backgroundEndsAt` ten years ahead because the interval needs an end. A stop narrows it at the same revision, so finished receipts stay valid. A revocation removes queued receipts and queues `revokedAt` in one write.
+- "Until off" is sent with a `backgroundEndsAt` ten years ahead because the interval needs an end. A stop narrows it at the same revision, so finished receipts stay valid. A revocation removes queued receipts and queues `revokedAt` in one write. If the queue cannot be written, the device is off anyway; the withdrawal stays in a local journal, blocks sending automatic items and is retried on the next start.
 - `detectionId` is also the `clientMutationId`.
 - A refused (4xx) receipt is dropped without an award or a conflict prompt; 401, 403, 408, 429, 5xx and network errors keep it. A 400 for a receipt stamped at or after the response's `Date` header (device clock ahead of the server) waits for a later sync.
 - `TRIP_RECORDING` receipts require the standing foreground consent on the device; the server does not check consent for this trigger.

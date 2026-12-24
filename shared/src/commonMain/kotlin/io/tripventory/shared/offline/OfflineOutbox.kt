@@ -109,20 +109,38 @@ class OfflineOutbox(
 
     /**
      * Drops queued items matching [drop] and appends [items] in ONE durable write, so a revocation can never be
-     * stored while the receipts it cancels stay queued. Returns the dropped items. [overLimit] is for withdrawing
-     * consent, which must never fail because the queue is full.
+     * stored while the receipts it cancels stay queued. Returns the dropped items.
      */
-    suspend fun replaceMatching(
-        items: List<PendingMutation>, overLimit: Boolean = false, drop: (PendingMutation) -> Boolean,
-    ): List<PendingMutation> =
+    suspend fun replaceMatching(items: List<PendingMutation>, drop: (PendingMutation) -> Boolean): List<PendingMutation> =
         mutex.withLock {
             val (dropped, kept) = read().partition { it.acknowledgement == null && drop(it) }
             val ids = kept.mapTo(hashSetOf()) { it.clientMutationId }
             val next = kept + items.filter { ids.add(it.clientMutationId) }
-            require(overLimit || next.size <= MAX_PENDING_MUTATIONS || next.size <= kept.size + dropped.size) { "The offline edit queue is full." }
+            require(next.size <= MAX_PENDING_MUTATIONS || next.size <= kept.size + dropped.size) { "The offline edit queue is full." }
             if (dropped.isNotEmpty() || next.size != kept.size) write(next)
             dropped
         }
+
+    /** A capture may stop while awaiting the process-wide queue lock. Check the
+     * live registration inside that lock immediately before the non-suspending write. */
+    suspend fun enqueueAutomaticReceiptIfAllowed(mutation: PendingMutation, stillAllowed: () -> Boolean): Boolean = mutex.withLock {
+        require(mutation.mutationType == "VISIT_CREATE" && isAutomaticVisitMutation(mutation))
+        val current = read()
+        requirePendingQueueCapacity(current.size)
+        if (!stillAllowed()) return@withLock false
+        if (current.none { it.clientMutationId == mutation.clientMutationId }) write(current + mutation)
+        true
+    }
+
+    /** Two emergency slots are reserved only for stopping automatic collection, never ordinary edits. */
+    suspend fun enqueueAutomaticConsentSafety(mutation: PendingMutation, drop: (PendingMutation) -> Boolean) = mutex.withLock {
+        require(mutation.mutationType == AUTO_VISIT_CONSENT_MUTATION && mutation.state == MutationState.PENDING && mutation.acknowledgement == null)
+        val current = read()
+        val kept = current.filterNot { it.acknowledgement == null && isAutomaticVisitMutation(it) && drop(it) }
+        val next = if (kept.any { it.clientMutationId == mutation.clientMutationId }) kept else kept + mutation
+        require(next.size <= MAX_PENDING_MUTATIONS + 2 || next.size <= current.size) { "The offline edit queue is full." }
+        if (next != current) write(next)
+    }
 
     /**
      * Keeps one queued command per [clientMutationId] while a form is still being edited: a still-pending

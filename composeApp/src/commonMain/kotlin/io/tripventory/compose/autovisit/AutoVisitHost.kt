@@ -24,6 +24,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 /** The signed-in account's engine, for the consent and receipt screens (TV-824). */
@@ -35,8 +36,11 @@ val LocalAutoVisitEngine = staticCompositionLocalOf<AutoVisitEngine?> { null }
  */
 internal class AutoVisitAuthProvider(private val delegate: GoogleAuthProvider) : GoogleAuthProvider by delegate {
     override suspend fun signOut() {
-        AutoVisitRuntime.signedOut()
-        delegate.signOut()
+        try {
+            AutoVisitRuntime.signedOut()
+        } finally {
+            delegate.signOut()
+        }
     }
 }
 
@@ -46,11 +50,18 @@ internal fun AutoVisitSessionEffects(engine: AutoVisitEngine, route: AppRoute, o
     val snapshot by engine.snapshot.collectAsState()
     val source = AutoVisitRuntime.foregroundSource
     val detecting = source != null && snapshot.consent?.foreground == true && route.destination() == AppDestination.EXPLORE
-    LaunchedEffect(engine) { engine.resume() }
+    LaunchedEffect(engine) { engine.resumeOrRetryLater() }
     LaunchedEffect(engine) { forwardQueuedChanges(engine, onQueued) }
-    DisposableEffect(engine, source, detecting) {
-        if (detecting) source?.start { engine.offer(it, AutoVisitTrigger.FOREGROUND) }
+    val captureConsent = snapshot.consent
+    DisposableEffect(engine, source, detecting, captureConsent?.epochId, captureConsent?.revision) {
+        val active = MutableStateFlow(detecting)
+        if (detecting) source?.start { sample, sourceAllowed ->
+            engine.offer(sample, AutoVisitTrigger.FOREGROUND) {
+                sourceAllowed() && active.value && engine.snapshot.value.consent == captureConsent
+            }
+        }
         onDispose {
+            active.value = false
             if (detecting) {
                 source?.stop()
                 engine.closeSession(AutoVisitTrigger.FOREGROUND)
