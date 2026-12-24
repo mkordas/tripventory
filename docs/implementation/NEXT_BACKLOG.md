@@ -1718,12 +1718,12 @@ These are extracted implementation slices, not new product scope. Their consumer
 ### TV-540 - Qualify local desktop FFmpeg at native 4K/60
 **PLANNED** · Med · M · P1 · Depends: TV-501, TV-539 · Lanes: compose-ui/motion/desktop-qualification
 - **Run:** ops · Needs: docker · Why: the remaining isolated benchmark needs a Docker daemon and the pinned image.
-- **Resume:** Preserve [completed host measurements](status/TV-540.md). Run the remaining isolated Debian 30/60 s matrix, retain exact probe results and compare peak RSS per process. Do not mark complete from the Ubuntu sample alone.
+- **Resume:** Preserve [completed host measurements](https://github.com/mkordas/tripventory/blob/752cdf47a0d61f4d1bb277b19b19632f10d0ddb6/docs/implementation/status/TV-540.md). Run the remaining isolated Debian 30/60 s matrix, retain exact probe results and compare peak RSS per process. Do not mark complete from the Ubuntu sample alone.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** JVM test harness and documented Linux device benchmark.
 - **Spec:** Benchmark streaming 4K/60 synthetic 30/60s 9:16 and 4:5; measure peak memory, disk, wall time, thermal limits where observable; isolate pinned FFmpeg/libx264 process, legal local test only. TV-514 implements adapter; TV-544 reviews rights.
 - **Accept:** Probe exact dimensions/cadence/no audio, decoded colors/parity, cancellation, bounded memory, reproducible environment, no upload. No production or cross-OS claim.
-- **Verify:** scripts/check.sh composeApp '*MotionRenderer*'
+- **Verify:** CHECK_RERUN=1 scripts/check.sh composeApp '*MotionDesktopQualification*' with the isolated image and both durations from the linked host report. Confirm the selected test count.
 
 ### TV-541 - Qualify initial mobile vector playback independently of video export
 **PLANNED** · Med · M · P1 · Depends: TV-511, TV-527 · ReleaseRequires: TV-1189 · Lanes: compose-ui/motion/mobile-playback
