@@ -9,6 +9,7 @@ plugins {
 }
 
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
+val funnelWireTest = providers.gradleProperty("tripventory.funnelWireTest").map(String::toBoolean).getOrElse(false)
 val webOnlyPreserveWebpack = providers.gradleProperty("tripventory.webOnlyPreserveWebpack")
     .map(String::toBoolean).getOrElse(false)
 val iosSimOnly = providers.gradleProperty("tripventory.iosSimOnly").map(String::toBoolean).getOrElse(false)
@@ -57,6 +58,13 @@ kotlin {
     if (!iosSimOnly && !jvmOnly) {
         wasmJs {
             browser {
+                if (funnelWireTest) {
+                    testTask {
+                        useKarma {
+                            useChromeHeadless()
+                        }
+                    }
+                }
                 if (webOnly) {
                     if (!webOnlyPreserveWebpack) {
                         commonWebpackConfig {
@@ -65,7 +73,7 @@ kotlin {
                         }
                     }
                     testTask {
-                        enabled = false
+                        enabled = funnelWireTest
                     }
                 }
             }
@@ -105,6 +113,9 @@ kotlin {
         }
         if (!iosSimOnly && !jvmOnly) {
             wasmJsMain.dependencies {
+            }
+            wasmJsTest.dependencies {
+                implementation(libs.kotlinx.coroutines.test)
             }
         }
         commonTest.dependencies {

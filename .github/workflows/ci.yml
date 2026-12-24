@@ -41,6 +41,7 @@ jobs:
       art_shards: ${{ steps.art.outputs.shards }}
       fixture_proof_changed: ${{ steps.art.outputs.fixture_proof_changed }}
       airline_visual: ${{ steps.airline-visual.outputs.enabled }}
+      funnel_wire: ${{ steps.funnel-wire.outputs.enabled }}
       reuse_jvm: ${{ steps.reuse.outputs.reuse_jvm }}
       reuse_web: ${{ steps.reuse.outputs.reuse_web }}
       reuse_android: ${{ steps.reuse.outputs.reuse_android }}
@@ -243,6 +244,29 @@ jobs:
             if grep -Eq '(^composeApp/src/commonMain/composeResources/files/catalogue/airline-|/FlightAirline(Artwork|Brand|Identities)\.kt$|/AirlineArtworkAuditWebE2ETest\.kt$)' <<< "$changed"; then enabled=true; fi
           fi
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+
+
+      - name: Select browser funnel privacy wire proof
+        id: funnel-wire
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ steps.tested-revision.outputs.base }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          enabled=true
+          case "$EVENT" in
+            pull_request) compare="$BASE_SHA" ;;
+            push) compare="$PUSH_BEFORE" ;;
+            *) compare="" ;;
+          esac
+          # Missing/invalid base runs the proof, never silently skips it.
+          if [[ -n "$compare" ]] && git cat-file -e "$compare^{commit}" 2>/dev/null; then
+            changed="$(git diff --name-only --no-renames "$compare" HEAD)"
+            if ! grep -Eq '^(composeApp/src/[^/]+/kotlin/io/tripventory/compose/telemetry/|shared/src/[^/]+/kotlin/io/tripventory/shared/telemetry/|composeApp/karma.config.d/|composeApp/build.gradle.kts$|shared/build.gradle.kts$|gradle/|gradle.properties$|settings.gradle.kts$|build.gradle.kts$|.github/workflows/ci.yml$)' <<< "$changed"; then
+              enabled=false
+            fi
+          fi
+          printf 'enabled=%s\n' "$enabled" >> "$GITHUB_OUTPUT"
 
   verify-jvm-profiled:
     name: JVM, shared, Compose and profiled backend packages
@@ -740,6 +764,28 @@ jobs:
             composeApp/build/ci-wasm-cache-key.txt
             composeApp/build/ci-wasm-manifest.json
           key: ${{ steps.wasm-key.outputs.key }}
+
+      - name: Verify actual browser funnel privacy wire
+        if: needs.changes.outputs.funnel_wire == 'true'
+        shell: bash
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROME_BIN"
+          rm -rf composeApp/build/test-results/wasmJsBrowserTest
+          ./gradlew --stacktrace -Ptripventory.webOnly=true -Ptripventory.funnelWireTest=true :composeApp:wasmJsBrowserTest --tests '*FunnelBrowserWireTest*'
+          python3 - <<'PYWIRE'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          results = Path("composeApp/build/test-results/wasmJsBrowserTest")
+          matches = [case for path in results.glob("TEST-*.xml")
+                     for case in ET.parse(path).iter("testcase")
+                     if case.get("classname", "").endswith("FunnelBrowserWireTest")
+                     and "realFetchOmitsCredentialsAndReferrerAndNeverFollowsRedirect" in case.get("name", "")]
+          assert len(matches) == 1, "Expected exactly one real browser wire test"
+          assert not any(matches[0].find(k) is not None for k in ("failure", "error", "skipped")), "Browser wire test did not pass"
+          PYWIRE
+          # This opt-in test must not change the production bundle built above.
+          python3 scripts/ci-wasm-cache-key.py --verify composeApp/build/dist/wasmJs/productionExecutable composeApp/build/ci-wasm-manifest.json
       - name: Record exact production bundle revision
         run: |
           git rev-parse HEAD > "$RUNNER_TEMP/web-e2e-revision.txt"
