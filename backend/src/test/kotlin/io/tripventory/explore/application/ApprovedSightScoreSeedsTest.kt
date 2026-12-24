@@ -52,7 +52,8 @@ class ApprovedSightScoreSeedsTest {
         assertEquals("unesco:404", acropolis.subjectId)
         assertEquals(820, acropolis.score.atmosphere)
         assertEquals(995, acropolis.score.significance)
-        assertEquals(95, acropolis.score.displayedTenths())
+        assertEquals(92_150, acropolis.score.totalTenThousandths)
+        assertEquals(92, acropolis.score.displayedTenths())
     }
 
     @Test
