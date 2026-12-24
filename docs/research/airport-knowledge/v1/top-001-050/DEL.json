@@ -4,160 +4,273 @@
   "iata": "DEL",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-del-terminal-unspecified",
+      "id": "p-del-t3-encalm-intl",
       "airportId": "91cfb5ac-a67e-3f69-8125-a78fe31cb5ad",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
+      "terminal": "t3",
+      "level": "Mezzanine",
+      "gateOrLandmark": "Encalm Lounge, T3 International Departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-del-t3-encalm-prive",
+      "airportId": "91cfb5ac-a67e-3f69-8125-a78fe31cb5ad",
+      "terminal": "t3",
+      "level": "Level 3",
+      "gateOrLandmark": "Encalm Privé Lounge (International Departures, lift to L3)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-del-t3-sleep",
+      "airportId": "91cfb5ac-a67e-3f69-8125-a78fe31cb5ad",
+      "terminal": "t3",
+      "gateOrLandmark": "Nap & Shower (T3 Arrivals / Transit)",
+      "flow": "TRANSIT",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-del-wifi",
+      "id": "p-del-t3-metro",
       "airportId": "91cfb5ac-a67e-3f69-8125-a78fe31cb5ad",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "t3",
+      "gateOrLandmark": "Airport Express Metro Station (T3)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
   "services": [
     {
-      "id": "svc-del-wifi",
-      "placeId": "p-del-wifi",
-      "category": "WIFI",
-      "operator": "DEL official source",
-      "instructionKey": "del.wifi.v1"
+      "id": "svc-del-encalm-intl",
+      "placeId": "p-del-t3-encalm-intl",
+      "category": "LOUNGE",
+      "operator": "Encalm",
+      "hours": "24 hours daily",
+      "instructionKey": "del.lounge.encalm_intl"
+    },
+    {
+      "id": "svc-del-encalm-prive",
+      "placeId": "p-del-t3-encalm-prive",
+      "category": "LOUNGE",
+      "operator": "Encalm Privé",
+      "amenities": [
+        "nap_rooms",
+        "showers",
+        "spa"
+      ],
+      "instructionKey": "del.lounge.encalm_prive"
+    },
+    {
+      "id": "svc-del-shower-30m",
+      "placeId": "p-del-t3-sleep",
+      "category": "SHOWER",
+      "operator": "Delhi Airport Nap & Shower",
+      "instructionKey": "del.shower.30m"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-del-city-rail",
-      "origin": "p-del-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-del-metro",
+      "origin": "p-del-t3-metro",
+      "destination": "New Delhi Metro Station",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre",
+          "line": "Delhi Airport Express Metro",
+          "direction": "To New Delhi",
           "rideMinutes": 25
         }
       ],
-      "instructionKey": "del.rail.city_link"
+      "instructionKey": "del.rail.metro"
     }
   ],
   "offers": [
     {
-      "id": "off-del-rail-unknown",
-      "journeyId": "jrn-del-city-rail",
-      "priceType": "UNKNOWN",
+      "id": "off-del-encalm-intl-2h",
+      "serviceId": "svc-del-encalm-intl",
+      "priceType": "FIXED",
+      "amount": "4150",
+      "currency": "INR",
       "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "conditions": "Walk-in adult 2h (child 6-11 INR 2,900; under 6 free)."
+    },
+    {
+      "id": "off-del-encalm-prive-2h",
+      "serviceId": "svc-del-encalm-prive",
+      "priceType": "FIXED",
+      "amount": "5150",
+      "currency": "INR",
+      "unit": "PER_PERSON",
+      "conditions": "Walk-in adult 2h (child 6-11 INR 3,600)."
+    },
+    {
+      "id": "off-del-shower-30m",
+      "serviceId": "svc-del-shower-30m",
+      "priceType": "FIXED",
+      "amount": "1050",
+      "currency": "INR",
+      "unit": "PER_USE",
+      "conditions": "30-minute shower package (all-inclusive listed rate)."
     }
   ],
   "evidence": [
     {
-      "id": "ev-del-1",
-      "url": "https://www.newdelhiairport.in/wifi/",
-      "publisher": "www.newdelhiairport.in",
-      "locator": "v1 fact source (FREE_WIFI)",
+      "id": "ev-del-encalm",
+      "url": "https://www.newdelhiairport.in/encalm-lounge/",
+      "publisher": "Delhi International Airport",
+      "locator": "Walk-In Access rate table",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-23"
     },
     {
-      "id": "ev-del-2",
-      "url": "https://www.newdelhiairport.in/to-and-from-airport/metro/",
-      "publisher": "www.newdelhiairport.in",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "id": "ev-del-sleep",
+      "url": "https://www.newdelhiairport.in/sleep-and-shower/",
+      "publisher": "Delhi International Airport",
+      "locator": "Price Details",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-del-metro",
+      "url": "https://www.newdelhiairport.in/to-and-from-airport/metro/",
+      "publisher": "Delhi International Airport",
+      "locator": "Airport Express Metro",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
     }
   ],
   "claims": [
     {
-      "subjectId": "svc-del-wifi",
+      "subjectId": "svc-del-encalm-intl",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "hours"
       ],
       "evidenceIds": [
-        "ev-del-1"
+        "ev-del-encalm"
       ]
     },
     {
-      "subjectId": "jrn-del-city-rail",
+      "subjectId": "off-del-encalm-intl-2h",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-del-encalm"
+      ]
+    },
+    {
+      "subjectId": "svc-del-encalm-prive",
+      "fields": [
+        "placeId",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-del-encalm"
+      ]
+    },
+    {
+      "subjectId": "off-del-encalm-prive-2h",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-del-encalm"
+      ]
+    },
+    {
+      "subjectId": "svc-del-shower-30m",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-del-sleep"
+      ]
+    },
+    {
+      "subjectId": "off-del-shower-30m",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-del-sleep"
+      ]
+    },
+    {
+      "subjectId": "jrn-del-metro",
       "fields": [
         "modes",
         "legs"
       ],
       "evidenceIds": [
-        "ev-del-2"
+        "ev-del-metro"
       ]
     }
   ],
   "copyEn": {
-    "del.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "del.rail.city_link": "City rail link confirmed (~25 min typical ride per official source). Exact station boarding point, fares and last train pending detailed pass."
+    "del.lounge.encalm_intl": "24h Encalm Lounge in T3 International Departures (walk-in INR 4,150 for 2h).",
+    "del.lounge.encalm_prive": "Encalm Privé Lounge on Level 3 of T3 International Departures with nap rooms and showers (INR 5,150 for 2h).",
+    "del.shower.30m": "Paid 30-minute shower package (INR 1,050). Separate nap room packages available (3h/6h).",
+    "del.rail.metro": "Airport Express Metro link (~25 min typical ride)."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "t3"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "wifi",
-        "rail_to_city"
-      ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "shower",
-        "rest_area",
-        "lounges",
-        "terminal_transfer"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
+        "transit",
         "overnight"
       ],
       "topics": [
-        "last_service",
-        "rest_area"
+        "lounges",
+        "shower"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t3"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Metro fare and last-train schedule pending direct DMRC check."
     }
   ]
 }

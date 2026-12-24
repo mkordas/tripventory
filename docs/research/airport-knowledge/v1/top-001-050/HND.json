@@ -4,295 +4,343 @@
   "iata": "HND",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t1",
+      "name": "Terminal 1 (Domestic)",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2 (Domestic & International)",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3 (International)",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-hnd-terminal-unspecified",
+      "id": "p-t3-showers-2f",
       "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "t3",
+      "level": "2F",
+      "gateOrLandmark": "Shower Rooms (T3, Annex 2F)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     },
     {
-      "id": "p-hnd-shower",
+      "id": "p-t3-sky-lounge-south",
       "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "TRANSIT",
-      "securitySide": "AIRSIDE",
-      "borderSide": "INTERNATIONAL_TRANSIT"
-    },
-    {
-      "id": "p-hnd-transit_hotel",
-      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "TRANSIT",
-      "securitySide": "AIRSIDE",
-      "borderSide": "INTERNATIONAL_TRANSIT"
-    },
-    {
-      "id": "p-hnd-lounge",
-      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "terminal": "t3",
+      "gateOrLandmark": "Sky Lounge South (Departures airside)",
       "flow": "DEPARTURES",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
     },
     {
-      "id": "p-hnd-wifi",
+      "id": "p-t1-power-central",
       "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "terminal": "t1",
+      "gateOrLandmark": "POWER LOUNGE CENTRAL / First Cabin Haneda T1",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-t2-power-north",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "terminal": "t2",
+      "gateOrLandmark": "POWER LOUNGE NORTH (airside)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-t3-hotel",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "terminal": "t3",
+      "gateOrLandmark": "The Royal Park Hotel Tokyo Haneda",
       "flow": "MIXED",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-hnd-attraction",
+      "id": "p-t2-rail",
       "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "t2",
+      "gateOrLandmark": "Keikyu Line & Tokyo Monorail stations",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
   "services": [
     {
-      "id": "svc-hnd-shower",
-      "placeId": "p-hnd-shower",
+      "id": "svc-hnd-shower-t3",
+      "placeId": "p-t3-showers-2f",
       "category": "SHOWER",
-      "operator": "HND official source",
-      "instructionKey": "hnd.shower.v1"
+      "operator": "Haneda Airport Passenger Terminal",
+      "eligibility": "No reservations accepted; towels, shampoo, conditioner, body soap and hair dryer provided",
+      "hours": "24 hours daily",
+      "instructionKey": "hnd.shower.t3_no_t1"
     },
     {
-      "id": "svc-hnd-transit-hotel",
-      "placeId": "p-hnd-transit_hotel",
-      "category": "TRANSIT_HOTEL",
-      "operator": "HND official source",
-      "instructionKey": "hnd.transit_hotel.v1"
-    },
-    {
-      "id": "svc-hnd-lounge-ppu",
-      "placeId": "p-hnd-lounge",
+      "id": "svc-hnd-lounge-sky-south",
+      "placeId": "p-t3-sky-lounge-south",
       "category": "LOUNGE",
-      "operator": "HND official source",
-      "instructionKey": "hnd.lounge.v1"
+      "operator": "TIAT Sky Lounge South",
+      "eligibility": "Priority Pass / eligible card + same-day boarding pass; max 3 hours",
+      "hours": "24 hours daily",
+      "instructionKey": "hnd.lounge.sky_south"
     },
     {
-      "id": "svc-hnd-wifi",
-      "placeId": "p-hnd-wifi",
-      "category": "WIFI",
-      "operator": "HND official source",
-      "instructionKey": "hnd.wifi.v1"
+      "id": "svc-hnd-lounge-t1-power",
+      "placeId": "p-t1-power-central",
+      "category": "LOUNGE",
+      "operator": "POWER LOUNGE CENTRAL",
+      "eligibility": "Card lounge / paid entry (no shower room in T1)",
+      "hours": "06:00-20:00",
+      "instructionKey": "hnd.lounge.power_t1"
     },
     {
-      "id": "svc-hnd-obs-deck",
-      "placeId": "p-hnd-attraction",
-      "category": "ATTRACTION",
-      "operator": "HND official source",
-      "instructionKey": "hnd.attraction.v1"
+      "id": "svc-hnd-lounge-t2-power",
+      "placeId": "p-t2-power-north",
+      "category": "LOUNGE",
+      "operator": "POWER LOUNGE NORTH",
+      "eligibility": "Card lounge / paid entry",
+      "hours": "06:00-21:30",
+      "instructionKey": "hnd.lounge.power_t2"
+    },
+    {
+      "id": "svc-hnd-hotel-t3",
+      "placeId": "p-t3-hotel",
+      "category": "TRANSIT_HOTEL",
+      "operator": "The Royal Park Hotel Tokyo Haneda",
+      "instructionKey": "hnd.hotel.t3"
+    },
+    {
+      "id": "svc-hnd-transfer-ticket",
+      "placeId": "p-t2-rail",
+      "category": "TERMINAL_TRANSFER",
+      "operator": "Haneda Airport / Keikyu / Tokyo Monorail",
+      "eligibility": "Free Transit Boarding Tickets between T1/T2 and T3 for domestic-international or int-int transfers (passport/ticket check)",
+      "instructionKey": "hnd.transfer.free_rail"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-hnd-city-rail",
-      "origin": "p-hnd-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-hnd-rail",
+      "origin": "p-t2-rail",
+      "destination": "Central Tokyo (Keikyu / Tokyo Monorail)",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "Keikyu Line / Tokyo Monorail",
+          "direction": "To central Tokyo"
         }
       ],
-      "instructionKey": "hnd.rail.city_link"
+      "instructionKey": "hnd.rail.links"
     }
   ],
   "offers": [
     {
-      "id": "off-hnd-rail-unknown",
-      "journeyId": "jrn-hnd-city-rail",
-      "priceType": "UNKNOWN",
+      "id": "off-hnd-power-t1-adult",
+      "serviceId": "svc-hnd-lounge-t1-power",
+      "priceType": "FIXED",
+      "amount": "1320",
+      "currency": "JPY",
       "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "conditions": "Adult fee tax incl. (4-12 yrs JPY 660; 0-3 free). Soft drinks only."
     }
   ],
   "evidence": [
     {
-      "id": "ev-hnd-1",
-      "url": "https://www.tokyo-haneda.com/en/service/facilities/lounge.html?tab=terminal3",
-      "publisher": "www.tokyo-haneda.com",
-      "locator": "v1 fact source (AIRSIDE_SHOWERS)",
+      "id": "ev-hnd-shower",
+      "url": "https://tokyo-haneda.com/en/service/facilities/shower_room.html",
+      "publisher": "Haneda Airport Passenger Terminal",
+      "locator": "Shower Room",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-hnd-2",
-      "url": "https://www.tokyo-haneda.com/en/faq/facilities.html",
-      "publisher": "www.tokyo-haneda.com",
-      "locator": "v1 fact source (AIRSIDE_TRANSIT_HOTEL)",
+      "id": "ev-hnd-lounge",
+      "url": "https://tokyo-haneda.com/en/service/facilities/lounge.html",
+      "publisher": "Haneda Airport Passenger Terminal",
+      "locator": "Card Lounge directory",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-hnd-3",
-      "url": "https://tokyo-haneda.com/en/service/facilities/wireless_lan.html",
-      "publisher": "tokyo-haneda.com",
-      "locator": "v1 fact source (FREE_WIFI)",
+      "id": "ev-hnd-hotel",
+      "url": "https://tokyo-haneda.com/en/service/facilities/hotel.html",
+      "publisher": "Haneda Airport Passenger Terminal",
+      "locator": "Hotel directory",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-hnd-4",
-      "url": "https://tokyo-haneda.com/en/service/facilities/observation_deck.html",
-      "publisher": "tokyo-haneda.com",
-      "locator": "v1 fact source (OBSERVATION_DECK)",
+      "id": "ev-hnd-transfer",
+      "url": "https://tokyo-haneda.com/en/access/travel_between_terminals/index.html",
+      "publisher": "Haneda Airport Passenger Terminal",
+      "locator": "Transit Boarding Tickets",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-hnd-5",
-      "url": "https://tokyo-haneda.com/en/access/train/index.html?tab=terminal2",
-      "publisher": "tokyo-haneda.com",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "id": "ev-hnd-train",
+      "url": "https://tokyo-haneda.com/en/access/train/index.html",
+      "publisher": "Haneda Airport Passenger Terminal",
+      "locator": "Train & Monorail",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-23"
     }
   ],
   "claims": [
     {
-      "subjectId": "svc-hnd-shower",
+      "subjectId": "svc-hnd-shower-t3",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "eligibility",
+        "hours"
       ],
       "evidenceIds": [
-        "ev-hnd-1"
+        "ev-hnd-shower"
       ]
     },
     {
-      "subjectId": "svc-hnd-transit-hotel",
+      "subjectId": "svc-hnd-lounge-sky-south",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "eligibility",
+        "hours"
       ],
       "evidenceIds": [
-        "ev-hnd-2"
+        "ev-hnd-lounge"
       ]
     },
     {
-      "subjectId": "svc-hnd-lounge-ppu",
+      "subjectId": "svc-hnd-lounge-t1-power",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "hours"
       ],
       "evidenceIds": [
-        "ev-hnd-1"
+        "ev-hnd-lounge"
       ]
     },
     {
-      "subjectId": "svc-hnd-wifi",
+      "subjectId": "off-hnd-power-t1-adult",
       "fields": [
-        "category",
-        "placeId"
+        "amount",
+        "currency",
+        "conditions"
       ],
       "evidenceIds": [
-        "ev-hnd-3"
+        "ev-hnd-lounge"
       ]
     },
     {
-      "subjectId": "svc-hnd-obs-deck",
+      "subjectId": "svc-hnd-lounge-t2-power",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "hours"
       ],
       "evidenceIds": [
-        "ev-hnd-4"
+        "ev-hnd-lounge"
       ]
     },
     {
-      "subjectId": "jrn-hnd-city-rail",
+      "subjectId": "svc-hnd-hotel-t3",
+      "fields": [
+        "placeId",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-hnd-hotel"
+      ]
+    },
+    {
+      "subjectId": "svc-hnd-transfer-ticket",
+      "fields": [
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-hnd-transfer"
+      ]
+    },
+    {
+      "subjectId": "jrn-hnd-rail",
       "fields": [
         "modes",
         "legs"
       ],
       "evidenceIds": [
-        "ev-hnd-5"
+        "ev-hnd-train"
       ]
     }
   ],
   "copyEn": {
-    "hnd.shower.v1": "Airside showers confirmed by official source; fee and exact gate position pending detailed pass.",
-    "hnd.transit_hotel.v1": "Airside transit hotel confirmed by official source; room rates and minimum stay pending detailed pass.",
-    "hnd.lounge.v1": "Pay-per-use lounge confirmed by official source; individual branches, hours and fees pending detailed pass.",
-    "hnd.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "hnd.attraction.v1": "Observation deck confirmed by official source; landside/airside access and hours pending detailed pass.",
-    "hnd.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "hnd.shower.t3_no_t1": "T3 2F shower rooms operate 24h (no reservations; towels & amenities provided). Terminal 1 has NO shower room.",
+    "hnd.lounge.sky_south": "24h airside Sky Lounge South in T3 (Priority Pass / eligible cards, max 3h; includes shower room).",
+    "hnd.lounge.power_t1": "Card/paid lounge in T1 (06:00-20:00, adult JPY 1,320 tax incl.).",
+    "hnd.lounge.power_t2": "Card/paid lounge in T2 domestic airside (06:00-21:30).",
+    "hnd.hotel.t3": "On-site hotel at Terminal 3 (The Royal Park Hotel Tokyo Haneda).",
+    "hnd.transfer.free_rail": "Free Transit Boarding Tickets are issued for Keikyu/Tokyo Monorail transfers between T1/T2 and T3 (passport and ticket required).",
+    "hnd.rail.links": "Directly connected to Keikyu Line and Tokyo Monorail."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "t1",
+        "t2",
+        "t3"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
+        "transit",
+        "city_arrival"
       ],
       "topics": [
-        "shower",
-        "transit_hotel",
         "lounges",
-        "wifi",
+        "terminal_transfer",
         "rail_to_city"
       ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+      "status": "VERIFIED"
     },
     {
       "terminals": [
-        "unspecified"
+        "t3"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "rest_area",
-        "terminal_transfer"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
+        "transit",
         "overnight"
       ],
       "topics": [
-        "last_service",
-        "rest_area"
+        "shower",
+        "transit_hotel"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "shower"
+      ],
+      "status": "EXPLICIT_NO",
+      "note": "Official page confirms no shower room in Terminal 1."
     }
   ]
 }

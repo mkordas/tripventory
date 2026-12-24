@@ -4,195 +4,175 @@
   "iata": "DEN",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "jeppesen",
+      "name": "Jeppesen Terminal (Levels 4-6)",
+      "active": true
+    },
+    {
+      "id": "concourse-a",
+      "name": "Concourse A",
+      "active": true
+    },
+    {
+      "id": "concourse-b",
+      "name": "Concourse B",
+      "active": true
+    },
+    {
+      "id": "concourse-c",
+      "name": "Concourse C",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-den-terminal-unspecified",
+      "id": "p-den-transit-center",
       "airportId": "fae1bc0f-0ff3-3f02-9a66-b859ccd310ed",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "jeppesen",
+      "level": "Ground (south end)",
+      "gateOrLandmark": "DEN Transit Center (escalator/elevator down from Level 5)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     },
     {
-      "id": "p-den-water_refill",
+      "id": "p-den-water-abc",
       "airportId": "fae1bc0f-0ff3-3f02-9a66-b859ccd310ed",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "terminal": "concourse-b",
+      "gateOrLandmark": "Center core & sub cores near restrooms on Concourses A, B and C",
       "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-den-wifi",
-      "airportId": "fae1bc0f-0ff3-3f02-9a66-b859ccd310ed",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
     }
   ],
   "services": [
     {
       "id": "svc-den-water",
-      "placeId": "p-den-water_refill",
+      "placeId": "p-den-water-abc",
       "category": "WATER_REFILL",
-      "operator": "DEN official source",
-      "instructionKey": "den.water_refill.v1"
-    },
-    {
-      "id": "svc-den-wifi",
-      "placeId": "p-den-wifi",
-      "category": "WIFI",
-      "operator": "DEN official source",
-      "instructionKey": "den.wifi.v1"
+      "operator": "Denver International Airport",
+      "eligibility": "All passengers on Concourses A, B and C",
+      "instructionKey": "den.water.concourses"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-den-city-rail",
-      "origin": "p-den-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-den-rtd-aline",
+      "origin": "p-den-transit-center",
+      "destination": "Denver Union Station",
       "modes": [
-        "RAIL"
+        "RAIL",
+        "BUS"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "RTD A Line",
+          "direction": "To Denver Union Station"
         }
       ],
-      "instructionKey": "den.rail.city_link"
+      "calendar": "RTD approx. 03:30-00:00 (last bus 01:28)",
+      "boardingPoint": "DEN Transit Center, south end of Jeppesen Terminal",
+      "instructionKey": "den.rail.aline"
     }
   ],
   "offers": [
     {
-      "id": "off-den-rail-unknown",
-      "journeyId": "jrn-den-city-rail",
-      "priceType": "UNKNOWN",
+      "id": "off-den-rtd-daypass",
+      "journeyId": "jrn-den-rtd-aline",
+      "priceType": "FIXED",
+      "amount": "10.00",
+      "currency": "USD",
       "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "purchaseChannel": "RTD day pass (all RTD services)",
+      "conditions": "Official page lists USD 10 one-day pass across the RTD district."
     }
   ],
   "evidence": [
     {
-      "id": "ev-den-1",
-      "url": "https://www.flydenver.com/at-the-airport/services-and-amenities/",
-      "publisher": "www.flydenver.com",
-      "locator": "v1 fact source (WATER_REFILL)",
-      "sourceLanguage": "en",
-      "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
-    },
-    {
-      "id": "ev-den-2",
-      "url": "https://www.flydenver.com/at-the-airport/services-and-amenities/wifi-and-technology/",
-      "publisher": "www.flydenver.com",
-      "locator": "v1 fact source (FREE_WIFI)",
-      "sourceLanguage": "en",
-      "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
-    },
-    {
-      "id": "ev-den-3",
+      "id": "ev-den-rtd",
       "url": "https://www.flydenver.com/parking-and-transportation/to-and-from/public-bus-or-train-rtd/",
-      "publisher": "www.flydenver.com",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "publisher": "Denver International Airport",
+      "locator": "Public Bus or Train (RTD)",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-den-water",
+      "url": "https://www.flydenver.com/at-the-airport/services-and-amenities/",
+      "publisher": "Denver International Airport",
+      "locator": "Water Bottle Filling Stations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-06-22"
     }
   ],
   "claims": [
     {
       "subjectId": "svc-den-water",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "eligibility"
       ],
       "evidenceIds": [
-        "ev-den-1"
+        "ev-den-water"
       ]
     },
     {
-      "subjectId": "svc-den-wifi",
+      "subjectId": "jrn-den-rtd-aline",
       "fields": [
-        "category",
-        "placeId"
+        "legs",
+        "calendar",
+        "boardingPoint"
       ],
       "evidenceIds": [
-        "ev-den-2"
+        "ev-den-rtd"
       ]
     },
     {
-      "subjectId": "jrn-den-city-rail",
+      "subjectId": "off-den-rtd-daypass",
       "fields": [
-        "modes",
-        "legs"
+        "amount",
+        "currency",
+        "conditions"
       ],
       "evidenceIds": [
-        "ev-den-3"
+        "ev-den-rtd"
       ]
     }
   ],
   "copyEn": {
-    "den.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
-    "den.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "den.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "den.water.concourses": "Water bottle filling stations located at the center core and sub cores near restrooms on Concourses A, B and C.",
+    "den.rail.aline": "RTD A Line rail & bus routes (AB/AL/AT/104L/145X/169L) depart DEN Transit Center at south end of Jeppesen Terminal (Level 5 down to ground). One-day pass USD 10."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "concourse-a",
+        "concourse-b",
+        "concourse-c"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
+        "transit",
+        "city_arrival"
       ],
       "topics": [
-        "water_refill",
-        "wifi",
-        "rail_to_city"
+        "water_refill"
       ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+      "status": "VERIFIED"
     },
     {
       "terminals": [
-        "unspecified"
+        "jeppesen"
       ],
       "scenarios": [
         "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "shower",
-        "rest_area",
-        "lounges",
-        "terminal_transfer"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
         "overnight"
       ],
       "topics": [
-        "last_service",
-        "rest_area"
+        "rail_to_city"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "status": "VERIFIED"
     }
   ]
 }

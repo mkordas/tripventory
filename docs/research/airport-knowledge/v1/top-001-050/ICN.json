@@ -4,277 +4,271 @@
   "iata": "ICN",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t1",
+      "name": "Passenger Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Passenger Terminal 2",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-icn-terminal-unspecified",
+      "id": "p-icn-t1-transit-hotel",
       "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "terminal": "t1",
+      "level": "4F",
+      "gateOrLandmark": "Near Gate 11 (Duty-Free Area)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-icn-t1-nap-east",
+      "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
+      "terminal": "t1",
+      "level": "4F",
+      "gateOrLandmark": "East Transfer Lounge (NAP Zone)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-icn-t1-shower-g25-g29",
+      "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
+      "terminal": "t1",
+      "level": "4F",
+      "gateOrLandmark": "Near Gate 25 (East) and Gate 29 (West), Transfer Lounge",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-icn-t1-spa-on-air",
+      "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
+      "terminal": "t1",
+      "level": "B1",
+      "gateOrLandmark": "Spa On Air, East side of B1",
       "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     },
     {
-      "id": "p-icn-shower",
+      "id": "p-icn-t2-matina-gold",
       "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "TRANSIT",
-      "securitySide": "AIRSIDE",
-      "borderSide": "INTERNATIONAL_TRANSIT"
-    },
-    {
-      "id": "p-icn-rest_area",
-      "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "TRANSIT",
-      "securitySide": "AIRSIDE",
-      "borderSide": "INTERNATIONAL_TRANSIT"
-    },
-    {
-      "id": "p-icn-transit_hotel",
-      "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "TRANSIT",
-      "securitySide": "AIRSIDE",
-      "borderSide": "INTERNATIONAL_TRANSIT"
-    },
-    {
-      "id": "p-icn-lounge",
-      "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "terminal": "t2",
+      "level": "4F",
+      "gateOrLandmark": "Across from Gate 249 (Matina Gold Lounge)",
       "flow": "DEPARTURES",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
     },
     {
-      "id": "p-icn-wifi",
+      "id": "p-icn-t1-rail",
       "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "t1",
+      "gateOrLandmark": "Incheon Airport Transportation Center (AREX)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
   "services": [
     {
-      "id": "svc-icn-shower",
-      "placeId": "p-icn-shower",
-      "category": "SHOWER",
-      "operator": "ICN official source",
-      "instructionKey": "icn.shower.v1"
-    },
-    {
-      "id": "svc-icn-sleep",
-      "placeId": "p-icn-rest_area",
-      "category": "REST_AREA",
-      "operator": "ICN official source",
-      "instructionKey": "icn.rest_area.v1"
-    },
-    {
-      "id": "svc-icn-transit-hotel",
-      "placeId": "p-icn-transit_hotel",
+      "id": "svc-icn-hotel-t1",
+      "placeId": "p-icn-t1-transit-hotel",
       "category": "TRANSIT_HOTEL",
-      "operator": "ICN official source",
-      "instructionKey": "icn.transit_hotel.v1"
+      "operator": "Incheon Airport Transit Hotel",
+      "hours": "24 hours daily",
+      "instructionKey": "icn.hotel.t1"
     },
     {
-      "id": "svc-icn-lounge-ppu",
-      "placeId": "p-icn-lounge",
+      "id": "svc-icn-nap-t1-east",
+      "placeId": "p-icn-t1-nap-east",
+      "category": "REST_AREA",
+      "operator": "Incheon International Airport",
+      "hours": "24 hours daily",
+      "instructionKey": "icn.rest.nap_t1"
+    },
+    {
+      "id": "svc-icn-shower-free-t1",
+      "placeId": "p-icn-t1-shower-g25-g29",
+      "category": "SHOWER",
+      "operator": "Incheon International Airport",
+      "eligibility": "Free for transit passengers in T1 4F transfer lounges (opens 06:30)",
+      "instructionKey": "icn.shower.free_t1"
+    },
+    {
+      "id": "svc-icn-spa-b1",
+      "placeId": "p-icn-t1-spa-on-air",
+      "category": "SHOWER",
+      "operator": "Spa On Air",
+      "instructionKey": "icn.shower.spa_b1"
+    },
+    {
+      "id": "svc-icn-matina-gold-t2",
+      "placeId": "p-icn-t2-matina-gold",
       "category": "LOUNGE",
-      "operator": "ICN official source",
-      "instructionKey": "icn.lounge.v1"
-    },
-    {
-      "id": "svc-icn-wifi",
-      "placeId": "p-icn-wifi",
-      "category": "WIFI",
-      "operator": "ICN official source",
-      "instructionKey": "icn.wifi.v1"
+      "operator": "Matina Gold Lounge",
+      "instructionKey": "icn.lounge.matina_t2"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-icn-city-rail",
-      "origin": "p-icn-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-icn-arex",
+      "origin": "p-icn-t1-rail",
+      "destination": "Seoul Station (AREX)",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "AREX",
+          "direction": "To Seoul Station"
         }
       ],
-      "instructionKey": "icn.rail.city_link"
+      "instructionKey": "icn.rail.arex"
     }
   ],
   "offers": [
     {
-      "id": "off-icn-rail-unknown",
-      "journeyId": "jrn-icn-city-rail",
-      "priceType": "UNKNOWN",
-      "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "id": "off-icn-shower-free-t1",
+      "serviceId": "svc-icn-shower-free-t1",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "KRW",
+      "unit": "PER_USE",
+      "conditions": "Complimentary for transit passengers."
     }
   ],
   "evidence": [
     {
-      "id": "ev-icn-1",
+      "id": "ev-icn-facilities",
       "url": "https://www.airport.kr/ap_en/1536/subview.do",
-      "publisher": "www.airport.kr",
-      "locator": "v1 fact source (AIRSIDE_SHOWERS)",
+      "publisher": "Incheon International Airport",
+      "locator": "Convenience & Public Facilities (Transit Hotel, NAP Zone)",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-icn-2",
-      "url": "https://www.airport.kr/ap_en/1542/subview.do?enc=Zm5jdDF8QEB8JTJGZmFxYmJzJTJGYXBfZW4lMkZmYXFCYnNBcnRjbExpc3QuZG8lM0ZwYWdlJTNENCUyNg%3D%3D",
-      "publisher": "www.airport.kr",
-      "locator": "v1 fact source (PAY_PER_USE_LOUNGE)",
+      "id": "ev-icn-showers",
+      "url": "https://www.airport.kr/ap_en/6636/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGYXBfZW4lMkY5MzclMkYxMzgxNjUlMkZhcnRjbFZpZXcuZG8lM0Y%3D",
+      "publisher": "Incheon International Airport",
+      "locator": "Transit Passenger Showers & Spa On Air",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-icn-3",
+      "id": "ev-icn-rail",
       "url": "https://www.airport.kr/ap_en/1512/subview.do",
-      "publisher": "www.airport.kr",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "publisher": "Incheon International Airport",
+      "locator": "Airport Railroad (AREX)",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-23"
     }
   ],
   "claims": [
     {
-      "subjectId": "svc-icn-shower",
+      "subjectId": "svc-icn-hotel-t1",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "hours"
       ],
       "evidenceIds": [
-        "ev-icn-1"
+        "ev-icn-facilities"
       ]
     },
     {
-      "subjectId": "svc-icn-sleep",
+      "subjectId": "svc-icn-nap-t1-east",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "hours"
       ],
       "evidenceIds": [
-        "ev-icn-1"
+        "ev-icn-facilities"
       ]
     },
     {
-      "subjectId": "svc-icn-transit-hotel",
+      "subjectId": "svc-icn-shower-free-t1",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "eligibility"
       ],
       "evidenceIds": [
-        "ev-icn-1"
+        "ev-icn-showers"
       ]
     },
     {
-      "subjectId": "svc-icn-lounge-ppu",
+      "subjectId": "svc-icn-spa-b1",
       "fields": [
-        "category",
         "placeId"
       ],
       "evidenceIds": [
-        "ev-icn-2"
+        "ev-icn-showers"
       ]
     },
     {
-      "subjectId": "svc-icn-wifi",
+      "subjectId": "svc-icn-matina-gold-t2",
       "fields": [
-        "category",
         "placeId"
       ],
       "evidenceIds": [
-        "ev-icn-2"
+        "ev-icn-showers"
       ]
     },
     {
-      "subjectId": "jrn-icn-city-rail",
+      "subjectId": "jrn-icn-arex",
       "fields": [
         "modes",
         "legs"
       ],
       "evidenceIds": [
-        "ev-icn-3"
+        "ev-icn-rail"
       ]
     }
   ],
   "copyEn": {
-    "icn.shower.v1": "Airside showers confirmed by official source; fee and exact gate position pending detailed pass.",
-    "icn.rest_area.v1": "Airside sleep/rest area confirmed by official source; exact location and eligibility pending detailed pass.",
-    "icn.transit_hotel.v1": "Airside transit hotel confirmed by official source; room rates and minimum stay pending detailed pass.",
-    "icn.lounge.v1": "Pay-per-use lounge confirmed by official source; individual branches, hours and fees pending detailed pass.",
-    "icn.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "icn.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "icn.hotel.t1": "24h airside Transit Hotel in T1, 4F near Gate 11.",
+    "icn.rest.nap_t1": "24h free NAP Zone in T1 East Transfer Lounge (4F).",
+    "icn.shower.free_t1": "Free transit passenger showers in T1 4F near Gate 25 (East) and Gate 29 (West). Opens 06:30 (T2 Gate 268 opens 08:00).",
+    "icn.shower.spa_b1": "Landside Spa On Air on T1 B1 East (overnight/red-eye showers; paid).",
+    "icn.lounge.matina_t2": "Matina Gold Lounge on T2 4F across from Gate 249.",
+    "icn.rail.arex": "Airport Railroad (AREX) connects ICN to Seoul."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "t1",
+        "t2"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
+        "transit",
+        "overnight"
       ],
       "topics": [
         "shower",
         "rest_area",
-        "transit_hotel",
-        "lounges",
-        "wifi",
+        "transit_hotel"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
         "rail_to_city"
       ],
       "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "terminal_transfer"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "note": "AREX express/all-stop fares and last train times pending direct check."
     }
   ]
 }

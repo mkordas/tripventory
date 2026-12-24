@@ -4,159 +4,159 @@
   "iata": "LAX",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    },
+    {
+      "id": "tb",
+      "name": "Tom Bradley International Terminal (Terminal B)",
+      "active": true
+    },
+    {
+      "id": "t4",
+      "name": "Terminal 4",
+      "active": true
+    },
+    {
+      "id": "t5",
+      "name": "Terminal 5",
+      "active": true
+    },
+    {
+      "id": "t6",
+      "name": "Terminal 6",
+      "active": true
+    },
+    {
+      "id": "t7",
+      "name": "Terminal 7",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-lax-terminal-unspecified",
+      "id": "p-lax-arrivals-curb",
       "airportId": "bbcf1f02-cfaf-3697-a580-cd4cf6d1bc35",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-lax-wifi",
-      "airportId": "bbcf1f02-cfaf-3697-a580-cd4cf6d1bc35",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "tb",
+      "level": "Lower / Arrivals",
+      "gateOrLandmark": "Pink pillars, inside curb outside baggage claim (all terminals)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
-  "services": [
-    {
-      "id": "svc-lax-wifi",
-      "placeId": "p-lax-wifi",
-      "category": "WIFI",
-      "operator": "LAX official source",
-      "instructionKey": "lax.wifi.v1"
-    }
-  ],
+  "services": [],
   "journeys": [
     {
-      "id": "jrn-lax-city-rail",
-      "origin": "p-lax-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-lax-flyaway-union",
+      "origin": "p-lax-arrivals-curb",
+      "destination": "Los Angeles Union Station",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "LAX FlyAway (Union Station)",
+          "direction": "Nonstop to Union Station"
+        }
+      ],
+      "instructionKey": "lax.bus.flyaway"
+    },
+    {
+      "id": "jrn-lax-metro",
+      "origin": "p-lax-arrivals-curb",
+      "destination": "Los Angeles Metro Rail",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "LA Metro",
+          "direction": "LAX Metro Transit Center"
         }
       ],
-      "instructionKey": "lax.rail.city_link"
+      "instructionKey": "lax.rail.metro"
     }
   ],
-  "offers": [
-    {
-      "id": "off-lax-rail-unknown",
-      "journeyId": "jrn-lax-city-rail",
-      "priceType": "UNKNOWN",
-      "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
-    }
-  ],
+  "offers": [],
   "evidence": [
     {
-      "id": "ev-lax-1",
-      "url": "https://www.flylax.com/lax-wifi",
-      "publisher": "www.flylax.com",
-      "locator": "v1 fact source (FREE_WIFI)",
+      "id": "ev-lax-flyaway",
+      "url": "https://shuttles.flylax.com/flyaway",
+      "publisher": "Los Angeles World Airports",
+      "locator": "FlyAway routes",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-23"
     },
     {
-      "id": "ev-lax-2",
+      "id": "ev-lax-metro",
       "url": "https://www.metro.net/destinations/lax/",
-      "publisher": "www.metro.net",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "publisher": "LA Metro",
+      "locator": "LAX destinations",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-23"
     }
   ],
   "claims": [
     {
-      "subjectId": "svc-lax-wifi",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-lax-1"
-      ]
-    },
-    {
-      "subjectId": "jrn-lax-city-rail",
+      "subjectId": "jrn-lax-flyaway-union",
       "fields": [
         "modes",
         "legs"
       ],
       "evidenceIds": [
-        "ev-lax-2"
+        "ev-lax-flyaway"
+      ]
+    },
+    {
+      "subjectId": "jrn-lax-metro",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-lax-metro"
       ]
     }
   ],
   "copyEn": {
-    "lax.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "lax.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "lax.bus.flyaway": "Official LAX FlyAway buses serve Union Station and Van Nuys from all terminals.",
+    "lax.rail.metro": "LA Metro rail connection serves LAX (shuttle/station access)."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "t1",
+        "t2",
+        "t3",
+        "tb",
+        "t4",
+        "t5",
+        "t6",
+        "t7"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
+        "city_arrival"
       ],
       "topics": [
-        "wifi",
-        "rail_to_city"
+        "rail_to_city",
+        "bus_to_city"
       ],
       "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "shower",
-        "rest_area",
-        "lounges",
-        "terminal_transfer"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "note": "Routes confirmed; current single fares and late-night headways pending."
     }
   ]
 }

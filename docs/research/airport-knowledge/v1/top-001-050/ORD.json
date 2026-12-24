@@ -4,81 +4,88 @@
   "iata": "ORD",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    },
+    {
+      "id": "t5",
+      "name": "Terminal 5 (International)",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-ord-terminal-unspecified",
+      "id": "p-ord-hilton-t2",
       "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "terminal": "t2",
+      "gateOrLandmark": "Hilton Chicago O'Hare Airport Hotel (near T2)",
       "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     },
     {
-      "id": "p-ord-wifi",
+      "id": "p-ord-blue-line",
       "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "t2",
+      "gateOrLandmark": "CTA Blue Line station (underground, connected to T1-T3)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
   "services": [
     {
-      "id": "svc-ord-wifi",
-      "placeId": "p-ord-wifi",
-      "category": "WIFI",
-      "operator": "ORD official source",
-      "instructionKey": "ord.wifi.v1"
+      "id": "svc-ord-hilton",
+      "placeId": "p-ord-hilton-t2",
+      "category": "HOTEL_LANDSIDE",
+      "operator": "Hilton Chicago O'Hare Airport",
+      "instructionKey": "ord.hotel.landside"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-ord-city-rail",
-      "origin": "p-ord-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-ord-cta-blue",
+      "origin": "p-ord-blue-line",
+      "destination": "Downtown Chicago (Loop)",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "CTA Blue Line",
+          "direction": "Inbound to Loop"
         }
       ],
-      "instructionKey": "ord.rail.city_link"
+      "instructionKey": "ord.rail.cta_blue"
     }
   ],
-  "offers": [
-    {
-      "id": "off-ord-rail-unknown",
-      "journeyId": "jrn-ord-city-rail",
-      "priceType": "UNKNOWN",
-      "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
-    }
-  ],
+  "offers": [],
   "evidence": [
     {
-      "id": "ev-ord-1",
-      "url": "https://www.flychicago.com/ohare/ServicesAmenities/services/Pages/technology.aspx",
-      "publisher": "www.flychicago.com",
-      "locator": "v1 fact source (FREE_WIFI)",
+      "id": "ev-ord-transit",
+      "url": "https://www.flychicago.com/ohare/tofrom/publictransit/Pages/default.aspx",
+      "publisher": "Chicago Department of Aviation",
+      "locator": "Public Transit — CTA Blue Line",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "reviewDue": "2027-01-23"
     },
     {
-      "id": "ev-ord-2",
-      "url": "https://www.flychicago.com/ohare/tofrom/publictransit/Pages/default.aspx",
-      "publisher": "www.flychicago.com",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "id": "ev-ord-hotel",
+      "url": "https://www.flychicago.com/ohare/ServicesAmenities/amenities/Pages/hotel.aspx",
+      "publisher": "Chicago Department of Aviation",
+      "locator": "On-Site Hotel",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
@@ -86,77 +93,58 @@
   ],
   "claims": [
     {
-      "subjectId": "svc-ord-wifi",
+      "subjectId": "svc-ord-hilton",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "operator"
       ],
       "evidenceIds": [
-        "ev-ord-1"
+        "ev-ord-hotel"
       ]
     },
     {
-      "subjectId": "jrn-ord-city-rail",
+      "subjectId": "jrn-ord-cta-blue",
       "fields": [
         "modes",
         "legs"
       ],
       "evidenceIds": [
-        "ev-ord-2"
+        "ev-ord-transit"
       ]
     }
   ],
   "copyEn": {
-    "ord.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "ord.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "ord.hotel.landside": "Hilton Chicago O'Hare Airport Hotel is landside near Terminal 2 (not airside transit).",
+    "ord.rail.cta_blue": "CTA Blue Line provides train service between O'Hare and downtown Chicago."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "t1",
+        "t2",
+        "t3",
+        "t5"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
+        "city_arrival"
       ],
       "topics": [
-        "wifi",
         "rail_to_city"
       ],
       "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+      "note": "CTA Blue Line confirmed; fare/headway and T5 ATS connection pending."
     },
     {
       "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "shower",
-        "rest_area",
-        "lounges",
-        "terminal_transfer"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
+        "t2"
       ],
       "scenarios": [
         "overnight"
       ],
       "topics": [
-        "last_service",
-        "rest_area"
+        "hotel_landside"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "status": "VERIFIED"
     }
   ]
 }

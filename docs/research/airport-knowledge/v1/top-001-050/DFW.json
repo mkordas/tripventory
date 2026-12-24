@@ -4,159 +4,313 @@
   "iata": "DFW",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "a",
+      "name": "Terminal A",
+      "active": true
+    },
+    {
+      "id": "b",
+      "name": "Terminal B",
+      "active": true
+    },
+    {
+      "id": "c",
+      "name": "Terminal C",
+      "active": true
+    },
+    {
+      "id": "d",
+      "name": "Terminal D (International)",
+      "active": true
+    },
+    {
+      "id": "e",
+      "name": "Terminal E",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-dfw-terminal-unspecified",
+      "id": "p-dfw-skylink",
       "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
+      "terminal": "d",
+      "gateOrLandmark": "Skylink stations across Terminals A-E (inside security)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-dfw-wifi",
+      "id": "p-dfw-minute-suites-a",
       "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "a",
+      "gateOrLandmark": "Minute Suites, Terminal A",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-dfw-minute-suites-d",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "d",
+      "gateOrLandmark": "Minute Suites, Terminal D",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-dfw-club-d27",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "d",
+      "gateOrLandmark": "Near Gate D27 (The Club DFW)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-dfw-ppl-e31",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "e",
+      "gateOrLandmark": "Near Gate E31 (Plaza Premium Lounge)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-dfw-rail-landside",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "terminal": "a",
+      "gateOrLandmark": "DFW Airport public transit stations (DART / Trinity Metro / TRE)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
   "services": [
     {
-      "id": "svc-dfw-wifi",
-      "placeId": "p-dfw-wifi",
-      "category": "WIFI",
-      "operator": "DFW official source",
-      "instructionKey": "dfw.wifi.v1"
+      "id": "svc-dfw-skylink",
+      "placeId": "p-dfw-skylink",
+      "category": "TERMINAL_TRANSFER",
+      "operator": "DFW International Airport",
+      "eligibility": "Free, accessible airside train connecting all 5 terminals A-E inside security",
+      "instructionKey": "dfw.transfer.skylink"
+    },
+    {
+      "id": "svc-dfw-minute-a",
+      "placeId": "p-dfw-minute-suites-a",
+      "category": "REST_AREA",
+      "operator": "Minute Suites",
+      "amenities": [
+        "daybed",
+        "workstation",
+        "wifi",
+        "charging"
+      ],
+      "instructionKey": "dfw.rest.minute_suites"
+    },
+    {
+      "id": "svc-dfw-minute-d",
+      "placeId": "p-dfw-minute-suites-d",
+      "category": "REST_AREA",
+      "operator": "Minute Suites",
+      "amenities": [
+        "daybed",
+        "workstation",
+        "wifi",
+        "charging",
+        "showers_select"
+      ],
+      "instructionKey": "dfw.rest.minute_suites"
+    },
+    {
+      "id": "svc-dfw-club-d27",
+      "placeId": "p-dfw-club-d27",
+      "category": "LOUNGE",
+      "operator": "The Club DFW",
+      "hours": "04:00-22:30",
+      "instructionKey": "dfw.lounge.club_d"
+    },
+    {
+      "id": "svc-dfw-ppl-e31",
+      "placeId": "p-dfw-ppl-e31",
+      "category": "LOUNGE",
+      "operator": "Plaza Premium Lounge",
+      "hours": "06:00-20:00",
+      "instructionKey": "dfw.lounge.ppl_e"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-dfw-city-rail",
-      "origin": "p-dfw-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-dfw-rail",
+      "origin": "p-dfw-rail-landside",
+      "destination": "Dallas / Fort Worth (DART / Trinity Metro / TRE)",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "DART / Trinity Metro / TRE",
+          "direction": "To Dallas or Fort Worth"
         }
       ],
-      "instructionKey": "dfw.rail.city_link"
+      "instructionKey": "dfw.rail.links"
     }
   ],
   "offers": [
     {
-      "id": "off-dfw-rail-unknown",
-      "journeyId": "jrn-dfw-city-rail",
-      "priceType": "UNKNOWN",
-      "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "id": "off-dfw-skylink-free",
+      "serviceId": "svc-dfw-skylink",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_PERSON"
     }
   ],
   "evidence": [
     {
-      "id": "ev-dfw-1",
-      "url": "https://www.dfwairport.com/explore/wifi-tech/",
-      "publisher": "www.dfwairport.com",
-      "locator": "v1 fact source (FREE_WIFI)",
+      "id": "ev-dfw-guide",
+      "url": "https://www.dfwairport.com/guide/",
+      "publisher": "DFW International Airport",
+      "locator": "Airport Guide — Skylink",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-dfw-2",
-      "url": "https://www.dfwairport.com/explore/transportation/publictransit/",
-      "publisher": "www.dfwairport.com",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "id": "ev-dfw-lounges",
+      "url": "https://www.dfwairport.com/explore/lounges/",
+      "publisher": "DFW International Airport",
+      "locator": "Lounges & Minute Suites",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-dfw-transit",
+      "url": "https://www.dfwairport.com/explore/transportation/publictransit/",
+      "publisher": "DFW International Airport",
+      "locator": "Public Transit",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
     }
   ],
   "claims": [
     {
-      "subjectId": "svc-dfw-wifi",
+      "subjectId": "svc-dfw-skylink",
       "fields": [
-        "category",
-        "placeId"
+        "placeId",
+        "eligibility"
       ],
       "evidenceIds": [
-        "ev-dfw-1"
+        "ev-dfw-guide"
       ]
     },
     {
-      "subjectId": "jrn-dfw-city-rail",
+      "subjectId": "svc-dfw-minute-a",
+      "fields": [
+        "placeId",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-dfw-lounges"
+      ]
+    },
+    {
+      "subjectId": "svc-dfw-minute-d",
+      "fields": [
+        "placeId",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-dfw-lounges"
+      ]
+    },
+    {
+      "subjectId": "svc-dfw-club-d27",
+      "fields": [
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-dfw-lounges"
+      ]
+    },
+    {
+      "subjectId": "svc-dfw-ppl-e31",
+      "fields": [
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-dfw-lounges"
+      ]
+    },
+    {
+      "subjectId": "jrn-dfw-rail",
       "fields": [
         "modes",
         "legs"
       ],
       "evidenceIds": [
-        "ev-dfw-2"
+        "ev-dfw-transit"
       ]
     }
   ],
   "copyEn": {
-    "dfw.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "dfw.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "dfw.transfer.skylink": "Free, accessible Skylink train connects all five terminals (A-E) inside security.",
+    "dfw.rest.minute_suites": "Paid private suites with daybeds, workstations, Wi-Fi and charging; select locations offer showers.",
+    "dfw.lounge.club_d": "The Club DFW near Gate D27 (04:00-22:30).",
+    "dfw.lounge.ppl_e": "Plaza Premium Lounge near Gate E31 in Terminal E (06:00-20:00).",
+    "dfw.rail.links": "Regional rail connections available via DART, Trinity Metro and TRE."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
       ],
       "scenarios": [
-        "city_arrival",
         "transit"
       ],
       "topics": [
-        "wifi",
+        "terminal_transfer"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "a",
+        "d",
+        "e"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "lounges",
+        "rest_area"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
         "rail_to_city"
       ],
       "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "shower",
-        "rest_area",
-        "lounges",
-        "terminal_transfer"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "note": "Fares and exact last-train times pending operator check (DART/Trinity Metro/TRE)."
     }
   ]
 }

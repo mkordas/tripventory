@@ -4,150 +4,188 @@
   "iata": "IST",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "main",
+      "name": "Main Terminal (Domestic & International)",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-ist-terminal-unspecified",
+      "id": "p-ist-m11",
       "airportId": "f996ae33-2d9e-3edf-a313-ef3f4404ce14",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "terminal": "main",
+      "gateOrLandmark": "M11 Metro Station (linked via guide paths to Departures Gate 4)",
       "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
     },
     {
-      "id": "p-ist-wifi",
+      "id": "p-ist-iga-lounge",
       "airportId": "f996ae33-2d9e-3edf-a313-ef3f4404ce14",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
+      "terminal": "main",
+      "gateOrLandmark": "iGA Lounge (International Departures, after passport control, left corridor)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-ist-iga-popup",
+      "airportId": "f996ae33-2d9e-3edf-a313-ef3f4404ce14",
+      "terminal": "main",
+      "gateOrLandmark": "iGA Pop-Up Lounge (opposite Gate A6A, International Departures)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-ist-iga-sleepod",
+      "airportId": "f996ae33-2d9e-3edf-a313-ef3f4404ce14",
+      "terminal": "main",
+      "gateOrLandmark": "iGA Sleepod (International Departures, before D Gates)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
     }
   ],
   "services": [
     {
-      "id": "svc-ist-wifi",
-      "placeId": "p-ist-wifi",
-      "category": "WIFI",
-      "operator": "IST official source",
-      "instructionKey": "ist.wifi.v1"
+      "id": "svc-ist-iga-lounge",
+      "placeId": "p-ist-iga-lounge",
+      "category": "LOUNGE",
+      "operator": "iGA Istanbul Airport",
+      "hours": "24 hours daily",
+      "instructionKey": "ist.lounge.iga"
+    },
+    {
+      "id": "svc-ist-iga-popup",
+      "placeId": "p-ist-iga-popup",
+      "category": "LOUNGE",
+      "operator": "iGA Istanbul Airport",
+      "instructionKey": "ist.lounge.popup"
+    },
+    {
+      "id": "svc-ist-sleepod",
+      "placeId": "p-ist-iga-sleepod",
+      "category": "REST_AREA",
+      "operator": "iGA Sleepod",
+      "hours": "24 hours daily",
+      "instructionKey": "ist.rest.sleepod"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-ist-city-rail",
-      "origin": "p-ist-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-ist-m11-metro",
+      "origin": "p-ist-m11",
+      "destination": "Gayrettepe / Halkalı (M11 Metro)",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "M11 Metro",
+          "direction": "To Gayrettepe or Halkalı (Halkalı-Arnavutköy opened 2026-06-20)"
         }
       ],
-      "instructionKey": "ist.rail.city_link"
+      "boardingPoint": "Metro station linked to Departures Gate 4",
+      "instructionKey": "ist.rail.m11"
     }
   ],
-  "offers": [
-    {
-      "id": "off-ist-rail-unknown",
-      "journeyId": "jrn-ist-city-rail",
-      "priceType": "UNKNOWN",
-      "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
-    }
-  ],
+  "offers": [],
   "evidence": [
     {
-      "id": "ev-ist-1",
-      "url": "https://www.istairport.com/en/flights/airport-guides/departing-passenger-guide?locale=en",
-      "publisher": "www.istairport.com",
-      "locator": "v1 fact source (FREE_WIFI)",
-      "sourceLanguage": "en",
+      "id": "ev-ist-transport",
+      "url": "https://www.istairport.com/havalimani/havalimani-ulasim",
+      "publisher": "iGA Istanbul Airport",
+      "locator": "M11 Metro, Havaist & IETT",
+      "sourceLanguage": "tr",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-ist-age-friendly",
+      "url": "https://www.istairport.com/ucuslar/havalimani-rehberleri/transfer-yolcu-rehberi/hizmetler/yolcu-hizmetleri/yas-dostu-havalimani",
+      "publisher": "iGA Istanbul Airport",
+      "locator": "iGA Lounge, Sleepod & accessibility",
+      "sourceLanguage": "tr",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     }
   ],
   "claims": [
     {
-      "subjectId": "svc-ist-wifi",
+      "subjectId": "jrn-ist-m11-metro",
       "fields": [
-        "category",
-        "placeId"
+        "legs",
+        "boardingPoint"
       ],
       "evidenceIds": [
-        "ev-ist-1"
+        "ev-ist-transport"
       ]
     },
     {
-      "subjectId": "jrn-ist-city-rail",
+      "subjectId": "svc-ist-iga-lounge",
       "fields": [
-        "modes",
-        "legs"
+        "placeId",
+        "hours"
       ],
       "evidenceIds": [
-        "ev-ist-1"
+        "ev-ist-age-friendly"
+      ]
+    },
+    {
+      "subjectId": "svc-ist-iga-popup",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-ist-age-friendly"
+      ]
+    },
+    {
+      "subjectId": "svc-ist-sleepod",
+      "fields": [
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-ist-age-friendly"
       ]
     }
   ],
   "copyEn": {
-    "ist.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "ist.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "ist.rail.m11": "M11 Metro connects IST to Gayrettepe and (since 2026-06-20) Halkalı. Accessible route links station to Departures Gate 4. Havaist and 5 accessible IETT bus routes also serve the city.",
+    "ist.lounge.iga": "iGA Lounge in International Departures airside (after passport control, left corridor).",
+    "ist.lounge.popup": "iGA Pop-Up Lounge opposite Gate A6A in International Departures.",
+    "ist.rest.sleepod": "iGA Sleepod in International Departures airside before D Gates (24h)."
   },
   "coverage": [
     {
       "terminals": [
-        "unspecified"
+        "main"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
+        "city_arrival"
       ],
       "topics": [
-        "wifi",
         "rail_to_city"
       ],
-      "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+      "status": "VERIFIED",
+      "note": "Includes 2026-06-20 Halkalı extension."
     },
     {
       "terminals": [
-        "unspecified"
+        "main"
       ],
       "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "shower",
-        "rest_area",
-        "lounges",
-        "terminal_transfer"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
+        "transit",
         "overnight"
       ],
       "topics": [
-        "last_service",
+        "lounges",
         "rest_area"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "status": "PARTIAL",
+      "note": "Locations confirmed; walk-in fees and shower access pending check."
     }
   ]
 }
