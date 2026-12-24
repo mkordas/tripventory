@@ -94,12 +94,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(wanted).isVisible()
         assertThat(visited).isVisible()
         assertThat(row(Regex("^Taj Mahal .* Want(?: |$)"))).hasCount(0)
-        visited.scrollComposeIntoView()
+        visited.scrollComposeInMainList()
         captureEvidence("explore-dream-map-populated-wide")
 
         page.setViewportSize(390, 844)
         assertThat(wanted).isVisible()
-        visited.scrollComposeIntoView(bottomInset = 112.0)
+        // The map consumes wheel events over its canvas; scroll the real outer list gutter.
+        visited.scrollComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
         val box = checkNotNull(visited.boundingBox())
         val bottom = checkNotNull(page.locator("#navigation-explore").boundingBox())
         assertTrue(box.y >= 0.0 && box.y + box.height <= bottom.y, "Fulfilled dream must fit above mobile navigation")
