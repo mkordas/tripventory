@@ -392,6 +392,8 @@ def main(argv: list[str] | None = None) -> int:
     for path in args.wikidata:
         if not path.is_file():
             raise BootstrapError(f"Wikidata input does not exist: {path}")
+        if path.resolve() == output or (output.exists() and path.samefile(output)):
+            raise BootstrapError("output must not overwrite a pinned Wikidata input")
     candidates, _ = build_candidates(catalogue_root, load_wikidata([path.resolve() for path in args.wikidata]))
     write_worksheet(output, candidates)
     return 0

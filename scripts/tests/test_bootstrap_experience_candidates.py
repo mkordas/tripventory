@@ -1,5 +1,6 @@
 """Unit tests for scripts/bootstrap-experience-candidates.py."""
 
+import csv
 import hashlib
 import importlib.util
 import json
@@ -101,31 +102,40 @@ class BootstrapExperienceCandidatesTest(unittest.TestCase):
         self.assertEqual(first, output.read_text(encoding="utf-8"))
         self.assertIn("\t".join(mod.WORKSHEET_HEADER) + "\n", first)
         lines = first.splitlines()
-        self.assertEqual(4, len(lines))
-        rows = dict(line.split("\t", 1) for line in lines[1:])
+        self.assertEqual(5, len(lines), "header plus four unseeded canonical candidates")
+        rows = {row["place_key"]: row for row in csv.DictReader(lines, delimiter="\t", quoting=csv.QUOTE_NONE)}
         self.assertEqual(
             ["unesco:501", "unesco:502", "curated:south-america-unseeded", "curated:europe-unseeded"],
             list(rows),
         )
-        q501 = rows["unesco:501"].split("\t")
-        self.assertEqual("UNESCO", q501[1])
-        self.assertEqual("Q501", q501[3])
-        self.assertEqual("NATURAL", q501[4])
-        self.assertEqual("SA", q501[6])
-        self.assertEqual("-22.95", q501[8])
-        self.assertEqual("-43.21", q501[9])
-        self.assertEqual("https://example.org/park", q501[10])
-        self.assertEqual("https://whc.unesco.org/en/list/501/", q501[11])
-        self.assertEqual("NO", q501[12])
-        q502 = rows["unesco:502"].split("\t")
-        self.assertEqual("", q502[10])
-        self.assertEqual("YES", rows["curated:europe-unseeded"].split("\t")[12])
+        q501 = rows["unesco:501"]
+        self.assertEqual("UNESCO", q501["source"])
+        self.assertEqual("Q501", q501["wikidata_id"])
+        self.assertEqual("NATURAL", q501["category"])
+        self.assertEqual("SA", q501["continent"])
+        self.assertEqual("-22.95", q501["latitude"])
+        self.assertEqual("-43.21", q501["longitude"])
+        self.assertEqual("https://example.org/park", q501["official_website"])
+        self.assertEqual("https://whc.unesco.org/en/list/501/", q501["primary_source_url"])
+        self.assertEqual("NO", q501["primary_source_missing"])
+        self.assertEqual("", rows["unesco:502"]["official_website"])
+        self.assertEqual("YES", rows["curated:europe-unseeded"]["primary_source_missing"])
 
         generated = root.parent / "second-experience-candidates.tsv"
         self.assertEqual(0, mod.main([
             "--catalogue-root", str(root), "--wikidata", str(wikidata), "--output", str(generated),
         ]))
         self.assertEqual(first, generated.read_text(encoding="utf-8"))
+
+    def test_output_does_not_overwrite_external_pinned_input(self):
+        root, wikidata = self._fixture()
+        with tempfile.TemporaryDirectory() as external:
+            pinned = Path(external) / "pinned.json"
+            pinned.write_bytes(wikidata.read_bytes())
+            before = pinned.read_bytes()
+            with self.assertRaises(mod.BootstrapError):
+                mod.main(["--catalogue-root", str(root), "--wikidata", str(pinned), "--output", str(pinned)])
+            self.assertEqual(before, pinned.read_bytes())
 
     def test_output_inside_catalogue_is_rejected_without_mutation(self):
         root, _ = self._fixture()
