@@ -1,2 +1,2 @@
-"NSLocationWhenInUseUsageDescription" = "Tripventory nutzt deinen aktuellen Standort einmal für „In meiner Nähe“. Wenn du den Reisemodus aktivierst, erkennt es außerdem besuchte Orte in der Nähe, ohne rohe GPS-Samples hochzuladen.";
+"NSLocationWhenInUseUsageDescription" = "Tripventory nutzt deinen aktuellen Standort einmal für „In meiner Nähe“. Wenn du den Reisemodus aktivierst, erkennt es außerdem besuchte Orte in der Nähe, ohne rohe GPS-Samples hochzuladen. Eine Reise wird nur aufgezeichnet, wenn du die Aufzeichnung startest.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Tripventory setzt eine ausdrücklich gestartete Reiseaufzeichnung fort oder erkennt Besuche lokal, wenn du den Reisemodus aktivierst. Rohdaten automatischer Besuche verlassen dein Gerät nie.";

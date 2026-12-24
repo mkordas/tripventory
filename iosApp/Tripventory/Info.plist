@@ -46,7 +46,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Tripventory uses your current location once for Around Me. If you turn on Travel Mode, it also detects nearby places you visit without uploading raw GPS samples.</string>
+	<string>Tripventory uses your current location once for Around Me and records a journey only when you start recording. If you turn on Travel Mode, it also detects nearby places you visit without uploading raw GPS samples.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Tripventory continues an explicitly started journey recording, or locally detects visits when you enable Travel Mode. Raw automatic-visit samples never leave your device.</string>
 	<key>UIBackgroundModes</key>

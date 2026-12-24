@@ -26,7 +26,7 @@ if (hasReleaseSigningInput && releaseSigningValues.any { it.isBlank() }) {
     error("Android release signing requires ANDROID_KEYSTORE_FILE, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD")
 }
 val releaseKeystore = if (hasReleaseSigningInput) file(releaseKeystorePath) else null
-if (hasReleaseSigningInput && releaseKeystore?.isFile != true) {
+if (hasReleaseSigningInput && releaseKeystore?.let { it.isFile && it.canRead() } != true) {
     error("ANDROID_KEYSTORE_FILE does not point to a readable keystore")
 }
 

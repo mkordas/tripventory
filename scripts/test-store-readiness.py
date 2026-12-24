@@ -38,22 +38,26 @@ def main() -> None:
         "NSPrivacyCollectedDataTypePreciseLocation",
         "NSPrivacyCollectedDataTypeAudioData",
         "NSPrivacyCollectedDataTypeUserID",
+        "NSPrivacyCollectedDataTypeEmailAddress",
+        "NSPrivacyCollectedDataTypeName",
+        "NSPrivacyCollectedDataTypeOtherUserContent",
     }
     require(set(collected) == expected_collected, "iOS collected-data declarations changed unexpectedly")
     for entry in collected.values():
         require(entry["NSPrivacyCollectedDataTypeLinked"] is True, "iOS linked data declaration changed unexpectedly")
         require(entry["NSPrivacyCollectedDataTypeTracking"] is False, "iOS tracking declaration changed unexpectedly")
         require(entry["NSPrivacyCollectedDataTypePurposes"] == ["NSPrivacyCollectedDataTypePurposeAppFunctionality"], "iOS purpose declaration changed unexpectedly")
-    required_api = manifest["NSPrivacyAccessedAPITypes"][0]
-    require(required_api["NSPrivacyAccessedAPIType"] == "NSPrivacyAccessedAPICategoryUserDefaults", "UserDefaults required-reason declaration missing")
-    require(required_api["NSPrivacyAccessedAPITypeReasons"] == ["CA92.1"], "UserDefaults required-reason code missing")
+    require(manifest["NSPrivacyAccessedAPITypes"] == [], "Audit direct required-reason APIs before adding declarations")
+    language = (ROOT / "composeApp/src/iosMain/kotlin/io/tripventory/compose/platform/PlatformLanguage.kt").read_text(encoding="utf-8")
+    require("NSLocale.preferredLanguages" in language and "AppleLanguages" not in language and "NSUserDefaults" not in language,
+            "Use the supported system language API rather than a system-written defaults key")
 
     with (ROOT / "iosApp/Tripventory/Info.plist").open("rb") as info_file:
         info = plistlib.load(info_file)
     require(info["ITSAppUsesNonExemptEncryption"] is False, "iOS export-compliance key must be false")
     when_in_use = info["NSLocationWhenInUseUsageDescription"]
     always = info["NSLocationAlwaysAndWhenInUseUsageDescription"]
-    require("Around Me" in when_in_use and "Travel Mode" in when_in_use, "English when-in-use location prompt is incomplete")
+    require("Around Me" in when_in_use and "Travel Mode" in when_in_use and "start recording" in when_in_use, "English when-in-use location prompt is incomplete")
     require("Travel Mode" in always and "never leave your device" in always, "English always location prompt is incomplete")
 
     locale_files = sorted((ROOT / "iosApp/Tripventory").glob("*.lproj/InfoPlist.strings"))
@@ -64,11 +68,12 @@ def main() -> None:
         require('"NSLocationAlwaysAndWhenInUseUsageDescription"' in content, f"{path} missing always location prompt")
 
     project = (ROOT / "iosApp/Tripventory.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
-    require("PrivacyInfo.xcprivacy in Resources" in project, "Privacy manifest is not bundled")
+    require(re.search(r"isa = PBXResourcesBuildPhase;[^}]*PrivacyInfo\.xcprivacy in Resources", project), "Privacy manifest is not in the actual target Resources phase")
     checklist = (ROOT / "docs/ops/STORE_READINESS.md").read_text(encoding="utf-8")
     require("does **not** claim" in checklist, "Checklist must not overclaim store readiness")
     for phrase in ["Draft Android Data safety answers", "Draft iOS App Privacy answers", "Operator handoff", "Unresolved blockers"]:
         require(phrase in checklist, f"Checklist section missing: {phrase}")
+    require("Pending review" in checklist and "exact draft state" in checklist, "Keep provider classifications and submission evidence provisional")
     require("TV-1070/R9" in checklist, "Checklist must retain physical release gates")
     secret_pattern = re.compile(r"(storePassword|keyPassword)\s*=\s*\"[^$]")
     require(not secret_pattern.search(android_build), "Android signing contains a literal password")
