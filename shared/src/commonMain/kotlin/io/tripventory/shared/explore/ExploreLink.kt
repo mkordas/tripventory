@@ -55,6 +55,9 @@ sealed interface ExploreAreaLinkBuildResult {
 
     /** Returned when camera coordinates or zoom are invalid. */
     data object InvalidCamera : ExploreAreaLinkBuildResult
+
+    /** The resulting link cannot be parsed within the public length bound. */
+    data object TooLong : ExploreAreaLinkBuildResult
 }
 
 /** Codec and strict validator for public Explore area links (`#/explore?lat=...&lon=...&z=...`). */
@@ -154,6 +157,7 @@ object ExploreLinkCodec {
         val hash = encodeHash(link)
         val normalizedOrigin = webBaseUrl?.trim()?.trimEnd('/')?.takeIf { safeOriginPattern.matches(it) }
         val url = normalizedOrigin?.let { "$it/$hash" }
+        if ((url ?: hash).length > MAX_LINK_LENGTH) return ExploreAreaLinkBuildResult.TooLong
         return ExploreAreaLinkBuildResult.Ready(
             link = link,
             hash = hash,

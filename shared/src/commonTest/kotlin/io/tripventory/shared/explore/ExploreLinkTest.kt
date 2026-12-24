@@ -19,6 +19,17 @@ import kotlin.test.assertTrue
 
 class ExploreLinkTest {
 
+    @Test
+    fun tooLongPublicLinkIsNotPresentedAsShareable() {
+        val codes = (0 until 20).map { "A".repeat(46) + it.toString().padStart(2, '0') }.toSet()
+        val result = ExploreLinkCodec.build(
+            center = GeoPoint(52.0, 21.0), zoom = 12.0,
+            filter = ExploreFilter(categories = codes, setCodes = codes, queryText = "ą".repeat(120)),
+            webBaseUrl = "https://example.invalid",
+        )
+        assertIs<ExploreAreaLinkBuildResult.TooLong>(result)
+    }
+
     private fun samplePlaces(): List<ExplorePlace> = listOf(
         ExplorePlace(
             id = "11111111-1111-1111-1111-111111111111",
@@ -303,6 +314,11 @@ class ExploreLinkTest {
                 ExploreExportFormat.GEOJSON -> ExploreExportCodec.parseGeoJson(preview.content)
             }
             assertEquals(2, roundtripped.size, "roundtrip count for $format")
+            if (format == ExploreExportFormat.GPX) {
+                val tajWaypoint = preview.content.substringAfter("<name>Taj Mahal</name>").substringBefore("</wpt>")
+                assertTrue("<sym>" in tajWaypoint && "<type>" in tajWaypoint)
+                assertTrue(tajWaypoint.indexOf("<sym>") < tajWaypoint.indexOf("<type>"), "GPX 1.1 waypoint order")
+            }
             val taj = roundtripped.first { it.name == "Taj Mahal" }
             assertEquals("GO_AGAIN", taj.status)
             assertEquals(UnescoKind.CULTURAL, taj.unescoKind)

@@ -198,6 +198,7 @@ internal fun ExploreMapScreen(
             radiusIndex = currentRadiusIndex,
         )
         if (origin != null) {
+            viewModel.markLocationDerivedCenter()
             viewModel.camera.moveTo(origin, aroundMeZoom(currentRadiusIndex))
             viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
         }
@@ -221,6 +222,7 @@ internal fun ExploreMapScreen(
         aroundMeSession = updated
         val origin = updated.origin
         if (origin != null && !uiState.mapHidden) {
+            if (updated.locationResolved) viewModel.markLocationDerivedCenter()
             viewModel.camera.moveTo(origin, aroundMeZoom(radiusIndex))
             viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
         }
@@ -482,6 +484,7 @@ internal fun ExploreMapScreen(
         val window = flightWindow
         if (window != null && active) {
             WindowPanel(window, oneShotLocation, readCache, uiState.catalogue?.index, { point ->
+                viewModel.markLocationDerivedCenter()
                 viewModel.camera.frameWindow(point, window.selected?.hit?.matchedPoint)
                 viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
             }, openEntity, { flightWindow = null })
@@ -842,9 +845,9 @@ internal fun ExploreMapScreen(
                 zoom = viewModel.camera.zoom,
                 filter = uiState.query.filter,
                 sort = uiState.query.sort,
-                isLocationDerivedCenter = aroundMeSession?.locationResolved == true,
+                isLocationDerivedCenter = uiState.locationDerivedCenter || aroundMeSession?.locationResolved == true,
                 places = uiState.catalogue?.places.orEmpty(),
-                exploreState = uiState.effectiveExploreState,
+                exploreState = uiState.stateSnapshot.state,
                 stateKnown = uiState.stateKnown,
                 defaultTab = if (uiState.dreamMapActive) ExploreShareTab.EXPORT else ExploreShareTab.AREA,
                 onDismiss = { shareDialogOpen = false },

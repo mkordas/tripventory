@@ -712,6 +712,7 @@ object UiTextWorld {
     const val EXPLORE_SHARE_LOCATION_WARNING = "explore.share_location_warning"
     const val EXPLORE_SHARE_LOCATION_CONFIRM = "explore.share_location_confirm"
     const val EXPLORE_SHARE_COPY_LINK = "explore.share_copy_link"
+    const val EXPLORE_SHARE_LINK_TOO_LONG = "explore.share_link_too_long"
     const val EXPLORE_SHARE_LINK_COPIED = "explore.share_link_copied"
     const val EXPLORE_SHARE_LINK_COPY_FAILED = "explore.share_link_copy_failed"
     const val EXPLORE_EXPORT_LOCAL_NOTE = "explore.export_local_note"

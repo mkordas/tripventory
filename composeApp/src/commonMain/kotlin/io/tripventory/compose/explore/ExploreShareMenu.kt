@@ -1,7 +1,6 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -12,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -70,7 +70,7 @@ internal enum class ExploreShareTab { AREA, EXPORT }
 internal data class ExploreShareMenuState(
     val accountNamespace: String,
     val tab: ExploreShareTab = ExploreShareTab.AREA,
-    val locationCenterConfirmed: Boolean = false,
+    val confirmedLocationCenter: GeoPoint? = null,
     val exportOptions: ExploreExportOptions = ExploreExportOptions(),
     val notice: String? = null,
     val error: String? = null,
@@ -88,7 +88,7 @@ internal data class ExploreShareMenuState(
         filter = filter,
         sort = sort,
         isLocationDerivedCenter = isLocationDerivedCenter,
-        locationCenterConfirmed = locationCenterConfirmed,
+        locationCenterConfirmed = confirmedLocationCenter == center,
         webBaseUrl = webBaseUrl,
     )
 
@@ -195,7 +195,7 @@ internal fun ExploreShareDialog(
         filter,
         sort,
         isLocationDerivedCenter,
-        menuState.locationCenterConfirmed,
+        menuState.confirmedLocationCenter,
         webBaseUrl,
     ) {
         menuState.buildAreaLink(
@@ -312,12 +312,12 @@ internal fun ExploreShareDialog(
                                         color = TripventorySemanticColors.warning,
                                     )
                                     PrivacyCheckboxRow(
-                                        checked = menuState.locationCenterConfirmed,
+                                        checked = menuState.confirmedLocationCenter == center,
                                         label = strings.text(UiTextWorld.EXPLORE_SHARE_LOCATION_CONFIRM),
                                         testTag = "explore-share-location-confirm",
                                         onToggle = { checked ->
                                             menuState = menuState.copy(
-                                                locationCenterConfirmed = checked,
+                                                confirmedLocationCenter = center.takeIf { checked },
                                                 notice = null,
                                                 error = null,
                                             )
@@ -325,6 +325,10 @@ internal fun ExploreShareDialog(
                                     )
                                 }
                             }
+                        }
+                        if (areaBuildResult is ExploreAreaLinkBuildResult.TooLong) {
+                            Text(strings.text(UiTextWorld.EXPLORE_SHARE_LINK_TOO_LONG),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (areaBuildResult is ExploreAreaLinkBuildResult.Ready) {
                             val displayLink = areaBuildResult.url ?: areaBuildResult.hash
@@ -596,7 +600,7 @@ private fun PrivacyCheckboxRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clickable(role = Role.Checkbox) { onToggle(!checked) }
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onToggle)
             .padding(vertical = 2.dp)
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically,

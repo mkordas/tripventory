@@ -181,11 +181,11 @@ object GpxCodec {
                 w.description?.takeIf { it.isNotBlank() }?.let {
                     append("    <desc>").append(escapeXml(it)).append("</desc>\n")
                 }
-                w.type?.takeIf { it.isNotBlank() }?.let {
-                    append("    <type>").append(escapeXml(it)).append("</type>\n")
-                }
                 w.symbol?.takeIf { it.isNotBlank() }?.let {
                     append("    <sym>").append(escapeXml(it)).append("</sym>\n")
+                }
+                w.type?.takeIf { it.isNotBlank() }?.let {
+                    append("    <type>").append(escapeXml(it)).append("</type>\n")
                 }
                 append("  </wpt>\n")
             }

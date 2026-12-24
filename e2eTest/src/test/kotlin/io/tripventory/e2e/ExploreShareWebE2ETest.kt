@@ -48,6 +48,34 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `device derived camera requires confirmation even after Around Me closes`() = withFailureArtifact {
+        org.junit.jupiter.api.Assumptions.assumeTrue(sessionBrowser.browserType().name() == "chromium")
+        page.setViewportSize(1440, 1000)
+        context.setGeolocation(com.microsoft.playwright.options.Geolocation(27.1751, 78.0421))
+        context.grantPermissions(listOf("geolocation"))
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-sight-map").waitFor()
+        page.locator("#explore-lens-around").clickComposeInMainList()
+        assertThat(page.locator("#explore-around-source")).hasText("Using your current location once")
+        page.locator("#explore-lens-around").clickComposeInMainList()
+        assertThat(page.locator("#explore-around-source")).hasCount(0)
+        page.locator("#explore-share-toggle").clickComposeInMainList()
+        assertThat(page.locator("#explore-share-dialog")).isVisible()
+        val confirm = page.locator("#explore-share-location-confirm")
+        val copy = page.locator("#explore-share-copy-link")
+        assertThat(confirm).isVisible()
+        assertThat(confirm).hasAttribute("aria-checked", "false")
+        assertThat(copy).isDisabled()
+        assertThat(page.locator("#explore-share-link-preview")).hasCount(0)
+        confirm.click()
+        assertThat(confirm).hasAttribute("aria-checked", "true")
+        assertThat(copy).isEnabled()
+        assertThat(page.locator("#explore-share-link-preview")).isVisible()
+        page.locator("#explore-share-cancel").click()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `desktop share area link dialog opens and cancels cleanly`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-sight-map").waitFor()

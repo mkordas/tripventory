@@ -80,7 +80,7 @@ class ExploreShareMenuTest {
         assertFalse(performAreaLinkCopy(blocked) { writes += it; true })
         assertTrue(writes.isEmpty(), "Clipboard must not be written before deliberate confirmation")
 
-        val confirmed = initial.copy(locationCenterConfirmed = true)
+        val confirmed = initial.copy(confirmedLocationCenter = GeoPoint(52.2297, 21.0122))
         val ready = confirmed.buildAreaLink(
             center = GeoPoint(52.2297, 21.0122),
             zoom = 12.0,
@@ -93,6 +93,14 @@ class ExploreShareMenuTest {
         assertTrue(performAreaLinkCopy(ready) { writes += it; true })
         assertEquals(1, writes.size)
         assertFalse(writes.single().contains("WANT"))
+        val changedCenter = confirmed.buildAreaLink(
+            center = GeoPoint(52.23, 21.0122), zoom = 12.0, filter = ExploreFilter(),
+            sort = ExploreSort.PROMINENCE, isLocationDerivedCenter = true, webBaseUrl = null,
+        )
+        assertIs<ExploreAreaLinkBuildResult.RequiresLocationCenterConfirmation>(changedCenter)
+        assertFalse(performAreaLinkCopy(changedCenter) { writes += it; true })
+        assertEquals(1, writes.size)
+
     }
 
     @Test
@@ -128,12 +136,12 @@ class ExploreShareMenuTest {
         val accountBState = ExploreState.EMPTY
 
         val menuA = ExploreShareMenuState.initial("acct-a").copy(
-            locationCenterConfirmed = true,
+            confirmedLocationCenter = GeoPoint(52.2297, 21.0122),
             exportOptions = ExploreExportOptions(scope = ExploreExportScope.BOTH, format = ExploreExportFormat.KML, includeDates = true),
             notice = "Export ready",
         )
         val menuB = ExploreShareMenuState.initial("acct-b")
-        assertFalse(menuB.locationCenterConfirmed)
+        assertEquals(null, menuB.confirmedLocationCenter)
         assertFalse(menuB.exportOptions.includeDates)
         assertEquals(null, menuB.notice)
         assertTrue(menuA.accountNamespace != menuB.accountNamespace)
@@ -149,7 +157,10 @@ class ExploreShareMenuTest {
     @Test
     fun viewModelApplyAreaLinkPositionsCameraAndStripsPrivateFilters() {
         val vm = ExploreViewModel("acct-test")
+        vm.markLocationDerivedCenter()
+        vm.camera.moveTo(GeoPoint(52.2297, 21.0122), 12.0)
         vm.openHuntLens(setOf(matterhorn.id))
+        assertTrue(vm.uiState.value.locationDerivedCenter)
         assertTrue(vm.uiState.value.huntLensActive)
 
         val link = ExploreAreaLink(
@@ -165,6 +176,8 @@ class ExploreShareMenuTest {
         vm.applyAreaLink(link)
 
         val state = vm.uiState.value
+        assertFalse(state.locationDerivedCenter)
+        assertFalse(ExploreViewModel("fresh-account").uiState.value.locationDerivedCenter)
         assertFalse(state.huntLensActive)
         assertEquals(ExploreStatusFilter.ALL, state.query.filter.status)
         assertTrue(state.query.filter.ids.isEmpty())
@@ -188,6 +201,7 @@ class ExploreShareMenuTest {
             UiTextWorld.EXPLORE_SHARE_LOCATION_CONFIRM,
             UiTextWorld.EXPLORE_SHARE_COPY_LINK,
             UiTextWorld.EXPLORE_SHARE_LINK_COPIED,
+            UiTextWorld.EXPLORE_SHARE_LINK_TOO_LONG,
             UiTextWorld.EXPLORE_SHARE_LINK_COPY_FAILED,
             UiTextWorld.EXPLORE_EXPORT_LOCAL_NOTE,
             UiTextWorld.EXPLORE_EXPORT_SCOPE_DREAM,

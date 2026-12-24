@@ -81,6 +81,7 @@ internal data class ExploreUiState(
     val dreamMapPreviousStatus: ExploreStatusFilter? = null,
     val query: ExploreQuery = ExploreQuery(),
     val zoom: Int = 1,
+    val locationDerivedCenter: Boolean = false,
     val viewportResult: ExploreResult = ExploreResult(emptyList(), Counts(0, 0, 0)),
     val displayedIds: List<String> = emptyList(),
     val nodes: List<MapNode> = emptyList(),
@@ -383,6 +384,8 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     /** Updates the private Explore state snapshot (Been/Want/Go again/freshness) and recomputes counts. */
     fun updateExploreSnapshot(snapshot: ExploreStoreSnapshot) {
+        // A ViewModel is immutable-account scoped; a delayed previous account's response cannot hydrate it.
+        if (snapshot.accountNamespace != accountNamespace) return
         val current = _uiState.value.stateSnapshot
         val emptyProjection = snapshot.state.footprintBeenIds.isEmpty() &&
             snapshot.state.evidencesByPlace.isEmpty() &&
@@ -635,6 +638,11 @@ internal class ExploreViewModel(val accountNamespace: String) {
         return true
     }
 
+    /** Sticky within this account's camera session, including private camera bookmarks and lens changes. */
+    fun markLocationDerivedCenter() {
+        _uiState.value = _uiState.value.copy(locationDerivedCenter = true)
+    }
+
     /** Applies a validated public area link (`#/explore?lat=...&lon=...&z=...`), stripping any private state. */
     fun applyAreaLink(link: ExploreAreaLink) {
         val cleanFilter = ExploreLinkCodec.sanitizeFilter(link.filter)
@@ -654,6 +662,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
                     sort = cleanSort,
                 ),
                 zoom = camera.integerZoom,
+                locationDerivedCenter = false,
                 dreamMapPreviousStatus = null,
                 systemSetScope = null,
                 systemSetMemberFilter = SetMemberFilter.ALL,
