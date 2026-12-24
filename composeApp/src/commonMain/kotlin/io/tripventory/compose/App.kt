@@ -364,7 +364,8 @@ fun App(
         }
         if (route.destination() == target.destination() && route != target &&
             (route is AppRoute.EntityCard || target is AppRoute.EntityCard ||
-                (route is AppRoute.Explore && target is AppRoute.Explore))
+                ((route is AppRoute.Explore || route is AppRoute.StampAlbum) &&
+                    (target is AppRoute.Explore || target is AppRoute.StampAlbum)))
         ) {
             mainListState.requestScrollToItem(0)
         }

@@ -767,6 +767,12 @@ internal fun AppRouteHost(
                     }
                 }
                 if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
+                    val exploreSection = when (route) {
+                        is AppRoute.Explore -> route.section
+                        is AppRoute.StampAlbum -> "album"
+                        else -> null
+                    }
+                    val albumRoute = route as? AppRoute.StampAlbum
                     item {
                         io.tripventory.compose.explore.ExploreScreen(
                             api = activeTravelDataApi,
@@ -778,8 +784,11 @@ internal fun AppRouteHost(
                             onOpenRoadTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
-                            section = (route as? AppRoute.Explore)?.section,
-                            onSectionChanged = { navigate(AppRoute.Explore(it)) },
+                            section = exploreSection,
+                            onSectionChanged = { sec ->
+                                if (sec == "album") navigate(AppRoute.StampAlbum())
+                                else navigate(AppRoute.Explore(sec))
+                            },
                             onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
                             exploreStore = exploreStore,
                             onCheckInPlace = { id ->
@@ -797,6 +806,10 @@ internal fun AppRouteHost(
                             placeCatalogue = placeCatalogue,
                             onQuickCapture = if (isExploreMapPhone) ({ showQuickCapture = true }) else null,
                             onOpenSettings = if (isExploreMapPhone) ({ navigate(AppRoute.Settings()) }) else null,
+                            albumKind = albumRoute?.kind,
+                            albumCode = albumRoute?.code,
+                            onAlbumRouteChanged = { kind, code -> navigate(AppRoute.StampAlbum(kind, code)) },
+                            onOpenPrivacySettings = { navigate(AppRoute.Settings("privacy")) },
                         ) { controller.refreshPendingMutations() }
                     }
                 }
