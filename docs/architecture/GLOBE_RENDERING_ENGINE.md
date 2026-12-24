@@ -58,7 +58,7 @@ Scores are the implementer's judgement on a 0–10 scale, not measurements. A an
 
 ### Cinematic camera and motion
 
-`GlobeRouteFilm.poseAt(progress, position, heading)` is a pure function, so the same input gives the same pose. TV-1194 is to use it in the Motion Engine. **No video export was built or tested.** The film is not offered when the system asks for reduced motion; then every camera change is immediate. Compose does not report that setting on Web, so `systemPrefersReducedMotion` asks the platform. This was tested on Web only.
+`GlobeRouteFilm.poseAt(progress, position, heading)` is a pure function, so the same input gives the same pose. TV-1194 is to use it in the Motion Engine. **No video export was built or tested.** The film is not offered when the system asks for reduced motion; then every camera change is immediate. The shared `platformPrefersReducedMotion()` API complements Compose motion scale on all targets (including Android's animator fallback and guarded browser query). `MotionForegroundState` retires camera motion and the explicit replay clock on a background transition, even between rendered frames. On return the free pose stays put and track/fit/script resolve from the current input; replay requires a new Play action. See the [interactive 3D contract](DESIGN_SYSTEM.md#interactive-3d-surfaces--shared-rendering-contract).
 
 ## Bundled imagery
 
@@ -80,7 +80,7 @@ Loaded only when the Satellite or City lights style is first chosen. Atlas is th
 
 ## Performance
 
-Measured on 2026-12-24 in a 4-core container without a GPU, production Wasm build, Chromium with SwiftShader. These numbers compare modes; they do **not** predict a phone.
+Historical baseline measured on 2026-12-24 in a 4-core container without a GPU, production Wasm build, Chromium with SwiftShader. These numbers compare modes; they do **not** predict a phone.
 
 | Median / p95 time between frames | Phone 390 × 844 at 2× | Desktop 1440 × 900 at 1× |
 | --- | ---: | ---: |
@@ -92,7 +92,8 @@ Measured on 2026-12-24 in a 4-core container without a GPU, production Wasm buil
 - **At rest** the globe issued no draw calls in 1.5 s.
 - **Projection** of all outlines took 1–3 ms per frame on the JVM (7,000–23,000 vertices), so nearly all the time above is software pixel work.
 - **Three.js** on the same software renderer took 262 ms median at 980 × 800 at 1.5×. The canvas sizes differ, so this is not a ranking.
-- **Slow devices:** after 20 moving frames slower than 37 ms on average, moving frames drop the coast glow, the fine grid and small outline detail. The resting frame keeps full detail.
+- **Slow devices:** after 20 continuous foreground moving frames slower than 37 ms on average, moving frames drop the coast glow, the fine grid and small outline detail. Real long intervals count; lifecycle discontinuities reset the partial sample window without restoring a costly tier. The resting frame keeps full detail.
+- **CI diagnostic:** `GlobeCanvasInputTest` warms and measures 60 active FREE canvas renders at 240×240 in a JVM software scene, reports p50/p95/p99 and verifies settled/background idle and owner recomposition isolation. It is not a comparable native or browser performance baseline; no new result is claimed until exact-head CI provides it.
 - **Package:** against the same `main` revision, the optimised Web app grew by 135,815 B (45 KB gzip). The two pictures add 533,544 B and are fetched on Web only when first chosen.
 - **Targets:** 60 FPS, at least 30 FPS. Neither is proven yet (TV-1192).
 
@@ -101,4 +102,4 @@ Measured on 2026-12-24 in a 4-core container without a GPU, production Wasm buil
 - Pictures have about 10 km per pixel and look soft in chase view and on short routes. A relief style is not built (TV-1197).
 - Android 12 and older draw the Atlas fallback and are not offered the picture styles.
 - On Web the pictures need a connection the first time; without one the control returns to Atlas. Phones carry them in the package.
-- The globe has no visible keyboard focus ring; arrow keys and plus or minus were tested after a mouse click only.
+- Keyboard focus has a visible ring, click-to-focus on release and plain arrow/plus/minus controls; host Ctrl/Cmd/Alt shortcuts are not consumed.
