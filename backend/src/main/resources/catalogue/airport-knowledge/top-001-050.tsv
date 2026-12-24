@@ -14,6 +14,7 @@ CAN	FREE_WIFI	YES	https://www.baiyunairport.com/	2026-12-24
 CDG	CITY_RAIL_LINK	YES	https://www.parisaeroport.fr/en/passengers/transport-parking/public-transport-paris/rer-b/cdg	2026-12-24
 CDG	CITY_RAIL_MIN	25	https://www.parisaeroport.fr/en/passengers/transport-parking/public-transport-paris/rer-b/cdg	2026-12-24
 CDG	FREE_WIFI	YES	https://www.parisaeroport.fr/en/passengers/at-the-airport/services/wifi/cdg	2026-12-24
+CLT	FREE_WIFI	YES	https://www.cltairport.com/airport-info/services-and-amenities/wifi-and-charging/	2026-12-24
 DEL	CITY_RAIL_LINK	YES	https://www.newdelhiairport.in/to-and-from-airport/metro/	2026-12-24
 DEL	CITY_RAIL_MIN	25	https://www.newdelhiairport.in/to-and-from-airport/metro/	2026-12-24
 DEL	FREE_WIFI	YES	https://www.newdelhiairport.in/wifi/	2026-12-24
@@ -22,8 +23,13 @@ DEN	FREE_WIFI	YES	https://www.flydenver.com/at-the-airport/services-and-amenitie
 DEN	WATER_REFILL	YES	https://www.flydenver.com/at-the-airport/services-and-amenities/	2026-12-24
 DFW	CITY_RAIL_LINK	YES	https://www.dfwairport.com/explore/transportation/publictransit/	2026-12-24
 DFW	FREE_WIFI	YES	https://www.dfwairport.com/explore/wifi-tech/	2026-12-24
+DOH	AIRSIDE_SLEEP_AREA	YES	https://dohahamadairport.com/relax/sleepover	2026-12-24
+DOH	AIRSIDE_SHOWERS	YES	https://dohahamadairport.com/relax/sleepover	2026-12-24
+DOH	FREE_WIFI	YES	https://dohahamadairport.com/airport-guide/facilities-services/connectivity	2026-12-24
 DXB	AIRSIDE_SLEEP_AREA	YES	https://dubaiairports.ae/experiences/shops/details/sleepover	2026-12-24
 DXB	AIRSIDE_SHOWERS	YES	https://dubaiairports.ae/faqs	2026-12-24
+FCO	CITY_RAIL_LINK	YES	https://www.adr.it/web/aeroporti-di-roma-en/pax-fco-train	2026-12-24
+FCO	CITY_RAIL_MIN	32	https://www.adr.it/web/aeroporti-di-roma-en/pax-fco-train	2026-12-24
 FRA	CITY_RAIL_LINK	YES	https://www.frankfurt-airport.com/en/transport-and-parking/to-and-from-the-airport/travel-by-train.html	2026-12-24
 FRA	CITY_RAIL_MIN	12	https://www.frankfurt-airport.com/en/transport-and-parking/to-and-from-the-airport/travel-by-train.html	2026-12-24
 FRA	FREE_WIFI	YES	https://www.frankfurt-airport.com/en/at-the-airport/facilities-and-services/archive/free-wi-fi.html	2026-12-24
@@ -53,6 +59,12 @@ MIA	FREE_WIFI	YES	https://www.miami-airport.com/wi-fi.asp	2026-12-24
 ORD	CITY_RAIL_LINK	YES	https://www.flychicago.com/ohare/tofrom/publictransit/Pages/default.aspx	2026-12-24
 ORD	FREE_WIFI	YES	https://www.flychicago.com/ohare/ServicesAmenities/services/Pages/technology.aspx	2026-12-24
 PEK	CITY_RAIL_LINK	YES	https://english.beijing.gov.cn/specials/beijingservice/pek/trafficsix/	2026-12-24
+PHX	FREE_WIFI	YES	https://www.skyharbor.com/at-the-airport/services/wifi/	2026-12-24
+PKX	CITY_RAIL_LINK	YES	https://english.beijing.gov.cn/specials/beijingservice/pkx/trafficsix/	2026-12-24
 PVG	CITY_RAIL_LINK	YES	https://www.avinex.com/enpd/	2026-12-24
 PVG	FREE_WIFI	YES	https://www.avinex.com/enpd/fuwusheshi/index_lcid_418.html	2026-12-24
+SEA	CITY_RAIL_LINK	YES	https://www.portseattle.org/page/public-transit-link-light-rail	2026-12-24
+SEA	CITY_RAIL_MIN	38	https://www.portseattle.org/page/public-transit-link-light-rail	2026-12-24
+SFO	FREE_WIFI	YES	https://www.flysfo.com/passengers/services-amenities/wi-fi	2026-12-24
+SFO	WATER_REFILL	YES	https://www.flysfo.com/passengers/services/water-filling-stations	2026-12-24
 SZX	CITY_RAIL_LINK	YES	https://www.szairport.com/szairporten/lwszsq/tiaoz.shtml	2026-12-24
