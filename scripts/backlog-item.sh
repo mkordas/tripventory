@@ -24,6 +24,7 @@
 # Public labels are allowlisted; the claim generates a separate opaque correlation ID.
 # Optional "· Lanes: lane-a, lane-b" on the status line reserves overlapping write surfaces.
 #   scripts/backlog-item.sh --run-model TV-xxx    "<claim id> <effort>": first Run: slot TRIPVENTORY_MODELS can launch.
+#   scripts/backlog-item.sh --run-route TV-xxx   base, visual or research; same slot requirements as --run-model.
 #   scripts/backlog-item.sh --check-env      reject a malformed TRIPVENTORY_CAPS or TRIPVENTORY_MODELS (exit 2).
 # "- **Run:** <profile> · Needs: cap, ... · Why: ..." names the execution profile from docs/agent/MODEL_GUIDE.md;
 # automatic --next/--wave skip PLANNED tickets without one. TRIPVENTORY_CAPS=web,vision,... hides tickets whose
@@ -258,6 +259,8 @@ if cur:
 NEEDS = ("web", "web-research", "vision", "render", "docker", "device", "owner")
 # Needs the model itself must satisfy; a client cannot add them to a text-only model.
 MODEL_NEEDS = ("vision",)
+GLM_FORBIDDEN_NEEDS = {"vision", "web", "web-research"}
+RETIRED_MODELS = {"gemini-4-carbon"}
 EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max", "fixed")
 # Public claim labels. Every Claim ID in the model guide must appear here (the doctor checks it).
 CLAIM_AGENTS = {"codex", "claude-code", "opencode", "antigravity", "gemini-cli", "cursor", "pi", "grok-build", "chatgpt"}
@@ -329,6 +332,8 @@ def load_guide(path):
         if (not model["efforts"] or not model["efforts"] <= set(EFFORTS)
                 or ("fixed" in model["efforts"] and model["efforts"] != {"fixed"})):
             errors.append(f"model guide: {name} has unknown efforts {efforts}")
+        if claim_id in RETIRED_MODELS:
+            errors.append(f"model guide: {claim_id} is retired")
         if claim_id not in CLAIM_MODELS:
             errors.append(f"model guide: claim ID {claim_id} is missing from the claim allowlist")
         if name.lower() in models or claim_id in models:
@@ -381,9 +386,9 @@ profiles, models, guide_errors = load_guide(os.environ.get("MODEL_GUIDE_FILE", "
 # Rating authoring/review is an editorial decision, not a cheap mechanical task.
 # Require the explicit profile for known rating lanes; guard all overrides and even legacy claims.
 PLACE_RATING_MODELS = {
-    "claude-sonnet", "gpt-6.2-sol", "gemini-4-neon", "gemini-4-carbon",
+    "claude-sonnet", "gpt-6.2-sol", "gemini-4-neon",
     "claude-opus-5-6", "claude-opus-5-5", "gpt-6.3-astra", "claude-fable-5-2",
-    "gemini-4-argon", "gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash",
+    "gemini-4-argon", "gemini-3.8-flash",
 }
 
 def place_rating_lane(it):
@@ -398,7 +403,9 @@ def model_slots(it):
     p = (profiles or {}).get(it["profile"])
     slots = list(p["slots"]) if p else []
     if it.get("override"):
-        slots = [("override", it["override"][0], it["override"][1])] + [s for s in slots if s[0] != "primary"]
+        override_model, override_effort = it["override"]
+        slots = [("override", override_model, override_effort)] + [
+            s for s in slots if s[0] != "primary" and (s[0] == "fallback" or s[1]["id"] != override_model["id"])]
     if place_rating(it):
         slots = [slot for slot in slots if slot[1]["id"] in PLACE_RATING_MODELS and
                  slot[2] in ("high", "xhigh", "max")]
@@ -427,9 +434,21 @@ def low_model_effort_ok(model_id, effort):
     return ceiling is not None and effort_at_least(ceiling, effort)
 
 
+def fresh_model_allowed(it, model_id):
+    if model_id in RETIRED_MODELS:
+        return False
+    if model_id == "glm-5.3" and set(effective_needs(it)) & GLM_FORBIDDEN_NEEDS:
+        return False
+    # Helium may gather facts for a stronger reviewer, but must not own HIGH work.
+    if it["tier"] == "high" and model_id == "gemini-helium":
+        return False
+    return True
+
+
 def fresh_model_slots(it):
     return [(role, model, effort) for role, model, effort in model_slots(it)
-            if role != "fallback" and (it["tier"] != "low" or low_model_effort_ok(model["id"], effort))]
+            if role != "fallback" and fresh_model_allowed(it, model["id"])
+            and (it["tier"] != "low" or low_model_effort_ok(model["id"], effort))]
 
 
 def effective_needs(it):
@@ -500,6 +519,15 @@ def parse_run(it):
             it["override"][0]["id"] not in PLACE_RATING_MODELS or
             it["override"][1] not in ("high", "xhigh", "max")):
         it["run_errors"].append("place-rating override requires an approved strong model at high effort")
+    if it["override"] and it["profile"] in {"secure", "secure-pinned"}:
+        # A per-ticket preference may strengthen an approved security slot, never
+        # bypass the model or effort floor of this risk profile.
+        model, effort = it["override"]
+        if not any(m["id"] == model["id"] and effort_at_least(effort, floor)
+                   for _, m, floor in (profiles or {}).get(it["profile"], {}).get("slots", [])):
+            it["run_errors"].append("security override requires an approved model at its profile effort floor")
+    if it["override"] and not fresh_model_allowed(it, it["override"][0]["id"]):
+        it["run_errors"].append("Model: override is forbidden for this tier or effective Needs")
     if it["tier"] == "low" and it["override"] and not low_model_effort_ok(
             it["override"][0]["id"], it["override"][1]):
         it["run_errors"].append("LOW Model: override exceeds the approved economical model/effort ceiling")
@@ -550,50 +578,94 @@ def parse_models(raw):
 agent_models = parse_models(os.environ.get("TRIPVENTORY_MODELS"))
 route_base = os.environ.get("TRIPVENTORY_ROUTE_BASE_MODEL")
 route_visual = os.environ.get("TRIPVENTORY_ROUTE_VISUAL_MODEL")
+route_light = os.environ.get("TRIPVENTORY_ROUTE_LIGHT_MODEL")
 route_research = os.environ.get("TRIPVENTORY_ROUTE_RESEARCH_MODEL")
 raw_base_caps = os.environ.get("TRIPVENTORY_ROUTE_BASE_CAPS")
-route_enabled = any(v is not None for v in (route_base, route_visual, route_research, raw_base_caps))
+route_enabled = any(v is not None for v in (route_base, route_visual, route_light, route_research, raw_base_caps))
 base_caps = parse_caps(raw_base_caps) if route_enabled else agent_caps
 visual_caps = {"vision", "render", "web"}
 research_caps = visual_caps | {"web-research"}
-route_ids = [r for r in (route_base, route_visual, route_research) if r is not None]
+route_ids = {r for r in (route_base, route_visual, route_light, route_research) if r is not None}
 if route_enabled and (
-        not route_base or not route_visual or len(set(route_ids)) != len(route_ids) or
-        not agent_models or set(agent_models) != set(route_ids) or
+        not route_base or not route_visual or not agent_models or set(agent_models) != route_ids or
         base_caps is None or agent_caps is None or
+        (route_base == route_visual and "web-research" in base_caps) or
         not agent_models[route_visual].get("vision") or
-        (route_research is not None and (route_research != "gemini-helium" or
+        (route_light is not None and (route_light != "gemini-helium" or
+                                      not agent_models[route_light].get("vision"))) or
+        (route_research is not None and (route_research not in {"gemini-helium", "gemini-4-neon"} or
                                         not agent_models[route_research].get("vision"))) or
         not (base_caps | (research_caps if route_research else visual_caps)) <= agent_caps or
         ("vision" in base_caps and not agent_models[route_base].get("vision"))):
     sys.stderr.write("Invalid local model routing configuration.\n")
     sys.exit(2)
 
-def routed_model(it):
+def slot_caps(model, route):
+    caps = research_caps if route == "research" else visual_caps if route == "visual" else base_caps
+    # HIGH uses one actual model; preserve its explicitly declared extra capabilities.
+    return caps | base_caps if model == route_base == route_visual else caps
+
+
+def routed_slot(it):
+    """Return (model ID, capability route), even when one model serves multiple routes."""
     if not route_enabled:
-        return None
+        return None, "base"
     needs = set(effective_needs(it))
+    eligible = {model["id"] for _, model, _ in fresh_model_slots(it)}
+    # Respect an eligible, actually launchable ticket override first. Reuse the
+    # same route/capability checks for text, known URLs and discovery; no queries
+    # or additional model call are needed to select the model.
+    if it.get("override"):
+        chosen = it["override"][0]["id"]
+        preferred = None
+        if chosen in eligible and chosen in agent_models:
+            if "web-research" in needs and route_research and (
+                    chosen == route_research or chosen == route_visual == "gemini-4-neon"):
+                preferred = (chosen, "research")
+            elif chosen == route_base:
+                preferred = (chosen, "visual" if route_base == route_visual else "base")
+            elif chosen in {route_visual, route_light}:
+                preferred = (chosen, "visual")
+        if preferred and needs <= slot_caps(*preferred):
+            return preferred
     if "web-research" in needs:
-        # Prefer Helium only when that model is recommended for the ticket.
-        # An independently declared base route may still handle incompatible work.
-        if route_research and any(role != "fallback" and model["id"] == route_research
-                                  for role, model, _ in fresh_model_slots(it)):
-            return route_research
-        return route_base
-    # Ultra's MED Neon route is also approved for pinned security contracts.
-    # Neither a generic security profile nor an unrelated text ticket gets this exception.
-    if "vision" in needs or (it["tier"] == "med" and it["profile"] == "secure-pinned"
-                             and route_visual == "gemini-4-neon"):
-        return route_visual
-    return route_base
+        if route_research:
+            # Rating and security judgement are not bulk fact collection.
+            if (place_rating(it) or it["profile"] in {"secure", "secure-pinned", "art", "design", "ui", "review"}
+                    or it["tier"] == "high"):
+                if route_visual == "gemini-4-neon" and route_visual in eligible:
+                    return route_visual, "research"
+            elif route_research in eligible:
+                return route_research, "research"
+            if route_visual == "gemini-4-neon" and route_visual in eligible:
+                return route_visual, "research"
+        return route_base, "base"
+    if "web" in needs:
+        if it["tier"] == "high" or it["profile"] in {"secure", "secure-pinned", "place-rating"}:
+            return route_visual, "visual"
+        if it["profile"] in {"art", "design", "ui", "review"} and route_visual == "gemini-4-neon" and route_visual in eligible:
+            return route_visual, "visual"
+        light = route_light or route_visual
+        return light if light in eligible else route_visual, "visual"
+    if "vision" in needs:
+        light = route_light or route_visual
+        if it["profile"] == "ui-lite":
+            if light in eligible:
+                return light, "visual"
+        return route_visual, "visual"
+    if (it["tier"] == "med" and it["profile"] in {"secure", "secure-pinned"}
+            and route_visual == "gemini-4-neon" and route_visual in eligible):
+        return route_visual, "visual"
+    return route_base, "visual" if route_base == route_visual else "base"
+
+def routed_model(it):
+    return routed_slot(it)[0]
 
 def caps_for(it):
     if not route_enabled:
         return agent_caps
-    route = routed_model(it)
-    if route == route_research and route_research:
-        return research_caps
-    return visual_caps if route == route_visual else base_caps
+    return slot_caps(*routed_slot(it))
+
 raw_fixed_effort = os.environ.get("TRIPVENTORY_FIXED_EFFORT")
 fixed_effort_model = os.environ.get("TRIPVENTORY_FIXED_EFFORT_MODEL")
 fixed_effort = claim_label("reasoning_effort", raw_fixed_effort) if raw_fixed_effort is not None else None
@@ -607,16 +679,22 @@ if fixed_effort_model is not None and (fixed_effort is None or not agent_models 
     sys.exit(2)
 
 def research_effort_floor(it, model_id, floor):
-    if model_id == "gemini-helium" and "web-research" in effective_needs(it):
-        target = "high" if it["tier"] == "high" else "medium"
-        return target if effort_at_least(target, floor) else floor
+    if model_id == "gemini-helium" and set(effective_needs(it)) & {"web", "web-research"}:
+        return "medium" if effort_at_least("medium", floor) else floor
     return floor
 
 def fixed_effort_for(model_id, it, floor):
-    # Local Helium launches pin the same effort that selection and claim record.
-    if route_research and model_id == route_research:
-        return research_effort_floor(it, model_id, floor)
-    return fixed_effort if fixed_effort_model is None or fixed_effort_model == model_id else None
+    # The fixed tier effort (HIGH Neon or GLM) wins. Helium uses Medium for
+    # bounded work; a higher profile or explicit override floor remains binding.
+    # A MED label alone does not make fully specified ui-lite expensive.
+    if fixed_effort is not None and (fixed_effort_model is None or fixed_effort_model == model_id):
+        return fixed_effort
+    if route_enabled and model_id == "gemini-helium":
+        if set(effective_needs(it)) & {"web", "web-research"}:
+            return research_effort_floor(it, model_id, floor)
+        if routed_slot(it)[1] == "visual":
+            return "medium" if effort_at_least("medium", floor) else floor
+    return None
 
 def caps_ok(it):
     needs = set(effective_needs(it))
@@ -646,6 +724,8 @@ def model_ok(it):
 
 def claim_gate(it, claim_model, claim_effort):
     """Why this run may not claim a profiled ticket, or None. Legacy tickets without Run: keep explicit claims."""
+    if not fresh_model_allowed(it, claim_model):
+        return f"{claim_model} is forbidden for this tier or effective Needs (vision/web/web-research)"
     if place_rating(it) and claim_model not in PLACE_RATING_MODELS:
         return "editorial place ratings require an approved strong model; GLM and non-allowlisted models are forbidden"
     if not it["run_lines"]:
@@ -680,8 +760,6 @@ def claim_gate(it, claim_model, claim_effort):
     slot_floor = min((e for _, e in slots), key=lambda e: EFFORT_RANK.get(e, 0))
     required_effort = fixed_effort_for(claim_model, it, slot_floor)
     if required_effort is not None and claim_effort != required_effort:
-        if route_research and claim_model == route_research:
-            return f"claim effort {claim_effort} differs from the routed Helium research effort {required_effort}"
         return "claim effort differs from TRIPVENTORY_FIXED_EFFORT"
     if not any(effort_at_least(claim_effort, e) for _, e in slots):
         return f"effort {claim_effort} is below the recommended {slot_floor}"
@@ -721,6 +799,9 @@ def run_expansion(it):
         if p:
             text += f"; economical: {p['economical']}; stronger fallback: {p['fallback']}"
     text += f"; needs: {', '.join(effective_needs(it)) or 'none'}"
+    if any(not fresh_model_allowed(it, model["id"]) for role, model, _ in model_slots(it) if role != "fallback"):
+        allowed = ", ".join(f"{m['id']} {e}" for _, m, e in fresh_model_slots(it))
+        text += f"; eligible fresh slots after tier/needs restrictions: {allowed or 'none'}"
     if agent_models:
         slot = agent_slot(it)
         text += f"; this agent runs: {slot[1]['name']} · {slot[2]} ({slot[0]})" if slot else \
@@ -1274,6 +1355,11 @@ elif cmd == "--claimable":
     if not model_ok(by_id[tid]):
         sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort for a fresh claim; see its Run: line.\n")
         sys.exit(4)
+elif cmd == "--run-route":
+    tid = args[1] if len(args) == 2 else ""
+    if tid not in by_id or not profile_ok(by_id[tid]) or not caps_ok(by_id[tid]) or not agent_slot(by_id[tid]):
+        sys.exit(4)
+    print(routed_slot(by_id[tid])[1])
 elif cmd == "--run-model":
     # The model and effort a launcher must use: the first Run: slot it can launch.
     tid = args[1] if len(args) == 2 else ""
@@ -1336,6 +1422,6 @@ elif cmd.startswith("TV-"):
     if it:
         print_item(it)
 else:
-    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high] | --next [low|med|high] | --explain-tier [low|med|high] | --wave [low|med|high] | --doctor | --release-ready TV-xxx | --claim-metadata TV-xxx | --run-model TV-xxx | --check-env]\n")
+    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high] | --next [low|med|high] | --explain-tier [low|med|high] | --wave [low|med|high] | --doctor | --release-ready TV-xxx | --claim-metadata TV-xxx | --run-model TV-xxx | --run-route TV-xxx | --check-env]\n")
     sys.exit(2)
 PY
