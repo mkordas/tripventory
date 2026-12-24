@@ -13,16 +13,17 @@ Use the current shared Kotlin and Compose stack. Keep the 2D camera in Explore, 
 
 ### Integration with open branches
 
-Main is authoritative. PR #921 owns the globe, its device qualification, basic side preview (TV-1193), Motion binding (TV-1194), overview, private picture and close-up qualification (TV-1197). Its tickets are absent on the planning base. Do not copy its files, reference missing IDs in the dispatch graph or mark work implemented on PR creation. TV-1200 owns only reconciliation on landing. Before enabling the bridge, check actual IDs/statuses and attach the real prerequisites to consumers. If an upstream implementation already covers a slice, use its tests and deliver only the missing acceptance.
+Main is authoritative. PR #921 owns the globe, its device qualification, side camera (TV-1193), Motion binding (TV-1194), overview, private picture and close-up qualification (TV-1197). Its tickets are absent on the planning base. Do not copy its files, reference missing IDs in the dispatch graph or mark work implemented on PR creation. TV-1200 owns only reconciliation on landing. Before enabling the bridge, check actual IDs/statuses and attach the real prerequisites to consumers. If an upstream implementation already covers a slice, use its tests and deliver only the missing acceptance.
 
 | Area | One owner | The other ticket |
 |---|---|---|
-| Window advice: sights, score, Sun, wording | TV-1204, TV-1205, TV-1208, TV-1262 | TV-1193 is reduced to the globe's side camera. It reads this advice and computes none. It shares lane `compose-ui/flight/window-preview` with TV-1206, so only one runs at a time. |
+| Window advice: sights, score, Sun, wording | TV-1204, TV-1205, TV-1208, TV-1262 | None. |
+| Side camera on the globe | TV-1193 (pose and modes) | TV-1209 puts it into the flight preview and defines no pose of its own (shared lane `compose-ui/globe/camera` with TV-1240). |
 | Motion scene registration | TV-1194 | TV-1246 adds shots after TV-1194 is implemented (shared lane `compose-ui/motion/globe`). |
 | Bundled relief style and package size | TV-1197 | TV-1236 and TV-1237 own tiles, detail levels and residency (shared lane `compose-ui/globe/imagery`). |
 | Lifetime globe and private still picture | TV-1195, TV-1196 | None here. |
 
-TV-1193 as written in #921 still computes its own Sun and sight ranking. Change it in #921, or in TV-1200 when it lands, before anyone claims it.
+The globe camera orbits a point on the surface, no closer than about 250 km and tilted at most 78°. A true view from a seat at cruise height is therefore not possible. The side camera is a raised view, always labelled as simulated.
 
 PR #887 owns live controls, archive integrity and gaps. It also changes the side returned by `windowViews` and the horizon constant, so TV-1203 starts only after it lands. TV-1201, TV-1204 and TV-1205 do not touch its files. Reuse WindowDiscovery, FlightMode, WindowSide, SolarStrip and the current map controls. Never start GPS, a live lookup or a tracker from preview. No dependency on #849 or on constructing a journey from raw story text. Use only confirmed saved journeys, preserve partial ordering. PR #908 supplies candidate airport facts, not permission to publish. Keep TV-834 as the single region download manager. Read [map decision](EXPLORE_MAP_DECISION.md), [storage](STATIC_DATA_STORAGE.md), [owner decisions](OWNER_DECISIONS.md) and [local export](MOTION_LOCAL_EXPORT.md).
 

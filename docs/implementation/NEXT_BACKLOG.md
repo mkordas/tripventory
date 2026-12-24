@@ -2355,7 +2355,7 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Deferred:** Only until #921 lands or an equivalent globe is on main. Change this bridge to PLANNED on landing. Do not block pure flight calculations, raster adapters or E8.
 - **Contract:** [Integration](../architecture/EARTH_PREVIEW.md#integration-with-open-branches).
 - **Touch:** `docs/architecture/EARTH_PREVIEW.md`, `docs/implementation/NEXT_BACKLOG.md`.
-- **Spec:** Compare #921 against main and record the actual module, registration and ticket mappings in EARTH_PREVIEW. On landing wire TV-1206 to the implemented base globe and basic window screen, TV-1236 to the base globe with close-up qualification as a release check, TV-1246 to Motion registration and TV-1255 to device qualification. If absent keep this bridge pending and retain independent work, never create placeholder upstream records. Reduce TV-1193 to the globe side camera: it reads TV-1205 and TV-1208 output, depends on TV-1205 and drops its own Sun and sight ranking. Make TV-1246 depend on TV-1194, and TV-1236 on TV-1197 only if TV-1197 changes the texture path.
+- **Spec:** Compare #921 against main and record the actual module, registration and ticket mappings in EARTH_PREVIEW. On landing wire TV-1206 to the implemented base globe, TV-1236 to the base globe with close-up qualification as a release check, TV-1246 to Motion registration and TV-1255 to device qualification. If absent keep this bridge pending and retain independent work, never create placeholder upstream records. Make TV-1209 depend on TV-1193, TV-1246 depend on TV-1194, and TV-1236 on TV-1197 only if TV-1197 changes the texture path.
 - **Accept:** Run backlog doctor and inspect all four consumers via --ready before and after the reconciliation. No branch-only imports or circular prerequisites. One ticket computes window advice.
 - **Verify:** Run bash scripts/backlog-item.sh --doctor and validate every referenced source or ticket.
 
@@ -2452,10 +2452,10 @@ The first user outcome is the offline Best window card on the flight page. The g
 
 ### TV-1209 - Offer left and right window cameras
 **PLANNED** · Med · M · P0 · Depends: TV-1206 · Lanes: compose-ui/flight/preview-camera
-- **Run:** ui · Why: camera poses are pinned; motion and controls are judged in captures.
+- **Run:** ui · Why: connects existing camera modes; motion and controls are judged in captures.
 - **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
 - **Touch:** `composeApp/.../flight/preview/WindowCamera.kt` (new), the globe camera state from #921.
-- **Spec:** Bind camera poses to interpolated tangent ±90°, a level horizon and synchronized scrubber. Switch between Frame, Follow, Left, Right and Free with an explicit return action. Pause follow while dragging. Show simulated perspective and absence of weather data. Left and Right use a 70° horizontal field of view, looking 5° below the horizon from the assumed height. Mode changes take 400 ms, or are instant with reduced motion.
+- **Spec:** Use the `SIDE_LEFT` and `SIDE_RIGHT` globe modes from TV-1193 with the local course, synchronized with the scrubber; define no pose here. Switch between Frame, Follow, Left, Right and Free with an explicit return action. Pause follow while dragging. Show simulated perspective and absence of weather data. Label Left and Right "Simulated view from above the route", because the camera is far higher than the aircraft. Mode changes use the globe's own transition, or are instant with reduced motion.
 - **Accept:** Reverse direction, horizon crossing, reduced motion, interrupted drag and 360 dp controls. No camera jump when scrubbing backward. Test tags: `flight-preview-camera-<mode>`, `flight-preview-camera-reset`.
 - **Verify:** Run scripts/check.sh composeApp '*WindowCamera*'.
 
