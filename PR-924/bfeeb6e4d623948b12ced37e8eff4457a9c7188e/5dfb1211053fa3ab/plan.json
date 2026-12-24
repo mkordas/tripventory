@@ -1,0 +1,25 @@
+{
+  "pr": 924,
+  "head": "bfeeb6e4d623948b12ced37e8eff4457a9c7188e",
+  "revision": "bfeeb6e4d623948b12ced37e8eff4457a9c7188e",
+  "spec": "sight-score-radar-turned-wide, sight-score-radar-turned-phone, sight-score-radar-zoomed-wide, sight-score-radar-zoomed-phone",
+  "views": [
+    "sight-score-radar-turned-wide",
+    "sight-score-radar-turned-phone",
+    "sight-score-radar-zoomed-wide",
+    "sight-score-radar-zoomed-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "sight-score-radar-turned-wide": "desktop",
+    "sight-score-radar-turned-phone": "mobile",
+    "sight-score-radar-zoomed-wide": "desktop",
+    "sight-score-radar-zoomed-phone": "mobile"
+  },
+  "merge": {
+    "revision": "4a18765f80f01ad3db15f355f204227536e2c8f3",
+    "base": "80a2f7847806dd397f33976c0d8b2ab0918079ab",
+    "run": 51587022342
+  },
+  "key": "5dfb1211053fa3ab"
+}
