@@ -48,6 +48,35 @@ class RatingBatchTest(unittest.TestCase):
         with self.assertRaisesRegex(ratings.RatingError, message):
             self.check()
 
+    def test_airport_nominations_require_complete_pool_and_manifest(self):
+        directory = self.root / "ratings"
+        pool_header = "\t".join(ratings.AIRPORT_POOL_HEADER)
+        nomination_header = "\t".join(ratings.NOMINATIONS_HEADER)
+        owner = {"airport:ABC": "airports-02"}
+        def check():
+            return ratings.load_airport_nominations(directory, owner)
+        with self.assertRaisesRegex(ratings.RatingError, "missing nominations"):
+            check()
+        self.write("airport-nominations", nomination_header + "\nABC\tSETTING\tA setting.\thttps://example.org")
+        with self.assertRaisesRegex(ratings.RatingError, "missing airport-pool"):
+            check()
+        self.write("airport-pool", pool_header)
+        with self.assertRaisesRegex(ratings.RatingError, "empty airport pool"):
+            check()
+        self.write("airport-pool", pool_header + "\nABC\tAirport\tCountry\t1\tRARE\tSHORT_RUNWAY\t0")
+        self.assertEqual(1, len(check()))
+        owner["airport:XYZ"] = "airports-02"
+        with self.assertRaisesRegex(ratings.RatingError, "exactly cover"):
+            check()
+        del owner["airport:XYZ"]
+        for url in ("https://", "https://user:pass@example.org", "https://example.org/bad path"):
+            self.write("airport-nominations", nomination_header + f"\nABC\tSETTING\tA setting.\t{url}")
+            with self.assertRaisesRegex(ratings.RatingError, "valid https"):
+                check()
+        self.write("airport-nominations", nomination_header + "\nXYZ\tSETTING\tA setting.\thttps://example.org")
+        with self.assertRaisesRegex(ratings.RatingError, "not in airport-pool"):
+            check()
+
     def test_valid_rows_and_half_up_total(self):
         self.batch("attractions-01", row("candidate:alpha", values=("795", "700", "600", "500", "400")),
                    row("candidate:beta", status="UNKNOWN", note="No source describes a typical visit."))
