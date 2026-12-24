@@ -857,6 +857,38 @@ EOT
   TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-975 --direct >"$tmp/opus56"
   grep -Fxq -- '- model: `claude-opus-5-6`' "$tmp/opus56"
 )
+# Editorial place-rating is fail-closed, including explicit claims and overrides.
+(
+  export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md"
+  export BACKLOG_FILE="$tmp/place-rating.md"
+  cat >"$BACKLOG_FILE" <<'EOT'
+### TV-961 - Rate a place
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: data/ratings/attractions-test
+- **Run:** place-rating · Why: globally calibrated editorial judgement.
+### TV-962 - Verify a pinned fact
+**PLANNED** · Low · XS · P0 · Depends: none
+- **Run:** verify · Why: one official fact only.
+### TV-963 - Gather evidence only
+**PLANNED** · Low · S · P0 · Depends: none · Lanes: data/ratings/airport-nominations
+- **Run:** source-research · Why: no rating.
+EOT
+  export TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS=web
+  if dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'GLM claimed rating'; exit 1; fi
+  if TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-961 --direct >/dev/null 2>&1; then echo 'GLM direct rating claim accepted'; exit 1; fi
+  [[ "$(dispatch --run-model TV-962)" == 'glm-5.3 medium' ]]
+  export TRIPVENTORY_MODELS=gemini-helium TRIPVENTORY_CAPS=web-research,vision
+  if dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'Helium assigned rating'; exit 1; fi
+  [[ "$(dispatch --run-model TV-963)" == 'gemini-helium medium' ]]
+  export TRIPVENTORY_MODELS=claude-sonnet TRIPVENTORY_CAPS=web-research,vision
+  [[ "$(dispatch --run-model TV-961)" == 'claude-sonnet high' ]]
+  if TRIPVENTORY_CAPS=web,vision dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'rating accepted without discovery'; exit 1; fi
+  if TRIPVENTORY_CAPS=web-research dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'rating accepted without vision'; exit 1; fi
+  if TRIPVENTORY_CLAIM_MODEL=claude-sonnet TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-961 --direct >/dev/null 2>&1; then echo 'rating accepted with medium effort'; exit 1; fi
+  TRIPVENTORY_CLAIM_MODEL=claude-sonnet TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-961 --direct >/dev/null
+  printf '\n### TV-964 - Bypass policy\n**PLANNED** · Med · S · Depends: none · Lanes: data/ratings/airports-test\n- **Run:** research · Model: GLM-5.3 high · Why: invalid.\n' >>"$BACKLOG_FILE"
+  if dispatch --doctor >"$tmp/rating-doctor" 2>&1; then echo 'rating bypass accepted'; exit 1; fi
+  grep -Fq 'TV-964: editorial place rating requires place-rating profile' "$tmp/rating-doctor"
+)
 # A text-only model can never be recommended for vision work: in a profile, as a slot, or by override.
 for bad in '- **Run:** code · Needs: vision · Why: x.' '- **Run:** ui · Model: Model A high · Why: x.' \
     '- **Run:** code · Model: Model Q high · Why: x.' '- **Run:** code · Model: Model X high · Why: x.'; do
