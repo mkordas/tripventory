@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# A trailing tab is a schema delimiter for an absent optional measurement, not stray whitespace.
+backend/src/main/resources/catalogue/experience-factors/top-001-060.tsv whitespace=-blank-at-eol

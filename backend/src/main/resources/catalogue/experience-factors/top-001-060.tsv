@@ -1,156 +1,158 @@
-place_key	factor	polarity	severity	detail_key	source	verified_on
-curated:machu-picchu	FIXED_ROUTE	CONDITION	HIGH		https://www.machupicchu.gob.pe/circuits-and-routes/?lang=en	2026-12-24
-curated:machu-picchu	NO_FREE_ROAM	CONDITION	HIGH		https://www.machupicchu.gob.pe/circuits-and-routes/?lang=en	2026-12-24
-curated:machu-picchu	SEASONAL_VARIABILITY	CONDITION	MODERATE		https://www.machupicchu.gob.pe/circuits-and-routes/?lang=en	2026-12-24
-curated:machu-picchu	ALTITUDE_EXPOSURE	CONDITION	MODERATE		https://www.machupicchu.gob.pe/circuits-and-routes/?lang=en	2026-12-24
-curated:machu-picchu	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-8E-RM-207-2024-MC.pdf	2026-12-24
-curated:machu-picchu	TIME_LIMIT_INSIDE	CONDITION	HIGH		https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-8A-RM-528-2023-MC.pdf	2026-12-24
-curated:petra	HEAT_EXPOSURE	CONDITION	HIGH		https://whc.unesco.org/en/list/326/	2026-12-24
-curated:petra	WEATHER_SENSITIVE	CONDITION	MODERATE		https://whc.unesco.org/en/list/326/	2026-12-24
-curated:petra	CROWD_PRESSURE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/326/	2026-12-24
-curated:petra	PHYSICAL_DEMAND	CONDITION	MODERATE		https://whc.unesco.org/en/list/326/	2026-12-24
-curated:angkor-wat	ADMISSION_PRICE	CONDITION	MODERATE		https://www.angkorenterprise.gov.kh/en/available-tickets	2026-12-24
-curated:iguazu-falls	TIMED_ENTRY_REQUIRED	CONDITION	MODERATE		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24
-curated:iguazu-falls	CAR_FREE_ZONE	CONDITION	LOW		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24
-curated:iguazu-falls	WHEELCHAIR_MOBILITY	ENHANCES	MODERATE		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24
-curated:iguazu-falls	PET_POLICY	CONDITION	LOW		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24
-curated:iguazu-falls	BAG_POLICY	CONDITION	LOW		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24
-curated:grand-canyon	ADMISSION_PRICE	CONDITION	LOW		https://www.nps.gov/grca/planyourvisit/fees.htm	2026-12-24
-curated:grand-canyon	TOURIST_PRICING	DIMINISHES	HIGH		https://www.nps.gov/grca/planyourvisit/fees.htm	2026-12-24
-curated:grand-canyon	FREE_SHUTTLE	ENHANCES	MODERATE		https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24
-curated:grand-canyon	ALTITUDE_EXPOSURE	CONDITION	MODERATE		https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24
-curated:grand-canyon	SEASONAL_CLOSURE	CONDITION	HIGH		https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24
-curated:grand-canyon	HEAT_EXPOSURE	CONDITION	HIGH		https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24
-curated:grand-canyon	NO_SHADE	DIMINISHES	MODERATE		https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24
-curated:grand-canyon	WEATHER_ACCESS_LIMITED	CONDITION	MODERATE		https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24
-curated:great-wall	SEASONAL_VARIABILITY	CONDITION	MODERATE		https://en.mutianyugreatwall.com/	2026-12-24
-curated:great-wall	TIMED_ENTRY_REQUIRED	CONDITION	MODERATE		https://en.mutianyugreatwall.com/	2026-12-24
-curated:pyramids-giza	TOURIST_PRICING	CONDITION	HIGH		https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau/	2026-12-24
-curated:pyramids-giza	PAID_EXTRAS	CONDITION	MODERATE		https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau/	2026-12-24
-curated:torres-del-paine	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24
-curated:torres-del-paine	PERMIT_REQUIRED	CONDITION	HIGH		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24
-curated:torres-del-paine	GUIDE_REQUIRED	CONDITION	MODERATE		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24
-curated:torres-del-paine	SEASONAL_CLOSURE	CONDITION	HIGH		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24
-curated:torres-del-paine	AVAILABILITY_CAP	CONDITION	HIGH		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24
-curated:torres-del-paine	WEATHER_SENSITIVE	CONDITION	HIGH		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24
-curated:torres-del-paine	ID_REQUIRED	CONDITION	MODERATE		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24
-curated:ha-long-bay	FIXED_ROUTE	CONDITION	MODERATE		https://halongbay.com.vn/en/p/58-muc-phi-tham-quan-vinh-ha-long	2026-12-24
-curated:ha-long-bay	PAID_EXTRAS	CONDITION	MODERATE		https://halongbay.com.vn/en/p/58-muc-phi-tham-quan-vinh-ha-long	2026-12-24
-curated:big-ben	CROWD_PRESSURE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/426/	2026-12-24
-curated:big-ben	TRAFFIC_NOISE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/426/	2026-12-24
-curated:tower-of-london	VIEW_OBSTRUCTION	DIMINISHES	LOW		https://whc.unesco.org/en/list/488/	2026-12-24
-curated:stonehenge	FREE_SHUTTLE	ENHANCES	MODERATE		https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/	2026-12-24
-curated:stonehenge	FIXED_ROUTE	CONDITION	MODERATE		https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/	2026-12-24
-curated:stonehenge	BAG_POLICY	CONDITION	LOW		https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/	2026-12-24
-curated:stonehenge	PET_POLICY	CONDITION	LOW		https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/	2026-12-24
-curated:stonehenge	WHEELCHAIR_MOBILITY	ENHANCES	MODERATE		https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/	2026-12-24
-curated:stonehenge	ADMISSION_PRICE	CONDITION	MODERATE		https://www.english-heritage.org.uk/visit/places/stonehenge/prices-and-opening-times	2026-12-24
-curated:louvre	WEEKLY_CLOSURE	CONDITION	HIGH		https://www.louvre.fr/en/visit/hours-admission	2026-12-24
-curated:louvre	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://www.louvre.fr/en/visit/hours-admission	2026-12-24
-curated:louvre	TOURIST_PRICING	CONDITION	MODERATE		https://www.louvre.fr/en/visit/hours-admission	2026-12-24
-curated:louvre	FREE_ENTRY	ENHANCES	LOW		https://www.louvre.fr/en/visit/hours-admission	2026-12-24
-curated:notre-dame-paris	CAR_FREE_ZONE	ENHANCES	LOW		https://whc.unesco.org/en/list/600/	2026-12-24
-curated:mont-saint-michel	TIDE_DEPENDENT	CONDITION	HIGH		https://www.ot-montsaintmichel.com/en/mount-news/	2026-12-24
-curated:mont-saint-michel	FREE_SHUTTLE	ENHANCES	MODERATE		https://www.ot-montsaintmichel.com/en/mount-news/	2026-12-24
-curated:mont-saint-michel	MIDDAY_CROWDS	DIMINISHES	HIGH		https://www.ot-montsaintmichel.com/en/mount-news/	2026-12-24
-curated:mont-saint-michel	PET_POLICY	CONDITION	LOW		https://www.ot-montsaintmichel.com/en/mount-news/	2026-12-24
-curated:mont-saint-michel	BAG_POLICY	CONDITION	LOW		https://www.ot-montsaintmichel.com/en/mount-news/	2026-12-24
-curated:versailles	FLASH_PROHIBITED	CONDITION	LOW		https://en.chateauversailles.fr/rules-visit	2026-12-24
-curated:versailles	TRIPOD_PROHIBITED	CONDITION	LOW		https://en.chateauversailles.fr/rules-visit	2026-12-24
-curated:versailles	DRONE_PROHIBITED	CONDITION	LOW		https://en.chateauversailles.fr/rules-visit	2026-12-24
-curated:versailles	PET_POLICY	CONDITION	LOW		https://en.chateauversailles.fr/rules-visit	2026-12-24
-curated:versailles	BAG_POLICY	CONDITION	LOW		https://en.chateauversailles.fr/rules-visit	2026-12-24
-curated:brandenburg-gate	FREE_ENTRY	ENHANCES	HIGH		https://www.visitberlin.de/en/berlins-top-10-attractions	2026-12-24
-curated:neuschwanstein	GUIDE_REQUIRED	CONDITION	HIGH		https://neuschwanstein.de/englisch/tourist/opening.htm	2026-12-24
-curated:neuschwanstein	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://neuschwanstein.de/englisch/tourist/opening.htm	2026-12-24
-curated:neuschwanstein	BAG_POLICY	CONDITION	MODERATE		https://neuschwanstein.de/englisch/tourist/opening.htm	2026-12-24
-curated:neuschwanstein	TIME_LIMIT_INSIDE	CONDITION	MODERATE		https://neuschwanstein.de/englisch/tourist/opening.htm	2026-12-24
-curated:cologne-cathedral	DRESS_CODE	CONDITION	MODERATE		https://www.koelner-dom.de/en	2026-12-24
-curated:cologne-cathedral	BAG_POLICY	CONDITION	MODERATE		https://www.koelner-dom.de/en	2026-12-24
-curated:cologne-cathedral	PARTIAL_STEP_FREE_ACCESS	CONDITION	MODERATE		https://www.koelner-dom.de/en	2026-12-24
-curated:cologne-cathedral	ADMISSION_PRICE	CONDITION	MODERATE		https://tickets.koelner-dom.de/en/turmbesteigung	2026-12-24
-curated:st-peters-basilica	DRESS_CODE	CONDITION	HIGH		https://www.basilicasanpietro.va/en/visits	2026-12-24
-curated:st-peters-basilica	BAG_POLICY	CONDITION	MODERATE		https://www.basilicasanpietro.va/en/visits	2026-12-24
-curated:st-peters-basilica	PET_POLICY	CONDITION	LOW		https://www.basilicasanpietro.va/en/visits	2026-12-24
-curated:leaning-tower-pisa	AGE_RESTRICTION	CONDITION	MODERATE		https://www.opapisa.it/en/informations/faq/	2026-12-24
-curated:leaning-tower-pisa	BAG_POLICY	CONDITION	MODERATE		https://www.opapisa.it/en/informations/faq/	2026-12-24
-curated:leaning-tower-pisa	PET_POLICY	CONDITION	LOW		https://www.opapisa.it/en/informations/faq/	2026-12-24
-curated:leaning-tower-pisa	PHOTO_ALLOWED	ENHANCES	LOW		https://www.opapisa.it/en/informations/faq/	2026-12-24
-curated:pompeii	AVAILABILITY_CAP	CONDITION	HIGH		https://pompeiisites.org/en/visiting-info/regulations-for-visitors/	2026-12-24
-curated:pompeii	ID_REQUIRED	CONDITION	HIGH		https://pompeiisites.org/en/visiting-info/regulations-for-visitors/	2026-12-24
-curated:pompeii	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://pompeiisites.org/en/visiting-info/regulations-for-visitors/	2026-12-24
-curated:pompeii	PARTIAL_STEP_FREE_ACCESS	CONDITION	MODERATE		https://pompeiisites.org/en/visiting-info/timetables-and-tickets/	2026-12-24
-curated:doges-palace	BAG_POLICY	CONDITION	MODERATE		https://palazzoducale.visitmuve.it/en/visitor-information/	2026-12-24
-curated:doges-palace	AUDIOGUIDE_INCLUDED	ENHANCES	LOW		https://palazzoducale.visitmuve.it/en/visitor-information/	2026-12-24
-curated:doges-palace	PARTIAL_RENOVATION	CONDITION	LOW		https://palazzoducale.visitmuve.it/en/visitor-information/	2026-12-24
-curated:duomo-florence	CROWD_PRESSURE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/174/	2026-12-24
-curated:alhambra	TIMED_ENTRY_REQUIRED	CONDITION	CRITICAL		https://www.alhambra-patronato.es/en/visit/opening-hours-and-prices	2026-12-24
-curated:alhambra	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://www.alhambra-patronato.es/en/visit/opening-hours-and-prices	2026-12-24
-curated:alhambra	SEASONAL_VARIABILITY	CONDITION	LOW		https://www.alhambra-patronato.es/en/visit/opening-hours-and-prices	2026-12-24
-curated:park-guell	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://parkguell.barcelona/en/planning-your-visit/prices-and-times	2026-12-24
-curated:park-guell	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://parkguell.barcelona/en/planning-your-visit/prices-and-times	2026-12-24
-curated:park-guell	QUIET_HOUR_WINDOW	CONDITION	LOW		https://parkguell.barcelona/en/planning-your-visit/prices-and-times	2026-12-24
-curated:mezquita-cordoba	DRESS_CODE	CONDITION	MODERATE		https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/normativa/	2026-12-24
-curated:mezquita-cordoba	TRIPOD_PROHIBITED	CONDITION	LOW		https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/normativa/	2026-12-24
-curated:mezquita-cordoba	BAG_POLICY	CONDITION	MODERATE		https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/normativa/	2026-12-24
-curated:mezquita-cordoba	PET_POLICY	CONDITION	LOW		https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/normativa/	2026-12-24
-curated:mezquita-cordoba	WHEELCHAIR_MOBILITY	ENHANCES	MODERATE		https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/normativa/	2026-12-24
-curated:belem-tower	WEEKLY_CLOSURE	CONDITION	HIGH		https://mosteirojeronimos.torrebelem.gov.pt/en/visitar	2026-12-24
-curated:belem-tower	AVAILABILITY_CAP	CONDITION	HIGH		https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno	2026-12-24
-curated:belem-tower	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno	2026-12-24
-curated:belem-tower	PARTIAL_STEP_FREE_ACCESS	DIMINISHES	MODERATE		https://mosteirojeronimos.torrebelem.gov.pt/en/visitar	2026-12-24
-curated:belem-tower	TRIPOD_PROHIBITED	CONDITION	LOW		https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno	2026-12-24
-curated:belem-tower	FLASH_PROHIBITED	CONDITION	LOW		https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno	2026-12-24
-curated:belem-tower	BAG_POLICY	CONDITION	MODERATE		https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno	2026-12-24
-curated:belem-tower	PET_POLICY	CONDITION	LOW		https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno	2026-12-24
-curated:belem-tower	ADMISSION_PRICE	CONDITION	MODERATE		https://mosteirojeronimos.torrebelem.gov.pt/en/visitar	2026-12-24
-curated:belem-tower	WEATHER_ACCESS_LIMITED	CONDITION	MODERATE		https://mosteirojeronimos.torrebelem.gov.pt/en/visitar	2026-12-24
-curated:belem-tower	TICKETS_SELL_OUT	CONDITION	MODERATE		https://mosteirojeronimos.torrebelem.gov.pt/en/visitar	2026-12-24
-curated:pena-palace	TIMED_ENTRY_REQUIRED	CONDITION	CRITICAL		https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena/	2026-12-24
-curated:pena-palace	CAR_FREE_ZONE	CONDITION	HIGH		https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena/	2026-12-24
-curated:pena-palace	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena/	2026-12-24
-curated:pena-palace	LONG_WALK	CONDITION	MODERATE		https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena/	2026-12-24
-curated:hagia-sophia	CROWD_PRESSURE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/356/	2026-12-24
-curated:blue-mosque	CROWD_PRESSURE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/356/	2026-12-24
-curated:ephesus	AUDIOGUIDE_INCLUDED	ENHANCES	LOW		https://muze.gov.tr/muze-detay?DistId=EFS&SectionId=EFS01&lang=en	2026-12-24
-curated:cappadocia-fairy-chimneys	AUDIOGUIDE_INCLUDED	ENHANCES	LOW		https://muze.gov.tr/muze-detay?DistId=GRM&SectionId=GRM01	2026-12-24
-curated:kremlin-red-square	WEEKLY_CLOSURE	CONDITION	HIGH		https://kreml.ru/en/tickets	2026-12-24
-curated:kremlin-red-square	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://kreml.ru/en/tickets	2026-12-24
-curated:kremlin-red-square	PHOTO_RESTRICTED	CONDITION	MODERATE		https://kreml.ru/en/tickets	2026-12-24
-curated:kremlin-red-square	VIDEO_PROHIBITED	CONDITION	MODERATE		https://kreml.ru/en/tickets	2026-12-24
-curated:kremlin-red-square	ID_REQUIRED	CONDITION	MODERATE		https://kreml.ru/en/tickets	2026-12-24
-curated:kremlin-red-square	BAG_POLICY	CONDITION	MODERATE		https://kreml.ru/en/tickets	2026-12-24
-curated:kremlin-red-square	PARTIAL_RENOVATION	CONDITION	MODERATE		https://kreml.ru/en/tickets	2026-12-24
-curated:kremlin-red-square	PET_POLICY	CONDITION	LOW		https://kreml.ru/en/tickets	2026-12-24
-curated:hermitage-winter-palace	VIEW_OBSTRUCTION	DIMINISHES	LOW		https://whc.unesco.org/en/list/540/	2026-12-24
-curated:prague-castle	SEASONAL_CLOSURE	CONDITION	MODERATE		https://www.hrad.cz/en/prague-castle-for-visitors/opening-hours	2026-12-24
-curated:charles-bridge	CAR_FREE_ZONE	ENHANCES	MODERATE		https://prague.eu/en/objevujte/charles-bridge-karluv-most/	2026-12-24
-curated:wawel-castle	FREE_ENTRY	ENHANCES	LOW		https://wawel.krakow.pl/en/common-questions	2026-12-24
-curated:wawel-castle	AVAILABILITY_CAP	CONDITION	MODERATE		https://wawel.krakow.pl/en/common-questions	2026-12-24
-curated:wawel-castle	BAG_POLICY	CONDITION	MODERATE		https://wawel.krakow.pl/en/common-questions	2026-12-24
-curated:wieliczka-salt-mine	GUIDE_REQUIRED	CONDITION	HIGH		https://www.wieliczka-saltmine.com/individual-tourist/useful-information/important-information/tourist-route	2026-12-24
-curated:wieliczka-salt-mine	MANY_STAIRS	CONDITION	HIGH		https://www.wieliczka-saltmine.com/individual-tourist/useful-information/important-information/tourist-route	2026-12-24
-curated:wieliczka-salt-mine	BAG_POLICY	CONDITION	MODERATE		https://www.wieliczka-saltmine.com/individual-tourist/useful-information/important-information/tourist-route	2026-12-24
-curated:wieliczka-salt-mine	PARTIAL_STEP_FREE_ACCESS	CONDITION	MODERATE		https://www.wieliczka-saltmine.com/individual-tourist/useful-information/important-information/tourist-route	2026-12-24
-curated:wieliczka-salt-mine	PHOTO_ALLOWED	ENHANCES	LOW		https://www.wieliczka-saltmine.com/individual-tourist/useful-information/important-information/tourist-route	2026-12-24
-curated:wieliczka-salt-mine	PET_POLICY	CONDITION	LOW		https://www.wieliczka-saltmine.com/individual-tourist/useful-information/important-information/tourist-route	2026-12-24
-curated:auschwitz-birkenau	SEASONAL_VARIABILITY	CONDITION	MODERATE		https://www.auschwitz.org/en/visiting/opening-hours	2026-12-24
-curated:auschwitz-birkenau	UNPREDICTABLE_CLOSURE	CONDITION	LOW		https://www.auschwitz.org/en/visiting/opening-hours	2026-12-24
-curated:schonbrunn	ADVANCE_BOOKING_REQUIRED	CONDITION	MODERATE		https://www.schoenbrunn.at/en/visitor-information/opening-times	2026-12-24
-curated:schonbrunn	SEASONAL_CLOSURE	CONDITION	MODERATE		https://www.schoenbrunn.at/en/visitor-information/opening-times	2026-12-24
-curated:schonbrunn	PET_POLICY	CONDITION	LOW		https://www.schoenbrunn.at/en/visitor-information/opening-times	2026-12-24
-curated:schonbrunn	FREE_ENTRY	ENHANCES	LOW		https://www.schoenbrunn.at/en/visitor-information/opening-times	2026-12-24
-curated:buda-castle	TRAFFIC_NOISE	DIMINISHES	LOW		https://whc.unesco.org/en/list/400/	2026-12-24
-curated:hungarian-parliament	TRAFFIC_NOISE	DIMINISHES	LOW		https://whc.unesco.org/en/list/400/	2026-12-24
-curated:dubrovnik-old-town	DEGRADED_CONDITION	CONDITION	LOW		https://whc.unesco.org/en/list/95/	2026-12-24
-curated:meteora	SHORT_OPENING_HOURS	CONDITION	MODERATE		https://whc.unesco.org/en/list/455/	2026-12-24
-curated:meteora	CROWD_PRESSURE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/455/	2026-12-24
-curated:santorini-oia	LIGHT_TIMING_SENSITIVITY	ENHANCES	HIGH		https://santorini.gr/villagescpt/oia/	2026-12-24
-curated:abu-simbel	TOURIST_PRICING	CONDITION	HIGH		https://egymonuments.gov.eg/en/archaeological-sites/abu-simbel/	2026-12-24
-curated:abu-simbel	DYNAMIC_PRICING	CONDITION	MODERATE		https://egymonuments.gov.eg/en/archaeological-sites/abu-simbel/	2026-12-24
-curated:karnak-luxor	TOURIST_PRICING	CONDITION	HIGH		https://egymonuments.gov.eg/en/archaeological-sites/karnak/	2026-12-24
-curated:karnak-luxor	TOILET_ACCESS	ENHANCES	LOW		https://egymonuments.gov.eg/en/archaeological-sites/karnak/	2026-12-24
-curated:valley-of-the-kings	TOURIST_PRICING	CONDITION	HIGH		https://egymonuments.gov.eg/en/archaeological-sites/valley-of-the-kings/	2026-12-24
-curated:masada	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://en.parks.org.il/article/booking-visits-to-nature-parks-authority-sites/	2026-12-24
-curated:western-wall-jerusalem	CROWD_PRESSURE	CONDITION	MODERATE		https://thekotel.org/en/visitor_information/directions/	2026-12-24
-curated:burj-khalifa	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://www.visitdubai.com/en/places-to-visit/burj-khalifa	2026-12-24
+place_key	factor	polarity	severity	detail_key	source	verified_on	fact_state	measurement
+curated:machu-picchu	FIXED_ROUTE	CONDITION	HIGH		https://www.machupicchu.gob.pe/circuits-and-routes/?lang=en	2026-12-24	PRESENT	
+curated:machu-picchu	NO_FREE_ROAM	CONDITION	HIGH		https://www.machupicchu.gob.pe/circuits-and-routes/?lang=en	2026-12-24	PRESENT	
+curated:machu-picchu	SEASONAL_VARIABILITY	CONDITION	MODERATE		https://www.machupicchu.gob.pe/circuits-and-routes/?lang=en	2026-12-24	PRESENT	
+curated:machu-picchu	ALTITUDE_EXPOSURE	CONDITION	MODERATE		https://www.machupicchu.gob.pe/circuits-and-routes/?lang=en	2026-12-24	PRESENT	
+curated:machu-picchu	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-8E-RM-207-2024-MC.pdf	2026-12-24	PRESENT	
+curated:machu-picchu	TIME_LIMIT_INSIDE	CONDITION	HIGH		https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-8A-RM-528-2023-MC.pdf	2026-12-24	PRESENT	
+curated:petra	HEAT_EXPOSURE	CONDITION	HIGH		https://whc.unesco.org/en/list/326/	2026-12-24	PRESENT	
+curated:petra	WEATHER_SENSITIVE	CONDITION	MODERATE		https://whc.unesco.org/en/list/326/	2026-12-24	PRESENT	
+curated:petra	CROWD_PRESSURE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/326/	2026-12-24	PRESENT	
+curated:petra	PHYSICAL_DEMAND	CONDITION	MODERATE		https://whc.unesco.org/en/list/326/	2026-12-24	PRESENT	
+curated:angkor-wat	ADMISSION_PRICE	CONDITION	MODERATE		https://www.angkorenterprise.gov.kh/en/available-tickets	2026-12-24	PRESENT	CURRENCY_MINOR:3700:3700:USD:2
+curated:iguazu-falls	TIMED_ENTRY_REQUIRED	CONDITION	MODERATE		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24	PRESENT	
+curated:iguazu-falls	CAR_FREE_ZONE	CONDITION	LOW		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24	PRESENT	
+curated:iguazu-falls	WHEELCHAIR_MOBILITY	ENHANCES	MODERATE		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24	PRESENT	
+curated:iguazu-falls	PET_POLICY	CONDITION	LOW		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24	PRESENT	
+curated:iguazu-falls	BAG_POLICY	CONDITION	LOW		https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24	PRESENT	
+curated:grand-canyon	ADMISSION_PRICE	CONDITION	LOW		https://www.nps.gov/grca/planyourvisit/fees.htm	2026-12-24	PRESENT	
+curated:grand-canyon	TOURIST_PRICING	DIMINISHES	HIGH		https://www.nps.gov/grca/planyourvisit/fees.htm	2026-12-24	PRESENT	
+curated:grand-canyon	FREE_SHUTTLE	ENHANCES	MODERATE		https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24	PRESENT	
+curated:grand-canyon	ALTITUDE_EXPOSURE	CONDITION	MODERATE		https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24	PRESENT	
+curated:grand-canyon	SEASONAL_CLOSURE	CONDITION	HIGH		https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24	PRESENT	
+curated:grand-canyon	HEAT_EXPOSURE	CONDITION	HIGH		https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24	PRESENT	
+curated:grand-canyon	NO_SHADE	DIMINISHES	MODERATE		https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24	PRESENT	
+curated:grand-canyon	TIMED_ENTRY_REQUIRED	CONDITION	LOW		https://www.nps.gov/grca/planyourvisit/permitsandreservations.htm	2026-12-24	ABSENT	
+curated:grand-canyon	DRONE_PROHIBITED	DIMINISHES	MODERATE		https://www.nps.gov/grca/planyourvisit/permitsandreservations.htm	2026-12-24	PRESENT	
+curated:grand-canyon	WEATHER_ACCESS_LIMITED	CONDITION	MODERATE		https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24	PRESENT	
+curated:great-wall	SEASONAL_VARIABILITY	CONDITION	MODERATE		https://en.mutianyugreatwall.com/	2026-12-24	PRESENT	
+curated:great-wall	TIMED_ENTRY_REQUIRED	CONDITION	MODERATE		https://en.mutianyugreatwall.com/	2026-12-24	PRESENT	
+curated:pyramids-giza	TOURIST_PRICING	CONDITION	HIGH		https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau/	2026-12-24	PRESENT	
+curated:pyramids-giza	PAID_EXTRAS	CONDITION	MODERATE		https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau/	2026-12-24	PRESENT	
+curated:torres-del-paine	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24	PRESENT	
+curated:torres-del-paine	PERMIT_REQUIRED	CONDITION	HIGH		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24	PRESENT	
+curated:torres-del-paine	GUIDE_REQUIRED	CONDITION	MODERATE		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24	PRESENT	
+curated:torres-del-paine	SEASONAL_CLOSURE	CONDITION	HIGH		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24	PRESENT	
+curated:torres-del-paine	AVAILABILITY_CAP	CONDITION	HIGH		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24	PRESENT	
+curated:torres-del-paine	WEATHER_SENSITIVE	CONDITION	HIGH		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24	PRESENT	
+curated:torres-del-paine	ID_REQUIRED	CONDITION	MODERATE		https://www.pasesparques.cl/en/torres-del-paine-300/parque-nacional-torres-del-paine-3412	2026-12-24	PRESENT	
+curated:ha-long-bay	FIXED_ROUTE	CONDITION	MODERATE		https://halongbay.com.vn/en/p/58-muc-phi-tham-quan-vinh-ha-long	2026-12-24	PRESENT	
+curated:ha-long-bay	PAID_EXTRAS	CONDITION	MODERATE		https://halongbay.com.vn/en/p/58-muc-phi-tham-quan-vinh-ha-long	2026-12-24	PRESENT	
+curated:big-ben	CROWD_PRESSURE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/426/	2026-12-24	PRESENT	
+curated:big-ben	TRAFFIC_NOISE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/426/	2026-12-24	PRESENT	
+curated:tower-of-london	VIEW_OBSTRUCTION	DIMINISHES	LOW		https://whc.unesco.org/en/list/488/	2026-12-24	PRESENT	
+curated:stonehenge	FREE_SHUTTLE	ENHANCES	MODERATE		https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/	2026-12-24	PRESENT	
+curated:stonehenge	FIXED_ROUTE	CONDITION	MODERATE		https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/	2026-12-24	PRESENT	
+curated:stonehenge	BAG_POLICY	CONDITION	LOW		https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/	2026-12-24	PRESENT	
+curated:stonehenge	PET_POLICY	CONDITION	LOW		https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/	2026-12-24	PRESENT	
+curated:stonehenge	WHEELCHAIR_MOBILITY	ENHANCES	MODERATE		https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/	2026-12-24	PRESENT	
+curated:stonehenge	ADMISSION_PRICE	CONDITION	MODERATE		https://www.english-heritage.org.uk/visit/places/stonehenge/prices-and-opening-times	2026-12-24	PRESENT	
+curated:louvre	WEEKLY_CLOSURE	CONDITION	HIGH		https://www.louvre.fr/en/visit/hours-admission	2026-12-24	PRESENT	
+curated:louvre	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://www.louvre.fr/en/visit/hours-admission	2026-12-24	PRESENT	
+curated:louvre	TOURIST_PRICING	CONDITION	MODERATE		https://www.louvre.fr/en/visit/hours-admission	2026-12-24	PRESENT	
+curated:louvre	FREE_ENTRY	ENHANCES	LOW		https://www.louvre.fr/en/visit/hours-admission	2026-12-24	PRESENT	
+curated:notre-dame-paris	CAR_FREE_ZONE	ENHANCES	LOW		https://whc.unesco.org/en/list/600/	2026-12-24	PRESENT	
+curated:mont-saint-michel	TIDE_DEPENDENT	CONDITION	HIGH		https://www.ot-montsaintmichel.com/en/mount-news/	2026-12-24	PRESENT	
+curated:mont-saint-michel	FREE_SHUTTLE	ENHANCES	MODERATE		https://www.ot-montsaintmichel.com/en/mount-news/	2026-12-24	PRESENT	
+curated:mont-saint-michel	MIDDAY_CROWDS	DIMINISHES	HIGH		https://www.ot-montsaintmichel.com/en/mount-news/	2026-12-24	PRESENT	
+curated:mont-saint-michel	PET_POLICY	CONDITION	LOW		https://www.ot-montsaintmichel.com/en/mount-news/	2026-12-24	PRESENT	
+curated:mont-saint-michel	BAG_POLICY	CONDITION	LOW		https://www.ot-montsaintmichel.com/en/mount-news/	2026-12-24	PRESENT	
+curated:versailles	FLASH_PROHIBITED	CONDITION	LOW		https://en.chateauversailles.fr/rules-visit	2026-12-24	PRESENT	
+curated:versailles	TRIPOD_PROHIBITED	CONDITION	LOW		https://en.chateauversailles.fr/rules-visit	2026-12-24	PRESENT	
+curated:versailles	DRONE_PROHIBITED	CONDITION	LOW		https://en.chateauversailles.fr/rules-visit	2026-12-24	PRESENT	
+curated:versailles	PET_POLICY	CONDITION	LOW		https://en.chateauversailles.fr/rules-visit	2026-12-24	PRESENT	
+curated:versailles	BAG_POLICY	CONDITION	LOW		https://en.chateauversailles.fr/rules-visit	2026-12-24	PRESENT	
+curated:brandenburg-gate	FREE_ENTRY	ENHANCES	HIGH		https://www.visitberlin.de/en/berlins-top-10-attractions	2026-12-24	PRESENT	
+curated:neuschwanstein	GUIDE_REQUIRED	CONDITION	HIGH		https://neuschwanstein.de/englisch/tourist/opening.htm	2026-12-24	PRESENT	
+curated:neuschwanstein	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://neuschwanstein.de/englisch/tourist/opening.htm	2026-12-24	PRESENT	
+curated:neuschwanstein	BAG_POLICY	CONDITION	MODERATE		https://neuschwanstein.de/englisch/tourist/opening.htm	2026-12-24	PRESENT	
+curated:neuschwanstein	TIME_LIMIT_INSIDE	CONDITION	MODERATE		https://neuschwanstein.de/englisch/tourist/opening.htm	2026-12-24	PRESENT	MINUTES:30:30
+curated:cologne-cathedral	DRESS_CODE	CONDITION	MODERATE		https://www.koelner-dom.de/en	2026-12-24	PRESENT	
+curated:cologne-cathedral	BAG_POLICY	CONDITION	MODERATE		https://www.koelner-dom.de/en	2026-12-24	PRESENT	
+curated:cologne-cathedral	PARTIAL_STEP_FREE_ACCESS	CONDITION	MODERATE		https://www.koelner-dom.de/en	2026-12-24	PRESENT	
+curated:cologne-cathedral	ADMISSION_PRICE	CONDITION	MODERATE		https://tickets.koelner-dom.de/en/turmbesteigung	2026-12-24	PRESENT	
+curated:st-peters-basilica	DRESS_CODE	CONDITION	HIGH		https://www.basilicasanpietro.va/en/visits	2026-12-24	PRESENT	
+curated:st-peters-basilica	BAG_POLICY	CONDITION	MODERATE		https://www.basilicasanpietro.va/en/visits	2026-12-24	PRESENT	
+curated:st-peters-basilica	PET_POLICY	CONDITION	LOW		https://www.basilicasanpietro.va/en/visits	2026-12-24	PRESENT	
+curated:leaning-tower-pisa	AGE_RESTRICTION	CONDITION	MODERATE		https://www.opapisa.it/en/informations/faq/	2026-12-24	PRESENT	
+curated:leaning-tower-pisa	BAG_POLICY	CONDITION	MODERATE		https://www.opapisa.it/en/informations/faq/	2026-12-24	PRESENT	
+curated:leaning-tower-pisa	PET_POLICY	CONDITION	LOW		https://www.opapisa.it/en/informations/faq/	2026-12-24	PRESENT	
+curated:leaning-tower-pisa	PHOTO_ALLOWED	ENHANCES	LOW		https://www.opapisa.it/en/informations/faq/	2026-12-24	PRESENT	
+curated:pompeii	AVAILABILITY_CAP	CONDITION	HIGH		https://pompeiisites.org/en/visiting-info/regulations-for-visitors/	2026-12-24	PRESENT	COUNT:20000:20000
+curated:pompeii	ID_REQUIRED	CONDITION	HIGH		https://pompeiisites.org/en/visiting-info/regulations-for-visitors/	2026-12-24	PRESENT	
+curated:pompeii	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://pompeiisites.org/en/visiting-info/regulations-for-visitors/	2026-12-24	PRESENT	
+curated:pompeii	PARTIAL_STEP_FREE_ACCESS	CONDITION	MODERATE		https://pompeiisites.org/en/visiting-info/timetables-and-tickets/	2026-12-24	PRESENT	
+curated:doges-palace	BAG_POLICY	CONDITION	MODERATE		https://palazzoducale.visitmuve.it/en/visitor-information/	2026-12-24	PRESENT	
+curated:doges-palace	AUDIOGUIDE_INCLUDED	ENHANCES	LOW		https://palazzoducale.visitmuve.it/en/visitor-information/	2026-12-24	PRESENT	
+curated:doges-palace	PARTIAL_RENOVATION	CONDITION	LOW		https://palazzoducale.visitmuve.it/en/visitor-information/	2026-12-24	PRESENT	
+curated:duomo-florence	CROWD_PRESSURE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/174/	2026-12-24	PRESENT	
+curated:alhambra	TIMED_ENTRY_REQUIRED	CONDITION	CRITICAL		https://www.alhambra-patronato.es/en/visit/opening-hours-and-prices	2026-12-24	PRESENT	
+curated:alhambra	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://www.alhambra-patronato.es/en/visit/opening-hours-and-prices	2026-12-24	PRESENT	
+curated:alhambra	SEASONAL_VARIABILITY	CONDITION	LOW		https://www.alhambra-patronato.es/en/visit/opening-hours-and-prices	2026-12-24	PRESENT	
+curated:park-guell	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://parkguell.barcelona/en/planning-your-visit/prices-and-times	2026-12-24	PRESENT	
+curated:park-guell	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://parkguell.barcelona/en/planning-your-visit/prices-and-times	2026-12-24	PRESENT	
+curated:park-guell	QUIET_HOUR_WINDOW	CONDITION	LOW		https://parkguell.barcelona/en/planning-your-visit/prices-and-times	2026-12-24	PRESENT	
+curated:mezquita-cordoba	DRESS_CODE	CONDITION	MODERATE		https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/normativa/	2026-12-24	PRESENT	
+curated:mezquita-cordoba	TRIPOD_PROHIBITED	CONDITION	LOW		https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/normativa/	2026-12-24	PRESENT	
+curated:mezquita-cordoba	BAG_POLICY	CONDITION	MODERATE		https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/normativa/	2026-12-24	PRESENT	
+curated:mezquita-cordoba	PET_POLICY	CONDITION	LOW		https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/normativa/	2026-12-24	PRESENT	
+curated:mezquita-cordoba	WHEELCHAIR_MOBILITY	ENHANCES	MODERATE		https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/normativa/	2026-12-24	PRESENT	
+curated:belem-tower	WEEKLY_CLOSURE	CONDITION	HIGH		https://mosteirojeronimos.torrebelem.gov.pt/en/visitar	2026-12-24	PRESENT	
+curated:belem-tower	AVAILABILITY_CAP	CONDITION	HIGH		https://mosteirojeronimos.torrebelem.gov.pt/regulamento-interno	2026-12-24	PRESENT	COUNT:960:960
+curated:belem-tower	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno	2026-12-24	PRESENT	
+curated:belem-tower	PARTIAL_STEP_FREE_ACCESS	DIMINISHES	MODERATE		https://mosteirojeronimos.torrebelem.gov.pt/en/visitar	2026-12-24	PRESENT	
+curated:belem-tower	TRIPOD_PROHIBITED	CONDITION	LOW		https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno	2026-12-24	PRESENT	
+curated:belem-tower	FLASH_PROHIBITED	CONDITION	LOW		https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno	2026-12-24	PRESENT	
+curated:belem-tower	BAG_POLICY	CONDITION	MODERATE		https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno	2026-12-24	PRESENT	
+curated:belem-tower	PET_POLICY	CONDITION	LOW		https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno	2026-12-24	PRESENT	
+curated:belem-tower	ADMISSION_PRICE	CONDITION	MODERATE		https://mosteirojeronimos.torrebelem.gov.pt/en/visitar	2026-12-24	PRESENT	
+curated:belem-tower	WEATHER_ACCESS_LIMITED	CONDITION	MODERATE		https://mosteirojeronimos.torrebelem.gov.pt/en/visitar	2026-12-24	PRESENT	
+curated:belem-tower	TICKETS_SELL_OUT	CONDITION	MODERATE		https://mosteirojeronimos.torrebelem.gov.pt/en/visitar	2026-12-24	PRESENT	
+curated:pena-palace	TIMED_ENTRY_REQUIRED	CONDITION	CRITICAL		https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena/	2026-12-24	PRESENT	
+curated:pena-palace	CAR_FREE_ZONE	CONDITION	HIGH		https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena/	2026-12-24	PRESENT	
+curated:pena-palace	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena/	2026-12-24	PRESENT	
+curated:pena-palace	LONG_WALK	CONDITION	MODERATE		https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena/	2026-12-24	PRESENT	MINUTES:30:30
+curated:hagia-sophia	CROWD_PRESSURE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/356/	2026-12-24	PRESENT	
+curated:blue-mosque	CROWD_PRESSURE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/356/	2026-12-24	PRESENT	
+curated:ephesus	AUDIOGUIDE_INCLUDED	ENHANCES	LOW		https://muze.gov.tr/muze-detay?DistId=EFS&SectionId=EFS01&lang=en	2026-12-24	PRESENT	
+curated:cappadocia-fairy-chimneys	AUDIOGUIDE_INCLUDED	ENHANCES	LOW		https://muze.gov.tr/muze-detay?DistId=GRM&SectionId=GRM01	2026-12-24	PRESENT	
+curated:kremlin-red-square	WEEKLY_CLOSURE	CONDITION	HIGH		https://kreml.ru/en/tickets	2026-12-24	PRESENT	
+curated:kremlin-red-square	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://kreml.ru/en/tickets	2026-12-24	PRESENT	
+curated:kremlin-red-square	PHOTO_RESTRICTED	CONDITION	MODERATE		https://kreml.ru/en/tickets	2026-12-24	PRESENT	
+curated:kremlin-red-square	VIDEO_PROHIBITED	CONDITION	MODERATE		https://kreml.ru/en/tickets	2026-12-24	PRESENT	
+curated:kremlin-red-square	ID_REQUIRED	CONDITION	MODERATE		https://kreml.ru/en/tickets	2026-12-24	PRESENT	
+curated:kremlin-red-square	BAG_POLICY	CONDITION	MODERATE		https://kreml.ru/en/tickets	2026-12-24	PRESENT	
+curated:kremlin-red-square	PARTIAL_RENOVATION	CONDITION	MODERATE		https://kreml.ru/en/tickets	2026-12-24	PRESENT	
+curated:kremlin-red-square	PET_POLICY	CONDITION	LOW		https://kreml.ru/en/tickets	2026-12-24	PRESENT	
+curated:hermitage-winter-palace	VIEW_OBSTRUCTION	DIMINISHES	LOW		https://whc.unesco.org/en/list/540/	2026-12-24	PRESENT	
+curated:prague-castle	SEASONAL_CLOSURE	CONDITION	MODERATE		https://www.hrad.cz/en/prague-castle-for-visitors/opening-hours	2026-12-24	PRESENT	
+curated:charles-bridge	CAR_FREE_ZONE	ENHANCES	MODERATE		https://prague.eu/en/objevujte/charles-bridge-karluv-most/	2026-12-24	PRESENT	
+curated:wawel-castle	FREE_ENTRY	ENHANCES	LOW		https://wawel.krakow.pl/en/common-questions	2026-12-24	PRESENT	
+curated:wawel-castle	AVAILABILITY_CAP	CONDITION	MODERATE		https://wawel.krakow.pl/en/common-questions	2026-12-24	PRESENT	
+curated:wawel-castle	BAG_POLICY	CONDITION	MODERATE		https://wawel.krakow.pl/en/common-questions	2026-12-24	PRESENT	
+curated:wieliczka-salt-mine	GUIDE_REQUIRED	CONDITION	HIGH		https://www.wieliczka-saltmine.com/individual-tourist/useful-information/important-information/tourist-route	2026-12-24	PRESENT	
+curated:wieliczka-salt-mine	MANY_STAIRS	CONDITION	HIGH		https://www.wieliczka-saltmine.com/individual-tourist/useful-information/important-information/tourist-route	2026-12-24	PRESENT	COUNT:800:800
+curated:wieliczka-salt-mine	BAG_POLICY	CONDITION	MODERATE		https://www.wieliczka-saltmine.com/individual-tourist/useful-information/important-information/tourist-route	2026-12-24	PRESENT	
+curated:wieliczka-salt-mine	PARTIAL_STEP_FREE_ACCESS	CONDITION	MODERATE		https://www.wieliczka-saltmine.com/individual-tourist/useful-information/important-information/tourist-route	2026-12-24	PRESENT	
+curated:wieliczka-salt-mine	PHOTO_ALLOWED	ENHANCES	LOW		https://www.wieliczka-saltmine.com/individual-tourist/useful-information/important-information/tourist-route	2026-12-24	PRESENT	
+curated:wieliczka-salt-mine	PET_POLICY	CONDITION	LOW		https://www.wieliczka-saltmine.com/individual-tourist/useful-information/important-information/tourist-route	2026-12-24	PRESENT	
+curated:auschwitz-birkenau	SEASONAL_VARIABILITY	CONDITION	MODERATE		https://www.auschwitz.org/en/visiting/opening-hours	2026-12-24	PRESENT	
+curated:auschwitz-birkenau	UNPREDICTABLE_CLOSURE	CONDITION	LOW		https://www.auschwitz.org/en/visiting/opening-hours	2026-12-24	PRESENT	
+curated:schonbrunn	ADVANCE_BOOKING_REQUIRED	CONDITION	MODERATE		https://www.schoenbrunn.at/en/visitor-information/opening-times	2026-12-24	PRESENT	
+curated:schonbrunn	SEASONAL_CLOSURE	CONDITION	MODERATE		https://www.schoenbrunn.at/en/visitor-information/opening-times	2026-12-24	PRESENT	
+curated:schonbrunn	PET_POLICY	CONDITION	LOW		https://www.schoenbrunn.at/en/visitor-information/opening-times	2026-12-24	PRESENT	
+curated:schonbrunn	FREE_ENTRY	ENHANCES	LOW		https://www.schoenbrunn.at/en/visitor-information/opening-times	2026-12-24	PRESENT	
+curated:buda-castle	TRAFFIC_NOISE	DIMINISHES	LOW		https://whc.unesco.org/en/list/400/	2026-12-24	PRESENT	
+curated:hungarian-parliament	TRAFFIC_NOISE	DIMINISHES	LOW		https://whc.unesco.org/en/list/400/	2026-12-24	PRESENT	
+curated:dubrovnik-old-town	DEGRADED_CONDITION	CONDITION	LOW		https://whc.unesco.org/en/list/95/	2026-12-24	PRESENT	
+curated:meteora	SHORT_OPENING_HOURS	CONDITION	MODERATE		https://whc.unesco.org/en/list/455/	2026-12-24	PRESENT	
+curated:meteora	CROWD_PRESSURE	DIMINISHES	MODERATE		https://whc.unesco.org/en/list/455/	2026-12-24	PRESENT	
+curated:santorini-oia	LIGHT_TIMING_SENSITIVITY	ENHANCES	HIGH		https://santorini.gr/villagescpt/oia/	2026-12-24	PRESENT	
+curated:abu-simbel	TOURIST_PRICING	CONDITION	HIGH		https://egymonuments.gov.eg/en/archaeological-sites/abu-simbel/	2026-12-24	PRESENT	
+curated:abu-simbel	DYNAMIC_PRICING	CONDITION	MODERATE		https://egymonuments.gov.eg/en/archaeological-sites/abu-simbel/	2026-12-24	PRESENT	
+curated:karnak-luxor	TOURIST_PRICING	CONDITION	HIGH		https://egymonuments.gov.eg/en/archaeological-sites/karnak/	2026-12-24	PRESENT	
+curated:karnak-luxor	TOILET_ACCESS	ENHANCES	LOW		https://egymonuments.gov.eg/en/archaeological-sites/karnak/	2026-12-24	PRESENT	
+curated:valley-of-the-kings	TOURIST_PRICING	CONDITION	HIGH		https://egymonuments.gov.eg/en/archaeological-sites/valley-of-the-kings/	2026-12-24	PRESENT	
+curated:masada	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://en.parks.org.il/article/booking-visits-to-nature-parks-authority-sites/	2026-12-24	PRESENT	
+curated:western-wall-jerusalem	CROWD_PRESSURE	CONDITION	MODERATE		https://thekotel.org/en/visitor_information/directions/	2026-12-24	PRESENT	
+curated:burj-khalifa	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://www.visitdubai.com/en/places-to-visit/burj-khalifa	2026-12-24	PRESENT	
