@@ -56,8 +56,9 @@ class MotionProductOwnerAuthorizer(properties: MotionProductOwnerProperties) {
         if (!isConfigured) return false
         if (allowedUserIds.isNotEmpty() && actor.userId !in allowedUserIds) return false
         if (allowedOidcIdentities.isNotEmpty()) {
-            val issuer = actor.oidcIssuer?.trim()?.takeIf { it.isNotEmpty() } ?: return false
-            val subject = actor.oidcSubject?.trim()?.takeIf { it.isNotEmpty() } ?: return false
+            // Verified OIDC identities are exact strings; never trim an altered credential into an allowed identity.
+            val issuer = actor.oidcIssuer?.takeIf { it.isNotEmpty() } ?: return false
+            val subject = actor.oidcSubject?.takeIf { it.isNotEmpty() } ?: return false
             if (issuer.any { it.isISOControl() || it.isWhitespace() } || subject.any { it.isISOControl() || it.isWhitespace() }) {
                 return false
             }
@@ -69,8 +70,7 @@ class MotionProductOwnerAuthorizer(properties: MotionProductOwnerProperties) {
 
     companion object {
         internal fun canonicalIssuer(issuer: String): String {
-            val trimmed = issuer.trim()
-            return if (trimmed == "accounts.google.com") "https://accounts.google.com" else trimmed
+            return if (issuer == "accounts.google.com") "https://accounts.google.com" else issuer
         }
 
         private fun parseOidcIdentity(raw: String): MotionOidcIdentity {

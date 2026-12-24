@@ -42,6 +42,12 @@ class MotionProductOwnerPolicyTest {
         assertFalse(authorizer.isProductOwner(MotionAuthoringActor(ownerId, null, ownerSub)))
         assertFalse(authorizer.isProductOwner(MotionAuthoringActor(ownerId, googleIssuer, null)))
         assertFalse(authorizer.isProductOwner(MotionAuthoringActor(ownerId, googleIssuer, "$ownerSub\n")))
+        for (invalidIssuer in listOf(" $googleIssuer", "$googleIssuer\n", "accounts.google.com\t")) {
+            assertFalse(authorizer.isProductOwner(MotionAuthoringActor(ownerId, invalidIssuer, ownerSub)))
+        }
+        for (invalidSubject in listOf(" $ownerSub", "$ownerSub ", "$ownerSub\t", "$ownerSub\u0000")) {
+            assertFalse(authorizer.isProductOwner(MotionAuthoringActor(ownerId, googleIssuer, invalidSubject)))
+        }
     }
 
     @Test
