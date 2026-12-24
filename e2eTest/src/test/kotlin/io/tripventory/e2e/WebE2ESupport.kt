@@ -848,6 +848,7 @@ abstract class WebE2ESupport {
         ready: Locator,
         phoneBottomInset: Double = 10.0,
         restoreListGeometry: Boolean = true,
+        phoneFrame: Locator = ready,
     ) {
         if (evidenceRequested(wide)) {
             ready.scrollComposeIntoView()
@@ -868,7 +869,16 @@ abstract class WebE2ESupport {
                     bounds != null && bounds.width <= 391.0
                 }
             }
-            ready.scrollComposeIntoView(bottomInset = phoneBottomInset)
+            phoneFrame.scrollComposeIntoView(bottomInset = phoneBottomInset)
+            if (phoneFrame != ready) {
+                val visibleBottom = requireNotNull(page.viewportSize()).height.toDouble() - phoneBottomInset
+                for (target in listOf(ready, phoneFrame)) {
+                    val frame = requireNotNull(target.boundingBox())
+                    check(frame.y >= 0.0 && frame.y + frame.height <= visibleBottom + 1.0) {
+                        "Both the selected place and final action must be fully visible above the phone dock: $frame"
+                    }
+                }
+            }
             captureEvidence(phone)
             page.setViewportSize(viewport.width, viewport.height)
             ready.waitFor()

@@ -83,7 +83,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
                         com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
                 }
                 captureResponsiveEvidence("road-trip-equivalent-wide", "road-trip-equivalent-phone", banner,
-                    phoneBottomInset = 156.0)
+                    phoneBottomInset = 156.0, phoneFrame = page.locator("#road-trip-done"))
             } else {
                 val changed = page.waitForResponse({ response ->
                     response.request().method() == "PUT" &&
