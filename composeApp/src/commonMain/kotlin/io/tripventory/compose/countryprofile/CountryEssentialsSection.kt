@@ -99,6 +99,11 @@ internal fun CountryEssentialsSection(
     val entryRule = remember(ess.entryRules, activePassport, todayIso) {
         CountryEssentialsEvaluators.evaluateEntryRule(ess.entryRules, activePassport, todayIso)
     }
+    val entryTitle = when {
+        activePassport == null -> strings.text("cp.guide.choose")
+        entryRule.caveatKey == "BANGLADESH_DAC" -> strings.text("cp.entry.conditional_dac")
+        else -> entryLabel(entryRule.outcome, strings)
+    }
     val uriHandler = LocalUriHandler.current
     var showConverter by remember { mutableStateOf(false) }
 
@@ -165,7 +170,7 @@ internal fun CountryEssentialsSection(
             }
             // Only confirmed citizenship can produce a verdict.
             EssentialTile(
-                title = if (activePassport == null) strings.text("cp.guide.choose") else if (entryRule.caveatKey == "BANGLADESH_DAC") strings.text("cp.entry.conditional_dac") else entryLabel(entryRule.outcome, strings),
+                title = entryTitle,
                 subtitle = entryRule.caveatKey?.takeUnless { it == "BANGLADESH_DAC" }?.let { entryCaveat(it, strings) },
                 modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-entry"), onClick = { detail = "entry" },
             ) {
@@ -207,9 +212,7 @@ internal fun CountryEssentialsSection(
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when (detail) {
                         "entry" -> {
-                            Text(if (activePassport == null) strings.text("cp.guide.choose") else
-                                if (entryRule.caveatKey == "BANGLADESH_DAC") strings.text("cp.entry.conditional_dac")
-                                else entryLabel(entryRule.outcome, strings), fontWeight = FontWeight.Bold)
+                            Text(entryTitle, fontWeight = FontWeight.Bold)
                             val conditions = entryRule.caveatKey?.let { entryCaveat(it, strings) } ?: listOfNotNull(
                                 entryRule.stayLimitDays?.let { "$it ${strings.text(UiTextCountryProfile.ENTRY_DAYS)}" },
                                 entryRule.stayLimitMonths?.let { "$it ${strings.text(UiTextCountryProfile.ENTRY_MONTHS)}" },
@@ -337,7 +340,7 @@ internal fun CountryEssentialsSection(
                             Text(listOf(distanceUnit, speedUnit, temperatureUnit, lengthUnit, weightUnit, fuelUnit).joinToString(" · "))
                             var quantity by remember { mutableStateOf("1") }
                             OutlinedTextField(quantity, { quantity = it }, singleLine = true, label = { Text("mi · lb · °F") })
-                            MentalFxEngine.parseLocalizedAmount(quantity)?.takeIf { it <= 1e9 }?.let {
+                            quantity.trim().replace(',', '.').replace('−', '-').toDoubleOrNull()?.takeIf { kotlin.math.abs(it) <= 1e9 }?.let {
                                 Text("$quantity mi ≈ ${strings.decimal(it * 1.609344, 2)} km")
                                 Text("$quantity lb ≈ ${strings.decimal(it * .45359237, 2)} kg")
                                 Text("$quantity °F ≈ ${strings.decimal((it - 32) / 1.8)} °C")
@@ -419,7 +422,7 @@ internal fun CountryEssentialsSection(
                                 )
                                 Text(
                                     text = when (item.key) {
-                                        "entry-docs" -> if (activePassport == null) strings.text("cp.guide.choose") else entryLabel(entryRule.outcome, strings)
+                                        "entry-docs" -> entryTitle
                                         "power-adapter" -> strings.text("cp.check.power.hint")
                                         "offline-pack" -> strings.text("cp.check.offline.hint")
                                         else -> item.actionHint

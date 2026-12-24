@@ -509,7 +509,7 @@ private fun CountryLandingView(
                 color = Color(0xFF879CF3),
             )
             if (profile.dataVersion == "offline") Text(strings.text("cp.guide.offline"))
-            EmergencyNumbersSummary(ess.emergency)
+            EmergencyNumbersSummary(profile.essentials.emergency)
             CountryEssentialsSection(profile, traveller, fxHint, { _, _ -> }, arrival = true)
             Text(
                 text = strings.text("cp.landing.reference"),
