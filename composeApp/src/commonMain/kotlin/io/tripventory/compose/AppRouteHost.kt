@@ -843,6 +843,7 @@ internal fun AppRouteHost(
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
                             section = exploreSection,
+                            areaLink = (route as? AppRoute.Explore)?.areaLink,
                             onSectionChanged = { sec ->
                                 if (sec == "album") navigate(AppRoute.StampAlbum())
                                 else navigate(AppRoute.Explore(sec))

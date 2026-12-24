@@ -383,6 +383,7 @@ profiles, models, guide_errors = load_guide(os.environ.get("MODEL_GUIDE_FILE", "
 PLACE_RATING_MODELS = {
     "claude-sonnet", "gpt-6.2-sol", "gemini-4-neon", "gemini-4-carbon",
     "claude-opus-5-6", "claude-opus-5-5", "gpt-6.3-astra", "claude-fable-5-2",
+    "gemini-4-argon", "gemini-4-hydrogen", "gemini-helium", "gemini-3.8-flash",
 }
 
 def place_rating_lane(it):
@@ -643,7 +644,7 @@ def model_ok(it):
 def claim_gate(it, claim_model, claim_effort):
     """Why this run may not claim a profiled ticket, or None. Legacy tickets without Run: keep explicit claims."""
     if place_rating(it) and claim_model not in PLACE_RATING_MODELS:
-        return "editorial place ratings require an approved strong model; GLM and research-only models are forbidden"
+        return "editorial place ratings require an approved strong model; GLM and non-allowlisted models are forbidden"
     if not it["run_lines"]:
         if place_rating_lane(it):
             return "editorial place rating requires place-rating profile"

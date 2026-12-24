@@ -9,16 +9,22 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import platform.Foundation.NSData
+import platform.Foundation.NSDate
+import platform.Foundation.NSFileModificationDate
+import platform.Foundation.NSFileType
+import platform.Foundation.NSFileTypeDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSize
 import platform.Foundation.NSNumber
 import platform.Foundation.NSString
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
+import platform.Foundation.NSUUID
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.create
 import platform.Foundation.dataUsingEncoding
 import platform.Foundation.stringWithContentsOfURL
+import platform.Foundation.timeIntervalSince1970
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIDocumentPickerDelegateProtocol
@@ -65,13 +71,34 @@ private fun topViewController(): UIViewController? {
     return top
 }
 
+/** Distinct temp directory per share sheet; never replace a file another sheet may still read. */
+@OptIn(ExperimentalForeignApi::class)
+private fun newShareDirectory(): String? {
+    val root = NSTemporaryDirectory()
+    val manager = NSFileManager.defaultManager
+    runCatching {
+        val now = (NSDate().timeIntervalSince1970 * 1000).toLong()
+        manager.contentsOfDirectoryAtPath(root, error = null)?.filterIsInstance<String>()?.forEach { name ->
+            if (!name.startsWith("export-")) return@forEach
+            val path = root + name
+            val attributes = manager.attributesOfItemAtPath(path, error = null) ?: return@forEach
+            val modified = attributes[NSFileModificationDate] as? NSDate ?: return@forEach
+            if (attributes[NSFileType] == NSFileTypeDirectory &&
+                ShareCachePolicy.expired(name, (modified.timeIntervalSince1970 * 1000).toLong(), now)
+            ) manager.removeItemAtPath(path, error = null)
+        }
+    }
+    val path = root + "export-" + NSUUID().UUIDString + "/"
+    return path.takeIf { NSFileManager.defaultManager.createDirectoryAtPath(it, withIntermediateDirectories = false, attributes = null, error = null) }
+}
+
 /** Writes a temporary file and opens the iOS share sheet (Calendar, Mail, Files). */
 @OptIn(ExperimentalForeignApi::class)
 @Composable
 actual fun rememberSaveTextFile(): (String, String, String) -> Boolean = { fileName, _, content ->
     runCatching {
         val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
-        val path = NSTemporaryDirectory() + safeName
+        val path = (newShareDirectory() ?: return@runCatching false) + safeName
         val data = NSString.create(string = content).dataUsingEncoding(NSUTF8StringEncoding)
         val written = NSFileManager.defaultManager.createFileAtPath(path, contents = data, attributes = null)
         if (!written) return@runCatching false
@@ -97,7 +124,7 @@ actual fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray
 actual fun rememberSaveBinaryFile(): (String, String, ByteArray, Boolean) -> Boolean = { fileName, _, bytes, _ ->
     runCatching {
         val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
-        val path = NSTemporaryDirectory() + safeName
+        val path = (newShareDirectory() ?: return@runCatching false) + safeName
         val data = bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = bytes.size.toULong()) }
         if (!NSFileManager.defaultManager.createFileAtPath(path, contents = data, attributes = null)) return@runCatching false
         val presenter = topViewController() ?: return@runCatching false
@@ -119,10 +146,8 @@ actual fun rememberSaveBinaryFiles(): (List<io.tripventory.compose.BinaryFile>, 
     runCatching {
         if (files.isEmpty()) return@runCatching false
         val names = io.tripventory.compose.ZipArchive.uniqueNames(files.map { it.name.replace(Regex("[^A-Za-z0-9._-]"), "_") })
-        // Each batch gets its own folder; earlier batches are removed so repeated "save all" taps do not pile up.
-        val root = NSTemporaryDirectory() + "wrapped-batch/"
-        NSFileManager.defaultManager.removeItemAtPath(root, error = null)
-        NSFileManager.defaultManager.createDirectoryAtPath(root, withIntermediateDirectories = true, attributes = null, error = null)
+        // Do not remove another share sheet's files while its receiving app may still read them.
+        val root = newShareDirectory() ?: return@runCatching false
         val urls = files.mapIndexed { i, f ->
             val path = root + names[i]
             val data = f.bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = f.bytes.size.toULong()) }

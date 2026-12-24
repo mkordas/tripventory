@@ -58,6 +58,8 @@ class StartupWebE2ETest : WebE2ESupport() {
         page.unroute("**/composeApp.js")
         retry.click()
         page.locator("#tripventory-startup").waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
+        // Recovery returns to the real empty-account chooser, not the pre-redesign dashboard.
+        dismissFirstAtlasForEmptyAccount()
         page.getByText("Your travel in numbers").waitFor()
     }
 }

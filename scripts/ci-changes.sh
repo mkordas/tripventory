@@ -21,9 +21,16 @@ while IFS= read -r f; do
   case "$f" in
     docs/agent/import-review-packets.json|scripts/import-review-packet.py|scripts/tests/test_import_review_packet.py) jvm=true ;; # verify-jvm-profiled discovers packet contract tests
     scripts/pr-merge-matrix.py|scripts/tests/test_pr_merge_matrix.py) jvm=true ;; # its exact Python fixture runs in verify-jvm-profiled
+    # Exact launcher research wiring is verified by the mandatory PR checks and its real config tests.
+    .opencode/opencode.jsonc|scripts/research-preflight.py|scripts/tests/test_research_preflight.py) ;;
+    # The read-only worksheet generator is covered by the required context digest; it cannot publish runtime data.
+    scripts/bootstrap-experience-candidates.py|scripts/tests/test_bootstrap_experience_candidates.py) ;;
     scripts/test-claim-integration.sh) ;; # Backlog Doctor runs this fixture via test-backlog-item.sh
     scripts/tests/test_release_graph.py) ;; # the required agent context digest runs the exact release graph suite
     scripts/model-outcomes.py|scripts/tests/test_model_outcomes.py) jvm=true ;; # verify-jvm-profiled runs their exact Python suite; no product inputs
+    # This evidence ledger is not a runtime catalogue input. The mandatory changes
+    # job runs its exact data integrity, schema and importer fixture checks.
+    scripts/data/coordinate-provenance.json) ;;
     scripts/validate-experience-intelligence.py|scripts/tests/test_validate_experience_intelligence.py) jvm=true ;; # JVM static catalogue tests execute the real validator and shipped catalogue; no native or Web inputs
     docs/*|*.md|.github/*TEMPLATE*) ;;                                  # digest check only
     .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml|.github/workflows/pr-checks.yml|.github/workflows/performance.yml|.github/workflows/top-1000-research.yml|.github/workflows/preview-runtime-image.yml) ;; # own workflows only
@@ -85,6 +92,7 @@ while IFS= read -r f; do
         esac
       done
       ;;
+    e2eTest/build.gradle.kts) web=true ;; # Web bundle/E2E module build configuration only
     backend/build.gradle.kts) jvm=true; web=true ;; # backend module build/test configuration; no native dependency
     *.gradle.kts|gradle/*|gradle.properties|.github/workflows/*|scripts/*) all ;; # build and CI plumbing
     # Owner decision 2026-12-14: PRs run iOS only on iOS-specific or build/workflow changes; common KMP changes are verified on iOS nightly.

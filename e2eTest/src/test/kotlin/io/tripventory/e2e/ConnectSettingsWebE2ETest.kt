@@ -31,7 +31,16 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
         }
         dismissFirstAtlasForEmptyAccount()
         assertThat(page.locator("#overview-stats")).isVisible()
-        page.locator("#navigation-options").clickCompose(minimumStableMillis = 350L)
+        val settings = page.locator("#navigation-options")
+        if (requireNotNull(page.viewportSize()).width <= 600) {
+            // The first-run header is edge to edge; ordinary Overview adds 20dp content padding.
+            // Wait for that real layout transition before a single pointer click.
+            page.waitForCondition {
+                val box = settings.boundingBox() ?: return@waitForCondition false
+                box.x + box.width <= requireNotNull(page.viewportSize()).width - 12.0
+            }
+        }
+        settings.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/connect/assistants") },
             { page.locator("#settings-group-privacy").clickCompose() },

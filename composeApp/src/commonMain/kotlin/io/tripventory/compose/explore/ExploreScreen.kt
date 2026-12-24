@@ -86,6 +86,7 @@ internal fun ExploreScreen(
     onOpenFlight: ((String) -> Unit)? = null,
     /** Route segment: `collections`/`countries` open Collections, `visits` opens Visits, null opens Map. */
     section: String? = null,
+    areaLink: io.tripventory.shared.explore.ExploreAreaLink? = null,
     onSectionChanged: ((String?) -> Unit)? = null,
     /** Opens the Collectible Entity Card (`#/explore/<id>`) for a place. */
     onOpenEntity: ((String) -> Unit)? = null,
@@ -290,6 +291,7 @@ internal fun ExploreScreen(
                 accountNamespace = accountNamespace,
                 countryPrefsVersion = countryPrefsVersion,
                 active = true,
+                initialAreaLink = areaLink,
                 searchEditorObscured = searchEditorObscured,
                 onOpenEntity = { id -> onOpenEntity?.invoke(id) },
                 onCheckIn = { id -> (onCheckInPlace ?: onOpenEntity)?.invoke(id) },

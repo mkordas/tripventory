@@ -97,6 +97,73 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    fun `GPX city choices preserve exact route and credited attraction only on explicit save`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/trips")
+        val writeRequests = mutableListOf<String>()
+        page.onRequest { request ->
+            if (request.method() == "POST" && (request.url().endsWith("/api/v1/road-trips/historical") ||
+                    request.url().endsWith("/api/v1/visits"))) writeRequests += request.postData().orEmpty()
+        }
+        // Real local GPX chooser and server catalogue lookup, no provider calls.
+        val gpx = Files.createTempFile("reviewed-route-", ".gpx")
+        try {
+            Files.writeString(gpx, """<gpx version="1.1" creator="Tripventory test" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="43.3188" lon="11.3308"/><trkpt lat="43.0707" lon="12.6196"/></trkseg></trk></gpx>""")
+            val choose = page.locator("#road-trip-gpx-pick-file")
+            val picker = page.waitForFileChooser { choose.clickComposeInMainList() }
+            val preview = page.waitForResponse({ response -> response.request().method() == "POST" &&
+                URI.create(response.url()).path == "/api/v1/road-trips/gpx/preview" }) { picker.setFiles(gpx) }
+            assertTrue(preview.ok(), "GPX preview failed: ${preview.status()} ${preview.text()}")
+            val suggestions = com.google.gson.JsonParser.parseString(preview.text()).asJsonObject.getAsJsonArray("suggestions")
+            val expected = mutableListOf<Pair<String, String>>()
+            for ((city, justTown) in listOf("Siena" to false, "Assisi" to true)) {
+                val index = suggestions.indexOfFirst { row ->
+                    row.asJsonObject.getAsJsonArray("candidateCities").any { it.asJsonObject.get("name").asString == city }
+                }
+                assertTrue(index >= 0, "Real GPX preview must include $city")
+                val match = suggestions[index].asJsonObject.getAsJsonArray("candidateCities").single {
+                    it.asJsonObject.get("name").asString == city
+                }.asJsonObject
+                val cityId = match.get("geoEntityId").asString
+                val equivalents = page.waitForResponse({ response -> response.url().contains("/api/v1/places/city-equivalents") &&
+                    response.url().contains(cityId) }) {
+                    page.locator("#road-trip-gpx-candidate-$index-$cityId").clickComposeInMainList()
+                }
+                assertTrue(equivalents.ok())
+                val equivalent = com.google.gson.JsonParser.parseString(equivalents.text()).asJsonArray.single().asJsonObject
+                assertEquals(if (city == "Siena") "717" else "990", equivalent.get("unescoRef").asString)
+                val attractionId = equivalent.get("attractionGeoEntityId").asString
+                val banner = page.locator("#city-equivalent-$cityId-gpx-$index")
+                com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(banner).containsText(equivalent.get("attractionName").asString)
+                if (justTown) {
+                    banner.locator("#city-equivalent-toggle-$cityId-gpx-$index").clickComposeInMainList()
+                    com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(banner).containsText("Show attraction")
+                }
+                expected += cityId to (if (justTown) cityId else attractionId)
+            }
+            assertTrue(writeRequests.isEmpty(), "Preview and choices must not create visits or trips")
+            val saved = page.waitForResponse({ response -> response.request().method() == "POST" &&
+                URI.create(response.url()).path == "/api/v1/road-trips/historical" }) {
+                page.locator("#road-trip-gpx-create").clickComposeInMainList()
+            }
+            assertTrue(saved.ok(), "GPX save failed: ${saved.status()} ${saved.text()}")
+            val data = com.google.gson.JsonParser.parseString(saved.text()).asJsonObject
+            assertEquals(expected, data.getAsJsonArray("cityStops").map { row ->
+                val stop = row.asJsonObject
+                val cityId = stop.get("geoEntityId").asString
+                cityId to (stop.get("visitTargetId")?.takeUnless { it.isJsonNull }?.asString ?: cityId)
+            })
+            assertEquals(1, writeRequests.size, "One historical trip, no extra explicit visit")
+            val tripId = data.get("id").asString
+            page.waitForCondition { page.url().contains(tripId) }
+            page.reload()
+            page.waitForCondition { page.url().contains(tripId) }
+            page.getByText("Siena", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        } finally {
+            Files.deleteIfExists(gpx)
+        }
+    }
+
+    @Test
     @Tag("smoke")
     fun `a past trip added while the server is unreachable waits to sync and can be discarded`() = withFailureArtifact {
         page.route("**/api/v1/road-trips/historical") { route ->
