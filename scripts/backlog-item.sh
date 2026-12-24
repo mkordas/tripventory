@@ -262,7 +262,7 @@ EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max"
 CLAIM_AGENTS = {"codex", "claude-code", "opencode", "antigravity", "gemini-cli", "cursor", "pi", "grok-build", "chatgpt"}
 CLAIM_MODELS = {"glm-5.3", "gpt-6.2", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra", "gpt-6",
                 "gpt-6-luna", "gpt-5.6", "grok-4.7", "gemini-4-hydrogen", "gemini-4-neon",
-                "gemini-4-carbon", "claude-opus-5-5", "claude-sonnet", "claude-sonnet-5-5", "claude-haiku-5-5",
+                "gemini-4-carbon", "claude-opus-5-6", "claude-opus-5-5", "claude-sonnet", "claude-sonnet-5-5", "claude-haiku-5-5",
                 "claude-fable-5-2", "claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5",
                 "gpt-6-sol", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-astra", "gemini-helium",
                 "gemini-3.8-flash", "gemini-4-argon", "grok-4.5", "grok-4.6", "composer-2.5",
@@ -272,7 +272,7 @@ CLAIM_ALIASES = {
     "agent": {"codex-cli": "codex", "open-code": "opencode", "cursor-agent": "cursor", "gemini": "gemini-cli", "grok": "grok-build"},
     "model": {"claude-sonnet-4.6": "claude-sonnet-4-6",
               "claude-opus-4.6": "claude-opus-4-6", "claude-haiku-4.5": "claude-haiku-4-5",
-              "claude-opus-5.5": "claude-opus-5-5", "claude-sonnet-5.5": "claude-sonnet-5-5",
+              "claude-opus-5.6": "claude-opus-5-6", "claude-opus-5.5": "claude-opus-5-5", "claude-sonnet-5.5": "claude-sonnet-5-5",
               "claude-haiku-5.5": "claude-haiku-5-5", "claude-fable-5.2": "claude-fable-5-2",
               "gemini-hydrogen": "gemini-4-hydrogen", "gemini-neon": "gemini-4-neon",
               "gemini-carbon": "gemini-4-carbon", "gemini-4-helium": "gemini-helium",
@@ -487,16 +487,21 @@ def parse_models(raw):
 agent_models = parse_models(os.environ.get("TRIPVENTORY_MODELS"))
 route_base = os.environ.get("TRIPVENTORY_ROUTE_BASE_MODEL")
 route_visual = os.environ.get("TRIPVENTORY_ROUTE_VISUAL_MODEL")
+route_research = os.environ.get("TRIPVENTORY_ROUTE_RESEARCH_MODEL")
 raw_base_caps = os.environ.get("TRIPVENTORY_ROUTE_BASE_CAPS")
-route_enabled = any(v is not None for v in (route_base, route_visual, raw_base_caps))
+route_enabled = any(v is not None for v in (route_base, route_visual, route_research, raw_base_caps))
 base_caps = parse_caps(raw_base_caps) if route_enabled else agent_caps
 visual_caps = {"vision", "render", "web"}
+research_caps = visual_caps | {"web-research"}
+route_ids = [r for r in (route_base, route_visual, route_research) if r is not None]
 if route_enabled and (
-        not route_base or not route_visual or route_base == route_visual or
-        not agent_models or set(agent_models) != {route_base, route_visual} or
+        not route_base or not route_visual or len(set(route_ids)) != len(route_ids) or
+        not agent_models or set(agent_models) != set(route_ids) or
         base_caps is None or agent_caps is None or
         not agent_models[route_visual].get("vision") or
-        not (base_caps | visual_caps) <= agent_caps or
+        (route_research is not None and (route_research != "gemini-helium" or
+                                        not agent_models[route_research].get("vision"))) or
+        not (base_caps | (research_caps if route_research else visual_caps)) <= agent_caps or
         ("vision" in base_caps and not agent_models[route_base].get("vision"))):
     sys.stderr.write("Invalid local model routing configuration.\n")
     sys.exit(2)
@@ -506,6 +511,11 @@ def routed_model(it):
         return None
     needs = set(effective_needs(it))
     if "web-research" in needs:
+        # Prefer Helium only when that model is recommended for the ticket.
+        # An independently declared base route may still handle incompatible work.
+        if route_research and any(role != "fallback" and model["id"] == route_research
+                                  for role, model, _ in model_slots(it)):
+            return route_research
         return route_base
     # Ultra's MED Neon route is also approved for pinned security contracts.
     # Neither a generic security profile nor an unrelated text ticket gets this exception.
@@ -517,7 +527,10 @@ def routed_model(it):
 def caps_for(it):
     if not route_enabled:
         return agent_caps
-    return visual_caps if routed_model(it) == route_visual else base_caps
+    route = routed_model(it)
+    if route == route_research and route_research:
+        return research_caps
+    return visual_caps if route == route_visual else base_caps
 EFFORT_RANK = {e: i for i, e in enumerate(("none", "minimal", "low", "medium", "high", "xhigh", "max"))}
 
 def effort_at_least(actual, floor):
@@ -538,7 +551,16 @@ if fixed_effort_model is not None and (fixed_effort is None or not agent_models 
     sys.stderr.write("Invalid TRIPVENTORY_FIXED_EFFORT_MODEL; declare an applicable model and effort.\n")
     sys.exit(2)
 
-def fixed_effort_for(model_id):
+def research_effort_floor(it, model_id, floor):
+    if model_id == "gemini-helium" and "web-research" in effective_needs(it):
+        target = "high" if it["tier"] == "high" else "medium"
+        return target if effort_at_least(target, floor) else floor
+    return floor
+
+def fixed_effort_for(model_id, it, floor):
+    # Local Helium launches pin the same effort that selection and claim record.
+    if route_research and model_id == route_research:
+        return research_effort_floor(it, model_id, floor)
     return fixed_effort if fixed_effort_model is None or fixed_effort_model == model_id else None
 
 def caps_ok(it):
@@ -554,7 +576,8 @@ def agent_slot(it):
     for role, model, effort in model_slots(it):
         if (agent_models and role != "fallback" and model["id"] in agent_models
                 and (not route_enabled or model["id"] == routed_model(it))):
-            chosen_effort = fixed_effort_for(model["id"])
+            effort = research_effort_floor(it, model["id"], effort)
+            chosen_effort = fixed_effort_for(model["id"], it, effort)
             if chosen_effort is not None:
                 if chosen_effort not in model["efforts"] or not effort_at_least(chosen_effort, effort):
                     continue
@@ -586,13 +609,13 @@ def claim_gate(it, claim_model, claim_effort):
     for need in sorted(needs & set(MODEL_NEEDS)):
         if not model.get(need):
             return f"{model['name']} lacks {need}; generating screenshots is not inspecting them"
-    slots = [(m, e) for role, m, e in model_slots(it) if role != "fallback" and m["id"] == claim_model]
+    slots = [(m, research_effort_floor(it, m["id"], e)) for role, m, e in model_slots(it) if role != "fallback" and m["id"] == claim_model]
     if not slots:
         listed = ", ".join(f"{m['id']} {e}" for role, m, e in model_slots(it) if role != "fallback")
         return f"{claim_model} is not recommended for a fresh claim (use {listed})"
     if claim_effort == "unknown" or claim_effort not in model["efforts"]:
         return f"declare TRIPVENTORY_CLAIM_REASONING_EFFORT as an effort {model['name']} supports"
-    required_effort = fixed_effort_for(claim_model)
+    required_effort = fixed_effort_for(claim_model, it, slots[0][1])
     if required_effort is not None and claim_effort != required_effort:
         return "claim effort differs from TRIPVENTORY_FIXED_EFFORT"
     if not any(effort_at_least(claim_effort, e) for _, e in slots):
