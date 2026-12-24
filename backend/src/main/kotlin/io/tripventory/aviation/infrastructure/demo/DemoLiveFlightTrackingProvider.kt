@@ -10,7 +10,6 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -36,7 +35,7 @@ class DemoLiveFlightTrackingProvider(
         if (durationSec <= 60) return null
 
         val now = clock.instant()
-        val seed = abs(context.key.cacheKey().hashCode())
+        val seed = context.key.cacheKey().hashCode() and Int.MAX_VALUE
         val isCompleted = context.flightStatus == "COMPLETED" || context.flightStatus == "DIVERTED" || now >= arr
 
         val points = if (isCompleted) {

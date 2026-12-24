@@ -38,8 +38,8 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -51,12 +51,15 @@ import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.explore.map.MapCameraState
+import io.tripventory.compose.explore.map.atlasPaletteFor
 import io.tripventory.compose.explore.map.buildMercatorAtlasGeometry
 import io.tripventory.compose.explore.map.visibleWorldCopies
 import io.tripventory.compose.map.WorldMapData
@@ -68,41 +71,15 @@ import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.flight.FlightRouteGeometry
 import io.tripventory.shared.flight.journey.FlightJourneyEngine
 import io.tripventory.shared.flight.journey.PositionSource
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** Nocturnal aviation-atlas palette harmonious with TripventoryDarkColors. */
-private object JourneyMapPalette {
-    val OceanTop = Color(0xFF060C18)
-    val OceanMid = Color(0xFF0A1426)
-    val OceanBottom = Color(0xFF050A14)
-    val Graticule = Color(0x18879CF3)
-    val Land = Color(0xFF1A2840)
-    val LandBorder = Color(0xFF334968)
-    val NightShade = Color(0x7002050D)
-    val TwilightLine = Color(0x30879CF3)
-    val ScheduledDiverted = Color(0x6694A3B8)
-    val RemainingLine = Color(0x99879CF3)
-    val FlownBloom = Color(0x28879CF3)
-    val FlownMidGlow = Color(0x66879CF3)
-    val FlownCore = Color(0xFFC8D4FF)
-    val FlownCoreLive = Color(0xFF7BE8C2)
-    val FlownCoreEstimate = Color(0xFFB5C4FF)
-    val AircraftHalo = Color(0x33879CF3)
-    val AircraftHaloLive = Color(0x3848B591)
-    val AircraftBody = Color(0xFFF3F6FF)
-    val AircraftShadow = Color(0x8002060E)
-    val AirportSurface = Color(0xE8131C2E)
-}
-
 /**
  * Interactive map-first canvas for Live Flight Journey.
- * Reuses [MapCameraState] (Web-Mercator with continuous ±180° world wrap — antimeridian-safe)
- * and offline [WorldMapData] coastlines, with atmospheric solar terminator, luminous multi-pass
- * trajectories, airport markers, and smooth directional aircraft rendering.
+ * Reuses [MapCameraState] (Web-Mercator with continuous ±180° world wrap — antimeridian-safe),
+ * [atlasPaletteFor] semantic colors, and offline [WorldMapData] coastlines rendered via
+ * zero-allocation GPU `withTransform` scaling.
  */
 @Composable
 internal fun LiveFlightMapCanvas(
@@ -117,7 +94,7 @@ internal fun LiveFlightMapCanvas(
     camera: MapCameraState,
     cameraMode: JourneyCameraMode,
     showDayNight: Boolean,
-    utcEpochMs: Long,
+    utcEpochMs: Long?,
     reducedMotion: Boolean,
     description: String,
     onUserGesture: () -> Unit,
@@ -129,6 +106,17 @@ internal fun LiveFlightMapCanvas(
     LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = loadFlightRouteBasemap() }
     val geometry = remember(allRings) {
         buildMercatorAtlasGeometry(WorldMapData.visibleRings(sourceRings = allRings))
+    }
+
+    val atlas = remember { atlasPaletteFor(darkTheme = true) }
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val onSurfaceColor = MaterialTheme.colorScheme.onSurface
+    val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val successColor = TripventorySemanticColors.success
+    val backgroundColor = MaterialTheme.colorScheme.background
+    val oceanBrush = remember(atlas, backgroundColor) {
+        Brush.verticalGradient(colors = listOf(backgroundColor, atlas.oceanTop, atlas.oceanBottom))
     }
 
     val effectiveDest = actualDestination ?: destination
@@ -146,18 +134,18 @@ internal fun LiveFlightMapCanvas(
             FlightRouteGeometry.segments(originCoord, scheduledDestCoord, maxStepDegrees = 2.0)
         } else emptyList()
     }
-    val terminatorPoints = remember(showDayNight, utcEpochMs / 60_000L) {
-        if (showDayNight) FlightJourneyEngine.solarTerminatorCurve(utcEpochMs, stepDegrees = 4) else emptyList()
+    val terminatorPoints = remember(showDayNight, utcEpochMs?.div(60_000L)) {
+        if (showDayNight && utcEpochMs != null) FlightJourneyEngine.solarTerminatorCurve(utcEpochMs, stepDegrees = 4) else emptyList()
     }
-    val sunPoint = remember(showDayNight, utcEpochMs / 60_000L) {
-        if (showDayNight) FlightJourneyEngine.subsolarPoint(utcEpochMs) else null
+    val sunPoint = remember(showDayNight, utcEpochMs?.div(60_000L)) {
+        if (showDayNight && utcEpochMs != null) FlightJourneyEngine.subsolarPoint(utcEpochMs) else null
     }
 
     // Smooth shortest-arc heading & position interpolation (instant under reduced motion, never starting at 0,0).
     var initializedAircraft by remember { mutableStateOf(aircraftPosition != null) }
     val targetLat = (aircraftPosition?.latitude ?: originCoord?.latitude ?: 0.0).toFloat()
     val targetLon = (aircraftPosition?.longitude ?: originCoord?.longitude ?: 0.0).toFloat()
-    val targetHeading = (aircraftHeading ?: 0.0).toFloat()
+    val rawHeading = aircraftHeading ?: 0.0
 
     val snapNow = reducedMotion || !initializedAircraft
     val animatedLat by animateFloatAsState(
@@ -165,8 +153,17 @@ internal fun LiveFlightMapCanvas(
         animationSpec = if (snapNow) snap() else tween(durationMillis = 650),
         label = "journey-lat"
     )
+    var unwrappedTargetHeading by remember { mutableStateOf(rawHeading) }
+    LaunchedEffect(rawHeading, aircraftPosition != null) {
+        if (!initializedAircraft && aircraftPosition != null) {
+            unwrappedTargetHeading = rawHeading
+            return@LaunchedEffect
+        }
+        val delta = FlightJourneyEngine.signedAngleDelta(unwrappedTargetHeading, rawHeading)
+        unwrappedTargetHeading += delta
+    }
     val animatedHeading by animateFloatAsState(
-        targetValue = targetHeading,
+        targetValue = unwrappedTargetHeading.toFloat(),
         animationSpec = if (snapNow) snap() else tween(durationMillis = 450),
         label = "journey-heading"
     )
@@ -216,6 +213,17 @@ internal fun LiveFlightMapCanvas(
 
     val latestOnUserGesture by rememberUpdatedState(onUserGesture)
     val density = LocalDensity.current
+    val unitAircraftPath = remember { buildUnitAircraftPath() }
+    val divertedDash = remember(density) {
+        with(density) { PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 6.dp.toPx())) }
+    }
+    val remainingDash = remember(density) {
+        with(density) { PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 6.dp.toPx())) }
+    }
+    val estimateDash = remember(density) {
+        with(density) { PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 5.dp.toPx())) }
+    }
+    val reusablePath = remember { Path() }
 
     BoxWithConstraints(
         modifier = modifier
@@ -295,50 +303,58 @@ internal fun LiveFlightMapCanvas(
     ) {
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
         val heightPx = with(density) { maxHeight.toPx() }.coerceAtLeast(1f)
+        val fontScale = density.fontScale.coerceAtLeast(1f)
         val isEstimate = isSynthetic || positionSource == PositionSource.ESTIMATED || positionSource == PositionSource.ESTIMATED_HISTORICAL_ROUTE
         val isLive = positionSource == PositionSource.LIVE_OBSERVED && !isSynthetic
+        val landColor = atlas.unvisitedLand.copy(alpha = 0.72f)
+        val borderColor = atlas.border.copy(alpha = 0.45f)
+        val nightShade = backgroundColor.copy(alpha = 0.44f)
+        val terminatorGlow = primaryColor.copy(alpha = 0.08f)
+        val terminatorCore = primaryColor.copy(alpha = 0.14f)
 
-        // 1. Ocean + nocturnal continents + optional atmospheric day/night terminator.
+        // 1. Ocean + zero-allocation GPU-transformed continents + optional atmospheric day/night terminator.
         Canvas(Modifier.fillMaxSize()) {
-            drawRect(
-                Brush.verticalGradient(
-                    colors = listOf(JourneyMapPalette.OceanTop, JourneyMapPalette.OceanMid, JourneyMapPalette.OceanBottom)
-                )
-            )
+            drawRect(oceanBrush)
             clipRect {
                 val worldPx = camera.worldSizePx.toFloat()
-                val scale = worldPx / 256f
+                val scale = (worldPx / 256f).coerceAtLeast(0.0001f)
                 val cx = (MapCameraState.lonToMercatorX(camera.center.lon) * worldPx).toFloat()
                 val cy = (MapCameraState.latToMercatorY(camera.center.lat) * worldPx).toFloat()
                 val halfW = size.width * 0.5f
                 val halfH = size.height * 0.5f
                 val copies = visibleWorldCopies(camera, size.width)
-                val borderStroke = Stroke(width = 0.75.dp.toPx(), join = StrokeJoin.Round)
-                val gratStroke = Stroke(width = 0.6.dp.toPx())
+                val borderStroke = Stroke(width = 0.75.dp.toPx() / scale, join = StrokeJoin.Round)
+                val gratStrokePx = 0.6.dp.toPx() / scale
 
                 for (copy in copies) {
                     val tx = halfW - cx + copy * worldPx
                     val ty = halfH - cy
-                    translate(left = tx, top = ty) {
+                    withTransform({
+                        translate(left = tx, top = ty)
+                        scale(scaleX = scale, scaleY = scale, pivot = Offset.Zero)
+                    }) {
                         geometry.parallelsY.forEach { (_, y) ->
-                            val py = y * scale
-                            drawLine(JourneyMapPalette.Graticule, Offset(0f, py), Offset(worldPx, py), gratStroke.width)
+                            drawLine(atlas.graticule, Offset(0f, y), Offset(256f, y), gratStrokePx)
                         }
                         geometry.meridiansX.forEach { x ->
-                            val px = x * scale
-                            drawLine(JourneyMapPalette.Graticule, Offset(px, 0f), Offset(px, worldPx), gratStroke.width)
+                            drawLine(atlas.graticule, Offset(x, 0f), Offset(x, 256f), gratStrokePx)
                         }
-                        val scaledTransform = androidx.compose.ui.graphics.Matrix().apply { scale(scale, scale) }
                         geometry.rings.forEach { ring ->
-                            val path = Path().apply {
-                                addPath(ring.path)
-                                transform(scaledTransform)
-                            }
-                            drawPath(path, JourneyMapPalette.Land)
-                            drawPath(path, JourneyMapPalette.LandBorder, style = borderStroke)
+                            drawPath(ring.path, landColor)
+                            drawPath(ring.path, borderColor, style = borderStroke)
                         }
-                        if (showDayNight && terminatorPoints.size >= 2 && sunPoint != null) {
-                            drawSolarNightOverlay(terminatorPoints, sunPoint.latitude, worldPx)
+                    }
+                    if (showDayNight && terminatorPoints.size >= 2 && sunPoint != null) {
+                        translate(left = tx, top = ty) {
+                            drawSolarNightOverlay(
+                                terminatorPoints = terminatorPoints,
+                                subsolarLatitude = sunPoint.latitude,
+                                worldPx = worldPx,
+                                shadeColor = nightShade,
+                                glowColor = terminatorGlow,
+                                coreColor = terminatorCore,
+                                path = reusablePath
+                            )
                         }
                     }
                 }
@@ -354,84 +370,92 @@ internal fun LiveFlightMapCanvas(
             clipRect {
                 // Original scheduled route for diversions (subtle dotted guide).
                 divertedScheduledSegments.forEach { seg ->
-                    drawGeodesicPath(
-                        points = seg,
-                        projector = projector,
-                        color = JourneyMapPalette.ScheduledDiverted,
-                        strokeWidth = 1.6.dp.toPx(),
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 6.dp.toPx()))
+                    buildGeodesicPath(reusablePath, seg, projector, size.width)
+                    drawPath(
+                        reusablePath, mutedColor.copy(alpha = 0.45f),
+                        style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = divertedDash)
                     )
                 }
 
                 // Remaining route (dashed brand indigo).
                 remainingSegments.forEach { seg ->
-                    drawGeodesicPath(
-                        points = seg,
-                        projector = projector,
-                        color = JourneyMapPalette.RemainingLine,
-                        strokeWidth = 2.0.dp.toPx(),
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 6.dp.toPx()))
+                    buildGeodesicPath(reusablePath, seg, projector, size.width)
+                    drawPath(
+                        reusablePath, primaryColor.copy(alpha = 0.62f),
+                        style = Stroke(width = 2.0.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = remainingDash)
                     )
                 }
 
-                // Flown trajectory (multi-pass luminous glow; dashed when estimated).
+                // Flown trajectory: build Path once per segment and stroke 3 times (bloom / mid-glow / core).
+                val coreColor = when {
+                    isLive -> successColor
+                    isEstimate -> primaryColor.copy(alpha = 0.92f)
+                    else -> onSurfaceColor
+                }
+                val flownDash = if (isEstimate) estimateDash else null
                 for (flownPoints in flownSegments) {
                     if (flownPoints.size < 2) continue
-                    val coreColor = when {
-                        isLive -> JourneyMapPalette.FlownCoreLive
-                        isEstimate -> JourneyMapPalette.FlownCoreEstimate
-                        else -> JourneyMapPalette.FlownCore
-                    }
-                    val dash = if (isEstimate) PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 5.dp.toPx())) else null
-                    drawGeodesicPath(flownPoints, projector, JourneyMapPalette.FlownBloom, 10.dp.toPx(), dash)
-                    drawGeodesicPath(flownPoints, projector, JourneyMapPalette.FlownMidGlow, 4.5.dp.toPx(), dash)
-                    drawGeodesicPath(flownPoints, projector, coreColor, 2.2.dp.toPx(), dash)
+                    buildGeodesicPath(reusablePath, flownPoints, projector, size.width)
+                    drawPath(
+                        reusablePath, primaryColor.copy(alpha = 0.16f),
+                        style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = flownDash)
+                    )
+                    drawPath(
+                        reusablePath, primaryColor.copy(alpha = 0.40f),
+                        style = Stroke(width = 4.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = flownDash)
+                    )
+                    drawPath(
+                        reusablePath, coreColor,
+                        style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = flownDash)
+                    )
                 }
 
                 // Origin marker: crisp outlined ring.
                 originCoord?.let {
                     val o = projector(GeoPoint(it.latitude, it.longitude))
-                    drawCircle(JourneyMapPalette.AirportSurface, radius = 6.dp.toPx(), center = o)
-                    drawCircle(Color.White, radius = 4.8.dp.toPx(), center = o, style = Stroke(width = 1.8.dp.toPx()))
+                    drawCircle(surfaceColor, radius = 6.dp.toPx(), center = o)
+                    drawCircle(onSurfaceColor, radius = 4.8.dp.toPx(), center = o, style = Stroke(width = 1.8.dp.toPx()))
                 }
                 // Scheduled destination marker when diverted (muted ring).
                 if (actualDestination != null && scheduledDestCoord != null) {
                     val s = projector(GeoPoint(scheduledDestCoord.latitude, scheduledDestCoord.longitude))
-                    drawCircle(JourneyMapPalette.ScheduledDiverted, radius = 4.dp.toPx(), center = s, style = Stroke(width = 1.4.dp.toPx()))
+                    drawCircle(mutedColor.copy(alpha = 0.5f), radius = 4.dp.toPx(), center = s, style = Stroke(width = 1.4.dp.toPx()))
                 }
                 // Effective destination marker: solid luminous pin.
                 destCoord?.let {
                     val d = projector(GeoPoint(it.latitude, it.longitude))
-                    drawCircle(JourneyMapPalette.FlownBloom, radius = 9.dp.toPx(), center = d)
-                    drawCircle(Color.White, radius = 4.5.dp.toPx(), center = d)
-                    drawCircle(Color(0xFF879CF3), radius = 2.2.dp.toPx(), center = d)
+                    drawCircle(primaryColor.copy(alpha = 0.22f), radius = 9.dp.toPx(), center = d)
+                    drawCircle(onSurfaceColor, radius = 4.5.dp.toPx(), center = d)
+                    drawCircle(primaryColor, radius = 2.2.dp.toPx(), center = d)
                 }
 
                 // Directional aircraft marker with subtle spotlight halo.
                 displayAircraft?.let { ac ->
                     val p = projector(GeoPoint(ac.latitude, ac.longitude))
-                    val haloColor = if (isLive) JourneyMapPalette.AircraftHaloLive else JourneyMapPalette.AircraftHalo
+                    val haloColor = if (isLive) successColor.copy(alpha = 0.22f) else primaryColor.copy(alpha = 0.20f)
+                    val haloRadius = 28.dp.toPx()
                     drawCircle(
                         Brush.radialGradient(
                             colors = listOf(haloColor, Color.Transparent),
                             center = p,
-                            radius = 28.dp.toPx()
+                            radius = haloRadius
                         ),
-                        radius = 28.dp.toPx(),
+                        radius = haloRadius,
                         center = p
                     )
                     drawAircraftGlyph(
                         center = p,
-                        headingDegrees = if (reducedMotion) targetHeading else animatedHeading,
+                        headingDegrees = if (reducedMotion) rawHeading.toFloat() else animatedHeading,
                         sizePx = 22.dp.toPx(),
-                        bodyColor = JourneyMapPalette.AircraftBody,
-                        shadowColor = JourneyMapPalette.AircraftShadow
+                        unitSilhouette = unitAircraftPath,
+                        bodyColor = onSurfaceColor,
+                        shadowColor = backgroundColor.copy(alpha = 0.6f)
                     )
                 }
             }
         }
 
-        // 4. Crisp collision-aware IATA airport labels.
+        // 4. Crisp collision-aware IATA airport labels (fontScale-aware, muted from screen readers since map describes route).
         val labelPoints = buildList<Pair<String, Offset>> {
             if (origin != null && originCoord != null) {
                 add(origin.iataCode to camera.project(GeoPoint(originCoord.latitude, originCoord.longitude)))
@@ -440,19 +464,25 @@ internal fun LiveFlightMapCanvas(
                 add(effectiveDest.iataCode to camera.project(GeoPoint(destCoord.latitude, destCoord.longitude)))
             }
         }.filter { (_, p) -> p.x in 0f..widthPx && p.y in 0f..heightPx }
+        val minGapX = with(density) { (56.dp * fontScale).toPx() }
+        val minGapY = with(density) { (30.dp * fontScale).toPx() }
         val showBothLabels = labelPoints.size < 2 ||
-            abs(labelPoints[0].second.x - labelPoints[1].second.x) > with(density) { 56.dp.toPx() } ||
-            abs(labelPoints[0].second.y - labelPoints[1].second.y) > with(density) { 30.dp.toPx() }
+            abs(labelPoints[0].second.x - labelPoints[1].second.x) > minGapX ||
+            abs(labelPoints[0].second.y - labelPoints[1].second.y) > minGapY
         if (showBothLabels) {
+            val labelHalfW = with(density) { (22.dp * fontScale).toPx() }
+            val rightMargin = with(density) { (54.dp * fontScale).toPx() }
+            val bottomMargin = with(density) { (32.dp * fontScale).toPx() }
             labelPoints.forEach { (iata, pos) ->
-                val xPx = (pos.x - with(density) { 22.dp.toPx() }).roundToInt().coerceIn(8, (widthPx - with(density) { 52.dp.toPx() }).roundToInt().coerceAtLeast(8))
-                val yPx = (pos.y + with(density) { 10.dp.toPx() }).roundToInt().coerceIn(8, (heightPx - with(density) { 32.dp.toPx() }).roundToInt().coerceAtLeast(8))
+                val xPx = (pos.x - labelHalfW).roundToInt().coerceIn(8, (widthPx - rightMargin).roundToInt().coerceAtLeast(8))
+                val yPx = (pos.y + with(density) { 10.dp.toPx() }).roundToInt().coerceIn(8, (heightPx - bottomMargin).roundToInt().coerceAtLeast(8))
                 Surface(
                     modifier = Modifier
                         .offset { IntOffset(xPx, yPx) }
+                        .clearAndSetSemantics {}
                         .testTag("journey-airport-label-$iata"),
                     shape = RoundedCornerShape(8.dp),
-                    color = JourneyMapPalette.AirportSurface,
+                    color = surfaceColor.copy(alpha = 0.92f),
                     shadowElevation = 2.dp
                 ) {
                     Text(
@@ -460,7 +490,7 @@ internal fun LiveFlightMapCanvas(
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = onSurfaceColor
                     )
                 }
             }
@@ -471,11 +501,15 @@ internal fun LiveFlightMapCanvas(
 private fun DrawScope.drawSolarNightOverlay(
     terminatorPoints: List<GeoCoordinate>,
     subsolarLatitude: Double,
-    worldPx: Float
+    worldPx: Float,
+    shadeColor: Color,
+    glowColor: Color,
+    coreColor: Color,
+    path: Path
 ) {
     val nightIsNorth = subsolarLatitude < 0.0
     val edgeY = if (nightIsNorth) 0f else worldPx
-    val path = Path()
+    path.reset()
     terminatorPoints.forEachIndexed { idx, pt ->
         val x = (MapCameraState.lonToMercatorX(pt.longitude) * worldPx).toFloat()
         val y = (MapCameraState.latToMercatorY(pt.latitude) * worldPx).toFloat()
@@ -484,28 +518,27 @@ private fun DrawScope.drawSolarNightOverlay(
     path.lineTo(worldPx, edgeY)
     path.lineTo(0f, edgeY)
     path.close()
-    drawPath(path, JourneyMapPalette.NightShade)
+    drawPath(path, shadeColor)
 
-    val linePath = Path()
+    path.reset()
     terminatorPoints.forEachIndexed { idx, pt ->
         val x = (MapCameraState.lonToMercatorX(pt.longitude) * worldPx).toFloat()
         val y = (MapCameraState.latToMercatorY(pt.latitude) * worldPx).toFloat()
-        if (idx == 0) linePath.moveTo(x, y) else linePath.lineTo(x, y)
+        if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
     }
-    drawPath(linePath, Color(0x10879CF3), style = Stroke(width = 18.dp.toPx()))
-    drawPath(linePath, Color(0x14879CF3), style = Stroke(width = 6.dp.toPx()))
+    drawPath(path, glowColor, style = Stroke(width = 18.dp.toPx()))
+    drawPath(path, coreColor, style = Stroke(width = 6.dp.toPx()))
 }
 
-private fun DrawScope.drawGeodesicPath(
+private fun buildGeodesicPath(
+    path: Path,
     points: List<GeoCoordinate>,
     projector: (GeoPoint) -> Offset,
-    color: Color,
-    strokeWidth: Float,
-    pathEffect: PathEffect? = null
+    viewportWidth: Float
 ) {
+    path.reset()
     if (points.size < 2) return
-    val maxJump = size.width * 0.45f
-    val path = Path()
+    val maxJump = viewportWidth * 0.45f
     var prev: Offset? = null
     for (pt in points) {
         val current = projector(GeoPoint(pt.latitude, pt.longitude))
@@ -516,57 +549,52 @@ private fun DrawScope.drawGeodesicPath(
         }
         prev = current
     }
-    drawPath(
-        path = path,
-        color = color,
-        style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = pathEffect)
-    )
 }
 
-/** Crisp, original vector commercial jet silhouette pointing north before rotation. */
+/** Prebuilt unit-radius commercial jet silhouette pointing north before scaling/rotation. */
+private fun buildUnitAircraftPath(): Path = Path().apply {
+    moveTo(0f, -1.1f)
+    cubicTo(0.16f, -0.85f, 0.18f, -0.45f, 0.18f, -0.25f)
+    lineTo(0.98f, 0.18f)
+    lineTo(0.96f, 0.34f)
+    lineTo(0.18f, 0.08f)
+    lineTo(0.14f, 0.62f)
+    lineTo(0.46f, 0.88f)
+    lineTo(0.44f, 1.00f)
+    lineTo(0f, 0.84f)
+    lineTo(-0.44f, 1.00f)
+    lineTo(-0.46f, 0.88f)
+    lineTo(-0.14f, 0.62f)
+    lineTo(-0.18f, 0.08f)
+    lineTo(-0.96f, 0.34f)
+    lineTo(-0.98f, 0.18f)
+    lineTo(-0.18f, -0.25f)
+    cubicTo(-0.18f, -0.45f, -0.16f, -0.85f, 0f, -1.1f)
+    close()
+}
+
 private fun DrawScope.drawAircraftGlyph(
     center: Offset,
     headingDegrees: Float,
     sizePx: Float,
+    unitSilhouette: Path,
     bodyColor: Color,
     shadowColor: Color
 ) {
-    val s = sizePx * 0.5f
-    val silhouette = Path().apply {
-        // Nose
-        moveTo(0f, -s * 1.1f)
-        // Right forward fuselage to wing leading edge
-        cubicTo(s * 0.16f, -s * 0.85f, s * 0.18f, -s * 0.45f, s * 0.18f, -s * 0.25f)
-        // Right swept wing
-        lineTo(s * 0.98f, s * 0.18f)
-        lineTo(s * 0.96f, s * 0.34f)
-        lineTo(s * 0.18f, s * 0.08f)
-        // Right aft fuselage to tailplane
-        lineTo(s * 0.14f, s * 0.62f)
-        lineTo(s * 0.46f, s * 0.88f)
-        lineTo(s * 0.44f, s * 1.00f)
-        lineTo(0f, s * 0.84f)
-        // Left aft fuselage
-        lineTo(-s * 0.44f, s * 1.00f)
-        lineTo(-s * 0.46f, s * 0.88f)
-        lineTo(-s * 0.14f, s * 0.62f)
-        // Left swept wing
-        lineTo(-s * 0.18f, s * 0.08f)
-        lineTo(-s * 0.96f, s * 0.34f)
-        lineTo(-s * 0.98f, s * 0.18f)
-        lineTo(-s * 0.18f, -s * 0.25f)
-        cubicTo(-s * 0.18f, -s * 0.45f, -s * 0.16f, -s * 0.85f, 0f, -s * 1.1f)
-        close()
+    val half = sizePx * 0.5f
+    withTransform({
+        translate(left = center.x, top = center.y + 1.5f)
+        rotate(degrees = headingDegrees, pivot = Offset.Zero)
+        scale(scaleX = half, scaleY = half, pivot = Offset.Zero)
+    }) {
+        drawPath(unitSilhouette, shadowColor)
     }
-    translate(left = center.x, top = center.y + 1.5f) {
-        rotate(degrees = headingDegrees, pivot = Offset.Zero) {
-            drawPath(silhouette, shadowColor)
-        }
-    }
-    translate(left = center.x, top = center.y) {
-        rotate(degrees = headingDegrees, pivot = Offset.Zero) {
-            drawPath(silhouette, bodyColor)
-        }
+    withTransform({
+        translate(left = center.x, top = center.y)
+        rotate(degrees = headingDegrees, pivot = Offset.Zero)
+        scale(scaleX = half, scaleY = half, pivot = Offset.Zero)
+    }) {
+        drawPath(unitSilhouette, bodyColor)
     }
 }
 

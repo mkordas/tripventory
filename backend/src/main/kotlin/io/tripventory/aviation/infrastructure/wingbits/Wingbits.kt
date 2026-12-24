@@ -23,7 +23,11 @@ import java.time.Instant
 @ConditionalOnProperty(prefix = "tripventory.flight.wingbits", name = ["enabled"], havingValue = "true")
 class WingbitsConfiguration {
     @Bean
-    fun historyProvider(@Value("\${tripventory.flight.wingbits.token}") token: String, clock: Clock): LiveFlightTrackingProvider {
+    fun historyProvider(
+        @Value("\${tripventory.flight.wingbits.token}") token: String,
+        clock: Clock,
+        metrics: io.micrometer.core.instrument.MeterRegistry
+    ): LiveFlightTrackingProvider {
         require(token.isNotBlank()) { "TRIPVENTORY_WINGBITS_TOKEN is required" }
         val factory = object : SimpleClientHttpRequestFactory() {
             override fun prepareConnection(connection: HttpURLConnection, httpMethod: String) {
@@ -38,12 +42,17 @@ class WingbitsConfiguration {
                 .requestFactory(factory).defaultHeader("x-api-key", token)
                 .defaultHeader("Accept", "application/json")
                 .defaultStatusHandler({ it.is3xxRedirection }) { _, _ -> throw RestClientException("Redirect") }
-                .build(), clock
+                .build(), clock, metrics
         )
     }
 }
 
-class Wingbits(private val client: RestClient, private val clock: Clock) : LiveFlightTrackingProvider {
+class Wingbits(
+    private val client: RestClient,
+    private val clock: Clock,
+    private val metrics: io.micrometer.core.instrument.MeterRegistry? = null
+) : LiveFlightTrackingProvider {
+    private val logger = org.slf4j.LoggerFactory.getLogger(Wingbits::class.java)
     override val providerCode = "WINGBITS"
     override val enabled = true
     override val automaticRefresh = false
@@ -51,18 +60,40 @@ class Wingbits(private val client: RestClient, private val clock: Clock) : LiveF
 
     // Search only resolves currently visible aircraft. A retained path can outlive that visibility.
     override fun resolveAircraft(key: io.tripventory.aviation.application.LiveFlightKey): String? {
-        val number = key.flightNumber.replace(" ", "")
+        val number = key.flightNumber.filterNot(Char::isWhitespace).uppercase()
         if (!number.matches(Regex("[A-Z0-9]{2,3}[0-9]{1,4}[A-Z]?"))) return null
         val match = try {
             client.get().uri { it.path("/flights/search").queryParam("query", number).build() }
                 .retrieve().body(JsonNode::class.java)?.path("flight")
-        } catch (_: RestClientException) {
+        } catch (error: RestClientException) {
+            recordError("search", error)
             null
         } ?: return null
+        if (!matchesFlightIdentity(match, key, number)) return null
         val received = match.get("ra")?.takeIf { it.isString }?.asString() ?: return null
         val seen = runCatching { Instant.parse(received) }.getOrNull() ?: return null
-        if (Duration.between(seen, clock.instant()).seconds !in 0..300) return null
+        if (Duration.between(seen, clock.instant()).seconds !in -30..300) return null
         return match.get("h")?.takeIf { it.isString }?.asString()?.lowercase()?.takeIf(hex::matches)
+    }
+
+    private fun matchesFlightIdentity(match: JsonNode, key: io.tripventory.aviation.application.LiveFlightKey, normalizedNumber: String): Boolean {
+        val reportedNumber = listOf("f", "fn", "flightNumber", "flight_number", "callsign")
+            .firstNotNullOfOrNull { field -> match.get(field)?.takeIf { it.isString }?.asString()?.filterNot(Char::isWhitespace)?.uppercase()?.takeIf(String::isNotEmpty) }
+        if (reportedNumber != null && reportedNumber != normalizedNumber) return false
+        val reportedOrigin = listOf("origin", "org", "dep", "from")
+            .firstNotNullOfOrNull { field -> match.get(field)?.takeIf { it.isString }?.asString()?.trim()?.uppercase()?.takeIf(String::isNotEmpty) }
+        if (reportedOrigin != null && reportedOrigin.length == 3 && reportedOrigin != key.originIata.uppercase()) return false
+        val reportedDest = listOf("destination", "dst", "arr", "to")
+            .firstNotNullOfOrNull { field -> match.get(field)?.takeIf { it.isString }?.asString()?.trim()?.uppercase()?.takeIf(String::isNotEmpty) }
+        if (reportedDest != null && reportedDest.length == 3 && reportedDest != key.destinationIata.uppercase()) return false
+        return true
+    }
+
+    private fun recordError(operation: String, error: RestClientException) {
+        val status = (error as? org.springframework.web.client.RestClientResponseException)?.statusCode?.value()
+        val kind = status?.let { "http_$it" } ?: "network_or_response"
+        metrics?.counter("tripventory.flight.provider.errors", "provider", providerCode, "operation", operation, "kind", kind)?.increment()
+        logger.warn("Wingbits {} failed ({})", operation, kind)
     }
 
     override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation? {
@@ -77,7 +108,8 @@ class Wingbits(private val client: RestClient, private val clock: Clock) : LiveF
         if (!hex.matches(id)) return null
         val flight = try {
             client.get().uri("/flights/{id}/path", id).retrieve().body(JsonNode::class.java)?.path("flight")
-        } catch (_: RestClientException) {
+        } catch (error: RestClientException) {
+            recordError("path", error)
             null
         } ?: return null
         if (!flight.path("id").asString("").equals(id, ignoreCase = true)) return null

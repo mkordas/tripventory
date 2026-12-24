@@ -37,7 +37,8 @@
       "patterns": [
         "*/flight/journey/*",
         "*flightjourney*",
-        "*/explore/FlightMode.kt"
+        "*/explore/FlightMode.kt",
+        "*/shared/explore/WindowDiscovery.kt"
       ]
     }
   ]
