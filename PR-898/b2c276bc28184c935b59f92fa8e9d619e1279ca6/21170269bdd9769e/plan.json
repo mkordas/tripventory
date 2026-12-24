@@ -1,7 +1,7 @@
 {
   "pr": 898,
-  "head": "bdd19fd0ebc93ef983aa6ec9c5e59a85b2df62d9",
-  "revision": "bdd19fd0ebc93ef983aa6ec9c5e59a85b2df62d9",
+  "head": "b2c276bc28184c935b59f92fa8e9d619e1279ca6",
+  "revision": "b2c276bc28184c935b59f92fa8e9d619e1279ca6",
   "spec": "flight-potential-wide, flight-potential-phone",
   "views": [
     "flight-potential-wide",
@@ -12,5 +12,5 @@
     "flight-potential-wide": "desktop",
     "flight-potential-phone": "mobile"
   },
-  "key": "bfbf93fd39735722"
+  "key": "21170269bdd9769e"
 }
