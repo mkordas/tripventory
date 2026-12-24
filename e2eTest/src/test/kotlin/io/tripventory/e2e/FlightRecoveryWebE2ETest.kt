@@ -372,7 +372,9 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
                 // Scroll until the lazy country panel participates in the viewport.
             }
         }
-        page.locator("#screen-state-retry").scrollComposeIntoView(bottomInset = 90.0)
+        // The wheel scroll animates past initially visible semantics bounds. Keep
+        // the panel settled before measuring it, then use one verified real touch.
+        page.locator("#screen-state-retry").scrollComposeIntoView(bottomInset = 90.0, minimumStableMillis = 400)
         assertTrue(support.textContent().orEmpty().contains("TEST-RECOVERY"))
         assertCompactSupportActions("screen-state-retry-action")
         captureEvidence("flight-stay-retry-phone")
@@ -382,7 +384,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         val response = page.waitForResponse({ candidate ->
             candidate.request().method() == "GET" &&
                 candidate.url().substringBefore('?').endsWith("/api/v1/flights/$flightId/country-stay")
-        }, { retry.tapComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 350L) })
+        }, { retry.tapComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 400L) })
         assertEquals(200, response.status(), "A single real retry must reload the seeded flight country stay")
         page.locator("#flight-detail-stay-counted").waitFor()
     }

@@ -775,8 +775,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
 
         page.setViewportSize(390, 844)
         val phoneToolbar = page.locator("#explore-phone-toolbar")
-        phoneToolbar.waitFor()
+        // On resize Compose can briefly expose both accessibility roots. Wait
+        // for exactly one real toolbar rather than selecting a duplicate.
+        assertThat(phoneToolbar).hasCount(1)
+        assertThat(phoneToolbar).isVisible()
         val filterToggle = page.locator("#explore-filter-toggle")
+        assertThat(filterToggle).hasCount(1)
         assertThat(filterToggle).hasAccessibleName("Filters · 2")
         // Compact phone chrome intentionally folds the layer chips into the filter
         // controls. Open that real control instead of searching for hidden desktop nodes.
