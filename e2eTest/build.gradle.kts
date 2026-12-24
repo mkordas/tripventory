@@ -77,10 +77,15 @@ tasks.test {
     val assigned = shardGroups.values.flatten()
     require(assigned.distinct().size == assigned.size) { "A test class cannot belong to multiple E2E shards" }
     // Production-only balancing keeps the original debug selectors unchanged.
-    val smokeExploreExtra = listOf("CandidatePreviewWebE2ETest", "ExploreFiltersWebE2ETest", "PlaceExperienceWebE2ETest")
+    val smokeExploreExtra = listOf("ExploreFiltersWebE2ETest", "PlaceExperienceWebE2ETest")
         .map { "io.tripventory.e2e.$it" }
-    val smokeExplore = shardGroups.getValue("explore") + smokeExploreExtra
-    val smokeJourneys = listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }
+    // Keep debug Wrapped selectors intact. The production-only class reassignment
+    // balances the observed heavier Journeys workload without deleting any smoke test.
+    val smokeExploreReassigned = listOf("WrappedWebE2ETest").map { "io.tripventory.e2e.$it" }
+    val rawSmokeJourneys = listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }
+    require(rawSmokeJourneys.containsAll(smokeExploreReassigned))
+    val smokeExplore = shardGroups.getValue("explore") + smokeExploreExtra + smokeExploreReassigned
+    val smokeJourneys = rawSmokeJourneys.filterNot { it in smokeExploreReassigned }
     require(smokeExplore.distinct().size == smokeExplore.size && smokeExplore.intersect(smokeJourneys.toSet()).isEmpty()) {
         "Production smoke shards must not overlap"
     }

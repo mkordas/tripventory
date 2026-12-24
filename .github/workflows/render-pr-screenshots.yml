@@ -137,6 +137,32 @@ jobs:
         if: steps.preflight.outputs.active == 'true' && inputs.capture
         with:
           cache-disabled: true
+      # Reuse only authenticated package downloads already cached by the standard
+      # Web E2E lane. The trusted engine verifies each archive against APT's
+      # current metadata; actual dependency installation remains mandatory.
+      - name: Identify hosted image for the read-only APT cache
+        if: steps.preflight.outputs.active == 'true' && inputs.capture
+        id: screenshot-apt-image
+        run: |
+          # A configured non-Ubuntu-24.04 runner must not restore a mismatched cache.
+          if [[ -r /etc/os-release ]]; then
+            . /etc/os-release
+            if [[ "${ID:-}" == ubuntu && "${VERSION_ID:-}" == 24.04 && "${ImageVersion:-}" =~ ^[0-9][0-9.]+$ ]]; then
+              printf 'version=%s\n' "$ImageVersion" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - name: Restore Web E2E APT archives (read-only)
+        if: steps.preflight.outputs.active == 'true' && inputs.capture && steps.screenshot-apt-image.outputs.version != ''
+        id: screenshot-apt-cache
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/web-e2e-apt
+          key: ${{ runner.os }}-${{ runner.arch }}-ubuntu2404-${{ steps.screenshot-apt-image.outputs.version }}-web-e2e-apt-v1-chromium-${{ hashFiles('target/gradle/libs.versions.toml') }}
+      - name: Seed verified APT archives using trusted engine
+        if: steps.preflight.outputs.active == 'true' && inputs.capture
+        continue-on-error: true
+        run: bash engine/scripts/web-e2e-apt-cache.sh restore "$RUNNER_TEMP/web-e2e-apt"
       - name: Install software WebGL
         if: steps.preflight.outputs.active == 'true' && inputs.capture
         run: |
