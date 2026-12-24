@@ -1,6 +1,7 @@
 package io.tripventory.sets
 
 import io.tripventory.countries.application.CountryCategoryRules
+import io.tripventory.geography.application.ContinentCatalogLoader
 import io.tripventory.sets.application.WorldSetCatalogLoader
 import java.io.File
 import java.net.URI
@@ -49,7 +50,7 @@ class CountrySealProposalTest {
         assertEquals("2026-12-11", proposal.field("edition"))
         assertEquals(proposal.field("edition"), evidence.field("edition"))
         assertTrue(LocalDate.parse(evidence.field("reviewedOn")) >= LocalDate.parse(proposal.field("edition")))
-        assertEquals(77, groups.size)
+        assertEquals(81, groups.size)
         assertEquals(uniqueIndex(groups, "id").keys, reviews.keys)
         uniqueIndex(territories, "isoAlpha2")
         uniqueIndex(territories, "mapKey")
@@ -74,7 +75,9 @@ class CountrySealProposalTest {
             val review = reviews.getValue(slug)
             assertEquals(group.field("source"), review.field("source"), slug)
             assertEquals(source.field("url"), review.field("sourceUrl"), "$slug: source evidence drift")
-            assertEquals(evidence.field("reviewedOn"), review.field("reviewedOn"), slug)
+            val reviewedOn = LocalDate.parse(review.field("reviewedOn"))
+            assertTrue(reviewedOn >= LocalDate.parse(proposal.field("edition")) &&
+                reviewedOn <= LocalDate.parse(evidence.field("reviewedOn")), slug)
             for (link in review.array("corroboratingUrls")) {
                 val corroboratingUri = URI.create(link.asString())
                 assertTrue(corroboratingUri.scheme == "https" && !corroboratingUri.host.isNullOrBlank(), slug)
@@ -88,6 +91,19 @@ class CountrySealProposalTest {
             val exception = requireNotNull(review.get("exception")).asString()
             assertTrue(status == "OK" && exception.isEmpty() || status == "EXCEPTION" && exception.isNotBlank(), slug)
         }
+    }
+
+    @Test
+    fun expandedRegionalSealsUseFrozenDistinctMembership() {
+        val bySlug = uniqueIndex(groups, "id")
+        fun codes(slug: String) = members(bySlug.getValue(slug)).toSet()
+        val m49 = ContinentCatalogLoader.loadResource()
+        assertEquals(setOf("GBR", "IRL"), codes("britain_ireland"))
+        assertEquals(setOf("ALB", "BIH", "BGR", "HRV", "GRC", "MNE", "MKD", "ROU", "SRB", "SVN"), codes("balkans"))
+        assertEquals(m49.territories.filter { it.m49Subregion == "029" }.map { it.iso3 }.toSet(), codes("caribbean_complete"))
+        assertEquals(m49.territories.filter { it.m49Subregion == "014" &&
+            "UN_MEMBER_STATE" in CountryCategoryRules.categoryCodes(canonical.getValue(it.iso3).field("isoAlpha2"))
+        }.map { it.iso3 }.toSet(), codes("eastern_africa_states"))
     }
 
     @Test
@@ -157,7 +173,7 @@ class CountrySealProposalTest {
             for (code in members(group)) {
                 // mapKey is the stable catalogue lookup key, NOT a database UUID.
                 appendLine(listOf(slug, code, canonical.getValue(code).field("mapKey"), review.field("status"),
-                    requireNotNull(review.get("exception")).asString()).joinToString("\t"))
+                    requireNotNull(review.get("exception")).asString().ifEmpty { "-" }).joinToString("\t"))
             }
         }
     }
@@ -169,11 +185,13 @@ class CountrySealProposalTest {
         val families = uniqueIndex(achievements.array("families"), "id").values
         val iso249 = canonical.filterValues { "ISO_3166_1_ENTITY" in CountryCategoryRules.categoryCodes(it.field("isoAlpha2")) }.keys
         val un193 = canonical.filterValues { "UN_MEMBER_STATE" in CountryCategoryRules.categoryCodes(it.field("isoAlpha2")) }.keys
+        val continents = ContinentCatalogLoader.loadResource()
+        val unByContinent = un193.groupBy { continents.assignmentOf(it)?.productContinent?.name }
         for (group in groups) {
             val slug = group.field("id")
             val codes = members(group).toSet()
             fun row(kind: String, target: String, relation: String, common: Set<String> = emptySet()) {
-                appendLine(listOf(slug, kind, target, relation, common.sorted().joinToString(",")).joinToString("\t"))
+                appendLine(listOf(slug, kind, target, relation, common.sorted().joinToString(",").ifEmpty { "-" }).joinToString("\t"))
             }
             for (other in groups) {
                 if (other == group) continue
@@ -195,7 +213,29 @@ class CountrySealProposalTest {
                     "UNESCO_SITES", "UNESCO_CULTURAL", "UNESCO_NATURAL", "UNESCO_MIXED", "NATIONAL_CAPITALS", "ISLANDS_AND_NATURE", "HIGH_ALTITUDE_PLACES",
                     "POLAR_AND_HEMISPHERE_MARKS", "BORDER_CROSSINGS", "WORLD_ICONS_250", "WORLD_TOP_CITIES_250",
                     "AIRPORTS_MEGA_HUB", "AIRPORTS_EXTREME_APPROACH", "AIRPORTS_REMOTE_ISLAND",
-                    "EQUATORIAL_BELT_PLACES" -> row("ACHIEVEMENT", id, "DISTINCT_CRITERION")
+                    "EQUATORIAL_BELT_PLACES",
+                    "COMPLETED_FLIGHTS", "FLOWN_AIRPORTS", "FLOWN_ROUTES", "RECORDED_CARRIERS",
+                    "CARRIER_COUNTRIES", "HISTORICAL_CARRIERS", "MULTI_CARRIER_ROUTES",
+                    "KNOWN_AIRCRAFT_TYPES", "AIRCRAFT_FAMILIES", "AIRCRAFT_MANUFACTURERS",
+                    "PROPELLER_FAMILIES", "CLASSIC_AIRCRAFT", "FLIGHT_MONTHS", "FLIGHT_YEARS",
+                    "AIRPORT_COMPLETION_PL", "AIRPORT_COMPLETION_NL", "MULTI_AIRPORT_METROS",
+                    "FLOWN_DISTANCE_KM", "BEST_YEAR_NEW_UN_COUNTRIES",
+                    "FLOWN_M49_CONTINENT_PAIRS", "FLOWN_DOMESTIC_TERRITORIES", "PARALLEL_SERVED_CITY_ROUTES",
+                    "CONSECUTIVE_DISCOVERY_YEARS", "COUNTED_PRESENCE_DECADES",
+                    "UN_COUNTRIES_CAPITAL_CITY_CULTURAL_NATURAL", "UN_COUNTRIES_TWO_NON_CAPITAL_TOP_CITIES",
+                    "CURATED_PLACES_ALL_FOUR_QUARTERS", "TEN_CURATED_POINTS_IN_FIFTY_KM",
+                    "ISO_TERRITORIES_ENTERED_THREE_MODES", "ISLANDS_ARRIVED_BY_SEA",
+                    "CONFIRMED_NATURAL_PHENOMENA", "CONFIRMED_NAMED_TRAILS", "CONFIRMED_NAMED_ROADS",
+                    "BEST_GATEWAY_FOREIGN_TERRITORIES",
+                    "FLOWN_AIRCRAFT_SEATS_LT_100", "FLOWN_AIRCRAFT_SEATS_LT_50", "FLOWN_AIRCRAFT_SEATS_LT_25",
+                    "FLOWN_AIRCRAFT_SEATS_LT_15", "FLOWN_AIRCRAFT_SEATS_LT_5" ->
+                        row("ACHIEVEMENT", id, "DISTINCT_CRITERION")
+                    "UN_CONTINENT_AF", "UN_CONTINENT_AS", "UN_CONTINENT_EU",
+                    "UN_CONTINENT_NA", "UN_CONTINENT_SA", "UN_CONTINENT_OC" -> {
+                        val continentMembers = unByContinent.getValue(setId.removePrefix("UN_CONTINENT_")).toSet()
+                        check(continentMembers.size == sets.getValue(setId).get("total").asInt())
+                        row("ACHIEVEMENT", id, relation(codes, continentMembers), codes intersect continentMembers)
+                    }
                     else -> error("Review country-seal overlap for new achievement set $setId")
                 }
             }

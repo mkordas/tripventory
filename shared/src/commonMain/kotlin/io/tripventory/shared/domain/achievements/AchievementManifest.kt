@@ -83,7 +83,12 @@ data class AchievementSet(
     val id: String,
     val description: String,
     val total: Int? = null,
+    /** Only explicit scalar measurements may override distinct member counts. */
+    val measure: AchievementMeasure = AchievementMeasure.MEMBERS,
 )
+
+@Serializable
+enum class AchievementMeasure { MEMBERS, DISTANCE_KM }
 
 /** One Achievement Family, identified by [id], localised through [titleKey] and counting members of [setId]. */
 @Serializable
