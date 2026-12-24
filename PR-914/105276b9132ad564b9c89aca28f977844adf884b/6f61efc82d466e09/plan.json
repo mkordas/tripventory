@@ -1,0 +1,16 @@
+{
+  "pr": 914,
+  "head": "105276b9132ad564b9c89aca28f977844adf884b",
+  "revision": "105276b9132ad564b9c89aca28f977844adf884b",
+  "spec": "explore-share-menu-phone, explore-share-menu-wide",
+  "views": [
+    "explore-share-menu-phone",
+    "explore-share-menu-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-share-menu-phone": "mobile",
+    "explore-share-menu-wide": "desktop"
+  },
+  "key": "6f61efc82d466e09"
+}
