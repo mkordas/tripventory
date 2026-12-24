@@ -1,7 +1,7 @@
 {
   "pr": 928,
-  "head": "d85b70649db779a3101e5f33c462f1662615e800",
-  "revision": "d85b70649db779a3101e5f33c462f1662615e800",
+  "head": "95ac8a9a33014d662ca65df5a158032fd1951ff3",
+  "revision": "95ac8a9a33014d662ca65df5a158032fd1951ff3",
   "spec": "country-profile-isl-phone, country-profile-isl-wide, country-profile-jpn-phone, country-profile-landing-phone, country-profile-bgd-entry-phone, country-profile-settings-phone",
   "views": [
     "country-profile-isl-phone",
@@ -20,5 +20,5 @@
     "country-profile-bgd-entry-phone": "mobile",
     "country-profile-settings-phone": "mobile"
   },
-  "key": "a941a08bb7f6c563"
+  "key": "a872e0cfdc325ded"
 }
