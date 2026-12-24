@@ -371,7 +371,12 @@ def print_report(records: dict[str, dict[str, Any]], as_of: dt.date) -> None:
                 ev_refs[eid] = ev_refs.get(eid, 0) + 1
         reused_evidence += sum(1 for c in ev_refs.values() if c > 1)
 
-        if any(s.get("category") == "WATER_REFILL" and s.get("placeId") in place_ids for s in svc_by_id.values()):
+        if any(
+            s.get("category") == "WATER_REFILL"
+            and s.get("placeId") in place_ids
+            and any(p["id"] == s["placeId"] and p.get("terminal") != "unspecified" for p in rec["places"])
+            for s in svc_by_id.values()
+        ):
             has_water_loc += 1
         shower_ids = {sid for sid, s in svc_by_id.items() if s.get("category") == "SHOWER"}
         if any(
@@ -379,7 +384,11 @@ def print_report(records: dict[str, dict[str, Any]], as_of: dt.date) -> None:
             for o in rec["offers"]
         ):
             has_shower_price += 1
-        if any(s.get("category") == "LOUNGE" for s in svc_by_id.values()):
+        if any(
+            s.get("category") == "LOUNGE"
+            and any(p["id"] == s.get("placeId") and p.get("terminal") != "unspecified" for p in rec["places"])
+            for s in svc_by_id.values()
+        ):
             has_lounges += 1
         if len(rec["journeys"]) >= 1:
             has_transit_modes += 1
