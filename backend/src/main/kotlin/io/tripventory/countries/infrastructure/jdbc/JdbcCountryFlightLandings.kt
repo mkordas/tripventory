@@ -128,7 +128,10 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         // SQL already limits candidates to COMPLETED, DIVERTED and PLANNED. Build each
         // immutable classifier fact once, including its override; onward ordering ignores overrides.
         // Keep facts aligned with their source row so no second conversion or ID lookup is needed.
-        val facts = flights.map { it.toFact(destinationAirportId = it.destinationId, override = it.overrideMode) }
+        // Repeated endpoints dominate long passenger histories. Intern their text
+        // representation within this read only; do not retain user data across calls.
+        val airportKeys = HashMap<UUID, String>()
+        val facts = flights.map { it.toFact(destinationAirportId = it.destinationId, override = it.overrideMode, airportKeys = airportKeys) }
         val classifier = LandingClassifier(facts, thresholdMinutes)
         val landings = projectedIndices.mapNotNull { index ->
             val flight = flights[index]
@@ -216,7 +219,9 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             localDate = date,
         )
 
-    private fun Flight.toFact(destinationAirportId: UUID, override: String? = null): FlightSegmentFact {
+    private fun Flight.toFact(
+        destinationAirportId: UUID, override: String? = null, airportKeys: MutableMap<UUID, String>? = null,
+    ): FlightSegmentFact {
         val precision = when (timePrecision) {
             "MONTH" -> FlightPrecision.MONTH
             "YEAR" -> FlightPrecision.YEAR
@@ -225,8 +230,8 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         }
         return FlightSegmentFact(
             id = departure.id.toString(),
-            departureAirportId = departure.airportId.toString(),
-            arrivalAirportId = destinationAirportId.toString(),
+            departureAirportId = airportKeys?.getOrPut(departure.airportId) { departure.airportId.toString() } ?: departure.airportId.toString(),
+            arrivalAirportId = airportKeys?.getOrPut(destinationAirportId) { destinationAirportId.toString() } ?: destinationAirportId.toString(),
             precision = precision,
             departLocalDate = departure.date.toKotlinLocalDate(),
             arriveLocalDate = arrival.date.toKotlinLocalDate(),

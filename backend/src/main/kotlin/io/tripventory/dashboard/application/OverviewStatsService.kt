@@ -81,6 +81,7 @@ class OverviewStatsService(
         acceptLanguage: String?,
         through: Int? = null,
         studioFlightCalendar: Boolean = false,
+        phaseObserver: ((String, Long) -> Unit)? = null,
     ): OverviewStats {
         require(year == null || year in 1900..2200) { "Year must be between 1900 and 2200" }
         require(through == null || through in 1900..2200) { "Through year must be between 1900 and 2200" }
@@ -93,7 +94,7 @@ class OverviewStatsService(
         }
         val allTime = year == null && through == null
         val zone = zone(requestedTimeZone)
-        val (countryOptions, flightOverview) = countries.overviewFlights(userId)
+        val (countryOptions, flightOverview) = phase(phaseObserver, "flight-read") { countries.overviewFlights(userId) }
         val landings = flightOverview.landings
         val routeDistances = mutableMapOf<Pair<UUID, UUID>, Double?>()
         val flown = flightOverview.flights.asSequence().map { flight ->
@@ -110,9 +111,9 @@ class OverviewStatsService(
             } else null
             FlownFlight(flight.departure, flight.arrival, flight.departureDate, origin, destination, km, flight.carrier, flight.scheduledDepartureDate)
         }
-        val sources = footprint.nonFlightCountryDates(userId, flightOverview.footprintAirportIds)
+        val sources = phase(phaseObserver, "non-flight-sources") { footprint.nonFlightCountryDates(userId, flightOverview.footprintAirportIds) }
         // Studio flight cards use the scheduled origin-local date. Country visits retain their existing landing/visit calendar.
-        val flightStats = OverviewHighlights.summarize(flown, zone, inPeriod, useScheduledLocalDate = studioFlightCalendar)
+        val flightStats = phase(phaseObserver, "flight-summary") { OverviewHighlights.summarize(flown, zone, inPeriod, useScheduledLocalDate = studioFlightCalendar) }
         val years = flightStats.availableYears.toMutableSet()
         sources.values.forEach { list -> list.forEach { it?.year?.let(years::add) } }
 
@@ -141,11 +142,13 @@ class OverviewStatsService(
         }
         val sourceCountryIds = sourceVisits.filterValues { it > 0 }.keys
         val candidateIds = if (allTime) sourceCountryIds else sourceCountryIds + flightVisits.keys
-        val (total, visited) = countries.overviewCountries(
-            userId, acceptLanguage, countryOptions, landings, candidateIds, allTime,
-            // Era already computes the latest in-period dates from canonical sources below.
-            readLifetimeLastVisit = through == null,
-        )
+        val (total, visited) = phase(phaseObserver, "country-catalog") {
+            countries.overviewCountries(
+                userId, acceptLanguage, countryOptions, landings, candidateIds, allTime,
+                // Era already computes the latest in-period dates from canonical sources below.
+                readLifetimeLastVisit = through == null,
+            )
+        }
         // In the Era view the last visit is the latest one up to the chosen year.
         if (through != null) sources.forEach { (id, list) ->
             list.asSequence().filterNotNull().filter { inPeriod(it.year) }.maxOrNull()?.let { date ->
@@ -185,6 +188,13 @@ class OverviewStatsService(
             topRoute = flightStats.topRoute,
             topAirline = flightStats.topAirline
         )
+    }
+
+    /** Optional in-process diagnostics; normal requests do not read a clock for these phases. */
+    private inline fun <T> phase(observer: ((String, Long) -> Unit)?, name: String, block: () -> T): T {
+        if (observer == null) return block()
+        val start = System.nanoTime()
+        return block().also { observer(name, System.nanoTime() - start) }
     }
 
     private fun landingYear(arrivedOn: String): Int? = arrivedOn.substringBefore('-').toIntOrNull()
