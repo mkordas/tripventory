@@ -212,9 +212,9 @@ internal object AndroidTravelMode : TravelModePlatform {
         if (armed) {
             armedFor = consent
             armedAtMs = System.currentTimeMillis()
-            armedCount++
         }
         report(engine, consent, if (armed) TravelModeStatus.ACTIVE else TravelModeStatus.REOPEN_APP)
+        if (armed) armedCount++ // Counts only once its status was reported, so replan() can rely on it.
     }
 
     fun blockedStatus(): TravelModeStatus? {
