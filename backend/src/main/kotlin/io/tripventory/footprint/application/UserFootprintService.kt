@@ -96,8 +96,6 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
     fun projection(userId: UUID, facts: UserFootprintFacts): FootprintProjection =
         FootprintProjection(facts, evaluate(userId, facts, presenceOnly = false))
 
-    }
-
     private fun project(userId: UUID, presenceOnly: Boolean): FootprintResult =
         evaluate(userId, repository.loadFacts(userId), presenceOnly)
 
