@@ -169,8 +169,24 @@ class PreviewInputTest {
         )
         assertEquals(
             PreviewInputResult.SameAirport,
-            PreviewInput.from(activity(), origin = krakow, destination = krakow),
+            PreviewInput.from(activity(destinationIata = "KRK"), origin = krakow, destination = frankfurt),
         )
+    }
+
+    @Test
+    fun `coincident geometry with different airport codes is invalid in all builders`() {
+        assertEquals(PreviewInputResult.InvalidCoordinates,
+            PreviewInput.from(journey(destination = airport("FRA", krakow))))
+        assertEquals(PreviewInputResult.InvalidCoordinates,
+            PreviewInput.from(activity(), origin = krakow, destination = krakow))
+        assertEquals(PreviewInputResult.InvalidCoordinates,
+            PreviewInput.from(dateOnlyFlight(), origin = krakow, destination = krakow))
+        assertEquals(PreviewInputResult.SameAirport,
+            PreviewInput.from(dateOnlyFlight(destinationIata = "KRK"), origin = krakow, destination = frankfurt))
+        assertEquals(PreviewInputResult.InvalidCoordinates,
+            PreviewInput.from(activity(), origin = GeoPoint(15.0, -180.0), destination = GeoPoint(15.0, 180.0)))
+        assertEquals(PreviewInputResult.InvalidCoordinates,
+            PreviewInput.from(activity(), origin = GeoPoint(90.0, 40.0), destination = GeoPoint(90.0, 120.0)))
     }
 
     @Test

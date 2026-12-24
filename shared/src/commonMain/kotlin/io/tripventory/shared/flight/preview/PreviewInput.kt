@@ -5,6 +5,7 @@ import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.FlightJourneyDto
 import io.tripventory.shared.api.FlightJourneyAirportDto
 import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.Geodesic
 import kotlinx.datetime.Instant
 
 enum class PreviewPathKind { GREAT_CIRCLE, FILED }
@@ -111,7 +112,9 @@ data class PreviewInput(
                 return PreviewInputResult.MissingEndpoint
             }
             if (originCode == destinationCode) return PreviewInputResult.SameAirport
-            if (!origin.isValid || !destination.isValid) return PreviewInputResult.InvalidCoordinates
+            if (!origin.isValid || !destination.isValid || origin.sameLocation(destination)) {
+                return PreviewInputResult.InvalidCoordinates
+            }
 
             return PreviewInputResult.Ready(
                 PreviewInput(
@@ -134,7 +137,9 @@ data class PreviewInput(
             if (origin == null || destination == null) return PreviewInputResult.MissingEndpoint
             if (origin.iataCode.isBlank() || destination.iataCode.isBlank()) return PreviewInputResult.MissingEndpoint
             if (origin.iataCode == destination.iataCode) return PreviewInputResult.SameAirport
-            if (!origin.point.isValid || !destination.point.isValid) return PreviewInputResult.InvalidCoordinates
+            if (!origin.point.isValid || !destination.point.isValid || origin.point.sameLocation(destination.point)) {
+                return PreviewInputResult.InvalidCoordinates
+            }
 
             return PreviewInputResult.Ready(
                 PreviewInput(
@@ -174,6 +179,12 @@ data class PreviewInput(
             destinationIata: String,
             actualDestinationIata: String?,
         ): String = if (status == "DIVERTED") actualDestinationIata ?: destinationIata else destinationIata
+
+        // Distinct airport codes may resolve to the same point; this is unusable route geometry,
+        // not proof that the airport identities are the same. Normalize the antimeridian and poles.
+        private fun GeoPoint.sameLocation(other: GeoPoint): Boolean =
+            lat == other.lat && (lat == 90.0 || lat == -90.0 ||
+                Geodesic.normalizeLonHalfOpen(lon) == Geodesic.normalizeLonHalfOpen(other.lon))
 
         private fun String.isCancelled(): Boolean = trim().uppercase() == "CANCELLED"
     }
