@@ -73,6 +73,29 @@ class WonderDensityTest {
         assertEquals(first, repeated)
     }
 
+    @Test
+    fun `polar rows clamp without wrapping and retain finite area`() {
+        val cells = WonderDensity.aggregate(
+            listOf(
+                WonderDensityPoint("north", GeoPoint(90.0, 0.0)),
+                WonderDensityPoint("north-edge", GeoPoint(Geodesic.MAX_MERCATOR_LAT, 0.0)),
+                WonderDensityPoint("south", GeoPoint(-90.0, 0.0)),
+                WonderDensityPoint("south-edge", GeoPoint(-Geodesic.MAX_MERCATOR_LAT, 0.0)),
+            ),
+            zoom = 18,
+        )
+        assertEquals(2, cells.size)
+        val (north, south) = cells
+        assertEquals("0", north.key.substringAfter(':'))
+        assertEquals((1 shl 19).toString(), south.key.substringAfter(':'))
+        assertEquals(listOf("north", "north-edge"), north.memberIds)
+        assertEquals(listOf("south", "south-edge"), south.memberIds)
+        assertTrue(cells.all {
+            it.areaSquareKm.isFinite() && it.areaSquareKm > 0.0 && it.placesPerThousandSquareKm.isFinite()
+        })
+        assertTrue(abs(north.areaSquareKm - south.areaSquareKm) <= north.areaSquareKm * 1e-8)
+    }
+
     private fun place(id: String, lat: Double, lon: Double) = ExplorePlace(
         id = id,
         name = id,

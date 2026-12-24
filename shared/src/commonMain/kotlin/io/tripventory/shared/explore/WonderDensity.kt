@@ -27,9 +27,9 @@ data class WonderDensityCell(
 /**
  * Local Wonder Density aggregation over exact distinct filtered IDs.
  *
- * The grid is shifted by half a cell so the antimeridian lies inside one cell rather than
- * splitting neighbouring places into two artificial buckets. Area is normalized by the
- * spherical area of that same cell, never by viewport area or catalogue size.
+ * The grid is shifted by half a cell in both axes so the antimeridian and equator lie inside cells.
+ * Latitude rows are clipped at the Mercator limits, not wrapped. Area is normalized by the
+ * spherical area of that same clipped cell, never by viewport area or catalogue size.
  */
 object WonderDensity {
     const val CELL_SIZE_DP: Double = 128.0
@@ -63,14 +63,14 @@ object WonderDensity {
             val y = Geodesic.mercatorY(entry.point.lat)
             val wrappedX = ((x + 0.5 / cellCount) % 1.0 + 1.0) % 1.0
             val cellX = floor(wrappedX * cellCount).toInt().coerceIn(0, cellCount - 1)
-            val cellY = floor(y * cellCount).toInt().coerceIn(0, cellCount - 1)
+            val cellY = floor(y * cellCount + 0.5).toInt().coerceIn(0, cellCount)
             cells.getOrPut("$cellX:$cellY") { mutableListOf() }.add(entry)
         }
 
         return cells.map { (key, members) ->
             val cellY = key.substringAfter(':').toInt()
-            val north = mercatorYToLatitude(cellY.toDouble() / cellCount)
-            val south = mercatorYToLatitude((cellY + 1.0) / cellCount)
+            val north = mercatorYToLatitude(((cellY - 0.5) / cellCount).coerceIn(0.0, 1.0))
+            val south = mercatorYToLatitude(((cellY + 0.5) / cellCount).coerceIn(0.0, 1.0))
             val longitudeSpanRadians = 2.0 * PI / cellCount
             val areaSquareKm = Geodesic.EARTH_RADIUS_M * Geodesic.EARTH_RADIUS_M *
                 (sin(north * PI / 180.0) - sin(south * PI / 180.0)) *
